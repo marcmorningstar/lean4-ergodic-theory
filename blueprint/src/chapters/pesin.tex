@@ -204,11 +204,12 @@ genuine integral form.
 \begin{theorem}[Pesin's entropy formula, spectral form]\label{pesin_entropy_formula_spectral}
   \lean{ErgodicTheory.pesin_entropy_formula_spectral}\leanok
   \uses{margulisRuelle_sharp, sumPosExp_le_ksEntropy_of_SRB, SRBProperty, ksEntropy, exponents}
-  For an ergodic differentiable self-map \(T\) of \(\R^d\) preserving an SRB (volume-case) measure
-  \(\mu\) (\Cref{SRBProperty}) with nonsingular log-integrable derivative cocycle and nonnegative
-  Lyapunov spectrum (\texttt{hspec}), and under the honest non-compactness atom-count input
-  \texttt{hgeo} of the sharp Margulis--Ruelle inequality, the Kolmogorov--Sinai entropy equals the
-  sum of the strictly positive Lyapunov exponents:
+  Let \(T\) be a \(C^1\) self-map of \(\R^d\) with nonsingular log-integrable derivative cocycle,
+  and \(\mu\) an ergodic \(T\)-invariant probability measure with \(\mu(K^c)=0\) for a compact set
+  \(K\), \(\mu\ll\mathrm{vol}\) (\Cref{SRBProperty}) with \(\mu\)-integrable \(\log\) density, and
+  a finite partition into injectivity domains of \(T\); assume \(\log\abs{\det DT}\) is
+  \(\mu\)-integrable and the Lyapunov spectrum is nonnegative (\texttt{hspec}). Then the
+  Kolmogorov--Sinai entropy equals the sum of the strictly positive Lyapunov exponents:
   \[
     h_\mu(T) \;=\; \sum_{\lambda_i>0}\lambda_i .
   \]
@@ -219,8 +220,8 @@ genuine integral form.
   \uses{margulisRuelle_sharp, sumPosExp_le_ksEntropy_of_SRB}
   Antisymmetry of the two inequalities. The \(\le\) direction
   \(h_\mu(T)\le\sum\lambda^{+}\) is the sharp Margulis--Ruelle inequality
-  (\Cref{margulisRuelle_sharp}), which holds for \emph{every} invariant measure --- no SRB
-  hypothesis --- and carries only its atom-count input \texttt{hgeo}. The \(\ge\) direction
+  (\Cref{margulisRuelle_sharp}), which holds for every ergodic invariant measure with compact
+  support --- no absolute continuity is needed. The \(\ge\) direction
   \(\sum\lambda^{+}\le h_\mu(T)\) is the volume-case reverse leaf
   (\Cref{sumPosExp_le_ksEntropy_of_SRB}). The hypotheses of the formula are exactly the union of
   the two halves.

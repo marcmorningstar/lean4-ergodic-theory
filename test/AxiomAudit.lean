@@ -107,11 +107,12 @@ import ErgodicTheory.Entropy.KSEntropySystem
 import ErgodicTheory.Entropy.KSEntropyProps
 import ErgodicTheory.Entropy.KSEntropyJoin
 import ErgodicTheory.Entropy.KSEntropyMono
-import ErgodicTheory.Entropy.MargulisRuelleAbstract
 import ErgodicTheory.Entropy.MargulisRuelleSharpened
 import ErgodicTheory.MeasureTheory.CoveringFromVolume
 import ErgodicTheory.MeasureTheory.AnalyticUniversallyMeasurable
-import ErgodicTheory.Entropy.Ruelle.Count
+import ErgodicTheory.Entropy.Ruelle.TransitionCount
+import ErgodicTheory.Entropy.Ruelle.GridPartition
+import ErgodicTheory.Entropy.Ruelle.LocalCount
 import ErgodicTheory.Entropy.Ruelle.SharpCovering
 import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
 import ErgodicTheory.Singular.SingularFiltrationMeasurable
@@ -1582,12 +1583,6 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.ae_suspensionMeasure_hasFlowExponent
 
--- Issue #4 (Margulis–Ruelle inequality): h(T) ≤ ∑ λᵢ⁺ reduced to the geometric atom-counting bound.
-
-/-- info: 'ErgodicTheory.margulisRuelle_le_sumPosExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.margulisRuelle_le_sumPosExp
-
 -- Issue #5 (quotient-image measurability): discharge the `hmeas` quotient-image hypothesis.
 
 /-- info: 'ErgodicTheory.suspensionActEquiv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -1791,12 +1786,28 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms MeasureTheory.AnalyticSet.nullMeasurableSet
 
--- Issue #4 (migrated headline): the sharp Margulis–Ruelle inequality h(T) ≤ ∑ λᵢ⁺ for a smooth
--- ergodic self-map of Euclidean space (modulo the honest non-compactness atom-count input).
+-- Margulis–Ruelle inequality h(T) ≤ ∑ λᵢ⁺ for a C¹ map of Euclidean space and an ergodic measure
+-- with compact support, together with the proved counting steps.
 
 /-- info: 'ErgodicTheory.margulisRuelle_sharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.margulisRuelle_sharp
+
+/-- info: 'ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle
+
+/-- info: 'ErgodicTheory.Entropy.ksEntropyPartition_le_transitionCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.Entropy.ksEntropyPartition_le_transitionCount
+
+/-- info: 'ErgodicTheory.ksEntropy_le_of_gridPartition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.ksEntropy_le_of_gridPartition
+
+/-- info: 'ErgodicTheory.transitionCount_gridPartition_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.transitionCount_gridPartition_le
 
 -- Issue #4 upstream candidate: Mañé's Lemma 12.5, the covering number bounded by Haar volume of
 -- the closed thickening on Euclidean space.
@@ -1812,11 +1823,11 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.coveringCount_image_ball_le_volProd
 
--- Issue #4: the orbit growth rate (1/n) log (volProd …) → ∑ λᵢ⁺, a.e., driving the count.
+-- The orbit growth rate (1/n) log ∏ max(1, σᵢ) → ∑ λᵢ⁺, a.e.
 
-/-- info: 'ErgodicTheory.tendsto_log_volProd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ErgodicTheory.tendsto_log_matVolProd_cocycle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ErgodicTheory.tendsto_log_volProd
+#print axioms ErgodicTheory.tendsto_log_matVolProd_cocycle
 
 -- MET enhancements campaign: #1-#6 closures
 

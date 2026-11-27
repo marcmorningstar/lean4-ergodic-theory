@@ -3,33 +3,25 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.MargulisRuelleAbstract
+import Mathlib.Analysis.InnerProductSpace.SingularValues
 import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 
 /-!
-# Sharpening the Margulis–Ruelle reduction: the positive-part singular-value product
+# The positive-part singular-value product
 
-This module establishes the **positive-part singular-value product identity** underlying the
-right-hand side of the abstract Margulis–Ruelle reduction of
-`ErgodicTheory.Entropy.MargulisRuelleAbstract`. It does **not** discharge the genuinely geometric
-atom-counting hypothesis `hgeo` — that needs Lyapunov / Pesin charts and a dynamical covering-count
-argument absent from Mathlib (see the module-level `## The minimal absent geometric atom` below). It
-lands the reachable algebraic atom *around* that wall.
-
-## The positive-part singular-value product (part A)
-
-The right-hand side of the Ruelle inequality is built from the *positive parts* of the Lyapunov
-exponents, `Σ λᵢ⁺`. Finitely, before passing to the ergodic limit, the per-step object the
-geometric covering bound produces is the **positive-part singular-value product**
-`∏ᵢ max(1, σᵢ)` — the local volume-expansion factor of the differential, counting only the
-expanding directions. Its logarithm is exactly `∑ᵢ log⁺ σᵢ = ∑ᵢ max(0, log σᵢ)`, the finite-`n`
-incarnation of `Σ λᵢ⁺`. This file proves that identity as a standalone det-free
-linear-algebra / analysis fact, in both the abstract-`LinearMap` form and the concrete `Matrix`
-form the cocycle layer uses (`Matrix.toEuclideanLin`):
+The right-hand side `∑ λᵢ⁺` of the Margulis–Ruelle inequality is, at finite time `n`, the
+logarithm of the **positive-part singular-value product** `∏ᵢ max(1, σᵢ)` of the cocycle iterate:
+the local volume-expansion factor counting only the expanding directions. This file proves the
+identity
 
 ```
-∑ i, Real.posLog (σ i) = Real.log (∏ i, max 1 (σ i)).
+∑ i, Real.posLog (σ i) = Real.log (∏ i, max 1 (σ i))
 ```
+
+for the singular values of a linear map, in the abstract `LinearMap` form and in the
+`Matrix.toEuclideanLin` form used by the cocycle layer. It is consumed by the orbit growth rate
+`ErgodicTheory.tendsto_log_matVolProd_cocycle` in the proof of the Margulis–Ruelle inequality
+(`ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp`).
 
 The key Mathlib input is `Real.posLog_eq_log_max_one : 0 ≤ x → log⁺ x = log (max 1 x)`, valid
 because singular values are nonnegative (`LinearMap.singularValues_nonneg`), combined with
@@ -40,39 +32,20 @@ because singular values are nonnegative (`LinearMap.singularValues_nonneg`), com
 * `ErgodicTheory.Entropy.sum_posLog_singularValues_eq_log_prod_max_one` — the abstract positive-part
   singular-value product identity for `LinearMap.singularValues`.
 * `ErgodicTheory.Entropy.sum_posLog_singularValues_toEuclideanLin_eq` — its `Matrix.toEuclideanLin`
-  specialization (the form the derivative cocycle uses).
-
-## The minimal absent geometric atom
-
-The **linear one-step covering count** is now formalized in-tree: for a continuous linear self-map
-`L` of `EuclideanSpace ℝ (Fin d)` and `ε > 0`, the image `L '' B(x, ε)` of an `ε`-ball is covered by
-at most `6^d · ∏ᵢ max(1, σᵢ(L))` balls of radius `ε`
-(`ErgodicTheory.coveringCount_image_ball_le_volProd`, in
-`ErgodicTheory.Entropy.Ruelle.SharpCovering`) — the positive-part singular-value product whose log
-is the object of part (A). Applied to the differential `L = D_x T` of a `C¹` map this controls one
-dynamical step.
-
-The piece that remains open is the **smooth-dynamics assembly** around that linear count: iterating
-the per-step bound along an orbit through Lyapunov / Pesin charts to upgrade it to
-`exp(n · (Σ λᵢ⁺ + ε))` for the refinement `⋁_{k<n} T⁻ᵏ α` of a fine partition `α`, then feeding that
-atom-count into `entropy_le_log_card` (`ErgodicTheory.Entropy.Partition`) and the Fekete limit
-(`ErgodicTheory.Entropy.ksEntropyPartition`) to reproduce `hgeo`. That orbit-iteration step requires
-smooth-ergodic-theory infrastructure (Lyapunov charts, the Mañé/Katok orbit-averaging argument)
-that Mathlib does not have; it is out of scope here.
+  specialization.
 
 ## References
 
-* Maryam Contractor, *The Pesin Entropy Formula*, UChicago REU 2023, §7.
 * D. Ruelle, *An inequality for the entropy of differentiable maps*, Bol. Soc. Bras. Mat. **9**
   (1978) 83–87.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
 
-open MeasureTheory Module
+open Module
 
 namespace ErgodicTheory.Entropy
 
-/-! ## The positive-part singular-value product (part A) -/
+/-! ## The positive-part singular-value product -/
 
 section PosPart
 

@@ -375,56 +375,78 @@ Chapters~\ref{chap:cocycle}--\ref{chap:corollaries}: for a smooth ergodic self-m
 its Lyapunov exponents \(\lambda_1\ge\dots\ge\lambda_d\) (\Cref{exponents}) control the
 Kolmogorov--Sinai entropy from above.
 
-\begin{theorem}[Margulis--Ruelle inequality, abstract reduction]\label{margulisRuelle_le_sumPosExp}
-  \lean{ErgodicTheory.margulisRuelle_le_sumPosExp}\leanok
-  \uses{ksEntropy, ksEntropyPartition, exponents, sumPosExp_eq_gammaK_card_pos, IntegrableLogNorm}
-  Let \(T\) be an ergodic self-map of \(\R^d\) with everywhere-nonsingular derivative cocycle and
-  one-sided log-integrable derivative data (\Cref{IntegrableLogNorm} for \(DT\) and \(DT^{-1}\)),
-  and suppose the \emph{geometric atom-counting bound} holds: every finite partition \(\alpha\)
-  satisfies \(h(T,\alpha)\le\sum_{\lambda_i>0}\lambda_i\), the sum of the strictly positive
-  Lyapunov exponents of the derivative cocycle (a deterministic constant, the spectrum being
-  a.e.\ constant by ergodicity). Then the system entropy obeys
+\begin{lemma}[Transition-count bound]\label{ksEntropyPartition_le_transitionCount}
+  \lean{ErgodicTheory.Entropy.ksEntropyPartition_le_transitionCount}\leanok
+  \uses{ksEntropyPartition, tendsto_ksEntropySeq}
+  Let \(T\) preserve the probability measure \(\mu\) and let \(P=\{P_i\}\) be a finite measurable
+  partition. Write \(N_i=\#\{j : \mu(P_i\cap T^{-1}P_j)\neq 0\}\). Then
   \[
-    h(T) \;\le\; \sum_{\lambda_i>0}\lambda_i.
+    h(T,P)\;\le\;\sum_i \mu(P_i)\,\log\max(1,N_i).
   \]
-\end{theorem}
+\end{lemma}
 \begin{proof}\leanok
-  \uses{ksEntropy, sumPosExp_eq_gammaK_card_pos}
-  The pure lattice step: unfold the defining double supremum of \(h(T)\) over arities \(n\) and
-  \(\Fin n\)-indexed partitions, and apply \(\texttt{iSup\_le}\) twice in \(\overline\R\) to the
-  uniform per-partition hypothesis. The content of this node is the exact interface: everything
-  around the genuinely geometric per-partition estimate is proved.
+  By the chain rule \(H(\alpha\vee\beta)=H(\alpha)+\sum_a\mu(A_a)H(\beta\mid A_a)\) and Jensen's
+  inequality, \(H(\beta\mid A_a)\le\log\#\{b:\mu(A_a\cap B_b)\neq0\}\). An atom of
+  \(\bigvee_{k<m}T^{-k}P\) lies in \(T^{-(m-1)}P_i\) for its last symbol \(i\), so it meets at
+  most \(N_i\) cells of \(T^{-m}P\) in positive measure. Grouping atoms by their last symbol and
+  using invariance of \(\mu\), \(H(\bigvee_{k\le m}T^{-k}P)\le H(\bigvee_{k<m}T^{-k}P)+\sum_i
+  \mu(P_i)\log\max(1,N_i)\); induct and pass to the Fekete limit.
 \end{proof}
 
-\begin{theorem}[Sharp Margulis--Ruelle inequality]\label{margulisRuelle_sharp}
-  \lean{ErgodicTheory.margulisRuelle_sharp}\leanok
-  \uses{margulisRuelle_le_sumPosExp, ksEntropy, exponents, tendsto_ksEntropySeq, oseledets_filtration}
-  Same setting (ergodic \(T\) on \(\R^d\), nonsingular log-integrable derivative cocycle). Assume
-  only the honest non-compactness input --- the Ma\~n\'e/Katok geometric atom count: for every
-  finite partition \(P\) there are \(\varepsilon>0\) and \(C\ge 0\) such that, \(\mu\)-a.e.,
-  the number of atoms of the \(n\)-fold refinement meeting an orbit eventually satisfies
+\begin{lemma}[Fine grid partitions compute the entropy]\label{ksEntropy_le_of_gridPartition}
+  \lean{ErgodicTheory.ksEntropy_le_of_gridPartition}\leanok
+  \uses{ksEntropy, ksEntropyPartition}
+  Let \(\mathcal G_k\) be the partition of \(\R^d\) into the dyadic cubes of side \(2^{-k}\)
+  inside \([-2^k,2^k)^d\) together with the complement of that box. If \(S\) preserves the
+  probability measure \(\mu\) and \(h(S,\mathcal G_k)\le c\) for all large \(k\), then
+  \(h(S)\le c\).
+\end{lemma}
+\begin{proof}\leanok
+  The partitions \(\mathcal G_k\) increase and generate the Borel \(\sigma\)-algebra. For any
+  finite partition \(Q\), \(h(S,Q)\le h(S,\mathcal G_k)+H(Q\mid\sigma(\mathcal G_k))\), and
+  \(H(Q\mid\sigma(\mathcal G_k))\to H(Q\mid\mathcal B)=0\) by L\'evy's upward theorem.
+\end{proof}
+
+\begin{lemma}[Local counting estimate]\label{transitionCount_gridPartition_le}
+  \lean{ErgodicTheory.transitionCount_gridPartition_le}\leanok
+  \uses{ksEntropy_le_of_gridPartition, ksEntropyPartition_le_transitionCount}
+  Let \(S\) be a \(C^1\) self-map of \(\R^d\), \(K\) compact and \(\mu(K^c)=0\). For all large
+  \(k\), every cell \(Q\) of \(\mathcal G_k\) and every \(x_0\in Q\cap K\), the transition count of
+  \(Q\) is at most \((1+(12d)^d)\prod_i\max(1,\sigma_i(D_{x_0}S))\).
+\end{lemma}
+\begin{proof}\leanok
+  By uniform continuity of \(DS\) on a neighbourhood of \(K\),
+  \(\|S y-Sx-D_xS(y-x)\|\le\|y-x\|\) for \(x\in K\), \(\|y-x\|\le\delta\). Hence for
+  \(2^{-k}d\le\delta\), \(S(Q\cap K)\) lies within \(\rho=d2^{-k}\) of
+  \(S x_0+D_{x_0}S(\overline B(0,\rho))\). Every cube meeting this set lies in the
+  \(2\rho\)-thickening of the ellipsoid, whose volume is at most
+  \((6\rho)^d\prod_i\max(1,\sigma_i)\,\mathrm{vol}(B(0,1))\) by the singular value
+  decomposition; the cubes are disjoint and contain balls of radius \(2^{-k}/2\), which bounds
+  their number. The cell outside the box adds one.
+\end{proof}
+
+\begin{theorem}[Margulis--Ruelle inequality]\label{margulisRuelle_sharp}
+  \lean{ErgodicTheory.margulisRuelle_sharp, ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle}\leanok
+  \uses{ksEntropy, exponents, oseledets_filtration, ksEntropy_le_of_gridPartition,
+    ksEntropyPartition_le_transitionCount, transitionCount_gridPartition_le}
+  Let \(T\) be a \(C^1\) self-map of \(\R^d\) with everywhere nonsingular derivative, and let
+  \(\mu\) be an ergodic \(T\)-invariant probability measure with \(\mu(K^c)=0\) for a compact set
+  \(K\), such that \(\log^+\|DT\|\) and \(\log^+\|DT^{-1}\|\) are \(\mu\)-integrable. Then
   \[
-    \#\{\text{atoms}\} \;\le\; C\cdot
-      \mathcal N_\varepsilon\bigl(D_x(T^{n})\,\overline B(0,\varepsilon)\bigr),
+    h_\mu(T) \;\le\; \sum_{\lambda_i>0}\lambda_i .
   \]
-  the \(\varepsilon\)-covering number of the image ellipsoid. Then
-  \[
-    h(T) \;\le\; \sum_{\lambda_i>0}\lambda_i.
-  \]
-  Some such distortion hypothesis is unavoidable on the noncompact phase space: the bare
-  inequality is false in general (Riquelme 2017).
+  More generally the exponents may be those of any measurable invertible cocycle that agrees
+  with \(DT\) \(\mu\)-almost everywhere. Some compactness hypothesis is needed on \(\R^d\): the
+  inequality fails in general for non-compactly supported measures (Riquelme 2017).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{margulisRuelle_le_sumPosExp, tendsto_ksEntropySeq, oseledets_filtration, exponents}
-  The one-step \emph{sharp anisotropic covering count}
-  \(\mathcal N_\varepsilon\bigl(L\,\overline B(0,\varepsilon)\bigr)\le 6^d\prod_i\max(1,\sigma_i(L))\)
-  is proved in-tree by a constructive SVD ellipsoid domination, and is composed with the assumed
-  atom count to bound the atom growth by the positive singular-value product
-  \(\prod_i\max(1,\sigma_i(D_xT^{n}))\). Along a.e.\ orbit, \(\frac1n\log\) of that product tends
-  to \(\sum\lambda_i^{+}\) by the multiplicative ergodic theorem
-  (\Cref{oseledets_filtration}); the \(\log\)-cardinality bound passes through the Fekete limit
-  to give \(h(T,P)\le\sum_{\lambda_i>0}\lambda_i\) per partition, and
-  \Cref{margulisRuelle_le_sumPosExp} folds the supremum.
+  \uses{ksEntropy_le_of_gridPartition, ksEntropyPartition_le_transitionCount,
+    transitionCount_gridPartition_le, oseledets_filtration}
+  Since \(h(T)=h(T^n)/n\), it suffices to bound \(h(T^n)\). For fine grids, the three lemmas
+  give \(h(T^n)\le\log(1+(12d)^d)+\int\log\prod_i\max(1,\sigma_i(D_xT^n))\,d\mu\). Along
+  \(\mu\)-a.e.\ orbit, \(\frac1n\log\prod_i\max(1,\sigma_i(D_xT^n))\to\sum\lambda_i^+\)
+  (\Cref{oseledets_filtration}), and the integrand is bounded by \(n\,d\log\max(1,\sup_K\|DT\|)\);
+  dominated convergence finishes the proof.
 \end{proof}
 
 \begin{theorem}[Rokhlin's volume-distortion formula]\label{ksEntropyPartition_eq_integral_log_abs_det}

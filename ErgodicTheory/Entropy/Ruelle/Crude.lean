@@ -21,8 +21,8 @@ It validates the whole covering pipeline (`ErgodicTheory.MeasureTheory.CoveringF
 `ErgodicTheory.Entropy.Ruelle.AtomCount`) by assembling the *scalar arithmetic backbone* of the
 Margulis–Ruelle counting argument into a sorry-free bound, leaving the single genuinely-geometric
 input — that the partition refines under `T^[n]` into at most `C · exp(n · d · R)` non-empty atoms
-— as an explicit, honest, finite-`n` hypothesis (`hgrow`), exactly as
-`ErgodicTheory.margulisRuelle_le_sumPosExp` isolates its own geometric input `hgeo`.
+— as an explicit finite-`n` hypothesis (`hgrow`). The sharp, unconditional inequality
+`h(T) ≤ ∑ λᵢ⁺` (with the counting step proved) is `ErgodicTheory.margulisRuelle_sharp`.
 
 ## The two layers
 

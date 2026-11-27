@@ -161,7 +161,6 @@ import ErgodicTheory.Entropy.KSEntropyProps
 import ErgodicTheory.Entropy.KSEntropyJoin
 import ErgodicTheory.Entropy.KSEntropyMono
 import ErgodicTheory.Entropy.KSEntropyPow
-import ErgodicTheory.Entropy.MargulisRuelleAbstract
 import ErgodicTheory.Entropy.MargulisRuelleSharpened
 -- Conditional / relative entropy + Abramov–Rokhlin (issue #13)
 import ErgodicTheory.Entropy.CondPartition
@@ -209,7 +208,9 @@ import ErgodicTheory.MeasureTheory.SectionExistenceAnalytic
 import ErgodicTheory.Entropy.Ruelle.AtomCount
 import ErgodicTheory.Entropy.Ruelle.VolumeDistortion
 import ErgodicTheory.Entropy.Ruelle.Crude
-import ErgodicTheory.Entropy.Ruelle.Count
+import ErgodicTheory.Entropy.Ruelle.TransitionCount
+import ErgodicTheory.Entropy.Ruelle.GridPartition
+import ErgodicTheory.Entropy.Ruelle.LocalCount
 import ErgodicTheory.Entropy.Ruelle.SharpCovering
 import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
 import ErgodicTheory.Entropy.Ruelle.PosAtomCount
