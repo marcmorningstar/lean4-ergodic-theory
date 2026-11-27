@@ -102,7 +102,7 @@ instance instIsProbabilityMeasureBernZ (ν : Measure α₀) [IsProbabilityMeasur
 
 /-- The coordinate-shift embedding `n ↦ n + 1` of `ℤ` into itself. Used to re-index a measurable box
 under the shift preimage. -/
-def shiftEmbZ : ℤ ↪ ℤ := ⟨fun n => n + 1, fun a b h => by simpa using h⟩
+def shiftEmbZ : ℤ ↪ ℤ := ⟨fun n => n + 1, add_left_injective 1⟩
 
 omit [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
 /-- **Box preimage.** The `biShiftMap`-preimage of a measurable box `Set.pi ↑s t` is the box over

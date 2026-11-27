@@ -67,7 +67,7 @@ theorem biShiftMap_iterate_apply (k : ℕ) (x : BiShift α₀) (n : ℤ) :
 
 /-- The order-embedding `ℕ ↪ ℤ` of nonnegative integers, used to package the coordinate support
 `{0, 1, …, n-1} ⊆ ℤ` of a depth-`n` forward join cell as `(Finset.range n).map intOfNatEmb`. -/
-def intOfNatEmb : ℕ ↪ ℤ := ⟨fun k => (k : ℤ), fun _ _ h => Int.natCast_inj.mp h⟩
+def intOfNatEmb : ℕ ↪ ℤ := ⟨fun k => (k : ℤ), Nat.cast_injective⟩
 
 @[simp]
 theorem intOfNatEmb_apply (k : ℕ) : intOfNatEmb k = (k : ℤ) := rfl

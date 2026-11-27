@@ -208,7 +208,7 @@ theorem biShiftMap_iterate_apply' (k : ℕ) (x : BiShift α₀) (i : ℤ) :
 /-- The block-translation embedding `i ↦ i + k` of `ℤ` into itself, used to re-index a finite block
 under the iterate `biShiftMap^[k]`. -/
 def blockShiftEmb (k : ℕ) : ℤ ↪ ℤ :=
-  ⟨fun i => i + (k : ℤ), fun a b h => by simpa using h⟩
+  ⟨fun i => i + (k : ℤ), add_left_injective (k : ℤ)⟩
 
 @[simp]
 theorem blockShiftEmb_apply (k : ℕ) (i : ℤ) : blockShiftEmb k i = i + (k : ℤ) := rfl

@@ -124,9 +124,9 @@ genuine directed system carrying the shift as an endomorphism. -/
 theorem shiftAdjoinQubit_appendQubit {n : ℕ} (M : Matrix (Qbits n) (Qbits n) ℂ) :
     shiftAdjoinQubit (appendQubit M) = appendQubit (shiftAdjoinQubit M) := by
   ext ⟨a, w⟩ ⟨a', w'⟩
-  simp only [shiftAdjoinQubit, appendQubit, Matrix.submatrix_apply, snocQbit_succ_apply,
-    Matrix.kroneckerMap_apply]
-  ring
+  simp only [shiftAdjoinQubit, appendQubit, Matrix.submatrix_apply, Matrix.kroneckerMap_apply]
+  -- the right side reduces definitionally (via `snocQbit_succ_apply`) to the reassociated product
+  exact (mul_assoc _ _ _).symm
 
 /-! ## Compatibility of the tracial state with the inclusions -/
 
