@@ -136,7 +136,7 @@ theorem isSetRing_blockAlg : IsSetRing (blockAlg (α₀ := α₀)) where
     have h1 := piBlock_mono (α₀ := α₀) (Finset.subset_union_left (s₁ := J) (s₂ := K)) _ hsJ
     have h2 := piBlock_mono (α₀ := α₀) (Finset.subset_union_right (s₁ := J) (s₂ := K)) _ htK
     exact h1.union h2
-  diff_mem := by
+  sdiff_mem := by
     intro s t hs ht
     obtain ⟨J, hsJ⟩ := hs
     obtain ⟨K, htK⟩ := ht

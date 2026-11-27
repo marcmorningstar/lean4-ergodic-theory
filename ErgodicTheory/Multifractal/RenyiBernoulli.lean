@@ -105,7 +105,7 @@ private lemma guard_prod_eq_prod_guard {m : ℕ} (x : Fin m → ℝ) (hx : ∀ k
       = ∏ k, (if 0 < x k then (x k) ^ q else 0) := by
   classical
   by_cases h : 0 < ∏ k, x k
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     have hall : ∀ k, 0 < x k := by
       intro k
       by_contra hk
@@ -114,13 +114,13 @@ private lemma guard_prod_eq_prod_guard {m : ℕ} (x : Fin m → ℝ) (hx : ∀ k
       rw [hz] at h; exact lt_irrefl 0 h
     rw [← Real.finsetProd_rpow Finset.univ x (fun k _ => hx k) q]
     refine Finset.prod_congr rfl (fun k _ => ?_)
-    rw [if_pos (hall k)]
-  · rw [if_neg h]
+    rw [ite_eq_left (hall k)]
+  · rw [ite_eq_right h]
     have hzero : (∏ k, x k) = 0 :=
       le_antisymm (not_lt.1 h) (Finset.prod_nonneg (fun k _ => hx k))
     obtain ⟨k₀, _, hk₀⟩ := Finset.prod_eq_zero_iff.1 hzero
     refine (Finset.prod_eq_zero (Finset.mem_univ k₀) ?_).symm
-    rw [hk₀, if_neg (lt_irrefl (0 : ℝ))]
+    rw [hk₀, ite_eq_right (lt_irrefl (0 : ℝ))]
 
 /-- The length-`m` partition function of the coordinatewise product family `w ↦ ∏ k, p (w k)`
 factors as the `m`-th power of the single-symbol partition function `Z_q(p)`. The guarded power is
@@ -156,11 +156,11 @@ theorem bern_cylinder (n : ℕ) (w : Fin n → A) :
   case mble =>
     intro i _
     by_cases hi : i < n
-    · rw [dif_pos hi]; exact measurableSet_singleton _
-    · rw [dif_neg hi]; exact MeasurableSet.univ
+    · rw [dite_eq_left hi]; exact measurableSet_singleton _
+    · rw [dite_eq_right hi]; exact MeasurableSet.univ
   rw [Finset.prod_range fun i => ν (if hi : i < n then {w ⟨i, hi⟩} else Set.univ)]
   refine Finset.prod_congr rfl (fun k _ => ?_)
-  rw [dif_pos k.2]
+  rw [dite_eq_left k.2]
 
 /-- **Cylinder masses are products.** The length-`n` cylinder mass of a word `w` under the Bernoulli
 measure `bern ν` is `∏ k, (ν {w k}).toReal`. -/
@@ -242,7 +242,7 @@ pushforward of a product measure; it is checked on measurable boxes
 evaluate by `Measure.infinitePi_pi` to the same finite product of mapped marginals. -/
 theorem map_blockCode_bern (φ : A → B) :
     Measure.map (blockCode φ) (bern ν) = bern (Measure.map φ ν) := by
-  haveI : IsProbabilityMeasure (Measure.map φ ν) :=
+  have : IsProbabilityMeasure (Measure.map φ ν) :=
     inferInstance
   change Measure.map (blockCode φ) (bern ν)
       = Measure.infinitePi (fun _ : ℕ => Measure.map φ ν)
@@ -269,7 +269,7 @@ theorem renyiRateSup_map_blockCode_bern_lt (φ : A → B) {q : ℝ} (hq0 : 0 < q
     (hq1 : q ≠ 1) {i j : A} (hij : i ≠ j) (hfi : 0 < (ν {i}).toReal)
     (hfj : 0 < (ν {j}).toReal) (hf : φ i = φ j) :
     renyiRateSup (Measure.map (blockCode φ) (bern ν)) q < renyiRateSup (bern ν) q := by
-  haveI : IsProbabilityMeasure (Measure.map φ ν) :=
+  have : IsProbabilityMeasure (Measure.map φ ν) :=
     inferInstance
   rw [map_blockCode_bern, renyiRateSup_bern, renyiRateSup_bern]
   have hfun : (fun b => ((Measure.map φ ν) {b}).toReal)
@@ -283,7 +283,7 @@ theorem renyiRateInf_map_blockCode_bern_lt (φ : A → B) {q : ℝ} (hq0 : 0 < q
     (hq1 : q ≠ 1) {i j : A} (hij : i ≠ j) (hfi : 0 < (ν {i}).toReal)
     (hfj : 0 < (ν {j}).toReal) (hf : φ i = φ j) :
     renyiRateInf (Measure.map (blockCode φ) (bern ν)) q < renyiRateInf (bern ν) q := by
-  haveI : IsProbabilityMeasure (Measure.map φ ν) :=
+  have : IsProbabilityMeasure (Measure.map φ ν) :=
     inferInstance
   rw [map_blockCode_bern, renyiRateInf_bern, renyiRateInf_bern]
   have hfun : (fun b => ((Measure.map φ ν) {b}).toReal)
@@ -293,21 +293,27 @@ theorem renyiRateInf_map_blockCode_bern_lt (φ : A → B) {q : ℝ} (hq0 : 0 < q
 
 /-! ### A concrete non-vacuous witness -/
 
+/-- The uniform law on `Fin 3` is a probability measure. -/
+local instance isProbabilityMeasure_uniformOfFinset_fin3 :
+    IsProbabilityMeasure (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3))) :=
+  ⟨by classical simp [Measure.uniformOfFinset_apply, ENNReal.div_self]⟩
+
 /-- **Concrete strict drop.** With the uniform law on `A = Fin 3`, the order-`2` upper Rényi entropy
 rate strictly drops under the one-block code `Fin 3 → Fin 2` that glues the two atoms `1, 2` (of
 positive mass `1/3`). This certifies the tier-3 strict witness with explicit finite spaces (so it is
 non-vacuous at compile time). -/
 theorem renyiRate_strict_drop_uniformFin3 :
     renyiRateSup (Measure.map (blockCode (fun _ : Fin 3 => (0 : Fin 2)))
-        (bern (PMF.uniformOfFintype (Fin 3)).toMeasure)) 2
-      < renyiRateSup (bern (PMF.uniformOfFintype (Fin 3)).toMeasure) 2 := by
-  have hmass : ∀ a : Fin 3, 0 < ((PMF.uniformOfFintype (Fin 3)).toMeasure {a}).toReal := by
+        (bern (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3))))) 2
+      < renyiRateSup (bern (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3)))) 2 := by
+  have hmass : ∀ a : Fin 3,
+      0 < (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3)) {a}).toReal := by
     intro a
-    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton a),
-      PMF.uniformOfFintype_apply, Fintype.card_fin]
+    rw [Measure.uniformOfFinset_apply_singleton_of_mem (Finset.mem_univ a), Finset.card_univ,
+      Fintype.card_fin]
     exact ENNReal.toReal_pos (ENNReal.inv_ne_zero.2 (by simp)) (ENNReal.inv_ne_top.2 (by simp))
   exact renyiRateSup_map_blockCode_bern_lt
-    (PMF.uniformOfFintype (Fin 3)).toMeasure (fun _ : Fin 3 => (0 : Fin 2))
+    (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3))) (fun _ : Fin 3 => (0 : Fin 2))
     (q := 2) (i := 1) (j := 2) (by norm_num) (by norm_num) (by decide)
     (hmass 1) (hmass 2) rfl
 

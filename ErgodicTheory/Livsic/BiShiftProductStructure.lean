@@ -105,14 +105,14 @@ theorem map_joinPF_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν] :
     · intro h
       refine ⟨fun j hj => ?_, fun j hj => ?_⟩
       · have := h j.val hj
-        rwa [dif_pos j.prop] at this
+        rwa [dite_eq_left j.prop] at this
       · have := h j.val hj
-        rwa [dif_neg j.prop] at this
+        rwa [dite_eq_right j.prop] at this
     · rintro ⟨h1, h2⟩ j hj
       by_cases hneg : j < 0
-      · rw [dif_pos hneg]
+      · rw [dite_eq_left hneg]
         exact h1 ⟨j, hneg⟩ hj
-      · rw [dif_neg hneg]
+      · rw [dite_eq_right hneg]
         exact h2 ⟨j, hneg⟩ hj
   have hmeas : Measurable (joinPF (α₀ := α₀)) := (prodSplit (α₀ := α₀)).symm.measurable
   rw [Measure.map_apply hmeas hbox, hpre, Measure.prod_prod, bernPast, bernFuture,
@@ -184,7 +184,7 @@ omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- The two marginals of a stable pair share their non-negative (future) coordinates. -/
 theorem stableFst_stableSnd_eq_on_nonneg (w : StablePairs α₀) (j : ℤ) (hj : 0 ≤ j) :
     stableFst w j = stableSnd w j := by
-  simp only [stableFst, stableSnd, joinPF_apply, dif_neg (not_lt.mpr hj)]
+  simp only [stableFst, stableSnd, joinPF_apply, dite_eq_right (not_lt.mpr hj)]
 
 /-! ### Reverse Fatou for sets (complement form) -/
 
@@ -198,7 +198,7 @@ theorem measure_not_frequently_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measur
   have hset : {w | ¬ ∀ N₀ : ℕ, ∃ N, N₀ ≤ N ∧ w ∈ A N}
       = ⋃ N₀ : ℕ, ⋂ N, ⋂ (_ : N₀ ≤ N), (A N)ᶜ := by
     ext w
-    simp only [Set.mem_setOf_eq, not_forall, not_exists, Set.mem_iUnion, Set.mem_iInter,
+    simp only [Set.mem_ofPred_eq, not_forall, not_exists, Set.mem_iUnion, Set.mem_iInter,
       Set.mem_compl_iff, not_and]
   rw [hset]
   have hmono : Monotone (fun N₀ : ℕ => ⋂ N, ⋂ (_ : N₀ ≤ N), (A N)ᶜ) := by
