@@ -128,6 +128,7 @@ import ErgodicTheory.Examples.Rokhlin.AbstractEqui
 import ErgodicTheory.Examples.Rokhlin.DoublingCrux
 import ErgodicTheory.Examples.Rokhlin.DoublingEquality
 import ErgodicTheory.Examples.Rokhlin.DoublingPesin
+import ErgodicTheory.Examples.ChebyshevPesin
 import ErgodicTheory.Entropy.CondChainRule
 import ErgodicTheory.Entropy.CondPullback
 import ErgodicTheory.Entropy.CondJointPullback
@@ -2610,6 +2611,33 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Examples.Rokhlin.pesin_formula_doublingMap
+
+-- The Chebyshev map with the arcsine law: an instance of the abstract Pesin formula.
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.map_cos_volume' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.map_cos_volume
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.ergodic_cheb' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.ergodic_cheb
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.sumPosExp_cheb' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.sumPosExp_cheb
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.ksEntropy_cheb' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.ksEntropy_cheb
 
 /-- info: 'ErgodicTheory.Multifractal.dimH_eq_ksEntropyPartition_div_log_two' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

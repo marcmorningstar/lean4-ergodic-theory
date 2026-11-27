@@ -268,6 +268,7 @@ import ErgodicTheory.Examples.Rokhlin.AbstractEqui
 import ErgodicTheory.Examples.Rokhlin.DoublingCrux
 import ErgodicTheory.Examples.Rokhlin.DoublingEquality
 import ErgodicTheory.Examples.Rokhlin.DoublingPesin
+import ErgodicTheory.Examples.ChebyshevPesin
 import ErgodicTheory.Krieger.ZIterate
 import ErgodicTheory.Krieger.SmallSet
 import ErgodicTheory.Krieger.FirstReturn
