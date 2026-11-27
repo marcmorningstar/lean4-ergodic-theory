@@ -238,9 +238,14 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
     simp only [Subtype.mk.injEq] at h
     exact Subtype.coe_injective (Subtype.coe_injective h)
   have hBsum_le : ∑' x : ↥(Aᶜ), bracket ((x : {b : Fin 2 → ℤ // b ≠ 0}) : Fin 2 → ℤ) ^ (-s)
-      ≤ ∑' m : ↥{n : Fin 2 → ℤ | R ≤ bracket n}, bracket (m : Fin 2 → ℤ) ^ (-s) :=
-    tsum_comp_le_tsum_of_inj ((summable_bracket_rpow hs).subtype (· ∈ {n | R ≤ bracket n}))
-      (fun m => Real.rpow_nonneg (bracket_nonneg _) _) hinjB
+      ≤ ∑' m : ↥{n : Fin 2 → ℤ | R ≤ bracket n}, bracket (m : Fin 2 → ℤ) ^ (-s) := by
+    -- elaborate the comparison first and only then match it against the goal: unifying
+    -- `tsum (f ∘ i)` with the expected type up front makes `whnf` explode
+    have hsum : Summable
+        (fun m : ↥{n : Fin 2 → ℤ | R ≤ bracket n} => bracket (m : Fin 2 → ℤ) ^ (-s)) :=
+      (summable_bracket_rpow hs).subtype _
+    have h := tsum_comp_le_tsum_of_inj hsum (fun m => Real.rpow_nonneg (bracket_nonneg _) _) hinjB
+    exact h
   have hBtail : ∑' x : ↥(Aᶜ), bracket ((x : {b : Fin 2 → ℤ // b ≠ 0}) : Fin 2 → ℤ) ^ (-s)
       ≤ (∑' n, bracket n ^ (-((s + 2) / 2))) * R ^ (-((s - 2) / 2)) :=
     hBsum_le.trans (tsum_bracket_rpow_tail_le hs hR1 hSmem)

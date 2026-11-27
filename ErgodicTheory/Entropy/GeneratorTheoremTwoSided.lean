@@ -378,7 +378,7 @@ indicator is its own conditional expectation, so the kernel cell masses are `0`/
 lemma condEntropy_eq_zero_of_measurable [StandardBorelSpace α] [IsProbabilityMeasure μ]
     (h𝒜 : 𝒜 ≤ mα) (R : MeasurePartition μ ι) (hR : ∀ i, MeasurableSet[𝒜] (R.cells i)) :
     condEntropy μ 𝒜 R.cells = 0 := by
-  haveI : SigmaFinite (μ.trim h𝒜) := inferInstance
+  have : SigmaFinite (μ.trim h𝒜) := inferInstance
   rw [condEntropy_def]
   refine integral_eq_zero_of_ae ?_
   have hcell : ∀ i : ι, (fun ω => (@condExpKernel α mα _ μ _ 𝒜 ω (R.cells i)).toReal)
@@ -497,7 +497,7 @@ lemma ksEntropyPartition_le_of_isGeneratingTwoSided [StandardBorelSpace α] [IsP
     intro N
     set R : MeasurePartition μ (Fin m × (Fin (2 * N + 1) → Fin n)) :=
       joinPartition Q (symWindow e he P N) with hRdef
-    haveI : Nonempty (Fin m × (Fin (2 * N + 1) → Fin n)) := R.index_nonempty
+    have : Nonempty (Fin m × (Fin (2 * N + 1) → Fin n)) := R.index_nonempty
     have hinv : MeasurableSpace.comap (⇑e) (winSat e he P N) ≤ winSat e he P N :=
       comap_winSat_le e he P N
     have hsat : (⨆ k, generatedSigmaAlgebra μ (ksJoin he (symWindow e he P N) k))
@@ -541,7 +541,7 @@ lemma ksEntropyPartition_le_of_isGeneratingTwoSided [StandardBorelSpace α] [IsP
       _ = ksEntropyPartition he P + condEntropy μ (winSat e he P N) Q.cells := by
           rw [ksEntropyPartition_symWindow_eq e he P N]
   -- Pass `N → ∞`: the relative term vanishes by Lévy-upward continuity.
-  haveI : Nonempty (Fin m) := Q.index_nonempty
+  have : Nonempty (Fin m) := Q.index_nonempty
   have hlim : Tendsto (fun N => condEntropy μ (winSat e he P N) Q.cells) atTop (𝓝 0) := by
     have h := condEntropy_tendsto_iSup (winSat e he P) (winSat_mono e he P) hle Q
     rwa [iSup_winSat_eq e he P hgen, condEntropy_full_eq_zero Q] at h

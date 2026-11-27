@@ -287,13 +287,13 @@ theorem ksEntropy_prod_id_eq :
   rw [hexp]
   refine iSup_le fun n => iSup_le fun P => ?_
   rcases isEmpty_or_nonempty (Fin n) with hemp | hne
-  · haveI := hemp
+  · have := hemp
     exfalso
     have huniv : (Set.univ : Set (X × Y)) = ∅ := by rw [← P.cover, Set.iUnion_of_empty]
     have h1 : (μ.prod ν) Set.univ = 0 := by rw [huniv, measure_empty]
     rw [measure_univ] at h1
     exact one_ne_zero h1
-  · haveI := hne
+  · have := hne
     exact ksEntropyPartition_prod_le μ ν hT P
 
 end Main

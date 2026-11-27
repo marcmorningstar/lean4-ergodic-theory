@@ -74,7 +74,7 @@ theorem mem_spanP {p : Fin n → Prop} [DecidablePred p] {v : E} :
   · intro h j hj
     simp only [Finset.mem_coe, Finsupp.mem_support_iff,
       OrthonormalBasis.coe_toBasis_repr_apply, OrthonormalBasis.repr_apply_apply,
-      Set.mem_setOf_eq] at hj ⊢
+      Set.mem_ofPred_eq] at hj ⊢
     by_contra hp
     exact hj (h j hp)
 
@@ -220,7 +220,7 @@ theorem tendsto_eigenvalues₀ {ι : Type*} {l : Filter ι} {M : ι → Matrix (
     have hc : Tendsto (fun k => M k - M₀) l (𝓝 0) := by
       have := hconv.sub (tendsto_const_nhds (x := M₀)); simpa using this
     have := (continuous_norm.tendsto (0 : Matrix (Fin d) (Fin d) ℝ)).comp hc
-    simpa using this
+    simpa [Function.comp_def] using this
   refine squeeze_zero (fun k => dist_nonneg) (fun k => ?_) hbd
   rw [Real.dist_eq]
   exact abs_eigenvalues₀_sub_le (hM k) hM₀ i

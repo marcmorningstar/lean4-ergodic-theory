@@ -134,9 +134,9 @@ theorem lintegral_exp_infoFun_sub_log_card_le_one [Nonempty ι] :
             (Real.exp (infoWeight hT P n g - n * Real.log (Fintype.card ι)))) x := by
     funext x
     rw [Finset.sum_eq_single (itinerary hT P n x)]
-    · rw [Set.indicator_of_mem (by rw [Set.mem_setOf_eq]), infoFun_eq_infoWeight_itinerary]
+    · rw [Set.indicator_of_mem (by rw [Set.mem_ofPred_eq]), infoFun_eq_infoWeight_itinerary]
     · intro g _ hg
-      exact Set.indicator_of_notMem (by rw [Set.mem_setOf_eq]; exact fun h => hg h.symm) _
+      exact Set.indicator_of_notMem (by rw [Set.mem_ofPred_eq]; exact fun h => hg h.symm) _
     · intro h; exact absurd (Finset.mem_univ _) h
   rw [hint_eq, lintegral_finsetSum _
     (fun g _ => (measurable_const).indicator (measurableSet_itinerary_eq hT P n g))]
