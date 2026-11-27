@@ -286,6 +286,7 @@ import ErgodicTheory.Krieger.TypicalNames
 import ErgodicTheory.Krieger.MarkerLayout
 import ErgodicTheory.Krieger.MarkerDecode
 import ErgodicTheory.Krieger.CodingConstruction
+import ErgodicTheory.Krieger.CodingMeasurable
 import ErgodicTheory.Krieger.CountableEntropy
 import ErgodicTheory.Krieger.SMB
 import ErgodicTheory.Krieger.SMBSharp
