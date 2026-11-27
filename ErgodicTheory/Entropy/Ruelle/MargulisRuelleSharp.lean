@@ -48,6 +48,11 @@ This is the classical argument (Ruelle 1978; Mañé, *Ergodic theory and differe
    (`ErgodicTheory.tendsto_log_matVolProd_cocycle`), and it is bounded on orbits in `K`, so by
    dominated convergence `h(T) ≤ (log C_d + ∫ …)/n → ∑ λᵢ⁺`.
 
+## Instances
+
+The hypotheses are met, with positive entropy, by the Chebyshev map `x ↦ 2x² - 1` with the arcsine
+law (`ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`, where `h_μ(T) = ∑ λᵢ⁺ = log 2`).
+
 ## Main definitions
 
 * `ErgodicTheory.matVolProd`: `∏ᵢ max(1, σᵢ(M))` for a square matrix `M`.
