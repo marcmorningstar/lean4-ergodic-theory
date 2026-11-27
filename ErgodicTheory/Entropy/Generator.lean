@@ -84,9 +84,11 @@ is the ambient measurable structure `mα`:
 
 This is the standard one-sided generator condition for a (possibly non-invertible) endomorphism:
 the whole measurable structure is recovered from the observable `P` together with its forward
-time-translates `T^[n]`. The Kolmogorov–Sinai theorem then gives the entropy reduction
-`h(T) = h(P, T)`; that theorem is *not* proved here — this predicate is the hypothesis the
-supplied-generator entropy interface (issue #13, Abramov–Rokhlin) consumes. -/
+time-translates `T^[n]`. The Kolmogorov–Sinai generator theorem gives the entropy reduction
+`h(T) = h(P, T)` for such a `P`
+(`ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generating` in
+`ErgodicTheory.Entropy.GeneratorTheorem`; the two-sided version is in
+`ErgodicTheory.Entropy.GeneratorTheoremTwoSided`). -/
 def IsGenerating (μ : Measure α) (T : α → α) (P : MeasurePartition μ ι) : Prop :=
   (⨆ n : ℕ, MeasurableSpace.comap (T^[n]) (generatedSigmaAlgebra μ P)) = mα
 
