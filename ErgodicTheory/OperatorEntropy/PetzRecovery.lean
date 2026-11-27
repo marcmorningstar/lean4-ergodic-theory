@@ -137,7 +137,8 @@ def KrausChannel.id (n : Type*) [Fintype n] [DecidableEq n] : KrausChannel n whe
 
 @[simp]
 theorem KrausChannel.id_toMat (X : Matrix n n ℂ) : (KrausChannel.id n).toMat X = X := by
-  simp [KrausChannel.toMat, KrausChannel.id, Finset.sum_const]
+  change ∑ _ : Unit, (1 : Matrix n n ℂ) * X * (1 : Matrix n n ℂ)ᴴ = X
+  simp
 
 /-- The maximally mixed state is positive definite (a scalar multiple of the identity). -/
 theorem DensityMatrix.maximallyMixed_posDef [Nonempty n] :

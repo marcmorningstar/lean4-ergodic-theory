@@ -392,8 +392,7 @@ indicator `1_s ∈ L²` is `catTorus`-invariant, hence a.e. constant by `ae_eq_c
 an indicator that is a.e. constant forces `s` to be a.e. empty or a.e. the whole torus.  Together
 with `measurePreserving_catTorus` this gives ergodicity. -/
 theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
-  refine ⟨measurePreserving_catTorus, ?_⟩
-  refine ⟨fun s hs hinv => ?_⟩
+  refine Ergodic.of_preimage_eq measurePreserving_catTorus fun s hs hinv => ?_
   -- The indicator of `s` as an `L²` element.
   have hμs : (volume : Measure T2) s ≠ ∞ := measure_ne_top _ _
   set F : Lp ℂ 2 (volume : Measure T2) := indicatorConstLp 2 hs hμs (1 : ℂ) with hFdef
@@ -425,14 +424,14 @@ theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
   -- measure-`0`-or-full dichotomy for `s`.
   have hind_const : s.indicator (fun _ => (1 : ℂ)) =ᵐ[volume] fun _ => c :=
     (indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := hμs) (c := (1 : ℂ))).symm.trans hconst
-  rw [Filter.eventuallyConst_set']
+  rw [Filter.eventuallyEmptyOrUniv_iff']
   -- Split on whether `c = 0`.
   by_cases hc0 : c = 0
   · -- `1_s =ᵐ 0`, so `s` is a.e. empty.
     left
     have : s.indicator (fun _ => (1 : ℂ)) =ᵐ[volume] (fun _ => (0 : ℂ)) := by
       filter_upwards [hind_const] with x hx; rw [hx, hc0]
-    rw [Filter.eventuallyEq_empty]
+    rw [Filter.eventuallyEqSet_empty]
     filter_upwards [this] with x hx
     intro hxs
     rw [Set.indicator_of_mem hxs] at hx
@@ -444,7 +443,7 @@ theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
       by_contra hxs
       rw [Set.indicator_of_notMem hxs] at hx
       exact hc0 hx.symm
-    rw [Filter.eventuallyEq_univ]
+    rw [Filter.eventuallyEqSet_univ]
     filter_upwards [huniv] with x hx
     exact hx
 

@@ -12,6 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -414,6 +415,7 @@ private lemma exteriorOpNorm_onbTriv_eq (bE : OrthonormalBasis ιE ℝ E)
       onbChange_apply, LinearEquiv.symm_apply_apply]
   rw [exteriorOpNorm, exteriorOpNorm, hrel,
     LinearIsometry.norm_toContinuousLinearMap_comp,
+    LinearIsometryEquiv.toContinuousLinearMap_toLinearIsometry,
     ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
 
 end OnbChange
@@ -559,7 +561,7 @@ lemma prod_le_prod_top {n k : ℕ} (σ : Fin n → ℝ) (hσ : Antitone σ)
     ∏ a ∈ (S : Finset (Fin n)), σ a ≤ ∏ i, σ (top i) := by
   rw [← Finset.image_orderEmbOfFin_univ (S : Finset (Fin n)) S.prop,
     Finset.prod_image (fun i _ j _ h => (Finset.orderEmbOfFin S.val S.prop).injective h)]
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro i _; exact hpos _
   · intro i _
     apply hσ
@@ -603,7 +605,7 @@ lemma prod_le_second_aux {n : ℕ} (m : ℕ) (lam : ℕ → ℝ)
     rw [show (Fin.last m : Fin (m + 1)) = ⟨m, by omega⟩ from rfl]; exact htopge
   have hcast : ∏ j : Fin m, lam (e j.castSucc : ℕ) ≤ ∏ i ∈ Finset.range m, lam i := by
     rw [Finset.prod_range fun i => lam i]
-    apply Finset.prod_le_prod (fun i _ => hpos _)
+    apply Finset.prod_le_prod₀ (fun i _ => hpos _)
     intro i _
     apply hanti
     have := le_orderEmb e i.castSucc
@@ -785,7 +787,8 @@ lemma prod_ofFinEmbEquiv_symm {ι : Type*} [LinearOrder ι] {k : ℕ} (lam : ι 
     (S : Set.powersetCard ι k) :
     ∏ i, lam ((Set.powersetCard.ofFinEmbEquiv.symm S) i) = ∏ a ∈ (S : Finset ι), lam a := by
   have himg : (S : Finset ι) = Finset.univ.image (Set.powersetCard.ofFinEmbEquiv.symm S) := by
-    rw [Set.powersetCard.ofFinEmbEquiv_symm_apply, Finset.image_orderEmbOfFin_univ]
+    rw [Set.powersetCard.ofFinEmbEquiv_symm_apply]
+    exact (Finset.image_orderEmbOfFin_univ _ _).symm
   rw [himg, Finset.prod_image
     (fun i _ j _ h => (Set.powersetCard.ofFinEmbEquiv.symm S).injective h)]
 
@@ -1260,7 +1263,7 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
             (Finset.mul_prod_erase Finset.univ t (Finset.mem_univ j)).symm
         _ ≤ t j * 1 := by
             apply mul_le_mul_of_nonneg_left _ (htnn j)
-            exact Finset.prod_le_one (fun i _ => htnn i) (fun i _ => ht1 i)
+            exact Finset.prod_le_one₀ (fun i _ => htnn i) (fun i _ => ht1 i)
         _ = t j := mul_one _
     calc (k : ℝ) * ∏ i, t i
         = ∑ _j : Fin k, ∏ i, t i := by

@@ -363,7 +363,7 @@ theorem prod_four_mul_add_two_le {σ : Fin d → ℝ} (hσnn : ∀ i, 0 ≤ σ i
     ∏ i, (4 * σ i + 2) ≤ (6 : ℝ) ^ d * ∏ i, max 1 (σ i) := by
   rw [show (6 : ℝ) ^ d = ∏ _i : Fin d, (6 : ℝ) by rw [Finset.prod_const, Finset.card_univ,
     Fintype.card_fin], ← Finset.prod_mul_distrib]
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro i _; have := hσnn i; positivity
   · intro i _
     rcases le_or_gt (σ i) 1 with h | h

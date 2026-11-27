@@ -77,7 +77,7 @@ theorem ergodic_exists_denseRange_iterate
     have hoopen : IsOpen o := isOpen_of_mem_countableBasis ho
     have homeas : MeasurableSet (U o) := hUmeas o hoopen.measurableSet
     rcases hT.ae_empty_or_univ_of_preimage_ae_le homeas.nullMeasurableSet
-        (hUinv o).eventuallyLE with hempty | huniv
+        (hUinv o).eventuallySubset with hempty | huniv
     · exfalso
       have hopos : 0 < μ o := hoopen.measure_pos μ (nonempty_of_mem_countableBasis ho)
       have h1 : μ o ≤ μ (U o) := measure_mono (hUsub o)

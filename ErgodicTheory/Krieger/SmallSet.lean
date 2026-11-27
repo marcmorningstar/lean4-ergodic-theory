@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
 import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.MeasureTheory.Measure.Typeclasses.NoAtoms
+import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 import Mathlib.Algebra.Order.Floor.Ring
 
 /-!
@@ -15,12 +15,10 @@ This file proves that on a standard Borel probability space `(α, μ)` whose mea
 atoms, for every threshold `δ > 0` there is a measurable set `A` with `0 < μ A < δ`
 (`ErgodicTheory.Krieger.exists_small_pos_measurableSet`).
 
-This statement is *genuinely absent from Mathlib*: the docstring of
-`Mathlib/MeasureTheory/Measure/Typeclasses/NoAtoms.lean` records, as an open `TODO`, the question
-of whether `NoAtoms` should be strengthened to the divisibility property
-`∀ s, 0 < μ s → ∃ t ⊆ s, 0 < μ t ∧ μ t < μ s`, of which the result here is the global instance
-(`s = univ`). No constructive small-positive-set lemma exists in the library, so we build one from
-scratch.
+Here "no atoms" means that singletons are null (`NullSingletonClass μ`). Mathlib's `NoAtoms`
+class is the stronger divisibility property `∀ s, 0 < μ s → ∃ t ⊆ s, 0 < μ t ∧ μ t < μ s`, of
+which the result here is the `s = univ` instance; on a standard Borel space we derive it from the
+weaker null-singleton hypothesis, constructively from scratch.
 
 ## Construction
 
@@ -168,9 +166,10 @@ section Measure
 variable {μ : Measure α}
 
 /-- **Continuity from above for cells.** The measure of the cell through `x` tends to `0`: the cells
-are antitone and shrink to (a subset of) `{x}`, a null set under `NoAtoms`, so by continuity from
-above (`tendsto_measure_iInter_atTop`) the measures converge to `μ (⋂ n, cell f n x) = 0`. -/
-theorem tendsto_measure_cell [IsProbabilityMeasure μ] [NoAtoms μ]
+are antitone and shrink to (a subset of) `{x}`, a null set under `NullSingletonClass`, so by
+continuity from above (`tendsto_measure_iInter_atTop`) the measures converge to
+`μ (⋂ n, cell f n x) = 0`. -/
+theorem tendsto_measure_cell [IsProbabilityMeasure μ] [NullSingletonClass μ]
     (hf : MeasurableEmbedding (embeddingReal α)) (x : α) :
     Tendsto (fun n => μ (cell (embeddingReal α) n x)) atTop (𝓝 0) := by
   have hmeas : ∀ n, NullMeasurableSet (cell (embeddingReal α) n x) μ := fun n =>
@@ -180,8 +179,7 @@ theorem tendsto_measure_cell [IsProbabilityMeasure μ] [NoAtoms μ]
     tendsto_measure_iInter_atTop (μ := μ) hmeas (antitone_cell x) hfin
   -- The limiting intersection is null: it sits inside `{x}`.
   have hzero : μ (⋂ n, cell (embeddingReal α) n x) = 0 := by
-    refine measure_mono_null (iInter_cell_subset hf.injective x) ?_
-    simp
+    exact measure_mono_null (iInter_cell_subset hf.injective x) (measure_singleton x)
   rwa [hzero] at htends
 
 end Measure
@@ -190,16 +188,17 @@ variable {μ : Measure α}
 
 /-- **Small positive measurable set.**
 
-On a standard Borel probability space whose measure `μ` has no atoms, for every threshold `δ > 0`
-there is a measurable set `A` with `0 < μ A` and `μ A < δ`.
+On a standard Borel probability space whose measure `μ` has null singletons
+(`NullSingletonClass μ`), for every threshold `δ > 0` there is a measurable set `A` with
+`0 < μ A` and `μ A < δ`.
 
-This fills a gap in Mathlib: the `NoAtoms` file's `TODO` notes that the divisibility property
-`∀ s, 0 < μ s → ∃ t ⊆ s, 0 < μ t < μ s` (of which this is the `s = univ` instance) is not part of
-the library. The construction is via the measurable embedding `MeasureTheory.embeddingReal` into
-the reals and the dyadic cells `dyadicCell`/`cell` built from it. It is a building block for the
-Rokhlin tower / Krieger generator development (issue #15). -/
-theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NoAtoms μ] {δ : ℝ≥0∞}
-    (hδ : 0 < δ) :
+This is the `s = univ` instance of the divisibility property that Mathlib's `NoAtoms` class
+asserts, derived here from the weaker null-singleton hypothesis. The construction is via the
+measurable embedding `MeasureTheory.embeddingReal` into the reals and the dyadic cells
+`dyadicCell`/`cell` built from it. It is a building block for the Rokhlin tower / Krieger
+generator development (issue #15). -/
+theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NullSingletonClass μ]
+    {δ : ℝ≥0∞} (hδ : 0 < δ) :
     ∃ A : Set α, MeasurableSet A ∧ 0 < μ A ∧ μ A < δ := by
   classical
   set f := embeddingReal α with hfdef

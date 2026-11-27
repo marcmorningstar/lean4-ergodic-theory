@@ -30,8 +30,8 @@ uniform (sup) metric and `ProbabilityMeasure X` the topology of convergence in d
 
 ## Implementation notes
 
-The pushforward is `MeasureTheory.ProbabilityMeasure.map`, which takes an `AEMeasurable` witness;
-for `τ : C(X, Y)` the witness is `τ.continuous.measurable.aemeasurable`.
+The pushforward is `MeasureTheory.ProbabilityMeasure.map`, which takes the underlying function
+directly; for `τ : C(X, Y)` we push forward along `⇑τ`.
 
 The proof is the standard weak-convergence + uniform-convergence argument (Billingsley,
 *Convergence of Probability Measures*, mapping-theorem circle of ideas).  Testing against
@@ -68,13 +68,13 @@ form).  If `σs → σ` uniformly in `C(X, Y)` and `νs → ν` in distribution,
 theorem tendsto_probabilityMeasure_map_of_tendsto {ι : Type*} {L : Filter ι}
     {σs : ι → C(X, Y)} {σ : C(X, Y)} (hσ : Tendsto σs L (𝓝 σ))
     {νs : ι → ProbabilityMeasure X} {ν : ProbabilityMeasure X} (hν : Tendsto νs L (𝓝 ν)) :
-    Tendsto (fun i ↦ (νs i).map (σs i).continuous.measurable.aemeasurable) L
-      (𝓝 (ν.map σ.continuous.measurable.aemeasurable)) := by
+    Tendsto (fun i ↦ (νs i).map (σs i)) L
+      (𝓝 (ν.map σ)) := by
   rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
   intro g
   -- Pushforward integral: `∫ y, g y d(τ_* ρ) = ∫ x, g (τ x) dρ`.
   have hmap : ∀ (τ : C(X, Y)) (ρ : ProbabilityMeasure X),
-      ∫ y, g y ∂(ρ.map τ.continuous.measurable.aemeasurable : Measure Y)
+      ∫ y, g y ∂(ρ.map τ : Measure Y)
         = ∫ x, g (τ x) ∂(ρ : Measure X) := by
     intro τ ρ
     rw [ProbabilityMeasure.toMeasure_map,
@@ -118,7 +118,7 @@ theorem tendsto_probabilityMeasure_map_of_tendsto {ι : Type*} {L : Filter ι}
     have hsub : (∫ x, (g.compContinuous (σs i)) x ∂(νs i : Measure X))
         - ∫ x, (g.compContinuous σ) x ∂(νs i : Measure X)
         = ∫ x, (g.compContinuous (σs i) - g.compContinuous σ) x ∂(νs i : Measure X) := by
-      simp only [BoundedContinuousFunction.sub_apply]
+      simp only [sub_apply]
       exact (integral_sub ((g.compContinuous (σs i)).integrable _)
         ((g.compContinuous σ).integrable _)).symm
     rw [hsub]
@@ -132,7 +132,7 @@ theorem tendsto_probabilityMeasure_map_of_tendsto {ι : Type*} {L : Filter ι}
 convergence.  This is the joint upgrade of `ProbabilityMeasure.continuous_map`. -/
 theorem continuous_probabilityMeasure_map_compact :
     Continuous (fun p : C(X, Y) × ProbabilityMeasure X ↦
-      p.2.map p.1.continuous.measurable.aemeasurable) := by
+      p.2.map p.1) := by
   rw [continuous_iff_continuousAt]
   intro p
   exact tendsto_probabilityMeasure_map_of_tendsto continuous_fst.continuousAt
@@ -143,14 +143,14 @@ pairs `(f, ν)` whose pushforward `f_* ν` equals `μ₀` is closed.  This is th
 singleton `{μ₀}` (`ProbabilityMeasure Y` is Hausdorff) under the continuous joint pushforward. -/
 theorem isClosed_setOf_map_eq (μ₀ : ProbabilityMeasure Y) :
     IsClosed {p : C(X, Y) × ProbabilityMeasure X |
-      p.2.map p.1.continuous.measurable.aemeasurable = μ₀} :=
+      p.2.map p.1 = μ₀} :=
   isClosed_eq continuous_probabilityMeasure_map_compact continuous_const
 
 /-- Non-vacuity of `isClosed_setOf_map_eq`: the identity map pushes any measure to itself, so the
 fixed-target set is inhabited whenever the target is realised as a pushforward. -/
 example (ν : ProbabilityMeasure X) :
     (ContinuousMap.id X, ν) ∈ {p : C(X, X) × ProbabilityMeasure X |
-      p.2.map p.1.continuous.measurable.aemeasurable
-        = ν.map (continuous_id.measurable.aemeasurable)} := rfl
+      p.2.map p.1
+        = ν.map id} := rfl
 
 end MeasureTheory

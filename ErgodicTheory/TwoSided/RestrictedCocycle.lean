@@ -245,10 +245,10 @@ theorem restLog_le_birkhoffSum {A : X → Matrix (Fin d) (Fin d) ℝ}
   -- `P ≤ ∏ cap` and `F ≤ ∏ cap`.
   have hPle : ‖cocycle (restGen A V) T n x‖ ≤ ∏ j ∈ Finset.range n, cap j := by
     refine le_trans (norm_cocycle_restGen_le_prod n x) ?_
-    exact Finset.prod_le_prod (fun j _ => norm_nonneg _) (fun j _ => le_max_left _ _)
+    exact Finset.prod_le_prod₀ (fun j _ => norm_nonneg _) (fun j _ => le_max_left _ _)
   have hFle : sFloor A T n x ≤ ∏ j ∈ Finset.range n, cap j := by
     unfold sFloor
-    refine Finset.prod_le_prod (fun j _ => le_of_lt (sFloor_factor_pos hA (T^[j] x))) ?_
+    refine Finset.prod_le_prod₀ (fun j _ => le_of_lt (sFloor_factor_pos hA (T^[j] x))) ?_
     intro j _
     exact le_trans (inv_norm_inv_le_norm (hA (T^[j] x))) (le_max_left _ _)
   have hmaxle : ‖cocycle (restGen A V) T n x‖ ⊔ sFloor A T n x ≤ ∏ j ∈ Finset.range n, cap j :=

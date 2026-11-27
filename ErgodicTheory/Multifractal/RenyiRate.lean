@@ -170,7 +170,7 @@ def blockCode (φ : A → B) : Shift A → Shift B := fun x k => φ (x k)
 
 /-- The one-block code is measurable. -/
 theorem measurable_blockCode (φ : A → B) : Measurable (blockCode φ) :=
-  Measurable.of_eval _ fun k => (measurable_of_finite φ).comp (measurable_pi_apply k)
+  Measurable.of_eval fun k => (measurable_of_finite φ).comp (measurable_pi_apply k)
 
 /-- The **induced word map** `wordMap φ n : (Fin n → A) → (Fin n → B)`, post-composition by `φ`. -/
 def wordMap (φ : A → B) (n : ℕ) : (Fin n → A) → (Fin n → B) := fun v k => φ (v k)

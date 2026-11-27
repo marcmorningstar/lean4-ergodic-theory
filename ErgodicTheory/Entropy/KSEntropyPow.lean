@@ -281,7 +281,7 @@ theorem ksEntropy_iterate (hT : MeasurePreserving T μ μ) (n : ℕ) :
           refine (Set.iInter_subset _ (⟨0, hn⟩ : Fin n)).trans ?_
           change (T^[0])⁻¹' Q.cells (f ⟨0, hn⟩) ⊆ Q.cells (f ⟨0, hn⟩)
           simp [Function.iterate_zero, Set.preimage_id]
-        exact hsub.eventuallyLE
+        exact hsub.eventuallySubset
       have hreal : ksEntropyPartition (hT.iterate n) Q ≤ (n : ℝ) * ksEntropyPartition hT Q :=
         (ksEntropyPartition_le_of_refines (hT.iterate n) Q (ksJoin hT Q n) (fun f => f ⟨0, hn⟩)
           hrefine).trans_eq (ksEntropyPartition_iterate_ksJoin hT Q hn)

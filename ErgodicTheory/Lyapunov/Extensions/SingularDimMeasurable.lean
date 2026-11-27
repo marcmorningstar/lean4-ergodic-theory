@@ -102,7 +102,7 @@ theorem measurableSet_le_eventualRank [MeasurableSpace X] {k : ℕ}
     exact le_eventualRank_iff A T x k
   rw [hset]
   refine MeasurableSet.iInter fun n => ?_
-  exact (measurable_cocycleRank hA hT n) MeasurableSet.of_discrete
+  exact measurableSet_le measurable_const (measurable_cocycleRank hA hT n)
 
 /-- **The eventual-rank dimension function is measurable.** The infimum over `n` of the
 measurable `ℕ`-valued rank functions is measurable: a `ℕ`-valued function is measurable

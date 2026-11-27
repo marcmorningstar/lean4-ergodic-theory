@@ -330,7 +330,7 @@ theorem exists_sentinelEncoding {l : ℕ} {Name : Type*} [Fintype Name] {m : ℕ
   -- compose with the injective fixed-length encoder
   refine ⟨⟨fun x => sentinelEncodeFn s emb (g x),
       fun x y h => g.injective (sentinelEncodeFn_injective s emb h)⟩, ?_, ?_, ?_⟩
-  · intro x; simp [sentinelEncodeFn_length]
+  · intro x; exact sentinelEncodeFn_length s emb (g x)
   · intro x; simp [sentinelEncodeFn, sentinel_count_eq_one]
   · intro x y h
     exact g.injective (sentinelEncodeFn_injective s emb h)

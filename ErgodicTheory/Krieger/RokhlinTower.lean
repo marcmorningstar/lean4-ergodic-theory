@@ -48,8 +48,9 @@ variable {α : Type*} [MeasurableSpace α] [StandardBorelSpace α]
 
 /-- Inner form of the Rokhlin tower lemma, carrying the benign working hypothesis `ε ≤ 1`: there is
 a measurable base whose first `N` iterates are pairwise disjoint and cover all but `ε`. -/
-theorem rokhlin_tower_aux [NoAtoms μ] (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
-    (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N) (ε : ℝ) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+theorem rokhlin_tower_aux [NullSingletonClass μ] (e : α ≃ᵐ α)
+    (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N)
+    (ε : ℝ) (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ B : Set α, MeasurableSet B ∧
       Pairwise (Function.onFun Disjoint (fun i : Fin N => (e : α → α)^[i] '' B)) ∧
       1 - ENNReal.ofReal ε < μ (⋃ i : Fin N, (e : α → α)^[i] '' B) := by
@@ -106,8 +107,9 @@ covers all but `ε` of the space.
 
 The proof reduces `ε` to `min ε 1 ≤ 1` and applies `rokhlin_tower_aux`; since `min ε 1 ≤ ε`, the
 stronger small-`ε` bound implies the target. -/
-theorem rokhlin_tower [NoAtoms μ] (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
-    (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N) (ε : ℝ) (hε : 0 < ε) :
+theorem rokhlin_tower [NullSingletonClass μ] (e : α ≃ᵐ α)
+    (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N)
+    (ε : ℝ) (hε : 0 < ε) :
     ∃ B : Set α, MeasurableSet B ∧
       Pairwise (Function.onFun Disjoint (fun i : Fin N => (e : α → α)^[i] '' B)) ∧
       1 - ENNReal.ofReal ε < μ (⋃ i : Fin N, (e : α → α)^[i] '' B) := by

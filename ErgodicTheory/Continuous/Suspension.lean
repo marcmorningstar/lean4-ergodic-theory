@@ -216,7 +216,6 @@ theorem roofSum_ge (hc : ∀ x, c ≤ τ x) (x : X) (n : ℕ) :
       roofSum_add_one T hτ (k : ℤ) x
     rw [show ((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1 by push_cast; ring, hrec]
     push_cast
-    push_cast at ih
     linarith
 
 /-- Telescoping upper bound: for `n ≤ 0`, the roof sum is at most `c * n` (a negative quantity). -/
@@ -352,8 +351,7 @@ theorem isAddFundamentalDomain_suspensionDomain {μ : MeasureTheory.Measure X}
   refine IsAddFundamentalDomain.mk' (measurableSet_suspensionDomain hτ).nullMeasurableSet ?_
   intro p
   obtain ⟨x, s⟩ := p
-  simpa only [suspension_vadd_eq_act] using
-    suspension_exists_unique_act_mem T hτ hc hcpos x s
+  exact suspension_exists_unique_act_mem T hτ hc hcpos x s
 
 end FundamentalDomain
 

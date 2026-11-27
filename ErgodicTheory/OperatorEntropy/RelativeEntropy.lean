@@ -75,14 +75,16 @@ lemma trace_val_mul_cfc_re (ρ τ : DensityMatrix n) (f : ℝ → ℝ) :
       = ∑ k, ∑ m, ρ.eig k * Complex.normSq ((star ρ.eigVec * τ.eigVec) k m) * f (τ.eig m) := by
   have hρ : ρ.val
       = ρ.eigVec * diagonal (fun k => (ρ.eig k : ℂ)) * star ρ.eigVec := by
+    unfold DensityMatrix.eigVec
     have h := ρ.posSemidef.1.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
     have hRC : (RCLike.ofReal ∘ ρ.posSemidef.1.eigenvalues) = fun k => (ρ.eig k : ℂ) := by
       funext k; rfl
     rw [hRC] at h
-    exact h
+    convert h using 2
   have hτ : τ.posSemidef.1.cfc f
       = τ.eigVec * diagonal (fun m => (f (τ.eig m) : ℂ)) * star τ.eigVec := by
+    unfold DensityMatrix.eigVec
     have h : τ.posSemidef.1.cfc f
         = (τ.posSemidef.1.eigenvectorUnitary : Matrix n n ℂ)
           * diagonal (RCLike.ofReal ∘ f ∘ τ.posSemidef.1.eigenvalues)
@@ -91,7 +93,7 @@ lemma trace_val_mul_cfc_re (ρ τ : DensityMatrix n) (f : ℝ → ℝ) :
     have hRC : (RCLike.ofReal ∘ f ∘ τ.posSemidef.1.eigenvalues)
         = fun m => (f (τ.eig m) : ℂ) := by funext m; rfl
     rw [hRC] at h
-    exact h
+    convert h using 2
   have hsQ : star (star ρ.eigVec * τ.eigVec) = star τ.eigVec * ρ.eigVec := by
     rw [star_mul, star_star]
   have e1 : ρ.val * τ.posSemidef.1.cfc f
@@ -139,8 +141,8 @@ private lemma relEntropy_eq_trace (ρ σ : DensityMatrix n) :
   rw [trace_val_mul_cfc_re ρ ρ Real.log, trace_val_mul_cfc_re ρ σ Real.log]
   simp only [relEntropy]
   congr 1
-  · have hρ1 : star ρ.eigVec * ρ.eigVec = 1 :=
-      Unitary.coe_star_mul_self ρ.posSemidef.1.eigenvectorUnitary
+  · have hρ1 : star ρ.eigVec * ρ.eigVec = 1 := by
+      unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
     simp only [hρ1]
     refine Finset.sum_congr rfl fun k _ => ?_
     have h0 : ∀ m ∈ Finset.univ, m ≠ k →
@@ -183,14 +185,14 @@ theorem relEntropy_nonneg (ρ σ : DensityMatrix n) (hσ : σ.val.PosDef) :
     0 ≤ relEntropy ρ σ := by
   set Q : Matrix n n ℂ := star ρ.eigVec * σ.eigVec with hQ_def
   simp only [relEntropy, crossOverlap, ← hQ_def]
-  have hρss : star ρ.eigVec * ρ.eigVec = 1 :=
-    Unitary.coe_star_mul_self ρ.posSemidef.1.eigenvectorUnitary
-  have hρss' : ρ.eigVec * star ρ.eigVec = 1 :=
-    Unitary.coe_mul_star_self ρ.posSemidef.1.eigenvectorUnitary
-  have hσss : star σ.eigVec * σ.eigVec = 1 :=
-    Unitary.coe_star_mul_self σ.posSemidef.1.eigenvectorUnitary
-  have hσss' : σ.eigVec * star σ.eigVec = 1 :=
-    Unitary.coe_mul_star_self σ.posSemidef.1.eigenvectorUnitary
+  have hρss : star ρ.eigVec * ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hρss' : ρ.eigVec * star ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
+  have hσss : star σ.eigVec * σ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hσss' : σ.eigVec * star σ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
   have hsQ : star Q = star σ.eigVec * ρ.eigVec := by
     rw [hQ_def, star_mul, star_star]
   have hQss' : Q * star Q = 1 := by
@@ -243,8 +245,8 @@ theorem relEntropy_nonneg (ρ σ : DensityMatrix n) (hσ : σ.val.PosDef) :
 /-- `D(ρ‖ρ) = 0`: with σ = ρ literally, `Q = ρ.eigVecᴴ ρ.eigVec = 1`, so `D k m = δ_{km}`,
 and the cross term collapses to `∑ₖ pₖ log pₖ`, cancelling the first term. -/
 theorem relEntropy_self_eq_zero (ρ : DensityMatrix n) : relEntropy ρ ρ = 0 := by
-  have hQ1 : star ρ.eigVec * ρ.eigVec = 1 :=
-    Unitary.coe_star_mul_self ρ.posSemidef.1.eigenvectorUnitary
+  have hQ1 : star ρ.eigVec * ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
   have hcross : ∀ k,
       (∑ m, Complex.normSq ((1 : Matrix n n ℂ) k m) * ρ.eig k * Real.log (ρ.eig m))
         = ρ.eig k * Real.log (ρ.eig k) := by

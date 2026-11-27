@@ -535,7 +535,7 @@ theorem norm_compound_le (k : ℕ) (B : Matrix (Fin d) (Fin d) ℝ) :
   rw [← ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound k B]
   calc ∏ i ∈ Finset.range k, (Matrix.toEuclideanLin B).singularValues i
       ≤ ∏ _i ∈ Finset.range k, ‖B‖ := by
-        apply Finset.prod_le_prod
+        apply Finset.prod_le_prod₀
         · intro i _; exact (Matrix.toEuclideanLin B).singularValues_nonneg i
         · intro i _; exact sigma_le_opNorm B i
     _ = ‖B‖ ^ k := by rw [Finset.prod_const, Finset.card_range]
@@ -551,7 +551,7 @@ theorem norm_inv_pow_le_norm_compound (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ}
   calc (‖B⁻¹‖⁻¹) ^ k
       = ∏ _i ∈ Finset.range k, ‖B⁻¹‖⁻¹ := by rw [Finset.prod_const, Finset.card_range]
     _ ≤ ∏ i ∈ Finset.range k, (Matrix.toEuclideanLin B).singularValues i := by
-        apply Finset.prod_le_prod
+        apply Finset.prod_le_prod₀
         · intro i _; positivity
         · intro i hi
           exact inv_opNorm_inv_le_sigma hB (lt_of_lt_of_le (Finset.mem_range.mp hi) hk)

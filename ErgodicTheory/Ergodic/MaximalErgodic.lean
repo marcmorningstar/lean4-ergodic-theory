@@ -59,7 +59,7 @@ omit [MeasurableSpace X] in
 /-- The `k = 0` term of `maxBirkhoff` is `birkhoffSum T g 0 x = 0`, so the maximal
 function is nonnegative everywhere. -/
 theorem maxBirkhoff_nonneg (g : X → ℝ) (N : ℕ) (x : X) : 0 ≤ maxBirkhoff T g N x := by
-  refine le_trans (le_of_eq (birkhoffSum_zero T g x).symm) ?_
+  refine le_trans (le_of_eq (birkhoffSum_zero_apply T g x).symm) ?_
   exact Finset.le_sup' (fun k => birkhoffSum T g k x) (Finset.mem_range.2 (Nat.succ_pos N))
 
 omit [MeasurableSpace X] in
@@ -156,7 +156,7 @@ theorem maxBirkhoff_le_add (g : X → ℝ) (N : ℕ) (x : X)
     unfold maxBirkhoff
     rw [add_sup'_eq]
     refine Finset.sup'_congr _ rfl (fun k _ => ?_)
-    rw [birkhoffSum_succ']
+    rw [birkhoffSum_succ_apply']
   rw [hrhs]
   -- The maximum defining the LHS is attained at some k₀ ∈ range (N+1).
   have hk₀eq' :

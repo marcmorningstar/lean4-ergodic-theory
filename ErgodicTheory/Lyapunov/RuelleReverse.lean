@@ -120,7 +120,7 @@ lemma prod_entry_bound {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (g : Fin d →
   -- Step 1: termwise bound by the forward estimate.
   have hstep1 : ∏ k ∈ Finset.univ.erase j, |S (σ k) k|
       ≤ ∏ k ∈ Finset.univ.erase j, c * Real.exp (-(max (g k - g (σ k)) 0)) := by
-    apply Finset.prod_le_prod
+    apply Finset.prod_le_prod₀
     · intro k _; exact abs_nonneg _
     · intro k _; exact hfwd (σ k) k
   -- Step 2: factor the product.

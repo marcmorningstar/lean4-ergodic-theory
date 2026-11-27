@@ -149,7 +149,7 @@ theorem preimageSweep_ae_univ (e : α ≃ᵐ α) (herg : Ergodic (e : α → α)
     exact ⟨0, by simpa using hx⟩
   have hVpos : 0 < μ V := lt_of_lt_of_le hApos (measure_mono hAV)
   have hle : (e : α → α) ⁻¹' V ≤ᵐ[μ] V :=
-    HasSubset.Subset.eventuallyLE (preimage_preimageSweep_subset e A)
+    (preimage_preimageSweep_subset e A).eventuallySubset
   rcases herg.ae_empty_or_univ_of_preimage_ae_le hVmeas.nullMeasurableSet hle with h | h
   · exact absurd (measure_congr h) (by simp [hVpos.ne'])
   · exact h
@@ -166,7 +166,7 @@ theorem sweepOut_ae_univ (e : α ≃ᵐ α) (herg : Ergodic (e : α → α) μ)
     exact ⟨0, by simpa using hx⟩
   have hVpos : 0 < μ V := lt_of_lt_of_le hApos (measure_mono hAV)
   have hle : (e : α → α) '' V ≤ᵐ[μ] V :=
-    HasSubset.Subset.eventuallyLE (image_sweepOut_subset e A)
+    (image_sweepOut_subset e A).eventuallySubset
   rcases herg.ae_empty_or_univ_of_image_ae_le hVmeas.nullMeasurableSet hle with h | h
   · exact absurd (measure_congr h) (by simp [hVpos.ne'])
   · exact h

@@ -268,7 +268,7 @@ theorem posLogSprod_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (k n :
     calc ∏ i ∈ Finset.range k,
           (Matrix.toEuclideanLin (cocycle A T n x)).singularValues i
         ≤ ∏ _i ∈ Finset.range k, ‖cocycle A T n x‖ :=
-          Finset.prod_le_prod
+          Finset.prod_le_prod₀
             (fun i _ => (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg i)
             (fun i _ => sigma_le_opNorm _ i)
       _ = ‖cocycle A T n x‖ ^ k := by rw [Finset.prod_const, Finset.card_range]
