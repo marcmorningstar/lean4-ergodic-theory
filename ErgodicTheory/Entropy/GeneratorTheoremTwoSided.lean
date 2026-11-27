@@ -505,7 +505,7 @@ lemma ksEntropyPartition_le_of_isGeneratingTwoSided [StandardBorelSpace α] [IsP
     have hrefine : ∀ k f, (ksJoin he R k).cells f ≤ᵐ[μ]
         (ksJoin he (symWindow e he P N) k).cells (fun j => (f j).2) := by
       intro k f
-      exact HasSubset.Subset.eventuallyLE
+      exact LE.le.eventuallySubset
         (hRdef ▸ ksJoin_joinPartition_subset he Q (symWindow e he P N) k f)
     have hAR := abramovRokhlin_partition (hle N) he hinv (symWindow e he P N) R
       (fun _ f j => (f j).2) hrefine hsat

@@ -110,9 +110,9 @@ theorem fourierDecay_mFourier (s : ℝ) (m : Fin 2 → ℤ) :
   refine ⟨bracket m ^ s, (Real.rpow_pos_of_pos (bracket_pos m) s).le, fun n => ?_⟩
   rw [mFourierCoeff_mFourier]
   by_cases h : n = m
-  · rw [if_pos h, norm_one, h, ← Real.rpow_add (bracket_pos m)]
+  · rw [ite_eq_left h, norm_one, h, ← Real.rpow_add (bracket_pos m)]
     simp
-  · rw [if_neg h, norm_zero]
+  · rw [ite_eq_right h, norm_zero]
     exact mul_nonneg (Real.rpow_nonneg (bracket_nonneg m) s)
       (Real.rpow_nonneg (bracket_nonneg n) _)
 

@@ -158,7 +158,7 @@ lemma branchBox_subset_awBox_src (e : Fin 5) : branchBox e ⊆ awBox (src e) := 
   obtain ⟨hp0, hp1⟩ := hpv
   obtain ⟨hq0, hq1⟩ := hqv
   fin_cases e <;>
-    norm_num [src, pa, pb, qHeight, awBox, Set.mem_setOf_eq, Set.mem_Ico] at hp0 hp1 hq0 hq1 ⊢ <;>
+    norm_num [src, pa, pb, qHeight, awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hp0 hp1 hq0 hq1 ⊢ <;>
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
     nlinarith [hp0, hp1, hq0, hq1, phiAW_sq, phiAW_pos, phiAW_lt_two, one_lt_phiAW, phiAW_val,
       two_lt_sqrt5]
@@ -185,7 +185,7 @@ theorem branch_step (e : Fin 5) {v : Fin 2 → ℝ} (hv : v ∈ branchBox e) :
   have hmq0 := mul_le_mul_of_nonneg_left hq0 mu_pos.le
   have hmq1 := mul_lt_mul_of_pos_left hq1 mu_pos
   fin_cases e <;>
-  · norm_num [tgt, awBox, Set.mem_setOf_eq, Set.mem_Ico] at hpw hqw ⊢
+  · norm_num [tgt, awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hpw hqw ⊢
     rw [hpw, hqw]
     norm_num [off, pa, pb, src, qHeight, pC_cons, qC_cons, lam_eq, mu_eq] at *
     refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
@@ -245,7 +245,7 @@ theorem catProj_injOn_awUnion : Set.InjOn catProj (awBox 0 ∪ awBox 1) := by
   have hloose : ∀ z ∈ awBox 0 ∪ awBox 1,
       0 ≤ pC z ∧ pC z < phiAW + 1 ∧ 0 ≤ qC z ∧ qC z < phiAW := by
     rintro z (hz | hz) <;>
-      simp only [awBox, Set.mem_setOf_eq, Set.mem_Ico] at hz <;>
+      simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hz <;>
       obtain ⟨⟨ha, hb⟩, hc, hd⟩ := hz <;>
       refine ⟨?_, ?_, ?_, ?_⟩ <;>
       nlinarith [hsq, ho, ht, hpos, ha, hb, hc, hd]
@@ -290,7 +290,7 @@ theorem catProj_injOn_awUnion : Set.InjOn catProj (awBox 0 ∪ awBox 1) := by
     · change x 1 = y 1; linarith
   -- Region-specific tight bounds exclude the eight nonzero lattice candidates.
   rcases hx with hx | hx <;> rcases hy with hy | hy <;>
-    (simp only [awBox, Set.mem_setOf_eq, Set.mem_Ico] at hx hy;
+    (simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hx hy;
      obtain ⟨⟨hxp0', hxp1'⟩, hxq0', hxq1'⟩ := hx;
      obtain ⟨⟨hyp0', hyp1'⟩, hyq0', hyq1'⟩ := hy;
      interval_cases m <;> interval_cases n <;>

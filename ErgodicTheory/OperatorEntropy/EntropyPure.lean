@@ -43,15 +43,16 @@ theorem vonNeumannEntropy_eq_zero_of_sq_eq (ρ : DensityMatrix n) (h : ρ.val * 
     vonNeumannEntropy ρ = 0 := by
   have hρ : ρ.val
       = ρ.eigVec * diagonal (fun k => (ρ.eig k : ℂ)) * star ρ.eigVec := by
+    unfold DensityMatrix.eigVec
     have hs := ρ.posSemidef.1.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at hs
     have hRC : (RCLike.ofReal ∘ ρ.posSemidef.1.eigenvalues) = fun k => (ρ.eig k : ℂ) := rfl
     rw [hRC] at hs
-    exact hs
-  have hss : star ρ.eigVec * ρ.eigVec = 1 :=
-    Unitary.coe_star_mul_self ρ.posSemidef.1.eigenvectorUnitary
-  have hss' : ρ.eigVec * star ρ.eigVec = 1 :=
-    Unitary.coe_mul_star_self ρ.posSemidef.1.eigenvectorUnitary
+    convert hs using 2
+  have hss : star ρ.eigVec * ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hss' : ρ.eigVec * star ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
   have hD : star ρ.eigVec * ρ.val * ρ.eigVec = diagonal (fun k => (ρ.eig k : ℂ)) := by
     rw [hρ,
       show star ρ.eigVec * (ρ.eigVec * diagonal (fun k => (ρ.eig k : ℂ)) * star ρ.eigVec)
@@ -140,12 +141,12 @@ theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
   set mm := (DensityMatrix.maximallyMixed : DensityMatrix n) with hmm
   -- row sums of the overlap matrix are 1 (doubly stochastic)
   set Q : Matrix n n ℂ := star ρ.eigVec * mm.eigVec with hQ_def
-  have hρss : star ρ.eigVec * ρ.eigVec = 1 :=
-    Unitary.coe_star_mul_self ρ.posSemidef.1.eigenvectorUnitary
-  have hmss : star mm.eigVec * mm.eigVec = 1 :=
-    Unitary.coe_star_mul_self mm.posSemidef.1.eigenvectorUnitary
-  have hmss' : mm.eigVec * star mm.eigVec = 1 :=
-    Unitary.coe_mul_star_self mm.posSemidef.1.eigenvectorUnitary
+  have hρss : star ρ.eigVec * ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hmss : star mm.eigVec * mm.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hmss' : mm.eigVec * star mm.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
   have hsQ : star Q = star mm.eigVec * ρ.eigVec := by rw [hQ_def, star_mul, star_star]
   have hQss' : Q * star Q = 1 := by
     rw [hsQ, hQ_def, mul_assoc, ← mul_assoc mm.eigVec, hmss', one_mul, hρss]

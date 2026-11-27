@@ -140,7 +140,7 @@ theorem residual_arith {N : ℕ} (hN : 1 ≤ N) {ε : ℝ} (hε : 0 < ε) {a : �
 theorem tsum_residual_le {N : ℕ} (x : ℕ → ℝ≥0∞) (c : ℕ → ℕ) (hc : ∀ k, c k ≤ N) :
     (∑' k, (c k : ℝ≥0∞) * x k) ≤ (N : ℝ≥0∞) * ∑' k, x k := by
   rw [← ENNReal.tsum_mul_left]
-  exact ENNReal.tsum_le_tsum fun k => by gcongr; exact_mod_cast hc k
+  exact tsum_le_tsum fun k => by gcongr; exact_mod_cast hc k
 
 /-- Final assembly arithmetic: for a probability measure, `μ Cᶜ < ofReal ε` and `ofReal ε ≤ 1`
 imply `1 - ofReal ε < μ C`. -/
@@ -269,7 +269,7 @@ theorem measure_topFloors_le (e : α ≃ᵐ α) (he : MeasurePreserving (e : α 
     μ (topFloors e A N) ≤ ∑' k : ℕ, ((k + 1) % N : ℕ) * μ (returnLevel e A (k + 1)) := by
   rw [topFloors_eq_biUnion]
   refine le_trans (measure_iUnion_le _) ?_
-  refine ENNReal.tsum_le_tsum fun k => ?_
+  refine tsum_le_tsum fun k => ?_
   refine le_trans (measure_biUnion_finset_le _ _) ?_
   have hfloor : ∀ j ∈ Finset.Icc (((k + 1) / N) * N) k,
       μ ((e : α → α)^[j] '' (returnLevel e A (k + 1))) = μ (returnLevel e A (k + 1)) :=

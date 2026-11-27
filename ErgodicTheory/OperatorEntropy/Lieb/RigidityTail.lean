@@ -211,12 +211,10 @@ lemma continuousOn_cfc_resIntegrand {k : ℕ} (M : Matrix (Fin k) (Fin k) ℂ) (
   have hpos : 0 < hM.1.eigenvalues i := hM.eigenvalues_pos i
   simp only [resIntegrand]
   apply ContinuousOn.sub
-  · apply ContinuousOn.inv₀
-    · fun_prop
-    · intro t ht; have : (0 : ℝ) < t := ht; positivity
-  · apply ContinuousOn.inv₀
-    · fun_prop
-    · intro t ht; have : (0 : ℝ) < t := ht; positivity
+  · exact ContinuousOn.inv₀ (f := fun t : ℝ => hM.1.eigenvalues i + t) (by fun_prop)
+      (fun t ht => by have : (0 : ℝ) < t := ht; positivity)
+  · exact ContinuousOn.inv₀ (f := fun t : ℝ => 1 + t) (by fun_prop)
+      (fun t ht => by have : (0 : ℝ) < t := ht; positivity)
 
 /-! ## The rigidity tail: `-log` gap ⟹ resolvent intertwining -/
 

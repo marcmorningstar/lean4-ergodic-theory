@@ -154,7 +154,7 @@ theorem isClosed_sectionRel :
               ∩ {q : Params X × C(X, X) |
                   q.1.2.2.2.2.map q.2 = q.1.2.2.2.1}))) := by
     ext q
-    simp only [SectionRel, mem_setOf_eq, mem_inter_iff]
+    simp only [SectionRel, mem_ofPred_eq, mem_inter_iff]
   rw [hset]
   exact ha.inter (hb.inter (hc.inter (hd.inter he)))
 
@@ -167,7 +167,7 @@ theorem sectionExists_analyticSet :
   have himg : {p : Params X | ∃ s : C(X, X), SectionRel p s}
       = Prod.fst '' {q : Params X × C(X, X) | SectionRel q.1 q.2} := by
     ext p
-    simp only [mem_setOf_eq, mem_image]
+    simp only [mem_ofPred_eq, mem_image]
     constructor
     · rintro ⟨s, hs⟩; exact ⟨(p, s), hs, rfl⟩
     · rintro ⟨q, hq, rfl⟩; exact ⟨q.2, hq⟩
@@ -187,13 +187,13 @@ theorem isSealed_coanalyticSet : CoanalyticSet {p : Params X | IsSealed p} := by
   unfold CoanalyticSet
   have hcompl : {p : Params X | IsSealed p}ᶜ = {p : Params X | ∃ s : C(X, X), SectionRel p s} := by
     ext p
-    simp only [IsSealed, mem_compl_iff, mem_setOf_eq, not_not]
+    simp only [IsSealed, mem_compl_iff, mem_ofPred_eq, not_not]
   rw [hcompl]
   exact sectionExists_analyticSet
 
 /-! ### Non-vacuity: the identity parameter -/
 
-omit [CompactSpace X] [SecondCountableTopology X] in
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
 /-- Pushing a probability measure forward by the identity map returns it unchanged. -/
 private theorem map_id_self (ν : ProbabilityMeasure X) :
     ν.map (ContinuousMap.id X) = ν := by
