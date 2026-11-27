@@ -62,7 +62,7 @@ variable {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X ≃ᵐ X}
 theorem cocycleZ_natCast (n : ℕ) (x : X) :
     cocycleZ A T (n : ℤ) x = cocycle A (⇑T) n x := by
   unfold cocycleZ
-  rw [if_pos (Int.natCast_nonneg n), Int.toNat_natCast]
+  rw [ite_eq_left (Int.natCast_nonneg n), Int.toNat_natCast]
 
 /-- Evaluation at a negated natural index: `cocycleZ A T (-(n : ℤ)) = cocycle (backwardGen A T)
 T.symm n`. -/
@@ -72,7 +72,7 @@ theorem cocycleZ_neg (n : ℕ) (x : X) :
   · simp [cocycleZ]
   · have hlt : ¬ (0 : ℤ) ≤ -(n : ℤ) := by omega
     unfold cocycleZ
-    rw [if_neg hlt, neg_neg, Int.toNat_natCast]
+    rw [ite_eq_right hlt, neg_neg, Int.toNat_natCast]
 
 /-- `cocycleZ 0 = 1`. -/
 theorem cocycleZ_zero (x : X) : cocycleZ A T 0 x = 1 := by

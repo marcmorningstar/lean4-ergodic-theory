@@ -400,7 +400,7 @@ theorem upperSMBInMeasure_of_ergodic (herg : Ergodic T μ) (P : MeasurePartition
     filter_upwards [eventually_ge_atTop (max N₀ 1)] with N hN
     have hN1 : 1 ≤ N := le_trans (le_max_right _ _) hN
     have hNN₀ : N₀ ≤ N := le_trans (le_max_left _ _) hN
-    simp only [hA, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]
+    simp only [hA, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     have hd := hN₀ N hNN₀
     rw [Real.dist_eq, abs_lt] at hd
     -- `infoFunₙ/N = (1/N)·infoFunₙ`, and `infoFunₙ/N < h + ε`.

@@ -269,7 +269,7 @@ lemma condCandidateSup_setIntegral_rect (μ : Measure α) [IsProbabilityMeasure 
         fun x hx => ⟨hx.1.2, fun hxv => hx.2 ⟨⟨hxv, hx.1.1⟩, hx.1.2⟩⟩
       have hae : (v ∩ w ∩ P.cells i : Set α) =ᵐ[μ] (w ∩ P.cells i : Set α) := by
         rw [ae_eq_set]
-        exact ⟨by rw [Set.diff_eq_empty.2 hsubE]; exact measure_empty,
+        exact ⟨by rw [Set.sdiff_eq_empty.2 hsubE]; exact measure_empty,
           measure_mono_null hsub1 hatom⟩
       rw [setIntegral_congr_set hae, condCell_setIntegral μ h𝒜 hw (P.measurable i) ht]
       have hsub2 : (w ∩ P.cells i ∩ t) \ (v ∩ w ∩ P.cells i ∩ t) ⊆ P.cells i \ v :=
@@ -279,7 +279,7 @@ lemma condCandidateSup_setIntegral_rect (μ : Measure α) [IsProbabilityMeasure 
       refine congrArg ENNReal.toReal (measure_congr ?_)
       rw [ae_eq_set]
       exact ⟨measure_mono_null hsub2 hatom,
-        by rw [Set.diff_eq_empty.2 hsubE2]; exact measure_empty⟩
+        by rw [Set.sdiff_eq_empty.2 hsubE2]; exact measure_empty⟩
   rw [Finset.sum_congr rfl fun i _ => hterm i,
     ← ENNReal.toReal_sum fun i _ => measure_ne_top μ _]
   congr 1
@@ -332,9 +332,9 @@ lemma condCandidateSup_setIntegral (μ : Measure α) [IsProbabilityMeasure μ] (
           - ∫ x in u, condCandidateSup (𝒜 := 𝒜) μ P t x ∂μ := by
       rw [eq_sub_iff_add_eq, add_comm, integral_add_compl hum hgint]
     have hut : uᶜ ∩ t = t \ u := by
-      ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_diff]; tauto
+      ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_sdiff]; tauto
     have hut' : u ∩ t = t ∩ u := Set.inter_comm u t
-    have hmeas : μ (t ∩ u) + μ (t \ u) = μ t := measure_inter_add_diff t hum
+    have hmeas : μ (t ∩ u) + μ (t \ u) = μ t := measure_inter_add_sdiff t hum
     rw [hsplit, hUniv, hCu, hut, hut', eq_comm, ← hmeas,
       ENNReal.toReal_add (measure_ne_top μ _) (measure_ne_top μ _)]
     ring

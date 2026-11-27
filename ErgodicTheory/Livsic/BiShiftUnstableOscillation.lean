@@ -243,7 +243,7 @@ theorem measurePreserving_unstableSnd (ν : Measure α₀) [IsProbabilityMeasure
 `stableFst_stableSnd_eq_on_nonneg`). -/
 theorem unstableFst_unstableSnd_eq_on_neg (w : UnstablePairs α₀) (j : ℤ) (hj : j < 0) :
     unstableFst w j = unstableSnd w j := by
-  simp only [unstableFst, unstableSnd, joinPF_apply, dif_pos hj]
+  simp only [unstableFst, unstableSnd, joinPF_apply, dite_eq_left hj]
 
 /-! ### The measure-level unstable oscillation lemma -/
 
@@ -276,7 +276,7 @@ theorem unstable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
   -- reverse the coboundary: `u` is an a.e. transfer for `(σ̃⁻¹, ψ)`
   have hae' : φ =ᵐ[bernZ ν] fun x => u (biShiftMap x) - u x := hae
   have hcob_inv : ψ =ᵐ[bernZ ν] fun z => u (biShiftMapInv z) - u z := by
-    have hstep := hmpInv.quasiMeasurePreserving.ae_eq hae'
+    have hstep := hmpInv.quasiMeasurePreserving.ae_eq_comp hae'
     filter_upwards [hstep] with z hz
     simp only [Function.comp_apply] at hz
     rw [biShiftMap_biShiftMapInv] at hz
@@ -313,7 +313,7 @@ theorem unstable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
           (fun w => biShiftMapInv^[N] (unstableFst w)) ⁻¹' Kᶜ ∪
           (fun w => biShiftMapInv^[N] (unstableSnd w)) ⁻¹' Kᶜ := by
         intro w hw
-        rw [Set.mem_compl_iff, hA, Set.mem_setOf_eq, not_and_or] at hw
+        rw [Set.mem_compl_iff, hA, Set.mem_ofPred_eq, not_and_or] at hw
         rcases hw with h | h
         · exact Or.inl h
         · exact Or.inr h

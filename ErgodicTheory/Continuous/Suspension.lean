@@ -216,7 +216,6 @@ theorem roofSum_ge (hc : ∀ x, c ≤ τ x) (x : X) (n : ℕ) :
       roofSum_add_one T hτ (k : ℤ) x
     rw [show ((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1 by push_cast; ring, hrec]
     push_cast
-    push_cast at ih
     linarith
 
 /-- Telescoping upper bound: for `n ≤ 0`, the roof sum is at most `c * n` (a negative quantity). -/
@@ -319,7 +318,7 @@ condition `roofSum n x ≤ s < roofSum (n+1) x`. -/
 theorem suspensionAct_mem_domain_iff (n : ℤ) (x : X) (s : ℝ) :
     suspensionAct T hτ n (x, s) ∈ suspensionDomain τ
       ↔ roofSum T hτ n x ≤ s ∧ s < roofSum T hτ (n + 1) x := by
-  rw [suspensionDomain, mem_setOf_eq, suspensionAct_snd, suspensionAct_fst,
+  rw [suspensionDomain, mem_ofPred_eq, suspensionAct_snd, suspensionAct_fst,
     roofSum_add_one]
   constructor
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
@@ -348,12 +347,11 @@ theorem isAddFundamentalDomain_suspensionDomain {μ : MeasureTheory.Measure X}
     {c : ℝ} (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) :
     letI := (suspensionAddAction T hτ).toVAdd
     IsAddFundamentalDomain ℤ (suspensionDomain τ) (μ.prod MeasureTheory.volume) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine IsAddFundamentalDomain.mk' (measurableSet_suspensionDomain hτ).nullMeasurableSet ?_
   intro p
   obtain ⟨x, s⟩ := p
-  simpa only [suspension_vadd_eq_act] using
-    suspension_exists_unique_act_mem T hτ hc hcpos x s
+  exact suspension_exists_unique_act_mem T hτ hc hcpos x s
 
 end FundamentalDomain
 

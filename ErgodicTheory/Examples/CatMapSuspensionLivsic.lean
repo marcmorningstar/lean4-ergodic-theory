@@ -141,7 +141,6 @@ noncomputable def sinFibreObservable :
     SuspensionSpace catTorusEquiv measurable_catRoof → ℝ :=
   fibreObservable (fun s => Real.sin (2 * Real.pi * s)) (by
     intro s
-    dsimp only
     rw [show 2 * Real.pi * (s - 1) = 2 * Real.pi * s - 2 * Real.pi from by ring,
       Real.sin_sub_two_pi])
 

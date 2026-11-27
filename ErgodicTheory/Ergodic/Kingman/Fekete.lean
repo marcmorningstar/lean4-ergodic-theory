@@ -184,9 +184,9 @@ theorem ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
     -- `s` is null-measurable via the representative `F0`.
     have hsmeas : NullMeasurableSet s μ := by
       have hseq : s =ᵐ[μ] {x | (c : ℝ) ≤ F0 x} := by
-        rw [Filter.eventuallyEq_set]
+        rw [Filter.eventuallyEqSet_iff]
         filter_upwards [hFF0] with x hx
-        simp only [hs, Set.mem_setOf_eq, hx]
+        simp only [hs, Set.mem_ofPred_eq, hx]
       exact (measurableSet_le measurable_const hF0m).nullMeasurableSet.congr hseq.symm
     -- `s ⊆ᵐ T⁻¹ s` because a.e. `F x ≤ F (T x)`.
     have hsub : s ≤ᵐ[μ] T ⁻¹' s := by
@@ -204,7 +204,7 @@ theorem ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
       (x ∈ T ⁻¹' {x | (c : ℝ) ≤ F x}) ↔ (x ∈ {x | (c : ℝ) ≤ F x}) := by
     rw [ae_all_iff]
     intro c
-    exact Filter.eventuallyEq_set.1 (hkey c)
+    exact Filter.eventuallyEqSet_iff.1 (hkey c)
   filter_upwards [hall] with x hx
   -- From `∀ c, (c ≤ F (T x)) ↔ (c ≤ F x)`, deduce `F (T x) = F x`.
   change F (T x) = F x
@@ -213,12 +213,12 @@ theorem ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
   · -- `F (T x) < F x`: pick rational `c` in between, contradict via `hx`.
     obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn hlt
     have := (hx c).symm
-    simp only [Set.mem_preimage, Set.mem_setOf_eq] at this
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
   · -- `F x < F (T x)`: pick rational `c` with `F x < c < F (T x)`, contradict via `hx`.
     obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn hgt
     have := hx c
-    simp only [Set.mem_preimage, Set.mem_setOf_eq] at this
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
 
 /-! ### Notation for the normalized cocycle and its envelopes
@@ -663,7 +663,7 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
       have := ENNReal.ofReal_mono.map_liminf_of_continuousAt
         (a := fun n => fdefect (T := T) g n x)
         (ENNReal.continuous_ofReal.continuousAt) hcobdef hbdef
-      simpa only [hDdef, Function.comp] using this
+      simpa only [hDdef, Function.comp_def] using this
     calc ENNReal.ofReal (Δ x) = ENNReal.ofReal (B x - fp x) := rfl
       _ ≤ ENNReal.ofReal D := ENNReal.ofReal_le_ofReal hkey
       _ = _ := hmap

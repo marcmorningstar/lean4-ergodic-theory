@@ -42,7 +42,7 @@ closed-ball slices of the subspace fibres are compact.
 Each entry of the orthogonal-projection matrix is a projected-basis coordinate
 (`ErgodicTheory.orthProjMatrix_apply`), which the polarisation identity
 `ErgodicTheory.starProjection_apply_coord` writes as a fixed real combination of the three scalar
-distance maps `x ↦ infDist c (V x)`. `Measurable` arithmetic and `measurable_pi_lambda` (Matrix
+distance maps `x ↦ infDist c (V x)`. `Measurable` arithmetic and `Measurable.of_eval` (Matrix
 carries the Pi structure) then give the full projector. This is the everywhere analogue of
 `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`.
 
@@ -93,7 +93,7 @@ theorem measurable_infDist_of_measurableGraph
     constructor
     · intro hx
       rw [mem_preimage, mem_Iic] at hx
-      obtain ⟨v, hvV, hvd⟩ := ((V x).closed_of_finiteDimensional).exists_infDist_eq_dist
+      obtain ⟨v, hvV, hvd⟩ := ((V x).isClosed_of_finiteDimensional).exists_infDist_eq_dist
         ⟨0, (V x).zero_mem⟩ c
       refine ⟨(x, v), ⟨hvV, ⟨mem_univ _, ?_⟩⟩, rfl⟩
       rw [Metric.mem_closedBall, dist_comm, ← hvd]
@@ -112,10 +112,10 @@ theorem measurable_infDist_of_measurableGraph
         ∩ ((univ : Set X) ×ˢ Metric.closedBall c r))}
       = (V x : Set (EuclideanSpace ℝ (Fin d))) ∩ Metric.closedBall c r := by
     ext v
-    simp only [mem_setOf_eq, mem_inter_iff, mem_prod, mem_univ, true_and, SetLike.mem_coe]
+    simp only [mem_ofPred_eq, mem_inter_iff, mem_prod, mem_univ, true_and, SetLike.mem_coe]
   rw [hsec]
   exact Metric.isCompact_of_isClosed_isBounded
-    ((V x).closed_of_finiteDimensional.inter Metric.isClosed_closedBall)
+    ((V x).isClosed_of_finiteDimensional.inter Metric.isClosed_closedBall)
     (Metric.isBounded_closedBall.subset inter_subset_right)
 
 /-- **The general converter: a measurable graph yields an everywhere-measurable projector.** Over a
@@ -125,13 +125,13 @@ matrix `x ↦ orthProjMatrix (V x)` `Measurable`.
 Each entry is a projected-basis coordinate (`ErgodicTheory.orthProjMatrix_apply`), which the
 polarisation identity `starProjection_apply_coord` writes as a fixed real combination of the
 `Measurable` distance maps `x ↦ infDist c (V x)` (`measurable_infDist_of_measurableGraph`);
-`Measurable` arithmetic and `measurable_pi_lambda` (Matrix carries the Pi structure) conclude. This
+`Measurable` arithmetic and `Measurable.of_eval` (Matrix carries the Pi structure) conclude. This
 is the everywhere analogue of `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`. -/
 theorem measurable_orthProjMatrix_of_measurableGraph
     (hgraph : MeasurableSet {p : X × EuclideanSpace ℝ (Fin d) | p.2 ∈ V p.1}) :
     Measurable fun x => orthProjMatrix (V x) := by
   -- Reduce to entrywise `Measurable` (Matrix carries the Pi structure, defeq to `m → n → ℝ`).
-  refine measurable_pi_lambda _ fun a => measurable_pi_lambda _ fun b => ?_
+  refine Measurable.of_eval fun a => Measurable.of_eval fun b => ?_
   -- Rewrite the entry via the projected-basis coordinate and the polarisation identity.
   have hcoord : (fun x => orthProjMatrix (V x) a b)
       = fun x => ((‖(EuclideanSpace.single a (1 : ℝ))‖ ^ 2

@@ -891,7 +891,7 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
       have hex : ∃ j : Fin d, lam0 (j : ℕ) = w := ⟨jw, hjw⟩
       have hdcond : lam0 (a : ℕ) < w ∧ w < v ∧ (∃ j : Fin d, lam0 (j : ℕ) = w) := ⟨hlt, hwv, hex⟩
       have hCval : Cfun w = (IH w hlt hwv hex δ' hδ'pos).choose := by
-        rw [hCfundef]; dsimp only; rw [dif_pos hdcond]
+        rw [hCfundef]; dsimp only; rw [dite_eq_left hdcond]
       have hspec := (IH w hlt hwv hex δ' hδ'pos).choose_spec.2
       filter_upwards [hspec] with n hn
       intro _
@@ -987,7 +987,7 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
   -- Cfun is 1 on bottom strata.
   have hCfun_bottom : ∀ w, ¬ lam0 (a : ℕ) < w → Cfun w = 1 := by
     intro w hnlt; rw [hCfundef]; dsimp only
-    rw [dif_neg (fun h => hnlt h.1)]
+    rw [dite_eq_right (fun h => hnlt h.1)]
   -- The per-stratum source bound: srcw w k ≤ Mw w · ρw w ^ (n+k).
   have hsrc : ∀ w ∈ Wf, ∀ k : ℕ, srcw w k ≤ Mw w * ρw w ^ (n + k) := by
     intro w hw k
@@ -1011,12 +1011,12 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
     have hmass : ‖(chainSVD A T x).fastProj (n + k) (Bw w) (ua n)‖ ≤ massBnd w := by
       rw [hmassBnddef]; dsimp only
       by_cases hlt : lam0 (a : ℕ) < w
-      · rw [if_pos hlt]
+      · rw [ite_eq_left hlt]
         -- B1 + the IH eventual bound.
         refine le_trans (subband_mass_le_bandMass (T := T) A (n + k) x
           (canonCut lam0 (a : ℕ) w G δ') (Bw w) (hincl w hw hlt (n + k) hmm hmm1) (ua n)) ?_
         exact hevn w hw hlt (n + k) hnk
-      · rw [if_neg hlt, hCfun_bottom w hlt, mul_one]
+      · rw [ite_eq_right hlt, hCfun_bottom w hlt, mul_one]
         refine le_trans ((chainSVD A T x).norm_fastProj_le (n + k) (Bw w) (ua n)) ?_
         rw [huadef]; dsimp only
         exact le_of_eq ((sortedGramEigenbasis A T n x).orthonormal.1 _)
@@ -1043,7 +1043,7 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
       rw [← Real.exp_nat_mul (w + 2 * η - (v - δstar)) n]
       have hncast : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
       by_cases hlt : lam0 (a : ℕ) < w
-      · rw [if_pos hlt]
+      · rw [ite_eq_left hlt]
         -- group to (exp(-(v-δ*))·Cfun w) · [exp(-n(w-λ_a-δ'))·exp(n(w+2η-(v-δ*)))]
         have hcombine : Real.exp (-(v - δstar))
               * (Cfun w * Real.exp (-(n : ℝ) * (w - lam0 (a : ℕ) - δ')))
@@ -1055,7 +1055,7 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
         apply mul_le_mul_of_nonneg_left _ (mul_nonneg (Real.exp_nonneg _) (hCfun_nonneg w))
         rw [← Real.exp_add, Real.exp_le_exp]
         nlinarith [hsum_le_δ, hncast]
-      · rw [if_neg hlt, hCfun_bottom w hlt, mul_one, mul_one]
+      · rw [ite_eq_right hlt, hCfun_bottom w hlt, mul_one, mul_one]
         push Not at hlt
         apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)
         rw [Real.exp_le_exp]
@@ -1377,7 +1377,7 @@ theorem topGapMassEnvelope_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (F
   intro a e hgap c₀ hc₀lo hc₀hi hc₀gap
   -- Spec of the canonical-cut constant for this gap pair (rewrite the `dif`).
   have hCpval : Cp (a, e) = (henv a e hgap δ hδ).choose := by
-    simp only [hCp, dif_pos hgap]
+    simp only [hCp, dite_eq_left hgap]
   have hspec := (henv a e hgap δ hδ).choose_spec
   obtain ⟨hCp1, hCpenv⟩ := hspec
   -- `Cp (a,e) ≤ C` (sup' over the universe, then bumped by `max`).

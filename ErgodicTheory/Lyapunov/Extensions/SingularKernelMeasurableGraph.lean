@@ -126,7 +126,7 @@ theorem measurableSet_graph_eventualKer [MeasurableSpace X]
   have hset : {p : X × (Fin d → ℝ) | p.2 ∈ eventualKer A T p.1}
       = ⋃ n, {p : X × (Fin d → ℝ) | (cocycle A T n p.1).mulVec p.2 = 0} := by
     ext p
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact mem_eventualKer
   rw [hset]
   exact MeasurableSet.iUnion fun n => measurableSet_graph_cocycleKer hA hT n
@@ -143,7 +143,7 @@ theorem measurableSet_mem_eventualKer [MeasurableSpace X]
   have hset : {x : X | v ∈ eventualKer A T x}
       = ⋃ n, {x : X | (cocycle A T n x).mulVec v = 0} := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     exact mem_eventualKer
   rw [hset]
   refine MeasurableSet.iUnion fun n => ?_

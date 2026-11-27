@@ -93,7 +93,8 @@ conditional expectation of the indicator `𝟙_{Pᵢ}`. -/
 private lemma condProb_ae_eq_condExp_indicator (h𝒜 : 𝒜 ≤ mα) {A : Set α} (hA : MeasurableSet A) :
     condProb (μ := μ) (𝒜 := 𝒜) A =ᵐ[μ] μ[A.indicator (fun _ => (1 : ℝ)) | 𝒜] := by
   have h := condExpKernel_ae_eq_condExp (μ := μ) (m := 𝒜) h𝒜 hA
-  simpa only [condProb, measureReal_def] using h
+  simp only [measureReal_def] at h
+  exact h
 
 /-- **The per-cell pull-out identity (keystone).** For a cell `A` and conditional kernel mass
 `pᵢ = (condExpKernel μ 𝒜 · A).toReal`, the `𝟙_A`-weighted information `∫ 𝟙_A·(-log pᵢ)` equals the
@@ -148,7 +149,7 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
       have := condExp_stronglyMeasurable_mul_of_bound h𝒜 (f := trunc M)
         (g := A.indicator (fun _ => (1 : ℝ))) (htrunc_meas M) hind_int (M : ℝ)
         (Eventually.of_forall (htrunc_bound M))
-      simpa [Pi.mul_apply] using this
+      simpa [Pi.mul_def] using this
     have hpeq : (μ[A.indicator (fun _ => (1 : ℝ)) | 𝒜]) =ᵐ[μ] p :=
       (condProb_ae_eq_condExp_indicator h𝒜 hA).symm
     rw [← integral_condExp h𝒜, integral_congr_ae hpull]

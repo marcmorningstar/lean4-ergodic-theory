@@ -158,7 +158,7 @@ private theorem ae_eventually_div_log_le {g : ℕ → α → ℝ≥0∞} (hg : �
       congr 1
       ring
     refine ne_top_of_le_ne_top (tsum_geometric_ne_top hr1) ?_
-    exact ENNReal.tsum_le_tsum hcomp
+    exact tsum_le_tsum hcomp
   -- Borel–Cantelli: a.e. eventually outside `A n`.
   filter_upwards [ae_eventually_notMem hsumm] with x hx
   filter_upwards [hx, eventually_ge_atTop 1] with n hxn (hn : 1 ≤ n)
@@ -166,7 +166,7 @@ private theorem ae_eventually_div_log_le {g : ℕ → α → ℝ≥0∞} (hg : �
   have hlt : g n x < ENNReal.ofReal (Real.exp ((n : ℝ) * ε)) := by
     have : x ∉ A n := hxn
     rw [hA] at this
-    simp only [Set.mem_setOf_eq, not_le] at this
+    simp only [Set.mem_ofPred_eq, not_le] at this
     exact this
   have hvlt : (g n x).toReal < Real.exp ((n : ℝ) * ε) :=
     toReal_lt_of_lt_ofReal (Real.exp_pos _) hlt

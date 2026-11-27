@@ -62,12 +62,12 @@ theorem standardBorelSpace_of_measurableEquiv {α β : Type*} [MeasurableSpace �
     [MeasurableSpace β] [hβ : StandardBorelSpace β] (e : α ≃ᵐ β) :
     StandardBorelSpace α := by
   obtain ⟨tβ, hbβ, hpβ⟩ := hβ.polish
-  letI : TopologicalSpace β := tβ
-  haveI : BorelSpace β := hbβ
-  haveI : PolishSpace β := hpβ
-  letI : TopologicalSpace α := TopologicalSpace.induced (e : α → β) tβ
-  haveI : PolishSpace α := e.toEquiv.polishSpace_induced
-  haveI : BorelSpace α := e.measurableEmbedding.borelSpace ⟨rfl⟩
+  let : TopologicalSpace β := tβ
+  have : BorelSpace β := hbβ
+  have : PolishSpace β := hpβ
+  let : TopologicalSpace α := TopologicalSpace.induced (e : α → β) tβ
+  have : PolishSpace α := e.toEquiv.polishSpace_induced
+  have : BorelSpace α := e.measurableEmbedding.borelSpace ⟨rfl⟩
   infer_instance
 
 noncomputable section ConstRoof
@@ -142,7 +142,7 @@ theorem suspensionUnitCoord_act (hτ1 : τ = fun _ => (1 : ℝ)) (n : ℤ) (p : 
 `[suspensionAct n p] = [p]`. -/
 theorem suspensionMk_act (n : ℤ) (p : X × ℝ) :
     suspensionMk T hτ (suspensionAct T hτ n p) = suspensionMk T hτ p := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   exact Quotient.sound ⟨n, suspension_vadd_eq_act T hτ n p⟩
 
 /-- The fundamental-domain representative `(baseIter ⌊s⌋ x, Int.fract s)` lies in the same orbit as
@@ -173,7 +173,7 @@ def suspensionUnitFwd (hτ1 : τ = fun _ => (1 : ℝ)) :
 measurability of the composite with the projection, which is `suspensionUnitCoord`). -/
 theorem measurable_suspensionUnitFwd (hτ1 : τ = fun _ => (1 : ℝ)) :
     Measurable (suspensionUnitFwd T hτ hτ1) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine measurable_from_quotient.2 ?_
   exact measurable_suspensionUnitCoord T hτ
 
@@ -238,7 +238,7 @@ standard Borelness transports across the equivalence. -/
 theorem standardBorelSpace_suspensionSpace_const_roof [StandardBorelSpace X]
     (hτ1 : τ = fun _ => (1 : ℝ)) :
     StandardBorelSpace (SuspensionSpace T hτ) := by
-  haveI : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
+  have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   exact standardBorelSpace_of_measurableEquiv (suspensionUnitMeasurableEquiv T hτ hτ1)
 
 end ConstRoof

@@ -120,7 +120,7 @@ theorem measurable_solution_ae_eq_holder {C r : ℝ≥0} {φ : Shift α₀ → �
     ∃ (u₀ : Shift α₀ → ℝ) (C₀ r₀ : ℝ≥0) (c : ℝ), 0 < r₀ ∧ HolderWith C₀ r₀ u₀ ∧
       (∀ x, φ x = u₀ (shiftMap x) - u₀ x) ∧ (fun x => u x - u₀ x) =ᵐ[bern ν] fun _ => c := by
   obtain ⟨C₀, r₀, u₀, hr₀, hu₀, hsol⟩ := (livsic_fullShift hφ hr0 hr1).mpr hvan
-  letI : BorelSpace (Shift α₀) := Pi.borelSpace
+  let : BorelSpace (Shift α₀) := Pi.borelSpace
   have hu₀meas : Measurable u₀ := (hu₀.continuous hr₀).measurable
   have hcob₀ : IsAeCoboundaryOf (bern ν) shiftMap φ u₀ := ae_of_all _ hsol
   obtain ⟨c, hc⟩ := aeCoboundary_unique_mod_const hu hu₀meas hcob hcob₀

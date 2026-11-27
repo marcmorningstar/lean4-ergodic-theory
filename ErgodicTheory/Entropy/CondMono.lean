@@ -71,8 +71,8 @@ lemma condEntropy_mono_of_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasur
     (h𝒜ℬ : 𝒜 ≤ ℬ) (hℬ : ℬ ≤ mα) (P : MeasurePartition μ ι) :
     condEntropy μ ℬ P.cells ≤ condEntropy μ 𝒜 P.cells := by
   have h𝒜 : 𝒜 ≤ mα := h𝒜ℬ.trans hℬ
-  haveI : SigmaFinite (μ.trim h𝒜) := inferInstance
-  haveI : SigmaFinite (μ.trim hℬ) := inferInstance
+  have : SigmaFinite (μ.trim h𝒜) := inferInstance
+  have : SigmaFinite (μ.trim hℬ) := inferInstance
   rw [condEntropy_def, condEntropy_def]
   -- Move both integrals inside the finite sum.
   rw [integral_finsetSum _

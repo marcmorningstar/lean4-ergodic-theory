@@ -113,7 +113,7 @@ theorem svd_exists (hd : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d) :
   have hsq : ∀ i, σ i ^ 2 = ⟪L (b i), L (b i)⟫ := by
     intro i
     rw [hσ]; simp only
-    rw [Real.sq_sqrt (hμnonneg i), hinner i i, if_pos rfl, mul_one]
+    rw [Real.sq_sqrt (hμnonneg i), hinner i i, ite_eq_left rfl, mul_one]
   -- When `σ i = 0`, `L bᵢ = 0`.
   have hzero : ∀ i, σ i = 0 → L (b i) = 0 := by
     intro i hi
@@ -123,18 +123,18 @@ theorem svd_exists (hd : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d) :
   set s : Set (Fin d) := {i | σ i ≠ 0} with hsdef
   set v : Fin d → EuclideanSpace ℝ (Fin d) := fun i => (σ i)⁻¹ • L (b i) with hv
   -- `s.restrict v` is orthonormal.
-  have hvon : Orthonormal ℝ (s.restrict v) := by
+  have hvon : Orthonormal ℝ (s.domRestrict v) := by
     rw [orthonormal_iff_ite]
     rintro ⟨i, hi⟩ ⟨j, hj⟩
-    simp only [Set.restrict_apply, hv]
+    simp only [Set.domRestrict_apply, hv]
     rw [inner_smul_left, inner_smul_right, hinner i j, conj_trivial]
-    simp only [hsdef, Set.mem_setOf_eq] at hi hj
+    simp only [hsdef, Set.mem_ofPred_eq] at hi hj
     by_cases hij : i = j
     · subst hij
-      have hμi : μ i = σ i ^ 2 := by rw [hsq i, hinner i i, if_pos rfl, mul_one]
+      have hμi : μ i = σ i ^ 2 := by rw [hsq i, hinner i i, ite_eq_left rfl, mul_one]
       simp only [hμi]
       field_simp
-    · rw [if_neg hij, if_neg (show (⟨i, _⟩ : s) ≠ ⟨j, _⟩ by simp [hij])]; ring
+    · rw [ite_eq_right hij, ite_eq_right (show (⟨i, _⟩ : s) ≠ ⟨j, _⟩ by simp [hij])]; ring
   -- The geometric singular value equals Mathlib's `singularValues` (both `√(eigenvalues)`).
   have hsv : ∀ i : Fin d, σ i = L.singularValues i := by
     intro i
@@ -234,11 +234,11 @@ theorem cthickening_image_closedBall_subset_ellipsoid {ε δ : ℝ} (hε : 0 < �
         inner_sum]
       rw [Finset.sum_eq_single i]
       · rw [inner_smul_right, inner_smul_right, (orthonormal_iff_ite (v := c)).1 c.orthonormal i i,
-          if_pos rfl]
+          ite_eq_left rfl]
         ring
       · intro j _ hji
         rw [inner_smul_right, inner_smul_right,
-          (orthonormal_iff_ite (v := c)).1 c.orthonormal i j, if_neg (Ne.symm hji)]
+          (orthonormal_iff_ite (v := c)).1 c.orthonormal i j, ite_eq_right (Ne.symm hji)]
         ring
       · intro h; exact absurd (Finset.mem_univ i) h
     -- The split-vector witnesses: `p := signal/a`, `q := noise/a`, `t = p + q`.
@@ -363,7 +363,7 @@ theorem prod_four_mul_add_two_le {σ : Fin d → ℝ} (hσnn : ∀ i, 0 ≤ σ i
     ∏ i, (4 * σ i + 2) ≤ (6 : ℝ) ^ d * ∏ i, max 1 (σ i) := by
   rw [show (6 : ℝ) ^ d = ∏ _i : Fin d, (6 : ℝ) by rw [Finset.prod_const, Finset.card_univ,
     Fintype.card_fin], ← Finset.prod_mul_distrib]
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro i _; have := hσnn i; positivity
   · intro i _
     rcases le_or_gt (σ i) 1 with h | h
@@ -406,7 +406,7 @@ theorem coveringCount_image_ball_le_volProd (x : EuclideanSpace ℝ (Fin d)) {ε
     ext w
     simp only [Set.mem_image, mem_closedBall, dist_zero_right]
     constructor
-    · intro hw; exact ⟨w - x, by rw [← dist_eq_norm]; rwa [dist_comm] at hw ⊢, by abel⟩
+    · intro hw; exact ⟨w - x, by rwa [← dist_eq_norm], by abel⟩
     · rintro ⟨z, hz, rfl⟩; rw [dist_eq_norm]; simpa using hz
   have htrans : L '' closedBall x (ε : ℝ)
       = (fun y => L x + y) '' (L '' closedBall 0 (ε : ℝ)) := by

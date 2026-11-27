@@ -145,8 +145,9 @@ theorem entropy_corrMatrix_two_pos :
   simp only [finTwoArrowEquiv_symm_apply, Fintype.sum_prod_type, Fin.sum_univ_two,
     corrVal_two_apply] at hc
   simp only [cexPartition, one_div, Fin.isValue, cons_val_zero, cons_val_one, cons_val_fin_one,
-    mul_apply, of_apply, cons_val', Fin.sum_univ_two, cex_s_sq, zero_mul, add_zero, star_inv₀,
-    star_ofNat, mul_zero, star_zero, one_mul, zero_add, RCLike.star_def, Complex.conj_ofReal] at hc
+    Matrix.mul_apply, of_apply, cons_val', Fin.sum_univ_two, cex_s_sq, zero_mul, add_zero,
+    star_inv₀, star_ofNat, mul_zero, star_zero, one_mul, zero_add, RCLike.star_def,
+    Complex.conj_ofReal] at hc
   have h38 : (3 : ℂ) / 8 = 1 / 2 := by linear_combination hc - (1 / 4 : ℂ) * cex_s_sq
   norm_num at h38
 

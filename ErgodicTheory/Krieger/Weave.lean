@@ -160,7 +160,7 @@ lemma getD_sentinelEncode_weaveName_interior [Nonempty (Fin (k - 1))]
     rw [sentinelEncode_length, hdlen]; omega
   rw [List.getD_eq_getElem _ _ hidx]
   simp only [sentinelEncode]
-  rw [List.getElem_append, dif_pos (by rw [hmaplen]; exact hi)]
+  rw [List.getElem_append, dite_eq_left (by rw [hmaplen]; exact hi)]
   -- read the `i`-th letter of the mapped read-off word: `embLetter` of the `ofFn` entry
   simp only [weaveName, List.getElem_map, List.getElem_ofFn, embLetter]
 

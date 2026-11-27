@@ -116,7 +116,7 @@ lemma condEntropy_famJoin_le [StandardBorelSpace X] [IsProbabilityMeasure μ] (h
           Real.negMulLog (condExpKernel μ 𝒜 ω ((famJoin G).cells f)).toReal) =ᵐ[μ]
           fun _ => (0 : ℝ) := by
         filter_upwards with ω
-        haveI : IsProbabilityMeasure (condExpKernel μ 𝒜 ω) :=
+        have : IsProbabilityMeasure (condExpKernel μ 𝒜 ω) :=
           IsMarkovKernel.isProbabilityMeasure ω
         rw [Fintype.sum_unique]
         have huniv : (famJoin G).cells (default : Fin 0 → ι) = Set.univ := by

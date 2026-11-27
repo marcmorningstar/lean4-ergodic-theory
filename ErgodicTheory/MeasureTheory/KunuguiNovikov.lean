@@ -61,11 +61,11 @@ theorem saintRaymond_closedSections {A₀ A₁ : Set (X × Y)}
       ext x
       constructor
       · intro hx
-        simp only [hC, mem_compl_iff, mem_setOf_eq, not_forall, not_not, exists_prop] at hx
+        simp only [hC, mem_compl_iff, mem_ofPred_eq, not_forall, not_not, exists_prop] at hx
         obtain ⟨y, hyV, hyA⟩ := hx
         exact ⟨(x, y), ⟨hyA, ⟨mem_univ _, hyV⟩⟩, rfl⟩
       · rintro ⟨⟨x', y⟩, ⟨hyA, ⟨-, hyV⟩⟩, rfl⟩
-        simp only [hC, mem_compl_iff, mem_setOf_eq, not_forall, not_not, exists_prop]
+        simp only [hC, mem_compl_iff, mem_ofPred_eq, not_forall, not_not, exists_prop]
         exact ⟨y, hyV, hyA⟩
     rw [hCeq]
     exact (AnalyticSet.inter' h₀
@@ -73,7 +73,7 @@ theorem saintRaymond_closedSections {A₀ A₁ : Set (X × Y)}
   -- the closed-section decomposition of `A₀ᶜ` over the basis
   have hcompl : A₀ᶜ = ⋃ n, (C n) ×ˢ V n := by
     ext ⟨x, y⟩
-    simp only [mem_compl_iff, mem_iUnion, mem_prod, hC, mem_setOf_eq]
+    simp only [mem_compl_iff, mem_iUnion, mem_prod, hC, mem_ofPred_eq]
     constructor
     · intro hxy
       obtain ⟨n, hyn, hsub⟩ := hbasis y {y' | (x, y') ∉ A₀} (hsec x).isOpen_compl hxy

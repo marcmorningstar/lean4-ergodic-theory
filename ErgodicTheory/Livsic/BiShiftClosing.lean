@@ -68,7 +68,6 @@ theorem min_regime_sum_le {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ < 1) (n : ℕ) :
     apply Finset.sum_congr rfl
     intro i hi
     simp only [Finset.mem_range] at hi
-    change θ ^ (n - (n - 1 - i)) = θ ^ (i + 1)
     congr 1
     omega
   have h2nd : ∑ i ∈ Finset.range n, θ ^ (n - i) ≤ (1 - θ)⁻¹ := by

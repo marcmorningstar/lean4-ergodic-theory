@@ -326,13 +326,15 @@ lemma cfc_eq_resolvent_combo {r : Type*} [Fintype r] [DecidableEq r]
     intro t _
     have hne : ∀ x ∈ spectrum ℝ M, x + (t : ℝ) ≠ 0 := by
       intro x hx; have := hMpos x hx; have := t.2; positivity
-    exact continuousOn_const.mul (ContinuousOn.inv₀ (by fun_prop) hne)
+    exact continuousOn_const.mul
+      (ContinuousOn.inv₀ (f := fun x : ℝ => x + (t : ℝ)) (by fun_prop) hne)
   rw [hcong, hfun, cfc_sum _ M c.support hcont]
   refine Finset.sum_congr rfl fun t _ => ?_
   have hne : ∀ x ∈ spectrum ℝ M, x + (t : ℝ) ≠ 0 := by
     intro x hx; have := hMpos x hx; have := t.2; positivity
   rw [cfc_const_mul (c t).re (fun x => (x + (t : ℝ))⁻¹) M
-      (ContinuousOn.inv₀ (by fun_prop) hne), cfc_resolvent_inv M hM t.2]
+      (ContinuousOn.inv₀ (f := fun x : ℝ => x + (t : ℝ)) (by fun_prop) hne),
+    cfc_resolvent_inv M hM t.2]
 
 /-- **STEP 5 (abstract).**  If a rectangular isometry `W` saturates the `-log` operator-Jensen
 inequality at `ξ` (`hgap`), then it intertwines *every* continuous function of the modular operator
@@ -363,7 +365,7 @@ lemma cfc_intertwine_of_neg_log_gap {p q : Type*} [Fintype p] [DecidableEq p] [F
     rintro ⟨x, hx | hx⟩
     · exact hΔpos x hx
     · exact hYpos x hx
-  haveI : Finite ↥(spectrum ℝ Δ ∪ spectrum ℝ (Wᴴ * Δ * W)) :=
+  have : Finite ↥(spectrum ℝ Δ ∪ spectrum ℝ (Wᴴ * Δ * W)) :=
     ((Matrix.finite_real_spectrum (A := Δ)).union
       (Matrix.finite_real_spectrum (A := Wᴴ * Δ * W))).to_subtype
   obtain ⟨c, hc⟩ := exists_resolvent_combo
@@ -460,7 +462,7 @@ lemma cpow_eq_cfc_cos_sin {n : Type*} [Fintype n] [DecidableEq n]
   have hUAs2 : UA * star UA = 1 := Unitary.coe_mul_star_self _
   have hDsa : IsSelfAdjoint (diagonal (fun i => (eA i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (eA i)
+    congr 1
   have hspecA : A = UA * diagonal (fun i => (eA i : ℂ)) * star UA := by
     have h := hAh.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
@@ -479,7 +481,7 @@ lemma cpow_eq_cfc_cos_sin {n : Type*} [Fintype n] [DecidableEq n]
     rw [mul_smul_comm, smul_mul_assoc]
   have hcpow : cpow hA ((t : ℂ) * Complex.I)
       = UA * diagonal (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA i) : ℂ)))
-        * star UA := rfl
+        * star UA := by unfold cpow; rw [hUA, heA]
   have hdiag : diagonal (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA i) : ℂ)))
       = diagonal (fun i => (Real.cos (t * Real.log (eA i)) : ℂ))
         + Complex.I • diagonal (fun i => (Real.sin (t * Real.log (eA i)) : ℂ)) := by
@@ -502,7 +504,7 @@ lemma upow_conj_diag {n : Type*} [Fintype n] [DecidableEq n]
         * star W := by
   have hDsa : IsSelfAdjoint (diagonal (fun i => (d i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (d i)
+    congr 1
   have hgc : cfc (fun x => Real.cos (t * Real.log x)) A
       = W * diagonal (fun i => (Real.cos (t * Real.log (d i)) : ℂ)) * star W := by
     conv_lhs => rw [hAWD]
@@ -535,7 +537,7 @@ lemma rpow_conj_diag {n : Type*} [Fintype n] [DecidableEq n]
     A ^ (y : ℝ) = W * diagonal (fun i => (((d i) ^ y : ℝ) : ℂ)) * star W := by
   have hDsa : IsSelfAdjoint (diagonal (fun i => (d i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (d i)
+    congr 1
   rw [CFC.rpow_eq_cfc_real hA.posSemidef.nonneg]
   conv_lhs => rw [hAWD]
   rw [cfc_conj W (diagonal (fun i => (d i : ℂ))) hW1 hW2 hDsa, cfc_diagonal]
@@ -557,7 +559,8 @@ lemma rpow_eq_cpow_ofReal {n : Type*} [Fintype n] [DecidableEq n]
     have hRC : (RCLike.ofReal ∘ hAh.eigenvalues) = fun i => (eA i : ℂ) := by funext i; rfl
     rw [hRC] at h; exact h
   have hcpow : cpow hA (y : ℂ)
-      = UA * diagonal (fun i => Complex.exp ((y : ℂ) * (Real.log (eA i) : ℂ))) * star UA := rfl
+      = UA * diagonal (fun i => Complex.exp ((y : ℂ) * (Real.log (eA i) : ℂ))) * star UA := by
+        unfold cpow; rw [hUA, heA]
   have hfun : (fun i => (((eA i) ^ y : ℝ) : ℂ))
       = (fun i => Complex.exp ((y : ℂ) * (Real.log (eA i) : ℂ))) := by
     funext i
@@ -600,7 +603,8 @@ lemma upow_inv {n : Type*} [Fintype n] [DecidableEq n]
     rpow_conj_diag hM (-1) hUs1 hUs2 hspecM
   have hrhs : upow hM (-t)
       = UM * diagonal (fun i => Complex.exp (((-t : ℝ) : ℂ) * Complex.I * (Real.log (eM i) : ℂ)))
-        * star UM := rfl
+        * star UM := by
+          unfold upow cpow; rw [hUM, heM]
   have hfun : (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log ((eM i) ^ (-1 : ℝ)) : ℂ)))
       = (fun i => Complex.exp (((-t : ℝ) : ℂ) * Complex.I * (Real.log (eM i) : ℂ))) := by
     funext i
@@ -651,10 +655,12 @@ lemma upow_kron {p q : Type*} [Fintype p] [DecidableEq p] [Fintype q] [Decidable
   rw [upow_conj_diag hAB t hW1 hW2 hABdecomp]
   have hUpA : upow hA t
       = UA * diagonal (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA i) : ℂ)))
-        * star UA := rfl
+        * star UA := by
+          unfold upow cpow; rw [hUA, heA]
   have hUpB : upow hB t
       = UB * diagonal (fun j => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eB j) : ℂ)))
-        * star UB := rfl
+        * star UB := by
+          unfold upow cpow; rw [hUB, heB]
   have hdsplit : diagonal
         (fun r : p × q => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA r.1 * eB r.2) : ℂ)))
       = (diagonal (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA i) : ℂ))))

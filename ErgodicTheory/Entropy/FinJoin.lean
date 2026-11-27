@@ -107,7 +107,7 @@ lemma entropy_finJoin_le_of_subfamily {M N : ℕ} (P : Fin N → MeasurePartitio
   refine entropy_le_of_refines (finJoin (fun j => P (e j))) (finJoin P)
     (fun f j => f (e j)) fun f => ?_
   -- the full-join cell at `f` is contained in the subfamily-join cell at `f ∘ e`
-  refine HasSubset.Subset.eventuallyLE ?_
+  refine LE.le.eventuallySubset ?_
   simp only [finJoin_cells, finJoinCells_apply]
   exact Set.subset_iInter fun j => Set.iInter_subset (fun k => (P k).cells (f k)) (e j)
 

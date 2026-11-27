@@ -108,7 +108,7 @@ Shannon entropy of the partition. Indeed the `q = 1` numerator is
 theorem renyiDimMeasure_one_eq {μ : Measure α} [IsProbabilityMeasure μ]
     (P : MeasurePartition μ ι) (ε : ℝ) :
     renyiDimMeasure μ P ε 1 = - ErgodicTheory.Entropy.entropy μ P.cells / Real.log ε := by
-  rw [renyiDimMeasure, renyiDim, if_pos rfl]
+  rw [renyiDimMeasure, renyiDim, ite_eq_left rfl]
   congr 1
   rw [ErgodicTheory.Entropy.entropy_def, ← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_

@@ -161,7 +161,7 @@ theorem measurable_orthProjMatrix_iff
     have hcont : Continuous (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) :=
       PiLp.continuous_toLp 2 (fun _ : Fin d => ℝ)
     have := (hcont.measurable).comp hpi
-    simpa only [WithLp.toLp_ofLp] using this
+    simpa only [Function.comp_def, WithLp.toLp_ofLp] using this
   · intro hcol
     -- assemble the matrix entrywise: entry `(i, j)` is coordinate `i` of column `j`.
     refine measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => ?_
@@ -187,7 +187,7 @@ theorem measurable_matrix_pow (n : ℕ) :
     Measurable (fun a : Matrix (Fin d) (Fin d) ℝ => a ^ n) := by
   induction n with
   | zero => simp only [pow_zero]; exact measurable_const
-  | succ k ih => simpa [pow_succ] using ih.mul measurable_id
+  | succ k ih => simpa [pow_succ, Pi.mul_def] using ih.mul measurable_id
 
 /-- `a ↦ aeval a q` is measurable in the matrix `a`: a polynomial built from `+`, `•`, `*` of the
 (measurable) identity, using the matrix `MeasurableMul₂`/`MeasurableAdd₂` instances. -/
@@ -195,7 +195,7 @@ theorem measurable_aeval_matrix (q : Polynomial ℝ) :
     Measurable (fun a : Matrix (Fin d) (Fin d) ℝ => (Polynomial.aeval a) q) := by
   induction q using Polynomial.induction_on with
   | C r => simp only [Polynomial.aeval_C]; exact measurable_const
-  | add p q hp hq => simpa [map_add] using hp.add hq
+  | add p q hp hq => simpa [map_add, Pi.add_def] using hp.add hq
   | monomial n r _ =>
       have : (fun a : Matrix (Fin d) (Fin d) ℝ =>
             (Polynomial.aeval a) (Polynomial.C r * Polynomial.X ^ (n + 1)))

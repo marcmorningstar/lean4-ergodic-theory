@@ -95,7 +95,7 @@ lemma generatedSigmaAlgebra_atom {μ : Measure α} (B : MeasurePartition μ ι)
   | empty => exact Or.inl (by simp)
   | compl t ht ih =>
     -- `Bᵢ ∩ tᶜ = Bᵢ \ t` and `Bᵢ \ tᶜ = Bᵢ ∩ t`, so the two alternatives just swap.
-    rw [← Set.diff_eq, Set.diff_compl]
+    rw [← Set.sdiff_eq, Set.sdiff_compl]
     exact ih.symm
   | iUnion f hf ih =>
     by_cases hall : ∀ n, μ (B.cells i ∩ f n) = 0

@@ -94,7 +94,7 @@ lemma eigSlab_eq_image (a b : ℝ) :
     eigSlab a b
       = (Matrix.toLin' catSlabM) '' (Set.univ.pi ![Set.Icc (-a) a, Set.Icc (-b) b]) := by
   ext v
-  simp only [eigSlab, Set.mem_setOf_eq, Set.mem_image]
+  simp only [eigSlab, Set.mem_ofPred_eq, Set.mem_image]
   constructor
   · rintro ⟨hU, hS⟩
     refine ⟨![eigCoordU v, eigCoordS v], ?_, ?_⟩

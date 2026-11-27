@@ -122,7 +122,7 @@ theorem sanitize_isChain (w : List (Fin k)) :
 theorem sanitize_of_isChain {w : List (Fin k)}
     (h : w.IsChain (fun a b => M a b = true)) : sanitize M w = w := by
   unfold sanitize
-  exact if_pos h
+  exact ite_eq_left h
 
 variable [SafeSymbol M]
 
@@ -289,7 +289,6 @@ theorem exists_denseRange_sftShiftMap_orbit :
   obtain ⟨N, hN⟩ : ∃ N : ℕ, (1 / 2 : ℝ) ^ N < r := exists_pow_lt_of_lt_one hr (by norm_num)
   obtain ⟨n, hn⟩ := exists_shiftMap_agree (M := M) z N
   refine ⟨n, ?_⟩
-  change dist z ((sftShiftMap M)^[n] (sftRichPoint M)) < r
   rw [Subtype.dist_eq, coe_sftShiftMap_iterate]
   change dist (z : Shift (Fin k)) (shiftMap^[n] (sftRichPointFun M)) < r
   have hd : dist (z : Shift (Fin k)) (shiftMap^[n] (sftRichPointFun M)) ≤ (1 / 2 : ℝ) ^ N := by

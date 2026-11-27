@@ -78,10 +78,10 @@ lemma partitionFunction_holder {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) {a b q�
       (if 0 < p i then (p i) ^ (a * q₁ + b * q₂) else 0) := by
     intro i
     by_cases hi : 0 < p i
-    · simp only [hu, hv, if_pos hi]
+    · simp only [hu, hv, ite_eq_left hi]
       rw [← rpow_mul (le_of_lt hi), ← rpow_mul (le_of_lt hi),
         ← rpow_add hi, mul_comm q₁ a, mul_comm q₂ b]
-    · simp only [hu, hv, if_neg hi, zero_rpow ha', zero_rpow hb', mul_zero]
+    · simp only [hu, hv, ite_eq_right hi, zero_rpow ha', zero_rpow hb', mul_zero]
   -- Assemble: rewrite all three sums and conclude.
   calc partitionFunction p (a * q₁ + b * q₂)
       = ∑ i, (u i) ^ a * (v i) ^ b := by

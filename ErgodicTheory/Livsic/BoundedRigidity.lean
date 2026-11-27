@@ -87,8 +87,8 @@ variable {X : Type*} [MeasurableSpace X]
 
 omit [MeasurableSpace X] in
 /-- **Periodic Birkhoff sum.** If `p` is `n`-periodic then the depth-`n*m` Birkhoff sum at `p` is
-`m` copies of the single-period sum `birkhoffSum T φ n p`. Induction on `m` via `birkhoffSum_add`,
-using `T^[n*m] p = p`. -/
+`m` copies of the single-period sum `birkhoffSum T φ n p`. Induction on `m` via
+`birkhoffSum_add_right_apply`, using `T^[n*m] p = p`. -/
 theorem birkhoffSum_periodic_eq_nsmul {T : X → X} (φ : X → ℝ) {n : ℕ} {p : X}
     (hp : IsPeriodicPt T n p) (m : ℕ) :
     birkhoffSum T φ (n * m) p = m • birkhoffSum T φ n p := by
@@ -96,7 +96,7 @@ theorem birkhoffSum_periodic_eq_nsmul {T : X → X} (φ : X → ℝ) {n : ℕ} {
   | zero => simp
   | succ k ih =>
     have hfix : T^[n * k] p = p := (hp.mul_const k).eq
-    rw [Nat.mul_succ, birkhoffSum_add, ih, hfix, succ_nsmul]
+    rw [Nat.mul_succ, birkhoffSum_add_right_apply, ih, hfix, succ_nsmul]
 
 /-! ### Step 2 — a.e. telescoping of the coboundary -/
 
@@ -112,7 +112,7 @@ theorem ae_birkhoffSum_eq_endpoint {T : X → X} {μ : Measure X} {φ u : X → 
       φ (T^[k] x) = u (T^[k + 1] x) - u (T^[k] x) := by
     intro k
     have hk : (fun x => φ (T^[k] x)) =ᵐ[μ] fun x => u (T (T^[k] x)) - u (T^[k] x) :=
-      (hmp.iterate k).quasiMeasurePreserving.ae_eq hcob
+      (hmp.iterate k).quasiMeasurePreserving.ae_eq_comp hcob
     filter_upwards [hk] with x hx
     rw [hx, Function.iterate_succ_apply']
   rw [← ae_all_iff] at hstep
@@ -215,7 +215,7 @@ theorem bern_cylinder_pos (ν : Measure α₀) [IsProbabilityMeasure ν]
   have hbox : {x : Shift α₀ | ∀ i < k, x i = p i}
       = Set.pi (↑(Finset.range k)) (fun i => {p i}) := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio,
+    simp only [Set.mem_ofPred_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio,
       Set.mem_singleton_iff]
   rw [hbox, bern,
     Measure.infinitePi_pi (μ := fun _ : ℕ => ν) (fun i _ => measurableSet_singleton (p i))]

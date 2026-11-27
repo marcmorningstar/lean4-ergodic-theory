@@ -3,7 +3,7 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Data.Nat.Lattice
+import Mathlib.Order.Lattice.Nat
 import ErgodicTheory.Lyapunov.Extensions.SingularRankMinor
 
 /-!
@@ -98,11 +98,11 @@ theorem measurableSet_le_eventualRank [MeasurableSpace X] {k : ℕ}
   have hset : {x | k ≤ eventualRank A T x}
       = ⋂ n, {x | k ≤ cocycleRank A T n x} := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_iInter]
+    simp only [Set.mem_ofPred_eq, Set.mem_iInter]
     exact le_eventualRank_iff A T x k
   rw [hset]
   refine MeasurableSet.iInter fun n => ?_
-  exact (measurable_cocycleRank hA hT n) MeasurableSet.of_discrete
+  exact measurableSet_le measurable_const (measurable_cocycleRank hA hT n)
 
 /-- **The eventual-rank dimension function is measurable.** The infimum over `n` of the
 measurable `ℕ`-valued rank functions is measurable: a `ℕ`-valued function is measurable
@@ -118,7 +118,7 @@ theorem measurable_eventualRank [MeasurableSpace X]
   have hfib : (fun x => eventualRank A T x) ⁻¹' {k}
       = {x | k ≤ eventualRank A T x} \ {x | k + 1 ≤ eventualRank A T x} := by
     ext x
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_diff, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_sdiff, Set.mem_ofPred_eq]
     omega
   rw [hfib]
   exact (measurableSet_le_eventualRank hA hT).diff (measurableSet_le_eventualRank hA hT)

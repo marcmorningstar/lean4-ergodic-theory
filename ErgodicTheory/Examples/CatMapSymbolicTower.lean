@@ -166,7 +166,7 @@ theorem map_suspensionUnitInv_eq_gen (hτ1 : τ = fun _ => (1 : ℝ)) (μ : Meas
     rw [← Measure.prod_restrict, Measure.restrict_univ]
   have hdom : (Set.univ : Set X) ×ˢ Set.Ico (0 : ℝ) 1 = suspensionDomain τ := by
     ext p
-    simp only [suspensionDomain, Set.mem_setOf_eq, Set.mem_prod, Set.mem_univ, true_and,
+    simp only [suspensionDomain, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_univ, true_and,
       Set.mem_Ico, hτ1]
   rw [hpr, hdom, suspensionMeasure_eq_of_unitRoof T hτ hτ1]
   rfl
@@ -214,7 +214,7 @@ theorem ksEntropy_suspensionFlowMap_unitRoof_one [StandardBorelSpace X]
     (hT : MeasurePreserving (⇑T) μ μ) (hge : ∀ x, (1 : ℝ) ≤ τ x) :
     Entropy.ksEntropy (measurePreserving_suspensionFlowMap T hτ hT hge one_pos 1)
       = Entropy.ksEntropy hT := by
-  haveI : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
+  have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   rw [Entropy.ksEntropy_congr_of_conjugacy
         (measurePreserving_suspensionFlowMap T hτ hT hge one_pos 1)
         (hT.prod (MeasurePreserving.id fibreMeasure))
@@ -292,12 +292,12 @@ theorem isFactorMap_coarseSymb :
 /-- The **golden `SFT₅` image measure** `awSymbFull_* volume` is a probability measure. -/
 instance instIsProbabilityMeasure_mapAwSymbFull :
     IsProbabilityMeasure (Measure.map awSymbFull (volume : Measure T2)) :=
-  Measure.isProbabilityMeasure_map measurable_awSymbFull.aemeasurable
+  inferInstance
 
 /-- The **two-symbol image measure** `coarseSymb_* volume` is a probability measure. -/
 instance instIsProbabilityMeasure_mapCoarseSymb :
     IsProbabilityMeasure (Measure.map coarseSymb (volume : Measure T2)) :=
-  Measure.isProbabilityMeasure_map measurable_coarseSymb.aemeasurable
+  inferInstance
 
 /-- The shift preserves the golden image measure (the pushforward of an invariant measure along a
 factor is invariant). -/
@@ -328,7 +328,7 @@ theorem coordPartitionZ_pulledBack_coarseSymb_cells :
   funext i
   ext x
   rw [MeasurePartition.pulledBack_cells]
-  simp only [coordPartitionZ, Set.mem_preimage, Set.mem_setOf_eq]
+  simp only [coordPartitionZ, Set.mem_preimage, Set.mem_ofPred_eq]
   constructor
   · intro h
     have := (mem_coarse_iff x 0 i).mpr (by simpa [coarseSymb] using h)
@@ -372,7 +372,7 @@ theorem coordPartitionZ_pulledBack_awSymbFull_cells (e : Fin 5) (x : T2) :
     x ∈ ((coordPartitionZ (Measure.map awSymbFull (volume : Measure T2))).pulledBack
         (isFactorMap_awSymbFull.1)).cells e ↔ awSymb x 0 = e := by
   rw [MeasurePartition.pulledBack_cells]
-  simp only [coordPartitionZ, Set.mem_preimage, Set.mem_setOf_eq, awSymbFull]
+  simp only [coordPartitionZ, Set.mem_preimage, Set.mem_ofPred_eq, awSymbFull]
 
 /-- **The fine golden itinerary partition two-sidedly generates for the cat map.**  Two points with
 matching golden itineraries along the whole two-sided orbit are equal (`injective_awSymbFull`), so

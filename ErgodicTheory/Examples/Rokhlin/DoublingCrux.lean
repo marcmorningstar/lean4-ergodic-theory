@@ -57,7 +57,7 @@ noncomputable def rep (y : UnitAddCircle) : ℝ := (AddCircle.equivIco 1 0 y : �
 
 lemma rep_mem_Ico (y : UnitAddCircle) : rep y ∈ Ico (0 : ℝ) 1 := by
   have h : (AddCircle.equivIco 1 0 y : ℝ) ∈ Ico (0 : ℝ) (0 + 1) := (AddCircle.equivIco 1 0 y).2
-  simpa only [zero_add] using h
+  simpa only [zero_add, rep] using h
 
 @[simp] lemma mk_rep (y : UnitAddCircle) : (QuotientAddGroup.mk (rep y) : UnitAddCircle) = y :=
   AddCircle.coe_equivIco
@@ -155,7 +155,7 @@ lemma volume_eq_preimage_inter_Ico {U : Set UnitAddCircle} (hU : MeasurableSet U
     simpa using this
   rw [hIoc]
   refine measure_congr ?_
-  exact (Filter.EventuallyEq.refl _ _).inter (Ico_ae_eq_Ioc).symm
+  exact (Filter.EventuallyEqSet.refl _ _).inter (Ico_ae_eq_Ioc).symm
 
 /-- **Half-scaling under the doubling map.** For any measurable `B ⊆ UnitAddCircle`, the part of
 the preimage `T⁻¹ B` lying in the binary half-arc `α_i = binCell i` has exactly half the measure of

@@ -59,7 +59,7 @@ omit [MeasurableSpace X] in
 /-- The `k = 0` term of `maxBirkhoff` is `birkhoffSum T g 0 x = 0`, so the maximal
 function is nonnegative everywhere. -/
 theorem maxBirkhoff_nonneg (g : X → ℝ) (N : ℕ) (x : X) : 0 ≤ maxBirkhoff T g N x := by
-  refine le_trans (le_of_eq (birkhoffSum_zero T g x).symm) ?_
+  refine le_trans (le_of_eq (birkhoffSum_zero_apply T g x).symm) ?_
   exact Finset.le_sup' (fun k => birkhoffSum T g k x) (Finset.mem_range.2 (Nat.succ_pos N))
 
 omit [MeasurableSpace X] in
@@ -156,7 +156,7 @@ theorem maxBirkhoff_le_add (g : X → ℝ) (N : ℕ) (x : X)
     unfold maxBirkhoff
     rw [add_sup'_eq]
     refine Finset.sup'_congr _ rfl (fun k _ => ?_)
-    rw [birkhoffSum_succ']
+    rw [birkhoffSum_succ_apply']
   rw [hrhs]
   -- The maximum defining the LHS is attained at some k₀ ∈ range (N+1).
   have hk₀eq' :
@@ -246,7 +246,7 @@ theorem setIntegral_maxBirkhoff_pos_nonneg (hT : MeasurePreserving T μ μ) {g :
     have hzero : ∫ x in Eᶜ, maxBirkhoff T g N x ∂μ = 0 := by
       refine setIntegral_eq_zero_of_forall_eq_zero (fun x hx => ?_)
       have hxnotpos : ¬ 0 < maxBirkhoff T g N x := by
-        simp only [hE, Set.mem_compl_iff, Set.mem_setOf_eq] at hx; exact hx
+        simp only [hE, Set.mem_compl_iff, Set.mem_ofPred_eq] at hx; exact hx
       have hxnonneg : 0 ≤ maxBirkhoff T g N x := maxBirkhoff_nonneg g N x
       have hxle : maxBirkhoff T g N x ≤ 0 := not_lt.1 hxnotpos
       linarith
@@ -268,7 +268,7 @@ omit [MeasurableSpace X] in
 theorem monotone_setOf_maxBirkhoff_pos (g : X → ℝ) :
     Monotone (fun N => {x | 0 < maxBirkhoff T g N x}) := by
   intro N M hNM x hx
-  simp only [Set.mem_setOf_eq] at hx ⊢
+  simp only [Set.mem_ofPred_eq] at hx ⊢
   refine lt_of_lt_of_le hx ?_
   unfold maxBirkhoff
   exact Finset.sup'_mono _ (by
@@ -281,7 +281,7 @@ theorem iUnion_setOf_maxBirkhoff_pos (g : X → ℝ) :
     ⋃ N, {x | 0 < maxBirkhoff T g N x}
       = {x | ∃ n : ℕ, 0 < birkhoffSum T g (n + 1) x} := by
   ext x
-  simp only [Set.mem_iUnion, Set.mem_setOf_eq]
+  simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨N, hN⟩
     -- 0 < maxBirkhoff means some birkhoffSum T g k x > 0 with k ≤ N, and k ≠ 0.
@@ -344,13 +344,13 @@ theorem setIntegral_birkhoffSum_pos_nonneg
   set Sg : Set X := {x | ∃ n : ℕ, 0 < birkhoffSum T g (n + 1) x} with hSg
   -- The two target sets agree a.e. (Birkhoff sums of f and g agree a.e.).
   have hsets : Sf =ᵐ[μ] Sg := by
-    rw [Filter.eventuallyEq_set]
+    rw [Filter.eventuallyEqSet_iff]
     have hbk : ∀ᵐ x ∂μ, ∀ n : ℕ,
         birkhoffSum T f (n + 1) x = birkhoffSum T g (n + 1) x := by
       rw [ae_all_iff]
       exact fun n => birkhoffSum_congr_ae hT hfg (n + 1)
     filter_upwards [hbk] with x hx
-    simp only [hSf, hSg, Set.mem_setOf_eq]
+    simp only [hSf, hSg, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨n, hn⟩; exact ⟨n, by rw [← hx n]; exact hn⟩
     · rintro ⟨n, hn⟩; exact ⟨n, by rw [hx n]; exact hn⟩

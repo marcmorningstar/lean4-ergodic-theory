@@ -124,7 +124,7 @@ with `boxIoc 0`. -/
 theorem boxIoc_zero_eq_setOf :
     boxIoc 0 = {x : Fin 2 → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} := by
   ext x
-  simp only [boxIoc, Set.mem_univ_pi, Set.mem_setOf_eq, Pi.zero_apply, Int.cast_zero]
+  simp only [boxIoc, Set.mem_univ_pi, Set.mem_ofPred_eq, Pi.zero_apply, Int.cast_zero]
 
 /-! ## The chart identification and image measurability
 

@@ -95,7 +95,7 @@ theorem sFloor_factor_pos {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A
     intro h
     have hdet : (A y)⁻¹.det ≠ 0 := by
       rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero (hA y)
-    exact hdet (by rw [h, Matrix.det_zero]; exact ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩)
+    exact hdet (by rw [h, Matrix.det_zero])
   positivity
 
 /-- The floor is strictly positive. -/
@@ -108,9 +108,9 @@ theorem sFloor_mul {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X} (m n : �
     sFloor A T (m + n) x = sFloor A T m x * sFloor A T n (T^[m] x) := by
   unfold sFloor
   rw [Finset.prod_range_add]
-  congr 1
-  refine Finset.prod_congr rfl (fun j _ => ?_)
-  rw [← Function.iterate_add_apply, Nat.add_comm m j]
+  -- `congr 1` would try to close the goal by unfolding the matrix norms and time out
+  refine congrArg (HMul.hMul _) (Finset.prod_congr rfl (fun j _ => ?_))
+  rw [Nat.add_comm m j, Function.iterate_add_apply]
 
 /-! ### Everywhere subadditivity of the floored restricted log cocycle -/
 
@@ -204,12 +204,12 @@ theorem inv_norm_inv_le_norm {M : Matrix (Fin d) (Fin d) ℝ} [NeZero d] (hM : M
     rw [norm_pos_iff]; intro h
     have hdet : (M⁻¹).det ≠ 0 := by
       rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero hM
-    exact hdet (by rw [h, Matrix.det_zero]; exact ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩)
+    exact hdet (by rw [h, Matrix.det_zero])
   rw [inv_le_iff_one_le_mul₀ hinvpos]; linarith
 
 /-- `Real.posLog t = Real.log (t ⊔ 1)` for `t ≥ 0`. -/
 theorem posLog_eq_log_max_one {t : ℝ} (ht : 0 ≤ t) : Real.posLog t = Real.log (t ⊔ 1) := by
-  rw [Real.posLog_def]
+  rw [Real.posLog_apply]
   rcases le_total t 1 with h | h
   · rw [max_eq_right h, Real.log_one, max_eq_left (Real.log_nonpos ht h)]
   · rw [max_eq_left h, max_eq_right (Real.log_nonneg h)]
@@ -245,10 +245,10 @@ theorem restLog_le_birkhoffSum {A : X → Matrix (Fin d) (Fin d) ℝ}
   -- `P ≤ ∏ cap` and `F ≤ ∏ cap`.
   have hPle : ‖cocycle (restGen A V) T n x‖ ≤ ∏ j ∈ Finset.range n, cap j := by
     refine le_trans (norm_cocycle_restGen_le_prod n x) ?_
-    exact Finset.prod_le_prod (fun j _ => norm_nonneg _) (fun j _ => le_max_left _ _)
+    exact Finset.prod_le_prod₀ (fun j _ => norm_nonneg _) (fun j _ => le_max_left _ _)
   have hFle : sFloor A T n x ≤ ∏ j ∈ Finset.range n, cap j := by
     unfold sFloor
-    refine Finset.prod_le_prod (fun j _ => le_of_lt (sFloor_factor_pos hA (T^[j] x))) ?_
+    refine Finset.prod_le_prod₀ (fun j _ => le_of_lt (sFloor_factor_pos hA (T^[j] x))) ?_
     intro j _
     exact le_trans (inv_norm_inv_le_norm (hA (T^[j] x))) (le_max_left _ _)
   have hmaxle : ‖cocycle (restGen A V) T n x‖ ⊔ sFloor A T n x ≤ ∏ j ∈ Finset.range n, cap j :=
@@ -347,7 +347,7 @@ theorem orthProjMatrix_idem (K : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
   apply hinj
   rw [map_mul, orthProjMatrix, StarAlgEquiv.apply_symm_apply]
   refine ContinuousLinearMap.ext (fun v => ?_)
-  rw [ContinuousLinearMap.mul_apply]
+  rw [mul_apply_eq_comp]
   exact Submodule.starProjection_eq_self_iff.mpr (K.starProjection_apply_mem v)
 
 /-- **Multi-step flag equivariance.** Given the one-step equivariance
@@ -444,7 +444,7 @@ theorem sFloor_le_norm_cocycle_mul_proj [MeasurableSpace X] {A : X → Matrix (F
   have happ : Matrix.toEuclideanCLM (𝕜 := ℝ) N v
       = Matrix.toEuclideanLin (cocycle A T n y) v := by
     rw [hN, map_mul]
-    simp only [ContinuousLinearMap.mul_apply]
+    simp only [mul_apply_eq_comp]
     have hPv : Matrix.toEuclideanCLM (𝕜 := ℝ) (orthProjMatrix (V y)) v = v := by
       rw [orthProjMatrix, StarAlgEquiv.apply_symm_apply]
       exact Submodule.starProjection_eq_self_iff.mpr hvmem

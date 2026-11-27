@@ -137,7 +137,6 @@ lemma condEntropy_ksJoin_le_sum [Fintype ι] {μ : Measure α} [IsProbabilityMea
             + condEntropy μ 𝒞 (P.pullback (hT.iterate n)).cells := by gcongr
       _ = ∑ k : Fin (n + 1), condEntropy μ 𝒞 (P.pullback (hT.iterate (k : ℕ))).cells := by
           rw [Fin.sum_univ_castSucc]
-          simp only [Fin.val_castSucc, Fin.val_last]
 
 /-- **Per-`n` Le Maître bound.** For finite measurable partitions `α = P` and `β = P'`,
 `H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α) ≤ H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ β) + n · H(α | σ(β))`,

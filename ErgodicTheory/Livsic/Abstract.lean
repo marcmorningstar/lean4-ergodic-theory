@@ -108,7 +108,7 @@ theorem birkhoffSum_eq_of_orbit_eq {T : X → X} {φ : X → ℝ}
   have hper : T^[k] (T^[n] x₀) = T^[n] x₀ := by
     rw [← Function.iterate_add_apply, Nat.add_comm k n, ← h]
   have hzero : birkhoffSum T φ k (T^[n] x₀) = 0 := hvps _ _ hper
-  rw [birkhoffSum_add, hzero, add_zero]
+  rw [birkhoffSum_add_right_apply, hzero, add_zero]
 
 /-- **Well-definedness (symmetric form).** Equal orbit points give equal Birkhoff sums,
 irrespective of the order of the two indices. This is the exact statement needed to define the
@@ -142,7 +142,7 @@ theorem abs_birkhoffSum_orbit_sub_le {T : X → X} {φ : X → ℝ} {Cφ r : ℝ
   obtain ⟨k, rfl⟩ : ∃ k, b = a + k := ⟨b - a, by omega⟩
   have hsplit : birkhoffSum T φ (a + k) x₀ - birkhoffSum T φ a x₀
       = birkhoffSum T φ k (T^[a] x₀) := by
-    rw [birkhoffSum_add]; ring
+    rw [birkhoffSum_add_right_apply]; ring
   rw [hsplit]
   have hdist : dist (T^[a] x₀) (T^[k] (T^[a] x₀)) = dist (T^[a] x₀) (T^[a + k] x₀) := by
     rw [← Function.iterate_add_apply, Nat.add_comm k a]
@@ -281,7 +281,7 @@ theorem exists_holderCoboundary_of_denseOrbit {T : X → X} (hT : Continuous T)
     intro m; simp only [he, Function.iterate_succ_apply']
   -- The Birkhoff successor identity, in `w`-form.
   have hw_succ : ∀ m, w (m + 1) = w m + φ (e m) := by
-    intro m; simp only [hw, he, birkhoffSum_succ]
+    intro m; simp only [hw, he, birkhoffSum_succ_apply]
   -- The close-pair Hölder modulus on the orbit, from `abs_birkhoffSum_orbit_sub_le`.
   have hCK : (0 : ℝ) ≤ (Cφ : ℝ) * K := mul_nonneg Cφ.coe_nonneg hK
   have hclose_orbit : ∀ x ∈ Set.range e, ∀ y ∈ Set.range e, dist x y ≤ δ →

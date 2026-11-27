@@ -111,7 +111,7 @@ theorem aeEq_parseEvent_of_aeParse [Countable κ] [MeasurableSpace κ] [Measurab
   -- `{q = j}` agrees a.e. with the parser event, since the parser agrees a.e. with `q`.
   have hqEvent : {x | q x = j} =ᵐ[μ]
       {x | sentinelParseAt sentinel decode (itin e code x) = j} := by
-    apply Filter.eventuallyEq_set.mpr
+    apply Filter.eventuallyEqSet_iff.mpr
     filter_upwards [hparse] with x hx
     exact ⟨fun h => hx ▸ h, fun h => hx.symm ▸ h⟩
   exact (hQq j).trans hqEvent
@@ -283,18 +283,18 @@ theorem sentinelParseAt_itin_of_encode {l : ℕ} (s : Fin l) (emb : Fin (l - 1) 
   have hmaplen : (d.map (fun j => (emb j : Fin l))).length = N - 1 := by simp [hd]
   refine sentinelParseAt_itin_eq s dec e c b N i hi (sentinelEncode s emb d) hlen hblk ?_ ?_ hprev
   · -- htop: the last letter of the block is the sentinel.
-    rw [List.get_eq_getElem]
+    change (sentinelEncode s emb d)[N - 1]'(by omega) = s
     simp only [sentinelEncode]
-    rw [List.getElem_append, dif_neg (by simp; omega)]
+    rw [List.getElem_append, dite_eq_right (by simp; omega)]
     simp
   · -- hdata: every earlier letter lies in the sentinel-free data prefix.
     intro j hj
     have hjlt : (j : ℕ) < N - 1 := hj
-    rw [List.get_eq_getElem]
+    change (sentinelEncode s emb d)[(j : ℕ)]'(by omega) ≠ s
     simp only [sentinelEncode]
     rw [List.getElem_append]
     have hjmap : (j : ℕ) < (d.map (fun j => (emb j : Fin l))).length := by rw [hmaplen]; exact hjlt
-    rw [dif_pos (by simpa using hjmap), List.getElem_map]
+    rw [dite_eq_left (by simpa using hjmap), List.getElem_map]
     -- the data prefix's letters are non-sentinel by construction of `emb`
     exact (emb _).2
 

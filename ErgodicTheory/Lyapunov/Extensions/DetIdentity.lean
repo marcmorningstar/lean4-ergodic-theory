@@ -138,7 +138,7 @@ theorem log_abs_det_cocycle_eq_birkhoffSum {A : X → Matrix (Fin d) (Fin d) ℝ
     rw [cocycle_succ, Matrix.det_mul, abs_mul,
       Real.log_mul (abs_ne_zero.mpr (det_cocycle_ne_zero hA n (T x)))
         (abs_ne_zero.mpr (hA x)),
-      birkhoffSum_succ', ih (T x)]
+      birkhoffSum_succ_apply', ih (T x)]
     ring
 
 /-! ## Step 3: integrability of `log|det A|` -/

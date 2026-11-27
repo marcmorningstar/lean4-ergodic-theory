@@ -56,7 +56,7 @@ omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- The two-sided shift map is measurable: each output coordinate is a measurable coordinate
 projection of the input. -/
 theorem measurable_biShiftMap : Measurable (biShiftMap (α₀ := α₀)) :=
-  measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  Measurable.of_eval fun n => measurable_pi_apply (n + 1)
 
 /-! ### The invertible shift -/
 
@@ -69,8 +69,8 @@ def biShiftEquiv : BiShift α₀ ≃ᵐ BiShift α₀ where
       invFun := fun x n => x (n - 1)
       left_inv := fun x => funext fun n => by simp
       right_inv := fun x => funext fun n => by simp }
-  measurable_toFun := measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
-  measurable_invFun := measurable_pi_lambda _ fun n => measurable_pi_apply (n - 1)
+  measurable_toFun := Measurable.of_eval fun n => measurable_pi_apply (n + 1)
+  measurable_invFun := Measurable.of_eval fun n => measurable_pi_apply (n - 1)
 
 omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 @[simp]
@@ -102,7 +102,7 @@ instance instIsProbabilityMeasureBernZ (ν : Measure α₀) [IsProbabilityMeasur
 
 /-- The coordinate-shift embedding `n ↦ n + 1` of `ℤ` into itself. Used to re-index a measurable box
 under the shift preimage. -/
-def shiftEmbZ : ℤ ↪ ℤ := ⟨fun n => n + 1, fun a b h => by simpa using h⟩
+def shiftEmbZ : ℤ ↪ ℤ := ⟨fun n => n + 1, add_left_injective 1⟩
 
 omit [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
 /-- **Box preimage.** The `biShiftMap`-preimage of a measurable box `Set.pi ↑s t` is the box over
@@ -173,7 +173,7 @@ def coordPartitionZ (ν : Measure (BiShift α₀)) : MeasurePartition ν α₀ w
     refine Disjoint.aedisjoint ?_
     rw [Set.disjoint_left]
     rintro x hx hx'
-    rw [Set.mem_setOf_eq] at hx hx'
+    rw [Set.mem_ofPred_eq] at hx hx'
     exact hij (hx.symm.trans hx')
   cover := by
     rw [Set.eq_univ_iff_forall]

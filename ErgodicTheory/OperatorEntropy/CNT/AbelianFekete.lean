@@ -52,7 +52,7 @@ theorem subadditive_vonNeumannEntropy_corrMatrix_abelian
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (c : Fin d → Fin k) :
     Subadditive (fun n => vonNeumannEntropy
       (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) n)) := by
-  haveI := probMeasure_isProb μ hμ
+  have := probMeasure_isProb μ hμ
   have hfun : (fun n => vonNeumannEntropy
         (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) n))
       = ErgodicTheory.Entropy.ksEntropySeq (measurePreserving_perm μ σ hinv)
@@ -77,7 +77,7 @@ theorem tendsto_cntEntropyPartition_abelian
         (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) n) / (n : ℝ))
       Filter.atTop
       (nhds (cntEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c))) := by
-  haveI := probMeasure_isProb μ hμ
+  have := probMeasure_isProb μ hμ
   rw [cntEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
   have hfun : ∀ n,
       vonNeumannEntropy (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) n)

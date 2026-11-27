@@ -121,6 +121,7 @@ def catGridPartition : Entropy.MeasurePartition (volume : Measure T2) (Fin 5 × 
   cells := fun ij => gridCell ij.1 ij.2
   measurable := by
     intro ij
+    simp only [gridCell, Set.ofPred_and]
     refine MeasurableSet.inter ?_ ?_
     · exact (measurable_gridRep 0) measurableSet_Ico
     · exact (measurable_gridRep 1) measurableSet_Ico

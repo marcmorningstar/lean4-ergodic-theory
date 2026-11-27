@@ -123,7 +123,7 @@ theorem partialTraceRight_kron_one_mul (Y : Matrix nA nA ℂ)
   ext i i'
   simp only [partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     Matrix.kronecker_apply, Matrix.one_apply, mul_ite, ite_mul, mul_one, mul_zero, zero_mul,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true, Finset.mul_sum]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true, Finset.mul_sum]
   rw [Finset.sum_comm]
 
 omit [DecidableEq nA] in
@@ -135,7 +135,7 @@ theorem partialTraceRight_mul_kron_one (M : Matrix (nA × nB) (nA × nB) ℂ)
   ext i i'
   simp only [partialTraceRight_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     Matrix.kronecker_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true, Finset.sum_mul]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_mul]
   rw [Finset.sum_comm]
 
 /-! ## The ρ-twisted Petz reconciliation isometry (operator form) -/

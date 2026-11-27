@@ -128,9 +128,9 @@ theorem prod_max_one_eq_sup_prod_range {σ : ℕ → ℝ} (hanti : Antitone σ) 
     rw [mem_range, Nat.lt_succ_iff] at hj
     calc ∏ i ∈ range j, σ i
         ≤ ∏ i ∈ range j, max 1 (σ i) :=
-          Finset.prod_le_prod (fun i _ => hpos i) (fun i _ => le_max_right _ _)
+          Finset.prod_le_prod₀ (fun i _ => hpos i) (fun i _ => le_max_right _ _)
       _ ≤ ∏ i ∈ range d, max 1 (σ i) :=
-          Finset.prod_le_prod_of_subset_of_one_le
+          Finset.prod_le_prod_of_subset_of_one_le₀
             (Finset.range_subset_range.2 hj)
             (fun i _ => le_trans zero_le_one (le_max_left _ _))
             (fun i _ _ => le_max_left _ _)

@@ -97,10 +97,10 @@ factor map `π` intertwining `T` and `S`, for the parameter tuple `p = (T, S, π
 The five conjuncts are `π ∘ T = S ∘ π`, `π_* μ = ν`, `π ∘ s = id`, `s ∘ S = T ∘ s`, `s_* ν = μ`. -/
 def SectionRel (p : Params X) (s : C(X, X)) : Prop :=
   p.2.2.1.comp p.1 = p.2.1.comp p.2.2.1 ∧
-    p.2.2.2.1.map p.2.2.1.continuous.measurable.aemeasurable = p.2.2.2.2 ∧
+    p.2.2.2.1.map p.2.2.1 = p.2.2.2.2 ∧
     p.2.2.1.comp s = ContinuousMap.id X ∧
     s.comp p.2.1 = p.1.comp s ∧
-    p.2.2.2.2.map s.continuous.measurable.aemeasurable = p.2.2.2.1
+    p.2.2.2.2.map s = p.2.2.2.1
 
 omit [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X] in
 /-- Joint continuity of composition `a ↦ (f a).comp (g a)` on `C(X,X)` (needs `X` locally compact,
@@ -114,7 +114,7 @@ omit [SecondCountableTopology X] in
 `MeasureTheory.continuous_probabilityMeasure_map_compact`. -/
 private theorem continuous_map_pair {α : Type*} [TopologicalSpace α] {k : α → C(X, X)}
     {m : α → ProbabilityMeasure X} (hk : Continuous k) (hm : Continuous m) :
-    Continuous fun a ↦ (m a).map (k a).continuous.measurable.aemeasurable :=
+    Continuous fun a ↦ (m a).map (k a) :=
   MeasureTheory.continuous_probabilityMeasure_map_compact.comp (hk.prodMk hm)
 
 /-- **The section relation is closed** in `Params × C(X,X)`.  Each of the five conjuncts is an
@@ -136,25 +136,25 @@ theorem isClosed_sectionRel :
   have ha : IsClosed {q : Params X × C(X, X) | q.1.2.2.1.comp q.1.1 = q.1.2.1.comp q.1.2.2.1} :=
     isClosed_eq (continuous_comp_pair hπ hT) (continuous_comp_pair hS hπ)
   have hb : IsClosed {q : Params X × C(X, X) |
-      q.1.2.2.2.1.map q.1.2.2.1.continuous.measurable.aemeasurable = q.1.2.2.2.2} :=
+      q.1.2.2.2.1.map q.1.2.2.1 = q.1.2.2.2.2} :=
     isClosed_eq (continuous_map_pair hπ hμ) hν
   have hc : IsClosed {q : Params X × C(X, X) | q.1.2.2.1.comp q.2 = ContinuousMap.id X} :=
     isClosed_eq (continuous_comp_pair hπ hs) continuous_const
   have hd : IsClosed {q : Params X × C(X, X) | q.2.comp q.1.2.1 = q.1.1.comp q.2} :=
     isClosed_eq (continuous_comp_pair hs hS) (continuous_comp_pair hT hs)
   have he : IsClosed {q : Params X × C(X, X) |
-      q.1.2.2.2.2.map q.2.continuous.measurable.aemeasurable = q.1.2.2.2.1} :=
+      q.1.2.2.2.2.map q.2 = q.1.2.2.2.1} :=
     isClosed_eq (continuous_map_pair hs hν) hμ
   have hset : {q : Params X × C(X, X) | SectionRel q.1 q.2}
       = {q : Params X × C(X, X) | q.1.2.2.1.comp q.1.1 = q.1.2.1.comp q.1.2.2.1}
         ∩ ({q : Params X × C(X, X) |
-            q.1.2.2.2.1.map q.1.2.2.1.continuous.measurable.aemeasurable = q.1.2.2.2.2}
+            q.1.2.2.2.1.map q.1.2.2.1 = q.1.2.2.2.2}
           ∩ ({q : Params X × C(X, X) | q.1.2.2.1.comp q.2 = ContinuousMap.id X}
             ∩ ({q : Params X × C(X, X) | q.2.comp q.1.2.1 = q.1.1.comp q.2}
               ∩ {q : Params X × C(X, X) |
-                  q.1.2.2.2.2.map q.2.continuous.measurable.aemeasurable = q.1.2.2.2.1}))) := by
+                  q.1.2.2.2.2.map q.2 = q.1.2.2.2.1}))) := by
     ext q
-    simp only [SectionRel, mem_setOf_eq, mem_inter_iff]
+    simp only [SectionRel, mem_ofPred_eq, mem_inter_iff]
   rw [hset]
   exact ha.inter (hb.inter (hc.inter (hd.inter he)))
 
@@ -167,7 +167,7 @@ theorem sectionExists_analyticSet :
   have himg : {p : Params X | ∃ s : C(X, X), SectionRel p s}
       = Prod.fst '' {q : Params X × C(X, X) | SectionRel q.1 q.2} := by
     ext p
-    simp only [mem_setOf_eq, mem_image]
+    simp only [mem_ofPred_eq, mem_image]
     constructor
     · rintro ⟨s, hs⟩; exact ⟨(p, s), hs, rfl⟩
     · rintro ⟨q, hq, rfl⟩; exact ⟨q.2, hq⟩
@@ -187,16 +187,16 @@ theorem isSealed_coanalyticSet : CoanalyticSet {p : Params X | IsSealed p} := by
   unfold CoanalyticSet
   have hcompl : {p : Params X | IsSealed p}ᶜ = {p : Params X | ∃ s : C(X, X), SectionRel p s} := by
     ext p
-    simp only [IsSealed, mem_compl_iff, mem_setOf_eq, not_not]
+    simp only [IsSealed, mem_compl_iff, mem_ofPred_eq, not_not]
   rw [hcompl]
   exact sectionExists_analyticSet
 
 /-! ### Non-vacuity: the identity parameter -/
 
-omit [CompactSpace X] [SecondCountableTopology X] in
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
 /-- Pushing a probability measure forward by the identity map returns it unchanged. -/
 private theorem map_id_self (ν : ProbabilityMeasure X) :
-    ν.map (ContinuousMap.id X).continuous.measurable.aemeasurable = ν := by
+    ν.map (ContinuousMap.id X) = ν := by
   apply ProbabilityMeasure.toMeasure_injective
   rw [ProbabilityMeasure.toMeasure_map]
   simp only [ContinuousMap.coe_id, Measure.map_id]

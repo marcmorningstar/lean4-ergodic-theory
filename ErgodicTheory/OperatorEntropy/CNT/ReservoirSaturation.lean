@@ -100,8 +100,8 @@ theorem corrMatrix_pauliPartition_one (Φ : UnitalStarEndo 2) :
   simp only [DensityMatrix.maximallyMixed, Matrix.smul_apply, Matrix.one_apply, hcard,
     Complex.real_smul]
   by_cases h : g 0 = f 0
-  · rw [if_pos h, if_pos (hcond.mpr h)]; norm_num
-  · rw [if_neg h, if_neg (fun he => h (hcond.mp he)), mul_zero]
+  · rw [ite_eq_left h, ite_eq_left (hcond.mpr h)]; norm_num
+  · rw [ite_eq_right h, ite_eq_right (fun he => h (hcond.mp he)), mul_zero]
 
 /-- **The reservoir cap `log(d²)` is tight at `d = 2`.**  The Pauli operational partition in the
 maximally mixed state attains the uniform bound `vonNeumannEntropy_corrMatrix_le_log` at a single

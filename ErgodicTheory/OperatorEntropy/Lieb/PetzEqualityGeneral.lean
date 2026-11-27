@@ -502,7 +502,7 @@ lemma contraction_cfc_intertwine {p : Type*} [Fintype p] [DecidableEq p]
     rintro ⟨x, hx | hx⟩
     · exact hΔpos x hx
     · exact hΔoutpos x hx
-  haveI : Finite ↥(spectrum ℝ Δ ∪ spectrum ℝ Δout) :=
+  have : Finite ↥(spectrum ℝ Δ ∪ spectrum ℝ Δout) :=
     ((Matrix.finite_real_spectrum (A := Δ)).union
       (Matrix.finite_real_spectrum (A := Δout))).to_subtype
   obtain ⟨c, hc⟩ := exists_resolvent_combo

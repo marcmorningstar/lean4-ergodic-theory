@@ -222,7 +222,7 @@ theorem inv_opNorm_inv_le_sigma {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.det ≠
     intro hz
     have hdet : (M⁻¹).det ≠ 0 := by
       rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero hM
-    exact hdet (by rw [hz, Matrix.det_zero]; exact ⟨⟨i, hi⟩⟩)
+    exact hdet (by have : Nonempty (Fin d) := ⟨⟨i, hi⟩⟩; rw [hz, Matrix.det_zero])
   rw [hσ, inv_le_iff_one_le_mul₀ hinvpos]
   linarith [hbound]
 

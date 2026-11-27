@@ -139,7 +139,7 @@ theorem gammaK_one_eq_topExponent (h1 : 1 ≤ d) :
     gammaK hT hA hAmeas hint hint' h1 = topExponent hT hA hAmeas hint hint' := by
   rw [gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' h1, topExponent,
     Finset.sum_fin_eq_sum_range, Finset.sum_range_one]
-  simp only [Nat.lt_one_iff, dif_pos]
+  simp only [Nat.lt_one_iff, dite_eq_left]
   rfl
 
 end Growth

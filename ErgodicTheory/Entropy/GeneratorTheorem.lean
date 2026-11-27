@@ -160,7 +160,7 @@ lemma ksEntropyPartition_le_of_generating {μ : Measure α} [IsProbabilityMeasur
     fun _ f k => (f k).2 with hg
   have hrefine : ∀ k f, (ksJoin hT R k).cells f ≤ᵐ[μ] (ksJoin hT P k).cells (g k f) := by
     intro k f
-    exact HasSubset.Subset.eventuallyLE
+    exact LE.le.eventuallySubset
       (hR ▸ ksJoin_joinPartition_subset hT Q P k f)
   -- The Abramov–Rokhlin partition identity at the full σ-algebra `mα`.
   have hAR := abramovRokhlin_partition (𝒜 := mα) le_rfl hT hinv P R g hrefine hsat

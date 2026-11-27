@@ -207,10 +207,10 @@ theorem oseledets_filtration_dims
       have hlt : (i.castSucc : ℕ) < numExp lam0 d := by
         simp only [Fin.val_castSucc]; exact i.isLt
       have hcut : slowCutoff lam0 d i.castSucc = expEnum lam0 d i := by
-        rw [slowCutoff, dif_pos hlt]
+        rw [slowCutoff, dite_eq_left hlt]
         exact congrArg (expEnum lam0 d) (Fin.ext (by simp))
       unfold vprime
-      rw [if_pos hlt, hcut]
+      rw [ite_eq_left hlt, hcut]
     rw [hVeq, hdimx (expEnum lam0 d i)]
 
 end ErgodicTheory

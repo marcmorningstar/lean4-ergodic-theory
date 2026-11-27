@@ -210,7 +210,7 @@ Birkhoff sum of `φ` there, and it is `≠ 0`, the trivial direction of Livšic 
 periodic sums) exhibits `φ` as a **non-coboundary** — the obstruction witness. -/
 theorem phi_apply_const_one : phi (fun _ => (1 : Fin 2)) = 1 := by
   simp only [phi]
-  rw [if_neg (by decide : ¬ ((1 : Fin 2) = 0))]
+  rw [ite_eq_right (by decide : ¬ ((1 : Fin 2) = 0))]
 
 /-- The coboundary built from the Hölder transfer function `φ`: `ψ := φ ∘ shiftMap − φ`. -/
 def psi : Shift (Fin 2) → ℝ := fun x => phi (shiftMap x) - phi x

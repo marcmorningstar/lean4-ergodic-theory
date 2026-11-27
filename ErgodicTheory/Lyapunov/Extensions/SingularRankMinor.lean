@@ -89,7 +89,7 @@ theorem exists_submatrix_id_rank_eq [Finite m] [Fintype n] {r : ℕ}
     (M : Matrix m n R) (hr : r ≤ M.rank) :
     ∃ t : Fin r → n, (M.submatrix id t).rank = r := by
   classical
-  letI := Fintype.ofFinite m
+  let := Fintype.ofFinite m
   obtain ⟨κ, a, ha_inj, hspan, hli⟩ := exists_linearIndependent' R M.col
   -- `κ` is finite: `a : κ → n` is injective into the finite `n`.
   have : Finite κ := Finite.of_injective a ha_inj
@@ -129,7 +129,7 @@ theorem exists_submatrix_det_ne_zero_of_le_rank [Finite m] [Fintype n] {r : ℕ}
     (M : Matrix m n R) (hr : r ≤ M.rank) :
     ∃ s : Fin r → m, ∃ t : Fin r → n, (M.submatrix s t).det ≠ 0 := by
   classical
-  letI := Fintype.ofFinite m
+  let := Fintype.ofFinite m
   obtain ⟨t, ht⟩ := exists_submatrix_id_rank_eq M hr
   -- The tall submatrix `N` has rank `r`; pass to its transpose to pick rows.
   set N : Matrix m (Fin r) R := M.submatrix id t with hN
@@ -179,7 +179,7 @@ theorem measurableSet_le_cocycleRank [MeasurableSpace X] {r : ℕ}
       = ⋃ s : Fin r → Fin d, ⋃ t : Fin r → Fin d,
           {x | ((cocycle A T n x).submatrix s t).det ≠ 0} := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_iUnion]
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
     rw [cocycleRank, Matrix.le_rank_iff_exists_submatrix_det_ne_zero]
   rw [hset]
   have hcoc : Measurable (fun x => cocycle A T n x) := measurable_cocycle hA hT n
@@ -199,7 +199,7 @@ theorem measurable_cocycleRank [MeasurableSpace X]
   have hfib : (fun x => cocycleRank A T n x) ⁻¹' {k}
       = {x | k ≤ cocycleRank A T n x} \ {x | k + 1 ≤ cocycleRank A T n x} := by
     ext x
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_diff, Set.mem_setOf_eq]
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_sdiff, Set.mem_ofPred_eq]
     omega
   rw [hfib]
   exact (measurableSet_le_cocycleRank hA hT n).diff (measurableSet_le_cocycleRank hA hT n)

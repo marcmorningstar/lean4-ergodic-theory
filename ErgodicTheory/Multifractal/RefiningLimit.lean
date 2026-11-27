@@ -128,7 +128,7 @@ example (d : ℕ) (q : ℝ) :
     Tendsto (fun n => renyiDim (fun _ : Fin (2 ^ (n * d)) =>
         (Fintype.card (Fin (2 ^ (n * d))) : ℝ)⁻¹) ((2 : ℝ) ^ (-(n : ℝ))) q)
       atTop (𝓝 (d : ℝ)) := by
-  haveI hne : ∀ n : ℕ, Nonempty (Fin (2 ^ (n * d))) := fun n => ⟨⟨0, by positivity⟩⟩
+  have hne : ∀ n : ℕ, Nonempty (Fin (2 ^ (n * d))) := fun n => ⟨⟨0, by positivity⟩⟩
   exact renyiDim_uniform_seq_tendsto_dim (ι := fun n => Fin (2 ^ (n * d)))
     (p := fun n _ => (Fintype.card (Fin (2 ^ (n * d))) : ℝ)⁻¹)
     (fun _ _ => rfl) (fun n _ => Fintype.card_fin _) q

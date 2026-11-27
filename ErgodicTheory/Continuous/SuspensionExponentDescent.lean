@@ -84,7 +84,7 @@ theorem norm_pos_of_isUnit_det [NeZero d] {M : Matrix (Fin d) (Fin d) ℝ}
     (hM : IsUnit M.det) : 0 < ‖M‖ := by
   have hne : M ≠ 0 := by
     rintro rfl
-    rw [Matrix.det_zero (by exact ⟨0, by simp [NeZero.pos d]⟩)] at hM
+    rw [Matrix.det_zero] at hM
     exact (not_isUnit_zero) hM
   rwa [norm_pos_iff]
 

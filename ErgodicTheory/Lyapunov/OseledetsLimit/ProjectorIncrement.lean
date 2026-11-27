@@ -382,10 +382,13 @@ theorem plucker_cocycle_data (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X
         < (∏ i ∈ Finset.range k, lamCocycle A T n x i)
     ∧ ∀ w, (inner ℝ w (pluckerTopVec A T n x hkd) : ℝ) = 0 →
         (inner ℝ (Matrix.toEuclideanLin (ExteriorNorm.compoundMatrix k (gram A T n x)) w) w : ℝ)
-          ≤ ((∏ i ∈ Finset.range (k-1), lamCocycle A T n x i) * lamCocycle A T n x k) * ‖w‖ ^ 2 :=
-  ExteriorNorm.plucker_eigenpair_ceiling_standard' (gram A T n x) (sortedGramEigenbasis A T n x)
-    (lamCocycle A T n x) (lamCocycle_antitone A T n x) (lamCocycle_nonneg A T n x)
-    (lamCocycle_eigenpair A T n x) hk1 hkd hgap
+          ≤ ((∏ i ∈ Finset.range (k-1), lamCocycle A T n x i) * lamCocycle A T n x k)
+            * ‖w‖ ^ 2 := by
+  unfold pluckerTopVec
+  have h := ExteriorNorm.plucker_eigenpair_ceiling_standard' (gram A T n x)
+    (sortedGramEigenbasis A T n x) (lamCocycle A T n x) (lamCocycle_antitone A T n x)
+    (lamCocycle_nonneg A T n x) (lamCocycle_eigenpair A T n x) hk1 hkd hgap
+  convert h using 1
 
 set_option maxHeartbeats 3200000 in -- load-bearing (measured): default 200000 overflows at whnf
 -- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.

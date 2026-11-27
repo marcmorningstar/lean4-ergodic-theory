@@ -115,12 +115,12 @@ theorem exists_continuous_injective_toCube (Y : Type*) [TopologicalSpace Y] [Pol
   classical
   cases isEmpty_or_nonempty Y with
   | inl h =>
-    haveI := h
+    have := h
     refine ⟨isEmptyElim, ?_, fun a => isEmptyElim a⟩
     exact continuous_iff_continuousAt.2 fun y => isEmptyElim y
   | inr h =>
-    haveI := h
-    letI := TopologicalSpace.upgradeIsCompletelyMetrizable Y
+    have := h
+    let := TopologicalSpace.upgradeIsCompletelyMetrizable Y
     obtain ⟨u, hu⟩ := TopologicalSpace.exists_dense_seq Y
     refine ⟨fun y n => ⟨min (dist y (u n)) 1, ⟨le_min dist_nonneg zero_le_one, min_le_right _ _⟩⟩,
       ?_, ?_⟩
@@ -162,8 +162,8 @@ theorem measurableSet_image_fst_of_isCompact_sections {B : Set (X × Y)}
     (hB : MeasurableSet B) (hsec : ∀ x, IsCompact {y | (x, y) ∈ B}) :
     MeasurableSet (Prod.fst '' B) := by
   classical
-  haveI : PolishSpace (Set.Icc (0 : ℝ) 1) := isClosed_Icc.polishSpace
-  haveI : CompactSpace (Set.Icc (0 : ℝ) 1) := isCompact_iff_compactSpace.1 isCompact_Icc
+  have : PolishSpace (Set.Icc (0 : ℝ) 1) := isClosed_Icc.polishSpace
+  have : CompactSpace (Set.Icc (0 : ℝ) 1) := isCompact_iff_compactSpace.1 isCompact_Icc
   obtain ⟨e, econt, einj⟩ := exists_continuous_injective_toCube Y
   borelize (ℕ → Set.Icc (0 : ℝ) 1)
   have hemb : MeasurableEmbedding e := econt.measurableEmbedding einj

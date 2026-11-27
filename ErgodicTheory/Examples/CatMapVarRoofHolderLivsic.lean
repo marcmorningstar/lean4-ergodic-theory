@@ -78,8 +78,9 @@ def catVarRoof : T2 → ℝ := fun x => 2 + 4⁻¹ * ‖x 0‖
 
 /-- `catVarRoof` is continuous (hence measurable): a constant plus a scalar multiple of the
 continuous coordinate norm `x ↦ ‖x 0‖`. -/
-theorem continuous_catVarRoof : Continuous catVarRoof :=
-  continuous_const.add (continuous_const.mul ((continuous_apply 0).norm))
+theorem continuous_catVarRoof : Continuous catVarRoof := by
+  have h : Continuous fun x : T2 => ‖x 0‖ := (continuous_apply 0).norm
+  exact continuous_const.add (continuous_const.mul h)
 
 /-- `catVarRoof` is measurable. -/
 theorem measurable_catVarRoof : Measurable catVarRoof := continuous_catVarRoof.measurable

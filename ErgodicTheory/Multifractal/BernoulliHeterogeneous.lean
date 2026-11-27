@@ -131,7 +131,7 @@ theorem measure_coordPartition_cell_bern (ν : Measure α₀) [IsProbabilityMeas
     (bern ν) ((coordPartition (bern ν)).cells i) = ν {i} := by
   have hcell : (coordPartition (bern ν)).cells i = (fun x : Shift α₀ => x 0) ⁻¹' {i} := by
     ext x
-    simp only [coordPartition, Set.mem_setOf_eq, Set.mem_preimage, Set.mem_singleton_iff]
+    simp only [coordPartition, Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_singleton_iff]
   rw [hcell, bern]
   exact (measurePreserving_eval_infinitePi (fun _ : ℕ => ν) 0).measure_preimage
     (measurableSet_singleton i).nullMeasurableSet
@@ -150,7 +150,7 @@ theorem partitionFunctionMeasure_coordPartition_bern_zero {ν : Measure α₀} [
   have hmass : ∀ k : α₀, ((bern ν) ((coordPartition (bern ν)).cells k)).toReal = (ν {k}).toReal :=
     fun k => by rw [measure_coordPartition_cell_bern ν k]
   rw [huniv, Finset.sum_pair hij]
-  rw [hmass i, hmass j, if_pos hi, if_pos hj, Real.rpow_zero, Real.rpow_zero]
+  rw [hmass i, hmass j, ite_eq_left hi, ite_eq_left hj, Real.rpow_zero, Real.rpow_zero]
   norm_num
 
 /-- **The Rényi dimension of `bern ν` at `q = 0` (explicit value).** For a scale `0 < ε < 1` and a
@@ -168,7 +168,7 @@ theorem renyiDimMeasure_coordPartition_bern_zero {ν : Measure α₀} [IsProbabi
   have hZ0 : partitionFunction
       (fun k => ((bern ν) ((coordPartition (bern ν)).cells k)).toReal) 0 = 2 :=
     partitionFunctionMeasure_coordPartition_bern_zero hij huniv hi hj
-  rw [renyiDimMeasure, renyiDim, if_neg (by norm_num : (0 : ℝ) ≠ 1), massExponent, hZ0]
+  rw [renyiDimMeasure, renyiDim, ite_eq_right (by norm_num : (0 : ℝ) ≠ 1), massExponent, hZ0]
   field_simp
   ring
 
@@ -208,7 +208,7 @@ theorem renyiDimMeasure_zero_ne_one_bern {ν : Measure α₀} [IsProbabilityMeas
   intro hcontra
   have hlogε_neg : Real.log ε < 0 := Real.log_neg hε0 hε1
   have hnegε_ne : -Real.log ε ≠ 0 := neg_ne_zero.2 (ne_of_lt hlogε_neg)
-  have hne : Real.log 2 = Hnu ν := (div_left_inj' hnegε_ne).1 hcontra
+  have hne : Real.log 2 = Hnu ν := (div_left_inj₀ hnegε_ne).1 hcontra
   exact absurd hne.symm (ne_of_lt (Hnu_lt_log_two hij huniv hbias hi hj))
 
 end ErgodicTheory.Multifractal

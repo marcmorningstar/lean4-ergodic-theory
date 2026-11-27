@@ -92,7 +92,7 @@ theorem eventually_pow_mulVec_ne {m : Fin 2 → ℤ} (hm : m ≠ 0) (n : Fin 2 �
     ∀ᶠ k in Filter.atTop, catℤ ^ k *ᵥ m ≠ n := by
   rw [← Nat.cofinite_eq_atTop, Filter.eventually_cofinite]
   have hset : {k : ℕ | ¬ catℤ ^ k *ᵥ m ≠ n} = (fun k : ℕ => catℤ ^ k *ᵥ m) ⁻¹' {n} := by
-    ext k; simp only [Set.mem_setOf_eq, not_not, Set.mem_preimage, Set.mem_singleton_iff]
+    ext k; simp only [Set.mem_ofPred_eq, not_not, Set.mem_preimage, Set.mem_singleton_iff]
   rw [hset]
   exact Set.Finite.preimage (orbit_injective hm).injOn (Set.finite_singleton n)
 
@@ -123,7 +123,7 @@ theorem integral_mFourier (a : Fin 2 → ℤ) :
   rw [h]
   by_cases ha : a = 0
   · simp [ha]
-  · rw [if_neg ha, if_neg (fun h : (0 : Fin 2 → ℤ) = a => ha h.symm)]
+  · rw [ite_eq_right ha, ite_eq_right (fun h : (0 : Fin 2 → ℤ) = a => ha h.symm)]
 
 /-- The inner product of the constant monomial with a character: `1` at the trivial index, `0`
 otherwise (orthonormality of `mFourierLp 2`). -/
@@ -195,10 +195,10 @@ theorem catCorr_basis_eventually (a b : Fin 2 → ℤ) :
     rw [catCorr_basis, hb, mulVec_zero]
     rcases eq_or_ne a 0 with ha | ha
     · subst ha; simp
-    · rw [if_neg ha, if_neg (fun h : (0 : Fin 2 → ℤ) = a => ha h.symm)]; simp
+    · rw [ite_eq_right ha, ite_eq_right (fun h : (0 : Fin 2 → ℤ) = a => ha h.symm)]; simp
   · filter_upwards [eventually_pow_mulVec_ne hb a] with k hk
-    rw [catCorr_basis, if_neg (fun h => hk h.symm),
-      if_neg (fun h : (0 : Fin 2 → ℤ) = b => hb h.symm), mul_zero]
+    rw [catCorr_basis, ite_eq_right (fun h => hk h.symm),
+      ite_eq_right (fun h : (0 : Fin 2 → ℤ) = b => hb h.symm), mul_zero]
 
 /-! ## Bilinear expansion over finite character sums -/
 

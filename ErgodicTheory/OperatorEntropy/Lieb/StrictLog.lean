@@ -8,7 +8,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Data.Real.StarOrdered
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
@@ -38,19 +38,18 @@ lemma integrableOn_resKernel {c : ℝ} (hc : 0 < c) :
   have hsq : IntegrableOn (fun t => ((1 + t)⁻¹) ^ 2) (Ioi (0 : ℝ)) := by
     apply integrableOn_Ioi_deriv_of_nonneg (g := fun t => -(1 + t)⁻¹) (l := 0)
     · -- continuity at 0
-      apply ContinuousWithinAt.neg
-      apply ContinuousWithinAt.inv₀
-      · fun_prop
-      · norm_num
+      apply ContinuousAt.continuousWithinAt
+      fun_prop (disch := norm_num)
     · intro t ht
       have ht0 : (0 : ℝ) < t := ht
       have h1 : (1 : ℝ) + t ≠ 0 := by positivity
       have hd : HasDerivAt (fun t => (1 + t)⁻¹) (-((1 + t)⁻¹) ^ 2) t := by
         have hu : HasDerivAt (fun t : ℝ => 1 + t) 1 t := by
           simpa using (hasDerivAt_id t).const_add 1
-        have := (hasDerivAt_inv h1).comp t hu
-        simpa using this
-      simpa using hd.neg
+        convert hu.inv h1 using 1
+        field_simp
+      convert hd.neg using 1
+      ring
     · intro t ht; positivity
     · -- tendsto -(1+t)⁻¹ → 0
       have : Tendsto (fun t : ℝ => (1 + t)⁻¹) atTop (𝓝 0) := by
@@ -62,7 +61,6 @@ lemma integrableOn_resKernel {c : ℝ} (hc : 0 < c) :
   have hKpos : 0 < K := by rw [hK]; positivity
   apply Integrable.mono' (g := fun t => K * ((1 + t)⁻¹) ^ 2) (hsq.const_mul K)
   · apply Measurable.aestronglyMeasurable
-    apply Measurable.inv
     fun_prop
   · -- a.e. bound
     apply (ae_restrict_iff' measurableSet_Ioi).mpr
@@ -113,12 +111,10 @@ lemma neg_log_eq_integral_resIntegrand {x : ℝ} (hx : 0 < x) :
     have hu1 : HasDerivAt (fun t : ℝ => x + t) 1 t := by simpa using (hasDerivAt_id t).const_add x
     have hu2 : HasDerivAt (fun t : ℝ => 1 + t) 1 t := by simpa using (hasDerivAt_id t).const_add 1
     have hd1 : HasDerivAt (fun t => Real.log (x + t)) ((x + t)⁻¹) t := by
-      have := (Real.hasDerivAt_log hx1).comp t hu1
-      simpa using this
+      simpa using hu1.log hx1
     have hd2 : HasDerivAt (fun t => Real.log (1 + t)) ((1 + t)⁻¹) t := by
-      have := (Real.hasDerivAt_log h1).comp t hu2
-      simpa using this
-    simpa [resIntegrand] using hd1.sub hd2
+      simpa using hu2.log h1
+    exact hd1.sub hd2
   have hcont : ContinuousWithinAt F (Ici (0 : ℝ)) 0 := by
     apply ContinuousAt.continuousWithinAt
     apply ContinuousAt.sub

@@ -116,7 +116,7 @@ theorem eq_zero_of_constNorm_on_infinite_of_summable {ι : Type*} {c : ι → �
   have hfin : {i | ‖c i‖ ^ 2 < ‖v‖ ^ 2}ᶜ.Finite :=
     Filter.eventually_cofinite.mp hev
   refine hS (hfin.subset fun i hi => ?_)
-  simp only [Set.mem_compl_iff, Set.mem_setOf_eq, not_lt, hconst i hi, le_refl]
+  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt, hconst i hi, le_refl]
 
 /-- **Off-origin Fourier coefficients of an `L²` eigenfunction vanish.**  If `(F : 𝕋² → ℂ)` obeys
 `F ∘ catTorus =ᵐ l • F` with `‖l‖ = 1`, `l ≠ 0`, then `mFourierCoeff F n = 0` for every nonzero `n`.

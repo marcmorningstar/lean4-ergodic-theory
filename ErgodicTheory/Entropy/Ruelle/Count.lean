@@ -120,7 +120,7 @@ omit [NeZero d] in
 theorem one_le_volProd (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (n : ℕ)
     (x : EuclideanSpace ℝ (Fin d)) : 1 ≤ volProd T n x := by
   rw [volProd]
-  exact Finset.one_le_prod (fun i _ => le_max_left _ _)
+  exact Finset.one_le_prod₀ (fun i _ => le_max_left _ _)
 
 omit [NeZero d] in
 /-- **The volume factor is positive.**  Immediate from `one_le_volProd`. -/
@@ -218,7 +218,7 @@ theorem tendsto_posLog_singularValue (i : Fin d) :
               (ErgodicTheory.cocycle (ErgodicTheory.derivativeCocycle T) T n x))
             (i : ℕ))) := by
     intro n
-    rw [Real.posLog_def, mul_max_of_nonneg _ _ (by positivity), mul_zero]
+    rw [Real.posLog_apply, mul_max_of_nonneg _ _ (by positivity), mul_zero]
   exact ((tendsto_const_nhds (x := (0 : ℝ))).max hx).congr (fun n => (hcongr n).symm)
 
 /-- **The orbit growth rate (the new orbit-iteration content).**  For `μ`-a.e. `x`, the normalized

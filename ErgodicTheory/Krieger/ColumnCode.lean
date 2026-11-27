@@ -141,11 +141,11 @@ theorem measurableSet_window_eq (b : ℤ) (L : ℕ) (l : List (Fin k)) :
       intro w; rw [window, hl, List.ofFn_inj]; exact funext_iff
     have hrw : {w : ℤ → Fin k | window w b L = l} =
         ⋂ i : Fin L, {w : ℤ → Fin k | w (b + (i : ℕ)) = g i} := by
-      ext w; simp only [mem_setOf_eq, mem_iInter]; exact key w
+      ext w; simp only [mem_ofPred_eq, mem_iInter]; exact key w
     rw [hrw]
     exact MeasurableSet.iInter (fun i => measurableSet_coord_eq _ _)
   · have hempty : {w : ℤ → Fin k | window w b L = l} = ∅ := by
-      ext w; simp only [mem_setOf_eq, mem_empty_iff_false, iff_false]
+      ext w; simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
       intro h; apply hlen; rw [← h]; simp [window]
     rw [hempty]; exact MeasurableSet.empty
 
@@ -276,11 +276,11 @@ theorem measurableSet_blockStart_eq (s : Fin k) (b : ℤ) :
     · -- `b = 0`: `blockStart = 0 ⇔ bwdSentinel = 0`.
       have hrw : {w : ℤ → Fin k | blockStart s w = b}
           = {w | bwdSentinel s (-1) w = 0} := by
-        ext w; simp only [blockStart, mem_setOf_eq, ← hb0, neg_eq_zero, Nat.cast_eq_zero]
+        ext w; simp only [blockStart, mem_ofPred_eq, ← hb0, neg_eq_zero, Nat.cast_eq_zero]
       rw [hrw]; exact measurable_bwdSentinel s (-1) (measurableSet_singleton 0)
     · -- `b > 0`: empty, `-(n:ℤ) = b > 0` impossible (`-(n:ℤ) ≤ 0`).
       have hrw : {w : ℤ → Fin k | blockStart s w = b} = ∅ := by
-        ext w; simp only [blockStart, mem_setOf_eq, mem_empty_iff_false, iff_false]
+        ext w; simp only [blockStart, mem_ofPred_eq, mem_empty_iff_false, iff_false]
         intro h
         have hle : -(bwdSentinel s (-1) w : ℤ) ≤ 0 :=
           neg_nonpos_of_nonneg (Int.natCast_nonneg _)
@@ -291,7 +291,7 @@ theorem measurableSet_blockStart_eq (s : Fin k) (b : ℤ) :
     have hrw : {w : ℤ → Fin k | blockStart s w = b}
         = {w | bwdSentinel s (-1) w = (-b).toNat} := by
       ext w
-      simp only [blockStart, mem_setOf_eq]
+      simp only [blockStart, mem_ofPred_eq]
       constructor
       · intro h; rw [← h]; simp
       · intro h; rw [h, Int.toNat_of_nonneg (by linarith), neg_neg]
@@ -311,7 +311,8 @@ theorem measurableSet_blockLen_eq (s : Fin k) (L : ℕ) :
       = ⋃ f : ℕ, ⋃ d : ℕ, ⋃ (_ : ((f : ℤ) - (-(d : ℤ)) + 1).toNat = L),
           ({w | fwdSentinel s 0 w = f} ∩ {w | bwdSentinel s (-1) w = d}) := by
     ext w
-    simp only [blockLen, blockEnd, blockStart, mem_setOf_eq, mem_iUnion, mem_inter_iff, exists_prop]
+    simp only [blockLen, blockEnd, blockStart, mem_ofPred_eq, mem_iUnion, mem_inter_iff,
+      exists_prop]
     constructor
     · intro h
       exact ⟨fwdSentinel s 0 w, bwdSentinel s (-1) w, h, rfl, rfl⟩

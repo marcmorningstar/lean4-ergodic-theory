@@ -81,11 +81,11 @@ theorem exists_unitary_firstBlockCol (A B : Matrix (Fin N) (Fin N) ℂ)
   have hcard : Module.finrank ℂ (EuclideanSpace ℂ (Fin 2 × Fin N)) =
       Fintype.card (Fin 2 × Fin N) := finrank_euclideanSpace
   have hrestr : Orthonormal ℂ
-      (Set.restrict {p : Fin 2 × Fin N | p.1 = 0} (fun p => stackedCol A B p.2)) := by
+      (Set.domRestrict {p : Fin 2 × Fin N | p.1 = 0} (fun p => stackedCol A B p.2)) := by
     have he : Function.Injective
         (fun x : ↥({p : Fin 2 × Fin N | p.1 = 0}) => (x.1.2 : Fin N)) := by
       rintro ⟨⟨a, i⟩, ha⟩ ⟨⟨b, c⟩, hb⟩ h
-      simp only [Set.mem_setOf_eq] at ha hb
+      simp only [Set.mem_ofPred_eq] at ha hb
       subst ha
       subst hb
       obtain rfl : i = c := h

@@ -115,7 +115,7 @@ lemma pqIcc_eq_image (c d a b : ℝ) :
     pqIcc c d a b
       = (Matrix.toLin' bbInv) '' (Set.univ.pi ![Set.Icc c d, Set.Icc a b]) := by
   ext v
-  simp only [pqIcc, Set.mem_setOf_eq, Set.mem_image]
+  simp only [pqIcc, Set.mem_ofPred_eq, Set.mem_image]
   constructor
   · rintro ⟨hp, hq⟩
     refine ⟨![pC v, qC v], ?_, ?_⟩
@@ -173,36 +173,36 @@ lemma awBox_eq_iUnion_src (i : Fin 2) :
   · intro v hv
     fin_cases i
     · -- R₁: pC ∈ [0,φ) splits into [0,φ−1) ∪ [φ−1,1) ∪ [1,φ)
-      simp only [awBox, Set.mem_setOf_eq, Set.mem_Ico] at hv
+      simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
       obtain ⟨⟨hp0, hp1⟩, hq0, hq1⟩ := hv
       rcases lt_or_ge (pC v) (phiAW - 1) with h | h
       · refine Set.mem_iUnion.2 ⟨0, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
-        norm_num [branchBox, Set.mem_setOf_eq, Set.mem_Ico, pa, pb, qHeight, src,
+        norm_num [branchBox, Set.mem_ofPred_eq, Set.mem_Ico, pa, pb, qHeight, src,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons,
           Matrix.head_cons]
         refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
       · rcases lt_or_ge (pC v) 1 with h' | h'
         · refine Set.mem_iUnion.2 ⟨1, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
-          norm_num [branchBox, Set.mem_setOf_eq, Set.mem_Ico, pa, pb, qHeight, src,
+          norm_num [branchBox, Set.mem_ofPred_eq, Set.mem_Ico, pa, pb, qHeight, src,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons,
           Matrix.head_cons]
           refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
         · refine Set.mem_iUnion.2 ⟨2, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
-          norm_num [branchBox, Set.mem_setOf_eq, Set.mem_Ico, pa, pb, qHeight, src,
+          norm_num [branchBox, Set.mem_ofPred_eq, Set.mem_Ico, pa, pb, qHeight, src,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons,
           Matrix.head_cons]
           refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
     · -- R₂: pC ∈ [φ,φ²) splits into [φ,2) ∪ [2,φ²)
-      simp only [awBox, Set.mem_setOf_eq, Set.mem_Ico] at hv
+      simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
       obtain ⟨⟨hp0, hp1⟩, hq0, hq1⟩ := hv
       rcases lt_or_ge (pC v) 2 with h | h
       · refine Set.mem_iUnion.2 ⟨3, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
-        norm_num [branchBox, Set.mem_setOf_eq, Set.mem_Ico, pa, pb, qHeight, src,
+        norm_num [branchBox, Set.mem_ofPred_eq, Set.mem_Ico, pa, pb, qHeight, src,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons,
           Matrix.head_cons]
         refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
       · refine Set.mem_iUnion.2 ⟨4, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
-        norm_num [branchBox, Set.mem_setOf_eq, Set.mem_Ico, pa, pb, qHeight, src,
+        norm_num [branchBox, Set.mem_ofPred_eq, Set.mem_Ico, pa, pb, qHeight, src,
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons,
           Matrix.head_cons]
         refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
@@ -318,7 +318,7 @@ lemma volume_fineCyl_le {n : ℕ} (g : Fin (n + 1) → Fin 5) (hg : Adm g) :
       obtain ⟨r, hrmem, hrproj, hrstep⟩ :=
         exists_chain g hg (fun k => Set.mem_iInter.1 hx k)
       refine ⟨r 0, ?_, by rw [hrproj 0]; simp⟩
-      rw [pqIcc, Set.mem_setOf_eq]
+      rw [pqIcc, Set.mem_ofPred_eq]
       refine ⟨?_, ?_⟩
       · have hcov := chain_covariant g r r0 hrstep hr0step (Fin.last n)
         rw [Fin.val_last] at hcov
@@ -329,7 +329,7 @@ lemma volume_fineCyl_le {n : ℕ} (g : Fin (n + 1) → Fin 5) (hg : Adm g) :
           exact h
         have hrl := hrmem (Fin.last n)
         have hr0l := hr0mem (Fin.last n)
-        simp only [branchBox, Set.mem_setOf_eq, Set.mem_Ico] at hrl hr0l
+        simp only [branchBox, Set.mem_ofPred_eq, Set.mem_Ico] at hrl hr0l
         have hW1 : pC (r 0) - pC (r0 0) < W := by
           refine lt_of_mul_lt_mul_left ?_ hlamn.le
           calc lam ^ n * (pC (r 0) - pC (r0 0)) = pC (r (Fin.last n)) - pC (r0 (Fin.last n)) :=
@@ -344,7 +344,7 @@ lemma volume_fineCyl_le {n : ℕ} (g : Fin (n + 1) → Fin 5) (hg : Adm g) :
             _ = lam ^ n * (pC (r 0) - pC (r0 0)) := hpc
         rw [Set.mem_Icc]; constructor <;> linarith [hW1, hW2]
       · have hr0b := hrmem 0
-        simp only [branchBox, Set.mem_setOf_eq, Set.mem_Ico] at hr0b
+        simp only [branchBox, Set.mem_ofPred_eq, Set.mem_Ico] at hr0b
         rw [Set.mem_Icc, hH]
         exact ⟨hr0b.2.1, hr0b.2.2.le⟩
     calc (volume : Measure T2) (fineCyl g)
@@ -423,7 +423,7 @@ lemma compat_card_le {n : ℕ} (t : Fin (n + 1) → Fin 2) :
     (fun g => (fun j : Fin n => bit (g j.castSucc), g (Fin.last n)))
     (fun _ _ => Finset.mem_univ _) ?_) ?_
   · intro g hg g' hg' heq
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_univ, true_and] at hg hg'
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hg hg'
     obtain ⟨hgsrc, hgadm⟩ := hg
     obtain ⟨hg'src, hg'adm⟩ := hg'
     have hbit : ∀ j : Fin n, bit (g j.castSucc) = bit (g' j.castSucc) := fun j =>
@@ -499,8 +499,8 @@ lemma volume_cleanAtom_le {n : ℕ} (t : Fin (n + 1) → Fin 2) :
           ENNReal.ofReal (2 * (phiAW - 1) * phiAW / (phiAW + 2) * (1 / lam) ^ n) else 0) := by
         refine Finset.sum_le_sum fun g _ => ?_
         by_cases hadm : Adm g
-        · rw [if_pos hadm]; exact volume_fineCyl_le g hadm
-        · rw [if_neg hadm]; exact le_of_eq (fineCyl_null_of_not_adm g hadm)
+        · rw [ite_eq_left hadm]; exact volume_fineCyl_le g hadm
+        · rw [ite_eq_right hadm]; exact le_of_eq (fineCyl_null_of_not_adm g hadm)
     _ = ((S.filter Adm).card : ℝ≥0∞)
           * ENNReal.ofReal (2 * (phiAW - 1) * phiAW / (phiAW + 2) * (1 / lam) ^ n) := by
         rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]

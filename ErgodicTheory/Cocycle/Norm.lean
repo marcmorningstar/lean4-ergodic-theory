@@ -75,7 +75,7 @@ theorem measurable_adjugate :
   refine Measurable.const_smul ?_ _
   refine Finset.measurable_prod _ fun k _ => ?_
   simp only [Matrix.updateRow_apply]
-  by_cases h : σ k = j <;> simp only [h, if_true, if_false]
+  by_cases h : σ k = j <;> simp only [h, ite_true, ite_false]
   · exact measurable_const
   · exact measurable_matrix_entry _ _
 

@@ -57,8 +57,8 @@ private theorem norm_le_norm_inv_mul (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.de
     (v : EuclideanSpace ℝ (Fin d)) :
     ‖v‖ ≤ ‖M⁻¹‖ * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) M) v‖ := by
   have hinv : (Matrix.toEuclideanCLM (𝕜 := ℝ) M⁻¹) ((Matrix.toEuclideanCLM (𝕜 := ℝ) M) v) = v := by
-    rw [← ContinuousLinearMap.mul_apply, ← map_mul, Matrix.nonsing_inv_mul M (Ne.isUnit hM),
-        map_one, ContinuousLinearMap.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul, Matrix.nonsing_inv_mul M (Ne.isUnit hM),
+        map_one, one_apply_eq_self]
   calc ‖v‖ = ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) M⁻¹) ((Matrix.toEuclideanCLM (𝕜 := ℝ) M) v)‖ := by
             rw [hinv]
     _ ≤ ‖M⁻¹‖ * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) M) v‖ := by
@@ -179,7 +179,7 @@ theorem tendsto_log_norm_atTop_of_discrete (φ : MeasurePreservingFlow μ) (A : 
       with hwdef
     have hopsplit : (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x)) v
         = (Matrix.toEuclideanCLM (𝕜 := ℝ) (A r (φ (n : ℝ) x))) w := by
-      rw [hsplit, map_mul, ContinuousLinearMap.mul_apply]
+      rw [hsplit, map_mul, mul_apply_eq_comp]
     -- Positivity facts.
     have hwpos : 0 < ‖w‖ := norm_toEuclideanCLM_pos (A (n : ℝ) x) (A.det_ne_zero _ _) hv
     have hFtpos : 0 < ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x)) v‖ :=

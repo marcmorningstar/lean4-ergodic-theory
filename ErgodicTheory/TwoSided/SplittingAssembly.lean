@@ -201,7 +201,8 @@ theorem map_of_map_inv {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.det ≠ 0)
       rw [← map_mul, Matrix.mul_nonsing_inv M (Ne.isUnit hM), map_one]
     have hcoe := congrArg
       (fun c : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) => c.toLinearMap) hmul
-    simpa [ContinuousLinearMap.coe_mul] using hcoe
+    simpa [ContinuousLinearMap.toLinearMap_mul, Module.End.mul_eq_comp, Module.End.one_eq_id]
+      using hcoe
   rw [hid, Submodule.map_id]
 
 /-! ### Per-point dimension and lattice facts -/
@@ -561,7 +562,7 @@ theorem oseledets_splitting_pos
           ⇑(Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)⁻¹)
           ⇑(Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)) := by
         intro v
-        rw [← ContinuousLinearMap.mul_apply, hmul, ContinuousLinearMap.one_apply]
+        rw [← mul_apply_eq_comp, hmul, one_apply_eq_self]
       exact hli.injective
     rw [Submodule.map_inf (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap hinj]
     -- forward part
@@ -640,7 +641,7 @@ theorem oseledets_splitting_dim_zero
   refine ⟨0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0, ?_⟩
   refine Eventually.of_forall fun x => ⟨?_, fun i => i.elim0, fun i => i.elim0, fun i => i.elim0⟩
   rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top]
-  haveI := euclidean_zero_subsingleton
+  have := euclidean_zero_subsingleton
   exact ⟨iSupIndep_subsingleton _, Subsingleton.elim _ _⟩
 
 /-! ### The two-sided Oseledets splitting -/
@@ -684,7 +685,7 @@ theorem oseledets_splitting
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
     exact oseledets_splitting_dim_zero hT A hA hAmeas hint hint'
-  · haveI : NeZero d := ⟨hd.ne'⟩
+  · have : NeZero d := ⟨hd.ne'⟩
     exact oseledets_splitting_pos hT A hA hAmeas hint hint'
 
 end ErgodicTheory

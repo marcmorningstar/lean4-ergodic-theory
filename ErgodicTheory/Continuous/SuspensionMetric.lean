@@ -582,7 +582,7 @@ the continuous image of the compact set `X × [0, 1]` under the projection `(x, 
 is surjective because every class has a representative with height in `[0, 1) ⊆ [0, 1]`. -/
 theorem compactSpace_suspensionSpace [CompactSpace X] :
     CompactSpace (SuspensionSpace T hτ) := by
-  haveI : CompactSpace ↥(Set.Icc (0 : ℝ) 1) := isCompact_iff_compactSpace.mp isCompact_Icc
+  have : CompactSpace ↥(Set.Icc (0 : ℝ) 1) := isCompact_iff_compactSpace.mp isCompact_Icc
   have hcont : Continuous (fun p : X × ↥(Set.Icc (0 : ℝ) 1) =>
       suspensionMk T hτ (p.1, (p.2 : ℝ))) :=
     (continuous_suspensionMk T hτ).comp
@@ -1282,7 +1282,8 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
   -- near `(x₀, s₀)` the composite agrees with this gluing
   have hUmem : {a : X × ℝ | (n : ℝ) - 1 < a.2 ∧ a.2 < (n : ℝ) + 1} ∈ nhds ((x₀, s₀) : X × ℝ) := by
     refine IsOpen.mem_nhds ?_ ?_
-    · exact (isOpen_lt continuous_const continuous_snd).inter
+    · rw [Set.ofPred_and]
+      exact (isOpen_lt continuous_const continuous_snd).inter
         (isOpen_lt continuous_snd continuous_const)
     · refine ⟨?_, ?_⟩
       · have h := Int.floor_le s₀; rw [← hn] at h; change (n : ℝ) - 1 < s₀; linarith
@@ -1302,7 +1303,7 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
       rw [Int.floor_eq_iff]; push_cast; exact ⟨by linarith, by linarith⟩
     have hfr : Int.fract s = s - ((n - 1 : ℤ) : ℝ) := by
       rw [show Int.fract s = s - ((⌊s⌋ : ℤ) : ℝ) from rfl, hfl]
-    rw [if_pos hsn.le, key, hfl, hfr]
+    rw [ite_eq_left hsn.le, key, hfl, hfr]
   · -- right strip: ⌊s⌋ = n
     have hfl : ⌊s⌋ = n := by
       rw [Int.floor_eq_iff]; exact ⟨hsn, by linarith⟩
@@ -1310,9 +1311,9 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
       rw [show Int.fract s = s - ((⌊s⌋ : ℤ) : ℝ) from rfl, hfl]
     rcases eq_or_lt_of_le hsn with hse | hslt
     · -- s = n : both `if` and the floor formula use the seam agreement
-      rw [if_pos hse.ge, key, hfl, hfr]
+      rw [ite_eq_left hse.ge, key, hfl, hfr]
       exact hagree (x, s) hse.symm
-    · rw [if_neg (not_le.mpr hslt), key, hfl, hfr]
+    · rw [ite_eq_right (not_le.mpr hslt), key, hfl, hfr]
 
 /-! ### The metric-space packaging
 
@@ -1337,7 +1338,7 @@ positive minimum which is a valid ball radius. -/
 theorem embDist_isOpen_iff (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous ⇑T)
     (hTs : Continuous ⇑T.symm) [CompactSpace X] (s : Set (SuspensionSpace T hτ)) :
     IsOpen s ↔ ∀ p ∈ s, ∃ ε > 0, ∀ r, embDist T hτ hτ1 hdiam p r < ε → r ∈ s := by
-  haveI : CompactSpace (SuspensionSpace T hτ) := compactSpace_suspensionSpace T hτ hτ1
+  have : CompactSpace (SuspensionSpace T hτ) := compactSpace_suspensionSpace T hτ hτ1
   constructor
   · intro hs p hp
     have hcont : Continuous (fun r => embDist T hτ hτ1 hdiam p r) :=
@@ -1386,9 +1387,9 @@ second-countable (hence separable) and complete, so it is Polish. Stated for the
 topology, which the `embDist` metric induces. -/
 theorem suspensionPolish (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous ⇑T)
     (hTs : Continuous ⇑T.symm) [CompactSpace X] : PolishSpace (SuspensionSpace T hτ) := by
-  letI := suspensionMetricSpace T hτ hτ1 hdiam hT hTs
-  haveI : CompactSpace (SuspensionSpace T hτ) := compactSpace_suspensionSpace T hτ hτ1
-  haveI : CompleteSpace (SuspensionSpace T hτ) :=
+  let := suspensionMetricSpace T hτ hτ1 hdiam hT hTs
+  have : CompactSpace (SuspensionSpace T hτ) := compactSpace_suspensionSpace T hτ hτ1
+  have : CompleteSpace (SuspensionSpace T hτ) :=
     completeSpace_of_isComplete_univ isCompact_univ.isComplete
   infer_instance
 

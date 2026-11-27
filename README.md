@@ -519,7 +519,7 @@ test/
 blueprint/            -- leanblueprint LaTeX source (web + PDF; \lean-linked to declarations)
 home_page/            -- Jekyll landing page for the GitHub Pages site
 lakefile.toml         -- package config (ErgodicTheory + AxiomAudit libraries)
-lean-toolchain        -- pinned Lean version (leanprover/lean4:v4.30.0-rc2)
+lean-toolchain        -- pinned Lean version (leanprover/lean4:v4.36.0)
 docs/                 -- Mathlib-conventions guide, references.bib, finished-library state map
 ```
 

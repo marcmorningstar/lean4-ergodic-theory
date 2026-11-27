@@ -855,15 +855,14 @@ theorem tendsto_integral_logSprod_of_unifIntegrable [IsFiniteMeasure μ] {k n : 
       filter_upwards [eventually_ge_atTop N] with m hm
       exact lt_of_le_of_lt (hN m hm) (by norm_num)
     filter_upwards [hev] with m hm
-    have hsub : MemLp (f m - g) 1 μ :=
-      ⟨(hBmeas m).sub hAmemLp.aestronglyMeasurable, hm⟩
+    have hsub : MemLp (f m - g) 1 μ := hm
     have hfm : MemLp (f m) 1 μ := by
       have heq : f m = (f m - g) + g := by
         funext x; simp only [Pi.add_apply, Pi.sub_apply]; ring
       rw [heq]; exact hsub.add hAmemLp
     exact (memLp_one_iff_integrable.mp hfm)
   -- Integral convergence from `L¹`-convergence.
-  exact MeasureTheory.tendsto_integral_of_L1' g (memLp_one_iff_integrable.mp hAmemLp) hFi hL1
+  exact MeasureTheory.tendsto_integral_of_L1' g hFi hL1
 
 /-- **Per-`n` integral continuity from a.e. generator convergence and uniform integrability.**
 Combines `ae_tendsto_logSprod_of_ae_tendsto_generator` (a.e. generator convergence `B m → A` ⟹

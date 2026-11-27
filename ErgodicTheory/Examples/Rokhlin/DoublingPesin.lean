@@ -208,7 +208,7 @@ lemma preimage_iterate_binCell_one_mem (n : ℕ) :
     · intro hy
       classical
       refine ⟨fun k => if doublingMap^[(k : ℕ)] y ∈ binCell 1 then (1 : Fin 2) else 0, ?_, ?_⟩
-      · simp only [Fin.val_last]; rw [if_pos hy]
+      · simp only [Fin.val_last]; rw [ite_eq_left hy]
       · intro k
         dsimp only
         split_ifs with hc
@@ -225,14 +225,14 @@ lemma preimage_iterate_binCell_one_mem (n : ℕ) :
 set). -/
 lemma measurable_binDigit (n : ℕ) :
     Measurable[MeasurableSpace.generateFrom dyadicArcSet] (binDigit n) := by
-  letI : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
+  let : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
   unfold binDigit
   exact measurable_const.indicator (preimage_iterate_binCell_one_mem n)
 
 /-- Each dyadic partial sum is `generateFrom dyadicArcSet`-measurable (finite sum of digits). -/
 lemma measurable_binPartialSum (N : ℕ) :
     Measurable[MeasurableSpace.generateFrom dyadicArcSet] (binPartialSum N) := by
-  letI : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
+  let : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
   unfold binPartialSum
   exact Finset.measurable_sum _ fun n _ => (measurable_binDigit n).div_const _
 
@@ -240,7 +240,7 @@ lemma measurable_binPartialSum (N : ℕ) :
 pointwise limit of the measurable dyadic partial sums (`measurable_of_tendsto_metrizable'`). -/
 lemma measurable_rep_dyadic :
     Measurable[MeasurableSpace.generateFrom dyadicArcSet] rep := by
-  letI : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
+  let : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
   exact measurable_of_tendsto_metrizable' atTop measurable_binPartialSum
     (tendsto_pi_nhds.mpr tendsto_binPartialSum)
 

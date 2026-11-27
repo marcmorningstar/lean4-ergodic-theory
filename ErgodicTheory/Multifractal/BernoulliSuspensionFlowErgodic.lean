@@ -86,7 +86,7 @@ local notation "𝕞" => measurable_oneRoof (α₀ := α₀)
 `ℤ`-orbit. (Here specialised to `G p = suspensionAct 1 p`.) -/
 theorem suspensionMk_suspensionGen (p : BiShift α₀ × ℝ) :
     suspensionMk 𝕋 𝕞 (suspensionGen 𝕋 𝕞 p) = suspensionMk 𝕋 𝕞 p := by
-  letI := suspensionAddAction 𝕋 𝕞
+  let := suspensionAddAction 𝕋 𝕞
   refine Quotient.sound ⟨1, ?_⟩
   change suspensionAct 𝕋 𝕞 1 p = suspensionGen 𝕋 𝕞 p
   rw [suspensionAct_one]
@@ -178,7 +178,7 @@ theorem suspensionMeasure_eq_bernZ_base_of_flowInvariant {A : Set (SuspensionSpa
       = B ×ˢ Set.Ico (0 : ℝ) 1 := by
     ext p
     obtain ⟨x, s⟩ := p
-    simp only [mem_inter_iff, mem_preimage, suspensionDomain, mem_setOf_eq, mem_prod, mem_Ico,
+    simp only [mem_inter_iff, mem_preimage, suspensionDomain, mem_ofPred_eq, mem_prod, mem_Ico,
       oneRoof]
     rw [mem_suspensionMk_iff_mem_base ν hinv x s, ← hB]
   rw [hbox, Measure.prod_apply (hBmeas.prod measurableSet_Ico)]
@@ -213,7 +213,8 @@ theorem ergodic_bernSuspensionFlow (hbase : Ergodic 𝕋 (bernZ ν))
     suspensionMeasure 𝕋 𝕞 (bernZ ν) A = 0 ∨ suspensionMeasure 𝕋 𝕞 (bernZ ν) A = 1 := by
   rw [suspensionMeasure_eq_bernZ_base_of_flowInvariant ν hA hinv]
   exact hbase.toPreErgodic.prob_eq_zero_or_one
-    (measurableSet_flowInvariantBase hA) (base_set_shift_invariant ν hinv)
+    (measurableSet_flowInvariantBase hA).nullMeasurableSet
+    (base_set_shift_invariant ν hinv).eventuallyEqSet
 
 /-! ### The time-`1` map is NOT ergodic (P1) -/
 
@@ -258,14 +259,14 @@ noncomputable def fractHeight : SuspensionSpace 𝕋 𝕞 → ℝ :=
 /-- The fractional-height descent is measurable: out of the quotient it is the descent of the
 measurable map `p ↦ Int.fract p.2`. -/
 theorem measurable_fractHeight : Measurable (fractHeight (α₀ := α₀)) := by
-  letI := suspensionAddAction 𝕋 𝕞
+  let := suspensionAddAction 𝕋 𝕞
   refine measurable_from_quotient.2 ?_
   exact measurable_fract.comp measurable_snd
 
 /-- The **saturated section set** `{q | fractHeight q < 1/2}` on the suspension: the orbit-invariant
 descent of the half-open height slab `{[x, s] | Int.fract s < 1/2}`. For the constant roof it is a
 nontrivial time-`1`-invariant set, the witness to the failure of time-`1` ergodicity. -/
-def sectionHalf : Set (SuspensionSpace 𝕋 𝕞) :=
+noncomputable def sectionHalf : Set (SuspensionSpace 𝕋 𝕞) :=
   fractHeight ⁻¹' Set.Iio (1 / 2)
 
 /-- The section set is measurable: it is the preimage of `Iio (1/2)` along the measurable
@@ -301,7 +302,7 @@ theorem suspensionMeasure_sectionHalf :
     ext p
     obtain ⟨x, s⟩ := p
     simp only [sectionHalf, mem_inter_iff, mem_preimage, fractHeight_mk, mem_Iio, suspensionDomain,
-      mem_setOf_eq, oneRoof, mem_prod, mem_univ, true_and, mem_Ico]
+      mem_ofPred_eq, oneRoof, mem_prod, mem_univ, true_and, mem_Ico]
     constructor
     · rintro ⟨hlt, h0, _⟩
       rw [Int.fract_eq_self.2 ⟨h0, by linarith⟩] at hlt
@@ -336,8 +337,8 @@ the flow generator descends to a non-constant `ζ_1`-invariant function (eigenva
 theorem not_ergodic_bernSuspensionFlow_one :
     ¬ Ergodic ((bernSuspensionFlow ν) 1) (suspensionMeasure 𝕋 𝕞 (bernZ ν)) := by
   intro herg
-  have hzo := herg.toPreErgodic.prob_eq_zero_or_one (measurableSet_sectionHalf)
-    (sectionHalf_flow_one_invariant ν)
+  have hzo := herg.toPreErgodic.prob_eq_zero_or_one measurableSet_sectionHalf.nullMeasurableSet
+    (sectionHalf_flow_one_invariant ν).eventuallyEqSet
   rw [suspensionMeasure_sectionHalf ν] at hzo
   rcases hzo with h | h
   · exact (by norm_num : (1 / 2 : ℝ≥0∞) ≠ 0) h

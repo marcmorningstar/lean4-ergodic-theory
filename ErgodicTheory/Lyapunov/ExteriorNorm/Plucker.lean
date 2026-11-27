@@ -698,7 +698,8 @@ theorem plucker_eigenpair_ceiling {n : ℕ} (f : E →ₗ[ℝ] E)
     have himgS : (S : Finset (Fin n)) = Finset.univ.image (fun j : Fin k => e j) := by
       have himg : (S : Finset (Fin n))
           = Finset.univ.image (Set.powersetCard.ofFinEmbEquiv.symm S) := by
-        rw [Set.powersetCard.ofFinEmbEquiv_symm_apply, Finset.image_orderEmbOfFin_univ]
+        rw [Set.powersetCard.ofFinEmbEquiv_symm_apply]
+        exact (Finset.image_orderEmbOfFin_univ _ _).symm
       rw [himg, he]
     have htopImg : topSet.val = Finset.univ.image topEmb := by
       have hval : topSet.val = Finset.univ.image (topEmb) := by
@@ -834,7 +835,8 @@ theorem plucker_eigenpair_ceiling' {n : ℕ} (f : E →ₗ[ℝ] E)
     have himgS : (S : Finset (Fin n)) = Finset.univ.image (fun j : Fin k => e j) := by
       have himg : (S : Finset (Fin n))
           = Finset.univ.image (Set.powersetCard.ofFinEmbEquiv.symm S) := by
-        rw [Set.powersetCard.ofFinEmbEquiv_symm_apply, Finset.image_orderEmbOfFin_univ]
+        rw [Set.powersetCard.ofFinEmbEquiv_symm_apply]
+        exact (Finset.image_orderEmbOfFin_univ _ _).symm
       rw [himg, he]
     have htopImg : topSet.val = Finset.univ.image topEmb := by
       have hval : topSet.val = Finset.univ.image (topEmb) := by

@@ -189,7 +189,7 @@ theorem hasFlowExponent_of_suspensionAct (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c
   -- The two orbit classes coincide: `(x, s)` and `(x₂, s₂) = suspensionAct n (x, s)` are
   -- orbit-equivalent, so `suspensionMk` sends them to the same point of `SuspensionSpace`.
   have hmk : suspensionMk T hτ (x, s) = suspensionMk T hτ (x₂, s₂) := by
-    letI := suspensionAddAction T hτ
+    let := suspensionAddAction T hτ
     apply Quotient.sound
     -- `(x, s) ≈ (x₂, s₂)` for `orbitRel` means `(x, s) ∈ orbit ℤ (x₂, s₂)`, witnessed by `-n`.
     change (x, s) ∈ AddAction.orbit ℤ (x₂, s₂)

@@ -194,7 +194,7 @@ theorem doublingGen_posSemidef : doublingGen.PosSemidef := by
 the trace equals the sum (here a single term) of the eigenvalues. -/
 theorem doublingGen_eigenvalue (i : Fin (Fintype.card (Fin 1))) :
     doublingGen_isHermitian.eigenvalues₀ i = 2 := by
-  haveI : Subsingleton (Fin (Fintype.card (Fin 1))) :=
+  have : Subsingleton (Fin (Fintype.card (Fin 1))) :=
     inferInstanceAs (Subsingleton (Fin 1))
   have hsum : ∑ j, doublingGen_isHermitian.eigenvalues₀ j = (2 : ℝ) := by
     rw [sum_eigenvalues₀_eq_trace, doublingGen, Matrix.trace_fin_one_of]
@@ -249,7 +249,7 @@ theorem rotationGen_posSemidef : rotationGen.PosSemidef := by
 /-- The single eigenvalue of the identity generator `!![1]` is `1` (trace `= 1`). -/
 theorem rotationGen_eigenvalue (i : Fin (Fintype.card (Fin 1))) :
     rotationGen_isHermitian.eigenvalues₀ i = 1 := by
-  haveI : Subsingleton (Fin (Fintype.card (Fin 1))) :=
+  have : Subsingleton (Fin (Fintype.card (Fin 1))) :=
     inferInstanceAs (Subsingleton (Fin 1))
   have hsum : ∑ j, rotationGen_isHermitian.eigenvalues₀ j = (1 : ℝ) := by
     rw [sum_eigenvalues₀_eq_trace, rotationGen, Matrix.trace_fin_one_of]

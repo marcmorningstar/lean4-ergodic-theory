@@ -116,7 +116,7 @@ theorem sum_leaders_nonpos :
           set S' : ℕ → ℝ := fun j => S (j + k) with hS'
           have hmap : (leaderSet S (n + 1)).filter (fun u ↦ ¬ u < k)
               = (leaderSet S' (n + 1 - k)).map
-                  ⟨fun u ↦ u + k, fun a b h ↦ Nat.add_right_cancel h⟩ := by
+                  ⟨fun u ↦ u + k, add_left_injective k⟩ := by
             ext u
             simp only [Finset.mem_filter, Finset.mem_map, Function.Embedding.coeFn_mk, not_lt]
             constructor
@@ -138,7 +138,7 @@ theorem sum_leaders_nonpos :
       · -- `0` is not a leader: every leader lies in `{1,…,n}`; shift down by 1 and apply IH.
         set S' : ℕ → ℝ := fun j => S (j + 1) with hS'
         have hmap : leaderSet S (n + 1)
-            = (leaderSet S' n).map ⟨fun u => u + 1, fun a b h => Nat.add_right_cancel h⟩ := by
+            = (leaderSet S' n).map ⟨fun u => u + 1, add_left_injective 1⟩ := by
           ext u
           simp only [Finset.mem_map, Function.Embedding.coeFn_mk]
           constructor
@@ -209,7 +209,7 @@ theorem mem_leaderSet_iff_mem_lambdaSet (g : ℕ → X → ℝ) (n k : ℕ) (x :
     k ∈ leaderSet (fun j => g n x - g (n - j) (T^[j] x)) n ↔
       k < n ∧ T^[k] x ∈ lambdaSet (T := T) g (n - k) := by
   classical
-  simp only [leaderSet, Finset.mem_filter, Finset.mem_range, lambdaSet, Set.mem_setOf_eq]
+  simp only [leaderSet, Finset.mem_filter, Finset.mem_range, lambdaSet, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨hkn, j, hkj, hjn, hlt⟩
     refine ⟨hkn, j - k, by omega, by omega, ?_⟩
@@ -294,7 +294,7 @@ theorem nullMeasurableSet_lambdaSet (hT : MeasurePreserving T μ μ) {g : ℕ �
   have hrw : lambdaSet (T := T) g m
       = ⋃ k ∈ (Finset.Icc 1 m : Finset ℕ), {y | g m y - g (m - k) (T^[k] y) < 0} := by
     ext y
-    simp only [lambdaSet, Set.mem_setOf_eq, Set.mem_iUnion, Finset.mem_Icc]
+    simp only [lambdaSet, Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_Icc]
     constructor
     · rintro ⟨k, hk1, hkm, hlt⟩; exact ⟨k, ⟨hk1, hkm⟩, hlt⟩
     · rintro ⟨k, ⟨hk1, hkm⟩, hlt⟩; exact ⟨k, hk1, hkm, hlt⟩
@@ -358,8 +358,8 @@ theorem sum_setIntegral_psiCoc_nonpos
     refine Finset.sum_nbij' (fun k => n - k) (fun i => n - i) ?_ ?_ ?_ ?_ ?_
     · intro k hk; simp only [Finset.mem_range] at hk; simp only [Finset.mem_Icc]; omega
     · intro i hi; simp only [Finset.mem_Icc] at hi; simp only [Finset.mem_range]; omega
-    · intro k hk; simp only [Finset.mem_range] at hk; dsimp only; omega
-    · intro i hi; simp only [Finset.mem_Icc] at hi; dsimp only; omega
+    · intro k hk; simp only [Finset.mem_range] at hk; omega
+    · intro i hi; simp only [Finset.mem_Icc] at hi; omega
     · intro k _; rfl
   rw [hreindex] at hpt
   exact hpt
@@ -382,8 +382,8 @@ theorem sum_setIntegral_bcoc_eq
     refine Finset.sum_nbij' (fun k => m - k) (fun i => m - i) ?_ ?_ ?_ ?_ ?_
     · intro k hk; simp only [Finset.mem_range] at hk; simp only [Finset.mem_Icc]; omega
     · intro i hi; simp only [Finset.mem_Icc] at hi; simp only [Finset.mem_range]; omega
-    · intro k hk; simp only [Finset.mem_range] at hk; dsimp only; omega
-    · intro i hi; simp only [Finset.mem_Icc] at hi; dsimp only; omega
+    · intro k hk; simp only [Finset.mem_range] at hk; omega
+    · intro i hi; simp only [Finset.mem_Icc] at hi; omega
     · intro k _; rfl
   calc ∑ i ∈ Finset.Icc 1 m, ∫ x in B, bcoc (T := T) g i x ∂μ
       = ∑ k ∈ Finset.range m, ∫ x in B, bcoc (T := T) g (m - k) x ∂μ := hreindex.symm
@@ -414,7 +414,7 @@ theorem nullMeasurableSet_aSet {g : ℕ → X → ℝ} (hint : ∀ n, Integrable
     NullMeasurableSet (aSet g m) μ := by
   classical
   have hrw : aSet g m = ⋃ k ∈ (Finset.Icc 1 m : Finset ℕ), {y | g k y < 0} := by
-    ext y; simp only [aSet, Set.mem_setOf_eq, Set.mem_iUnion, Finset.mem_Icc]
+    ext y; simp only [aSet, Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_Icc]
     constructor
     · rintro ⟨k, hk1, hkm, hlt⟩; exact ⟨k, ⟨hk1, hkm⟩, hlt⟩
     · rintro ⟨k, ⟨hk1, hkm⟩, hlt⟩; exact ⟨k, hk1, hkm, hlt⟩
@@ -485,8 +485,8 @@ theorem limsup_setIntegral_div_nonpos [IsFiniteMeasure μ]
       filter_upwards with a
       simp only [hFdef, Set.indicator_apply, Real.norm_eq_abs]
       by_cases h : a ∈ B ∩ (aSet g i)ᶜ
-      · simp only [h, if_true, abs_of_nonneg (hpnn a), le_refl]
-      · simp only [h, if_false, abs_zero]; exact hpnn a
+      · simp only [h, ite_true, abs_of_nonneg (hpnn a), le_refl]
+      · simp only [h, ite_false, abs_zero]; exact hpnn a
     have hlim : ∀ᵐ a ∂μ, Tendsto (fun i => F i a) atTop (𝓝 0) := by
       filter_upwards [hBsub] with a hBa
       by_cases haB : a ∈ B
@@ -495,11 +495,11 @@ theorem limsup_setIntegral_div_nonpos [IsFiniteMeasure μ]
         filter_upwards [eventually_ge_atTop j] with i hij
         simp only [hFdef, Set.indicator_apply]
         have : a ∈ aSet g i := aSet_mono hij hj
-        simp only [Set.mem_inter_iff, Set.mem_compl_iff, this, not_true, and_false, if_false]
+        simp only [Set.mem_inter_iff, Set.mem_compl_iff, this, not_true, and_false, ite_false]
       · refine Tendsto.congr' ?_ tendsto_const_nhds
         filter_upwards with i
         simp only [hFdef, Set.indicator_apply]
-        simp only [Set.mem_inter_iff, haB, false_and, if_false]
+        simp only [Set.mem_inter_iff, haB, false_and, ite_false]
     have hconv : Tendsto (fun i => ∫ a, F i a ∂μ) atTop (𝓝 (∫ a, (0 : ℝ) ∂μ)) :=
       tendsto_integral_of_dominated_convergence p hFm hpint hbound hlim
     simp only [integral_zero] at hconv
@@ -567,9 +567,9 @@ theorem limsup_setIntegral_div_nonpos [IsFiniteMeasure μ]
     refine Finset.sum_nbij' (fun i => i - 1) (fun j => j + 1) ?_ ?_ ?_ ?_ ?_
     · intro i hi; simp only [Finset.mem_Icc] at hi; simp only [Finset.mem_range]; omega
     · intro j hj; simp only [Finset.mem_range] at hj; simp only [Finset.mem_Icc]; omega
-    · intro i hi; simp only [Finset.mem_Icc] at hi; dsimp only; omega
-    · intro j hj; dsimp only; omega
-    · intro i hi; simp only [Finset.mem_Icc] at hi; dsimp only; congr 1; omega
+    · intro i hi; simp only [Finset.mem_Icc] at hi; omega
+    · intro j hj; omega
+    · intro i hi; simp only [Finset.mem_Icc] at hi; congr 1; omega
   have hle : ∀ n : ℕ, (∫ x in B, g (n + 1) x ∂μ) / (n + 1) ≤ r n := by
     intro n
     rw [hrdef]

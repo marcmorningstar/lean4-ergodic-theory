@@ -130,7 +130,7 @@ private theorem essBounded_of_stable_unstable_osc
   have hbadmeas : MeasurableSet {x : Ω | ¬ |u x| ≤ M} := by
     have h1 : {x : Ω | |u x| ≤ M} = {x | u x ≤ M} ∩ {x | -M ≤ u x} := by
       ext x
-      simp only [Set.mem_setOf_eq, Set.mem_inter_iff, abs_le]
+      simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, abs_le]
       tauto
     have h2 : MeasurableSet {x : Ω | |u x| ≤ M} := by
       rw [h1]
@@ -166,7 +166,7 @@ theorem essBounded_of_measurable_aeCoboundary_biShift
     {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ} (hφ : HolderWith C r φ) (hr : 0 < r)
     (hu : Measurable u) (hae : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :
     ∃ M : ℝ, ∀ᵐ x ∂(bernZ ν), |u x| ≤ M := by
-  haveI : Fintype α₀ := Fintype.ofFinite α₀
+  have : Fintype α₀ := Fintype.ofFinite α₀
   -- the stable bound, in the named public stable-pair marginals of `BiShiftProductStructure`
   -- (`stablePairMeasure`/`stableFst`/`stableSnd`); the abstract Fubini glue below unfolds these
   -- defs to the `joinPF` rectangle vocabulary it is stated in
@@ -221,7 +221,7 @@ theorem hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift
     rw [← coe_biShiftEquiv]
     exact measurePreserving_biShiftEquiv_bernZ ν
   have hvσ : v ∘ biShiftMap =ᵐ[bernZ ν] u ∘ biShiftMap :=
-    hmp.quasiMeasurePreserving.ae_eq huv
+    hmp.quasiMeasurePreserving.ae_eq_comp huv
   -- `v` is an a.e. transfer function for `φ`
   have hcob_v : IsAeCoboundaryOf (bernZ ν) biShiftMap φ v := by
     unfold IsAeCoboundaryOf at hae ⊢

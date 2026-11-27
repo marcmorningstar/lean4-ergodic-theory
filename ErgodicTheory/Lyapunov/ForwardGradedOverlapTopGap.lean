@@ -418,6 +418,6 @@ theorem bandMass_init_zero [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n 
   intro j hj
   have hne : j ≠ a := by rintro rfl; exact ha hj
   rw [(sortedGramEigenbasis A T n x).inner_eq_ite]
-  simp only [hne, if_false, zero_smul]
+  simp only [hne, ite_false, zero_smul]
 
 end ErgodicTheory

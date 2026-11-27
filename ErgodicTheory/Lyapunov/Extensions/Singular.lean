@@ -117,7 +117,7 @@ theorem isSubadditiveCocycle_posLogNorm (A : X → Matrix (Fin d) (Fin d) ℝ) :
     rw [show m + n = n + m by ring, cocycle_add]
   have hmono : Real.posLog ‖cocycle A T (m + n) x‖
       ≤ Real.posLog (‖cocycle A T n (T^[m] x)‖ * ‖cocycle A T m x‖) := by
-    apply Real.posLog_le_posLog (norm_nonneg _)
+    apply Real.posLog_le_posLog (neg_one_lt_zero.le.trans (norm_nonneg _))
     rw [hcoc]; exact Matrix.l2_opNorm_mul _ _
   calc Real.posLog ‖cocycle A T (m + n) x‖
       ≤ Real.posLog (‖cocycle A T n (T^[m] x)‖ * ‖cocycle A T m x‖) := hmono
@@ -145,7 +145,8 @@ theorem posLogNorm_cocycle_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ)
     rw [cocycle_succ, birkhoffSum_succ']
     calc Real.posLog ‖cocycle A T n (T x) * A x‖
         ≤ Real.posLog (‖cocycle A T n (T x)‖ * ‖A x‖) :=
-          Real.posLog_le_posLog (norm_nonneg _) (Matrix.l2_opNorm_mul _ _)
+          Real.posLog_le_posLog (neg_one_lt_zero.le.trans (norm_nonneg _))
+            (Matrix.l2_opNorm_mul _ _)
       _ ≤ Real.posLog ‖cocycle A T n (T x)‖ + Real.posLog ‖A x‖ := Real.posLog_mul
       _ ≤ birkhoffSum T (fun y => Real.posLog ‖A y‖) n (T x) + Real.posLog ‖A x‖ := by
           gcongr; exact ih (T x)
@@ -249,7 +250,7 @@ theorem isSubadditiveCocycle_posLogSprod (A : X → Matrix (Fin d) (Fin d) ℝ) 
     rwa [show n + m = m + n by ring] at this
   have hmono : Real.posLog (sprod A T k (m + n) x)
       ≤ Real.posLog (sprod A T k n (T^[m] x) * sprod A T k m x) :=
-    Real.posLog_le_posLog (sprod_nonneg A k (m + n) x) hsub
+    Real.posLog_le_posLog (neg_one_lt_zero.le.trans (sprod_nonneg A k (m + n) x)) hsub
   calc Real.posLog (sprod A T k (m + n) x)
       ≤ Real.posLog (sprod A T k n (T^[m] x) * sprod A T k m x) := hmono
     _ ≤ Real.posLog (sprod A T k n (T^[m] x)) + Real.posLog (sprod A T k m x) := Real.posLog_mul
@@ -268,14 +269,14 @@ theorem posLogSprod_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (k n :
     calc ∏ i ∈ Finset.range k,
           (Matrix.toEuclideanLin (cocycle A T n x)).singularValues i
         ≤ ∏ _i ∈ Finset.range k, ‖cocycle A T n x‖ :=
-          Finset.prod_le_prod
+          Finset.prod_le_prod₀
             (fun i _ => (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg i)
             (fun i _ => sigma_le_opNorm _ i)
       _ = ‖cocycle A T n x‖ ^ k := by rw [Finset.prod_const, Finset.card_range]
   -- `log⁺ sprod_k ≤ log⁺ (‖A⁽ⁿ⁾‖^k) = k · log⁺‖A⁽ⁿ⁾‖`.
   calc Real.posLog (sprod A T k n x)
       ≤ Real.posLog (‖cocycle A T n x‖ ^ k) :=
-        Real.posLog_le_posLog (sprod_nonneg A k n x) hle
+        Real.posLog_le_posLog (neg_one_lt_zero.le.trans (sprod_nonneg A k n x)) hle
     _ = (k : ℝ) * Real.posLog ‖cocycle A T n x‖ := Real.posLog_pow k _
     _ ≤ (k : ℝ) * birkhoffSum T (fun y => Real.posLog ‖A y‖) n x :=
         mul_le_mul_of_nonneg_left (posLogNorm_cocycle_le_birkhoffSum A n x) (Nat.cast_nonneg k)
@@ -357,10 +358,10 @@ the `limsup` is identified, and only when `λ₁⁺ > 0`: the contracting case `
 equality, so the positivity hypothesis is essential. -/
 
 /-- When `log t` is already non-negative, its positive part is itself:
-`log⁺ t = log t`. From `Real.posLog_def` and `max_eq_right`. -/
+`log⁺ t = log t`. From `Real.posLog_apply` and `max_eq_right`. -/
 private theorem posLog_eq_log_of_log_nonneg {t : ℝ} (h : 0 ≤ Real.log t) :
     Real.posLog t = Real.log t := by
-  rw [Real.posLog_def, max_eq_right h]
+  rw [Real.posLog_apply, max_eq_right h]
 
 /-- **`EReal`-valued limit of the normalized `log⁺`-norms.** Lifts the genuine `ℝ`-limit
 `tendsto_top_posLogNorm` through the embedding `ℝ ↪ EReal` (`continuous_coe_real_ereal`): the
@@ -452,7 +453,7 @@ theorem limsup_logNorm_eq_top_of_pos [IsProbabilityMeasure μ] (hT : Ergodic T �
         (mul_pos_iff_of_pos_left hninv).1 hn
       -- `0 < max 0 (log ‖…‖)` forces `0 < log ‖…‖` (else the max is `0`).
       have hlog_pos : 0 < Real.log ‖cocycle A T n x‖ := by
-        rw [Real.posLog_def] at hposLog_pos
+        rw [Real.posLog_apply] at hposLog_pos
         rcases max_cases (0 : ℝ) (Real.log ‖cocycle A T n x‖) with ⟨he, _⟩ | ⟨he, _⟩
         · rw [he] at hposLog_pos; exact absurd hposLog_pos (lt_irrefl 0)
         · rwa [he] at hposLog_pos
@@ -538,7 +539,7 @@ theorem limsup_logSprod_eq_top_of_pos [IsProbabilityMeasure μ] [NeZero d] (hT :
       have hposLog_pos : 0 < Real.posLog (sprod A T k n x) :=
         (mul_pos_iff_of_pos_left hninv).1 hn
       have hlog_pos : 0 < Real.log (sprod A T k n x) := by
-        rw [Real.posLog_def] at hposLog_pos
+        rw [Real.posLog_apply] at hposLog_pos
         rcases max_cases (0 : ℝ) (Real.log (sprod A T k n x)) with ⟨he, _⟩ | ⟨he, _⟩
         · rw [he] at hposLog_pos; exact absurd hposLog_pos (lt_irrefl 0)
         · rwa [he] at hposLog_pos

@@ -166,7 +166,7 @@ lemma measure_nullAtom_eq_zero :
   -- A point with null atom lies in the union of the null cells.
   refine measure_mono_null (t := ⋃ g ∈ {g : Fin N → ι | μ ((ksJoin hT P N).cells g) = 0},
       (ksJoin hT P N).cells g) (fun x hx => ?_) ?_
-  · rw [Set.mem_setOf_eq, atomOf_eq] at hx
+  · rw [Set.mem_ofPred_eq, atomOf_eq] at hx
     exact Set.mem_biUnion (by simpa using hx) (mem_atomOf hT P N x)
   · refine (measure_biUnion_null_iff (Set.to_countable _)).mpr ?_
     intro g hg
@@ -192,7 +192,7 @@ theorem measure_iUnion_goodNames_ge (hN : 1 ≤ N) (R : ℝ) :
       ⊆ (⋃ g ∈ goodNames hT P N R, (ksJoin hT P N).cells g)
           ∪ {x | (μ (atomOf hT P N x)) = 0} := by
     intro x hx
-    rw [Set.mem_setOf_eq] at hx
+    rw [Set.mem_ofPred_eq] at hx
     by_cases hatom : μ (atomOf hT P N x) = 0
     · exact Or.inr hatom
     · -- positive atom: derive `exp(−N R) ≤ (μ atom).toReal`, hence the name is good.
@@ -299,7 +299,7 @@ theorem exists_cover_names_card_le [Nonempty ι] (hsmb : UpperSMBInMeasure hT P)
       exact (measurable_const.mul (measurable_infoFun hT P N))
     have hcompl : {x | (1 / (N : ℝ)) * infoFun hT P N x ≤ h + ε}
         = {x | h + ε < (1 / (N : ℝ)) * infoFun hT P N x}ᶜ := by
-      ext x; simp only [Set.mem_setOf_eq, Set.mem_compl_iff, not_lt]
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, not_lt]
     have hgoodmeas : 1 - ENNReal.ofReal ε
         ≤ μ {x | (1 / (N : ℝ)) * infoFun hT P N x ≤ h + ε} := by
       rw [hcompl, measure_compl hmeasbad (measure_ne_top μ _), measure_univ]

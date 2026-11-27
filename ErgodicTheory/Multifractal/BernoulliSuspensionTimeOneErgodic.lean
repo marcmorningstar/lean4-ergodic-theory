@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Continuous.SuspensionTimeOneErgodic
 import ErgodicTheory.Multifractal.BernoulliTwoSidedMixing
 import ErgodicTheory.Ergodic.EigenvalueMixing
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Ergodicity of the time-`1` map of the constant-irrational-roof Bernoulli suspension flow

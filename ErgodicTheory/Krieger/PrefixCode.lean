@@ -186,7 +186,7 @@ lemma drop_sentinel_dropWhile_sentinelEncode_append (s : Fin l)
     rw [List.mem_map] at ha
     obtain ⟨i, _, rfl⟩ := ha
     simp [(emb i).2]
-  rw [if_pos (by rw [hdrop, List.isEmpty_nil])]
+  rw [ite_eq_left (by rw [hdrop, List.isEmpty_nil])]
   -- `dropWhile` over `[s] ++ tail` drops the leading sentinel, leaving `s :: tail`, then `.tail`
   have : ([s] ++ tail).dropWhile (fun a => decide (a ≠ s)) = s :: tail := by
     simp
@@ -330,7 +330,7 @@ theorem exists_sentinelEncoding {l : ℕ} {Name : Type*} [Fintype Name] {m : ℕ
   -- compose with the injective fixed-length encoder
   refine ⟨⟨fun x => sentinelEncodeFn s emb (g x),
       fun x y h => g.injective (sentinelEncodeFn_injective s emb h)⟩, ?_, ?_, ?_⟩
-  · intro x; simp [sentinelEncodeFn_length]
+  · intro x; exact sentinelEncodeFn_length s emb (g x)
   · intro x; simp [sentinelEncodeFn, sentinel_count_eq_one]
   · intro x y h
     exact g.injective (sentinelEncodeFn_injective s emb h)

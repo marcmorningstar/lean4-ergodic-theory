@@ -195,7 +195,7 @@ private theorem range_lam_eq_realized {x : X}
   ext r
   constructor
   · rintro ⟨i, rfl⟩
-    obtain ⟨v, hvmem, hvnot⟩ := SetLike.exists_of_lt (hstrict i)
+    obtain ⟨v, hvmem, hvnot⟩ := IsConcreteLE.exists_of_lt (hstrict i)
     exact ⟨v, fun h => hvnot (h ▸ Submodule.zero_mem _), hgrow i v hvmem hvnot⟩
   · rintro ⟨v, hv, hr⟩
     obtain ⟨j, hj⟩ := exists_stratum hanti htop hbot hv
@@ -395,10 +395,10 @@ theorem IsOseledetsFiltration.tendsto_log_opNorm_cocycle
     by_contra hd0
     have hd0' : d = 0 := by omega
     subst hd0'
-    haveI : Subsingleton (EuclideanSpace ℝ (Fin 0)) :=
+    have : Subsingleton (EuclideanSpace ℝ (Fin 0)) :=
       ⟨fun a b => by ext i; exact i.elim0⟩
     exact (hx₁.2.2.1 ⟨0, hk⟩).ne (Subsingleton.elim _ _)
-  haveI : NeZero d := ⟨hd.ne'⟩
+  have : NeZero d := ⟨hd.ne'⟩
   filter_upwards [hV.2.2] with x hx
   obtain ⟨htop, hbot, hlt, -, hgrow⟩ := hx
   have hanti : Antitone fun j => V j x := (Fin.strictAnti_iff_succ_lt.mpr hlt).antitone
@@ -419,7 +419,7 @@ theorem IsOseledetsFiltration.tendsto_log_opNorm_cocycle
   constructor
   · -- lower bound: a top-stratum vector grows at the exact rate `lam 0`
     intro b hb
-    obtain ⟨v, hvmem, hvnot⟩ := SetLike.exists_of_lt (hlt ⟨0, hk⟩)
+    obtain ⟨v, hvmem, hvnot⟩ := IsConcreteLE.exists_of_lt (hlt ⟨0, hk⟩)
     have hv : v ≠ 0 := fun h => hvnot (h ▸ Submodule.zero_mem _)
     have hvlim := hgrow ⟨0, hk⟩ v hvmem hvnot
     have hvnorm : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 0) := by

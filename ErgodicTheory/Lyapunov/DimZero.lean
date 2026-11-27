@@ -35,7 +35,7 @@ private lemma euclidean_zero_subsingleton : Subsingleton (EuclideanSpace ℝ (Fi
 
 private lemma submodule_zero_subsingleton :
     Subsingleton (Submodule ℝ (EuclideanSpace ℝ (Fin 0))) := by
-  haveI := euclidean_zero_subsingleton
+  have := euclidean_zero_subsingleton
   exact ⟨fun p q => by
     ext v
     have hv : v = 0 := Subsingleton.elim v 0
@@ -67,7 +67,7 @@ theorem oseledets_filtration_dim_zero
               (fun n : ℕ => (n : ℝ)⁻¹ *
                 Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖)
               atTop (𝓝 (lam i))) := by
-  haveI := submodule_zero_subsingleton
+  have := submodule_zero_subsingleton
   refine ⟨0, fun i => i.elim0, fun _ _ => ⊤, fun i => i.elim0, ?_, ?_⟩
   · intro i
     change Measurable fun _ : X ↦

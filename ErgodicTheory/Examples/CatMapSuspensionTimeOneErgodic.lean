@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Examples.CatMapEigenfunction
 import ErgodicTheory.Continuous.SuspensionTimeOneErgodic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Ergodicity of the time-`1` map of the constant-irrational-roof cat-map suspension flow

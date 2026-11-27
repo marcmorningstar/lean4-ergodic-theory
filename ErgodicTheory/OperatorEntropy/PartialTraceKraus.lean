@@ -1,13 +1,5 @@
 import ErgodicTheory.OperatorEntropy.PartialTrace
 
-open Matrix
-
-noncomputable section
-
-namespace ErgodicTheory.OperatorEntropy
-
-variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq nB]
-
 /-! # Explicit block-inclusion Kraus form of the partial traces
 
 This module gives the literal explicit-Kraus (Stinespring) presentation of the partial traces
@@ -28,6 +20,14 @@ Two distinct identities relate the block-inclusion operators to `1`:
 These are not the same statement: summing the co-isometry identity over `j` gives
 `∑ⱼ Eⱼ Eⱼᴴ = |nB| • 1`, not `1`. -/
 
+open Matrix
+
+noncomputable section
+
+namespace ErgodicTheory.OperatorEntropy
+
+variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq nB]
+
 /-! ## Right factor (`Tr_B`) -/
 
 /-- Explicit block-inclusion Kraus matrix `E j : nA → (nA × nB)`, `E j a p = [p = (a,j)]`. -/
@@ -42,7 +42,7 @@ theorem krausConjRight_eq_submatrix (M : Matrix (nA × nB) (nA × nB) ℂ) (j : 
   rw [Matrix.submatrix_apply]
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, krausInclusionRight,
     apply_ite star, star_one, star_zero, ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- Literal explicit-Kraus form of the right partial trace. -/
 theorem partialTraceRight_eq_kraus (M : Matrix (nA × nB) (nA × nB) ℂ) :
@@ -57,7 +57,7 @@ theorem krausInclusionRight_mul_conjTranspose (j : nB) :
   rw [Matrix.one_apply]
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, krausInclusionRight,
     apply_ite star, star_one, star_zero, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true, Prod.mk.injEq, and_true]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Prod.mk.injEq, and_true]
   exact if_congr eq_comm rfl rfl
 
 /-- Completeness / trace-preservation relation: `∑ⱼ Eⱼᴴ Eⱼ = 1` on the full `A ⊗ B` space. -/
@@ -68,7 +68,7 @@ theorem sum_conjTranspose_mul_krausInclusionRight :
   rw [Matrix.sum_apply, Matrix.one_apply]
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, krausInclusionRight,
     apply_ite star, star_one, star_zero, mul_ite, mul_one, mul_zero,
-    Prod.ext_iff, ite_and, Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    Prod.ext_iff, ite_and, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 /-! ## Left factor (`Tr_A`) -/
 
@@ -84,7 +84,7 @@ theorem krausConjLeft_eq_submatrix (M : Matrix (nA × nB) (nA × nB) ℂ) (i : n
   rw [Matrix.submatrix_apply]
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, krausInclusionLeft,
     apply_ite star, star_one, star_zero, ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
 /-- Literal explicit-Kraus form of the left partial trace. -/
 theorem partialTraceLeft_eq_kraus (M : Matrix (nA × nB) (nA × nB) ℂ) :
@@ -99,7 +99,7 @@ theorem krausInclusionLeft_mul_conjTranspose (i : nA) :
   rw [Matrix.one_apply]
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, krausInclusionLeft,
     apply_ite star, star_one, star_zero, mul_ite, mul_one, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, if_true, Prod.mk.injEq, true_and]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, Prod.mk.injEq, true_and]
   exact if_congr eq_comm rfl rfl
 
 /-- Completeness / trace-preservation relation: `∑ᵢ Eᵢᴴ Eᵢ = 1` on the full `A ⊗ B` space. -/
@@ -111,6 +111,6 @@ theorem sum_conjTranspose_mul_krausInclusionLeft :
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, krausInclusionLeft,
     apply_ite star, star_one, star_zero, mul_ite, mul_one, mul_zero,
     Prod.ext_iff, ite_and, Finset.sum_ite_irrel, Finset.sum_const_zero,
-    Finset.sum_ite_eq, Finset.mem_univ, if_true]
+    Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 end ErgodicTheory.OperatorEntropy

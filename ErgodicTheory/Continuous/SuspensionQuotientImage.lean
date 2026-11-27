@@ -106,7 +106,7 @@ the image `suspensionMk '' S` is the orbit-saturation of `S`: the countable unio
 `suspensionAct = (n +ᵥ ·)`. -/
 theorem preimage_image_suspensionMk (S : Set (X × ℝ)) :
     suspensionMk T hτ ⁻¹' (suspensionMk T hτ '' S) = ⋃ n : ℤ, suspensionAct T hτ n '' S := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   have hsat := AddAction.quotient_preimage_image_eq_union_add (G := ℤ) (α := X × ℝ) S
   -- `(n +ᵥ ·) = suspensionAct n` as functions, rewrite the saturation union into `suspensionAct`.
   have hact : ∀ n : ℤ, (fun p : X × ℝ => n +ᵥ p) = suspensionAct T hτ n := fun n =>
@@ -125,7 +125,7 @@ orbit-saturation `⋃ n : ℤ, suspensionAct n '' S` (`preimage_image_suspension
 of measurable translates (`measurableSet_suspensionAct_image`), hence measurable. -/
 theorem measurableSet_suspensionMk_image {S : Set (X × ℝ)} (hS : MeasurableSet S) :
     MeasurableSet (suspensionMk T hτ '' S) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   -- A quotient set is measurable iff its `suspensionMk`-preimage is (coinduced structure).
   refine measurableSet_quotient (s := AddAction.orbitRel ℤ (X × ℝ))
     (t := suspensionMk T hτ '' S) |>.mpr ?_

@@ -75,7 +75,7 @@ of the preimages of a (finite, hence measurable) admissible-pair set under the m
 coordinate-pair map `x ↦ (x i, x (i+1))`. -/
 theorem measurableSet_biSFTCarrier {k : ℕ} (M : Fin k → Fin k → Bool) :
     MeasurableSet (biSFTCarrier M) := by
-  rw [biSFTCarrier, Set.setOf_forall]
+  rw [biSFTCarrier, Set.ofPred_forall]
   refine MeasurableSet.iInter fun i => ?_
   have hpair : Measurable (fun x : BiShift (Fin k) => (x i, x (i + 1))) :=
     (measurable_pi_apply i).prodMk (measurable_pi_apply (i + 1))
@@ -160,7 +160,8 @@ theorem awSymbFull_equivariant (x : T2) :
 
 /-- Every itinerary is **admissible**: `awSymbFull x` lies in the golden SFT carrier. -/
 theorem awSymbFull_mem_biSFTCarrier (x : T2) : awSymbFull x ∈ biSFTCarrier awM := fun i => by
-  simpa only [awM, decide_eq_true_eq] using awSymb_admissible x i
+  simp only [awM, decide_eq_true_eq]
+  exact awSymb_admissible x i
 
 /-- The itinerary map lands entirely in the golden SFT carrier. -/
 theorem preimage_biSFTCarrier_eq_univ : awSymbFull ⁻¹' biSFTCarrier awM = Set.univ := by

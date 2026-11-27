@@ -93,8 +93,6 @@ lemma cfc_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ℝ → ℝ) 
   have hsa : IsSelfAdjoint (diagonal (fun i => (e i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
-    funext i
-    exact Complex.conj_ofReal (e i)
   set S : Finset ℝ := Finset.image e Finset.univ with hSdef
   set p : Polynomial ℝ := Lagrange.interpolate S id f with hpdef
   have hpeval : ∀ x ∈ S, p.eval x = f x := by
@@ -205,7 +203,7 @@ lemma cfc_hermitian_eq {n : Type*} [Fintype n] [DecidableEq n] {X : Matrix n n �
     Unitary.coe_mul_star_self hX.eigenvectorUnitary
   have hLsa : IsSelfAdjoint (diagonal (fun i => (hX.eigenvalues i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal _
+    congr 1
   have hspec : X = (hX.eigenvectorUnitary : Matrix n n ℂ)
       * diagonal (fun i => (hX.eigenvalues i : ℂ))
       * star (hX.eigenvectorUnitary : Matrix n n ℂ) := by
@@ -258,10 +256,10 @@ lemma cfc_blockDiag2 {X Y : Matrix (Fin N) (Fin N) ℂ} (hX : IsSelfAdjoint X)
     Unitary.coe_mul_star_self _
   have hdXsa : IsSelfAdjoint (diagonal (fun i => (hXh.eigenvalues i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal _
+    congr 1
   have hdYsa : IsSelfAdjoint (diagonal (fun i => (hYh.eigenvalues i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal _
+    congr 1
   have hspecX : X = (hXh.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ)
       * diagonal (fun i => (hXh.eigenvalues i : ℂ))
       * star (hXh.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ) := by
@@ -395,7 +393,7 @@ private def e2N : (Fin 2 × Fin N) ≃ Fin (2 * N) := finProdFinEquiv
 private def reIdx : Matrix (Fin 2 × Fin N) (Fin 2 × Fin N) ℂ ≃⋆ₐ[ℂ]
     Matrix (Fin (2 * N)) (Fin (2 * N)) ℂ :=
   StarAlgEquiv.ofAlgEquiv (reindexAlgEquiv ℂ ℂ e2N) fun M => by
-    simp only [reindexAlgEquiv_apply, Matrix.star_eq_conjTranspose]
+    simp only [coe_reindexAlgEquiv, Matrix.star_eq_conjTranspose]
     exact (conjTranspose_reindex e2N e2N M).symm
 
 private lemma reIdx_continuous :
@@ -452,8 +450,8 @@ lemma operatorConvex_prod {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvexOn
     StarAlgHomClass.map_cfc reIdx f P hcontP reIdx_continuous hP.1 hΦPsa
   have hmcQ : reIdx (cfc f Q) = cfc f (reIdx Q) :=
     StarAlgHomClass.map_cfc reIdx f Q hcontQ reIdx_continuous hQ.1 hΦQsa
-  have hconv := (hf (2 * N)).2 (Set.mem_setOf.mpr ⟨hΦPsa, hΦPsp⟩)
-    (Set.mem_setOf.mpr ⟨hΦQsa, hΦQsp⟩) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  have hconv := (hf (2 * N)).2 (Set.mem_ofPred.mpr ⟨hΦPsa, hΦPsp⟩)
+    (Set.mem_ofPred.mpr ⟨hΦQsa, hΦQsp⟩) (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
   have eL : (1 / 2 : ℝ) • reIdx P + (1 / 2 : ℝ) • reIdx Q
       = reIdx ((1 / 2 : ℝ) • P + (1 / 2 : ℝ) • Q) := by

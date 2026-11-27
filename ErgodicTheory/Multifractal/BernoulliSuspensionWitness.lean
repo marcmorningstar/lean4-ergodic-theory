@@ -82,7 +82,7 @@ theorem measure_coordPartitionZ_cell_bernZ (a : α₀) :
   have hcell : (coordPartitionZ (bernZ ν)).cells a
       = Set.pi (↑({0} : Finset ℤ)) (fun _ : ℤ => ({a} : Set α₀)) := by
     ext x
-    simp only [coordPartitionZ, Set.mem_setOf_eq, Set.mem_pi, Finset.coe_singleton,
+    simp only [coordPartitionZ, Set.mem_ofPred_eq, Set.mem_pi, Finset.coe_singleton,
       Set.mem_singleton_iff, forall_eq]
   rw [hcell, bernZ_pi_eq_prod ν _ _ (fun _ => measurableSet_singleton a),
     Finset.prod_singleton]
@@ -198,8 +198,8 @@ theorem renyiDimFlow_bernSuspension_eq_base {ε : ℝ} (q : ℝ) :
     congr 2
     exact partitionFunctionMeasure_bernSuspensionWitness_eq ν q
   by_cases hq : q = 1
-  · rw [if_pos hq, if_pos hq, hnum]
-  · rw [if_neg hq, if_neg hq, hmass]
+  · rw [ite_eq_left hq, ite_eq_left hq, hnum]
+  · rw [ite_eq_right hq, ite_eq_right hq, hmass]
 
 /-- **THE HEADLINE (deliverable (ii)), explicit witnesses `q = 0, 1`.** For a scale `0 < ε < 1` and
 a biased 2-symbol law `ν` (exactly two symbols `i ≠ j`, both of positive mass, with

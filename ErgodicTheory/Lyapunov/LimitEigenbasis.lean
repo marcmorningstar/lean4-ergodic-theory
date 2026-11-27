@@ -95,7 +95,7 @@ theorem limitEigenbasis_eigenpair_exp [MeasureTheory.IsProbabilityMeasure μ] [N
   intro e
   -- On the Hermitian set `lambdaHat = oseledetsLimit`.
   have hH : (oseledetsLimit A T x).IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr hsa
-  have hlh : lambdaHat A T x = oseledetsLimit A T x := by rw [lambdaHat, if_pos hH]
+  have hlh : lambdaHat A T x = oseledetsLimit A T x := by rw [lambdaHat, ite_eq_left hH]
   -- The two `IsHermitian` instances are over equal matrices, so their `eigenvalues₀` agree.
   have hHeq : (lambdaHat_isSelfAdjoint A T x).isHermitian.eigenvalues₀
       ⟨(e : ℕ), lt_of_lt_of_eq e.isLt (Fintype.card_fin d).symm⟩

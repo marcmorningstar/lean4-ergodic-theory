@@ -91,7 +91,7 @@ theorem aemeasurable_orthProjMatrix_of_measurableGraph (μ : Measure X) [SFinite
     (hgraph : MeasurableSet {p : X × EuclideanSpace ℝ (Fin d) | p.2 ∈ V p.1}) :
     AEMeasurable (fun x => orthProjMatrix (V x)) μ := by
   -- Reduce to entrywise `AEMeasurable` (Matrix carries the Pi structure, defeq to `m → n → ℝ`).
-  refine aemeasurable_pi_lambda _ fun a => aemeasurable_pi_lambda _ fun b => ?_
+  refine AEMeasurable.of_eval fun a => AEMeasurable.of_eval fun b => ?_
   -- Rewrite the entry via the projected-basis coordinate and the polarisation identity.
   have hcoord : (fun x => orthProjMatrix (V x) a b)
       = fun x => ((‖(EuclideanSpace.single a (1 : ℝ))‖ ^ 2

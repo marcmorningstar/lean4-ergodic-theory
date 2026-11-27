@@ -63,7 +63,7 @@ theorem birkhoffSum_eq_of_coboundary {T : X → X} {φ u : X → ℝ}
   induction n with
   | zero => simp
   | succ k ih =>
-    rw [birkhoffSum_succ, ih, hu (T^[k] x), iterate_succ_apply']
+    rw [birkhoffSum_succ_apply, ih, hu (T^[k] x), iterate_succ_apply']
     ring
 
 /-- **Trivial direction of Livšic.** A coboundary has vanishing periodic sums. This holds for a

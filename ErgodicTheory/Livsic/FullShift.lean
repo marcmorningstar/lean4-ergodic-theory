@@ -194,7 +194,7 @@ theorem isHolderCoboundary_of_continuous_aeCoboundary
     {C r : ℝ≥0} {φ u : Shift α₀ → ℝ} (hφ : HolderWith C r φ) (hr0 : 0 < r) (hr1 : r ≤ 1)
     (hu : Continuous u) (hcob : IsAeCoboundaryOf (bern ν) shiftMap φ u) :
     IsHolderCoboundary shiftMap φ := by
-  haveI := isOpenPosMeasure_bern ν hν
+  have := isOpenPosMeasure_bern ν hν
   have hvps := hasVanishingPeriodicSums_of_continuous_coboundary
     lipschitzWith_two_shiftMap.continuous hu (hφ.continuous hr0) hcob
   exact (livsic_fullShift hφ hr0 hr1).2 hvps

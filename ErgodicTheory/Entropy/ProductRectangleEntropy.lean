@@ -63,7 +63,7 @@ lemma ksEntropySeq_id_of_pos {ν : Measure Y} [IsProbabilityMeasure ν]
     ksEntropySeq (MeasurePreserving.id ν) η n = entropy ν η.cells := by
   classical
   have hpos : 0 < n := hn
-  haveI : Nonempty (Fin n) := ⟨⟨0, hpos⟩⟩
+  have : Nonempty (Fin n) := ⟨⟨0, hpos⟩⟩
   -- The id-iterated-join cell at `f` is `⋂ₖ η_{f k}`.
   have hcell : ∀ f : Fin n → κ,
       ksJoinCells η.cells id n f = ⋂ k : Fin n, η.cells (f k) := by

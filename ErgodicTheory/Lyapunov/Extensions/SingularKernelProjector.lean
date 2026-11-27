@@ -242,7 +242,7 @@ private theorem range_toEuclideanCLM_kerProj (A : X → Matrix (Fin d) (Fin d) �
     have hSP : S * P = 0 := cocycleGram_mul_kerProj A T n x
     have : Matrix.toEuclideanCLM (𝕜 := ℝ) S (Matrix.toEuclideanCLM (𝕜 := ℝ) P w)
         = Matrix.toEuclideanCLM (𝕜 := ℝ) (S * P) w := by rw [map_mul]; rfl
-    rw [this, hSP, map_zero, ContinuousLinearMap.zero_apply]
+    rw [this, hSP, map_zero, zero_apply]
   · -- ker S ⊆ range P: for v ∈ ker S, P v = v.
     intro v hv
     simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at hv
@@ -275,7 +275,7 @@ private theorem range_toEuclideanCLM_kerProj (A : X → Matrix (Fin d) (Fin d) �
       by_cases hs0 : s = 0
       · simp [hs0]
       · have hpos : 0 < s := lt_of_le_of_ne hnonneg (Ne.symm hs0)
-        rw [Set.indicator_of_notMem (by simpa using hpos), if_neg (by linarith)]
+        rw [Set.indicator_of_notMem (by simpa using hpos), ite_eq_right (by linarith)]
         rw [one_div_mul_cancel (ne_of_gt hpos)]; norm_num
     -- apply `(1 - P)` to `v` through `toEuclideanCLM`.
     have hPv : Matrix.toEuclideanCLM (𝕜 := ℝ) P v = v := by

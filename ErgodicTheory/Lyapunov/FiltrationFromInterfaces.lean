@@ -46,7 +46,7 @@ filtration `vassembled` is the limsup flag `vflag` reindexed by the cast. -/
 theorem vassembled_of_eq {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X} {k : ℕ}
     {x : X} (h : specCard A T x = k) (i : Fin (k + 1)) :
     vassembled A T k i x = vflag A T x (Fin.cast (by rw [h]) i) := by
-  rw [vassembled, dif_pos h]
+  rw [vassembled, dite_eq_left h]
 
 variable [MeasurableSpace X]
 
@@ -176,7 +176,7 @@ theorem oseledets_filtration_of_interfaces
       have hnTx : ¬ ((Fin.cast (by rw [hcardTx] : k + 1 = specCard A T (T x) + 1) i :
           Fin (specCard A T (T x) + 1)) : ℕ) < specCard A T (T x) := by
         simp only [Fin.val_cast]; omega
-      rw [vflag, dif_neg hnx, vflag, dif_neg hnTx, Submodule.map_bot]
+      rw [vflag, dite_eq_right hnx, vflag, dite_eq_right hnTx, Submodule.map_bot]
   · -- exact growth.
     intro i v hv hvnot
     rw [vassembled_of_eq hcardx] at hv hvnot

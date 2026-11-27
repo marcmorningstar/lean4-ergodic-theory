@@ -92,7 +92,7 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
         (ENNReal.continuous_ofReal).tendsto 0
       rw [ENNReal.ofReal_zero] at this
       exact this.comp h1
-    refine le_antisymm (ge_of_tendsto htend ?_) (zero_le')
+    refine le_antisymm (ge_of_tendsto htend ?_) (zero_le)
     filter_upwards [Ioo_mem_nhdsGT hδ] with r hr using hle r hr.1 hr.2.le
   -- The mass-distribution domination: `μ.restrict A ≤ μH[a]`.
   have hdom : μ.restrict A ≤ μH[(a : ℝ)] := by
@@ -125,7 +125,7 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
           calc μ.restrict A s ≤ μ s := Measure.restrict_apply_le _ _
             _ ≤ μ {x} := measure_mono hsing
             _ = 0 := hatom x hxA
-            _ ≤ _ := zero_le'
+            _ ≤ _ := zero_le
         · calc μ.restrict A s ≤ μ s := Measure.restrict_apply_le _ _
             _ ≤ μ (closedBall x δ') := measure_mono hsub
             _ = ENNReal.ofReal (μ.real (closedBall x δ')) :=
@@ -141,7 +141,7 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
       rw [not_nonempty_iff_eq_empty] at hsA
       have : μ.restrict A s = 0 := by
         rw [Measure.restrict_apply' hA, hsA, measure_empty]
-      rw [this]; exact zero_le'
+      rw [this]; exact zero_le
   -- Evaluate the domination at `t ⊆ A`: `μ t ≤ μH[a] t`, so `μH[a] t ≠ 0`, hence `a ≤ dimH t`.
   have hHt : 0 < μH[(a : ℝ)] t := by
     have hμt : μ.restrict A t = μ t := by
@@ -201,7 +201,7 @@ theorem measurable_measure_closedBall {μ : Measure E} [IsFiniteMeasure μ] (r :
     funext x
     congr 1
     ext y
-    simp only [hC_def, mem_preimage, mem_setOf_eq, mem_closedBall, dist_comm y x]
+    simp only [hC_def, mem_preimage, mem_ofPred_eq, mem_closedBall, dist_comm y x]
   rw [heq]
   exact hmeas
 
@@ -258,7 +258,7 @@ theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ
         measureReal_mono (closedBall_subset_closedBall hrq) (measure_ne_top μ _)
       have : μ.real (closedBall x q) ≤ (q : ℝ) ^ (a : ℝ) := by
         have := hmem
-        simp only [mem_setOf_eq] at this
+        simp only [mem_ofPred_eq] at this
         calc μ.real (closedBall x q) = (μ (closedBall x q)).toReal := rfl
           _ ≤ (ENNReal.ofReal ((q : ℝ) ^ (a : ℝ))).toReal :=
             ENNReal.toReal_mono ENNReal.ofReal_ne_top this
@@ -290,7 +290,7 @@ theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ
       rw [div_le_iff₀ (by positivity)]
       rw [div_lt_iff₀ hδ0] at hn
       nlinarith [hn, hδ0]
-    simp only [hBset_def, mem_iInter, mem_setOf_eq]
+    simp only [hBset_def, mem_iInter, mem_ofPred_eq]
     intro q hq0 hq1
     have hq1δ : (q : ℝ) ≤ δ := hq1.trans hn1
     have := hδ (q : ℝ) hq0 hq1δ
@@ -301,13 +301,13 @@ theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ
   have hUnull : μ ((⋃ n, Bset n)ᶜ) = 0 := by
     have hz : μ {x | ¬ ∃ n, x ∈ Bset n} = 0 := ae_iff.mp hmem_ae
     rwa [show {x | ¬ ∃ n, x ∈ Bset n} = (⋃ n, Bset n)ᶜ by
-      ext x; simp only [mem_compl_iff, mem_iUnion, mem_setOf_eq]] at hz
+      ext x; simp only [mem_compl_iff, mem_iUnion, mem_ofPred_eq]] at hz
   -- Combine with `s` conull: `T = (⋃ Bset n) ∩ s` has `μ T ≥ 1 > 0`.
   set T : Set E := (⋃ n, Bset n) ∩ s with hT_def
   have hpos_union : 0 < μ (⋃ n, Bset n ∩ s) := by
     have hTc : μ Tᶜ = 0 := by
       rw [hT_def, Set.compl_inter]
-      refine le_antisymm ?_ (zero_le')
+      refine le_antisymm ?_ (zero_le)
       calc μ ((⋃ n, Bset n)ᶜ ∪ sᶜ) ≤ μ ((⋃ n, Bset n)ᶜ) + μ sᶜ := measure_union_le _ _
         _ = 0 := by rw [hUnull, hs, add_zero]
     have hT1 : (1 : ℝ≥0∞) ≤ μ T := by
@@ -431,7 +431,7 @@ theorem dimH_le_of_fine_cover_mass_lower {μ : Measure E} [IsFiniteMeasure μ] {
       -- Sum and use disjointness: `∑ μ(B_i) ≤ μ (univ)`.
       calc ∑' i : u, ediam (closedBall ((i : A) : E) (τ * rad (i : A))) ^ a
           ≤ ∑' i : u, K * μ (closedBall ((i : A) : E) (rad (i : A))) :=
-            ENNReal.tsum_le_tsum hterm
+            tsum_le_tsum hterm
         _ = K * ∑' i : u, μ (closedBall ((i : A) : E) (rad (i : A))) := ENNReal.tsum_mul_left
         _ ≤ K * μ (univ : Set E) := by
             gcongr
@@ -678,7 +678,7 @@ theorem dimH_eq_finrank_carrier_of_absolutelyContinuous {μ ν : Measure E} [IsP
   have hαpos : (0 : ℝ≥0) < (finrank ℝ E : ℝ≥0) := by exact_mod_cast hpos
   have hbridge := dimH_eq_of_localDimension_eq (μ := μ) (α := (finrank ℝ E : ℝ≥0)) hαpos hs₀
     (fun x hx => by
-      simp only [hs₀_def, mem_setOf_eq, NNReal.coe_natCast] at hx ⊢
+      simp only [hs₀_def, mem_ofPred_eq, NNReal.coe_natCast] at hx ⊢
       exact hx)
   rw [hbridge]
   exact_mod_cast (ENNReal.coe_natCast (finrank ℝ E))

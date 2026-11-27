@@ -182,11 +182,11 @@ lemma shift_spread (M : Matrix (nA × nE) (nA × nE) ℂ) :
     rw [e.symm.injective.eq_iff, sub_left_inj, e.injective.eq_iff]
   simp_rw [hcond]
   by_cases hpq : p.2 = q.2
-  · simp_rw [if_pos hpq]
+  · simp_rw [ite_eq_left hpq]
     rw [mul_one, partialTraceRight_apply, ← hpq]
     exact Equiv.sum_comp ((Equiv.subLeft (e p.2)).trans e.symm)
       (fun z => M (p.1, z) (q.1, z))
-  · simp_rw [if_neg hpq]
+  · simp_rw [ite_eq_right hpq]
     rw [Finset.sum_const_zero, mul_zero]
 
 /-- `1 ⊗ W a b` factors as `(1 ⊗ X^a)(1 ⊗ Z^b)`. -/
@@ -241,10 +241,10 @@ lemma shiftMat_star_mul (a : ZMod d) : star (shiftMat e a) * shiftMat e a = 1 :=
   · rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply]
     have hx0 : e.symm (e (e.symm (e s + a)) - a) = s := by
       rw [Equiv.apply_symm_apply, add_sub_cancel_right, Equiv.symm_apply_apply]
-    simp only [shiftMat, hx0, if_true, star_one, one_mul]
+    simp only [shiftMat, hx0, ite_true, star_one, one_mul]
     rcases eq_or_ne s s' with hss | hss
-    · rw [if_pos hss.symm, if_pos hss]
-    · rw [if_neg (fun h => hss h.symm), if_neg hss]
+    · rw [ite_eq_left hss.symm, ite_eq_left hss]
+    · rw [ite_eq_right (fun h => hss h.symm), ite_eq_right hss]
   · intro x _ hx
     rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply]
     have hne : s ≠ e.symm (e x - a) := by
@@ -254,7 +254,7 @@ lemma shiftMat_star_mul (a : ZMod d) : star (shiftMat e a) * shiftMat e a = 1 :=
       rw [Equiv.eq_symm_apply, hc']
       ring
     simp only [shiftMat]
-    rw [if_neg hne, star_zero, zero_mul]
+    rw [ite_eq_right hne, star_zero, zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 omit [Fintype nA] in
@@ -288,7 +288,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- The positive-definite matrices form a convex set. -/
 lemma convex_posDef : Convex ℝ {A : Matrix n n ℂ | A.PosDef} := by
   intro A hA B hB a b ha hb hab
-  rw [Set.mem_setOf_eq] at hA hB ⊢
+  rw [Set.mem_ofPred_eq] at hA hB ⊢
   have hb' : b = 1 - a := by linarith
   rw [hb']
   exact posDef_convex hA hB ⟨ha, by linarith⟩
@@ -298,7 +298,7 @@ lemma convex_posDefPairs :
     Convex ℝ {q : Matrix n n ℂ × Matrix n n ℂ | q.1.PosDef ∧ q.2.PosDef} := by
   have hset : {q : Matrix n n ℂ × Matrix n n ℂ | q.1.PosDef ∧ q.2.PosDef}
       = {A : Matrix n n ℂ | A.PosDef} ×ˢ {A : Matrix n n ℂ | A.PosDef} := by
-    ext q; simp only [Set.mem_setOf_eq, Set.mem_prod]
+    ext q; simp only [Set.mem_ofPred_eq, Set.mem_prod]
   rw [hset]
   exact convex_posDef.prod convex_posDef
 
@@ -307,7 +307,7 @@ lemma convexOn_relEntropyMat :
     ConvexOn ℝ {q : Matrix n n ℂ × Matrix n n ℂ | q.1.PosDef ∧ q.2.PosDef}
       (fun q => relEntropyMat q.1 q.2) := by
   refine ⟨convex_posDefPairs, fun x hx y hy a b ha hb hab => ?_⟩
-  rw [Set.mem_setOf_eq] at hx hy
+  rw [Set.mem_ofPred_eq] at hx hy
   have hb' : b = 1 - a := by linarith
   subst hb'
   have hcv := relEntropyMat_jointly_convex x.1 y.1 x.2 y.2 a ⟨ha, by linarith⟩
@@ -366,15 +366,15 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) :
     relEntropy (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ)
       ≤ relEntropy ρ σ := by
-  haveI hNE : Nonempty nE := by
+  have hNE : Nonempty nE := by
     by_contra h
     rw [not_nonempty_iff] at h
-    haveI : IsEmpty (nA × nE) := inferInstance
+    have : IsEmpty (nA × nE) := inferInstance
     have ht := σ.trace_one
     simp only [Matrix.trace, Matrix.diag_apply, Finset.univ_eq_empty, Finset.sum_empty] at ht
     exact one_ne_zero ht.symm
   set d := Fintype.card nE with hd
-  haveI hd0 : NeZero d := ⟨Fintype.card_ne_zero⟩
+  have hd0 : NeZero d := ⟨Fintype.card_ne_zero⟩
   have hdpos : (0 : ℝ) < d := by rw [hd]; exact_mod_cast Fintype.card_pos
   have hdne : (d : ℝ) ≠ 0 := ne_of_gt hdpos
   have e : nE ≃ ZMod d := Fintype.equivOfCardEq (hd.symm.trans (ZMod.card d).symm)
