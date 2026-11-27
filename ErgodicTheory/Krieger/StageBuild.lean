@@ -101,7 +101,7 @@ theorem measurable_columnBase (e : α ≃ᵐ α) {A : Set α} (hA : MeasurableSe
   have hdecomp : columnBase e A N ⁻¹' s
       = ⋃ n : ℕ, ({x | floorAddr e A N x = n} ∩ (e.symm : α → α)^[n] ⁻¹' s) := by
     ext x
-    simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_setOf_eq, columnBase]
+    simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_inter_iff, Set.mem_ofPred_eq, columnBase]
     constructor
     · intro hx; exact ⟨floorAddr e A N x, rfl, hx⟩
     · rintro ⟨n, hn, hx⟩; rwa [hn]
@@ -145,7 +145,7 @@ theorem measurable_stageCode (e : α ≃ᵐ α) {A : Set α} (hA : MeasurableSet
           ∩ columnBase e A N ⁻¹' {y : α | (sentinelEncode s emb (nm y)).getD i s = a}) := by
     ext x
     simp only [stageCode, Set.mem_preimage, Set.mem_singleton_iff, Set.mem_iUnion,
-      Set.mem_inter_iff, Set.mem_setOf_eq]
+      Set.mem_inter_iff, Set.mem_ofPred_eq]
     constructor
     · intro hx; exact ⟨floorAddr e A N x, rfl, hx⟩
     · rintro ⟨i, hi, hx⟩; rw [hi]; exact hx
@@ -165,7 +165,7 @@ lemma getD_sentinelEncode_terminator {l : ℕ} (s : Fin l) (emb : Fin (l - 1) �
   rw [List.getD_eq_getElem _ _ hidx]
   -- The block is `d.map emb ++ [s]`; index `N − 1 = (d.map emb).length` reads the trailing `[s]`.
   simp only [sentinelEncode]
-  rw [List.getElem_append, dif_neg (by simp only [List.length_map, hd]; omega)]
+  rw [List.getElem_append, dite_eq_right (by simp only [List.length_map, hd]; omega)]
   simp [List.length_map, hd]
 
 /-- The block read at an out-of-range index `≥ N` of a length-`(N − 1)` `sentinelEncode` word is the
@@ -212,7 +212,7 @@ lemma stageCode_predecessor (e : α ≃ᵐ α) (A : Set α) {N : ℕ} (hN : 1 �
   · -- On the tower at floor `j < N`. Show `j = N - 1` by disjointness, then read the terminator.
     have hex : ∃ j : ℕ, j < N ∧ y ∈ level e A N j := by
       by_contra hcon
-      rw [floorAddr, dif_neg hcon] at hlt; omega
+      rw [floorAddr, dite_eq_right hcon] at hlt; omega
     have hyl : y ∈ level e A N (floorAddr e A N y) := (floorAddr_spec e A N hex).2
     -- `y ∈ eʲ '' B` gives `b = e^{j+1} b'` with `b' ∈ B`; but `b ∈ B = level 0`. Disjointness
     -- forces `j + 1 = N`, i.e. `j = N - 1`.

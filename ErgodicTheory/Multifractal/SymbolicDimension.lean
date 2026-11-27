@@ -75,7 +75,7 @@ omit [Fintype α₀] [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology
 /-- The shift map is measurable: each coordinate of its output is a (measurable) coordinate
 projection of its input. -/
 theorem measurable_shiftMap : Measurable (shiftMap (α₀ := α₀)) := by
-  refine measurable_pi_lambda _ fun n => ?_
+  refine Measurable.of_eval fun n => ?_
   exact measurable_pi_apply (n + 1)
 
 omit [Fintype α₀] [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀]
@@ -108,7 +108,7 @@ def coordPartition (μ : Measure (Shift α₀)) : MeasurePartition μ α₀ wher
     refine Disjoint.aedisjoint ?_
     rw [Set.disjoint_left]
     rintro x hx hx'
-    rw [Set.mem_setOf_eq] at hx hx'
+    rw [Set.mem_ofPred_eq] at hx hx'
     exact hij (hx.symm.trans hx')
   cover := by
     rw [Set.eq_univ_iff_forall]
@@ -127,7 +127,7 @@ theorem itinerary_coordPartition_eq (n : ℕ) (x : Shift α₀) (k : Fin n) :
     itinerary hσmp (coordPartition μ) n x k = x (k : ℕ) := by
   have hspec := itinerary_spec hσmp (coordPartition μ) n x k
   -- `shiftMap^[k] x ∈ {y | y 0 = itinerary x k}`, i.e. `(shiftMap^[k] x) 0 = itinerary x k`.
-  simp only [coordPartition, Set.mem_setOf_eq] at hspec
+  simp only [coordPartition, Set.mem_ofPred_eq] at hspec
   rw [shiftMap_iterate_apply, Nat.zero_add] at hspec
   exact hspec.symm
 
@@ -508,7 +508,7 @@ theorem generatedSigmaAlgebra_coordPartition_eq :
     have hpre : (fun x : Shift α₀ => x 0) ⁻¹' s
         = ⋃ i ∈ s, (coordPartition μ).cells i := by
       ext x
-      simp only [coordPartition, Set.mem_preimage, Set.mem_iUnion, Set.mem_setOf_eq,
+      simp only [coordPartition, Set.mem_preimage, Set.mem_iUnion, Set.mem_ofPred_eq,
         exists_prop]
       constructor
       · intro hx; exact ⟨x 0, hx, rfl⟩
@@ -542,7 +542,7 @@ theorem coordPartition_isGenerating (_hσmp : MeasurePreserving (shiftMap (α₀
 /-- The coordinate partition reindexed onto `Fin (card α₀)` via `(Fintype.equivFin α₀).symm`. This
 is the canonical `Fin`-indexed presentation needed to feed `coordPartition` into the
 `Fin n`-indexed Kolmogorov–Sinai generator theorem. -/
-def coordPartitionFin (μ : Measure (Shift α₀)) :
+noncomputable def coordPartitionFin (μ : Measure (Shift α₀)) :
     MeasurePartition μ (Fin (Fintype.card α₀)) where
   cells := fun j => (coordPartition μ).cells ((Fintype.equivFin α₀).symm j)
   measurable := fun j => (coordPartition μ).measurable _

@@ -141,8 +141,8 @@ theorem KrausChannel.unitaryConj_toDM (W : Matrix.unitaryGroup n ℂ) (ρ : Dens
   apply DensityMatrix.ext
   change (KrausChannel.unitaryConj W).toMat ρ.val
       = (W : Matrix n n ℂ) * ρ.val * star (W : Matrix n n ℂ)
-  simp only [KrausChannel.toMat, KrausChannel.unitaryConj, Finset.univ_unique,
-    Finset.sum_singleton, Matrix.star_eq_conjTranspose]
+  change ∑ _ : Unit, (W : Matrix n n ℂ) * ρ.val * (W : Matrix n n ℂ)ᴴ = _
+  simp only [Finset.univ_unique, Finset.sum_singleton, Matrix.star_eq_conjTranspose]
 
 /-- The dilation by `U = W ⊗ 1` realizes unitary conjugation: `Λ_{α, W⊗1} ρ = W ρ Wᴴ`, for **any**
 ancilla `α`.  Computation: `(W⊗1)(ρ⊗α)(W⊗1)ᴴ = (WρWᴴ) ⊗ α`, whose right partial trace is `WρWᴴ`. -/

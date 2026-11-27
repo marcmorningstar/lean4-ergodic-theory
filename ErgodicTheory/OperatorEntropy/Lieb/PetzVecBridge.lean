@@ -126,7 +126,7 @@ lemma amplMat_mulVec (v : nA × nA → ℂ) (a a' : nA) (b b' : nB) :
   · intro q _ hq
     have hcond : ¬ (a = q.1 ∧ a' = q.2 ∧ b = b') := by
       rintro ⟨h1, h2, _⟩; exact hq (Prod.ext h1.symm h2.symm)
-    simp only [amplMat, Matrix.of_apply, if_neg hcond, zero_mul]
+    simp only [amplMat, Matrix.of_apply, ite_eq_right hcond, zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 omit [Fintype nB] in
@@ -148,19 +148,19 @@ lemma amplMatH_mulVec (v : (nA × nB) × (nA × nB) → ℂ) (a a' : nA) :
   · refine Finset.sum_congr rfl fun d _ => ?_
     rw [Finset.sum_eq_single a']
     · rw [Finset.sum_eq_single d]
-      · rw [if_pos ⟨rfl, rfl, rfl⟩, star_one, one_mul]
+      · rw [ite_eq_left ⟨rfl, rfl, rfl⟩, star_one, one_mul]
       · intro d'' _ hd''
-        rw [if_neg (fun h => hd'' h.2.2.symm), star_zero, zero_mul]
+        rw [ite_eq_right (fun h => hd'' h.2.2.symm), star_zero, zero_mul]
       · intro h; exact absurd (Finset.mem_univ d) h
     · intro c'' _ hc''
       refine Finset.sum_eq_zero fun d'' _ => ?_
-      rw [if_neg (fun h => hc'' h.2.1), star_zero, zero_mul]
+      rw [ite_eq_right (fun h => hc'' h.2.1), star_zero, zero_mul]
     · intro h; exact absurd (Finset.mem_univ a') h
   · intro c'' _ hc''
     refine Finset.sum_eq_zero fun d _ => ?_
     refine Finset.sum_eq_zero fun c''' _ => ?_
     refine Finset.sum_eq_zero fun d'' _ => ?_
-    rw [if_neg (fun h => hc'' h.1), star_zero, zero_mul]
+    rw [ite_eq_right (fun h => hc'' h.1), star_zero, zero_mul]
   · intro h; exact absurd (Finset.mem_univ a) h
 
 /-- **Partial-trace transport.** `vec (Tr_B Z) = amplMatᴴ *ᵥ vec Z`. -/

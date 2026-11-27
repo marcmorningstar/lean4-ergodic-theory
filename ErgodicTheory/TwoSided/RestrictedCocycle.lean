@@ -95,7 +95,7 @@ theorem sFloor_factor_pos {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A
     intro h
     have hdet : (A y)⁻¹.det ≠ 0 := by
       rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero (hA y)
-    exact hdet (by rw [h, Matrix.det_zero]; exact ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩)
+    exact hdet (by rw [h, Matrix.det_zero])
   positivity
 
 /-- The floor is strictly positive. -/
@@ -204,7 +204,7 @@ theorem inv_norm_inv_le_norm {M : Matrix (Fin d) (Fin d) ℝ} [NeZero d] (hM : M
     rw [norm_pos_iff]; intro h
     have hdet : (M⁻¹).det ≠ 0 := by
       rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero hM
-    exact hdet (by rw [h, Matrix.det_zero]; exact ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩)
+    exact hdet (by rw [h, Matrix.det_zero])
   rw [inv_le_iff_one_le_mul₀ hinvpos]; linarith
 
 /-- `Real.posLog t = Real.log (t ⊔ 1)` for `t ≥ 0`. -/

@@ -116,7 +116,7 @@ private theorem km_le_birkhoffSum_block {g : ℕ → X → ℝ}
       exact le_refl _
   | succ m ih =>
       have hmul : (m + 1 + 1) * n = (m + 1) * n + n := by ring
-      rw [birkhoffSum_succ]
+      rw [birkhoffSum_succ_apply]
       have hstep : g ((m + 1) * n + n) x ≤ g ((m + 1) * n) x + g n (T^[(m + 1) * n] x) :=
         hsub.apply_add_le ((m + 1) * n) n x
       have hiter : (T^[n])^[m + 1] x = T^[(m + 1) * n] x := by

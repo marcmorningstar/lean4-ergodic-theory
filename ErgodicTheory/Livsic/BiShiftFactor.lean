@@ -62,7 +62,7 @@ variable {α₀ : Type*} [MeasurableSpace α₀]
 /-- The factor map is measurable: each output coordinate is a measurable coordinate projection of
 the input. -/
 theorem measurable_toShift : Measurable (toShift (α₀ := α₀)) :=
-  measurable_pi_lambda _ fun n => measurable_pi_apply (n : ℤ)
+  Measurable.of_eval fun n => measurable_pi_apply (n : ℤ)
 
 omit [MeasurableSpace α₀] in
 /-- **Intertwining (pointwise).** The factor map conjugates the two shifts: `π (σ̃ x) = σ (π x)`. -/

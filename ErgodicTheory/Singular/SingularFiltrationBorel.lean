@@ -42,7 +42,7 @@ closed-ball slices of the subspace fibres are compact.
 Each entry of the orthogonal-projection matrix is a projected-basis coordinate
 (`ErgodicTheory.orthProjMatrix_apply`), which the polarisation identity
 `ErgodicTheory.starProjection_apply_coord` writes as a fixed real combination of the three scalar
-distance maps `x ↦ infDist c (V x)`. `Measurable` arithmetic and `measurable_pi_lambda` (Matrix
+distance maps `x ↦ infDist c (V x)`. `Measurable` arithmetic and `Measurable.of_eval` (Matrix
 carries the Pi structure) then give the full projector. This is the everywhere analogue of
 `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`.
 
@@ -125,13 +125,13 @@ matrix `x ↦ orthProjMatrix (V x)` `Measurable`.
 Each entry is a projected-basis coordinate (`ErgodicTheory.orthProjMatrix_apply`), which the
 polarisation identity `starProjection_apply_coord` writes as a fixed real combination of the
 `Measurable` distance maps `x ↦ infDist c (V x)` (`measurable_infDist_of_measurableGraph`);
-`Measurable` arithmetic and `measurable_pi_lambda` (Matrix carries the Pi structure) conclude. This
+`Measurable` arithmetic and `Measurable.of_eval` (Matrix carries the Pi structure) conclude. This
 is the everywhere analogue of `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`. -/
 theorem measurable_orthProjMatrix_of_measurableGraph
     (hgraph : MeasurableSet {p : X × EuclideanSpace ℝ (Fin d) | p.2 ∈ V p.1}) :
     Measurable fun x => orthProjMatrix (V x) := by
   -- Reduce to entrywise `Measurable` (Matrix carries the Pi structure, defeq to `m → n → ℝ`).
-  refine measurable_pi_lambda _ fun a => measurable_pi_lambda _ fun b => ?_
+  refine Measurable.of_eval fun a => Measurable.of_eval fun b => ?_
   -- Rewrite the entry via the projected-basis coordinate and the polarisation identity.
   have hcoord : (fun x => orthProjMatrix (V x) a b)
       = fun x => ((‖(EuclideanSpace.single a (1 : ℝ))‖ ^ 2

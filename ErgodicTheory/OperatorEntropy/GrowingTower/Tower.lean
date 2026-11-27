@@ -88,7 +88,7 @@ instance instNonemptyQbits : (n : ℕ) → Nonempty (Qbits n)
 /-- The length-`n` qubit block has cardinality `2 ^ n`. -/
 theorem card_Qbits (n : ℕ) : Fintype.card (Qbits n) = 2 ^ n := by
   induction n with
-  | zero => simp [Qbits]
+  | zero => rfl
   | succ k ih =>
       have : Fintype.card (Qbits (k + 1)) = Fintype.card (Fin 2) * Fintype.card (Qbits k) :=
         Fintype.card_prod (Fin 2) (Qbits k)

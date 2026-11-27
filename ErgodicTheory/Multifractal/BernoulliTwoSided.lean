@@ -56,7 +56,7 @@ omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- The two-sided shift map is measurable: each output coordinate is a measurable coordinate
 projection of the input. -/
 theorem measurable_biShiftMap : Measurable (biShiftMap (α₀ := α₀)) :=
-  measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
+  Measurable.of_eval fun n => measurable_pi_apply (n + 1)
 
 /-! ### The invertible shift -/
 
@@ -69,8 +69,8 @@ def biShiftEquiv : BiShift α₀ ≃ᵐ BiShift α₀ where
       invFun := fun x n => x (n - 1)
       left_inv := fun x => funext fun n => by simp
       right_inv := fun x => funext fun n => by simp }
-  measurable_toFun := measurable_pi_lambda _ fun n => measurable_pi_apply (n + 1)
-  measurable_invFun := measurable_pi_lambda _ fun n => measurable_pi_apply (n - 1)
+  measurable_toFun := Measurable.of_eval fun n => measurable_pi_apply (n + 1)
+  measurable_invFun := Measurable.of_eval fun n => measurable_pi_apply (n - 1)
 
 omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 @[simp]
