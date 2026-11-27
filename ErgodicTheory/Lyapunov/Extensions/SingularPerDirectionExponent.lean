@@ -96,7 +96,8 @@ theorem measurable_singularDirExponent [NeZero d] {A : X → Matrix (Fin d) (Fin
   have : Measurable fun x =>
       forwardSingularExponent A T (i + 1) x + -forwardSingularExponent A T i x :=
     hsucc.add hneg
-  simpa only [singularDirExponent, sub_eq_add_neg] using this
+  unfold singularDirExponent
+  simpa only [sub_eq_add_neg] using this
 
 /-- **`λ_i` is `μ`-a.e. a real constant `Γ_{i+1}⁺ − Γ_i⁺`.** For an ergodic measure-preserving `T`
 and a possibly-singular measurable generator with `log⁺‖A‖ ∈ L¹`, both cumulative exponents are

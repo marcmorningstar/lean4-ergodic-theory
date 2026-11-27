@@ -152,9 +152,12 @@ lemma entropy_finJoin_le_ksEntropySeq (φ : MeasurePreservingFlow μ) {ι : Type
       change x ∈ φ ((m k : ℝ) * t) ⁻¹' P.cells (f ⟨m k, hm k⟩)
       rw [← flow_iterate φ t (m k)]
       exact hx' ⟨m k, hm k⟩
-    exact hsub.eventuallyLE
-  exact entropy_le_of_refines _ (ksJoin (φ.measurePreserving t) P M)
-    (fun f k => f ⟨m k, hm k⟩) hrefine
+    exact hsub.eventuallySubset
+  have h := entropy_le_of_refines
+    (finJoin fun k : Fin n => P.pulledBack (φ.measurePreserving ((m k : ℝ) * t)))
+    (ksJoin (φ.measurePreserving t) P M) (fun f k => f ⟨m k, hm k⟩) hrefine
+  rw [finJoin_cells] at h
+  exact h
 
 /-! ## Ito's alignment inequality (the quantitative form of (2.1)) -/
 
@@ -429,7 +432,8 @@ private lemma ksEntropy_flow_eq_mul_slope [StandardBorelSpace X] (φ : MeasurePr
       rw [tendsto_nhdsWithin_iff]
       refine ⟨tendsto_const_div_atTop_nhds_zero_nat s, ?_⟩
       filter_upwards [eventually_ge_atTop 1] with n hn
-      exact div_pos hs (by exact_mod_cast (by omega : 0 < n))
+      have hn' : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+      exact div_pos hs hn'
     have hcont : ContinuousAt (fun x : EReal => (s : EReal) * x) L := by
       have hne0 : ((s : ℝ) : EReal) ≠ 0 := by exact_mod_cast hs.ne'
       have hpair : ContinuousAt (fun x : EReal => ((s : EReal), x)) L := by fun_prop

@@ -99,7 +99,7 @@ theorem forwardSingularExponent_le_natCast_mul (A : X → Matrix (Fin d) (Fin d)
         ≤ (k : ℝ) * Real.posLog ‖cocycle A T n x‖ := by
       calc Real.posLog (sprod A T k n x)
           ≤ Real.posLog (‖cocycle A T n x‖ ^ k) :=
-            Real.posLog_le_posLog (sprod_nonneg A k n x) hle
+            Real.posLog_le_posLog (neg_one_lt_zero.le.trans (sprod_nonneg A k n x)) hle
         _ = (k : ℝ) * Real.posLog ‖cocycle A T n x‖ := Real.posLog_pow k _
     -- Multiply by `(n : ℝ)⁻¹ ≥ 0` and rearrange.
     rw [mul_left_comm]

@@ -395,7 +395,7 @@ theorem vSlowSingularStep_antitone (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X
   have hcomp : (Matrix.toEuclideanCLM (𝕜 := ℝ) Pc')
         ((Matrix.toEuclideanCLM (𝕜 := ℝ) Pc) w)
       = (Matrix.toEuclideanCLM (𝕜 := ℝ) Pc) w := by
-    rw [← ContinuousLinearMap.mul_apply, ← map_mul, hmul]
+    rw [← mul_apply_eq_comp, ← map_mul, hmul]
   simpa using hcomp
 
 end ErgodicTheory

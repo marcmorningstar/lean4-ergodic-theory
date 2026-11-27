@@ -182,7 +182,7 @@ theorem livsic_measurable_rigidity
     exact hasVanishingPeriodicSums_of_measurable_aeCoboundary ν hν hφ hr0 hu hcob
   · intro hvan
     obtain ⟨C₀, r₀, u₀, hr₀, hu₀, hsol⟩ := (livsic_fullShift hφ hr0 hr1).mpr hvan
-    letI : BorelSpace (Shift α₀) := Pi.borelSpace
+    let : BorelSpace (Shift α₀) := Pi.borelSpace
     have hu₀meas : Measurable u₀ := (hu₀.continuous hr₀).measurable
     exact ⟨u₀, hu₀meas, ae_of_all _ hsol⟩
 

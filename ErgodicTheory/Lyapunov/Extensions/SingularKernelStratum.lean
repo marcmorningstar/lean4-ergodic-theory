@@ -134,6 +134,6 @@ omit [MeasurableSpace X] in
 theorem singularKernelSet_compl_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (k : ℕ) :
     (singularKernelSet A T k)ᶜ = {x | ⊥ < forwardSingularExponentLog A T k x} := by
   ext x
-  simp only [Set.mem_compl_iff, mem_singularKernelSet, Set.mem_setOf_eq, bot_lt_iff_ne_bot]
+  simp only [Set.mem_compl_iff, mem_singularKernelSet, Set.mem_ofPred_eq, bot_lt_iff_ne_bot]
 
 end ErgodicTheory
