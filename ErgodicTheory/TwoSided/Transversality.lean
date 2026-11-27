@@ -115,12 +115,12 @@ theorem inf_eq_bot_of_neg_sum
     intro n
     rw [hwdef]
     simp only
-    rw [← ContinuousLinearMap.mul_apply, ← map_mul]
+    rw [← mul_apply_eq_comp, ← map_mul]
     have hmuleq : cocycle A (⇑T) n ((⇑T.symm)^[n] x)
         * cocycle (backwardGen A T) (⇑T.symm) n x = 1 := by
       rw [cocycle_backwardGen]
       exact Matrix.mul_nonsing_inv _ (Ne.isUnit (det_cocycle_ne_zero hA n _))
-    rw [hmuleq, map_one, ContinuousLinearMap.one_apply]
+    rw [hmuleq, map_one, one_apply_eq_self]
   -- The key per-`n` bound: `‖v‖ ≤ ‖A⁽ⁿ⁾(Sⁿx)·P‖ · ‖wseq n‖`.
   have hkey : ∀ n : ℕ, ‖v‖ ≤
       ‖cocycle A (⇑T) n ((⇑T.symm)^[n] x) * orthProjMatrix (Vfam ((⇑T.symm)^[n] x))‖
@@ -134,7 +134,7 @@ theorem inf_eq_bot_of_neg_sum
       exact Submodule.starProjection_eq_self_iff.mpr (hmemv n)
     -- `v = (N · P) (wseq n)`.
     have hvNP : v = Matrix.toEuclideanCLM (𝕜 := ℝ) (N * P) (wseq n) := by
-      rw [map_mul, ContinuousLinearMap.mul_apply, hPw, hrecon n]
+      rw [map_mul, mul_apply_eq_comp, hPw, hrecon n]
     rw [hvNP]
     calc ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (N * P) (wseq n)‖
         ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (N * P)‖ * ‖wseq n‖ :=
@@ -230,7 +230,7 @@ theorem mem_iterate_backward_of_orbit
   | succ n ih =>
     -- `B⁽ⁿ⁺¹⁾(x) = B(Sⁿx) · B⁽ⁿ⁾(x)`; the new factor `B(Sⁿx) = (A(S^{n+1}x))⁻¹` carries
     -- `Vfam(Sⁿx)` into `Vfam(S^{n+1}x)`.
-    rw [cocycle_succ' (backwardGen A T) (⇑T.symm) n x, map_mul, ContinuousLinearMap.mul_apply]
+    rw [cocycle_succ' (backwardGen A T) (⇑T.symm) n x, map_mul, mul_apply_eq_comp]
     set w := Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (backwardGen A T) (⇑T.symm) n x) v with hw
     have hwmem : w ∈ Vfam ((⇑T.symm)^[n] x) := ih
     -- `B(Sⁿx) = (A(S^{n+1}x))⁻¹` and `A(S^{n+1}x) · Vfam(S^{n+1}x) = Vfam(Sⁿx)`,
@@ -250,8 +250,8 @@ theorem mem_iterate_backward_of_orbit
     obtain ⟨u, hu, hMu⟩ := hwmem
     rw [ContinuousLinearMap.coe_coe] at hMu
     have hMinvw : Matrix.toEuclideanCLM (𝕜 := ℝ) M⁻¹ w = u := by
-      rw [← hMu, ← ContinuousLinearMap.mul_apply, ← map_mul,
-        Matrix.nonsing_inv_mul _ (Ne.isUnit hMdet), map_one, ContinuousLinearMap.one_apply]
+      rw [← hMu, ← mul_apply_eq_comp, ← map_mul,
+        Matrix.nonsing_inv_mul _ (Ne.isUnit hMdet), map_one, one_apply_eq_self]
     rw [hMinvw]; exact hu
 
 /-- **The backward-orbit envelope converges (a.e.).**  For the forward Oseledets level

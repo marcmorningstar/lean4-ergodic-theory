@@ -158,14 +158,14 @@ finite (bounded by the norm; the complex matrix algebra is a nontrivial `CStarRi
 `NormOneClass`). -/
 theorem spectralRadius_map_ofReal_ne_top [NeZero d] (M : Matrix (Fin d) (Fin d) ℝ) :
     spectralRadius ℂ (M.map (algebraMap ℝ ℂ)) ≠ ⊤ := by
-  haveI : Nonempty (Fin d) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩
-  haveI : Nontrivial (Matrix (Fin d) (Fin d) ℂ) := inferInstance
-  exact ne_top_of_le_ne_top (by simp) (spectrum.spectralRadius_le_nnnorm (𝕜 := ℂ) _)
+  have : Nonempty (Fin d) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩
+  have : Nontrivial (Matrix (Fin d) (Fin d) ℂ) := inferInstance
+  exact ne_top_of_le_ne_top (by simp) (spectralRadius_le_nnNorm (𝕜 := ℂ) _)
 
 /-- For a real square matrix with `d ≠ 0`, the complexification has nonempty spectrum over `ℂ`. -/
 theorem spectrum_map_ofReal_nonempty [NeZero d] (M : Matrix (Fin d) (Fin d) ℝ) :
     (spectrum ℂ (M.map (algebraMap ℝ ℂ))).Nonempty := by
-  haveI : Nonempty (Fin d) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩
+  have : Nonempty (Fin d) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩
   exact spectrum.nonempty_of_isAlgClosed_of_finiteDimensional ℂ _
 
 /-- For an **invertible** real matrix `M` (with `d ≠ 0`), the complex spectral radius of the
@@ -185,12 +185,12 @@ theorem spectralRadius_map_ofReal_pos [NeZero d] {M : Matrix (Fin d) (Fin d) ℝ
   have hzero : (0 : ℂ) ∉ spectrum ℂ Mℂ := fun h => (spectrum.zero_mem_iff ℂ |>.mp h) hunit
   -- the spectral radius is the nnnorm of a spectral value, which is nonzero.
   obtain ⟨k, hk, hkr⟩ :=
-    spectrum.exists_nnnorm_eq_spectralRadius_of_nonempty (spectrum_map_ofReal_nonempty M)
+    spectrum.exists_nnNorm_eq_spectralRadius_of_nonempty (spectrum_map_ofReal_nonempty M)
   have hkne : k ≠ 0 := fun h => hzero (h ▸ hk)
   have hknn : (0 : ℝ) < ‖k‖ := norm_pos_iff.mpr hkne
   have hne_top : spectralRadius ℂ Mℂ ≠ ⊤ := spectralRadius_map_ofReal_ne_top M
   rw [← hkr]
-  simp only [ENNReal.coe_toReal, coe_nnnorm]
+  simp only [ENNReal.coe_toReal, coe_nnNorm]
   exact hknn
 
 /-! ## The Gelfand limit for the L2 operator norm of a real matrix -/

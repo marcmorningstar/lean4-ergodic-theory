@@ -75,7 +75,7 @@ theorem measurableSet_graph_lambdaSublevel
       = {p : X × EuclideanSpace ℝ (Fin d) | p.2 = 0}
         ∪ {p : X × EuclideanSpace ℝ (Fin d) | lambdaBar A T p.1 p.2 ≤ c} := by
     ext p
-    simp only [Set.mem_setOf_eq, Set.mem_union]
+    simp only [Set.mem_ofPred_eq, Set.mem_union]
     exact mem_lambdaSublevel (hUM p.1) c p.2
   rw [hset]
   refine MeasurableSet.union ?_ ?_

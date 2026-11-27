@@ -56,8 +56,8 @@ theorem norm_clm_pos (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.det ≠ 0)
   -- `toEuclideanCLM M⁻¹` undoes `toEuclideanCLM M`, so `v = 0`, a contradiction.
   have hinv : (Matrix.toEuclideanCLM (𝕜 := ℝ) M⁻¹)
       ((Matrix.toEuclideanCLM (𝕜 := ℝ) M) v) = v := by
-    rw [← ContinuousLinearMap.mul_apply, ← map_mul,
-      Matrix.nonsing_inv_mul M (Ne.isUnit hM), map_one, ContinuousLinearMap.one_apply]
+    rw [← mul_apply_eq_comp, ← map_mul,
+      Matrix.nonsing_inv_mul M (Ne.isUnit hM), map_one, one_apply_eq_self]
   rw [hzero, map_zero] at hinv
   exact hv hinv.symm
 
@@ -93,8 +93,8 @@ private theorem zero_le_log_norm_add_log_norm_inv (M : Matrix (Fin d) (Fin d) �
     have hlow : ‖v‖ ≤ ‖M⁻¹‖ * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) M) v‖ := by
       have hinv : (Matrix.toEuclideanCLM (𝕜 := ℝ) M⁻¹)
           ((Matrix.toEuclideanCLM (𝕜 := ℝ) M) v) = v := by
-        rw [← ContinuousLinearMap.mul_apply, ← map_mul,
-          Matrix.nonsing_inv_mul M (Ne.isUnit hM), map_one, ContinuousLinearMap.one_apply]
+        rw [← mul_apply_eq_comp, ← map_mul,
+          Matrix.nonsing_inv_mul M (Ne.isUnit hM), map_one, one_apply_eq_self]
       calc ‖v‖
           = ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) M⁻¹)
               ((Matrix.toEuclideanCLM (𝕜 := ℝ) M) v)‖ := by rw [hinv]
@@ -191,7 +191,7 @@ private theorem exists_integrable_dom_nonneg (φ : MeasurePreservingFlow μ) (A 
       rw [hsplit]
       calc Real.posLog ‖A (ρ + n) (φ 1 y) * A 1 y‖
           ≤ Real.posLog (‖A (ρ + n) (φ 1 y)‖ * ‖A 1 y‖) :=
-            Real.posLog_le_posLog (norm_nonneg _) (norm_mul_le _ _)
+            Real.posLog_le_posLog (neg_one_lt_zero.le.trans (norm_nonneg _)) (norm_mul_le _ _)
         _ ≤ Real.posLog ‖A (ρ + n) (φ 1 y)‖ + Real.posLog ‖A 1 y‖ := Real.posLog_mul
         _ ≤ H (φ 1 y) + (g y + g' y) := by
             have h1 := hHfwd (φ 1 y)
@@ -208,7 +208,7 @@ private theorem exists_integrable_dom_nonneg (φ : MeasurePreservingFlow μ) (A 
       rw [hsplit, Matrix.mul_inv_rev]
       calc Real.posLog ‖(A 1 y)⁻¹ * (A (ρ + n) (φ 1 y))⁻¹‖
           ≤ Real.posLog (‖(A 1 y)⁻¹‖ * ‖(A (ρ + n) (φ 1 y))⁻¹‖) :=
-            Real.posLog_le_posLog (norm_nonneg _) (norm_mul_le _ _)
+            Real.posLog_le_posLog (neg_one_lt_zero.le.trans (norm_nonneg _)) (norm_mul_le _ _)
         _ ≤ Real.posLog ‖(A 1 y)⁻¹‖ + Real.posLog ‖(A (ρ + n) (φ 1 y))⁻¹‖ := Real.posLog_mul
         _ ≤ H (φ 1 y) + (g y + g' y) := by
             have h1 := hHinv (φ 1 y)
@@ -440,9 +440,9 @@ private theorem ae_bddRange_discreteGrowth [IsFiniteMeasure μ] [NeZero d]
             * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u‖ := by
           have hid : (Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)⁻¹)
               ((Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u) = u := by
-            rw [← ContinuousLinearMap.mul_apply, ← map_mul,
+            rw [← mul_apply_eq_comp, ← map_mul,
               Matrix.nonsing_inv_mul _ (Ne.isUnit (det_cocycle_ne_zero hA₁det n x)),
-              map_one, ContinuousLinearMap.one_apply]
+              map_one, one_apply_eq_self]
           calc ‖u‖
               = ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)⁻¹)
                   ((Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u)‖ := by rw [hid]
@@ -501,7 +501,7 @@ theorem glim_shift [IsFiniteMeasure μ]
     have hu0 : u = 0 := by subst hd; exact Subsingleton.elim _ _
     subst hu0
     simp
-  · haveI : NeZero d := ⟨hd.ne'⟩
+  · have : NeZero d := ⟨hd.ne'⟩
     filter_upwards [ae_tendsto_logNorm_fixedTime_zero φ A hg hg' hgb hg'b t₀,
       ae_bddRange_discreteGrowth φ A hg hg' hgb hg'b] with x hxS1 hxbdd u
     obtain ⟨hxfwd, hxinv⟩ := hxS1
@@ -541,11 +541,11 @@ theorem glim_shift [IsFiniteMeasure μ]
                 ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ x)) u)
             = (Matrix.toEuclideanCLM (𝕜 := ℝ)
                 (cocycle (fun y => A 1 y) (φ 1) n (φ t₀ x) * A t₀ x)) u := by
-              rw [map_mul, ContinuousLinearMap.mul_apply]
+              rw [map_mul, mul_apply_eq_comp]
           _ = (Matrix.toEuclideanCLM (𝕜 := ℝ)
                 (A t₀ (φ (n : ℝ) x) * cocycle (fun y => A 1 y) (φ 1) n x)) u := by rw [hmat]
           _ = (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n) := by
-              rw [hwdef, map_mul, ContinuousLinearMap.mul_apply]
+              rw [hwdef, map_mul, mul_apply_eq_comp]
       -- The two correction sequences tend to `0`.
       have hcdiff : Tendsto (fun n => c n - b' n) atTop (𝓝 0) := by
         -- Squeeze `c n - b' n` between `-n⁻¹ log‖(A t₀(φ_n x))⁻¹‖` and `n⁻¹ log‖A t₀(φ_n x)‖`.
@@ -565,9 +565,9 @@ theorem glim_shift [IsFiniteMeasure μ]
                     * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n)‖ := by
                   have hid : (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))⁻¹)
                       ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n)) = w n := by
-                    rw [← ContinuousLinearMap.mul_apply, ← map_mul,
+                    rw [← mul_apply_eq_comp, ← map_mul,
                       Matrix.nonsing_inv_mul _ (Ne.isUnit (A.det_ne_zero t₀ _)),
-                      map_one, ContinuousLinearMap.one_apply]
+                      map_one, one_apply_eq_self]
                   calc ‖w n‖
                       = ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))⁻¹)
                           ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n))‖ := by
@@ -584,9 +584,9 @@ theorem glim_shift [IsFiniteMeasure μ]
                 * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n)‖ := by
               have hid : (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))⁻¹)
                   ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n)) = w n := by
-                rw [← ContinuousLinearMap.mul_apply, ← map_mul,
+                rw [← mul_apply_eq_comp, ← map_mul,
                   Matrix.nonsing_inv_mul _ (Ne.isUnit (A.det_ne_zero t₀ _)),
-                  map_one, ContinuousLinearMap.one_apply]
+                  map_one, one_apply_eq_self]
               calc ‖w n‖
                   = ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))⁻¹)
                       ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n))‖ := by rw [hid]
@@ -712,14 +712,14 @@ theorem ae_flow_equivariant [IsProbabilityMeasure μ]
     Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ x)⁻¹ with hPinvdef
   have hPinvP : ∀ w, Pinv (P w) = w := by
     intro w
-    rw [hPdef, hPinvdef, ← ContinuousLinearMap.mul_apply, ← map_mul,
+    rw [hPdef, hPinvdef, ← mul_apply_eq_comp, ← map_mul,
       Matrix.nonsing_inv_mul _ (Ne.isUnit (A.det_ne_zero t₀ x)), map_one,
-      ContinuousLinearMap.one_apply]
+      one_apply_eq_self]
   have hPPinv : ∀ w, P (Pinv w) = w := by
     intro w
-    rw [hPdef, hPinvdef, ← ContinuousLinearMap.mul_apply, ← map_mul,
+    rw [hPdef, hPinvdef, ← mul_apply_eq_comp, ← map_mul,
       Matrix.mul_nonsing_inv _ (Ne.isUnit (A.det_ne_zero t₀ x)), map_one,
-      ContinuousLinearMap.one_apply]
+      one_apply_eq_self]
   rcases Fin.eq_castSucc_or_eq_last i with ⟨i', rfl⟩ | rfl
   · -- A non-bottom level: prove by antisymmetry of the membership characterizations.
     apply le_antisymm
