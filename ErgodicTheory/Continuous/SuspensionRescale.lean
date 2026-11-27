@@ -215,12 +215,12 @@ def rescaleInv {r : ℝ} (hr : 0 < r) :
       = suspensionMk T (measurable_constFun r) (rescaleInvRaw r p) := rfl
 
 theorem measurable_rescaleFwd {r : ℝ} (hr : 0 < r) : Measurable (rescaleFwd T hr) := by
-  letI := suspensionAddAction T (measurable_constFun r)
+  let := suspensionAddAction T (measurable_constFun r)
   refine measurable_from_quotient.2 ?_
   exact (measurable_suspensionMk T (measurable_constFun (1 : ℝ))).comp (measurable_rescaleRaw r)
 
 theorem measurable_rescaleInv {r : ℝ} (hr : 0 < r) : Measurable (rescaleInv T hr) := by
-  letI := suspensionAddAction T (measurable_constFun (1 : ℝ))
+  let := suspensionAddAction T (measurable_constFun (1 : ℝ))
   refine measurable_from_quotient.2 ?_
   exact (measurable_suspensionMk T (measurable_constFun r)).comp (measurable_rescaleInvRaw r)
 
@@ -315,11 +315,11 @@ theorem map_rescaleRaw_prodVolume_restrict {r : ℝ} (hr : 0 < r) {μ : Measure 
           ((μ.prod volume).restrict (suspensionDomain (fun _ : X => (1 : ℝ)))) := by
   have hdomr : suspensionDomain (fun _ : X => r) = Set.univ ×ˢ Set.Ico (0 : ℝ) r := by
     ext p
-    simp only [suspensionDomain, Set.mem_setOf_eq, Set.mem_prod, Set.mem_univ, true_and,
+    simp only [suspensionDomain, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_univ, true_and,
       Set.mem_Ico]
   have hdom1 : suspensionDomain (fun _ : X => (1 : ℝ)) = Set.univ ×ˢ Set.Ico (0 : ℝ) 1 := by
     ext p
-    simp only [suspensionDomain, Set.mem_setOf_eq, Set.mem_prod, Set.mem_univ, true_and,
+    simp only [suspensionDomain, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_univ, true_and,
       Set.mem_Ico]
   have hdivmeas : Measurable (fun s : ℝ => s / r) := by fun_prop
   have hrescale_eq :
@@ -377,9 +377,9 @@ theorem map_suspensionRescale_suspensionMeasure {r : ℝ} (hr : 0 < r) {μ : Mea
     unfold suspensionMeasure₀
     rw [Measure.map_map hresc hmk_r, suspensionRescale_comp_mk,
       ← Measure.map_map hmk_1 (measurable_rescaleRaw r),
-      map_rescaleRaw_prodVolume_restrict hr, Measure.map_smul]
+      map_rescaleRaw_prodVolume_restrict hr, Measure.map_smul _ hmk_1.aemeasurable]
   rw [suspensionMeasure_constFun_eq T μ, suspensionMeasure_constFun_one_eq T μ,
-    Measure.map_smul, hraw, smul_smul,
+    Measure.map_smul _ hresc.aemeasurable, hraw, smul_smul,
     ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr hr).ne' ENNReal.ofReal_ne_top, one_smul]
 
 end MeasureTransport

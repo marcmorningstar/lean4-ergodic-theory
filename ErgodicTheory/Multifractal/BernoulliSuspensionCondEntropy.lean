@@ -101,7 +101,7 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
             ≤ MeasurableSpace.comap (suspensionBaseProj (α₀ := α₀))
                 (inferInstance : MeasurableSpace (BiShift α₀))) :
     condKsEntropy hm ((bernSuspensionFlow ν).measurePreserving 1) hinv = 0 := by
-  haveI : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
+  have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   set e := suspensionUnitMeasurableEquiv (biShiftEquiv (α₀ := α₀)) measurable_oneRoof rfl
   -- `suspensionBaseProj = fst ∘ e`, phrased with the abbreviation `e`.
   have hsb : suspensionBaseProj (α₀ := α₀) = Prod.fst ∘ ⇑e :=

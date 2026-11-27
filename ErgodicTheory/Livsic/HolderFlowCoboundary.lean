@@ -243,7 +243,7 @@ theorem exists_baseTransfer_holder [CompactSpace X] {S : X → X} (hS : Continuo
   have he_succ : ∀ m, e (m + 1) = S (e m) := by
     intro m; simp only [he, Function.iterate_succ_apply']
   have hw_succ : ∀ m, w (m + 1) = w m + φ (e m) := by
-    intro m; simp only [hw, he, birkhoffSum_succ]
+    intro m; simp only [hw, he, birkhoffSum_succ_apply]
   have hCK : (0 : ℝ) ≤ (Cφ : ℝ) * K := mul_nonneg Cφ.coe_nonneg hK
   have hclose_orbit : ∀ x ∈ Set.range e, ∀ y ∈ Set.range e, dist x y ≤ δ →
       |u₀ x - u₀ y| ≤ (Cφ : ℝ) * K * dist x y ^ (rr : ℝ) := by

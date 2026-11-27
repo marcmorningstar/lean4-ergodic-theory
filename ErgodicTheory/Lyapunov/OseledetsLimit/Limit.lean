@@ -114,7 +114,7 @@ theorem stepVal_exp_lam (lam : ℕ → ℝ) (D : ℕ)
       congr 1
       by_cases hjk : j + 1 ≤ k
       · -- j ≤ k-1, so lam j ≥ lam (k-1) > threshold
-        rw [if_pos hjk]
+        rw [ite_eq_left hjk]
         have hlamj : lam (k - 1) ≤ lam j := hanti j (k - 1) (by omega) (by omega)
         have hmem : Real.exp (lam j) ∈ Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2)) := by
           rw [Set.mem_Ioi, Real.exp_lt_exp]
@@ -122,7 +122,7 @@ theorem stepVal_exp_lam (lam : ℕ → ℝ) (D : ℕ)
           linarith
         rw [Set.indicator_of_mem hmem, Pi.one_apply]
       · -- j ≥ k, so lam j ≤ lam k < threshold
-        rw [if_neg hjk]
+        rw [ite_eq_right hjk]
         have hjge : k ≤ j := by omega
         have hlamj : lam j ≤ lam k := hanti k j hjge hj
         have hnmem : Real.exp (lam j) ∉ Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2)) := by
@@ -369,7 +369,7 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
   filter_upwards [hblock, hev] with x hxblock hxev
   -- it suffices to show ∃ L, Tendsto (qpow · x) → L; then the dif picks it
   suffices hex : ∃ L, Tendsto (fun n => qpow A T n x) atTop (𝓝 L) by
-    rw [dif_pos hex]; exact hex.choose_spec
+    rw [dite_eq_left hex]; exact hex.choose_spec
   -- block approximant converges (finite sum of convergent terms + constant)
   obtain ⟨Lblock, hLblock⟩ :
       ∃ Lblock, Tendsto (fun n => Real.exp (lam (d - 1)) • (1 : Matrix (Fin d) (Fin d) ℝ)
@@ -504,8 +504,6 @@ via `Classical.choice`. Here we pin a **concrete, measurable** representative `o
 defined entrywise as the real `limUnder` of the (measurable) matrix entries of `qpow A T n x`. On
 the a.e.-full convergence set this entrywise limit equals the matrix limit, so `oseledetsLimit`
 discharges `oseledetsLimitExists` while being genuinely (not merely a.e.) measurable. -/
-
-variable [NeZero d]
 
 set_option linter.unusedSectionVars false in
 /-- The Gram matrix `x ↦ gram A T n x = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾` is measurable. -/
