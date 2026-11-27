@@ -140,9 +140,7 @@ private theorem modAut_kron_one {p q : Type*} [Fintype p] [DecidableEq p] [Finty
   simp only [modAut]
   rw [upow_kron hA hB hAB t, upow_kron hA hB hAB (-t), mul_assoc,
     ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-  congr 1
-  · rw [one_mul, upow_mul_upow_neg]
-  · rw [← mul_assoc]
+  rw [one_mul, upow_mul_upow_neg, ← mul_assoc]
 
 set_option maxHeartbeats 1000000 in
 -- Kronecker-product defeq unification of the factor `Fintype`/`DecidableEq` instances is costly.
@@ -158,9 +156,7 @@ private theorem modAut_kron_one_left {p q : Type*} [Fintype p] [DecidableEq p] [
   simp only [modAut]
   rw [upow_kron hA hB hAB t, upow_kron hA hB hAB (-t), mul_assoc,
     ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-  congr 1
-  · rw [← mul_assoc]
-  · rw [one_mul, upow_mul_upow_neg]
+  rw [one_mul, upow_mul_upow_neg, ← mul_assoc]
 
 set_option maxHeartbeats 1000000 in
 -- Closing by defeq forces reduction of `Qbits (n+1)` to `Fin 2 × Qbits n` and its instances.

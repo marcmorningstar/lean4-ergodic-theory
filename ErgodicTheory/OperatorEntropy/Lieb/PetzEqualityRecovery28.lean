@@ -217,7 +217,7 @@ lemma sum_braket_htp (α : DensityMatrix e) (hα : α.val.PosDef)
   rw [hLHS, hUU]
   by_cases hjj : j0 = j0'
   · subst hjj
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have htr : (∑ c : e, α.val c c) = 1 := by
       simpa only [Matrix.trace, Matrix.diag_apply] using α.trace_one
     rw [← htr]
@@ -227,7 +227,7 @@ lemma sum_braket_htp (α : DensityMatrix e) (hα : α.val.PosDef)
     · intro c'' _ hc''
       rw [Matrix.one_apply_ne (fun h => hc'' (congrArg Prod.snd h).symm), zero_mul]
     · simp
-  · rw [if_neg hjj]
+  · rw [ite_eq_right hjj]
     refine Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun c' _ => ?_
     rw [Matrix.one_apply_ne (fun h => hjj (congrArg Prod.fst h)), zero_mul]
 
@@ -360,9 +360,9 @@ lemma mixedAncilla_adj (α : DensityMatrix e) (hα : α.val.PosDef)
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun s _ => ?_
     rw [Finset.sum_eq_single j0']
-    · rw [if_pos rfl, one_mul, hA3 f j0' s]
+    · rw [ite_eq_left rfl, one_mul, hA3 f j0' s]
       simp only [Finset.sum_mul]
-    · intro r _ hr; rw [if_neg hr, zero_mul]
+    · intro r _ hr; rw [ite_eq_right hr, zero_mul]
     · intro h; exact absurd (Finset.mem_univ j0') h
   -- LHS entry expansion
   have hent : ∀ b a : e, ((mixedKraus α Um a b)ᴴ * Y * (mixedKraus α Um a b)) j0 j0'

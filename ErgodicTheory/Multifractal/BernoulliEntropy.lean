@@ -114,8 +114,8 @@ theorem sum_prod_mul_neg_log_eq_sum_negMulLog {β : Type*} [Fintype β] (p : β 
     intro j
     rw [hg]
     by_cases hjk : j = k
-    · simp only [hjk, if_true]
-    · simp only [hjk, if_false]
+    · simp only [hjk, ite_true]
+    · simp only [hjk, ite_false]
       exact hp
   rw [Finset.prod_congr rfl (fun j _ => hsumg j), Finset.prod_ite_eq' Finset.univ k]
   simp
@@ -133,7 +133,7 @@ theorem ksJoinCells_coordPartition_eq (n : ℕ) (f : Fin n → α₀) :
       = {x : Shift α₀ | ∀ k : Fin n, x (k : ℕ) = f k} := by
   rw [ksJoinCells_apply]
   ext x
-  simp only [Set.mem_iInter, Set.mem_preimage, coordPartition, Set.mem_setOf_eq]
+  simp only [Set.mem_iInter, Set.mem_preimage, coordPartition, Set.mem_ofPred_eq]
   refine ⟨fun h k => ?_, fun h k => ?_⟩
   · have := h k
     rwa [shiftMap_iterate_apply, Nat.zero_add] at this
@@ -149,12 +149,12 @@ theorem cylinder_eq_pi (n : ℕ) (f : Fin n → α₀) :
       = Set.pi (↑(Finset.range n))
           (fun i => if hi : i < n then {f ⟨i, hi⟩} else Set.univ) := by
   ext x
-  simp only [Set.mem_setOf_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio]
+  simp only [Set.mem_ofPred_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio]
   refine ⟨fun h i hi => ?_, fun h k => ?_⟩
-  · rw [dif_pos hi]
+  · rw [dite_eq_left hi]
     exact h ⟨i, hi⟩
   · have := h (k : ℕ) k.2
-    rw [dif_pos k.2] at this
+    rw [dite_eq_left k.2] at this
     simpa using this
 
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
@@ -168,12 +168,12 @@ theorem bern_ksJoinCells_eq (n : ℕ) (f : Fin n → α₀) :
   · -- The product over `Finset.range n` of `ν (box i)` equals `∏ k : Fin n, ν {f k}`.
     rw [Finset.prod_range fun i => ν (if hi : i < n then {f ⟨i, hi⟩} else Set.univ)]
     refine Finset.prod_congr rfl (fun k _ => ?_)
-    rw [dif_pos k.2]
+    rw [dite_eq_left k.2]
   · -- Measurability of the box sets.
     intro i _
     by_cases hi : i < n
-    · rw [dif_pos hi]; exact measurableSet_singleton _
-    · rw [dif_neg hi]; exact MeasurableSet.univ
+    · rw [dite_eq_left hi]; exact measurableSet_singleton _
+    · rw [dite_eq_right hi]; exact MeasurableSet.univ
 
 /-! ### N4a.2 — the per-`n` entropy is `n * Hnu ν` -/
 

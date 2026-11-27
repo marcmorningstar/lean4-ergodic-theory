@@ -173,7 +173,7 @@ def coordPartitionZ (ν : Measure (BiShift α₀)) : MeasurePartition ν α₀ w
     refine Disjoint.aedisjoint ?_
     rw [Set.disjoint_left]
     rintro x hx hx'
-    rw [Set.mem_setOf_eq] at hx hx'
+    rw [Set.mem_ofPred_eq] at hx hx'
     exact hij (hx.symm.trans hx')
   cover := by
     rw [Set.eq_univ_iff_forall]

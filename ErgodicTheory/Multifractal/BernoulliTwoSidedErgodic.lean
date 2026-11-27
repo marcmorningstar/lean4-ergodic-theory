@@ -461,16 +461,15 @@ since
 the two-sided shift's invariant sets are *not* tail-measurable and Kolmogorov's 0–1 law does not
 apply. -/
 theorem ergodic_biShiftEquiv_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν] :
-    Ergodic (biShiftEquiv (α₀ := α₀)) (bernZ ν) where
-  toMeasurePreserving := measurePreserving_biShiftEquiv_bernZ ν
-  aeconst_set s hs hinv := by
-    rw [eventuallyConst_set']
-    -- `hinv : biShiftEquiv ⁻¹' s = s` is the strict preimage equality the mixing argument consumes.
-    rcases measure_invariant_eq_zero_or_one_bernZ ν hs hinv with h0 | h1
-    · exact Or.inl (ae_eq_empty.mpr h0)
-    · refine Or.inr (ae_eq_univ.mpr ?_)
-      have : bernZ ν sᶜ = 1 - bernZ ν s := by
-        rw [measure_compl hs (measure_ne_top _ _), measure_univ]
-      rw [this, h1, tsub_self]
+    Ergodic (biShiftEquiv (α₀ := α₀)) (bernZ ν) := by
+  refine Ergodic.of_preimage_eq (measurePreserving_biShiftEquiv_bernZ ν) fun s hs hinv => ?_
+  rw [eventuallyEmptyOrUniv_iff']
+  -- `hinv : biShiftEquiv ⁻¹' s = s` is the strict preimage equality the mixing argument consumes.
+  rcases measure_invariant_eq_zero_or_one_bernZ ν hs hinv with h0 | h1
+  · exact Or.inl (ae_eq_empty.mpr h0)
+  · refine Or.inr (ae_eq_univ.mpr ?_)
+    have : bernZ ν sᶜ = 1 - bernZ ν s := by
+      rw [measure_compl hs (measure_ne_top _ _), measure_univ]
+    rw [this, h1, tsub_self]
 
 end ErgodicTheory.Multifractal
