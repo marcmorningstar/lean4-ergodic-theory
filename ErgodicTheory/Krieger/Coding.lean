@@ -8,17 +8,12 @@ import Mathlib.MeasureTheory.MeasurableSpace.EventuallyMeasurable
 import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
 
 /-!
-# The coding layer for Krieger's finite generator theorem: two-sided recovery (Krieger M3)
+# Two-sided saturation and mod-0 generation
 
-This file is the **σ-algebra recovery core** of Krieger's finite generator theorem. The classical
-proof (Krieger 1970; Einsiedler–Lindenstrauss–Ward *Entropy in Ergodic Theory* §3) builds a finite
-`Fin k`-valued partition `P` by *coding* the columns of a Rokhlin tower so that the two-sided
-`P`-itinerary of a.e. point recovers its full itinerary under a fixed countable generator `Q`. The
-combinatorial heart — that `log k > h` forces the number of `N`-names to be `≤ kᴺ` up to `ε`, so a
-`Fin k` code exists — is supplied upstream (the name-count layer M2, the Rokhlin tower M1). What
-remains, and is proved here unconditionally, is the **recovery half**: *once* a candidate code `P`
-has the property that every cell of `Q` is recovered, **mod 0**, by the two-sided `P`-saturation,
-`P` two-sidedly generates **mod 0** whenever `Q` does.
+This file sets up the two-sided itinerary σ-algebra `twoSidedSat e P` of a finite partition and
+the **mod-0** generation condition `IsGeneratingTwoSidedMod0` used by Krieger's finite generator
+theorem, together with the **recovery** lemmas: *once* every cell of a mod-0 generator `Q` is
+recovered, mod 0, by the two-sided `P`-saturation, `P` two-sidedly generates mod 0 as well.
 
 ## Why *mod 0*: generators in ergodic theory generate up to null sets
 
@@ -58,17 +53,13 @@ shift-invariance (`comap_eventuallyMeasurableSpace_twoSidedSat_le`) and the mod-
 monotonicity (`twoSidedSat_mono_of_codes`), so a mod-0 generator `Q` lifts to a mod-0 generator `P`
 (`IsGeneratingTwoSidedMod0.of_codes`).
 
-## The recovery machinery consumed by the coding layer
+## Use in Krieger's theorem
 
-The headline's coding step is phrased through the **cross-layer** predicate
-`ErgodicTheory.Krieger.CodesTwoSidedMod0c` (`Generator.lean`), which packages the **mod-0** recovery
-hypothesis `σ(Q) ≤ eventuallyMeasurableSpace (twoSidedSat e P) (ae μ)` — every cell of `Q` is
-recovered mod 0 by the two-sided `P`-saturation — and turns the *existence* of a `Fin k`-valued
-`P` with that property into `IsGeneratingTwoSidedMod0 e P`. This file supplies the `Fintype`-layer
-machinery that predicate is built on: the two-sided saturation `twoSidedSat`, its (literal and
-mod-0) shift-invariance, the μ-completion functoriality, and the recovery-monotonicity lemmas
-(`twoSidedSat_mono_of_codes`, `IsGeneratingTwoSidedMod0.of_codes`) promoting a mod-0 generator `Q`
-to a mod-0 generator `P` once every cell of `Q` is recovered mod 0 by the two-sided `P`-itinerary.
+Krieger's finite generator theorem (`ErgodicTheory.Krieger.Krieger`) concludes
+`IsGeneratingTwoSidedMod0 e P` for the code partition `P` of a limit code; the recovery lemmas
+here (`twoSidedSat_mono_of_codes`, `IsGeneratingTwoSidedMod0.of_codes`) promote a mod-0
+generator `Q` to a mod-0 generator `P` once every cell of `Q` is recovered mod 0 by the two-sided
+`P`-itinerary.
 
 ## Main definitions
 

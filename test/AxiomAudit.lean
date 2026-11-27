@@ -151,24 +151,12 @@ import ErgodicTheory.Krieger.Coding
 import ErgodicTheory.Krieger.Krieger
 import ErgodicTheory.Krieger.CountableEntropy
 import ErgodicTheory.Krieger.SMB
-import ErgodicTheory.Krieger.Generator
-import ErgodicTheory.Krieger.PrefixCode
 import ErgodicTheory.Krieger.SMBSharp
 import ErgodicTheory.Krieger.CodeMap
 import ErgodicTheory.Krieger.NameCountSharp
-import ErgodicTheory.Krieger.KeaneSerafin
-import ErgodicTheory.Krieger.Recovery
 import ErgodicTheory.Krieger.SMBPointwise
-import ErgodicTheory.Krieger.ColumnCode
-import ErgodicTheory.Krieger.TowerCode
 import ErgodicTheory.Krieger.SMBLeaves
-import ErgodicTheory.Krieger.CodeTerm
 import ErgodicTheory.Krieger.UpperSMB
-import ErgodicTheory.Krieger.Interleave
-import ErgodicTheory.Krieger.RefTower
-import ErgodicTheory.Krieger.StageBuild
-import ErgodicTheory.Krieger.Weave
-import ErgodicTheory.Krieger.Bracket
 import ErgodicTheory.Multifractal
 -- Direct imports of the `Multifractal` guarded modules (the `ErgodicTheory.Multifractal` umbrella
 -- above still re-exports them; these keep each guarded declaration's defining module imported
@@ -380,8 +368,8 @@ inequality, CNT dynamical entropy, and both directions of Petz's equality theore
 
 Each `#guard_msgs in #print axioms` block below pins a declaration's axiom set and **fails the
 build if it ever differs**. Almost every block expects `[propext, Classical.choice, Quot.sound]`;
-a few (e.g. `ErgodicTheory.Krieger.sentinelEncodeList_injective`, and `ErgodicTheory.goldenMean_proper`,
-a decidable non-membership fact, needing only `[propext]`) honestly expect a smaller set. This
+a few (e.g. `ErgodicTheory.goldenMean_proper`, a decidable non-membership fact, needing only
+`[propext]`) honestly expect a smaller set. This
 `AxiomAudit` library is a `defaultTargets` entry (see `lakefile.toml`), so the check runs on every
 `lake build` as a continuously-enforced regression test rather than an informational dump (it
 produces no output on success).
@@ -2011,13 +1999,40 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.abramov_rokhlin_of_generator
 
--- Issue #15: Krieger's finite generator theorem. The full M0–M3 infrastructure is sorry-free and
--- axiom-clean: two-sided generation (M0), the Rokhlin tower (M1), the information function + the
--- martingale-free name-count engine (M2), and the σ-algebra recovery core + the faithful headline
--- `krieger_finite_generator` modulo the supplied finite coding `KriegerCodingData` (M3). The one
--- residual to make the headline unconditional — constructing `KriegerCodingData` (a two-sided SMB +
--- a finite-entropy countable generator + a symbolic block-code) — is a genuine multi-layer wall,
--- not in Mathlib; it is NOT discharged here and carries no `sorry` (it is a hypothesis).
+-- Krieger's finite generator theorem: the inductive construction, its limit and the generation
+-- criterion are proved; the headline is stated relative to the single stage lemma
+-- `KriegerStageLemma` (a hypothesis of the theorem, not an axiom). Supporting infrastructure:
+-- Rokhlin towers, the pointwise Shannon–McMillan–Breiman theorem and the name count.
+
+/-- info: 'ErgodicTheory.Krieger.krieger_finite_generator' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.Krieger.krieger_finite_generator
+
+/-- info: 'ErgodicTheory.Krieger.krieger_finite_generator_of_nullSingleton' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.krieger_finite_generator_of_nullSingleton
+
+/-- info: 'ErgodicTheory.Krieger.aperiodic_of_ergodic' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.Krieger.aperiodic_of_ergodic
+
+/-- info: 'ErgodicTheory.Krieger.exists_measurable_limit_code' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.Krieger.exists_measurable_limit_code
+
+/-- info: 'ErgodicTheory.Krieger.measurableSet_eventuallyMeasurableSpace_of_approx' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.measurableSet_eventuallyMeasurableSpace_of_approx
+
+/-- info: 'ErgodicTheory.Krieger.isGeneratingTwoSidedMod0_of_approx' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.Krieger.isGeneratingTwoSidedMod0_of_approx
 
 /-- info: 'ErgodicTheory.Krieger.isGeneratingOneSided_le_twoSided' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2059,28 +2074,10 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.isGeneratingTwoSidedMod0_of_literal
 
-/-- info: 'ErgodicTheory.Krieger.krieger_finite_generator_of_coding' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.Krieger.krieger_finite_generator_of_coding
-
-/-- info: 'ErgodicTheory.Krieger.krieger_finite_generator' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.Krieger.krieger_finite_generator
-
--- Issue #15 (unconditional drive, Wave 0): countable-partition Shannon entropy + the
--- finite-static-entropy criterion (Downarowicz Fact 1.1.4), infrastructure for the
--- finite-entropy countable generator (sub-problem A).
-
 /-- info: 'ErgodicTheory.Krieger.cHμ_summable_of_summable_index_mul' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.Krieger.cHμ_summable_of_summable_index_mul
-
--- Issue #15 (unconditional drive, Wave 0): SMB infrastructure — the uniform partition-function
--- bound and the crude-rate name-count limsup (Birkhoff-free, Markov + Borel–Cantelli). The sharp
--- rate (1/n)·infoFun → h is the residual (Chung L¹ maximal domination + the lower-half assembly).
 
 /-- info: 'ErgodicTheory.Krieger.lintegral_exp_infoFun_sub_log_card_le_one' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2092,66 +2089,6 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.ae_limsup_div_infoFun_le_log_card
 
--- Issue #15 (unconditional drive, Wave 1): the finite-entropy countable two-sided generator
--- (Keane–Serafin / Downarowicz Thm 4.2.3 first half) — the structural reduction is unconditional;
--- the dynamical KeaneSerafinData (per-step SMB + Rokhlin recovery) is the isolated residual.
-
-/-- info: 'ErgodicTheory.Krieger.exists_countable_twoSided_generator' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.exists_countable_twoSided_generator
-
-/-- info: 'ErgodicTheory.Krieger.exists_countable_twoSided_generator_of_keaneSerafinData' depends on
-axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.exists_countable_twoSided_generator_of_keaneSerafinData
-
--- Issue #15 (unconditional drive, Wave 1): the cross-layer coding bridge — a *countable* mod-0
--- two-sided generator (Generator layer) coded by a *Fintype* `Fin k` partition (Coding layer). The
--- recovery `IsGeneratingTwoSidedMod0c.of_codesc` is what the refactored `KriegerCodingData`/headline
--- now consume; `codesTwoSidedMod0c_of_aeRecovery` is the sufficient condition the C3 wave discharges.
-
-/-- info: 'ErgodicTheory.Krieger.ctwoSidedSat_mono_of_codesc' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.ctwoSidedSat_mono_of_codesc
-
-/-- info: 'ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0c.of_codesc' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0c.of_codesc
-
-/-- info: 'ErgodicTheory.Krieger.CodesTwoSidedMod0c.isGeneratingTwoSidedMod0' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.CodesTwoSidedMod0c.isGeneratingTwoSidedMod0
-
-/-- info: 'ErgodicTheory.Krieger.codesTwoSidedMod0c_of_aeRecovery' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.codesTwoSidedMod0c_of_aeRecovery
-
--- Issue #15 (unconditional drive, Wave 1): the sentinel/comma-free prefix-code counting (C1) —
--- the self-contained combinatorial core of the symbolic coding, fully closed (no residual).
-
-/-- info: 'ErgodicTheory.Krieger.exists_sentinelEncoding' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.exists_sentinelEncoding
-
-/-- info: 'ErgodicTheory.Krieger.sentinelEncodeList_injective' depends on axioms:
-[propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.sentinelEncodeList_injective
-
-/-- info: 'ErgodicTheory.Krieger.pow_le_pow_iff_log' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.pow_le_pow_iff_log
-
--- Issue #15 (unconditional drive): sharp SMB integral-level identity h = H(P | strict future)
--- via Breiman telescoping + the #13 Lévy theorem (unconditional; pointwise residual = R5).
-
 /-- info: 'ErgodicTheory.Krieger.ksEntropySeq_eq_sum_condEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2162,18 +2099,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.ksEntropyPartition_eq_condEntropy_iSup
 
--- Issue #15 (unconditional drive): the symbolic code-map measurable backbone — the itinerary map
--- x ↦ (n ↦ code(eⁿx)) is twoSidedSat-measurable (automatic, no new symbolic-dynamics infra), so a
--- measurable decoder with a.e. recovery discharges the mod-0 coding hypothesis (measurable_itin).
-
 /-- info: 'ErgodicTheory.Krieger.measurable_itin' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.measurable_itin
-
--- Issue #15 (unconditional drive): asymptotic-equipartition name count (C2) — the pigeonhole +
--- covering content are unconditional; the C3-facing cover ≤ exp(N(h+ε)) names ≥ 1-ε is modulo the
--- in-measure upper-SMB hypothesis UpperSMBInMeasure (strictly lighter than the pointwise R5).
 
 /-- info: 'ErgodicTheory.Krieger.card_goodNames_le_exp' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2189,45 +2118,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.exists_cover_names_card_le
-
--- Issue #15 (unconditional drive): Keane–Serafin generator construction (sub-problem A) — the
--- structural reduction to a per-level KeaneSerafinLevels bundle is unconditional; the dynamical
--- per-step lemma is blocked by the SAME in-probability SMB equipartition as the SMBSharp R5 leaf.
-
-/-- info: 'ErgodicTheory.Krieger.exists_countable_twoSided_generator_of_step' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.exists_countable_twoSided_generator_of_step
-
-/-- info: 'ErgodicTheory.Krieger.exists_countable_twoSided_generator_of_levels' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.exists_countable_twoSided_generator_of_levels
-
--- Issue #15 (unconditional drive): the refining-tower recovery (sub-problem B). The two-sided
--- recurrence tiling + Borel–Cantelli scaffolding are unconditional + sorry-free (the feared crux
--- was cheap via Mathlib's Conservative API); the residual is the existence of a ColumnCodeData
--- (the code symbol + the measurable bi-infinite sentinel parser — symbolic-dynamics infra Mathlib lacks).
-
-/-- info: 'ErgodicTheory.Krieger.twoSided_recurrence' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.twoSided_recurrence
-
-/-- info: 'ErgodicTheory.Krieger.codesTwoSidedMod0c_of_columnCode' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.codesTwoSidedMod0c_of_columnCode
-
-/-- info: 'ErgodicTheory.Krieger.ColumnCodeData.codes' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.ColumnCodeData.codes
-
--- Issue #15 (unconditional drive): pointwise SMB R3/R4 closed + R5 reduced. The conditional
--- information function, the keystone ∫ g_𝒜 = H(P|𝒜), and the R4 Birkhoff main term are proved
--- unconditionally; the full pointwise (1/n)infoFun → h is reduced to two named analytic leaves
--- (the Chung Doob stopping-time tail + the Maker dominated-Cesàro), carried as hypotheses.
 
 /-- info: 'ErgodicTheory.Krieger.integral_condInfoFun_eq_condEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2248,46 +2138,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.ae_tendsto_div_infoFun_of_tail
-
--- Issue #15 (unconditional drive): the measurable bi-infinite sentinel parser — the gap diagnosed
--- as "multi-week, no Mathlib analogue" is CLOSED (measurable_find of a totalized forward search +
--- measurable_to_countable'). The decoder is constructed, not hypothesized; sub-problem B's residual
--- reduces to the (moderate, no-Mathlib-gap) tower-column code symbol + a.e. recovery.
-
-/-- info: 'ErgodicTheory.Krieger.measurable_fwdSentinel' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.measurable_fwdSentinel
-
--- Issue #15 (unconditional drive): the OFFSET-AWARE tower code. Adversarial catch: a bare
--- position-blind sentinelParse gives the same label at x and e·x (parse_event_cannot_separate), so a
--- naive sentinel-column recovery field is unsatisfiable. Fixed with blockOffset / sentinelParseAt
--- (offset increases by 1 under the shift ⟹ can separate floors) + the floor-address map.
-
-/-- info: 'ErgodicTheory.Krieger.parse_event_cannot_separate' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.parse_event_cannot_separate
-
-/-- info: 'ErgodicTheory.Krieger.measurable_sentinelParseAt' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.measurable_sentinelParseAt
-
-/-- info: 'ErgodicTheory.Krieger.measurable_floorAddr' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.measurable_floorAddr
-
-/-- info: 'ErgodicTheory.Krieger.SentinelColumnCodeAt.codes' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.SentinelColumnCodeAt.codes
-
--- Issue #15 (unconditional drive): BOTH analytic leaves of the pointwise SMB closed — the Chung
--- Doob stopping-time tail (g* ∈ L¹) and the Maker/Breiman dominated-Cesàro. The pointwise SMB
--- ae_tendsto_div_infoFun + the in-measure tendsto_measure_div_infoFun_gt (⟹ UpperSMBInMeasure) are
--- unconditional given only the R2 Breiman telescoping (mechanical measure-algebra, not analytic).
 
 /-- info: 'ErgodicTheory.Krieger.chungTail' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2314,32 +2164,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.tendsto_measure_div_infoFun_gt
 
--- Issue #15 (unconditional drive): the offset/floor alignment — the heart of the tower code. On a
--- column-tiled stream the offset-aware parser reads dec(column-block)(floorAddr), so sub-problem B's
--- entire symbolic side reduces (sorry-free) to ONE field: ColumnLayoutData.recovers_tiled = the a.e.
--- two-sided column tiling of one fixed interleaving code (the refining-tower / Borel–Cantelli limit;
--- a single tower closes only mod-ε, not mod-0 — adversarially caught).
-
-/-- info: 'ErgodicTheory.Krieger.sentinelParseAt_column' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.sentinelParseAt_column
-
-/-- info: 'ErgodicTheory.Krieger.sentinelParseAt_itin_eq' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.sentinelParseAt_itin_eq
-
-/-- info: 'ErgodicTheory.Krieger.ColumnLayoutData.codes' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.ColumnLayoutData.codes
-
--- Issue #15 (unconditional drive): the analytic side CLOSED. Adversarial catch: the literal hbreiman
--- is off-by-one for infoFun (conditions on 𝒞₀..𝒞ₙ₋₁, not 𝒞₁..𝒞ₙ); resolved via the true edge-form
--- telescoping + orbital decay. ae_tendsto_div_infoFun_self = the UNCONDITIONAL pointwise SMB; and
--- UpperSMBInMeasure is now a THEOREM (upperSMBInMeasure_of_ergodic), discharging C2's hypothesis.
-
 /-- info: 'ErgodicTheory.Krieger.ae_tendsto_div_infoFun_self' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2349,99 +2173,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.upperSMBInMeasure_of_ergodic
-
--- Issue #15 (unconditional drive): the refining-tower interleaving core. The Borel–Cantelli m→∞
--- reduction + the parser/encode bridge are unconditional + sorry-free, reducing sub-problem B to ONE
--- bundle RefiningTowerCode whose only genuine field is stage_tiled (the escape-symbol multi-stage
--- construction repairing the hprev bottom-block defect — adversarially caught, 5th of the campaign).
-
-/-- info: 'ErgodicTheory.Krieger.aeParse_of_aeStageTiled' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.aeParse_of_aeStageTiled
-
-/-- info: 'ErgodicTheory.Krieger.sentinelParseAt_itin_of_encode' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.sentinelParseAt_itin_of_encode
-
-/-- info: 'ErgodicTheory.Krieger.RefiningTowerCode.codes' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.RefiningTowerCode.codes
-
--- Issue #15 (unconditional drive): the escape-symbol StageCode interface (the W7 hprev repair). The
--- StageCode bracketing (s at every column predecessor) discharges hprev ⟹ per-stage alignment
--- (StageCode.tiled), and a sequence of StageCodes assembles to CodesTwoSidedMod0c
--- (RefiningTowerCode.codes_ofStages). The residual is the measurable interleaving code spelling
--- sentinelEncode + bracketing (StageCode's spells/brackets fields).
-
-/-- info: 'ErgodicTheory.Krieger.StageCode.tiled' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.StageCode.tiled
-
-/-- info: 'ErgodicTheory.Krieger.RefiningTowerCode.codes_ofStages' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.RefiningTowerCode.codes_ofStages
-
--- Issue #15 (unconditional drive): the CONCRETE escape-symbol code. stageCode (one measurable code
--- via getD…s, the escape symbol doubling as off-tower default AND column terminator) +
--- measurable_stageCode + stageCode_predecessor (the W7/W8 bracketing proved UNCONDITIONALLY over the
--- whole towerBase) + stageCode_of_tower (the full per-stage StageCode). Residual = cross-stage
--- interleaving (one fixed code agreeing with each stageCode), carried in StageInput.
-
-/-- info: 'ErgodicTheory.Krieger.measurable_stageCode' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.measurable_stageCode
-
-/-- info: 'ErgodicTheory.Krieger.stageCode_predecessor' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.stageCode_predecessor
-
-/-- info: 'ErgodicTheory.Krieger.stageCode_of_tower' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.stageCode_of_tower
-
-/-- info: 'ErgodicTheory.Krieger.StageInput.codes' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.StageInput.codes
-
--- Issue #15 (unconditional drive): the cross-stage WEAVE. The derived-name trick (weaveName = read
--- the master code off the column + invert through emb) makes code_floor/code_pred DEFINITIONAL
--- (stageCode_weaveName_eq), so the overlap consistency is automatic — there is literally one code.
--- Sub-problem B is reduced to ONE leaf: the existence of a BracketedTowerSystem (nested towers + one
--- self-bracketed master code), the genuine Keane–Serafin nested-marker construction.
-
-/-- info: 'ErgodicTheory.Krieger.stageCode_weaveName_eq' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.stageCode_weaveName_eq
-
-/-- info: 'ErgodicTheory.Krieger.BracketedTowerSystem.codes' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.BracketedTowerSystem.codes
-
--- Issue #15 (unconditional drive): the marker-set factoring. markerCode M emb dataLetter (s on M,
--- data letters off M) is measurable (measurable_markerCode); AlignedTowerCastle reduces the three
--- self-bracketing conditions to set-membership on ONE coherent marker set M. Sub-problem B's entire
--- residual is now the EXISTENCE of M + nested towers — the Kakutani–Rokhlin nested aligned castle.
-
-/-- info: 'ErgodicTheory.Krieger.measurable_markerCode' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.measurable_markerCode
-
-/-- info: 'ErgodicTheory.Krieger.AlignedTowerCastle.codes' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.AlignedTowerCastle.codes
 
 -- Issue #16 — coarse-grained multifractal analysis. The finite-resolution core (generalized
 -- partition function `Z_q`, Rényi dimensions `D_q`, the singularity spectrum `f(α)`) and its

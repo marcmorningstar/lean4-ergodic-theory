@@ -3,13 +3,11 @@
 
 The Kolmogorov--Sinai entropy of the classical-entropy development measures the average
 information produced by a transformation per unit time. This chapter documents the
-\emph{generator} side of that theory (the 29 modules of \texttt{ErgodicTheory/Krieger/}): the
+\emph{generator} side of that theory (the modules of \texttt{ErgodicTheory/Krieger/}): the
 pointwise \emph{Shannon--McMillan--Breiman theorem} (entropy equipartition), the
-\emph{Rokhlin--Kakutani tower lemma}, the symbolic coding stack built on them (name counting and
-sentinel prefix codes), and the two generator headliners --- the countable finite-entropy
-two-sided generator of Rokhlin, Keane--Serafin and Downarowicz, and \emph{Krieger's finite
-generator theorem}: an ergodic aperiodic automorphism of entropy below \(\log k\) admits a
-two-sided generating partition with at most \(k\) cells.
+\emph{Rokhlin--Kakutani tower lemma}, name counting, and \emph{Krieger's finite generator
+theorem}: an ergodic aperiodic automorphism of entropy below \(\log k\) admits a two-sided
+generating partition with \(k\) cells.
 
 Throughout, \((\alpha,\mu)\) is a probability space, \(T\) a measure-preserving transformation,
 and \(P\) a finite measurable partition indexed by a finite type \(\iota\) (a
@@ -19,8 +17,8 @@ equivalence \(\alpha \simeq \alpha\)) of a standard Borel probability space and 
 over \(\Z\). We write
 \(\bigvee_{k=0}^{n-1} T^{-k}P\) for the \(n\)-fold iterated join, \(H(\cdot)\) for Shannon entropy,
 and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair. Every result below is formalized
-sorry-free; the two headline generator theorems are stated relative to explicitly disclosed
-hypothesis bundles (their honest formalization boundary, described in place).
+sorry-free; Krieger's theorem is stated relative to one explicitly named stage lemma
+(\Cref{KriegerStageLemma}), which is not yet formalized.
 
 \section{The information function and its chain rules}
 
@@ -269,9 +267,8 @@ hypothesis bundles (their honest formalization boundary, described in place).
 \section{The coding stack}
 
 The passage from equipartition to a finite generator is combinatorial: count the names that carry
-most of the mass, encode them into a slightly larger alphabet by a prefix-free (sentinel) code
-painted along Rokhlin towers, and phrase ``generator'' as a mod-\(0\) statement about the two-sided
-itinerary \(\sigma\)-algebra. We record one representative node for each layer.
+most of the mass, encode them into the free positions of Rokhlin towers, and phrase
+``generator'' as a mod-\(0\) statement about the two-sided itinerary \(\sigma\)-algebra.
 
 \begin{theorem}[AEP covering bound: few names carry the mass]\label{exists_cover_names_card_le}
   \lean{ErgodicTheory.Krieger.exists_cover_names_card_le}\leanok
@@ -297,25 +294,6 @@ itinerary \(\sigma\)-algebra. We record one representative node for each layer.
   measure \(< \varepsilon\) eventually by the in-measure SMB upper bound.
 \end{proof}
 
-\begin{theorem}[Sentinel prefix code]\label{exists_sentinelEncoding}
-  \lean{ErgodicTheory.Krieger.exists_sentinelEncoding}\leanok
-  Over an alphabet \(\Fin l\) with a reserved sentinel letter \(s\), any finite name set with
-  \(\#\mathrm{Name} \le (l-1)^m\) admits an injection
-  \(\mathrm{enc} : \mathrm{Name} \hookrightarrow \mathrm{List}(\Fin l)\) into blocks of length
-  \(m+1\), each containing the sentinel exactly once (at its end). The blocks form a prefix-free
-  family, so arbitrary concatenations are uniquely decodable
-  (\lean{ErgodicTheory.Krieger.sentinelEncodeList_injective}); when
-  \(e^{N(h+\varepsilon)} < k^{N}\), the good names of \Cref{exists_cover_names_card_le} embed into
-  \(\Fin k\)-blocks of length \(O(N)\) --- the symbolic code from which the coding partition is
-  read off along a Rokhlin tower.
-\end{theorem}
-\begin{proof}\leanok
-  The name set embeds into the fixed-length data words \(\Fin m \to \Fin(l-1)\) over the
-  non-sentinel letters by the cardinality bound; appending the sentinel produces blocks in which
-  the sentinel marks exactly the block boundaries, so a straightforward take/drop induction
-  recovers the block decomposition of any concatenation, giving injectivity.
-\end{proof}
-
 \begin{definition}[Two-sided generation mod 0]\label{IsGeneratingTwoSidedMod0}
   \lean{ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0}\leanok
   The \emph{two-sided saturation} \lean{ErgodicTheory.Krieger.twoSidedSat} of a finite partition
@@ -324,9 +302,7 @@ itinerary \(\sigma\)-algebra. We record one representative node for each layer.
   \emph{two-sidedly generates \((\alpha, e, \mu)\) mod \(0\)} when the ambient \(\sigma\)-algebra
   is contained in the \(\mu\)-completion of the saturation --- every measurable set is recovered
   from the itinerary up to a null set. This mod-\(0\) form (not the literal equality of
-  \(\sigma\)-algebras) is the faithful conclusion of Krieger's theorem. The
-  \(\mathrm{Countable}\)-indexed analogue for a family of cells \(Q : \kappa \to
-  \mathrm{Set}\,\alpha\) is \lean{ErgodicTheory.Krieger.IsGeneratingTwoSidedMod0c}.
+  \(\sigma\)-algebras) is the faithful conclusion of Krieger's theorem.
 \end{definition}
 
 \begin{definition}[Countable Shannon entropy]\label{cHmu}
@@ -338,96 +314,107 @@ itinerary \(\sigma\)-algebra. We record one representative node for each layer.
   an unconditionally convergent \texttt{tsum}. Downarowicz's Fact 1.1.4 supplies the finiteness
   criterion (\lean{ErgodicTheory.Krieger.cHμ_summable_of_summable_index_mul}): if the
   index-weighted masses satisfy \(\sum_i i\cdot\mu(s_i) < \infty\), the entropy terms are
-  summable, so \(cH_\mu(s)\) is a genuine finite sum. This is the form in which the
-  Keane--Serafin construction certifies finite entropy of its limit partition.
+  summable, so \(cH_\mu(s)\) is a genuine finite sum.
 \end{definition}
 
-\section{The generator theorems}
+\section{Krieger's finite generator theorem}
 
-\begin{theorem}[Countable finite-entropy two-sided generator (Rokhlin; Keane--Serafin)]\label{exists_countable_twoSided_generator}
-  \lean{ErgodicTheory.Krieger.exists_countable_twoSided_generator}\leanok
-  \uses{IsGeneratingTwoSidedMod0, cHmu}
-  Let \((\alpha,\mu)\) be standard Borel with automorphism \(e\), and let
-  \(Q : \N \to \mathrm{Set}\,\alpha\) be a countable family of measurable cells such that
-  (i) the two-sided \(Q\)-itinerary recovers each set of a fixed standard-Borel generating
-  sequence up to a \(\mu\)-null set, and (ii) the entropy terms
-  \(i \mapsto \operatorname{negMulLog}\,\mu(Q_i)\) are summable. Then there is a countable family
-  that two-sidedly generates \((\alpha,e,\mu)\) mod \(0\) and has finite static Shannon entropy
-  --- sub-problem A of Krieger's theorem (Downarowicz, Thm.~4.2.3, first half). The structural
-  reduction from the inductive Keane--Serafin data --- an increasing sequence of finite partitions
-  with per-level recovery and a summable geometric mass envelope --- is
-  \lean{ErgodicTheory.Krieger.exists_countable_twoSided_generator_of_levels}; the construction of
-  that data from the raw dynamical hypotheses (the SMB-driven Rokhlin-tower marker painting of
-  Keane--Serafin \S2) is the disclosed residual, isolated as an explicit hypothesis bundle rather
-  than formalized.
-\end{theorem}
+The construction codes more and more information into a single \(\Fin k\)-valued code by an
+inductive procedure in which each stage writes only into \emph{free positions} left by the
+previous stages. A \emph{stage state} is a measurable code \(c : \alpha \to \Fin k\) together
+with a measurable set \(F\) of free positions such that (i) \(F\) is recovered mod \(0\) from the
+two-sided itinerary of \emph{every} code that agrees with \(c\) off \(F\)
+(\lean{ErgodicTheory.Krieger.RobustlyDecodes}), and (ii) the remaining capacity is positive:
+\(h(e) < h(\hat c) + \mu(F)\log k\), where \(\hat c\) is the \(\Fin(k+1)\)-valued marked code
+showing \(c\) off \(F\) and a blank symbol on \(F\)
+(\lean{ErgodicTheory.Krieger.StageCapacity}).
+
+\begin{lemma}[Ergodic automorphisms of non-atomic spaces are aperiodic]\label{aperiodic_of_ergodic}
+  \lean{ErgodicTheory.Krieger.aperiodic_of_ergodic}\leanok
+  Let \(e\) be an ergodic measure-preserving automorphism of a non-atomic standard Borel
+  probability space. Then for every \(n \ne 0\) the set of \(n\)-periodic points is \(\mu\)-null
+  (\lean{ErgodicTheory.Krieger.Aperiodic}).
+\end{lemma}
 \begin{proof}\leanok
-  \uses{IsGeneratingTwoSidedMod0, cHmu}
-  Recovering every set of a generating sequence mod \(0\) pushes the ambient \(\sigma\)-algebra
-  into the \(\mu\)-completion of the two-sided saturation of \(Q\) (monotone-class/completion
-  bookkeeping on the countable saturation), which is mod-\(0\) two-sided generation; the entropy
-  summability is carried verbatim. In the levels form, the per-level families are enumerated
-  through the pairing bijection \(\N \simeq \N\times\N\), the per-level recovery lifts to the
-  union family, and the geometric envelope certifies summability via
-  \Cref{cHmu}.
+  Fix a measurable set \(S\) of small positive measure \(\delta\). Its orbit saturation is
+  invariant and has positive measure, hence is conull. An \(n\)-periodic point of the saturation
+  visits \(S\) at a time in \([0,|n|)\), so the \(n\)-periodic points have measure at most
+  \(|n|\delta\) for every \(\delta > 0\).
 \end{proof}
 
-\begin{definition}[Krieger coding data]\label{KriegerCodingData}
-  \lean{ErgodicTheory.Krieger.KriegerCodingData}\leanok
-  \uses{IsGeneratingTwoSidedMod0}
-  For an automorphism \(e\) and \(k \in \N\), a \emph{Krieger coding datum} bundles: the
-  measure-preservation of \(e\); a countable index type \(\kappa\) with measurable cells
-  \(Q : \kappa \to \mathrm{Set}\,\alpha\) two-sidedly generating mod \(0\); and a
-  \(\Fin k\)-valued partition \(P\) that \emph{codes} \(Q\) two-sidedly mod \(0\)
-  (\lean{ErgodicTheory.Krieger.CodesTwoSidedMod0c}): the two-sided \(P\)-itinerary recovers each
-  \(Q\)-cell up to a \(\mu\)-null set. This is exactly the object the Krieger construction
-  produces when \(\log k\) exceeds the entropy: \(Q\) from
-  \Cref{exists_countable_twoSided_generator}, and \(P\) from the column coding of the
-  \(\le k^{N}\) good names (\Cref{exists_cover_names_card_le} and
-  \Cref{exists_sentinelEncoding}) along refining Rokhlin towers (\Cref{rokhlin_tower}).
+\begin{definition}[Krieger's stage lemma]\label{KriegerStageLemma}
+  \lean{ErgodicTheory.Krieger.KriegerStageLemma}
+  \uses{rokhlin_tower, exists_cover_names_card_le, IsGeneratingTwoSidedMod0, ksEntropy}
+  The statement: for every ergodic aperiodic measure-preserving automorphism \(e\) of a standard
+  Borel probability space, every stage state \((c_0, F_0)\), every measurable set \(A\) and every
+  \(\varepsilon > 0\), there is a stage state \((c, F)\) with \(F \subseteq F_0\) and
+  \(c = c_0\) off \(F_0\) such that for every measurable code \(c'\) agreeing with \(c\) off
+  \(F\), some set \(B\) measurable for the two-sided \(c'\)-itinerary satisfies
+  \(\mu(A \mathbin{\triangle} B) < \varepsilon\)
+  (\lean{ErgodicTheory.Krieger.RobustlyApproximates}). This is the single coding step of
+  Krieger's construction: inside the free positions of the columns of a tall Rokhlin tower, write
+  markers (made robust against arbitrary content of the new free positions) and the index of the
+  column's name of a fine partition among the typical names conditioned on the marked code; the
+  capacity hypothesis is exactly what makes these indices fit. It is not yet formalized and enters
+  \Cref{krieger_finite_generator} as an explicit hypothesis.
 \end{definition}
 
-\begin{theorem}[Recovery assembly of Krieger's theorem]\label{krieger_finite_generator_of_coding}
-  \lean{ErgodicTheory.Krieger.krieger_finite_generator_of_coding}\leanok
-  \uses{KriegerCodingData, IsGeneratingTwoSidedMod0}
-  Given a Krieger coding datum \(D\) for \((e, \mu, k)\), there exists a partition
-  \(P\) into at most \(k\) cells that two-sidedly generates \((\alpha, e, \mu)\) mod \(0\). No
-  entropy, ergodicity or aperiodicity hypotheses enter: those are consumed upstream, in producing
-  \(D\). This is the pure recovery content of Krieger's theorem.
-\end{theorem}
+\begin{lemma}[Limit of stabilising codes]\label{exists_measurable_limit_code}
+  \lean{ErgodicTheory.Krieger.exists_measurable_limit_code}\leanok
+  If \(c_{n+1}\) agrees with \(c_n\) off \(F_n\), where \((F_n)\) is a decreasing sequence of
+  measurable sets, there is a measurable code agreeing with each \(c_n\) off \(F_n\).
+\end{lemma}
 \begin{proof}\leanok
-  \uses{KriegerCodingData, IsGeneratingTwoSidedMod0}
-  Cross-layer recovery. Mod-\(0\) generation by \(Q\) places the ambient \(\sigma\)-algebra inside
-  the completion of the two-sided \(Q\)-saturation; since the \(P\)-itinerary recovers each
-  \(Q\)-cell mod \(0\), that saturation lies inside the completion of the two-sided
-  \(P\)-saturation; completion-monotonicity and idempotence chain the inclusions, so \(D\)'s own
-  coding partition is the generator.
+  At a point that eventually leaves the free sets take the code at the first such stage; the
+  codes are constant from then on. Elsewhere take \(c_0\). Each level set is a countable Boolean
+  combination of measurable sets.
+\end{proof}
+
+\begin{lemma}[Approximable sets are measurable mod 0]\label{measurableSet_eventuallyMeasurableSpace_of_approx}
+  \lean{ErgodicTheory.Krieger.measurableSet_eventuallyMeasurableSpace_of_approx}\leanok
+  If \(A\) is approximated in symmetric-difference measure to every precision by
+  \(\mathcal G\)-measurable sets, then \(A\) lies in the \(\mu\)-completion of \(\mathcal G\).
+\end{lemma}
+\begin{proof}\leanok
+  Choose \(B_n \in \mathcal G\) with \(\mu(A \mathbin{\triangle} B_n) < 2^{-n}\). By
+  Borel--Cantelli almost every point lies in only finitely many \(A \mathbin{\triangle} B_n\),
+  so \(A\) agrees a.e.\ with \(\limsup_n B_n \in \mathcal G\).
+\end{proof}
+
+\begin{lemma}[Generation from approximation]\label{isGeneratingTwoSidedMod0_of_approx}
+  \lean{ErgodicTheory.Krieger.isGeneratingTwoSidedMod0_of_approx}\leanok
+  \uses{IsGeneratingTwoSidedMod0, measurableSet_eventuallyMeasurableSpace_of_approx}
+  On a standard Borel space, if every set of a countable generating family is approximated to
+  every precision by sets measurable for the two-sided \(P\)-itinerary, then \(P\) two-sidedly
+  generates mod \(0\).
+\end{lemma}
+\begin{proof}\leanok
+  \uses{measurableSet_eventuallyMeasurableSpace_of_approx}
+  Each generating set lies in the completion of the saturation, which is a \(\sigma\)-algebra.
 \end{proof}
 
 \begin{theorem}[Krieger's finite generator theorem]\label{krieger_finite_generator}
   \lean{ErgodicTheory.Krieger.krieger_finite_generator}\leanok
-  \uses{krieger_finite_generator_of_coding, KriegerCodingData, ksEntropy}
-  Let \(e\) be an ergodic, aperiodic (\lean{ErgodicTheory.Krieger.Aperiodic}: every set of
-  \(n\)-periodic points, \(n \ne 0\), is \(\mu\)-null), measure-preserving automorphism of a
-  probability space, and let \(k \in \N\) satisfy
+  \uses{KriegerStageLemma, exists_measurable_limit_code, isGeneratingTwoSidedMod0_of_approx,
+    ksEntropy}
+  Assume the stage lemma (\Cref{KriegerStageLemma}). Let \(e\) be an ergodic, aperiodic,
+  measure-preserving automorphism of a standard Borel probability space, and let \(k \in \N\)
+  satisfy
   \[
-    h(e) \;<\; \log k,
+    h(e) \;<\; \log k
   \]
-  where \(h(e)\) is the Kolmogorov--Sinai entropy of the system. If the Krieger coding
-  construction supplies a coding datum (\Cref{KriegerCodingData}), then \(e\) admits a
-  \emph{finite two-sided generator of size \(\le k\), mod \(0\)}: a partition
-  \(P\) indexed by \(\Fin k\) with \(\mathrm{IsGeneratingTwoSidedMod0}\ e\ P\). The
-  entropy threshold is pinned to the genuine \(h(e)\), so the hypothesis is a real entropy
-  constraint. \emph{Interface disclosure:} the coding datum has no in-repo constructor --- the
-  tower-painting combinatorics that would discharge it from the dynamical hypotheses alone are not
-  formalized --- so this is the honest conditional form of Krieger's theorem, with the dynamical
-  hypotheses retained as the faithful classical interface that the upstream layers
-  (\Cref{rokhlin_tower}, \Cref{exists_cover_names_card_le}, \Cref{exists_sentinelEncoding} and
-  \Cref{exists_countable_twoSided_generator}) are designed to feed.
+  as an inequality of extended reals (so infinite entropy is excluded). Then \(e\) admits a
+  two-sided generator with \(k\) cells, mod \(0\): a partition \(P\) indexed by \(\Fin k\) with
+  \(\mathrm{IsGeneratingTwoSidedMod0}\ e\ P\). On a non-atomic space the aperiodicity hypothesis
+  can be dropped (\lean{ErgodicTheory.Krieger.krieger_finite_generator_of_nullSingleton}, via
+  \Cref{aperiodic_of_ergodic}).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{krieger_finite_generator_of_coding}
-  Immediate from the recovery assembly \Cref{krieger_finite_generator_of_coding} applied to the
-  supplied coding datum, which already carries the measure-preservation the cross-layer recovery
-  needs.
+  \uses{KriegerStageLemma, exists_measurable_limit_code, isGeneratingTwoSidedMod0_of_approx}
+  The constant code with free set \(\alpha\) is a stage state, since \(h(e) < \log k\). Enumerate
+  all pairs \((j, m)\) of a set \(B_j\) of a countable generating family and a tolerance
+  \(1/(m+1)\), and apply the stage lemma once per pair. Positions that are no longer free are
+  never rewritten, so by \Cref{exists_measurable_limit_code} there is a limit code agreeing with
+  every stage code off the corresponding free set; by robustness it inherits every
+  approximation, so \Cref{isGeneratingTwoSidedMod0_of_approx} applies to its code partition.
 \end{proof}
