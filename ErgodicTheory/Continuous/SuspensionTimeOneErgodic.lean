@@ -88,7 +88,7 @@ private theorem suspensionMeasure_eq_zero_of_fibre_null
         rcases eq_or_lt_of_le hs0 with h | h
         · exact Or.inr (Set.mem_singleton_iff.mpr h.symm)
         · exact Or.inl ⟨hsB, h, hsr.le⟩
-      refine le_antisymm ?_ (zero_le' )
+      refine le_antisymm ?_ (zero_le )
       calc volume ((Prod.mk x ⁻¹' (suspensionMk T hτ ⁻¹' A)) ∩ Set.Ico (0 : ℝ) r)
           ≤ volume (((Prod.mk x ⁻¹' (suspensionMk T hτ ⁻¹' A)) ∩ Set.Ioc (0 : ℝ) r)
               ∪ {(0 : ℝ)}) := measure_mono hsub
@@ -96,7 +96,7 @@ private theorem suspensionMeasure_eq_zero_of_fibre_null
               + volume ({(0 : ℝ)}) := measure_union_le _ _
         _ = 0 := by rw [hx, Real.volume_singleton, add_zero]
     rw [lintegral_congr_ae haefun]; simp
-  rw [suspensionMeasure, Measure.smul_apply, hraw, hzero, smul_zero]
+  rw [suspensionMeasure, smul_apply, hraw, hzero, smul_zero]
 
 /-- **Key zero–one law for the constant-irrational-roof time-`1` map.** For a `ζ₁`-invariant
 measurable set `A`, the fibre-Fourier argument yields `μ̂ A ∈ {0, 1}`. This is the substantive core
@@ -225,7 +225,6 @@ private theorem timeOne_measure_eq_zero_or_one
       (Complex.continuous_re.measurable.comp (hFmeas.comp measurable_prodMk_left)) ?_
       (fun s => hreval x s) ?_
     · intro s
-      change (F (x, s + 1)).re = (F (x, s)).re
       rw [hper x s]
     · intro n hn
       have key : (∫ s in (0 : ℝ)..1,
@@ -258,7 +257,7 @@ private theorem timeOne_measure_eq_zero_or_one
     rcases hx0d with h | h
     · left; rw [← hx0c]; exact hint0 x0 h
     · right; rw [← hx0c]; exact hint1 x0 h
-  haveI hprob : IsProbabilityMeasure (suspensionMeasure T hτ μ) :=
+  have hprob : IsProbabilityMeasure (suspensionMeasure T hτ μ) :=
     isProbabilityMeasure_suspensionMeasure T hτ μ (fun _ => hr0.le) (integrable_const r) (by
       have hv : (∫ x, (fun _ : X => r) x ∂μ) = r := by simp
       rw [hv]; exact hr0)
@@ -335,18 +334,17 @@ theorem ergodic_suspensionFlowMap_one_const_roof
       (suspensionMeasure T (measurable_const : Measurable (fun _ : X => r)) μ) := by
   have hτ : Measurable (fun _ : X => r) := measurable_const
   change Ergodic (suspensionFlowMap T hτ 1) (suspensionMeasure T hτ μ)
-  haveI hprob : IsProbabilityMeasure (suspensionMeasure T hτ μ) :=
+  have hprob : IsProbabilityMeasure (suspensionMeasure T hτ μ) :=
     isProbabilityMeasure_suspensionMeasure T hτ μ (fun _ => hr0.le) (integrable_const r) (by
       have hv : (∫ x, (fun _ : X => r) x ∂μ) = r := by simp
       rw [hv]; exact hr0)
-  exact {
-    toMeasurePreserving :=
-      measurePreserving_suspensionFlowMap T hτ hT (c := r) (fun _ => le_rfl) hr0 1
-    aeconst_set := fun A hA hinv => by
-      rw [eventuallyConst_set']
-      rcases timeOne_measure_eq_zero_or_one T hr0 hr hbase hspec A hA hinv with h0 | h1
-      · exact Or.inl (ae_eq_empty.mpr h0)
-      · exact Or.inr (ae_eq_univ.mpr (by
-          rw [measure_compl hA (measure_ne_top _ _), measure_univ, h1, tsub_self])) }
+  refine Ergodic.of_preimage_eq
+    (measurePreserving_suspensionFlowMap T hτ hT (c := r) (fun _ => le_rfl) hr0 1)
+    fun A hA hinv => ?_
+  rw [eventuallyEmptyOrUniv_iff']
+  rcases timeOne_measure_eq_zero_or_one T hr0 hr hbase hspec A hA hinv with h0 | h1
+  · exact Or.inl (ae_eq_empty.mpr h0)
+  · exact Or.inr (ae_eq_univ.mpr (by
+      rw [measure_compl hA (measure_ne_top _ _), measure_univ, h1, tsub_self]))
 
 end ErgodicTheory

@@ -74,7 +74,7 @@ imported from the heavier `SuspensionStandardBorel`) directly from `Quotient.sou
 `suspension_vadd_eq_act`. -/
 theorem suspensionMk_act' (n : ℤ) (p : X × ℝ) :
     suspensionMk T hτ (suspensionAct T hτ n p) = suspensionMk T hτ p := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine Quotient.sound ?_
   change ∃ m : ℤ, m +ᵥ p = suspensionAct T hτ n p
   exact ⟨n, suspension_vadd_eq_act T hτ n p⟩
@@ -187,7 +187,7 @@ theorem suspensionCoboundary_lap_integral (F : SuspensionSpace T hτ → ℝ) (p
       refine ⟨rfl, ?_⟩
       ring
     rw [← suspensionMk_act' T hτ (k : ℤ) (p, birkhoffSum (⇑T) τ k p + x), hact]
-  have hsucc := birkhoffSum_succ (⇑T) τ k p
+  have hsucc := birkhoffSum_succ_apply (⇑T) τ k p
   simp_rw [hdir]
   rw [inducedBaseCocycle]
   simp_rw [hshift, intervalIntegral.integral_comp_add_left (fun s => F (suspensionMk T hτ (p, s)))]
@@ -210,7 +210,7 @@ theorem suspension_periodicOrbitIntegral_eq_birkhoffSum (F : SuspensionSpace T h
       = birkhoffSum (⇑T) (inducedBaseCocycle T hτ F) n p := by
   have hsum := intervalIntegral.sum_integral_adjacent_intervals (n := n)
     (a := fun k => birkhoffSum (⇑T) τ k p) hint
-  simp only [birkhoffSum_zero] at hsum
+  simp only [birkhoffSum_zero_apply] at hsum
   rw [← hsum]
   refine Finset.sum_congr rfl fun k _ => suspensionCoboundary_lap_integral T hτ F p k
 

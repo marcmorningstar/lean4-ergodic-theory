@@ -176,14 +176,14 @@ set_option maxHeartbeats 800000 in -- heavy defeq elaboration; regularization li
 never increases Umegaki relative entropy, for an *arbitrary* first state `ρ` (faithful `σ`). -/
 theorem relEntropyMonotone_partialTrace : RelEntropyMonotoneUnderPartialTrace := by
   intro nA nE _ _ _ _ ρ σ hσ
-  haveI hne : Nonempty (nA × nE) := by
+  have hne : Nonempty (nA × nE) := by
     by_contra hcon
     rw [not_nonempty_iff] at hcon
-    haveI := hcon
+    have := hcon
     have ht := σ.trace_one
     simp only [Matrix.trace, Matrix.diag_apply, Finset.univ_eq_empty, Finset.sum_empty] at ht
     exact one_ne_zero ht.symm
-  haveI hnE : Nonempty nE := hne.map Prod.snd
+  have hnE : Nonempty nE := hne.map Prod.snd
   set τ : DensityMatrix (nA × nE) := DensityMatrix.maximallyMixed with hτdef
   set d := Fintype.card (nA × nE) with hd
   have hdpos : (0 : ℝ) < d := by rw [hd]; exact_mod_cast Fintype.card_pos

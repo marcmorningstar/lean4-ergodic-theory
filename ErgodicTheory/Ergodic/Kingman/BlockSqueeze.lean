@@ -214,7 +214,7 @@ theorem liminf_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
       simp only [hc'def]
       rcases Nat.eq_zero_or_pos j with h0 | hjpos
       · simp [h0]
-      · rw [if_neg (by omega), le_div_iff₀ (by positivity)]
+      · rw [ite_eq_right (by omega), le_div_iff₀ (by positivity)]
         have := lt_div_add_one_mul hM j
         push_cast
         rw [one_mul]
@@ -242,7 +242,7 @@ theorem liminf_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
         (Eventually.of_forall hc'1) ?_
       filter_upwards [eventually_ge_atTop M] with j hj
       have hjpos : 0 < j := by omega
-      simp only [hc'def, if_neg (show j ≠ 0 by omega)]
+      simp only [hc'def, ite_eq_right (show j ≠ 0 by omega)]
       have hkpos : 1 ≤ j / M := by rw [Nat.le_div_iff_mul_le (by omega)]; omega
       have hjbd : ((j / M : ℕ) : ℝ) * (M : ℝ) ≤ (j : ℝ) := by
         exact_mod_cast Nat.div_mul_le_self j M
@@ -275,7 +275,7 @@ theorem liminf_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
           simp only [usub]
           refine EReal.coe_le_coe_iff.2 ?_
           have hcw : c' j * w' j = g ((j / M + 1) * M) x / (j : ℝ) := by
-            simp only [hc'def, hw'def, if_neg (show j ≠ 0 by omega)]
+            simp only [hc'def, hw'def, ite_eq_right (show j ≠ 0 by omega)]
             have hden : (((j / M + 1) * M : ℕ) : ℝ) ≠ 0 := by
               have := hblkpos j
               positivity
@@ -456,13 +456,13 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
     have h2 := aemeasurable_ereal_limsup (μ := μ) hint
     exact nullMeasurableSet_lt (h1.add_const _) h2
   have hBαinv : T ⁻¹' Bα =ᵐ[μ] Bα := by
-    rw [Filter.eventuallyEq_set]
+    rw [Filter.eventuallyEqSet_iff]
     filter_upwards [liminf_ecdiv_comp_ae hT hsub hint hnonpos,
       limsup_ecdiv_comp_ae hT hsub hint hnonpos] with x hLx hUx
     simp only [Function.comp] at hLx hUx
-    simp only [Set.mem_preimage, hBαdef, Set.mem_setOf_eq, hLx, hUx]
+    simp only [Set.mem_preimage, hBαdef, Set.mem_ofPred_eq, hLx, hUx]
   obtain ⟨E, hEm, hEeq, hEinv⟩ :=
-    hT.quasiMeasurePreserving.exists_preimage_eq_of_preimage_ae hBαnull hBαinv
+    hT.quasiMeasurePreserving.exists_preimage_eq_of_preimage_ae hT.measurable hBαnull hBαinv
   have hμEB : μ E = μ Bα := measure_congr hEeq
   rw [← hμEB]
   -- `T^[M]`-invariance of `E`.
@@ -496,14 +496,14 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
     -- `hBneg` for `setIntegral_div_le_level`: on `E`, `∃ k, vM g M (k+1) x < (k+1)·(−Mα)`.
     have hBneg : ∀ᵐ x ∂μ, x ∈ E →
         ∃ k, vM (T := T) g M (k + 1) x < (k + 1 : ℝ) * (-(M : ℝ) * α) := by
-      filter_upwards [hbirk M, Filter.eventuallyEq_set.1 hEeq] with x hxbirk hxmem
+      filter_upwards [hbirk M, Filter.eventuallyEqSet_iff.1 hEeq] with x hxbirk hxmem
       intro hxE
       -- Block envelopes via the squeeze and assembly identities.
       set cM : ℝ := (μ[g M | MeasurableSpace.invariants (T^[M])]) x with hcMdef
       have hLU : Filter.liminf (fun n => ecdiv g n x) atTop + (α : EReal)
           < Filter.limsup (fun n => ecdiv g n x) atTop := by
         have : x ∈ Bα := hxmem.1 hxE
-        simpa only [hBαdef, Set.mem_setOf_eq] using this
+        simpa only [hBαdef, Set.mem_ofPred_eq] using this
       rw [limsup_ecdiv_eq_block hsub hnonpos hM1 x,
         liminf_ecdiv_eq_block hsub hnonpos hM1 x,
         limsup_block_eq (T := T) hM1 x hxbirk, liminf_block_eq (T := T) hM1 x hxbirk] at hLU
@@ -718,7 +718,7 @@ theorem ae_ereal_liminf_eq_limsup_nonpos [IsFiniteMeasure μ]
   rw [ae_iff]
   have hset : {x | ¬ L x = U x} = {x | L x < U x} := by
     ext x
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     exact ⟨fun h => lt_of_le_of_ne (hle x) h, fun h => ne_of_lt h⟩
   rw [hset]
   exact hbad
