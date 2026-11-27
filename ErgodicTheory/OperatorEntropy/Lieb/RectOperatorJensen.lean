@@ -56,7 +56,7 @@ variable {s t : Type*} [Fintype s] [DecidableEq s] [Fintype t] [DecidableEq t]
 /-- Reindexing along `e : s ≃ t` as an `ℂ`-star-algebra equivalence of matrix algebras. -/
 def reIx (e : s ≃ t) : Matrix s s ℂ ≃⋆ₐ[ℂ] Matrix t t ℂ :=
   StarAlgEquiv.ofAlgEquiv (reindexAlgEquiv ℂ ℂ e) fun M => by
-    simp only [reindexAlgEquiv_apply, Matrix.star_eq_conjTranspose]
+    simp only [coe_reindexAlgEquiv, Matrix.star_eq_conjTranspose]
     exact (conjTranspose_reindex e e M).symm
 
 lemma reIx_apply (e : s ≃ t) (M : Matrix s s ℂ) : reIx e M = M.submatrix e.symm e.symm := rfl
@@ -122,8 +122,8 @@ lemma operatorConvex_index {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvexO
     StarAlgHomClass.map_cfc (reIx e) f P hcontP (reIx_continuous e) hP.1 hΦPsa
   have hmcQ : reIx e (cfc f Q) = cfc f (reIx e Q) :=
     StarAlgHomClass.map_cfc (reIx e) f Q hcontQ (reIx_continuous e) hQ.1 hΦQsa
-  have hconv := (hf (Fintype.card s)).2 (Set.mem_setOf.mpr ⟨hΦPsa, hΦPsp⟩)
-    (Set.mem_setOf.mpr ⟨hΦQsa, hΦQsp⟩) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  have hconv := (hf (Fintype.card s)).2 (Set.mem_ofPred.mpr ⟨hΦPsa, hΦPsp⟩)
+    (Set.mem_ofPred.mpr ⟨hΦQsa, hΦQsp⟩) (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
   have eL : (1 / 2 : ℝ) • reIx e P + (1 / 2 : ℝ) • reIx e Q
       = reIx e ((1 / 2 : ℝ) • P + (1 / 2 : ℝ) • Q) := by

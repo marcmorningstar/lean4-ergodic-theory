@@ -129,7 +129,7 @@ include hτ in
 theorem suspensionTranslate_orbitRel (t : ℝ) (p q : X × ℝ)
     (hpq : letI := suspensionAddAction T hτ; (AddAction.orbitRel ℤ (X × ℝ)).r p q) :
     suspensionMk T hτ (suspensionTranslate t p) = suspensionMk T hτ (suspensionTranslate t q) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   have hpq' : ∃ n : ℤ, n +ᵥ q = p := hpq
   obtain ⟨n, hn⟩ := hpq'
   have hn' : suspensionAct T hτ n q = p := hn
@@ -172,7 +172,7 @@ include hτ in
 `S t`, and measurability out of a quotient is measurability of the composite with the quotient map
 (`measurable_from_quotient`), which here equals `suspensionMk ∘ S t`. -/
 theorem measurable_suspensionFlowMap (t : ℝ) : Measurable (suspensionFlowMap T hτ t) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine measurable_from_quotient.2 ?_
   exact (measurable_suspensionMk T hτ).comp (measurable_suspensionTranslate t)
 

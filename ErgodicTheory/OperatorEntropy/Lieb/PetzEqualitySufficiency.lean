@@ -460,7 +460,7 @@ lemma cpow_eq_cfc_cos_sin {n : Type*} [Fintype n] [DecidableEq n]
   have hUAs2 : UA * star UA = 1 := Unitary.coe_mul_star_self _
   have hDsa : IsSelfAdjoint (diagonal (fun i => (eA i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (eA i)
+    congr 1
   have hspecA : A = UA * diagonal (fun i => (eA i : ℂ)) * star UA := by
     have h := hAh.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
@@ -502,7 +502,7 @@ lemma upow_conj_diag {n : Type*} [Fintype n] [DecidableEq n]
         * star W := by
   have hDsa : IsSelfAdjoint (diagonal (fun i => (d i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (d i)
+    congr 1
   have hgc : cfc (fun x => Real.cos (t * Real.log x)) A
       = W * diagonal (fun i => (Real.cos (t * Real.log (d i)) : ℂ)) * star W := by
     conv_lhs => rw [hAWD]
@@ -535,7 +535,7 @@ lemma rpow_conj_diag {n : Type*} [Fintype n] [DecidableEq n]
     A ^ (y : ℝ) = W * diagonal (fun i => (((d i) ^ y : ℝ) : ℂ)) * star W := by
   have hDsa : IsSelfAdjoint (diagonal (fun i => (d i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (d i)
+    congr 1
   rw [CFC.rpow_eq_cfc_real hA.posSemidef.nonneg]
   conv_lhs => rw [hAWD]
   rw [cfc_conj W (diagonal (fun i => (d i : ℂ))) hW1 hW2 hDsa, cfc_diagonal]

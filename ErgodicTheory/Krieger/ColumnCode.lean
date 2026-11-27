@@ -311,7 +311,8 @@ theorem measurableSet_blockLen_eq (s : Fin k) (L : ℕ) :
       = ⋃ f : ℕ, ⋃ d : ℕ, ⋃ (_ : ((f : ℤ) - (-(d : ℤ)) + 1).toNat = L),
           ({w | fwdSentinel s 0 w = f} ∩ {w | bwdSentinel s (-1) w = d}) := by
     ext w
-    simp only [blockLen, blockEnd, blockStart, mem_ofPred_eq, mem_iUnion, mem_inter_iff, exists_prop]
+    simp only [blockLen, blockEnd, blockStart, mem_ofPred_eq, mem_iUnion, mem_inter_iff,
+      exists_prop]
     constructor
     · intro h
       exact ⟨fwdSentinel s 0 w, bwdSentinel s (-1) w, h, rfl, rfl⟩

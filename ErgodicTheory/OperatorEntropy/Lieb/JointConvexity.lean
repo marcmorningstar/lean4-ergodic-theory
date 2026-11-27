@@ -81,7 +81,7 @@ lemma relForm_kron (A C : Matrix n n ℂ) : relForm (A ⊗ₖ C) = (A * Cᵀ).tr
   rw [← Finset.univ_product_univ, Finset.sum_product]
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, if_true]
+  simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 /-- `relForm` is additive. -/
 lemma relForm_add (M₁ M₂ : Matrix (n × n) (n × n) ℂ) :
@@ -244,10 +244,10 @@ lemma cfc_log_kron {A : Matrix nA nA ℂ} {B : Matrix nB nB ℂ} (hA : A.PosDef)
     rw [hWstar, ← Matrix.mul_kronecker_mul, hUAs', hUBs', Matrix.one_kronecker_one]
   have hD1sa : IsSelfAdjoint (diagonal (fun i => (eA i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (eA i)
+    congr 1
   have hD2sa : IsSelfAdjoint (diagonal (fun j => (eB j : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext j; exact Complex.conj_ofReal (eB j)
+    congr 1
   have hMdiag : IsSelfAdjoint
       (diagonal (fun i => (eA i : ℂ)) ⊗ₖ diagonal (fun j => (eB j : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
@@ -317,7 +317,7 @@ def opPersp (f : ℝ → ℝ) (L R : Matrix m m ℂ) : Matrix m m ℂ :=
 def eqvFin (m : Type*) [Fintype m] [DecidableEq m] :
     Matrix m m ℂ ≃⋆ₐ[ℂ] Matrix (Fin (Fintype.card m)) (Fin (Fintype.card m)) ℂ :=
   StarAlgEquiv.ofAlgEquiv (reindexAlgEquiv ℂ ℂ (Fintype.equivFin m)) fun M => by
-    simp only [reindexAlgEquiv_apply, Matrix.star_eq_conjTranspose]
+    simp only [coe_reindexAlgEquiv, Matrix.star_eq_conjTranspose]
     exact (conjTranspose_reindex (Fintype.equivFin m) (Fintype.equivFin m) M).symm
 
 lemma eqvFin_continuous : Continuous (eqvFin m) := by

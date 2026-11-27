@@ -130,7 +130,7 @@ theorem returnTime_add (m n : ℕ) (x : X) :
     returnTime T hτ (m + n) x
       = returnTime T hτ m ((⇑T)^[n] x) + returnTime T hτ n x := by
   simp only [returnTime_eq_birkhoffSum]
-  rw [add_comm m n, birkhoffSum_add]
+  rw [add_comm m n, birkhoffSum_add_right_apply]
   ring
 
 end ReturnTime
