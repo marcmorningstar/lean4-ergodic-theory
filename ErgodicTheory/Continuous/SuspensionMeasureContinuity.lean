@@ -207,7 +207,7 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
   -- The fundamental box `X × [0, 1)`.
   have hdom1 : suspensionDomain (fun _ : X => (1 : ℝ)) = univ ×ˢ Ico (0 : ℝ) 1 := by
     ext p
-    simp only [suspensionDomain, mem_setOf_eq, mem_prod, mem_univ, true_and, mem_Ico]
+    simp only [suspensionDomain, mem_ofPred_eq, mem_prod, mem_univ, true_and, mem_Ico]
   -- Fibre bound for the window: each fibre sits inside `[-1, 2)`, so has measure `≤ 3`.
   have hWC : ∀ x : X, volume (Prod.mk x ⁻¹' W) ≤ ENNReal.ofReal 3 := by
     intro x
@@ -281,7 +281,7 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
     exact measure_mono inter_subset_left
   -- Squeeze `0 ≤ μ̂(...) ≤ (μ × vol)(S t ⁻¹' W ∆ W) → 0`.
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hDCT
-    (Filter.Eventually.of_forall (fun _ => zero_le')) hub
+    (Filter.Eventually.of_forall (fun _ => zero_le)) hub
 
 set_option linter.unusedVariables false in
 /-- **Time-zero measure-continuity of the unit-roof suspension flow (real-valued version).** For a
@@ -296,7 +296,7 @@ theorem tendsto_measureReal_symmDiff_suspensionFlowMap {μ : Measure X} [IsProba
         (((suspensionFlowMap T (measurable_constFun (1 : ℝ)) t) ⁻¹' A) ∆ A)) (𝓝 0) (𝓝 0) := by
   have hEN := tendsto_measure_symmDiff_suspensionFlowMap T (μ := μ) hA
   have hcomp := ((ENNReal.continuousAt_toReal (by simp : (0 : ℝ≥0∞) ≠ ∞)).tendsto).comp hEN
-  simpa only [measureReal_def, ENNReal.toReal_zero, Function.comp_apply] using hcomp
+  simpa only [measureReal_def, ENNReal.toReal_zero, Function.comp_def] using hcomp
 
 end MainTheorem
 

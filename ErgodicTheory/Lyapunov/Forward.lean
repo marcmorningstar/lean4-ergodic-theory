@@ -90,9 +90,9 @@ theorem exists_expEnum_eq (lam : ℕ → ℝ) {d : ℕ} {j : ℕ} (hj : j < d) :
   have hr : lam j ∈ distinctExp lam d := (mem_distinctExp lam d).mpr ⟨j, hj, rfl⟩
   have hrange :
       lam j ∈ Set.range ⇑((distinctExp lam d).orderEmbOfFin (rfl : _ = numExp lam d)) := by
-    rw [Finset.range_orderEmbOfFin]; exact hr
+    exact (Finset.range_orderEmbOfFin (distinctExp lam d) rfl).ge hr
   obtain ⟨k, hk⟩ := hrange
-  exact ⟨k.rev, by simpa [expEnum] using hk⟩
+  exact ⟨k.rev, by simp only [expEnum, Fin.rev_rev]; exact hk⟩
 
 /-- Every enumerated value is realized by some `lam j`. -/
 theorem expEnum_eq_lam (lam : ℕ → ℝ) (d : ℕ) (i : Fin (numExp lam d)) :

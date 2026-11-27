@@ -102,7 +102,7 @@ theorem measurableSet_isHermitian_oseledetsLimit [MeasurableSpace X] [NeZero d]
       = ⋂ i : Fin d, ⋂ j : Fin d,
           {x | oseledetsLimit A T x j i = oseledetsLimit A T x i j} := by
     ext x
-    simp only [Set.mem_iInter, Set.mem_setOf_eq]
+    simp only [Set.mem_iInter, Set.mem_ofPred_eq]
     constructor
     · intro h i j
       have := congrFun (congrFun h i) j
@@ -132,8 +132,8 @@ theorem lambdaHat_isSelfAdjoint (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     IsSelfAdjoint (lambdaHat A T x) := by
   unfold lambdaHat
   by_cases h : (oseledetsLimit A T x).IsHermitian
-  · rw [if_pos h]; exact (Matrix.isHermitian_iff_isSelfAdjoint).mp h
-  · rw [if_neg h]; exact IsSelfAdjoint.one _
+  · rw [ite_eq_left h]; exact (Matrix.isHermitian_iff_isSelfAdjoint).mp h
+  · rw [ite_eq_right h]; exact IsSelfAdjoint.one _
 
 /-! ### Step 2 — the indicator-CFC is everywhere a genuine projector -/
 

@@ -108,9 +108,9 @@ theorem sFloor_mul {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X} (m n : �
     sFloor A T (m + n) x = sFloor A T m x * sFloor A T n (T^[m] x) := by
   unfold sFloor
   rw [Finset.prod_range_add]
-  congr 1
-  refine Finset.prod_congr rfl (fun j _ => ?_)
-  rw [← Function.iterate_add_apply, Nat.add_comm m j]
+  -- `congr 1` would try to close the goal by unfolding the matrix norms and time out
+  refine congrArg (HMul.hMul _) (Finset.prod_congr rfl (fun j _ => ?_))
+  rw [Nat.add_comm m j, Function.iterate_add_apply]
 
 /-! ### Everywhere subadditivity of the floored restricted log cocycle -/
 
@@ -209,7 +209,7 @@ theorem inv_norm_inv_le_norm {M : Matrix (Fin d) (Fin d) ℝ} [NeZero d] (hM : M
 
 /-- `Real.posLog t = Real.log (t ⊔ 1)` for `t ≥ 0`. -/
 theorem posLog_eq_log_max_one {t : ℝ} (ht : 0 ≤ t) : Real.posLog t = Real.log (t ⊔ 1) := by
-  rw [Real.posLog_def]
+  rw [Real.posLog_apply]
   rcases le_total t 1 with h | h
   · rw [max_eq_right h, Real.log_one, max_eq_left (Real.log_nonpos ht h)]
   · rw [max_eq_left h, max_eq_right (Real.log_nonneg h)]
@@ -347,7 +347,7 @@ theorem orthProjMatrix_idem (K : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
   apply hinj
   rw [map_mul, orthProjMatrix, StarAlgEquiv.apply_symm_apply]
   refine ContinuousLinearMap.ext (fun v => ?_)
-  rw [ContinuousLinearMap.mul_apply]
+  rw [mul_apply_eq_comp]
   exact Submodule.starProjection_eq_self_iff.mpr (K.starProjection_apply_mem v)
 
 /-- **Multi-step flag equivariance.** Given the one-step equivariance
@@ -444,7 +444,7 @@ theorem sFloor_le_norm_cocycle_mul_proj [MeasurableSpace X] {A : X → Matrix (F
   have happ : Matrix.toEuclideanCLM (𝕜 := ℝ) N v
       = Matrix.toEuclideanLin (cocycle A T n y) v := by
     rw [hN, map_mul]
-    simp only [ContinuousLinearMap.mul_apply]
+    simp only [mul_apply_eq_comp]
     have hPv : Matrix.toEuclideanCLM (𝕜 := ℝ) (orthProjMatrix (V y)) v = v := by
       rw [orthProjMatrix, StarAlgEquiv.apply_symm_apply]
       exact Submodule.starProjection_eq_self_iff.mpr hvmem
