@@ -93,7 +93,7 @@ theorem measurable_infDist_of_measurableGraph
     constructor
     · intro hx
       rw [mem_preimage, mem_Iic] at hx
-      obtain ⟨v, hvV, hvd⟩ := ((V x).closed_of_finiteDimensional).exists_infDist_eq_dist
+      obtain ⟨v, hvV, hvd⟩ := ((V x).isClosed_of_finiteDimensional).exists_infDist_eq_dist
         ⟨0, (V x).zero_mem⟩ c
       refine ⟨(x, v), ⟨hvV, ⟨mem_univ _, ?_⟩⟩, rfl⟩
       rw [Metric.mem_closedBall, dist_comm, ← hvd]
@@ -112,10 +112,10 @@ theorem measurable_infDist_of_measurableGraph
         ∩ ((univ : Set X) ×ˢ Metric.closedBall c r))}
       = (V x : Set (EuclideanSpace ℝ (Fin d))) ∩ Metric.closedBall c r := by
     ext v
-    simp only [mem_setOf_eq, mem_inter_iff, mem_prod, mem_univ, true_and, SetLike.mem_coe]
+    simp only [mem_ofPred_eq, mem_inter_iff, mem_prod, mem_univ, true_and, SetLike.mem_coe]
   rw [hsec]
   exact Metric.isCompact_of_isClosed_isBounded
-    ((V x).closed_of_finiteDimensional.inter Metric.isClosed_closedBall)
+    ((V x).isClosed_of_finiteDimensional.inter Metric.isClosed_closedBall)
     (Metric.isBounded_closedBall.subset inter_subset_right)
 
 /-- **The general converter: a measurable graph yields an everywhere-measurable projector.** Over a

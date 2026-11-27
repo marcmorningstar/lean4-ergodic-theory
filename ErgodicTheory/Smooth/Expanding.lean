@@ -103,8 +103,10 @@ theorem le_singularValues_of_forall_le
   have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
   set u := f.isSymmetric_adjoint_comp_self.eigenvectorBasis hfin with hu
   -- `σᵢ(f) = ‖f uᵢ‖`, for the orthonormal eigenvector `uᵢ` of `adjoint f ∘ₗ f`.
-  have hσ : f.singularValues i = ‖f (u ⟨i, hi⟩)‖ :=
-    (f.norm_apply_eigenvectorBasis_eq_singularValues hfin ⟨i, hi⟩).symm
+  have hσ : f.singularValues i = ‖f (u ⟨i, hi⟩)‖ := by
+    have h := f.norm_apply_eigenvectorBasis_eq_singularValues hfin ⟨i, hi⟩
+    rw [← hu] at h
+    exact h.symm
   have hu1 : ‖u ⟨i, hi⟩‖ = 1 := u.orthonormal.1 _
   have hle := hf (u ⟨i, hi⟩)
   rw [hu1, mul_one] at hle
