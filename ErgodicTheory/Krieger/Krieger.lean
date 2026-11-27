@@ -69,8 +69,10 @@ derivable from the conclusion of the theorem.
 * `ErgodicTheory.Krieger.exists_measurable_limit_code`: limits of stabilising codes.
 * `ErgodicTheory.Krieger.isGeneratingTwoSidedMod0_of_approx`: generation from approximation of a
   countable generating family.
-* `ErgodicTheory.Krieger.krieger_finite_generator`: Krieger's finite generator theorem, from
-  `KriegerStageLemma`.
+* `ErgodicTheory.Krieger.krieger_finite_generator_of_stageLemma`: Krieger's finite generator
+  theorem, from `KriegerStageLemma`. The stage lemma is in turn reduced to the coding step
+  `KriegerCodingStep` in `ErgodicTheory.Krieger.CodingStep`, which states the headline
+  `krieger_finite_generator`.
 
 ## References
 
@@ -410,7 +412,7 @@ end Reduction
 
 /-! ### Krieger's theorem -/
 
-/-- **Krieger's finite generator theorem**, from the stage lemma.
+/-- **Krieger's finite generator theorem from the stage lemma.**
 
 Let `e : α ≃ᵐ α` be an ergodic, aperiodic, measure-preserving automorphism of a standard Borel
 probability space `(α, μ)` with Kolmogorov–Sinai entropy `h(e) < log k` (an inequality in `EReal`,
@@ -420,7 +422,7 @@ The proof runs the stage lemma along an enumeration `n ↦ (j, m) = Nat.unpair n
 generating set `natGeneratingSequence α j` and a tolerance `1 / (m + 1)`, starting from
 `initialStageState`; the limit code (`exists_measurable_limit_code`) approximates every generating
 set to every precision, so it generates mod 0 (`isGeneratingTwoSidedMod0_of_approx`). -/
-theorem krieger_finite_generator (hstage : KriegerStageLemma.{u}) {α : Type u}
+theorem krieger_finite_generator_of_stageLemma (hstage : KriegerStageLemma.{u}) {α : Type u}
     [MeasurableSpace α] [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
     {e : α ≃ᵐ α} (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ)
     (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
@@ -453,15 +455,5 @@ theorem krieger_finite_generator (hstage : KriegerStageLemma.{u}) {α : Type u}
   simp only [A, ε, Nat.unpair_pair] at hAB
   refine ⟨B, hB, lt_of_lt_of_le hAB ?_⟩
   exact (ENNReal.inv_le_inv.mpr le_self_add).trans hm.le
-
-/-- **Krieger's finite generator theorem on a non-atomic space**, from the stage lemma: on a
-non-atomic standard Borel probability space, aperiodicity follows from ergodicity
-(`aperiodic_of_ergodic`). -/
-theorem krieger_finite_generator_of_nullSingleton (hstage : KriegerStageLemma.{u}) {α : Type u}
-    [MeasurableSpace α] [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
-    [NullSingletonClass μ] {e : α ≃ᵐ α} (he : MeasurePreserving (e : α → α) μ μ)
-    (herg : Ergodic (e : α → α) μ) {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
-    ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P :=
-  krieger_finite_generator hstage he herg (aperiodic_of_ergodic he herg) hk
 
 end ErgodicTheory.Krieger

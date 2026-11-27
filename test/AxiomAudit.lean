@@ -149,6 +149,7 @@ import ErgodicTheory.Krieger.NameCount
 import ErgodicTheory.Krieger.RokhlinTower
 import ErgodicTheory.Krieger.Coding
 import ErgodicTheory.Krieger.Krieger
+import ErgodicTheory.Krieger.CodingStep
 import ErgodicTheory.Krieger.CountableEntropy
 import ErgodicTheory.Krieger.SMB
 import ErgodicTheory.Krieger.SMBSharp
@@ -1999,10 +2000,10 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.abramov_rokhlin_of_generator
 
--- Krieger's finite generator theorem: the inductive construction, its limit and the generation
--- criterion are proved; the headline is stated relative to the single stage lemma
--- `KriegerStageLemma` (a hypothesis of the theorem, not an axiom). Supporting infrastructure:
--- Rokhlin towers, the pointwise Shannon–McMillan–Breiman theorem and the name count.
+-- Krieger's finite generator theorem: the inductive construction, its limit, the generation
+-- criterion and the entropy bookkeeping are proved; the headline is stated relative to the
+-- single coding lemma `KriegerCodingStep` (a hypothesis of the theorem, not an axiom).
+-- Supporting infrastructure: Rokhlin towers, pointwise Shannon–McMillan–Breiman, name count.
 
 /-- info: 'ErgodicTheory.Krieger.krieger_finite_generator' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2013,6 +2014,31 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.krieger_finite_generator_of_nullSingleton
+
+/-- info: 'ErgodicTheory.Krieger.krieger_finite_generator_of_stageLemma' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.krieger_finite_generator_of_stageLemma
+
+/-- info: 'ErgodicTheory.Krieger.kriegerStageLemma_of_codingStep' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.kriegerStageLemma_of_codingStep
+
+/-- info: 'ErgodicTheory.Krieger.ksEntropyPartition_le_markedCode_add' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.ksEntropyPartition_le_markedCode_add
+
+/-- info: 'ErgodicTheory.Krieger.condEntropyGivenPartition_codePartition_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.condEntropyGivenPartition_codePartition_le
+
+/-- info: 'ErgodicTheory.Entropy.ksEntropyPartition_le_add_condEntropy_twoSided' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.ksEntropyPartition_le_add_condEntropy_twoSided
 
 /-- info: 'ErgodicTheory.Krieger.aperiodic_of_ergodic' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

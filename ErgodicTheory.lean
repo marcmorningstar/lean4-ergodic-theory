@@ -279,6 +279,8 @@ import ErgodicTheory.Krieger.TowerBase
 import ErgodicTheory.Krieger.RokhlinTower
 import ErgodicTheory.Krieger.Coding
 import ErgodicTheory.Krieger.Krieger
+import ErgodicTheory.Krieger.Fano
+import ErgodicTheory.Krieger.CodingStep
 import ErgodicTheory.Krieger.CountableEntropy
 import ErgodicTheory.Krieger.SMB
 import ErgodicTheory.Krieger.SMBSharp

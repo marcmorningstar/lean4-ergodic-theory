@@ -479,6 +479,97 @@ lemma iSup_winSat_eq (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ) (P
       (fun n => generatedSigmaAlgebra μ (ksJoin he (symWindow e he P N) n)) 1
   rwa [hgen'] at hsub
 
+/-- **Per-radius conditional bound.** For finite partitions `P` and `Q` and every radius `N`,
+`h(e, Q) ≤ h(e, P) + H(Q | winSat N)`. Conditioning the unconditional Abramov–Rokhlin identity on
+the *forward-invariant* windowed σ-algebra `winSat N` splits `h(e, Q ∨ symWindow N)` into
+`h(e, symWindow N) + h(e, Q ∨ symWindow N | winSat N)`; window invariance collapses the first to
+`h(e, P)`, while the relative term is `≤ condEntropy μ (winSat N) Q.cells` (the `symWindow N`
+part is `winSat N`-measurable, contributing `0`). -/
+lemma ksEntropyPartition_le_add_condEntropy_winSat [StandardBorelSpace α]
+    [IsProbabilityMeasure μ] (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ) {n : ℕ}
+    (P : MeasurePartition μ (Fin n)) {m : ℕ} (Q : MeasurePartition μ (Fin m)) (N : ℕ) :
+    ksEntropyPartition he Q
+      ≤ ksEntropyPartition he P + condEntropy μ (winSat e he P N) Q.cells := by
+  have hle : ∀ N, winSat e he P N ≤ mα := fun N => iSup_le fun n => generatedSigmaAlgebra_le _
+  set R : MeasurePartition μ (Fin m × (Fin (2 * N + 1) → Fin n)) :=
+    joinPartition Q (symWindow e he P N) with hRdef
+  have : Nonempty (Fin m × (Fin (2 * N + 1) → Fin n)) := R.index_nonempty
+  have hinv : MeasurableSpace.comap (⇑e) (winSat e he P N) ≤ winSat e he P N :=
+    comap_winSat_le e he P N
+  have hsat : (⨆ k, generatedSigmaAlgebra μ (ksJoin he (symWindow e he P N) k))
+      = winSat e he P N := rfl
+  have hrefine : ∀ k f, (ksJoin he R k).cells f ≤ᵐ[μ]
+      (ksJoin he (symWindow e he P N) k).cells (fun j => (f j).2) := by
+    intro k f
+    exact LE.le.eventuallySubset
+      (hRdef ▸ ksJoin_joinPartition_subset he Q (symWindow e he P N) k f)
+  have hAR := abramovRokhlin_partition (hle N) he hinv (symWindow e he P N) R
+    (fun _ f j => (f j).2) hrefine hsat
+  -- `symWindow N` is measured by `winSat N`, so its conditional entropy vanishes.
+  have hWcells : ∀ i, MeasurableSet[winSat e he P N] ((symWindow e he P N).cells i) := by
+    intro i
+    have h1 : generatedSigmaAlgebra μ (symWindow e he P N) ≤ winSat e he P N := by
+      rw [← generatedSigmaAlgebra_ksJoin_one he (symWindow e he P N)]
+      exact le_iSup
+        (fun k => generatedSigmaAlgebra μ (ksJoin he (symWindow e he P N) k)) 1
+    exact h1 _ (measurableSet_generateFrom ⟨i, rfl⟩)
+  have hWzero : condEntropy μ (winSat e he P N) (symWindow e he P N).cells = 0 :=
+    condEntropy_eq_zero_of_measurable (hle N) (symWindow e he P N) hWcells
+  have hrel : condEntropy μ (winSat e he P N) R.cells
+      ≤ condEntropy μ (winSat e he P N) Q.cells := by
+    rw [hRdef, joinPartition_cells]
+    calc condEntropy μ (winSat e he P N) (joinCells Q.cells (symWindow e he P N).cells)
+        ≤ condEntropy μ (winSat e he P N) Q.cells
+            + condEntropy μ (winSat e he P N) (symWindow e he P N).cells :=
+          condEntropy_join_le (hle N) Q (symWindow e he P N)
+      _ = condEntropy μ (winSat e he P N) Q.cells := by rw [hWzero, add_zero]
+  calc ksEntropyPartition he Q
+      ≤ ksEntropyPartition he R := by
+        rw [hRdef]; exact ksEntropyPartition_le_join he Q (symWindow e he P N)
+    _ = ksEntropyPartition he (symWindow e he P N)
+          + condKsEntropyPartition (hle N) he hinv R := hAR
+    _ ≤ ksEntropyPartition he (symWindow e he P N)
+          + condEntropy μ (winSat e he P N) R.cells := by
+        have hb := condKsEntropyPartition_le_condEntropy (hle N) he hinv R
+        gcongr
+    _ ≤ ksEntropyPartition he (symWindow e he P N)
+          + condEntropy μ (winSat e he P N) Q.cells := by gcongr
+    _ = ksEntropyPartition he P + condEntropy μ (winSat e he P N) Q.cells := by
+        rw [ksEntropyPartition_symWindow_eq e he P N]
+
+/-- The two-sided saturation of `P` is contained in the supremum of the windowed σ-algebras. -/
+lemma iSup_comap_ziter_le_iSup_winSat (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
+    (P : MeasurePartition μ ι) :
+    (⨆ j : ℤ, MeasurableSpace.comap (ziter e j) (generatedSigmaAlgebra μ P))
+      ≤ ⨆ N : ℕ, winSat e he P N := by
+  rw [← iSup_generatedSigmaAlgebra_symWindow e he P]
+  refine iSup_mono fun N => ?_
+  rw [← generatedSigmaAlgebra_ksJoin_one he (symWindow e he P N)]
+  exact le_iSup (fun n => generatedSigmaAlgebra μ (ksJoin he (symWindow e he P N) n)) 1
+
+/-- **Relative entropy bound through the two-sided saturation.** For finite partitions `P` and `Q`,
+`h(e, Q) ≤ h(e, P) + H(Q | ⋁ₙ e⁻ⁿ σ(P))`: let `N → ∞` in
+`ksEntropyPartition_le_add_condEntropy_winSat` (Lévy-upward continuity of the conditional entropy)
+and compare the supremum of the windowed σ-algebras with the two-sided saturation. -/
+theorem ksEntropyPartition_le_add_condEntropy_twoSided [StandardBorelSpace α]
+    [IsProbabilityMeasure μ] (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ) {n : ℕ}
+    (P : MeasurePartition μ (Fin n)) {m : ℕ} (Q : MeasurePartition μ (Fin m)) :
+    ksEntropyPartition he Q ≤ ksEntropyPartition he P +
+      condEntropy μ (⨆ j : ℤ, MeasurableSpace.comap (ziter e j) (generatedSigmaAlgebra μ P))
+        Q.cells := by
+  have hle : ∀ N, winSat e he P N ≤ mα := fun N => iSup_le fun n => generatedSigmaAlgebra_le _
+  have : Nonempty (Fin m) := Q.index_nonempty
+  have hlim := condEntropy_tendsto_iSup (winSat e he P) (winSat_mono e he P) hle Q
+  have hmono : condEntropy μ (⨆ N, winSat e he P N) Q.cells ≤
+      condEntropy μ (⨆ j : ℤ, MeasurableSpace.comap (ziter e j) (generatedSigmaAlgebra μ P))
+        Q.cells :=
+    condEntropy_mono_of_le (iSup_comap_ziter_le_iSup_winSat e he P) (iSup_le hle) Q
+  have hbound : ksEntropyPartition he Q ≤
+      ksEntropyPartition he P + condEntropy μ (⨆ N, winSat e he P N) Q.cells :=
+    ge_of_tendsto' ((tendsto_const_nhds (x := ksEntropyPartition he P)).add hlim)
+      (ksEntropyPartition_le_add_condEntropy_winSat e he P Q)
+  linarith
+
 /-- **L2 crux — the continuity bound.** For a two-sided generating `P` and any finite partition `Q`,
 `h(e, Q) ≤ h(e, P)`. Conditioning the unconditional Abramov–Rokhlin identity on the *forward-
 invariant* windowed σ-algebra `winSat N` (not `mα`) splits `h(e, Q ∨ symWindow N)` into `h(e,
@@ -493,53 +584,8 @@ lemma ksEntropyPartition_le_of_isGeneratingTwoSided [StandardBorelSpace α] [IsP
   have hle : ∀ N, winSat e he P N ≤ mα := fun N => iSup_le fun n => generatedSigmaAlgebra_le _
   -- Per-radius bound from Abramov–Rokhlin conditioned on `winSat N`.
   have hperN : ∀ N, ksEntropyPartition he Q
-      ≤ ksEntropyPartition he P + condEntropy μ (winSat e he P N) Q.cells := by
-    intro N
-    set R : MeasurePartition μ (Fin m × (Fin (2 * N + 1) → Fin n)) :=
-      joinPartition Q (symWindow e he P N) with hRdef
-    have : Nonempty (Fin m × (Fin (2 * N + 1) → Fin n)) := R.index_nonempty
-    have hinv : MeasurableSpace.comap (⇑e) (winSat e he P N) ≤ winSat e he P N :=
-      comap_winSat_le e he P N
-    have hsat : (⨆ k, generatedSigmaAlgebra μ (ksJoin he (symWindow e he P N) k))
-        = winSat e he P N := rfl
-    have hrefine : ∀ k f, (ksJoin he R k).cells f ≤ᵐ[μ]
-        (ksJoin he (symWindow e he P N) k).cells (fun j => (f j).2) := by
-      intro k f
-      exact LE.le.eventuallySubset
-        (hRdef ▸ ksJoin_joinPartition_subset he Q (symWindow e he P N) k f)
-    have hAR := abramovRokhlin_partition (hle N) he hinv (symWindow e he P N) R
-      (fun _ f j => (f j).2) hrefine hsat
-    -- `symWindow N` is measured by `winSat N`, so its conditional entropy vanishes.
-    have hWcells : ∀ i, MeasurableSet[winSat e he P N] ((symWindow e he P N).cells i) := by
-      intro i
-      have h1 : generatedSigmaAlgebra μ (symWindow e he P N) ≤ winSat e he P N := by
-        rw [← generatedSigmaAlgebra_ksJoin_one he (symWindow e he P N)]
-        exact le_iSup
-          (fun k => generatedSigmaAlgebra μ (ksJoin he (symWindow e he P N) k)) 1
-      exact h1 _ (measurableSet_generateFrom ⟨i, rfl⟩)
-    have hWzero : condEntropy μ (winSat e he P N) (symWindow e he P N).cells = 0 :=
-      condEntropy_eq_zero_of_measurable (hle N) (symWindow e he P N) hWcells
-    have hrel : condEntropy μ (winSat e he P N) R.cells
-        ≤ condEntropy μ (winSat e he P N) Q.cells := by
-      rw [hRdef, joinPartition_cells]
-      calc condEntropy μ (winSat e he P N) (joinCells Q.cells (symWindow e he P N).cells)
-          ≤ condEntropy μ (winSat e he P N) Q.cells
-              + condEntropy μ (winSat e he P N) (symWindow e he P N).cells :=
-            condEntropy_join_le (hle N) Q (symWindow e he P N)
-        _ = condEntropy μ (winSat e he P N) Q.cells := by rw [hWzero, add_zero]
-    calc ksEntropyPartition he Q
-        ≤ ksEntropyPartition he R := by
-          rw [hRdef]; exact ksEntropyPartition_le_join he Q (symWindow e he P N)
-      _ = ksEntropyPartition he (symWindow e he P N)
-            + condKsEntropyPartition (hle N) he hinv R := hAR
-      _ ≤ ksEntropyPartition he (symWindow e he P N)
-            + condEntropy μ (winSat e he P N) R.cells := by
-          have hb := condKsEntropyPartition_le_condEntropy (hle N) he hinv R
-          gcongr
-      _ ≤ ksEntropyPartition he (symWindow e he P N)
-            + condEntropy μ (winSat e he P N) Q.cells := by gcongr
-      _ = ksEntropyPartition he P + condEntropy μ (winSat e he P N) Q.cells := by
-          rw [ksEntropyPartition_symWindow_eq e he P N]
+      ≤ ksEntropyPartition he P + condEntropy μ (winSat e he P N) Q.cells :=
+    ksEntropyPartition_le_add_condEntropy_winSat e he P Q
   -- Pass `N → ∞`: the relative term vanishes by Lévy-upward continuity.
   have : Nonempty (Fin m) := Q.index_nonempty
   have hlim : Tendsto (fun N => condEntropy μ (winSat e he P N) Q.cells) atTop (𝓝 0) := by

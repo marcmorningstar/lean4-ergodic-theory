@@ -17,8 +17,8 @@ equivalence \(\alpha \simeq \alpha\)) of a standard Borel probability space and 
 over \(\Z\). We write
 \(\bigvee_{k=0}^{n-1} T^{-k}P\) for the \(n\)-fold iterated join, \(H(\cdot)\) for Shannon entropy,
 and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair. Every result below is formalized
-sorry-free; Krieger's theorem is stated relative to one explicitly named stage lemma
-(\Cref{KriegerStageLemma}), which is not yet formalized.
+sorry-free; Krieger's theorem is stated relative to one explicitly named coding lemma
+(\Cref{KriegerCodingStep}), which is not yet formalized.
 
 \section{The information function and its chain rules}
 
@@ -355,9 +355,49 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
   Krieger's construction: inside the free positions of the columns of a tall Rokhlin tower, write
   markers (made robust against arbitrary content of the new free positions) and the index of the
   column's name of a fine partition among the typical names conditioned on the marked code; the
-  capacity hypothesis is exactly what makes these indices fit. It is not yet formalized and enters
-  \Cref{krieger_finite_generator} as an explicit hypothesis.
+  capacity hypothesis is exactly what makes these indices fit. It is derived from the coding step
+  (\Cref{kriegerStageLemma_of_codingStep}).
 \end{definition}
+
+\begin{definition}[Krieger's coding step]\label{KriegerCodingStep}
+  \lean{ErgodicTheory.Krieger.KriegerCodingStep}
+  \uses{rokhlin_tower, exists_cover_names_card_le}
+  For every ergodic aperiodic automorphism of a standard Borel probability space, every robustly
+  decodable stage \((c_0, F_0)\), every measurable code \(q\) with
+  \(h(q \vee \hat c_0) < h(\hat c_0) + \mu(F_0)\log k\), and every \(\varepsilon > 0\), there is a
+  new code \(c = c_0\) off \(F_0\) with a robustly decodable free set \(F \subseteq F_0\), using at
+  most \(h(q\vee\hat c_0) - h(\hat c_0) + \varepsilon\) of the capacity, such that every code
+  agreeing with \(c\) off \(F\) recovers \(q\) up to measure \(\varepsilon\) through its two-sided
+  itinerary. This purely coding statement (Rokhlin tower with typical base, robust markers
+  \(0\,1^r\,0\) along the free positions with forced zeros every \(r\) free positions, conditional
+  name index) is not yet formalized and enters \Cref{krieger_finite_generator} as an explicit
+  hypothesis.
+\end{definition}
+
+\begin{lemma}[Fano-type inequality]\label{condEntropyGivenPartition_codePartition_le}
+  \lean{ErgodicTheory.Krieger.condEntropyGivenPartition_codePartition_le}\leanok
+  If codes \(q, g : \alpha \to \Fin n\) differ on a set of measure \(\delta\), then
+  \(H(q \mid g) \le \delta(1 + 2\log n) - \delta\log\delta\).
+\end{lemma}
+\begin{proof}\leanok
+  Cell by cell of \(g\), using the tangent-line bound for the concave \(-x\log x\) and the resulting
+  bound \(\sum_i -r_i\log r_i \le b\log N - b\log b\) for \(N\) nonnegative terms of total \(b\).
+\end{proof}
+
+\begin{lemma}[Stage lemma from the coding step]\label{kriegerStageLemma_of_codingStep}
+  \lean{ErgodicTheory.Krieger.kriegerStageLemma_of_codingStep}\leanok
+  \uses{KriegerCodingStep, KriegerStageLemma, condEntropyGivenPartition_codePartition_le}
+  The coding step implies the stage lemma.
+\end{lemma}
+\begin{proof}\leanok
+  \uses{condEntropyGivenPartition_codePartition_le}
+  With capacity margin \(\delta_0\), choose a finite partition \(R\) with
+  \(h(R) > h(e) - \delta_0/4\) and code \(q = (R, 1_A)\) with a tolerance \(\varepsilon\) small
+  enough that \(\varepsilon(2 + 2\log n) - \varepsilon\log\varepsilon < \delta_0/2\). The capacity
+  is restored by \(h(q) \le h(\hat c) + H(q \mid \bigvee_n e^{-n}\sigma(\hat c))\)
+  (\lean{ErgodicTheory.Entropy.ksEntropyPartition_le_add_condEntropy_twoSided}) and the Fano-type
+  inequality applied to the decoder of the blanked code.
+\end{proof}
 
 \begin{lemma}[Limit of stabilising codes]\label{exists_measurable_limit_code}
   \lean{ErgodicTheory.Krieger.exists_measurable_limit_code}\leanok
@@ -395,9 +435,9 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
 
 \begin{theorem}[Krieger's finite generator theorem]\label{krieger_finite_generator}
   \lean{ErgodicTheory.Krieger.krieger_finite_generator}\leanok
-  \uses{KriegerStageLemma, exists_measurable_limit_code, isGeneratingTwoSidedMod0_of_approx,
-    ksEntropy}
-  Assume the stage lemma (\Cref{KriegerStageLemma}). Let \(e\) be an ergodic, aperiodic,
+  \uses{KriegerCodingStep, kriegerStageLemma_of_codingStep, exists_measurable_limit_code,
+    isGeneratingTwoSidedMod0_of_approx, ksEntropy}
+  Assume the coding step (\Cref{KriegerCodingStep}). Let \(e\) be an ergodic, aperiodic,
   measure-preserving automorphism of a standard Borel probability space, and let \(k \in \N\)
   satisfy
   \[
@@ -410,8 +450,10 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
   \Cref{aperiodic_of_ergodic}).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{KriegerStageLemma, exists_measurable_limit_code, isGeneratingTwoSidedMod0_of_approx}
-  The constant code with free set \(\alpha\) is a stage state, since \(h(e) < \log k\). Enumerate
+  \uses{kriegerStageLemma_of_codingStep, exists_measurable_limit_code,
+    isGeneratingTwoSidedMod0_of_approx}
+  The stage lemma follows from the coding step (\Cref{kriegerStageLemma_of_codingStep}). The
+  constant code with free set \(\alpha\) is a stage state, since \(h(e) < \log k\). Enumerate
   all pairs \((j, m)\) of a set \(B_j\) of a countable generating family and a tolerance
   \(1/(m+1)\), and apply the stage lemma once per pair. Positions that are no longer free are
   never rewritten, so by \Cref{exists_measurable_limit_code} there is a limit code agreeing with
