@@ -263,16 +263,17 @@ lemma transferDensity_eq_extend
     (hξ : IsInjectivityPartition μ T ξ) (i : ι) {y : EuclideanSpace ℝ (Fin d)}
     (hy : y ∈ T '' ξ.cells i) :
     transferDensity ξ i T y
-      = Function.extend ((ξ.cells i).restrict T)
+      = Function.extend ((ξ.cells i).domRestrict T)
           (fun a => (μ.rnDeriv volume) (a : EuclideanSpace ℝ (Fin d))
             / ENNReal.ofReal |(fderiv ℝ T (a : EuclideanSpace ℝ (Fin d))).det|) 0 y := by
   -- The preimage branch lands back in the cell, with `T (branch y) = y`.
   have hmem : Function.invFunOn T (ξ.cells i) y ∈ ξ.cells i := Function.invFunOn_mem hy
   have hTbranch : T (Function.invFunOn T (ξ.cells i) y) = y := Function.invFunOn_eq hy
-  have hinj : Function.Injective ((ξ.cells i).restrict T) := (Set.injOn_iff_injective.1 (hξ.inj i))
+  have hinj : Function.Injective ((ξ.cells i).domRestrict T) :=
+    (Set.injOn_iff_injective.1 (hξ.inj i))
   -- `y = e ⟨branch y, hmem⟩`, so `extend e g 0 y = g ⟨branch y, hmem⟩` (defeq to transferDensity).
-  have hye : ((ξ.cells i).restrict T) ⟨Function.invFunOn T (ξ.cells i) y, hmem⟩ = y := by
-    rw [Set.restrict_apply]; exact hTbranch
+  have hye : ((ξ.cells i).domRestrict T) ⟨Function.invFunOn T (ξ.cells i) y, hmem⟩ = y := by
+    rw [Set.domRestrict_apply]; exact hTbranch
   conv_rhs => rw [← hye, hinj.extend_apply]
   rfl
 
@@ -283,10 +284,10 @@ lemma measurable_branchWeight (hdiff : Differentiable ℝ T)
     (hξ : IsInjectivityPartition μ T ξ) (i : ι) :
     Measurable (branchWeight ξ i T) := by
   -- The measurable embedding `e = ξᵢ.restrict T` and the measurable extension of the integrand.
-  have hemb : MeasurableEmbedding ((ξ.cells i).restrict T) :=
+  have hemb : MeasurableEmbedding ((ξ.cells i).domRestrict T) :=
     ContinuousOn.measurableEmbedding (hξ.meas i) hdiff.continuous.continuousOn (hξ.inj i)
   have hext : Measurable
-      (Function.extend ((ξ.cells i).restrict T)
+      (Function.extend ((ξ.cells i).domRestrict T)
         (fun a => (μ.rnDeriv volume) (a : EuclideanSpace ℝ (Fin d))
           / ENNReal.ofReal |(fderiv ℝ T (a : EuclideanSpace ℝ (Fin d))).det|) 0) :=
     hemb.measurable_extend (measurable_innerDensity.comp measurable_subtype_coe)
@@ -295,7 +296,7 @@ lemma measurable_branchWeight (hdiff : Differentiable ℝ T)
   -- `transferDensity` equals `hext`, and the indicator zeroes everything off `T''ξᵢ`.
   have heq : branchWeight ξ i T
       = (T '' ξ.cells i).indicator
-          (fun y => Function.extend ((ξ.cells i).restrict T)
+          (fun y => Function.extend ((ξ.cells i).domRestrict T)
             (fun a => (μ.rnDeriv volume) (a : EuclideanSpace ℝ (Fin d))
               / ENNReal.ofReal |(fderiv ℝ T (a : EuclideanSpace ℝ (Fin d))).det|) 0 y
             / (μ.rnDeriv volume) y) := by
@@ -353,10 +354,10 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
     rw [hle] at h53; exact h53.symm
   -- `transferDensity` is `AEMeasurable` on `T''ξᵢ` (equals the measurable extension there).
   have htransAEmeas : AEMeasurable (transferDensity ξ i T) (volume.restrict (T '' ξ.cells i)) := by
-    have hemb : MeasurableEmbedding ((ξ.cells i).restrict T) :=
+    have hemb : MeasurableEmbedding ((ξ.cells i).domRestrict T) :=
       ContinuousOn.measurableEmbedding (hξ.meas i) hdiff.continuous.continuousOn (hξ.inj i)
     have hext : Measurable
-        (Function.extend ((ξ.cells i).restrict T)
+        (Function.extend ((ξ.cells i).domRestrict T)
           (fun a => (μ.rnDeriv volume) (a : EuclideanSpace ℝ (Fin d))
             / ENNReal.ofReal |(fderiv ℝ T (a : EuclideanSpace ℝ (Fin d))).det|) 0) :=
       hemb.measurable_extend (measurable_innerDensity.comp measurable_subtype_coe)
@@ -454,11 +455,11 @@ lemma condProb_integrableOn (hT : MeasurePreserving T μ μ) (hac : μ ≪ volum
   -- `condProb` is measurable, nonnegative, and has finite `μ`-lintegral `μ ξᵢ`.
   refine ⟨(((measurable_branchWeight hdiff hξ i).comp hTmeas).ennreal_toReal).aestronglyMeasurable,
     ?_⟩
-  rw [hasFiniteIntegral_iff_enorm]
+  rw [hasFiniteIntegral_iff_eNorm]
   have hbound : ∀ x, ‖condProb ξ i T x‖ₑ ≤ branchWeight ξ i T (T x) := by
     intro x
     rw [show condProb ξ i T x = (branchWeight ξ i T (T x)).toReal from rfl,
-      Real.enorm_of_nonneg ENNReal.toReal_nonneg]
+      Real.eNorm_of_nonneg ENNReal.toReal_nonneg]
     exact ENNReal.ofReal_toReal_le
   have hmapU : ∫⁻ x, branchWeight ξ i T (T x) ∂μ = ∫⁻ y, branchWeight ξ i T y ∂μ := by
     have h := lintegral_map (measurable_branchWeight hdiff hξ i) hTmeas (μ := μ)

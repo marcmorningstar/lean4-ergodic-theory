@@ -154,14 +154,14 @@ theorem integral_suspensionMeasure_fibreProduct_eq (hτ1 : τ = fun _ => (1 : �
     integral_map (measurable_suspensionMk T hτ).aemeasurable hF.aestronglyMeasurable]
   have hD : suspensionDomain τ = Set.univ ×ˢ Set.Ico (0 : ℝ) 1 := by
     ext p
-    simp only [suspensionDomain, mem_setOf_eq, hτ1, Set.mem_prod, Set.mem_univ, Set.mem_Ico,
+    simp only [suspensionDomain, mem_ofPred_eq, hτ1, Set.mem_prod, Set.mem_univ, Set.mem_Ico,
       true_and]
   rw [hD]
   have hmeq : (μ.prod volume).restrict (Set.univ ×ˢ Set.Ico (0 : ℝ) 1)
       = μ.prod (volume.restrict (Set.Ico (0 : ℝ) 1)) := by
     rw [← Measure.prod_restrict, Measure.restrict_univ]
   rw [hmeq]
-  haveI : IsFiniteMeasure (volume.restrict (Set.Ico (0 : ℝ) 1)) := by
+  have : IsFiniteMeasure (volume.restrict (Set.Ico (0 : ℝ) 1)) := by
     refine ⟨?_⟩
     rw [Measure.restrict_apply_univ, Real.volume_Ico]
     exact ENNReal.ofReal_lt_top
