@@ -225,8 +225,8 @@ theorem trace_cfc_indicator_eq_count (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.Is
       = ∑ i : Fin d, (if c < hM.eigenvalues i then (1:ℝ) else 0) from by
     apply Finset.sum_congr rfl; intro i _
     by_cases hi : c < hM.eigenvalues i
-    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hi), Pi.one_apply, if_pos hi]
-    · rw [Set.indicator_of_notMem (by simpa using hi), if_neg hi]]
+    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hi), Pi.one_apply, ite_eq_left hi]
+    · rw [Set.indicator_of_notMem (by simpa using hi), ite_eq_right hi]]
   rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul,
     mul_one, Fintype.card_subtype]
 
@@ -345,8 +345,8 @@ theorem sortedTopFrame_transpose_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ)
   rw [hinner, (sortedGramEigenbasis A T n x).inner_eq_ite]
   by_cases hst : s = t
   · subst hst; simp
-  · rw [if_neg (show (⟨(s:ℕ), _⟩ : Fin (Fintype.card (Fin d))) ≠ ⟨(t:ℕ), _⟩ from by
-      simp only [ne_eq, Fin.mk.injEq]; exact fun h => hst (Fin.ext h)), if_neg hst]
+  · rw [ite_eq_right (show (⟨(s:ℕ), _⟩ : Fin (Fintype.card (Fin d))) ≠ ⟨(t:ℕ), _⟩ from by
+      simp only [ne_eq, Fin.mk.injEq]; exact fun h => hst (Fin.ext h)), ite_eq_right hst]
 
 /-- **The band projector fixes the sorted top-`k` Gram eigenframe.** If each of the top-`k` sorted
 `qpow` eigenvalues exceeds the cut `c`, then `bandProjector * W = W`, i.e. the band projector acts
@@ -566,7 +566,7 @@ theorem norm_compound_pos (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ}
   have hBinv : (0:ℝ) < ‖B⁻¹‖ := by
     rw [norm_pos_iff]
     intro h
-    rw [h, Matrix.det_zero (Fin.pos_iff_nonempty.mp hd)] at hBinvdet
+    have := Fin.pos_iff_nonempty.mp hd; rw [h, Matrix.det_zero] at hBinvdet
     exact hBinvdet rfl
   have hBinvne : (0:ℝ) < ‖B⁻¹‖⁻¹ := by positivity
   calc (0:ℝ) < (‖B⁻¹‖⁻¹) ^ k := by positivity
@@ -604,7 +604,7 @@ theorem tendsto_logNorm_compound_orbit_div_atTop_zero {A : X → Matrix (Fin d) 
       rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero hBdet
     have hBinvpos : (0:ℝ) < ‖B⁻¹‖ := by
       rw [norm_pos_iff]; intro h
-      rw [h, Matrix.det_zero (Fin.pos_iff_nonempty.mp hd)] at hBinvdet; exact hBinvdet rfl
+      have := Fin.pos_iff_nonempty.mp hd; rw [h, Matrix.det_zero] at hBinvdet; exact hBinvdet rfl
     have hlogle : -((k:ℝ) * Real.log ‖B⁻¹‖) ≤ Real.log ‖ExteriorNorm.compoundMatrix k B‖ := by
       have h1 : (‖B⁻¹‖⁻¹) ^ k ≤ ‖ExteriorNorm.compoundMatrix k B‖ :=
         norm_inv_pow_le_norm_compound k hBdet hk
