@@ -240,7 +240,8 @@ theorem integral_catReCharObs (m : Fin 2 → ℤ) (hm : m ≠ 0) :
     simp_rw [hpt]
     rw [integral_add ((integrable_mFourier m).const_mul _)
       ((integrable_mFourier (-m)).const_mul _), integral_const_mul, integral_const_mul,
-      integral_mFourier, integral_mFourier, ite_eq_right hm, ite_eq_right (fun h => hm (neg_eq_zero.mp h))]
+      integral_mFourier, integral_mFourier, ite_eq_right hm,
+      ite_eq_right (fun h => hm (neg_eq_zero.mp h))]
     ring
   have hbridge := hint
   rw [integral_complex_ofReal] at hbridge
