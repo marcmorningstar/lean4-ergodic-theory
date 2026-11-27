@@ -270,8 +270,9 @@ it with the expanding-case right-hand-side identity into the Pesin formula.
   admits no ergodic absolutely continuous invariant probability measure (uniform expansion forces
   mass to escape to infinity; for \(T = c\cdot\operatorname{id}\) the nested preimages of a ball
   force an atom at the fixed point). The theorem is therefore vacuously true as stated on
-  \(\R^d\), and is disclosed as such; the instantiated Pesin/Rokhlin equality lives on the compact
-  circle (\Cref{rokhlin_equality_doublingMap}).
+  \(\R^d\), and is disclosed as such. The general Pesin formula
+  \Cref{pesin_entropy_formula_of_ae_eq}, which needs no expansion, has the instance
+  \Cref{pesin_formula_cheb}.
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropy, ksEntropyPartition_eq_integral_log_abs_det, condEntropy_comap_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
@@ -335,9 +336,10 @@ is the constant \(1\times 1\) matrix \((2)\), realized as a constant cocycle.
   (\Cref{ksEntropyPartition_doublingMap_eq_log_two}).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{margulisRuelle_sharp, doublingMap_sumPosExp_eq_log_two}
-  Specialize the abstract atom-count-growth entropy bound (the arithmetic backbone of the
-  per-partition Ruelle inequality, cf.\ \Cref{margulisRuelle_sharp}) to the doubling map at the
+  \uses{doublingMap_sumPosExp_eq_log_two}
+  Specialize the abstract atom-count-growth entropy bound (the arithmetic backbone of a
+  per-partition counting argument; the system inequality is \Cref{margulisRuelle_sharp}) to the
+  doubling map at the
   exponential rate \(R = \log 2\), then identify the rate with the positive-exponent sum via
   \Cref{doublingMap_sumPosExp_eq_log_two}.
 \end{proof}
@@ -548,9 +550,10 @@ constant cocycle), then formalize the genuine toral dynamics, and finally combin
   Pesin/Ledrappier--Young machinery for the lower bound).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{margulisRuelle_sharp, measurePreserving_catTorus}
+  \uses{measurePreserving_catTorus}
   A thin specialization of the abstract atom-count-growth entropy bound (the arithmetic backbone
-  of the per-partition Ruelle inequality, cf.\ \Cref{margulisRuelle_sharp}) over the
+  of a per-partition counting argument; the system inequality is \Cref{margulisRuelle_sharp}) over
+  the
   measure-preserving base \(\operatorname{catTorus}\) (\Cref{measurePreserving_catTorus}) at the
   rate \(R = \log\bigl((3+\sqrt5)/2\bigr)\).
 \end{proof}
