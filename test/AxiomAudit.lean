@@ -2576,6 +2576,16 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.pesin_entropy_formula
 
+/-- info: 'ErgodicTheory.pesin_entropy_formula_of_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_of_ae_eq
+
+/-- info: 'ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq
+
 /-- info: 'ErgodicTheory.Examples.Rokhlin.pesin_identity_doublingMap_perPartition' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

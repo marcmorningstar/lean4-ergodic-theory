@@ -71,6 +71,44 @@ open ErgodicTheory.Entropy
 
 variable {d : ℕ} [NeZero d]
 
+section General
+
+variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
+    {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {m : ℕ} (hT : Ergodic T μ)
+    {A : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
+    (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
+    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
+
+include hA hint hint' in
+/-- **Pesin's entropy formula for a cocycle agreeing a.e. with the derivative.**
+`h_μ(T) = ∑_i λ_i⁺`.
+
+Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)` and `μ` an ergodic `T`-invariant
+probability measure such that
+
+* `μ Kᶜ = 0` for a compact set `K`,
+* `μ ≪ volume` (`hSRB`) with integrable `log` density (`hlogρ`),
+* `T` is injective on each cell of a finite measurable partition `ξ` (`hξ`),
+
+and let `A` be a measurable invertible matrix cocycle with log-integrable `‖A‖` and `‖A⁻¹‖` that
+agrees with the derivative matrix `μ`-almost everywhere (`hAT`; so `T` may have critical points on
+a `μ`-null set). If the Lyapunov spectrum of `A` is nonnegative (`hspec`), then the
+Kolmogorov–Sinai entropy equals the sum of the positive Lyapunov exponents. -/
+theorem pesin_entropy_formula_of_ae_eq (hT1 : ContDiff ℝ 1 T)
+    {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
+    (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
+    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    (hξ : IsInjectivityPartition μ T ξ)
+    (hspec : ∀ i, 0 ≤ exponents hT hA hAm hint hint' i)
+    (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
+    Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) :=
+  le_antisymm
+    (margulisRuelle_of_ae_eq_derivativeCocycle hT hT1 hK hμK hA hAm hint hint' hAT)
+    (sumPosExp_le_ksEntropy_of_ae_eq hT hA hAm hint hint' hAT (hT1.differentiable one_ne_zero)
+      hSRB hξ hspec hlogρ)
+
+end General
+
 section Pesin
 
 variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
@@ -87,23 +125,21 @@ Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)` with everywhere inve
 * `μ Kᶜ = 0` for a compact set `K`,
 * `μ ≪ volume` (`hSRB`) with integrable `log` density (`hlogρ`),
 * `T` is injective on each cell of a finite measurable partition `ξ` (`hξ`),
-* `log |det DT|` is `μ`-integrable (`hlogdet`) and the Lyapunov spectrum is nonnegative (`hspec`).
+* the Lyapunov spectrum of the derivative cocycle is nonnegative (`hspec`).
 
-Then the Kolmogorov–Sinai entropy equals the sum of the positive Lyapunov exponents. -/
+Then the Kolmogorov–Sinai entropy equals the sum of the positive Lyapunov exponents. This is the
+special case `A = derivativeCocycle T` of `pesin_entropy_formula_of_ae_eq`. -/
 theorem pesin_entropy_formula_spectral (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hSRB : SRBProperty T μ)
     {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
     (hξ : IsInjectivityPartition μ T ξ)
     (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
-    (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
-    (hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ) :
+    (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
     Entropy.ksEntropy hT.toMeasurePreserving
       = ((sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint' : ℝ) : EReal) :=
-  le_antisymm
-    (margulisRuelle_sharp hT hdet hint hint' hT1 hK hμK)
-    (sumPosExp_le_ksEntropy_of_SRB hT hdet hint hint' (hT1.differentiable one_ne_zero) hSRB hξ
-      hspec hlogρ hlogdet)
+  pesin_entropy_formula_of_ae_eq hT hdet (measurable_derivativeCocycle T) hint hint' hT1 hK hμK
+    (Eventually.of_forall fun _ => rfl) hSRB hξ hspec hlogρ
 
 /-- **Pesin's entropy formula, integral form** `h_μ(T) = ∫ ∑_i λ_i⁺ dμ`.
 
@@ -117,14 +153,13 @@ theorem pesin_entropy_formula (hT1 : ContDiff ℝ 1 T)
     {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
     (hξ : IsInjectivityPartition μ T ξ)
     (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
-    (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
-    (hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ) :
+    (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
     Entropy.ksEntropy hT.toMeasurePreserving = ((∫ x, χ x ∂μ : ℝ) : EReal) := by
   have hbridge : (∫ x, χ x ∂μ)
       = sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint' := by
     rw [integral_congr_ae hχ, integral_const, probReal_univ, one_smul]
   rw [hbridge]
-  exact pesin_entropy_formula_spectral hT hdet hint hint' hT1 hK hμK hSRB hξ hspec hlogρ hlogdet
+  exact pesin_entropy_formula_spectral hT hdet hint hint' hT1 hK hμK hSRB hξ hspec hlogρ
 
 end Pesin
 

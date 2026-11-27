@@ -113,8 +113,8 @@ variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
 `∫ log|det DT| dμ ≤ h_μ(T)`.
 
 For an absolutely continuous (`μ ≪ volume`), differentiable, injectivity-partitioned self-map of
-`EuclideanSpace ℝ (Fin d)` with nonsingular derivative and integrable log data, the integrated
-volume distortion is bounded by the Kolmogorov–Sinai entropy.
+`EuclideanSpace ℝ (Fin d)` whose derivative is nonsingular `μ`-almost everywhere, with integrable
+log data, the integrated volume distortion is bounded by the Kolmogorov–Sinai entropy.
 
 **Unconditional**: this is Rokhlin's *inequality*, and it needs **no** one-sided generating
 partition (`IsGenerating`), **no** ergodicity, and **no** expansion — those are needed only for
@@ -131,7 +131,7 @@ have no model on non-compact `ℝ^d`), this inequality's hypotheses *are* satisf
 with any absolutely continuous probability `μ` gives `∫ log|det D(id)| dμ = 0 ≤ h_μ(id)`. -/
 theorem integral_log_abs_det_le_ksEntropy (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume)
     (hdiff : Differentiable ℝ T) {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
-    (hξ : IsInjectivityPartition μ T ξ) (hdet : ∀ x, (fderiv ℝ T x).det ≠ 0)
+    (hξ : IsInjectivityPartition μ T ξ) (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ) :
     ((∫ x, Real.log |(fderiv ℝ T x).det| ∂μ : ℝ) : EReal) ≤ Entropy.ksEntropy hT := by
@@ -206,6 +206,42 @@ theorem sumPosExp_le_ksEntropy_of_SRB (hT : Ergodic T μ)
     exact integral_congr_ae
       (Filter.Eventually.of_forall (fun x => by
         simp only [det_fderiv_eq_det_derivativeCocycle (T := T) x]))
+  rw [hspE]
+  exact integral_log_abs_det_le_ksEntropy hT.toMeasurePreserving hSRB.absolutelyContinuous
+    hdiff hξ (Eventually.of_forall hdet') hlogρ hlogdet
+
+/-- **The reverse inequality for a cocycle agreeing a.e. with the derivative.**
+`(sumPosExp A : EReal) ≤ h_μ(T)`.
+
+This is `sumPosExp_le_ksEntropy_of_SRB` with the derivative cocycle replaced by any measurable
+invertible cocycle `A` with log-integrable norms of `A` and `A⁻¹` that agrees with the derivative
+matrix `μ`-almost everywhere. Thus `T` may have critical points on a `μ`-null set. The integrability
+of `log |det DT|` is not assumed: it follows from that of `log |det A|`. -/
+theorem sumPosExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
+    {A : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
+    (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
+    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
+    (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x)
+    (hdiff : Differentiable ℝ T) (hSRB : SRBProperty T μ)
+    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    (hξ : IsInjectivityPartition μ T ξ)
+    (hspec : ∀ i, 0 ≤ exponents hT hA hAm hint hint' i)
+    (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
+    ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal)
+      ≤ Entropy.ksEntropy hT.toMeasurePreserving := by
+  have hdetae : ∀ᵐ x ∂μ, |(A x).det| = |(fderiv ℝ T x).det| := by
+    filter_upwards [hAT] with x hx
+    rw [hx, det_fderiv_eq_det_derivativeCocycle]
+  have hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ :=
+    (integrable_log_abs_det hT.toMeasurePreserving hA hAm hint hint').congr
+      (hdetae.mono fun x hx => by simp only [hx])
+  have hdet' : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0 := by
+    filter_upwards [hAT] with x hx
+    rw [det_fderiv_eq_det_derivativeCocycle, ← hx]; exact hA x
+  have hspE : sumPosExp hT hA hAm hint hint' = ∫ x, Real.log |(fderiv ℝ T x).det| ∂μ := by
+    rw [sumPosExp_eq_sumAllExp_of_nonneg hT hA hAm hint hint' hspec,
+      sumAllExp_eq_integral_log_abs_det hT hA hAm hint hint']
+    exact integral_congr_ae (hdetae.mono fun x hx => by simp only [hx])
   rw [hspE]
   exact integral_log_abs_det_le_ksEntropy hT.toMeasurePreserving hSRB.absolutelyContinuous
     hdiff hξ hdet' hlogρ hlogdet
