@@ -80,7 +80,7 @@ theorem oseledets_filtration
     subst hd
     exact oseledets_filtration_dim_zero hT A hA hAmeas hint hint'
   · -- positive dimension: compose the top-gap assembly with the proved envelope.
-    haveI : NeZero d := ⟨hd.ne'⟩
+    have : NeZero d := ⟨hd.ne'⟩
     exact oseledets_filtration_of_topgap hT A hA hAmeas hint hint'
       (fun lam0 hlam0 => topGapMassEnvelope_ae hT hA hAmeas hint hint' lam0 hlam0)
 

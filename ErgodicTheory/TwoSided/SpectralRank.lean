@@ -162,7 +162,7 @@ theorem finrank_range_of_orthonormal_diag {d : ℕ}
     constructor
     · intro hv j hj
       simp only [Finset.mem_coe, Finsupp.mem_support_iff,
-        OrthonormalBasis.coe_toBasis_repr_apply, b.repr_apply_apply, Set.mem_setOf_eq] at hj ⊢
+        OrthonormalBasis.coe_toBasis_repr_apply, b.repr_apply_apply, Set.mem_ofPred_eq] at hj ⊢
       by_contra hp
       exact hj (hv j hp)
     · intro hv j hj
@@ -171,7 +171,7 @@ theorem finrank_range_of_orthonormal_diag {d : ℕ}
         simp only [Finsupp.mem_support_iff]
         rwa [OrthonormalBasis.coe_toBasis_repr_apply, b.repr_apply_apply]
       have := hv this
-      simp only [Set.mem_setOf_eq] at this
+      simp only [Set.mem_ofPred_eq] at this
       exact hj this
   rw [hrange_eq, finrank_span_set_eq_card (b.toBasis.linearIndepOn _ |>.id_image)]
   rw [Set.toFinset_card, Set.card_image_of_injective _ b.toBasis.injective, ← Set.toFinset_card]
