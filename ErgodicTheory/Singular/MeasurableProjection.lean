@@ -89,7 +89,7 @@ theorem image_fst_graph_inter_ball (c : EuclideanSpace ℝ (Fin d)) (r : ℝ) :
       = Prod.fst '' ({p : X × EuclideanSpace ℝ (Fin d) | p.2 ∈ V p.1}
           ∩ (Set.univ ×ˢ Metric.ball c r)) := by
   ext x
-  simp only [mem_setOf_eq, mem_image, mem_inter_iff, Set.mem_prod, mem_univ, true_and,
+  simp only [mem_ofPred_eq, mem_image, mem_inter_iff, Set.mem_prod, mem_univ, true_and,
     mem_ball, Prod.exists, exists_and_right]
   constructor
   · intro hx

@@ -244,7 +244,7 @@ noncomputable def suspensionBaseProj :
 
 /-- The base projection is measurable. -/
 theorem measurable_suspensionBaseProj : Measurable (suspensionBaseProj (α₀ := α₀)) := by
-  letI := suspensionAddAction 𝕋 𝕞
+  let := suspensionAddAction 𝕋 𝕞
   refine measurable_from_quotient.2 ?_
   exact measurable_suspensionBaseProjRaw 𝕋 𝕞
 
@@ -289,7 +289,7 @@ theorem measurePreserving_suspensionBaseProj :
   have hprod : ((fun p : BiShift α₀ × ℝ => p.1) ⁻¹' E) ∩ suspensionDomain (oneRoof (α₀ := α₀))
       = E ×ˢ Set.Ico (0 : ℝ) 1 := by
     ext p
-    simp only [Set.mem_inter_iff, Set.mem_preimage, suspensionDomain, Set.mem_setOf_eq,
+    simp only [Set.mem_inter_iff, Set.mem_preimage, suspensionDomain, Set.mem_ofPred_eq,
       Set.mem_prod, Set.mem_Ico, oneRoof]
   rw [hprod, Measure.prod_apply (hE.prod measurableSet_Ico)]
   have hfiber : ∀ x : BiShift α₀,

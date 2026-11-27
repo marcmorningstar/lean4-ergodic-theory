@@ -318,7 +318,7 @@ private theorem toEuclideanCLM_projComp_pow_eigenvectorBasis
   induction n with
   | zero => simp
   | succ k ih =>
-      rw [pow_succ, ContinuousLinearMap.mul_apply, toEuclideanCLM_projComp_eigenvectorBasis,
+      rw [pow_succ, mul_apply_eq_comp, toEuclideanCLM_projComp_eigenvectorBasis,
         ContinuousLinearMap.map_smul, ih, smul_smul, pow_succ, mul_comm]
 
 /-- **Operator powers converge to the projection onto `K ⊓ L`.** For every vector `v`,
@@ -347,11 +347,11 @@ private theorem tendsto_pow_projComp_apply
         ⟪b e, v⟫ • ((if μ e = 1 then (1 : ℝ) else 0) • b e) = 0 := by
       refine Finset.sum_eq_zero fun e he => ?_
       rw [Finset.mem_filter] at he
-      rw [if_neg he.2, zero_smul, smul_zero]
+      rw [ite_eq_right he.2, zero_smul, smul_zero]
     rw [hsecond, add_zero]
     refine Finset.sum_congr rfl fun e he => ?_
     rw [Finset.mem_filter] at he
-    rw [if_pos he.2, one_smul]
+    rw [ite_eq_left he.2, one_smul]
   rw [hlim]
   -- Termwise convergence and finite sum.
   refine tendsto_finsetSum _ fun e _ => ?_
@@ -360,9 +360,9 @@ private theorem tendsto_pow_projComp_apply
       (𝓝 (if μ e = 1 then (1 : ℝ) else 0)) := by
     obtain ⟨h0, h1⟩ := eigenvalues_projComp_mem_Icc K L e
     by_cases hμe : μ e = 1
-    · rw [if_pos hμe]
+    · rw [ite_eq_left hμe]
       simpa only [hμe, one_pow] using tendsto_const_nhds (x := (1 : ℝ))
-    · rw [if_neg hμe]
+    · rw [ite_eq_right hμe]
       exact tendsto_pow_atTop_nhds_zero_of_abs_lt_one
         (by rw [abs_of_nonneg h0]; exact lt_of_le_of_ne h1 hμe)
   exact ((hsc.smul_const (b e)).const_smul ⟪b e, v⟫)
