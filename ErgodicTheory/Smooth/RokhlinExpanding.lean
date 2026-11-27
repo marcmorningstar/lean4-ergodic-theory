@@ -20,14 +20,16 @@ This module proves **Rokhlin's entropy formula**
 `h_μ(T, ξ) = ∫ log |det Dₓ T| dμ` for an absolutely continuous, uniformly expanding self-map
 `T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)`, and — chaining it with the
 Kolmogorov–Sinai generator theorem and the exponent-sum identity — the corresponding **Pesin
-entropy formula** `h_μ(T) = ∑ λ⁺`. It builds up through the nodes N5.1–N5.5: an
-absolutely-continuous density layer (N5.1), the injectivity-partition predicate (N5.2), the per-cell
-Jacobian–measure identity (N5.3), the conditional-entropy = Jacobian-integral identity (N5.4), and
-their assembly into the per-partition formula (N5.5) and the unconditional Pesin formula.
+entropy formula** `h_μ(T) = ∑ λ⁺`. It builds up through five steps: an absolutely-continuous
+density layer, the injectivity-partition predicate, the per-cell Jacobian–measure identity, the
+conditional-entropy = Jacobian-integral identity, and their assembly into the per-partition formula
+and the Pesin formula for expanding maps.
 
-The two lowest layers (N5.1/N5.2) are small, near-trivial pieces whose signatures are chosen to
-match exactly the hypotheses the harder nodes consume; they are documented in the two subsections
-below.
+The derivative is only required to be nonsingular `μ`-almost everywhere in the Jacobian identities:
+on the `μ`-null critical set the density vanishes Lebesgue-almost everywhere.
+
+The two lowest layers are small pieces whose signatures are chosen to match exactly the hypotheses
+the later steps consume; they are documented in the two subsections below.
 
 ## The absolutely-continuous density layer
 
@@ -38,7 +40,7 @@ strictly positive `μ`-almost everywhere. These are thin wrappers over
 
 We deliberately do **not** record any `log ρ ∈ L¹` integrability statement here: the `C¹`
 absolutely continuous case can fail it, so log-density integrability is carried as a separate
-hypothesis by the later nodes.
+hypothesis by the later steps.
 
 ## The injectivity-partition predicate
 
@@ -50,7 +52,7 @@ proof of Rokhlin's formula needs from a finite measurable partition `ξ`:
 
 The two fields are **literally** the hypotheses `hf` and `hs` of Mathlib's change-of-
 variables lemma `MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul`, which the next
-node feeds them into. We deliberately do **not** include a Markov condition (`T '' ξᵢ` a union of
+step feeds them into. We deliberately do **not** include a Markov condition (`T '' ξᵢ` a union of
 cells) — the conditional-expectation argument needs only injectivity — and we do **not** bake in
 `IsGenerating`, which is a separate hypothesis of the final formula.
 
@@ -62,18 +64,19 @@ cells) — the conditional-expectation argument needs only injectivity — and w
 ## Main results
 
 * `ErgodicTheory.withDensity_rnDeriv_volume_eq` — `volume.withDensity (μ.rnDeriv volume) = μ` for an
-  absolutely continuous finite measure (N5.1).
-* `ErgodicTheory.rnDeriv_volume_pos` — the Radon–Nikodym density is `μ`-a.e. strictly positive
-  (N5.1).
-* `ErgodicTheory.measure_cell_inter_preimage_eq_setLIntegral_transfer` (N5.3) — the per-cell
+  absolutely continuous finite measure.
+* `ErgodicTheory.rnDeriv_volume_pos` — the Radon–Nikodym density is `μ`-a.e. strictly positive.
+* `ErgodicTheory.measure_cell_inter_preimage_eq_setLIntegral_transfer` — the per-cell
   change-of-variables identity recovering `μ (ξᵢ ∩ T⁻¹' B)` from the branch transfer density.
-* `ErgodicTheory.condEntropy_comap_eq_integral_log_abs_det` (N5.4) — the partition-independent
+* `ErgodicTheory.condEntropy_comap_eq_integral_log_abs_det` — the partition-independent
   identity `H(ξ | comap T mα) = ∫ log|det DT| dμ` (Coudène Prop 12.1).
-* `ErgodicTheory.ksEntropyPartition_eq_integral_log_abs_det` (N5.5) — the per-partition Rokhlin
+* `ErgodicTheory.ksEntropyPartition_eq_integral_log_abs_det` — the per-partition Rokhlin
   formula `h(T, ξ) = ∫ log|det DT| dμ` for a generating injectivity partition.
-* `ErgodicTheory.pesin_formula_expanding` — the unconditional expanding-map Pesin formula
-  `h_μ(T) = ∑ λ⁺ = ∫ log|det DT| dμ`. A correct implication that is **vacuous on `EuclideanSpace`**
-  (see its docstring); the instantiated equality lives on the compact circle.
+* `ErgodicTheory.pesin_formula_expanding` — the expanding-map Pesin formula
+  `h_μ(T) = ∑ λ⁺ = ∫ log|det DT| dμ`. Its hypotheses (global uniform expansion of `ℝᵈ` together with
+  an absolutely continuous invariant probability) cannot be met; see its docstring. The general
+  Pesin formula `ErgodicTheory.pesin_entropy_formula_of_ae_eq` has a genuine instance, the Chebyshev
+  map (`ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`).
 -/
 
 open MeasureTheory Function
@@ -81,7 +84,7 @@ open scoped ENNReal
 
 namespace ErgodicTheory
 
-/-! ### N5.1 — the absolutely-continuous density layer -/
+/-! ### The absolutely-continuous density layer -/
 
 section Density
 
@@ -105,7 +108,7 @@ lemma rnDeriv_volume_pos (hac : μ ≪ volume) :
 
 end Density
 
-/-! ### N5.2 — the injectivity-partition predicate -/
+/-! ### The injectivity-partition predicate -/
 
 /-- An **injectivity partition** for a self-map `T` and a finite measurable partition `ξ`:
 the two hypotheses Coudène's conditional-expectation proof of Rokhlin's formula needs.
@@ -125,7 +128,7 @@ structure IsInjectivityPartition {d : ℕ}
   /-- Each cell of the partition is measurable. -/
   meas : ∀ i, MeasurableSet (ξ.cells i)
 
-/-! ### N5.3 — the per-cell Jacobian–measure identity -/
+/-! ### The per-cell Jacobian–measure identity -/
 
 section Jacobian
 
@@ -133,7 +136,7 @@ variable {d : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsFiniteMeasure 
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     {ι : Type*} [Fintype ι]
 
-/-- **The change-of-variables crux of Rokhlin's formula (per-cell version).**
+/-- **The change-of-variables identity behind Rokhlin's formula (per-cell version).**
 
 For an absolutely continuous finite measure `μ ≪ volume` with density `ρ := μ.rnDeriv volume`, a
 differentiable self-map `T` with non-vanishing Jacobian on the cell `ξ.cells i`, and an
@@ -223,7 +226,7 @@ theorem measure_cell_inter_preimage_eq_setLIntegral_transfer
 
 end Jacobian
 
-/-! ### N5.4 — the conditional-entropy = Jacobian-integral identity (Coudène Prop 12.1) -/
+/-! ### The conditional-entropy = Jacobian-integral identity (Coudène Prop 12.1) -/
 
 section CondEntropyJacobian
 
@@ -235,7 +238,8 @@ variable {d : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMea
 
 /-- The **per-branch transfer density** on the cell `ξ.cells i`:
 `transferDensity ξ i T y = ρ(branchᵢ y) / ofReal|det DT(branchᵢ y)|`, where `branchᵢ = invFunOn T
-(ξ.cells i)` is the inverse branch of `T` on the cell. This is the integrand of N5.3. -/
+(ξ.cells i)` is the inverse branch of `T` on the cell. This is the integrand of
+`measure_cell_inter_preimage_eq_setLIntegral_transfer`. -/
 noncomputable def transferDensity (ξ : ErgodicTheory.Entropy.MeasurePartition μ ι)
     (i : ι) (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (y : EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
@@ -336,7 +340,7 @@ lemma measure_rnDeriv_eq_zero (hac : μ ≪ volume) :
   rw [hμwd, withDensity_apply ρ hms]
   exact setLIntegral_eq_zero hms (fun y hy => hy)
 
-/-- **The heart sub-lemma (N5.4 core change of variables).** For a measurable set `B`, the
+/-- **The core change of variables.** For a measurable set `B`, the
 `μ`-integral of the per-image branch weight over `B` recovers the measure of the slice of the
 `i`-th cell that maps into `B`:
 `∫⁻ y in B, branchWeight ξ i T y ∂μ = μ (ξ.cells i ∩ T⁻¹' B)`.
@@ -344,8 +348,10 @@ lemma measure_rnDeriv_eq_zero (hac : μ ≪ volume) :
 Route: rewrite the `μ`-integral as a `volume`-integral of `ρ · branchWeight`
 (`setLIntegral_rnDeriv_mul`); on the image cell `ρ · branchWeight = transferDensity` `volume`-a.e.
 (the density ratio `ρ · (transfer / ρ)` collapses where `0 < ρ < ∞`, and the discarded `{ρ = 0}`
-part carries no transfer mass by N5.3 applied to `{ρ = 0}`, while `{ρ = ∞}` is `volume`-null);
-finally `∫⁻_{T''ξᵢ ∩ B} transferDensity = μ (ξᵢ ∩ T⁻¹B)` is exactly N5.3. -/
+part carries no transfer mass by the per-cell identity applied to `{ρ = 0}`, while `{ρ = ∞}` is
+`volume`-null);
+finally `∫⁻_{T''ξᵢ ∩ B} transferDensity = μ (ξᵢ ∩ T⁻¹B)` is exactly the per-cell identity
+`measure_cell_inter_preimage_eq_setLIntegral_transfer`. -/
 lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume)
     (hdiff : Differentiable ℝ T) (hξ : IsInjectivityPartition μ T ξ) (i : ι)
     (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
@@ -357,7 +363,8 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
     (Measure.measurable_rnDeriv μ volume) (measurableSet_singleton 0)
   -- Step A: `∫⁻_B branchWeight dμ = ∫⁻_B ρ · branchWeight dvolume`.
   rw [← setLIntegral_rnDeriv_mul hac (measurable_branchWeight hdiff hξ i).aemeasurable hB]
-  -- `transferDensity` is `volume`-a.e. `0` on `T''ξᵢ ∩ {ρ = 0}` (N5.3 with `B := {ρ = 0}`).
+  -- `transferDensity` is `volume`-a.e. `0` on `T''ξᵢ ∩ {ρ = 0}`
+  -- (the per-cell identity with `B := {ρ = 0}`).
   have hzeroInt :
       ∫⁻ y in T '' ξ.cells i ∩ {y | ρ y = 0}, transferDensity ξ i T y ∂volume = 0 := by
     have h53 := measure_cell_inter_preimage_eq_setLIntegral_transfer hac hdiff ξ hξ i
@@ -398,9 +405,9 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
     · rw [branchWeight, Set.indicator_of_mem hy, Set.indicator_of_mem hy]
       exact ENNReal.mul_div_cancel' (fun h0 => hyzero hy h0) (fun htop => absurd htop hyfin)
     · rw [branchWeight, Set.indicator_of_notMem hy, Set.indicator_of_notMem hy, mul_zero]
-  -- Assemble: a.e. rewrite, indicator restriction, then N5.3.
+  -- Assemble: a.e. rewrite, indicator restriction, then the per-cell identity.
   rw [lintegral_congr_ae (ae_restrict_of_ae hae), setLIntegral_indicator hcellMeas]
-  -- `∫⁻_{T''ξᵢ ∩ B} transferDensity = μ (ξᵢ ∩ T⁻¹B)` is exactly N5.3 (defeq integrand).
+  -- `∫⁻_{T''ξᵢ ∩ B} transferDensity = μ (ξᵢ ∩ T⁻¹B)` is exactly the per-cell identity.
   exact (measure_cell_inter_preimage_eq_setLIntegral_transfer
     hac hdiff ξ hξ i hdet hB).symm
 
@@ -487,7 +494,7 @@ lemma condProb_integrableOn (hT : MeasurePreserving T μ μ) (hac : μ ≪ volum
             MeasurableSet.univ]
     _ < ∞ := measure_lt_top μ _
 
-/-- **N5.4 — conditional probability identification.** The regular-conditional kernel mass of the
+/-- **Conditional probability identification.** The regular-conditional kernel mass of the
 cell `ξᵢ` given the comap-of-`T` σ-algebra equals, `μ`-a.e., the branch-weight candidate
 `condProb`. The candidate is `comap T mα`-measurable (a measurable function of `T x`) and, on every
 generator `T⁻¹' B`, has the right set-integral `μ (ξᵢ ∩ T⁻¹B)` by the heart sub-lemma; uniqueness of
@@ -706,7 +713,7 @@ lemma integral_negMulLog_condProb_eq (hT : MeasurePreserving T μ μ) (hac : μ 
     ((ae_restrict_iff' (hξ.meas i)).1 hlogcp_cell), integral_neg]
   ring
 
-/-- **N5.4 — the conditional-entropy = Jacobian-integral identity (Coudène Prop 12.1).**
+/-- **The conditional-entropy = Jacobian-integral identity (Coudène Prop 12.1).**
 For an absolutely continuous, differentiable, injectivity-partitioned self-map `T` with
 everywhere-nonsingular derivative and `μ`-integrable `log ρ` and `log|det DT|`, the conditional
 Shannon entropy of `ξ` given the comap-of-`T` σ-algebra equals the integral of `log|det DT|`:
@@ -761,7 +768,7 @@ theorem condEntropy_comap_eq_integral_log_abs_det (hT : MeasurePreserving T μ �
 
 end CondEntropyJacobian
 
-/-! ### N5.3.5 — the σ-algebra glue identifying the strict-future filtration -/
+/-! ### The σ-algebra glue identifying the strict-future filtration -/
 
 section SigmaGlue
 
@@ -817,13 +824,13 @@ lemma det_fderiv_eq_det_derivativeCocycle
 
 end SigmaGlue
 
-/-! ### N5.5 — the per-partition Rokhlin formula -/
+/-! ### The per-partition Rokhlin formula -/
 
 section Assembly
 
 open ErgodicTheory.Entropy MeasurableSpace
 
-/-- **N5.5 — the per-partition Rokhlin formula.** For an absolutely continuous, differentiable,
+/-- **The per-partition Rokhlin formula.** For an absolutely continuous, differentiable,
 uniformly injectivity-partitioned self-map `T` with a one-sided generating partition `ξ`,
 everywhere-nonsingular derivative, and `μ`-integrable `log ρ` and `log|det DT|`, the
 Kolmogorov–Sinai entropy of `T` relative to `ξ` equals the integrated volume distortion:
@@ -833,13 +840,13 @@ Assembled from the sharp-rate identity
 `ksEntropyPartition hT ξ = condEntropy μ (⨆ k, σ((ksJoin ξ k).pullback)) ξ.cells`
 (`ksEntropyPartition_eq_condEntropy_iSup`), the σ-algebra glue
 `⨆ k, σ((ksJoin ξ k).pullback) = comap T mα` (`strictFuture_eq_comap_of_generating`, using `hgen`),
-and N5.4 (`condEntropy_comap_eq_integral_log_abs_det`). The integrand bridge
+and the Jacobian identity (`condEntropy_comap_eq_integral_log_abs_det`). The integrand bridge
 `|det (fderiv ℝ T x)| = |det (derivativeCocycle T x)|` (`det_fderiv_eq_det_derivativeCocycle`) puts
 the right-hand side in the verbatim shape of `sumPosExp_eq_integral_log_abs_det_of_expanding`.
 
 Note: no instance of this hypothesis bundle (m.p. + a.c. + everywhere-nonsingular derivative +
 finite *generating* injectivity partition) is exhibited here on `EuclideanSpace ℝ (Fin d)`. Unlike
-`pesin_formula_expanding`, N5.5 carries **no** expansion hypothesis, so the escaping-mass
+`pesin_formula_expanding`, this theorem carries **no** expansion hypothesis, so the escaping-mass
 obstruction of the Pesin caveat does not apply and **no `no-model` claim is made** — only that no
 instance is exhibited here. The genuine instantiated equality is `rokhlin_equality_doublingMap`
 (`ErgodicTheory/Examples/Rokhlin/DoublingEquality.lean`) on the compact circle. -/
@@ -883,12 +890,13 @@ This is the **placeholder-free assembly of the implication**: the SRB property i
 genuine absolute-continuity hypothesis `μ ≪ volume`, not an opaque SRB axiom. The proof composes
 three on-branch theorems: `ksEntropy_eq_ksEntropyPartition_of_generating` (the Kolmogorov–Sinai
 generator theorem), `ksEntropyPartition_eq_integral_log_abs_det` (Rokhlin's per-partition formula,
-N5.5), and `sumPosExp_eq_integral_log_abs_det_of_expanding` (the Pesin = Rokhlin right-hand-side
+`ksEntropyPartition_eq_integral_log_abs_det`), and
+`sumPosExp_eq_integral_log_abs_det_of_expanding` (the Pesin = Rokhlin right-hand-side
 identity); the two `det` hypotheses are aligned by `det_fderiv_eq_det_derivativeCocycle`. The
 `StandardBorelSpace (EuclideanSpace ℝ (Fin d))` instance is the derived `standardBorel_of_polish`
 instance — not assumed.
 
-**Vacuity caveat (honest disclosure).** This is a correct *implication*, but its hypothesis bundle
+**The hypotheses cannot be met.** This is a correct *implication*, but its hypothesis bundle
 has **no model on the non-compact space `EuclideanSpace ℝ (Fin d) = ℝ^d`**, so the theorem is
 **vacuously true** — the EuclideanSpace assembly of the implication, not an exhibited instance.
 A globally uniformly expanding (`K > 1`) self-map of `ℝ^d` admits no ergodic absolutely-continuous
@@ -896,12 +904,9 @@ invariant *probability* measure: e.g. for `T = c • id` (`c > 1`) the nested pr
 `T⁻ⁿ(closedBall 0 R)` have constant `μ`-mass, forcing an atom at the fixed point `0`, contradicting
 `μ ≪ volume`; in general uniform expansion on a non-compact space forces mass to escape to infinity
 (every existence theorem for a.c. invariant measures of uniformly expanding maps is on a *compact*
-manifold). The intended models live on a torus. A genuinely *instantiated* Pesin/Rokhlin equality
-`h_μ(T) = ∫ log|det DT| dμ = log 2` is
-`ErgodicTheory.Examples.Rokhlin.rokhlin_equality_doublingMap`, on
-the compact circle `UnitAddCircle`. A non-vacuous EuclideanSpace-style statement would require
-porting the derivative-cocycle / expanding / Lyapunov-exponent layer to the torus (currently
-`EuclideanSpace`-only). -/
+manifold). The general Pesin formula `ErgodicTheory.pesin_entropy_formula_of_ae_eq`, which needs
+no expansion, has the genuine instance `ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`
+(`h_μ(T) = log 2` for `x ↦ 2x² - 1` with the arcsine law). -/
 theorem pesin_formula_expanding {d : ℕ} [NeZero d]
     {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
@@ -925,7 +930,7 @@ theorem pesin_formula_expanding {d : ℕ} [NeZero d]
   -- Generator theorem: `h(T) = h(T, ξ)`; reduce to the `ℝ`-level equality.
   rw [ksEntropy_eq_ksEntropyPartition_of_generating hErg.toMeasurePreserving ξ hgen,
     EReal.coe_eq_coe_iff]
-  -- Chain Rokhlin's per-partition formula (N5.5) with the Pesin = Rokhlin RHS identity.
+  -- Chain Rokhlin's per-partition formula with the Pesin = Rokhlin RHS identity.
   rw [ksEntropyPartition_eq_integral_log_abs_det hErg.toMeasurePreserving hac hdiff hξ
       (Filter.Eventually.of_forall hdet') hgen
       hlogρ hlogdet,

@@ -10,24 +10,22 @@ import ErgodicTheory.Smooth.DerivativeCocycle
 /-!
 # The crude Ruelle bound: partition entropy by the log-derivative integral
 
-This module proves the **crude Margulis–Ruelle inequality** for a smooth self-map `T` of
-`EuclideanSpace ℝ (Fin d)`: the Kolmogorov–Sinai partition entropy `h(P, T)` is bounded by
+This module proves a **conditional crude Margulis–Ruelle bound** for a self-map `T` of
+`EuclideanSpace ℝ (Fin d)`: *assuming* the atom-count growth hypothesis `hgrow` below, the
+Kolmogorov–Sinai partition entropy `h(P, T)` is bounded by
 
-`h(P, T) ≤ d · R`,  where `R` is an honest upper bound on the geometric expansion rate
+`h(P, T) ≤ d · R`,  where `R` is an upper bound on the geometric expansion rate
 
 `R ≈ ∫ log⁺‖D_x T‖ dμ`.
 
-It validates the whole covering pipeline (`ErgodicTheory.MeasureTheory.CoveringFromVolume` +
-`ErgodicTheory.Entropy.Ruelle.AtomCount`) by assembling the *scalar arithmetic backbone* of the
-Margulis–Ruelle counting argument into a sorry-free bound, leaving the single genuinely-geometric
-input — that the partition refines under `T^[n]` into at most `C · exp(n · d · R)` non-empty atoms
-— as an explicit finite-`n` hypothesis (`hgrow`). The sharp, unconditional inequality
-`h(T) ≤ ∑ λᵢ⁺` (with the counting step proved) is `ErgodicTheory.margulisRuelle_sharp`.
+It assembles the *scalar arithmetic backbone* of the counting argument, leaving the geometric
+input — that the partition refines under `T^[n]` into at most `C · exp(n · d · R)` non-empty
+atoms — as an explicit finite-`n` hypothesis (`hgrow`) on the given partition. The sharp
+inequality `h(T) ≤ ∑ λᵢ⁺`, with the counting step proved, is `ErgodicTheory.margulisRuelle_sharp`.
 
 ## The two layers
 
-1. `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth` (fully general,
-   sorry-free): the
+1. `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth` (fully general): the
    **arithmetic backbone**.  If the non-empty atom count of the refined partition
    `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` is eventually bounded by `C · exp(n · R)` with `C ≥ 1` and `R ≥ 0`, then
    `h(P, T) ≤ R`.  This consumes `AtomCountEntropy`'s
@@ -35,7 +33,7 @@ input — that the partition refines under `T^[n]` into at most `C · exp(n · d
    `(1/n)(log C + n R) → R`.
 
 2. `ErgodicTheory.crudeRuelle_le_log_deriv_rate`: the **crude Ruelle bound**.  Specializing the
-   geometric rate to `R = d · B`, where `B` is a uniform bound `log⁺‖D_x T‖ ≤ B` (honest under a
+   geometric rate to `R = d · B`, where `B` is a uniform bound `log⁺‖D_x T‖ ≤ B` (valid under a
    globally bounded derivative — see *non-compactness* below), gives `h(P, T) ≤ d · B`, conditional
    on the geometric atom-count growth hypothesis at that rate.
 
@@ -49,9 +47,9 @@ an isometry, `log⁺‖DT‖ ≈ 0` — yet the entropy can be made any prescrib
 `h(P, T) ≤ d · ∫ log⁺‖DT‖` is **false in general** here, and the geometric atom-count step (which on
 a compact manifold follows from a fixed finite cover of bounded distortion) must be supplied as a
 hypothesis or recovered from extra control on the dynamics (a globally bounded/Lipschitz derivative
-together with a fixed reference cover, or `μ` supported on a compact invariant set).  We therefore
-phrase the geometric input as the explicit growth bound `hgrow`; the scalar reduction around it is
-unconditional.
+together with a fixed reference cover, or `μ` supported on a compact set, which is the hypothesis
+of `ErgodicTheory.margulisRuelle_sharp`).  Here the geometric input is the explicit growth bound
+`hgrow`; the scalar reduction around it is unconditional.
 
 ## Main results
 
@@ -165,7 +163,7 @@ rate `d · B` directly); the surrounding reduction is the unconditional
 `Entropy.ksEntropyPartition_le_of_atomCount_growth`.
 
 *Non-compactness.* On the noncompact `EuclideanSpace` the bare inequality `h ≤ d · ∫ log⁺‖DT‖` is
-false (Riquelme 2017); the cover-growth hypothesis `hgrow` at rate `d · B` is the honest extra datum
+false (Riquelme 2017); the cover-growth hypothesis `hgrow` at rate `d · B` is the extra datum
 that makes the statement true.  See the module docstring. -/
 theorem crudeRuelle_le_log_deriv_rate {μ : Measure (EuclideanSpace ℝ (Fin d))}
     [IsProbabilityMeasure μ] {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}

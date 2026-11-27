@@ -11,47 +11,38 @@ import ErgodicTheory.Krieger.SMBSharp
 import ErgodicTheory.Lyapunov.Extensions.DetIdentity
 
 /-!
-# Pesin's entropy formula, part 2: the reverse inequality `∑ λ⁺ ≤ h_μ(T)` (volume case)
+# Pesin's entropy formula, part 2: the reverse inequality `∑ λ⁺ ≤ h_μ(T)` (absolutely continuous
+case)
 
-This is the second of the three-module Pesin-entropy-formula chain — the migrated and
-**discharged** issue-#10 reverse inequality. Where the general Ledrappier–Young reverse inequality
-is a documented Mathlib-scale wall (Pesin unstable-manifold theory + absolute continuity of the
-unstable foliation), the **volume case** `μ ≪ volume` goes through instead by **Rokhlin's
-inequality**, which is unconditional and already fully within reach of the on-branch entropy API.
+The general reverse inequality to Margulis–Ruelle (Ledrappier–Young: absolute continuity of the
+conditional measures on unstable manifolds) is not formalized. In the **absolutely continuous
+case** `μ ≪ volume` with nonnegative Lyapunov spectrum it follows instead from **Rokhlin's
+inequality**, which is proved here.
 
-## The route (volume case)
+## The route
 
-The reverse inequality is assembled from three on-branch steps (all sorry-free), together with the
-imported spectral lemma `sumPosExp_eq_sumAllExp_of_nonneg` (now living in
-`ErgodicTheory.Lyapunov.Extensions.ExponentSums`): under a **nonnegative Lyapunov spectrum**
-(`hspec`) the positive-exponent sum equals the full exponent sum (the extra summands are exponents
-`≤ 0`, which under the hypothesis are `= 0`).
+1. `strictFuture_le_comap` — the strict-future σ-algebra sits below `comap T` (no generator needed).
+2. `integral_log_abs_det_le_ksEntropy` — **Rokhlin's inequality** `∫ log|det DT| dμ ≤ h_μ(T)`
+   for `μ ≪ volume` and a finite partition into injectivity domains (no generator, no ergodicity,
+   no expansion); the derivative only needs to be nonsingular `μ`-almost everywhere.
+3. `sumPosExp_le_ksEntropy_of_SRB` / `sumPosExp_le_ksEntropy_of_ae_eq` — chaining them:
+   `∑ λ⁺ =` (nonnegative spectrum) `∑ λ = ∫ log|det DT| dμ ≤ h`, using
+   `sumPosExp_eq_sumAllExp_of_nonneg` and the trace–determinant identity
+   `sumAllExp = ∫ log|det A|`. The second form allows any invertible cocycle `A` that agrees with
+   the derivative matrix `μ`-almost everywhere, so that `T` may have critical points on a null set.
 
-1. `strictFuture_le_comap` — the generator-free half of `strictFuture_eq_comap_of_generating`: the
-   strict-future σ-algebra sits below `comap T`.
-2. `integral_log_abs_det_le_ksEntropy` — **Rokhlin's inequality** `∫ log|det DT| dμ ≤ h_μ(T)`,
-   unconditional (no generator, no ergodicity, no expansion).
-3. `sumPosExp_le_ksEntropy_of_SRB` — chaining them: `∑ λ⁺ =` (hspec) `∑ λ = ∫ log|det Df| dμ ≤ h`,
-   using `sumPosExp_eq_sumAllExp_of_nonneg` and the trace–determinant identity
-   `sumAllExp = ∫ log|det Df|`.
-
-The **only** place the volume case shows up is `hspec` (nonnegative spectrum): in the volume case
-`∫ log|det DT| = ∑ λ⁺` because there are no genuinely negative exponents; for a mixed-spectrum SRB
-measure with real stable directions `∫ log|det| = ∑ λ⁺ + ∑ λ⁻ < ∑ λ⁺`, and the reverse inequality
-then needs the Ledrappier–Young unstable-Jacobian machinery — the documented general wall.
+The nonnegativity of the spectrum (`hspec`) is a genuine extra hypothesis: for a measure with
+negative exponents `∫ log|det DT| = ∑ λ⁺ + ∑ λ⁻ < ∑ λ⁺`, and Rokhlin's inequality is then weaker
+than the reverse inequality.
 
 ## Main results
 
-* `ErgodicTheory.strictFuture_le_comap` — strict-future σ-algebra `≤ comap T` (generator-free).
-* `ErgodicTheory.integral_log_abs_det_le_ksEntropy` — **Rokhlin's inequality**, unconditional.
-* `ErgodicTheory.sumPosExp_le_ksEntropy_of_SRB` — the discharged issue-#10 reverse leaf.
-
-## Status
-
-No `BLOCKED` leaf remains in the **volume case**: all four results are sorry-free. The general
-mixed-spectrum SRB reverse inequality (absolute continuity of the conditional measures on genuine
-unstable manifolds) remains the documented Mathlib-scale wall — see the discussion under
-`sumPosExp_le_ksEntropy_of_SRB` and the `SRBData` module docstring.
+* `ErgodicTheory.strictFuture_le_comap` — strict-future σ-algebra `≤ comap T`.
+* `ErgodicTheory.integral_log_abs_det_le_ksEntropy` — **Rokhlin's inequality**.
+* `ErgodicTheory.sumPosExp_le_ksEntropy_of_SRB` — the reverse inequality for the derivative
+  cocycle.
+* `ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq` — the reverse inequality for a cocycle agreeing
+  with the derivative almost everywhere.
 
 ## References
 
@@ -61,8 +52,7 @@ unstable manifolds) remains the documented Mathlib-scale wall — see the discus
 * Y. Coudène, *Ergodic Theory and Dynamical Systems*, Universitext, Springer, 2016, Ch. 12,
   Cor. 12.1 (the inequality is unconditional; the one-sided generator is needed only for equality),
   and the Remark `|T'_μ| = |det DT|` a.e. for `μ ≪ Leb`.
-* R. Mañé, *A proof of Pesin's formula*, Ergodic Theory Dynam. Systems **1** (1981) 95–102
-  (Errata ETDS **3** (1983): misprint in ineq. (11), no consequence).
+* R. Mañé, *A proof of Pesin's formula*, Ergodic Theory Dynam. Systems **1** (1981) 95–102.
 * F. Ledrappier, L.-S. Young, *The metric entropy of diffeomorphisms I*, Ann. of Math. **122**
   (1985) 509–539.
 -/
@@ -126,9 +116,9 @@ entropy `H(ξ | comap T mα)`; `condEntropy_mono_of_le` against the generator-fr
 `strictFuture_le_comap` bounds it by `H(ξ | 𝒮∞)`; `ksEntropyPartition_eq_condEntropy_iSup`
 identifies that with `h(T, ξ)`; and `le_ksEntropy` lifts to the system entropy `h_μ(T)`.
 
-**Non-vacuous on `EuclideanSpace`**: unlike the uniformly-expanding Pesin bundle (whose hypotheses
-have no model on non-compact `ℝ^d`), this inequality's hypotheses *are* satisfiable — e.g. `T = id`
-with any absolutely continuous probability `μ` gives `∫ log|det D(id)| dμ = 0 ≤ h_μ(id)`. -/
+The hypotheses are satisfiable — e.g. `T = id` with any absolutely continuous probability `μ`
+gives `∫ log|det D(id)| dμ = 0 ≤ h_μ(id)`; a positive-entropy instance is the Chebyshev map
+(`ErgodicTheory.Examples.Chebyshev`). -/
 theorem integral_log_abs_det_le_ksEntropy (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume)
     (hdiff : Differentiable ℝ T) {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
     (hξ : IsInjectivityPartition μ T ξ) (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
@@ -155,20 +145,20 @@ theorem integral_log_abs_det_le_ksEntropy (hT : MeasurePreserving T μ μ) (hac 
 
 end Rokhlin
 
-/-! ## (3) The discharged issue-#10 reverse leaf `∑ λ⁺ ≤ h_μ(T)` (volume case) -/
+/-! ## (3) The reverse inequality `∑ λ⁺ ≤ h_μ(T)` (absolutely continuous case) -/
 
-section ReverseLeaf
+section Reverse
 
 variable [NeZero d]
 variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {m : ℕ}
 
-/-- **The SRB reverse inequality, volume case — the discharged issue-#10 leaf.**
+/-- **The reverse inequality, absolutely continuous case.**
 `(sumPosExp : EReal) ≤ h_μ(T)`.
 
-For an ergodic, differentiable, injectivity-partitioned self-map preserving an SRB (volume-case)
-measure (`hSRB : μ ≪ volume`) with **nonnegative Lyapunov spectrum** (`hspec`) and integrable log
-data, the positive-exponent sum is bounded by the Kolmogorov–Sinai entropy.
+For an ergodic, differentiable, injectivity-partitioned self-map preserving an absolutely
+continuous measure (`hSRB : μ ≪ volume`) with **nonnegative Lyapunov spectrum** (`hspec`) and
+integrable log data, the positive-exponent sum is bounded by the Kolmogorov–Sinai entropy.
 
 **The chain** is `∑ λ⁺ =`(hspec)` ∑ λ = ∫ log|det Df| dμ ≤ h_μ(T)`:
 
@@ -177,14 +167,11 @@ data, the positive-exponent sum is bounded by the Kolmogorov–Sinai entropy.
   `det_fderiv_eq_det_derivativeCocycle`.
 * `≤`: **Rokhlin's inequality** `integral_log_abs_det_le_ksEntropy`.
 
-**`hspec` is exactly the volume-case boundary.** In the volume case there are no genuinely negative
-exponents, so `∫ log|det DT| = ∑ λ⁺` and the chain closes. For a mixed-spectrum SRB measure with
-real stable directions, `∫ log|det DT| = ∑ λ⁺ + ∑ λ⁻ < ∑ λ⁺`, so Rokhlin's inequality gives only
-`∑ λ⁺ + ∑ λ⁻ ≤ h`, which is *weaker*; recovering the reverse inequality then requires the
-Ledrappier–Young unstable-Jacobian machinery (the documented Mathlib-scale wall). **Do not** attempt
-to derive `hspec` from `μ ≪ volume`: it is false in general (volume-preserving hyperbolic maps have
-`∫ log|det| = 0` with genuine negative exponents). `hspec` is a real, separate hypothesis marking
-the volume-case fragment. -/
+**On `hspec`.** With no negative exponents, `∫ log|det DT| = ∑ λ⁺` and the chain closes. For a
+measure with genuinely negative exponents, `∫ log|det DT| = ∑ λ⁺ + ∑ λ⁻ < ∑ λ⁺`, so Rokhlin's
+inequality gives only `∑ λ⁺ + ∑ λ⁻ ≤ h`; the reverse inequality then requires the Ledrappier–Young
+theory, which is not formalized here. `hspec` does not follow from `μ ≪ volume`
+(volume-preserving hyperbolic maps have `∫ log|det| = 0` with negative exponents). -/
 theorem sumPosExp_le_ksEntropy_of_SRB (hT : Ergodic T μ)
     (hdet : ∀ x, (derivativeCocycle T x).det ≠ 0)
     (hint : IntegrableLogNorm (derivativeCocycle T) μ)
@@ -246,6 +233,6 @@ theorem sumPosExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
   exact integral_log_abs_det_le_ksEntropy hT.toMeasurePreserving hSRB.absolutelyContinuous
     hdiff hξ hdet' hlogρ hlogdet
 
-end ReverseLeaf
+end Reverse
 
 end ErgodicTheory

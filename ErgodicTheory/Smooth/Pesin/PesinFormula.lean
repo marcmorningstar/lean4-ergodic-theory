@@ -9,9 +9,9 @@ import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
 /-!
 # Pesin's entropy formula `h_μ(T) = ∫ ∑ λᵢ⁺ dμ` (absolutely continuous case)
 
-For a `C¹` self-map `T` of `EuclideanSpace ℝ (Fin d)` with everywhere invertible derivative and an
-ergodic invariant probability measure `μ` that is supported on a compact set and absolutely
-continuous with respect to Lebesgue measure, Pesin's entropy formula
+For a `C¹` self-map `T` of `EuclideanSpace ℝ (Fin d)` and an ergodic invariant probability measure
+`μ` that is supported on a compact set and absolutely continuous with respect to Lebesgue measure,
+Pesin's entropy formula
 
 `h_μ(T) = ∑ᵢ λᵢ⁺ = ∫ (∑ᵢ λᵢ⁺) dμ`
 
@@ -20,32 +20,36 @@ ergodic, so the integrand is a.e. the constant `sumPosExp`).
 
 It is assembled by `le_antisymm` from two theorems:
 
-* **`≤` (Margulis–Ruelle).** `h_μ(T) ≤ ∑ λᵢ⁺` is `ErgodicTheory.margulisRuelle_sharp`, proved for
-  every ergodic invariant measure supported on a compact set; it needs `T ∈ C¹` and the compact
-  support hypothesis, and no absolute continuity.
-* **`≥` (Rokhlin).** `∑ λᵢ⁺ ≤ h_μ(T)` is `ErgodicTheory.sumPosExp_le_ksEntropy_of_SRB`: Rokhlin's
-  inequality `∫ log|det DT| dμ ≤ h_μ(T)` for `μ ≪ volume` with a finite partition into injectivity
-  domains, combined with `∑ λᵢ = ∫ log|det DT| dμ` and the nonnegativity of the spectrum
-  (`hspec`). For a mixed spectrum, Rokhlin's inequality only gives `∑ λᵢ ≤ h_μ(T)`; the general
-  reverse inequality needs the Ledrappier–Young theory of conditional measures on unstable
+* **`≤` (Margulis–Ruelle).** `h_μ(T) ≤ ∑ λᵢ⁺` is
+  `ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle`, proved for every ergodic invariant
+  measure supported on a compact set; it needs `T ∈ C¹` and no absolute continuity.
+* **`≥` (Rokhlin).** `∑ λᵢ⁺ ≤ h_μ(T)` is `ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq`:
+  Rokhlin's inequality `∫ log|det DT| dμ ≤ h_μ(T)` for `μ ≪ volume` with a finite partition into
+  injectivity domains, combined with `∑ λᵢ = ∫ log|det DT| dμ` and the nonnegativity of the
+  spectrum (`hspec`). For a mixed spectrum, Rokhlin's inequality only gives `∑ λᵢ ≤ h_μ(T)`; the
+  general reverse inequality needs the Ledrappier–Young theory of conditional measures on unstable
   manifolds, which is not formalized here.
 
-The equality is stated in the spectral form `h_μ(T) = (sumPosExp : EReal)`
-(`pesin_entropy_formula_spectral`) and in the integral form `h_μ(T) = (∫ χ dμ : EReal)`
-(`pesin_entropy_formula`).
+The Lyapunov exponents are those of a measurable invertible matrix cocycle `A` that agrees with the
+derivative matrix `μ`-almost everywhere (`pesin_entropy_formula_of_ae_eq`), so `T` may have critical
+points on a `μ`-null set. When `det DT ≠ 0` everywhere one may take `A = derivativeCocycle T`
+(`pesin_entropy_formula_spectral`, `pesin_entropy_formula`).
 
-## On the hypotheses
+## Instances
 
-Every hypothesis is a standard one, and none of them encodes the conclusion. Note however that the
-requirement that `det DT ≠ 0` at *every* point of `ℝᵈ` (needed to form the Lyapunov spectrum of the
-derivative cocycle) is restrictive in combination with absolute continuity: in dimension `1` it
-forces `T` to be monotone, and a monotone map has no absolutely continuous ergodic invariant
-probability measure, so the hypotheses can only be met for `d ≥ 2`.
+The hypotheses of `pesin_entropy_formula_of_ae_eq` are met by the Chebyshev map `x ↦ 2x² - 1` with
+the arcsine law: `ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb` derives
+`h_μ(T) = ∑ λᵢ⁺ = log 2` from it. Allowing critical points is essential here: in dimension `1` a
+`C¹` map with `T' ≠ 0` everywhere is monotone, and a monotone map has no absolutely continuous
+ergodic invariant probability measure, so the everywhere-nonsingular forms can only be instantiated
+for `d ≥ 2`.
 
 ## Main results
 
+* `ErgodicTheory.pesin_entropy_formula_of_ae_eq` — Pesin's formula for a cocycle agreeing with the
+  derivative almost everywhere.
 * `ErgodicTheory.pesin_entropy_formula_spectral` — Pesin's formula, spectral form
-  `h_μ(T) = (∑_i λ_i⁺ : EReal)`.
+  `h_μ(T) = (∑_i λ_i⁺ : EReal)`, for the derivative cocycle.
 * `ErgodicTheory.pesin_entropy_formula` — Pesin's formula, integral form
   `h_μ(T) = (∫ χ dμ : EReal)`.
 
