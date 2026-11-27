@@ -282,6 +282,7 @@ import ErgodicTheory.Krieger.Krieger
 import ErgodicTheory.Krieger.Fano
 import ErgodicTheory.Krieger.CodingStep
 import ErgodicTheory.Krieger.TypicalTower
+import ErgodicTheory.Krieger.TypicalNames
 import ErgodicTheory.Krieger.CountableEntropy
 import ErgodicTheory.Krieger.SMB
 import ErgodicTheory.Krieger.SMBSharp
