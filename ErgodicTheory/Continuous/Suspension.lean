@@ -319,7 +319,7 @@ condition `roofSum n x ≤ s < roofSum (n+1) x`. -/
 theorem suspensionAct_mem_domain_iff (n : ℤ) (x : X) (s : ℝ) :
     suspensionAct T hτ n (x, s) ∈ suspensionDomain τ
       ↔ roofSum T hτ n x ≤ s ∧ s < roofSum T hτ (n + 1) x := by
-  rw [suspensionDomain, mem_setOf_eq, suspensionAct_snd, suspensionAct_fst,
+  rw [suspensionDomain, mem_ofPred_eq, suspensionAct_snd, suspensionAct_fst,
     roofSum_add_one]
   constructor
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
@@ -348,7 +348,7 @@ theorem isAddFundamentalDomain_suspensionDomain {μ : MeasureTheory.Measure X}
     {c : ℝ} (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) :
     letI := (suspensionAddAction T hτ).toVAdd
     IsAddFundamentalDomain ℤ (suspensionDomain τ) (μ.prod MeasureTheory.volume) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine IsAddFundamentalDomain.mk' (measurableSet_suspensionDomain hτ).nullMeasurableSet ?_
   intro p
   obtain ⟨x, s⟩ := p

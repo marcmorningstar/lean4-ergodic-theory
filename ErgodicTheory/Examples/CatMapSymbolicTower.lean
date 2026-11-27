@@ -292,12 +292,12 @@ theorem isFactorMap_coarseSymb :
 /-- The **golden `SFT₅` image measure** `awSymbFull_* volume` is a probability measure. -/
 instance instIsProbabilityMeasure_mapAwSymbFull :
     IsProbabilityMeasure (Measure.map awSymbFull (volume : Measure T2)) :=
-  Measure.isProbabilityMeasure_map measurable_awSymbFull.aemeasurable
+  inferInstance
 
 /-- The **two-symbol image measure** `coarseSymb_* volume` is a probability measure. -/
 instance instIsProbabilityMeasure_mapCoarseSymb :
     IsProbabilityMeasure (Measure.map coarseSymb (volume : Measure T2)) :=
-  Measure.isProbabilityMeasure_map measurable_coarseSymb.aemeasurable
+  inferInstance
 
 /-- The shift preserves the golden image measure (the pushforward of an invariant measure along a
 factor is invariant). -/

@@ -88,7 +88,7 @@ the computation onto the `C⋆`-algebra `CStarMatrix` where `CFC.log` and `CFC.c
 private lemma cfc_neg_log_eq {a : Matrix (Fin m) (Fin m) ℂ} (hsa : IsSelfAdjoint a)
     (hsp : spectrum ℝ a ⊆ Set.Ioi 0) :
     cfc (fun r => -Real.log r) a = toCStar.symm (-(CFC.log (toCStar a))) := by
-  haveI : ContinuousFunctionalCalculus ℝ (CStarMatrix (Fin m) (Fin m) ℂ) IsSelfAdjoint :=
+  have : ContinuousFunctionalCalculus ℝ (CStarMatrix (Fin m) (Fin m) ℂ) IsSelfAdjoint :=
     IsSelfAdjoint.instContinuousFunctionalCalculus
   have hsub : spectrum ℝ a ⊆ {(0 : ℝ)}ᶜ := fun x hx => (hsp hx).ne'
   have hcontlog : ContinuousOn Real.log (spectrum ℝ a) := Real.continuousOn_log.mono hsub
@@ -108,7 +108,7 @@ theorem operatorConvexOn_neg_log : OperatorConvexOn (Set.Ioi 0) (fun x => -Real.
   have hconv : Convex ℝ
       {a : Matrix (Fin m) (Fin m) ℂ | IsSelfAdjoint a ∧ spectrum ℝ a ⊆ Set.Ioi 0} := by
     intro x hx y hy s t hs ht hst
-    rw [Set.mem_setOf_eq, ← mem_bridge, map_add toCStar, map_smul toCStar, map_smul toCStar]
+    rw [Set.mem_ofPred_eq, ← mem_bridge, map_add toCStar, map_smul toCStar, map_smul toCStar]
     exact hbase.1 ((mem_bridge x).mpr hx) ((mem_bridge y).mpr hy) hs ht hst
   refine ⟨hconv, ?_⟩
   intro x hx y hy s t hs ht hst

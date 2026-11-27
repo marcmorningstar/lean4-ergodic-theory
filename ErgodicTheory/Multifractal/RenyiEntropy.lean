@@ -228,9 +228,9 @@ private lemma partitionFunction_fiber_ge {ι' : Type*} (s : Finset ι') {f : ι'
     (∑ a ∈ s, if 0 < f a then f a ^ q else 0)
       ≤ (if 0 < ∑ a ∈ s, f a then (∑ a ∈ s, f a) ^ q else 0) := by
   by_cases h : 0 < ∑ a ∈ s, f a
-  · rw [if_pos h, sum_guard_eq_sum_rpow s hf (by linarith : q ≠ 0)]
+  · rw [ite_eq_left h, sum_guard_eq_sum_rpow s hf (by linarith : q ≠ 0)]
     exact sum_rpow_le_rpow_sum s hf hq
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     have hS : ∑ a ∈ s, f a = 0 :=
       le_antisymm (not_lt.1 h) (Finset.sum_nonneg (fun a _ => hf a))
     refine le_of_eq (Finset.sum_eq_zero (fun a ha => ?_))
@@ -246,7 +246,7 @@ private lemma partitionFunction_fiber_le {ι' : Type*} (s : Finset ι') {f : ι'
     (if 0 < ∑ a ∈ s, f a then (∑ a ∈ s, f a) ^ q else 0)
       ≤ (∑ a ∈ s, if 0 < f a then f a ^ q else 0) := by
   by_cases h : 0 < ∑ a ∈ s, f a
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     rcases eq_or_lt_of_le hq0 with hq0' | hq0'
     · -- q = 0 : both sides count occupied cells
       obtain rfl := hq0'
@@ -258,14 +258,14 @@ private lemma partitionFunction_fiber_le {ι' : Type*} (s : Finset ι') {f : ι'
           Finset.sum_eq_zero (fun a ha => le_antisymm (hcon a ha) (hf a))
         rw [hz] at h; exact lt_irrefl 0 h
       have hone : (if 0 < f a₀ then f a₀ ^ (0 : ℝ) else 0) = 1 := by
-        rw [if_pos ha₀, Real.rpow_zero]
+        rw [ite_eq_left ha₀, Real.rpow_zero]
       calc (1 : ℝ) = (if 0 < f a₀ then f a₀ ^ (0 : ℝ) else 0) := hone.symm
         _ ≤ ∑ a ∈ s, if 0 < f a then f a ^ (0 : ℝ) else 0 :=
             Finset.single_le_sum (fun a _ => guard_nonneg hf 0 a) ha₀s
     · -- 0 < q ≤ 1
       rw [sum_guard_eq_sum_rpow s hf (ne_of_gt hq0')]
       exact rpow_sum_le_sum_rpow s hf hq0' hq1
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     exact Finset.sum_nonneg (fun a _ => guard_nonneg hf q a)
 
 /-- Per-fiber strict superadditivity (`q > 1`) when the fiber has two distinct positive atoms. -/
@@ -275,7 +275,7 @@ private lemma partitionFunction_fiber_gt {ι' : Type*} (s : Finset ι') {f : ι'
     (∑ a ∈ s, if 0 < f a then f a ^ q else 0)
       < (if 0 < ∑ a ∈ s, f a then (∑ a ∈ s, f a) ^ q else 0) := by
   have hSpos : 0 < ∑ a ∈ s, f a := Finset.sum_pos' (fun a _ => hf a) ⟨i, hi, hfi⟩
-  rw [if_pos hSpos, sum_guard_eq_sum_rpow s hf (by linarith : q ≠ 0)]
+  rw [ite_eq_left hSpos, sum_guard_eq_sum_rpow s hf (by linarith : q ≠ 0)]
   exact sum_rpow_lt_rpow_sum s hf hq hi hj hij hfi hfj
 
 /-- Per-fiber strict subadditivity (`0 < q < 1`) when the fiber carries two distinct positive
@@ -286,7 +286,7 @@ private lemma partitionFunction_fiber_lt {ι' : Type*} (s : Finset ι') {f : ι'
     (if 0 < ∑ a ∈ s, f a then (∑ a ∈ s, f a) ^ q else 0)
       < (∑ a ∈ s, if 0 < f a then f a ^ q else 0) := by
   have hSpos : 0 < ∑ a ∈ s, f a := Finset.sum_pos' (fun a _ => hf a) ⟨i, hi, hfi⟩
-  rw [if_pos hSpos, sum_guard_eq_sum_rpow s hf (ne_of_gt hq0)]
+  rw [ite_eq_left hSpos, sum_guard_eq_sum_rpow s hf (ne_of_gt hq0)]
   exact rpow_sum_lt_sum_rpow s hf hq0 hq1 hi hj hij hfi hfj
 
 /-! ### The power-sum inequalities under merge -/
@@ -481,7 +481,7 @@ lemma renyiEntropy_le_of_gt {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hsum : ∑
     (hpos : ∃ i, 0 < p i) {q : ℝ} (hq : 1 < q) :
     renyiEntropy p q ≤ (q / (q - 1)) * Real.log (Fintype.card ι) := by
   obtain ⟨i₁, hi₁⟩ := hpos
-  haveI : Nonempty ι := ⟨i₁⟩
+  have : Nonempty ι := ⟨i₁⟩
   have hNpos : 0 < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
   have hZpos : 0 < partitionFunction p q := partitionFunction_pos ⟨i₁, hi₁⟩ q
   -- pigeonhole: some weight `≥ 1/card ι`
@@ -493,7 +493,7 @@ lemma renyiEntropy_le_of_gt {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hsum : ∑
     rw [partitionFunction]
     calc (Fintype.card ι : ℝ)⁻¹ ^ q
         ≤ p i₀ ^ q := Real.rpow_le_rpow (le_of_lt (inv_pos.mpr hNpos)) hi₀le (by linarith)
-      _ = (if 0 < p i₀ then p i₀ ^ q else 0) := by rw [if_pos hpi0pos]
+      _ = (if 0 < p i₀ then p i₀ ^ q else 0) := by rw [ite_eq_left hpi0pos]
       _ ≤ ∑ i, (if 0 < p i then p i ^ q else 0) :=
           Finset.single_le_sum (fun i _ => guard_nonneg hp q i) (Finset.mem_univ i₀)
   have hlogge : -(q * Real.log (Fintype.card ι)) ≤ Real.log (partitionFunction p q) := by

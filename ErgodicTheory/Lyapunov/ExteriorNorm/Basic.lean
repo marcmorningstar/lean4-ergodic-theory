@@ -217,7 +217,7 @@ private lemma norm_apply_eigenvectorBasis (f : E →ₗ[ℝ] F) {n : ℕ}
     (hn : Module.finrank ℝ E = n) (i : Fin n) :
     ‖f ((f.isSymmetric_adjoint_comp_self.eigenvectorBasis hn) i)‖ = f.singularValues i := by
   have h := inner_apply_eigenvectorBasis_eq f hn i i
-  simp only [if_true] at h
+  simp only [ite_true] at h
   have hsq : ‖f ((f.isSymmetric_adjoint_comp_self.eigenvectorBasis hn) i)‖ ^ 2
       = f.singularValues i ^ 2 := by
     rw [real_inner_self_eq_norm_sq] at h; linarith
@@ -407,7 +407,7 @@ private lemma exteriorOpNorm_onbTriv_eq (bE : OrthonormalBasis ιE ℝ E)
           ((LinearMap.toContinuousLinearMap g).comp
             (onbChange bE' bE k).toLinearIsometry.toContinuousLinearMap) := by
     refine ContinuousLinearMap.ext (fun p => ?_)
-    simp only [ContinuousLinearMap.coe_comp', Function.comp_apply,
+    simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
       LinearMap.coe_toContinuousLinearMap', LinearIsometry.coe_toContinuousLinearMap,
       LinearIsometryEquiv.coe_toLinearIsometry]
     simp only [hg, hg', conjExteriorMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
@@ -438,8 +438,8 @@ private lemma normSq_apply_of_ortho {W : Type*} [NormedAddCommGroup W] [InnerPro
   intro i _
   rw [map_smul, inner_smul_left, RCLike.conj_to_real, inner_sum]
   rw [Finset.sum_eq_single i]
-  · rw [map_smul, inner_smul_right, hortho i i, if_pos rfl]; ring
-  · intro j _ hji; rw [map_smul, inner_smul_right, hortho i j, if_neg (Ne.symm hji)]; ring
+  · rw [map_smul, inner_smul_right, hortho i i, ite_eq_left rfl]; ring
+  · intro j _ hji; rw [map_smul, inner_smul_right, hortho i j, ite_eq_right (Ne.symm hji)]; ring
   · intro h; simp at h
 
 /-- **Operator norm of a map with orthogonal basis images.** If `g` sends the standard orthonormal
@@ -494,7 +494,7 @@ private lemma gram_det {ι : Type*} [LinearOrder ι] {k : ℕ}
       = if S = T then ∏ a ∈ (S : Finset ι), d a else 0 := by
   by_cases hST : S = T
   · subst hST
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have hdiag : (Matrix.of fun i j : Fin k =>
         if (ofFinEmbEquiv.symm S j : ι) = (ofFinEmbEquiv.symm S i : ι)
           then d (ofFinEmbEquiv.symm S j) else 0)
@@ -503,7 +503,7 @@ private lemma gram_det {ι : Type*} [LinearOrder ι] {k : ℕ}
       simp only [Matrix.of_apply, Matrix.diagonal_apply]
       by_cases hij : i = j
       · subst hij; simp
-      · rw [if_neg hij, if_neg]
+      · rw [ite_eq_right hij, ite_eq_right]
         intro h
         exact hij (((ofFinEmbEquiv.symm S).injective h).symm)
     rw [hdiag, Matrix.det_diagonal, ← Finset.prod_image]
@@ -519,13 +519,13 @@ private lemma gram_det {ι : Type*} [LinearOrder ι] {k : ℕ}
         exact ⟨i, rfl⟩
     · intro i _ j _ h
       exact (ofFinEmbEquiv.symm S).injective h
-  · rw [if_neg hST]
+  · rw [ite_eq_right hST]
     obtain ⟨a, haS, haT⟩ := (Set.powersetCard.exists_mem_notMem_iff_ne S T).mp hST
     obtain ⟨j₀, hj₀⟩ := (mem_range_ofFinEmbEquiv_symm_iff_mem S a).mpr haS
     apply Matrix.det_eq_zero_of_column_eq_zero j₀
     intro i
     simp only [Matrix.of_apply, hj₀]
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
     exact haT ((mem_range_ofFinEmbEquiv_symm_iff_mem T a).mp ⟨i, h.symm⟩)
 
@@ -694,8 +694,8 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
     have hiff : (((wIndexEquiv u k).symm i) = ((wIndexEquiv u k).symm j)) ↔ (i = j) :=
       (wIndexEquiv u k).symm.injective.eq_iff
     by_cases hij : i = j
-    · rw [if_pos hij, if_pos (hiff.mpr hij), hcdef]
-    · rw [if_neg hij, if_neg (fun h => hij (hiff.mp h))]
+    · rw [ite_eq_left hij, ite_eq_left (hiff.mpr hij), hcdef]
+    · rw [ite_eq_right hij, ite_eq_right (fun h => hij (hiff.mp h))]
   -- nonnegativity of the weights.
   have hcnonneg : ∀ i, 0 ≤ c i := fun i => Finset.prod_nonneg (fun a _ => sq_nonneg _)
   -- σ is antitone and nonnegative.

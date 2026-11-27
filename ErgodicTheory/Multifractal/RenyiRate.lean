@@ -100,7 +100,7 @@ constraints `{x | x k = w k}`. -/
 theorem measurableSet_cylinder (n : ℕ) (w : Fin n → A) : MeasurableSet (cylinder n w) := by
   have hrw : cylinder n w = ⋂ k : Fin n, (fun x : Shift A => x (k : ℕ)) ⁻¹' {w k} := by
     ext x
-    simp only [cylinder, Set.mem_setOf_eq, Set.mem_iInter, Set.mem_preimage, Set.mem_singleton_iff]
+    simp only [cylinder, Set.mem_ofPred_eq, Set.mem_iInter, Set.mem_preimage, Set.mem_singleton_iff]
   rw [hrw]
   exact MeasurableSet.iInter fun k => (measurable_pi_apply (k : ℕ)) (measurableSet_singleton (w k))
 
@@ -114,7 +114,7 @@ theorem cylinder_disjoint {n : ℕ} {w w' : Fin n → A} (h : w ≠ w') :
 /-- The length-`n` cylinders cover the whole shift space. -/
 theorem iUnion_cylinder (n : ℕ) : (⋃ w : Fin n → A, cylinder n w) = Set.univ := by
   ext x
-  simp only [Set.mem_iUnion, Set.mem_univ, iff_true, cylinder, Set.mem_setOf_eq]
+  simp only [Set.mem_iUnion, Set.mem_univ, iff_true, cylinder, Set.mem_ofPred_eq]
   exact ⟨fun k => x (k : ℕ), fun k => rfl⟩
 
 /-- The **length-`n` cylinder mass** of a word `w` under `μ`: the real number `μ(cylinder w)`. -/
@@ -170,7 +170,7 @@ def blockCode (φ : A → B) : Shift A → Shift B := fun x k => φ (x k)
 
 /-- The one-block code is measurable. -/
 theorem measurable_blockCode (φ : A → B) : Measurable (blockCode φ) :=
-  measurable_pi_lambda _ fun k => (measurable_of_finite φ).comp (measurable_pi_apply k)
+  Measurable.of_eval _ fun k => (measurable_of_finite φ).comp (measurable_pi_apply k)
 
 /-- The **induced word map** `wordMap φ n : (Fin n → A) → (Fin n → B)`, post-composition by `φ`. -/
 def wordMap (φ : A → B) (n : ℕ) : (Fin n → A) → (Fin n → B) := fun v k => φ (v k)
@@ -183,7 +183,7 @@ theorem preimage_blockCode_cylinder (φ : A → B) (n : ℕ) (w' : Fin n → B) 
     blockCode φ ⁻¹' cylinder n w'
       = ⋃ v ∈ Finset.univ.filter (fun v => wordMap φ n v = w'), cylinder n v := by
   ext x
-  simp only [Set.mem_preimage, cylinder, Set.mem_setOf_eq, Set.mem_iUnion, Finset.mem_filter,
+  simp only [Set.mem_preimage, cylinder, Set.mem_ofPred_eq, Set.mem_iUnion, Finset.mem_filter,
     Finset.mem_univ, true_and, exists_prop, blockCode]
   constructor
   · intro hx
@@ -276,8 +276,8 @@ stationarity of `μ` is assumed — the bound is per length `n`. -/
 theorem renyiRateSup_map_blockCode_le (μ : Measure (Shift A)) [IsProbabilityMeasure μ] (φ : A → B)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≠ 1) :
     renyiRateSup (Measure.map (blockCode φ) μ) q ≤ renyiRateSup μ q := by
-  haveI : IsProbabilityMeasure (Measure.map (blockCode φ) μ) :=
-    Measure.isProbabilityMeasure_map (measurable_blockCode φ).aemeasurable
+  have : IsProbabilityMeasure (Measure.map (blockCode φ) μ) :=
+    inferInstance
   obtain ⟨C, hC⟩ := exists_upper_bound μ hq0 hq1
   have hpt : ∀ n : ℕ, renyiEntropySeq (Measure.map (blockCode φ) μ) q n / (n : ℝ)
       ≤ renyiEntropySeq μ q n / (n : ℝ) := by
@@ -293,8 +293,8 @@ theorem renyiRateSup_map_blockCode_le (μ : Measure (Shift A)) [IsProbabilityMea
 theorem renyiRateInf_map_blockCode_le (μ : Measure (Shift A)) [IsProbabilityMeasure μ] (φ : A → B)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≠ 1) :
     renyiRateInf (Measure.map (blockCode φ) μ) q ≤ renyiRateInf μ q := by
-  haveI : IsProbabilityMeasure (Measure.map (blockCode φ) μ) :=
-    Measure.isProbabilityMeasure_map (measurable_blockCode φ).aemeasurable
+  have : IsProbabilityMeasure (Measure.map (blockCode φ) μ) :=
+    inferInstance
   obtain ⟨C, hC⟩ := exists_upper_bound μ hq0 hq1
   have hpt : ∀ n : ℕ, renyiEntropySeq (Measure.map (blockCode φ) μ) q n / (n : ℝ)
       ≤ renyiEntropySeq μ q n / (n : ℝ) := by

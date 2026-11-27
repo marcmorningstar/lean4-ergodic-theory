@@ -104,7 +104,7 @@ theorem cntDynamicalEntropyAbelianFull_eq_ksEntropy
     haveI := probMeasure_isProb μ hμ
     cntDynamicalEntropyAbelianFull μ hμ σ
       = ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) := by
-  haveI := probMeasure_isProb μ hμ
+  have := probMeasure_isProb μ hμ
   rw [cntDynamicalEntropyAbelianFull_eq_zero,
     ← cntDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos, cntDynamicalEntropyAbelian_eq_zero]
 
@@ -119,7 +119,7 @@ theorem ksEntropy_eq_cntDynamicalEntropy
     haveI := probMeasure_isProb μ hμ
     ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv)
       = cntDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
-  haveI := probMeasure_isProb μ hμ
+  have := probMeasure_isProb μ hμ
   rw [← cntDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos,
     cntDynamicalEntropyAbelian_eq_zero, cntDynamicalEntropy_eq_zero]
 

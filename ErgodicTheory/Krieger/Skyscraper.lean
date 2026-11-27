@@ -256,7 +256,7 @@ theorem skyscraper_ae_univ (e : α ≃ᵐ α) (he : MeasurePreserving (e : α �
   have hskysweep : skyscraper e A =ᵐ[μ] sweepOut e A := by
     rw [ae_eq_set]
     refine ⟨?_, ?_⟩
-    · rw [Set.diff_eq_empty.2 hsub]; exact measure_empty
+    · rw [Set.sdiff_eq_empty.2 hsub]; exact measure_empty
     · exact hdiff0
   exact hskysweep.trans hsweep
 

@@ -73,11 +73,11 @@ directly, as `n • ⊥ = ⊥` for `n ≥ 1`. -/
 private lemma nsmul_iSup_of_pos {J : Sort*} {n : ℕ} (hn : 0 < n) (f : J → EReal) :
     n • (⨆ j, f j) = ⨆ j, n • f j := by
   rcases isEmpty_or_nonempty J with hJ | hJ
-  · haveI := hJ
+  · have := hJ
     rw [iSup_of_empty, iSup_of_empty]
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
     rw [succ_nsmul, EReal.add_bot]
-  · haveI := hJ
+  · have := hJ
     have hne0 : (n : EReal) ≠ 0 := by
       rw [← EReal.coe_natCast]; exact_mod_cast hn.ne'
     have hcont : ContinuousAt (fun x : EReal => n • x) (⨆ j, f j) := by
@@ -116,10 +116,10 @@ lemma ksJoin_cells_ae_le_of_refines {κ : Type*} [Fintype ι] [Fintype κ]
     (g : κ → ι) (hrefine : ∀ k, A.cells k ≤ᵐ[μ] B.cells (g k)) (m : ℕ) (f : Fin m → κ) :
     (ksJoin hS A m).cells f ≤ᵐ[μ] (ksJoin hS B m).cells (fun j => g (f j)) := by
   simp only [ksJoin_cells, ksJoinCells_apply]
-  refine EventuallyLE.iInter fun j => ?_
-  rw [ae_le_set, ← Set.preimage_diff,
+  refine EventuallySubset.iInter fun j => ?_
+  rw [ae_subset, ← Set.preimage_sdiff,
     (hS.iterate (j : ℕ)).measure_preimage
-      ((A.measurable (f j)).diff (B.measurable (g (f j)))).nullMeasurableSet, ← ae_le_set]
+      ((A.measurable (f j)).diff (B.measurable (g (f j)))).nullMeasurableSet, ← ae_subset]
   exact hrefine (f j)
 
 /-- **Per-`m` dynamical refinement bound:** if `A` refines `B`, then `H(⋁ⱼ S⁻ʲB) ≤ H(⋁ⱼ S⁻ʲA)`. -/

@@ -117,7 +117,7 @@ theorem measurableSet_minor_det_ne_zero [MeasurableSpace X] {r : ℕ}
     MeasurableSet {x | ((A x).submatrix s t).det ≠ 0} := by
   have : {x | ((A x).submatrix s t).det ≠ 0}
       = (fun x => ((A x).submatrix s t).det) ⁻¹' {0}ᶜ := by
-    ext x; simp only [Set.mem_setOf_eq, Set.mem_preimage, Set.mem_compl_iff,
+    ext x; simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_compl_iff,
       Set.mem_singleton_iff]
   rw [this]
   exact (measurableSet_singleton 0).compl.preimage (measurable_minor_det hA s t)
@@ -135,7 +135,7 @@ theorem measurableSet_cocycleRank_eq_full [MeasurableSpace X]
   have hset : {x | cocycleRank A T n x = d}
       = (fun x => (cocycle A T n x).det) ⁻¹' {0}ᶜ := by
     ext x
-    rw [Set.mem_setOf_eq, Set.mem_preimage, Set.mem_compl_iff, Set.mem_singleton_iff, cocycleRank]
+    rw [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_compl_iff, Set.mem_singleton_iff, cocycleRank]
     have h := Matrix.rank_eq_card_iff_det_ne_zero (cocycle A T n x)
     rw [Fintype.card_fin] at h
     exact h

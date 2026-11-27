@@ -26,7 +26,7 @@ downloads precompiled oleans rather than compiling Mathlib from source.
 
 `post-create.sh` runs automatically after container creation:
 
-1. Installs the Lean toolchain pinned in `lean-toolchain` (currently `leanprover/lean4:v4.30.0-rc2`).
+1. Installs the Lean toolchain pinned in `lean-toolchain` (currently `leanprover/lean4:v4.36.0`).
 2. Fetches the precompiled Mathlib cache (`lake exe cache get`).
 3. Installs Node.js + `firecrawl-cli` and points it at the host's self-hosted
    Firecrawl instance (`http://host.docker.internal:3002`, no auth) via

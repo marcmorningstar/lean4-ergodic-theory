@@ -97,7 +97,7 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
   -- `eLpNorm (F n - v) 1 μ → 0` by squeezing against `(n)⁻¹`.
   have htend : Tendsto (fun n => eLpNorm (F n - v) 1 μ) atTop (𝓝 0) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      ENNReal.tendsto_inv_nat_nhds_zero (fun n => zero_le') (fun n => ?_)
+      ENNReal.tendsto_inv_nat_nhds_zero (fun n => zero_le) (fun n => ?_)
     rw [hF]
     rw [eLpNorm_sub_comm]
     exact hg_le n

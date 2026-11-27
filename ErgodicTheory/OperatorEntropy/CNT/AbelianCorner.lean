@@ -2,7 +2,8 @@ import ErgodicTheory.OperatorEntropy.CNT.Construction
 import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
 import ErgodicTheory.Entropy.KSEntropySystem
 import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.MeasureTheory.Measure.Dirac
+import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
 # The abelian corner: CNT dynamical entropy = Kolmogorov–Sinai entropy
@@ -51,14 +52,14 @@ theorem probMeasure_isProb (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1) :
     IsProbabilityMeasure (probMeasure μ) := by
   constructor
   rw [probMeasure, Measure.sum_apply _ MeasurableSet.univ]
-  simp only [Measure.smul_apply, MeasureTheory.measure_univ, smul_eq_mul, mul_one]
+  simp only [smul_apply, MeasureTheory.measure_univ, smul_eq_mul, mul_one]
   rw [tsum_fintype]; exact hμ
 
 theorem probMeasure_apply (μ : Fin d → ℝ≥0∞) (s : Set (Fin d)) :
     probMeasure μ s = ∑ i, μ i * s.indicator 1 i := by
   rw [probMeasure, Measure.sum_apply _ (by measurability), tsum_fintype]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Measure.smul_apply, Measure.dirac_apply' _ (by measurability), smul_eq_mul]
+  rw [smul_apply, Measure.dirac_apply' _ (by measurability), smul_eq_mul]
 
 theorem probMeasure_singleton (μ : Fin d → ℝ≥0∞) (j : Fin d) :
     (probMeasure μ) {j} = μ j := by
@@ -116,7 +117,7 @@ theorem stateVec_nonneg (μ : Fin d → ℝ≥0∞) (i : Fin d) : 0 ≤ stateVec
 theorem stateVec_sum (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1) : ∑ i, stateVec μ i = 1 := by
   have hfin : ∀ i, μ i ≠ ∞ := by
     intro i
-    have hle : μ i ≤ 1 := hμ ▸ Finset.single_le_sum (fun j _ => zero_le') (Finset.mem_univ i)
+    have hle : μ i ≤ 1 := hμ ▸ Finset.single_le_sum (fun j _ => zero_le) (Finset.mem_univ i)
     exact (lt_of_le_of_lt hle ENNReal.one_lt_top).ne
   simp only [stateVec]
   rw [← ENNReal.toReal_sum (fun i _ => hfin i), hμ, ENNReal.toReal_one]
@@ -188,12 +189,12 @@ theorem joinInd_eq_indicator (μ : Fin d → ℝ≥0∞) (σ : Equiv.Perm (Fin d
     have hj' : ∀ l : Fin nn, j ∈ (⇑σ)^[(l : ℕ)] ⁻¹' (projMeasurePartition μ c).cells (f l) := by
       rw [ErgodicTheory.Entropy.ksJoinCells_apply, Set.mem_iInter] at hj; exact hj
     refine Finset.prod_eq_one fun l _ => ?_
-    rw [if_pos ((hmem l).mp (hj' l))]
+    rw [ite_eq_left ((hmem l).mp (hj' l))]
   · rw [Set.indicator_of_notMem hj]
     have hj' : ¬ ∀ l : Fin nn, j ∈ (⇑σ)^[(l : ℕ)] ⁻¹' (projMeasurePartition μ c).cells (f l) := by
       rw [ErgodicTheory.Entropy.ksJoinCells_apply, Set.mem_iInter] at hj; exact hj
     obtain ⟨l, hl⟩ := not_forall.mp hj'
-    exact Finset.prod_eq_zero (Finset.mem_univ l) (if_neg fun hc => hl ((hmem l).mpr hc))
+    exact Finset.prod_eq_zero (Finset.mem_univ l) (ite_eq_right fun hc => hl ((hmem l).mpr hc))
 
 theorem adPerm_refine (σ : Equiv.Perm (Fin d)) (c : Fin d → Fin k) :
     ∀ (n : ℕ) (f : Fin n → Fin k),
@@ -226,7 +227,7 @@ theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
     vonNeumannEntropy (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) nn)
       = ErgodicTheory.Entropy.ksEntropySeq (measurePreserving_perm μ σ hinv)
           (projMeasurePartition μ c) nn := by
-  haveI := probMeasure_isProb μ hμ
+  have := probMeasure_isProb μ hμ
   classical
   set mreal : (Fin nn → Fin k) → ℝ := fun f =>
     ((probMeasure μ) (ErgodicTheory.Entropy.ksJoinCells
@@ -240,11 +241,11 @@ theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
     simp only [Pi.star_apply]
     have hfin : ∀ i, μ i ≠ ⊤ := by
       intro i
-      have hle : μ i ≤ 1 := hμ ▸ Finset.single_le_sum (fun j _ => zero_le') (Finset.mem_univ i)
+      have hle : μ i ≤ 1 := hμ ▸ Finset.single_le_sum (fun j _ => zero_le) (Finset.mem_univ i)
       exact (lt_of_le_of_lt hle ENNReal.one_lt_top).ne
     by_cases hgf : g = f
     · subst hgf
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       have hmf0 : mreal g = ((probMeasure μ) (ErgodicTheory.Entropy.ksJoinCells
           (projMeasurePartition μ c).cells (⇑σ) nn g)).toReal := by rw [hmreal]
       have hfin2 : ∀ i ∈ (Finset.univ : Finset (Fin d)),
@@ -261,17 +262,17 @@ theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
         simp only [stateVec, Pi.one_apply, star_one, mul_one]
       · rw [Set.indicator_of_notMem hi, Set.indicator_of_notMem hi]
         simp
-    · rw [if_neg hgf]
+    · rw [ite_eq_right hgf]
       refine Finset.sum_eq_zero fun i _ => ?_
       obtain ⟨l, hl⟩ : ∃ l, g l ≠ f l := by
         by_contra h
         exact hgf (funext fun l => not_not.mp fun hh => h ⟨l, hh⟩)
       by_cases hcg : c ((σ ^ (l : ℕ)) i) = g l
       · have hzero : joinInd σ c nn f i = 0 :=
-          Finset.prod_eq_zero (Finset.mem_univ l) (if_neg fun hcf => hl (hcg ▸ hcf))
+          Finset.prod_eq_zero (Finset.mem_univ l) (ite_eq_right fun hcf => hl (hcg ▸ hcf))
         rw [hzero, mul_zero]
       · have hzero : joinInd σ c nn g i = 0 :=
-          Finset.prod_eq_zero (Finset.mem_univ l) (if_neg hcg)
+          Finset.prod_eq_zero (Finset.mem_univ l) (ite_eq_right hcg)
         rw [hzero, star_zero, mul_zero, zero_mul]
   have hpsd : (Matrix.diagonal (fun f => ((mreal f : ℝ) : ℂ))).PosSemidef :=
     hcorr ▸ (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) nn).posSemidef
@@ -293,7 +294,7 @@ theorem cntEntropyPartition_eq_ksEntropyPartition
     cntEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c)
       = ErgodicTheory.Entropy.ksEntropyPartition (measurePreserving_perm μ σ hinv)
           (projMeasurePartition μ c) := by
-  haveI := probMeasure_isProb μ hμ
+  have := probMeasure_isProb μ hμ
   rw [cntEntropyPartition_eq]
   unfold ErgodicTheory.Entropy.ksEntropyPartition
   rw [Subadditive.lim]
@@ -322,7 +323,7 @@ theorem cntDynamicalEntropyAbelian_eq_ksEntropy
     haveI := probMeasure_isProb μ hμ
     cntDynamicalEntropyAbelian μ hμ σ
       = ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) := by
-  haveI := probMeasure_isProb μ hμ
+  have := probMeasure_isProb μ hμ
   refine le_antisymm ?_ ?_
   · unfold cntDynamicalEntropyAbelian
     refine iSup_le fun k => iSup_le fun c => ?_
@@ -374,7 +375,7 @@ theorem ksEntropy_le_cntDynamicalEntropy
     haveI := probMeasure_isProb μ hμ
     ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv)
       ≤ cntDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
-  haveI := probMeasure_isProb μ hμ
+  have := probMeasure_isProb μ hμ
   have hle : cntDynamicalEntropyAbelian μ hμ σ
       ≤ cntDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
     unfold cntDynamicalEntropyAbelian cntDynamicalEntropy

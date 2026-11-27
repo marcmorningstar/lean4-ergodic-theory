@@ -118,7 +118,7 @@ private theorem ae_zero_of_integral_zero {k : ℝ → ℝ} (hk : Measurable k)
     (hbd : ∀ s, ‖k s‖ ≤ 1) (hnn : ∀ s, 0 ≤ k s)
     (hzero : ∫ s, k s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)) = 0) :
     ∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), k s = 0 := by
-  haveI : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) 1)) :=
+  have : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) 1)) :=
     ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Ioc]
         exact ENNReal.ofReal_lt_top⟩
   have hint : Integrable k (volume.restrict (Set.Ioc (0 : ℝ) 1)) :=
@@ -197,7 +197,7 @@ theorem fibre_indicator_dichotomy (g : ℝ → ℝ) (hg : Measurable g)
   have hfac : (∫ s in (0 : ℝ)..1, g s) * ((∫ s in (0 : ℝ)..1, g s) - 1) = 0 := by
     linear_combination hmain
   -- infrastructure to convert interval integrals to restricted integrals
-  haveI : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) 1)) :=
+  have : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) 1)) :=
     ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Ioc]
         exact ENNReal.ofReal_lt_top⟩
   have hgint : Integrable g (volume.restrict (Set.Ioc (0 : ℝ) 1)) :=
@@ -244,7 +244,7 @@ theorem measure_periodic_ae_zero_spread {g : ℝ → ℝ} (hper : ∀ s, g (s + 
         have hreassoc : s + ((n : ℝ) + 1) = (s + n) + 1 := by ring
         rw [Nat.cast_succ, hreassoc, hper (s + n), ih s]
   -- reduce the goal `volume (…) = 0` to `volume (…) ≤ 0`
-  refine le_antisymm ?_ (zero_le' )
+  refine le_antisymm ?_ (zero_le )
   -- every unit cell `Ioc k (k+1)` carries the same null mass as `Ioc 0 1`
   · have htrans : ∀ k : ℕ, volume ({s : ℝ | ¬ g s = 0} ∩ Set.Ioc (k : ℝ) ((k : ℝ) + 1))
         = volume ({s : ℝ | ¬ g s = 0} ∩ Set.Ioc (0 : ℝ) 1) := by
@@ -253,7 +253,7 @@ theorem measure_periodic_ae_zero_spread {g : ℝ → ℝ} (hper : ∀ s, g (s + 
             ({s : ℝ | ¬ g s = 0} ∩ Set.Ioc (k : ℝ) ((k : ℝ) + 1))
           = {s : ℝ | ¬ g s = 0} ∩ Set.Ioc (0 : ℝ) 1 := by
         ext x
-        simp only [Set.mem_preimage, Set.mem_inter_iff, Set.mem_Ioc, Set.mem_setOf_eq, hkper k x]
+        simp only [Set.mem_preimage, Set.mem_inter_iff, Set.mem_Ioc, Set.mem_ofPred_eq, hkper k x]
         constructor
         · rintro ⟨hz, h1, h2⟩; exact ⟨hz, by linarith, by linarith⟩
         · rintro ⟨hz, h1, h2⟩; exact ⟨hz, by linarith, by linarith⟩
@@ -268,7 +268,7 @@ theorem measure_periodic_ae_zero_spread {g : ℝ → ℝ} (hper : ∀ s, g (s + 
         ⊆ ⋃ k ∈ Finset.range N, ({s : ℝ | ¬ g s = 0} ∩ Set.Ioc (k : ℝ) ((k : ℝ) + 1)) := by
       rintro x ⟨hz, hx0, hxr⟩
       simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_Ioc, Finset.mem_range,
-        Set.mem_setOf_eq, exists_prop]
+        Set.mem_ofPred_eq, exists_prop]
       have hm1 : 1 ≤ ⌈x⌉₊ := Nat.ceil_pos.mpr hx0
       have hcast : ((⌈x⌉₊ - 1 : ℕ) : ℝ) = (⌈x⌉₊ : ℝ) - 1 := by
         rw [Nat.cast_sub hm1, Nat.cast_one]

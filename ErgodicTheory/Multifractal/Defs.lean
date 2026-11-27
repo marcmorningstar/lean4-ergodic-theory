@@ -125,7 +125,7 @@ lemma partitionFunction_pos {p : ι → ℝ} (hpos : ∃ i, 0 < p i) (q : ℝ) :
     · rename_i hi
       exact le_of_lt (Real.rpow_pos_of_pos hi q)
     · exact le_refl 0
-  · rw [if_pos hj]
+  · rw [ite_eq_left hj]
     exact Real.rpow_pos_of_pos hj q
 
 end ErgodicTheory.Multifractal

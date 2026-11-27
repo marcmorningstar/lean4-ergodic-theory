@@ -170,7 +170,7 @@ particular a measure-preserving one). If `s =ᵐ[μ] t` then `f⁻¹s =ᵐ[μ] f
 `comap f m₀`-completion set:
 `comap f (completion m₀) ≤ completion (comap f m₀)`. -/
 theorem comap_eventuallyMeasurableSpace_le {f : α → α} {m₀ : MeasurableSpace α}
-    (hf : Measure.QuasiMeasurePreserving f μ μ) :
+    (hf : MeasureTheory.QuasiMeasurePreserving f μ μ) :
     MeasurableSpace.comap f (eventuallyMeasurableSpace m₀ (ae μ)) ≤
       eventuallyMeasurableSpace (MeasurableSpace.comap f m₀) (ae μ) := by
   rintro _ ⟨s, ⟨t, ht, hst⟩, rfl⟩

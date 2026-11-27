@@ -289,13 +289,13 @@ lemma condEntropy_genJoin_blocking_core [Fintype ι] [Nonempty ι]
     refine (condEntropy_genJoin_block_collapse hT Q P m (j * m) n hjn).trans ?_
     by_cases hbadj : n - j * m < M
     · -- Bad: use the uniform bound `≤ m·L`, absorbed into `g + m·L`.
-      simp only [hbadj, if_true]
+      simp only [hbadj, ite_true]
       have huni : condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q (n - j * m)))
           (ksJoin hT P m).cells ≤ m * L :=
         condEntropy_ksJoin_le_nsmul_log_card (hmα (n - j * m)) hT P m
       linarith [huni, hg0]
     · -- Good: `σ(B_M) ≤ σ(B_{n-jm})`, so the block entropy drops to `g`.
-      simp only [hbadj, if_false, add_zero]
+      simp only [hbadj, ite_false, add_zero]
       have hMle : M ≤ n - j * m := by omega
       exact condEntropy_mono_of_le (generatedSigmaAlgebra_ksJoin_mono hT Q hMle) (hmα (n - j * m))
         (ksJoin hT P m)

@@ -243,7 +243,7 @@ evaluate by `Measure.infinitePi_pi` to the same finite product of mapped margina
 theorem map_blockCode_bern (φ : A → B) :
     Measure.map (blockCode φ) (bern ν) = bern (Measure.map φ ν) := by
   haveI : IsProbabilityMeasure (Measure.map φ ν) :=
-    Measure.isProbabilityMeasure_map (measurable_of_finite φ).aemeasurable
+    inferInstance
   change Measure.map (blockCode φ) (bern ν)
       = Measure.infinitePi (fun _ : ℕ => Measure.map φ ν)
   refine Measure.eq_infinitePi (μ := fun _ : ℕ => Measure.map φ ν) ?_
@@ -270,7 +270,7 @@ theorem renyiRateSup_map_blockCode_bern_lt (φ : A → B) {q : ℝ} (hq0 : 0 < q
     (hfj : 0 < (ν {j}).toReal) (hf : φ i = φ j) :
     renyiRateSup (Measure.map (blockCode φ) (bern ν)) q < renyiRateSup (bern ν) q := by
   haveI : IsProbabilityMeasure (Measure.map φ ν) :=
-    Measure.isProbabilityMeasure_map (measurable_of_finite φ).aemeasurable
+    inferInstance
   rw [map_blockCode_bern, renyiRateSup_bern, renyiRateSup_bern]
   have hfun : (fun b => ((Measure.map φ ν) {b}).toReal)
       = mergedWeights φ (fun a => (ν {a}).toReal) := funext (measureReal_map_singleton ν φ)
@@ -284,7 +284,7 @@ theorem renyiRateInf_map_blockCode_bern_lt (φ : A → B) {q : ℝ} (hq0 : 0 < q
     (hfj : 0 < (ν {j}).toReal) (hf : φ i = φ j) :
     renyiRateInf (Measure.map (blockCode φ) (bern ν)) q < renyiRateInf (bern ν) q := by
   haveI : IsProbabilityMeasure (Measure.map φ ν) :=
-    Measure.isProbabilityMeasure_map (measurable_of_finite φ).aemeasurable
+    inferInstance
   rw [map_blockCode_bern, renyiRateInf_bern, renyiRateInf_bern]
   have hfun : (fun b => ((Measure.map φ ν) {b}).toReal)
       = mergedWeights φ (fun a => (ν {a}).toReal) := funext (measureReal_map_singleton ν φ)

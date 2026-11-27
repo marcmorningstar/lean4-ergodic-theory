@@ -113,7 +113,7 @@ lemma torusMap_one : torusMap (1 : Matrix (Fin 2) (Fin 2) ℤ) = id := by
   simp only [torusMap, Matrix.one_apply, id_eq]
   rw [Finset.sum_eq_single i]
   · simp
-  · intro j _ hj; rw [if_neg (by simpa [eq_comm] using hj), zero_smul]
+  · intro j _ hj; rw [ite_eq_right (by simpa [eq_comm] using hj), zero_smul]
   · intro h; exact absurd (Finset.mem_univ i) h
 
 /-- `catTorus` is a bijection, with two-sided inverse `torusMap catℤinv`. -/
@@ -290,7 +290,7 @@ theorem eq_zero_of_constant_on_infinite_of_summable {ι : Type*} {c : ι → ℂ
     Filter.eventually_cofinite.mp hev
   -- But `S` is contained in that finite set (since `c = v` on `S`), contradicting `S` infinite.
   refine hS (hfin.subset fun i hi => ?_)
-  simp only [Set.mem_compl_iff, Set.mem_setOf_eq, not_lt, hconst i hi, le_refl]
+  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt, hconst i hi, le_refl]
 
 /-! ## Identifying the index action with the `mulVec` orbit -/
 

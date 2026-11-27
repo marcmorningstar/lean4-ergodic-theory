@@ -43,7 +43,7 @@ Kept as a `theorem` (not a global instance) to avoid a typeclass loop with the
 `IsCompletelyMetrizableSpace → MetrizableSpace` instance; use it as `haveI := ...` where needed. -/
 theorem isCompletelyMetrizableSpace_of_compactSpace {Y : Type*} [TopologicalSpace Y]
     [CompactSpace Y] [MetrizableSpace Y] : IsCompletelyMetrizableSpace Y := by
-  letI : MetricSpace Y := TopologicalSpace.metrizableSpaceMetric Y
+  let : MetricSpace Y := TopologicalSpace.metrizableSpaceMetric Y
   infer_instance
 
 /-- **The space of probability measures on a compact metric space is Polish** (Kechris §17.E).
@@ -53,7 +53,7 @@ distribution) is compact (Prokhorov) and metrizable (Lévy–Prokhorov) with sec
 topology; `isCompletelyMetrizableSpace_of_compactSpace` upgrades this to Polishness. -/
 instance polishSpace_probabilityMeasure {X : Type*} [MeasurableSpace X] [MetricSpace X]
     [BorelSpace X] [CompactSpace X] : PolishSpace (ProbabilityMeasure X) := by
-  haveI : IsCompletelyMetrizableSpace (ProbabilityMeasure X) :=
+  have : IsCompletelyMetrizableSpace (ProbabilityMeasure X) :=
     isCompletelyMetrizableSpace_of_compactSpace
   infer_instance
 

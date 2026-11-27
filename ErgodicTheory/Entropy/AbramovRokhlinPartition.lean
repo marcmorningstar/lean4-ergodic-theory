@@ -91,10 +91,10 @@ theorem entropy_joinCells_of_refines [Fintype ι] [Fintype κ] {μ : Measure α}
   -- The a.e.-containment `t j ⊆ᵐ s (g j)`, as a measure-zero statement on `t j \ s (g j)`.
   have hdiff : μ (t j \ s (g j)) = 0 := by
     have := (hrefine j)
-    rwa [ae_le_set] at this
+    rwa [ae_subset] at this
   have hdiag : μ (s (g j) ∩ t j) = μ (t j) := by
     -- `μ (t j ∩ s (g j)) + μ (t j \ s (g j)) = μ (t j)`, with the second piece null.
-    have hsplit := measure_inter_add_diff (μ := μ) (t j) (hs_meas (g j))
+    have hsplit := measure_inter_add_sdiff (μ := μ) (t j) (hs_meas (g j))
     rw [hdiff, add_zero] at hsplit
     rw [Set.inter_comm]; exact hsplit
   have hoff : ∀ i, i ≠ g j → μ (s i ∩ t j) = 0 := by

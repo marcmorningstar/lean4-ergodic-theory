@@ -186,7 +186,7 @@ lemma drop_sentinel_dropWhile_sentinelEncode_append (s : Fin l)
     rw [List.mem_map] at ha
     obtain ⟨i, _, rfl⟩ := ha
     simp [(emb i).2]
-  rw [if_pos (by rw [hdrop, List.isEmpty_nil])]
+  rw [ite_eq_left (by rw [hdrop, List.isEmpty_nil])]
   -- `dropWhile` over `[s] ++ tail` drops the leading sentinel, leaving `s :: tail`, then `.tail`
   have : ([s] ++ tail).dropWhile (fun a => decide (a ≠ s)) = s :: tail := by
     simp

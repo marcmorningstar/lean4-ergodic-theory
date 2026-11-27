@@ -267,7 +267,7 @@ theorem map_suspensionFactorMap_suspensionMeasure {μ : Measure X} [IsProbabilit
         (suspensionMeasure T hτ μ)
       = suspensionMeasure S hσ (Measure.map π μ) := by
   haveI : IsProbabilityMeasure (Measure.map π μ) :=
-    Measure.isProbabilityMeasure_map hπ.aemeasurable
+    inferInstance
   rw [suspensionMeasure_eq_of_unitRoof T hτ hτ1, suspensionMeasure_eq_of_unitRoof S hσ hσ1,
     map_suspensionFactorMap_suspensionMeasure₀ T S hτ hσ hτ1 hσ1 π hπ hsemiconj]
 

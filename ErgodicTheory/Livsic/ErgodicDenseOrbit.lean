@@ -88,7 +88,7 @@ theorem ergodic_exists_denseRange_iterate
   have hae : ∀ᵐ x ∂μ, ∀ o ∈ countableBasis X, x ∈ U o := by
     rw [ae_ball_iff (countable_countableBasis X)]
     intro o ho
-    exact eventuallyEq_univ.1 (hUae o ho)
+    exact eventuallyEqSet_univ.1 (hUae o ho)
   obtain ⟨x₀, hx₀⟩ := hae.exists
   -- That point has dense forward orbit.
   refine ⟨x₀, (isBasis_countableBasis X).dense_iff.2 ?_⟩

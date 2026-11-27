@@ -60,7 +60,7 @@ theorem weak_reduction_coanalytic {S : ℕ → Set Z} (hS : ∀ n, AnalyticSet (
     exact hx.2 (hD'sub n ⟨hx.1, hxS⟩)
   have hcover : ⋃ n, ((⋃ m, S m) \ D' n) = ⋃ m, S m := by
     ext x
-    simp only [mem_iUnion, mem_diff]
+    simp only [mem_iUnion, mem_sdiff]
     constructor
     · rintro ⟨n, hxU, -⟩
       exact hxU

@@ -41,7 +41,7 @@ lemma partitionFunction_equalMeasure [Nonempty ι] {p : ι → ℝ}
   -- every guard `0 < p i` holds, so the partition function is a constant sum
   have hterm : ∀ i, (if 0 < p i then (p i) ^ q else 0) = ((Fintype.card ι : ℝ)⁻¹) ^ q := by
     intro i
-    rw [hp i, if_pos hNinv_pos]
+    rw [hp i, ite_eq_left hNinv_pos]
   rw [partitionFunction]
   simp_rw [hterm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   -- now: N * (N⁻¹) ^ q = N ^ (1 - q)

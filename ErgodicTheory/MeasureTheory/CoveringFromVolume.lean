@@ -67,7 +67,7 @@ theorem toENNReal_iSup_le {ι : Sort*} (g : ι → ℕ∞) :
     rw [iSup_eq_top] at htop
     intro b hb
     obtain ⟨n, hn⟩ := ENNReal.exists_nat_gt hb.ne
-    obtain ⟨i, hi⟩ := htop (n : ℕ∞) (ENat.coe_lt_top n)
+    obtain ⟨i, hi⟩ := htop (n : ℕ∞) (ENat.natCast_lt_top n)
     refine ⟨i, hn.trans_le ?_⟩
     rw [← ENat.toENNReal_coe]
     exact ENat.toENNReal_le.2 hi.le

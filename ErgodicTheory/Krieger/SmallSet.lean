@@ -64,12 +64,12 @@ variable (f : α → ℝ)
 
 /-- The dyadic cell at level `n` and index `k`: the `f`-preimage of the half-open dyadic interval
 `[k / 2 ^ n, (k + 1) / 2 ^ n)`. -/
-def dyadicCell (n : ℕ) (k : ℤ) : Set α :=
+noncomputable def dyadicCell (n : ℕ) (k : ℤ) : Set α :=
   f ⁻¹' Set.Ico ((k : ℝ) / 2 ^ n) ((k + 1) / 2 ^ n)
 
 /-- The dyadic cell at level `n` **through the point `x`**: the cell whose index is the floor of
 `f x * 2 ^ n`. Equivalently `{y | ⌊f y * 2 ^ n⌋ = ⌊f x * 2 ^ n⌋}` (see `mem_cell`). -/
-def cell (n : ℕ) (x : α) : Set α :=
+noncomputable def cell (n : ℕ) (x : α) : Set α :=
   dyadicCell f n ⌊f x * 2 ^ n⌋
 
 variable {f}
@@ -219,14 +219,14 @@ theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NoAtoms μ] {�
       -- `cell f n x = dyadicCell f n ⌊f x * 2 ^ n⌋`, which is null by `hn`.
       have hnull : μ (dyadicCell f n ⌊f x * 2 ^ n⌋) = 0 := hn
       simp only [hgdef]
-      rw [if_pos hnull]
+      rw [ite_eq_left hnull]
       exact hxcell
     refine measure_mono_null hZsub ?_
     refine measure_iUnion_null fun p => ?_
     simp only [hgdef]
     by_cases h : μ (dyadicCell f p.1 p.2) = 0
-    · rwa [if_pos h]
-    · rw [if_neg h]; simp
+    · rwa [ite_eq_left h]
+    · rw [ite_eq_right h]; simp
   -- The complement of `Z` has nonzero measure, so it is nonempty: pick `x ∉ Z`.
   have hZc : μ Zᶜ ≠ 0 := by
     intro hc
@@ -238,7 +238,7 @@ theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NoAtoms μ] {�
   -- For this `x` every cell has positive measure, yet the measures tend to `0`.
   have hxpos : ∀ n, 0 < μ (cell f n x) := by
     intro n
-    rw [hZdef, Set.mem_compl_iff, Set.mem_setOf_eq, not_exists] at hx
+    rw [hZdef, Set.mem_compl_iff, Set.mem_ofPred_eq, not_exists] at hx
     exact zero_lt_iff.mpr (hx n)
   have htends : Tendsto (fun n => μ (cell f n x)) atTop (𝓝 0) :=
     tendsto_measure_cell hf x
