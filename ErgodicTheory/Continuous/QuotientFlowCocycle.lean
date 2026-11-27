@@ -326,7 +326,7 @@ theorem hasFlowExponent_canonRep_tendsto [NeZero d] (hA : ∀ x, (A x).det ≠ 0
     exact suspensionUnitInv_fwd T (measurable_unitRoof (X := X)) rfl q
   have hcls : suspensionMk T (measurable_unitRoof (X := X)) ((unitFwd T q).1, ((unitFwd T q).2 : ℝ))
       = suspensionMk T (measurable_unitRoof (X := X)) (x, s) := by rw [hcanon, hmk]
-  letI := suspensionAddAction T (measurable_unitRoof (X := X))
+  let := suspensionAddAction T (measurable_unitRoof (X := X))
   have hrel := Quotient.exact hcls
   change ((unitFwd T q).1, ((unitFwd T q).2 : ℝ)) ∈ AddAction.orbit ℤ (x, s) at hrel
   rw [AddAction.mem_orbit_iff] at hrel
