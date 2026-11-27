@@ -253,7 +253,7 @@ theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel 
       CFC.rpow_one _ hρ.posSemidef.nonneg]
   have hsqrtinv : CFC.sqrt (Ring.inverse (Λ.toDM σ).val) = (Λ.toDM σ).val ^ (-(1 / 2) : ℝ) := by
     rw [CFC.sqrt_eq_rpow, CFC.inverse_eq_rpow_neg_one hΛσsp,
-      CFC.rpow_rpow _ _ _ (by norm_num) hΛσsp, show ((-1 : ℝ) * (1 / 2)) = -(1 / 2) by norm_num]
+      CFC.rpow_rpow _ _ _ hΛσsp, show ((-1 : ℝ) * (1 / 2)) = -(1 / 2) by norm_num]
   -- the inner argument of the Petz map equals Wᴴ * W
   have hInner : CFC.conjSqrt (Ring.inverse (Λ.toDM σ).val) (Λ.toDM ρ).val
       = ((Λ.toDM ρ).val ^ (1 / 2 : ℝ) * (Λ.toDM σ).val ^ (-(1 / 2) : ℝ))ᴴ

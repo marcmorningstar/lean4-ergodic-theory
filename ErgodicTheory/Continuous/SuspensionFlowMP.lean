@@ -79,7 +79,9 @@ generator `suspensionGen`. Proved by induction on `n` from the measurability of 
 its inverse. -/
 theorem measurable_suspensionAct (n : ℤ) : Measurable (suspensionAct T hτ n) := by
   induction n using Int.induction_on with
-  | zero => simpa only [suspensionAct_zero] using measurable_id
+  | zero =>
+    rw [show suspensionAct T hτ 0 = id from funext (suspensionAct_zero T hτ)]
+    exact measurable_id
   | succ k ih =>
     have hstep : suspensionAct T hτ ((k : ℤ) + 1)
         = suspensionGen T hτ ∘ suspensionAct T hτ (k : ℤ) := by
@@ -104,7 +106,9 @@ theorem measurePreserving_suspensionAct {μ : Measure X} [SFinite μ] (hT : Meas
   have hgensymm : MeasurePreserving (suspensionGen T hτ).symm (μ.prod volume) (μ.prod volume) :=
     hgen.symm _
   induction n using Int.induction_on with
-  | zero => simpa only [suspensionAct_zero] using MeasurePreserving.id _
+  | zero =>
+    rw [show suspensionAct T hτ 0 = id from funext (suspensionAct_zero T hτ)]
+    exact MeasurePreserving.id _
   | succ k ih =>
     have hstep : suspensionAct T hτ ((k : ℤ) + 1)
         = suspensionGen T hτ ∘ suspensionAct T hτ (k : ℤ) := by
@@ -124,7 +128,7 @@ instance needed by the fundamental-domain quotient lemmas. -/
 theorem measurableConstVAdd_suspension :
     letI := (suspensionAddAction T hτ).toVAdd
     MeasurableConstVAdd ℤ (X × ℝ) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   exact ⟨fun n => measurable_suspensionAct T hτ n⟩
 
 include hτ in
@@ -135,7 +139,7 @@ the fundamental-domain quotient lemmas. -/
 theorem vaddInvariantMeasure_suspension {μ : Measure X} [SFinite μ] (hT : MeasurePreserving T μ μ) :
     letI := (suspensionAddAction T hτ).toVAdd
     VAddInvariantMeasure ℤ (X × ℝ) (μ.prod volume) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine ⟨fun n s hs => ?_⟩
   change (μ.prod volume) (suspensionAct T hτ n ⁻¹' s) = (μ.prod volume) s
   exact (measurePreserving_suspensionAct T hτ hT n).measure_preimage hs.nullMeasurableSet
@@ -165,7 +169,7 @@ theorem map_restrict_image_translate_eq {μ : Measure X} [SFinite μ] (hT : Meas
     ((μ.prod volume).restrict (suspensionTranslate t '' suspensionDomain τ)).map
         (suspensionMk T hτ)
       = ((μ.prod volume).restrict (suspensionDomain τ)).map (suspensionMk T hτ) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   have hfund := isAddFundamentalDomain_suspensionDomain T hτ (μ := μ) hc hcpos
   have hqmp : MeasureTheory.MeasurePreserving
       (suspensionTranslate (X := X) (-t)) (μ.prod volume) (μ.prod volume) :=
@@ -177,8 +181,8 @@ theorem map_restrict_image_translate_eq {μ : Measure X} [SFinite μ] (hT : Meas
     change suspensionTranslate t (suspensionAct T hτ n p)
       = suspensionAct T hτ n (suspensionTranslate t p)
     rw [suspensionAct_translate T hτ n t p]
-  haveI := measurableConstVAdd_suspension T hτ
-  haveI := vaddInvariantMeasure_suspension T hτ hT
+  have := measurableConstVAdd_suspension T hτ
+  have := vaddInvariantMeasure_suspension T hτ hT
   have hmπ : Measurable (suspensionMk T hτ) := measurable_suspensionMk T hτ
   have hcomm : ∀ (n : ℤ) (p : X × ℝ), suspensionMk T hτ (n +ᵥ p) = suspensionMk T hτ p :=
     fun n p => Quotient.sound ⟨n, rfl⟩
@@ -237,7 +241,7 @@ theorem measurePreserving_suspensionFlowMap {μ : Measure X} [SFinite μ]
       (suspensionMeasure T hτ μ) (suspensionMeasure T hτ μ) where
   measurable := measurable_suspensionFlowMap T hτ t
   map_eq := by
-    rw [suspensionMeasure, Measure.map_smul,
+    rw [suspensionMeasure, Measure.map_smul _ (measurable_suspensionFlowMap T hτ t).aemeasurable,
       map_suspensionFlowMap_suspensionMeasure₀ T hτ hT hc hcpos t]
 
 include hτ in

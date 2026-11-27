@@ -160,7 +160,6 @@ lemma fwdSentinel_shift (s : Fin k) (w : ℤ → Fin k) (h0 : w 0 ≠ s)
     rw [fwdSentinel, Nat.find_eq_iff]
     refine ⟨?_, ?_⟩
     · left
-      change (shift w) (0 + ((f - 1 : ℕ) : ℤ)) = s
       unfold shift
       rw [show (0 : ℤ) + ((f - 1 : ℕ) : ℤ) + 1 = 0 + (f : ℤ) by
         rw [Nat.cast_sub hf1]; push_cast; ring]
@@ -198,7 +197,7 @@ lemma blockContent_shift_eq (s : Fin k) (w : ℤ → Fin k) (h0 : w 0 ≠ s)
     unfold blockLen blockEnd blockStart
     rw [bwdSentinel_shift s w h0 hbwd]
     have hfs : (fwdSentinel s 0 (shift w) : ℤ) = (fwdSentinel s 0 w : ℤ) - 1 := by
-      have := fwdSentinel_shift s w h0 hfwd; push_cast at this ⊢; omega
+      have := fwdSentinel_shift s w h0 hfwd; omega
     rw [hfs]; congr 1; push_cast; ring
   rw [hbs, hlen, window_shift]
   congr 1
@@ -294,7 +293,7 @@ theorem measurableSet_parseAt_eq [MeasurableSpace κ] [MeasurableSingletonClass 
         ({w | blockStart s w = b} ∩ {w | blockLen s w = L} ∩ {w | window w b L = l}
           ∩ {w | blockOffset s w = o}) := by
     ext w
-    simp only [blockContent, mem_setOf_eq, mem_iUnion, mem_inter_iff, exists_prop]
+    simp only [blockContent, mem_ofPred_eq, mem_iUnion, mem_inter_iff, exists_prop]
     constructor
     · intro h
       exact ⟨blockStart s w, blockLen s w, blockOffset s w,
@@ -409,7 +408,7 @@ lemma floorAddr_spec (e : α ≃ᵐ α) (A : Set α) (N : ℕ) {x : α}
     (h : ∃ i : ℕ, i < N ∧ x ∈ level e A N i) :
     floorAddr e A N x < N ∧ x ∈ level e A N (floorAddr e A N x) := by
   classical
-  rw [floorAddr, dif_pos h]
+  rw [floorAddr, dite_eq_left h]
   exact Nat.find_spec h
 
 /-- The floor-address level set, for `i < N`, is exactly the `i`-th level (using disjointness:
@@ -419,12 +418,12 @@ lemma floorAddr_eq_level (e : α ≃ᵐ α) (A : Set α) {N : ℕ} (hN : 1 ≤ N
     {x | floorAddr e A N x = i} = level e A N i := by
   classical
   ext x
-  simp only [mem_setOf_eq]
+  simp only [mem_ofPred_eq]
   constructor
   · intro h
     have hex : ∃ j : ℕ, j < N ∧ x ∈ level e A N j := by
       by_contra hcon
-      rw [floorAddr, dif_neg hcon] at h
+      rw [floorAddr, dite_eq_right hcon] at h
       omega
     obtain ⟨_, hmem⟩ := floorAddr_spec e A N hex
     rwa [h] at hmem
@@ -443,7 +442,7 @@ lemma floorAddr_eq_N (e : α ≃ᵐ α) (A : Set α) (N : ℕ) :
     {x | floorAddr e A N x = N} = (coveredSet e A N)ᶜ := by
   classical
   ext x
-  simp only [mem_setOf_eq, mem_compl_iff, coveredSet, mem_iUnion, not_exists]
+  simp only [mem_ofPred_eq, mem_compl_iff, coveredSet, mem_iUnion, not_exists]
   constructor
   · intro h
     by_contra hcon
@@ -456,7 +455,7 @@ lemma floorAddr_eq_N (e : α ≃ᵐ α) (A : Set α) (N : ℕ) :
     have hnex : ¬ ∃ j : ℕ, j < N ∧ x ∈ level e A N j := by
       rintro ⟨j, hj, hmem⟩
       exact h ⟨j, hj⟩ hmem
-    rw [floorAddr, dif_neg hnex]
+    rw [floorAddr, dite_eq_right hnex]
 
 /-- **The floor-address map is measurable.** A `ℕ`-valued map whose level sets are the tower levels
 (for `i < N`, `floorAddr_eq_level`), the covered-set complement (for `i = N`, `floorAddr_eq_N`), or
@@ -478,11 +477,11 @@ theorem measurable_floorAddr (e : α ≃ᵐ α) {A : Set α} (hA : MeasurableSet
       (measurableSet_towerBase e hA N))
   · have hempty : {x | floorAddr e A N x = i} = (∅ : Set α) := by
       ext x
-      simp only [mem_setOf_eq, mem_empty_iff_false, iff_false]
+      simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false]
       intro h
       by_cases hex : ∃ j : ℕ, j < N ∧ x ∈ level e A N j
       · obtain ⟨hlt, _⟩ := floorAddr_spec e A N hex; omega
-      · rw [floorAddr, dif_neg hex] at h; omega
+      · rw [floorAddr, dite_eq_right hex] at h; omega
     rw [hempty]; exact MeasurableSet.empty
 
 end ErgodicTheory.Krieger

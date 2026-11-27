@@ -90,7 +90,7 @@ lemma ae_mem_unique_cell (P : MeasurePartition μ ι) :
   rw [ae_iff]
   refine measure_mono_null ?_ (measure_iUnion_null (ι := {q : ι × ι // q.1 ≠ q.2}) hpair)
   intro x hx
-  simp only [Set.mem_setOf_eq, not_forall] at hx
+  simp only [Set.mem_ofPred_eq, not_forall] at hx
   obtain ⟨i, hi, j, hji, hj⟩ := hx
   rw [not_not] at hj
   exact Set.mem_iUnion.2 ⟨⟨(i, j), Ne.symm hji⟩, ⟨hi, hj⟩⟩
@@ -120,7 +120,8 @@ private lemma cprob_ae_eq_condExp {A : Set α} (hA : MeasurableSet A) (k : ℕ) 
     cprob hT P A k =ᵐ[μ] μ[A.indicator (fun _ => (1 : ℝ)) | condLevelSigma hT P k] := by
   have h := condExpKernel_ae_eq_condExp (μ := μ) (m := condLevelSigma hT P k)
     (condLevelSigma_le hT P k) hA
-  simpa only [cprob, measureReal_def] using h
+  simp only [measureReal_def] at h
+  exact h
 
 /-- The first-passage stratum `{τ = k}` of the first-passage time `τ = inf{k : pₖ < e^{−λ}}`:
 the set of points whose conditional probability first drops below `e^{−λ}` exactly at step `k`. -/
@@ -147,7 +148,7 @@ private lemma measurableSet_firstPass {A : Set α} (hA : MeasurableSet A) (lam :
       = (⋂ j ∈ Finset.range k, {x | cprob hT P A j x < Real.exp (-lam)}ᶜ)
         ∩ {x | cprob hT P A k x < Real.exp (-lam)} := by
     ext x
-    simp only [firstPass, Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_iInter,
+    simp only [firstPass, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter,
       Finset.mem_range, Set.mem_compl_iff]
   rw [hrw]
   refine MeasurableSet.inter ?_ (hbase k (le_refl k))
@@ -220,7 +221,7 @@ private lemma measure_inter_firstPass_iUnion_le {A : Set α} (hA : MeasurableSet
   rw [measure_iUnion hdisj hmeas]
   calc ∑' k, μ (A ∩ firstPass hT P A lam k)
       ≤ ∑' k, ENNReal.ofReal (Real.exp (-lam)) * μ (firstPass hT P A lam k) :=
-        ENNReal.tsum_le_tsum fun k => measure_inter_firstPass_le hT P hA k
+        tsum_le_tsum fun k => measure_inter_firstPass_le hT P hA k
     _ = ENNReal.ofReal (Real.exp (-lam)) * ∑' k, μ (firstPass hT P A lam k) :=
         ENNReal.tsum_mul_left
     _ ≤ ENNReal.ofReal (Real.exp (-lam)) * 1 := by
@@ -331,7 +332,7 @@ private lemma ofReal_Gpart (n : ℕ) (x : α) :
     ENNReal.ofReal (Gpart hT P n x)
       = (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
           fun k => ENNReal.ofReal (gk hT P k x) := by
-  rw [Gpart_apply, Finset.comp_sup'_eq_sup'_comp Finset.nonempty_range_add_one
+  rw [Gpart_apply, Finset.apply_sup'_eq_sup'_comp Finset.nonempty_range_add_one
     (fun r => ENNReal.ofReal r) (fun a b => ENNReal.ofReal_max a b)]
   rfl
 
@@ -380,7 +381,7 @@ theorem condInfoMaxFun_layer_le :
   -- `{x | t < Gₙ x} ⊆ {x | ofReal t < g* x}`.
   refine le_trans (measure_mono ?_) (measure_superlevel_le hT P (Set.mem_Ioi.1 ht))
   intro x hx
-  simp only [Set.mem_setOf_eq] at hx ⊢
+  simp only [Set.mem_ofPred_eq] at hx ⊢
   calc ENNReal.ofReal t < ENNReal.ofReal (Gpart hT P n x) :=
         (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (Set.mem_Ioi.1 ht).le).2 hx
     _ ≤ condInfoMaxFun hT P x := by
@@ -491,12 +492,14 @@ private lemma gk_tendsto_ginf :
     have haen : ∀ k, (fun x =>
           (@condExpKernel α mα _ μ _ (condLevelSigma hT P k) x (P.cells i)).toReal)
         =ᵐ[μ] fun x => (μ[g | ℱ k]) x := fun k => by
-      simpa only [hg, measureReal_def] using
-        condExpKernel_ae_eq_condExp (condLevelSigma_le hT P k) (P.measurable i)
+      have h := condExpKernel_ae_eq_condExp (μ := μ) (condLevelSigma_le hT P k) (P.measurable i)
+      simp only [measureReal_def] at h
+      exact h
     have haelim : (fun x => (@condExpKernel α mα _ μ _ (futureSigma hT P) x (P.cells i)).toReal)
         =ᵐ[μ] fun x => (μ[g | ⨆ k, ℱ k]) x := by
-      simpa only [hg, measureReal_def] using
-        condExpKernel_ae_eq_condExp (futureSigma_le hT P) (P.measurable i)
+      have h := condExpKernel_ae_eq_condExp (μ := μ) (futureSigma_le hT P) (P.measurable i)
+      simp only [measureReal_def] at h
+      exact h
     filter_upwards [hlevy, ae_all_iff.2 haen, haelim] with x hx hxk hxlim
     rw [hxlim]
     exact hx.congr fun k => (hxk k).symm
@@ -931,7 +934,7 @@ theorem tendsto_measure_div_infoFun_gt (herg : Ergodic T μ) (P : MeasurePartiti
     rw [Metric.tendsto_atTop] at hx
     obtain ⟨N, hN⟩ := hx δ hδ
     filter_upwards [eventually_ge_atTop N] with n hn
-    simp only [hA, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]
+    simp only [hA, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     have hd := hN n hn
     rw [Real.dist_eq, abs_lt] at hd
     linarith [hd.2]

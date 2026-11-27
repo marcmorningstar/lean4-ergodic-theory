@@ -65,7 +65,7 @@ lemma exists_unitary_col_ext {p : Type u} {q : Type v} [Fintype p] [DecidableEq 
     ∃ (r : Type u) (_ : Fintype r) (_ : DecidableEq r) (e : q ⊕ r ≃ p) (U : Matrix p p ℂ),
       star U * U = 1 ∧ U * star U = 1 ∧ ∀ (i : p) (a : q), U i (e (Sum.inl a)) = W i a := by
   classical
-  haveI : Fintype q := Fintype.ofFinite q
+  have : Fintype q := Fintype.ofFinite q
   -- the columns of `W` as an orthonormal family in `ℂ^p`
   set Wcol : q → EuclideanSpace ℂ p := fun a => (WithLp.toLp 2 fun i => W i a) with hWcoldef
   have hWcolapply : ∀ (a : q) (i : p), Wcol a i = W i a := fun _ _ => rfl
@@ -89,10 +89,10 @@ lemma exists_unitary_col_ext {p : Type u} {q : Type v} [Fintype p] [DecidableEq 
   have hvpos : ∀ x : ↥(Set.range ⇑g), v x.1 = Wcol (e0.symm x) := by
     intro x
     rw [hvdef]
-    simp only [dif_pos x.2]
-  have hrestr : Orthonormal ℂ (Set.restrict (Set.range ⇑g) v) := by
-    have hcomp : Set.restrict (Set.range ⇑g) v = fun x => Wcol (e0.symm x) := by
-      funext x; rw [Set.restrict_apply, hvpos x]
+    simp only [dite_eq_left x.2]
+  have hrestr : Orthonormal ℂ (Set.domRestrict (Set.range ⇑g) v) := by
+    have hcomp : Set.domRestrict (Set.range ⇑g) v = fun x => Wcol (e0.symm x) := by
+      funext x; rw [Set.domRestrict_apply, hvpos x]
     rw [hcomp]
     exact hWcol.comp e0.symm e0.symm.injective
   -- extend to an orthonormal basis of `ℂ^p`
@@ -145,8 +145,8 @@ theorem rect_isometry_neg_log_loewner {p q : Type*} [Fintype p] [DecidableEq p] 
     (hXsa : IsSelfAdjoint X) (hspec : spectrum ℝ X ⊆ Set.Ioi 0) :
     cfc (fun x => -Real.log x) (Wᴴ * X * W) ≤ Wᴴ * cfc (fun x => -Real.log x) X * W := by
   obtain ⟨r, hFr, hDr, e, U, hU1, hU2, hUW⟩ := exists_unitary_col_ext W hW
-  haveI : Fintype r := hFr
-  haveI : DecidableEq r := hDr
+  have : Fintype r := hFr
+  have : DecidableEq r := hDr
   -- `A := Uᴴ X U`
   set A : Matrix p p ℂ := star U * X * U with hAdef
   have hAsa : IsSelfAdjoint A := by

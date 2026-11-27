@@ -58,7 +58,7 @@ equality case: it is the Cholesky/`√`-argument `⟪ξ, Gξ⟫ = ‖√G · ξ�
 lemma posSemidef_vec_expectation_zero {ι : Type*} [Fintype ι]
     {G : Matrix ι ι ℂ} (hG : G.PosSemidef) {ξ : ι → ℂ}
     (h : star ξ ⬝ᵥ G *ᵥ ξ = 0) : G *ᵥ ξ = 0 :=
-  (hG.dotProduct_mulVec_zero_iff ξ).mp h
+  hG.dotProduct_mulVec_zero_iff.mp h
 
 /-! ## Isometric-compression quadratic-form helpers
 
