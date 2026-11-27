@@ -188,8 +188,8 @@ theorem exists_spectral_cut {d : ℕ} (g : Fin d → ℝ) {lo hi : ℝ} (hlohi :
   have hexp : Real.exp lo < Real.exp hi := Real.exp_lt_exp.mpr hlohi
   have hinf : (Set.Ioo (Real.exp lo) (Real.exp hi)).Infinite := Set.Ioo_infinite hexp
   have hfin : (Set.range (fun i : Fin d => Real.exp (g i))).Finite := Set.finite_range _
-  obtain ⟨c₀, hc₀mem⟩ := (hinf.diff hfin).nonempty
-  rw [Set.mem_diff, Set.mem_Ioo, Set.mem_range, not_exists] at hc₀mem
+  obtain ⟨c₀, hc₀mem⟩ := (hinf.sdiff hfin).nonempty
+  rw [Set.mem_sdiff, Set.mem_Ioo, Set.mem_range, not_exists] at hc₀mem
   exact ⟨c₀, hc₀mem.1.1, hc₀mem.1.2, hc₀mem.2⟩
 
 end ErgodicTheory

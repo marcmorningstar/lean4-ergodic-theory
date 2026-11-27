@@ -45,7 +45,7 @@ theorem spectrum_lambdaHat_eq_ae
     oseledetsLimit_eigenvalues₀_eq hT hA hAmeas hint hint'] with x hsa heig
   -- On the Hermitian set, `lambdaHat = oseledetsLimit`.
   have hH : (oseledetsLimit A T x).IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr hsa
-  have hlh : lambdaHat A T x = oseledetsLimit A T x := by rw [lambdaHat, if_pos hH]
+  have hlh : lambdaHat A T x = oseledetsLimit A T x := by rw [lambdaHat, ite_eq_left hH]
   rw [hlh, hH.spectrum_real_eq_range_eigenvalues]
   -- `range eigenvalues = range eigenvalues₀` (composition with a bijection).
   have hrange : Set.range hH.eigenvalues = Set.range hH.eigenvalues₀ := by

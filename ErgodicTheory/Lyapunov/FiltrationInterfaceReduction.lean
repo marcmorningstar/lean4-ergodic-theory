@@ -206,7 +206,7 @@ theorem vassembled_structure_ae
       have hnTx : ¬ ((Fin.cast (by rw [hcardTx] : k + 1 = specCard A T (T x) + 1) i :
           Fin (specCard A T (T x) + 1)) : ℕ) < specCard A T (T x) := by
         simp only [Fin.val_cast]; omega
-      rw [vflag, dif_neg hnx, vflag, dif_neg hnTx, Submodule.map_bot]
+      rw [vflag, dite_eq_right hnx, vflag, dite_eq_right hnTx, Submodule.map_bot]
   · intro i v hv hvnot
     rw [vassembled_of_eq hcardx] at hv hvnot
     set i' : Fin (specCard A T x) := Fin.cast hcardx.symm i with hi'
