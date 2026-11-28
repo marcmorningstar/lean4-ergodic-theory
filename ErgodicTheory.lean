@@ -221,7 +221,6 @@ import ErgodicTheory.Singular.MeasurableProjection
 import ErgodicTheory.Singular.SingularFiltrationMeasurable
 import ErgodicTheory.Singular.SingularFiltrationBorel
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycleSpectralRadius
-import ErgodicTheory.Lyapunov.Extensions.SingularStratumExponent
 import ErgodicTheory.Continuous.SuspensionPartialSumExponent
 import ErgodicTheory.Examples.RuelleDoubling
 import ErgodicTheory.Examples.CatMapOrbit
@@ -270,6 +269,7 @@ import ErgodicTheory.Examples.Rokhlin.DoublingCrux
 import ErgodicTheory.Examples.Rokhlin.DoublingEquality
 import ErgodicTheory.Examples.Rokhlin.DoublingPesin
 import ErgodicTheory.Examples.ChebyshevPesin
+import ErgodicTheory.Examples.SingularDiagonal
 import ErgodicTheory.Krieger.ZIterate
 import ErgodicTheory.Krieger.SmallSet
 import ErgodicTheory.Krieger.FirstReturn

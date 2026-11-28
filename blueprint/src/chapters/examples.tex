@@ -1205,3 +1205,14 @@ original Adler--Weiss golden rectangles \(R_1, R_2\), a genuine two-cell partiti
 on this lineage (the strict drop lives at stage 2); the pushforward
 \(=\) explicit-Markov-measure cylinder identification is deferred; and the issue's \(\sqrt2\)-roof
 tower object does not exist --- the unit roof is used throughout.
+
+\section{A singular cocycle}\label{sec:singularDiagonal}
+
+\begin{theorem}[The Oseledets filtration of $\mathrm{diag}(1/2, 0)$]\label{oseledets_filtration_halfProjection}
+  \lean{ErgodicTheory.oseledets_filtration_halfProjection, ErgodicTheory.range_exponents_halfProjection, ErgodicTheory.tendsto_growth_halfProjection}\leanok
+  Over any ergodic system, the constant singular cocycle $A \equiv \mathrm{diag}(1/2, 0)$ has an Oseledets filtration as in Theorem~\ref{oseledets_filtration_singular}, and the exponents of every such filtration are exactly $-\log 2$ and $-\infty$.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{oseledets_filtration_singular}
+  The iterates are $\mathrm{diag}(2^{-n}, 0)$, so $\norm{A^{(n)}v} = 2^{-n}\abs{v_0}$ for $n \ge 1$: the growth is $-\log 2$ if $v_0 \ne 0$ and $-\infty$ otherwise. Every exponent is the growth of a vector of its stratum, and $e_0$, $e_1$ each lie in some stratum.
+\end{proof}

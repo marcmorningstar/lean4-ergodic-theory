@@ -41,6 +41,7 @@ import ErgodicTheory.Lyapunov.Extensions.SingularBandLimit
 import ErgodicTheory.Lyapunov.Extensions.SingularGraded
 import ErgodicTheory.Lyapunov.Extensions.SingularFiltration
 import ErgodicTheory.Lyapunov.Extensions.SingularOseledets
+import ErgodicTheory.Examples.SingularDiagonal
 import ErgodicTheory.Lyapunov.Extensions.SingularLambdaBarFiltration
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 import ErgodicTheory.TwoSided.Invertible
@@ -118,7 +119,6 @@ import ErgodicTheory.Entropy.Ruelle.SharpCovering
 import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
 import ErgodicTheory.Singular.SingularFiltrationMeasurable
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycleSpectralRadius
-import ErgodicTheory.Lyapunov.Extensions.SingularStratumExponent
 import ErgodicTheory.Continuous.SuspensionPartialSumExponent
 import ErgodicTheory.Examples.RuelleDoubling
 import ErgodicTheory.Examples.CatMapOrbit
@@ -1704,6 +1704,10 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.oseledets_filtration_singular
 
+/-- info: 'ErgodicTheory.oseledets_filtration_halfProjection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.oseledets_filtration_halfProjection
+
 -- Issue #6 (algebraic forward filtration): the lambdaBar sublevel as a submodule, antitone + equivariant
 -- (floored growth + the det-free HasFiniteTopGrowth finiteness hypothesis).
 
@@ -1789,22 +1793,6 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 /-- info: 'ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp
-
-/--
-info: 'ErgodicTheory.singular_perDirection_exponent_eq_lambda_of_mem_stratum' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
--/
-#guard_msgs in
-#print axioms ErgodicTheory.singular_perDirection_exponent_eq_lambda_of_mem_stratum
-
-/-- info: 'ErgodicTheory.lambdaBar_eq_of_mem_stratum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.lambdaBar_eq_of_mem_stratum
-
-/-- info: 'ErgodicTheory.log_le_liminf_log_cocycle_apply_detfree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.log_le_liminf_log_cocycle_apply_detfree
 
 /-- info: 'ErgodicTheory.CatMapToral.ergodic_catTorus' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
