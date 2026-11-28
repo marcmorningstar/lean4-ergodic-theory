@@ -33,7 +33,7 @@ with the factor dynamics `S`:
 * `ErgodicTheory.isClosed_sectionRel` — the relation is a closed subset of `Params × C(X,X)`:
   every conjunct is an equalizer of jointly continuous maps into a Hausdorff space (composition is
   jointly continuous, `ContinuousMap.continuous_comp'`; pushforward is jointly continuous,
-  `MeasureTheory.continuous_probabilityMeasure_map_compact`).
+  `ErgodicTheory.continuous_probabilityMeasure_map_compact`).
 * `ErgodicTheory.sectionExists_analyticSet` (**tier 1**) — the set of parameters admitting *some*
   continuous section, `{p | ∃ s, SectionRel p s}`, is **analytic**: it is the continuous image
   `Prod.fst '' (closed relation)` of a closed subset of a Polish space.
@@ -111,11 +111,11 @@ private theorem continuous_comp_pair {α : Type*} [TopologicalSpace α] {f g : �
 
 omit [SecondCountableTopology X] in
 /-- Joint continuity of the pushforward `a ↦ (m a)_* (k a)` on `C(X,X) × P(X)`, from
-`MeasureTheory.continuous_probabilityMeasure_map_compact`. -/
+`ErgodicTheory.continuous_probabilityMeasure_map_compact`. -/
 private theorem continuous_map_pair {α : Type*} [TopologicalSpace α] {k : α → C(X, X)}
     {m : α → ProbabilityMeasure X} (hk : Continuous k) (hm : Continuous m) :
     Continuous fun a ↦ (m a).map (k a) :=
-  MeasureTheory.continuous_probabilityMeasure_map_compact.comp (hk.prodMk hm)
+  ErgodicTheory.continuous_probabilityMeasure_map_compact.comp (hk.prodMk hm)
 
 /-- **The section relation is closed** in `Params × C(X,X)`.  Each of the five conjuncts is an
 equalizer of two jointly continuous maps into a Hausdorff space (`C(X,X)` is metric;

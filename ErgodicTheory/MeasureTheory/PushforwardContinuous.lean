@@ -21,11 +21,11 @@ uniform (sup) metric and `ProbabilityMeasure X` the topology of convergence in d
 
 ## Main statements
 
-* `MeasureTheory.tendsto_probabilityMeasure_map_of_tendsto`: the sequential/filter form.  If
+* `ErgodicTheory.tendsto_probabilityMeasure_map_of_tendsto`: the sequential/filter form.  If
   `σs → σ` uniformly in `C(X, Y)` and `νs → ν` weakly, then `(σs)_* νs → σ_* ν` weakly.
-* `MeasureTheory.continuous_probabilityMeasure_map_compact`: the joint pushforward
+* `ErgodicTheory.continuous_probabilityMeasure_map_compact`: the joint pushforward
   `C(X, Y) × ProbabilityMeasure X → ProbabilityMeasure Y` is continuous.
-* `MeasureTheory.isClosed_setOf_map_eq`: a worked closed-set corollary — the set of pairs `(f, ν)`
+* `ErgodicTheory.isClosed_setOf_map_eq`: a worked closed-set corollary — the set of pairs `(f, ν)`
   whose pushforward equals a fixed target measure `μ₀` is closed.
 
 ## Implementation notes
@@ -56,7 +56,7 @@ This fills a genuine gap: Mathlib currently only provides the fixed-map continui
 open MeasureTheory Filter Topology BoundedContinuousFunction
 open scoped ENNReal NNReal
 
-namespace MeasureTheory
+namespace ErgodicTheory
 
 variable {X Y : Type*}
 variable [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -153,4 +153,4 @@ example (ν : ProbabilityMeasure X) :
       p.2.map p.1
         = ν.map id} := rfl
 
-end MeasureTheory
+end ErgodicTheory

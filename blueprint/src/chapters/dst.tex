@@ -66,7 +66,7 @@ gaps in Mathlib's \texttt{AnalyticSet} API. All three are natural upstream candi
 \texttt{Mathlib.MeasureTheory.Constructions.Polish.Basic} (Srivastava \S4.3; Kechris \S14).
 
 \begin{lemma}[Binary intersection of analytic sets is analytic]\label{thm:dst-inter}
-  \lean{MeasureTheory.AnalyticSet.inter'}\leanok
+  \lean{MeasureTheory.AnalyticSet.inter}\leanok
   In a Hausdorff space, if \(s\) and \(t\) are analytic then so is \(s\cap t\).
 \end{lemma}
 \begin{proof}\leanok
@@ -75,7 +75,7 @@ gaps in Mathlib's \texttt{AnalyticSet} API. All three are natural upstream candi
 \end{proof}
 
 \begin{lemma}[Binary union of analytic sets is analytic]\label{thm:dst-union}
-  \lean{MeasureTheory.AnalyticSet.union'}\leanok
+  \lean{MeasureTheory.AnalyticSet.union}\leanok
   If \(s\) and \(t\) are analytic then so is \(s\cup t\).
 \end{lemma}
 \begin{proof}\leanok
@@ -84,7 +84,7 @@ gaps in Mathlib's \texttt{AnalyticSet} API. All three are natural upstream candi
 \end{proof}
 
 \begin{lemma}[Product of analytic sets is analytic]\label{thm:dst-prod}
-  \lean{MeasureTheory.AnalyticSet.prod'}\leanok
+  \lean{MeasureTheory.AnalyticSet.prod}\leanok
   If \(s\subseteq X\) and \(t\subseteq Y\) are analytic then \(s\times t\subseteq X\times Y\) is
   analytic.
 \end{lemma}
@@ -437,7 +437,7 @@ Two Polish-space infrastructure facts, both genuine gaps in Mathlib's weak-conve
 hierarchy apply and are natural upstream candidates.
 
 \begin{theorem}[The space of probability measures on a compact metric space is Polish]\label{thm:dst-pspace-polish}
-  \lean{ErgodicTheory.MeasureTheory.polishSpace_probabilityMeasure}\leanok
+  \lean{ErgodicTheory.polishSpace_probabilityMeasure}\leanok
   For a compact metric Borel space \(X\), the space \(P(X) = \mathrm{ProbabilityMeasure}\,X\) with the
   topology of convergence in distribution is Polish (Kechris \S17.E).
 \end{theorem}
@@ -450,7 +450,7 @@ hierarchy apply and are natural upstream candidates.
 \end{proof}
 
 \begin{theorem}[Joint continuity of the pushforward]\label{thm:dst-pushforward-cont}
-  \lean{MeasureTheory.continuous_probabilityMeasure_map_compact}\leanok
+  \lean{ErgodicTheory.continuous_probabilityMeasure_map_compact}\leanok
   For a compact metric \(X\) and a metric \(Y\), the pushforward
   \((f,\nu) \mapsto f_*\nu : C(X,Y) \times P(X) \to P(Y)\) is jointly continuous, with
   \(C(X,Y)\) carrying the uniform metric and \(P(X)\) the topology of convergence in distribution.

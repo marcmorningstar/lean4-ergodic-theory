@@ -384,8 +384,9 @@ pancake (`σᵢ ≪ 1`) needs *few* balls along its thin directions, in contrast
 The proof: at origin, the SVD (`svd_exists`) + ellipsoid domination + determinant volume law give
 `volume(cthickening (ε/2) (L '' B(0,ε))) ≤ ∏ᵢ 2(ε σᵢ + ε/2) · volume(B 0 1)`
 (`volume_cthickening_image_closedBall_le_volProd`); the volume → covering bound
-`Metric.coveringNumber_le_addHaar_div_of_addHaar_le` divides by `(ε/2)^d · volume(B 0 1)`, the
-dimensional constant cancels and `∏ᵢ 2(ε σᵢ + ε/2)/(ε/2)^d = ∏ᵢ (4 σᵢ + 2) ≤ 6^d ∏ᵢ max(1, σᵢ)`
+`ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le` divides by
+`(ε/2)^d · volume(B 0 1)`, the dimensional constant cancels and
+`∏ᵢ 2(ε σᵢ + ε/2)/(ε/2)^d = ∏ᵢ (4 σᵢ + 2) ≤ 6^d ∏ᵢ max(1, σᵢ)`
 (`prod_four_mul_add_two_le`).  The general centre `x` is reduced to the origin by the
 covering-number isometry invariance `Isometry.coveringNumber_image` under `y ↦ L x + y`. -/
 theorem coveringCount_image_ball_le_volProd (x : EuclideanSpace ℝ (Fin d)) {ε : ℝ≥0} (hε : 0 < ε) :
@@ -419,7 +420,7 @@ theorem coveringCount_image_ball_le_volProd (x : EuclideanSpace ℝ (Fin d)) {ε
           volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) :=
     volume_cthickening_image_closedBall_le_volProd L hεr (by positivity) b c σ hσnn hLb
   -- Apply the volume → covering bound.
-  have hcov := Metric.coveringNumber_le_addHaar_div_of_addHaar_le
+  have hcov := ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le
     (S := L '' closedBall 0 (ε : ℝ)) volume hε hVbound
   refine hcov.trans ?_
   -- Compute the division: `∏ 2(εσᵢ + ε/2) / (ε/2)^d = ∏ (4σᵢ + 2)`, then the algebraic bound.

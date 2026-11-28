@@ -1837,9 +1837,9 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 -- Issue #4 upstream candidate: Mañé's Lemma 12.5, the covering number bounded by Haar volume of
 -- the closed thickening on Euclidean space.
 
-/-- info: 'Metric.coveringNumber_le_addHaar_div_of_addHaar_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms Metric.coveringNumber_le_addHaar_div_of_addHaar_le
+#print axioms ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le
 
 -- Issue #4: the sharp anisotropic one-step covering count of a linear image of a ball, by the
 -- positive-part singular-value product (the geometric heart of the sharp track).
@@ -3844,20 +3844,20 @@ counterexample to subadditivity of the ALF entropy sequence (#26). -/
 -- unions, products), the generalized first separation theorem (Srivastava 4.6.1), and the
 -- coanalytic weak-reduction theorem.
 
-/-- info: 'MeasureTheory.AnalyticSet.inter'' depends on axioms:
+/-- info: 'MeasureTheory.AnalyticSet.inter' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MeasureTheory.AnalyticSet.inter'
+#print axioms MeasureTheory.AnalyticSet.inter
 
-/-- info: 'MeasureTheory.AnalyticSet.union'' depends on axioms:
+/-- info: 'MeasureTheory.AnalyticSet.union' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MeasureTheory.AnalyticSet.union'
+#print axioms MeasureTheory.AnalyticSet.union
 
-/-- info: 'MeasureTheory.AnalyticSet.prod'' depends on axioms:
+/-- info: 'MeasureTheory.AnalyticSet.prod' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MeasureTheory.AnalyticSet.prod'
+#print axioms MeasureTheory.AnalyticSet.prod
 
 /-- info: 'ErgodicTheory.sepFam_ranges' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4738,25 +4738,25 @@ certificate -/
 /-! ### Issue #61 — analytic-section existence: Polish `P(X)`, continuous pushforward, and the
 Jankov–von Neumann / coanalytic seal -/
 
-/-- info: 'ErgodicTheory.MeasureTheory.isCompletelyMetrizableSpace_of_compactSpace' depends on axioms:
+/-- info: 'ErgodicTheory.isCompletelyMetrizableSpace_of_compactSpace' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.MeasureTheory.isCompletelyMetrizableSpace_of_compactSpace
+#print axioms ErgodicTheory.isCompletelyMetrizableSpace_of_compactSpace
 
-/-- info: 'ErgodicTheory.MeasureTheory.polishSpace_probabilityMeasure' depends on axioms:
+/-- info: 'ErgodicTheory.polishSpace_probabilityMeasure' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.MeasureTheory.polishSpace_probabilityMeasure
+#print axioms ErgodicTheory.polishSpace_probabilityMeasure
 
-/-- info: 'MeasureTheory.continuous_probabilityMeasure_map_compact' depends on axioms:
+/-- info: 'ErgodicTheory.continuous_probabilityMeasure_map_compact' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MeasureTheory.continuous_probabilityMeasure_map_compact
+#print axioms ErgodicTheory.continuous_probabilityMeasure_map_compact
 
-/-- info: 'MeasureTheory.tendsto_probabilityMeasure_map_of_tendsto' depends on axioms:
+/-- info: 'ErgodicTheory.tendsto_probabilityMeasure_map_of_tendsto' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MeasureTheory.tendsto_probabilityMeasure_map_of_tendsto
+#print axioms ErgodicTheory.tendsto_probabilityMeasure_map_of_tendsto
 
 /-- info: 'ErgodicTheory.sectionExists_analyticSet' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

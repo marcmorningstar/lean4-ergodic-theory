@@ -11,11 +11,11 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 Three closure properties of analytic sets that are genuine gaps in Mathlib's `AnalyticSet` API and
 are consumed by the Novikov/Kunugui–Novikov development (`ErgodicTheory.MeasureTheory`):
 
-* `MeasureTheory.AnalyticSet.inter'` — binary intersection of analytic sets is analytic (from
+* `MeasureTheory.AnalyticSet.inter` — binary intersection of analytic sets is analytic (from
   `MeasureTheory.AnalyticSet.iInter` over `Bool`);
-* `MeasureTheory.AnalyticSet.union'` — binary union of analytic sets is analytic (from
+* `MeasureTheory.AnalyticSet.union` — binary union of analytic sets is analytic (from
   `MeasureTheory.AnalyticSet.iUnion` over `Bool`);
-* `MeasureTheory.AnalyticSet.prod'` — a product of analytic sets is analytic.
+* `MeasureTheory.AnalyticSet.prod` — a product of analytic sets is analytic.
 
 All three are natural **upstream candidates** for Mathlib's
 `Mathlib.MeasureTheory.Constructions.Polish.Basic`.
@@ -33,7 +33,8 @@ section AnalyticHelpers
 variable {Z : Type*} [TopologicalSpace Z]
 
 /-- Binary intersection of analytic sets is analytic (from `AnalyticSet.iInter` over `Bool`). -/
-theorem AnalyticSet.inter' [T2Space Z] {s t : Set Z} (hs : AnalyticSet s) (ht : AnalyticSet t) :
+protected theorem AnalyticSet.inter [T2Space Z] {s t : Set Z} (hs : AnalyticSet s)
+    (ht : AnalyticSet t) :
     AnalyticSet (s ∩ t) := by
   have h : s ∩ t = ⋂ b : Bool, cond b s t := by
     ext x
@@ -52,7 +53,7 @@ theorem AnalyticSet.inter' [T2Space Z] {s t : Set Z} (hs : AnalyticSet s) (ht : 
   · exact hs
 
 /-- Binary union of analytic sets is analytic (from `AnalyticSet.iUnion` over `Bool`). -/
-theorem AnalyticSet.union' {s t : Set Z} (hs : AnalyticSet s) (ht : AnalyticSet t) :
+protected theorem AnalyticSet.union {s t : Set Z} (hs : AnalyticSet s) (ht : AnalyticSet t) :
     AnalyticSet (s ∪ t) := by
   have h : s ∪ t = ⋃ b : Bool, cond b s t := by
     ext x
@@ -74,7 +75,7 @@ theorem AnalyticSet.union' {s t : Set Z} (hs : AnalyticSet s) (ht : AnalyticSet 
 end AnalyticHelpers
 
 /-- A product of analytic sets is analytic. -/
-theorem AnalyticSet.prod' {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+protected theorem AnalyticSet.prod {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {s : Set X} {t : Set Y} (hs : AnalyticSet s) (ht : AnalyticSet t) :
     AnalyticSet (s ×ˢ t) := by
   rw [analyticSet_iff_exists_polishSpace_range] at hs ht ⊢

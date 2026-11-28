@@ -46,14 +46,17 @@ The general s-finite case follows by dominating `μ` with a finite measure
 
 ## Main results
 
-* `MeasureTheory.IsChoquetCapacity`: the three Choquet-capacity axioms.
-* `MeasureTheory.measure_isChoquetCapacity`: finite Borel measures are Choquet capacities.
+* `ErgodicTheory.IsChoquetCapacity`: the three Choquet-capacity axioms.
+* `ErgodicTheory.measure_isChoquetCapacity`: finite Borel measures are Choquet capacities.
 * `MeasureTheory.AnalyticSet.cap_eq_iSup_isCompact`: Choquet's capacitability theorem (abstract).
 * `MeasureTheory.AnalyticSet.compactCap_eq`: for analytic sets, compact capacity = measure.
 * `MeasureTheory.AnalyticSet.nullMeasurableSet_of_finite`: an analytic set is `NullMeasurableSet`
   for every finite measure.
 * `MeasureTheory.AnalyticSet.nullMeasurableSet`: the deliverable — an analytic set is
   `NullMeasurableSet` for every s-finite (`SFinite`) measure.
+
+The `MeasureTheory.AnalyticSet.*` lemmas extend Mathlib's `AnalyticSet` API (dot notation) and are
+candidates for Mathlib; the capacity notions live in the `ErgodicTheory` namespace.
 
 ## References
 
@@ -75,7 +78,7 @@ open MeasureTheory Set Filter Topology
 /-- Compact capacity of a set `s` relative to a measure `μ`: the supremum of `μ K` over
 compact subsets `K ⊆ s`. The inner-regularity functional whose equality with `μ s`
 characterises measurability for analytic sets. -/
-noncomputable def MeasureTheory.compactCap
+noncomputable def ErgodicTheory.compactCap
     {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
     (μ : MeasureTheory.Measure α) (s : Set α) : ENNReal :=
   sSup {r : ENNReal | ∃ K : Set α, IsCompact K ∧ K ⊆ s ∧ r = μ K}
@@ -88,7 +91,7 @@ unions, and sequential continuity from above along decreasing intersections of *
 sets. The third axiom is what distinguishes a capacity from a general outer measure; it
 is the asymmetry that makes the capacitability theorem possible. Every finite Borel
 measure is a Choquet capacity (`measure_isChoquetCapacity`). -/
-structure MeasureTheory.IsChoquetCapacity
+structure ErgodicTheory.IsChoquetCapacity
     {α : Type*} [TopologicalSpace α]
     (cap : Set α → ENNReal) : Prop where
   /-- A capacity is monotone in its set argument. -/
@@ -108,11 +111,11 @@ and the increasing-union axiom are immediate from `measure_mono` and `measure_iU
 the decreasing-closed-intersection axiom uses Mathlib's `Antitone.measure_iInter` for
 finite measures on closed sets (measurable via `BorelSpace`). The lemma that lets the abstract
 capacitability machinery be applied to ordinary probability measures. -/
-theorem MeasureTheory.measure_isChoquetCapacity
+theorem ErgodicTheory.measure_isChoquetCapacity
     {α : Type*}
     [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α]
     (μ : MeasureTheory.Measure α) [MeasureTheory.IsFiniteMeasure μ] :
-    MeasureTheory.IsChoquetCapacity (fun s : Set α => μ s) := by
+    ErgodicTheory.IsChoquetCapacity (fun s : Set α => μ s) := by
   constructor
   · intro s t hst; exact measure_mono hst
   · intro f hf; exact hf.measure_iUnion
@@ -126,9 +129,9 @@ theorem MeasureTheory.measure_isChoquetCapacity
 private lemma compactCap_eq_iSup_isCompact
     {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
     (μ : MeasureTheory.Measure α) (s : Set α) :
-    MeasureTheory.compactCap μ s =
+    ErgodicTheory.compactCap μ s =
       ⨆ (K : Set α), ⨆ (_ : IsCompact K), ⨆ (_ : K ⊆ s), μ K := by
-  unfold MeasureTheory.compactCap
+  unfold ErgodicTheory.compactCap
   apply le_antisymm
   · apply sSup_le
     rintro r ⟨K, hKc, hKs, rfl⟩
@@ -280,11 +283,12 @@ The proof parametrises the analytic set as `f(ℕ → ℕ)` for continuous `f`, 
 `N : ℕ → ℕ` by induction using `iUnion_nat` at each coordinate, then uses
 `iInter_closed` on the closures of cylinder images and a truncation/compactness
 argument to show `⋂ closure(f '' Cyl N n) = f '' Bnd N` (compact). -/
+-- candidate for Mathlib
 theorem MeasureTheory.AnalyticSet.cap_eq_iSup_isCompact
     {α : Type*}
     [TopologicalSpace α] [PolishSpace α]
     {cap : Set α → ENNReal}
-    (hcap : MeasureTheory.IsChoquetCapacity cap)
+    (hcap : ErgodicTheory.IsChoquetCapacity cap)
     {s : Set α} (hs : MeasureTheory.AnalyticSet s) :
     cap s = ⨆ (K : Set α), ⨆ (_ : IsCompact K), ⨆ (_ : K ⊆ s), cap K := by
   apply le_antisymm
@@ -382,17 +386,19 @@ theorem MeasureTheory.AnalyticSet.cap_eq_iSup_isCompact
 /-- For analytic sets and a finite Borel measure on a Polish space, the compact capacity
 `compactCap μ s` (the supremum of `μ K` over compact `K ⊆ s`) equals `μ s`. This is the
 measure-theoretic form of Choquet's capacitability theorem. -/
+-- candidate for Mathlib
 theorem MeasureTheory.AnalyticSet.compactCap_eq
     {α : Type*}
     [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α] [PolishSpace α]
     {μ : MeasureTheory.Measure α} [MeasureTheory.IsFiniteMeasure μ]
     {s : Set α} (hs : MeasureTheory.AnalyticSet s) :
-    MeasureTheory.compactCap μ s = μ s := by
+    ErgodicTheory.compactCap μ s = μ s := by
   rw [compactCap_eq_iSup_isCompact]
-  exact (hs.cap_eq_iSup_isCompact (measure_isChoquetCapacity μ)).symm
+  exact (hs.cap_eq_iSup_isCompact (ErgodicTheory.measure_isChoquetCapacity μ)).symm
 
 /-! ## From capacitability to null-measurability -/
 
+-- candidates for Mathlib
 namespace MeasureTheory.AnalyticSet
 
 variable {α : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α] [PolishSpace α]
@@ -406,7 +412,7 @@ theorem exists_measurableSet_subset_measure_eq
     ∃ B : Set α, MeasurableSet B ∧ B ⊆ s ∧ μ B = μ s := by
   -- Capacitability: `μ s = sSup {μ K | K compact ⊆ s}`. Extract compacts `Kₙ ⊆ s` with
   -- `μ s ≤ μ Kₙ + 1/(n+1)`, and let `B = ⋃ Kₙ`.
-  have hcap : MeasureTheory.compactCap μ s = μ s := hs.compactCap_eq
+  have hcap : ErgodicTheory.compactCap μ s = μ s := hs.compactCap_eq
   -- For every `c < μ s` there is a compact `K ⊆ s` with `c < μ K`.
   have hcompact : ∀ c : ENNReal, c < μ s → ∃ K : Set α, IsCompact K ∧ K ⊆ s ∧ c < μ K := by
     intro c hc
@@ -477,7 +483,7 @@ The finite case is `nullMeasurableSet_of_finite`. For a general s-finite `μ`, M
 finite case gives `NullMeasurableSet s ν`, and `NullMeasurableSet.mono_ac` transports it back along
 `μ ≪ ν` to `NullMeasurableSet s μ`. This covers in particular every finite and σ-finite measure,
 hence every probability measure (such as the measure of the multiplicative ergodic theorem). -/
-theorem _root_.MeasureTheory.AnalyticSet.nullMeasurableSet
+theorem nullMeasurableSet
     {s : Set α} (hs : MeasureTheory.AnalyticSet s)
     (μ : MeasureTheory.Measure α) [MeasureTheory.SFinite μ] :
     NullMeasurableSet s μ := by

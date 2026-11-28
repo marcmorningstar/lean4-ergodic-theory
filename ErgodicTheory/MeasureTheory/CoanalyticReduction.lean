@@ -22,7 +22,7 @@ there are pairwise-disjoint measurable sets `Dₙ ⊆ Sₙ` with the same union.
 ## The proof
 
 Apply the generalized first separation theorem to the analytic sets
-`(⋃ₘ Sₘ) ∩ (Sₙ)ᶜ` (analytic by `MeasureTheory.AnalyticSet.inter'`), whose intersection over `n` is
+`(⋃ₘ Sₘ) ∩ (Sₙ)ᶜ` (analytic by `MeasureTheory.AnalyticSet.inter`), whose intersection over `n` is
 empty. The resulting Borel separators `D'ₙ` yield the measurable pieces
 `(⋃ₘ Sₘ) \ D'ₙ ⊆ Sₙ`; disjointifying (`disjointed`) gives the pairwise-disjoint family with the
 required union.
@@ -46,7 +46,7 @@ theorem weak_reduction_coanalytic {S : ℕ → Set Z} (hS : ∀ n, AnalyticSet (
     ∃ D : ℕ → Set Z, (∀ n, MeasurableSet (D n)) ∧ (∀ n, D n ⊆ S n) ∧
       (⋃ n, D n) = (⋃ n, S n) ∧ Pairwise (Disjoint on D) := by
   have hA : ∀ n, AnalyticSet ((⋃ m, S m) ∩ (S n)ᶜ) := fun n =>
-    AnalyticSet.inter' hU.analyticSet (hS n)
+    AnalyticSet.inter hU.analyticSet (hS n)
   have hint : ⋂ n, ((⋃ m, S m) ∩ (S n)ᶜ) = ∅ := by
     ext x
     simp only [mem_iInter, mem_inter_iff, mem_compl_iff, mem_empty_iff_false, iff_false]
