@@ -131,7 +131,7 @@ distinct symbols `i ≠ j` with *different* masses (`ν {i} ≠ ν {j}`), the wi
 `Fintype.equivFin α₀ i` and `Fintype.equivFin α₀ j` carry masses `ν {i}` and `ν {j}` (the mass
 identity `measure_bernSuspensionWitness_cell`), which differ; hence
 `IsHeterogeneous μ̂ (bernSuspensionWitness ν)`. -/
-theorem isHeterogeneous_bernSuspensionWitness {i j : α₀} (_hij : i ≠ j) (hbias : ν {i} ≠ ν {j}) :
+theorem isHeterogeneous_bernSuspensionWitness {i j : α₀} (hbias : ν {i} ≠ ν {j}) :
     IsHeterogeneous (suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
       (bernSuspensionWitness ν) := by
   refine ⟨Fintype.equivFin α₀ i, Fintype.equivFin α₀ j, ?_⟩

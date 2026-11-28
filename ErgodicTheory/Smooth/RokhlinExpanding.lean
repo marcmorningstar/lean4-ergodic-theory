@@ -469,8 +469,7 @@ lemma condProb_setIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ ≪ vol
 integral function — its global `μ`-integral is `μ ξᵢ ≤ 1`). -/
 lemma condProb_integrableOn (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume)
     (hdiff : Differentiable ℝ T) (hξ : IsInjectivityPartition μ T ξ) (i : ι)
-    (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0) (s : Set (EuclideanSpace ℝ (Fin d)))
-    (_hs : MeasurableSet s) :
+    (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0) (s : Set (EuclideanSpace ℝ (Fin d))) :
     IntegrableOn (condProb ξ i T) s μ := by
   have hTmeas : Measurable T := hdiff.continuous.measurable
   refine Integrable.integrableOn ?_
@@ -524,7 +523,7 @@ lemma condExpKernel_cell_ae_eq_condProb (hT : MeasurePreserving T μ μ) (hac : 
       ((integrable_const (1 : ℝ)).indicator (hξ.meas i)) ?_ ?_
       hcpMeas.aestronglyMeasurable
     · intro s hs _
-      exact condProb_integrableOn hT hac hdiff hξ i hdet s (h𝒜le s hs)
+      exact condProb_integrableOn hT hac hdiff hξ i hdet s
     · intro s hs _
       obtain ⟨B, hB, rfl⟩ := hs
       exact condProb_setIntegral_eq hT hac hdiff hξ i hdet hB
