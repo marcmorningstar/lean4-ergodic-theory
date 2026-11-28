@@ -128,7 +128,7 @@ declarations, including all of the above, it contains a block
 so the build fails if any of them depends on `sorryAx` or on any axiom beyond the three standard
 ones. The audit says nothing about whether a statement is the intended one; that is what the table
 above and the blueprint are for. CI runs `lake build` (including the audit) and `checkdecls` on
-every push and pull request.
+every push to `main` and every pull request.
 
 ## Layout
 
