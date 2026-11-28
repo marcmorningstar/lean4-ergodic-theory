@@ -129,10 +129,6 @@ theorem exists_ball_pos_measure {X : Type*} [MeasurableSpace X] {μ : Measure X}
   refine ⟨q, ‖q‖ * δ / 2, hq0, div_pos (mul_pos hqnorm hδ) two_pos, le_of_eq (by ring),
     pos_iff_ne_zero.mpr hqpos⟩
 
-set_option maxHeartbeats 400000 in
--- `hf : Measurable f` is kept for API symmetry with the eigenfunction/cocycle interface of
--- issue #35, though strong mixing already carries all the measure-theoretic dynamics used.
-set_option linter.unusedVariables false in
 /-- **Mixing kills eigenvalues.** A measurable eigenfunction `g` (with `g ∘ f = l • g`) of
 a strongly-mixing transformation `f`, whose eigenvalue `l` is unimodular (`‖l‖ = 1`) but
 different from `1`, vanishes almost everywhere.
@@ -149,7 +145,7 @@ theorem eigenfunction_ae_zero_of_mixing {X : Type*} [MeasurableSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] {f : X → X} {g : X → ℂ} {l : ℂ}
     (hmix : ∀ ⦃A : Set X⦄, MeasurableSet A →
       Tendsto (fun k => μ.real (A ∩ f^[k] ⁻¹' A)) atTop (𝓝 (μ.real A * μ.real A)))
-    (hf : Measurable f) (hg : Measurable g)
+    (hg : Measurable g)
     (heig : ∀ x, g (f x) = l * g x) (hl : ‖l‖ = 1) (hl1 : l ≠ 1) :
     g =ᵐ[μ] 0 := by
   by_contra hne

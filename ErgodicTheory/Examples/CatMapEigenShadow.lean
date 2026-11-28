@@ -194,10 +194,8 @@ coordinate of `e` by the corresponding eigenvalue gap `λⁿ-1`, `μⁿ-1`. -/
 def catShadowSol (n : ℕ) (e : Fin 2 → ℝ) : Fin 2 → ℝ :=
   (eigCoordU e / (lam ^ n - 1)) • vU + (eigCoordS e / (mu ^ n - 1)) • vS
 
-set_option linter.unusedVariables false in
-/-- The forward image `catℝⁱ ·ᵥ w` in closed eigenbasis form.  The hypothesis `1 ≤ n` is carried
-for uniformity with the downstream closing lemmas (the identity itself holds for every `n`). -/
-theorem catPow_mulVec_catShadowSol (n : ℕ) (hn : 1 ≤ n) (i : ℕ) (e : Fin 2 → ℝ) :
+/-- The forward image `catℝⁱ ·ᵥ w` in closed eigenbasis form. -/
+theorem catPow_mulVec_catShadowSol (n i : ℕ) (e : Fin 2 → ℝ) :
     (catℝ ^ i) *ᵥ catShadowSol n e
       = (eigCoordU e * lam ^ i / (lam ^ n - 1)) • vU
         + (eigCoordS e * mu ^ i / (mu ^ n - 1)) • vS := by
@@ -214,7 +212,7 @@ theorem sub_mulVec_catShadowSol (n : ℕ) (hn : 1 ≤ n) (e : Fin 2 → ℝ) :
     have : (1 : ℝ) < lam ^ n := one_lt_pow₀ one_lt_lam (by omega); linarith
   have hmuden : mu ^ n - 1 ≠ 0 := by
     have : mu ^ n < 1 := pow_lt_one₀ mu_pos.le mu_lt_one (by omega); linarith
-  rw [catPow_mulVec_catShadowSol n hn n e]
+  rw [catPow_mulVec_catShadowSol n n e]
   unfold catShadowSol
   have key : ∀ a b c d : ℝ, a • vU + b • vS - (c • vU + d • vS) = (a - c) • vU + (b - d) • vS := by
     intro a b c d; rw [sub_smul, sub_smul]; abel
@@ -239,7 +237,7 @@ theorem norm_catPow_catShadowSol_le (n : ℕ) (hn : 1 ≤ n) (i : ℕ) (hi : i �
   have hmn1 : mu ^ n - 1 < 0 := by linarith
   have h1mu : 0 < 1 - mu := by have := mu_lt_one; linarith
   have hnorme : (0 : ℝ) ≤ ‖e‖ := norm_nonneg e
-  rw [catPow_mulVec_catShadowSol n hn i e]
+  rw [catPow_mulVec_catShadowSol n i e]
   refine le_trans (norm_add_le _ _) ?_
   rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
   have hUterm : |eigCoordU e * lam ^ i / (lam ^ n - 1)| * ‖vU‖

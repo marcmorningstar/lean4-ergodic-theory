@@ -436,6 +436,6 @@ theorem catTorus_eigenfunction_ae_zero_of_mixing {g : T2 → ℂ} {l : ℂ}
     (hl : ‖l‖ = 1) (hl1 : l ≠ 1) : g =ᵐ[volume] 0 :=
   eigenfunction_ae_zero_of_mixing
     (fun _ hAB => catTorus_mixing _ _ hAB hAB)
-    continuous_catTorus.measurable hg heig hl hl1
+    hg heig hl hl1
 
 end ErgodicTheory.CatMapToral

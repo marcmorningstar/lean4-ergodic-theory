@@ -283,14 +283,11 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hDCT
     (Filter.Eventually.of_forall (fun _ => zero_le)) hub
 
-set_option linter.unusedVariables false in
 /-- **Time-zero measure-continuity of the unit-roof suspension flow (real-valued version).** For a
 probability measure `μ` and any measurable set `A` of the suspension space, the real suspension
 measure of `ζ_t ⁻¹' A ∆ A` tends to `0` as `t → 0`. This is the deliverable form: continuity in
-measure of the suspension flow at time zero. (The measure-preserving hypothesis `hT` is not needed
-for continuity in measure; it is retained to match the downstream flow-ergodicity interface.) -/
+measure of the suspension flow at time zero. -/
 theorem tendsto_measureReal_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabilityMeasure μ]
-    (hT : MeasurePreserving T μ μ)
     {A : Set (SuspensionSpace T (measurable_constFun (1 : ℝ)))} (hA : MeasurableSet A) :
     Tendsto (fun t : ℝ => (suspensionMeasure T (measurable_constFun (1 : ℝ)) μ).real
         (((suspensionFlowMap T (measurable_constFun (1 : ℝ)) t) ⁻¹' A) ∆ A)) (𝓝 0) (𝓝 0) := by

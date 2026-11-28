@@ -171,7 +171,7 @@ theorem oseledets_filtration_dims
   have hlb_spec : ∀ᵐ x ∂μ, distinctExp lam0 d ⊆ lyapunovSpectrum A T x :=
     distinctExp_subset_lyapunovSpectrum_of_slowflag hT hA hAmeas hint hint' hslowflag lam0 hlam0
   have hspec :=
-    specList_eq_expEnum_of_subsets_standing hT A hA hAmeas hint hint' lam0 hub_spec hlb_spec
+    specList_eq_expEnum_of_subsets_ae A lam0 hub_spec hlb_spec
   -- The per-vector exact-growth interface.
   have hbdd :=
     isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum hT A hA hAmeas hint hint'

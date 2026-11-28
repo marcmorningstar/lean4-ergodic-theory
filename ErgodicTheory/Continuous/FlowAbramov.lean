@@ -501,7 +501,7 @@ theorem measureContinuous_bernSuspensionFlow (ν : Measure α₀) [IsProbability
     (bernSuspensionFlow ν).MeasureContinuous := by
   refine fun A hA => ?_
   have h := tendsto_measureReal_symmDiff_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-    (measurePreserving_biShiftEquiv_bernZ ν) hA
+    (μ := bernZ ν) hA
   simpa only [bernSuspensionFlow_apply, measureReal_def] using h
 
 /-- **Unit-roof time-`s` entropy for ALL `s > 0`** (including irrational): `h(ζ^{(1)}_s) = s·Hnu ν`.

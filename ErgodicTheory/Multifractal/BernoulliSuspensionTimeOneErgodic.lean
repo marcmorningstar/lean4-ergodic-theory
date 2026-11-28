@@ -93,7 +93,7 @@ theorem ergodic_suspensionFlow_timeOne_const_irrational
   intro g l hg heig hl hl1
   refine eigenfunction_ae_zero_of_mixing
     (f := (⇑(biShiftEquiv (α₀ := α₀)) : BiShift α₀ → BiShift α₀)) ?_
-    (biShiftEquiv (α₀ := α₀)).measurable hg heig hl hl1
+    hg heig hl hl1
   -- The mixing input; `⇑biShiftEquiv` and `biShiftMap` are defeq (`coe_biShiftEquiv`).
   intro A hA
   exact tendsto_measureReal_inter_preimage_iterate ν hA hA
