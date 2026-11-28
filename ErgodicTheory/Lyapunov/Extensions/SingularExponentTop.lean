@@ -52,6 +52,7 @@ variable {E F : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
+-- candidate for Mathlib
 /-- **Top singular value bounds the image norm.** For every `x`, `‖f x‖ ≤ σ₀(f) · ‖x‖`. Expanding
 `x` in the eigenvector basis `u` of `adjoint f ∘ₗ f` (with descending eigenvalues `e`, so
 `e₀ = σ₀²` is the largest), `‖f x‖² = ⟪(adjoint f ∘ₗ f) x, x⟫ = Σᵢ eᵢ ⟪uᵢ, x⟫² ≤ e₀ Σᵢ ⟪uᵢ, x⟫²

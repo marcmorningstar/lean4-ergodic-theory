@@ -62,6 +62,7 @@ namespace Matrix
 
 variable {n R : Type*} [Fintype n] [DecidableEq n] [Field R]
 
+-- candidate for Mathlib
 /-- **Full-rank determinantal criterion.** A square matrix over a field has full
 rank iff its determinant is nonzero. This is the top-stratum case of the
 determinantal characterisation of rank (the general `r ≤ rank ↔ nonzero r-minor`

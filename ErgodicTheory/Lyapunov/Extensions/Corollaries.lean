@@ -63,6 +63,7 @@ open scoped Matrix.Norms.L2Operator
 
 namespace Matrix
 
+-- candidate for Mathlib
 /-- The L2 operator norm of a square matrix is at most the sum of the norms of the images
 of the standard basis vectors (the "columns") under the induced map on Euclidean space. -/
 theorem l2_opNorm_le_sum_norm_basisFun {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) :

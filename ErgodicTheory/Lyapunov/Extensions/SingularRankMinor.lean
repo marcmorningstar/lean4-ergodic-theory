@@ -75,6 +75,7 @@ namespace Matrix
 
 variable {m n R : Type*} [Field R]
 
+-- candidate for Mathlib
 /-- **Column selection from a rank bound.** If `r ≤ M.rank` then there is an injective
 selection `t : Fin r → n` of `r` columns of `M` whose tall `m × r` submatrix
 `M.submatrix id t` has rank exactly `r`.
@@ -113,6 +114,7 @@ theorem exists_submatrix_id_rank_eq [Finite m] [Fintype n] {r : ℕ}
     funext k; funext i; rfl
   rw [rank_eq_finrank_span_cols, hcol, finrank_span_eq_card hli', Fintype.card_fin]
 
+-- candidate for Mathlib
 /-- **The missing nonsingular-minor lemma** (classical hard half of the minor
 characterisation of rank). If `r ≤ M.rank`, then some `r × r` minor of `M` is
 nonsingular: there exist `s t : Fin r → n` with `(M.submatrix s t).det ≠ 0`.
@@ -146,6 +148,7 @@ theorem exists_submatrix_det_ne_zero_of_le_rank [Finite m] [Fintype n] {r : ℕ}
     exact this
   rwa [det_transpose] at hdet
 
+-- candidate for Mathlib
 /-- **The minor characterisation of rank.** For a square matrix over a field,
 `r ≤ M.rank` iff some `r × r` minor is nonsingular. The forward direction is the
 hard `exists_submatrix_det_ne_zero_of_le_rank`; the reverse is the easy

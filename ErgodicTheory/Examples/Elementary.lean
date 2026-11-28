@@ -151,6 +151,7 @@ API (`Mathlib.Analysis.Fourier.AddCircleMulti`) is stated for. Both are probabil
 total mass `1` and agree (`volume = 1 • haarAddCircle`); they are distinct instance *terms*, but no
 instance diamond arises because each module works under exactly one of them — the cat-map files'
 local instance shadows this default within their own file scope. -/
+-- candidate for Mathlib
 instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   ⟨UnitAddCircle.measure_univ⟩
 

@@ -88,7 +88,10 @@ abbrev Params (X : Type*) [MetricSpace X] [CompactSpace X] [SecondCountableTopol
 /-- The space of continuous maps on a compact, second-countable metric space is **Polish**:
 `ContinuousMap.instMetricSpace` (uniform metric) + completeness on a compact domain
 (`CompleteSpace C(X,X)`) give complete metrizability, and
-`ContinuousMap.instSecondCountableTopology` gives second countability. -/
+`ContinuousMap.instSecondCountableTopology` gives second countability.
+
+This is a shortcut instance: without it, instance search for `PolishSpace` of the product
+parameter space below does not find this path. -/
 instance polishSpace_continuousMap : PolishSpace C(X, X) := inferInstance
 
 /-- The **section relation**: `s` is a continuous, measure-preserving, equivariant section of the

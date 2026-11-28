@@ -67,7 +67,6 @@ local instance instIsProbabilityMeasureVolume_catGreenKubo :
 
 namespace ErgodicTheory.CatMapToral
 
-local instance : IsProbabilityMeasure (volume : Measure T2) := inferInstance
 
 variable (f : T2 → ℝ) {M : ℝ}
 

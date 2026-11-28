@@ -69,6 +69,7 @@ variable {E F : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
+-- candidate for Mathlib
 /-- The norm of the image of a right singular vector is the corresponding singular value:
 `‖f uᵢ‖ = σᵢ(f)`, where `u` is the orthonormal eigenvector basis of `adjoint f ∘ₗ f`. This is
 the analytic heart of the singular value decomposition. -/
@@ -90,6 +91,7 @@ theorem norm_apply_eigenvectorBasis_eq_singularValues (f : E →ₗ[ℝ] F) {n :
     rw [← real_inner_self_eq_norm_sq]; exact key
   nlinarith [norm_nonneg (f (u i)), f.singularValues_nonneg i, hsq]
 
+-- candidate for Mathlib
 /-- Every singular value of a linear map between finite-dimensional inner
 product spaces is bounded by its operator norm: `σᵢ(f) ≤ ‖f‖`. -/
 theorem singularValues_le_opNorm (f : E →ₗ[ℝ] F) (i : ℕ) :

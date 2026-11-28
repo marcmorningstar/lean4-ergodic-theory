@@ -58,9 +58,9 @@ namespace ErgodicTheory.CatMapToral
 
 /-! ## The measure bridge on the circle and torus -/
 
-/-- `volume` on `T2` is a probability measure (product of probability measures). -/
-instance instIsProbabilityMeasureVolumeT2 : IsProbabilityMeasure (volume : Measure T2) :=
-  inferInstance
+/- `volume` on `T2` is a probability measure (product of probability measures); this is found by
+instance search. -/
+example : IsProbabilityMeasure (volume : Measure T2) := inferInstance
 
 /-- **Translation invariance workhorse** on `Fin 2 → ℝ`: translating a set by a constant vector
 preserves its Lebesgue measure. -/
