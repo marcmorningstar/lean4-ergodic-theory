@@ -12,7 +12,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 /-!
 # Pointwise local dimension: the absolutely-continuous case
 
-This file delivers the **absolutely-continuous (a.c.) special case** of the local dimension theorem: for a
+This file delivers the **absolutely-continuous (a.c.) special case** of the local
+dimension theorem: for a
 probability measure `μ` on a finite-dimensional real normed space that is absolutely continuous with
 respect to the Haar (= Lebesgue) measure, the pointwise *local dimension*
 `d_μ(x) = lim_{r→0⁺} log μ(B(x,r)) / log r` exists and equals the **ambient dimension**
