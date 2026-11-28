@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 /-!
 # The abelian corner: ALF dynamical entropy = Kolmogorov–Sinai entropy
 
-This module discharges issue #24: on the abelian (diagonal-subalgebra) corner the
+This module shows: on the abelian (diagonal-subalgebra) corner the
 Alicki–Fannes (ALF) quantum dynamical entropy collapses to the classical
 Kolmogorov–Sinai entropy.
 

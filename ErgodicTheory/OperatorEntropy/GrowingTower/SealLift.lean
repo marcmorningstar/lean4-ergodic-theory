@@ -9,7 +9,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingCPTP
 import ErgodicTheory.OperatorEntropy.PetzRecovery
 
 /-!
-# Issue #70 (tier Q0) — the Kronecker lift of the dephasing seal
+# The Kronecker lift of the dephasing seal
 
 The single-qubit **dephasing** (pinching) seal of `QuantumSeal.lean` states that no Stinespring
 recovery channel undoes the coherence that dephasing erases (Petz recovery ⟺ saturation of the
@@ -18,7 +18,7 @@ This module lifts that seal from the single qubit `M₂` to the *partial-dephasi
 `M₂ ⊗ M_blk` for an **arbitrary block algebra** `blk` — dephase the first qubit, leave the block
 untouched — and shows the strict relative-entropy drop, hence the no-recovery obstruction, survives
 the tensoring **uniformly in the block**.  In particular it holds at every level `M_{2ⁿ}` of a
-growing tower (take `blk` to be that level), which is the intended tier-Q0 payload.
+growing tower (take `blk` to be that level), which is the intended application.
 
 ## Main definitions
 
@@ -38,7 +38,7 @@ growing tower (take `blk` to be that level), which is the intended tier-Q0 paylo
   dephased faithful state `ρ_r ⊗ β`, **uniformly in the block** `β`.  A pure-input variant
   `quantum_seal_dephase_kron` mirrors `quantum_seal_dephase`.
 
-## Scope (honesty)
+## Scope
 
 This is a **channel-level (single-step) seal per stage**, not a flow seal — exactly the caveat of
 `QuantumSeal.lean`.  "Uniform in `n`" means the system-side block `blk` is arbitrary (in particular
@@ -46,7 +46,7 @@ every tower level `M_{2ⁿ}`); `quantum_seal_dephase_kron_channel` quantifies th
 **every** quantum channel on `M₂ ⊗ M_blk` (the faithful-ancilla Stinespring versions are kept as
 special cases), and `petz_dephase_rhoR_ne` shows the Petz map itself fails.  The reference pair
 `(ρ_r, diagState s)` has *distinct* dephasing images, so the no-common-recovery statement carries
-genuine content and is not the degenerate `Λρ = Λσ` collapse (see the QA note in
+genuine content and is not the degenerate `Λρ = Λσ` collapse (see the note in
 `QuantumSeal.lean`).
 -/
 
@@ -176,7 +176,7 @@ theorem relEntropy_strict_drop_dephasing_kron_pure {blk : Type*} [Fintype blk] [
 
 /-! ## The headline seals — uniform in the block -/
 
-/-- **Q0: no Stinespring recovery of a partially dephased faithful state, uniform in the block.**
+/-- **No Stinespring recovery of a partially dephased faithful state, uniform in the block.**
 For an *arbitrary* block `blk` (in particular every tower level `M_{2ⁿ}`) and a faithful block state
 `β`, the partial-dephasing channel `Δ ⊗ id_blk` sends the faithful coherent state `ρ_r ⊗ β` to
 `(I/2) ⊗ β`, whereas the diagonal reference `diagState s ⊗ β` is a fixed point.  The relative
@@ -205,14 +205,14 @@ theorem quantum_seal_dephase_kron_faithful {blk : Type*} [Fintype blk] [Decidabl
     exact Matrix.PosDef.kronecker (diagState_posDef s hs0 hs1) hβ
   · exact relEntropy_strict_drop_dephasing_kron r hr0 hr1 s hs0 hs1 β hβ
 
-/-- **Q0 (pure variant): no Stinespring recovery of a partially dephased pure state, uniform in the
+/-- **No Stinespring (pure variant) recovery of a partially dephased pure state, uniform in the
 block.**  Mirrors `quantum_seal_dephase` with the maximally coherent qubit `|+⟩⟨+|` tensored with an
 arbitrary faithful block `β`.
 
-Note (honesty): for a pure input the section hypothesis `hsecρ` is already unsatisfiable on rank
+Note: for a pure input the section hypothesis `hsecρ` is already unsatisfiable on rank
 grounds alone — a faithful-ancilla Stinespring channel maps the faithful dephased input to a
 full-rank state, never the rank-deficient `plusState ⊗ β` — so the faithful variant
-`quantum_seal_dephase_kron_faithful` is the evidentially honest no-recovery headline. -/
+`quantum_seal_dephase_kron_faithful` is the substantive no-recovery statement. -/
 theorem quantum_seal_dephase_kron {blk : Type*} [Fintype blk] [DecidableEq blk]
     {e : Type*} [Fintype e] [DecidableEq e]
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)

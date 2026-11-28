@@ -4,14 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.Lieb.ChoiLoewner
-import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityM3sc
-import ErgodicTheory.OperatorEntropy.Lieb.RigidityTail
+import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityKernel
+import ErgodicTheory.OperatorEntropy.Lieb.IsometryRigidity
 import ErgodicTheory.OperatorEntropy.Lieb.PetzVecBridge
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityIntertwine
 import ErgodicTheory.OperatorEntropy.Subadditivity
 
 /-!
-# Petz equality — sufficiency for the partial-trace channel (issue #28)
+# Petz equality — sufficiency for the partial-trace channel
 
 This module closes the sufficiency (`⟹`) direction of the finite-dimensional Petz-equality theorem
 for the **partial-trace channel** `Λ = Tr_B : Matrix (nA × nB) → Matrix nA` with **faithful dilated
@@ -33,7 +33,7 @@ realisation of the relative entropy in *this* convention is `kronForm_re_eq_relE
 * `kronForm_re_eq_relEntropy` — the `modArgVec`-convention modular realisation of relative entropy.
 * `partialTrace_modular_gap` — the `−log` operator-Jensen gap for `petzWvec ω` annihilates the
   output cyclic vector `vec((Tr_B ω)^{1/2})` under the entropy equality (the analytic linchpin).
-* `partialTrace_equality_imp_intertwinesIt` — the terminal audited headline: preservation of the
+* `partialTrace_equality_imp_intertwinesIt` — the main theorem: preservation of the
   Umegaki relative entropy under `Tr_B` forces the channel to intertwine the modular `it`-flows,
   `((Tr_B ω)^{it}(Tr_B τ)^{-it}) ⊗ₖ 1 = ω^{it} τ^{-it}`.
 -/
@@ -75,7 +75,7 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
   have hρinvT : ((ρ ^ (-1 : ℝ))ᵀ).PosDef := hρinv.transpose
   have hcontlog : ContinuousOn Real.log (spectrum ℝ (ρ ^ (-1 : ℝ))) :=
     (Matrix.finite_real_spectrum (A := ρ ^ (-1 : ℝ))).continuousOn Real.log
-  -- STEP 1: the closed form of the `−log` functional calculus.
+  -- (1) the closed form of the `−log` functional calculus.
   have hcfc : cfc (fun x => -Real.log x) (σ ⊗ₖ (ρ ^ (-1 : ℝ))ᵀ)
       = -(Lσ ⊗ₖ (1 : Matrix m m ℂ)) + (1 : Matrix m m ℂ) ⊗ₖ Lρᵀ := by
     rw [cfc_neg Real.log, cfc_log_kron hσ hρinvT, cfc_transpose Real.log hρinv.1 hcontlog]
@@ -83,7 +83,7 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
       cfc_log_rpow_neg_one hρ, ← hLρ, ← hLσ]
     rw [Matrix.transpose_neg, kron_neg]
     abel
-  -- STEP 2: apply to `vec(ρ^{1/2})` via the vec/Kronecker trick.
+  -- (2) apply to `vec(ρ^{1/2})` via the vec/Kronecker trick.
   rw [hcfc, Matrix.add_mulVec, dotProduct_add]
   have hA : (-(Lσ ⊗ₖ (1 : Matrix m m ℂ))) *ᵥ vec sq = vec (-(Lσ * sq)) := by
     rw [show -(Lσ ⊗ₖ (1 : Matrix m m ℂ)) = (-Lσ) ⊗ₖ ((1 : Matrix m m ℂ)ᵀ) by
@@ -91,7 +91,7 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
   have hB : ((1 : Matrix m m ℂ) ⊗ₖ Lρᵀ) *ᵥ vec sq = vec (sq * Lρ) := by
     rw [← vec_mul_mul, Matrix.one_mul]
   rw [hA, hB, vec_dotProduct_eq_trace, vec_dotProduct_eq_trace]
-  -- STEP 3: `(ρ^{1/2})ᴴ = ρ^{1/2}` and `ρ^{1/2} ρ^{1/2} = ρ`, then trace cyclicity.
+  -- (3) `(ρ^{1/2})ᴴ = ρ^{1/2}` and `ρ^{1/2} ρ^{1/2} = ρ`, then trace cyclicity.
   have hsqH : sqᴴ = sq := by
     rw [hsq, ← CFC.rpow_eq_pow]
     exact ((IsStrictlyPositive.rpow ρ (1 / 2) hρ.isStrictlyPositive).posDef).1.eq
@@ -130,7 +130,7 @@ vector `ξ = vec((Tr_B ω)^{1/2})`:
 `(Wᴴ (−log Δ) W) ξ = (−log)(Wᴴ Δ W) ξ`,   `Δ = modArgVec τ ω = τ ⊗ₖ (ω⁻¹)ᵀ`.
 
 This is the exact saturation hypothesis fed to
-`RigidityTail.isometry_resolvent_intertwine_of_neg_log_eq`. -/
+`isometry_resolvent_intertwine_of_neg_log_eq` (`IsometryRigidity`). -/
 theorem partialTrace_modular_gap (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
@@ -170,7 +170,7 @@ theorem partialTrace_modular_gap (ω τ : DensityMatrix (nA × nB))
   have hfinal : B *ᵥ ξo - A *ᵥ ξo = 0 := by rw [← sub_mulVec]; exact hzero
   exact sub_eq_zero.mp hfinal
 
-/-! ## STEP 5: from the modular gap to the continuous-functional-calculus intertwining
+/-! ## From the modular gap to the continuous-functional-calculus intertwining
 
 The rectangular rigidity tail `isometry_resolvent_intertwine_of_neg_log_eq` (Fin-indexed) is first
 transported to arbitrary finite index types (`resolvent_intertwine_general`), and its resolvent
@@ -336,10 +336,11 @@ lemma cfc_eq_resolvent_combo {r : Type*} [Fintype r] [DecidableEq r]
       (ContinuousOn.inv₀ (f := fun x : ℝ => x + (t : ℝ)) (by fun_prop) hne),
     cfc_resolvent_inv M hM t.2]
 
-/-- **STEP 5 (abstract).**  If a rectangular isometry `W` saturates the `-log` operator-Jensen
-inequality at `ξ` (`hgap`), then it intertwines *every* continuous function of the modular operator
-`Δ` on `ξ`: `W (cfc g (Wᴴ Δ W) ξ) = cfc g Δ (W ξ)`.  The resolvent intertwining
-(`resolvent_intertwine_general`) is upgraded via the finite-spectrum resolvent readoff
+/-- **Saturation gives cfc-intertwining (abstract).**  If a rectangular isometry `W` saturates
+the `-log` operator-Jensen inequality at `ξ` (`hgap`), then it intertwines *every* continuous
+function of the modular operator `Δ` on `ξ`: `W (cfc g (Wᴴ Δ W) ξ) = cfc g Δ (W ξ)`.  The
+resolvent intertwining (`resolvent_intertwine_general`) is upgraded via the finite-spectrum
+resolvent readoff
 (`exists_resolvent_combo`). -/
 lemma cfc_intertwine_of_neg_log_gap {p q : Type*} [Fintype p] [DecidableEq p] [Fintype q]
     [DecidableEq q] (W : Matrix p q ℂ) (Δ : Matrix p p ℂ) (ξ : q → ℂ)
@@ -402,9 +403,10 @@ lemma cfc_intertwine_of_neg_log_gap {p q : Type*} [Fintype p] [DecidableEq p] [F
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [hres (t : ℝ) t.2]
 
-/-- **STEP 5 (partial-trace channel).**  Under the entropy-preservation hypothesis, the vectorised
-Petz isometry `W = petzWvec ω` intertwines *every* continuous function of the modular operator
-`Δ = modArgVec τ ω` on the output cyclic vector `ξ = vec((Tr_B ω)^{1/2})`:
+/-- **Saturation gives cfc-intertwining (partial-trace channel).**  Under the
+entropy-preservation hypothesis, the vectorised Petz isometry `W = petzWvec ω` intertwines
+*every* continuous function of the modular operator `Δ = modArgVec τ ω` on the output cyclic
+vector `ξ = vec((Tr_B ω)^{1/2})`:
 
 `W (cfc g (Wᴴ Δ W) ξ) = cfc g Δ (W ξ)`   for all continuous `g`.
 
@@ -424,7 +426,7 @@ theorem partialTrace_cfc_intertwine (ω τ : DensityMatrix (nA × nB))
     (petzWvec_isometry ω.val hω hωA) (modArgVec_posDef hτ hω)
     (partialTrace_modular_gap ω τ hω hτ hωA hτA hEq) g
 
-/-! ## STEP 6: from the cfc-intertwining to the modular `it`-cocycle intertwining
+/-! ## From the cfc-intertwining to the modular `it`-cocycle intertwining
 
 The STEP-5 conclusion `partialTrace_cfc_intertwine` is upgraded to the modular `it`-cocycle
 intertwining `(Tr_B).adj((Tr_Bω)^{it}(Tr_Bτ)^{-it}) = ω^{it}τ^{-it}`.  The complex power `A^{it}`
@@ -686,7 +688,7 @@ lemma modArg_upow_mulVec {m : Type*} [Fintype m] [DecidableEq m]
   rw [upow_kron hP hRinvT hPR t, upow_transpose hRinv hRinvT t, upow_inv hR hRinv t]
   exact (vec_mul_mul (upow hP t) X (upow hR (-t))).symm
 
-/-- **STEP 6 (unitary-power intertwining).**  The vectorised Petz isometry `W = petzWvec ω`
+/-- **Unitary-power intertwining.**  The vectorised Petz isometry `W = petzWvec ω`
 intertwines the unitary power (`it`-flow) of the modular operator on the output cyclic vector:
 `W (ΔA^{it} ξ) = Δ^{it} (W ξ)`, where `ξ = vec(ω_A^{1/2})`, `ΔA = τ_A ⊗ₖ (ω_A⁻¹)ᵀ`,
 `Δ = τ ⊗ₖ (ω⁻¹)ᵀ` and `W ξ = vec(ω^{1/2})`. -/
@@ -708,7 +710,7 @@ theorem partialTrace_upow_intertwine (ω τ : DensityMatrix (nA × nB))
   simp only [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul]
   rw [hIc, hIs]
 
-/-- **STEP 6 (final): partial-trace sufficiency it-intertwining.**  Under entropy preservation, the
+/-- **Partial-trace sufficiency: `it`-intertwining.**  Under entropy preservation, the
 ampliation (`Tr_B`-adjoint) of the *output* modular `it`-cocycle equals the *input* modular
 `it`-cocycle:  `((Tr_B ω)^{it}(Tr_B τ)^{-it}) ⊗ₖ 1 = ω^{it} τ^{-it}` for all `t`. -/
 theorem partialTrace_equality_imp_intertwinesIt (ω τ : DensityMatrix (nA × nB))

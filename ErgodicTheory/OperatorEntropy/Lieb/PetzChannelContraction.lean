@@ -7,7 +7,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzVecBridge
 import ErgodicTheory.OperatorEntropy.Lieb.PetzKadison
 
 /-!
-# The abstract-channel Petz map as a contraction (issue #28, GENERAL case, PHASE 0)
+# The abstract-channel Petz map as a contraction
 
 For a general Kraus channel `Λ` with `ρ, σ, Λρ, Λσ` all faithful (`PosDef`), the **channel Petz
 map** on the Hilbert–Schmidt space

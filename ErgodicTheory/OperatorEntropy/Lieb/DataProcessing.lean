@@ -9,10 +9,11 @@ import ErgodicTheory.OperatorEntropy.StinespringReduction
 import ErgodicTheory.OperatorEntropy.Lieb.JointConvexity
 
 /-!
-# Issue #22 — the data-processing inequality via the Weyl (Heisenberg–Weyl) twirl
+# The data-processing inequality via the Weyl (Heisenberg–Weyl) twirl
 
 This module discharges the partial-trace monotonicity `Prop`
-`RelEntropyMonotoneUnderPartialTrace` (the DPI wall isolated in `StinespringReduction.lean`)
+`RelEntropyMonotoneUnderPartialTrace` (the partial-trace DPI isolated in
+`StinespringReduction.lean`)
 from Lieb's joint convexity (`JointConvexity.lean`).
 
 The engine is the **Weyl 1-design twirl** on the traced-out factor `nE` (of dimension
@@ -336,6 +337,8 @@ end Convexity
 
 section PartialTrace
 
+-- As in `Convexity`: the `Fintype`/`DecidableEq` instances are used by the proofs (`cfc`,
+-- `partialTraceRight`) but are inferred, not syntactic, in the statements.
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
 set_option linter.unusedDecidableInType false

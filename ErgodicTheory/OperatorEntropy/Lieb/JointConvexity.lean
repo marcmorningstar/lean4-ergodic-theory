@@ -382,7 +382,6 @@ lemma eqvFin_argX {L R : Matrix m m ℂ} (hR : R.PosDef) :
       = eqvFin m (CFC.rpow R (-(1 / 2)) * L * CFC.rpow R (-(1 / 2))) := by
   simp only [map_mul, eqvFin_rpow hR]
 
-set_option maxHeartbeats 400000 in -- transport of Effros' theorem to a general finite index
 /-- **Effros' theorem at a general finite index.** Joint convexity of `opPersp`. -/
 theorem opPersp_jointly_convex (f : ℝ → ℝ) (I : Set ℝ) (hf : OperatorConvexOn I f)
     (L₁ R₁ L₂ R₂ : Matrix m m ℂ) (c : ℝ) (hc : c ∈ Set.Icc (0 : ℝ) 1)
@@ -462,7 +461,6 @@ lemma perspArg_spectrum {ρ σ : Matrix n n ℂ} (hρ : ρ.PosDef) (hσ : σ.Pos
   have hpd := perspArg_posDef hρ hσ
   exact (StarOrderedRing.isStrictlyPositive_iff_spectrum_pos _ hpd.1).mp hpd.isStrictlyPositive x hx
 
-set_option maxHeartbeats 400000 in -- Effros realization: closed form of the perspective
 /-- **Effros realization (closed form).** For positive-definite `ρ, σ`,
 `P_{-log}(1 ⊗ σᵀ, ρ ⊗ 1) = (ρ^{1/2} (log ρ) ρ^{1/2}) ⊗ 1 − ρ ⊗ (log σ)ᵀ`. -/
 lemma opPersp_neg_log_kron {ρ σ : Matrix n n ℂ} (hρ : ρ.PosDef) (hσ : σ.PosDef) :
@@ -506,7 +504,6 @@ lemma posDef_convex {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef) {c : 
   · rw [← h]; simp only [zero_smul, zero_add, sub_zero, one_smul]; exact hB
   · exact (hA.smul h).add_posSemidef (hB.posSemidef.smul (by linarith [hc.2]))
 
-set_option maxHeartbeats 400000 in -- final assembly: transport + realization + positivity
 /-- **Lieb's theorem: joint convexity of the Umegaki relative entropy.** -/
 theorem relEntropyMat_jointly_convex (ρ₁ ρ₂ σ₁ σ₂ : Matrix n n ℂ) (c : ℝ)
     (hc : c ∈ Set.Icc (0 : ℝ) 1) (hρ₁ : ρ₁.PosDef) (hρ₂ : ρ₂.PosDef)

@@ -10,12 +10,12 @@ import ErgodicTheory.OperatorEntropy.PartialTrace
 This module gives the literal explicit-Kraus (Stinespring) presentation of the partial traces
 defined in `ErgodicTheory.OperatorEntropy.PartialTrace`. Where that module writes the completely
 positive decomposition through `Matrix.submatrix` reindexings, here we name the Kraus operators as
-honest `def`s with concrete matrix types and express each partial trace as a genuine sum of
+explicit `def`s with concrete matrix types and express each partial trace as a genuine sum of
 matrix conjugations `Eⱼ M Eⱼᴴ`.
 
 Naming the block-inclusion operators as `def`s with concrete `Matrix` types — rather than as bare
 lambdas — is the load-bearing point: it resolves the `CStarMatrix` / `Matrix` `HMul` elaboration
-ambiguity of issue #25 (a bare lambda does not elaborate against `*`).
+ambiguity (a bare lambda does not elaborate against `*`).
 
 Two distinct identities relate the block-inclusion operators to `1`:
 

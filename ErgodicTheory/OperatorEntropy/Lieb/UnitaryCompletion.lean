@@ -8,7 +8,7 @@ import Mathlib.Analysis.CStarAlgebra.Module.Constructions
 import Mathlib.RingTheory.PicardGroup
 
 /-!
-# S1: Unitary dilation of a column-isometric block pair (Lieb keystone prototype)
+# Unitary completion of a column-isometric block pair
 
 Given `A B : Matrix (Fin N) (Fin N) ℂ` with `star A * A + star B * B = 1`, the
 "stacked" block matrix `[A; B]` (rows indexed by `Fin 2 × Fin N`, with the
@@ -23,8 +23,8 @@ coordinate matrix of that basis produces a genuine unitary
 `{0} × Fin N` reproduces the stack `[A; B]` **exactly**:
 `U i (0, j) = stacked A B i j`.
 
-This is the highest-risk sub-lemma (S1) of the Hansen–Pedersen–Jensen
-operator-Jensen theorem / DPI keystone (issue #22): every operator-convexity
+This is the first step of the proof of the Hansen–Pedersen–Jensen
+operator-Jensen theorem: every operator-convexity
 dilation argument begins with exactly this "complete the isometric column to a
 unitary" step.
 -/

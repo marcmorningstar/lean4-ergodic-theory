@@ -31,7 +31,7 @@ phase `diag(1, i)`; all entries lie in `ℚ(i)` (no square roots), so every clai
 `V = !![4/5, -3/5; 3/5, 4/5]`, and `eigProj = V · diag(1, 0) · Vᵀ = !![16/25, 12/25; 12/25, 9/25]`
 is the eigenprojection onto the first eigenvector of `U`.
 
-## Scope and honest disclosure
+## Scope
 
 * The genuinely strong statement — that there is **no** common invariant MASA over *all* unitary
   conjugates of the diagonal — is *true* for this `U`, but its formalization over the full unitary
@@ -40,7 +40,7 @@ is the eigenprojection onto the first eigenvector of `U`.
   `Ad(U)`-invariant MASA is `U`'s eigenbasis (because `U²` is non-scalar, ruling out the swap-type
   MASAs); and (iii) `U`'s eigenbasis is neither diagonal nor unbiased — indeed
   `|V₀₀|² = 16/25 ≠ 1/2`. What is formalized here is the concrete pairwise failure on the two
-  canonical candidate MASAs (the seal's diagonal and the dynamics' eigenbasis), which is the honest
+  canonical candidate MASAs (the seal's diagonal and the dynamics' eigenbasis), which is the precise
   operational core of the obstruction.
 * **A documented landmine.** The natural Hadamard/rotation choices *fail* to witness this
   certificate: the "circular" (mutually unbiased) basis is simultaneously dephasing-invariant *and*
@@ -92,8 +92,9 @@ diagonal matrix. -/
 def PreservesDiag (Φ : MatStarEndo 2) : Prop :=
   ∀ A : Matrix (Fin 2) (Fin 2) ℂ, A.IsDiag → (Φ A).IsDiag
 
-/-- **Headline 1.** The dynamics does not preserve the seal's diagonal MASA: `qDynamics` maps the
-diagonal projection `diag(1, 0)` to a matrix with a nonzero off-diagonal `(1,0)` entry, namely
+/-- **Non-commutativity.** The dynamics does not preserve the seal's diagonal MASA: `qDynamics`
+maps the diagonal projection `diag(1, 0)` to a matrix with a nonzero off-diagonal `(1,0)` entry,
+namely
 `U₁₀ · conj U₀₀ = (12 - 12i)(16 - 9i)/625 = (84 - 300i)/625 ≠ 0`. -/
 theorem not_preservesDiag_qDynamics : ¬ PreservesDiag qDynamics := by
   intro h
@@ -113,7 +114,7 @@ rational symmetric idempotent.  Its commutant is the unique `Ad(dynU)`-invariant
 def eigProj : Matrix (Fin 2) (Fin 2) ℂ :=
   !![16 / 25, 12 / 25; 12 / 25, 9 / 25]
 
-/-- **Headline 2.** The seal's dephasing map `E(M) = diagonal (diag M)` sends the dynamics'
+/-- **Non-commutativity.** The seal's dephasing map `E(M) = diagonal (diag M)` sends the dynamics'
 eigenprojection out of its own MASA: `E(eigProj)` does not commute with `eigProj`.  The commutator's
 `(0,1)` entry is `eigProj₀₁ · (16/25 - 9/25) = (12/25)(7/25) ≠ 0`, so
 `E(eigProj) = diag(16/25, 9/25)` is not in the commutant of `eigProj`; the dynamics' invariant MASA
@@ -138,7 +139,7 @@ two canonical candidate MASAs is invariant for both maps:
 The seal fixes the diagonal MASA once and for all, while the dynamics' only invariant MASA is its
 eigenbasis; the two disagree, and there is no canonical common invariant MASA.
 
-Honest scope (see the module docstring): the *full* `∀`-MASA statement (no common invariant MASA
+Scope (see the module docstring): the *full* `∀`-MASA statement (no common invariant MASA
 across all unitary conjugates of the diagonal) is true for this `U` — its eigenbasis is neither
 diagonal nor unbiased, `|V₀₀|² = 16/25 ≠ 1/2` — but its formalization over the whole unitary group
 is deferred as large.  Note the landmine: the natural Hadamard/rotation choices *fail* the

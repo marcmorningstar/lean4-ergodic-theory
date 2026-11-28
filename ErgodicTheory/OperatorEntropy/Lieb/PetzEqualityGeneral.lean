@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.Lieb.PetzChannelContraction
-import ErgodicTheory.OperatorEntropy.Lieb.ContractionRigiditySkeleton
+import ErgodicTheory.OperatorEntropy.Lieb.ContractionRigidity
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzKadison
 
@@ -20,7 +20,8 @@ whence the Petz recovery map reconstructs the input state (`petz σ Λ (Λρ) = 
 
 ## Contraction vs. isometry
 
-The isometric spine `RigidityTail.isometry_resolvent_intertwine_of_neg_log_eq` is replaced by the
+The isometric spine `isometry_resolvent_intertwine_of_neg_log_eq` (`IsometryRigidity`) is replaced
+by the
 inlined contraction spine `contraction_resolvent_intertwine_of_re_eq` (below).  Two
 structural adaptations are needed relative to the isometric clone:
 
@@ -70,10 +71,10 @@ section FinSkeleton
 
 variable {M N : ℕ}
 
-/-! ### The injectivity-free gap decomposition (the `hWinj`-removal crux)
+/-! ### The injectivity-free gap decomposition
 
 The compression `Y := Wᴴ X W` is singular when `W` is not injective, so the isometric-style
-`Y⁻¹` bridge of `ContractionRigiditySkeleton` is unavailable.  The three lemmas below replace
+`Y⁻¹` bridge of `ContractionRigidity` is unavailable.  The three lemmas below replace
 it: the gap decomposition never inverts `Y`, and its two summands directly give nonnegativity
 of the resolvent gap and the per-`t` intertwining at saturation. -/
 
@@ -84,8 +85,8 @@ of the resolvent gap and the per-`t` intertwining at saturation. -/
 `⟪ξ, (Wᴴ X⁻¹ W − Out⁻¹) ξ⟫ = ⟪b, X b⟫ + ⟪η, (Out − Y) η⟫`.
 
 The `Y⁻¹` of the injective proof is replaced by `Out⁻¹ Y Out⁻¹`, which cancels between the two
-summands — the compression `Y` is never inverted.  This is the single identity that removes
-`hWinj` from the whole issue-#28 chain. -/
+summands — the compression `Y` is never inverted.  This is the identity that makes the argument
+work without an injectivity hypothesis on `W`. -/
 lemma contraction_gap_decomp (W : Matrix (Fin M) (Fin N) ℂ)
     {X : Matrix (Fin M) (Fin M) ℂ} {Out : Matrix (Fin N) (Fin N) ℂ} (ξ : Fin N → ℂ)
     (hX : X.PosDef) (hOut : Out.PosDef)
@@ -216,7 +217,7 @@ lemma contraction_perT_intertwine_of_gap_zero (W : Matrix (Fin M) (Fin N) ℂ)
 /-! ### The scalar-sourced spine, now injectivity-free -/
 
 /-- **Contraction rigidity tail (scalar-sourced resolvent form).**  The inlined contraction spine;
-like the isometric `RigidityTail.isometry_resolvent_intertwine_of_neg_log_eq`, except the `-log`
+like the isometric `isometry_resolvent_intertwine_of_neg_log_eq`, except the `-log`
 saturation is supplied as the *scalar* equality of the two `-log` modular quadratic forms at `ξ`
 (`hReEq`) rather than the vector equation `(Wᴴ (−log Δ) W) ξ = (−log Δout) ξ`.  The scalar suffices
 because the spine only ever used the vector saturation to certify that the resolvent-gap integral

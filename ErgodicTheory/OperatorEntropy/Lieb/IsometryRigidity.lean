@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.Lieb.StrictLog
-import ErgodicTheory.OperatorEntropy.Lieb.PetzSufficiencyB
+import ErgodicTheory.OperatorEntropy.Lieb.ResolventSpan
 
 /-!
-# The rigidity tail of Petz sufficiency (issue #28, STEP 5–6)
+# The rigidity tail of Petz sufficiency
 
 This module proves the **abstract rigidity tail** of the sufficiency (`⟹`) direction of the Petz
 equality theorem: equality in the operator-Jensen inequality for `-log` at a cyclic vector forces

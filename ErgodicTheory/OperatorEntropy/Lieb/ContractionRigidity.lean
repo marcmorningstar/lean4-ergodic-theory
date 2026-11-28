@@ -3,11 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.OperatorEntropy.Lieb.RigidityTail
-import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityM3sc
+import ErgodicTheory.OperatorEntropy.Lieb.IsometryRigidity
+import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityKernel
 
 /-!
-# Contraction rigidity helpers (issue #28, GENERAL case — route b″)
+# Contraction rigidity helpers
 
 Two small, reusable facts about a *contraction* vectorised Petz map `W` (`Wᴴ W ≤ 1`, no longer an
 isometry `Wᴴ W = 1`) that feed the general Petz-sufficiency rigidity argument.  The full contraction

@@ -7,7 +7,7 @@ import ErgodicTheory.OperatorEntropy.RelativeEntropy
 import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
 
 /-!
-# Issue #59 (tiers T2a/T2b) — shared spectral lemmas for the quantum recovery seal
+# Shared spectral lemmas for the quantum recovery seal
 
 Three reusable facts about the von Neumann and Umegaki relative entropies, feeding the
 `QuantumSeal` module:

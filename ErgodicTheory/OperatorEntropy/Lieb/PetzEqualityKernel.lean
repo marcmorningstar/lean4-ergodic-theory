@@ -9,7 +9,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityIntertwine
 # Vector-kernel and quadratic-form helpers for the Petz-equality sufficiency direction
 
 This module collects the general linear-algebra readoff lemmas used by the **sufficiency
-(`⟹`) direction** of the Petz equality theorem (issue #28) along the *strict-convexity* route
+(`⟹`) direction** of the Petz equality theorem along the *strict-convexity* route
 (the equality case of the operator-Jensen / Effros machinery), complementary to the resolvent
 route.
 

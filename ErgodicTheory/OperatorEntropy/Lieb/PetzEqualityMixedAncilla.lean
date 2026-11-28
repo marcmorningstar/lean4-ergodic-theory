@@ -5,10 +5,10 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzKadison
-import ErgodicTheory.OperatorEntropy.Lieb.Step0Dilation
+import ErgodicTheory.OperatorEntropy.Lieb.MixedAncillaDilation
 
 /-!
-# Issue #28 — last mile: Petz equality ⟹ recovery for the mixed-ancilla Stinespring class
+# Petz equality ⟹ recovery for the mixed-ancilla Stinespring class
 -/
 
 open Matrix Real
@@ -30,7 +30,7 @@ lemma upow_congr {A B : Matrix n n ℂ} (h : A = B) (hA : A.PosDef) (t : ℝ) :
 
 /-! ## The mixed-ancilla Kraus operators (entrywise, product-free)
 
-To sidestep the `CStarMatrix`/`Matrix` `HMul` ambiguity (issue #25) that a *rectangular* matrix
+To sidestep the `CStarMatrix`/`Matrix` `HMul` ambiguity that a *rectangular* matrix
 product `⟨b|ₙ · Um` would otherwise trigger, the Kraus operators are defined **entrywise** as
 genuine `Matrix n n ℂ` objects.  Every matrix product below is then square (`n × n`, or the
 ancilla-square `Um · (· ⊗ₖ α) · Umᴴ`), never rectangular. -/

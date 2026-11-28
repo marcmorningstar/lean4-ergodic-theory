@@ -10,7 +10,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.QuantumSeal
 
 /-!
-# The finite modular clock of the qubit chain (issue #71, tier 4 — finite shadow)
+# The finite modular clock of the qubit chain
 
 For a faithful (positive-definite) density matrix `ρ` we form the **modular automorphism group**
 `σ_t(a) = ρ^{it} a ρ^{-it}` (`modAut`), built from the unitary power `ρ^{it}` (`upow`) of the
@@ -25,7 +25,7 @@ algebra that is **compatible with the chain embedding** (`modAut_shiftAdjoinQubi
   `*`-homomorphism laws of `σ_t`.
 * `kms_boundary`: the `β = 1` KMS boundary identity `tr(ρ x σ_{-i}(y)) = tr(ρ y x)`.
 * `modAut_shiftAdjoinQubit`: the intrinsic clock is consistent along the tower.
-* **The intrinsic-clock dichotomy** — the headline making tier 4 non-vacuous:
+* **The intrinsic-clock dichotomy** — the main content of this module:
   * `modAut_maximallyMixed_eq_id` (and `modAut_maximallyMixed_Qbits_eq_id`): the tracial
     (maximally mixed) state has **trivial** modular flow at every level of the chain;
   * `modAut_diagState_ne_id`: a non-tracial faithful product state (Powers-type, `diagState s`)
@@ -33,7 +33,7 @@ algebra that is **compatible with the chain embedding** (`modAut_shiftAdjoinQubi
   * `modAut_rhoPow_diagState_ne_id`: that nontriviality holds at **every** level `n ≥ 1` of the
     tower, via the deep-end companion law `modAut_kron_one_left`.
 
-## Disclosures (honest scope)
+## Scope
 
 * `kms_boundary` on its own is *trace cyclicity* and holds for **every invertible** `ρ`; it is the
   boundary form of the KMS condition.  The modular-theoretic content of this module lives in the
@@ -128,8 +128,6 @@ theorem kms_boundary {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (x y : Matrix n n �
 
 /-! ## Compatibility with the chain embedding -/
 
-set_option maxHeartbeats 1000000 in
--- Kronecker-product defeq unification of the factor `Fintype`/`DecidableEq` instances is costly.
 /-- On a factorized carrier `p × q`, the modular flow of a Kronecker product state acts on the
 embedded block `1 ⊗ a` by the second factor's modular flow: `σ_t(1 ⊗ a) = 1 ⊗ σ_t(a)`, because the
 first factor `A^{it}` cancels against `A^{-it}` (via `upow_kron`). -/
@@ -142,8 +140,6 @@ private theorem modAut_kron_one {p q : Type*} [Fintype p] [DecidableEq p] [Finty
     ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
   rw [one_mul, upow_mul_upow_neg, ← mul_assoc]
 
-set_option maxHeartbeats 1000000 in
--- Kronecker-product defeq unification of the factor `Fintype`/`DecidableEq` instances is costly.
 /-- On a factorized carrier `p × q`, the modular flow of a Kronecker product state acts on the
 embedded block `a ⊗ 1` by the first factor's modular flow: `σ_t(a ⊗ 1) = σ_t(a) ⊗ 1`, because the
 second factor `B^{it}` cancels against `B^{-it}` (via `upow_kron`).  This is the deep-end companion
@@ -158,8 +154,6 @@ private theorem modAut_kron_one_left {p q : Type*} [Fintype p] [DecidableEq p] [
     ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
   rw [one_mul, upow_mul_upow_neg, ← mul_assoc]
 
-set_option maxHeartbeats 1000000 in
--- Closing by defeq forces reduction of `Qbits (n+1)` to `Fin 2 × Qbits n` and its instances.
 /-- **Tower compatibility.** The intrinsic clock is consistent along the chain: on the embedded
 block `1 ⊗ a`, the modular flow of the `(n+1)`-fold product state acts by the modular flow of the
 `n`-fold state on `a` (via `upow_kron`, since `ρ^{it}` acts trivially on the fresh qubit). -/

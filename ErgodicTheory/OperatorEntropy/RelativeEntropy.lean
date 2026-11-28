@@ -24,7 +24,7 @@ This module provides
   (or faithfulness) hypothesis.
 * `DensityMatrix.SupportLE ρ σ` — the support condition `ker σ ⊆ ker ρ` (equivalently
   `supp ρ ⊆ supp σ`).
-* `relEntropy ρ σ : EReal` — the honest relative entropy: `relEntropyReal ρ σ` under the support
+* `relEntropy ρ σ : EReal` — the relative entropy: `relEntropyReal ρ σ` under the support
   condition, `⊤` otherwise.
 
 ## Main results

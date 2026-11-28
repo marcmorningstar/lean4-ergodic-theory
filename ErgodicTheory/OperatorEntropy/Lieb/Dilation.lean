@@ -4,11 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.Lieb.OperatorConvex
-import ErgodicTheory.OperatorEntropy.Lieb.DilationProto
+import ErgodicTheory.OperatorEntropy.Lieb.UnitaryCompletion
 import ErgodicTheory.OperatorEntropy.RelEntropyAdditivity
 
 /-!
-# Hansen–Pedersen–Jensen operator-Jensen inequality (Lieb keystone)
+# Hansen–Pedersen–Jensen operator-Jensen inequality
 
 Given an operator-convex `f` on an interval `I`, a "contraction pair" `A, B` with
 `star A * A + star B * B = 1`, and self-adjoint `X, Y` with spectra in `I`, the
@@ -234,7 +234,6 @@ lemma cfc_blockDiag2_diag (f : ℝ → ℝ) (a b : Fin N → ℝ) :
   congr 1; funext p
   rw [apply_ite f]; split <;> simp
 
-set_option maxHeartbeats 400000 in -- large block-matrix / cfc elaboration
 /-- **`f` of a block-diagonal is block-diagonal.** For self-adjoint `X, Y`,
 `cfc f (diag(X, Y)) = diag(cfc f X, cfc f Y)`. -/
 lemma cfc_blockDiag2 {X Y : Matrix (Fin N) (Fin N) ℂ} (hX : IsSelfAdjoint X)
@@ -319,7 +318,6 @@ lemma spectrum_conj_left {W a : Matrix (Fin 2 × Fin N) (Fin 2 × Fin N) ℂ}
     Unitary.mem_iff.mpr ⟨hW1, hW2⟩
   exact Unitary.spectrum_star_left_conjugate (R := ℝ) (a := a) (U := ⟨W, hmem⟩)
 
-set_option maxHeartbeats 400000 in -- large block-matrix / cfc elaboration
 /-- The spectrum of `diag(X, Y)` is contained in `I` when both blocks' spectra are. -/
 lemma blockDiag2_spectrum_subset {X Y : Matrix (Fin N) (Fin N) ℂ} {I : Set ℝ}
     (hX : IsSelfAdjoint X) (hY : IsSelfAdjoint Y)
@@ -423,7 +421,6 @@ private lemma reIdx_le_reflect {A B : Matrix (Fin 2 × Fin N) (Fin 2 × Fin N) �
   have h2 := h.submatrix e2N
   rwa [Matrix.submatrix_submatrix, Equiv.symm_comp_self, Matrix.submatrix_id_id] at h2
 
-set_option maxHeartbeats 400000 in -- large block-matrix / cfc elaboration
 /-- Operator convexity transported to the product index `Fin 2 × Fin N` (midpoint form). -/
 lemma operatorConvex_prod {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvexOn I f)
     (P Q : Matrix (Fin 2 × Fin N) (Fin 2 × Fin N) ℂ)
@@ -538,7 +535,6 @@ lemma submatrix_incl₀_mono {P Q : Matrix (Fin 2 × Fin N) (Fin 2 × Fin N) ℂ
 
 /-! ## The Hansen–Pedersen–Jensen inequality -/
 
-set_option maxHeartbeats 800000 in -- large dilation assembly
 /-- **Hansen–Pedersen–Jensen operator-Jensen inequality (affine form).** For operator-convex `f`,
 a contraction pair `A, B` (`A⋆A + B⋆B = 1`), and self-adjoint `X, Y` with spectra in `I`,
 `f(A⋆XA + B⋆YB) ≤ A⋆ f(X) A + B⋆ f(Y) B`. -/

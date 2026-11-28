@@ -32,10 +32,9 @@ For the **channel-realization** part (i) `Tr_e (ω ρ) = Λ.toDM ρ` we realize 
 
 * `dilationChannel_one_eq_id` — the trivial dilation `U = 1` realizes the identity channel
   `KrausChannel.id` (non-vacuity, faithful ancilla).
-* `dilationChannel_unitaryConj` / `step0_unitary` — the dilation with `U = W ⊗ 1` realizes the
-  **unitary channel** `ρ ↦ W ρ Wᴴ` (`KrausChannel.unitaryConj W`) *exactly, with an arbitrary
-  faithful ancilla* `α`, and simultaneously delivers (ii) and (iii).  This is a complete STEP 0
-  for the unitary (hence mixed-unitary) sub-family.
+* `dilationChannel_unitaryConj` / `dilation_unitaryConj_spec` — the dilation with `U = W ⊗ 1`
+  realizes the **unitary channel** `ρ ↦ W ρ Wᴴ` (`KrausChannel.unitaryConj W`) *exactly, with an
+  arbitrary faithful ancilla* `α`, and simultaneously delivers (ii) and (iii).
 
 ## The obstruction to a *general* Kraus channel (documented, not formalized)
 
@@ -168,11 +167,12 @@ theorem dilationChannel_unitaryConj (W : Matrix.unitaryGroup n ℂ) (α : Densit
     dilationChannel α (kronRightOne W) ρ = (KrausChannel.unitaryConj W).toDM ρ := by
   rw [dilationChannel_kronRightOne, KrausChannel.unitaryConj_toDM]
 
-/-- **STEP 0 for the unitary sub-family (bundled).**  For a unitary `W`, an arbitrary faithful
+/-- **The unitary sub-family (bundled).**  For a unitary `W`, an arbitrary faithful
 ancilla `α`, and faithful states `ρ, σ`, the dilation `U = W ⊗ 1` realizes the Kraus channel
 `KrausChannel.unitaryConj W` exactly on both states (i), transports the relative entropy (ii), and
 transports faithfulness (iii). -/
-theorem step0_unitary (W : Matrix.unitaryGroup n ℂ) (α : DensityMatrix e) (hα : α.val.PosDef)
+theorem dilation_unitaryConj_spec (W : Matrix.unitaryGroup n ℂ) (α : DensityMatrix e)
+    (hα : α.val.PosDef)
     (ρ σ : DensityMatrix n) (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) :
     dilationChannel α (kronRightOne W) ρ = (KrausChannel.unitaryConj W).toDM ρ
       ∧ dilationChannel α (kronRightOne W) σ = (KrausChannel.unitaryConj W).toDM σ

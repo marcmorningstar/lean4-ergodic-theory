@@ -9,12 +9,12 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.RingTheory.SimpleRing.Principal
 
 /-!
-# Petz equality — sufficiency: the resolvent readoff (module M3, route B)
+# Petz equality — sufficiency: the resolvent readoff
 
-This module supplies the two crux analytic gaps of the **sufficiency (`⟹`) direction** of the
-Petz equality theorem (issue #28), along the resolvent route (Petz 2003):
+This module supplies an analytic ingredient of the **sufficiency (`⟹`) direction** of the
+Petz equality theorem, along the resolvent route (Petz 2003):
 
-* **crux (5) — the Stone–Weierstrass readoff on a finite spectrum.** The resolvent functions
+* **The Stone–Weierstrass readoff on a finite spectrum.** The resolvent functions
   `t ↦ (x + t)⁻¹` (`t > 0`) are *total* on any finite set of positive reals: they are linearly
   independent as functions of `t`, so (a `span`-`flip` duality) their evaluation vectors span the
   full function space on the finite point set.  Consequently any target function agrees on the
@@ -45,7 +45,7 @@ noncomputable section
 
 namespace ErgodicTheory.OperatorEntropy.Lieb
 
-/-! ## crux (5): resolvent totality on a finite spectrum -/
+/-! ## Resolvent totality on a finite spectrum -/
 
 /-- The resolvent function family `x ↦ (t ↦ (x + t)⁻¹ : ℂ)`, indexed by a finite type `ι` mapped
 into the positive reals by an injection `x`, is **`ℂ`-linearly independent**.
@@ -132,7 +132,7 @@ theorem resolvent_span_top {ι : Type*} [Finite ι] (x : ι → ℝ)
         (Set.range (flip (fun (i : ι) (t : {t : ℝ // 0 < t}) => ((x i : ℂ) + (t : ℂ))⁻¹))) = ⊤ :=
   span_flip_eq_top_iff_linearIndependent.mpr (resolvent_linearIndependent x hxinj hxpos)
 
-/-- **Resolvent readoff (crux 5).** For an injection `x` of a finite type into the positive reals,
+/-- **Resolvent readoff.** For an injection `x` of a finite type into the positive reals,
 every target `g : ι → ℂ` is a finite `ℂ`-linear combination of resolvents `(xᵢ + t)⁻¹` with the
 shifts `t > 0`.  This is the step reconstructing an arbitrary function of a finite-spectrum
 operator from its resolvents. -/

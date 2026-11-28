@@ -220,7 +220,7 @@ import ErgodicTheory.OperatorEntropy.PetzRecovery
 import ErgodicTheory.OperatorEntropy.Lieb.OperatorConvex
 import ErgodicTheory.OperatorEntropy.RelEntropyAdditivity
 import ErgodicTheory.OperatorEntropy.StinespringReduction
-import ErgodicTheory.OperatorEntropy.Lieb.DilationProto
+import ErgodicTheory.OperatorEntropy.Lieb.UnitaryCompletion
 import ErgodicTheory.OperatorEntropy.Lieb.Dilation
 import ErgodicTheory.OperatorEntropy.Lieb.Perspective
 import ErgodicTheory.OperatorEntropy.Lieb.JointConvexity
@@ -228,7 +228,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.DataProcessing
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingGeneral
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingKraus
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingCPTP
-import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityRecovery28
+import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityMixedAncilla
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityGeneral
 import ErgodicTheory.OperatorEntropy.Lieb.PetzTheorem

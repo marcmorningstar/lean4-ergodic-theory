@@ -30,8 +30,7 @@ Operator Algebras* (Springer 2006), record that the ALF entropy of a finite-dime
   Gram-factorisation rank bound `rank_corrVal_le` (`AlickiFannes.GramFactorization`); both the
   concavity / Jensen entropy bound and the rank-`≤ d²` factorisation live in those imported modules.
 * `alfCumulativeEntropy_le_reservoir`: the uniform reservoir cap `S(corrMatrix n) ≤ 2·log d` for
-  every `n`, tight at `d = 2` (saturated by the Pauli partition, see `ReservoirSaturation`) (issue
-  #69).
+  every `n`, tight at `d = 2` (saturated by the Pauli partition, see `ReservoirSaturation`).
 * `alfEntropySeq_bddAbove`: the cumulative sequence `n ↦ S(corrMatrix n)` is bounded above by the
   fixed reservoir `log(d²)`; monotonicity in `n` is deliberately not claimed.
 * `alfEntropyPartition_eq_zero` and `tendsto_alfEntropySeq_div`: the entropy rate is a genuine
@@ -78,10 +77,10 @@ theorem vonNeumannEntropy_corrMatrix_le_log (Φ : MatStarEndo d) (ρ : DensityMa
 
 /-- **Reservoir cap for the cumulative entropy, in the `2·log d` form.**  This is the uniform-in-`n`
 reservoir ceiling for the *iterated-refinement* cumulative entropy of a single operational partition
-(the API's honest reading of `H(N₁, …, Nₙ)`): `S(corrMatrix Φ ρ X n) ≤ 2·log d` for every `n`.
+(the reading of `H(N₁, …, Nₙ)`): `S(corrMatrix Φ ρ X n) ≤ 2·log d` for every `n`.
 
 The reservoir is `log(d²) = 2·log d`, **not** the naive single-copy ceiling `log d`: the
-correlation-matrix construction lives on a `d²`-dimensional Gram factorization, so the honest cap is
+correlation-matrix construction lives on a `d²`-dimensional Gram factorization, so the cap is
 `log(d²)`.  This bound is tight at `d = 2`: it is saturated by the Pauli operational partition at
 the maximally mixed state (`vonNeumannEntropy_corrMatrix_pauliPartition_eq`, `ReservoirSaturation`).
 The analogous Weyl-partition saturation for general `d` is standard but not formalized here.

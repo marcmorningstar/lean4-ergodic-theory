@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.OperatorEntropy.Lieb.Dilation
 
 /-!
-# Joint convexity of the operator perspective (Effros' theorem, Lieb keystone)
+# Joint convexity of the operator perspective (Effros' theorem)
 
 Given an operator-convex function `f` on an interval `I`, the **operator perspective**
 
@@ -111,7 +111,6 @@ def operatorPerspective (f : ℝ → ℝ) (L R : Matrix (Fin N) (Fin N) ℂ) :
   CFC.rpow R (1 / 2) * cfc f (CFC.rpow R (-(1 / 2)) * L * CFC.rpow R (-(1 / 2)))
     * CFC.rpow R (1 / 2)
 
-set_option maxHeartbeats 800000 in -- large Effros dilation / cfc-conjugation assembly
 /-- **Effros' theorem: the operator perspective is jointly convex.** For an operator-convex `f`
 on `I`, positive-definite `R₁, R₂`, self-adjoint arguments with spectra in `I`, and `c ∈ [0, 1]`,
 `P_f(cL₁+(1-c)L₂, cR₁+(1-c)R₂) ≤ c P_f(L₁, R₁) + (1-c) P_f(L₂, R₂)`. -/

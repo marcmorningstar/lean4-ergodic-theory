@@ -89,6 +89,7 @@ theorem KrausChannel.kadison_schwarz_eq (Λ : KrausChannel n m) (X : Matrix m m 
   rw [hT1, hT2, hT3, hT4]
   abel
 
+-- `[Fintype n]` is needed by `Matrix.trace` in the proof but does not occur in the statement.
 set_option linter.unusedFintypeInType false in
 omit [DecidableEq n] [DecidableEq m] in
 /-- A finite sum of Gram matrices `∑ (Y i)ᴴ (Y i)` vanishes only if each `Y i` does. -/

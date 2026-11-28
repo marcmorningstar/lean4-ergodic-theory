@@ -7,10 +7,10 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzReconciliation
 import ErgodicTheory.OperatorEntropy.Lieb.ModularOperator
 
 /-!
-# Petz equality — the vectorisation bridge (issue #28, STEP 1 → matrix form)
+# Petz equality — the vectorisation bridge
 
 This module discharges the **vectorisation bridge** of the sufficiency (`⟹`) direction of the
-Petz-equality theorem (issue #28): it turns the *operator-level* ρ-twisted Petz isometry
+Petz-equality theorem: it turns the *operator-level* ρ-twisted Petz isometry
 `petzW ω X = (X · ω_A^{-1/2} ⊗ 1_B) · ω^{1/2}` (with its three green identities `petzW_isometry`,
 `petzW_cyclic`, `petzW_modular_compression` in `PetzReconciliation`) into a genuine **rectangular
 matrix** `petzWvec ω` on the vectorised Hilbert–Schmidt spaces, and transports the three identities

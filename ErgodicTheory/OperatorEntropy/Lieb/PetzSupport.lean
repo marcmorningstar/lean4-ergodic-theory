@@ -190,6 +190,7 @@ lemma flagE_posSemidef (j : Fin 2) : (flagE j).PosSemidef := by
   rw [this, Matrix.posSemidef_diagonal_iff]
   intro i; split_ifs <;> simp
 
+-- `[Fintype n]` is used by the matrix products in the proof, not by the statement.
 set_option linter.unusedFintypeInType false in
 lemma blk_posSemidef [Fintype n] {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
     (blk A B).PosSemidef :=

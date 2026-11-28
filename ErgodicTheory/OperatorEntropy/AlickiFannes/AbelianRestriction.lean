@@ -31,8 +31,8 @@ non-commuting partition `cexPartition`:
 
 `cex_strictly_above_abelian` packages the two facts: correlation entropy is strictly positive at
 resolution `2` on the non-commuting partition, while it vanishes at every resolution on every
-abelian partition.  This is issue #59's "entropy strictly above every abelian restriction", stated
-honestly at the per-resolution level: the *system-level* ALF rate vanishes identically in
+abelian partition.  This is the statement "entropy strictly above every abelian restriction", stated
+at the per-resolution level: the *system-level* ALF rate vanishes identically in
 finite dimension (`alfDynamicalEntropy_eq_zero`, `FiniteDimZero`), a `0 = 0` degeneracy, so the
 per-resolution correlation matrices are where the non-commutativity actually lives.
 
@@ -110,7 +110,7 @@ theorem corrMatrix_cex_idempotent {k : ℕ} (X : OperationalPartition 2 k)
   rw [Finset.sum_congr rfl fun h _ => hL h, ← Finset.mul_sum, hsum, mul_one,
     corrVal_cex_apply X hX n g f]
 
-/-- **Headline A — every abelian resolution is flat.**  Under the identity dynamics and the
+/-- **every abelian resolution is flat.**  Under the identity dynamics and the
 invariant pure state, every operational partition with diagonal operators has *zero* correlation
 entropy at every resolution `n`: the correlation matrix is a rank-one projection. -/
 theorem cex_abelian_restriction_entropy_zero {k : ℕ} (X : OperationalPartition 2 k)
@@ -118,10 +118,10 @@ theorem cex_abelian_restriction_entropy_zero {k : ℕ} (X : OperationalPartition
     vonNeumannEntropy (corrMatrix cexEndo cexState X n) = 0 :=
   vonNeumannEntropy_eq_zero_of_sq_eq _ (corrMatrix_cex_idempotent X hX n)
 
-/-- **Headline B — the per-resolution non-commutativity certificate.**  Correlation entropy is
+/-- **the per-resolution non-commutativity certificate.**  Correlation entropy is
 strictly positive at resolution `2` on the non-commuting partition `cexPartition`, while it vanishes
-at *every* resolution on *every* abelian (diagonal) operational partition.  This is issue #59's
-"entropy strictly above every abelian restriction" in its honest, per-resolution form: the
+at *every* resolution on *every* abelian (diagonal) operational partition.  This is the
+"entropy strictly above every abelian restriction" in its per-resolution form: the
 system-level ALF rate collapses to `0` in finite dimension (`alfDynamicalEntropy_eq_zero`), so
 the non-commutativity is visible only at the level of the correlation matrices themselves. -/
 theorem cex_strictly_above_abelian :

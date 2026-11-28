@@ -7,11 +7,11 @@ import ErgodicTheory.OperatorEntropy.Lieb.RectOperatorJensen
 import ErgodicTheory.OperatorEntropy.Lieb.OperatorConvex
 
 /-!
-# The rectangular `-log` operator-Jensen inequality (Petz sufficiency crux, issue #28)
+# The rectangular `-log` operator-Jensen inequality (Petz sufficiency)
 
 This module assembles the **corner-pinching Loewner inequality**
 `ErgodicTheory.OperatorEntropy.Lieb.sum_corner_loewner` (`RectOperatorJensen.lean`) into the
-headline rectangular Loewner inequality `rect_isometry_neg_log_loewner` that unblocks the
+headline rectangular Loewner inequality `rect_isometry_neg_log_loewner` that drives the
 sufficiency direction of the Petz recovery equality (it is the piece consumed by
 `PetzEqualitySufficiency.lean`).
 
@@ -136,7 +136,6 @@ lemma exists_unitary_col_ext {p : Type u} {q : Type v} [Fintype p] [DecidableEq 
 
 /-! ## The rectangular `-log` operator-Jensen (Loewner) inequality -/
 
-set_option maxHeartbeats 400000 in -- large cfc/reindex/corner-conjugation assembly
 /-- **Rectangular operator-Jensen inequality for `-log`.** For a rectangular isometry
 `W : Matrix p q ℂ` (`Wᴴ W = 1`) and a self-adjoint `X` with spectrum in `(0, ∞)`,
 `cfc (-log) (Wᴴ X W) ≤ Wᴴ (cfc (-log) X) W`. -/

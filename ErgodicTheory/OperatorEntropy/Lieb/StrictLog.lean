@@ -14,7 +14,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 
 /-!
-# Resolvent integral representation of `-log` (Petz equality, keystone B)
+# Resolvent integral representation of `-log` (Petz equality)
 
 The scalar resolvent identity `-log x = ∫₀^∞ ((x+t)⁻¹ - (1+t)⁻¹) dt` and its matrix
 continuous-functional-calculus lift, the integral-representation input to the Petz-equality

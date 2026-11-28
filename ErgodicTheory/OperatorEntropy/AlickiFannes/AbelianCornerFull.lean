@@ -29,7 +29,7 @@ Concretely, for a permutation `σ` of `Fin d` preserving a probability vector `�
   entropy (supremum over *all* operational partitions, not just diagonal ones), upgrading the
   one-sided `ksEntropy_le_alfDynamicalEntropy` to an equality.
 
-As with `AbelianCorner` and issue #24, the system-level equalities here are `0 = 0` collapses:
+As with `AbelianCorner`, the system-level equalities here are `0 = 0` collapses:
 in finite dimension the AF entropy of a system vanishes because `rank(ρ[X⁽ⁿ⁾]) ≤ (dim H)²`
 (Alicki–Fannes, *Quantum Dynamical Systems*, OUP 2001) and the ALF entropy of a finite-dimensional
 algebra is `0` (Neshveyev–Størmer, *Dynamical Entropy in Operator Algebras*, Springer 2006);

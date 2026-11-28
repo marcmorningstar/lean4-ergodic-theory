@@ -233,6 +233,7 @@ end Recovery
 
 /-! ## The Petz map is a channel; the `⟸` direction of Petz's theorem -/
 
+-- `[DecidableEq p]` is needed by `cfc` on matrices but does not occur syntactically in the type.
 set_option linter.unusedDecidableInType false in
 /-- The matrix square root is Hermitian. -/
 lemma conjTranspose_cfcSqrt {p : Type*} [Fintype p] [DecidableEq p] (A : Matrix p p ℂ) :

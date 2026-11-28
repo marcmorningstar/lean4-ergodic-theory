@@ -11,16 +11,16 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
-# Issue #22 — the Stinespring reduction: isolating the DPI to ONE clean `Prop`
+# The Stinespring reduction: isolating the DPI to ONE clean `Prop`
 
 The data-processing inequality (DPI, monotonicity of Umegaki relative entropy under a quantum
 channel) reduces, via Stinespring dilation, to a single partial-trace step, which this module
-isolates as one honestly-stated `Prop`
+isolates as one explicit `Prop`
 
 `RelEntropyMonotoneUnderPartialTrace` : partial-trace monotonicity of relative entropy.
 
-This `Prop` was the Lieb-concavity / joint-convexity wall of issue #22 (Mathlib-absent at the
-time); it is now **discharged unconditionally** by `relEntropyMonotone_partialTrace`
+This `Prop` (Lieb's concavity / joint convexity, absent from Mathlib) is **proved
+unconditionally** by `relEntropyMonotone_partialTrace`
 (`Lieb/DataProcessingGeneral.lean`).  This module keeps it as the clean interface and proves —
 **unconditionally** — the two elementary links that reduce a general Stinespring-dilated channel
 to that one partial-trace step:
@@ -48,13 +48,14 @@ noncomputable section
 
 namespace ErgodicTheory.OperatorEntropy
 
-/-! ## The DPI wall, as a single explicit `Prop` -/
+/-! ## The partial-trace DPI, as a single explicit `Prop` -/
 
-/-- **The DPI wall (as a `Prop` interface).**  *Partial-trace monotonicity of Umegaki relative
-entropy*: tracing out a subsystem never increases the relative entropy of two states (faithful
-second argument).  This is equivalent to strong subadditivity / Lieb's joint convexity; it was
-Mathlib-absent, so here it is stated as an explicit `Prop` that downstream monotonicity results
-take as a hypothesis.  It is discharged **unconditionally** by `relEntropyMonotone_partialTrace`
+/-- **The partial-trace DPI (as a `Prop` interface).**  *Partial-trace monotonicity of Umegaki
+relative entropy*: tracing out a subsystem never increases the relative entropy of two states
+(faithful second argument).  This is equivalent to strong subadditivity / Lieb's joint convexity;
+it is absent from Mathlib, so here it is stated as an explicit `Prop` that downstream
+monotonicity results take as a hypothesis.  It is discharged **unconditionally** by
+`relEntropyMonotone_partialTrace`
 (`Lieb/DataProcessingGeneral.lean`).
 
 The `Prop` is universe-polymorphic: `RelEntropyMonotoneUnderPartialTrace.{u, v}` quantifies over
@@ -136,8 +137,8 @@ universe u v
 variable {n : Type u} {e : Type v} [Fintype n] [DecidableEq n] [Fintype e] [DecidableEq e]
 
 /-- **Stinespring reduction of the data-processing inequality.**  *Given* the partial-trace DPI
-wall (`hwall`), every Stinespring-dilated channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` — adjoin a faithful ancilla
-`α`, conjugate by a unitary dilation `U`, then trace out the ancilla — is relative-entropy
+hypothesis (`hwall`), every Stinespring-dilated channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` — adjoin a faithful
+ancilla `α`, conjugate by a unitary dilation `U`, then trace out the ancilla — is relative-entropy
 monotone on faithful states: `D(Λ ρ ‖ Λ σ) ≤ D(ρ ‖ σ)`.
 
 The proof applies `hwall` to the two dilated states and rewrites the right-hand side with

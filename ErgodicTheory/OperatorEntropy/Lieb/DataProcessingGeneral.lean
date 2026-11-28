@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessing
 
 /-!
-# Issue #22 — the data-processing inequality for ARBITRARY input states
+# The data-processing inequality for ARBITRARY input states
 
 The faithful data-processing inequality `relEntropyMonotone_partialTrace_faithful`
 (`DataProcessing.lean`) requires the first state `ρ` to be positive **definite**.  This module
@@ -171,7 +171,6 @@ lemma continuousOn_relEntropyMat_left (σ : DensityMatrix n) :
 
 /-! ## The general data-processing inequality -/
 
-set_option maxHeartbeats 800000 in -- heavy defeq elaboration; regularization limit argument
 /-- **Data-processing inequality (general case).**  Discharges the target `Prop`: the partial trace
 never increases Umegaki relative entropy, for an *arbitrary* first state `ρ` (faithful `σ`). -/
 theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialTrace.{u, v} := by

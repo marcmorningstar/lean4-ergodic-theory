@@ -8,10 +8,10 @@ import ErgodicTheory.OperatorEntropy.Lieb.Dilation
 import ErgodicTheory.OperatorEntropy.PetzRecovery
 
 /-!
-# Petz equality: from DPI saturation to the modular `it`-intertwining (module M3)
+# Petz equality: from DPI saturation to the modular `it`-intertwining
 
 This module builds the analytic linchpin of the sufficiency (`⟹`) direction of the Petz equality
-theorem (issue #28): if the Umegaki relative entropy is preserved under a channel `Λ` (data
+theorem: if the Umegaki relative entropy is preserved under a channel `Λ` (data
 processing saturates), then `Λ` **intertwines the modular flows** of the input and output pairs,
 
 `Λ†( (Λρ)^{it} (Λσ)^{-it} ) = ρ^{it} σ^{-it}`   for all `t : ℝ`.

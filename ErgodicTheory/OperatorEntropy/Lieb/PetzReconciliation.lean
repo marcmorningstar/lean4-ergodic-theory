@@ -5,14 +5,14 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.Lieb.ChoiLoewner
 import ErgodicTheory.OperatorEntropy.Lieb.ModularOperator
-import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityM3sc
+import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityKernel
 import ErgodicTheory.OperatorEntropy.PartialTrace
 
 /-!
-# Petz equality — the ρ-twisted reconciliation isometry (issue #28, STEP 1)
+# Petz equality — the ρ-twisted reconciliation isometry
 
 This module formalises the mathematical heart of the *reconciliation* step of the sufficiency
-(`⟹`) direction of the Petz-equality theorem (issue #28): the **Petz / GNS-twisted isometry** `W`
+(`⟹`) direction of the Petz-equality theorem: the **Petz / GNS-twisted isometry** `W`
 and the three Carlen–Vershynina identities it satisfies (the specialisation of Carlen–Vershynina,
 *Recovery map stability for the DPI*, eq. (2.3), `U⋆ Δ_{σ,ρ} U = Δ_{σ_N,ρ_N}`, to the tracial
 conditional expectation = partial trace).
@@ -24,7 +24,7 @@ Working directly on **operators** (Hilbert–Schmidt maps of matrices), with a b
 * `petzWadj ω Z = Tr_B(Z · ω^{1/2}) · ω_A^{-1/2}`      — its Hilbert–Schmidt adjoint,
 * `modularMap τ ω Z = τ · Z · ω^{-1}`                  — the relative modular map `Δ_{τ,ω}`.
 
-## Main results (all sorry-free)
+## Main results
 
 * `partialTraceRight_kron_one_mul`, `partialTraceRight_mul_kron_one` — the two **partial-trace
   pull-out identities** `Tr_B((Y ⊗ 1)·M) = Y · Tr_B M` and `Tr_B(M·(Y ⊗ 1)) = Tr_B M · Y`, the
@@ -39,17 +39,17 @@ These are the exact objects that, once transported to the *vectorised* Hilbert�
 (the Kronecker matrices `relModularArg` of `ModularOperator.lean`), feed the rectangular
 operator-Jensen inequality `rect_isometry_neg_log_loewner` to produce the reconciliation Loewner
 pair `A ≤ B`, whose gap is placed in the kernel of the cyclic vector by the vector-kernel lemma
-`posSemidef_vec_expectation_re_zero` (`PetzEqualityM3sc`) in the `PetzEqualitySufficiency` proof.
+`posSemidef_vec_expectation_re_zero` (`PetzEqualityKernel`) in the `PetzEqualitySufficiency` proof.
 
 ## Downstream of this module (both steps were subsequently discharged)
 
 This module supplies the operator-level reconciliation identities. The two steps once outstanding
-past this point of issue #28 are now both proved elsewhere in this layer:
+past this point are both proved elsewhere in this layer:
 
 1. **Vectorisation bridge** — re-expressing `petzW` as a *rectangular matrix* on the vectorised
    Hilbert–Schmidt space so that `Wᴴ · relModularArg ω τ · W = relModularArg ω_A τ_A`. Done in
    `PetzVecBridge.lean` (`petzWvec_isometry`, `petzWvec_cyclic`, `petzWvec_modular_compression`).
-2. **Rigidity tail (STEP 5–6)** — from the gap annihilating the cyclic vector to the
+2. **Rigidity** — from the gap annihilating the cyclic vector to the
    `it`-intertwining, via the resolvent readoff. Done in `PetzEqualitySufficiency.lean`
    (`partialTrace_equality_imp_intertwinesIt`), then closed at channel level in
    `PetzEqualityGeneral.lean` by `channel_equality_imp_intertwinesIt` and
