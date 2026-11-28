@@ -80,7 +80,8 @@ open scoped Matrix.Norms.L2Operator ENNReal
 `MeasureSpace UnitAddCircle` convention of `ErgodicTheory/Examples/CatMapToral.lean` so that the
 ambient `volume : Measure T2` here is *the same* product Haar probability measure for which
 `ergodic_catTorus` and the Grade-1 spectrum are stated. -/
-noncomputable local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
+noncomputable local instance instMeasureSpaceUnitAddCircleSuspFlow :
+    MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)

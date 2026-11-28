@@ -53,12 +53,19 @@ def mOf {N : ℕ} (w : Fin N → Fin (n * (k + 1))) : Fin N → Fin (k + 1) :=
 /-- A **coding setup** for the stage `(c₀, F₀)` and the code `q`. -/
 structure CodingSetup (μ : Measure α) (e : α ≃ᵐ α) (k : ℕ) (c₀ : α → Fin k) (F₀ : Set α)
     (q : α → Fin n) where
+  /-- The block length (height of the Rokhlin tower). -/
   N : ℕ
+  /-- The slot spacing of the marker positions. -/
   r : ℕ
+  /-- The length of the code words. -/
   D : ℕ
+  /-- The bound on the number of typical names per marker pattern. -/
   K : ℕ
+  /-- The number of available slots in each block. -/
   J : ℕ
+  /-- The typicality threshold on the measure of a name. -/
   a : ℝ
+  /-- The base of the Rokhlin tower. -/
   B : Set α
   hk : 2 ≤ k
   hn : 0 < n
@@ -67,6 +74,7 @@ structure CodingSetup (μ : Measure α) (e : α ≃ᵐ α) (k : ℕ) (c₀ : α 
   hr : 2 ≤ r
   hB : MeasurableSet B
   htower : TowerDisjoint e B N
+  /-- The injective encoding of (position, name index) pairs by code words. -/
   enc : Fin N × Fin K ↪ (Fin D → Fin k)
   htyp : ∀ b ∈ B,
     a ≤ (μ {y | blockName e (pairCode q (markedCode c₀ F₀)) N y =

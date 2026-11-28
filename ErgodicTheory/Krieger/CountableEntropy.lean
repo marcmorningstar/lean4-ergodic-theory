@@ -103,10 +103,9 @@ lemma cHμ_nonneg (μ : Measure α) [IsProbabilityMeasure μ] (s : ι → Set α
   exact tsum_nonneg fun i => negMulLog_measure_toReal_nonneg μ (s i)
 
 /-- **Finite agreement.** For a `Fintype`-indexed family of cells the countable Shannon entropy
-`cHμ` agrees with the repository's finite `ErgodicTheory.Entropy.entropy`: the unconditional `tsum`
+`cHμ` agrees with the library's finite `ErgodicTheory.Entropy.entropy`: the unconditional `tsum`
 over a finite index type collapses to the finite sum. This shows the countable theory genuinely
 extends the finite one. -/
-@[simp]
 lemma cHμ_eq_entropy [Fintype ι] (μ : Measure α) (s : ι → Set α) :
     cHμ μ s = ErgodicTheory.Entropy.entropy μ s := by
   rw [cHμ_def, ErgodicTheory.Entropy.entropy_def, tsum_fintype]

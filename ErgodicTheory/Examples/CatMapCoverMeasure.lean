@@ -43,7 +43,7 @@ noncomputable section
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching
 `ErgodicTheory.Examples.CatMapToral`: with this `MeasureSpace` instance, `volume` on
 `UnitAddTorus (Fin 2)` is the product Haar probability measure on `𝕋²`. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_covMeas :
+noncomputable local instance instMeasureSpaceUnitAddCircleCovMeas :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_covMeas :

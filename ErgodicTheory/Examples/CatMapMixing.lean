@@ -59,7 +59,7 @@ noncomputable section
 `ErgodicTheory.Examples.CatMapToral`: with this `MeasureSpace` instance, `volume` on
 `UnitAddTorus (Fin 2)` is the product Haar probability measure on `𝕋²`, the basis used by the
 Fourier API. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catMixingB :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatMixingB :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catMixingB :

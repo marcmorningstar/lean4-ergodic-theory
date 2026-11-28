@@ -70,7 +70,7 @@ omit [MeasurableSpace X] in
     suspensionTranslate t p = (p.1, p.2 + t) := rfl
 
 omit [MeasurableSpace X] in
-@[simp] theorem suspensionTranslate_zero (p : X × ℝ) : suspensionTranslate 0 p = p := by
+theorem suspensionTranslate_zero (p : X × ℝ) : suspensionTranslate 0 p = p := by
   simp [suspensionTranslate]
 
 omit [MeasurableSpace X] in

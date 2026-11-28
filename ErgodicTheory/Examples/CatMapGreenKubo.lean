@@ -54,7 +54,7 @@ open scoped ENNReal Topology
 noncomputable section
 
 /-- The circle carries its Haar probability measure, matching `CatMapToral`. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catGreenKubo :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatGreenKubo :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catGreenKubo :

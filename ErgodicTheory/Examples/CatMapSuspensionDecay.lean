@@ -66,7 +66,7 @@ open scoped ENNReal
 the product Haar probability measure used by the Fourier API (matching `CatMapToral` and the base
 decay input `catCorr_decay_real₂`).  Local instances do not cross files, so the trio is repeated
 here with names unique to this module. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catSuspensionDecay :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatSuspensionDecay :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catSuspensionDecay :

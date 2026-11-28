@@ -53,7 +53,8 @@ noncomputable section
 convention of `Mathlib.Analysis.Fourier.AddCircleMulti` (where `mFourierBasis` and the Fourier
 coefficient API are stated).  With this `MeasureSpace` instance, `volume` on `UnitAddTorus (Fin 2)`
 is the product Haar probability measure on `𝕋²`, which is exactly the basis the Fourier API uses. -/
-noncomputable local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
+noncomputable local instance instMeasureSpaceUnitAddCircleToral :
+    MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)

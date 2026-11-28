@@ -59,7 +59,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching the
 imported cat-map measure modules so that `volume : Measure T2` lines up. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_coarsePos :
+noncomputable local instance instMeasureSpaceUnitAddCircleCoarsePos :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_coarsePos :

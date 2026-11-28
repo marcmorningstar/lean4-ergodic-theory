@@ -49,7 +49,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1`, matching the imported cat-map measure modules so
 that `volume : Measure T2` lines up with the Adler–Weiss data. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_towerPos :
+noncomputable local instance instMeasureSpaceUnitAddCircleTowerPos :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_towerPos :

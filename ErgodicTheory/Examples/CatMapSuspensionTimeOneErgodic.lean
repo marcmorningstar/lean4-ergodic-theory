@@ -45,7 +45,7 @@ noncomputable section
 `MeasureSpace UnitAddCircle` convention of `ErgodicTheory/Examples/CatMapToral.lean` so that the
 ambient `volume : Measure T2` here is *the same* product Haar probability measure for which
 `ergodic_catTorus` and the eigenfunction rigidity are stated. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catSuspT1 :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatSuspT1 :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catSuspT1 :

@@ -53,7 +53,7 @@ noncomputable section
 /-- Normalise the circle measure to total mass `1` (matching `CatMapToral.lean` and the Fourier
 API in `Mathlib.Analysis.Fourier.AddCircleMulti`).  Local instances do not cross files, so the trio
 is repeated here. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catFourierDecay :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatFourierDecay :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catFourierDecay :

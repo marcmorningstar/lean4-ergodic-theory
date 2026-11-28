@@ -42,7 +42,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching
 `ErgodicTheory.Examples.CatMapToral`. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_grid :
+noncomputable local instance instMeasureSpaceUnitAddCircleGrid :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_grid :

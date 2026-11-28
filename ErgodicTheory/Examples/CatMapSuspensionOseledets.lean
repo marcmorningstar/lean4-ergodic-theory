@@ -401,7 +401,7 @@ end ErgodicTheory.CatMapToral
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching the
 `MeasureSpace UnitAddCircle` convention of `CatMapQuotientFlowCocycle.lean`, so that the ambient
 `volume : Measure T2` is the product Haar probability measure. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catOsel : MeasureSpace UnitAddCircle :=
+noncomputable local instance instMeasureSpaceUnitAddCircleCatOsel : MeasureSpace UnitAddCircle :=
   ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasure_catOsel :

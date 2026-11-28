@@ -54,7 +54,7 @@ noncomputable section
 /-- The circle carries its Haar probability measure, so `volume` on `𝕋² = UnitAddTorus (Fin 2)` is
 the product Haar probability measure used by the Fourier API.  Local instances do not cross files,
 so the trio is repeated here with names unique to this module. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catStatistics :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatStatistics :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catStatistics :

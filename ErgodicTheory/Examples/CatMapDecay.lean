@@ -54,7 +54,7 @@ noncomputable section
 sibling cat-map Fourier modules: with this instance `volume` on `𝕋²` is the product Haar
 probability measure used by the Fourier API.  Local instances do not cross files, so the trio is
 repeated here. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catDecay :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatDecay :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catDecay :
