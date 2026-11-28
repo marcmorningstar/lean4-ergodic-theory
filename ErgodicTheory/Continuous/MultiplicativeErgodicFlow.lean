@@ -43,9 +43,12 @@ The proof combines four continuous-flow ingredients:
   time-`1` map, not of the flow), and a continuous-time linear cocycle `A` whose one-step log-norms
   are dominated uniformly on `[0,1]` by integrable functions, almost every point carries a strictly
   decreasing Oseledets flag whose strata realise the exponents `lam i` as continuous-time growth
-  rates. Flow-equivariance is delivered in the honest quantifier order `∀ t, ∀ᵐ x` (for each fixed
+  rates. Flow-equivariance is delivered in the quantifier order `∀ t, ∀ᵐ x` (for each fixed
   time `t`, the level identity `A t x · V i x = V i (φ t x)` holds off a `t`-dependent null set),
   not the stronger `∀ᵐ x, ∀ t`.
+* `ErgodicTheory.oseledets_flow_of_ergodic_time`: the same conclusion when the time-`t₀` map is
+  ergodic for some `t₀ > 0`. This applies, e.g., to unit-roof suspension flows, whose time-`1`
+  map is never ergodic but whose irrational-time maps can be.
 
 ## References
 
@@ -112,5 +115,132 @@ theorem oseledets_flow [IsProbabilityMeasure μ]
     simp_rw [A.toCocycle_eq]
     exact hgrow i v hvmem hvnot
   exact tendsto_log_norm_atTop_of_discrete φ A hgb hg'b hv herr hdisc
+
+/-! ## Ergodicity of an arbitrary positive time -/
+
+/-- **Integer-length windows of a one-step bound.** If `h s x` is controlled on `[0,1]` by a
+nonnegative `g`, and `h` is subadditive along the flow, `h (s + 1) x ≤ h s (φ 1 x) + h 1 x`,
+then on `[0, n + 1]` it is controlled by the orbit sum `∑_{j ≤ n} g (φ j x)`. -/
+private theorem le_orbitSum_of_step {μ : Measure X} (φ : MeasurePreservingFlow μ)
+    {h : ℝ → X → ℝ} {g : X → ℝ} (hg0 : ∀ x, 0 ≤ g x)
+    (hb : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x, h s x ≤ g x)
+    (hstep : ∀ s x, h (s + 1) x ≤ h s (φ 1 x) + h 1 x) (n : ℕ) :
+    ∀ s ∈ Set.Icc (0 : ℝ) (n + 1), ∀ x,
+      h s x ≤ ∑ j ∈ Finset.range (n + 1), g (φ (j : ℝ) x) := by
+  induction n with
+  | zero =>
+    intro s hs x
+    simpa using hb s (by simpa using hs) x
+  | succ n ih =>
+    intro s hs x
+    by_cases hsn : s ≤ (n : ℝ) + 1
+    · calc h s x ≤ ∑ j ∈ Finset.range (n + 1), g (φ (j : ℝ) x) := ih s ⟨hs.1, hsn⟩ x
+        _ ≤ ∑ j ∈ Finset.range (n + 1 + 1), g (φ (j : ℝ) x) := by
+          rw [Finset.sum_range_succ _ (n + 1)]
+          exact le_add_of_nonneg_right (hg0 _)
+    · push Not at hsn
+      have hs1 : s - 1 ∈ Set.Icc (0 : ℝ) (n + 1) := by
+        constructor
+        · have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+          linarith
+        · have := hs.2; push_cast at this; linarith
+      have hrec := ih (s - 1) hs1 (φ 1 x)
+      have hsplit := hstep (s - 1) x
+      rw [sub_add_cancel] at hsplit
+      calc h s x ≤ h (s - 1) (φ 1 x) + h 1 x := hsplit
+        _ ≤ ∑ j ∈ Finset.range (n + 1), g (φ (j : ℝ) (φ 1 x)) + g x :=
+          add_le_add hrec (hb 1 (by norm_num [Set.mem_Icc]) x)
+        _ = ∑ j ∈ Finset.range (n + 1 + 1), g (φ (j : ℝ) x) := by
+          rw [Finset.sum_range_succ' _ (n + 1)]
+          congr 1
+          · refine Finset.sum_congr rfl fun j _ => ?_
+            rw [← φ.apply_add]
+            push_cast
+            rfl
+          · simp
+
+/-- **The continuous-flow Oseledets multiplicative ergodic theorem, ergodic at a positive time.**
+
+The same conclusion as `ErgodicTheory.oseledets_flow`, assuming only that the time-`t₀` map
+`φ t₀` is ergodic for **some** `t₀ > 0` (rather than the time-`1` map). The integrability
+hypotheses are unchanged: integrable dominations of the one-step log-norms on `[0,1]`.
+
+The proof runs `ErgodicTheory.oseledets_flow` for the time-rescaled flow `t ↦ φ (t₀ * t)` and
+cocycle `t ↦ A (t₀ * t)` (whose time-`1` map is `φ t₀`); the `[0,1]` dominations of the rescaled
+cocycle are the orbit sums `∑_{j ≤ ⌈t₀⌉₊} g (φ j x)`, obtained from the cocycle identity. The
+exponents of the rescaled cocycle are `t₀` times the exponents of `A`. -/
+theorem oseledets_flow_of_ergodic_time [IsProbabilityMeasure μ]
+    (φ : MeasurePreservingFlow μ) {t₀ : ℝ} (ht₀ : 0 < t₀) (herg : Ergodic (φ t₀) μ)
+    (A : FlowCocycle φ d)
+    (g g' : X → ℝ) (hg : Integrable g μ) (hg' : Integrable g' μ)
+    (hgb : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x, Real.posLog ‖A s x‖ ≤ g x)
+    (hg'b : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x, Real.posLog ‖(A s x)⁻¹‖ ≤ g' x) :
+    ∃ (k : ℕ) (lam : Fin k → ℝ)
+      (V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin d))),
+      StrictAnti lam ∧
+      (∀ i, MeasurableSubspace fun x => V i x) ∧
+      (∀ t : ℝ, ∀ᵐ x ∂μ, ∀ i : Fin (k + 1),
+        Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x)).toLinearMap (V i x) = V i (φ t x)) ∧
+      ∀ᵐ x ∂μ,
+        V 0 x = ⊤ ∧ V (Fin.last k) x = ⊥ ∧
+        (∀ i : Fin k, V i.succ x < V i.castSucc x) ∧
+        (∀ i : Fin k, ∀ v ∈ (V i.castSucc x : Set (EuclideanSpace ℝ (Fin d))),
+          v ∉ V i.succ x →
+          Tendsto (fun t : ℝ => t⁻¹ *
+            Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x) v‖) atTop (𝓝 (lam i))) := by
+  -- Nonnegativity of the dominating functions.
+  have hg0 : ∀ x, 0 ≤ g x := fun x =>
+    Real.posLog_nonneg.trans (hgb 0 (by norm_num [Set.mem_Icc]) x)
+  have hg'0 : ∀ x, 0 ≤ g' x := fun x =>
+    Real.posLog_nonneg.trans (hg'b 0 (by norm_num [Set.mem_Icc]) x)
+  -- Orbit-sum dominations on `[0, N + 1]`, `N = ⌈t₀⌉₊`.
+  set N : ℕ := ⌈t₀⌉₊ with hN
+  set G : X → ℝ := fun x => ∑ j ∈ Finset.range (N + 1), g (φ (j : ℝ) x) with hG
+  set G' : X → ℝ := fun x => ∑ j ∈ Finset.range (N + 1), g' (φ (j : ℝ) x) with hG'
+  have hGi : Integrable G μ := integrable_finsetSum _ fun j _ =>
+    (φ.measurePreserving (j : ℝ)).integrable_comp_of_integrable hg
+  have hG'i : Integrable G' μ := integrable_finsetSum _ fun j _ =>
+    (φ.measurePreserving (j : ℝ)).integrable_comp_of_integrable hg'
+  have hwin : ∀ u ∈ Set.Icc (0 : ℝ) 1, t₀ * u ∈ Set.Icc (0 : ℝ) (N + 1) := by
+    intro u hu
+    refine ⟨mul_nonneg ht₀.le hu.1, ?_⟩
+    have h1 : t₀ * u ≤ t₀ := mul_le_of_le_one_right ht₀.le hu.2
+    have h2 : t₀ ≤ N := Nat.le_ceil t₀
+    linarith
+  have hGb : ∀ u ∈ Set.Icc (0 : ℝ) 1, ∀ x, Real.posLog ‖A.rescale t₀ u x‖ ≤ G x := by
+    intro u hu x
+    refine le_orbitSum_of_step φ (h := fun s x => Real.posLog ‖A s x‖) hg0 hgb
+      (fun s x => ?_) N (t₀ * u) (hwin u hu) x
+    rw [A.cocycle_apply 1 s x]
+    exact (Real.posLog_le_posLog (by linarith [norm_nonneg (A s (φ 1 x) * A 1 x)])
+      (norm_mul_le _ _)).trans Real.posLog_mul
+  have hG'b : ∀ u ∈ Set.Icc (0 : ℝ) 1, ∀ x, Real.posLog ‖(A.rescale t₀ u x)⁻¹‖ ≤ G' x := by
+    intro u hu x
+    refine le_orbitSum_of_step φ (h := fun s x => Real.posLog ‖(A s x)⁻¹‖) hg'0 hg'b
+      (fun s x => ?_) N (t₀ * u) (hwin u hu) x
+    rw [A.cocycle_apply 1 s x, Matrix.mul_inv_rev, add_comm]
+    exact (Real.posLog_le_posLog
+      (by linarith [norm_nonneg ((A 1 x)⁻¹ * (A s (φ 1 x))⁻¹)])
+      (norm_mul_le _ _)).trans Real.posLog_mul
+  -- The time-`1` map of the rescaled flow is `φ t₀`.
+  have herg' : Ergodic (φ.rescale t₀ 1) μ := by
+    rw [MeasurePreservingFlow.rescale_apply, mul_one]; exact herg
+  obtain ⟨k, lam, V, hlam, hV, heq, hae⟩ :=
+    oseledets_flow (φ.rescale t₀) herg' (A.rescale t₀) G G' hGi hG'i hGb hG'b
+  have hcancel : ∀ t : ℝ, t₀ * (t / t₀) = t := fun t => mul_div_cancel₀ t ht₀.ne'
+  refine ⟨k, fun i => lam i / t₀, V, fun i j hij => div_lt_div_of_pos_right (hlam hij) ht₀,
+    hV, fun t => ?_, ?_⟩
+  · filter_upwards [heq (t / t₀)] with x hx i
+    have := hx i
+    rw [FlowCocycle.rescale_apply, MeasurePreservingFlow.rescale_apply, hcancel] at this
+    exact this
+  · filter_upwards [hae] with x hx
+    obtain ⟨htop, hbot, hstrict, hgrow⟩ := hx
+    refine ⟨htop, hbot, hstrict, fun i v hv hv' => ?_⟩
+    have h1 := ((hgrow i v hv hv').comp (tendsto_id.atTop_div_const ht₀)).div_const t₀
+    refine h1.congr' (Eventually.of_forall fun t => ?_)
+    simp only [Function.comp_apply, id, FlowCocycle.rescale_apply, hcancel]
+    rw [inv_div]
+    field_simp
 
 end ErgodicTheory

@@ -1015,6 +1015,10 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.oseledets_flow
 
+/-- info: 'ErgodicTheory.oseledets_flow_of_ergodic_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.oseledets_flow_of_ergodic_time
+
 -- Issue #1: constant-cocycle Lyapunov exponents (specialization to a constant generator `A ≡ M`).
 
 /-- info: 'ErgodicTheory.cocycle_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/

@@ -259,3 +259,21 @@ hence leaves the growth \( \limsup \) unchanged.
   \ref{tendsto_log_norm_atTop_of_discrete} then upgrades this integer-time limit to the
   continuous-parameter limit \( t^{-1}\log\norm{A(t,x)v} \to \lambda_i \).
 \end{proof}
+
+\begin{theorem}[Continuous-flow MET, ergodic at a positive time]\label{oseledets_flow_of_ergodic_time}
+  \lean{ErgodicTheory.oseledets_flow_of_ergodic_time}\leanok
+  The conclusion of \Cref{oseledets_flow} holds under the same integrability hypotheses when,
+  instead of \( \varphi(1) \), the time-\( t_0 \) map \( \varphi(t_0) \) is \( \mu \)-ergodic for
+  some \( t_0 > 0 \).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{oseledets_flow}
+  Apply \Cref{oseledets_flow} to the rescaled flow \( t \mapsto \varphi(t_0 t) \) and cocycle
+  \( t \mapsto A(t_0 t) \), whose time-one map is \( \varphi(t_0) \). With
+  \( N = \lceil t_0 \rceil \), the cocycle identity and \( \log^+(ab) \le \log^+ a + \log^+ b \)
+  give the dominations \( \log^+\norm{A(s,x)} \le \sum_{j \le N} g(\varphi(j)x) \) for
+  \( s \in [0, N+1] \) (induction on \( N \)), and likewise for the inverses; these orbit sums are
+  integrable since each \( \varphi(j) \) preserves \( \mu \). The exponents \( \lambda_i \) of the
+  rescaled cocycle give the exponents \( \lambda_i / t_0 \) of \( A \), by the substitution
+  \( t \mapsto t / t_0 \).
+\end{proof}
