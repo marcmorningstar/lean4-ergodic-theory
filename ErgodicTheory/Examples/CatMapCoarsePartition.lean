@@ -49,7 +49,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1`, matching the imported cat-map measure modules so
 that `volume : Measure T2` lines up with the Adler–Weiss partitions. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_coarse :
+noncomputable local instance instMeasureSpaceUnitAddCircleCoarse :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_coarse :
@@ -96,7 +96,7 @@ whose source is `i` (the windows `[0,φ−1),[φ−1,1),[1,φ)` tile `R₁`; `[�
 theorem awBox_eq_iUnion_branchBox (i : Fin 2) :
     awBox i = ⋃ e ∈ {e : Fin 5 | src e = i}, branchBox e := by
   ext v
-  simp only [Set.mem_iUnion, Set.mem_setOf_eq, exists_prop]
+  simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
   constructor
   · intro hv
     obtain ⟨e, he⟩ := exists_branchBox_of_mem_awUnion (awBox_subset_awUnion i hv)

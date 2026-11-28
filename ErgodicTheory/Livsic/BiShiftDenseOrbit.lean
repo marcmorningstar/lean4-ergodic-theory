@@ -12,7 +12,7 @@ import ErgodicTheory.Livsic.DenseOrbit
 This file is the bilateral analogue of `ErgodicTheory.Livsic.DenseOrbit`. Over any **nonempty,
 encodable** alphabet `α₀` it exhibits a two-sided sequence whose forward `biShiftMap`-orbit is
 dense for the `ℤ`-indexed θ-ultrametric of `ErgodicTheory.Livsic.BiShiftMetric`. It supplies the
-two-sided dense-orbit ingredient for the Livšic instance (GitHub issue #32, tier 1).
+two-sided dense-orbit ingredient for the Livšic instance.
 
 ## Construction
 
@@ -74,7 +74,7 @@ def richPointZ : BiShift α₀ := fun j => if 0 ≤ j then richPoint α₀ j.toN
 theorem richPointZ_of_nonneg {j : ℤ} (hj : 0 ≤ j) :
     richPointZ (α₀ := α₀) j = richPoint α₀ j.toNat := by
   simp only [richPointZ]
-  rw [if_pos hj]
+  rw [ite_eq_left hj]
 
 /-- Reading `richPointZ` at a natural-number coordinate returns the one-sided rich point there. -/
 theorem richPointZ_natCast (n : ℕ) : richPointZ (α₀ := α₀) (n : ℤ) = richPoint α₀ n := by

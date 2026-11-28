@@ -154,10 +154,11 @@ theorem fderiv_doublingLift (x : EuclideanSpace ℝ (Fin 1)) :
     fderiv ℝ doublingLift x = Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 1) doublingGen :=
   (Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 1) doublingGen).fderiv
 
-/-- **`doublingGen` is the repo's derivative-cocycle generator of the doubling map's lift.**  Since
+/-- **`doublingGen` is the library's derivative-cocycle generator of the doubling map's lift.** 
+Since
 `doublingLift` is a continuous linear map, its Fréchet derivative at every point is itself
 (`fderiv_doublingLift`); transporting back along `toEuclideanCLM.symm` recovers `doublingGen`.  So
-`doublingGen = !![2]` genuinely is the matrix of `D(doublingLift)`, in the repo's exact
+`doublingGen = !![2]` genuinely is the matrix of `D(doublingLift)`, in the library's exact
 `DerivativeCocycle` framework. -/
 @[simp] theorem derivativeCocycle_doublingLift (x : EuclideanSpace ℝ (Fin 1)) :
     ErgodicTheory.derivativeCocycle doublingLift x = doublingGen := by

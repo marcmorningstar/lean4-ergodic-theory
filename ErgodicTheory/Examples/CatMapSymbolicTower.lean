@@ -18,19 +18,20 @@ import ErgodicTheory.Entropy.KSEntropyConjugacy
 import ErgodicTheory.Krieger.GeneratingOfSeparating
 
 /-!
-# The depth-two symbolic tower on the Arnold cat lineage (issue #58, tier 3)
+# The depth-two symbolic tower on the Arnold cat lineage
 
 Two stacked symbolic codings of the Arnold cat map `catTorus`, one a **measure conjugacy**, the
-other a genuine non-injective **`1`-block factor** with a strict entropy drop, promoted to the two
-suspension (mapping-torus) flows.
+other a non-injective **`1`-block factor** onto a two-symbol shift, promoted to the two
+suspension (mapping-torus) flows. The entropy of the second stage is strictly below that of the
+cat map for the elementary reason that any shift-invariant measure on a two-symbol shift has
+entropy at most `log 2 < log((3 + √5)/2)`.
 
 ## Stage 1 — the Adler–Weiss coding (a conjugacy)
 
 `awSymbFull : T2 → BiShift (Fin 5)` is the two-sided golden Adler–Weiss itinerary
 (`ErgodicTheory.Examples.CatMapAdlerWeissFactor`): an *exact* factor map onto the golden subshift
 of finite type that is **injective on the nose** (`injective_awSymbFull`).  As a coding stage it
-*preserves* entropy — the issue's expectation of a strict drop at every step is impossible for a
-coding, and we disclose this: `ksEntropy` of the `SFT₅` image system equals `log((3 + √5)/2)`, the
+*preserves* entropy: `ksEntropy` of the `SFT₅` image system equals `log((3 + √5)/2)`, the
 cat-map entropy.
 
 ## Stage 2 — the `1`-block source merge (a genuine factor)
@@ -40,16 +41,18 @@ cat-map entropy.
 branches to the two golden
 rectangles they sit inside.  Composed with the coding this is the **coarse itinerary**
 `coarseSymb x = (k ↦ src (awSymb x k))`, a factor onto the two-symbol shift whose merged system has
-Kolmogorov–Sinai entropy `= h(catTorus, coarseAWPartition) ≤ log 2 < log((3 + √5)/2)`: the strict
-drop of a genuine lumping (Kemeny–Snell lumpability).
+Kolmogorov–Sinai entropy `= h(catTorus, coarseAWPartition) ≤ log 2 < log((3 + √5)/2)`. The strict
+inequality is only the alphabet-size bound `h ≤ log 2` for a two-symbol shift compared with
+`log((3 + √5)/2) ≈ 0.962 > log 2 ≈ 0.693`; no finer property of the lumping is used.
 
 ## The flow tower
 
 Instantiating the unit-roof suspension functor (`ErgodicTheory.suspensionFactorMap`) twice gives two
 suspension-flow factor maps at time `1`; the first is injective (the conjugacy stage), the second is
-the strict-drop lumping.  A general unit-roof time-`1` entropy descent
-(`ksEntropy_suspensionFlowMap_unitRoof_one`) transports the base pins to the flows, yielding the
-strict flow-entropy drop `h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)`.
+the lumping.  A general unit-roof time-`1` entropy descent
+(`ksEntropy_suspensionFlowMap_unitRoof_one`) transports the base values to the flows, yielding the
+flow-entropy inequality `h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)` (again just the
+two-symbol bound `log 2` against the cat-map entropy).
 
 Positivity of the merged level (`h ≥ log λ − log 2`) is delivered in a sibling module and wired at
 integration.  That lower bound is proved on the junk-absorbing partition `coarseAWPartitionJunk`,
@@ -74,7 +77,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1`, matching the imported cat-map measure modules so
 that `volume : Measure T2` lines up with the Adler–Weiss data. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_tower :
+noncomputable local instance instMeasureSpaceUnitAddCircleTower :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_tower :
@@ -166,7 +169,7 @@ theorem map_suspensionUnitInv_eq_gen (hτ1 : τ = fun _ => (1 : ℝ)) (μ : Meas
     rw [← Measure.prod_restrict, Measure.restrict_univ]
   have hdom : (Set.univ : Set X) ×ˢ Set.Ico (0 : ℝ) 1 = suspensionDomain τ := by
     ext p
-    simp only [suspensionDomain, Set.mem_setOf_eq, Set.mem_prod, Set.mem_univ, true_and,
+    simp only [suspensionDomain, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_univ, true_and,
       Set.mem_Ico, hτ1]
   rw [hpr, hdom, suspensionMeasure_eq_of_unitRoof T hτ hτ1]
   rfl
@@ -214,7 +217,7 @@ theorem ksEntropy_suspensionFlowMap_unitRoof_one [StandardBorelSpace X]
     (hT : MeasurePreserving (⇑T) μ μ) (hge : ∀ x, (1 : ℝ) ≤ τ x) :
     Entropy.ksEntropy (measurePreserving_suspensionFlowMap T hτ hT hge one_pos 1)
       = Entropy.ksEntropy hT := by
-  haveI : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
+  have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   rw [Entropy.ksEntropy_congr_of_conjugacy
         (measurePreserving_suspensionFlowMap T hτ hT hge one_pos 1)
         (hT.prod (MeasurePreserving.id fibreMeasure))
@@ -292,12 +295,12 @@ theorem isFactorMap_coarseSymb :
 /-- The **golden `SFT₅` image measure** `awSymbFull_* volume` is a probability measure. -/
 instance instIsProbabilityMeasure_mapAwSymbFull :
     IsProbabilityMeasure (Measure.map awSymbFull (volume : Measure T2)) :=
-  Measure.isProbabilityMeasure_map measurable_awSymbFull.aemeasurable
+  inferInstance
 
 /-- The **two-symbol image measure** `coarseSymb_* volume` is a probability measure. -/
 instance instIsProbabilityMeasure_mapCoarseSymb :
     IsProbabilityMeasure (Measure.map coarseSymb (volume : Measure T2)) :=
-  Measure.isProbabilityMeasure_map measurable_coarseSymb.aemeasurable
+  inferInstance
 
 /-- The shift preserves the golden image measure (the pushforward of an invariant measure along a
 factor is invariant). -/
@@ -328,7 +331,7 @@ theorem coordPartitionZ_pulledBack_coarseSymb_cells :
   funext i
   ext x
   rw [MeasurePartition.pulledBack_cells]
-  simp only [coordPartitionZ, Set.mem_preimage, Set.mem_setOf_eq]
+  simp only [coordPartitionZ, Set.mem_preimage, Set.mem_ofPred_eq]
   constructor
   · intro h
     have := (mem_coarse_iff x 0 i).mpr (by simpa [coarseSymb] using h)
@@ -372,7 +375,7 @@ theorem coordPartitionZ_pulledBack_awSymbFull_cells (e : Fin 5) (x : T2) :
     x ∈ ((coordPartitionZ (Measure.map awSymbFull (volume : Measure T2))).pulledBack
         (isFactorMap_awSymbFull.1)).cells e ↔ awSymb x 0 = e := by
   rw [MeasurePartition.pulledBack_cells]
-  simp only [coordPartitionZ, Set.mem_preimage, Set.mem_setOf_eq, awSymbFull]
+  simp only [coordPartitionZ, Set.mem_preimage, Set.mem_ofPred_eq, awSymbFull]
 
 /-- **The fine golden itinerary partition two-sidedly generates for the cat map.**  Two points with
 matching golden itineraries along the whole two-sided orbit are equal (`injective_awSymbFull`), so
@@ -535,7 +538,8 @@ theorem ksEntropy_twoSymbolSuspFlow_le :
   exact ksEntropy_mapCoarseSymb_le
 
 /-- **The strict flow-entropy drop of the lumping stage:**
-`h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)`. -/
+`h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)`. The strictness is only the bound `log 2` for
+a two-symbol shift against the cat-map entropy `log((3 + √5)/2)`. -/
 theorem ksEntropy_twoSymbolSuspFlow_lt_catSuspFlow :
     Entropy.ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
         (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
@@ -548,9 +552,11 @@ theorem ksEntropy_twoSymbolSuspFlow_lt_catSuspFlow :
   exact log_two_lt_log_lam
 
 /-- **The depth-two symbolic flow tower on the cat lineage.**  Packaged: stages `1` and `2` are
-both `Entropy.IsFactorMap`s of the time-`1` flow maps; stage 1 is injective (the conjugacy
-stage); and the lumping stage `2` has a strict flow-entropy drop
-`h(ζ²_1) < h(ζ^{cat}_1) = log((3 + √5)/2)`. -/
+both `Entropy.IsFactorMap`s of the time-`1` flow maps; the first factor map is injective (the
+conjugacy
+stage); and the lumping stage `2` has flow entropy `h(ζ²_1) < h(ζ^{cat}_1) = log((3 + √5)/2)`.
+The strict inequality says no more than that a flow over a two-symbol shift with unit roof has
+time-`1` entropy at most `log 2`, which is smaller than `log((3 + √5)/2)`. -/
 theorem catSymbolicFlowTower :
     Entropy.IsFactorMap flowFactor1 (suspensionFlowMap catTorusEquiv measurable_catRoof 1)
         (suspensionFlowMap biShiftEquiv measurable_oneRoof 1)

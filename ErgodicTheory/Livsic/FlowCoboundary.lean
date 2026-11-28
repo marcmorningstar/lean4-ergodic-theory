@@ -9,7 +9,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Livšic flow tier: the flow coboundary and its periodic-orbit obstruction
 
 This module opens the **flow** version of the Livšic (Livshits) cohomological rigidity theory
-(issue #36) with a regularity-free definition mirroring the discrete `ErgodicTheory.IsCoboundary`.
+with a regularity-free definition mirroring the discrete `ErgodicTheory.IsCoboundary`, together
+with its measurable and continuous refinements (transfer function measurable, resp. continuous).
 
 For a one-parameter flow `Φ : ℝ → Q → Q` and an observable `F : Q → ℝ`, we say `F` is a
 **flow coboundary** if it is the time-derivative (along the flow) of a *transfer function*
@@ -29,6 +30,8 @@ only a bare flow `Φ : ℝ → Q → Q`.
 ## Main definitions
 
 * `ErgodicTheory.IsFlowCoboundary` — `F` has a transfer function `u` along `Φ`.
+* `ErgodicTheory.IsMeasurableFlowCoboundary`, `ErgodicTheory.IsContinuousFlowCoboundary` — the
+  same with a measurable, resp. continuous, transfer function.
 
 ## Main results
 
@@ -57,6 +60,30 @@ periodic-orbit obstruction below is silent in that regime — it fires exactly w
 integral is a genuine nonzero real. -/
 def IsFlowCoboundary {Q : Type*} (Φ : ℝ → Q → Q) (F : Q → ℝ) : Prop :=
   ∃ u : Q → ℝ, ∀ (q : Q) (t : ℝ), u (Φ t q) - u q = ∫ s in (0 : ℝ)..t, F (Φ s q)
+
+/-- `F` is a **measurable flow coboundary** for `Φ` if it is a flow coboundary with a measurable
+transfer function. -/
+def IsMeasurableFlowCoboundary {Q : Type*} [MeasurableSpace Q] (Φ : ℝ → Q → Q) (F : Q → ℝ) :
+    Prop :=
+  ∃ u : Q → ℝ, Measurable u ∧
+    ∀ (q : Q) (t : ℝ), u (Φ t q) - u q = ∫ s in (0 : ℝ)..t, F (Φ s q)
+
+/-- `F` is a **continuous flow coboundary** for `Φ` if it is a flow coboundary with a continuous
+transfer function. -/
+def IsContinuousFlowCoboundary {Q : Type*} [TopologicalSpace Q] (Φ : ℝ → Q → Q) (F : Q → ℝ) :
+    Prop :=
+  ∃ u : Q → ℝ, Continuous u ∧
+    ∀ (q : Q) (t : ℝ), u (Φ t q) - u q = ∫ s in (0 : ℝ)..t, F (Φ s q)
+
+/-- A measurable flow coboundary is a flow coboundary. -/
+theorem IsMeasurableFlowCoboundary.isFlowCoboundary {Q : Type*} [MeasurableSpace Q]
+    {Φ : ℝ → Q → Q} {F : Q → ℝ} (h : IsMeasurableFlowCoboundary Φ F) : IsFlowCoboundary Φ F :=
+  let ⟨u, _, hu⟩ := h; ⟨u, hu⟩
+
+/-- A continuous flow coboundary is a flow coboundary. -/
+theorem IsContinuousFlowCoboundary.isFlowCoboundary {Q : Type*} [TopologicalSpace Q]
+    {Φ : ℝ → Q → Q} {F : Q → ℝ} (h : IsContinuousFlowCoboundary Φ F) : IsFlowCoboundary Φ F :=
+  let ⟨u, _, hu⟩ := h; ⟨u, hu⟩
 
 /-- The **zero observable is a flow coboundary** of every flow, with the constant-`0` transfer
 function: `u (Φ t q) − u q = 0 = ∫₀ᵗ 0 ds` (`intervalIntegral.integral_zero`). This is the trivial

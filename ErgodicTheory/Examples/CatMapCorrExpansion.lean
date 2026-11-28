@@ -46,7 +46,7 @@ noncomputable section
 `ErgodicTheory.Examples.CatMapToral`: with this `MeasureSpace` instance, `volume` on
 `UnitAddTorus (Fin 2)` is the product Haar probability measure on `𝕋²`, the basis used by the
 Fourier API. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catCorrExp :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatCorrExp :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catCorrExp :
@@ -126,9 +126,6 @@ theorem mFourierCoeff_zero_eq_integral (g : T2 → ℂ) :
 
 /-! ## The expansion -/
 
-set_option maxHeartbeats 800000 in
--- The Parseval application, the coefficient/integral `toLp` rewrites, and the lattice reindexing
--- assemble into a single elaboration that exceeds the default heartbeat budget.
 /-- **Parseval / character-pairing expansion of the correlation.**  For continuous observables
 `f g : 𝕋² → ℂ`,
 `∑ b, conj (ĉ_f (Mᵏ ·ᵥ b)) · ĉ_g b = ∫ conj f · (g ∘ Tᵏ)`,

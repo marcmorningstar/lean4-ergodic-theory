@@ -45,7 +45,7 @@ open scoped Matrix.Norms.L2Operator
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching the
 `MeasureSpace UnitAddCircle` convention of `CatMapSuspensionFlowQuotient.lean` so the ambient
 `volume : Measure T2` is *the same* product Haar probability measure. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catQFC : MeasureSpace UnitAddCircle :=
+noncomputable local instance instMeasureSpaceUnitAddCircleCatQFC : MeasureSpace UnitAddCircle :=
   ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasure_catQFC :

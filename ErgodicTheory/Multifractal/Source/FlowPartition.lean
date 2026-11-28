@@ -6,19 +6,19 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Continuous.Flow
 import ErgodicTheory.Continuous.SuspensionSpaceExponent
 import ErgodicTheory.Entropy.KSEntropyJoin
-import ErgodicTheory.Entropy.Fekete
+import ErgodicTheory.Entropy.PullbackPartition
 import ErgodicTheory.Multifractal.Measure
 import ErgodicTheory.Multifractal.Degeneracy
 import ErgodicTheory.Multifractal.RefiningLimit
 
 /-!
-# Flow-refined partition and finite-resolution multifractal observables (issue #18)
+# Flow-refined partition and finite-resolution multifractal observables
 
 This file builds the **flow-transported coarse-grained partition** and the
-**finite-resolution (pre-limit) observable layer** of issue #18, abstractly over a supplied
+**finite-resolution (pre-limit) observable layer**, abstractly over a supplied
 measure-preserving flow `φ : ErgodicTheory.MeasurePreservingFlow μ`. It is a definitions + interface
 layer on top of the existing entropy partition machinery (`ErgodicTheory.Entropy`) and the
-coarse-grained multifractal measure layer of issue #16 (`ErgodicTheory.Multifractal.Measure`); the
+coarse-grained multifractal measure layer (`ErgodicTheory.Multifractal.Measure`); the
 heavy multifractal theorems are already proved there and are *consumed*, not re-derived, here.
 
 The bridge is deliberately minimal: the entire #16 ↔ #18 interface is the cell-mass family
@@ -87,7 +87,7 @@ def dynamicalRefineCells {ι : Type*} [Fintype ι] (φ : MeasurePreservingFlow �
 flow times `k • Δ` (`k = 0, …, n-1`) of the pullbacks of a supplied seed partition `P`, indexed by
 `Fin n → ι` (the flat index discipline of `ErgodicTheory.Entropy.ksJoin`). This is the
 flow-transported
-coarse-grained partition of issue #18; the seed `P` is supplied (not hardcoded), so the
+coarse-grained partition; the seed `P` is supplied (not hardcoded), so the
 construction is abstract in the measurable space `X`. Each cell is a finite intersection of
 preimages of measurable cells under the measurable, measure-preserving flow maps `φ (k • Δ)`; two
 distinct indices differ at some `k`, where the seed cells are almost-everywhere disjoint and the
@@ -229,9 +229,9 @@ end FlowExponent
 
 The general `ε → 0` mesh-refinement convergence of the cell-mass family (and hence of the Rényi
 dimension built on it) to the local-dimension spectrum is, for a *genuinely multifractal*
-(non-uniform) measure, the deferred research-grade content of issue #16, item 6 — it needs the
+(non-uniform) measure, the deferred research-grade content of  — it needs the
 Ledrappier–Young absolute continuity of conditional measures, the same Mathlib-absent ingredient
-blocking the Pesin–SRB work (issue #10); see the module docstring of
+blocking the Pesin–SRB work; see the module docstring of
 `ErgodicTheory.Multifractal.RefiningLimit`. So #18 does **not** re-request it: it records the
 continuum convergence as a `Prop`-valued predicate `RefiningLimitConvergesProp` (stated only, the
 honest research-grade target over the filter `𝓝[Ioo 0 1] 0`).
@@ -257,7 +257,7 @@ converges, as `ε → 0`, to a limit dimension `D q`:
 `Tendsto (fun ε => renyiDimMeasure μ (P ε) ε q) (𝓝[Set.Ioo 0 1] 0) (𝓝 (D q))`.
 
 This is *stated only* (as the `Prop` it asserts), with no proof, by design: the general non-uniform
-refining limit is the deferred content of issue #16, item 6 (the Ledrappier–Young / exact-
+refining limit is the deferred content of  (the Ledrappier–Young / exact-
 dimensionality frontier; see `ErgodicTheory.Multifractal.RefiningLimit`), so #18 does not re-request
 it. The provable degenerate case is discharged on the sequential predicate below (a uniform
 discharge of *this* continuum predicate would be vacuous — see the section comment). -/

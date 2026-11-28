@@ -7,9 +7,6 @@
 #     from lean-toolchain by post-create.sh)
 #   - build-essential / git / curl for elan + lake
 #
-# Node.js and the Firecrawl CLI are installed at container-create time by
-# post-create.sh (not baked here), keeping this image small.
-#
 # Memory Requirements:
 #   - With Mathlib: 8GB RAM minimum (16GB recommended)
 # ============================================

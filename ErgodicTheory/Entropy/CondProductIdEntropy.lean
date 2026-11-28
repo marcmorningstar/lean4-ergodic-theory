@@ -192,13 +192,13 @@ theorem condKsEntropy_prod_id_eq_zero (hT : MeasurePreserving T μ μ)
   rw [hexp]
   refine iSup_le fun n => iSup_le fun P => ?_
   rcases isEmpty_or_nonempty (Fin n) with hemp | hne
-  · haveI := hemp
+  · have := hemp
     exfalso
     have huniv : (Set.univ : Set (X × Y)) = ∅ := by rw [← P.cover, Set.iUnion_of_empty]
     have h1 : (μ.prod ν) Set.univ = 0 := by rw [huniv, measure_empty]
     rw [measure_univ] at h1
     exact one_ne_zero h1
-  · haveI := hne
+  · have := hne
     have hreal : condKsEntropyPartition hm (hT.prod (MeasurePreserving.id ν)) hinv P ≤ 0 := by
       refine ge_of_tendsto' (tendsto_condEntropy_prodBPart_sup_zero P) (fun m => ?_)
       have hA2 := condKsEntropyPartition_le_add_condEntropy hm

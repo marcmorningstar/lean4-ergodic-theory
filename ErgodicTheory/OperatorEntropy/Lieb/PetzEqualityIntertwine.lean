@@ -8,10 +8,10 @@ import ErgodicTheory.OperatorEntropy.Lieb.Dilation
 import ErgodicTheory.OperatorEntropy.PetzRecovery
 
 /-!
-# Petz equality: from DPI saturation to the modular `it`-intertwining (module M3)
+# Petz equality: from DPI saturation to the modular `it`-intertwining
 
 This module builds the analytic linchpin of the sufficiency (`⟹`) direction of the Petz equality
-theorem (issue #28): if the Umegaki relative entropy is preserved under a channel `Λ` (data
+theorem: if the Umegaki relative entropy is preserved under a channel `Λ` (data
 processing saturates), then `Λ` **intertwines the modular flows** of the input and output pairs,
 
 `Λ†( (Λρ)^{it} (Λσ)^{-it} ) = ρ^{it} σ^{-it}`   for all `t : ℝ`.
@@ -119,7 +119,8 @@ lemma star_upow {A : Matrix n n ℂ} (hA : A.PosDef) (t : ℝ) :
 
 /-- **The modular `it`-intertwining property.** The channel adjoint carries the output relative
 modular flow to the input one: `Λ†( (Λρ)^{it} (Λσ)^{-it} ) = ρ^{it} σ^{-it}` for all `t`. -/
-def IntertwinesIt {ρ σ : DensityMatrix n} {Λ : KrausChannel n}
+def IntertwinesIt {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : DensityMatrix n}
+    {Λ : KrausChannel n m}
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef) : Prop :=
   ∀ t : ℝ, Λ.adj (upow hΛρ t * upow hΛσ (-t)) = upow hρ t * upow hσ (-t)

@@ -11,7 +11,7 @@ import ErgodicTheory.Multifractal.BernoulliSuspensionFlow
 /-!
 # The conditional-fibre entropy of the constant-roof Bernoulli suspension vanishes
 
-This is the final headline of issue #21: the **literal conditional-fibre Kolmogorov–Sinai entropy**
+This file proves that the **literal conditional-fibre Kolmogorov–Sinai entropy**
 of the constant-roof (`τ ≡ 1`) Bernoulli suspension's time-`1` map, conditioned on the base factor
 `comap suspensionBaseProj mβ`, is `0`:
 
@@ -30,7 +30,7 @@ factors as `suspensionBaseProj = fst ∘ e` (the equivalence sends `[x, s] ↦ (
 * `ErgodicTheory.Multifractal.suspensionBaseProj_eq_fst_comp_unitEquiv`: the base projection is the
   first coordinate of the fundamental-domain equivalence (F-prep).
 * `ErgodicTheory.Multifractal.condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero`: the
-  conditional fibre entropy vanishes (the literal target of issue #21).
+  conditional fibre entropy vanishes (the literal target).
 
 ## References
 
@@ -83,8 +83,10 @@ theorem suspensionBaseProj_eq_fst_comp_unitEquiv (ν : Measure α₀) [IsProbabi
   rw [suspensionBaseProj_mk, suspensionUnitFwd_mk]
   rfl
 
+-- `[Fintype α₀]` is used in the proof (finiteness of the entropy), not in the statement type.
 set_option linter.unusedFintypeInType false in
-/-- **F (literal target of issue #21).** The conditional-fibre Kolmogorov–Sinai entropy of the
+/-- **Vanishing of the conditional-fibre entropy.** The conditional-fibre Kolmogorov–Sinai entropy
+of the
 constant-roof Bernoulli suspension's time-`1` map, conditioned on the base factor
 `comap suspensionBaseProj mβ`, is `0`. Transport the conditional frozen-product vanishing
 `condKsEntropy_prod_id_eq_zero` across the fundamental-domain conjugacy via
@@ -101,7 +103,7 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
             ≤ MeasurableSpace.comap (suspensionBaseProj (α₀ := α₀))
                 (inferInstance : MeasurableSpace (BiShift α₀))) :
     condKsEntropy hm ((bernSuspensionFlow ν).measurePreserving 1) hinv = 0 := by
-  haveI : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
+  have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   set e := suspensionUnitMeasurableEquiv (biShiftEquiv (α₀ := α₀)) measurable_oneRoof rfl
   -- `suspensionBaseProj = fst ∘ e`, phrased with the abbreviation `e`.
   have hsb : suspensionBaseProj (α₀ := α₀) = Prod.fst ∘ ⇑e :=

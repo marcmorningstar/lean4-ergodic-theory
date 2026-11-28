@@ -24,6 +24,14 @@ needed; the integer clock appears only as a technical reduction device. Througho
 \( X \) carries no topology: the flow is a measurable measure-preserving action of
 \( (\R, +) \), and the cocycle is measurable in the state at each fixed time.
 
+Two further steps reach the textbook statement. Under the standard \emph{joint measurability}
+of \( (t,x) \mapsto \varphi(t)x \) and \( (t,x) \mapsto A(t,x) \), the filtration is modified on a
+null set so that it becomes equivariant at \emph{every} point and \emph{every} time
+(\Cref{oseledets_flow_of_ergodic_time_everywhere}); and, on a countably generated space, ergodicity
+of the \emph{flow} suffices, because all but countably many time-\( t \) maps of an ergodic flow
+are then ergodic (Pugh--Shub, \Cref{countable_setOf_not_ergodic}). The final theorem is
+\Cref{oseledets_flow}.
+
 \section{The continuous-time data}
 
 \begin{definition}[Measure-preserving one-parameter flow]\label{MeasurePreservingFlow}
@@ -224,8 +232,8 @@ hence leaves the growth \( \limsup \) unchanged.
 
 \section{The continuous-flow theorem}
 
-\begin{theorem}[Continuous-flow multiplicative ergodic theorem]\label{oseledets_flow}
-  \lean{ErgodicTheory.oseledets_flow}\leanok
+\begin{theorem}[Continuous-flow MET, ergodic at time one]\label{oseledets_flow_timeOne}
+  \lean{ErgodicTheory.oseledets_flow_timeOne}\leanok
   Let \( \mu \) be a probability measure on \( X \), let \( \varphi \) be a measure-preserving
   one-parameter flow whose time-one map \( \varphi(1) \) is \( \mu \)-ergodic, and let \( A \) be a
   continuous-time linear cocycle over \( \varphi \) valued in invertible \( d \times d \) real
@@ -237,8 +245,9 @@ hence leaves the growth \( \limsup \) unchanged.
   such that:
   \begin{itemize}
     \item \( \lambda \) is strictly decreasing and each \( V_i \) is a measurable subspace family;
-    \item \textbf{(full flow equivariance)} for every \( t \in \R \), almost every \( x \) has
-      \( A(t,x) \cdot V_i\,x = V_i\,(\varphi(t)x) \) for all \( i \);
+    \item \textbf{(per-time flow equivariance)} for every \( t \in \R \), almost every \( x \) has
+      \( A(t,x) \cdot V_i\,x = V_i\,(\varphi(t)x) \) for all \( i \) (the null set may depend on
+      \( t \); see \Cref{oseledets_flow} for equivariance at every point and time);
     \item almost every \( x \) carries the strict flag
       \( \top = V_0\,x \supsetneq \cdots \supsetneq V_k\,x = \bot \), and on each stratum
       \( v \in V_i\,x \setminus V_{i+1}\,x \) the continuous-time growth rate is exactly
@@ -258,4 +267,162 @@ hence leaves the growth \( \limsup \) unchanged.
   \( n^{-1}\log\norm{A(n,x)v} \to \lambda_i \). The between-times sandwich
   \ref{tendsto_log_norm_atTop_of_discrete} then upgrades this integer-time limit to the
   continuous-parameter limit \( t^{-1}\log\norm{A(t,x)v} \to \lambda_i \).
+\end{proof}
+
+\begin{theorem}[Continuous-flow MET, ergodic at a positive time]\label{oseledets_flow_of_ergodic_time}
+  \lean{ErgodicTheory.oseledets_flow_of_ergodic_time}\leanok
+  The conclusion of \Cref{oseledets_flow_timeOne} holds under the same integrability hypotheses when,
+  instead of \( \varphi(1) \), the time-\( t_0 \) map \( \varphi(t_0) \) is \( \mu \)-ergodic for
+  some \( t_0 > 0 \).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{oseledets_flow_timeOne}
+  Apply \Cref{oseledets_flow_timeOne} to the rescaled flow \( t \mapsto \varphi(t_0 t) \) and cocycle
+  \( t \mapsto A(t_0 t) \), whose time-one map is \( \varphi(t_0) \). With
+  \( N = \lceil t_0 \rceil \), the cocycle identity and \( \log^+(ab) \le \log^+ a + \log^+ b \)
+  give the dominations \( \log^+\norm{A(s,x)} \le \sum_{j \le N} g(\varphi(j)x) \) for
+  \( s \in [0, N+1] \) (induction on \( N \)), and likewise for the inverses; these orbit sums are
+  integrable since each \( \varphi(j) \) preserves \( \mu \). The exponents \( \lambda_i \) of the
+  rescaled cocycle give the exponents \( \lambda_i / t_0 \) of \( A \), by the substitution
+  \( t \mapsto t / t_0 \).
+\end{proof}
+
+\section{Equivariance at every point and every time}
+
+In this section the flow and the cocycle are assumed \emph{jointly measurable}: the maps
+\( (t,x) \mapsto \varphi(t)x \) and \( (t,x) \mapsto A(t,x) \) are measurable on \( \R \times X \).
+
+\begin{lemma}[The projector of an image subspace]\label{orthProjMatrix_map}
+  \lean{ErgodicTheory.orthProjMatrix_map, ErgodicTheory.measurable_imageProjMatrix}\leanok
+  Let \( M \) be an invertible \( d\times d \) matrix and \( K \) a subspace with orthogonal projection
+  matrix \( P \). Then \( G = P M^{\mathsf T} M P + (1-P) \) is invertible and the orthogonal projection
+  matrix of \( MK \) is \( M P G^{-1} P M^{\mathsf T} \). In particular it is a jointly measurable
+  function of \( (M, P) \).
+\end{lemma}
+\begin{proof}\leanok
+  \( G = (MP)^{\mathsf T}(MP) + (1-P)^{\mathsf T}(1-P) \) has trivial kernel since \( M \) is injective.
+  With \( R = MPG^{-1}PM^{\mathsf T} \), \( GP = PM^{\mathsf T}MP \) gives \( R\,MP = MP \), whence
+  \( R^2 = R \); \( R \) is symmetric, and its range is \( MK \). A symmetric idempotent is the
+  orthogonal projection onto its range. Measurability: products, transposes and the matrix inverse
+  (adjugate over determinant) are measurable.
+\end{proof}
+
+\begin{theorem}[Strict regularisation of an equivariant subspace family]\label{regularize}
+  \lean{ErgodicTheory.FlowCocycle.regularize, ErgodicTheory.FlowCocycle.map_regularize,
+    ErgodicTheory.FlowCocycle.measurableSubspace_regularize,
+    ErgodicTheory.FlowCocycle.ae_regularize_eq}\leanok
+  \uses{orthProjMatrix_map}
+  Let \( W \) be a measurable subspace family with \( A(t,x)W(x) = W(\varphi(t)x) \) for every \( t \)
+  and almost every \( x \) (null set depending on \( t \)), \( \mu \) s-finite. Put
+  \( \psi_x(u) = A(u,x)^{-1}W(\varphi(u)x) \), let \( C \) be the set of \( x \) with
+  \( \psi_x(s) = \psi_x(u) \) for Lebesgue-a.e.\ \( (s,u) \), and set
+  \( \widetilde W(x) = \{ v : v \in \psi_x(u) \text{ for a.e. } u\} \) for \( x \in C \),
+  \( \widetilde W(x) = 0 \) otherwise. Then \( \widetilde W \) is measurable, equals \( W \) almost
+  everywhere, and satisfies \( A(t,x)\widetilde W(x) = \widetilde W(\varphi(t)x) \) for \emph{all}
+  \( x \) and \emph{all} \( t \).
+\end{theorem}
+\begin{proof}\leanok
+  The cocycle identity gives \( \psi_x(u+r) = A(r,x)^{-1}\psi_{\varphi(r)x}(u) \) at every point.
+  By translation invariance of Lebesgue measure, \( C \) is strictly flow-invariant and the
+  essential pull-back is equivariant everywhere. By \Cref{orthProjMatrix_map} the projector of
+  \( \psi_x(u) \) is jointly measurable in \( (x,u) \), so \( C \) is measurable (Fubini), and on
+  \( C \) the essential pull-back is the a.e.-constant value of \( u \mapsto \psi_x(u) \), whose
+  projector is \( \int_0^1 \mathrm{proj}\,\psi_x(u)\,du \), measurable in \( x \). Finally, per-time
+  equivariance says \( \psi_x(u) = W(x) \) for each \( u \) and a.e.\ \( x \); Fubini swaps this to
+  a.e.\ \( x \), a.e.\ \( u \), which puts \( x \) in \( C \) with \( \widetilde W(x) = W(x) \).
+\end{proof}
+
+\begin{theorem}[Continuous-flow MET with everywhere equivariance]\label{oseledets_flow_of_ergodic_time_everywhere}
+  \lean{ErgodicTheory.oseledets_flow_of_ergodic_time_everywhere}\leanok
+  \uses{oseledets_flow_of_ergodic_time, regularize}
+  Under the hypotheses of \Cref{oseledets_flow_of_ergodic_time} and joint measurability of
+  \( \varphi \) and \( A \), the filtration can be chosen with
+  \( A(t,x)\cdot V_i\,x = V_i\,(\varphi(t)x) \) for all \( x \), all \( t \) and all \( i \), keeping the
+  strict flag and the continuous-time growth rates almost everywhere.
+\end{theorem}
+\begin{proof}\leanok
+  Apply \Cref{regularize} to each level of the filtration of
+  \Cref{oseledets_flow_of_ergodic_time}; the a.e.\ properties transfer through the a.e.\ equality.
+\end{proof}
+
+\section{Ergodic flows and the Pugh--Shub theorem}
+
+\begin{definition}[Ergodic flow]\label{IsErgodicFlow}
+  \lean{ErgodicTheory.MeasurePreservingFlow.IsErgodic,
+    ErgodicTheory.MeasurePreservingFlow.isErgodic_of_ergodic,
+    ErgodicTheory.MeasurePreservingFlow.IsErgodic.ae_eq_const}\leanok
+  A measure-preserving flow is \emph{ergodic} if every measurable set \( s \) with
+  \( \varphi(t)^{-1}s = s \) for all \( t \) is null or conull. Flow-invariant measurable functions
+  into a countably separated space are then a.e.\ constant, and a flow with an ergodic time-\( t \)
+  map is ergodic.
+\end{definition}
+
+\begin{lemma}[Countably many eigenvalues]\label{countable_setOf_isEigenvalue}
+  \lean{ErgodicTheory.MeasurePreservingFlow.IsEigenvalue,
+    ErgodicTheory.MeasurePreservingFlow.integral_mul_conj_eq_zero,
+    ErgodicTheory.MeasurePreservingFlow.countable_setOf_isEigenvalue}\leanok
+  Call \( \omega \in \R \) an eigenvalue if some measurable \( e : X \to \C \) with \( |e| = 1 \) a.e.\
+  satisfies \( e(\varphi(r)x) = e^{i\omega r}e(x) \) for all \( r, x \). On a countably generated
+  probability space a flow has only countably many eigenvalues.
+\end{lemma}
+\begin{proof}\leanok
+  For \( \omega \neq \omega' \), \( I = \int e\bar e' \) satisfies \( I = e^{i(\omega-\omega')r}I \) by
+  invariance of \( \mu \); \( r = \pi/(\omega - \omega') \) gives \( I = 0 \). Hence
+  \( \int |e - e'| \ge \int (1 - \mathrm{Re}\, e\bar e') = 1 \): the eigenfunctions are
+  \( 1 \)-separated in \( L^1(\mu) \), which is separable for countably generated \( X \).
+\end{proof}
+
+\begin{lemma}[Non-ergodic times give eigenvalues]\label{exists_isEigenvalue_of_not_ergodic}
+  \lean{ErgodicTheory.MeasurePreservingFlow.orbitCoeff_flow,
+    ErgodicTheory.MeasurePreservingFlow.tsum_sq_orbitCoeff,
+    ErgodicTheory.MeasurePreservingFlow.exists_isEigenvalue_of_not_ergodic}\leanok
+  \uses{IsErgodicFlow}
+  Let \( \varphi \) be ergodic and jointly measurable on a probability space, and \( t > 0 \) with
+  \( \varphi(t) \) not ergodic. Then \( 2\pi k/t \) is an eigenvalue for some integer \( k \neq 0 \).
+\end{lemma}
+\begin{proof}\leanok
+  Take a measurable \( s \) with \( \varphi(t)^{-1}s = s \), \( 0 < \mu(s) < 1 \). Along each orbit,
+  \( u \mapsto 1_s(\varphi(u)x) \) is \( t \)-periodic; its Fourier coefficients
+  \( c_k(x) = \int_0^t e^{-2\pi i k u/t}1_s(\varphi(u)x)\,du \) are measurable (Fubini) and satisfy
+  \( c_k(\varphi(r)x) = e^{2\pi i k r/t}c_k(x) \) everywhere. The occupation time \( c_0 \) is
+  flow-invariant, so a.e.\ equal to its mean \( t\mu(s) \). If every \( c_k \), \( k \ne 0 \), vanished
+  a.e., Parseval on \( [0,t] \) would give \( \mu(s)^2 = \mu(s) \). So some \( c_k \), \( k \ne 0 \), is
+  not a.e.\ zero; its modulus is flow-invariant, hence an a.e.\ constant \( \rho > 0 \), and
+  \( c_k/\rho \) is an eigenfunction for \( 2\pi k/t \).
+\end{proof}
+
+\begin{theorem}[Pugh--Shub]\label{countable_setOf_not_ergodic}
+  \lean{ErgodicTheory.MeasurePreservingFlow.countable_setOf_not_ergodic,
+    ErgodicTheory.MeasurePreservingFlow.IsErgodic.exists_ergodic_time}\leanok
+  \uses{countable_setOf_isEigenvalue, exists_isEigenvalue_of_not_ergodic}
+  For an ergodic, jointly measurable flow on a countably generated probability space, the set of
+  \( t > 0 \) with \( \varphi(t) \) not ergodic is countable; in particular some \( \varphi(t_0) \),
+  \( t_0 > 0 \), is ergodic.
+\end{theorem}
+\begin{proof}\leanok
+  Each non-ergodic \( t \) lies in \( 2\pi\Z/\omega \) for an eigenvalue \( \omega \ne 0 \), and there are
+  countably many eigenvalues; \( (0,1) \) is uncountable. (Countable generation cannot be dropped:
+  the translation flow on the Bohr compactification of \( \R \) is ergodic, but no time-\( t \) map
+  is.)
+\end{proof}
+
+\section{The continuous-flow theorem}
+
+\begin{theorem}[Continuous-flow multiplicative ergodic theorem]\label{oseledets_flow}
+  \lean{ErgodicTheory.oseledets_flow}\leanok
+  \uses{oseledets_flow_of_ergodic_time_everywhere, countable_setOf_not_ergodic}
+  Let \( \mu \) be a probability measure on a countably generated measurable space \( X \), let
+  \( \varphi \) be an ergodic measure-preserving flow and \( A \) a continuous-time linear cocycle over
+  it, both jointly measurable in \( (t,x) \), and suppose \( g, g' \in L^1(\mu) \) dominate
+  \( \log^+\norm{A(s,x)} \) and \( \log^+\norm{A(s,x)^{-1}} \) for \( s \in [0,1] \). Then there are
+  strictly decreasing exponents \( \lambda_1 > \cdots > \lambda_k \) and a measurable filtration
+  \( V_0 \supseteq \cdots \supseteq V_k \) with \( A(t,x)\cdot V_i\,x = V_i\,(\varphi(t)x) \) for all
+  \( x \), \( t \), \( i \), such that almost every \( x \) carries the strict flag
+  \( \top = V_0\,x \supsetneq \cdots \supsetneq V_k\,x = \bot \) and
+  \( t^{-1}\log\norm{A(t,x)v} \to \lambda_i \) as \( t \to \infty \) for
+  \( v \in V_i\,x \setminus V_{i+1}\,x \).
+\end{theorem}
+\begin{proof}\leanok
+  \Cref{countable_setOf_not_ergodic} supplies an ergodic time \( t_0 > 0 \); apply
+  \Cref{oseledets_flow_of_ergodic_time_everywhere}.
 \end{proof}

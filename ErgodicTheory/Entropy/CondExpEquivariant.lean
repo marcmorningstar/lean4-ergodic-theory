@@ -11,7 +11,7 @@ import Mathlib.Probability.Kernel.Condexp
 # Measure-preserving change-of-variables helpers for conditional entropy
 
 This module collects the elementary measure-preserving change-of-variables facts used by the
-conditional-entropy layer of GitHub issue #13: preimages of measurable sets stay measurable, and
+conditional-entropy layer: preimages of measurable sets stay measurable, and
 integrals — and set-integrals over preimages of measurable sets — are unchanged under
 precomposition with a measure-preserving self-map. They are consumed by the joint pull-back of
 conditional entropy (`ErgodicTheory.Entropy.CondJointPullback`), where the conditioning σ-algebra is

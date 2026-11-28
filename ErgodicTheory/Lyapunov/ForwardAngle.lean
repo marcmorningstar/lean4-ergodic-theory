@@ -94,6 +94,7 @@ theorem abs_inner_gramEig_le_norm_div_singularValue
 
 /-! ## The per-`n` cocycle overlap bound -/
 
+omit [MeasurableSpace X] in
 /-- For the sorted Gram singular vector `uⱼ(n) = sortedGramEigenbasis A T n x j` and any fixed
 vector `v`:
 
@@ -199,6 +200,7 @@ theorem limsup_log_div_le_of_limsup_le_of_tendsto
 
 /-! ## The block-rate overlap bound from the slow-growth limsup -/
 
+omit [MeasurableSpace X] in
 /-- The block-rate overlap bound. For the sorted Gram singular vector
 `uⱼ(n) = sortedGramEigenbasis A T n x j` and a slow vector `v`, with:
 

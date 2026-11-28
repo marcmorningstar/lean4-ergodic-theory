@@ -8,10 +8,10 @@ import ErgodicTheory.Krieger.SMBSharp
 import ErgodicTheory.Entropy.KSEntropyProps
 
 /-!
-# The name-count / asymptotic-equipartition covering bound (Krieger M2, C2)
+# The name-count / asymptotic-equipartition covering bound
 
 This file proves the **name-count / asymptotic-equipartition (AEP) covering bound** that drives the
-coding construction (C3) of Krieger's finite generator theorem (issue #15). For a finite measurable
+coding construction of Krieger's finite generator theorem. For a finite measurable
 partition `P` of a measure-preserving system, with Kolmogorov–Sinai entropy
 `h = ksEntropyPartition hT P`, the bound says: for every `ε > 0` and every large enough rank `N`,
 the rank-`N` **names** (atoms of the iterated join `⋁₀ᴺ⁻¹ T⁻ᵏP`) needed to cover all but `ε` of the
@@ -37,11 +37,11 @@ Einsiedler–Lindenstrauss–Ward, *Entropy in Ergodic Theory*, §2–3; Downaro
    measure
    `μ {x | (1/N)·infoFunₙ(x) > h+ε} → 0`,
    the upper half of the Shannon–McMillan–Breiman theorem *in measure*. It is **parameterized** here
-   as the hypothesis `UpperSMBInMeasure` (a sorry-free `Prop`); the unconditional sharp rate `h`
+   as the hypothesis `UpperSMBInMeasure` (a `Prop`); the unconditional sharp rate `h`
    (rather than the crude `log (card ι)` of `ErgodicTheory.Krieger.SMB`) is now **proved** —
    `ErgodicTheory.Krieger.UpperSMB.upperSMBInMeasure_of_ergodic` discharges this hypothesis
    for every
-   ergodic `T`, from the full pointwise SMB `ae_tendsto_div_infoFun_self` (formerly the `R5`
+   ergodic `T`, from the full pointwise SMB `ae_tendsto_div_infoFun` (formerly the `R5`
    Chung `L¹`-domination residual of `ErgodicTheory.Krieger.SMBSharp`). See the module note
    below for
    the analytic content and the cheaper (martingale-free) block-product route that also fits.
@@ -166,7 +166,7 @@ lemma measure_nullAtom_eq_zero :
   -- A point with null atom lies in the union of the null cells.
   refine measure_mono_null (t := ⋃ g ∈ {g : Fin N → ι | μ ((ksJoin hT P N).cells g) = 0},
       (ksJoin hT P N).cells g) (fun x hx => ?_) ?_
-  · rw [Set.mem_setOf_eq, atomOf_eq] at hx
+  · rw [Set.mem_ofPred_eq, atomOf_eq] at hx
     exact Set.mem_biUnion (by simpa using hx) (mem_atomOf hT P N x)
   · refine (measure_biUnion_null_iff (Set.to_countable _)).mpr ?_
     intro g hg
@@ -192,7 +192,7 @@ theorem measure_iUnion_goodNames_ge (hN : 1 ≤ N) (R : ℝ) :
       ⊆ (⋃ g ∈ goodNames hT P N R, (ksJoin hT P N).cells g)
           ∪ {x | (μ (atomOf hT P N x)) = 0} := by
     intro x hx
-    rw [Set.mem_setOf_eq] at hx
+    rw [Set.mem_ofPred_eq] at hx
     by_cases hatom : μ (atomOf hT P N x) = 0
     · exact Or.inr hatom
     · -- positive atom: derive `exp(−N R) ≤ (μ atom).toReal`, hence the name is good.
@@ -271,7 +271,7 @@ card bound is the unconditional pigeonhole `card_goodNames_le_exp`, and the cove
 the unconditional covering content `measure_iUnion_goodNames_ge` (good cells cover
 `{(1/N)·infoFunₙ ≤ h+ε}`) with `UpperSMBInMeasure` (the complement has measure `< ε`, eventually).
 
-This is exactly the object the coding construction (C3) consumes: with `Real.log k > h`, picking
+This is exactly the object the coding construction consumes: with `Real.log k > h`, picking
 `ε` small makes `⌊exp(N·(h+ε))⌋ < kᴺ`, so the `S` names embed into `Fin k`-codes, covering `1 − ε`
 of the space — the combinatorial seed of the `Fin k`-valued generator. -/
 theorem exists_cover_names_card_le [Nonempty ι] (hsmb : UpperSMBInMeasure hT P)
@@ -299,7 +299,7 @@ theorem exists_cover_names_card_le [Nonempty ι] (hsmb : UpperSMBInMeasure hT P)
       exact (measurable_const.mul (measurable_infoFun hT P N))
     have hcompl : {x | (1 / (N : ℝ)) * infoFun hT P N x ≤ h + ε}
         = {x | h + ε < (1 / (N : ℝ)) * infoFun hT P N x}ᶜ := by
-      ext x; simp only [Set.mem_setOf_eq, Set.mem_compl_iff, not_lt]
+      ext x; simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, not_lt]
     have hgoodmeas : 1 - ENNReal.ofReal ε
         ≤ μ {x | (1 / (N : ℝ)) * infoFun hT P N x ≤ h + ε} := by
       rw [hcompl, measure_compl hmeasbad (measure_ne_top μ _), measure_univ]
@@ -330,7 +330,7 @@ Everything above is **unconditional** except the single hypothesis `UpperSMBInMe
 bound needs — strictly weaker than the pointwise a.e. SMB (`(1/N)·infoFunₙ → h`), being the upper
 half only and *in measure* (McMillan, not Breiman). This hypothesis is now **proved**:
 `upperSMBInMeasure_of_ergodic` (`ErgodicTheory.Krieger.UpperSMB`) supplies it for every ergodic `T`,
-from the full pointwise SMB `ae_tendsto_div_infoFun_self`. The two routes below record the
+from the full pointwise SMB `ae_tendsto_div_infoFun`. The two routes below record the
 analytic content; Route 2 is the one the repository took.
 
 **Why the crude bound and plain Markov are not enough.**
@@ -361,10 +361,10 @@ for each `ε`, `(1/N)·infoFunₙ ≤ h+ε` eventually a.e.; the bounded indicat
 `𝟙{(1/N)·infoFunₙ > h+ε}` then `→ 0` in `L¹` by dominated convergence — i.e. convergence in measure
 to `0`).
 
-This route needs **ergodicity / the Birkhoff ergodic theorem** (already in the repo) but **no
+This route needs **ergodicity / the Birkhoff ergodic theorem** (already in this library) but **no
 martingale, no conditional information function, no Chung `L¹` maximal domination**. For this
 (untaken) alternative the work would be (a) the `m`-block product likelihood ratio and its
-`∫⁻ ≤ 1` (finite measure algebra on the append factorization `ksJoinCells_append`, repo
+`∫⁻ ≤ 1` (finite measure algebra on the append factorization `ksJoinCells_append`, library
 `KSEntropy.lean`), and (b) the Birkhoff evaluation of `(1/N) ∑_{blocks} I_{P_m}∘T^{jm}` — an
 `≈100–150`-line development. This is the **minimal** such route, since only the upper half *in
 measure* is needed.

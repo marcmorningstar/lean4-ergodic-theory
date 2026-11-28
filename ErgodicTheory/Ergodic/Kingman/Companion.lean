@@ -45,7 +45,8 @@ theorem vcoc_subadditive {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T 
   refine ⟨fun m n x => ?_⟩
   simp only [vcoc]
   have hadd : birkhoffSum T (g 1) (m + n) x
-      = birkhoffSum T (g 1) m x + birkhoffSum T (g 1) n (T^[m] x) := birkhoffSum_add T (g 1) m n x
+      = birkhoffSum T (g 1) m x + birkhoffSum T (g 1) n (T^[m] x) :=
+        birkhoffSum_add_right_apply T (g 1) m n x
   have hg := hsub.apply_add_le m n x
   rw [hadd]
   linarith
@@ -63,7 +64,7 @@ theorem vcoc_integrable (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     Integrable (vcoc (T := T) g n) μ := by
   have heq : vcoc (T := T) g n = fun x => g n x - birkhoffSum T (g 1) n x := rfl
   rw [heq]
-  exact (hint n).sub (integrable_birkhoffSum hT (hint 1) n)
+  exact (hint n).sub (integrable_birkhoffSum (n := n) hT (hint 1))
 
 /-- The integral of `vcoc g (n+1)` is `(∫ g (n+1)) − (n+1)·(∫ g 1)`: the additive cocycle
 `birkhoffSum (g 1)` integrates to `(n+1)·∫ g 1` by measure preservation. -/
@@ -72,7 +73,7 @@ theorem integral_vcoc (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     ∫ x, vcoc (T := T) g (n + 1) x ∂μ
       = (∫ x, g (n + 1) x ∂μ) - ((n : ℝ) + 1) * ∫ x, g 1 x ∂μ := by
   simp only [vcoc]
-  rw [integral_sub (hint (n + 1)) (integrable_birkhoffSum hT (hint 1) (n + 1))]
+  rw [integral_sub (hint (n + 1)) (integrable_birkhoffSum (n := n + 1) hT (hint 1))]
   congr 1
   -- `∫ birkhoffSum T (g 1) (n+1) = (n+1) * ∫ g 1`.
   simp only [birkhoffSum]
@@ -758,9 +759,9 @@ theorem ereal_ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
     set s : Set X := {x | (((c : ℝ) : EReal)) ≤ F x} with hs
     have hsmeas : NullMeasurableSet s μ := by
       have hseq : s =ᵐ[μ] {x | (((c : ℝ) : EReal)) ≤ F0 x} := by
-        rw [Filter.eventuallyEq_set]
+        rw [Filter.eventuallyEqSet_iff]
         filter_upwards [hFF0] with x hx
-        simp only [hs, Set.mem_setOf_eq, hx]
+        simp only [hs, Set.mem_ofPred_eq, hx]
       exact (measurableSet_le measurable_const hF0m).nullMeasurableSet.congr hseq.symm
     have hsub : s ≤ᵐ[μ] T ⁻¹' s := by
       filter_upwards [hle] with x hx hxs
@@ -774,7 +775,7 @@ theorem ereal_ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
       (x ∈ T ⁻¹' {x | (((c : ℝ) : EReal)) ≤ F x}) ↔ (x ∈ {x | (((c : ℝ) : EReal)) ≤ F x}) := by
     rw [ae_all_iff]
     intro c
-    exact Filter.eventuallyEq_set.1 (hkey c)
+    exact Filter.eventuallyEqSet_iff.1 (hkey c)
   filter_upwards [hall] with x hx
   change F (T x) = F x
   by_contra hne
@@ -782,12 +783,12 @@ theorem ereal_ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
   · -- `F (T x) < F x`: pick rational `c` with `F (T x) < ↑c < F x`.
     obtain ⟨c, hc1, hc2⟩ := EReal.exists_rat_btwn_of_lt hlt
     have := (hx c).symm
-    simp only [Set.mem_preimage, Set.mem_setOf_eq] at this
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
   · -- `F x < F (T x)`: pick rational `c` with `F x < ↑c < F (T x)`.
     obtain ⟨c, hc1, hc2⟩ := EReal.exists_rat_btwn_of_lt hgt
     have := hx c
-    simp only [Set.mem_preimage, Set.mem_setOf_eq] at this
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
 
 /-- **EReal `liminf`-envelope `T`-invariance (non-positive case).**

@@ -50,7 +50,7 @@ theorem norm_mul_orthProj_le_sum {M : Matrix (Fin d) (Fin d) ℝ}
   refine ContinuousLinearMap.opNorm_le_bound _
     (Finset.sum_nonneg fun j _ => norm_nonneg _) (fun w => ?_)
   rw [map_mul]
-  simp only [ContinuousLinearMap.mul_apply]
+  simp only [mul_apply_eq_comp]
   set u : EuclideanSpace ℝ (Fin d) :=
     Matrix.toEuclideanCLM (𝕜 := ℝ) (orthProjMatrix K) w with hu
   have huK : u ∈ K := by
@@ -146,7 +146,7 @@ theorem orthProj_equivariant_of_map {A : X → Matrix (Fin d) (Fin d) ℝ}
   apply hinj
   simp only [map_mul]
   refine ContinuousLinearMap.ext (fun w => ?_)
-  simp only [ContinuousLinearMap.mul_apply]
+  simp only [mul_apply_eq_comp]
   have hPxw : Matrix.toEuclideanCLM (𝕜 := ℝ) (orthProjMatrix (V x)) w ∈ V x := by
     rw [orthProjMatrix, StarAlgEquiv.apply_symm_apply]
     exact (V x).starProjection_apply_mem w
@@ -185,7 +185,7 @@ theorem ae_forall_iterate_of_ae {T : X → X} (hT : MeasurePreserving T μ μ)
     rw [ae_iff]
     have : μ ((T^[k])⁻¹' Gᶜ) = 0 := by
       rw [(hT.iterate k).measure_preimage hGmeas.compl.nullMeasurableSet]; exact hGconull
-    convert this using 2
+    exact this
   rw [← ae_all_iff] at hpre
   filter_upwards [hpre] with x hx k
   exact hGP _ (hx k)
@@ -213,6 +213,7 @@ section PerPoint
 
 variable [MeasurableSpace X] [NeZero d]
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Per-point lower bound.** With the floor-absorbed restricted-growth limit `hw` and a
 unit stratum witness `v ∈ Vᵢ(x)` whose unrestricted growth is `lam`, the restricted
 constant `c` is at least `lam`: `‖A⁽ⁿ⁾ v‖ ≤ ‖A⁽ⁿ⁾ · P‖` since `P v = v` and `v` is a unit
@@ -234,7 +235,7 @@ theorem restricted_const_ge_aux
     exact Submodule.starProjection_eq_self_iff.mpr hvmem
   have happ : Matrix.toEuclideanCLM (𝕜 := ℝ) N v
       = Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v := by
-    rw [hN, map_mul, ContinuousLinearMap.mul_apply, hPv]
+    rw [hN, map_mul, mul_apply_eq_comp, hPv]
   have hle : ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖ ≤ ‖N‖ := by
     have h1 := (Matrix.toEuclideanCLM (𝕜 := ℝ) N).le_opNorm v
     rw [Matrix.l2_opNorm_toEuclideanCLM, hvnorm, mul_one, happ] at h1
@@ -422,7 +423,7 @@ theorem restricted_const_eq
     have hw := restLog_tendsto_absorbed hA hVx hequiv hxc
     have hanti : Antitone fun j => V j x := (Fin.strictAnti_iff_succ_lt.mpr hstrict).antitone
     -- lower bound: a unit stratum witness
-    obtain ⟨v0, hv0mem, hv0not⟩ := SetLike.exists_of_lt (hstrict i)
+    obtain ⟨v0, hv0mem, hv0not⟩ := IsConcreteLE.exists_of_lt (hstrict i)
     have hv00 : v0 ≠ 0 := fun h => hv0not (h ▸ Submodule.zero_mem _)
     set v := (‖v0‖)⁻¹ • v0 with hvdef
     have hvmemVi : v ∈ Vi x := (V i.castSucc x).smul_mem _ hv0mem

@@ -118,7 +118,7 @@ finite-time empirical cell mass equals the true mass of the cell:
 
 `∫_x empiricalCellMass φ C T x ∂μ = (μ C).toReal`.
 
-This is the campaign's vacuity guard: it certifies that the empirical-mass scaffolding genuinely
+This is a non-vacuity check: it certifies that the empirical-mass scaffolding genuinely
 computes `μ(C)`, for **every** finite `T`, not merely in a limit.
 
 The proof pulls out `T⁻¹`, swaps the order of integration by Fubini

@@ -19,7 +19,7 @@ suspension (mapping-torus) flows. On `X × ℝ` the lift is the fibrewise map
 which intertwines the two suspension flows and transports the invariant
 measure (`suspensionFactorMap_* μ̂ =` the suspension measure of `π_* μ`). Packaged as an
 `Entropy.IsFactorMap` of the time-`1` flow maps, this is the ingredient for the flow entropy
-tower of issue #58. When `π` is injective, so is `suspensionFactorMap` (conjugacy stage).
+tower. When `π` is injective, so is `suspensionFactorMap` (conjugacy stage).
 
 This is the constant-roof (`τ ≡ σ ≡ 1`) case of the **Ambrose–Kakutani** functoriality of the
 suspension construction: the suspension is a functor on unit-roof factor maps.
@@ -149,7 +149,7 @@ def suspensionFactorMap : SuspensionSpace T hτ → SuspensionSpace S hσ :=
       change suspensionMk S hσ (suspensionFactorRaw π p)
         = suspensionMk S hσ (suspensionFactorRaw π q)
       rw [← hn', suspensionFactorRaw_act T S hτ hσ hτ1 hσ1 π hsemiconj]
-      letI := suspensionAddAction S hσ
+      let := suspensionAddAction S hσ
       exact Quotient.sound
         ⟨n, suspension_vadd_eq_act S hσ n (suspensionFactorRaw π q)⟩)
 
@@ -163,7 +163,7 @@ include hπ in
 measurability out of a quotient is measurability of the composite with the quotient map. -/
 theorem measurable_suspensionFactorMap :
     Measurable (suspensionFactorMap T S hτ hσ hτ1 hσ1 π hsemiconj) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine measurable_from_quotient.2 ?_
   exact (measurable_suspensionMk S hσ).comp (measurable_suspensionFactorRaw π hπ)
 
@@ -210,11 +210,11 @@ theorem map_suspensionFactorRaw_prodVolume_restrict {μ : Measure X} [SFinite μ
       = ((Measure.map π μ).prod volume).restrict (suspensionDomain σ) := by
   have hdomτ : suspensionDomain τ = Set.univ ×ˢ Set.Ico (0 : ℝ) 1 := by
     rw [hτ1]; ext p
-    simp only [suspensionDomain, Set.mem_setOf_eq, Set.mem_prod, Set.mem_univ, true_and,
+    simp only [suspensionDomain, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_univ, true_and,
       Set.mem_Ico]
   have hdomσ : suspensionDomain σ = Set.univ ×ˢ Set.Ico (0 : ℝ) 1 := by
     rw [hσ1]; ext p
-    simp only [suspensionDomain, Set.mem_setOf_eq, Set.mem_prod, Set.mem_univ, true_and,
+    simp only [suspensionDomain, Set.mem_ofPred_eq, Set.mem_prod, Set.mem_univ, true_and,
       Set.mem_Ico]
   have hraw_eq : (suspensionFactorRaw π : X × ℝ → Y × ℝ)
       = Prod.map π (id : ℝ → ℝ) := rfl
@@ -266,8 +266,8 @@ theorem map_suspensionFactorMap_suspensionMeasure {μ : Measure X} [IsProbabilit
     Measure.map (suspensionFactorMap T S hτ hσ hτ1 hσ1 π hsemiconj)
         (suspensionMeasure T hτ μ)
       = suspensionMeasure S hσ (Measure.map π μ) := by
-  haveI : IsProbabilityMeasure (Measure.map π μ) :=
-    Measure.isProbabilityMeasure_map hπ.aemeasurable
+  have : IsProbabilityMeasure (Measure.map π μ) :=
+    inferInstance
   rw [suspensionMeasure_eq_of_unitRoof T hτ hτ1, suspensionMeasure_eq_of_unitRoof S hσ hσ1,
     map_suspensionFactorMap_suspensionMeasure₀ T S hτ hσ hτ1 hσ1 π hπ hsemiconj]
 
@@ -312,8 +312,8 @@ integer `n` gives `S^n (π y) = π x`, i.e. `π (T^n y) = π x` by the action in
 of `π` upgrades this to `T^n y = x`, exhibiting `[x, s]` and `[y, t]` in the same source orbit. -/
 theorem injective_suspensionFactorMap (hπinj : Function.Injective π) :
     Function.Injective (suspensionFactorMap T S hτ hσ hτ1 hσ1 π hsemiconj) := by
-  letI := suspensionAddAction T hτ
-  letI := suspensionAddAction S hσ
+  let := suspensionAddAction T hτ
+  let := suspensionAddAction S hσ
   refine fun a b => Quotient.inductionOn₂ a b (fun p q hab => ?_)
   have heq : suspensionMk S hσ (suspensionFactorRaw π p)
       = suspensionMk S hσ (suspensionFactorRaw π q) := hab

@@ -269,7 +269,7 @@ theorem isUltrametricGrowth_max_lambdaBar [NeZero d] (A : X → Matrix (Fin d) (
     intro c v hc
     rcases eq_or_ne v 0 with rfl | hv
     · simp
-    · rw [lambdaBar_smul A T x hc v hv]
+    · rw [lambdaBar_smul A T x hc v]
   · -- non-Archimedean: from `lambdaBar_add_le_max_zero`.
     intro v w _ _ _
     have h := lambdaBar_add_le_max_zero A T x hx v w
@@ -340,7 +340,7 @@ private theorem lambdaBarSummand_succ (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
     ((n : ℝ) + 1)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T (n + 1) x) v‖
       = ((n : ℝ) + 1)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n (T x))
           (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v)‖ := by
-  rw [cocycle_succ, map_mul, ContinuousLinearMap.mul_apply]
+  rw [cocycle_succ, map_mul, mul_apply_eq_comp]
 
 /-- **The det-free cocycle-step inequality** `lambdaBar A T (T x) (A x · v)
 ≤ max (lambdaBar A T x v) 0`. No invertibility: the image exponent at `T x` is dominated by the

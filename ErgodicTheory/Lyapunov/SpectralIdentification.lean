@@ -40,6 +40,7 @@ expanding in the eigenbasis `{uᵢ}` of `A`, `⟪uᵢ, (cfc f A − cfc f B) v�
 and `⟪uᵢ, (A − B) vⱼ⟫ = (αᵢ − βⱼ)⟪uᵢ, vⱼ⟫`, so `|f αᵢ − f βⱼ| ≤ K |αᵢ − βⱼ|` gives it termwise.
 The convergence then follows by an injective-linear-map (antilipschitz) sandwich. -/
 
+omit [NeZero d] in
 /-- Per-eigenvector Frobenius bound: with `vⱼ` an eigenvector of `B`, the `cfc`-difference applied
 to `vⱼ` is controlled (squared norm) by `K²` times the matrix-difference applied to `vⱼ`. -/
 theorem norm_sq_toEuclideanLin_cfc_sub_eigenvectorBasis_le
@@ -106,6 +107,7 @@ theorem norm_sq_toEuclideanLin_cfc_sub_eigenvectorBasis_le
     _ = (K : ℝ) ^ 2 * (hA.eigenvalues i - hB.eigenvalues j) ^ 2 := by
         rw [mul_pow, sq_abs]
 
+omit [NeZero d] in
 /-- The continuous functional calculus of a Lipschitz (hence continuous) function
 is continuous under matrix limits of Hermitian matrices: if `M n → L` with all `M n` and `L`
 Hermitian, then `cfc f (M n) → cfc f L`. -/
@@ -177,7 +179,8 @@ theorem tendsto_cfc_of_tendsto_of_lipschitz {M : ℕ → Matrix (Fin d) (Fin d) 
       rw [h0] at this
       exact this
     have hnorm0 : Tendsto (fun n => ‖Φ (M n - L)‖) atTop (𝓝 0) := by
-      simpa using (continuous_norm.tendsto (0 : Fin d → EuclideanSpace ℝ (Fin d))).comp hΦ0
+      simpa [Function.comp_def] using
+        (continuous_norm.tendsto (0 : Fin d → EuclideanSpace ℝ (Fin d))).comp hΦ0
     have : Tendsto (fun n => (c : ℝ) * ((K : ℝ) * ‖Φ (M n - L)‖))
         atTop (𝓝 ((c : ℝ) * ((K : ℝ) * 0))) :=
       Tendsto.const_mul _ (Tendsto.const_mul _ hnorm0)
@@ -256,7 +259,7 @@ theorem ae_tendsto_bandProjector_cfc_indicator
     simpa using this
   -- On the good set, `lambdaHat A T x = oseledetsLimit A T x` (since the latter is Hermitian).
   have hLeq : lambdaHat A T x = oseledetsLimit A T x := by
-    rw [lambdaHat, if_pos ((Matrix.isHermitian_iff_isSelfAdjoint).mpr hxsa)]
+    rw [lambdaHat, ite_eq_left ((Matrix.isHermitian_iff_isSelfAdjoint).mpr hxsa)]
   have hLH : (lambdaHat A T x).IsHermitian := by
     rw [hLeq]; exact (Matrix.isHermitian_iff_isSelfAdjoint).mpr hxsa
   have hLHosel : (oseledetsLimit A T x).IsHermitian :=

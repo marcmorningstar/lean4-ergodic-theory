@@ -69,6 +69,9 @@ for the constant roof handled here; the exponent alone descends for general boun
 * `ErgodicTheory.quotientFlowCocycle_frame`: the general-rep frame identity.
 * `ErgodicTheory.exists_flowCocycle_cohomologous_to_cover`: the existential cohomology headline.
 * `ErgodicTheory.flowExponentAt_quotientFlowCocycle`: exponent transport to `flowExponentAt`.
+* `ErgodicTheory.measurable_suspensionFlow_unitRoof_uncurry`,
+  `ErgodicTheory.measurable_quotientFlowCocycle_uncurry`: joint measurability in `(t, q)` of the
+  unit-roof suspension flow and of the quotient flow cocycle.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -198,6 +201,52 @@ noncomputable def quotientFlowCocycle {μ : Measure X} [SFinite μ]
       measurable_from_prod_countable_right (fun n => measurable_cocycleZ hmeas n)
     exact hfun.comp hpair
 
+/-! ## Joint measurability in `(t, q)` -/
+
+/-- **Joint measurability of the unit-roof suspension flow** in `(t, q)`: in the
+fundamental-domain coordinate the flow is the vertical translation
+`(t, q) ↦ [(unitFwd q).1, (unitFwd q).2 + t]`. -/
+theorem measurable_suspensionFlow_unitRoof_uncurry {μ : Measure X} [SFinite μ]
+    (hT : MeasurePreserving T μ μ) :
+    Measurable fun p : ℝ × SuspensionSpace T (measurable_unitRoof (X := X)) =>
+      (suspensionFlow T (measurable_unitRoof (X := X)) hT
+        (fun _ => le_refl (1 : ℝ)) one_pos) p.1 p.2 := by
+  have h : (fun p : ℝ × SuspensionSpace T (measurable_unitRoof (X := X)) =>
+      (suspensionFlow T (measurable_unitRoof (X := X)) hT
+        (fun _ => le_refl (1 : ℝ)) one_pos) p.1 p.2)
+      = fun p => suspensionMk T (measurable_unitRoof (X := X))
+          ((unitFwd T p.2).1, ((unitFwd T p.2).2 : ℝ) + p.1) := by
+    funext p
+    have hq : p.2 = suspensionMk T (measurable_unitRoof (X := X))
+        ((unitFwd T p.2).1, ((unitFwd T p.2).2 : ℝ)) :=
+      (suspensionUnitInv_fwd T (measurable_unitRoof (X := X)) rfl p.2).symm
+    change suspensionFlowMap T (measurable_unitRoof (X := X)) p.1 p.2 = _
+    conv_lhs => rw [hq]
+    rw [suspensionFlowMap_mk, suspensionTranslate_apply]
+  rw [h]
+  have hfwd := measurable_suspensionUnitFwd T (measurable_unitRoof (X := X)) rfl
+  exact (measurable_suspensionMk T _).comp
+    ((measurable_fst.comp (hfwd.comp measurable_snd)).prodMk
+      (((measurable_subtype_coe.comp measurable_snd).comp (hfwd.comp measurable_snd)).add
+        measurable_fst))
+
+/-- **Joint measurability of the quotient flow cocycle** in `(t, q)`. -/
+theorem measurable_quotientFlowCocycle_uncurry {μ : Measure X} [SFinite μ]
+    (hA : ∀ x, (A x).det ≠ 0) (hmeas : Measurable A) (hT : MeasurePreserving T μ μ) :
+    Measurable fun p : ℝ × SuspensionSpace T (measurable_unitRoof (X := X)) =>
+      quotientFlowCocycle A T hA hmeas hT p.1 p.2 := by
+  have hfwd := measurable_suspensionUnitFwd T (measurable_unitRoof (X := X)) rfl
+  have hn : Measurable (fun p : ℝ × SuspensionSpace T (measurable_unitRoof (X := X)) =>
+      ⌊((unitFwd T p.2).2 : ℝ) + p.1⌋) :=
+    Int.measurable_floor.comp
+      (((measurable_subtype_coe.comp measurable_snd).comp (hfwd.comp measurable_snd)).add
+        measurable_fst)
+  have hx : Measurable (fun p : ℝ × SuspensionSpace T (measurable_unitRoof (X := X)) =>
+      (unitFwd T p.2).1) := measurable_fst.comp (hfwd.comp measurable_snd)
+  have hfun : Measurable (fun p : ℤ × X => cocycleZ A T p.1 p.2) :=
+    measurable_from_prod_countable_right (fun n => measurable_cocycleZ hmeas n)
+  exact hfun.comp (hn.prodMk hx)
+
 /-! ## Cohomology to the cover cocycle -/
 
 /-- **The cover cocycle over the unit roof is a `cocycleZ` at a floor index.** For `0 ≤ p.2 + t` the
@@ -326,7 +375,7 @@ theorem hasFlowExponent_canonRep_tendsto [NeZero d] (hA : ∀ x, (A x).det ≠ 0
     exact suspensionUnitInv_fwd T (measurable_unitRoof (X := X)) rfl q
   have hcls : suspensionMk T (measurable_unitRoof (X := X)) ((unitFwd T q).1, ((unitFwd T q).2 : ℝ))
       = suspensionMk T (measurable_unitRoof (X := X)) (x, s) := by rw [hcanon, hmk]
-  letI := suspensionAddAction T (measurable_unitRoof (X := X))
+  let := suspensionAddAction T (measurable_unitRoof (X := X))
   have hrel := Quotient.exact hcls
   change ((unitFwd T q).1, ((unitFwd T q).2 : ℝ)) ∈ AddAction.orbit ℤ (x, s) at hrel
   rw [AddAction.mem_orbit_iff] at hrel

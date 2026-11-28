@@ -22,7 +22,7 @@ about the increasing filtration `n ↦ σ(B_n)`:
    forward-saturated generating σ-algebra of `Q` itself.
 
 These are the σ-algebra-saturation glue feeding the Abramov–Rokhlin moving-index conditional
-Kolmogorov–Sinai limit (issue #13). In particular the sup identity (3) is the bridge that lets a
+Kolmogorov–Sinai limit. In particular the sup identity (3) is the bridge that lets a
 saturation hypothesis `⨆ n, σ(B_n) = 𝒜` be read off from
 `ErgodicTheory.Entropy.factor_iSup_comap_eq`, whose left-hand side is
 `⨆ n, comap (T^[n]) σ(R.pulledBack)` — the same forward-saturated shape.
@@ -191,7 +191,7 @@ The supremum of the increasing filtration `n ↦ σ(B_n)` equals the forward-sat
 This is the bridge to a saturation hypothesis `⨆ n, σ(B_n) = 𝒜`: combined with
 `ErgodicTheory.Entropy.factor_iSup_comap_eq` (whose left-hand side is the same forward-saturated
 shape
-`⨆ n, comap (T^[n]) σ(R.pulledBack)`), it lets the moving-index Abramov–Rokhlin limit (issue #13)
+`⨆ n, comap (T^[n]) σ(R.pulledBack)`), it lets the moving-index Abramov–Rokhlin limit
 read off that the join filtration saturates the factor σ-algebra. -/
 lemma iSup_generatedSigmaAlgebra_ksJoin_eq :
     (⨆ n : ℕ, generatedSigmaAlgebra μ (ksJoin hT Q n)) =

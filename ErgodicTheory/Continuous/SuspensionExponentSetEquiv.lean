@@ -145,7 +145,7 @@ theorem coverCocycle_exponent_set_eq (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (h
       = {x | Tendsto (fun n : ℕ => Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x)
           atTop (𝓝 L)} := by
   ext x
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   constructor
   · exact tendsto_returnTimeExp_of_coverCocycle A T hτ hc hcpos x
   · exact tendsto_coverCocycle_of_returnTimeExp A T hτ hc hcpos hC x

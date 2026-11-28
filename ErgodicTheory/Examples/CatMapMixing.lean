@@ -59,7 +59,7 @@ noncomputable section
 `ErgodicTheory.Examples.CatMapToral`: with this `MeasureSpace` instance, `volume` on
 `UnitAddTorus (Fin 2)` is the product Haar probability measure on `𝕋²`, the basis used by the
 Fourier API. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catMixingB :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatMixingB :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catMixingB :
@@ -92,7 +92,7 @@ theorem eventually_pow_mulVec_ne {m : Fin 2 → ℤ} (hm : m ≠ 0) (n : Fin 2 �
     ∀ᶠ k in Filter.atTop, catℤ ^ k *ᵥ m ≠ n := by
   rw [← Nat.cofinite_eq_atTop, Filter.eventually_cofinite]
   have hset : {k : ℕ | ¬ catℤ ^ k *ᵥ m ≠ n} = (fun k : ℕ => catℤ ^ k *ᵥ m) ⁻¹' {n} := by
-    ext k; simp only [Set.mem_setOf_eq, not_not, Set.mem_preimage, Set.mem_singleton_iff]
+    ext k; simp only [Set.mem_ofPred_eq, not_not, Set.mem_preimage, Set.mem_singleton_iff]
   rw [hset]
   exact Set.Finite.preimage (orbit_injective hm).injOn (Set.finite_singleton n)
 
@@ -123,7 +123,7 @@ theorem integral_mFourier (a : Fin 2 → ℤ) :
   rw [h]
   by_cases ha : a = 0
   · simp [ha]
-  · rw [if_neg ha, if_neg (fun h : (0 : Fin 2 → ℤ) = a => ha h.symm)]
+  · rw [ite_eq_right ha, ite_eq_right (fun h : (0 : Fin 2 → ℤ) = a => ha h.symm)]
 
 /-- The inner product of the constant monomial with a character: `1` at the trivial index, `0`
 otherwise (orthonormality of `mFourierLp 2`). -/
@@ -195,10 +195,10 @@ theorem catCorr_basis_eventually (a b : Fin 2 → ℤ) :
     rw [catCorr_basis, hb, mulVec_zero]
     rcases eq_or_ne a 0 with ha | ha
     · subst ha; simp
-    · rw [if_neg ha, if_neg (fun h : (0 : Fin 2 → ℤ) = a => ha h.symm)]; simp
+    · rw [ite_eq_right ha, ite_eq_right (fun h : (0 : Fin 2 → ℤ) = a => ha h.symm)]; simp
   · filter_upwards [eventually_pow_mulVec_ne hb a] with k hk
-    rw [catCorr_basis, if_neg (fun h => hk h.symm),
-      if_neg (fun h : (0 : Fin 2 → ℤ) = b => hb h.symm), mul_zero]
+    rw [catCorr_basis, ite_eq_right (fun h => hk h.symm),
+      ite_eq_right (fun h : (0 : Fin 2 → ℤ) = b => hb h.symm), mul_zero]
 
 /-! ## Bilinear expansion over finite character sums -/
 
@@ -253,9 +253,6 @@ theorem exists_span_approx (u : Lp ℂ 2 (volume : Measure T2)) {ε : ℝ} (hε 
 
 /-! ## The correlation-decay keystone -/
 
-set_option maxHeartbeats 1600000 in
--- the density argument assembles the limit from the character case, whose Parseval bookkeeping (a
--- finite double sum over two character supports) elaborates past the default heartbeat budget.
 /-- **`L²` correlation decay.**  For arbitrary `u v ∈ L²(𝕋²)`, the correlation `Φ k u v` converges
 to the product of the means `(∫ conj u) · (∫ v)` (the orthogonal projection onto the constants).
 
@@ -373,7 +370,7 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
 
 /-! ## Strong mixing -/
 
-/-- **Strong mixing of the Arnold cat map (GitHub issue #54).**  For arbitrary measurable sets
+/-- **Strong mixing of the Arnold cat map.**  For arbitrary measurable sets
 `A B`, the set correlation `volume.real (A ∩ catTorus^[k] ⁻¹' B)` converges to the product
 `volume.real A · volume.real B`.
 
@@ -436,6 +433,6 @@ theorem catTorus_eigenfunction_ae_zero_of_mixing {g : T2 → ℂ} {l : ℂ}
     (hl : ‖l‖ = 1) (hl1 : l ≠ 1) : g =ᵐ[volume] 0 :=
   eigenfunction_ae_zero_of_mixing
     (fun _ hAB => catTorus_mixing _ _ hAB hAB)
-    continuous_catTorus.measurable hg heig hl hl1
+    hg heig hl hl1
 
 end ErgodicTheory.CatMapToral

@@ -4,14 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.Lieb.ChoiLoewner
-import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityM3sc
-import ErgodicTheory.OperatorEntropy.Lieb.RigidityTail
+import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityKernel
+import ErgodicTheory.OperatorEntropy.Lieb.IsometryRigidity
 import ErgodicTheory.OperatorEntropy.Lieb.PetzVecBridge
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityIntertwine
 import ErgodicTheory.OperatorEntropy.Subadditivity
 
 /-!
-# Petz equality — sufficiency for the partial-trace channel (issue #28)
+# Petz equality — sufficiency for the partial-trace channel
 
 This module closes the sufficiency (`⟹`) direction of the finite-dimensional Petz-equality theorem
 for the **partial-trace channel** `Λ = Tr_B : Matrix (nA × nB) → Matrix nA` with **faithful dilated
@@ -33,7 +33,7 @@ realisation of the relative entropy in *this* convention is `kronForm_re_eq_relE
 * `kronForm_re_eq_relEntropy` — the `modArgVec`-convention modular realisation of relative entropy.
 * `partialTrace_modular_gap` — the `−log` operator-Jensen gap for `petzWvec ω` annihilates the
   output cyclic vector `vec((Tr_B ω)^{1/2})` under the entropy equality (the analytic linchpin).
-* `partialTrace_equality_imp_intertwinesIt` — the terminal audited headline: preservation of the
+* `partialTrace_equality_imp_intertwinesIt` — the main theorem: preservation of the
   Umegaki relative entropy under `Tr_B` forces the channel to intertwine the modular `it`-flows,
   `((Tr_B ω)^{it}(Tr_B τ)^{-it}) ⊗ₖ 1 = ω^{it} τ^{-it}`.
 -/
@@ -75,7 +75,7 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
   have hρinvT : ((ρ ^ (-1 : ℝ))ᵀ).PosDef := hρinv.transpose
   have hcontlog : ContinuousOn Real.log (spectrum ℝ (ρ ^ (-1 : ℝ))) :=
     (Matrix.finite_real_spectrum (A := ρ ^ (-1 : ℝ))).continuousOn Real.log
-  -- STEP 1: the closed form of the `−log` functional calculus.
+  -- (1) the closed form of the `−log` functional calculus.
   have hcfc : cfc (fun x => -Real.log x) (σ ⊗ₖ (ρ ^ (-1 : ℝ))ᵀ)
       = -(Lσ ⊗ₖ (1 : Matrix m m ℂ)) + (1 : Matrix m m ℂ) ⊗ₖ Lρᵀ := by
     rw [cfc_neg Real.log, cfc_log_kron hσ hρinvT, cfc_transpose Real.log hρinv.1 hcontlog]
@@ -83,7 +83,7 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
       cfc_log_rpow_neg_one hρ, ← hLρ, ← hLσ]
     rw [Matrix.transpose_neg, kron_neg]
     abel
-  -- STEP 2: apply to `vec(ρ^{1/2})` via the vec/Kronecker trick.
+  -- (2) apply to `vec(ρ^{1/2})` via the vec/Kronecker trick.
   rw [hcfc, Matrix.add_mulVec, dotProduct_add]
   have hA : (-(Lσ ⊗ₖ (1 : Matrix m m ℂ))) *ᵥ vec sq = vec (-(Lσ * sq)) := by
     rw [show -(Lσ ⊗ₖ (1 : Matrix m m ℂ)) = (-Lσ) ⊗ₖ ((1 : Matrix m m ℂ)ᵀ) by
@@ -91,7 +91,7 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
   have hB : ((1 : Matrix m m ℂ) ⊗ₖ Lρᵀ) *ᵥ vec sq = vec (sq * Lρ) := by
     rw [← vec_mul_mul, Matrix.one_mul]
   rw [hA, hB, vec_dotProduct_eq_trace, vec_dotProduct_eq_trace]
-  -- STEP 3: `(ρ^{1/2})ᴴ = ρ^{1/2}` and `ρ^{1/2} ρ^{1/2} = ρ`, then trace cyclicity.
+  -- (3) `(ρ^{1/2})ᴴ = ρ^{1/2}` and `ρ^{1/2} ρ^{1/2} = ρ`, then trace cyclicity.
   have hsqH : sqᴴ = sq := by
     rw [hsq, ← CFC.rpow_eq_pow]
     exact ((IsStrictlyPositive.rpow ρ (1 / 2) hρ.isStrictlyPositive).posDef).1.eq
@@ -114,7 +114,7 @@ lemma kronForm_re_eq_relEntropy {m : Type*} [Fintype m] [DecidableEq m] (ρ σ :
     (star (vec (ρ.val ^ (1 / 2 : ℝ)))
         ⬝ᵥ cfc (fun x => -Real.log x) (σ.val ⊗ₖ (ρ.val ^ (-1 : ℝ))ᵀ)
           *ᵥ vec (ρ.val ^ (1 / 2 : ℝ))).re
-      = relEntropy ρ σ := by
+      = relEntropyReal ρ σ := by
   rw [kronForm_trace hρ hσ, ← relEntropyMat_eq_relEntropy ρ σ hσ, relEntropyMat]
 
 /-! ## The modular `−log` gap-vanishing at the output cyclic vector -/
@@ -130,11 +130,11 @@ vector `ξ = vec((Tr_B ω)^{1/2})`:
 `(Wᴴ (−log Δ) W) ξ = (−log)(Wᴴ Δ W) ξ`,   `Δ = modArgVec τ ω = τ ⊗ₖ (ω⁻¹)ᵀ`.
 
 This is the exact saturation hypothesis fed to
-`RigidityTail.isometry_resolvent_intertwine_of_neg_log_eq`. -/
+`isometry_resolvent_intertwine_of_neg_log_eq` (`IsometryRigidity`). -/
 theorem partialTrace_modular_gap (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
-    (hEq : relEntropy ω.partialTraceRight τ.partialTraceRight = relEntropy ω τ) :
+    (hEq : relEntropyReal ω.partialTraceRight τ.partialTraceRight = relEntropyReal ω τ) :
     ((petzWvec ω.val)ᴴ * cfc (fun x => -Real.log x) (modArgVec τ.val ω.val) * petzWvec ω.val)
         *ᵥ vec ((partialTraceRight ω.val) ^ (1 / 2 : ℝ))
       = cfc (fun x => -Real.log x)
@@ -158,10 +158,10 @@ theorem partialTrace_modular_gap (ω τ : DensityMatrix (nA × nB))
   set B := Wᴴ * cfc (fun x => -Real.log x) Δd * W with hB
   have hps : (B - A).PosSemidef := Matrix.le_iff.mp hle
   have hAexp : (star ξo ⬝ᵥ A *ᵥ ξo).re
-      = relEntropy ω.partialTraceRight τ.partialTraceRight := by
+      = relEntropyReal ω.partialTraceRight τ.partialTraceRight := by
     rw [hA, hcomp, hξo]
     exact kronForm_re_eq_relEntropy ω.partialTraceRight τ.partialTraceRight hωA hτA
-  have hBexp : (star ξo ⬝ᵥ B *ᵥ ξo).re = relEntropy ω τ := by
+  have hBexp : (star ξo ⬝ᵥ B *ᵥ ξo).re = relEntropyReal ω τ := by
     rw [hB, qform_conj W (cfc (fun x => -Real.log x) Δd) ξo, hcyc, hΔd]
     exact kronForm_re_eq_relEntropy ω τ hω hτ
   have hre : (star ξo ⬝ᵥ (B - A) *ᵥ ξo).re = 0 := by
@@ -170,7 +170,7 @@ theorem partialTrace_modular_gap (ω τ : DensityMatrix (nA × nB))
   have hfinal : B *ᵥ ξo - A *ᵥ ξo = 0 := by rw [← sub_mulVec]; exact hzero
   exact sub_eq_zero.mp hfinal
 
-/-! ## STEP 5: from the modular gap to the continuous-functional-calculus intertwining
+/-! ## From the modular gap to the continuous-functional-calculus intertwining
 
 The rectangular rigidity tail `isometry_resolvent_intertwine_of_neg_log_eq` (Fin-indexed) is first
 transported to arbitrary finite index types (`resolvent_intertwine_general`), and its resolvent
@@ -326,18 +326,21 @@ lemma cfc_eq_resolvent_combo {r : Type*} [Fintype r] [DecidableEq r]
     intro t _
     have hne : ∀ x ∈ spectrum ℝ M, x + (t : ℝ) ≠ 0 := by
       intro x hx; have := hMpos x hx; have := t.2; positivity
-    exact continuousOn_const.mul (ContinuousOn.inv₀ (by fun_prop) hne)
+    exact continuousOn_const.mul
+      (ContinuousOn.inv₀ (f := fun x : ℝ => x + (t : ℝ)) (by fun_prop) hne)
   rw [hcong, hfun, cfc_sum _ M c.support hcont]
   refine Finset.sum_congr rfl fun t _ => ?_
   have hne : ∀ x ∈ spectrum ℝ M, x + (t : ℝ) ≠ 0 := by
     intro x hx; have := hMpos x hx; have := t.2; positivity
   rw [cfc_const_mul (c t).re (fun x => (x + (t : ℝ))⁻¹) M
-      (ContinuousOn.inv₀ (by fun_prop) hne), cfc_resolvent_inv M hM t.2]
+      (ContinuousOn.inv₀ (f := fun x : ℝ => x + (t : ℝ)) (by fun_prop) hne),
+    cfc_resolvent_inv M hM t.2]
 
-/-- **STEP 5 (abstract).**  If a rectangular isometry `W` saturates the `-log` operator-Jensen
-inequality at `ξ` (`hgap`), then it intertwines *every* continuous function of the modular operator
-`Δ` on `ξ`: `W (cfc g (Wᴴ Δ W) ξ) = cfc g Δ (W ξ)`.  The resolvent intertwining
-(`resolvent_intertwine_general`) is upgraded via the finite-spectrum resolvent readoff
+/-- **Saturation gives cfc-intertwining (abstract).**  If a rectangular isometry `W` saturates
+the `-log` operator-Jensen inequality at `ξ` (`hgap`), then it intertwines *every* continuous
+function of the modular operator `Δ` on `ξ`: `W (cfc g (Wᴴ Δ W) ξ) = cfc g Δ (W ξ)`.  The
+resolvent intertwining (`resolvent_intertwine_general`) is upgraded via the finite-spectrum
+resolvent readoff
 (`exists_resolvent_combo`). -/
 lemma cfc_intertwine_of_neg_log_gap {p q : Type*} [Fintype p] [DecidableEq p] [Fintype q]
     [DecidableEq q] (W : Matrix p q ℂ) (Δ : Matrix p p ℂ) (ξ : q → ℂ)
@@ -363,7 +366,7 @@ lemma cfc_intertwine_of_neg_log_gap {p q : Type*} [Fintype p] [DecidableEq p] [F
     rintro ⟨x, hx | hx⟩
     · exact hΔpos x hx
     · exact hYpos x hx
-  haveI : Finite ↥(spectrum ℝ Δ ∪ spectrum ℝ (Wᴴ * Δ * W)) :=
+  have : Finite ↥(spectrum ℝ Δ ∪ spectrum ℝ (Wᴴ * Δ * W)) :=
     ((Matrix.finite_real_spectrum (A := Δ)).union
       (Matrix.finite_real_spectrum (A := Wᴴ * Δ * W))).to_subtype
   obtain ⟨c, hc⟩ := exists_resolvent_combo
@@ -400,9 +403,10 @@ lemma cfc_intertwine_of_neg_log_gap {p q : Type*} [Fintype p] [DecidableEq p] [F
   refine Finset.sum_congr rfl fun t _ => ?_
   rw [hres (t : ℝ) t.2]
 
-/-- **STEP 5 (partial-trace channel).**  Under the entropy-preservation hypothesis, the vectorised
-Petz isometry `W = petzWvec ω` intertwines *every* continuous function of the modular operator
-`Δ = modArgVec τ ω` on the output cyclic vector `ξ = vec((Tr_B ω)^{1/2})`:
+/-- **Saturation gives cfc-intertwining (partial-trace channel).**  Under the
+entropy-preservation hypothesis, the vectorised Petz isometry `W = petzWvec ω` intertwines
+*every* continuous function of the modular operator `Δ = modArgVec τ ω` on the output cyclic
+vector `ξ = vec((Tr_B ω)^{1/2})`:
 
 `W (cfc g (Wᴴ Δ W) ξ) = cfc g Δ (W ξ)`   for all continuous `g`.
 
@@ -410,7 +414,7 @@ This is `cfc_intertwine_of_neg_log_gap` fed with the linchpin `partialTrace_modu
 theorem partialTrace_cfc_intertwine (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
-    (hEq : relEntropy ω.partialTraceRight τ.partialTraceRight = relEntropy ω τ)
+    (hEq : relEntropyReal ω.partialTraceRight τ.partialTraceRight = relEntropyReal ω τ)
     (g : ℝ → ℝ) :
     (petzWvec ω.val)
         *ᵥ (cfc g ((petzWvec ω.val)ᴴ * modArgVec τ.val ω.val * petzWvec ω.val)
@@ -422,7 +426,7 @@ theorem partialTrace_cfc_intertwine (ω τ : DensityMatrix (nA × nB))
     (petzWvec_isometry ω.val hω hωA) (modArgVec_posDef hτ hω)
     (partialTrace_modular_gap ω τ hω hτ hωA hτA hEq) g
 
-/-! ## STEP 6: from the cfc-intertwining to the modular `it`-cocycle intertwining
+/-! ## From the cfc-intertwining to the modular `it`-cocycle intertwining
 
 The STEP-5 conclusion `partialTrace_cfc_intertwine` is upgraded to the modular `it`-cocycle
 intertwining `(Tr_B).adj((Tr_Bω)^{it}(Tr_Bτ)^{-it}) = ω^{it}τ^{-it}`.  The complex power `A^{it}`
@@ -460,7 +464,7 @@ lemma cpow_eq_cfc_cos_sin {n : Type*} [Fintype n] [DecidableEq n]
   have hUAs2 : UA * star UA = 1 := Unitary.coe_mul_star_self _
   have hDsa : IsSelfAdjoint (diagonal (fun i => (eA i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (eA i)
+    congr 1
   have hspecA : A = UA * diagonal (fun i => (eA i : ℂ)) * star UA := by
     have h := hAh.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
@@ -479,7 +483,7 @@ lemma cpow_eq_cfc_cos_sin {n : Type*} [Fintype n] [DecidableEq n]
     rw [mul_smul_comm, smul_mul_assoc]
   have hcpow : cpow hA ((t : ℂ) * Complex.I)
       = UA * diagonal (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA i) : ℂ)))
-        * star UA := rfl
+        * star UA := by unfold cpow; rw [hUA, heA]
   have hdiag : diagonal (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA i) : ℂ)))
       = diagonal (fun i => (Real.cos (t * Real.log (eA i)) : ℂ))
         + Complex.I • diagonal (fun i => (Real.sin (t * Real.log (eA i)) : ℂ)) := by
@@ -502,7 +506,7 @@ lemma upow_conj_diag {n : Type*} [Fintype n] [DecidableEq n]
         * star W := by
   have hDsa : IsSelfAdjoint (diagonal (fun i => (d i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (d i)
+    congr 1
   have hgc : cfc (fun x => Real.cos (t * Real.log x)) A
       = W * diagonal (fun i => (Real.cos (t * Real.log (d i)) : ℂ)) * star W := by
     conv_lhs => rw [hAWD]
@@ -535,7 +539,7 @@ lemma rpow_conj_diag {n : Type*} [Fintype n] [DecidableEq n]
     A ^ (y : ℝ) = W * diagonal (fun i => (((d i) ^ y : ℝ) : ℂ)) * star W := by
   have hDsa : IsSelfAdjoint (diagonal (fun i => (d i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
-    congr 1; funext i; exact Complex.conj_ofReal (d i)
+    congr 1
   rw [CFC.rpow_eq_cfc_real hA.posSemidef.nonneg]
   conv_lhs => rw [hAWD]
   rw [cfc_conj W (diagonal (fun i => (d i : ℂ))) hW1 hW2 hDsa, cfc_diagonal]
@@ -557,7 +561,8 @@ lemma rpow_eq_cpow_ofReal {n : Type*} [Fintype n] [DecidableEq n]
     have hRC : (RCLike.ofReal ∘ hAh.eigenvalues) = fun i => (eA i : ℂ) := by funext i; rfl
     rw [hRC] at h; exact h
   have hcpow : cpow hA (y : ℂ)
-      = UA * diagonal (fun i => Complex.exp ((y : ℂ) * (Real.log (eA i) : ℂ))) * star UA := rfl
+      = UA * diagonal (fun i => Complex.exp ((y : ℂ) * (Real.log (eA i) : ℂ))) * star UA := by
+        unfold cpow; rw [hUA, heA]
   have hfun : (fun i => (((eA i) ^ y : ℝ) : ℂ))
       = (fun i => Complex.exp ((y : ℂ) * (Real.log (eA i) : ℂ))) := by
     funext i
@@ -600,7 +605,8 @@ lemma upow_inv {n : Type*} [Fintype n] [DecidableEq n]
     rpow_conj_diag hM (-1) hUs1 hUs2 hspecM
   have hrhs : upow hM (-t)
       = UM * diagonal (fun i => Complex.exp (((-t : ℝ) : ℂ) * Complex.I * (Real.log (eM i) : ℂ)))
-        * star UM := rfl
+        * star UM := by
+          unfold upow cpow; rw [hUM, heM]
   have hfun : (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log ((eM i) ^ (-1 : ℝ)) : ℂ)))
       = (fun i => Complex.exp (((-t : ℝ) : ℂ) * Complex.I * (Real.log (eM i) : ℂ))) := by
     funext i
@@ -651,10 +657,12 @@ lemma upow_kron {p q : Type*} [Fintype p] [DecidableEq p] [Fintype q] [Decidable
   rw [upow_conj_diag hAB t hW1 hW2 hABdecomp]
   have hUpA : upow hA t
       = UA * diagonal (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA i) : ℂ)))
-        * star UA := rfl
+        * star UA := by
+          unfold upow cpow; rw [hUA, heA]
   have hUpB : upow hB t
       = UB * diagonal (fun j => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eB j) : ℂ)))
-        * star UB := rfl
+        * star UB := by
+          unfold upow cpow; rw [hUB, heB]
   have hdsplit : diagonal
         (fun r : p × q => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA r.1 * eB r.2) : ℂ)))
       = (diagonal (fun i => Complex.exp (((t : ℂ) * Complex.I) * (Real.log (eA i) : ℂ))))
@@ -680,14 +688,14 @@ lemma modArg_upow_mulVec {m : Type*} [Fintype m] [DecidableEq m]
   rw [upow_kron hP hRinvT hPR t, upow_transpose hRinv hRinvT t, upow_inv hR hRinv t]
   exact (vec_mul_mul (upow hP t) X (upow hR (-t))).symm
 
-/-- **STEP 6 (unitary-power intertwining).**  The vectorised Petz isometry `W = petzWvec ω`
+/-- **Unitary-power intertwining.**  The vectorised Petz isometry `W = petzWvec ω`
 intertwines the unitary power (`it`-flow) of the modular operator on the output cyclic vector:
 `W (ΔA^{it} ξ) = Δ^{it} (W ξ)`, where `ξ = vec(ω_A^{1/2})`, `ΔA = τ_A ⊗ₖ (ω_A⁻¹)ᵀ`,
 `Δ = τ ⊗ₖ (ω⁻¹)ᵀ` and `W ξ = vec(ω^{1/2})`. -/
 theorem partialTrace_upow_intertwine (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
-    (hEq : relEntropy ω.partialTraceRight τ.partialTraceRight = relEntropy ω τ) (t : ℝ)
+    (hEq : relEntropyReal ω.partialTraceRight τ.partialTraceRight = relEntropyReal ω τ) (t : ℝ)
     (hΔApd : ((partialTraceRight τ.val) ⊗ₖ ((partialTraceRight ω.val) ^ (-1 : ℝ))ᵀ).PosDef)
     (hΔpd : (τ.val ⊗ₖ (ω.val ^ (-1 : ℝ))ᵀ).PosDef) :
     petzWvec ω.val *ᵥ (upow hΔApd t *ᵥ vec ((partialTraceRight ω.val) ^ (1 / 2 : ℝ)))
@@ -702,13 +710,13 @@ theorem partialTrace_upow_intertwine (ω τ : DensityMatrix (nA × nB))
   simp only [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul]
   rw [hIc, hIs]
 
-/-- **STEP 6 (final): partial-trace sufficiency it-intertwining.**  Under entropy preservation, the
+/-- **Partial-trace sufficiency: `it`-intertwining.**  Under entropy preservation, the
 ampliation (`Tr_B`-adjoint) of the *output* modular `it`-cocycle equals the *input* modular
 `it`-cocycle:  `((Tr_B ω)^{it}(Tr_B τ)^{-it}) ⊗ₖ 1 = ω^{it} τ^{-it}` for all `t`. -/
 theorem partialTrace_equality_imp_intertwinesIt (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
-    (hEq : relEntropy ω.partialTraceRight τ.partialTraceRight = relEntropy ω τ) :
+    (hEq : relEntropyReal ω.partialTraceRight τ.partialTraceRight = relEntropyReal ω τ) :
     ∀ t : ℝ, (upow hωA t * upow hτA (-t)) ⊗ₖ (1 : Matrix nB nB ℂ)
       = upow hω t * upow hτ (-t) := by
   intro t

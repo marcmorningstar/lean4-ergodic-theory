@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.MeasureTheory.CompactSectionProjection
-import ErgodicTheory.Singular.GraphAndDim
+import ErgodicTheory.Singular.LambdaBarEReal
 import ErgodicTheory.Singular.StarProjectionPolar
 import ErgodicTheory.Lyapunov.Measurable
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
@@ -12,10 +12,10 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 
 /-!
-# The everywhere-Borel singular forward Lyapunov filtration (issue #11)
+# The everywhere-Borel forward Lyapunov filtration of a singular cocycle
 
-This module upgrades the singular ("issue #6") forward Lyapunov projector from *a.e.* measurability
-to **everywhere Borel measurability**, discharging the payoff of issue #11. Where
+This module proves **everywhere Borel measurability** of the forward Lyapunov sublevel projectors
+of an arbitrary (possibly singular) measurable cocycle. Where
 `ErgodicTheory.Singular.SingularFiltrationMeasurable` produces `AEMeasurable` projectors from a
 measurable graph via the universal measurability of analytic sets, here we obtain honest
 `Measurable` projectors via the **Novikov compact-section projection theorem**
@@ -42,7 +42,7 @@ closed-ball slices of the subspace fibres are compact.
 Each entry of the orthogonal-projection matrix is a projected-basis coordinate
 (`ErgodicTheory.orthProjMatrix_apply`), which the polarisation identity
 `ErgodicTheory.starProjection_apply_coord` writes as a fixed real combination of the three scalar
-distance maps `x ↦ infDist c (V x)`. `Measurable` arithmetic and `measurable_pi_lambda` (Matrix
+distance maps `x ↦ infDist c (V x)`. `Measurable` arithmetic and `Measurable.of_eval` (Matrix
 carries the Pi structure) then give the full projector. This is the everywhere analogue of
 `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`.
 
@@ -52,10 +52,9 @@ carries the Pi structure) then give the full projector. This is the everywhere a
   `Measurable fun x => infDist c (V x)` for every `c` (closed-ball route, only Novikov 4.7.11).
 * `ErgodicTheory.measurable_orthProjMatrix_of_measurableGraph`: the general converter — a measurable
   graph yields `Measurable fun x => orthProjMatrix (V x)`.
-* `ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel`: **the issue #11 headline** — the forward
-  Lyapunov sublevel projector `x ↦ orthProjMatrix (lambdaSublevel A T x c)` is *everywhere*
-  `Measurable` (everywhere `IsUltrametricGrowth` gate; no invertibility, ergodicity, or
-  measure-preservation assumed).
+* `ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel`: the forward Lyapunov sublevel projector
+  `x ↦ orthProjMatrix (lambdaSublevelE A T x t)` of any measurable cocycle is *everywhere*
+  `Measurable` (no invertibility, integrability, ergodicity, or measure-preservation assumed).
 
 Literature: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, §4.7; A. S. Kechris,
 *Classical Descriptive Set Theory*, §28 (Arsenin–Kunugui); C. González-Tokman, A. Quas, *A
@@ -93,7 +92,7 @@ theorem measurable_infDist_of_measurableGraph
     constructor
     · intro hx
       rw [mem_preimage, mem_Iic] at hx
-      obtain ⟨v, hvV, hvd⟩ := ((V x).closed_of_finiteDimensional).exists_infDist_eq_dist
+      obtain ⟨v, hvV, hvd⟩ := ((V x).isClosed_of_finiteDimensional).exists_infDist_eq_dist
         ⟨0, (V x).zero_mem⟩ c
       refine ⟨(x, v), ⟨hvV, ⟨mem_univ _, ?_⟩⟩, rfl⟩
       rw [Metric.mem_closedBall, dist_comm, ← hvd]
@@ -112,10 +111,10 @@ theorem measurable_infDist_of_measurableGraph
         ∩ ((univ : Set X) ×ˢ Metric.closedBall c r))}
       = (V x : Set (EuclideanSpace ℝ (Fin d))) ∩ Metric.closedBall c r := by
     ext v
-    simp only [mem_setOf_eq, mem_inter_iff, mem_prod, mem_univ, true_and, SetLike.mem_coe]
+    simp only [mem_ofPred_eq, mem_inter_iff, mem_prod, mem_univ, true_and, SetLike.mem_coe]
   rw [hsec]
   exact Metric.isCompact_of_isClosed_isBounded
-    ((V x).closed_of_finiteDimensional.inter Metric.isClosed_closedBall)
+    ((V x).isClosed_of_finiteDimensional.inter Metric.isClosed_closedBall)
     (Metric.isBounded_closedBall.subset inter_subset_right)
 
 /-- **The general converter: a measurable graph yields an everywhere-measurable projector.** Over a
@@ -125,13 +124,13 @@ matrix `x ↦ orthProjMatrix (V x)` `Measurable`.
 Each entry is a projected-basis coordinate (`ErgodicTheory.orthProjMatrix_apply`), which the
 polarisation identity `starProjection_apply_coord` writes as a fixed real combination of the
 `Measurable` distance maps `x ↦ infDist c (V x)` (`measurable_infDist_of_measurableGraph`);
-`Measurable` arithmetic and `measurable_pi_lambda` (Matrix carries the Pi structure) conclude. This
+`Measurable` arithmetic and `Measurable.of_eval` (Matrix carries the Pi structure) conclude. This
 is the everywhere analogue of `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`. -/
 theorem measurable_orthProjMatrix_of_measurableGraph
     (hgraph : MeasurableSet {p : X × EuclideanSpace ℝ (Fin d) | p.2 ∈ V p.1}) :
     Measurable fun x => orthProjMatrix (V x) := by
   -- Reduce to entrywise `Measurable` (Matrix carries the Pi structure, defeq to `m → n → ℝ`).
-  refine measurable_pi_lambda _ fun a => measurable_pi_lambda _ fun b => ?_
+  refine Measurable.of_eval fun a => Measurable.of_eval fun b => ?_
   -- Rewrite the entry via the projected-basis coordinate and the polarisation identity.
   have hcoord : (fun x => orthProjMatrix (V x) a b)
       = fun x => ((‖(EuclideanSpace.single a (1 : ℝ))‖ ^ 2
@@ -159,36 +158,25 @@ theorem measurable_orthProjMatrix_of_measurableGraph
 
 end Consumer
 
-/-! ### The issue #11 headline: everywhere-Borel projector of the Lyapunov sublevel filtration -/
+/-! ### The headline: everywhere-Borel projectors of the Lyapunov sublevel filtration -/
 
 section Headline
 
 variable {T : X → X}
 
-/-- **The issue #11 headline: an everywhere-Borel forward Lyapunov projector.** For a measurable
-generator `A` (`hA`) and a measurable `T` (`hT`) over a standard Borel base `X`, and the everywhere
-`IsUltrametricGrowth` gate `hUM` (the pointwise form of the a.e.
-`ErgodicTheory.isUltrametricGrowth_lambdaBar`, which itself needs invertibility, ergodicity, and
-integrable log-norms; the everywhere form is satisfiable — e.g. `A ≡ 1` gives `lambdaBar ≡ 0` — but
-it is *not* automatic for a merely bounded singular generator: boundedness yields only the floored
-`ErgodicTheory.isUltrametricGrowth_max_lambdaBar` for `max (lambdaBar A T x ·) 0`, and the
-unfloored gate can fail on a singular kernel), the orthogonal-projection matrix
-`x ↦ orthProjMatrix (lambdaSublevel A T x c)` of the forward Lyapunov sublevel filtration is
-*everywhere* `Measurable`. **No invertibility (`det ≠ 0`), ergodicity, measure-preservation, or
-log-norm integrability is assumed** — `A` and `T` are unrelated, the invertible-MET hypotheses
-being traded for the everywhere gate `hUM` — and the result is strictly stronger than the a.e.
-`ErgodicTheory.aemeasurable_orthProjMatrix_lambdaSublevel`.
-
-The sublevel filtration has a measurable graph (`ErgodicTheory.measurableSet_graph_lambdaSublevel`),
-which the general converter `measurable_orthProjMatrix_of_measurableGraph` turns into the
-everywhere-measurable projector via the Novikov compact-section projection theorem. -/
+/-- **Everywhere-Borel forward Lyapunov projectors, for any measurable cocycle.** For a measurable
+generator `A` and a measurable `T` over a standard Borel base `X`, and any threshold
+`t ∈ [-∞, ∞]`, the orthogonal projector `x ↦ orthProjMatrix (lambdaSublevelE A T x t)` onto the
+sublevel subspace `{v | limsup (1/n) log ‖A⁽ⁿ⁾(x) v‖ ≤ t}` is `Measurable`. No invertibility,
+integrability, ergodicity or invariance of a measure is involved: the extended growth function is
+ultrametric at every point (`isUltrametricGrowth_lambdaBarE`), its sublevel sets have a measurable
+graph (`measurableSet_graph_lambdaSublevelE`), and the Novikov compact-section projection theorem
+turns the graph into a measurable projector (`measurable_orthProjMatrix_of_measurableGraph`). -/
 theorem measurable_orthProjMatrix_lambdaSublevel
     [TopologicalSpace X] [PolishSpace X] [BorelSpace X]
-    {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) (hT : Measurable T)
-    (hUM : ∀ x, IsUltrametricGrowth (lambdaBar A T x)) (c : ℝ) :
-    Measurable fun x => orthProjMatrix (lambdaSublevel A T x c) :=
-  measurable_orthProjMatrix_of_measurableGraph
-    (measurableSet_graph_lambdaSublevel hA hT hUM c)
+    {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) (hT : Measurable T) (t : EReal) :
+    Measurable fun x => orthProjMatrix (lambdaSublevelE A T x t) :=
+  measurable_orthProjMatrix_of_measurableGraph (measurableSet_graph_lambdaSublevelE hA hT t)
 
 end Headline
 

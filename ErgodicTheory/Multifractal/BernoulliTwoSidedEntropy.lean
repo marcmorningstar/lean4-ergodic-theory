@@ -7,13 +7,13 @@ import ErgodicTheory.Multifractal.BernoulliTwoSided
 import ErgodicTheory.Multifractal.BernoulliEntropy
 
 /-!
-# The two-sided Bernoulli entropy identity (the `hbase` for the W3 flow descent)
+# The two-sided Bernoulli entropy identity (the base entropy for the flow descent)
 
 This file lifts the one-sided Bernoulli entropy identity
 (`ErgodicTheory/Multifractal/BernoulliEntropy.lean`) to the **two-sided (invertible) full shift**
 `BiShift α₀ := ℤ → α₀` equipped with the two-sided i.i.d. measure `bernZ ν`
 (`ErgodicTheory/Multifractal/BernoulliTwoSided.lean`). The result is the base entropy datum that the
-W3 flow-entropy descent consumes.
+flow-entropy descent consumes.
 
 The combinatorial core is **identical** to the one-sided case: the depth-`n` forward join of the
 time-`0` coordinate partition `coordPartitionZ` reads the coordinates `0, 1, …, n-1` (because
@@ -30,7 +30,7 @@ coordinate-support of the join cell is `{0, 1, …, n-1} ⊆ ℤ`, packaged as
 There is deliberately **no generator-theorem step** here: `coordPartitionZ` is *not* one-sided
 generating for an invertible shift (it sees only the forward future), so the system-entropy
 reduction from the one-sided file does not port. Only the partition-relative identity is established
-(that is all the W3 descent needs).
+(that is all the flow descent needs).
 
 ## Main results
 
@@ -67,7 +67,7 @@ theorem biShiftMap_iterate_apply (k : ℕ) (x : BiShift α₀) (n : ℤ) :
 
 /-- The order-embedding `ℕ ↪ ℤ` of nonnegative integers, used to package the coordinate support
 `{0, 1, …, n-1} ⊆ ℤ` of a depth-`n` forward join cell as `(Finset.range n).map intOfNatEmb`. -/
-def intOfNatEmb : ℕ ↪ ℤ := ⟨fun k => (k : ℤ), fun _ _ h => Int.natCast_inj.mp h⟩
+def intOfNatEmb : ℕ ↪ ℤ := ⟨fun k => (k : ℤ), Nat.cast_injective⟩
 
 @[simp]
 theorem intOfNatEmb_apply (k : ℕ) : intOfNatEmb k = (k : ℤ) := rfl
@@ -86,7 +86,7 @@ theorem ksJoinCells_coordPartitionZ_eq (n : ℕ) (f : Fin n → α₀) :
       = {x : BiShift α₀ | ∀ k : Fin n, x (k : ℤ) = f k} := by
   rw [ksJoinCells_apply]
   ext x
-  simp only [Set.mem_iInter, Set.mem_preimage, coordPartitionZ, Set.mem_setOf_eq]
+  simp only [Set.mem_iInter, Set.mem_preimage, coordPartitionZ, Set.mem_ofPred_eq]
   refine ⟨fun h k => ?_, fun h k => ?_⟩
   · have := h k
     rwa [biShiftMap_iterate_apply, zero_add] at this
@@ -102,13 +102,13 @@ theorem coordCylinderZ_eq_pi (n : ℕ) (f : Fin n → α₀) :
       = Set.pi (↑((Finset.range n).map intOfNatEmb))
           (fun i => if hi : i.toNat < n ∧ 0 ≤ i then {f ⟨i.toNat, hi.1⟩} else Set.univ) := by
   ext x
-  simp only [Set.mem_setOf_eq, Set.mem_pi, Finset.coe_map, Set.mem_image, Finset.mem_coe,
+  simp only [Set.mem_ofPred_eq, Set.mem_pi, Finset.coe_map, Set.mem_image, Finset.mem_coe,
     Finset.mem_range, intOfNatEmb, Function.Embedding.coeFn_mk]
   refine ⟨fun h i hi => ?_, fun h k => ?_⟩
   · obtain ⟨k, hk, rfl⟩ := hi
     have htoNat : (k : ℤ).toNat = k := Int.toNat_natCast k
     have hcond : (k : ℤ).toNat < n ∧ 0 ≤ (k : ℤ) := ⟨by rw [htoNat]; exact hk, by positivity⟩
-    rw [dif_pos hcond]
+    rw [dite_eq_left hcond]
     have hkeq : (⟨(k : ℤ).toNat, hcond.1⟩ : Fin n) = ⟨k, hk⟩ := by
       ext; exact htoNat
     rw [Set.mem_singleton_iff, hkeq]
@@ -118,7 +118,7 @@ theorem coordCylinderZ_eq_pi (n : ℕ) (f : Fin n → α₀) :
     have htoNat : ((k : ℕ) : ℤ).toNat = (k : ℕ) := Int.toNat_natCast _
     have hcond : ((k : ℕ) : ℤ).toNat < n ∧ 0 ≤ ((k : ℕ) : ℤ) :=
       ⟨by rw [htoNat]; exact k.2, by positivity⟩
-    rw [dif_pos hcond, Set.mem_singleton_iff] at hk'
+    rw [dite_eq_left hcond, Set.mem_singleton_iff] at hk'
     rw [hk']
     exact congrArg f (Fin.ext htoNat)
 
@@ -133,19 +133,18 @@ theorem bernZ_ksJoinCells_eq (n : ℕ) (f : Fin n → α₀) :
       (if hi : i.toNat < n ∧ 0 ≤ i then ({f ⟨i.toNat, hi.1⟩} : Set α₀) else Set.univ) := by
     intro i
     by_cases hi : i.toNat < n ∧ 0 ≤ i
-    · rw [dif_pos hi]; exact measurableSet_singleton _
-    · rw [dif_neg hi]; exact MeasurableSet.univ
+    · rw [dite_eq_left hi]; exact measurableSet_singleton _
+    · rw [dite_eq_right hi]; exact MeasurableSet.univ
   rw [ksJoinCells_coordPartitionZ_eq, coordCylinderZ_eq_pi, bernZ_pi_eq_prod ν _ _ hmeas,
     Finset.prod_map,
     Finset.prod_range fun i => ν (if hi : (intOfNatEmb i).toNat < n ∧ 0 ≤ intOfNatEmb i
       then ({f ⟨(intOfNatEmb i).toNat, hi.1⟩} : Set α₀) else Set.univ)]
   refine Finset.prod_congr rfl (fun k _ => ?_)
-  simp only [intOfNatEmb, Function.Embedding.coeFn_mk]
-  have htoNat : ((k : ℕ) : ℤ).toNat = (k : ℕ) := Int.toNat_natCast _
-  have hcond : ((k : ℕ) : ℤ).toNat < n ∧ 0 ≤ ((k : ℕ) : ℤ) :=
-    ⟨by rw [htoNat]; exact k.2, by positivity⟩
-  rw [dif_pos hcond]
-  have hkeq : (⟨((k : ℕ) : ℤ).toNat, hcond.1⟩ : Fin n) = k := Fin.ext htoNat
+  have htoNat : (intOfNatEmb (k : ℕ)).toNat = (k : ℕ) := Int.toNat_natCast _
+  have hcond : (intOfNatEmb (k : ℕ)).toNat < n ∧ 0 ≤ intOfNatEmb (k : ℕ) :=
+    ⟨by rw [htoNat]; exact k.2, by rw [intOfNatEmb_apply]; positivity⟩
+  rw [dite_eq_left hcond]
+  have hkeq : (⟨(intOfNatEmb (k : ℕ)).toNat, hcond.1⟩ : Fin n) = k := Fin.ext htoNat
   rw [hkeq]
 
 /-! ### N4a.2 — the per-`n` entropy is `n * Hnu ν` -/
@@ -205,8 +204,8 @@ theorem ksEntropyPartition_coordPartitionZ_bernZ_eq :
 
 /-- The two-sided coordinate partition reindexed onto `Fin (card α₀)` via
 `(Fintype.equivFin α₀).symm`, mirroring `coordPartitionFin` for the one-sided shift. This is the
-canonical `Fin`-indexed presentation consumed by the W3 descent. -/
-def coordPartitionZFin (ν : Measure (BiShift α₀)) :
+canonical `Fin`-indexed presentation consumed by the flow descent. -/
+noncomputable def coordPartitionZFin (ν : Measure (BiShift α₀)) :
     MeasurePartition ν (Fin (Fintype.card α₀)) where
   cells := fun j => (coordPartitionZ ν).cells ((Fintype.equivFin α₀).symm j)
   measurable := fun j => (coordPartitionZ ν).measurable _
@@ -251,7 +250,7 @@ theorem ksEntropyPartition_coordPartitionZFin_eq :
 
 /-- **The headline `hbase`.** The Kolmogorov–Sinai entropy of the `Fin`-reindexed time-`0`
 coordinate partition `coordPartitionZFin` for the two-sided Bernoulli measure `bernZ ν` equals the
-single-symbol Shannon entropy `Hnu ν`. This is the base entropy datum consumed by the W3
+single-symbol Shannon entropy `Hnu ν`. This is the base entropy datum consumed by the
 flow-entropy descent. -/
 theorem ksEntropyPartition_coordPartitionZFin_bernZ_eq :
     ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZFin (bernZ ν))

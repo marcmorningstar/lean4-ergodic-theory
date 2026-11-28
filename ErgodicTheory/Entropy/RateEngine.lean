@@ -16,12 +16,12 @@ per-step rate `a n / n` tends to `0`.  This is the quantitative core behind the 
 dynamical-entropy rate in a finite-dimensional (finite-reservoir) system: the cumulative entropy
 `H(N₁, …, Nₙ)` never exceeds the reservoir, so its rate is squeezed to `0`.
 
-The intended quantum instantiation is in `ErgodicTheory.OperatorEntropy.CNT.FiniteDimZero`, where
-`a n = S(corrMatrix Φ ρ X n)` and `C = log(d²)`; the engine is kept generic (namespace
-`ErgodicTheory`, not `CNT`) so future classical instantiations can reuse it.
+The intended quantum instantiation is in `ErgodicTheory.OperatorEntropy.AlickiFannes.FiniteDimZero`,
+where `a n = S(corrMatrix Φ ρ X n)` and `C = log(d²)`; the engine is kept generic (namespace
+`ErgodicTheory`) so future classical instantiations can reuse it.
 
-The CNT dynamical-entropy context is that of A. Connes, H. Narnhofer, W. Thirring, *Dynamical
-entropy of C\*-algebras and von Neumann algebras*, Comm. Math. Phys. **112** (1987) 691–719.
+The quantum dynamical-entropy context is that of R. Alicki, M. Fannes, *Defining quantum dynamical
+entropy*, Lett. Math. Phys. **32** (1994) 75–82.
 -/
 
 open Filter
@@ -30,8 +30,9 @@ namespace ErgodicTheory
 
 /-- **Cumulative-bounded ⟹ per-step rate → 0.**  A named specialization of Mathlib's
 `tendsto_bdd_div_atTop_nhds_zero` to nonnegative, uniformly bounded ℕ-indexed sequences — the
-"cumulative bounded ⟹ per-step rate → 0" engine shared by the finite-dimensional CNT collapse
-(`FiniteDimZero`).  If `a` is nonnegative and uniformly bounded above by `C`, then `a n / n → 0`. -/
+"cumulative bounded ⟹ per-step rate → 0" engine shared by the finite-dimensional Alicki–Fannes
+collapse (`FiniteDimZero`).  If `a` is nonnegative and uniformly bounded above by `C`, then
+`a n / n → 0`. -/
 theorem rate_to_zero_of_cumulative_bounded {a : ℕ → ℝ} {C : ℝ}
     (hnn : ∀ n, 0 ≤ a n) (hb : ∀ n, a n ≤ C) :
     Filter.Tendsto (fun n => a n / (n : ℝ)) Filter.atTop (nhds 0) :=

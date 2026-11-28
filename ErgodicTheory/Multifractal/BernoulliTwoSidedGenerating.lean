@@ -74,7 +74,7 @@ theorem generatedSigmaAlgebra_coordPartitionZ_eq (μ : Measure (BiShift α₀)) 
     have hpre : (fun x : BiShift α₀ => x 0) ⁻¹' s
         = ⋃ i ∈ s, (coordPartitionZ μ).cells i := by
       ext x
-      simp only [coordPartitionZ, Set.mem_preimage, Set.mem_iUnion, Set.mem_setOf_eq,
+      simp only [coordPartitionZ, Set.mem_preimage, Set.mem_iUnion, Set.mem_ofPred_eq,
         exists_prop]
       constructor
       · intro hx; exact ⟨x 0, hx, rfl⟩

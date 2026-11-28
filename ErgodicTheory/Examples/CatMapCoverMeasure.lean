@@ -43,7 +43,7 @@ noncomputable section
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching
 `ErgodicTheory.Examples.CatMapToral`: with this `MeasureSpace` instance, `volume` on
 `UnitAddTorus (Fin 2)` is the product Haar probability measure on `𝕋²`. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_covMeas :
+noncomputable local instance instMeasureSpaceUnitAddCircleCovMeas :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_covMeas :
@@ -58,9 +58,9 @@ namespace ErgodicTheory.CatMapToral
 
 /-! ## The measure bridge on the circle and torus -/
 
-/-- `volume` on `T2` is a probability measure (product of probability measures). -/
-instance instIsProbabilityMeasureVolumeT2 : IsProbabilityMeasure (volume : Measure T2) :=
-  inferInstance
+/- `volume` on `T2` is a probability measure (product of probability measures); this is found by
+instance search. -/
+example : IsProbabilityMeasure (volume : Measure T2) := inferInstance
 
 /-- **Translation invariance workhorse** on `Fin 2 → ℝ`: translating a set by a constant vector
 preserves its Lebesgue measure. -/
@@ -124,7 +124,7 @@ with `boxIoc 0`. -/
 theorem boxIoc_zero_eq_setOf :
     boxIoc 0 = {x : Fin 2 → ℝ | ∀ i, x i ∈ Set.Ioc (0 : ℝ) (0 + 1)} := by
   ext x
-  simp only [boxIoc, Set.mem_univ_pi, Set.mem_setOf_eq, Pi.zero_apply, Int.cast_zero]
+  simp only [boxIoc, Set.mem_univ_pi, Set.mem_ofPred_eq, Pi.zero_apply, Int.cast_zero]
 
 /-! ## The chart identification and image measurability
 

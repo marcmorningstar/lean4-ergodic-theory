@@ -10,12 +10,13 @@ import ErgodicTheory.Entropy.CondGivenPartitionBridge
 /-!
 # The Breiman telescoping for the information function and the in-measure SMB upper bound
 
-This file closes the analytic side of sub-problem A of the unconditional Krieger theorem
-(issue #15): it discharges the `hbreiman` hypothesis of the pointwise Shannon–McMillan–Breiman
-theorem (`ErgodicTheory.Krieger.SMBLeaves.ae_tendsto_div_infoFun`) at the level of the *concrete*
-information function `infoFun` of `InfoFunction.lean`, and uses it to prove the in-measure SMB
-upper bound `UpperSMBInMeasure` (`NameCountSharp.lean`) as an unconditional theorem for ergodic
-transformations.
+This file proves the **pointwise Shannon–McMillan–Breiman theorem** for the concrete information
+function `infoFun` of `InfoFunction.lean`: for ergodic `T` and a finite partition `P`,
+`(1/n)·infoFunₙ(x) → h(P,T)` a.e. (`ae_tendsto_div_infoFun`), together with its `L¹` form
+(`tendsto_integral_abs_div_infoFun_sub`, the Shannon–McMillan theorem) and the in-measure upper
+bound `UpperSMBInMeasure` (`NameCountSharp.lean`) consumed by Krieger's theorem. It does so by
+verifying the Breiman telescoping hypothesis of
+`ErgodicTheory.Krieger.ae_tendsto_div_of_breiman_telescoping` up to an edge term.
 
 ## The Breiman telescoping identity (and a sharp off-by-one)
 
@@ -34,7 +35,8 @@ past `𝒞ₙ₋₁`; iterating gives the `n−1−j` index, with `𝒞₀ = ⊥
 `n = 1` the true identity is `infoFun₁(x) = -log μ(P-cell of x) = g₀(x)`, **not** `g₁(x)`.
 
 So `hbreiman` with the `SMBLeaves` index `n − j` is *false* for `infoFun`.  We therefore do
-**not** feed `infoFun` to `ae_tendsto_div_infoFun` directly.  Instead we feed it the
+**not** feed `infoFun` to `ae_tendsto_div_of_breiman_telescoping`
+directly.  Instead we feed it the
 `SMBLeaves`-convention sum `Aₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` (for which `hbreiman` holds by
 *reflexivity*), obtaining `(1/n)·Aₙ → h` a.e., and bridge to `infoFun` via the one-term edge
 identity `infoFun_{n+1}(x) = Aₙ(x) + g₀(Tⁿx)` together with the orbital decay
@@ -45,10 +47,12 @@ This yields the pointwise SMB `(1/n)·infoFunₙ → h` for `infoFun`, hence the
 
 * `ErgodicTheory.Krieger.infoFun_succ_ae` — the one-step front-peel of the Breiman telescoping:
   `infoFun_{n+1}(x) = g_n(x) + infoFun_n(Tx)` a.e.
-* `ErgodicTheory.Krieger.ae_tendsto_div_infoFun_self` — the pointwise SMB for `infoFun`:
-  `(1/n)·infoFunₙ(x) → h(P,T)` a.e. for ergodic `T`.
+* `ErgodicTheory.Krieger.ae_tendsto_div_infoFun` — the pointwise Shannon–McMillan–Breiman
+  theorem: `(1/n)·infoFunₙ(x) → h(P,T)` a.e. for ergodic `T`.
+* `ErgodicTheory.Krieger.tendsto_integral_abs_div_infoFun_sub` — the `L¹` Shannon–McMillan
+  theorem: `∫ |(1/n)·infoFunₙ − h(P,T)| dμ → 0`.
 * `ErgodicTheory.Krieger.upperSMBInMeasure_of_ergodic` — `UpperSMBInMeasure hT P` for ergodic `T`:
-  discharges the in-measure SMB upper bound that `exists_cover_names_card_le` (C2) consumes.
+  discharges the in-measure SMB upper bound that `exists_cover_names_card_le` consumes.
 
 ## References
 
@@ -238,7 +242,8 @@ lemma infoFun_succ_ae (n : ℕ) :
   rw [hinfoeq, hsplit, hweqg, hbr, add_comm]
 
 /-- The `SMBLeaves`-convention Breiman partial sum `Aₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)`
-(`g_k = condInfoFun 𝒞ₖ P`), the exact object fed to `ae_tendsto_div_infoFun`. -/
+(`g_k = condInfoFun 𝒞ₖ P`), the exact object fed to
+`ae_tendsto_div_of_breiman_telescoping`. -/
 noncomputable def breimanSum (n : ℕ) (x : α) : ℝ :=
   ∑ j ∈ Finset.range n,
     condInfoFun (𝒜 := condLevelSigma hT P (n - j)) P (T^[j] x)
@@ -311,23 +316,28 @@ section SMB
 
 variable [Nonempty ι]
 
-/-- **Pointwise Shannon–McMillan–Breiman for the concrete information function.** For an ergodic
-measure-preserving `T` and a finite partition `P`, the rank-`n` information averages
-`(1/n)·infoFunₙ(x)` converge `μ`-a.e. to the Kolmogorov–Sinai entropy `h(P,T)`.
+/-- **The pointwise Shannon–McMillan–Breiman theorem.** For an ergodic measure-preserving `T` of a
+standard Borel probability space and a finite measurable partition `P`, the information averages
+`(1/n)·infoFunₙ(x) = -(1/n)·log μ(Pₙ(x))` (with `Pₙ(x)` the atom of `x` in `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`)
+converge `μ`-a.e. to the Kolmogorov–Sinai entropy `h(P,T)`. No hypothesis beyond ergodicity is
+needed (the `Nonempty ι` instance only makes the itinerary defining `infoFun` well defined; it
+always holds for a partition of a probability space, see `MeasurePartition.index_nonempty`).
 
-Combines the unconditional pointwise SMB for the `SMBLeaves`-convention partial sum
-`Aₙ` (`ae_tendsto_div_infoFun` with `hbreiman` holding by reflexivity for `Aₙ = breimanSum`)
+Combines the pointwise limit for the `SMBLeaves`-convention partial sum
+`Aₙ` (`ae_tendsto_div_of_breiman_telescoping`, whose `hbreiman` holds by reflexivity for
+`Aₙ = breimanSum`)
 with the edge telescoping `infoFun_{n+1}(x) = Aₙ(x) + g₀(Tⁿx)`
 (`infoFun_eq_breimanSum_add_edge`), the orbital decay `(1/n)·g₀(Tⁿx) → 0` (`g₀ ∈ L¹`,
 `ae_tendsto_orbit_div_atTop_zero`), and an index shift `n ↦ n+1`. -/
-theorem ae_tendsto_div_infoFun_self (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
+theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
     ∀ᵐ x ∂μ, Tendsto (fun n => infoFun herg.toMeasurePreserving P n x / n) atTop
       (𝓝 (ksEntropyPartition herg.toMeasurePreserving P)) := by
   set hT := herg.toMeasurePreserving with hhT
   set h := ksEntropyPartition hT P with hh
   -- (1) `(1/n)·Aₙ(x) → h` a.e., from the parameterized SMB (`hbreiman` is reflexive).
   have hA : ∀ᵐ x ∂μ, Tendsto (fun n => breimanSum hT P n x / n) atTop (𝓝 h) :=
-    ae_tendsto_div_infoFun herg P (breimanSum hT P) (Eventually.of_forall fun x n => rfl)
+    ae_tendsto_div_of_breiman_telescoping herg P (breimanSum hT P)
+      (Eventually.of_forall fun x n => rfl)
   -- (2) the edge telescoping `infoFun_{n+1}(x) = Aₙ(x) + g₀(Tⁿx)` (specialize `j = 0`).
   have hedge : ∀ᵐ x ∂μ, ∀ n : ℕ, infoFun hT P (n + 1) x
       = breimanSum hT P n x + condInfoFun (𝒜 := condLevelSigma hT P 0) P (T^[n] x) := by
@@ -371,6 +381,63 @@ theorem ae_tendsto_div_infoFun_self (herg : Ergodic T μ) (P : MeasurePartition 
   refine hshift.congr fun n => ?_
   rw [Nat.cast_add, Nat.cast_one]
 
+/-- **The `L¹` Shannon–McMillan theorem.** For an ergodic measure-preserving `T` and a finite
+partition `P`, the normalized information functions converge to `h(P,T)` in `L¹(μ)`:
+`∫ |(1/n)·infoFunₙ − h(P,T)| dμ → 0`.
+
+Scheffé's argument: write `|f - h| = (f - h) + 2·(h - f)⁺`. The integral of `f_n - h` is
+`H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P)/n - h → 0` (`integral_infoFun_eq`, `tendsto_ksEntropySeq`), and `(h - f_n)⁺`
+is dominated by the constant `h` (as `f_n ≥ 0`) and tends to `0` a.e. by the pointwise theorem
+`ae_tendsto_div_infoFun`, so its integral vanishes by dominated convergence. -/
+theorem tendsto_integral_abs_div_infoFun_sub (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
+    Tendsto (fun n : ℕ => ∫ x, |infoFun herg.toMeasurePreserving P n x / n
+        - ksEntropyPartition herg.toMeasurePreserving P| ∂μ) atTop (𝓝 0) := by
+  set hT := herg.toMeasurePreserving with hhT
+  set h := ksEntropyPartition hT P with hh
+  set f : ℕ → α → ℝ := fun n x => infoFun hT P n x / n with hf_def
+  have hh0 : 0 ≤ h := ksEntropyPartition_nonneg hT P
+  have hf : ∀ n, Integrable (f n) μ := fun n => (integrable_infoFun hT P n).div_const _
+  have hf0 : ∀ n x, 0 ≤ f n x := fun n x => div_nonneg (infoFun_nonneg hT P n x) n.cast_nonneg
+  have hpos : ∀ n, Integrable (fun x => max (h - f n x) 0) μ := fun n =>
+    ((integrable_const h).sub (hf n)).pos_part
+  -- Scheffé's decomposition `|a| = a + 2·max (-a) 0`.
+  have hsplit : ∀ n, ∫ x, |f n x - h| ∂μ
+      = (∫ x, f n x ∂μ - h) + 2 * ∫ x, max (h - f n x) 0 ∂μ := by
+    intro n
+    have hpt : (fun x => |f n x - h|) = fun x => (f n x - h) + 2 * max (h - f n x) 0 := by
+      funext x
+      rcases le_total 0 (f n x - h) with hx | hx
+      · rw [abs_of_nonneg hx, max_eq_right (by linarith)]; ring
+      · rw [abs_of_nonpos hx, max_eq_left (by linarith)]; ring
+    rw [hpt, integral_add (f := fun x => f n x - h) ((hf n).sub (integrable_const h))
+      ((hpos n).const_mul 2), integral_sub (hf n) (integrable_const h), integral_const_mul]
+    simp
+  -- The mean term: `∫ f_n = H(n-join)/n → h`.
+  have hmean : Tendsto (fun n => ∫ x, f n x ∂μ - h) atTop (𝓝 0) := by
+    have hint : ∀ n, ∫ x, f n x ∂μ = ksEntropySeq hT P n / n := fun n => by
+      rw [hf_def, integral_div, integral_infoFun_eq]
+    have hlim : Tendsto (fun n : ℕ => ksEntropySeq hT P n / n - h) atTop (𝓝 (h - h)) :=
+      (tendsto_ksEntropySeq hT P).sub_const h
+    rw [sub_self] at hlim
+    exact hlim.congr fun n => by rw [hint]
+  -- The negative part: dominated convergence.
+  have hneg : Tendsto (fun n => ∫ x, max (h - f n x) 0 ∂μ) atTop (𝓝 0) := by
+    have hdct := tendsto_integral_of_dominated_convergence (μ := μ)
+      (F := fun n x => max (h - f n x) 0) (f := fun _ => (0 : ℝ)) (fun _ => h)
+      (fun n => (hpos n).aestronglyMeasurable) (integrable_const h)
+      (fun n => Eventually.of_forall fun x => by
+        rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
+        exact max_le (by linarith [hf0 n x]) hh0)
+      (by
+        filter_upwards [ae_tendsto_div_infoFun herg P] with x hx
+        have hx' : Tendsto (fun n => f n x) atTop (𝓝 h) := hx
+        have := (tendsto_const_nhds (x := h)).sub hx' |>.max (tendsto_const_nhds (x := (0 : ℝ)))
+        rwa [sub_self, max_self] at this)
+    simpa using hdct
+  have hlim := hmean.add (hneg.const_mul 2)
+  rw [mul_zero, add_zero] at hlim
+  exact hlim.congr fun n => (hsplit n).symm
+
 end SMB
 
 section UpperBound
@@ -378,10 +445,10 @@ section UpperBound
 variable [Nonempty ι]
 
 /-- **The in-measure SMB upper bound, unconditional for ergodic `T`.** This discharges the
-hypothesis `UpperSMBInMeasure` that `exists_cover_names_card_le` (C2) and the symbolic code carry:
+hypothesis `UpperSMBInMeasure` that `exists_cover_names_card_le` and the symbolic code carry:
 for every `ε > 0`, the measure of the deviation set `{x | h + ε < (1/N)·infoFunₙ(x)}` tends to `0`.
 
-Immediate from the pointwise a.e. SMB `ae_tendsto_div_infoFun_self` and the implication
+Immediate from the pointwise a.e. SMB `ae_tendsto_div_infoFun` and the implication
 a.e.-convergence ⟹ in-measure vanishing of the deviation set
 (`tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure`). -/
 theorem upperSMBInMeasure_of_ergodic (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
@@ -394,13 +461,13 @@ theorem upperSMBInMeasure_of_ergodic (herg : Ergodic T μ) (P : MeasurePartition
     measurableSet_lt measurable_const (measurable_const.mul (measurable_infoFun hT P N))
   -- a.e. convergence ⟹ for a.e. `x`, eventually `x ∉ Aₙ` (the limit deviation set is empty).
   have hlim : ∀ᵐ x ∂μ, ∀ᶠ N in atTop, (x ∈ A N ↔ x ∈ (∅ : Set α)) := by
-    filter_upwards [ae_tendsto_div_infoFun_self herg P] with x hx
+    filter_upwards [ae_tendsto_div_infoFun herg P] with x hx
     rw [Metric.tendsto_atTop] at hx
     obtain ⟨N₀, hN₀⟩ := hx ε hε
     filter_upwards [eventually_ge_atTop (max N₀ 1)] with N hN
     have hN1 : 1 ≤ N := le_trans (le_max_right _ _) hN
     have hNN₀ : N₀ ≤ N := le_trans (le_max_left _ _) hN
-    simp only [hA, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]
+    simp only [hA, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     have hd := hN₀ N hNN₀
     rw [Real.dist_eq, abs_lt] at hd
     -- `infoFunₙ/N = (1/N)·infoFunₙ`, and `infoFunₙ/N < h + ε`.

@@ -11,7 +11,7 @@ import ErgodicTheory.Multifractal.Defs
 This file records the **equal-measure (uniform) degeneracy** of the multifractal formalism: when
 every cell carries the same weight `p i = N⁻¹` (with `N = Fintype.card ι`), the generalized
 dimension `D_q` collapses to a single, `q`-independent value, namely `log N / (-log ε)`. This is
-the standard sanity check (issue #16, item 4c): a uniform measure is *monofractal*, so its whole
+the standard sanity check: a uniform measure is *monofractal*, so its whole
 Rényi spectrum is a single point, equal to the box-counting dimension `log N / log (1/ε)`.
 
 ## Main results
@@ -41,7 +41,7 @@ lemma partitionFunction_equalMeasure [Nonempty ι] {p : ι → ℝ}
   -- every guard `0 < p i` holds, so the partition function is a constant sum
   have hterm : ∀ i, (if 0 < p i then (p i) ^ q else 0) = ((Fintype.card ι : ℝ)⁻¹) ^ q := by
     intro i
-    rw [hp i, if_pos hNinv_pos]
+    rw [hp i, ite_eq_left hNinv_pos]
   rw [partitionFunction]
   simp_rw [hterm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   -- now: N * (N⁻¹) ^ q = N ^ (1 - q)

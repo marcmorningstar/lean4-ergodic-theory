@@ -67,7 +67,7 @@ theorem mem_lyapunovSpectrum {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     (hx : IsUltrametricGrowth (lambdaBar A T x)) {r : ℝ} :
     r ∈ lyapunovSpectrum A T x ↔
       ∃ v : EuclideanSpace ℝ (Fin d), v ≠ 0 ∧ lambdaBar A T x v = r := by
-  rw [lyapunovSpectrum, dif_pos hx, Set.Finite.mem_toFinset, Set.mem_range]
+  rw [lyapunovSpectrum, dite_eq_left hx, Set.Finite.mem_toFinset, Set.mem_range]
   exact ⟨fun ⟨v, hv⟩ => ⟨v.1, v.2, hv⟩, fun ⟨v, hv, hvr⟩ => ⟨⟨v, hv⟩, hvr⟩⟩
 
 /-- Every value of `lambdaBar A T x` on a nonzero vector is in the spectrum. -/
@@ -102,9 +102,9 @@ theorem exists_specList_eq {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X} {r : �
     (hr : r ∈ lyapunovSpectrum A T x) : ∃ i : Fin (specCard A T x), specList A T x i = r := by
   have hrange :
       r ∈ Set.range ⇑((lyapunovSpectrum A T x).orderEmbOfFin (rfl : _ = specCard A T x)) := by
-    rw [Finset.range_orderEmbOfFin]; exact hr
+    exact (Finset.range_orderEmbOfFin (lyapunovSpectrum A T x) rfl).ge hr
   obtain ⟨j, hj⟩ := hrange
-  exact ⟨j.rev, by simpa [specList] using hj⟩
+  exact ⟨j.rev, by simp only [specList, Fin.rev_rev]; exact hj⟩
 
 /-! ### The limsup flag -/
 
@@ -120,7 +120,7 @@ noncomputable def lambdaSublevel (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
 theorem mem_lambdaSublevel {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     (hx : IsUltrametricGrowth (lambdaBar A T x)) (t : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
     v ∈ lambdaSublevel A T x t ↔ v = 0 ∨ lambdaBar A T x v ≤ t := by
-  rw [lambdaSublevel, dif_pos hx, IsUltrametricGrowth.mem_sublevel]
+  rw [lambdaSublevel, dite_eq_left hx, IsUltrametricGrowth.mem_sublevel]
 
 /-- The **limsup flag** at `x`, indexed by `Fin (specCard A T x + 1)`. Interior levels are
 sublevel sets of `lambdaBar A T x` at the spectrum values; the last level (index `specCard`)
@@ -134,7 +134,7 @@ noncomputable def vflag (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x 
 theorem vflag_of_lt {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     {j : Fin (specCard A T x + 1)} (h : (j : ℕ) < specCard A T x) :
     vflag A T x j = lambdaSublevel A T x (specList A T x ⟨j, h⟩) := by
-  rw [vflag, dif_pos h]
+  rw [vflag, dite_eq_left h]
 
 /-- **Unified membership criterion** for a flag level (under the `IsUltrametricGrowth`
 hypothesis), for a nonzero vector. -/
@@ -150,7 +150,7 @@ theorem mem_vflag {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
       · exact absurd rfl hv
       · exact ⟨h, hle⟩
     · rintro ⟨_, hle⟩; exact Or.inr hle
-  · rw [vflag, dif_neg h]
+  · rw [vflag, dite_eq_right h]
     simp only [Submodule.mem_bot, hv, false_iff, not_exists]
     exact fun h' => absurd h' h
 
@@ -182,7 +182,7 @@ theorem vflag_zero {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
 /-- The bottom level of the flag is trivial. -/
 theorem vflag_last (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) :
     vflag A T x (Fin.last (specCard A T x)) = ⊥ := by
-  rw [vflag, dif_neg]
+  rw [vflag, dite_eq_right]
   simp
 
 /-! ### Strict decrease and stratum exactness -/
@@ -308,15 +308,15 @@ private noncomputable def Aclm (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) :
 private theorem Aclm_inv_left {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (x : X) (v : EuclideanSpace ℝ (Fin d)) :
     Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)⁻¹ (Aclm A x v) = v := by
-  rw [Aclm, ← ContinuousLinearMap.mul_apply, ← map_mul,
-    Matrix.nonsing_inv_mul _ (Ne.isUnit (hA x)), map_one, ContinuousLinearMap.one_apply]
+  rw [Aclm, ← mul_apply_eq_comp, ← map_mul,
+    Matrix.nonsing_inv_mul _ (Ne.isUnit (hA x)), map_one, one_apply_eq_self]
 
 private theorem Aclm_inv_right {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (x : X) (v : EuclideanSpace ℝ (Fin d)) :
     Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)
         (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)⁻¹ v) = v := by
-  rw [← ContinuousLinearMap.mul_apply, ← map_mul,
-    Matrix.mul_nonsing_inv _ (Ne.isUnit (hA x)), map_one, ContinuousLinearMap.one_apply]
+  rw [← mul_apply_eq_comp, ← map_mul,
+    Matrix.mul_nonsing_inv _ (Ne.isUnit (hA x)), map_one, one_apply_eq_self]
 
 /-- The action of `A x` sends a nonzero vector to a nonzero vector. -/
 private theorem Aclm_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}

@@ -40,7 +40,7 @@ and the products differ by at most `real (A ∆ A') + real (B ∆ B')`.
 * `measure_inter_preimage_iterate_eventually` — exact block decorrelation beyond a finite shift.
 * `tendsto_measureReal_inter_preimage_iterate` — **strong mixing** of the two-sided Bernoulli shift.
 
-This is STEP A of issue `#35`; the strong-mixing statement is consumed by the eigenvalue-killing
+The strong-mixing statement is consumed by the eigenvalue-killing
 argument for the ergodicity of the time-`1` map of the constant-roof Bernoulli suspension flow.
 -/
 
@@ -100,7 +100,7 @@ The finite-block cylinders decorrelate *exactly* beyond a finite shift
 in symmetric difference (`exists_blockAlg_symmDiff_lt`) and running the `ε/3`-bookkeeping — the
 preimage of a symmetric difference under the measure-preserving iterate keeps its mass — pushes the
 exact identity to the limit. Classical (Cornfeld–Fomin–Sinai §10; Walters Thm 1.30): Bernoulli
-shifts are strong mixing. This is STEP A of `#35`, feeding the eigenvalue-killing argument for
+shifts are strong mixing, feeding the eigenvalue-killing argument for
 time-`1` suspension ergodicity. -/
 theorem tendsto_measureReal_inter_preimage_iterate (ν : Measure α₀) [IsProbabilityMeasure ν]
     (hA : MeasurableSet A) (hB : MeasurableSet B) :

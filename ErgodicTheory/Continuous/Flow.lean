@@ -23,6 +23,8 @@ the state for each fixed time.
 * `ErgodicTheory.MeasurePreservingFlow`: a measure-preserving one-parameter flow.
 * `ErgodicTheory.FlowCocycle`: a continuous-time linear cocycle over such a flow, valued in
   `d × d` real matrices with the newest factor on the left (matching `ErgodicTheory.cocycle`).
+* `ErgodicTheory.MeasurePreservingFlow.rescale`, `ErgodicTheory.FlowCocycle.rescale`: the
+  time-rescaled flow `t ↦ φ (a * t)` and cocycle `t ↦ A (a * t)`.
 
 ## Main results
 
@@ -97,6 +99,17 @@ theorem natCast_eq_iterate (φ : MeasurePreservingFlow μ) (n : ℕ) :
     have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
     rw [hcast, map_add, ih, Function.iterate_succ]
 
+/-- The **time-rescaled flow** `t ↦ φ (a * t)`: a measure-preserving flow running at speed `a`.
+Its time-`1` map is the time-`a` map of `φ`. -/
+def rescale (φ : MeasurePreservingFlow μ) (a : ℝ) : MeasurePreservingFlow μ where
+  toFun t := φ (a * t)
+  map_zero' := by rw [mul_zero, map_zero]
+  map_add' s t := by rw [mul_add, map_add]
+  measurePreserving' t := φ.measurePreserving (a * t)
+
+@[simp] theorem rescale_apply (φ : MeasurePreservingFlow μ) (a t : ℝ) :
+    φ.rescale a t = φ (a * t) := rfl
+
 end MeasurePreservingFlow
 
 /-- A **continuous-time linear cocycle** over a measure-preserving flow `φ`, valued in `d × d`
@@ -153,6 +166,17 @@ theorem toCocycle_eq (A : FlowCocycle φ d) (n : ℕ) (x : X) :
   | succ n ih =>
     have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
     rw [hcast, A.cocycle_apply 1 (n : ℝ) x, cocycle_succ, ih (φ 1 x)]
+
+/-- The **time-rescaled cocycle** `t ↦ A (a * t)` over the time-rescaled flow `φ.rescale a`. -/
+def rescale (A : FlowCocycle φ d) (a : ℝ) : FlowCocycle (φ.rescale a) d where
+  toFun t := A (a * t)
+  map_zero' x := by rw [mul_zero, map_zero]
+  cocycle' s t x := by rw [mul_add]; exact A.cocycle_apply (a * s) (a * t) x
+  det_ne_zero' t x := A.det_ne_zero (a * t) x
+  measurable' t := A.measurable (a * t)
+
+@[simp] theorem rescale_apply (A : FlowCocycle φ d) (a t : ℝ) (x : X) :
+    A.rescale a t x = A (a * t) x := rfl
 
 end FlowCocycle
 

@@ -15,7 +15,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Shannon entropy of a countable measurable partition
 
 This file builds the **countable-partition Shannon entropy** layer needed for the unconditional
-Krieger finite generator theorem (issue #15). Krieger's proof
+Krieger finite generator theorem. Krieger's proof
 (Downarowicz, *Entropy in Dynamical Systems*, Theorem 4.2.3) first produces a *countable*
 generator with **finite static (Shannon) entropy**, and only then codes it into `Fin k`. The
 repository's existing entropy stack (`ErgodicTheory.Entropy.*`) is indexed by a `Fintype`; this file
@@ -103,10 +103,9 @@ lemma cHμ_nonneg (μ : Measure α) [IsProbabilityMeasure μ] (s : ι → Set α
   exact tsum_nonneg fun i => negMulLog_measure_toReal_nonneg μ (s i)
 
 /-- **Finite agreement.** For a `Fintype`-indexed family of cells the countable Shannon entropy
-`cHμ` agrees with the repository's finite `ErgodicTheory.Entropy.entropy`: the unconditional `tsum`
+`cHμ` agrees with the library's finite `ErgodicTheory.Entropy.entropy`: the unconditional `tsum`
 over a finite index type collapses to the finite sum. This shows the countable theory genuinely
 extends the finite one. -/
-@[simp]
 lemma cHμ_eq_entropy [Fintype ι] (μ : Measure α) (s : ι → Set α) :
     cHμ μ s = ErgodicTheory.Entropy.entropy μ s := by
   rw [cHμ_def, ErgodicTheory.Entropy.entropy_def, tsum_fintype]

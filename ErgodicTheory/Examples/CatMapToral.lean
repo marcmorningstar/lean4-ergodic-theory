@@ -53,7 +53,8 @@ noncomputable section
 convention of `Mathlib.Analysis.Fourier.AddCircleMulti` (where `mFourierBasis` and the Fourier
 coefficient API are stated).  With this `MeasureSpace` instance, `volume` on `UnitAddTorus (Fin 2)`
 is the product Haar probability measure on `𝕋²`, which is exactly the basis the Fourier API uses. -/
-noncomputable local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
+noncomputable local instance instMeasureSpaceUnitAddCircleToral :
+    MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
@@ -113,7 +114,7 @@ lemma torusMap_one : torusMap (1 : Matrix (Fin 2) (Fin 2) ℤ) = id := by
   simp only [torusMap, Matrix.one_apply, id_eq]
   rw [Finset.sum_eq_single i]
   · simp
-  · intro j _ hj; rw [if_neg (by simpa [eq_comm] using hj), zero_smul]
+  · intro j _ hj; rw [ite_eq_right (by simpa [eq_comm] using hj), zero_smul]
   · intro h; exact absurd (Finset.mem_univ i) h
 
 /-- `catTorus` is a bijection, with two-sided inverse `torusMap catℤinv`. -/
@@ -290,7 +291,7 @@ theorem eq_zero_of_constant_on_infinite_of_summable {ι : Type*} {c : ι → ℂ
     Filter.eventually_cofinite.mp hev
   -- But `S` is contained in that finite set (since `c = v` on `S`), contradicting `S` infinite.
   refine hS (hfin.subset fun i hi => ?_)
-  simp only [Set.mem_compl_iff, Set.mem_setOf_eq, not_lt, hconst i hi, le_refl]
+  simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt, hconst i hi, le_refl]
 
 /-! ## Identifying the index action with the `mulVec` orbit -/
 
@@ -392,8 +393,7 @@ indicator `1_s ∈ L²` is `catTorus`-invariant, hence a.e. constant by `ae_eq_c
 an indicator that is a.e. constant forces `s` to be a.e. empty or a.e. the whole torus.  Together
 with `measurePreserving_catTorus` this gives ergodicity. -/
 theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
-  refine ⟨measurePreserving_catTorus, ?_⟩
-  refine ⟨fun s hs hinv => ?_⟩
+  refine Ergodic.of_preimage_eq measurePreserving_catTorus fun s hs hinv => ?_
   -- The indicator of `s` as an `L²` element.
   have hμs : (volume : Measure T2) s ≠ ∞ := measure_ne_top _ _
   set F : Lp ℂ 2 (volume : Measure T2) := indicatorConstLp 2 hs hμs (1 : ℂ) with hFdef
@@ -425,14 +425,14 @@ theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
   -- measure-`0`-or-full dichotomy for `s`.
   have hind_const : s.indicator (fun _ => (1 : ℂ)) =ᵐ[volume] fun _ => c :=
     (indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := hμs) (c := (1 : ℂ))).symm.trans hconst
-  rw [Filter.eventuallyConst_set']
+  rw [Filter.eventuallyEmptyOrUniv_iff']
   -- Split on whether `c = 0`.
   by_cases hc0 : c = 0
   · -- `1_s =ᵐ 0`, so `s` is a.e. empty.
     left
     have : s.indicator (fun _ => (1 : ℂ)) =ᵐ[volume] (fun _ => (0 : ℂ)) := by
       filter_upwards [hind_const] with x hx; rw [hx, hc0]
-    rw [Filter.eventuallyEq_empty]
+    rw [Filter.eventuallyEqSet_empty]
     filter_upwards [this] with x hx
     intro hxs
     rw [Set.indicator_of_mem hxs] at hx
@@ -444,7 +444,7 @@ theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
       by_contra hxs
       rw [Set.indicator_of_notMem hxs] at hx
       exact hc0 hx.symm
-    rw [Filter.eventuallyEq_univ]
+    rw [Filter.eventuallyEqSet_univ]
     filter_upwards [huniv] with x hx
     exact hx
 

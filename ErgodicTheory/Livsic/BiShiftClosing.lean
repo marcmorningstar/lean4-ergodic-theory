@@ -14,7 +14,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 This file establishes the concrete instance of the abstracted `ExpClosing` property
 (`ErgodicTheory.Livsic.Defs`) for the **two-sided full shift** `biShiftMap` on `BiShift α₀`, the
 bi-infinite analogue of the one-sided closing recorded in `ErgodicTheory.Livsic.FullShiftClosing`.
-It is the geometric input feeding the two-sided Livšic instance (GitHub issue #32, tier 1).
+It is the geometric input feeding the two-sided Livšic instance.
 
 ## The two-sided closing construction (Katok–Hasselblatt, *Introduction to the Modern Theory of
 Dynamical Systems*, §6.4 Anosov closing / §19.2 Livšic)
@@ -68,7 +68,6 @@ theorem min_regime_sum_le {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ < 1) (n : ℕ) :
     apply Finset.sum_congr rfl
     intro i hi
     simp only [Finset.mem_range] at hi
-    change θ ^ (n - (n - 1 - i)) = θ ^ (i + 1)
     congr 1
     omega
   have h2nd : ∑ i ∈ Finset.range n, θ ^ (n - i) ≤ (1 - θ)⁻¹ := by

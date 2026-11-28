@@ -10,7 +10,7 @@ import ErgodicTheory.Continuous.Flow
 /-!
 # Invariance of conditional partition entropy under a common pullback, and the flow-shift identity
 
-Ito's elementary proof of Abramov's flow-entropy theorem (issue #48) repeatedly rewrites a
+Ito's elementary proof of Abramov's flow-entropy theorem repeatedly rewrites a
 conditional entropy `H(φ_a P | φ_b P)` of a partition pulled back at two flow times as the
 "centred" form `H(φ_{a-b} P | P)`. The mechanism is that `condEntropyGivenPartition` depends only
 on the measures of the cells and of their pairwise intersections, all of which are preserved when

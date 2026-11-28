@@ -25,14 +25,14 @@ genuine toral dynamics instead of the doubling map.
 
 The rate `log((3 + √5)/2)` is **the genuine top Lyapunov exponent `λ₊` of the cat map**:
 `(3 + √5)/2` is the larger eigenvalue of `M = !![2,1;1,1]`, and the sibling module
-`ErgodicTheory/Examples/CatMapDerivativeCocycle.lean` proves — fully sorry-free — that
+`ErgodicTheory/Examples/CatMapDerivativeCocycle.lean` proves that
 the top Lyapunov
 exponent of the **genuine Fréchet-derivative cocycle** of the cat map's ℝ²-linear lift `catLift`,
 realized over the genuine ergodic base `catTorus`, is exactly `log((3 + √5)/2) > 0`
 (`ErgodicTheory.CatMapToral.catLift_derivativeCocycle_topExponent_pos`). So the rate
 appearing here is
 not an abstract constant: it is the actual Lyapunov datum of the cat map, with an independent honest
-proof in the repo.
+proof in this library.
 
 ## What is discharged here, and what stays an honest input
 
@@ -60,7 +60,8 @@ The sharp system equality `h_μ(catTorus) = log λ₊` (the cat-map Pesin/Ledrap
 
 * **Upper-bound, system level.** The bridge from the per-partition bound to the *system* entropy is
   the Kolmogorov–Sinai generator identity `h(T) = h(α, T)` for a generating partition `α`, which is
-  fully proved in the repo as `ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generating`
+  fully proved in this library as
+  `ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generating`
   (`ErgodicTheory/Entropy/GeneratorTheorem.lean`). So a system-level upper bound
   `h(catTorus) ≤ log λ₊`
   is *one* `IsGenerating volume catTorus P` hypothesis away — and *that* hypothesis is exactly the
@@ -68,7 +69,7 @@ The sharp system equality `h_μ(catTorus) = log λ₊` (the cat-map Pesin/Ledrap
   cat map), which Mathlib lacks.
 
 * **Lower bound.** The matching lower bound `h_μ ≥ log λ₊` needs the Margulis–Ruelle/Pesin machinery
-  in the differentiable setting; the repo's Margulis–Ruelle infrastructure is
+  in the differentiable setting; the library's Margulis–Ruelle infrastructure is
   `EuclideanSpace`-typed, and `derivativeCocycle catTorus` is ill-typed on the torus manifold (no
   `mfderiv` API for `AddCircle` endomorphisms — see `CatMapDerivativeCocycle`'s Grade-2b note), so
   the sharp lower bound additionally requires the general singular Ledrappier–Young theorem (the #10
@@ -133,7 +134,7 @@ partition* is bounded by the top Lyapunov exponent `log λ₊ = log((3 + √5)/2
 
 This is the **per-partition** Ruelle bound, **not** the system inequality `h(catTorus) ≤ log λ₊`
 (the bridge to the system entropy is the generator identity
-`ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generating`, fully proved in the repo,
+`ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generating`, fully proved in this library,
 applied
 under an `IsGenerating volume catTorus P` hypothesis — the deferred Adler–Weiss Markov-partition
 datum). The rate `log((3 + √5)/2)` is the *genuine top Lyapunov exponent* of the cat map

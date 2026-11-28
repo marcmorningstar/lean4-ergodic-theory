@@ -103,8 +103,6 @@ def HasFlowExponent (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (q : SuspensionSpac
   ∃ x : X, ∃ s : ℝ, suspensionMk T hτ (x, s) = q ∧
     Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖ / t) atTop (𝓝 L)
 
-set_option maxHeartbeats 400000 in -- the `←` mirror threads the symmetric squeeze over the long
--- `coverCocycle` terms exactly as Module 1's forward transfer does; the default budget is exceeded
 /-- **Two-sided well-definedness across a forward orbit step.** If the cover point `(x₂, s₂)` is the
 forward orbit image `suspensionAct (n : ℤ) (x, s)` for a natural `n`, the base cocycle is
 invertible, and both cover-cocycle norms are eventually strictly positive, then the cover-cocycle
@@ -189,7 +187,7 @@ theorem hasFlowExponent_of_suspensionAct (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c
   -- The two orbit classes coincide: `(x, s)` and `(x₂, s₂) = suspensionAct n (x, s)` are
   -- orbit-equivalent, so `suspensionMk` sends them to the same point of `SuspensionSpace`.
   have hmk : suspensionMk T hτ (x, s) = suspensionMk T hτ (x₂, s₂) := by
-    letI := suspensionAddAction T hτ
+    let := suspensionAddAction T hτ
     apply Quotient.sound
     -- `(x, s) ≈ (x₂, s₂)` for `orbitRel` means `(x, s) ∈ orbit ℤ (x₂, s₂)`, witnessed by `-n`.
     change (x, s) ∈ AddAction.orbit ℤ (x₂, s₂)

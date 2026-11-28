@@ -54,7 +54,7 @@ noncomputable section
 sibling cat-map Fourier modules: with this instance `volume` on `𝕋²` is the product Haar
 probability measure used by the Fourier API.  Local instances do not cross files, so the trio is
 repeated here. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catDecay :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatDecay :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catDecay :
@@ -85,9 +85,6 @@ lemma lam_rpow_lt_one {s : ℝ} (hs : 2 < s) : lam ^ (-(s - 2) / 4 : ℝ) < 1 :=
 
 /-! ## The geometric tail estimate on the centred character sum -/
 
-set_option maxHeartbeats 1600000 in
--- The near/far lattice split assembles many `tsum` comparisons, subtype reindexings and `rpow`
--- exponent rewrites into a single elaboration that exceeds the default heartbeat budget.
 /-- **Geometric tail estimate.**  For `f g` in the Fourier-decay class `FourierDecay s` (`s > 2`),
 the centred character sum over `{b ≠ 0}` is summable and bounded by `C · θᵏ` with the explicit
 decay base `θ = λ^(-(s-2)/4)` and an explicit constant `C`.  This is the analytic heart of the
@@ -238,9 +235,14 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
     simp only [Subtype.mk.injEq] at h
     exact Subtype.coe_injective (Subtype.coe_injective h)
   have hBsum_le : ∑' x : ↥(Aᶜ), bracket ((x : {b : Fin 2 → ℤ // b ≠ 0}) : Fin 2 → ℤ) ^ (-s)
-      ≤ ∑' m : ↥{n : Fin 2 → ℤ | R ≤ bracket n}, bracket (m : Fin 2 → ℤ) ^ (-s) :=
-    tsum_comp_le_tsum_of_inj ((summable_bracket_rpow hs).subtype (· ∈ {n | R ≤ bracket n}))
-      (fun m => Real.rpow_nonneg (bracket_nonneg _) _) hinjB
+      ≤ ∑' m : ↥{n : Fin 2 → ℤ | R ≤ bracket n}, bracket (m : Fin 2 → ℤ) ^ (-s) := by
+    -- elaborate the comparison first and only then match it against the goal: unifying
+    -- `tsum (f ∘ i)` with the expected type up front makes `whnf` explode
+    have hsum : Summable
+        (fun m : ↥{n : Fin 2 → ℤ | R ≤ bracket n} => bracket (m : Fin 2 → ℤ) ^ (-s)) :=
+      (summable_bracket_rpow hs).subtype _
+    have h := tsum_comp_le_tsum_of_inj hsum (fun m => Real.rpow_nonneg (bracket_nonneg _) _) hinjB
+    exact h
   have hBtail : ∑' x : ↥(Aᶜ), bracket ((x : {b : Fin 2 → ℤ // b ≠ 0}) : Fin 2 → ℤ) ^ (-s)
       ≤ (∑' n, bracket n ^ (-((s + 2) / 2))) * R ^ (-((s - 2) / 2)) :=
     hBsum_le.trans (tsum_bracket_rpow_tail_le hs hR1 hSmem)

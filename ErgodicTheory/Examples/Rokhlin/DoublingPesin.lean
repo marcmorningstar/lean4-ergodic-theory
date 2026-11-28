@@ -8,31 +8,42 @@ import ErgodicTheory.Examples.RuelleDoubling
 import ErgodicTheory.Entropy.GeneratorTheorem
 
 /-!
-# Pesin's entropy formula for the doubling map: a positive-entropy compact-carrier witness
+# Pesin's entropy formula for the doubling map
 
-This module upgrades the *per-partition* Rokhlin/Pesin equality of the doubling map
-`T : y ↦ 2 • y` on `UnitAddCircle` (proved in `DoublingEquality`) to the genuine **full-system**
-Pesin formula `h(T) = ∑ λᵢ⁺`, by showing that the binary partition
-`α = {[0,1/2), [1/2,1)}` is a **one-sided generator** for `T`.  This is a concrete,
-non-vacuous instance of Pesin's formula on a compact carrier with strictly positive entropy
-(`log 2 > 0`): every input is honest — the entropy side is the Kolmogorov–Sinai entropy computed
-through the generator theorem, and the exponent side is the genuine sum of positive Lyapunov
-exponents of the derivative cocycle.
+For the doubling map `T : y ↦ 2 • y` on `UnitAddCircle` with Haar measure this module proves the
+full-system Pesin formula
 
-## The generator crux
+`h(T) = ∑ λᵢ⁺ = log 2`,
 
-The only substantive gap is that the binary partition generates the Borel σ-algebra of the circle,
-i.e. its forward `T`-translates recover every measurable set.  It reduces to
-`borel_le_generateFrom_dyadicArcs`: the countable family of **dyadic arcs**
-`ksJoinCells binCell T n f = ⋂ₖ T⁻ᵏ(binCell (f k))` generates the Borel structure.
+where the left side is the Kolmogorov–Sinai entropy of the system and the right side is the sum of
+the positive Lyapunov exponents of the **derivative cocycle of the doubling map in its standard
+chart**: `doublingDerivCocycle y` is the derivative `D(doublingLift)` of the lift `x ↦ 2x` at the
+point `rep y ∈ [0, 1)` (`derivativeCocycle_doublingLift`, `circleProj_comp_doublingLift`).
 
-We prove this by the **binary-expansion measurability** route.  The canonical representative
+The entropy side is computed directly: the binary partition `α = {[0,1/2), [1/2,1)}` is a one-sided
+generator (`binPartition_isGenerating`), so the generator theorem gives `h(T) = h(α, T) = log 2`.
+
+**Relation to the abstract theorem.** The abstract Pesin formula
+`ErgodicTheory.pesin_entropy_formula_of_ae_eq` is stated for `C¹` maps of
+`EuclideanSpace ℝ (Fin d)`, so it does not apply to the circle itself. Its genuine instance is the
+Chebyshev map `x ↦ 2x² - 1` with the arcsine law (`ErgodicTheory.Examples.Chebyshev`), which is the
+factor of the doubling map under `θ ↦ cos 2πθ`; there the formula `h = ∑ λᵢ⁺ = log 2` is derived
+from the abstract theorem.
+
+## The generator
+
+The binary partition generates the Borel σ-algebra of the circle, i.e. its forward `T`-translates
+recover every measurable set. It reduces to `borel_le_generateFrom_dyadicArcs`: the countable family
+of **dyadic arcs** `ksJoinCells binCell T n f = ⋂ₖ T⁻ᵏ(binCell (f k))` generates the Borel
+structure.
+
+We prove this by the **binary-expansion measurability** route. The canonical representative
 `rep : UnitAddCircle → [0,1)` is the pointwise limit of its dyadic partial sums
 `binPartialSum N = ∑ₙ₌₀ᴺ⁻¹ dₙ · 2⁻⁽ⁿ⁺¹⁾`, where the `n`-th binary digit
-`dₙ(y) = binDigit n y ∈ {0,1}` records which half `Tⁿ y` lands in.  Each digit set
+`dₙ(y) = binDigit n y ∈ {0,1}` records which half `Tⁿ y` lands in. Each digit set
 `T⁻ⁿ(binCell 1)` is a finite union of generation-`(n+1)` dyadic arcs (so it is
 `generateFrom dyadicArcSet`-measurable), hence each `binPartialSum N` is; the pointwise limit `rep`
-is therefore `generateFrom dyadicArcSet`-measurable (`measurable_of_tendsto_metrizable'`).  Since
+is therefore `generateFrom dyadicArcSet`-measurable (`measurable_of_tendsto_metrizable'`). Since
 `(↑) ∘ rep = id` intertwines `rep` with the (measurable) covering projection, `rep` is a Borel
 embedding and the Borel σ-algebra pulls back through it into `generateFrom dyadicArcSet`.
 
@@ -42,11 +53,12 @@ half), with remainder `rep (Tᴺ y) · 2⁻ᴺ ≤ 2⁻ᴺ → 0`.
 
 ## Main results
 
-* `pesin_identity_doublingMap_perPartition` — the per-partition Pesin equality `h(α, T) = ∑ λᵢ⁺`.
-* `borel_le_generateFrom_dyadicArcs` — the dyadic arcs generate the Borel σ-algebra (the crux).
+* `pesin_identity_doublingMap_perPartition` — the per-partition identity `h(α, T) = ∑ λᵢ⁺`.
+* `borel_le_generateFrom_dyadicArcs` — the dyadic arcs generate the Borel σ-algebra.
 * `binPartition_isGenerating` — the binary partition is a one-sided generator for `T`.
 * `ksEntropy_doublingMap_eq_log_two` — `h(T) = log 2`.
-* `pesin_formula_doublingMap` — the full-system Pesin formula `h(T) = ∑ λᵢ⁺`.
+* `doublingDerivCocycle` — the derivative cocycle of the doubling map in its standard chart.
+* `pesin_formula_doublingMap` — the full-system Pesin formula `h(T) = ∑ λᵢ⁺` for that cocycle.
 
 ## References
 
@@ -61,9 +73,9 @@ namespace ErgodicTheory.Examples.Rokhlin
 
 open ErgodicTheory ErgodicTheory.Entropy
 
-/-! ## W1 — the per-partition Pesin identity (PROVED outright). -/
+/-! ## The per-partition Pesin identity -/
 
-/-- **W1 (per-partition Pesin identity witness).** For the doubling map with its binary partition,
+/-- **Per-partition Pesin identity.** For the doubling map with its binary partition,
 the partition-relative Kolmogorov–Sinai entropy equals the sum of positive Lyapunov exponents:
 both are `log 2`. Positive entropy on a compact carrier: the genuine per-partition Pesin equality
 `h(α, T) = ∑ λᵢ⁺`. -/
@@ -75,7 +87,7 @@ theorem pesin_identity_doublingMap_perPartition :
   rw [ksEntropyPartition_doublingMap_eq_log_two]
   exact doublingMap_sumPosExp_eq_log_two.symm
 
-/-! ## Binary-expansion machinery for the generator crux -/
+/-! ## Binary-expansion machinery for the generator -/
 
 /-- `mk (x + k) = mk x` for an integer `k`: integer translates are killed by the projection
 `ℝ → 𝕋¹` (here `k ∈ ℤ ⊆ ℝ`, so `mk k = 0`). -/
@@ -184,7 +196,7 @@ lemma tendsto_binPartialSum (y : UnitAddCircle) :
   have hconst : Tendsto (fun _ : ℕ => rep y) atTop (𝓝 (rep y)) := tendsto_const_nhds
   simpa using hconst.sub hrem
 
-/-! ## W2 — the binary partition is a generator (reduced to the Borel-generation crux). -/
+/-! ## The binary partition is a generator -/
 
 /-- The countable family of dyadic arcs: the `n`-fold-join cells of the binary partition under the
 doubling map, `ksJoinCells binCell doublingMap n f = ⋂ₖ T⁻ᵏ(binCell (f k))`, over all `n` and all
@@ -208,7 +220,7 @@ lemma preimage_iterate_binCell_one_mem (n : ℕ) :
     · intro hy
       classical
       refine ⟨fun k => if doublingMap^[(k : ℕ)] y ∈ binCell 1 then (1 : Fin 2) else 0, ?_, ?_⟩
-      · simp only [Fin.val_last]; rw [if_pos hy]
+      · simp only [Fin.val_last]; rw [ite_eq_left hy]
       · intro k
         dsimp only
         split_ifs with hc
@@ -225,14 +237,14 @@ lemma preimage_iterate_binCell_one_mem (n : ℕ) :
 set). -/
 lemma measurable_binDigit (n : ℕ) :
     Measurable[MeasurableSpace.generateFrom dyadicArcSet] (binDigit n) := by
-  letI : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
+  let : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
   unfold binDigit
   exact measurable_const.indicator (preimage_iterate_binCell_one_mem n)
 
 /-- Each dyadic partial sum is `generateFrom dyadicArcSet`-measurable (finite sum of digits). -/
 lemma measurable_binPartialSum (N : ℕ) :
     Measurable[MeasurableSpace.generateFrom dyadicArcSet] (binPartialSum N) := by
-  letI : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
+  let : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
   unfold binPartialSum
   exact Finset.measurable_sum _ fun n _ => (measurable_binDigit n).div_const _
 
@@ -240,12 +252,12 @@ lemma measurable_binPartialSum (N : ℕ) :
 pointwise limit of the measurable dyadic partial sums (`measurable_of_tendsto_metrizable'`). -/
 lemma measurable_rep_dyadic :
     Measurable[MeasurableSpace.generateFrom dyadicArcSet] rep := by
-  letI : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
+  let : MeasurableSpace UnitAddCircle := MeasurableSpace.generateFrom dyadicArcSet
   exact measurable_of_tendsto_metrizable' atTop measurable_binPartialSum
     (tendsto_pi_nhds.mpr tendsto_binPartialSum)
 
-/-- **CRUX (the single genuine gap, proved).** The dyadic arcs generate the Borel σ-algebra of the
-unit circle.  Binary-expansion route: the representative `rep` is the pointwise limit of the
+/-- **The dyadic arcs generate the Borel σ-algebra of the unit circle.** Binary-expansion route:
+the representative `rep` is the pointwise limit of the
 `generateFrom dyadicArcSet`-measurable partial sums `binPartialSum N` (`tendsto_binPartialSum`,
 `measurable_binPartialSum`), hence `rep` is `generateFrom dyadicArcSet`-measurable
 (`measurable_of_tendsto_metrizable'`).  As `(↑) ∘ rep = id` factors the identity through the
@@ -268,9 +280,9 @@ theorem borel_le_generateFrom_dyadicArcs :
           MeasurableSpace.comap_mono hmk_le
   exact le_trans hcircle_le measurable_rep_dyadic.comap_le
 
-/-- **W2 (generator).** The binary partition is a one-sided generator for the doubling map:
+/-- **The binary partition is a generator.** It is a one-sided generator for the doubling map:
 `⨆ n, comap (Tⁿ) σ(binPartition) = Borel`. Reduces to `borel_le_generateFrom_dyadicArcs`; the easy
-inclusion and the reduction of the crux to the dyadic-arc family are proved here. -/
+inclusion and the reduction to the dyadic-arc family are proved here. -/
 theorem binPartition_isGenerating :
     IsGenerating (volume : Measure UnitAddCircle) doublingMap binPartition := by
   have hTmeas : Measurable doublingMap :=
@@ -304,28 +316,74 @@ theorem binPartition_isGenerating :
       intro n f
       rw [ksJoinCells_apply]
       exact MeasurableSet.iInter (fun k => hdigit (k : ℕ) (f k))
-    -- Reduce Borel ≤ G to the crux via the dyadic-arc family.
+    -- Reduce Borel ≤ G to the dyadic-arc family.
     refine le_trans borel_le_generateFrom_dyadicArcs (MeasurableSpace.generateFrom_le ?_)
     rintro A ⟨n, f, rfl⟩
     exact harc n f
 
-/-! ## W3 — the full-system Pesin formula (PROVED via W2). -/
+/-! ## The full-system Pesin formula -/
 
-/-- **W3a.** The Kolmogorov–Sinai entropy of the doubling map equals `log 2` (generator theorem +
-Rokhlin equality). -/
+/-- The Kolmogorov–Sinai entropy of the doubling map equals `log 2` (generator theorem and the
+per-partition computation). -/
 theorem ksEntropy_doublingMap_eq_log_two :
     ksEntropy ergodic_doublingMap.toMeasurePreserving = ((Real.log 2 : ℝ) : EReal) := by
   rw [ksEntropy_eq_ksEntropyPartition_of_generating ergodic_doublingMap.toMeasurePreserving
       binPartition binPartition_isGenerating, ksEntropyPartition_doublingMap_eq_log_two]
 
-/-- **W3b (full-system Pesin formula witness).** The Kolmogorov–Sinai entropy of the doubling map
-equals the sum of its positive Lyapunov exponents: `h(T) = ∑ λᵢ⁺`, the genuine full-system Pesin
-equality on a compact carrier with strictly positive entropy `log 2`. -/
+/-- The lift of a circle point to `EuclideanSpace ℝ (Fin 1)`, through its representative in
+`[0, 1)`. -/
+noncomputable def circleSection (y : UnitAddCircle) : EuclideanSpace ℝ (Fin 1) :=
+  WithLp.toLp 2 (fun _ => rep y)
+
+lemma circleProj_circleSection (y : UnitAddCircle) : circleProj (circleSection y) = y :=
+  mk_rep y
+
+/-- **The derivative cocycle of the doubling map in its standard chart**: the derivative matrix of
+the lift `doublingLift : x ↦ 2x` at the lifted point `circleSection y`. -/
+noncomputable def doublingDerivCocycle (y : UnitAddCircle) : Matrix (Fin 1) (Fin 1) ℝ :=
+  derivativeCocycle doublingLift (circleSection y)
+
+lemma doublingDerivCocycle_eq : doublingDerivCocycle = fun _ => doublingGen :=
+  funext fun y => derivativeCocycle_doublingLift (circleSection y)
+
+lemma doublingDerivCocycle_det_ne_zero (y : UnitAddCircle) : (doublingDerivCocycle y).det ≠ 0 := by
+  rw [doublingDerivCocycle_eq]; exact doublingGen_det_ne_zero
+
+lemma measurable_doublingDerivCocycle : Measurable doublingDerivCocycle := by
+  rw [doublingDerivCocycle_eq]; exact measurable_const
+
+lemma integrableLogNorm_doublingDerivCocycle :
+    IntegrableLogNorm doublingDerivCocycle (volume : Measure UnitAddCircle) := by
+  rw [doublingDerivCocycle_eq]; exact const_integrableLogNorm doublingGen
+
+lemma integrableLogNorm_inv_doublingDerivCocycle :
+    IntegrableLogNorm (fun y => (doublingDerivCocycle y)⁻¹) (volume : Measure UnitAddCircle) := by
+  rw [doublingDerivCocycle_eq]; exact const_integrableLogNorm_inv doublingGen
+
+/-- The positive-exponent sum of the derivative cocycle of the doubling map is `log 2`. -/
+theorem sumPosExp_doublingDerivCocycle :
+    sumPosExp ergodic_doublingMap doublingDerivCocycle_det_ne_zero
+      measurable_doublingDerivCocycle integrableLogNorm_doublingDerivCocycle
+      integrableLogNorm_inv_doublingDerivCocycle = Real.log 2 := by
+  have key : ∀ {B : UnitAddCircle → Matrix (Fin 1) (Fin 1) ℝ} (_ : B = fun _ => doublingGen)
+      (h1 : ∀ y, (B y).det ≠ 0) (h2 : Measurable B) (h3 : IntegrableLogNorm B volume)
+      (h4 : IntegrableLogNorm (fun y => (B y)⁻¹) volume),
+      sumPosExp ergodic_doublingMap h1 h2 h3 h4 = Real.log 2 := by
+    intro B hB h1 h2 h3 h4
+    subst hB
+    exact doublingMap_sumPosExp_eq_log_two
+  exact key doublingDerivCocycle_eq _ _ _ _
+
+/-- **Full-system Pesin formula for the doubling map.** The Kolmogorov–Sinai entropy of the
+doubling map equals the sum of the positive Lyapunov exponents of its derivative cocycle
+`doublingDerivCocycle` (the derivative of the lift `x ↦ 2x` in the standard chart):
+`h(T) = ∑ λᵢ⁺ = log 2`. Both sides are computed directly; see the module docstring for the relation
+with the abstract theorem `ErgodicTheory.pesin_entropy_formula_of_ae_eq`. -/
 theorem pesin_formula_doublingMap :
     ksEntropy ergodic_doublingMap.toMeasurePreserving
-      = ((sumPosExp ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-          (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-          (const_integrableLogNorm_inv doublingGen) : ℝ) : EReal) := by
-  rw [ksEntropy_doublingMap_eq_log_two, doublingMap_sumPosExp_eq_log_two]
+      = ((sumPosExp ergodic_doublingMap doublingDerivCocycle_det_ne_zero
+          measurable_doublingDerivCocycle integrableLogNorm_doublingDerivCocycle
+          integrableLogNorm_inv_doublingDerivCocycle : ℝ) : EReal) := by
+  rw [ksEntropy_doublingMap_eq_log_two, sumPosExp_doublingDerivCocycle]
 
 end ErgodicTheory.Examples.Rokhlin

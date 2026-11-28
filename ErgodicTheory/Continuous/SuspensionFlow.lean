@@ -50,7 +50,7 @@ a `MeasurePreservingFlow`, are deliberately left to a follow-up module. Establis
 transporting the fundamental-domain measure-preservation of the `ℝ`-translation through the quotient
 map (an `IsAddFundamentalDomain`/`Measure.map` argument), which is a separate piece of
 infrastructure. This file stops at the well-defined, additive, measurable flow maps, which are
-self-contained and sorry-free.
+self-contained.
 -/
 
 open MeasureTheory Set
@@ -70,7 +70,7 @@ omit [MeasurableSpace X] in
     suspensionTranslate t p = (p.1, p.2 + t) := rfl
 
 omit [MeasurableSpace X] in
-@[simp] theorem suspensionTranslate_zero (p : X × ℝ) : suspensionTranslate 0 p = p := by
+theorem suspensionTranslate_zero (p : X × ℝ) : suspensionTranslate 0 p = p := by
   simp [suspensionTranslate]
 
 omit [MeasurableSpace X] in
@@ -129,7 +129,7 @@ include hτ in
 theorem suspensionTranslate_orbitRel (t : ℝ) (p q : X × ℝ)
     (hpq : letI := suspensionAddAction T hτ; (AddAction.orbitRel ℤ (X × ℝ)).r p q) :
     suspensionMk T hτ (suspensionTranslate t p) = suspensionMk T hτ (suspensionTranslate t q) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   have hpq' : ∃ n : ℤ, n +ᵥ q = p := hpq
   obtain ⟨n, hn⟩ := hpq'
   have hn' : suspensionAct T hτ n q = p := hn
@@ -172,7 +172,7 @@ include hτ in
 `S t`, and measurability out of a quotient is measurability of the composite with the quotient map
 (`measurable_from_quotient`), which here equals `suspensionMk ∘ S t`. -/
 theorem measurable_suspensionFlowMap (t : ℝ) : Measurable (suspensionFlowMap T hτ t) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine measurable_from_quotient.2 ?_
   exact (measurable_suspensionMk T hτ).comp (measurable_suspensionTranslate t)
 

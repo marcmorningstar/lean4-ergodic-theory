@@ -9,7 +9,7 @@ import ErgodicTheory.Krieger.SmallSet
 import ErgodicTheory.Krieger.FirstReturn
 
 /-!
-# The Rokhlin (Kakutani) tower lemma (issue #15)
+# The Rokhlin (Kakutani) tower lemma
 
 This file assembles the **Rokhlin tower lemma**: for an ergodic, measure-preserving automorphism
 `e` of a standard Borel probability space with a non-atomic measure, and for any height `N ≥ 1` and
@@ -48,20 +48,21 @@ variable {α : Type*} [MeasurableSpace α] [StandardBorelSpace α]
 
 /-- Inner form of the Rokhlin tower lemma, carrying the benign working hypothesis `ε ≤ 1`: there is
 a measurable base whose first `N` iterates are pairwise disjoint and cover all but `ε`. -/
-theorem rokhlin_tower_aux [NoAtoms μ] (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
-    (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N) (ε : ℝ) (hε : 0 < ε) (hε1 : ε ≤ 1) :
+theorem rokhlin_tower_aux [NullSingletonClass μ] (e : α ≃ᵐ α)
+    (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N)
+    (ε : ℝ) (hε : 0 < ε) (hε1 : ε ≤ 1) :
     ∃ B : Set α, MeasurableSet B ∧
       Pairwise (Function.onFun Disjoint (fun i : Fin N => (e : α → α)^[i] '' B)) ∧
       1 - ENNReal.ofReal ε < μ (⋃ i : Fin N, (e : α → α)^[i] '' B) := by
-  -- STEP 1: a small positive base `A` with `μ A < ofReal (ε/N)`.
+  -- A small positive base `A` with `μ A < ofReal (ε/N)`.
   have hδpos : (0 : ℝ≥0∞) < ENNReal.ofReal (ε / N) := by
     rw [ENNReal.ofReal_pos]; positivity
   obtain ⟨A, hA, hApos, hAsmall⟩ :=
     exists_small_pos_measurableSet (μ := μ) (δ := ENNReal.ofReal (ε / N)) hδpos
-  -- STEP 2/3: the tower base `B := towerBase e A N`.
+  -- The tower base `B := towerBase e A N`.
   refine ⟨towerBase e A N, measurableSet_towerBase e hA N, ?_, ?_⟩
   · -- Level disjointness.
-    exact pairwise_disjoint_levels e A hN
+    exact pairwise_disjoint_levels e A N
   · -- Measure bound on `C := ⋃ i, eⁱ '' B = coveredSet e A N`.
     set C : Set α := ⋃ i : Fin N, (e : α → α)^[i] '' towerBase e A N with hCdef
     have hCmeas : MeasurableSet C := by
@@ -78,7 +79,7 @@ theorem rokhlin_tower_aux [NoAtoms μ] (e : α ≃ᵐ α) (he : MeasurePreservin
         compl_inter_skyscraper_subset_topFloors e A (N := N) hN
       have htopmeas : μ (topFloors e A N)
           ≤ ∑' k, ((k + 1) % N : ℕ) * μ (returnLevel e A (k + 1)) :=
-        measure_topFloors_le e he hA hN
+        measure_topFloors_le e he hA N
       have hsky0 : μ (skyscraper e A)ᶜ = 0 := by
         have : (skyscraper e A)ᶜ =ᵐ[μ] (∅ : Set α) := by
           rw [← compl_univ]; exact htile.compl
@@ -106,8 +107,9 @@ covers all but `ε` of the space.
 
 The proof reduces `ε` to `min ε 1 ≤ 1` and applies `rokhlin_tower_aux`; since `min ε 1 ≤ ε`, the
 stronger small-`ε` bound implies the target. -/
-theorem rokhlin_tower [NoAtoms μ] (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
-    (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N) (ε : ℝ) (hε : 0 < ε) :
+theorem rokhlin_tower [NullSingletonClass μ] (e : α ≃ᵐ α)
+    (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N)
+    (ε : ℝ) (hε : 0 < ε) :
     ∃ B : Set α, MeasurableSet B ∧
       Pairwise (Function.onFun Disjoint (fun i : Fin N => (e : α → α)^[i] '' B)) ∧
       1 - ENNReal.ofReal ε < μ (⋃ i : Fin N, (e : α → α)^[i] '' B) := by

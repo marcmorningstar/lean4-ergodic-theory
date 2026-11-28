@@ -14,8 +14,8 @@ import ErgodicTheory.Multifractal.BernoulliTwoSided
 /-!
 # The Livšic theorem for the two-sided full shift
 
-This is the two-sided (invertible) finale of the abstract Livšic cohomological rigidity theorem
-(GitHub issue #32, tier 1): the headline instance of `ErgodicTheory.isHolderCoboundary_iff`
+This is the two-sided (invertible) case of the abstract Livšic cohomological rigidity theorem:
+the main instance of `ErgodicTheory.isHolderCoboundary_iff`
 (Katok–Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, Theorem 19.2.1) for
 the **two-sided full shift** `biShiftMap` on `BiShift α₀ := ∀ _ : ℤ, α₀`, the bilateral analogue of
 the one-sided `ErgodicTheory.Livsic.livsic_fullShift`.
@@ -123,7 +123,7 @@ theorem bernZ_symCyl_pos {α₀ : Type*} [MeasurableSpace α₀]
   have hbox : symCyl x N = Set.pi (↑(Finset.Ioo (-(N : ℤ)) (N : ℤ))) (fun j => {x j}) := by
     rw [Finset.coe_Ioo]
     ext y
-    simp only [symCyl, Set.mem_setOf_eq, Set.mem_pi, Set.mem_Ioo, Set.mem_singleton_iff]
+    simp only [symCyl, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_Ioo, Set.mem_singleton_iff]
     constructor
     · intro h j hj
       exact h j (by omega)
@@ -174,7 +174,7 @@ theorem isHolderCoboundary_of_continuous_aeCoboundary_biShift
     {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ} (hφ : HolderWith C r φ) (hr0 : 0 < r) (hr1 : r ≤ 1)
     (hu : Continuous u) (hcob : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :
     IsHolderCoboundary biShiftMap φ := by
-  haveI := isOpenPosMeasure_bernZ ν hν
+  have := isOpenPosMeasure_bernZ ν hν
   have hvps := hasVanishingPeriodicSums_of_continuous_coboundary
     lipschitzWith_two_biShiftMap.continuous hu (hφ.continuous hr0) hcob
   exact (livsic_biShift hφ hr0 hr1).2 hvps

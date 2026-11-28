@@ -172,33 +172,4 @@ theorem lyapunovSpectrum_eq_distinctExp_of_lambdaBar
   · exact (lyapunovSpectrum_subset_iff_lambdaBar_mem hx).mpr hub
   · exact (distinctExp_subset_iff_lambdaBar_attained hx).mpr hlb
 
-/-! ## End-to-end: the `hspec` interface under the standing hypotheses
-
-Bundling everything: under the standard standing hypotheses, *given* the two analytic per-vector
-inclusions, the `hspec` interface (and hence — via the `FiltrationInterfaceReduction` results — the
-`oseledets_filtration` `hspec` slot) is discharged.  The signature lists the full standing
-hypotheses so it slots directly into the surrounding assembly, even though the proof only needs the
-two inclusions; this fixes the *shape* the spectral upper bound must provide. -/
-
--- The standing hypotheses `hT`, `hA`, `hAmeas`, `hint`, `hint'` are listed to fix the call-site
--- signature; the proof itself only consumes the two inclusions, so they are deliberately unused.
-set_option linter.unusedVariables false in
-/-- **Standing-hypotheses wrapper for the `hspec` interface.**  Under `Ergodic T μ`, a probability
-measure, measurable invertible log-integrable `A` (and `A⁻¹`), and the two per-vector spectrum
-inclusions, the `hspec` hypothesis of `oseledets_filtration_of_interfaces` holds. -/
-theorem specList_eq_expEnum_of_subsets_standing
-    {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}
-    (hT : Ergodic T μ)
-    (A : X → Matrix (Fin d) (Fin d) ℝ)
-    (hA : ∀ x, (A x).det ≠ 0)
-    (hAmeas : Measurable A)
-    (hint : IntegrableLogNorm A μ)
-    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
-    (lam0 : ℕ → ℝ)
-    (hub_spec : ∀ᵐ x ∂μ, lyapunovSpectrum A T x ⊆ distinctExp lam0 d)
-    (hlb_spec : ∀ᵐ x ∂μ, distinctExp lam0 d ⊆ lyapunovSpectrum A T x) :
-    ∀ᵐ x ∂μ, ∃ h : specCard A T x = numExp lam0 d,
-      ∀ i : Fin (specCard A T x), specList A T x i = expEnum lam0 d (Fin.cast h i) :=
-  specList_eq_expEnum_of_subsets_ae A lam0 hub_spec hlb_spec
-
 end ErgodicTheory

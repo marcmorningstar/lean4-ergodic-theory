@@ -8,8 +8,8 @@ import ErgodicTheory.OperatorEntropy.GrowingTower.Tower
 /-!
 # The inclusion half of the directed local system of the one-sided qubit chain
 
-This module supplies the **inclusion** side of the one-sided qubit chain of `Tower.lean` (issue
-#71, tier 1, the *directed union of finite levels* reading).  The tower's carriers
+This module supplies the **inclusion** side of the one-sided qubit chain of `Tower.lean`
+(the *directed union of finite levels* reading).  The tower's carriers
 `Qbits n` (of cardinality `2 ^ n`) already carry the capacity-enlargement embedding
 `shiftAdjoinQubit : A_n ↪ A_{n+1}` that adjoins a fresh qubit *on the left* (`A ↦ 1 ⊗ A`).  Here
 we add the complementary **inclusion** `ι_n : A_n ↪ A_{n+1}` that appends a fresh site *at the far
@@ -17,7 +17,7 @@ we add the complementary **inclusion** `ι_n : A_n ↪ A_{n+1}` that appends a f
 factor in the *innermost* position of the nested product `Qbits (n+1) = Fin 2 × ⋯ × Fin 1`, rather
 than the shallow (leftmost) slot occupied by `shiftAdjoinQubit`.  This distinction is genuine: a
 naïve `Equiv.prodComm` reindex would collapse `appendQubit` back onto `shiftAdjoinQubit`, so the
-recursive snoc equiv is what makes the two embeddings honestly different maps.
+recursive snoc equiv is what makes the two embeddings different maps.
 
 * `snocQbit` — the recursive equiv `Qbits (n+1) ≃ Qbits n × Fin 2` placing the fresh factor at the
   deep end;
@@ -38,7 +38,7 @@ recursive snoc equiv is what makes the two embeddings honestly different maps.
 The algebraic C*-inductive-limit **type** (the completed quasi-local algebra `⋃_n A_n`) is
 deliberately *not* formed: Mathlib's `Ring.DirectLimit` is `CommRing`-only, and the matrix
 algebras here are noncommutative.  What is formed — and is all that the entropy-rate statements of
-`Tower.lean` require — is the honest directed *system* of finite levels together with the shift
+`Tower.lean` require — is the directed *system* of finite levels together with the shift
 endomorphism and the compatible tracial marginals.
 
 ## Provenance
@@ -124,9 +124,9 @@ genuine directed system carrying the shift as an endomorphism. -/
 theorem shiftAdjoinQubit_appendQubit {n : ℕ} (M : Matrix (Qbits n) (Qbits n) ℂ) :
     shiftAdjoinQubit (appendQubit M) = appendQubit (shiftAdjoinQubit M) := by
   ext ⟨a, w⟩ ⟨a', w'⟩
-  simp only [shiftAdjoinQubit, appendQubit, Matrix.submatrix_apply, snocQbit_succ_apply,
-    Matrix.kroneckerMap_apply]
-  ring
+  simp only [shiftAdjoinQubit, appendQubit, Matrix.submatrix_apply, Matrix.kroneckerMap_apply]
+  -- the right side reduces definitionally (via `snocQbit_succ_apply`) to the reassociated product
+  exact (mul_assoc _ _ _).symm
 
 /-! ## Compatibility of the tracial state with the inclusions -/
 

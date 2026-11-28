@@ -55,7 +55,7 @@ quotient — the descent of the `ℝ`-translation via the fundamental domain (th
 `MeasurePreservingFlow` — is left to a follow-up module. Establishing it requires transporting the
 fundamental-domain measure-preservation of the `ℝ`-translation through the quotient map, which is a
 separate piece of infrastructure. This file stops at the invariant probability measure, which is
-self-contained and sorry-free.
+self-contained.
 -/
 
 open MeasureTheory Set
@@ -95,7 +95,7 @@ include hτ in
 /-- The quotient projection `suspensionMk` is measurable (it is `Quotient.mk`, which is measurable
 for the pushforward `MeasurableSpace` on the quotient). -/
 theorem measurable_suspensionMk : Measurable (suspensionMk T hτ) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   unfold suspensionMk SuspensionSpace
   exact measurable_quotient_mk' (s := AddAction.orbitRel ℤ (X × ℝ))
 
@@ -151,7 +151,7 @@ theorem suspensionMeasure_univ [SFinite μ] (hτ_nonneg : ∀ x, 0 ≤ τ x)
     suspensionMeasure₀_univ T hτ μ hτ_nonneg hτ_int
   have hne0 : ENNReal.ofReal (∫ x, τ x ∂μ) ≠ 0 := by
     rw [Ne, ENNReal.ofReal_eq_zero, not_le]; exact hτ_pos
-  rw [suspensionMeasure, Measure.smul_apply, hmass, smul_eq_mul,
+  rw [suspensionMeasure, smul_apply, hmass, smul_eq_mul,
     ENNReal.inv_mul_cancel hne0 ENNReal.ofReal_ne_top]
 
 include hτ in

@@ -55,7 +55,7 @@ irrational allowed) time-`1` value is
 `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational`. The rational-roof route below is
 retained as the elementary special case that needs only the discrete power rule.
 
-**Contrast with time-`1` ergodicity (issue #35).** The same constant-roof Bernoulli suspension
+**Contrast with time-`1` ergodicity.** The same constant-roof Bernoulli suspension
 carries the *opposite* arithmetic restriction on the ergodicity side: the time-`1` map is ergodic
 precisely when the roof `r` is **irrational**
 (`ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_const_irrational`); for rational `r`

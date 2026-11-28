@@ -16,8 +16,8 @@ import Mathlib.LinearAlgebra.Determinant
 
 This module proves **the wall lemma** — every atom of the `n`-fold forward join of the `5 × 5` grid
 partition under `catTorus` has `volume` at most `(9√5/25) · λ · μⁿ` — and chains it through the two
-conditional crowns of `ErgodicTheory.Examples.CatMapGridPartition` into the *unconditional* sharp
-lower bound `log((3+√5)/2) ≤ h(catTorus)` and its strict positivity `0 < h(catTorus)`.
+conditional statements of `ErgodicTheory.Examples.CatMapGridPartition` into the *unconditional*
+sharp lower bound `log((3+√5)/2) ≤ h(catTorus)` and its strict positivity `0 < h(catTorus)`.
 
 ## Strategy
 
@@ -35,7 +35,7 @@ image of a box, via `Measure.addHaar_image_linearMap`) give the geometric bound.
 * `ErgodicTheory.CatMapToral.isCompact_eigSlab`, `volume_eigSlab` — its compactness and measure.
 * `ErgodicTheory.CatMapToral.catTorus_gridJoinAtom_volume_le` — **the wall lemma**.
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_ge` — `log((3+√5)/2) ≤ h(catTorus)`.
-* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos` — `0 < h(catTorus)` (Tier 1 of issue #52).
+* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos` — `0 < h(catTorus)` (Tier 1).
 -/
 
 open MeasureTheory Matrix
@@ -45,7 +45,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching the
 imported cat-map measure modules so that `volume : Measure T2` lines up. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_entLow :
+noncomputable local instance instMeasureSpaceUnitAddCircleEntLow :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_entLow :
@@ -94,7 +94,7 @@ lemma eigSlab_eq_image (a b : ℝ) :
     eigSlab a b
       = (Matrix.toLin' catSlabM) '' (Set.univ.pi ![Set.Icc (-a) a, Set.Icc (-b) b]) := by
   ext v
-  simp only [eigSlab, Set.mem_setOf_eq, Set.mem_image]
+  simp only [eigSlab, Set.mem_ofPred_eq, Set.mem_image]
   constructor
   · rintro ⟨hU, hS⟩
     refine ⟨![eigCoordU v, eigCoordS v], ?_, ?_⟩
@@ -159,11 +159,9 @@ theorem volume_addLeft_image_T2 (t : T2) (S : Set T2) :
 
 /-! ## The wall lemma -/
 
-set_option maxHeartbeats 400000 in
--- The nested affine-slab image and measure calc exceed the default heartbeat budget.
 /-- **The wall lemma.** Every atom of the `n`-fold forward join of the `5 × 5` grid partition under
 `catTorus` has `volume` at most `(9√5/25) · λ · μⁿ` (with `λ = (3+√5)/2`, `μ = (3-√5)/2`).  This is
-the geometric input consumed verbatim by the conditional crowns of `CatMapGridPartition`. -/
+the geometric input consumed verbatim by the conditional statements of `CatMapGridPartition`. -/
 theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5) :
     (volume : Measure T2) (Entropy.ksJoinCells catGridPartition.cells catTorus n f)
       ≤ ENNReal.ofReal ((9 * Real.sqrt 5 / 25) * ((3 + Real.sqrt 5) / 2)
@@ -227,7 +225,7 @@ theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5)
             congr 1
             linear_combination (-(9 * Real.sqrt 5 / 25 * mu ^ (n - 1))) * lam_mul_mu
 
-/-! ## The unconditional crowns -/
+/-! ## The unconditional statements -/
 
 /-- **Sharp Kolmogorov–Sinai lower bound for the Arnold cat map** (unconditional):
 `log((3+√5)/2) ≤ h(catTorus)`. -/
@@ -237,7 +235,7 @@ theorem catTorus_ksEntropy_ge :
   catTorus_ksEntropy_ge_of_gridAtom_bound catTorus_gridJoinAtom_volume_le
 
 /-- **Strict positivity of the cat-map Kolmogorov–Sinai entropy** (unconditional):
-`0 < h(catTorus)`.  This is Tier 1 of issue #52. -/
+`0 < h(catTorus)`.  This is Tier 1. -/
 theorem catTorus_ksEntropy_pos :
     (0 : EReal) < Entropy.ksEntropy measurePreserving_catTorus :=
   catTorus_ksEntropy_pos_of_gridAtom_bound catTorus_gridJoinAtom_volume_le

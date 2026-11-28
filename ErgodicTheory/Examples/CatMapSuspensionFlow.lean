@@ -10,7 +10,7 @@ import ErgodicTheory.Continuous.SuspensionStandardBorel
 /-!
 # The Arnold cat-map suspension flow carries the base's derivative cocycle
 
-This module (resolving GitHub issue #30) builds the **suspension (special) flow over the genuine
+This module builds the **suspension (special) flow over the genuine
 Arnold cat map** `catTorus : 𝕋² → 𝕋²` under the constant unit roof `τ ≡ 1`, feeds it the base's
 **own derivative cocycle** — the Fréchet-derivative cocycle `derivativeCocycle catLift` of the cat
 map's universal-cover lift, which equals the constant hyperbolic generator `catℝ = !![2,1;1,1]`
@@ -80,7 +80,8 @@ open scoped Matrix.Norms.L2Operator ENNReal
 `MeasureSpace UnitAddCircle` convention of `ErgodicTheory/Examples/CatMapToral.lean` so that the
 ambient `volume : Measure T2` here is *the same* product Haar probability measure for which
 `ergodic_catTorus` and the Grade-1 spectrum are stated. -/
-noncomputable local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
+noncomputable local instance instMeasureSpaceUnitAddCircleSuspFlow :
+    MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)

@@ -10,7 +10,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # The information function of the iterated join
 
 This file builds the **information-function foundation** for the Shannon–McMillan–Breiman
-upper bound (Algoet–Cover) that feeds Krieger's name-count argument (issue #15, milestone M2).
+upper bound (Algoet–Cover) that feeds Krieger's name-count argument.
 
 For a measure-preserving transformation `T` of a probability space `(α, μ)` and a finite
 measurable partition `P`, every point `x` has an `n`-step **itinerary** `f : Fin n → ι` recording,
@@ -77,7 +77,7 @@ lemma admissibleCodes_nonempty (x : α) : (admissibleCodes hT P n x).Nonempty :=
     exact Set.mem_iUnion.mp this
   choose f hf using hx
   refine ⟨f, ?_⟩
-  rw [admissibleCodes, Set.mem_setOf_eq, ksJoin_cells, ksJoinCells_apply, Set.mem_iInter]
+  rw [admissibleCodes, Set.mem_ofPred_eq, ksJoin_cells, ksJoinCells_apply, Set.mem_iInter]
   exact fun k => hf k
 
 end Itinerary
@@ -119,7 +119,7 @@ indexed by the `k`-th coordinate of the itinerary of `x`. -/
 lemma itinerary_spec (x : α) (k : Fin n) :
     (T^[(k : ℕ)]) x ∈ P.cells (itinerary hT P n x k) := by
   have hx := itinerary_mem hT P n x
-  rw [admissibleCodes, Set.mem_setOf_eq, ksJoin_cells, ksJoinCells_apply, Set.mem_iInter] at hx
+  rw [admissibleCodes, Set.mem_ofPred_eq, ksJoin_cells, ksJoinCells_apply, Set.mem_iInter] at hx
   exact hx k
 
 omit [IsProbabilityMeasure μ] in
@@ -186,7 +186,7 @@ lemma measurableSet_itinerary_eq (g : Fin n → ι) :
   have hset : {x | itinerary hT P n x = g}
       = (ksJoin hT P n).cells g ∩ ⋂ g' ∈ {g' | g' < g}, ((ksJoin hT P n).cells g')ᶜ := by
     ext x
-    rw [Set.mem_setOf_eq, itinerary_eq_iff hT P n x g, Set.mem_inter_iff, Set.mem_iInter₂]
+    rw [Set.mem_ofPred_eq, itinerary_eq_iff hT P n x g, Set.mem_inter_iff, Set.mem_iInter₂]
     refine and_congr_right fun _ => ?_
     constructor
     · intro h g' hg'; exact h g' hg'
@@ -229,11 +229,11 @@ lemma infoFun_eq_sum_indicator (x : α) :
   classical
   -- Exactly one summand is non-zero, namely the one at `g = itinerary x`.
   rw [Finset.sum_eq_single (itinerary hT P n x)]
-  · rw [Set.indicator_of_mem (by rw [Set.mem_setOf_eq])]
+  · rw [Set.indicator_of_mem (by rw [Set.mem_ofPred_eq])]
     exact infoFun_eq_infoWeight_itinerary hT P n x
   · intro g _ hg
     refine Set.indicator_of_notMem ?_ _
-    rw [Set.mem_setOf_eq]
+    rw [Set.mem_ofPred_eq]
     exact fun h => hg h.symm
   · intro h
     exact absurd (Finset.mem_univ _) h
@@ -280,7 +280,7 @@ omit [IsProbabilityMeasure μ] in
 lemma itinerary_fiber_subset_cell (g : Fin n → ι) :
     {x | itinerary hT P n x = g} ⊆ (ksJoin hT P n).cells g := by
   intro x hx
-  rw [Set.mem_setOf_eq] at hx
+  rw [Set.mem_ofPred_eq] at hx
   rw [← hx]
   exact itinerary_mem hT P n x
 
@@ -299,7 +299,7 @@ lemma measure_itinerary_fiber (g : Fin n → ι) :
   have hdiff : C \ F ⊆ C ∩ ⋃ g' ∈ ({g' | g' ≠ g} : Set (Fin n → ι)), (ksJoin hT P n).cells g' := by
     intro x hx
     obtain ⟨hxC, hxF⟩ := hx
-    rw [hF, Set.mem_setOf_eq] at hxF
+    rw [hF, Set.mem_ofPred_eq] at hxF
     -- `x ∈ C = cell g` but `itinerary x ≠ g`, so `itinerary x` is a *different* admissible code.
     have hmem : x ∈ (ksJoin hT P n).cells (itinerary hT P n x) := itinerary_mem hT P n x
     exact ⟨hxC, Set.mem_biUnion (by simpa using hxF) hmem⟩
@@ -315,7 +315,7 @@ lemma measure_itinerary_fiber (g : Fin n → ι) :
     exact hae
   -- Conclude equal measures from `F ⊆ C` and `μ (C \ F) = 0`.
   have hFmeas : MeasurableSet F := hF ▸ measurableSet_itinerary_eq hT P n g
-  have hsplit : μ (C ∩ F) + μ (C \ F) = μ C := measure_inter_add_diff C hFmeas
+  have hsplit : μ (C ∩ F) + μ (C \ F) = μ C := measure_inter_add_sdiff C hFmeas
   rw [Set.inter_eq_right.mpr hsub, hnull, add_zero] at hsplit
   exact hsplit
 

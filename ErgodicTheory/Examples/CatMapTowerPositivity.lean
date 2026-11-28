@@ -17,7 +17,7 @@ Two sibling modules describe the *same* two-cell coarse Adler–Weiss factor of 
   `i ↦ catProj '' awBox i`.  The cover is exact because the fine branch tiling has an empty junk
   cell; this is the partition the flow tower (`CatMapSymbolicTower`) identifies with the merged
   two-symbol subshift.
-* `ErgodicTheory.Examples.CatMapCoarsePositivity` proves the library's first *positive*
+* `ErgodicTheory.Examples.CatMapCoarsePositivity` proves a *positive*
   Kolmogorov–Sinai lower bound `log λ − log 2 ≤ h(catTorus, ·)` for a **junk-absorbing** partition
   `coarseAWPartitionJunk` (cell `1 = catProj '' awBox 1`, cell `0 = (catProj '' awBox 1)ᶜ`), whose
   complement cell swallows the null junk.
@@ -49,7 +49,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1`, matching the imported cat-map measure modules so
 that `volume : Measure T2` lines up with the Adler–Weiss data. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_towerPos :
+noncomputable local instance instMeasureSpaceUnitAddCircleTowerPos :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_towerPos :

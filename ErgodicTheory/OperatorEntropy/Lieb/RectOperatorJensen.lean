@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.OperatorEntropy.Lieb.Dilation
 
 /-!
-# Rectangular operator-Jensen inequality for `-log` (Petz sufficiency crux, issue #28)
+# Rectangular operator-Jensen inequality for `-log` (Petz sufficiency)
 
 Given a **rectangular** isometry `W : Matrix p q ℂ` (`Wᴴ W = 1`, columns orthonormal, forcing
 `|q| ≤ |p|`) and a positive-definite `X : Matrix p p ℂ`, the compression map `Φ(Y) = Wᴴ Y W`
@@ -16,8 +16,8 @@ operator-Jensen inequality for the operator-convex function `-log` reads
 
 `cfc (-log) (Wᴴ X W) ≤ Wᴴ (cfc (-log) X) W`.
 
-This is the real data-processing / Loewner crux that unblocks the sufficiency direction of
-the Petz recovery theorem (#28): the square case is trivial equality, the rectangular case
+This is the data-processing / Loewner inequality behind the sufficiency direction of
+the Petz recovery theorem: the square case is trivial equality, the rectangular case
 carries the DPI loss.
 
 ## Route
@@ -37,7 +37,7 @@ conjugate `M = Uᴴ X U` (with `spectrum M = spectrum X`), and reindexing `p ≃
 
 * `ErgodicTheory.OperatorEntropy.Lieb.sum_corner_loewner`: the block corner-pinching inequality.
 * `ErgodicTheory.OperatorEntropy.Lieb.rect_isometry_neg_log_loewner`: the rectangular `-log`
-  operator-Jensen inequality (issue #28 crux).
+  operator-Jensen inequality.
 -/
 
 open Matrix
@@ -56,7 +56,7 @@ variable {s t : Type*} [Fintype s] [DecidableEq s] [Fintype t] [DecidableEq t]
 /-- Reindexing along `e : s ≃ t` as an `ℂ`-star-algebra equivalence of matrix algebras. -/
 def reIx (e : s ≃ t) : Matrix s s ℂ ≃⋆ₐ[ℂ] Matrix t t ℂ :=
   StarAlgEquiv.ofAlgEquiv (reindexAlgEquiv ℂ ℂ e) fun M => by
-    simp only [reindexAlgEquiv_apply, Matrix.star_eq_conjTranspose]
+    simp only [coe_reindexAlgEquiv, Matrix.star_eq_conjTranspose]
     exact (conjTranspose_reindex e e M).symm
 
 lemma reIx_apply (e : s ≃ t) (M : Matrix s s ℂ) : reIx e M = M.submatrix e.symm e.symm := rfl
@@ -98,7 +98,6 @@ lemma reIx_le_reflect (e : s ≃ t) {A B : Matrix s s ℂ}
   rw [hsub] at h
   exact (posSemidef_submatrix_equiv e.symm).mp h
 
-set_option maxHeartbeats 400000 in -- reindex-transport of operator convexity
 /-- Operator convexity transported to an arbitrary finite index type (midpoint form). -/
 lemma operatorConvex_index {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvexOn I f)
     (P Q : Matrix s s ℂ)
@@ -122,8 +121,8 @@ lemma operatorConvex_index {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvexO
     StarAlgHomClass.map_cfc (reIx e) f P hcontP (reIx_continuous e) hP.1 hΦPsa
   have hmcQ : reIx e (cfc f Q) = cfc f (reIx e Q) :=
     StarAlgHomClass.map_cfc (reIx e) f Q hcontQ (reIx_continuous e) hQ.1 hΦQsa
-  have hconv := (hf (Fintype.card s)).2 (Set.mem_setOf.mpr ⟨hΦPsa, hΦPsp⟩)
-    (Set.mem_setOf.mpr ⟨hΦQsa, hΦQsp⟩) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  have hconv := (hf (Fintype.card s)).2 (Set.mem_ofPred.mpr ⟨hΦPsa, hΦPsp⟩)
+    (Set.mem_ofPred.mpr ⟨hΦQsa, hΦQsp⟩) (by norm_num : (0 : ℝ) ≤ 1 / 2)
     (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
   have eL : (1 / 2 : ℝ) • reIx e P + (1 / 2 : ℝ) • reIx e Q
       = reIx e ((1 / 2 : ℝ) • P + (1 / 2 : ℝ) • Q) := by
@@ -273,7 +272,6 @@ lemma Vconj_sub_inl (Y : Matrix (q ⊕ r) (q ⊕ r) ℂ) :
   simp only [Matrix.submatrix_apply, Matrix.mul_diagonal, Matrix.diagonal_mul, sgn_inl]
   ring
 
-set_option maxHeartbeats 800000 in -- large block-pinch / cfc dilation assembly
 /-- **Corner-pinching Loewner inequality.**  For operator-convex `f` and self-adjoint `M`
 with spectrum in `I`, the compression to the `inl`-corner satisfies
 `cfc f (M₁₁) ≤ (cfc f M)₁₁`.  This is the genuine data-processing loss of the rectangular

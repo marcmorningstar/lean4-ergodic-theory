@@ -117,7 +117,7 @@ theorem cocycleKerEuclid_mono (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → 
   -- `cocycle A T (n+1) x = cocycle A T 1 (T^[n] x) * cocycle A T n x` (kernel grows).
   have hadd : cocycle A T (n + 1) x = cocycle A T 1 (T^[n] x) * cocycle A T n x := by
     rw [show n + 1 = 1 + n from by ring, cocycle_add]
-  rw [hadd, map_mul, ContinuousLinearMap.mul_apply, hv, map_zero]
+  rw [hadd, map_mul, mul_apply_eq_comp, hv, map_zero]
 
 /-- **Each finite-step Euclidean kernel sits inside the eventual one.** -/
 theorem cocycleKerEuclid_le_eventualKerEuclid (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
@@ -176,7 +176,7 @@ theorem measurable_orthProjMatrix_eventualKer [MeasurableSpace X] [NeZero d]
     exact tendsto_starProjection_cocycleKerEuclid A T x (EuclideanSpace.single j (1 : ℝ))
   exact measurable_of_tendsto_metrizable hstep hpt
 
-/-- **The campaign goal: the eventual-kernel subspace map is measurable.** The eventual kernel
+/-- **The eventual-kernel subspace map is measurable.** The eventual kernel
 `x ↦ eventualKerEuclid A T x` is a `MeasurableSubspace`, i.e. its orthogonal-projection matrix is
 measurable in `x`. This closes the missing piece of the *full measurable equivariant singular
 Oseledets filtration* (Quas, *Multiplicative Ergodic Theorems and Applications*, 2013, Theorem 2):

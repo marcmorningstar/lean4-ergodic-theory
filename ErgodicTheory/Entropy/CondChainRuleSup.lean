@@ -8,22 +8,22 @@ import ErgodicTheory.Entropy.CondGivenPartitionBridge
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
-# The σ-algebra-form conditional chain rule (conditional analog of the W2 bridge)
+# The σ-algebra-form conditional chain rule (conditional analog of the cell/σ-algebra bridge)
 
-This module proves the **conditional analog** of the absolute W2 bridge lemma
+This module proves the **conditional analog** of the absolute bridge lemma
 `condEntropyGivenPartition_eq_condEntropy_generated` (`CondGivenPartitionBridge`): the
 additive-over-cells second summand of the *conditional* chain rule, conditioned on a fixed
 sub-σ-algebra `𝒜`, equals conditioning on the joined σ-algebra `σ(P) ⊔ 𝒜`:
 
-`condEntropyGivenPartitionCond μ 𝒜 P.cells Q.cells = condEntropy μ (σ(P) ⊔ 𝒜) Q.cells`   (A0)
+`condEntropyGivenPartitionCond μ 𝒜 P.cells Q.cells = condEntropy μ (σ(P) ⊔ 𝒜) Q.cells`  
 
 together with the σ-algebra-form conditional chain rule
 
-`H(P ∨ Q | 𝒜) = H(P | 𝒜) + H(Q | σ(P) ⊔ 𝒜)`.   (A0')
+`H(P ∨ Q | 𝒜) = H(P | 𝒜) + H(Q | σ(P) ⊔ 𝒜)`.
 
 ## Proof outline
 
-The crux (A0) is a disintegration/tower identity for the regular conditional kernel of the join.
+The crux is a disintegration/tower identity for the regular conditional kernel of the join.
 We introduce the **conditional candidate** `gⱼ(ω) = ∑ᵢ 𝟙_{Pᵢ}(ω) · r_{ij}(ω)`, where
 `r_{ij}(ω) = condExpKernel μ 𝒜 ω (Pᵢ ∩ Qⱼ) / condExpKernel μ 𝒜 ω Pᵢ` is the cell-conditional
 ratio (`condCellRatio`). This candidate is `(σ(P) ⊔ 𝒜)`-strongly measurable and is shown to be a
@@ -41,8 +41,8 @@ recovers the `condExpKernel μ 𝒜`-weighted average `condEntropyGivenPartition
 
 ## Main results
 
-* `ErgodicTheory.Entropy.condEntropyGivenPartitionCond_eq_condEntropy_sup` (A0).
-* `ErgodicTheory.Entropy.condEntropy_join_eq_sup` (A0').
+* `ErgodicTheory.Entropy.condEntropyGivenPartitionCond_eq_condEntropy_sup`.
+* `ErgodicTheory.Entropy.condEntropy_join_eq_sup`.
 -/
 
 open MeasureTheory Function Filter ProbabilityTheory MeasurableSpace
@@ -269,7 +269,7 @@ lemma condCandidateSup_setIntegral_rect (μ : Measure α) [IsProbabilityMeasure 
         fun x hx => ⟨hx.1.2, fun hxv => hx.2 ⟨⟨hxv, hx.1.1⟩, hx.1.2⟩⟩
       have hae : (v ∩ w ∩ P.cells i : Set α) =ᵐ[μ] (w ∩ P.cells i : Set α) := by
         rw [ae_eq_set]
-        exact ⟨by rw [Set.diff_eq_empty.2 hsubE]; exact measure_empty,
+        exact ⟨by rw [Set.sdiff_eq_empty.2 hsubE]; exact measure_empty,
           measure_mono_null hsub1 hatom⟩
       rw [setIntegral_congr_set hae, condCell_setIntegral μ h𝒜 hw (P.measurable i) ht]
       have hsub2 : (w ∩ P.cells i ∩ t) \ (v ∩ w ∩ P.cells i ∩ t) ⊆ P.cells i \ v :=
@@ -279,7 +279,7 @@ lemma condCandidateSup_setIntegral_rect (μ : Measure α) [IsProbabilityMeasure 
       refine congrArg ENNReal.toReal (measure_congr ?_)
       rw [ae_eq_set]
       exact ⟨measure_mono_null hsub2 hatom,
-        by rw [Set.diff_eq_empty.2 hsubE2]; exact measure_empty⟩
+        by rw [Set.sdiff_eq_empty.2 hsubE2]; exact measure_empty⟩
   rw [Finset.sum_congr rfl fun i _ => hterm i,
     ← ENNReal.toReal_sum fun i _ => measure_ne_top μ _]
   congr 1
@@ -332,9 +332,9 @@ lemma condCandidateSup_setIntegral (μ : Measure α) [IsProbabilityMeasure μ] (
           - ∫ x in u, condCandidateSup (𝒜 := 𝒜) μ P t x ∂μ := by
       rw [eq_sub_iff_add_eq, add_comm, integral_add_compl hum hgint]
     have hut : uᶜ ∩ t = t \ u := by
-      ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_diff]; tauto
+      ext x; simp only [Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_sdiff]; tauto
     have hut' : u ∩ t = t ∩ u := Set.inter_comm u t
-    have hmeas : μ (t ∩ u) + μ (t \ u) = μ t := measure_inter_add_diff t hum
+    have hmeas : μ (t ∩ u) + μ (t \ u) = μ t := measure_inter_add_sdiff t hum
     rw [hsplit, hUniv, hCu, hut, hut', eq_comm, ← hmeas,
       ENNReal.toReal_add (measure_ne_top μ _) (measure_ne_top μ _)]
     ring
@@ -357,9 +357,9 @@ lemma condCandidateSup_ae_eq_condExp (μ : Measure α) [IsProbabilityMeasure μ]
   rw [condCandidateSup_setIntegral μ h𝒜 P ht hs, setIntegral_indicator ht, setIntegral_const,
     smul_eq_mul, mul_one, measureReal_def]
 
-/-! ### The keystone (A0) and the σ-algebra-form chain rule (A0'). -/
+/-! ### The key identity and the σ-algebra-form chain rule. -/
 
-/-- **A0 (conditional W2 bridge — KEYSTONE).** The additive-over-cells second summand of the
+/-- **Conditional cell/σ-algebra bridge.** The additive-over-cells second summand of the
 conditional chain rule, conditioned on `𝒜`, equals conditioning on the joined σ-algebra
 `σ(P) ⊔ 𝒜`. -/
 theorem condEntropyGivenPartitionCond_eq_condEntropy_sup [Fintype ι] [Fintype κ]
@@ -477,7 +477,7 @@ theorem condEntropyGivenPartitionCond_eq_condEntropy_sup [Fintype ι] [Fintype �
     exact Finset.sum_congr rfl fun k _ => (hpullk k).symm
   rw [hLHS, hRHS]
 
-/-- **A0' (σ-algebra-form conditional chain rule).** -/
+/-- **σ-algebra-form conditional chain rule.** -/
 theorem condEntropy_join_eq_sup [Fintype ι] [Fintype κ]
     {μ : Measure α} [IsProbabilityMeasure μ] (h𝒜 : 𝒜 ≤ mα)
     (P : MeasurePartition μ ι) (Q : MeasurePartition μ κ) :

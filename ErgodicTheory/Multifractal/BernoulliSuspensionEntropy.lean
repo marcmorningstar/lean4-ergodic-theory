@@ -12,7 +12,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # The constant-roof Bernoulli suspension's time-`1` map has entropy `Hnu ν`
 
-This is the final fibre theorem of issue #20: the **time-`1` map of the constant-roof (`τ ≡ 1`)
+This is the fibre-entropy theorem: the **time-`1` map of the constant-roof (`τ ≡ 1`)
 Bernoulli suspension flow** has Kolmogorov–Sinai entropy exactly the per-symbol Shannon entropy
 `Hnu ν`:
 
@@ -21,7 +21,7 @@ Bernoulli suspension flow** has Kolmogorov–Sinai entropy exactly the per-symbo
 
 This is the Abramov-type identity for the constant roof, where the time-`1` map of the suspension is
 *measurably conjugate* to the product of the base shift with the identity on the unit fibre. It
-upgrades the positivity result `suspensionFlow_bernZ_ksEntropy_pos` (issue #19) to the exact value.
+upgrades the positivity result `suspensionFlow_bernZ_ksEntropy_pos` to the exact value.
 
 ## Construction
 
@@ -120,7 +120,7 @@ theorem map_suspensionUnitInv_eq (ν : Measure α₀) [IsProbabilityMeasure ν] 
       = suspensionDomain (oneRoof (α₀ := α₀)) := by
     ext p
     simp only [Set.mem_prod, Set.mem_univ, Set.mem_Ico, suspensionDomain, oneRoof,
-      Set.mem_setOf_eq, true_and]
+      Set.mem_ofPred_eq, true_and]
   rw [hpr, hdom, suspensionMeasure_oneRoof_eq ν]
   rfl
 
@@ -185,7 +185,7 @@ identity `h(T × id) = h(T)`, and the two-sided Bernoulli system entropy `h(T) =
 map has entropy `Hnu ν`. -/
 theorem ksEntropy_bernSuspensionFlow_one_eq_Hnu (ν : Measure α₀) [IsProbabilityMeasure ν] :
     ksEntropy ((bernSuspensionFlow ν).measurePreserving 1) = ((Hnu ν : ℝ) : EReal) := by
-  haveI : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
+  have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   rw [ksEntropy_congr_of_conjugacy ((bernSuspensionFlow ν).measurePreserving 1)
         ((measurePreserving_biShiftEquiv_bernZ ν).prod (MeasurePreserving.id fibreMeasure))
         (suspensionUnitMeasurableEquiv biShiftEquiv measurable_oneRoof rfl)

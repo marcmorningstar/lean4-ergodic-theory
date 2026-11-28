@@ -14,7 +14,7 @@ exponent `λ_flow = λ_base / ∫τ` (the headline of Issue #5). The return-time
 `ErgodicTheory.coverCocycle_returnTime_tendsto_exponent` (of
 `ErgodicTheory.Continuous.SuspensionFlowExponent`), which establishes the limit *along the discrete
 cross-section return subsequence* `t = returnTime n x`. Upgrading it to *arbitrary real* flow time
-`t → ∞` is the between-returns squeeze: this file provides the two exact, sorry-free algebraic
+`t → ∞` is the between-returns squeeze: this file provides the two exact algebraic
 ingredients of that squeeze.
 
 The structural input is the between-returns constancy of
@@ -84,7 +84,7 @@ quotient `ErgodicTheory.SuspensionSpace T hτ` (the `(x, τ x) ∼ (T x, 0)` ide
 `μ̂`, and the `MeasurePreservingFlow` packaging) remains the open keystone toward the genuine
 space-level headline (cf. the quotient gap documented
 in `ErgodicTheory.Continuous.SuspensionCocycle`).
-The present file lands the two exact reduction lemmas — sorry-free real-time building blocks — and
+The present file lands the two exact reduction lemmas, real-time building blocks, and
 documents the remaining tendsto + quotient-descent gap precisely.
 -/
 

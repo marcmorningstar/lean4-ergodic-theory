@@ -28,7 +28,7 @@ becomes, at the level of these weights, the **one-step factorization**
 `infoWeight_{n+1}(cons i₀ g) = infoWeight_n(g) + condInfoWeight i₀ g`,
 which telescopes to `iₙ(x) = ∑_{j<n} g_{n-j}(Tʲx)`.
 
-## Results proved here (sorry-free)
+## Results proved here
 
 * `condInfoWeight` — the conditional information weight `-log (μ(Bᵦ ∩ Pᵢ)/μ(Bᵦ))` and its
   nonnegativity (`condInfoWeight_nonneg`).
@@ -52,9 +52,10 @@ which telescopes to `iₙ(x) = ∑_{j<n} g_{n-j}(Tʲx)`.
 ## The pointwise a.e. SMB (now proved downstream)
 
 The **pointwise a.e.** convergence `(1/n)·iₙ(x) → h(P,T)` for `μ`-a.e. `x` under `Ergodic T μ`
-is **proved**: as `ErgodicTheory.Krieger.UpperSMB.ae_tendsto_div_infoFun_self` for the concrete
+is **proved**: as `ErgodicTheory.Krieger.ae_tendsto_div_infoFun` for the concrete
 information function, and — parameterized by the Breiman telescoping — as
-`ErgodicTheory.Krieger.SMBLeaves.ae_tendsto_div_infoFun`. By the integral-level identity above the
+`ErgodicTheory.Krieger.ae_tendsto_div_of_breiman_telescoping`. By the integral-level identity above
+the
 *target* `h` is `ksEntropyPartition_eq_condEntropy_iSup`; the a.e. statement decomposes into
 (with `gₖ` the conditional information *function*):
 

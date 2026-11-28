@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Livšic flow tier: the periodic-orbit obstruction for suspension flows
 
-This module (issue #36) lands the **flow Livšic** periodic-orbit obstruction on the concrete
+This module lands the **flow Livšic** periodic-orbit obstruction on the concrete
 suspension (mapping-torus) flow `ζ_t` of a base automorphism `T` under a roof `τ`, built in
 `ErgodicTheory.Continuous.SuspensionFlow`. It connects the regularity-free flow coboundary
 `ErgodicTheory.IsFlowCoboundary` of `ErgodicTheory.Livsic.FlowCoboundary` with the discrete
@@ -41,12 +41,12 @@ coboundary.
   to `[T x, 0]`.
 * `ErgodicTheory.inducedBaseCocycle_isCoboundary` — a flow coboundary induces a discrete coboundary
   on the base (transfer function `u ∘ section`).
-* `ErgodicTheory.not_isFlowCoboundary_of_inducedPeriodicSum_ne_zero` — **tier 1**: a nonzero
+* `ErgodicTheory.not_isFlowCoboundary_of_inducedPeriodicSum_ne_zero` — a nonzero
   periodic Birkhoff sum of the induced observable defeats every flow coboundary.
 * `ErgodicTheory.suspensionFlow_orbit_periodic` — a base `n`-periodic point closes up into a
   flow-periodic point with period the roof Birkhoff sum `birkhoffSum T τ n p`.
 * `ErgodicTheory.not_isFlowCoboundary_suspensionFlowMap_of_periodicOrbitIntegral_ne_zero` —
-  **tier 2** (flow-native): a nonzero closed-orbit integral of `F` defeats every flow coboundary.
+  (flow-native form): a nonzero closed-orbit integral of `F` defeats every flow coboundary.
 * `ErgodicTheory.suspensionCoboundary_lap_integral` — the per-lap identity: the flow integral of `F`
   over the `k`-th lap equals `inducedBaseCocycle F (T^[k] p)`.
 * `ErgodicTheory.suspension_periodicOrbitIntegral_eq_birkhoffSum` — **the bridge**: the closed-orbit
@@ -74,7 +74,7 @@ imported from the heavier `SuspensionStandardBorel`) directly from `Quotient.sou
 `suspension_vadd_eq_act`. -/
 theorem suspensionMk_act' (n : ℤ) (p : X × ℝ) :
     suspensionMk T hτ (suspensionAct T hτ n p) = suspensionMk T hτ p := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   refine Quotient.sound ?_
   change ∃ m : ℤ, m +ᵥ p = suspensionAct T hτ n p
   exact ⟨n, suspension_vadd_eq_act T hτ n p⟩
@@ -187,7 +187,7 @@ theorem suspensionCoboundary_lap_integral (F : SuspensionSpace T hτ → ℝ) (p
       refine ⟨rfl, ?_⟩
       ring
     rw [← suspensionMk_act' T hτ (k : ℤ) (p, birkhoffSum (⇑T) τ k p + x), hact]
-  have hsucc := birkhoffSum_succ (⇑T) τ k p
+  have hsucc := birkhoffSum_succ_apply (⇑T) τ k p
   simp_rw [hdir]
   rw [inducedBaseCocycle]
   simp_rw [hshift, intervalIntegral.integral_comp_add_left (fun s => F (suspensionMk T hτ (p, s)))]
@@ -196,7 +196,7 @@ theorem suspensionCoboundary_lap_integral (F : SuspensionSpace T hτ → ℝ) (p
 /-- **The bridge.** The integral of `F` around one full closed flow orbit above the base
 `n`-periodic point `p`, i.e. from `0` to `birkhoffSum T τ n p`, equals the base Birkhoff sum of the
 induced base observable `inducedBaseCocycle F`. This identifies the two obstruction quantities of
-tier 1 and tier 2. It is the lap decomposition: the closed orbit is cut at the successive
+both obstructions. It is the lap decomposition: the closed orbit is cut at the successive
 cross-section returns `birkhoffSum T τ k p`, each lap contributing `inducedBaseCocycle F (T^[k] p)`
 by `suspensionCoboundary_lap_integral`. The hypothesis `hint` is the per-lap interval integrability
 required to add the lap integrals (`intervalIntegral.sum_integral_adjacent_intervals`). -/
@@ -210,7 +210,7 @@ theorem suspension_periodicOrbitIntegral_eq_birkhoffSum (F : SuspensionSpace T h
       = birkhoffSum (⇑T) (inducedBaseCocycle T hτ F) n p := by
   have hsum := intervalIntegral.sum_integral_adjacent_intervals (n := n)
     (a := fun k => birkhoffSum (⇑T) τ k p) hint
-  simp only [birkhoffSum_zero] at hsum
+  simp only [birkhoffSum_zero_apply] at hsum
   rw [← hsum]
   refine Finset.sum_congr rfl fun k _ => suspensionCoboundary_lap_integral T hτ F p k
 
@@ -226,7 +226,8 @@ section Packaged
 variable {μ : Measure X} [SFinite μ] (hT : MeasurePreserving T μ μ)
   {c : ℝ} (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
 
-/-- **Tier 1, packaged.** The tier-1 obstruction stated for the packaged measure-preserving
+/-- **Periodic-sum obstruction, packaged.** The periodic-sum obstruction stated for the packaged
+measure-preserving
 suspension flow `ErgodicTheory.suspensionFlow`. -/
 theorem not_isFlowCoboundary_suspensionFlow_of_inducedPeriodicSum_ne_zero {n : ℕ} {p : X}
     (hp : (⇑T)^[n] p = p) (F : SuspensionSpace T hτ → ℝ)
@@ -234,7 +235,7 @@ theorem not_isFlowCoboundary_suspensionFlow_of_inducedPeriodicSum_ne_zero {n : �
     ¬ IsFlowCoboundary (⇑(suspensionFlow T hτ hT hc hcpos)) F :=
   not_isFlowCoboundary_of_inducedPeriodicSum_ne_zero T hτ hp F hf
 
-/-- **Tier 2, packaged.** The tier-2 (flow-native) obstruction stated for the packaged
+/-- **Closed-orbit obstruction, packaged.** The flow-native obstruction stated for the packaged
 measure-preserving suspension flow `ErgodicTheory.suspensionFlow`. -/
 theorem not_isFlowCoboundary_suspensionFlow_of_periodicOrbitIntegral_ne_zero {n : ℕ} {p : X}
     (hp : (⇑T)^[n] p = p) (F : SuspensionSpace T hτ → ℝ)

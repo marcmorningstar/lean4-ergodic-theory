@@ -10,7 +10,7 @@ import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
 
 This is the first of the three-module **Pesin-entropy-formula chain** — the migrated and
 **discharged** issue-#10 reverse inequality — completing the Margulis–Ruelle inequality
-`h_μ(T) ≤ ∑_i λ_i⁺` (already proved sorry-free in `ErgodicTheory.margulisRuelle_sharp`) to Pesin's
+`h_μ(T) ≤ ∑_i λ_i⁺` (already proved in `ErgodicTheory.margulisRuelle_sharp`) to Pesin's
 *equality* `h_μ(T) = ∑_i λ_i⁺`.
 
 ```
@@ -33,9 +33,9 @@ unstable leaf*, so the Ledrappier–Strelcyn–Young condition collapses to the 
 statement `μ ≪ volume`. Accordingly `SRBProperty` here carries the single field
 `absolutelyContinuous : μ ≪ volume`. This is the largest fragment of the SRB condition expressible
 without the Mathlib-absent Pesin foliation machinery, and — crucially — it is *consumable*: the
-downstream reverse inequality is proved from it, sorry-free, via Rokhlin's inequality.
+downstream reverse inequality is proved from it, via Rokhlin's inequality.
 
-### History of the SRB interface on issue #10 (why the volume case is the honest rescope)
+### Earlier framings of the SRB interface (why the volume case is the honest scope)
 
 Three earlier framings of `SRBProperty` were all defective, and are recorded here so the rescope is
 auditable (see the issue-#10 record):

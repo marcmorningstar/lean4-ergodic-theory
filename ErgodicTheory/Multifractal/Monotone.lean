@@ -61,7 +61,7 @@ lemma logPartitionFunction_secantSlope_monotoneOn {p : ι → ℝ} (hp : ∀ i, 
   have hone : Real.log (partitionFunction p 1) = 0 := by
     rw [partitionFunction_one_eq_one hp hsum, Real.log_one]
   intro a ha b hb hab
-  simp only [Set.mem_setOf_eq] at ha hb
+  simp only [Set.mem_ofPred_eq] at ha hb
   -- The secant slope anchored at `1` is monotone for `a, b ≠ 1` with `a ≤ b`.
   have key := hconv.secant_mono (a := 1) (x := a) (y := b) (Set.mem_univ _) (Set.mem_univ _)
     (Set.mem_univ _) ha hb hab
@@ -78,9 +78,9 @@ lemma hasDerivAt_partitionFunction {p : ι → ℝ} (q : ℝ) :
   apply HasDerivAt.fun_sum
   intro i _
   by_cases hi : 0 < p i
-  · simp only [if_pos hi]
+  · simp only [ite_eq_left hi]
     exact hasStrictDerivAt_const_rpow hi q |>.hasDerivAt
-  · simp only [if_neg hi]
+  · simp only [ite_eq_right hi]
     exact hasDerivAt_const q 0
 
 /-- The derivative of `q ↦ log Z_q` at the probability point `q = 1` is the information-dimension
@@ -100,8 +100,8 @@ lemma hasDerivAt_logPartitionFunction_one {p : ι → ℝ} (hp : ∀ i, 0 ≤ p 
   refine hlog.congr_deriv ?_
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases hi : 0 < p i
-  · rw [if_pos hi, Real.rpow_one]
-  · rw [if_neg hi]
+  · rw [ite_eq_left hi, Real.rpow_one]
+  · rw [ite_eq_right hi]
     have hpi : p i = 0 := le_antisymm (not_lt.1 hi) (hp i)
     rw [hpi, zero_mul]
 
@@ -126,9 +126,9 @@ theorem renyiDim_antitone {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpos : ∃ i
   set G : ℝ := ∑ i, p i * Real.log (p i) with hG
   have hren_ne : ∀ {q : ℝ}, q ≠ 1 → renyiDim p ε q = g q / Real.log ε := by
     intro q hq
-    rw [renyiDim, if_neg hq, massExponent, hg, div_div, div_div, mul_comm]
+    rw [renyiDim, ite_eq_right hq, massExponent, hg, div_div, div_div, mul_comm]
   have hren_one : renyiDim p ε 1 = G / Real.log ε := by
-    rw [renyiDim, if_pos rfl, hG]
+    rw [renyiDim, ite_eq_left rfl, hG]
   -- Dividing by `log ε < 0` is antitone: `x ≤ y → y / log ε ≤ x / log ε`.
   have hdiv : ∀ {x y : ℝ}, x ≤ y → y / Real.log ε ≤ x / Real.log ε := by
     intro x y hxy

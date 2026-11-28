@@ -7,7 +7,7 @@ import ErgodicTheory.OperatorEntropy.RelativeEntropy
 import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
 
 /-!
-# Issue #59 (tiers T2a/T2b) — shared spectral lemmas for the quantum recovery seal
+# Shared spectral lemmas for the quantum recovery seal
 
 Three reusable facts about the von Neumann and Umegaki relative entropies, feeding the
 `QuantumSeal` module:
@@ -21,7 +21,7 @@ Three reusable facts about the von Neumann and Umegaki relative entropies, feedi
   the spectral entropy sum) is preserved.  Proved via `Matrix.charpoly_mul_comm`.
 * `relEntropy_maximallyMixed` — `D(ρ ‖ I/d) = log d − S(ρ)`.  The maximally mixed state has all
   eigenvalues `1/d`, so the cross term collapses through the doubly-stochastic row sum
-  (`crossOverlap` row-sum-`1`, as in `relEntropy_nonneg`) to `−log d · Tr ρ = −log d`.
+  (`crossOverlap` row-sum-`1`, as in `relEntropyReal_nonneg`) to `−log d · Tr ρ = −log d`.
 -/
 
 open Matrix Real Polynomial
@@ -43,15 +43,16 @@ theorem vonNeumannEntropy_eq_zero_of_sq_eq (ρ : DensityMatrix n) (h : ρ.val * 
     vonNeumannEntropy ρ = 0 := by
   have hρ : ρ.val
       = ρ.eigVec * diagonal (fun k => (ρ.eig k : ℂ)) * star ρ.eigVec := by
+    unfold DensityMatrix.eigVec
     have hs := ρ.posSemidef.1.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at hs
     have hRC : (RCLike.ofReal ∘ ρ.posSemidef.1.eigenvalues) = fun k => (ρ.eig k : ℂ) := rfl
     rw [hRC] at hs
-    exact hs
-  have hss : star ρ.eigVec * ρ.eigVec = 1 :=
-    Unitary.coe_star_mul_self ρ.posSemidef.1.eigenvectorUnitary
-  have hss' : ρ.eigVec * star ρ.eigVec = 1 :=
-    Unitary.coe_mul_star_self ρ.posSemidef.1.eigenvectorUnitary
+    convert hs using 2
+  have hss : star ρ.eigVec * ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hss' : ρ.eigVec * star ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
   have hD : star ρ.eigVec * ρ.val * ρ.eigVec = diagonal (fun k => (ρ.eig k : ℂ)) := by
     rw [hρ,
       show star ρ.eigVec * (ρ.eigVec * diagonal (fun k => (ρ.eig k : ℂ)) * star ρ.eigVec)
@@ -135,17 +136,17 @@ theorem DensityMatrix.maximallyMixed_eig [Nonempty n] (m : n) :
 term collapses via the doubly-stochastic row sum to `−log d · Tr ρ = −log d`; the diagonal term is
 `−S(ρ)`. -/
 theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
-    relEntropy ρ DensityMatrix.maximallyMixed
+    relEntropyReal ρ DensityMatrix.maximallyMixed
       = Real.log (Fintype.card n) - vonNeumannEntropy ρ := by
   set mm := (DensityMatrix.maximallyMixed : DensityMatrix n) with hmm
   -- row sums of the overlap matrix are 1 (doubly stochastic)
   set Q : Matrix n n ℂ := star ρ.eigVec * mm.eigVec with hQ_def
-  have hρss : star ρ.eigVec * ρ.eigVec = 1 :=
-    Unitary.coe_star_mul_self ρ.posSemidef.1.eigenvectorUnitary
-  have hmss : star mm.eigVec * mm.eigVec = 1 :=
-    Unitary.coe_star_mul_self mm.posSemidef.1.eigenvectorUnitary
-  have hmss' : mm.eigVec * star mm.eigVec = 1 :=
-    Unitary.coe_mul_star_self mm.posSemidef.1.eigenvectorUnitary
+  have hρss : star ρ.eigVec * ρ.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hmss : star mm.eigVec * mm.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hmss' : mm.eigVec * star mm.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
   have hsQ : star Q = star mm.eigVec * ρ.eigVec := by rw [hQ_def, star_mul, star_star]
   have hQss' : Q * star Q = 1 := by
     rw [hsQ, hQ_def, mul_assoc, ← mul_assoc mm.eigVec, hmss', one_mul, hρss]
@@ -190,7 +191,7 @@ theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
     intro k _
     rw [Real.negMulLog_eq_neg]
     ring
-  simp only [relEntropy]
+  simp only [relEntropyReal]
   rw [hcross]
   linarith [hdiag]
 
@@ -200,7 +201,7 @@ theorem vonNeumannEntropy_maximallyMixed [Nonempty n] :
     vonNeumannEntropy (DensityMatrix.maximallyMixed : DensityMatrix n)
       = Real.log (Fintype.card n) := by
   have h := relEntropy_maximallyMixed (DensityMatrix.maximallyMixed : DensityMatrix n)
-  rw [relEntropy_self_eq_zero] at h
+  rw [relEntropyReal_self_eq_zero] at h
   linarith
 
 end ErgodicTheory.OperatorEntropy

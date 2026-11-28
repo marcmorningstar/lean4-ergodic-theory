@@ -1,35 +1,29 @@
-\chapter{Pesin's entropy formula (volume case)}
+\chapter{Pesin's entropy formula (absolutely continuous case)}
 \label{chap:pesin}
 
 The Margulis--Ruelle inequality of Chapter~\ref{chap:ksentropy} bounds the Kolmogorov--Sinai
-entropy of a smooth ergodic map from above by its positive Lyapunov exponents,
-\(h_\mu(T)\le\sum_{\lambda_i>0}\lambda_i\). Pesin's theorem asserts that for the geometrically
-distinguished \emph{SRB} (Sinai--Ruelle--Bowen) measures this bound is an \emph{equality},
+entropy of a \(C^1\) map from above by its positive Lyapunov exponents,
+\(h_\mu(T)\le\sum_{\lambda_i>0}\lambda_i\), for every ergodic invariant measure with compact support.
+Pesin's theorem asserts that for SRB (Sinai--Ruelle--Bowen) measures this bound is an equality,
 \[
-  h_\mu(T) \;=\; \sum_{\lambda_i>0}\lambda_i ,
+  h_\mu(T) \;=\; \sum_{\lambda_i>0}\lambda_i .
 \]
-identifying metric entropy with the total exponential stretching along unstable directions. This
-chapter formalizes the reverse inequality \(\sum_{\lambda_i>0}\lambda_i\le h_\mu(T)\) and the
-resulting equality in the \emph{volume case} --- the honest fragment of the SRB condition that is
-expressible without the Pesin unstable-manifold / foliation machinery Mathlib lacks --- and closes
-with the first non-vacuous full-system witness, the doubling map on the circle
-(\(h_\mu(T)=\sum\lambda^{+}=\log 2\)). This is the second hard leaf of the smooth theory (issue
-\#10); the general mixed-spectrum Ledrappier--Young reverse inequality remains a disclosed
-Mathlib-scale wall.
+This chapter proves the reverse inequality \(\sum_{\lambda_i>0}\lambda_i\le h_\mu(T)\), and hence
+the equality, in the \emph{absolutely continuous case} \(\mu\ll\mathrm{vol}\) with nonnegative
+Lyapunov spectrum, and exhibits a positive-entropy instance of the abstract formula: the Chebyshev
+map \(x\mapsto 2x^2-1\) with the arcsine law, where \(h_\mu(T)=\sum\lambda^{+}=\log 2\). The general
+reverse inequality for measures with negative exponents (Ledrappier--Young) is not formalized.
 
-The upper bound is the sharp Margulis--Ruelle inequality \Cref{margulisRuelle_sharp}, which needs
-\emph{no} SRB hypothesis and is developed in the classical-entropy chapter; here we recall it only
-as the \(\le\) direction and concentrate on the reverse. The reverse inequality does not go through
-the general Ledrappier--Strelcyn--Young route (absolute continuity of the conditional measures on
-unstable manifolds, unavailable in Mathlib); instead it is discharged, in the volume case, from
-\emph{Rokhlin's inequality} --- an unconditional, generator-free lower bound
+The upper bound is the Margulis--Ruelle inequality \Cref{margulisRuelle_sharp}, which needs no
+absolute continuity and is developed in the classical-entropy chapter. The reverse inequality is
+obtained from \emph{Rokhlin's inequality} --- a generator-free lower bound
 \(\int\log\abs{\det D_xT}\,d\mu\le h_\mu(T)\) --- together with the trace--determinant identity and
-a nonnegative-spectrum gate. Throughout, the phase space is
-\(E=\operatorname{EuclideanSpace}\,\R\,(\Fin d)\), \(\mu\) is a probability measure, \(T\) is
-differentiable with everywhere-nonsingular derivative, and the derivative cocycle
-\(x\mapsto D_xT\) (\Cref{derivativeCocycle}) carries log-integrable data
-(\Cref{IntegrableLogNorm} for \(DT\) and \(DT^{-1}\)), so that the multiplicative ergodic theorem
-supplies the Lyapunov exponents \(\lambda_i\) (\Cref{exponents}).
+the nonnegativity of the spectrum. Throughout, the phase space is
+\(E=\operatorname{EuclideanSpace}\,\R\,(\Fin d)\), \(\mu\) is a probability measure and \(T\) is
+differentiable. The Lyapunov exponents \(\lambda_i\) (\Cref{exponents}) are those of a measurable
+invertible matrix cocycle with log-integrable norms (\Cref{IntegrableLogNorm}) that agrees with the
+derivative \(x\mapsto D_xT\) (\Cref{derivativeCocycle}) \(\mu\)-almost everywhere; this allows
+critical points on a \(\mu\)-null set, which is necessary for instances in dimension one.
 
 \section{Rokhlin's inequality: the generator-free lower bound}
 
@@ -68,20 +62,20 @@ comap of \(T\).
   \lean{ErgodicTheory.integral_log_abs_det_le_ksEntropy}\leanok
   \uses{strictFuture_le_comap, ksEntropy, ksEntropyPartition, IsInjectivityPartition, condEntropy_comap_eq_integral_log_abs_det, ksEntropyPartition_eq_condEntropy_iSup}
   Let \(T\) be a measure-preserving, differentiable self-map of \(\R^d\) with
-  \(\mu\ll\operatorname{volume}\) and everywhere-nonsingular derivative, let \(\xi\) be a nonempty
+  \(\mu\ll\operatorname{volume}\) and derivative nonsingular \(\mu\)-almost everywhere, let \(\xi\) be a nonempty
   injectivity partition (\Cref{IsInjectivityPartition}), and assume \(\log\rho\in L^1(\mu)\) for the
   density \(\rho=d\mu/d\operatorname{vol}\) and \(\log\abs{\det DT}\in L^1(\mu)\). Then, with
   \emph{no} generating-partition hypothesis,
   \[
     \int \log\,\abs{\det D_xT}\;d\mu(x) \;\le\; h_\mu(T) .
   \]
-  This is the generator-free lower bound on entropy (Rokhlin 1967, \S9; Parry 1969; Coud\`ene,
-  \emph{Ergodic Theory and Dynamical Systems}, Cor.~12.1): the integrated log volume distortion
+  This is the generator-free lower bound on entropy (\cite[\S9]{rokhlin1967}; \cite{parry1969};
+  \cite[Cor.~12.1]{coudene2016}): the integrated log volume distortion
   never exceeds the Kolmogorov--Sinai entropy. It needs no ergodicity and no expansion --- those
   enter only for Rokhlin's \emph{equality}. Here \(\mu\ll\operatorname{volume}\) enters solely
   through Coud\`ene's Remark \(\abs{T'_\mu}=\abs{\det DT}\) a.e., identifying the Radon--Nikodym
-  distortion with the Jacobian determinant. The hypotheses are non-vacuous on \(\R^d\): e.g.
-  \(T=\operatorname{id}\) with any a.c. probability \(\mu\) gives \(0\le h_\mu(\operatorname{id})\).
+  distortion with the Jacobian determinant. On the \(\mu\)-null critical set the density vanishes
+  Lebesgue-almost everywhere, so the change of variables is unaffected.
 \end{theorem}
 \begin{proof}\leanok
   \uses{strictFuture_le_comap, condEntropy_comap_eq_integral_log_abs_det, ksEntropyPartition_eq_condEntropy_iSup, ksEntropy}
@@ -108,22 +102,14 @@ leaf-volume measure, none of which exist in the library. What \emph{is} expressi
 \emph{volume case}: the situation in which the whole space is a single unstable leaf, so leaf volume
 is ambient volume and the SRB condition collapses to \(\mu\ll\operatorname{volume}\).
 
-\begin{definition}[The SRB property, volume case]\label{SRBProperty}
+\begin{definition}[The SRB property, absolutely continuous case]\label{SRBProperty}
   \lean{ErgodicTheory.SRBProperty}\leanok
   A map \(T\) preserves an \emph{SRB (volume-case) measure} \(\mu\) if \(\mu\) is absolutely
   continuous with respect to ambient Lebesgue volume, \(\mu\ll\operatorname{volume}\). This is the
   volume-case specialization of the Ledrappier--Strelcyn--Young SRB condition. It is a genuine,
   non-vacuous, dischargeable hypothesis: \(\operatorname{volume}\ll\operatorname{volume}\) witnesses
-  inhabitation, while a Dirac mass is \emph{not} \(\ll\operatorname{volume}\). Three earlier
-  framings on issue \#10 were all defective and are recorded so the rescope is auditable: an
-  \(\texttt{acConditionalUnstable}:\texttt{True}\) field (vacuous, dischargeable by
-  \(\langle\texttt{trivial}\rangle\)); an existential
-  \(\exists\pi\,\eta,\ \operatorname{singularPart}(\operatorname{condDistrib}\dots)=0\) (also
-  vacuous --- satisfied by \emph{every} \(\mu\), since an existential over an arbitrary measurable
-  factor self-trivializes); and an \(\texttt{opaque}\) marker (honest but \emph{unconsumable}, so
-  the reverse inequality stayed a documented \(\texttt{BLOCKED}\) leaf). The field
-  \(\mu\ll\operatorname{volume}\) is the honest fix that is both genuine and \emph{consumable} ---
-  the reverse inequality is proved from it.
+  inhabitation, while a Dirac mass is \emph{not} \(\ll\operatorname{volume}\). The reverse
+  inequality below is proved from it.
 \end{definition}
 
 \begin{definition}[Unstable-Jacobian rate]\label{UnstableJacobianRate}
@@ -144,8 +130,8 @@ is ambient volume and the SRB condition collapses to \(\mu\ll\operatorname{volum
 
 \section{The reverse inequality and the spectrum gate}
 
-The reverse inequality chains Rokhlin's inequality with the trace--determinant identity, gated by a
-nonnegative Lyapunov spectrum. The gate is exactly where the volume case is delimited.
+The reverse inequality chains Rokhlin's inequality with the trace--determinant identity, under the
+hypothesis of a nonnegative Lyapunov spectrum.
 
 \begin{lemma}[Nonnegative spectrum collapses the positive-part sum]\label{sumPosExp_eq_sumAllExp_of_nonneg}
   \lean{ErgodicTheory.sumPosExp_eq_sumAllExp_of_nonneg}\leanok
@@ -160,19 +146,22 @@ nonnegative Lyapunov spectrum. The gate is exactly where the volume case is deli
   those are \(\lambda_i=0\), which contribute nothing to either side.
 \end{proof}
 
-\begin{theorem}[SRB reverse inequality, volume case]\label{sumPosExp_le_ksEntropy_of_SRB}
+\begin{theorem}[Reverse inequality, absolutely continuous case]\label{sumPosExp_le_ksEntropy_of_SRB}
   \lean{ErgodicTheory.sumPosExp_le_ksEntropy_of_SRB}\leanok
   \uses{integral_log_abs_det_le_ksEntropy, sumPosExp_eq_sumAllExp_of_nonneg, sumAllExp_eq_integral_log_abs_det, SRBProperty, exponents, IsInjectivityPartition}
   Let \(T\) be ergodic on \(\R^d\) with a nonsingular, log-integrable derivative cocycle,
-  differentiable, preserving an SRB (volume-case) measure (\(\mu\ll\operatorname{volume}\),
+  differentiable, preserving an absolutely continuous measure (\(\mu\ll\operatorname{volume}\),
   \Cref{SRBProperty}), equipped with a nonempty injectivity partition \(\xi\) and integrable
   \(\log\rho,\ \log\abs{\det DT}\). If the Lyapunov spectrum is \emph{nonnegative}
   (\(0\le\lambda_i\) for all \(i\), the hypothesis \texttt{hspec}), then
   \[
     \sum_{\lambda_i>0}\lambda_i \;\le\; h_\mu(T) ,
   \]
-  the reverse of the sharp Margulis--Ruelle bound (Pesin 1977; Ma\~n\'e 1981; Ledrappier--Young
-  1985), discharged here via Rokhlin's inequality.
+  the reverse of the Margulis--Ruelle bound \cite{pesin1977,mane1981,ledrappierYoung1985},
+  proved here via Rokhlin's inequality. The same holds for any measurable invertible cocycle with
+  log-integrable norms that agrees with \(DT\) \(\mu\)-almost everywhere
+  (\lean{ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq}); the integrability of
+  \(\log\abs{\det DT}\) then follows from that of the cocycle.
 \end{theorem}
 \begin{proof}\leanok
   \uses{integral_log_abs_det_le_ksEntropy, sumPosExp_eq_sumAllExp_of_nonneg, sumAllExp_eq_integral_log_abs_det}
@@ -184,46 +173,55 @@ nonnegative Lyapunov spectrum. The gate is exactly where the volume case is deli
   (\Cref{integral_log_abs_det_le_ksEntropy}).
 \end{proof}
 
-The spectrum gate \texttt{hspec} is \emph{exactly} the volume-case boundary and is not derivable
-from \(\mu\ll\operatorname{volume}\). In the volume regime there are no genuinely negative
-exponents, so \(\int\log\abs{\det DT}\,d\mu=\sum\lambda^{+}\) and the chain closes. For a
-mixed-spectrum SRB measure with real stable directions,
+The hypothesis \texttt{hspec} is not derivable from \(\mu\ll\operatorname{volume}\). With no
+negative exponents, \(\int\log\abs{\det DT}\,d\mu=\sum\lambda^{+}\) and the chain closes. For a
+measure with negative exponents,
 \(\int\log\abs{\det DT}\,d\mu=\sum\lambda^{+}+\sum\lambda^{-}<\sum\lambda^{+}\), so Rokhlin's
-inequality yields only the \emph{weaker} \(\sum\lambda^{+}+\sum\lambda^{-}\le h_\mu(T)\); recovering
-the full reverse inequality then requires the Ledrappier--Young unstable-Jacobian machinery --- the
-documented Mathlib-scale wall. (Volume-preserving hyperbolic maps have
-\(\int\log\abs{\det}=0\) with genuinely negative exponents, so \texttt{hspec} is a real, separate
-hypothesis, not a consequence of absolute continuity.)
+inequality yields only the weaker \(\sum\lambda^{+}+\sum\lambda^{-}\le h_\mu(T)\); the full reverse
+inequality then requires the Ledrappier--Young theory, which is not formalized.
+(Volume-preserving hyperbolic maps have \(\int\log\abs{\det}=0\) with negative exponents.)
 
 \section{Pesin's entropy formula}
 
-Combining the sharp Margulis--Ruelle upper bound with the volume-case reverse leaf by
-antisymmetry gives Pesin's formula in the volume case, in both a clean spectral form and the
-genuine integral form.
+Combining the Margulis--Ruelle upper bound with the reverse inequality by antisymmetry gives
+Pesin's formula in the absolutely continuous case.
 
-\begin{theorem}[Pesin's entropy formula, spectral form]\label{pesin_entropy_formula_spectral}
-  \lean{ErgodicTheory.pesin_entropy_formula_spectral}\leanok
+\begin{theorem}[Pesin's entropy formula, cocycle form]\label{pesin_entropy_formula_of_ae_eq}
+  \lean{ErgodicTheory.pesin_entropy_formula_of_ae_eq}\leanok
   \uses{margulisRuelle_sharp, sumPosExp_le_ksEntropy_of_SRB, SRBProperty, ksEntropy, exponents}
-  For an ergodic differentiable self-map \(T\) of \(\R^d\) preserving an SRB (volume-case) measure
-  \(\mu\) (\Cref{SRBProperty}) with nonsingular log-integrable derivative cocycle and nonnegative
-  Lyapunov spectrum (\texttt{hspec}), and under the honest non-compactness atom-count input
-  \texttt{hgeo} of the sharp Margulis--Ruelle inequality, the Kolmogorov--Sinai entropy equals the
-  sum of the strictly positive Lyapunov exponents:
-  \[
-    h_\mu(T) \;=\; \sum_{\lambda_i>0}\lambda_i .
-  \]
-  This is Pesin's entropy formula in the absolutely continuous case (Pesin 1977;
-  Ledrappier--Young 1985), obtained here foliation-free.
+  Let \(T\) be a \(C^1\) self-map of \(\R^d\) and \(\mu\) an ergodic \(T\)-invariant probability
+  measure with \(\mu(K^c)=0\) for a compact \(K\), \(\mu\ll\mathrm{vol}\) with \(\mu\)-integrable
+  \(\log\) density, and a finite partition into injectivity domains of \(T\). Let \(A\) be a
+  measurable invertible matrix cocycle with \(\log^+\|A\|,\log^+\|A^{-1}\|\in L^1(\mu)\) and
+  \(A=DT\) \(\mu\)-a.e. If the Lyapunov spectrum of \(A\) is nonnegative, then
+  \(h_\mu(T)=\sum_{\lambda_i>0}\lambda_i\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{margulisRuelle_sharp, sumPosExp_le_ksEntropy_of_SRB}
-  Antisymmetry of the two inequalities. The \(\le\) direction
-  \(h_\mu(T)\le\sum\lambda^{+}\) is the sharp Margulis--Ruelle inequality
-  (\Cref{margulisRuelle_sharp}), which holds for \emph{every} invariant measure --- no SRB
-  hypothesis --- and carries only its atom-count input \texttt{hgeo}. The \(\ge\) direction
-  \(\sum\lambda^{+}\le h_\mu(T)\) is the volume-case reverse leaf
-  (\Cref{sumPosExp_le_ksEntropy_of_SRB}). The hypotheses of the formula are exactly the union of
-  the two halves.
+  Antisymmetry of the Margulis--Ruelle inequality for \(A\)
+  (\lean{ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle}) and the reverse inequality for
+  \(A\) (\lean{ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq}).
+\end{proof}
+
+\begin{theorem}[Pesin's entropy formula, spectral form]\label{pesin_entropy_formula_spectral}
+  \lean{ErgodicTheory.pesin_entropy_formula_spectral}\leanok
+  \uses{pesin_entropy_formula_of_ae_eq, SRBProperty, ksEntropy, exponents}
+  Let \(T\) be a \(C^1\) self-map of \(\R^d\) with nonsingular log-integrable derivative cocycle,
+  and \(\mu\) an ergodic \(T\)-invariant probability measure with \(\mu(K^c)=0\) for a compact set
+  \(K\), \(\mu\ll\mathrm{vol}\) (\Cref{SRBProperty}) with \(\mu\)-integrable \(\log\) density, and
+  a finite partition into injectivity domains of \(T\); assume the Lyapunov spectrum is
+  nonnegative (\texttt{hspec}). Then the
+  Kolmogorov--Sinai entropy equals the sum of the strictly positive Lyapunov exponents:
+  \[
+    h_\mu(T) \;=\; \sum_{\lambda_i>0}\lambda_i .
+  \]
+  This is the special case \(A=DT\) of \Cref{pesin_entropy_formula_of_ae_eq}.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{pesin_entropy_formula_of_ae_eq}
+  Apply \Cref{pesin_entropy_formula_of_ae_eq} with \(A=DT\), which agrees with \(DT\) everywhere.
+  The \(\le\) direction is the Margulis--Ruelle inequality (\Cref{margulisRuelle_sharp}), which
+  needs no absolute continuity; the \(\ge\) direction is \Cref{sumPosExp_le_ksEntropy_of_SRB}.
 \end{proof}
 
 \begin{theorem}[Pesin's entropy formula, integral form]\label{pesin_entropy_formula}
@@ -246,26 +244,70 @@ genuine integral form.
   (\Cref{pesin_entropy_formula_spectral}).
 \end{proof}
 
-\paragraph{Vacuity disclosure (honest).} Exactly as for the expanding-map assembly
-\Cref{pesin_formula_expanding}, these EuclideanSpace theorems are correct \emph{implications} whose
-\emph{joint} hypothesis bundle has no known model on the non-compact space \(\R^d\). The bundle asks
-for an ergodic, absolutely continuous \emph{probability} measure preserved by an
-everywhere-nonsingular map with \emph{no} negative exponents (\texttt{hspec}); on \(\R^d\) these
-clash --- an all-nonnegative spectrum expands volume on average, which on a non-compact space forces
-mass to escape to infinity, incompatible with an a.c.\ invariant probability. So on \(\R^d\) the
-statements are (as far as is known) vacuously-true assemblies of the implication, not exhibited
-instances. The genuinely \emph{witnessed} equality lives on the compact circle, developed next.
+\section{An instance: the Chebyshev map}
 
-\section{A witnessed instance: the doubling map}
+The hypotheses of \Cref{pesin_entropy_formula_of_ae_eq} are met by the Chebyshev map
+\(T(x)=2x^2-1\) on \(\R\) (as \(\operatorname{EuclideanSpace}\,\R\,(\Fin 1)\)) with the arcsine law
+\(\mu=dx/(\pi\sqrt{1-x^2})\) on \([-1,1]\). Its only critical point \(x=0\) is \(\mu\)-null; the
+cocycle is \(A(x)=4x\), corrected to \(1\) at \(x=0\). Allowing critical points is necessary: in
+dimension one a \(C^1\) map with nowhere vanishing derivative is monotone, and monotone maps have no
+absolutely continuous ergodic invariant probability.
 
-The vacuity of the \(\R^d\) bundle is escaped on a compact carrier. For the doubling map
+\begin{lemma}[The arcsine law as an image of Lebesgue measure]\label{map_cos_volume}
+  \lean{ErgodicTheory.Examples.Chebyshev.map_cos_volume}\leanok
+  The image of Lebesgue measure on \((0,1]\) under \(r\mapsto\cos 2\pi r\) has density
+  \(1/(\pi\sqrt{1-x^2})\) on \((-1,1)\).
+\end{lemma}
+\begin{proof}\leanok
+  Change of variables on the two monotone branches \((0,\tfrac12)\) and \((\tfrac12,1)\), on each
+  of which \(\abs{\tfrac{d}{dr}\cos 2\pi r}\cdot\rho(\cos 2\pi r)=2\).
+\end{proof}
+
+\begin{lemma}[Ergodicity]\label{ergodic_cheb}
+  \lean{ErgodicTheory.Examples.Chebyshev.ergodic_cheb}\leanok
+  \uses{map_cos_volume}
+  The Chebyshev map is ergodic for the arcsine law.
+\end{lemma}
+\begin{proof}\leanok
+  The map \(\theta\mapsto\cos 2\pi\theta\) carries Haar measure on the circle to \(\mu\) and
+  intertwines the doubling map with \(T\) (\(\cos 4\pi\theta=2\cos^2 2\pi\theta-1\)); a factor of an
+  ergodic system is ergodic.
+\end{proof}
+
+\begin{lemma}[The Lyapunov exponent]\label{sumPosExp_cheb}
+  \lean{ErgodicTheory.Examples.Chebyshev.sumPosExp_cheb}\leanok
+  \uses{map_cos_volume, sumAllExp_eq_integral_log_abs_det}
+  The single Lyapunov exponent is \(\int\log\abs{4x}\,d\mu=\log 2\).
+\end{lemma}
+\begin{proof}\leanok
+  \(\int_0^1\log\abs{4\cos 2\pi r}\,dr=\log 4+\frac{1}{2\pi}\int_0^{2\pi}\log\abs{\cos u}\,du
+  =\log 4-\log 2\), by \(\int_0^\pi\log\sin=-\pi\log 2\).
+\end{proof}
+
+\begin{theorem}[Pesin's formula for the Chebyshev map]\label{pesin_formula_cheb}
+  \lean{ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb, ErgodicTheory.Examples.Chebyshev.ksEntropy_cheb}\leanok
+  \uses{pesin_entropy_formula_of_ae_eq, map_cos_volume, ergodic_cheb, sumPosExp_cheb}
+  \(h_\mu(T)=\sum\lambda^{+}=\log 2\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{pesin_entropy_formula_of_ae_eq, ergodic_cheb, sumPosExp_cheb}
+  All hypotheses of \Cref{pesin_entropy_formula_of_ae_eq} are verified: \(T\) is a polynomial,
+  \(\mu\) is supported on \([-1,1]\) and is absolutely continuous with \(\int\abs{\log\rho}\,d\mu
+  <\infty\) (it reduces to the integrability of \(\log\abs{\sin 2\pi r}\)), \(T\) is injective on
+  \(\{x<0\}\) and \(\{x\ge 0\}\), the critical point is null, and \(\log\abs{4x}\) is integrable.
+\end{proof}
+
+\section{The doubling map}
+
+For the doubling map
 \(T:y\mapsto 2\cdot y\) on the unit circle \(\mathbb T=\operatorname{UnitAddCircle}\)
 (\lean{ErgodicTheory.doublingMap}), ergodic for Haar measure
 (\lean{ErgodicTheory.ergodic_doublingMap}), the binary partition
 \(\alpha=\{[0,\tfrac12),[\tfrac12,1)\}\) (\lean{ErgodicTheory.Examples.Rokhlin.binPartition}) is a
-genuine one-sided generator, so both sides of Pesin's formula are \emph{computed} and equal
-\(\log 2\). This is the first non-vacuous full-system instance of the volume-case formula in the
-library --- positive entropy on a compact space, every input honest.
+one-sided generator, so both sides of Pesin's formula can be computed directly and equal
+\(\log 2\). The abstract theorem \Cref{pesin_entropy_formula_of_ae_eq} is stated on
+\(\R^d\) and does not apply to the circle; its instance is the Chebyshev map of the previous
+section, a factor of the doubling map.
 
 \begin{theorem}[Per-partition Pesin identity for the doubling map]\label{pesin_identity_doublingMap_perPartition}
   \lean{ErgodicTheory.Examples.Rokhlin.pesin_identity_doublingMap_perPartition}\leanok
@@ -281,7 +323,7 @@ library --- positive entropy on a compact space, every input honest.
   \(\sum\lambda^{+}=\log 2\) (\Cref{doublingMap_sumPosExp_eq_log_two}); the two agree.
 \end{proof}
 
-\subsection*{The generator crux: dyadic arcs generate the Borel structure}
+\subsection*{The generator: dyadic arcs generate the Borel structure}
 
 Upgrading the per-partition identity to the full system \(h_\mu(T)=h_\mu(T,\alpha)\) requires the
 binary partition to \emph{generate}: its forward \(T\)-translates must recover every Borel set. This
@@ -414,23 +456,22 @@ reduces to showing the countable family of \emph{dyadic arcs} generates the Bore
   (\Cref{ksEntropyPartition_doublingMap_eq_log_two}).
 \end{proof}
 
-\begin{theorem}[Doubling map: Pesin's formula, witnessed]\label{pesin_formula_doublingMap}
+\begin{theorem}[Doubling map: Pesin's formula]\label{pesin_formula_doublingMap}
   \lean{ErgodicTheory.Examples.Rokhlin.pesin_formula_doublingMap}\leanok
-  \uses{ksEntropy_doublingMap_eq_log_two, doublingMap_sumPosExp_eq_log_two, pesin_entropy_formula_spectral}
+  \uses{ksEntropy_doublingMap_eq_log_two, doublingMap_sumPosExp_eq_log_two}
   For the doubling map,
   \[
     h_\mu(T) \;=\; \sum\lambda^{+} \;=\; \log 2 ,
   \]
-  the genuine full-system Pesin equality on a compact carrier with strictly positive entropy. This
-  is the first non-vacuous full-system instance of the volume-case Pesin formula
-  (\Cref{pesin_entropy_formula_spectral}) in the library: the binary-expansion coding gives a
-  genuine generating partition on a compact space, so both sides are computed rather than
-  degenerate. Its companion \Cref{rokhlin_equality_doublingMap} exhibits the same equality against
-  the integrated log-Jacobian \(\int\log\abs{\det DT}\,d\mu=\log 2\).
+  where the exponents are those of the derivative cocycle of the doubling map in its standard
+  chart, the derivative of the lift \(x\mapsto 2x\) at the representative in \([0,1)\)
+  (\lean{ErgodicTheory.Examples.Rokhlin.doublingDerivCocycle}). Its companion
+  \Cref{rokhlin_equality_doublingMap} exhibits the same value as the integrated log-Jacobian
+  \(\int\log\abs{\det DT}\,d\mu=\log 2\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropy_doublingMap_eq_log_two, doublingMap_sumPosExp_eq_log_two}
-  The system entropy is \(\log 2\) (\Cref{ksEntropy_doublingMap_eq_log_two}) and the
-  positive-exponent sum of the constant derivative cocycle \((2)\) is \(\log 2\)
-  (\Cref{doublingMap_sumPosExp_eq_log_two}); the two agree.
+  The system entropy is \(\log 2\) (\Cref{ksEntropy_doublingMap_eq_log_two}); the derivative
+  cocycle is the constant \((2)\), whose positive-exponent sum is \(\log 2\)
+  (\Cref{doublingMap_sumPosExp_eq_log_two}).
 \end{proof}

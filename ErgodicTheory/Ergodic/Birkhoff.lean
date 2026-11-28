@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Ergodic.MaximalErgodic
+import Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 import Mathlib.MeasureTheory.MeasurableSpace.Invariants
 import Mathlib.Dynamics.Ergodic.Ergodic
@@ -163,7 +164,7 @@ private theorem tsum_measure_threshold_ne_top {δ : ℝ} (hδ : 0 < δ) {g : X �
       = {x | ((n : ℝ) + 1) * δ ≤ |g x|}.indicator (fun _ => (1 : ℝ≥0∞)) := by
     intro n
     funext x
-    simp only [Set.indicator, Set.mem_setOf_eq]
+    simp only [Set.indicator, Set.mem_ofPred_eq]
   have hae : ∀ n : ℕ, AEMeasurable
       (fun x => (if ((n : ℝ) + 1) * δ ≤ |g x| then (1 : ℝ≥0∞) else 0)) μ := by
     intro n
@@ -341,7 +342,7 @@ private theorem birkhoffSum_sub_const_pos_iff (c : ℝ) {g : X → ℝ} (n : ℕ
     0 < birkhoffSum T (fun y => g y - c) (n + 1) x ↔
       c < birkhoffAverage ℝ T g (n + 1) x := by
   have hsub : (fun y => g y - c) = g - (fun _ => c) := by funext y; rfl
-  rw [hsub, birkhoffSum_sub, birkhoffSum_const]
+  rw [hsub, birkhoffSum_sub_apply, birkhoffSum_const]
   rw [birkhoffAverage, smul_eq_mul]
   have hpos : (0 : ℝ) < ((n : ℝ) + 1) := by positivity
   have hcast : (((n + 1 : ℕ)) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
@@ -363,7 +364,7 @@ private theorem mul_measure_le_setIntegral_maximal [IsFiniteMeasure μ]
   -- The maximal set for `g - c` equals `B`.
   have hset : {x | ∃ n : ℕ, 0 < birkhoffSum T (fun y => g y - c) (n + 1) x} = B := by
     ext x
-    simp only [Set.mem_setOf_eq, hBdef]
+    simp only [Set.mem_ofPred_eq, hBdef]
     exact exists_congr (fun n => birkhoffSum_sub_const_pos_iff c n x)
   have hgc : Integrable (fun y => g y - c) μ := hg.sub (integrable_const c)
   have hM1 := setIntegral_birkhoffSum_pos_nonneg hT hgc
@@ -424,10 +425,10 @@ theorem ae_bddAbove_birkhoffAverage [IsFiniteMeasure μ]
   -- Off the intersection, the range is bounded above.
   rw [ae_iff]
   refine measure_mono_null (fun x hx => ?_) hmeasInter
-  simp only [Set.mem_setOf_eq] at hx
+  simp only [Set.mem_ofPred_eq] at hx
   rw [Set.mem_iInter]
   intro k
-  simp only [hBdef, Set.mem_setOf_eq]
+  simp only [hBdef, Set.mem_ofPred_eq]
   by_contra hcon
   rw [not_exists] at hcon
   simp only [not_lt] at hcon
@@ -587,12 +588,12 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     have hfm : ∀ n : ℕ, Measurable (fun x => birkhoffAverage ℝ T g₀ n x) := by
       intro n
       simp only [birkhoffAverage, smul_eq_mul]
-      exact (measurable_birkhoffSum hTm hg₀m n).const_mul _
+      exact (measurable_birkhoffSum (n := n) hTm hg₀m).const_mul _
     exact Measurable.limsup hfm
   have hLseq : Ls =ᵐ[μ] Ls₀ := by
     -- The birkhoff sums of `g` and `g₀` agree a.e. for all `n` simultaneously.
     have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, birkhoffSum T g n x = birkhoffSum T g₀ n x :=
-      ae_all_iff.2 (fun n => birkhoffSum_congr_ae hT hgg₀ n)
+      ae_all_iff.2 (fun n => hT.quasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq hgg₀ n)
     filter_upwards [hall] with x hx
     simp only [hLsdef, hLs₀def, birkhoffAverage]
     congr 1; funext n; rw [hx n]
@@ -602,13 +603,13 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     nullMeasurableSet_lt (hLmeas.aemeasurable.add_const ε) hLsaem
   -- `E` is a.e. `T`-invariant.
   have hEinv : T ⁻¹' E =ᵐ[μ] E := by
-    rw [Filter.eventuallyEq_set]
+    rw [Filter.eventuallyEqSet_iff]
     filter_upwards [hLinv, hLsinv] with x hLx hLsx
     simp only [Function.comp] at hLx hLsx
-    simp only [Set.mem_preimage, hEdef, Set.mem_setOf_eq, hLx, hLsx]
+    simp only [Set.mem_preimage, hEdef, Set.mem_ofPred_eq, hLx, hLsx]
   -- Extract a genuinely invariant `I`-measurable set `E'` with `E' =ᵐ E`.
   obtain ⟨E', hE'm, hE'eq, hE'inv⟩ :=
-    hT.quasiMeasurePreserving.exists_preimage_eq_of_preimage_ae hEnull hEinv
+    hT.quasiMeasurePreserving.exists_preimage_eq_of_preimage_ae hT.measurable hEnull hEinv
   have hE'I : MeasurableSet[MeasurableSpace.invariants T] E' :=
     MeasurableSpace.measurableSet_invariants.2 ⟨hE'm, hE'inv⟩
   -- Orbit stays in/out of `E'`: `T^[k] x ∈ E' ↔ x ∈ E'`.
@@ -650,14 +651,14 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     ring
   -- `Bφ =ᵐ E'`.
   have hBφE' : Bφ =ᵐ[μ] E' := by
-    rw [Filter.eventuallyEq_set]
+    rw [Filter.eventuallyEqSet_iff]
     filter_upwards [hSφ, hE'eq, hLseq, ae_bddBelow_birkhoffAverage hT hg]
       with x hSφx hE'x hLsx hbb
     constructor
     · -- `Bφ ⊆ E'` (genuine): off `E'`, all partial sums vanish.
       intro hxB
       by_contra hxE'
-      simp only [hBφdef, Set.mem_setOf_eq] at hxB
+      simp only [hBφdef, Set.mem_ofPred_eq] at hxB
       obtain ⟨n, hn⟩ := hxB
       have hzero : birkhoffSum T φ (n + 1) x = 0 := by
         simp only [birkhoffSum]
@@ -667,7 +668,7 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
       rw [hzero] at hn; exact lt_irrefl 0 hn
     · -- `E' ⊆ Bφ` (a.e.): `limsup > L + ε` gives a positive partial sum.
       intro hxE'
-      have hxE : x ∈ E := Eq.mp hE'x hxE'
+      have hxE : x ∈ E := hE'x.mp hxE'
       have hlt : L x + ε < Ls x := hxE
       -- frequently, `A_{n}(g) x > L x + ε`; pick `n = m+1 ≥ 1`.
       have hcobdd : IsCoboundedUnder (· ≤ ·) atTop (fun n => birkhoffAverage ℝ T g n x) := by
@@ -682,7 +683,7 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
       obtain ⟨m, hm⟩ := (hfreq.and_eventually (eventually_ge_atTop 1)).exists
       obtain ⟨p, rfl⟩ : ∃ p, m = p + 1 := ⟨m - 1, by omega⟩
       have hmg : L x + ε < birkhoffAverage ℝ T g (p + 1) x := hm.1
-      simp only [hBφdef, Set.mem_setOf_eq]
+      simp only [hBφdef, Set.mem_ofPred_eq]
       refine ⟨p, ?_⟩
       rw [hSφx p hxE']
       -- `A_{p+1}(g) x > L x + ε ⟺ S_{p+1}(g) x > (p+1)(L x + ε)`.
@@ -740,13 +741,13 @@ private theorem limsup_le_condExp_ae [IsFiniteMeasure μ]
   -- The set where `Ls > L` is contained in their union, hence null.
   rw [ae_iff]
   refine measure_mono_null (fun x hx => ?_) (measure_iUnion_null hnull)
-  simp only [Set.mem_setOf_eq, not_le] at hx
+  simp only [Set.mem_ofPred_eq, not_le] at hx
   rw [Set.mem_iUnion]
   -- `L x < Ls x` gives some `k` with `L x + 1/(k+1) < Ls x`.
   obtain ⟨k, hk⟩ := exists_nat_gt (1 / (Ls x - L x))
   have hkpos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   refine ⟨k, ?_⟩
-  simp only [Set.mem_setOf_eq]
+  simp only [Set.mem_ofPred_eq]
   have hdiff : (0 : ℝ) < Ls x - L x := by linarith
   rw [div_lt_iff₀ hdiff] at hk
   have : (1 / ((k : ℝ) + 1)) < Ls x - L x := by
@@ -793,7 +794,7 @@ private theorem condExp_le_liminf_ae [IsFiniteMeasure μ]
     rw [hbav]
     have := hanti.map_liminf_of_continuousAt (fun n => birkhoffAverage ℝ T g n x)
       (continuousAt_neg) hcobdd hbdd
-    simpa using this
+    simpa [Function.comp_def] using this
   -- Now `limsup A_·(-g) x ≤ μ[-g|I] x = -L x`, so `-liminf ≤ -L`, i.e. `L ≤ liminf`.
   rw [hcn] at hx
   rw [← hmap] at hx

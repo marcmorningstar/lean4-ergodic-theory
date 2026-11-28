@@ -39,7 +39,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1`, matching the imported cat-map measure modules so
 that `volume : Measure T2` lines up with `catAWPartition` and `measurePreserving_catTorus`. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_awCount :
+noncomputable local instance instMeasureSpaceUnitAddCircleAwCount :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_awCount :
@@ -64,7 +64,7 @@ lemma awBox_disjoint {b b' : Fin 2} (h : b ≠ b') : Disjoint (awBox b) (awBox b
   fin_cases b <;> fin_cases b' <;>
     first
     | exact absurd rfl h
-    | (simp only [awBox, Set.mem_setOf_eq, Set.mem_Ico] at hv hv'
+    | (simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv hv'
        linarith [hv.1.1, hv.1.2, hv'.1.1, hv'.1.2])
 
 /-! ## Transition forcing -/
@@ -208,7 +208,7 @@ lemma W_zero : W 0 = 3 * phiAW + 2 := by
   rw [W]
   have hsum : (∑ g : Fin 1 → Fin 5, if Adm g then w (g (Fin.last 0)) else 0)
       = ∑ g : Fin 1 → Fin 5, w (g (Fin.last 0)) :=
-    Finset.sum_congr rfl (fun g _ => if_pos (fun i => i.elim0))
+    Finset.sum_congr rfl (fun g _ => ite_eq_left (fun i => i.elim0))
   rw [hsum, Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin 5))
       (fun g => w (g (Fin.last 0))) (fun e => w e)
       (fun g => congrArg (fun x => w (g x))
@@ -228,11 +228,11 @@ lemma W_succ (n : ℕ) : W (n + 1) = lam * W n := by
     intro g'
     simp only [Adm_snoc, Fin.snoc_last]
     by_cases hA : Adm g'
-    · rw [if_pos hA]
+    · rw [ite_eq_left hA]
       simp only [hA, true_and]
       rw [w_eq_wOfTgt_tgt (g' (Fin.last n)), weight_sum_src]
-    · rw [if_neg hA, mul_zero]
-      exact Finset.sum_eq_zero (fun e' _ => if_neg (fun hh => hA hh.1))
+    · rw [ite_eq_right hA, mul_zero]
+      exact Finset.sum_eq_zero (fun e' _ => ite_eq_right (fun hh => hA hh.1))
   rw [W]
   rw [← Equiv.sum_comp (snocEquiv n)
       (fun g : Fin (n + 1 + 1) → Fin 5 => if Adm g then w (g (Fin.last (n + 1))) else 0)]
@@ -254,8 +254,8 @@ lemma admCard_le_W (n : ℕ) :
   push_cast
   refine Finset.sum_le_sum (fun g _ => ?_)
   by_cases hA : Adm g
-  · rw [if_pos hA, if_pos hA]; exact one_le_w _
-  · rw [if_neg hA, if_neg hA]
+  · rw [ite_eq_left hA, ite_eq_left hA]; exact one_le_w _
+  · rw [ite_eq_right hA, ite_eq_right hA]
 
 /-! ## The junk/forbidden itineraries are excluded from the positive-measure count -/
 
@@ -279,7 +279,7 @@ theorem posAtomCount_le_admCard (n : ℕ) :
   rw [posAtomCount]
   refine Finset.card_le_card_of_injOn (fun f => red ∘ f) ?_ ?_
   · intro f hf
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_univ, true_and] at hf ⊢
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hf ⊢
     intro i
     have hfa : f i.castSucc ≠ 0 := fun h0 => hf (ksJoin_cell_null_of_junk f i.castSucc h0)
     have hfb : f i.succ ≠ 0 := fun h0 => hf (ksJoin_cell_null_of_junk f i.succ h0)
@@ -289,7 +289,7 @@ theorem posAtomCount_le_admCard (n : ℕ) :
       (by rw [Fin.val_succ, Fin.val_castSucc]) (succ_red_of_ne hfa).symm
       (succ_red_of_ne hfb).symm hne)
   · intro f hf f' hf' hff
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_univ, true_and] at hf hf'
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hf hf'
     funext k
     have hfk : f k ≠ 0 := fun h0 => hf (ksJoin_cell_null_of_junk f k h0)
     have hf'k : f' k ≠ 0 := fun h0 => hf' (ksJoin_cell_null_of_junk f' k h0)

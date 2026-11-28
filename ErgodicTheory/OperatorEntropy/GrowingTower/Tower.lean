@@ -18,7 +18,7 @@ This module bundles the finite qubit blocks `M₂ ↪ M₄ ↪ M₈ ↪ ⋯` int
 step `n` the carrier is the `n`-fold qubit index `Qbits n` (of cardinality `2 ^ n`), and the
 distinguished state is the product `ρ^{⊗ n}` of a fixed single-qubit state `ρ`.  Each step
 **enlarges the capacity** by adjoining one fresh qubit (`shiftAdjoinQubit`, the embedding
-`M_{2^n} ↪ M_{2^{n+1}}`, `A ↦ 1 ⊗ A`), and the family is an honest consistent family of finite
+`M_{2^n} ↪ M_{2^{n+1}}`, `A ↦ 1 ⊗ A`), and the family is a consistent family of finite
 marginals: tracing out the fresh qubit recovers the previous block
 (`rhoPow_partialTraceLeft`).
 
@@ -32,9 +32,9 @@ an immediate consequence of additivity of the von Neumann entropy under the tens
 * the per-step (spatial) rate converges: `blockEntropy ρ n / n → S(ρ)`
   (`tendsto_blockEntropy_div`), as an eventually-constant sequence;
 * at the maximally mixed single-qubit state the law reads `blockEntropy = n · log 2`
-  (`blockEntropy_maximallyMixed`) — this is exactly issue #70's `n · log 2` claim, holding here
+  (`blockEntropy_maximallyMixed`) — the `n · log 2` formula, holding here
   as an *equality* at the maximally mixed state (where `S(ρ) = log 2` is maximal; for a general
-  `ρ` the honest law is `n · S(ρ) ≤ n · log 2`);
+  `ρ` the law is `n · S(ρ) ≤ n · log 2`);
 * whenever `ρ` is not a pure state the rate is a *positive* constant (`blockEntropy_pos`,
   `blockEntropy_rate_pos`), instantiated on the concrete faithful family `ρ_r`
   (`blockEntropy_rhoR_pos`).
@@ -44,7 +44,7 @@ an immediate consequence of additivity of the von Neumann entropy under the tens
 This is deliberately **not** the completed (thermodynamic-limit) spin chain `⊗_{ℤ} M₂`; it is the
 *growing-finite* tower, and the rate above is a **spatial / per-step** growth rate (one fresh
 qubit per step).  It is complementary to — and consistent with — the *temporal* fixed-dimension
-statement `cntDynamicalEntropy_eq_zero` elsewhere in this cluster: there the algebra is fixed and
+statement `alfDynamicalEntropy_eq_zero` elsewhere in this cluster: there the algebra is fixed and
 the dynamics trivial, so the temporal rate vanishes; here the algebra grows and the spatial rate
 is `S(ρ)`.
 
@@ -88,7 +88,7 @@ instance instNonemptyQbits : (n : ℕ) → Nonempty (Qbits n)
 /-- The length-`n` qubit block has cardinality `2 ^ n`. -/
 theorem card_Qbits (n : ℕ) : Fintype.card (Qbits n) = 2 ^ n := by
   induction n with
-  | zero => simp [Qbits]
+  | zero => rfl
   | succ k ih =>
       have : Fintype.card (Qbits (k + 1)) = Fintype.card (Fin 2) * Fintype.card (Qbits k) :=
         Fintype.card_prod (Fin 2) (Qbits k)
@@ -165,7 +165,7 @@ theorem shiftAdjoinQubit_injective (n : ℕ) :
 /-! ## Marginal consistency (finite marginals form a consistent family) -/
 
 /-- **Marginal compatibility of the tower.** Tracing out the fresh qubit of the length-`(n+1)`
-block recovers the length-`n` block, so the `rhoPow ρ` family is an honest consistent family of
+block recovers the length-`n` block, so the `rhoPow ρ` family is a consistent family of
 finite marginals. -/
 theorem rhoPow_partialTraceLeft (ρ : DensityMatrix (Fin 2)) (n : ℕ) :
     (rhoPow ρ (n + 1)).partialTraceLeft = rhoPow ρ n := by
@@ -200,7 +200,7 @@ theorem blockEntropy_rhoR_pos (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) {n : ℕ} (h
 /-! ## The maximally mixed corollary and the per-step rate -/
 
 /-- At the maximally mixed single-qubit state the block-entropy law reads `n · log 2`, recovering
-issue #70's `n · log 2` claim as an equality (the maximal case, where `S(ρ) = log 2`). -/
+the `n · log 2` formula as an equality (the maximal case, where `S(ρ) = log 2`). -/
 theorem blockEntropy_maximallyMixed (n : ℕ) :
     blockEntropy (DensityMatrix.maximallyMixed) n = n * Real.log 2 := by
   rw [blockEntropy_eq, vonNeumannEntropy_maximallyMixed, Fintype.card_fin, Nat.cast_ofNat]
@@ -217,7 +217,7 @@ theorem tendsto_blockEntropy_div (ρ : DensityMatrix (Fin 2)) :
 
 /-- **The rate is a positive constant for a non-pure state.** If `ρ` is not idempotent then the
 per-step entropy rate `blockEntropy ρ n / n` converges to the *positive* constant `S(ρ)` — the
-issue's liminf claim upgraded to an honest limit. -/
+a genuine limit, not only a `liminf`. -/
 theorem blockEntropy_rate_pos (ρ : DensityMatrix (Fin 2)) (hρ : ρ.val * ρ.val ≠ ρ.val) :
     0 < vonNeumannEntropy ρ ∧
       Filter.Tendsto (fun n => blockEntropy ρ n / n) Filter.atTop

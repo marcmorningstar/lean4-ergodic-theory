@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
-# First-return level sets and tower primitives (Rokhlin tower, issue #15)
+# First-return level sets and tower primitives (Rokhlin tower)
 
 This file develops the *first-return level-set* machinery underlying the Rokhlin (Kakutani)
 tower lemma. For a measurable automorphism `e : α ≃ᵐ α` of a standard Borel probability space
@@ -67,7 +67,7 @@ theorem noEarlierReturn_eq (e : α ≃ᵐ α) (A : Set α) (k : ℕ) :
     {x | ∀ i, 1 ≤ i → i < k → (e : α → α)^[i] x ∉ A}
       = ⋂ i ∈ Finset.Ico 1 k, ((e : α → α)^[i] ⁻¹' A)ᶜ := by
   ext x
-  simp only [mem_setOf_eq, mem_iInter, Finset.mem_Ico, mem_compl_iff, mem_preimage,
+  simp only [mem_ofPred_eq, mem_iInter, Finset.mem_Ico, mem_compl_iff, mem_preimage,
     and_imp]
 
 /-- **F3a.** The first-return level set is measurable whenever `A` is. -/
@@ -146,10 +146,10 @@ theorem returnLevels_cover (e : α ≃ᵐ α) (he : MeasurePreserving (e : α �
   · -- `A \ (⋃ ...)` is null: every recurrent point lands in some level set.
     refine measure_mono_null ?_ (ae_iff.1 hrec)
     intro x hx
-    simp only [mem_diff, mem_iUnion, not_exists] at hx
+    simp only [Set.mem_sdiff, mem_iUnion, not_exists] at hx
     obtain ⟨hxA, hxnot⟩ := hx
     -- Suppose `x` recurs; produce a least return time `≥ 1` and contradict `hxnot`.
-    simp only [mem_setOf_eq, Classical.not_imp]
+    simp only [mem_ofPred_eq, Classical.not_imp]
     refine ⟨hxA, ?_⟩
     intro hfreq
     -- From frequency at `atTop`, get some `n ≥ 1` with `eⁿ x ∈ A`.
@@ -165,7 +165,7 @@ theorem returnLevels_cover (e : α ≃ᵐ α) (he : MeasurePreserving (e : α �
       intro i hi1 hilt hiA
       exact Nat.find_min hP (by omega) ⟨hi1, hiA⟩
   · -- `(⋃ ...) \ A` is empty (genuine subset), hence null.
-    rw [Set.diff_eq_empty.2 hsub]
+    rw [Set.sdiff_eq_empty.2 hsub]
     exact measure_empty
 
 /-- **F3c.** Weak partition identity: the first-return level sets partition `A` up to a null set,

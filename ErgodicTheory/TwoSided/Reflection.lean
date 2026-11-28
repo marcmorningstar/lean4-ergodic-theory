@@ -318,20 +318,20 @@ theorem backward_count_eq_of_counting {p q : ℕ → ℝ} {d : ℕ}
       = ((Finset.range d).filter (fun i => t ≤ p i)).card := by
     apply Finset.card_nbij' (fun j => d - 1 - j) (fun i => d - 1 - i)
     · intro j hj
-      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hj ⊢
+      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hj ⊢
       refine ⟨by omega, ?_⟩
       have hq : q j ≤ -t := hj.2
       rw [hrefl j hj.1] at hq; linarith
     · intro i hi
-      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hi ⊢
+      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi ⊢
       refine ⟨by omega, ?_⟩
       have hidx : d - 1 - (d - 1 - i) = i := by omega
       rw [hrefl (d - 1 - i) (by omega), hidx, neg_le_neg_iff]; exact hi.2
     · intro j hj
-      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hj
+      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hj
       change d - 1 - (d - 1 - j) = j; omega
     · intro i hi
-      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_setOf_eq] at hi
+      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi
       change d - 1 - (d - 1 - i) = i; omega
   -- Superlevel = complement of strict sublevel within `range d`.
   rw [hsuper]

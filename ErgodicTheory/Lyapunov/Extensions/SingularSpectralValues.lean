@@ -3,7 +3,7 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.SingularExponentGenLog
+import ErgodicTheory.Lyapunov.Extensions.SingularExponent
 import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 
@@ -16,13 +16,8 @@ per-direction forward singular Lyapunov exponent and proves it is **antitone in 
 index**, the gap
 datum that the intermediate filtration needs in order to choose its cut thresholds.
 
-The `log⁺` per-direction exponent of
-`ErgodicTheory/Lyapunov/Extensions/SingularPerDirectionExponent.lean`
-(`ErgodicTheory.singularDirExponent`) is **NOT** antitone — the positive-part clamp `log⁺` resets
-the cumulative volume to `0` once it turns non-positive, so its increments jump back up (see that
-module's docstring for the explicit `λ^gen = (1, −½, −½, −½)` counterexample). The antitone ordering
-lives on the **genuine** logarithm. We capture it here with the `−∞`-valued `ENNReal.log` of the
-`k`-th singular value `σ_k(A⁽ⁿ⁾)` (zero-indexed, so `σ_0 ≥ σ_1 ≥ …`):
+The exponents are taken with the genuine, `−∞`-valued `ENNReal.log` of the `k`-th singular value
+`σ_k(A⁽ⁿ⁾)` (zero-indexed, so `σ_0 ≥ σ_1 ≥ …`):
 
 `λ_k^gen(x) = limsup_n ((1/n : EReal) · log σ_k(A⁽ⁿ⁾ x))`,
 
@@ -43,11 +38,6 @@ property the `log⁺` packaging lacks and the reason the genuine `log` is used.
 * `ErgodicTheory.singularSpectralValue_antitone` — **the headline**: `λ_k^gen` is antitone in `k`
   for **every** `x` (deterministic), since the singular values are antitone and `ENNReal.log` is
   monotone.
-* `ErgodicTheory.singularSpectralValue_le_genLog_sub` /
-  `ErgodicTheory.singularSpectralValue_succ_telescope`
-  — the telescoping tie to the cumulative genuine-`log` exponent
-  `ErgodicTheory.forwardSingularExponentLog`: where the top-`k` volume is positive, the
-  per-direction exponent is the cumulative increment `γ_{k+1}^log − γ_k^log`.
 
 ## Implementation notes
 
@@ -84,8 +74,7 @@ cocycle generator, as an `EReal`-valued `limsup` built from the `−∞`-aware l
 
 where `σ_k(A⁽ⁿ⁾) = (toEuclideanLin (cocycle A T n x)).singularValues k` is the `k`-th singular value
 (zero-indexed, non-increasing) and `log = ENNReal.log` (so a collapsed singular value `σ_k = 0`
-reads as the genuine `⊥ = −∞`, not the `Real.log 0 = 0` junk). Unlike the `log⁺` per-direction
-exponent `ErgodicTheory.singularDirExponent`, this genuine version is **antitone** in `k`. -/
+reads as the genuine `⊥ = −∞`, not the `Real.log 0 = 0` junk); it is **antitone** in `k`. -/
 noncomputable def singularSpectralValue (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (k : ℕ) (x : X) : EReal :=
   Filter.limsup
@@ -99,8 +88,7 @@ invertibility, no integrability, no ergodicity), `λ_{k+1}^gen(x) ≤ λ_k^gen(x
 values are antitone in the index (`LinearMap.singularValues_antitone`), `ENNReal.ofReal` is
 monotone, and the `−∞`-aware logarithm `ENNReal.log` is monotone (`ENNReal.log_monotone`), so each
 term `(1/n) log σ_{k+1} ≤ (1/n) log σ_k` (the factor `(n : ℝ)⁻¹ ≥ 0`); the `EReal`-`limsup` is
-monotone, giving the bound. This is precisely the antitone ordering the `log⁺` packaging
-(`ErgodicTheory.singularDirExponent`) lacks, and the gap datum the cut-threshold layer needs. -/
+monotone, giving the bound. -/
 theorem singularSpectralValue_antitone (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) :
     Antitone fun k => singularSpectralValue A T k x := by
   intro k l hkl

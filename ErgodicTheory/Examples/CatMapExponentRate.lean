@@ -15,7 +15,7 @@ The derivative cocycle of the Arnold cat map is the **constant** hyperbolic matr
 estimator read off from a length-`n` orbit segment is the **deterministic** number
 `(1/n) log ‖catℝ ⁿ‖`.  The companion file `CatMapSuspensionFlow` records the *limit*
 `tendsto_catℝ_pow_log : (1/n) log ‖catℝ ⁿ‖ → log((3 + √5)/2)`.  This module supplies the
-**finite-sample strengthening** requested by issue #62 (tier 3): a fully explicit *rate* for how
+**finite-sample strengthening**: a fully explicit *rate* for how
 fast that estimator converges.
 
 Because `catℝ` is a fixed hyperbolic matrix, the Gelfand growth `‖catℝ ⁿ‖` is squeezed between

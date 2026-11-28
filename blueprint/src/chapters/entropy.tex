@@ -21,9 +21,8 @@ close with the easy half of Petz's equality theorem (Petz 1986, 2003) --- recove
 saturation --- whose hard converse (saturation implies the existence of a Petz recovery map) is
 treated separately.
 
-Everything in this chapter is formalized sorry-free, on the same matrix/CFC foundations as the
-multiplicative ergodic theorem, and is verified by the guarded axiom audit to rest only on
-\(\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}\). Throughout, \(n\) is a
+The chapter uses the same matrix and continuous-functional-calculus foundations as the
+multiplicative ergodic theorem. Throughout, \(n\) is a
 finite index type, matrices are complex \(n\times n\) acting on \(\C^n\), and \(\Tr\) is the
 matrix trace.
 
@@ -199,10 +198,10 @@ entropy layer of Chapter~\ref{chap:ksentropy}.
 
 The complete positivity of \Cref{PosSemidef.partialTraceRight} was read off a Kraus decomposition
 \(\Tr_B M = \sum_j E_j M E_j^{*}\) into block-inclusion isometries. We now record that
-decomposition as a literal theorem with the Kraus operators named as honest matrices --- the
+decomposition as a literal theorem with the Kraus operators named as matrices --- the
 Stinespring presentation of the partial trace --- together with the two structural identities the
 block operators satisfy. Naming the operators as concrete \(\Matrix\)-typed \(\texttt{def}\)s
-(rather than bare lambdas) is the load-bearing point of issue \#25: it resolves the
+(rather than bare lambdas) resolves the
 \(\texttt{CStarMatrix}/\Matrix\) multiplication-elaboration ambiguity that a bare lambda triggers
 against \(*\).
 
@@ -286,53 +285,57 @@ against \(*\).
 
 \section{Umegaki relative entropy and Klein's inequality}
 
-\begin{definition}[Umegaki relative entropy]\label{relEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy}\leanok
+\begin{definition}[Support condition]\label{DensityMatrix.SupportLE}
+  \lean{ErgodicTheory.OperatorEntropy.DensityMatrix.SupportLE}\leanok
   \uses{DensityMatrix}
-  The \emph{Umegaki relative entropy} of \(\rho\) with respect to \(\sigma\) is
-  \(S(\rho\|\sigma) = \Tr\rho(\log\rho - \log\sigma)\). It is defined in the concrete
-  \emph{spectral/overlap} form
+  \(\rho\preceq\sigma\) (\(\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma\)) means
+  \(\ker\sigma\subseteq\ker\rho\).
+\end{definition}
+
+\begin{definition}[Umegaki relative entropy]\label{relEntropy}
+  \lean{ErgodicTheory.OperatorEntropy.relEntropy, ErgodicTheory.OperatorEntropy.relEntropyReal}\leanok
+  \uses{DensityMatrix, DensityMatrix.SupportLE}
+  The real spectral formula is
   \[
-    S(\rho\|\sigma) \;=\; \sum_k p_k\log p_k \;-\; \sum_{k,m}\abs{\langle e_k\mid f_m\rangle}^2\,
+    \mathrm{relEntropyReal}(\rho,\sigma) \;=\; \sum_k p_k\log p_k \;-\; \sum_{k,m}\abs{\langle e_k\mid f_m\rangle}^2\,
       p_k\log q_m,
   \]
   where \((p_k,e_k)\) are the eigenvalues/eigenvectors of \(\rho\) and \((q_m,f_m)\) those of
-  \(\sigma\). The definition is total: with the convention \(\log 0 = 0\) the \(\sigma\)-singular
-  columns contribute \(0\).
+  \(\sigma\) (with \(\log 0 = 0\)). The \emph{Umegaki relative entropy} is the extended real
+  \(S(\rho\|\sigma) = \mathrm{relEntropyReal}(\rho,\sigma)\) if \(\rho\preceq\sigma\) and
+  \(S(\rho\|\sigma) = +\infty\) otherwise. Off the support condition the real formula is
+  meaningless (it can be negative), which is why it is never used there.
 \end{definition}
 
 \begin{theorem}[Trace form of relative entropy]\label{relEntropy_eq_traceLog}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog}\leanok
-  For faithful (positive definite) \(\sigma\), the spectral definition agrees with the textbook
-  trace form
-  \[
-    S(\rho\|\sigma) \;=\; \Re\,\Tr\bigl(\rho\,(\log\rho - \log\sigma)\bigr),
-  \]
+  \lean{ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog,
+    ErgodicTheory.OperatorEntropy.relEntropyReal_eq_traceLog}\leanok
+  If \(\rho\preceq\sigma\), then
+  \(S(\rho\|\sigma) = \Re\,\Tr\bigl(\rho\,(\log\rho - \log\sigma)\bigr)\),
   where \(\log\rho,\log\sigma\) are the Hermitian continuous functional calculus of the real
-  logarithm.
+  logarithm (with \(\log 0 = 0\)).
 \end{theorem}
 \begin{proof}\leanok
   \uses{relEntropy}
   Expand both eigendecompositions. The trace--spectral bridge
-  \(\Re\,\Tr(\rho\,f(\tau)) = \sum_{k,m} p_k\abs{\langle e_k\mid g_m\rangle}^2 f(q_m)\) (proved
-  once, entrywise, via the spectral theorem and the identity \(z\bar z = \abs z^2\)) identifies
-  \(\Re\,\Tr(\rho\log\rho)\) with \(\sum_k p_k\log p_k\) (the overlap of \(\rho\) with itself is
-  the identity) and \(\Re\,\Tr(\rho\log\sigma)\) with the cross double sum. Distributing over the
-  difference gives the claim.
+  \(\Re\,\Tr(\rho\,f(\tau)) = \sum_{k,m} p_k\abs{\langle e_k\mid g_m\rangle}^2 f(q_m)\)
+  identifies \(\Re\,\Tr(\rho\log\rho)\) with \(\sum_k p_k\log p_k\) and \(\Re\,\Tr(\rho\log\sigma)\)
+  with the cross double sum.
 \end{proof}
 
 \begin{theorem}[Klein / Gibbs nonnegativity]\label{relEntropy_nonneg}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_nonneg}\leanok
-  For faithful (positive definite) \(\sigma\), \(\;0\le S(\rho\|\sigma)\).
+  \lean{ErgodicTheory.OperatorEntropy.relEntropy_nonneg,
+    ErgodicTheory.OperatorEntropy.relEntropyReal_nonneg}\leanok
+  For all states \(\rho,\sigma\), \(0\le S(\rho\|\sigma)\); equivalently
+  \(0\le\mathrm{relEntropyReal}(\rho,\sigma)\) whenever \(\rho\preceq\sigma\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{relEntropy, DensityMatrix.sum_eigenvalues_eq_one, klein_scalar}
-  The overlap matrix \(D_{km} = \abs{\langle e_k\mid f_m\rangle}^2\) is doubly stochastic:
-  writing \(Q = \rho.\mathrm{eigVec}^{*}\,\sigma.\mathrm{eigVec}\), both \(QQ^{*} = 1\) and
-  \(Q^{*}Q = 1\) (the eigenvector unitaries cancel), giving unit row and column sums.
-  Faithfulness makes every \(q_m > 0\), so the support side condition is vacuous. Klein's scalar
-  inequality (\Cref{klein_scalar}) then yields
-  \(\sum_{k,m} D_{km}\,p_k\log q_m \le \sum_k p_k\log p_k\), i.e.\ \(0\le S(\rho\|\sigma)\).
+  The overlap matrix \(D_{km} = \abs{\langle e_k\mid f_m\rangle}^2\) is doubly stochastic. If
+  \(q_m = 0\) then \(f_m\in\ker\sigma\subseteq\ker\rho\), so
+  \(0 = \langle f_m,\rho f_m\rangle = \sum_k p_k D_{km}\), i.e.\ \(D_{km}p_k = 0\): this is Klein's
+  support side condition. Klein's scalar inequality (\Cref{klein_scalar}) gives the claim; off the
+  support condition the value is \(+\infty\).
 \end{proof}
 
 \begin{theorem}[Vanishing on the diagonal]\label{relEntropy_self_eq_zero}
@@ -642,9 +645,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
   \[
     S\bigl(\Tr_E\rho\,\big\|\,\Tr_E\sigma\bigr) \;\le\; S(\rho\|\sigma).
   \]
-  The index types are quantified over \texttt{Type} (universe \(0\)): finite-dimensional quantum
-  information lives in universe \(0\), and pinning the universe lets this \texttt{Prop} be used as
-  a reusable hypothesis whose subsystems unify with any consumer's.
+  The \texttt{Prop} is universe-polymorphic in the two subsystems.
 \end{definition}
 
 \begin{theorem}[Partial-trace DPI, faithful case]\label{relEntropyMonotone_partialTrace_faithful}
@@ -725,7 +726,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{theorem}
 \begin{proof}\leanok
   \uses{RelEntropyMonotoneUnderPartialTrace, relEntropy_embed_invariant}
-  Apply the wall (\Cref{RelEntropyMonotoneUnderPartialTrace}) to the dilated states
+  Apply the partial-trace DPI (\Cref{RelEntropyMonotoneUnderPartialTrace}) to the dilated states
   \(U(\rho\otimes\alpha)U^{*}\) and \(U(\sigma\otimes\alpha)U^{*}\) (the latter faithful, being a
   unitary conjugate of a Kronecker product of faithful states): tracing out the ancilla gives
   \(S(\Tr_E U(\rho\otimes\alpha)U^{*}\|\Tr_E U(\sigma\otimes\alpha)U^{*})\le
@@ -741,14 +742,12 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
     S\bigl(\Tr_E U(\rho\otimes\alpha)U^{*}\,\big\|\,\Tr_E U(\sigma\otimes\alpha)U^{*}\bigr)
       \;\le\; S(\rho\|\sigma).
   \]
-  This is the data-processing inequality for the faithful-ancilla mixed-Stinespring family; that
-  family does \emph{not} contain every CPTP channel (amplitude damping lies outside it, since its
-  exact dilation needs a pure, non-faithful ancilla), so it is not an in-repo DPI for a general
-  Kraus channel.
+  This is the faithful-ancilla special case; the data-processing inequality for every channel is
+  \Cref{KrausChannel.relEntropy_le}.
 \end{theorem}
 \begin{proof}\leanok
   \uses{stinespring_relEntropy_monotone, relEntropyMonotone_partialTrace}
-  Feed the now-discharged partial-trace DPI (\Cref{relEntropyMonotone_partialTrace}) into the
+  Feed the partial-trace DPI (\Cref{relEntropyMonotone_partialTrace}) into the
   Stinespring reduction (\Cref{stinespring_relEntropy_monotone}), removing its hypothesis.
 \end{proof}
 
@@ -776,6 +775,59 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
   \uses{no_section_of_strict_relEntropy_drop, monotonicity_relEntropy_under_stinespring}
   Specialize \Cref{no_section_of_strict_relEntropy_drop} to the Stinespring recovery map, whose
   faithful data-processing monotonicity is exactly \Cref{monotonicity_relEntropy_under_stinespring}.
+\end{proof}
+
+\begin{theorem}[Isometric invariance]\label{relEntropy_isometryConj}
+  \lean{ErgodicTheory.OperatorEntropy.relEntropy_isometryConj,
+    ErgodicTheory.OperatorEntropy.cfc_isometry_conj}\leanok
+  \uses{relEntropy}
+  For an isometry \(V\) (\(V^*V = 1\)) and all states, \(S(V\rho V^*\|V\sigma V^*) = S(\rho\|\sigma)\).
+\end{theorem}
+\begin{proof}\leanok
+  \(f(VAV^*) = Vf(A)V^*\) for Hermitian \(A\) and \(f(0) = 0\) (Lagrange interpolation of \(f\)
+  on the joint spectrum and \((VAV^*)^{k+1} = VA^{k+1}V^*\)); the support condition is invariant.
+\end{proof}
+
+\begin{theorem}[Partial-trace DPI for all states]\label{relEntropy_partialTraceRight_le}
+  \lean{ErgodicTheory.OperatorEntropy.relEntropy_partialTraceRight_le,
+    ErgodicTheory.OperatorEntropy.tendsto_trace_mul_cfc_log_regularize}\leanok
+  \uses{relEntropyMonotone_partialTrace}
+  For all states \(\rho,\sigma\) on \(n_A\times n_E\), \(S(\Tr_E\rho\|\Tr_E\sigma)\le S(\rho\|\sigma)\).
+\end{theorem}
+\begin{proof}\leanok
+  If \(\rho\not\preceq\sigma\) the right side is \(+\infty\). Otherwise regularize
+  \(\sigma_\varepsilon = (1-\varepsilon)\sigma+\varepsilon\mathbf 1/d\): the faithful case applies,
+  and \(\Tr\rho\log\sigma_\varepsilon\to\Tr\rho\log\sigma\) because the eigenvalues \(q_m = 0\) of
+  \(\sigma\) carry zero weight under the support condition; likewise for the partial traces.
+\end{proof}
+
+\begin{theorem}[Data-processing inequality for every quantum channel]\label{KrausChannel.relEntropy_le}
+  \lean{ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_le,
+    ErgodicTheory.OperatorEntropy.KrausChannel.stinespring_isometry,
+    ErgodicTheory.OperatorEntropy.KrausChannel.toMat_eq_partialTraceRight}\leanok
+  \uses{relEntropy_isometryConj, relEntropy_partialTraceRight_le}
+  For every completely positive trace-preserving map \(\Lambda : M_n\to M_m\) in Kraus form and all
+  states \(\rho,\sigma\), \(S(\Lambda\rho\|\Lambda\sigma)\le S(\rho\|\sigma)\).
+\end{theorem}
+\begin{proof}\leanok
+  \(\Lambda\rho = \Tr_\iota(V\rho V^*)\) for the Stinespring isometry
+  \(V(a,i),j = (K_i)_{aj}\); combine \Cref{relEntropy_isometryConj} and
+  \Cref{relEntropy_partialTraceRight_le}.
+\end{proof}
+
+\begin{corollary}[Consequences]\label{relEntropy_stinespring_le}
+  \lean{ErgodicTheory.OperatorEntropy.relEntropy_kron_ancilla,
+    ErgodicTheory.OperatorEntropy.relEntropy_stinespring_le,
+    ErgodicTheory.OperatorEntropy.KrausChannel.no_recovery_of_strict_drop,
+    ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery}\leanok
+  \uses{KrausChannel.relEntropy_le}
+  Ancilla invariance \(S(\rho\otimes\alpha\|\sigma\otimes\alpha) = S(\rho\|\sigma)\) and the DPI for
+  every mixed-ancilla Stinespring channel hold for all states; a strict drop under any map rules
+  out every recovery channel; and recovery by a channel forces equality in the DPI.
+\end{corollary}
+\begin{proof}\leanok
+  Apply \Cref{KrausChannel.relEntropy_le} to the ancilla channel \(\rho\mapsto\rho\otimes\alpha\)
+  and to the recovery channel.
 \end{proof}
 
 The equality case of the data-processing inequality --- that saturation

@@ -13,8 +13,8 @@ import Mathlib.MeasureTheory.Function.Floor
 # Positive metric entropy of the constant-roof suspension flow over a Bernoulli base
 
 This module defines the **metric (Kolmogorov–Sinai) entropy of a measure-preserving flow** as the
-entropy of its time-`1` map (the canonical Sinai definition), and proves the headline result of
-issue #19: the **constant-roof (`τ ≡ 1`) suspension flow of the two-sided asymmetric Bernoulli
+entropy of its time-`1` map (the canonical Sinai definition), and proves that the **constant-roof
+(`τ ≡ 1`) suspension flow of the two-sided asymmetric Bernoulli
 shift has positive metric entropy**.
 
 ## Construction
@@ -244,7 +244,7 @@ noncomputable def suspensionBaseProj :
 
 /-- The base projection is measurable. -/
 theorem measurable_suspensionBaseProj : Measurable (suspensionBaseProj (α₀ := α₀)) := by
-  letI := suspensionAddAction 𝕋 𝕞
+  let := suspensionAddAction 𝕋 𝕞
   refine measurable_from_quotient.2 ?_
   exact measurable_suspensionBaseProjRaw 𝕋 𝕞
 
@@ -289,7 +289,7 @@ theorem measurePreserving_suspensionBaseProj :
   have hprod : ((fun p : BiShift α₀ × ℝ => p.1) ⁻¹' E) ∩ suspensionDomain (oneRoof (α₀ := α₀))
       = E ×ˢ Set.Ico (0 : ℝ) 1 := by
     ext p
-    simp only [Set.mem_inter_iff, Set.mem_preimage, suspensionDomain, Set.mem_setOf_eq,
+    simp only [Set.mem_inter_iff, Set.mem_preimage, suspensionDomain, Set.mem_ofPred_eq,
       Set.mem_prod, Set.mem_Ico, oneRoof]
   rw [hprod, Measure.prod_apply (hE.prod measurableSet_Ico)]
   have hfiber : ∀ x : BiShift α₀,

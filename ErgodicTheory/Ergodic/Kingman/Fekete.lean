@@ -184,9 +184,9 @@ theorem ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
     -- `s` is null-measurable via the representative `F0`.
     have hsmeas : NullMeasurableSet s μ := by
       have hseq : s =ᵐ[μ] {x | (c : ℝ) ≤ F0 x} := by
-        rw [Filter.eventuallyEq_set]
+        rw [Filter.eventuallyEqSet_iff]
         filter_upwards [hFF0] with x hx
-        simp only [hs, Set.mem_setOf_eq, hx]
+        simp only [hs, Set.mem_ofPred_eq, hx]
       exact (measurableSet_le measurable_const hF0m).nullMeasurableSet.congr hseq.symm
     -- `s ⊆ᵐ T⁻¹ s` because a.e. `F x ≤ F (T x)`.
     have hsub : s ≤ᵐ[μ] T ⁻¹' s := by
@@ -204,7 +204,7 @@ theorem ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
       (x ∈ T ⁻¹' {x | (c : ℝ) ≤ F x}) ↔ (x ∈ {x | (c : ℝ) ≤ F x}) := by
     rw [ae_all_iff]
     intro c
-    exact Filter.eventuallyEq_set.1 (hkey c)
+    exact Filter.eventuallyEqSet_iff.1 (hkey c)
   filter_upwards [hall] with x hx
   -- From `∀ c, (c ≤ F (T x)) ↔ (c ≤ F x)`, deduce `F (T x) = F x`.
   change F (T x) = F x
@@ -213,12 +213,12 @@ theorem ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
   · -- `F (T x) < F x`: pick rational `c` in between, contradict via `hx`.
     obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn hlt
     have := (hx c).symm
-    simp only [Set.mem_preimage, Set.mem_setOf_eq] at this
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
   · -- `F x < F (T x)`: pick rational `c` with `F x < c < F (T x)`, contradict via `hx`.
     obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn hgt
     have := hx c
-    simp only [Set.mem_preimage, Set.mem_setOf_eq] at this
+    simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
 
 /-! ### Notation for the normalized cocycle and its envelopes
@@ -401,7 +401,7 @@ theorem integrable_birkhoffAverage_one (hT : MeasurePreserving T μ μ) {g : ℕ
   have : (fun x => birkhoffAverage ℝ T (g 1) (n + 1) x)
       = fun x => ((n + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum T (g 1) (n + 1) x := rfl
   rw [this]
-  exact (integrable_birkhoffSum hT (hint 1) (n + 1)).const_mul _
+  exact (integrable_birkhoffSum (n := n + 1) hT (hint 1)).const_mul _
 
 /-- The Fatou defect `d n` is integrable. -/
 theorem integrable_fdefect (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
@@ -442,13 +442,13 @@ theorem ae_liminf_ofReal_fdefect_lt_top [IsFiniteMeasure μ]
     refine ENNReal.measurable_ofReal.comp ?_
     refine Measurable.sub ?_ ((hg₀m (n + 1)).div_const _)
     change Measurable (fun x ↦ ((n + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum T (g₀ 1) (n + 1) x)
-    exact (measurable_birkhoffSum hTm (hg₀m 1) (n + 1)).const_mul _
+    exact (measurable_birkhoffSum (n := n + 1) hTm (hg₀m 1)).const_mul _
   -- `F n =ᵐ fdefect g n` for all `n` simultaneously.
   have hFeq : ∀ᵐ x ∂μ, ∀ n, ENNReal.ofReal (F n x) = ENNReal.ofReal (fdefect (T := T) g n x) := by
     have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, g n x = g₀ n x := ae_all_iff.2 hgg₀
     have hbs : ∀ᵐ x ∂μ, ∀ n : ℕ,
         birkhoffSum T (g 1) (n + 1) x = birkhoffSum T (g₀ 1) (n + 1) x :=
-      ae_all_iff.2 (fun n => birkhoffSum_congr_ae hT (hgg₀ 1) (n + 1))
+      ae_all_iff.2 (fun n => hT.quasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq (hgg₀ 1) (n + 1))
     filter_upwards [hall, hbs] with x hx hxbs
     intro n
     congr 1
@@ -511,13 +511,13 @@ theorem aemeasurable_liminf_ofReal_fdefect [IsFiniteMeasure μ]
     refine ENNReal.measurable_ofReal.comp ?_
     refine Measurable.sub ?_ ((hg₀m (n + 1)).div_const _)
     change Measurable (fun x ↦ ((n + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum T (g₀ 1) (n + 1) x)
-    exact (measurable_birkhoffSum hTm (hg₀m 1) (n + 1)).const_mul _
+    exact (measurable_birkhoffSum (n := n + 1) hTm (hg₀m 1)).const_mul _
   refine ⟨fun x => Filter.liminf (fun n => ENNReal.ofReal (F n x)) atTop,
     Measurable.liminf hFm, ?_⟩
   have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, g n x = g₀ n x := ae_all_iff.2 hgg₀
   have hbs : ∀ᵐ x ∂μ, ∀ n : ℕ,
       birkhoffSum T (g 1) (n + 1) x = birkhoffSum T (g₀ 1) (n + 1) x :=
-    ae_all_iff.2 (fun n => birkhoffSum_congr_ae hT (hgg₀ 1) (n + 1))
+    ae_all_iff.2 (fun n => hT.quasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq (hgg₀ 1) (n + 1))
   filter_upwards [hall, hbs] with x hx hxbs
   refine congrArg (fun s => Filter.liminf s atTop) (funext fun n => ?_)
   have hFval : F n x = fdefect (T := T) g n x := by
@@ -663,7 +663,7 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
       have := ENNReal.ofReal_mono.map_liminf_of_continuousAt
         (a := fun n => fdefect (T := T) g n x)
         (ENNReal.continuous_ofReal.continuousAt) hcobdef hbdef
-      simpa only [hDdef, Function.comp] using this
+      simpa only [hDdef, Function.comp_def] using this
     calc ENNReal.ofReal (Δ x) = ENNReal.ofReal (B x - fp x) := rfl
       _ ≤ ENNReal.ofReal D := ENNReal.ofReal_le_ofReal hkey
       _ = _ := hmap

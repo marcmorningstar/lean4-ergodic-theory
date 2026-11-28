@@ -20,10 +20,10 @@ Kolmogorov–Sinai entropies obey the **conditional Le Maître inequality**
 where `H(α | σ(β) ⊔ 𝒜)` is the *static* conditional Shannon entropy of `α` given the σ-algebra
 `σ(β) ⊔ 𝒜` (the join of the cells of `β` with the conditioning σ-algebra `𝒜`). This is the
 relativized first half of the Kolmogorov–Sinai theorem, and the building block for the
-*conditional* product-entropy upper bound used in issue #21.
+*conditional* product-entropy upper bound used.
 
 The defect σ-algebra is `σ(β) ⊔ 𝒜` — not `σ(β)` — which is precisely why the σ-algebra-form
-conditional chain rule `condEntropy_join_eq_sup` (A0', `CondChainRuleSup`) is needed in place of
+conditional chain rule `condEntropy_join_eq_sup` (`CondChainRuleSup`) is needed in place of
 the absolute bridge.
 
 The dynamical statement reduces to a per-`n` bound. Writing `A_n = ⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` and

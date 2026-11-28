@@ -7,14 +7,17 @@ import ErgodicTheory.Krieger.SMBPointwise
 import Mathlib.MeasureTheory.Integral.Indicator
 
 /-!
-# The two analytic leaves of the pointwise Shannon–McMillan–Breiman theorem
+# The analytic core of the pointwise Shannon–McMillan–Breiman theorem
 
-This file discharges the two remaining analytic leaves of the pointwise SMB theorem set up in
-`ErgodicTheory.Krieger.SMBPointwise`, making the headline a.e. convergence
-`(1/n)·iₙ(x) → h(P,T)` unconditional (given only the measure-algebra Breiman telescoping `R2`,
-which is not an analytic leaf).
+This file proves the two analytic estimates behind the pointwise SMB theorem set up in
+`ErgodicTheory.Krieger.SMBPointwise`: Chung's maximal inequality and Maker's dominated-Cesàro
+lemma. Together they give the a.e. convergence `(1/n)·iₙ(x) → h(P,T)` for every sequence `iₙ`
+satisfying the Breiman telescoping identity
+(`ae_tendsto_div_of_breiman_telescoping`). The pointwise SMB theorem for the concrete information
+function, with no extra hypothesis, is `ErgodicTheory.Krieger.ae_tendsto_div_infoFun` in
+`ErgodicTheory.Krieger.UpperSMB`, which verifies the telescoping identity.
 
-* **Leaf 1 (Chung stopping-time tail).** `chungTail`: for each cell `Pᵢ` and `λ > 0`,
+* **Chung stopping-time tail.** `chungTail`: for each cell `Pᵢ` and `λ > 0`,
   `μ {x ∈ Pᵢ | λ < g* x} ≤ ofReal e^{−λ}`, where `g* = ⨆ₖ gₖ` is the Chung maximal information
   function and `gₖ = condInfoFun 𝒞ₖ P` along the increasing past filtration `𝒞ₖ = condLevelSigma`.
   The argument is a Doob/Markov bound on the conditional-probability martingale
@@ -23,15 +26,15 @@ which is not an analytic leaf).
   layer-cake formula, the hypothesis `hlayer` of `lintegral_condInfoMaxFun_le_of_layer`, hence
   `g* ∈ L¹` (`lintegral_condInfoMaxFun_lt_top`).
 
-* **Leaf 2 (Maker/Breiman dominated-Cesàro).** `makerTail`: from `g* ∈ L¹` and the a.e. Lévy limit
+* **Maker/Breiman dominated-Cesàro.** `makerTail`: from `g* ∈ L¹` and the a.e. Lévy limit
   `gₖ → g∞`, the Cesàro tail `(1/n)∑_{j<n}(g_{n−j} − g∞)(Tʲx) → 0` a.e.  This is Maker's ergodic
   lemma, proved here by the standard ε/truncation split: a `sup`-tail `Gₙ = ⨆_{k≥n}|F_k| ↓ 0`
   dominated by `2g* ∈ L¹`, a Birkhoff average for the bounded part, and the orbital decay
   `m⁻¹·h(T^[m]x) → 0` (`ErgodicTheory.ae_tendsto_orbit_div_atTop_zero`) for the small-lag part.
 
-Assembling Leaf 2 into `ae_tendsto_div_infoFun_of_tail` yields the unconditional pointwise SMB
-`ae_tendsto_div_infoFun` (parameterized by the abstract information function together with its
-Breiman telescoping), and its in-measure / equipartition corollaries.
+Feeding the Maker tail into `ae_tendsto_div_infoFun_of_tail` yields
+`ae_tendsto_div_of_breiman_telescoping` (parameterized by an abstract information sequence
+together with its Breiman telescoping identity), and its in-measure corollary.
 
 ## References
 
@@ -90,7 +93,7 @@ lemma ae_mem_unique_cell (P : MeasurePartition μ ι) :
   rw [ae_iff]
   refine measure_mono_null ?_ (measure_iUnion_null (ι := {q : ι × ι // q.1 ≠ q.2}) hpair)
   intro x hx
-  simp only [Set.mem_setOf_eq, not_forall] at hx
+  simp only [Set.mem_ofPred_eq, not_forall] at hx
   obtain ⟨i, hi, j, hji, hj⟩ := hx
   rw [not_not] at hj
   exact Set.mem_iUnion.2 ⟨⟨(i, j), Ne.symm hji⟩, ⟨hi, hj⟩⟩
@@ -120,7 +123,8 @@ private lemma cprob_ae_eq_condExp {A : Set α} (hA : MeasurableSet A) (k : ℕ) 
     cprob hT P A k =ᵐ[μ] μ[A.indicator (fun _ => (1 : ℝ)) | condLevelSigma hT P k] := by
   have h := condExpKernel_ae_eq_condExp (μ := μ) (m := condLevelSigma hT P k)
     (condLevelSigma_le hT P k) hA
-  simpa only [cprob, measureReal_def] using h
+  simp only [measureReal_def] at h
+  exact h
 
 /-- The first-passage stratum `{τ = k}` of the first-passage time `τ = inf{k : pₖ < e^{−λ}}`:
 the set of points whose conditional probability first drops below `e^{−λ}` exactly at step `k`. -/
@@ -147,7 +151,7 @@ private lemma measurableSet_firstPass {A : Set α} (hA : MeasurableSet A) (lam :
       = (⋂ j ∈ Finset.range k, {x | cprob hT P A j x < Real.exp (-lam)}ᶜ)
         ∩ {x | cprob hT P A k x < Real.exp (-lam)} := by
     ext x
-    simp only [firstPass, Set.mem_setOf_eq, Set.mem_inter_iff, Set.mem_iInter,
+    simp only [firstPass, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter,
       Finset.mem_range, Set.mem_compl_iff]
   rw [hrw]
   refine MeasurableSet.inter ?_ (hbase k (le_refl k))
@@ -220,7 +224,7 @@ private lemma measure_inter_firstPass_iUnion_le {A : Set α} (hA : MeasurableSet
   rw [measure_iUnion hdisj hmeas]
   calc ∑' k, μ (A ∩ firstPass hT P A lam k)
       ≤ ∑' k, ENNReal.ofReal (Real.exp (-lam)) * μ (firstPass hT P A lam k) :=
-        ENNReal.tsum_le_tsum fun k => measure_inter_firstPass_le hT P hA k
+        tsum_le_tsum fun k => measure_inter_firstPass_le hT P hA k
     _ = ENNReal.ofReal (Real.exp (-lam)) * ∑' k, μ (firstPass hT P A lam k) :=
         ENNReal.tsum_mul_left
     _ ≤ ENNReal.ofReal (Real.exp (-lam)) * 1 := by
@@ -331,7 +335,7 @@ private lemma ofReal_Gpart (n : ℕ) (x : α) :
     ENNReal.ofReal (Gpart hT P n x)
       = (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
           fun k => ENNReal.ofReal (gk hT P k x) := by
-  rw [Gpart_apply, Finset.comp_sup'_eq_sup'_comp Finset.nonempty_range_add_one
+  rw [Gpart_apply, Finset.apply_sup'_eq_sup'_comp Finset.nonempty_range_add_one
     (fun r => ENNReal.ofReal r) (fun a b => ENNReal.ofReal_max a b)]
   rfl
 
@@ -380,7 +384,7 @@ theorem condInfoMaxFun_layer_le :
   -- `{x | t < Gₙ x} ⊆ {x | ofReal t < g* x}`.
   refine le_trans (measure_mono ?_) (measure_superlevel_le hT P (Set.mem_Ioi.1 ht))
   intro x hx
-  simp only [Set.mem_setOf_eq] at hx ⊢
+  simp only [Set.mem_ofPred_eq] at hx ⊢
   calc ENNReal.ofReal t < ENNReal.ofReal (Gpart hT P n x) :=
         (ENNReal.ofReal_lt_ofReal_iff_of_nonneg (Set.mem_Ioi.1 ht).le).2 hx
     _ ≤ condInfoMaxFun hT P x := by
@@ -491,12 +495,14 @@ private lemma gk_tendsto_ginf :
     have haen : ∀ k, (fun x =>
           (@condExpKernel α mα _ μ _ (condLevelSigma hT P k) x (P.cells i)).toReal)
         =ᵐ[μ] fun x => (μ[g | ℱ k]) x := fun k => by
-      simpa only [hg, measureReal_def] using
-        condExpKernel_ae_eq_condExp (condLevelSigma_le hT P k) (P.measurable i)
+      have h := condExpKernel_ae_eq_condExp (μ := μ) (condLevelSigma_le hT P k) (P.measurable i)
+      simp only [measureReal_def] at h
+      exact h
     have haelim : (fun x => (@condExpKernel α mα _ μ _ (futureSigma hT P) x (P.cells i)).toReal)
         =ᵐ[μ] fun x => (μ[g | ⨆ k, ℱ k]) x := by
-      simpa only [hg, measureReal_def] using
-        condExpKernel_ae_eq_condExp (futureSigma_le hT P) (P.measurable i)
+      have h := condExpKernel_ae_eq_condExp (μ := μ) (futureSigma_le hT P) (P.measurable i)
+      simp only [measureReal_def] at h
+      exact h
     filter_upwards [hlevy, ae_all_iff.2 haen, haelim] with x hx hxk hxlim
     rw [hxlim]
     exact hx.congr fun k => (hxk k).symm
@@ -862,19 +868,21 @@ end Leaf2
 
 section Assembly
 
-/-! ### Assembling the unconditional pointwise SMB
+/-! ### Assembling the pointwise SMB along a Breiman-telescoping sequence
 
-With both analytic leaves discharged — Leaf 1 gives `g* ∈ L¹` (`lintegral_condInfoMaxFun_lt_top`),
-Leaf 2 gives the dominated-Cesàro vanishing (`makerTail`) — the Cesàro tail hypothesis of
-`ae_tendsto_div_infoFun_of_tail` is now *proved*.  The Breiman tail decomposition
-`(1/n)·iₙ(x) − A_n(g∞)(x) = (1/n)∑_{j<n}(g_{n−j} − g∞)(Tʲx)` (which holds a.e. via the
-measure-algebra telescoping `infoWeight_succ_eq`, recorded here as the hypothesis `hbreiman`) then
-yields the unconditional pointwise SMB `(1/n)·iₙ(x) → h(P,T)`. -/
+Chung's estimate gives `g* ∈ L¹` (`lintegral_condInfoMaxFun_lt_top`) and Maker's lemma gives the
+dominated-Cesàro vanishing (`makerTail`), so the Cesàro tail hypothesis of
+`ae_tendsto_div_infoFun_of_tail` is proved. For any sequence `iₙ` satisfying the Breiman
+telescoping `iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` a.e. (the hypothesis `hbreiman`), the tail
+decomposition `(1/n)·iₙ(x) − A_n(g∞)(x) = (1/n)∑_{j<n}(g_{n−j} − g∞)(Tʲx)` then yields
+`(1/n)·iₙ(x) → h(P,T)`. The concrete information function is handled in
+`ErgodicTheory.Krieger.UpperSMB`. -/
 
 variable [Nonempty ι]
 
 omit [Nonempty ι] in
-/-- **Leaf 2 in the form consumed by `ae_tendsto_div_infoFun_of_tail`.** The Cesàro tail of the
+/-- **Maker's tail in the form consumed by `ae_tendsto_div_infoFun_of_tail`.** The Cesàro tail of
+the
 Breiman split — the difference between the information average `(1/n)∑_{j<n} g_{n−j}(Tʲx)` and the
 limit Birkhoff average `A_n(g∞)` — vanishes a.e. -/
 theorem ae_tendsto_breiman_tail (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
@@ -890,15 +898,16 @@ theorem ae_tendsto_breiman_tail (herg : Ergodic T μ) (P : MeasurePartition μ �
   simp only [makerSum, Fk, gk, ginf, Finset.sum_sub_distrib, mul_sub, birkhoffAverage,
     birkhoffSum, smul_eq_mul]
 
-/-- **Pointwise Shannon–McMillan–Breiman (unconditional, given the Breiman telescoping `R2`).**
+/-- **Pointwise SMB along a Breiman-telescoping sequence.**
 For ergodic `T` and any sequence `iₙ` satisfying the a.e. Breiman telescoping
-`iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` (`hbreiman`), the information averages `(1/n)·iₙ(x)` converge
+`iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` (`hbreiman`), the averages `(1/n)·iₙ(x)` converge
 `μ`-a.e. to the Kolmogorov–Sinai entropy `h(P,T) = ksEntropyPartition hT P`.
 
-Both analytic leaves are now proved: Leaf 1 (`lintegral_condInfoMaxFun_lt_top`, `g* ∈ L¹`) and
-Leaf 2 (`ae_tendsto_breiman_tail`, the Maker dominated-Cesàro tail).  The only remaining input is
-the measure-algebra telescoping `hbreiman` (Breiman's `R2`, not an analytic leaf). -/
-theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι)
+This is the analytic engine of the Shannon–McMillan–Breiman theorem (Chung's estimate
+`lintegral_condInfoMaxFun_lt_top` and Maker's tail `ae_tendsto_breiman_tail`). The theorem for the
+concrete information function, with no telescoping hypothesis, is
+`ErgodicTheory.Krieger.ae_tendsto_div_infoFun`. -/
+theorem ae_tendsto_div_of_breiman_telescoping (herg : Ergodic T μ) (P : MeasurePartition μ ι)
     (infoFun_n : ℕ → α → ℝ)
     (hbreiman : ∀ᵐ x ∂μ, ∀ n, infoFun_n n x
       = ∑ j ∈ Finset.range n,
@@ -910,10 +919,12 @@ theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι
   refine hx.congr fun n => ?_
   rw [hbx n, div_eq_inv_mul]
 
-/-- **In-measure / upper-equipartition corollary.** For ergodic `T` and the Breiman telescoping,
+/-- **In-measure corollary along a Breiman-telescoping sequence.** For ergodic `T` and the Breiman
+telescoping,
 for every `δ > 0` the measure of `{x : (1/n)·iₙ(x) > h(P,T) + δ}` tends to `0`: a.e. convergence
-(`ae_tendsto_div_infoFun`) implies convergence in measure of the deviation set. -/
-theorem tendsto_measure_div_infoFun_gt (herg : Ergodic T μ) (P : MeasurePartition μ ι)
+(`ae_tendsto_div_of_breiman_telescoping`) implies convergence in measure of the deviation set. -/
+theorem tendsto_measure_div_gt_of_breiman_telescoping (herg : Ergodic T μ)
+    (P : MeasurePartition μ ι)
     (infoFun_n : ℕ → α → ℝ)
     (hbreiman : ∀ᵐ x ∂μ, ∀ n, infoFun_n n x
       = ∑ j ∈ Finset.range n,
@@ -927,11 +938,11 @@ theorem tendsto_measure_div_infoFun_gt (herg : Ergodic T μ) (P : MeasurePartiti
     measurableSet_lt measurable_const ((hmeas n).div measurable_const)
   -- a.e. convergence ⟹ for a.e. `x`, eventually `x ∉ Aₙ` (the limit deviation set is empty).
   have hlim : ∀ᵐ x ∂μ, ∀ᶠ n in atTop, (x ∈ A n ↔ x ∈ (∅ : Set α)) := by
-    filter_upwards [ae_tendsto_div_infoFun herg P infoFun_n hbreiman] with x hx
+    filter_upwards [ae_tendsto_div_of_breiman_telescoping herg P infoFun_n hbreiman] with x hx
     rw [Metric.tendsto_atTop] at hx
     obtain ⟨N, hN⟩ := hx δ hδ
     filter_upwards [eventually_ge_atTop N] with n hn
-    simp only [hA, Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false, not_lt]
+    simp only [hA, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     have hd := hN n hn
     rw [Real.dist_eq, abs_lt] at hd
     linarith [hd.2]

@@ -95,10 +95,10 @@ theorem measurableSubspace_vprime (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
   intro i
   unfold vprime
   by_cases h : (i : ℕ) < numExp lam0 d
-  · simp only [if_pos h]
+  · simp only [ite_eq_left h]
     exact measurableSubspace_vslow A T (Real.exp (slowCutoff lam0 d i))
       (measurable_slowProjector A T (Real.exp (slowCutoff lam0 d i)) hAmeas hTmeas)
-  · simp only [if_neg h]
+  · simp only [ite_eq_right h]
     -- the constant `⊥` family is a `MeasurableSubspace`: its projection matrix is constant.
     exact measurable_const
 
@@ -130,11 +130,11 @@ theorem vprime_eq_vassembled_of_slowflag
   obtain ⟨hcard, hlist⟩ := hspecx
   intro i
   -- Unfold `vassembled` through the cardinality equality.
-  rw [vassembled, dif_pos hcard]
+  rw [vassembled, dite_eq_left hcard]
   unfold vprime
   by_cases hi : (i : ℕ) < numExp lam0 d
   · -- Interior level: both sides are the sublevel at `expEnum lam0 d ⟨i,_⟩`.
-    simp only [if_pos hi]
+    simp only [ite_eq_left hi]
     -- The cast index `i' : Fin (specCard A T x + 1)` has the same `val` and is interior.
     set i' : Fin (specCard A T x + 1) :=
       Fin.cast (by rw [hcard] : numExp lam0 d + 1 = specCard A T x + 1) i with hi'
@@ -146,18 +146,18 @@ theorem vprime_eq_vassembled_of_slowflag
     rw [hflagx (slowCutoff lam0 d i)]
     -- Both thresholds equal `expEnum lam0 d ⟨i, hi⟩`.
     have hcut : slowCutoff lam0 d i = expEnum lam0 d ⟨i, hi⟩ := by
-      rw [slowCutoff, dif_pos hi]
+      rw [slowCutoff, dite_eq_left hi]
     have hspeclist : specList A T x ⟨i', hi'lt⟩ = expEnum lam0 d ⟨i, hi⟩ := by
       rw [hlist ⟨i', hi'lt⟩]
       exact congrArg (expEnum lam0 d) (Fin.ext (by simp [hi'val]))
     rw [hcut, hspeclist]
   · -- Last level: both sides are `⊥`.
-    simp only [if_neg hi]
+    simp only [ite_eq_right hi]
     set i' : Fin (specCard A T x + 1) :=
       Fin.cast (by rw [hcard] : numExp lam0 d + 1 = specCard A T x + 1) i with hi'
     have hi'val : (i' : ℕ) = (i : ℕ) := by simp [hi']
     have hi'ge : ¬ (i' : ℕ) < specCard A T x := by rw [hi'val, hcard]; exact hi
-    rw [vflag, dif_neg hi'ge]
+    rw [vflag, dite_eq_right hi'ge]
 
 /-! ## The end-to-end application
 

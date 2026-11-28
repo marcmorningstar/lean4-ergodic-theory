@@ -75,8 +75,8 @@ theorem norm_sub_proj_sq_eq_one_sub_inner_sq {E : Type*} [NormedAddCommGroup E]
     ring
   rw [hexp, hvtvt, hv₀v₀, ← hp]; ring
 
+omit [NeZero d] in
 open scoped RealInnerProductSpace in
-set_option linter.unusedSectionVars false in
 /-- **Abstract assembly (steps 1–4).** Combines the Frobenius back-transport, the Plücker
 det-Gram identity, the Pythagoras gap, and the refined off-diagonal sin-Θ core into a single
 per-step projector-increment bound. Given orthonormal frames `U`, `V` (`UᵀU = VᵀV = 1`), an
@@ -131,10 +131,10 @@ the off-diagonal numerator is `cM·√μ₁·cB²` with `μ₁ = cM²·r²` (so 
 `numerator / (μ̃₀ − ν) ≤ κ²·r / (1 − κ²r²)`. This is the constant whose `(1/n)·log` limit is
 `λₖ − λₖ₋₁ < 0`. -/
 theorem numerator_div_gap_le {cM cB cBi r denom : ℝ}
-    (hcM : 0 ≤ cM) (_hcB : 0 ≤ cB) (_hcBi : 0 ≤ cBi) (hr : 0 ≤ r)
+    (hcM : 0 ≤ cM) (hr : 0 ≤ r)
     (hκr : (cB * cBi) ^ 2 * r ^ 2 < 1)
     (hdenom : cM ^ 2 / cBi ^ 2 * (1 - (cB * cBi) ^ 2 * r ^ 2) ≤ denom)
-    (_hdenompos : 0 < denom) (hcBipos : 0 < cBi) :
+    (hcBipos : 0 < cBi) :
     cM * (cM * r) * cB ^ 2 / denom
       ≤ (cB * cBi) ^ 2 * r / (1 - (cB * cBi) ^ 2 * r ^ 2) := by
   set κ2 : ℝ := (cB * cBi) ^ 2 with hκ2
@@ -207,7 +207,8 @@ separately, and the `⋀^k`-type instantiation times out the elaborator at this 
 **Eventual-regime caveat.** The denominator positivity `μ̃₀ − ν > 0` holds only for `r < 1/κ`,
 which is a tail property along the orbit (since `r → 0` geometrically while `κ` is tempered); hence
 the bound is stated under the explicit regime hypotheses `hgap`/`hκr`. -/
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
+omit [MeasurableSpace X] in
 open scoped RealInnerProductSpace in
 theorem norm_bandProjector_succ_sub_le {c : ℝ} (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     {k : ℕ} (n : ℕ) (x : X)
@@ -219,7 +220,7 @@ theorem norm_bandProjector_succ_sub_le {c : ℝ} (A : X → Matrix (Fin d) (Fin 
     {v₀ vt : EuclideanSpace ℝ (Fin N)} (hv₀ : ‖v₀‖ = 1) (hvt : ‖vt‖ = 1)
     {μ₀ μ₁ : ℝ} (hev : C vt = μ₀ • vt)
     -- the off-diagonal numerator and `ν = μ₁·cB²` ceiling (cocycle lemmas):
-    {cM cB cBi r : ℝ} (hcM : 0 ≤ cM) (hcB : 0 ≤ cB) (hr : 0 ≤ r)
+    {cM cB cBi r : ℝ} (hcM : 0 ≤ cM) (hr : 0 ≤ r)
     (hnum : ‖C v₀ - (⟪C v₀, v₀⟫_ℝ) • v₀‖ ≤ cM * (cM * r) * cB ^ 2)
     (hceil : ∀ z, (inner ℝ z v₀ : ℝ) = 0 → ⟪C z, z⟫_ℝ ≤ (μ₁ * cB ^ 2) * ‖z‖ ^ 2)
     -- the det-Gram / wedge identification (the Plücker bridge):
@@ -247,7 +248,7 @@ theorem norm_bandProjector_succ_sub_le {c : ℝ} (A : X → Matrix (Fin d) (Fin 
       _ ≤ (cB * cBi) ^ 2 * r / (1 - (cB * cBi) ^ 2 * r ^ 2) := by
           have hμ₀lb' : cM ^ 2 / cBi ^ 2 * (1 - (cB * cBi) ^ 2 * r ^ 2) ≤ μ₀ - ν := by
             rw [hν]; exact hμ₀lb
-          exact numerator_div_gap_le hcM hcB (le_of_lt hcBipos) hr hκr hμ₀lb' hgappos hcBipos
+          exact numerator_div_gap_le hcM hr hκr hμ₀lb' hcBipos
   -- assemble.
   rw [hPn, hPn1, ← norm_sub_rev]
   calc ‖U * Uᵀ - V * Vᵀ‖
@@ -275,7 +276,7 @@ Plücker top eigenvectors `v₀ = ⋀{u₀…u_{k-1}}(gram n)`, `vt = ⋀{u'₀�
 
 set_option maxHeartbeats 1600000 in -- heavy elaboration; exceeds the default budget
 -- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The compound Gram operator of the cocycle is `toEuclideanLin (compoundMatrix k (gram))`.**
 `adjoint Gₙ ∘ₗ Gₙ = toEuclideanLin (compoundMatrix k (gram A T n x))`, where
 `Gₙ = toEuclideanLin (compoundMatrix k (cocycle A T n x))`. Via `compoundMatrix_gram` and the matrix
@@ -293,6 +294,7 @@ theorem compound_gram_op_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
 
 set_option maxHeartbeats 1600000 in -- heavy elaboration; exceeds the default budget
 -- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The Plücker top eigenvector achieves the compound operator norm.** If `v₀` is a unit Plücker
 top eigenvector of `Cₙ = adjoint Gₙ ∘ₗ Gₙ` (eigenvalue `∏_{i<k} σᵢ²`), then `‖Gₙ v₀‖ = ‖compound
 Mₙ‖`
@@ -334,17 +336,18 @@ noncomputable def lamCocycle (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X
     ℕ → ℝ :=
   fun i => (Matrix.toEuclideanLin (cocycle A T n x)).singularValues i ^ 2
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 theorem lamCocycle_antitone (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) :
     Antitone (lamCocycle A T n x) := by
   intro i j hij
   exact pow_le_pow_left₀ ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg j)
     ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues_antitone hij) 2
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 theorem lamCocycle_nonneg (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) (i : ℕ) :
     0 ≤ lamCocycle A T n x i := by rw [lamCocycle]; positivity
 
+omit [MeasurableSpace X] [NeZero d] in
 theorem lamCocycle_eigenpair (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X)
     (i : Fin (Fintype.card (Fin d))) :
     Matrix.toEuclideanLin (gram A T n x) (sortedGramEigenbasis A T n x i)
@@ -364,8 +367,7 @@ noncomputable def pluckerTopVec (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     (exteriorPower.ιMulti ℝ k
       (fun j : Fin k => sortedGramEigenbasis A T n x ⟨j, lt_of_lt_of_le j.2 hkd⟩))
 
-set_option maxHeartbeats 3200000 in -- load-bearing (measured): default 200000 overflows at whnf
--- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The Plücker eigenpair/ceiling data for the cocycle compound Gram operator.** Specialization of
 `ExteriorNorm.plucker_eigenpair_ceiling_standard'` to `gram A T n x` with the sorted eigenbasis and
 `lam = σ²`: the top eigenvector `pluckerTopVec` is a unit vector, an eigenvector of
@@ -382,13 +384,17 @@ theorem plucker_cocycle_data (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X
         < (∏ i ∈ Finset.range k, lamCocycle A T n x i)
     ∧ ∀ w, (inner ℝ w (pluckerTopVec A T n x hkd) : ℝ) = 0 →
         (inner ℝ (Matrix.toEuclideanLin (ExteriorNorm.compoundMatrix k (gram A T n x)) w) w : ℝ)
-          ≤ ((∏ i ∈ Finset.range (k-1), lamCocycle A T n x i) * lamCocycle A T n x k) * ‖w‖ ^ 2 :=
-  ExteriorNorm.plucker_eigenpair_ceiling_standard' (gram A T n x) (sortedGramEigenbasis A T n x)
-    (lamCocycle A T n x) (lamCocycle_antitone A T n x) (lamCocycle_nonneg A T n x)
-    (lamCocycle_eigenpair A T n x) hk1 hkd hgap
+          ≤ ((∏ i ∈ Finset.range (k-1), lamCocycle A T n x i) * lamCocycle A T n x k)
+            * ‖w‖ ^ 2 := by
+  unfold pluckerTopVec
+  have h := ExteriorNorm.plucker_eigenpair_ceiling_standard' (gram A T n x)
+    (sortedGramEigenbasis A T n x) (lamCocycle A T n x) (lamCocycle_antitone A T n x)
+    (lamCocycle_nonneg A T n x) (lamCocycle_eigenpair A T n x) hk1 hkd hgap
+  convert h using 1
 
 set_option maxHeartbeats 3200000 in -- load-bearing (measured): default 200000 overflows at whnf
 -- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The cocycle per-step band-projector increment bound.** Instantiating the
 abstract `norm_bandProjector_succ_sub_le` with the SORTED Gram eigenframes
 (`bandProjector_indicator_eq_sortedTopFrame`), the
@@ -536,7 +542,7 @@ theorem norm_bandProjector_succ_sub_le_cocycle
     (C := C) (v₀ := v₀) (vt := vt) hv₀norm hvtnorm
     (μ₀ := μ₀) (μ₁ := μ₁) hev
     (cM := cM) (cB := cB) (cBi := cBi) (r := r)
-    (norm_nonneg _) (norm_nonneg _) hrnn
+    (norm_nonneg _) hrnn
     hnum hceil hdet hμ₀lb hgapμ hκr hcBipos
 
 /-! ## A.e. summability of the band-projector increments (the root-test conclusion)
@@ -567,7 +573,7 @@ theorem summable_norm_of_logLimit_neg_of_le {E : Type*} [NormedAddCommGroup E]
   rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
   exact hn
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- **A.e. summability of the band-projector increments.** For `μ`-a.e. `x`, the
 consecutive band-projector increments `‖Pₙ₊₁ − Pₙ‖` are summable. The per-step dominating sequence
 `b x n` (the RHS of `norm_bandProjector_succ_sub_le`, eventually `√(2k)·κ²rₙ/(1−κ²rₙ²)`), its
@@ -601,6 +607,7 @@ the band projectors themselves: the candidate Oseledets spectral projector exist
 `bandProjector A T (indicator (Ioi c) 1) n x = cfc (indicator (Ioi c) 1) (qpow A T n x)` sequence is
 the `cfc χ (H n)` sequence with `H = fun n => qpow A T n x`, so this is a direct specialization. -/
 
+omit [NeZero d] in
 /-- **A.e. assembly.** For `μ`-a.e. `x`, the band projectors
 `bandProjector A T (indicator (Ioi c) 1) n x` converge: there is a limiting projector `P` with
 `Tendsto (fun n => bandProjector A T (indicator (Ioi c) 1) n x) atTop (𝓝 P)`. This is the
@@ -692,6 +699,7 @@ def stepHypCocycle (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (c : ℝ
       * ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues k
         / (Matrix.toEuclideanLin (cocycle A T n x)).singularValues (k-1)) ^ 2 < 1)
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Per-step conditions discharge the increment bound.** `stepHypCocycle` at `n`
 gives the band-projector increment bound `‖Pₙ₊₁ − Pₙ‖ ≤ bCocycle x n` via
 `norm_bandProjector_succ_sub_le_cocycle`. -/
@@ -703,6 +711,7 @@ theorem stepHypCocycle_imp_step (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := h
   exact norm_bandProjector_succ_sub_le_cocycle A T hA n x c hk1 hkd h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
 
+omit [NeZero d] in
 /-- **Unconditional band-projector a.e. convergence.** For `μ`-a.e. `x`, the band
 projector `bandProjector A T (indicator (Ioi c) 1) n x` converges to a limiting projector `P`. This
 is
@@ -745,6 +754,7 @@ theorem tendsto_zero_of_logLimit_neg (a : ℕ → ℝ) (hnn : ∀ n, 0 ≤ a n)
     Tendsto a atTop (𝓝 0) :=
   (summable_of_logLimit_neg a hnn hpos hL hlog).tendsto_atTop_zero
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- Per-point log-limit for `bCocycle`. -/
 theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) {x : X} {k : ℕ} (hk1 : 1 ≤ k) (hkd : k < d)
@@ -885,7 +895,7 @@ theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
       Real.log_div (ne_of_gt (mul_pos (hκ2pos n) (hrpos n))) (ne_of_gt hvn)]
   ring
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- The count of unsorted eigenvalues `> c` equals the count of sorted eigenvalues `> c`. -/
 theorem card_eigenvalues_gt_eq_card_eigenvalues₀_gt
     {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.IsHermitian) (c : ℝ) :
@@ -938,8 +948,7 @@ theorem card_antitone_gt_eq {N : ℕ} (f : Fin N → ℝ) (hf : Antitone f) (c :
       exact ⟨⟨b, by omega⟩, by simp [hb], rfl⟩
   rw [hcardeq, Finset.card_range]
 
-set_option maxHeartbeats 800000 in -- heavy elaboration; exceeds the default budget
--- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
+omit [MeasurableSpace X] [NeZero d] in
 /-- The two scalar inequalities `hμ₀lb`/`hgapμ` of `stepHypCocycle`, from the compound lower bound
 `μ̃₀ ≥ cM²/cBi²` (`norm_sq_compound_mul_ge`) and the regime `κ²r² < 1`. -/
 theorem step_inequalities {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -1035,6 +1044,7 @@ theorem step_inequalities {A : X → Matrix (Fin d) (Fin d) ℝ}
       _ ≤ μ₀ := hμ₀lb_compound
 
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- `bCocycle` is positive once the regime `κ²r² < 1` holds. -/
 theorem bCocycle_pos_of_regime {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (x : X) {k : ℕ} (hk1 : 1 ≤ k) (hkd : k < d) (n : ℕ)
@@ -1073,8 +1083,6 @@ theorem bCocycle_pos_of_regime {A : X → Matrix (Fin d) (Fin d) ℝ}
     linarith [hκr]
   exact mul_pos hsqrtpos (div_pos hnumpos hdenpos)
 
-set_option maxHeartbeats 1600000 in -- heavy elaboration; exceeds the default budget
--- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
 /-- **Unconditional band-projector a.e. convergence at a distinct-exponent gap.**
 For an ergodic, integrable, invertible cocycle and a threshold `c` strictly between the
 exponentials of two consecutive distinct Lyapunov exponents at the cut index `k`

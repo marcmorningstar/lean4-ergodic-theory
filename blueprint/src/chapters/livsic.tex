@@ -25,9 +25,7 @@ unbounded-measurable tier (Katok--Hasselblatt 19.2.4), the last routed through t
 extension with stable/unstable essential-oscillation bounds. Finally a \emph{flow} tier ports the
 obstruction direction to suspension flows, where it is exercised on the cat-map suspension.
 
-Everything here is formalized sorry-free on the same substrate as the multiplicative theory and is
-verified by the guarded axiom audit to rest only on
-\(\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}\). Throughout, \(T:X\to X\) is
+Throughout, \(T:X\to X\) is
 a self-map of a metric space, \(\varphi:X\to\R\) an observable, and \(S_n\varphi\,x =
 \sum_{k<n}\varphi(T^k x)\) its Birkhoff sum (Mathlib's \(\texttt{birkhoffSum}\)). We have not located a prior
 formalization of the Livšic theorem in a proof assistant.
@@ -361,7 +359,7 @@ the difficulty.
 \end{proof}
 
 Irreducibility is used \emph{only} to build a dense orbit. The library isolates exactly the
-combinatorial input the dense-orbit construction needs, disclosed honestly as strictly stronger than
+combinatorial input the dense-orbit construction needs, disclosed as strictly stronger than
 irreducibility.
 
 \begin{definition}[Safe symbol]\label{def:livsic-safesymbol}
@@ -669,20 +667,34 @@ proof innovations: there is \emph{no Hölder-version construction} of the transf
 \end{proof}
 
 \begin{theorem}[Full measurable Livšic rigidity, Katok--Hasselblatt 19.2.4]\label{thm:livsic-measurable-full}
-  \lean{ErgodicTheory.Livsic.livsic_measurable_rigidity}\leanok
-  \uses{thm:livsic-measurable-oneside, thm:livsic-fullshift}
-  Over a fully supported Bernoulli measure, an \(r\)-Hölder \(\varphi\) (\(0 < r\le 1\)) admits some
-  \emph{measurable} a.e.\ transfer function \emph{iff} all its periodic Birkhoff sums vanish.
+  \lean{ErgodicTheory.Livsic.livsic_measurable_rigidity,
+    ErgodicTheory.Livsic.livsic_measurable_rigidity_biShift}\leanok
+  \uses{thm:livsic-measurable-oneside, thm:livsic-measurable-bishift, thm:livsic-fullshift}
+  Over a fully supported Bernoulli measure on the one-sided or the two-sided full shift, an
+  \(r\)-Hölder \(\varphi\) (\(0 < r\le 1\)) admits some \emph{measurable} a.e.\ transfer function
+  \emph{iff} all its periodic Birkhoff sums vanish.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:livsic-measurable-oneside, thm:livsic-fullshift}
-  Forward: the one-sided measurable headline (\Cref{thm:livsic-measurable-oneside}). Backward:
-  vanishing periodic sums feed the substantive backward direction of \Cref{thm:livsic-fullshift} to
-  produce a genuine Hölder transfer function, which --- being Hölder --- is continuous, hence
-  measurable and an exact (so a.e.) coboundary. Composed with the uniqueness of the a.e.\ solution
-  modulo constants (ergodicity of the Bernoulli shift), the measurable solution is a.e.\ the Hölder
-  one up to an additive constant
-  (\lean{ErgodicTheory.Livsic.measurable_aeCoboundary_ae_eq_holder}).
+  \uses{thm:livsic-measurable-oneside, thm:livsic-measurable-bishift, thm:livsic-fullshift}
+  Forward: the measurable headlines (\Cref{thm:livsic-measurable-oneside},
+  \Cref{thm:livsic-measurable-bishift}). Backward: vanishing periodic sums feed the Hölder Livšic
+  theorem (\Cref{thm:livsic-fullshift}, resp.\ its two-sided form) to produce a genuine Hölder
+  transfer function, which --- being Hölder --- is continuous, hence measurable and an exact (so
+  a.e.) coboundary.
+\end{proof}
+
+\begin{theorem}[Measurable solutions are Hölder]\label{thm:livsic-measurable-holder}
+  \lean{ErgodicTheory.Livsic.measurable_aeCoboundary_ae_eq_holder,
+    ErgodicTheory.Livsic.measurable_aeCoboundary_ae_eq_holder_biShift}\leanok
+  \uses{thm:livsic-measurable-full}
+  In the setting of \Cref{thm:livsic-measurable-full}, every measurable a.e.\ solution \(u\) of
+  \(\varphi = u\circ\sigma - u\) agrees a.e.\ with a Hölder function \(u_0\) solving the equation
+  everywhere.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{thm:livsic-measurable-full}
+  The difference of \(u\) and the Hölder solution is a.e.\ invariant, hence a.e.\ constant by
+  ergodicity of the Bernoulli shift; add the constant to the Hölder solution.
 \end{proof}
 
 \section{The flow tier}
@@ -782,16 +794,15 @@ automorphism \(T\) under a roof \(\tau\), via the cross-section \(x\mapsto[x,0]\
   non-vacuous.
 \end{proof}
 
-\subsection{The tier-III converse for constant-roof suspension flows}
+\subsection{The converse for constant-roof suspension flows, with regularity}
 
 The obstruction direction above is only half the flow Livšic story. The converse --- vanishing of
 all closed-orbit integrals \emph{implies} \(F\) is a flow coboundary --- is delivered here for
-\emph{constant-roof} suspension flows (\(\tau\equiv c\)), and delivered \emph{exactly}: because
-\texttt{IsFlowCoboundary} is a regularity-free cohomological predicate (\Cref{def:livsic-flowcob}, no
-metric on the suspension), the fundamental-domain seam is glued by an \emph{identity}, not a Hölder
-estimate. The one input required is that the \emph{base} map discharge its own discrete Livšic
-converse for the induced base observable; that is exactly the interface every concrete base in
-\Cref{thm:livsic-iff} already supplies.
+\emph{constant-roof} suspension flows (\(\tau\equiv c\)), with the regularity of the transfer
+function tracked on both sides: a \emph{measurable} (resp.\ \emph{continuous}) flow transfer
+function corresponds exactly to a measurable (resp.\ continuous) base transfer function for the
+induced base observable. (Without regularity the predicate \texttt{IsFlowCoboundary} carries no
+content beyond orbit combinatorics, since a transfer function can be chosen orbit by orbit.)
 
 \begin{lemma}[Seam-glue generator identity]\label{uCover_gen}
   \lean{ErgodicTheory.uCover_gen}\leanok
@@ -814,35 +825,41 @@ converse for the induced base observable; that is exactly the interface every co
   \lean{ErgodicTheory.uCover_act}.
 \end{proof}
 
-\begin{theorem}[Tier-III equivalence for constant-roof suspension flows]\label{livsic_suspensionFlow_constRoof}
-  \lean{ErgodicTheory.livsic_suspensionFlow_constRoof}\leanok
+\begin{theorem}[Regular cohomology of constant-roof suspension flows]\label{livsic_suspensionFlow_constRoof}
+  \lean{ErgodicTheory.livsic_suspensionFlow_constRoof,
+    ErgodicTheory.livsic_suspensionFlow_constRoof_measurable,
+    ErgodicTheory.isContinuousFlowCoboundary_iff_constRoof,
+    ErgodicTheory.isMeasurableFlowCoboundary_iff_constRoof}\leanok
   \uses{def:livsic-flowcob, def:livsic-induced, thm:livsic-induced-cob, uCover_gen}
-  Let \(\Phi = \zeta\) be the suspension flow of \(T\) under a \emph{constant} roof \(\tau\equiv c\),
-  let \(F\) be a flow observable with per-fibre interval-integrable restrictions, and suppose the base
-  map \(T\) discharges the discrete Livšic converse for the induced base observable --- vanishing
-  periodic Birkhoff sums of \(\texttt{inducedBaseCocycle}\,F\) imply it is a discrete coboundary.
-  Then
-  \[
-    F \text{ is a flow coboundary of } \zeta
-      \iff \texttt{inducedBaseCocycle}\,F \text{ has vanishing periodic sums.}
-  \]
+  Let \(\zeta\) be the suspension flow of \(T\) under a constant roof \(\tau\equiv c\).
+  \begin{enumerate}
+    \item For \(F\) continuous (quotient topology): \(F\) is a flow coboundary with a continuous
+      transfer function iff \(\texttt{inducedBaseCocycle}\,F\) is a base coboundary with a
+      continuous transfer function.
+    \item For \(F\) measurable and integrable along fibres: the same with ``measurable'' in place
+      of ``continuous''.
+  \end{enumerate}
+  Consequently, if the base satisfies the Livšic converse in the corresponding regularity class
+  (vanishing periodic sums give a continuous, resp.\ measurable, transfer function), then \(F\) is
+  a regular flow coboundary iff \(\texttt{inducedBaseCocycle}\,F\) has vanishing periodic sums.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:livsic-induced-cob, uCover_gen}
-  Forward is the general obstruction: a flow coboundary induces a base coboundary
-  (\Cref{thm:livsic-induced-cob}), which has vanishing periodic sums (\Cref{thm:livsic-trivial}).
-  Backward: vanishing periodic sums feed the base converse to produce a base transfer \(u_0\);
-  \Cref{uCover_gen} then makes the fundamental-domain candidate seam-invariant, so it descends
-  through the suspension quotient (\lean{ErgodicTheory.suspTransfer}, a \(\texttt{Quotient.lift}\))
-  to a genuine flow transfer function verifying the continuous-time coboundary equation
-  (\lean{ErgodicTheory.suspTransfer_flow}).
+  Forward: evaluate the flow transfer function on the section \(x\mapsto[x,0]\); this is
+  continuous (resp.\ measurable) and cobounds the induced observable over one lap. Backward: the
+  base transfer \(u_0\) makes the fundamental-domain candidate \(\texttt{uCover}\) seam-invariant
+  (\Cref{uCover_gen}); it descends through the quotient (\lean{ErgodicTheory.suspTransfer}) and
+  satisfies the coboundary equation (\lean{ErgodicTheory.suspTransfer_flow}). Its regularity is that
+  of \((x,s)\mapsto u_0(x)+\int_0^s F[x,\sigma]\,d\sigma\): joint continuity of a parametric
+  integral, resp.\ joint measurability of the fibre primitive
+  (\lean{ErgodicTheory.measurable_fibrePrimitive}), which passes to the quotient.
 \end{proof}
 
 \begin{theorem}[Flow-native form]\label{livsic_suspensionFlow_constRoof_orbitIntegral}
   \lean{ErgodicTheory.livsic_suspensionFlow_constRoof_orbitIntegral}\leanok
   \uses{livsic_suspensionFlow_constRoof, thm:livsic-lap-bridge}
-  Under the same hypotheses, the obstruction may be phrased directly in flow-native terms: \(F\) is a
-  flow coboundary iff every \emph{closed-orbit integral} of \(F\) vanishes --- for every base
+  Under the same hypotheses (continuous form), the obstruction may be phrased directly in flow-native
+  terms: \(F\) is a flow coboundary with continuous transfer function iff every \emph{closed-orbit integral} of \(F\) vanishes --- for every base
   \(n\)-periodic point \(p\), the integral of \(F\) around the corresponding closed flow orbit (of
   period \(S_n\tau\,p\)) is zero.
 \end{theorem}
@@ -859,9 +876,9 @@ already-proved Hölder Livšic theorem for the cat map (\Cref{thm:livsic-cat}).
 \begin{theorem}[Flow-Livšic for the cat-map suspension flow]\label{livsic_catSuspensionFlow}
   \lean{ErgodicTheory.CatMapToral.livsic_catSuspensionFlow}\leanok
   \uses{livsic_suspensionFlow_constRoof, thm:livsic-cat}
-  For the suspension flow of \(\operatorname{catTorus}\) under the unit roof \(\tau\equiv 1\), a flow
-  observable \(F\) whose induced base observable is Hölder (exponent \(0 < r\le 1\)) and whose fibre
-  restrictions are interval-integrable is a flow coboundary \emph{iff} every periodic Birkhoff sum of
+  For the suspension flow of \(\operatorname{catTorus}\) under the unit roof \(\tau\equiv 1\), a
+  continuous flow observable \(F\) whose induced base observable is Hölder (exponent
+  \(0 < r\le 1\)) is a flow coboundary with continuous transfer function \emph{iff} every periodic Birkhoff sum of
   its induced base observable vanishes; equivalently (flow-native form
   \lean{ErgodicTheory.CatMapToral.livsic_catSuspensionFlow_orbitIntegral}) iff every closed-orbit
   integral of \(F\) vanishes.
@@ -877,7 +894,7 @@ The equivalence has content on \emph{both} sides. The obstruction side is
 coboundary side is a concrete zero-mean fibre profile.
 
 \begin{theorem}[Non-vacuity of the coboundary side]\label{isFlowCoboundary_sinFibreObservable}
-  \lean{ErgodicTheory.CatMapToral.isFlowCoboundary_sinFibreObservable}\leanok
+  \lean{ErgodicTheory.CatMapToral.isContinuousFlowCoboundary_sinFibreObservable}\leanok
   \uses{livsic_catSuspensionFlow}
   A \(1\)-periodic fibre profile \(h\) descends to a flow observable \(F[x,s] = h(s)\) on the cat
   suspension (\lean{ErgodicTheory.CatMapToral.fibreObservable}, a \(\texttt{Quotient.lift}\) whose
@@ -885,14 +902,14 @@ coboundary side is a concrete zero-mean fibre profile.
   (\lean{ErgodicTheory.CatMapToral.sinFibreObservable}), the induced base observable vanishes
   identically --- its one-lap integral is \(\int_0^{1}\sin(2\pi s)\,ds = 0\) --- so all periodic
   sums vanish and \(\texttt{sinFibreObservable}\) \emph{is} a flow coboundary of the cat-map
-  suspension flow.
+  suspension flow with a continuous transfer function.
 \end{theorem}
 \begin{proof}\leanok
   \uses{livsic_catSuspensionFlow}
   The one-lap integral \(\int_0^{1}\sin(2\pi s)\,ds = 0\) makes \(\texttt{inducedBaseCocycle}\,F\)
   identically zero, so its periodic Birkhoff sums vanish trivially; the backward direction of
   \Cref{livsic_catSuspensionFlow} supplies the flow transfer function. Together with the obstruction
-  witness \(F = 1\) (\Cref{thm:livsic-cat-suspension}), this certifies the tier-III equivalence is
+  witness \(F = 1\) (\Cref{thm:livsic-cat-suspension}), this certifies the equivalence is
   non-vacuous on both sides --- some observables cobound, others do not.
 \end{proof}
 
@@ -900,7 +917,7 @@ coboundary side is a concrete zero-mean fibre profile.
 
 The tier-III equivalence above is \emph{regularity-free}: \texttt{IsFlowCoboundary}
 (\Cref{def:livsic-flowcob}) asks nothing of the transfer function \(u\), so the seam is glued by a bare
-identity. Issue \#63 upgrades it to the \emph{classical-strength} Livšic theorem, where a
+identity. The following upgrades it to the \emph{classical-strength} Livšic theorem, where a
 \emph{Hölder} flow observable is required to admit a \emph{Hölder} flow transfer function. Regularity
 is now a genuine constraint, measured against the Bowen--Walters embedding metric
 \(\operatorname{embDist}\) (\Cref{embDist}, built in Chapter~\ref{ch:suspension}). This closes the
@@ -955,17 +972,17 @@ former Hölder-regularity front.
 \begin{theorem}[Hölder flow-Livšic, constant roof]\label{livsic_holderFlow_constRoof}
   \lean{ErgodicTheory.livsic_holderFlow_constRoof}\leanok
   \uses{IsHolderFlowCoboundary, holderWith_suspTransfer, thm:livsic-induced-cob, def:livsic-expclosing}
-  Let \(T\) be a Lipschitz homeomorphism of a compact metric base with \(\operatorname{diam} X\le 1\),
-  the summed exponential closing property and a dense forward orbit, and let \(F\) be an
-  \(\operatorname{embDist}\)-\(r\)-Hölder (\(0 < r\le 1\)), bounded flow observable with per-fibre
-  interval-integrable restrictions. Then
+  Let \(T : X \simeq X\) be a measurable automorphism of a compact metric space with
+  \(\operatorname{diam} X\le 1\) which is Lipschitz, has the summed exponential closing property
+  and a dense forward orbit, let the roof be the constant \(1\), and let \(F\) be an
+  \(\operatorname{embDist}\)-\(r\)-Hölder (\(0 < r\le 1\)) flow observable (such an \(F\) is
+  automatically bounded and continuous along fibres). Then
   \[
     F \text{ is a Hölder flow coboundary of } \zeta
       \iff \operatorname{inducedBaseCocycle} T\,\tau\,F \text{ has vanishing periodic sums,}
   \]
   the flow-native (closed-orbit) form being
-  \lean{ErgodicTheory.livsic_holderFlow_constRoof_orbitIntegral}. This is simultaneously tier 2 (the
-  Hölder-regularity upgrade) and the issue's tier-4 Anosov statement over the suspension presentation.
+  \lean{ErgodicTheory.livsic_holderFlow_constRoof_orbitIntegral}.
 \end{theorem}
 \begin{proof}\leanok
   \uses{holderWith_suspTransfer, thm:livsic-induced-cob}
@@ -982,9 +999,9 @@ former Hölder-regularity front.
   \lean{ErgodicTheory.livsic_holderFlow_varRoof}\leanok
   \uses{livsic_holderFlow_constRoof, embDistVar}
   The equivalence extends to a \emph{variable} roof \(\tau\) that is bounded below by
-  \(\rho_{\min} > 0\), bounded above, and \emph{Lipschitz}, measured against the variable-roof
+  \(\rho_{\min} > 0\) and \emph{Lipschitz} (hence bounded, the base being compact), measured against the variable-roof
   Bowen--Walters metric \(\operatorname{embDistVar}\) of \Cref{embDistVar}: an
-  \(\operatorname{embDistVar}\)-\(r\)-Hölder bounded \(F\) is a Hölder flow coboundary iff its induced
+  \(\operatorname{embDistVar}\)-\(r\)-Hölder \(F\) is a Hölder flow coboundary iff its induced
   base observable has vanishing periodic sums.
 \end{theorem}
 \begin{proof}\leanok
@@ -996,11 +1013,11 @@ former Hölder-regularity front.
   (\lean{ErgodicTheory.uCover_gen_var}, seam at height \(\tau x\)) glues the candidate; \emph{Lipschitz}
   continuity of \(\tau\) is essential --- the fibre-comparison factor \(\abs{\tau x - \tau y}\) stays at
   exponent \(1\), so the assembled transfer keeps exponent \(r\); a merely \(r\)-Hölder roof would
-  degrade it to \(r^2\) (disclosed, not delivered).
+  degrade it to \(r^2\), which is not treated here.
 \end{proof}
 
 This lands on the Arnold cat-map suspension flow --- the classical-strength Livšic theorem for a
-genuine Anosov flow presentation, the library's first Hölder-regularity flow-Livšic result --- by
+genuine Anosov flow presentation, a Hölder-regularity flow-Livšic result --- by
 discharging the base hypotheses with the cat map's diameter bound, Lipschitz constant, ergodic dense
 orbit and Anosov closing (\Cref{thm:livsic-cat-closing}).
 
@@ -1044,7 +1061,7 @@ orbit and Anosov closing (\Cref{thm:livsic-cat-closing}).
   \(1\ne 0\).
 \end{proof}
 
-\paragraph{The remaining wall.} The Hölder-regularity converse above is delivered for a
+\paragraph{Not formalized.} The Hölder-regularity converse above is delivered for a
 \emph{Lipschitz} roof; what is \emph{not} delivered is the flow-Livšic theorem for a roof that is only
 \(r\)-Hölder, where the fibre-comparison change of variables produces a roof-difference factor
 \(\abs{\tau x - \tau y}\) that a Hölder bound would degrade to exponent \(r^2\) --- a genuine

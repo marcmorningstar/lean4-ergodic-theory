@@ -61,7 +61,7 @@ theorem isIdempotentElem_orthProjMatrix (K : Submodule ℝ (EuclideanSpace ℝ (
   apply hinj
   rw [map_mul, orthProjMatrix, StarAlgEquiv.apply_symm_apply]
   refine ContinuousLinearMap.ext (fun v => ?_)
-  rw [ContinuousLinearMap.mul_apply]
+  rw [mul_apply_eq_comp]
   exact Submodule.starProjection_eq_self_iff.mpr (K.starProjection_apply_mem v)
 
 /-- **Cauchy from summable gaps.** If the consecutive projector gaps

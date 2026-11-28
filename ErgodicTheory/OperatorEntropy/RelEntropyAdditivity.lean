@@ -56,8 +56,6 @@ lemma cfc_log_diagonal (e : ι → ℝ) :
   have hsa : IsSelfAdjoint (diagonal (fun i => (e i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
-    funext i
-    exact Complex.conj_ofReal (e i)
   set S : Finset ℝ := Finset.image e Finset.univ with hSdef
   set p : Polynomial ℝ := Lagrange.interpolate S id Real.log with hpdef
   have hpeval : ∀ x ∈ S, p.eval x = Real.log x := by
@@ -149,7 +147,7 @@ lemma traceBridge (ρ τ : DensityMatrix n) (f : ℝ → ℝ) :
 `S` the von Neumann entropy and `log σ` the Hermitian functional calculus.  This holds
 unconditionally (no faithfulness needed). -/
 lemma relEntropy_eq_negS_sub (ρ σ : DensityMatrix n) :
-    relEntropy ρ σ
+    relEntropyReal ρ σ
       = -vonNeumannEntropy ρ - (ρ.val * σ.posSemidef.1.cfc Real.log).trace.re := by
   have hself : (∑ k, ρ.eig k * Real.log (ρ.eig k)) = -vonNeumannEntropy ρ := by
     rw [vonNeumannEntropy, eq_neg_iff_add_eq_zero, ← Finset.sum_add_distrib]
@@ -157,7 +155,7 @@ lemma relEntropy_eq_negS_sub (ρ σ : DensityMatrix n) :
     simp only [Real.negMulLog_eq_neg, DensityMatrix.eig]
     ring
   rw [traceBridge ρ σ Real.log]
-  simp only [relEntropy, crossOverlap]
+  simp only [relEntropyReal, crossOverlap]
   rw [hself]
   congr 1
   refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun m _ => ?_
@@ -193,14 +191,16 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     have hRC : (RCLike.ofReal ∘ σ₁.posSemidef.1.eigenvalues) = fun i => (σ₁.eig i : ℂ) := by
       funext i; rfl
     rw [hRC] at h
-    exact h
+    unfold DensityMatrix.eigVec
+    convert h using 2
   have hσ2 : σ₂.val = σ₂.eigVec * diagonal (fun j => (σ₂.eig j : ℂ)) * star σ₂.eigVec := by
     have h := σ₂.posSemidef.1.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
     have hRC : (RCLike.ofReal ∘ σ₂.posSemidef.1.eigenvalues) = fun j => (σ₂.eig j : ℂ) := by
       funext j; rfl
     rw [hRC] at h
-    exact h
+    unfold DensityMatrix.eigVec
+    convert h using 2
   have hLσ1 : cfc Real.log σ₁.val
       = σ₁.eigVec * diagonal (fun i => (Real.log (σ₁.eig i) : ℂ)) * star σ₁.eigVec := by
     rw [Matrix.IsHermitian.cfc_eq σ₁.posSemidef.1]
@@ -212,7 +212,8 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     have hRC : (RCLike.ofReal ∘ Real.log ∘ σ₁.posSemidef.1.eigenvalues)
         = fun i => (Real.log (σ₁.eig i) : ℂ) := by funext i; rfl
     rw [hRC] at h
-    exact h
+    unfold DensityMatrix.eigVec
+    convert h using 2
   have hLσ2 : cfc Real.log σ₂.val
       = σ₂.eigVec * diagonal (fun j => (Real.log (σ₂.eig j) : ℂ)) * star σ₂.eigVec := by
     rw [Matrix.IsHermitian.cfc_eq σ₂.posSemidef.1]
@@ -224,16 +225,17 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     have hRC : (RCLike.ofReal ∘ Real.log ∘ σ₂.posSemidef.1.eigenvalues)
         = fun j => (Real.log (σ₂.eig j) : ℂ) := by funext j; rfl
     rw [hRC] at h
-    exact h
+    unfold DensityMatrix.eigVec
+    convert h using 2
   -- unitary facts
-  have hU1s' : σ₁.eigVec * star σ₁.eigVec = 1 :=
-    Unitary.coe_mul_star_self σ₁.posSemidef.1.eigenvectorUnitary
-  have hU2s' : σ₂.eigVec * star σ₂.eigVec = 1 :=
-    Unitary.coe_mul_star_self σ₂.posSemidef.1.eigenvectorUnitary
-  have hU1s : star σ₁.eigVec * σ₁.eigVec = 1 :=
-    Unitary.coe_star_mul_self σ₁.posSemidef.1.eigenvectorUnitary
-  have hU2s : star σ₂.eigVec * σ₂.eigVec = 1 :=
-    Unitary.coe_star_mul_self σ₂.posSemidef.1.eigenvectorUnitary
+  have hU1s' : σ₁.eigVec * star σ₁.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
+  have hU2s' : σ₂.eigVec * star σ₂.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
+  have hU1s : star σ₁.eigVec * σ₁.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
+  have hU2s : star σ₂.eigVec * σ₂.eigVec = 1 := by
+    unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
   have hWstar : star (σ₁.eigVec ⊗ₖ σ₂.eigVec) = star σ₁.eigVec ⊗ₖ star σ₂.eigVec := by
     rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
       ← Matrix.star_eq_conjTranspose, ← Matrix.star_eq_conjTranspose]
@@ -245,13 +247,9 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
   have hD1sa : IsSelfAdjoint (diagonal (fun i => (σ₁.eig i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
-    funext i
-    exact Complex.conj_ofReal (σ₁.eig i)
   have hD2sa : IsSelfAdjoint (diagonal (fun j => (σ₂.eig j : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
-    funext j
-    exact Complex.conj_ofReal (σ₂.eig j)
   have hMdiag : IsSelfAdjoint
       (diagonal (fun i => (σ₁.eig i : ℂ)) ⊗ₖ diagonal (fun j => (σ₂.eig j : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
@@ -309,7 +307,7 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
 `D(ρ₁ ⊗ ρ₂ ‖ σ₁ ⊗ σ₂) = D(ρ₁ ‖ σ₁) + D(ρ₂ ‖ σ₂)` for faithful `σ₁, σ₂`. -/
 theorem relEntropy_additive_kronecker (ρ₁ : DensityMatrix nA) (ρ₂ : DensityMatrix nB)
     (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB) (h₁ : σ₁.val.PosDef) (h₂ : σ₂.val.PosDef) :
-    relEntropy (ρ₁.kron ρ₂) (σ₁.kron σ₂) = relEntropy ρ₁ σ₁ + relEntropy ρ₂ σ₂ := by
+    relEntropyReal (ρ₁.kron ρ₂) (σ₁.kron σ₂) = relEntropyReal ρ₁ σ₁ + relEntropyReal ρ₂ σ₂ := by
   rw [relEntropy_eq_negS_sub (ρ₁.kron ρ₂) (σ₁.kron σ₂), relEntropy_eq_negS_sub ρ₁ σ₁,
     relEntropy_eq_negS_sub ρ₂ σ₂, vonNeumannEntropy_additive_kronecker,
     op_log_tensor σ₁ σ₂ h₁ h₂]
@@ -341,8 +339,8 @@ variable {ε : Type*} [Fintype ε] [DecidableEq ε]
 common faithful ancilla `α`: `D(ρ ⊗ α ‖ σ ⊗ α) = D(ρ ‖ σ)`. -/
 theorem relEntropy_ancilla_invariant (ρ σ : DensityMatrix n) (α : DensityMatrix ε)
     (hα : α.val.PosDef) (hσ : σ.val.PosDef) :
-    relEntropy (ρ.kron α) (σ.kron α) = relEntropy ρ σ := by
-  rw [relEntropy_additive_kronecker ρ α σ α hσ hα, relEntropy_self_eq_zero α, add_zero]
+    relEntropyReal (ρ.kron α) (σ.kron α) = relEntropyReal ρ σ := by
+  rw [relEntropy_additive_kronecker ρ α σ α hσ hα, relEntropyReal_self_eq_zero α, add_zero]
 
 end Ancilla
 

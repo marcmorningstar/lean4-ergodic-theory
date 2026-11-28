@@ -131,7 +131,7 @@ theorem suspensionFlowMap_section (t : ℝ) (x : X) :
 `suspensionGen (x, τ x) = (T x, τ x − τ x) = (T x, 0)`. -/
 theorem suspensionMk_roof_eq_section_base (x : X) :
     suspensionMk T hτ (x, τ x) = suspensionSection T hτ (T x) := by
-  letI := suspensionAddAction T hτ
+  let := suspensionAddAction T hτ
   rw [suspensionSection_apply]
   refine Quotient.sound ?_
   -- The orbit witness is `-1`: one inverse step of the generator carries `(T x, 0)` to `(x, τ x)`.

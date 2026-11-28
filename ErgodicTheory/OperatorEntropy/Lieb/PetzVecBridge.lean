@@ -7,10 +7,10 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzReconciliation
 import ErgodicTheory.OperatorEntropy.Lieb.ModularOperator
 
 /-!
-# Petz equality — the vectorisation bridge (issue #28, STEP 1 → matrix form)
+# Petz equality — the vectorisation bridge
 
 This module discharges the **vectorisation bridge** of the sufficiency (`⟹`) direction of the
-Petz-equality theorem (issue #28): it turns the *operator-level* ρ-twisted Petz isometry
+Petz-equality theorem: it turns the *operator-level* ρ-twisted Petz isometry
 `petzW ω X = (X · ω_A^{-1/2} ⊗ 1_B) · ω^{1/2}` (with its three green identities `petzW_isometry`,
 `petzW_cyclic`, `petzW_modular_compression` in `PetzReconciliation`) into a genuine **rectangular
 matrix** `petzWvec ω` on the vectorised Hilbert–Schmidt spaces, and transports the three identities
@@ -88,7 +88,8 @@ lemma eq_of_mulVec_vec {m : Type*} [Fintype m]
   rw [← hv]; exact h v
 
 /-- **The vec / Kronecker trick.** `vec (A · X · C) = (A ⊗ₖ Cᵀ) *ᵥ vec X`. -/
-lemma vec_mul_mul {m : Type*} [Fintype m] (A X C : Matrix m m ℂ) :
+lemma vec_mul_mul {m p : Type*} [Fintype m] (A : Matrix p m ℂ) (X : Matrix m m ℂ)
+    (C : Matrix m p ℂ) :
     vec (A * X * C) = (A ⊗ₖ Cᵀ) *ᵥ vec X := by
   funext p
   obtain ⟨i, k⟩ := p
@@ -126,7 +127,7 @@ lemma amplMat_mulVec (v : nA × nA → ℂ) (a a' : nA) (b b' : nB) :
   · intro q _ hq
     have hcond : ¬ (a = q.1 ∧ a' = q.2 ∧ b = b') := by
       rintro ⟨h1, h2, _⟩; exact hq (Prod.ext h1.symm h2.symm)
-    simp only [amplMat, Matrix.of_apply, if_neg hcond, zero_mul]
+    simp only [amplMat, Matrix.of_apply, ite_eq_right hcond, zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 omit [Fintype nB] in
@@ -148,19 +149,19 @@ lemma amplMatH_mulVec (v : (nA × nB) × (nA × nB) → ℂ) (a a' : nA) :
   · refine Finset.sum_congr rfl fun d _ => ?_
     rw [Finset.sum_eq_single a']
     · rw [Finset.sum_eq_single d]
-      · rw [if_pos ⟨rfl, rfl, rfl⟩, star_one, one_mul]
+      · rw [ite_eq_left ⟨rfl, rfl, rfl⟩, star_one, one_mul]
       · intro d'' _ hd''
-        rw [if_neg (fun h => hd'' h.2.2.symm), star_zero, zero_mul]
+        rw [ite_eq_right (fun h => hd'' h.2.2.symm), star_zero, zero_mul]
       · intro h; exact absurd (Finset.mem_univ d) h
     · intro c'' _ hc''
       refine Finset.sum_eq_zero fun d'' _ => ?_
-      rw [if_neg (fun h => hc'' h.2.1), star_zero, zero_mul]
+      rw [ite_eq_right (fun h => hc'' h.2.1), star_zero, zero_mul]
     · intro h; exact absurd (Finset.mem_univ a') h
   · intro c'' _ hc''
     refine Finset.sum_eq_zero fun d _ => ?_
     refine Finset.sum_eq_zero fun c''' _ => ?_
     refine Finset.sum_eq_zero fun d'' _ => ?_
-    rw [if_neg (fun h => hc'' h.1), star_zero, zero_mul]
+    rw [ite_eq_right (fun h => hc'' h.1), star_zero, zero_mul]
   · intro h; exact absurd (Finset.mem_univ a) h
 
 /-- **Partial-trace transport.** `vec (Tr_B Z) = amplMatᴴ *ᵥ vec Z`. -/

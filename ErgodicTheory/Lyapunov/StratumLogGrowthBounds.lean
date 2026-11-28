@@ -101,7 +101,7 @@ theorem isBoundedUnder_log_norm_cocycle_apply {T : X → X}
     subst hd
     filter_upwards with x v hv
     exact absurd (Subsingleton.elim v 0) hv
-  · haveI : NeZero d := ⟨hd.ne'⟩
+  · have : NeZero d := ⟨hd.ne'⟩
     obtain ⟨lamT, hlamT⟩ := furstenbergKesten_norm hT hA hAmeas hint hint'
     obtain ⟨lamB, hlamB⟩ := furstenbergKesten_norm_inv hT hA hAmeas hint hint'
     filter_upwards [hlamT, hlamB] with x hxT hxB v hv

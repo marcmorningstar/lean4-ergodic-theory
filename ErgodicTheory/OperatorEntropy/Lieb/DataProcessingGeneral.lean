@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessing
 
 /-!
-# Issue #22 — the data-processing inequality for ARBITRARY input states
+# The data-processing inequality for ARBITRARY input states
 
 The faithful data-processing inequality `relEntropyMonotone_partialTrace_faithful`
 (`DataProcessing.lean`) requires the first state `ρ` to be positive **definite**.  This module
@@ -171,19 +171,18 @@ lemma continuousOn_relEntropyMat_left (σ : DensityMatrix n) :
 
 /-! ## The general data-processing inequality -/
 
-set_option maxHeartbeats 800000 in -- heavy defeq elaboration; regularization limit argument
 /-- **Data-processing inequality (general case).**  Discharges the target `Prop`: the partial trace
 never increases Umegaki relative entropy, for an *arbitrary* first state `ρ` (faithful `σ`). -/
-theorem relEntropyMonotone_partialTrace : RelEntropyMonotoneUnderPartialTrace := by
+theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialTrace.{u, v} := by
   intro nA nE _ _ _ _ ρ σ hσ
-  haveI hne : Nonempty (nA × nE) := by
+  have hne : Nonempty (nA × nE) := by
     by_contra hcon
     rw [not_nonempty_iff] at hcon
-    haveI := hcon
+    have := hcon
     have ht := σ.trace_one
     simp only [Matrix.trace, Matrix.diag_apply, Finset.univ_eq_empty, Finset.sum_empty] at ht
     exact one_ne_zero ht.symm
-  haveI hnE : Nonempty nE := hne.map Prod.snd
+  have hnE : Nonempty nE := hne.map Prod.snd
   set τ : DensityMatrix (nA × nE) := DensityMatrix.maximallyMixed with hτdef
   set d := Fintype.card (nA × nE) with hd
   have hdpos : (0 : ℝ) < d := by rw [hd]; exact_mod_cast Fintype.card_pos
@@ -267,7 +266,7 @@ theorem relEntropyMonotone_partialTrace : RelEntropyMonotoneUnderPartialTrace :=
       (mix_posDef hτpd ha hb.le) hσ
     rw [← relEntropyMat_eq_relEntropy _ _ hσ, ← relEntropyMat_eq_relEntropy _ _ hptrσ] at hfaith
     exact hfaith
-  -- Pass to the limit and translate back to `relEntropy`.
+  -- Pass to the limit and translate back to `relEntropyReal`.
   rw [← relEntropyMat_eq_relEntropy (DensityMatrix.partialTraceRight ρ)
       (DensityMatrix.partialTraceRight σ) hptrσ, ← relEntropyMat_eq_relEntropy ρ σ hσ]
   exact le_of_tendsto_of_tendsto htLHS htRHS hdpi

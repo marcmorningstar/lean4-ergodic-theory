@@ -24,14 +24,13 @@ entropy\,=\,dimension identity \(\dim_H = h_\mu(\sigma)/\log 2\) on the full shi
 unconditional for Bernoulli measures. Fourth, a genuinely \emph{multifractal witness}: the
 constant-roof suspension flow of a biased two-sided Bernoulli shift, an ergodic flow of positive
 entropy whose R\'enyi spectrum is provably \(q\)-dependent. Fifth, the \emph{dynamical R\'enyi
-entropy rate} and its factor-map monotonicity (the ``\(c\)-function'' tier~1, issue~\#60): a static
+entropy rate} and its factor-map monotonicity (the ``\(c\)-function'' monotonicity): a static
 data-processing inequality for the R\'enyi entropy \(H_q\) under coarse-graining, its unconditional
 lift to the R\'enyi rate along the cylinders of a shift under one-block factor codes, an exact
-Bernoulli closed form with strict drops on genuine merges, and the honest degeneracy boundary that
-seals \(q = 1\) as the unique order monotone under \emph{arbitrary} factors.
+Bernoulli closed form with strict drops on genuine merges; the remark that for \(q \ne 1\)
+monotonicity fails under arbitrary factors (Takens--Verbitskiy) is prose only.
 
-Everything below is formalized sorry-free and verified by the guarded axiom audit to rest only on
-\(\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}\). Throughout, \(\iota\) is
+Throughout, \(\iota\) is
 a finite index type and the exponent \(x^q\) is the real-base real-exponent power
 (\texttt{Real.rpow}).
 
@@ -229,7 +228,7 @@ positive mass all follow from \(\mu\) being a probability measure.
   \]
   the \(\limsup\) along the filter \(r \to 0^+\) of the closed-ball mass quotient. Where the
   genuine limit exists (as in the absolutely-continuous case below), this \(\limsup\) is the
-  honest local dimension.
+  local dimension.
 \end{definition}
 
 \begin{theorem}[Local dimension in the absolutely-continuous case]\label{ae_tendsto_localDimension_of_absolutelyContinuous}
@@ -368,6 +367,41 @@ dimension. The base \(\log 2\) is fixed by the ultrametric, never a free paramet
   generator theorem) rewrites the dimension.
 \end{proof}
 
+\begin{definition}[Hausdorff dimension of a measure]\label{measureDimH}
+  \lean{ErgodicTheory.Multifractal.measureDimH, ErgodicTheory.Multifractal.measureLowerDimH}\leanok
+  For a measure \(\mu\) on a metric space,
+  \(\dim_H \mu = \inf\{\dim_H s : \mu(s^{\mathsf c}) = 0\}\) and
+  \(\dim_* \mu = \inf\{\dim_H s : \mu(s) > 0\}\).
+\end{definition}
+
+\begin{theorem}[Exact dimensionality determines \(\dim_H\mu\)]\label{measureDimH_eq_of_ae_tendsto}
+  \lean{ErgodicTheory.Multifractal.measureDimH_eq_of_ae_tendsto,
+    ErgodicTheory.Multifractal.measureLowerDimH_eq_of_ae_tendsto,
+    ErgodicTheory.Multifractal.le_dimH_of_ae_tendsto_quotient_of_ne_zero}\leanok
+  \uses{measureDimH, dimH_eq_of_localDimension_eq}
+  If \(\log\mu(\bar B(x,r))/\log r \to \alpha > 0\) for \(\mu\)-a.e.\ \(x\), then every set of
+  positive measure has \(\dim_H \ge \alpha\), and \(\dim_* \mu = \dim_H \mu = \alpha\).
+\end{theorem}
+\begin{proof}\leanok
+  Frostman on a positive-measure piece of the given set (where a uniform ball bound holds) gives
+  the lower bound; the conull set where the limit holds has \(\dim_H = \alpha\) by
+  Theorem~\ref{dimH_eq_of_localDimension_eq}.
+\end{proof}
+
+\begin{theorem}[Hausdorff dimension of ergodic and Bernoulli measures]\label{measureDimH_bern_eq_Hnu_div_log_two}
+  \lean{ErgodicTheory.Multifractal.measureDimH_eq_ksEntropy_div_log_two,
+    ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two}\leanok
+  \uses{measureDimH_eq_of_ae_tendsto, dimH_eq_ksEntropy_div_log_two, dimH_bern_eq_Hnu_div_log_two}
+  For an ergodic shift-invariant \(\mu\) on the full shift with positive entropy,
+  \(\dim_H\mu = \dim_*\mu = h_\mu(\sigma)/\log 2\). In particular, for every Bernoulli measure
+  \(\operatorname{bern}\nu\) (if \(\nu\) is a point mass both sides are \(0\)),
+  \(\dim_H \operatorname{bern}\nu = \dim_* \operatorname{bern}\nu = H(\nu)/\log 2\).
+\end{theorem}
+\begin{proof}\leanok
+  The continuum SMB limit of the preceding proof is exactly the hypothesis of
+  Theorem~\ref{measureDimH_eq_of_ae_tendsto}.
+\end{proof}
+
 \section{The Bernoulli-suspension flow: a genuinely multifractal witness}
 
 The remaining question is non-vacuity of the flow-level formalism: is there an ergodic
@@ -450,7 +484,7 @@ Bernoulli shift \(T = \texttt{biShiftEquiv}\) over the i.i.d.\ product measure
   \uses{bernSuspensionWitness}
   If \(\nu\) charges two distinct symbols \(i \ne j\) with \emph{different} masses
   (\(\nu\{i\} \ne \nu\{j\}\)), then the witness partition is \emph{heterogeneous}: two of its
-  cells carry distinct \(\hat\mu\)-mass (\texttt{IsHeterogeneous}, the honest non-uniformity
+  cells carry distinct \(\hat\mu\)-mass (\texttt{IsHeterogeneous}, the non-uniformity
   predicate whose negation is exactly the equal-measure hypothesis of the monofractal degeneracy
   \(D_q \equiv \log N / (-\log\varepsilon)\)).
 \end{theorem}
@@ -496,11 +530,11 @@ Bernoulli shift \(T = \texttt{biShiftEquiv}\) over the i.i.d.\ product measure
 
 The R\'enyi \emph{dimensions} of the preceding sections are one face of order-\(q\) information; the
 other is the R\'enyi \emph{entropy} itself and its dynamical rate along the cylinders of a shift.
-This section (issue~\#60, the three modules \texttt{RenyiEntropy}, \texttt{RenyiRate},
-\texttt{RenyiBernoulli}) proves the ``\(c\)-function'' tier~1 monotonicity: coarse-graining decreases
+This section (the three modules \texttt{RenyiEntropy}, \texttt{RenyiRate},
+\texttt{RenyiBernoulli}) proves the ``\(c\)-function'' monotonicity: coarse-graining decreases
 R\'enyi entropy \emph{statically}, passing a measure through a one-block factor code decreases its
 R\'enyi entropy \emph{rate} unconditionally, and the invariant dynamical R\'enyi entropy
-\emph{degenerates} for \(q \ne 1\) --- the honest boundary that pins \(q = 1\) as the unique order
+\emph{degenerates} for \(q \ne 1\) --- the boundary that pins \(q = 1\) as the unique order
 monotone under arbitrary factors.
 
 \subsection*{The static data-processing inequality}
@@ -635,7 +669,7 @@ Fix a finite alphabet \(A\) and the one-sided full shift \(\mathrm{Shift}\,A = \
       \;=\; \mathrm{renyiRateInf}\,(\mathrm{bern}\,\nu)\,q
       \;=\; H_q(\nu),
   \]
-  realized as an honest \(\limsup = \liminf\) limit (\texttt{renyiRateInf\_bern}).
+  realized as a \(\limsup = \liminf\) limit (\texttt{renyiRateInf\_bern}).
 \end{theorem}
 \begin{proof}\leanok
   \uses{renyiRateSup, renyiEntropy}
@@ -667,14 +701,12 @@ Fix a finite alphabet \(A\) and the one-sided full shift \(\mathrm{Shift}\,A = \
   concrete logarithms and \(q = 2\) is a compile-time inequality.
 \end{proof}
 
-\subsection*{The \texorpdfstring{\(q = 1\)}{q = 1} anchor: an honest degeneracy boundary}
+\subsection*{The \texorpdfstring{\(q = 1\)}{q = 1} anchor: a degeneracy boundary}
 
-The one-block-code monotonicity above is the honest, non-degenerate statement, and it is sharp. The
-fully isomorphism-invariant \emph{dynamical} R\'enyi entropy degenerates for \(q \ne 1\) (Takens and
-Verbitskiy, \emph{Israel J. Math.}\ \textbf{127} (2002): it collapses to \(+\infty\) for \(q < 1\)
-and to the Kolmogorov--Sinai entropy for \(q \ge 1\)), so monotonicity under \emph{general}
-measurable factors is \emph{false} for \(q \ne 1\) --- a Markov chain Ornstein-isomorphic to a
-Bernoulli shift has a different order-\(2\) R\'enyi entropy. Thus \(q = 1\) (the Kolmogorov--Sinai
-case, treated in Chapter~\ref{chap:ksentropy}) is the unique order at which the rate is monotone
-under arbitrary factors, exactly the anticipated dichotomy; both of the issue's expected outcomes ---
-the one-block inequality and the general-factor obstruction --- are delivered together.
+The one-block-code monotonicity above is the statement that is formalized. \emph{The following
+remark is not formalized.} The isomorphism-invariant \emph{dynamical} R\'enyi entropy degenerates
+for \(q \ne 1\) \cite{takensVerbitskiy2002}: it equals \(+\infty\) for \(q < 1\) and the
+Kolmogorov--Sinai entropy for \(q > 1\); consequently monotonicity of R\'enyi rates under
+\emph{general} measurable factor maps fails for \(q \ne 1\), and \(q = 1\) (the
+Kolmogorov--Sinai case, Chapter~\ref{chap:ksentropy}) is the order at which the rate is monotone
+under arbitrary factors.

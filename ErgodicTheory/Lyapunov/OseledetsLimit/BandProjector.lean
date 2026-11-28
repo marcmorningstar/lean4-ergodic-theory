@@ -59,7 +59,7 @@ def bandProjector (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (χ : ℝ
     Matrix (Fin d) (Fin d) ℝ :=
   cfc χ (qpow A T n x)
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- The band spectral projector is self-adjoint (a CFC of a real-valued function is
 always self-adjoint). -/
 theorem bandProjector_isSelfAdjoint (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (χ : ℝ → ℝ)
@@ -74,7 +74,7 @@ projector: self-adjoint and idempotent. The explicit Hermitian-CFC triple-produc
 `cfc χ A = U · diag(χ ∘ eigenvalues) · Uᴴ` makes the projector concrete, exhibiting it as the
 orthogonal projector onto the eigenvalue-block selected by the `{0,1}`-valued `χ`. -/
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- When `χ` equals the `0/1` indicator of `(c, ∞)` on the spectrum of `qpow`, the band
 projector is idempotent (a genuine orthogonal projector): the continuity hypothesis is discharged
 because the spectrum is finite and the indicator is `0/1`-valued (hence `χ² = χ` on it). -/
@@ -122,7 +122,7 @@ c`
 subspace; the reconciliation is via the elementary "self-adjoint idempotent of trace `k` and range
 fixing `W` is `W Wᵀ`" device (trace-zero symmetric idempotent vanishes). -/
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- **CFC acts diagonally on the matrix eigenbasis.** For a Hermitian real matrix `M` with
 eigenvector basis `eigenvectorBasis` and eigenvalues `eigenvalues`, `cfc g M` sends the `j`-th
 eigenvector to `g (eigenvalues j)` times itself: `cfc g M *ᵥ (eigenvectorBasis j) =
@@ -146,6 +146,7 @@ theorem cfc_mulVec_eigenvectorBasis (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsH
     rw [← Pi.single_smul, smul_eq_mul, mul_one], Matrix.mulVec_smul,
     Matrix.IsHermitian.eigenvectorUnitary_mulVec]
 
+omit [NeZero d] in
 /-- **CFC acts diagonally on the matrix eigenbasis (Euclidean-linear form).** The `EuclideanSpace`
 analogue of `cfc_mulVec_eigenvectorBasis`: `toEuclideanLin (cfc g M)` sends the `j`-th eigenvector
 to
@@ -156,6 +157,7 @@ theorem toEuclideanLin_cfc_eigenvectorBasis (M : Matrix (Fin d) (Fin d) ℝ) (hM
       = g (hM.eigenvalues j) • (hM.eigenvectorBasis j) := by
   rw [Matrix.toLpLin_apply, cfc_mulVec_eigenvectorBasis M hM g j]; rfl
 
+omit [NeZero d] in
 /-- **The spectral operator-norm bound.** For a Hermitian matrix `M` and a function
 `g`, if `|g (eigenvalue i)| ≤ c` for every eigenvalue (and `0 ≤ c`), then the L2 operator norm of
 `cfc g M` is at most `c`. This is the analytic core of the spectral-block approximation: applied
@@ -200,7 +202,7 @@ theorem norm_cfc_le_of_forall_eigenvalue_abs_le (M : Matrix (Fin d) (Fin d) ℝ)
     nlinarith [hbound i, abs_nonneg (g (hM.eigenvalues i)), sq_abs (g (hM.eigenvalues i)), hc]
   nlinarith [norm_nonneg w, norm_nonneg v, hsqbound, mul_nonneg hc (norm_nonneg v)]
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- **Trace of the indicator band projector = number of eigenvalues above the cut.** For a Hermitian
 real matrix `M`, the trace of `cfc (𝟙_{(c,∞)}) M` is the count of eigenvalues `> c`. The
 `0/1`-valued
@@ -225,8 +227,8 @@ theorem trace_cfc_indicator_eq_count (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.Is
       = ∑ i : Fin d, (if c < hM.eigenvalues i then (1:ℝ) else 0) from by
     apply Finset.sum_congr rfl; intro i _
     by_cases hi : c < hM.eigenvalues i
-    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hi), Pi.one_apply, if_pos hi]
-    · rw [Set.indicator_of_notMem (by simpa using hi), if_neg hi]]
+    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hi), Pi.one_apply, ite_eq_left hi]
+    · rw [Set.indicator_of_notMem (by simpa using hi), ite_eq_right hi]]
   rw [Finset.sum_ite, Finset.sum_const, Finset.sum_const_zero, add_zero, nsmul_eq_mul,
     mul_one, Fintype.card_subtype]
 
@@ -239,6 +241,7 @@ theorem eq_zero_of_transpose_eq_of_mul_self_of_trace_zero {D : ℕ} (E : Matrix 
   have hconj : Eᴴ = E := by rw [E.conjTranspose_eq_transpose_of_trivial, hsym]
   exact Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp (by rw [hconj, hidem, htr])
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The band projector via the `cfc` on the Gram matrix.** Since `qpow = cfc (·^{1/(2n)}) (gram)`
 and `cfc` composes, `bandProjector A T 𝟙_{(c,∞)} n x = cfc (𝟙_{(c,∞)} ∘ (·^{1/(2n)})) (gram A T n
 x)`.
@@ -264,6 +267,7 @@ noncomputable def sortedGramEigenbasis (A : X → Matrix (Fin d) (Fin d) ℝ) (T
   (gram_posSemidef A T n x).isHermitian.eigenvectorBasis.reindex
     (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))).symm
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- The sorted Gram eigenbasis diagonalizes `toEuclideanLin (gram)` with the **antitone**
 eigenvalues
 `eigenvalues₀`: `toEuclideanLin (gram) (sortedGramEigenbasis i) = eigenvalues₀ i •
@@ -287,6 +291,7 @@ theorem sortedGramEigenbasis_eigenpair (A : X → Matrix (Fin d) (Fin d) ℝ) (T
     simp [Equiv.symm_apply_apply]
   rw [← hval, Matrix.toLpLin_apply, hM.mulVec_eigenvectorBasis (e.symm i)]; rfl
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- The `1/(2n)`-power of the sorted Gram eigenvalue is the sorted `qpow` eigenvalue:
 `(eigenvalues₀(gram) i)^{1/(2n)} = eigenvalues₀(qpow) i`. The monotone-CFC bridge identifying the
 gram cut with the qpow cut. -/
@@ -317,6 +322,7 @@ noncomputable def sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     {k : ℕ} (hk : k ≤ Fintype.card (Fin d)) : Matrix (Fin d) (Fin k) ℝ :=
   Matrix.of (fun a (j : Fin k) => sortedGramEigenbasis A T n x ⟨j, lt_of_lt_of_le j.2 hk⟩ a)
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- The `j`-th column of `sortedTopFrame` (as a Euclidean vector) is the `j`-th sorted Gram
 eigenvector. This is the identification that makes `ExteriorNorm.det_transpose_mul_eq_inner_onbTriv`
 and `ExteriorNorm.plucker_eigenpair_ceiling_standard'` share the same wedge. -/
@@ -328,6 +334,7 @@ theorem colE_sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
   ext a
   simp [EuclideanSpace.equiv]
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- The sorted top-`k` Gram eigenframe has **orthonormal columns**: `Wᵀ W = 1`. -/
 theorem sortedTopFrame_transpose_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
     (x : X) {k : ℕ} (hk : k ≤ Fintype.card (Fin d)) :
@@ -345,9 +352,10 @@ theorem sortedTopFrame_transpose_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ)
   rw [hinner, (sortedGramEigenbasis A T n x).inner_eq_ite]
   by_cases hst : s = t
   · subst hst; simp
-  · rw [if_neg (show (⟨(s:ℕ), _⟩ : Fin (Fintype.card (Fin d))) ≠ ⟨(t:ℕ), _⟩ from by
-      simp only [ne_eq, Fin.mk.injEq]; exact fun h => hst (Fin.ext h)), if_neg hst]
+  · rw [ite_eq_right (show (⟨(s:ℕ), _⟩ : Fin (Fintype.card (Fin d))) ≠ ⟨(t:ℕ), _⟩ from by
+      simp only [ne_eq, Fin.mk.injEq]; exact fun h => hst (Fin.ext h)), ite_eq_right hst]
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The band projector fixes the sorted top-`k` Gram eigenframe.** If each of the top-`k` sorted
 `qpow` eigenvalues exceeds the cut `c`, then `bandProjector * W = W`, i.e. the band projector acts
 as
@@ -394,6 +402,7 @@ theorem bandProjector_mul_sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) 
   rw [hg1, one_smul]
   exact (congrFun hcolvec a).symm
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The band projector is the SORTED top-`k` Gram eigenframe projector.** For a
 cut
 `c` such that exactly `k` of the `qpow` eigenvalues exceed `c` (`hcount`) and the top-`k` sorted
@@ -525,7 +534,7 @@ theorem tendsto_logNorm_inv_orbit_div_atTop_zero {A : X → Matrix (Fin d) (Fin 
     (integrable_logNorm_inv_cocycle hT hA hAmeas hTmeas hint hint' 1)] with x hx
   simpa using hx
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- **Compound operator-norm upper bound** `‖compound k B‖ ≤ ‖B‖^k`. From the singular-value
 product `∏_{i<k} σᵢ = ‖compound k B‖` (`prod_singularValues_eq_l2_opNorm_compound`) and the
 per-index
@@ -535,12 +544,12 @@ theorem norm_compound_le (k : ℕ) (B : Matrix (Fin d) (Fin d) ℝ) :
   rw [← ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound k B]
   calc ∏ i ∈ Finset.range k, (Matrix.toEuclideanLin B).singularValues i
       ≤ ∏ _i ∈ Finset.range k, ‖B‖ := by
-        apply Finset.prod_le_prod
+        apply Finset.prod_le_prod₀
         · intro i _; exact (Matrix.toEuclideanLin B).singularValues_nonneg i
         · intro i _; exact sigma_le_opNorm B i
     _ = ‖B‖ ^ k := by rw [Finset.prod_const, Finset.card_range]
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- **Compound operator-norm lower bound** `(‖B⁻¹‖⁻¹)^k ≤ ‖compound k B‖`, for invertible `B` and
 `k ≤ d`. From the singular-value product and the per-index floor `‖B⁻¹‖⁻¹ ≤ σᵢ`
 (`inv_opNorm_inv_le_sigma`). -/
@@ -551,11 +560,12 @@ theorem norm_inv_pow_le_norm_compound (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ}
   calc (‖B⁻¹‖⁻¹) ^ k
       = ∏ _i ∈ Finset.range k, ‖B⁻¹‖⁻¹ := by rw [Finset.prod_const, Finset.card_range]
     _ ≤ ∏ i ∈ Finset.range k, (Matrix.toEuclideanLin B).singularValues i := by
-        apply Finset.prod_le_prod
+        apply Finset.prod_le_prod₀
         · intro i _; positivity
         · intro i hi
           exact inv_opNorm_inv_le_sigma hB (lt_of_lt_of_le (Finset.mem_range.mp hi) hk)
 
+omit [NeZero d] in
 /-- **Compound operator norm is positive** for invertible `B`, `k ≤ d`, `0 < d`. -/
 theorem norm_compound_pos (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ}
     (hB : B.det ≠ 0) (hk : k ≤ d) (hd : 0 < d) :
@@ -566,7 +576,7 @@ theorem norm_compound_pos (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ}
   have hBinv : (0:ℝ) < ‖B⁻¹‖ := by
     rw [norm_pos_iff]
     intro h
-    rw [h, Matrix.det_zero (Fin.pos_iff_nonempty.mp hd)] at hBinvdet
+    have := Fin.pos_iff_nonempty.mp hd; rw [h, Matrix.det_zero] at hBinvdet
     exact hBinvdet rfl
   have hBinvne : (0:ℝ) < ‖B⁻¹‖⁻¹ := by positivity
   calc (0:ℝ) < (‖B⁻¹‖⁻¹) ^ k := by positivity
@@ -604,7 +614,7 @@ theorem tendsto_logNorm_compound_orbit_div_atTop_zero {A : X → Matrix (Fin d) 
       rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero hBdet
     have hBinvpos : (0:ℝ) < ‖B⁻¹‖ := by
       rw [norm_pos_iff]; intro h
-      rw [h, Matrix.det_zero (Fin.pos_iff_nonempty.mp hd)] at hBinvdet; exact hBinvdet rfl
+      have := Fin.pos_iff_nonempty.mp hd; rw [h, Matrix.det_zero] at hBinvdet; exact hBinvdet rfl
     have hlogle : -((k:ℝ) * Real.log ‖B⁻¹‖) ≤ Real.log ‖ExteriorNorm.compoundMatrix k B‖ := by
       have h1 : (‖B⁻¹‖⁻¹) ^ k ≤ ‖ExteriorNorm.compoundMatrix k B‖ :=
         norm_inv_pow_le_norm_compound k hBdet hk

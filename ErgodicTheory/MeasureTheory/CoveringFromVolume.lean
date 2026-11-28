@@ -3,6 +3,7 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
+import Mathlib.Algebra.Order.Floor.Extended
 import Mathlib.Topology.MetricSpace.CoveringNumbers
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -29,7 +30,7 @@ Combining with `Metric.coveringNumber_le_packingNumber` and the Haar ball-volume
 `coveringNumber ε S ≤ V / (ε/2) ^ d * (constant)`,
 
 stated below for `EuclideanSpace ℝ (Fin d)` as
-`Metric.coveringNumber_le_addHaar_div_of_addHaar_le`.
+`ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le`.
 
 This is the abstract input behind Mañé's *Lemma 12.5* (Ricardo Mañé, *Ergodic theory and
 differentiable dynamics*, Springer 1987), used in the Margulis–Ruelle inequality to bound the number
@@ -39,52 +40,29 @@ of partition elements meeting the image of a box by the volume distortion of the
 
 * `Metric.IsSeparated.pairwiseDisjoint_closedBall`: an `ε`-separated set has pairwise disjoint
   closed balls of radius `ε / 2`.
-* `MeasureTheory.encard_mul_addHaar_closedBall_le_addHaar_cthickening`: for a separated `C ⊆ S`,
+* `ErgodicTheory.encard_mul_addHaar_closedBall_le_addHaar_cthickening`: for a separated `C ⊆ S`,
   `C.encard * μ (closedBall 0 (ε/2)) ≤ μ (cthickening (ε/2) S)`.
-* `MeasureTheory.packingNumber_mul_addHaar_closedBall_le_addHaar_cthickening`: the packing-number
+* `ErgodicTheory.packingNumber_mul_addHaar_closedBall_le_addHaar_cthickening`: the packing-number
   form of the previous estimate.
-* `MeasureTheory.coveringNumber_mul_addHaar_closedBall_le_addHaar_cthickening`: the covering-number
+* `ErgodicTheory.coveringNumber_mul_addHaar_closedBall_le_addHaar_cthickening`: the covering-number
   form (via `coveringNumber ≤ packingNumber`).
-* `Metric.coveringNumber_le_addHaar_div_of_addHaar_le`: the explicit dimensional bound
+* `ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le`: the explicit dimensional bound
   `coveringNumber ε S ≤ V / ((ε/2) ^ d * μ (ball 0 1))` on `EuclideanSpace ℝ (Fin d)`.
 -/
 
 open Metric MeasureTheory Set Function
 open scoped ENNReal NNReal
 
-namespace ENat
-
-/-- The coercion `ℕ∞ → ℝ≥0∞` is sub-additive over suprema: `↑(⨆ i, g i) ≤ ⨆ i, ↑(g i)`.
-
-This is the easy direction of `ENat.toENNReal_iSup` (the full equality lives in a Mathlib file
-not in this import closure).  It is all that is needed for the supremum in `packingNumber`. -/
-theorem toENNReal_iSup_le {ι : Sort*} (g : ι → ℕ∞) :
-    ((⨆ i, g i : ℕ∞) : ℝ≥0∞) ≤ ⨆ i, ((g i : ℕ∞) : ℝ≥0∞) := by
-  rcases isEmpty_or_nonempty ι with hι | hι
-  · simp
-  rcases eq_or_ne (⨆ i, g i) ⊤ with htop | hfin
-  · rw [htop, ENat.toENNReal_top, top_le_iff, iSup_eq_top]
-    rw [iSup_eq_top] at htop
-    intro b hb
-    obtain ⟨n, hn⟩ := ENNReal.exists_nat_gt hb.ne
-    obtain ⟨i, hi⟩ := htop (n : ℕ∞) (ENat.coe_lt_top n)
-    refine ⟨i, hn.trans_le ?_⟩
-    rw [← ENat.toENNReal_coe]
-    exact ENat.toENNReal_le.2 hi.le
-  · obtain ⟨i, hi⟩ := ENat.exists_eq_iSup_of_lt_top hfin.lt_top
-    rw [← hi]
-    exact le_iSup (fun i ↦ ((g i : ℕ∞) : ℝ≥0∞)) i
+namespace ErgodicTheory
 
 /-- If each coerced term times `c` is bounded by `V`, then so is the coerced supremum times `c`.
-A convenience wrapper used to pass a volume bound through the supremum in `packingNumber`. -/
+Used to pass a volume bound through the supremum in `packingNumber`. -/
 theorem toENNReal_iSup_mul_le {ι : Sort*} (g : ι → ℕ∞) (c V : ℝ≥0∞)
-    (h : ∀ i, ((g i : ℕ∞) : ℝ≥0∞) * c ≤ V) : ((⨆ i, g i : ℕ∞) : ℝ≥0∞) * c ≤ V :=
-  calc ((⨆ i, g i : ℕ∞) : ℝ≥0∞) * c
-      ≤ (⨆ i, ((g i : ℕ∞) : ℝ≥0∞)) * c := by gcongr; exact toENNReal_iSup_le g
-    _ = ⨆ i, ((g i : ℕ∞) : ℝ≥0∞) * c := ENNReal.iSup_mul _ _
-    _ ≤ V := iSup_le h
+    (h : ∀ i, ((g i : ℕ∞) : ℝ≥0∞) * c ≤ V) : ((⨆ i, g i : ℕ∞) : ℝ≥0∞) * c ≤ V := by
+  rw [ENat.toENNReal_iSup, ENNReal.iSup_mul]
+  exact iSup_le h
 
-end ENat
+end ErgodicTheory
 
 namespace Metric
 
@@ -95,6 +73,7 @@ variable {E : Type*} [NormedAddCommGroup E] {ε : ℝ≥0} {C : Set E}
 If two points `x ≠ y` are `ε`-separated (`ε < edist x y`) then their closed balls of radius `ε / 2`
 are disjoint: a common point `z` would force `dist x y ≤ dist x z + dist z y ≤ ε`, contradicting the
 separation. -/
+-- candidate for Mathlib
 theorem IsSeparated.pairwiseDisjoint_closedBall (hC : IsSeparated (ε : ℝ≥0∞) C) :
     C.PairwiseDisjoint fun x ↦ closedBall x (ε / 2 : ℝ) := by
   intro x hx y hy hxy
@@ -117,7 +96,9 @@ theorem IsSeparated.pairwiseDisjoint_closedBall (hC : IsSeparated (ε : ℝ≥0�
 
 end Metric
 
-namespace MeasureTheory
+namespace ErgodicTheory
+
+section AddHaar
 
 variable {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E]
   (μ : Measure E) [μ.IsAddHaarMeasure] {ε : ℝ≥0} {S C : Set E}
@@ -166,9 +147,9 @@ theorem packingNumber_mul_addHaar_closedBall_le_addHaar_cthickening (S : Set E) 
     packingNumber ε S * μ (Metric.closedBall (0 : E) (ε / 2 : ℝ))
       ≤ μ (Metric.cthickening (ε / 2 : ℝ) S) := by
   rw [packingNumber]
-  refine ENat.toENNReal_iSup_mul_le _ _ _ fun C ↦ ?_
-  refine ENat.toENNReal_iSup_mul_le _ _ _ fun hCS ↦ ?_
-  refine ENat.toENNReal_iSup_mul_le _ _ _ fun hC ↦ ?_
+  refine toENNReal_iSup_mul_le _ _ _ fun C ↦ ?_
+  refine toENNReal_iSup_mul_le _ _ _ fun hCS ↦ ?_
+  refine toENNReal_iSup_mul_le _ _ _ fun hC ↦ ?_
   exact encard_mul_addHaar_closedBall_le_addHaar_cthickening μ hCS hC
 
 /-- **Packing-from-volume, covering-number form.**  The covering number of `S` for radius `ε` times
@@ -181,11 +162,9 @@ theorem coveringNumber_mul_addHaar_closedBall_le_addHaar_cthickening (S : Set E)
   le_trans (by gcongr; exact coveringNumber_le_packingNumber ε S)
     (packingNumber_mul_addHaar_closedBall_le_addHaar_cthickening μ S)
 
-end MeasureTheory
+end AddHaar
 
-namespace Metric
-
-open MeasureTheory
+open Metric
 
 variable {d : ℕ} {ε : ℝ≥0} {S : Set (EuclideanSpace ℝ (Fin d))} {V : ℝ≥0∞}
 
@@ -221,4 +200,4 @@ theorem coveringNumber_le_addHaar_div_of_addHaar_le (μ : Measure (EuclideanSpac
   rw [ENNReal.le_div_iff_mul_le (Or.inl hpos.ne') (Or.inl hfin), ← hball]
   exact le_trans (coveringNumber_mul_addHaar_closedBall_le_addHaar_cthickening μ S) hV
 
-end Metric
+end ErgodicTheory

@@ -46,7 +46,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching the
 imported cat-map measure modules so that `volume : Measure T2` lines up. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_awMeas :
+noncomputable local instance instMeasureSpaceUnitAddCircleAwMeas :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_awMeas :
@@ -108,7 +108,7 @@ lemma measurable_qC : Measurable qC := by
 
 /-- Each branch is measurable (an intersection of two half-open eigencoordinate slabs). -/
 lemma measurableSet_branchBox (e : Fin 5) : MeasurableSet (branchBox e) := by
-  rw [branchBox, Set.setOf_and]
+  rw [branchBox, Set.ofPred_and]
   exact (measurable_pC measurableSet_Ico).inter (measurable_qC measurableSet_Ico)
 
 /-- Each projected branch is measurable (via the tiling of measurable per-tile images). -/
@@ -183,7 +183,7 @@ lemma branchBox_eq_image (e : Fin 5) :
     branchBox e = (Matrix.toLin' bbInv) ''
       (Set.univ.pi ![Set.Ico (pa e) (pb e), Set.Ico (0 : ℝ) (qHeight (src e))]) := by
   ext v
-  simp only [branchBox, Set.mem_setOf_eq, Set.mem_image]
+  simp only [branchBox, Set.mem_ofPred_eq, Set.mem_image]
   constructor
   · rintro ⟨hp, hq⟩
     refine ⟨![pC v, qC v], ?_, ?_⟩

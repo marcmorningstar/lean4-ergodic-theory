@@ -12,7 +12,7 @@ import ErgodicTheory.MeasureTheory.LusinContinuousOn
 # The stable-pair oscillation bound for the measurable Livšic transfer
 
 This module supplies the analytic core of the **unbounded** measurable tier of the two-sided Livšic
-rigidity theorem (GitHub issue #34, step W3): the **stable-pair essential-oscillation bound** for
+rigidity theorem: the **stable-pair essential-oscillation bound** for
 the measurable Livšic transfer function on the two-sided Bernoulli shift.
 
 Let `φ` be an `r`-Hölder observable on the bilateral full shift `BiShift α₀` over a finite discrete
@@ -226,7 +226,7 @@ theorem stable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
       |u (stableSnd w) - u (stableFst w)|
         ≤ (C : ℝ) * (1 / 2 : ℝ) ^ (r : ℝ) / (1 - (1 / 2 : ℝ) ^ (r : ℝ)) := by
   classical
-  haveI : Fintype α₀ := Fintype.ofFinite α₀
+  have : Fintype α₀ := Fintype.ofFinite α₀
   set Cs : ℝ := (C : ℝ) * (1 / 2 : ℝ) ^ (r : ℝ) / (1 - (1 / 2 : ℝ) ^ (r : ℝ)) with hCs
   set lam : Measure (StablePairs α₀) := stablePairMeasure ν with hlam
   -- measure preservation of the shift and telescoping
@@ -268,7 +268,7 @@ theorem stable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
           (fun w => biShiftMap^[N] (stableFst w)) ⁻¹' Kᶜ ∪
           (fun w => biShiftMap^[N] (stableSnd w)) ⁻¹' Kᶜ := by
         intro w hw
-        rw [Set.mem_compl_iff, hA, Set.mem_setOf_eq, not_and_or] at hw
+        rw [Set.mem_compl_iff, hA, Set.mem_ofPred_eq, not_and_or] at hw
         rcases hw with h | h
         · exact Or.inl h
         · exact Or.inr h

@@ -46,9 +46,6 @@ namespace ErgodicTheory
 variable {X : Type*} [MeasurableSpace X] {μ : MeasureTheory.Measure X}
 variable {d : ℕ} {T : X → X}
 
-set_option maxHeartbeats 800000 in -- heavy elaboration; exceeds the default budget
--- the five-step assembly elaborates many `EuclideanSpace ℝ (Fin d)` inner products and
--- `sortedGramEigenbasis` index casts inside nested `filter_upwards`/`calc` blocks
 /-- The `hbridge` hypothesis of `limsup_le_of_mem_vslow`, derived from the `n`-scaled forward
 graded overlap bound, slow orthogonality, singular-exponent convergence, and Ruelle's reverse
 cofactor bound. -/
@@ -99,7 +96,7 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
   set δ' : ℝ := ε / 8 with hδ'def
   have hδ'pos : 0 < δ' := by rw [hδ'def]; positivity
   ------------------------------------------------------------------
-  -- STEP 1: n-scaled reverse graded bound via `hrev` + packaging.
+  -- Step 1: n-scaled reverse graded bound via `hrev` + packaging.
   ------------------------------------------------------------------
   obtain ⟨c, hc, hfwdn⟩ := hfwdNx δ hδpos
   -- For every eventual `n`, the reverse bound at grading `n·lam0`.
@@ -156,7 +153,7 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
     rw [hcN, hgdiff] at hie
     exact hie
   ------------------------------------------------------------------
-  -- STEP 2: expand `v` via Parseval, drop slow indices, bound fast.
+  -- Step 2: expand `v` via Parseval, drop slow indices, bound fast.
   ------------------------------------------------------------------
   -- `t < lam0 j`, `(j : ℕ) < d`.
   have hjd : (j : ℕ) < d := lt_of_lt_of_eq j.2 hcard
@@ -240,7 +237,7 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
           rw [Finset.sum_const, nsmul_eq_mul, hcu]
           ring
   ------------------------------------------------------------------
-  -- STEP 3: singular value asymptotics (no `hA`, via nonneg case split).
+  -- Step 3: singular value asymptotics (no `hA`, via nonneg case split).
   ------------------------------------------------------------------
   have hσenv : ∀ᶠ n : ℕ in atTop,
       ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues j) ^ 2
@@ -266,7 +263,7 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
       apply Real.exp_le_exp.mpr
       nlinarith [hloglt]
   ------------------------------------------------------------------
-  -- STEP 4: assemble the envelope.
+  -- Step 4: assemble the envelope.
   ------------------------------------------------------------------
   -- The combined constant `K := (d·‖v‖·(d-1)!)²` (the `c^{d-1}` factor is folded in).
   -- We absorb everything with `eventually_const_le_exp` for `K·c^{2(d-1)}` against `exp(nε/4)`.
@@ -342,7 +339,7 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
     apply Real.exp_eq_exp.mpr
     ring
   ------------------------------------------------------------------
-  -- STEP 5: absorb the constant and the residual exponent slack into `exp(n(2t+ε))`.
+  -- Step 5: absorb the constant and the residual exponent slack into `exp(n(2t+ε))`.
   ------------------------------------------------------------------
   -- `2δ' + 2(d-1)δ ≤ ε/2`:  2δ' = ε/4;  2(d-1)δ = 2(d-1)·ε/(8d) ≤ ε/4.
   have hslack : 2 * δ' + 2 * (d - 1) * δ ≤ ε / 2 := by

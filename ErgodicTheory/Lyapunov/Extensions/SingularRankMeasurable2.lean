@@ -56,6 +56,7 @@ namespace Matrix
 
 variable {n R : Type*} [Fintype n] [Field R]
 
+-- candidate for Mathlib
 /-- **Nonsingular-minor lower bound on rank** (the easy half of the minor
 characterisation of rank). If the `r × r` minor of `M` selected by `s, t` has
 nonzero determinant, then `r ≤ M.rank`.

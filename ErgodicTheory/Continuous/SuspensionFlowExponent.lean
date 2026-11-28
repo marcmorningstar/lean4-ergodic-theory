@@ -58,7 +58,7 @@ sampled on the cross-section at base returns. Three pieces remain, all deferred 
    suspension measure needs per-time measure-preservation of the suspension flow. The denominator
    `∫τ` is Abramov's; the numerator is the base Oseledets exponent.
 
-The present file is self-contained and sorry-free.
+The present file is self-contained.
 -/
 
 open MeasureTheory Filter Topology

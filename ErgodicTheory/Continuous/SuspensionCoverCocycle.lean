@@ -18,7 +18,7 @@ The geometric content is the standard special-flow / flow-under-a-roof bookkeepi
 Cornfeld–Fomin–Sinai, *Ergodic Theory* (Springer 1982), Ch. 11 (special/suspension flows;
 Ambrose–Kakutani), the same first-return / ceiling structure underlying Abramov's entropy formula
 `h(flow) = h(base)/∫τ`, whose Lyapunov-exponent analogue `λ_flow = λ_base / ∫τ` is the headline
-target. The two facts assembled here are the discrete, sorry-free combinatorial core of the
+target. The two facts assembled here are the discrete combinatorial core of the
 return-count function that the continuous-time `FlowCocycle` reads:
 
 * **monotonicity in time** — more elapsed flow time can only complete more laps;

@@ -66,7 +66,7 @@ toward the genuine space-level headline against the invariant suspension measure
    suspension measure `μ̂` needs per-time measure-preservation of the suspension flow. The
    denominator `∫τ` is Abramov's; the numerator is the base Oseledets exponent.
 
-Under the bounded-roof hypothesis the full real-time section exponent is now sorry-free; only the
+Under the bounded-roof hypothesis the full real-time section exponent is now proved; only the
 quotient descent and the measure-preservation packaging remain.
 -/
 

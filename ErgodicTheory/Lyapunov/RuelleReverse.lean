@@ -76,8 +76,8 @@ lemma card_filter_apply_eq_le {d : ℕ} (i j : Fin d) :
       else 1)
   · intro σ _; exact Finset.mem_univ _
   · intro σ hσ τ hτ hστ
-    simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_univ, true_and] at hσ hτ
-    simp only [dif_pos hσ, dif_pos hτ] at hστ
+    simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hσ hτ
+    simp only [dite_eq_left hσ, dite_eq_left hτ] at hστ
     -- Equal subtypePerms ⟹ swap*σ = swap*τ on `{x≠j}`; both fix j ⟹ equal everywhere.
     have key : ∀ x : Fin d, (Equiv.swap i j * σ) x = (Equiv.swap i j * τ) x := by
       intro x
@@ -120,7 +120,7 @@ lemma prod_entry_bound {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (g : Fin d →
   -- Step 1: termwise bound by the forward estimate.
   have hstep1 : ∏ k ∈ Finset.univ.erase j, |S (σ k) k|
       ≤ ∏ k ∈ Finset.univ.erase j, c * Real.exp (-(max (g k - g (σ k)) 0)) := by
-    apply Finset.prod_le_prod
+    apply Finset.prod_le_prod₀
     · intro k _; exact abs_nonneg _
     · intro k _; exact hfwd (σ k) k
   -- Step 2: factor the product.
@@ -200,7 +200,7 @@ theorem entry_reverse_bound_of_orthogonal {d : ℕ} (S : Matrix (Fin d) (Fin d) 
       ∏ k, |M (σ k) k| ≤ (if σ j = i then B else 0) := by
     intro σ
     by_cases hσ : σ j = i
-    · rw [if_pos hσ]
+    · rw [ite_eq_left hσ]
       -- The factor at `k = j` is `|Pi.single j 1 j| = 1`; pull it out, leaving the erase-j product.
       have hsplit : ∏ k, |M (σ k) k|
           = |M (σ j) j| * ∏ k ∈ Finset.univ.erase j, |M (σ k) k| := by
@@ -217,7 +217,7 @@ theorem entry_reverse_bound_of_orthogonal {d : ℕ} (S : Matrix (Fin d) (Fin d) 
         rw [hMdef, Matrix.updateRow_ne hσk]
       rw [hsplit, hMjj, one_mul, hrest]
       exact prod_entry_bound S g c hc0 hfwd σ i j hσ
-    · rw [if_neg hσ]
+    · rw [ite_eq_right hσ]
       -- The factor at `k = σ⁻¹ i` is `|Pi.single j 1 (σ⁻¹ i)| = 0` since `σ⁻¹ i ≠ j`.
       have hki : σ⁻¹ i ≠ j := by
         intro h; apply hσ; rw [← h]; simp

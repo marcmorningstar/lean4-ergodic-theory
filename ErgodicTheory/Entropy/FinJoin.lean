@@ -10,7 +10,7 @@ import ErgodicTheory.Entropy.FactorEntropy
 # The join of a finite family of measurable partitions
 
 Kolmogorov–Sinai entropy is built from the two-family join `joinCells` and its arithmetic iterate
-`ksJoin`. Ito's elementary proof of Abramov's flow-entropy theorem (issue #48) instead joins a
+`ksJoin`. Ito's elementary proof of Abramov's flow-entropy theorem instead joins a
 single partition pulled back at an *arbitrary finite set of times* — a non-arithmetic subsequence —
 so neither `joinCells` (only two families) nor `ksJoin` (an arithmetic orbit) suffices.
 
@@ -107,7 +107,7 @@ lemma entropy_finJoin_le_of_subfamily {M N : ℕ} (P : Fin N → MeasurePartitio
   refine entropy_le_of_refines (finJoin (fun j => P (e j))) (finJoin P)
     (fun f j => f (e j)) fun f => ?_
   -- the full-join cell at `f` is contained in the subfamily-join cell at `f ∘ e`
-  refine HasSubset.Subset.eventuallyLE ?_
+  refine LE.le.eventuallySubset ?_
   simp only [finJoin_cells, finJoinCells_apply]
   exact Set.subset_iInter fun j => Set.iInter_subset (fun k => (P k).cells (f k)) (e j)
 

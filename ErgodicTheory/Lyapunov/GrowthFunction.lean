@@ -87,9 +87,9 @@ private theorem cocycleVec_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
   -- linear equiv); we argue via the inverse.
   have hinv : Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x)⁻¹
       (Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v) = v := by
-    rw [← ContinuousLinearMap.mul_apply, ← map_mul,
+    rw [← mul_apply_eq_comp, ← map_mul,
       Matrix.nonsing_inv_mul _ (Ne.isUnit (det_cocycle_ne_zero hA n x)), map_one,
-      ContinuousLinearMap.one_apply]
+      one_apply_eq_self]
   rw [h, map_zero] at hinv
   exact hv hinv.symm
 
@@ -138,9 +138,9 @@ private theorem le_growthSeq {A : X → Matrix (Fin d) (Fin d) ℝ}
   -- `v = M⁻¹·(M·v)`, so `‖v‖ ≤ ‖M⁻¹‖·‖M·v‖`.
   have hveq : Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x)⁻¹
       (Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v) = v := by
-    rw [← ContinuousLinearMap.mul_apply, ← map_mul,
+    rw [← mul_apply_eq_comp, ← map_mul,
       Matrix.nonsing_inv_mul _ (Ne.isUnit (det_cocycle_ne_zero hA n x)), map_one,
-      ContinuousLinearMap.one_apply]
+      one_apply_eq_self]
   have hle : ‖v‖ ≤ ‖(cocycle A T n x)⁻¹‖ *
       ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖ := by
     conv_lhs => rw [← hveq]
@@ -220,7 +220,7 @@ private theorem limsup_eq_of_tendsto_sub_zero {u w : ℕ → ℝ}
       obtain ⟨N, hN⟩ := Metric.tendsto_atTop.mp hrs ε hε
       filter_upwards [eventually_ge_atTop N] with n hn
       simpa [Real.dist_eq, sub_zero] using hN n hn
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     filter_upwards [ha, hev] with n hsn hdn
     have : r n - s n < ε := (abs_lt.mp hdn).2
     linarith
@@ -272,7 +272,7 @@ private theorem limsup_eq_of_tendsto_sub_zero {u w : ℕ → ℝ}
 
 /-- **Scaling invariance.** `lambdaBar` is invariant under nonzero scaling of the vector. -/
 theorem lambdaBar_smul (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
-    {c : ℝ} (hc : c ≠ 0) (v : EuclideanSpace ℝ (Fin d)) (_hv : v ≠ 0) :
+    {c : ℝ} (hc : c ≠ 0) (v : EuclideanSpace ℝ (Fin d)) :
     lambdaBar A T x (c • v) = lambdaBar A T x v := by
   -- The two defining sequences differ by `(1/n)·(log‖M(c•v)‖ - log‖Mv‖)`, which
   -- tends to `0`.
@@ -296,7 +296,7 @@ theorem lambdaBar_smul (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x :
   have hlogdiff : Real.log (|c| * s) - Real.log s = if s = 0 then 0 else Real.log |c| := by
     by_cases hs0 : s = 0
     · simp [hs0]
-    · rw [Real.log_mul (by positivity) hs0, if_neg hs0]; ring
+    · rw [Real.log_mul (by positivity) hs0, ite_eq_right hs0]; ring
   have hbound : |Real.log (|c| * s) - Real.log s| ≤ abs (Real.log |c|) := by
     rw [hlogdiff]
     by_cases hs0 : s = 0 <;> simp [hs0, abs_nonneg]
@@ -333,7 +333,7 @@ limsup of the `(x,v)` sequence is the limsup of the same log-data scaled by
 because `n⁻¹·log‖·‖` is bounded. This boundedness holds a.e. by
 Furstenberg–Kesten and is supplied from `growthSeq_bounded`. -/
 theorem lambdaBar_equivariant (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
-    (_hA : (A x).det ≠ 0) (v : EuclideanSpace ℝ (Fin d)) (_hv : v ≠ 0)
+    (v : EuclideanSpace ℝ (Fin d))
     (hbddA : IsBoundedUnder (· ≤ ·) atTop
       (growthSeq A T (T x) (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v)))
     (hbddB : IsBoundedUnder (· ≥ ·) atTop
@@ -414,7 +414,7 @@ theorem lambdaBar_mem_Icc [MeasurableSpace X] {μ : Measure X}
     subst hd
     exact ⟨0, 0, le_refl _, Filter.Eventually.of_forall fun x v hv =>
       absurd (Subsingleton.elim v 0) hv⟩
-  · haveI : NeZero d := ⟨hd.ne'⟩
+  · have : NeZero d := ⟨hd.ne'⟩
     obtain ⟨lamTop, htop⟩ := furstenbergKesten_norm hT hA hAmeas hint hint'
     obtain ⟨lamk', hbot⟩ := furstenbergKesten_norm_inv hT hA hAmeas hint hint'
     refine ⟨-lamk', lamTop, ?_, ?_⟩
@@ -608,7 +608,7 @@ theorem isUltrametricGrowth_lambdaBar [MeasurableSpace X] {μ : Measure X}
       rw [Subsingleton.elim (c • v) v]
     · intro v w hv _ _
       exact absurd (Subsingleton.elim v 0) hv
-  · haveI : NeZero d := ⟨hd.ne'⟩
+  · have : NeZero d := ⟨hd.ne'⟩
     obtain ⟨lamTop, htop⟩ := furstenbergKesten_norm hT hA hAmeas hint hint'
     obtain ⟨lamk', hbot⟩ := furstenbergKesten_norm_inv hT hA hAmeas hint hint'
     -- Off the intersection of the two FK a.e. sets, both FK sequences converge.
@@ -618,7 +618,7 @@ theorem isUltrametricGrowth_lambdaBar [MeasurableSpace X] {μ : Measure X}
       intro c v hc
       rcases eq_or_ne v 0 with rfl | hv
       · simp
-      · exact lambdaBar_smul A T x hc v hv
+      · exact lambdaBar_smul A T x hc v
     · -- `ultra`: `lambdaBar_add_le`, boundedness from `growthSeq_bounded`.
       intro v w hv hw hvw
       obtain ⟨hbv, hbv'⟩ := growthSeq_bounded hA x hx1 hx2 hv
@@ -644,7 +644,7 @@ theorem lambdaBar_equivariant_ae [MeasurableSpace X] {μ : Measure X}
   · -- `d = 0`: every `v = 0`, so the statement is vacuous.
     subst hd
     exact Filter.Eventually.of_forall fun x v hv => absurd (Subsingleton.elim v 0) hv
-  · haveI : NeZero d := ⟨hd.ne'⟩
+  · have : NeZero d := ⟨hd.ne'⟩
     obtain ⟨lamTop, htop⟩ := furstenbergKesten_norm hT hA hAmeas hint hint'
     obtain ⟨lamk', hbot⟩ := furstenbergKesten_norm_inv hT hA hAmeas hint hint'
     -- The a.e. "boundedness at a generic point" property `P y`.
@@ -665,6 +665,6 @@ theorem lambdaBar_equivariant_ae [MeasurableSpace X] {μ : Measure X}
       have := cocycleVec_ne_zero (A := A) (T := T) hA 1 x hv
       rwa [cocycle_one] at this
     obtain ⟨hbddA, hbddB⟩ := hPx (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v) hAxv
-    exact lambdaBar_equivariant A T x (hA x) v hv hbddA hbddB
+    exact lambdaBar_equivariant A T x v hbddA hbddB
 
 end ErgodicTheory

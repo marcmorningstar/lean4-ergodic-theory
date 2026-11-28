@@ -94,9 +94,6 @@ theorem eventually_returnTime_le (n : ℕ) (x : X) (s : ℝ) :
   filter_upwards [eventually_ge_atTop (returnTime T hτ n x - s)] with t ht
   linarith
 
-set_option maxHeartbeats 400000 in
--- the two branches each thread the long `coverCocycle` terms through the forward iff; the default
--- heartbeat budget is exceeded, exactly as in `tendsto_exponent_iff_of_suspensionAct`
 /-- **Signed-step cross-representative uniqueness of the flow exponent.** If two cover points are
 connected by a *signed* orbit step `suspensionAct T hτ m (x₂, s₂) = (x₁, s₁)` for `m : ℤ`, and the
 base cocycle is everywhere invertible, then the cover-cocycle growth rates at `(x₁, s₁)` and at
@@ -158,9 +155,6 @@ noncomputable def repExponent (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (p : X ×
   if h : ∃ L, Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos p t‖ / t) atTop (𝓝 L)
   then h.choose else 0
 
-set_option maxHeartbeats 400000 in
--- the well-definedness obligation elaborates the long `coverCocycle` growth-rate `Tendsto` terms on
--- both representatives through the signed-step iff, exceeding the default heartbeat budget
 /-- **The representative-free flow exponent on the suspension quotient.** The `Quotient.lift` of
 `repExponent` to a genuine function `SuspensionSpace T hτ → ℝ`. Well-definedness is the signed-step
 uniqueness `tendsto_exponent_iff_of_orbitRel`: the *existence* of the growth-rate limit transfers
@@ -188,12 +182,12 @@ noncomputable def flowExponentAt [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     · have h₂ : ∃ L, Tendsto
           (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (bx, bs) t‖ / t) atTop (𝓝 L) := by
         obtain ⟨L, hL⟩ := h₁; exact ⟨L, (hiff L).mp hL⟩
-      simp only [repExponent, dif_pos h₁, dif_pos h₂]
+      simp only [repExponent, dite_eq_left h₁, dite_eq_left h₂]
       exact tendsto_nhds_unique ((hiff h₁.choose).mp h₁.choose_spec) h₂.choose_spec
     · have h₂ : ¬ ∃ L, Tendsto
           (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (bx, bs) t‖ / t) atTop (𝓝 L) := by
         rintro ⟨L, hL⟩; exact h₁ ⟨L, (hiff L).mpr hL⟩
-      simp only [repExponent, dif_neg h₁, dif_neg h₂])
+      simp only [repExponent, dite_eq_right h₁, dite_eq_right h₂])
 
 @[simp] theorem flowExponentAt_mk [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (p : X × ℝ) :
@@ -209,7 +203,7 @@ theorem flowExponentAt_eq_of_tendsto [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
   rw [flowExponentAt_mk]
   have hex : ∃ L', Tendsto
       (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos p t‖ / t) atTop (𝓝 L') := ⟨L, hL⟩
-  simp only [repExponent, dif_pos hex]
+  simp only [repExponent, dite_eq_left hex]
   exact tendsto_nhds_unique hex.choose_spec hL
 
 /-- **`flowExponentAt` reads off `HasFlowExponent`.** If `q` carries the flow exponent `L` (some

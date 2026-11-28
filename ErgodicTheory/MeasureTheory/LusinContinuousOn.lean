@@ -41,7 +41,7 @@ The proof avoids any integrability hypothesis on `u` by compressing to a bounded
    yields an almost-everywhere convergent subsequence (`TendstoInMeasure.exists_seq_tendsto_ae`).
 4. Egorov's theorem (`tendstoUniformlyOn_of_ae_tendsto'`) upgrades the a.e. convergence to *uniform*
    convergence off a small measurable set, and inner regularity
-   (`MeasurableSet.exists_isCompact_isClosed_diff_lt`) carves a compact `K` out of its complement.
+   (`MeasurableSet.exists_isCompact_isClosed_sdiff_lt`) carves a compact `K` out of its complement.
 5. On `K` the continuous `gₙ` converge uniformly to `v`, so `v` is continuous on `K`
    (`TendstoUniformlyOn.continuousOn`); composing with `tan` (continuous on `(-π/2, π/2)`, and
    `tan ∘ arctan = id`) recovers `ContinuousOn u K`.
@@ -52,7 +52,7 @@ The proof avoids any integrability hypothesis on `u` by compressing to a bounded
 * D. L. Cohn, *Measure Theory*, 2nd ed., Birkhäuser (2013), Theorem 7.4.4.
 
 The statement is phrased for a general Polish Borel space with a finite measure and is intended to
-be Mathlib-upstreamable; it is consumed by the measurable tier of Livšic rigidity (issue #34).
+be Mathlib-upstreamable; it is consumed by the measurable tier of Livšic rigidity.
 -/
 
 open MeasureTheory Filter Set Function
@@ -97,14 +97,13 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
   -- `eLpNorm (F n - v) 1 μ → 0` by squeezing against `(n)⁻¹`.
   have htend : Tendsto (fun n => eLpNorm (F n - v) 1 μ) atTop (𝓝 0) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      ENNReal.tendsto_inv_nat_nhds_zero (fun n => zero_le') (fun n => ?_)
+      ENNReal.tendsto_inv_nat_nhds_zero (fun n => zero_le) (fun n => ?_)
     rw [hF]
     rw [eLpNorm_sub_comm]
     exact hg_le n
   -- convergence in `L¹` ⇒ in measure ⇒ an a.e.-convergent subsequence `F ∘ ns`.
   have htim : TendstoInMeasure μ F atTop v :=
-    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero
-      (fun n => ((g n).continuous).aestronglyMeasurable) hv_meas.aestronglyMeasurable htend
+    tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero htend
   obtain ⟨ns, _hns_mono, hns_ae⟩ := htim.exists_seq_tendsto_ae
   -- Split the tolerance: `η := ε / 2`, finite and nonzero.
   set η : ℝ≥0∞ := ε / 2 with hη_def
@@ -115,15 +114,13 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
     simp only [ne_eq, ENNReal.div_eq_zero_iff, not_or]
     exact ⟨hε, by norm_num⟩
   -- Egorov on the subsequence: uniform convergence off a set `t` with `μ t ≤ η`.
-  have hδpos : 0 < η.toReal := ENNReal.toReal_pos hη_ne_zero hη_ne_top
-  obtain ⟨t, ht_meas, ht_le, ht_unif⟩ :=
+  obtain ⟨t, ht_meas, ht_le', ht_unif⟩ :=
     tendstoUniformlyOn_of_ae_tendsto' (μ := μ) (f := fun i => F (ns i)) (g := v)
-      (fun i => ((g (ns i)).continuous).stronglyMeasurable)
-      hv_meas.stronglyMeasurable hns_ae hδpos
-  have ht_le' : μ t ≤ η := by rwa [ENNReal.ofReal_toReal hη_ne_top] at ht_le
+      (fun i => ((g (ns i)).continuous).aestronglyMeasurable) hns_ae
+      (pos_iff_ne_zero.mpr hη_ne_zero)
   -- Inner regularity: a compact `K ⊆ tᶜ` with `μ (tᶜ \ K) < η`.
   obtain ⟨K, hK_sub, hK_co, _hK_cl, hK_diff⟩ :=
-    ht_meas.compl.exists_isCompact_isClosed_diff_lt (measure_ne_top μ tᶜ) hη_ne_zero
+    ht_meas.compl.exists_isCompact_isClosed_sdiff_lt (measure_ne_top μ tᶜ) hη_ne_zero
   refine ⟨K, hK_co, ?_, ?_⟩
   · -- Mass bookkeeping: `μ Kᶜ ≤ μ t + μ (tᶜ \ K) < η + η = ε`.
     have hsub : Kᶜ ⊆ t ∪ (tᶜ \ K) := by
@@ -144,6 +141,7 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
     have htanv : ContinuousOn (fun x => Real.tan (v x)) K :=
       Real.continuousOn_tan_Ioo.comp hvK hmaps
     refine htanv.congr fun x _ => ?_
+    beta_reduce
     rw [hv_apply x]
     exact (Real.tan_arctan (u x)).symm
 

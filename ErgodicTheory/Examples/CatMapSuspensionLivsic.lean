@@ -12,31 +12,32 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # The flow-Livšic demarcation on the Arnold cat-map suspension flow
 
-This module (issue #55) instantiates the tier-III Livšic equivalence for constant-roof suspension
+This module instantiates the Livšic equivalence for constant-roof suspension
 flows (`ErgodicTheory.livsic_suspensionFlow_constRoof`) on the special (suspension) flow over the
 genuine Arnold cat map `catTorus : 𝕋² → 𝕋²` with the unit roof `τ ≡ 1`, plugging the Hölder Livšic
 converse `livsic_catTorus` for the base direction.
 
 ## Main results
 
-* `ErgodicTheory.CatMapToral.livsic_catSuspensionFlow` — the flow-Livšic equivalence: a flow
-  observable `F` (with Hölder induced base observable and per-fibre interval-integrability) is a
-  flow coboundary of the cat-map suspension flow **iff** every periodic Birkhoff sum of its induced
-  base observable vanishes.
+* `ErgodicTheory.CatMapToral.livsic_catSuspensionFlow` — the flow-Livšic equivalence: a continuous
+  flow observable `F` with Hölder induced base observable is a flow coboundary of the cat-map
+  suspension flow with continuous transfer function **iff** every periodic Birkhoff sum of its
+  induced base observable vanishes.
 * `ErgodicTheory.CatMapToral.livsic_catSuspensionFlow_orbitIntegral` — the flow-native form of the
   equivalence, phrasing the obstruction as the vanishing of every closed-orbit integral of `F`.
 * `ErgodicTheory.CatMapToral.fibreObservable` — a `1`-periodic fibre profile `h` descends to a flow
   observable `F [x, s] = h s` on the suspension space (its full `ℤ`-invariance discharged).
 * `ErgodicTheory.CatMapToral.sinFibreObservable` — the concrete profile `h s = sin (2π s)`.
-* `ErgodicTheory.CatMapToral.isFlowCoboundary_sinFibreObservable` — **non-vacuity of the coboundary
-  side**: since `∫₀¹ sin (2π s) ds = 0`, the induced base observable vanishes identically, so
-  `sinFibreObservable` *is* a flow coboundary of the cat-map suspension flow.
+* `ErgodicTheory.CatMapToral.isContinuousFlowCoboundary_sinFibreObservable` — **non-vacuity of the
+  coboundary side**: since `∫₀¹ sin (2π s) ds = 0`, the induced base observable vanishes
+  identically, so `sinFibreObservable` *is* a flow coboundary of the cat-map suspension flow with a
+  continuous transfer function.
 
 The obstruction-side contrast is
 `ErgodicTheory.CatMapToral.const_one_not_isFlowCoboundary_catSuspension`
-(issue #36, `ErgodicTheory/Examples/CatMapFlowCoboundary.lean`): the constant observable `1` is
+(`ErgodicTheory/Examples/CatMapFlowCoboundary.lean`): the constant observable `1` is
 *not* a flow coboundary, because its induced base observable summed around the period-`1` fixed
-point `0` equals `1 ≠ 0`. Together these two witnesses certify the tier-III equivalence has content
+point `0` equals `1 ≠ 0`. Together these two witnesses certify the equivalence has content
 on both sides — some observables cobound, others do not.
 
 ## References
@@ -55,50 +56,44 @@ namespace ErgodicTheory.CatMapToral
 
 open ErgodicTheory
 
-/-- **Flow-Livšic equivalence for the cat-map suspension flow** (constant unit roof). A flow
-observable `F` whose induced base observable is Hölder and whose fibre restrictions are
-interval-integrable is a flow coboundary of the cat-map suspension flow **iff** every periodic
-Birkhoff sum of `inducedBaseCocycle F` vanishes. The base direction is discharged by the Hölder
-Livšic rigidity theorem `livsic_catTorus`. -/
+/-- **Flow-Livšic equivalence for the cat-map suspension flow** (constant unit roof). A continuous
+flow observable `F` whose induced base observable is Hölder is a flow coboundary of the cat-map
+suspension flow with a **continuous** transfer function **iff** every periodic Birkhoff sum of
+`inducedBaseCocycle F` vanishes. The base direction is discharged by the Hölder Livšic rigidity
+theorem `livsic_catTorus`. -/
 theorem livsic_catSuspensionFlow {C r : ℝ≥0} (hr0 : 0 < r) (hr1 : r ≤ 1)
-    (F : SuspensionSpace catTorusEquiv measurable_catRoof → ℝ)
-    (hFhol : HolderWith C r (inducedBaseCocycle catTorusEquiv measurable_catRoof F))
-    (hint : ∀ x a b, IntervalIntegrable
-      (fun s => F (suspensionMk catTorusEquiv measurable_catRoof (x, s))) volume a b) :
-    IsFlowCoboundary (suspensionFlowMap catTorusEquiv measurable_catRoof) F ↔
+    {F : SuspensionSpace catTorusEquiv measurable_catRoof → ℝ} (hF : Continuous F)
+    (hFhol : HolderWith C r (inducedBaseCocycle catTorusEquiv measurable_catRoof F)) :
+    IsContinuousFlowCoboundary (suspensionFlowMap catTorusEquiv measurable_catRoof) F ↔
       HasVanishingPeriodicSums (⇑catTorusEquiv)
         (inducedBaseCocycle catTorusEquiv measurable_catRoof F) := by
-  refine livsic_suspensionFlow_constRoof catTorusEquiv measurable_catRoof F 1 rfl hint ?_
+  refine livsic_suspensionFlow_constRoof catTorusEquiv measurable_catRoof hF 1 rfl ?_
   intro hvps
   have hcoe : (⇑catTorusEquiv : T2 → T2) = catTorus := funext catTorusEquiv_apply
   rw [hcoe] at hvps ⊢
-  exact ((livsic_catTorus hFhol hr0 hr1).mpr hvps).isCoboundary
+  exact ((livsic_catTorus hFhol hr0 hr1).mpr hvps).isContinuousCoboundary
 
 /-- **Flow-native flow-Livšic equivalence for the cat-map suspension flow** (constant unit roof).
 Same hypotheses as `livsic_catSuspensionFlow`, with the coboundary obstruction phrased directly as
 the vanishing of every closed-orbit integral of `F`: `F` is a flow coboundary of the cat-map
-suspension flow **iff** for every `catTorus`-periodic point `p` the integral of `F` around the
-corresponding closed flow orbit (of period `birkhoffSum catTorus catRoof n p`, which is `n` for the
-unit roof) vanishes. The base direction is discharged by the Hölder Livšic rigidity theorem
-`livsic_catTorus`; the flow-native phrasing comes from
-`livsic_suspensionFlow_constRoof_orbitIntegral`. -/
+suspension flow with continuous transfer function **iff** for every `catTorus`-periodic point `p`
+the integral of `F` around the corresponding closed flow orbit (of period
+`birkhoffSum catTorus catRoof n p`, which is `n` for the unit roof) vanishes. -/
 theorem livsic_catSuspensionFlow_orbitIntegral {C r : ℝ≥0} (hr0 : 0 < r) (hr1 : r ≤ 1)
-    (F : SuspensionSpace catTorusEquiv measurable_catRoof → ℝ)
-    (hFhol : HolderWith C r (inducedBaseCocycle catTorusEquiv measurable_catRoof F))
-    (hint : ∀ x a b, IntervalIntegrable
-      (fun s => F (suspensionMk catTorusEquiv measurable_catRoof (x, s))) volume a b) :
-    IsFlowCoboundary (suspensionFlowMap catTorusEquiv measurable_catRoof) F ↔
+    {F : SuspensionSpace catTorusEquiv measurable_catRoof → ℝ} (hF : Continuous F)
+    (hFhol : HolderWith C r (inducedBaseCocycle catTorusEquiv measurable_catRoof F)) :
+    IsContinuousFlowCoboundary (suspensionFlowMap catTorusEquiv measurable_catRoof) F ↔
       ∀ (n : ℕ) (p : T2), catTorus^[n] p = p →
         ∫ s in (0 : ℝ)..(birkhoffSum catTorus catRoof n p),
           F (suspensionFlowMap catTorusEquiv measurable_catRoof s
             (suspensionSection' catTorusEquiv measurable_catRoof p)) = 0 := by
   have hcoe : (⇑catTorusEquiv : T2 → T2) = catTorus := funext catTorusEquiv_apply
   simp only [← hcoe]
-  refine livsic_suspensionFlow_constRoof_orbitIntegral catTorusEquiv measurable_catRoof F 1 rfl
-    hint ?_
+  refine livsic_suspensionFlow_constRoof_orbitIntegral catTorusEquiv measurable_catRoof hF 1 rfl
+    ?_
   intro hvps
   rw [hcoe] at hvps ⊢
-  exact ((livsic_catTorus hFhol hr0 hr1).mpr hvps).isCoboundary
+  exact ((livsic_catTorus hFhol hr0 hr1).mpr hvps).isContinuousCoboundary
 
 /-- A `1`-periodic fibre profile shifted by an integer is unchanged: `h (s − n) = h s` for `n : ℤ`,
 by induction on `n` from the single-step periodicity `h (s − 1) = h s`. -/
@@ -141,7 +136,6 @@ noncomputable def sinFibreObservable :
     SuspensionSpace catTorusEquiv measurable_catRoof → ℝ :=
   fibreObservable (fun s => Real.sin (2 * Real.pi * s)) (by
     intro s
-    dsimp only
     rw [show 2 * Real.pi * (s - 1) = 2 * Real.pi * s - 2 * Real.pi from by ring,
       Real.sin_sub_two_pi])
 
@@ -166,23 +160,23 @@ theorem hasVanishingPeriodicSums_sinFibreObservable :
   intro n p _
   simp [birkhoffSum]
 
+/-- The `sin (2π·)` fibre observable is continuous on the suspension space (quotient topology). -/
+theorem continuous_sinFibreObservable : Continuous sinFibreObservable :=
+  continuous_coinduced_dom.2 (by
+    change Continuous fun p : T2 × ℝ => Real.sin (2 * Real.pi * p.2)
+    fun_prop)
+
 /-- **Non-vacuity of the coboundary side.** The `sin (2π·)` fibre observable *is* a flow coboundary
-of the cat-map suspension flow: its induced base observable vanishes identically (the full-period
-integral `∫₀¹ sin (2π s) ds = 0`), so all periodic Birkhoff sums vanish and the tier-III
-equivalence `livsic_catSuspensionFlow` supplies a flow transfer function. Contrast with
-`const_one_not_isFlowCoboundary_catSuspension`, the obstruction-side witness. -/
-theorem isFlowCoboundary_sinFibreObservable :
-    IsFlowCoboundary (suspensionFlowMap catTorusEquiv measurable_catRoof)
+of the cat-map suspension flow, with a continuous transfer function: its induced base observable
+vanishes identically (the full-period integral `∫₀¹ sin (2π s) ds = 0`), so all periodic Birkhoff
+sums vanish and `livsic_catSuspensionFlow` supplies a continuous flow transfer function. Contrast
+with `const_one_not_isFlowCoboundary_catSuspension`, the obstruction-side witness. -/
+theorem isContinuousFlowCoboundary_sinFibreObservable :
+    IsContinuousFlowCoboundary (suspensionFlowMap catTorusEquiv measurable_catRoof)
       sinFibreObservable := by
-  refine (livsic_catSuspensionFlow (C := 0) (r := 1) one_pos le_rfl sinFibreObservable ?_ ?_).mpr
-    hasVanishingPeriodicSums_sinFibreObservable
-  · rw [inducedBaseCocycle_sinFibreObservable]
-    exact HolderWith.zero
-  · intro x a b
-    have hcont : Continuous (fun s : ℝ => sinFibreObservable
-        (suspensionMk catTorusEquiv measurable_catRoof (x, s))) := by
-      simp only [sinFibreObservable, fibreObservable_mk]
-      fun_prop
-    exact hcont.intervalIntegrable a b
+  refine (livsic_catSuspensionFlow (C := 0) (r := 1) one_pos le_rfl
+    continuous_sinFibreObservable ?_).mpr hasVanishingPeriodicSums_sinFibreObservable
+  rw [inducedBaseCocycle_sinFibreObservable]
+  exact HolderWith.zero
 
 end ErgodicTheory.CatMapToral

@@ -111,7 +111,7 @@ theorem oseledets_filtration_dims
     ae_tendsto_bandProjector_cfc_indicator hT hA hAmeas hint hint'
   -- The forward graded overlap bound, consuming the top-gap envelope.
   have hfwdN :=
-    forward_graded_overlap_of_topGapEnvelope hT hA hAmeas hint hint' lam0 hlam0 b' hb' hident
+    forward_graded_overlap_of_topGapEnvelope lam0 hlam0 b' hb' hident
       htopgap
   -- The reverse cofactor bound for orthogonal matrices, after Ruelle.
   have hrev : ∀ (S : Matrix (Fin d) (Fin d) ℝ), S * Sᵀ = 1 →
@@ -158,7 +158,7 @@ theorem oseledets_filtration_dims
       exact max_le (hMpair a e) hMnn
     linarith
   -- The per-vector spectral upper bound on the limit slow space.
-  have hupper := limsup_le_of_mem_vslow hT hTmeas hA hAmeas hint hint' hrev
+  have hupper := limsup_le_of_mem_vslow hT hA hAmeas hint hint' hrev
     lam0 hlam0 b' g hfwd hbridge
   -- The reverse slow-flag inclusion and the slow flag identification.
   have hslowrev : ∀ᵐ x ∂μ, ∀ t : ℝ, lambdaSublevel A T x t ≤ vslow A T (Real.exp t) x :=
@@ -171,7 +171,7 @@ theorem oseledets_filtration_dims
   have hlb_spec : ∀ᵐ x ∂μ, distinctExp lam0 d ⊆ lyapunovSpectrum A T x :=
     distinctExp_subset_lyapunovSpectrum_of_slowflag hT hA hAmeas hint hint' hslowflag lam0 hlam0
   have hspec :=
-    specList_eq_expEnum_of_subsets_standing hT A hA hAmeas hint hint' lam0 hub_spec hlb_spec
+    specList_eq_expEnum_of_subsets_ae A lam0 hub_spec hlb_spec
   -- The per-vector exact-growth interface.
   have hbdd :=
     isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum hT A hA hAmeas hint hint'
@@ -207,10 +207,10 @@ theorem oseledets_filtration_dims
       have hlt : (i.castSucc : ℕ) < numExp lam0 d := by
         simp only [Fin.val_castSucc]; exact i.isLt
       have hcut : slowCutoff lam0 d i.castSucc = expEnum lam0 d i := by
-        rw [slowCutoff, dif_pos hlt]
+        rw [slowCutoff, dite_eq_left hlt]
         exact congrArg (expEnum lam0 d) (Fin.ext (by simp))
       unfold vprime
-      rw [if_pos hlt, hcut]
+      rw [ite_eq_left hlt, hcut]
     rw [hVeq, hdimx (expEnum lam0 d i)]
 
 end ErgodicTheory

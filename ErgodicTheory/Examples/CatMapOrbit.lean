@@ -8,7 +8,7 @@ import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Data.Matrix.Basic
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Tactic.LinearCombination
 

@@ -13,7 +13,7 @@ import Mathlib.Analysis.Normed.Group.AddCircle
 This file establishes the concrete instance of the abstracted `ExpClosing` property
 (`ErgodicTheory.Livsic.Defs`) for the **doubling map** `doublingMap : y ↦ 2 • y` on the unit
 circle `UnitAddCircle`, the natural smooth expanding instance of the Livšic cohomological rigidity
-theorem (issue #33). It is the geometric input that feeds the substantive Livšic direction: every
+theorem. It is the geometric input that feeds the substantive Livšic direction: every
 almost-periodic point is `α`-Hölder shadowed by a genuine periodic point, with a summed shadowing
 cost geometrically controlled by the return gap.
 

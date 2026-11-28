@@ -92,7 +92,7 @@ omit [MeasurableSpace X] in
 theorem suspensionDomain_fiber (x : X) :
     Prod.mk x ⁻¹' suspensionDomain τ = Ico 0 (τ x) := by
   ext s
-  simp only [suspensionDomain, mem_preimage, mem_setOf_eq, mem_Ico]
+  simp only [suspensionDomain, mem_preimage, mem_ofPred_eq, mem_Ico]
 
 /-- The mass of the box under the roof equals `ENNReal.ofReal (∫ x, τ x ∂μ)`, for a nonnegative
 integrable roof function `τ`. This is the normalising constant for the suspension's invariant

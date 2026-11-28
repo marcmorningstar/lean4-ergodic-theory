@@ -8,15 +8,14 @@ import Mathlib.Topology.MetricSpace.Ultra.Basic
 import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.MetricSpace.Defs
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Nat.Lattice
+import Mathlib.Order.Lattice.Nat
 
 /-!
 # The ℤ-indexed θ-ultrametric on the two-sided full shift
 
 This file builds the bi-infinite θ-ultrametric on the two-sided full shift
 `BiShift α₀ = ∀ _ : ℤ, α₀`, the two-sided analogue of the one-sided `PiNat` substrate recorded in
-`ErgodicTheory.Livsic.ShiftMetric`. It is the metric layer for the two-sided Livšic instance
-(GitHub issue #32, tier 1).
+`ErgodicTheory.Livsic.ShiftMetric`. It is the metric layer for the two-sided Livšic instance.
 
 Rather than transport Mathlib's `PiNat` metric through a `ℤ ≃ ℕ` reindexing (which would scramble
 the cylinder/​ball dictionary) or use `PiCountable.metricSpace` (whose `tsum` distance is *not* an
@@ -60,7 +59,7 @@ theorem firstDiffZ_comm (x y : BiShift α₀) : firstDiffZ x y = firstDiffZ y x 
   have hset : {n : ℕ | ∃ j : ℤ, j.natAbs = n ∧ x j ≠ y j}
       = {n : ℕ | ∃ j : ℤ, j.natAbs = n ∧ y j ≠ x j} := by
     ext n
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     exact ⟨fun ⟨j, hj, hne⟩ => ⟨j, hj, hne.symm⟩, fun ⟨j, hj, hne⟩ => ⟨j, hj, hne.symm⟩⟩
   unfold firstDiffZ
   rw [hset]
@@ -110,17 +109,17 @@ noncomputable def distZ (x y : BiShift α₀) : ℝ :=
 
 /-- The distance of distinct sequences is the dyadic value at the first-difference index. -/
 theorem distZ_of_ne {x y : BiShift α₀} (h : x ≠ y) :
-    distZ x y = (1 / 2 : ℝ) ^ firstDiffZ x y := if_neg h
+    distZ x y = (1 / 2 : ℝ) ^ firstDiffZ x y := ite_eq_right h
 
 /-- Distance to self is zero. -/
-theorem distZ_self (x : BiShift α₀) : distZ x x = 0 := if_pos rfl
+theorem distZ_self (x : BiShift α₀) : distZ x x = 0 := ite_eq_left rfl
 
 /-- The distance is symmetric. -/
 theorem distZ_comm (x y : BiShift α₀) : distZ x y = distZ y x := by
   by_cases h : x = y
   · rw [h]
   · unfold distZ
-    rw [if_neg h, if_neg (Ne.symm h), firstDiffZ_comm]
+    rw [ite_eq_right h, ite_eq_right (Ne.symm h), firstDiffZ_comm]
 
 /-- The distance is nonnegative. -/
 theorem distZ_nonneg (x y : BiShift α₀) : 0 ≤ distZ x y := by
@@ -201,7 +200,7 @@ theorem mem_symCyl_iff_distZ_le (y x : BiShift α₀) (N : ℕ) :
   · rw [hyx]
     exact iff_of_true (self_mem_symCyl x N) (by rw [distZ_self]; positivity)
   · rw [distZ_of_ne hyx, pow_le_pow_iff_right_of_lt_one₀ (by norm_num) (by norm_num)]
-    simp only [symCyl, Set.mem_setOf_eq]
+    simp only [symCyl, Set.mem_ofPred_eq]
     constructor
     · intro h
       by_contra hlt
@@ -221,7 +220,7 @@ theorem isOpen_symCyl (x : BiShift α₀) (N : ℕ) : IsOpen (symCyl x N) := by
   have heq : symCyl x N
       = Set.pi (Set.Ioo (-(N : ℤ)) (N : ℤ)) (fun j => {x j}) := by
     ext y
-    simp only [symCyl, Set.mem_setOf_eq, Set.mem_pi, Set.mem_Ioo, Set.mem_singleton_iff]
+    simp only [symCyl, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_Ioo, Set.mem_singleton_iff]
     constructor
     · intro h j hj
       exact h j (by omega)

@@ -11,7 +11,7 @@ import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
 /-!
 # The sharp Kolmogorov–Sinai entropy of the Arnold cat map
 
-This is the **assembly module** for the entropy half of issue #52.  It closes the two-sided
+This is the **assembly module** for the entropy half.  It closes the two-sided
 computation of the Kolmogorov–Sinai entropy of the Arnold cat map `catTorus` (the hyperbolic toral
 automorphism induced by `[[2,1],[1,1]]`), pinning it to the logarithm of the expanding eigenvalue:
 
@@ -41,7 +41,7 @@ The two inequalities are proved by structurally different geometric mechanisms, 
 ## Main results
 
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_le` — `h(catTorus) ≤ log((3 + √5)/2)`.
-* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_eq` — **the crown**:
+* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_eq` —
   `h(catTorus) = log((3 + √5)/2)`.
 -/
 
@@ -51,7 +51,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1`, matching the imported cat-map measure modules so
 that `volume : Measure T2` lines up with `catAWPartition` and `measurePreserving_catTorus`. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catEnt :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatEnt :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catEnt :
@@ -86,7 +86,7 @@ theorem catTorus_ksEntropy_le :
     _ ≤ ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal) :=
         EReal.coe_le_coe_iff.mpr catAW_ksEntropyPartition_le
 
-/-- **THE CROWN — the sharp Kolmogorov–Sinai entropy of the Arnold cat map** (unconditional):
+/-- **The Kolmogorov–Sinai entropy of the Arnold cat map**:
 `h(catTorus) = log((3 + √5)/2) = log λ₊`.
 
 `le_antisymm` of the Adler–Weiss generator upper bound `catTorus_ksEntropy_le` and the grid-slab

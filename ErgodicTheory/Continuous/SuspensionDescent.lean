@@ -74,7 +74,7 @@ flow needs three further pieces, all deferred:
    `(returnTime_tendsto_exponent`/`tendsto_roofAverage_ae`) can be read against the invariant
    measure. The denominator `∫ τ` is Abramov's; the numerator is the base Oseledets exponent.
 
-The present file is self-contained and sorry-free.
+The present file is self-contained.
 -/
 
 open scoped Matrix.Norms.L2Operator

@@ -54,7 +54,7 @@ open scoped ENNReal Topology
 noncomputable section
 
 /-- The circle carries its Haar probability measure, matching `CatMapToral`. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catGreenKubo :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatGreenKubo :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catGreenKubo :
@@ -67,7 +67,6 @@ local instance instIsProbabilityMeasureVolume_catGreenKubo :
 
 namespace ErgodicTheory.CatMapToral
 
-local instance : IsProbabilityMeasure (volume : Measure T2) := inferInstance
 
 variable (f : T2 → ℝ) {M : ℝ}
 
@@ -360,7 +359,7 @@ theorem catChebyshev (hfm : Measurable f) (hfb : ∀ x, |f x| ≤ M) {B : ℝ} {
   have hset : {x : T2 | ε ≤ |Y x / (n : ℝ) - m|}
       = {x : T2 | (n : ℝ) * ε ≤ |Y x - (volume : Measure T2)[Y]|} := by
     ext x
-    simp only [Set.mem_setOf_eq, hμY]
+    simp only [Set.mem_ofPred_eq, hμY]
     rw [show Y x / (n : ℝ) - m = (Y x - (n : ℝ) * m) / (n : ℝ) by field_simp,
       abs_div, abs_of_pos hn0, le_div_iff₀ hn0, mul_comm]
   rw [hset]

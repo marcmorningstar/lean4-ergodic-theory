@@ -87,7 +87,7 @@ theorem oseledets_filtration_of_upper'
   obtain ⟨lam0, _hmono, hlam0⟩ :=
     exists_lam_tendsto_singularValue hT hA hAmeas hint hint'
   -- `hspec` from the two spectrum inclusions.
-  have hspec := specList_eq_expEnum_of_subsets_standing hT A hA hAmeas hint hint' lam0
+  have hspec := specList_eq_expEnum_of_subsets_ae A lam0
     (hub_spec lam0 hlam0) (hlb_spec lam0 hlam0)
   -- `hslowflag` from `hupper` and the reverse inclusion.
   have hslowflag := vslow_eq_lambdaSublevel_of_upper hT hA hAmeas hint hint' hupper hslowrev

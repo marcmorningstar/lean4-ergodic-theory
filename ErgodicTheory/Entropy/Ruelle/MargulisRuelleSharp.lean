@@ -3,306 +3,458 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Ruelle.Count
-import ErgodicTheory.Entropy.Ruelle.SharpCovering
-import Mathlib.Topology.MetricSpace.CoveringNumbers
+import ErgodicTheory.Entropy.Ruelle.LocalCount
+import ErgodicTheory.Entropy.Ruelle.VolumeDistortion
+import ErgodicTheory.Entropy.MargulisRuelleSharpened
+import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
+import ErgodicTheory.Lyapunov.OseledetsLimit.SingularValues
+import ErgodicTheory.Smooth.DerivativeCocycle
+import ErgodicTheory.Lyapunov.Extensions.ExponentSums
+import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 
 /-!
-# Discharging the atom-count input: the sharp unconditional Margulis–Ruelle inequality
+# The Margulis–Ruelle inequality `h_μ(T) ≤ ∑ λᵢ⁺`
 
-This module assembles the **sharp** Margulis–Ruelle inequality `h(T) ≤ ∑ λᵢ⁺` for a smooth ergodic
-self-map `T` of `EuclideanSpace ℝ (Fin d)` by *discharging* the geometric atom-count input `hatom`
-of `ErgodicTheory.margulisRuelle_sharp_of_atomVolProd`.  The capstone there reduces, modulo
-`hatom`, the system entropy to the positive-exponent sum `sumPosExp`; the surrounding orbit
-reduction
-(`tendsto_log_volProd`, `eventually_volProd_le`,
-`ksEntropyPartition_le_sumPosExp_of_atomVolProd`) is unconditional and sorry-free.  Here we feed the
-**one-step sharp local covering count** into the **orbit iteration** that converts a per-partition
-covering–distortion count into the atom-count growth bound, producing the inequality under the
-*same* honest non-compactness regime as the crude bound `ErgodicTheory.Entropy.Ruelle.Crude`.
+Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)` and `μ` an ergodic `T`-invariant
+probability measure **supported on a compact set** `K` (`μ Kᶜ = 0`). Then the Kolmogorov–Sinai
+entropy is bounded by the sum of the positive Lyapunov exponents of the derivative cocycle:
 
-## The two inputs
+`h_μ(T) ≤ ∑_{λᵢ > 0} λᵢ`.
 
-1. **The one-step sharp local covering count (proved in-tree).**  The sharp anisotropic Liao–Qiu
-   covering count
-   `coveringNumber ε (D_x(T^[n]) '' closedBall 0 ε) ≤ C_d · ∏ᵢ max(1, σᵢ(D_x(T^[n])))`,
-   i.e. `≤ C_d · volProd T n x`, is **fully proved in-tree** in
-   `ErgodicTheory.Entropy.Ruelle.SharpCovering`
-   (`ErgodicTheory.coveringCount_image_ball_le_volProd`, via a
-   constructive SVD ellipsoid domination + determinant volume bound).  It is packaged here as the
-   explicit `Prop`-valued interface `ErgodicTheory.SharpLocalCovering`, which
-   `sharpLocalCovering_of_coveringCount` *discharges* (with the explicit dimensional constant
-   `C_d = 6^d`); it is no longer a hypothesis of the sharp track.
+The compact-support hypothesis is the standard one (Ruelle 1978 states the inequality for `C¹`
+maps of compact manifolds); without some such hypothesis the inequality fails on non-compact
+spaces (Riquelme 2017).
 
-2. **The geometric atom-count count (honest non-compactness hypothesis).**  The combinatorial step
-   — a non-empty atom of the refined partition `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` maps under `T^[n]` into a set
-   covered by `~ volProd` balls, each meeting boundedly many atoms — is the Mañé/Katok count.  On
-   the noncompact `EuclideanSpace` it requires the honest regime of
-   `ErgodicTheory.Entropy.Ruelle.Crude`
-   (uniform derivative bound / `μ` on a compact invariant set / bounded distortion; the bare
-   inequality is false otherwise, Riquelme 2017).  We phrase it as the explicit hypothesis
-   `hgeoCount`: at a base point `x` carrying the orbit rate, the atom count of the `n`-refinement is
-   eventually bounded by the per-orbit covering count.  Composed with input 1 this gives exactly the
-   `volProd` atom bound that the orbit assembly consumes.
+The Lyapunov exponents are those of any measurable matrix cocycle `A` with `det A ≠ 0`
+everywhere that agrees with the derivative matrix `μ`-almost everywhere
+(`ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle`). This allows `T` to have critical
+points on a `μ`-null set; when `det DT ≠ 0` everywhere one takes `A = derivativeCocycle T`
+(`ErgodicTheory.margulisRuelle_sharp`).
+
+## Proof
+
+This is the classical argument (Ruelle 1978; Mañé, *Ergodic theory and differentiable dynamics*,
+§IV.12; Katok–Hasselblatt, Thm. S.2.13), with every step proved:
+
+1. `h(T) = h(Tⁿ) / n` (`ErgodicTheory.Entropy.ksEntropy_iterate`).
+2. `h(Tⁿ)` is bounded by `h(Tⁿ, P)` for fine dyadic grid partitions `P`
+   (`ErgodicTheory.ksEntropy_le_of_gridPartition`).
+3. `h(Tⁿ, P) ≤ ∑_Q μ(Q) log N_Q`, where `N_Q` counts the cells that `Tⁿ` maps a positive-measure
+   part of `Q` into (`ErgodicTheory.Entropy.ksEntropyPartition_le_transitionCount`).
+4. For fine grids, `N_Q ≤ C_d ∏ᵢ max(1, σᵢ(D_x Tⁿ))` at every `x ∈ Q ∩ K`
+   (`ErgodicTheory.transitionCount_gridPartition_le`, uniform Taylor estimate plus the anisotropic
+   SVD volume bound), so `h(Tⁿ) ≤ log C_d + ∫ log ∏ᵢ max(1, σᵢ(D_x Tⁿ)) dμ`.
+5. By the Oseledets/Kingman limit, `(1/n) log ∏ᵢ max(1, σᵢ(D_x Tⁿ)) → ∑ λᵢ⁺` a.e.
+   (`ErgodicTheory.tendsto_log_matVolProd_cocycle`), and it is bounded on orbits in `K`, so by
+   dominated convergence `h(T) ≤ (log C_d + ∫ …)/n → ∑ λᵢ⁺`.
+
+## Instances
+
+The hypotheses are met, with positive entropy, by the Chebyshev map `x ↦ 2x² - 1` with the arcsine
+law (`ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`, where `h_μ(T) = ∑ λᵢ⁺ = log 2`).
+
+## Main definitions
+
+* `ErgodicTheory.matVolProd`: `∏ᵢ max(1, σᵢ(M))` for a square matrix `M`.
 
 ## Main results
 
-* `ErgodicTheory.SharpLocalCovering` — the `Prop`-valued packaging of the one-step sharp covering
-  count `coveringNumber ε (D_x(T^[n]) '' ball) ≤ C · volProd T n x`, *discharged* in-tree by
-  `sharpLocalCovering_of_coveringCount`.
-* `ErgodicTheory.atomCount_le_volProd_of_sharpCovering` — composing the (proved) sharp
-  covering count
-  with the geometric count `hgeoCount` yields the per-orbit `volProd` atom bound
-  `atomCount ≤ C' · volProd T n x` consumed by the orbit assembly.
-* `ErgodicTheory.hatom_of_sharpCovering` — discharges the existential `hatom` of the capstone for a
-  fixed partition: at the a.e. orbit-rate base point the atom bound holds.
-* `ErgodicTheory.margulisRuelle_sharp` — the **sharp Margulis–Ruelle inequality**
-  `ksEntropy hT ≤ ∑ λᵢ⁺`, **conditional** on the honest geometric atom-count hypothesis
-  `hgeo` (the Riquelme-necessary distortion datum on non-compact phase space); the sharp
-  covering count is discharged internally from `SharpCovering`, so `hgeo` is the sole
-  geometric input.
+* `ErgodicTheory.continuous_matVolProd`: `matVolProd` is continuous (it is the maximum of the
+  operator norms of the compound matrices).
+* `ErgodicTheory.tendsto_log_matVolProd_cocycle`: the a.e. orbit growth rate of `matVolProd`.
+* `ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle`: the Margulis–Ruelle inequality for
+  a cocycle agreeing a.e. with the derivative.
+* `ErgodicTheory.margulisRuelle_sharp`: the Margulis–Ruelle inequality for the derivative cocycle.
 
 ## References
 
-* Maryam Contractor, *The Pesin Entropy Formula*, UChicago REU 2023, §7.
-* Ricardo Mañé, *Ergodic theory and differentiable dynamics*, Springer 1987, §IV.12 (Lemma 12.5).
-* Gang Liao, Na Qiu, *Margulis–Ruelle inequality for general manifolds*, Ergodic Theory Dynam.
-  Systems **42** (2022) 2064–2079, §3, Lemmas 3.2–3.3.
-* Felipe Riquelme, *Counterexamples to Ruelle's inequality in the noncompact case*, Ann. Inst.
+* D. Ruelle, *An inequality for the entropy of differentiable maps*, Bol. Soc. Bras. Mat. **9**
+  (1978) 83–87.
+* R. Mañé, *Ergodic theory and differentiable dynamics*, Springer 1987, §IV.12.
+* A. Katok, B. Hasselblatt, *Introduction to the modern theory of dynamical systems*, CUP 1995,
+  Supplement, Thm. S.2.13.
+* F. Riquelme, *Counterexamples to Ruelle's inequality in the noncompact case*, Ann. Inst.
   Fourier **67** (2017) 23–41.
 -/
 
 open MeasureTheory Filter Topology Metric
-open scoped ENNReal NNReal
+open scoped ENNReal Matrix.Norms.L2Operator
 
 namespace ErgodicTheory
 
-variable {d : ℕ} [NeZero d]
+variable {d : ℕ}
 
-/-! ## The one-step sharp local covering count (packaging the in-tree `SharpCovering`) -/
+/-! ## The positive-part singular-value product of a matrix -/
 
-section SharpCoveringInterface
+/-- `∏ᵢ max(1, σᵢ(M))`, the positive-part singular-value product of a square matrix. -/
+noncomputable def matVolProd (M : Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+  linVolProd (Matrix.toEuclideanLin M)
 
-/-- **The per-orbit ε-covering number of the differential image, as a real number.**  The
-`ℝ`-valued ε-covering number of the image `D_x(T^[n]) '' closedBall 0 ε` of an `ε`-ball under the
-`n`-fold differential `D_x(T^[n]) = toEuclideanCLM (cocycle (derivativeCocycle T) T n x)`.  This is
-the geometric quantity that the sharp one-step count (`SharpLocalCovering`) bounds by `C · volProd`
-and that the Mañé/Katok count bounds the atom count by; packaging it as a definition keeps the
-downstream statements legible. -/
-noncomputable def coveringReal (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (n : ℕ)
-    (ε : ℝ≥0) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
-  ((coveringNumber ε ((Matrix.toEuclideanCLM (𝕜 := ℝ)
-    (ErgodicTheory.cocycle (ErgodicTheory.derivativeCocycle T) T n x)) ''
-    closedBall 0 (ε : ℝ)) : ℝ≥0∞)).toReal
+lemma one_le_matVolProd (M : Matrix (Fin d) (Fin d) ℝ) : 1 ≤ matVolProd M :=
+  one_le_linVolProd _
 
-/-- **The one-step sharp local covering count (`Prop` packaging).**  For the `n`-fold iterate
-`T^[n]`, the image `D_x(T^[n]) '' closedBall 0 ε` of an `ε`-ball under the differential is coverable
-by at most `C · volProd T n x` balls of radius `ε`, where
-`volProd T n x = ∏ᵢ max(1, σᵢ(D_x(T^[n])))` is the per-orbit positive-part singular-value product
-and `D_x(T^[n]) = toEuclideanCLM (cocycle (derivativeCocycle T) T n x)`
-(`ErgodicTheory.chainRule_cocycle`).
+lemma matVolProd_pos (M : Matrix (Fin d) (Fin d) ℝ) : 0 < matVolProd M :=
+  one_pos.trans_le (one_le_matVolProd M)
 
-This is the **sharp anisotropic** Liao–Qiu count (a thin pancake needs *few* balls along its thin
-directions), the genuinely geometric per-step input.  It is **proved in-tree** by the sibling
-`ErgodicTheory.Entropy.Ruelle.SharpCovering` (`ErgodicTheory.coveringCount_image_ball_le_volProd`,
-via a
-constructive SVD ellipsoid domination); `sharpLocalCovering_of_coveringCount` instantiates that
-count at the differential `D_x(T^[n])` to discharge this packaging, so it is not a hypothesis.
-The weaker isotropic count `≤ (2‖L‖+1)^d` (which sees only `σ₀ = ‖L‖`) is subsumed by it. -/
-def SharpLocalCovering (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (C : ℝ) (ε : ℝ≥0)
-    (x : EuclideanSpace ℝ (Fin d)) : Prop :=
-  ∀ n : ℕ,
-    (coveringNumber ε
-        ((Matrix.toEuclideanCLM (𝕜 := ℝ)
-          (ErgodicTheory.cocycle (ErgodicTheory.derivativeCocycle T) T n x)) ''
-        closedBall 0 (ε : ℝ)) : ℝ≥0∞)
-      ≤ ENNReal.ofReal (C * volProd T n x)
+/-- `matVolProd M` is the largest of the operator norms of the compound matrices `C_k(M)`,
+`0 ≤ k ≤ d`. -/
+lemma matVolProd_eq_sup' (M : Matrix (Fin d) (Fin d) ℝ) :
+    matVolProd M = (Finset.range (d + 1)).sup' Finset.nonempty_range_add_one
+      (fun k => ‖ExteriorNorm.compoundMatrix k M‖) := by
+  rw [matVolProd, linVolProd, prod_max_one_eq_sup_prod_range
+    (Matrix.toEuclideanLin M).singularValues_antitone
+    (Matrix.toEuclideanLin M).singularValues_nonneg d]
+  congr 1
+  funext k
+  exact ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound k M
 
-/-- **The sharp local covering count, discharged by `SharpCovering`.**  The packaging
-`SharpLocalCovering T (6^d) ε x` is *proved* (not assumed) from the sharp anisotropic one-step
-covering count `ErgodicTheory.coveringCount_image_ball_le_volProd`, instantiated at the differential
-`L = D_x(T^[n]) = toEuclideanCLM (cocycle (derivativeCocycle T) T n x)` and centre `0`.
+lemma continuous_compoundMatrix (k : ℕ) :
+    Continuous fun M : Matrix (Fin d) (Fin d) ℝ => ExteriorNorm.compoundMatrix k M := by
+  refine continuous_matrix fun t s => ?_
+  simp only [ExteriorNorm.compoundMatrix, Matrix.of_apply]
+  exact (continuous_id.matrix_submatrix _ _).matrix_det
 
-The covering bound gives `coveringNumber ε (L '' B(0,ε)) ≤ ofReal (6^d · ∏ᵢ max(1, σᵢ(L)))`; the
-coercion `Matrix.coe_toEuclideanCLM_eq_toEuclideanLin` identifies the underlying linear map of the
-CLM with `toEuclideanLin (cocycle …)`, so `∏ᵢ max(1, σᵢ(L)) = volProd T n x` *definitionally*,
-giving
-exactly `SharpLocalCovering T (6^d) ε x` with the dimensional constant `Ccov' = 6^d`.  Hence the
-sharp track no longer takes `∀ x, SharpLocalCovering` as a hypothesis. -/
-theorem sharpLocalCovering_of_coveringCount
-    (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) {ε : ℝ≥0} (hε : 0 < ε)
-    (x : EuclideanSpace ℝ (Fin d)) :
-    SharpLocalCovering T ((6 : ℝ) ^ d) ε x := by
-  intro n
-  -- The sharp anisotropic count at the differential `L`, centred at `0`.
-  have hcov := coveringCount_image_ball_le_volProd
-    (Matrix.toEuclideanCLM (𝕜 := ℝ)
-      (ErgodicTheory.cocycle (ErgodicTheory.derivativeCocycle T) T n x)) 0 hε
-  -- The singular-value product equals `volProd` (CLM ↦ LinearMap coercion is `toEuclideanLin`).
-  rwa [show (6 : ℝ) ^ d *
-        ∏ i ∈ Finset.range d, max 1 (LinearMap.singularValues
-          ((Matrix.toEuclideanCLM (𝕜 := ℝ)
-              (ErgodicTheory.cocycle (ErgodicTheory.derivativeCocycle T) T n x) :
-              EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))) i)
-      = (6 : ℝ) ^ d * volProd T n x from rfl] at hcov
+/-- `matVolProd` is continuous. -/
+theorem continuous_matVolProd : Continuous (matVolProd : Matrix (Fin d) (Fin d) ℝ → ℝ) := by
+  have : (matVolProd : Matrix (Fin d) (Fin d) ℝ → ℝ) = fun M =>
+      (Finset.range (d + 1)).sup' Finset.nonempty_range_add_one
+        (fun k => ‖ExteriorNorm.compoundMatrix k M‖) := funext matVolProd_eq_sup'
+  rw [this]
+  exact Continuous.finset_sup'_apply _ fun k _ => (continuous_compoundMatrix k).norm
 
-end SharpCoveringInterface
+/-- `matVolProd M ≤ max(1, ‖M‖)ᵈ`. -/
+lemma matVolProd_le_pow (M : Matrix (Fin d) (Fin d) ℝ) : matVolProd M ≤ max 1 ‖M‖ ^ d := by
+  rw [matVolProd, linVolProd]
+  calc ∏ i ∈ Finset.range d, max 1 ((Matrix.toEuclideanLin M).singularValues i)
+      ≤ ∏ _i ∈ Finset.range d, max 1 ‖M‖ :=
+        Finset.prod_le_prod₀ (fun _ _ => zero_le_one.trans (le_max_left _ _))
+          fun i _ => max_le_max le_rfl (sigma_le_opNorm M i)
+    _ = max 1 ‖M‖ ^ d := by rw [Finset.prod_const, Finset.card_range]
 
-/-! ## The geometric atom-count count, composed with the sharp covering count -/
+/-! ## The orbit growth rate for a general cocycle -/
 
-section AtomCount
+section Rate
 
-variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
-    {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hT : Ergodic T μ)
-    (hdet : ∀ x, (ErgodicTheory.derivativeCocycle T x).det ≠ 0)
-    (hint : ErgodicTheory.IntegrableLogNorm (ErgodicTheory.derivativeCocycle T) μ)
-    (hint' : ErgodicTheory.IntegrableLogNorm (fun x => (ErgodicTheory.derivativeCocycle T x)⁻¹) μ)
+variable [NeZero d] {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ]
+    {T : X → X} (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ}
+    (hA : ∀ x, (A x).det ≠ 0) (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
+    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
+
+include hT hA hAm hint hint' in
+/-- The truncated exponents sum to the positive-exponent sum. -/
+lemma sum_max_zero_exponents_eq_sumPosExp' :
+    ∑ i : Fin d, max 0 (exponents hT hA hAm hint hint' i) = sumPosExp hT hA hAm hint hint' := by
+  classical
+  rw [sumPosExp, ← Finset.sum_filter_add_sum_filter_not Finset.univ
+    (fun i => 0 < exponents hT hA hAm hint hint' i)]
+  rw [Finset.sum_congr rfl (fun i hi => max_eq_right (le_of_lt (Finset.mem_filter.mp hi).2)),
+    Finset.sum_eq_zero (fun i hi => max_eq_left (not_lt.mp (Finset.mem_filter.mp hi).2)),
+    add_zero]
+
+/-- **The orbit growth rate.** For `μ`-a.e. `x`,
+`(1/n) log ∏ᵢ max(1, σᵢ(A⁽ⁿ⁾(x))) → ∑ λᵢ⁺`. -/
+theorem tendsto_log_matVolProd_cocycle :
+    ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (matVolProd (cocycle A T n x))) atTop
+      (𝓝 (sumPosExp hT hA hAm hint hint')) := by
+  have hall : ∀ᵐ x ∂μ, ∀ i : Fin d, Tendsto
+      (fun n : ℕ => (n : ℝ)⁻¹ *
+        Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ))) atTop
+      (𝓝 (exponents hT hA hAm hint hint' i)) :=
+    ae_all_iff.2 fun i => exponents_tendsto_log_singularValue hT hA hAm hint hint' i
+  filter_upwards [hall] with x hx
+  have hrw : ∀ n : ℕ, (n : ℝ)⁻¹ * Real.log (matVolProd (cocycle A T n x))
+      = ∑ i : Fin d, max 0 ((n : ℝ)⁻¹ *
+          Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ))) := by
+    intro n
+    rw [matVolProd, linVolProd, ← Entropy.sum_posLog_singularValues_toEuclideanLin_eq,
+      Finset.mul_sum, ← Fin.sum_univ_eq_sum_range]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Real.posLog_apply, mul_max_of_nonneg _ _ (by positivity), mul_zero]
+  rw [← sum_max_zero_exponents_eq_sumPosExp' hT hA hAm hint hint']
+  refine (tendsto_finsetSum Finset.univ fun i _ => ?_).congr fun n => (hrw n).symm
+  exact (tendsto_const_nhds (x := (0 : ℝ))).max (hx i)
+
+end Rate
+
+/-! ## Iterates of a `C¹` map and the chain rule along good orbits -/
+
+lemma contDiff_iterate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {T : E → E}
+    (hT : ContDiff ℝ 1 T) (n : ℕ) : ContDiff ℝ 1 (T^[n]) := by
+  induction n with
+  | zero => exact contDiff_id
+  | succ n ih => rw [Function.iterate_succ]; exact ih.comp hT
+
+lemma cocycle_eq_of_forall_iterate {X : Type*} {T : X → X} {A B : X → Matrix (Fin d) (Fin d) ℝ}
+    {x : X} (h : ∀ m, A (T^[m] x) = B (T^[m] x)) (n : ℕ) :
+    cocycle A T n x = cocycle B T n x := by
+  induction n generalizing x with
+  | zero => rfl
+  | succ n ih =>
+    have h' : ∀ m, A (T^[m] (T x)) = B (T^[m] (T x)) := fun m => by
+      have := h (m + 1); rwa [Function.iterate_succ_apply] at this
+    have h0 : A x = B x := h 0
+    rw [cocycle_succ, cocycle_succ, ih h', h0]
+
+/-- Along an orbit on which `A` agrees with the derivative matrix, `matVolProd` of the cocycle is
+the positive-part singular-value product of the derivative of the iterate. -/
+lemma linVolProd_fderiv_iterate_eq {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hT : Differentiable ℝ T) {A : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
+    {x : EuclideanSpace ℝ (Fin d)} (h : ∀ m, A (T^[m] x) = derivativeCocycle T (T^[m] x))
+    (n : ℕ) :
+    linVolProd (fderiv ℝ (T^[n]) x : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
+      = matVolProd (cocycle A T n x) := by
+  rw [← chainRule_cocycle hT n x, cocycle_eq_of_forall_iterate h n, matVolProd,
+    Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]
+
+/-- Cocycle norms along a good orbit: `‖A⁽ⁿ⁾(x)‖ ≤ Bⁿ` if `‖A‖ ≤ B` (with `1 ≤ B`) on the orbit. -/
+lemma norm_cocycle_le_pow {X : Type*} {T : X → X} {A : X → Matrix (Fin d) (Fin d) ℝ} {B : ℝ}
+    (hB : 1 ≤ B) {x : X} (h : ∀ m, ‖A (T^[m] x)‖ ≤ B) (n : ℕ) : ‖cocycle A T n x‖ ≤ B ^ n := by
+  induction n generalizing x with
+  | zero =>
+    rw [cocycle_zero, pow_zero, ← Matrix.l2_opNorm_toEuclideanCLM, map_one]
+    exact ContinuousLinearMap.norm_id_le
+  | succ n ih =>
+    rw [cocycle_succ, pow_succ]
+    refine (Matrix.l2_opNorm_mul _ _).trans ?_
+    have h' : ∀ m, ‖A (T^[m] (T x))‖ ≤ B := fun m => by
+      have := h (m + 1); rwa [Function.iterate_succ_apply] at this
+    have h0 : ‖A x‖ ≤ B := h 0
+    exact mul_le_mul (ih h') h0 (norm_nonneg _) (by positivity)
+
+/-! ## The Margulis–Ruelle inequality -/
+
+section MargulisRuelle
+
+variable [NeZero d] {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
+    {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
 
 omit [NeZero d] [IsProbabilityMeasure μ] in
-/-- **From the sharp local covering count to the `volProd` atom bound.**  Suppose the geometric
-Mañé/Katok count `hgeoCount` holds at a base point `x`: the non-empty atom count of the
-`n`-refinement
-`⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` is eventually bounded by `Ccov · (the per-orbit ε-covering number of
-`D_x(T^[n]) '' ball`)`.  Composing with the sharp one-step covering count `hcover`
-(`SharpLocalCovering`, the bound `coveringNumber … ≤ Ccov' · volProd`) yields the per-orbit
-`volProd` atom bound `atomCount ≤ C · volProd T n x` consumed by the orbit assembly
-`ErgodicTheory.ksEntropyPartition_le_sumPosExp_of_atomVolProd`.
+/-- The `μ`-full set of points whose whole forward orbit lies in `K` and on which `A` agrees with
+the derivative matrix. -/
+lemma ae_goodOrbit (hT : MeasurePreserving T μ μ) {K : Set (EuclideanSpace ℝ (Fin d))}
+    (hμK : μ Kᶜ = 0) {A : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
+    (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) :
+    ∀ᵐ x ∂μ, ∀ m, T^[m] x ∈ K ∧ A (T^[m] x) = derivativeCocycle T (T^[m] x) := by
+  have hK : ∀ᵐ x ∂μ, x ∈ K := measure_eq_zero_iff_ae_notMem.1 hμK |>.mono fun x hx => by
+    simpa using hx
+  refine ae_all_iff.2 fun m => ?_
+  exact (hT.iterate m).quasiMeasurePreserving.ae (hK.and hAT)
 
-The geometric count `hgeoCount` is the honest non-compactness input (the same regime as
-`ErgodicTheory.Entropy.Ruelle.Crude`); `hcover` is the in-tree sharp covering count
-(`SharpLocalCovering`).  The composition is the elementary chaining of the two real-valued bounds,
-monotone in the (finite) covering number. -/
-theorem atomCount_le_volProd_of_sharpCovering {ι : Type*} [Fintype ι] [Nonempty ι]
-    (P : ErgodicTheory.Entropy.MeasurePartition μ ι) {Ccov Ccov' : ℝ} (hCcov : 0 ≤ Ccov)
-    (hCcov' : 0 ≤ Ccov') {ε : ℝ≥0} {x : EuclideanSpace ℝ (Fin d)}
-    (hcover : SharpLocalCovering T Ccov' ε x)
-    (hgeoCount : ∀ᶠ n : ℕ in atTop,
-      (ErgodicTheory.Entropy.atomCount hT.toMeasurePreserving P n : ℝ)
-        ≤ Ccov * coveringReal T n ε x) :
-    ∀ᶠ n : ℕ in atTop,
-      (ErgodicTheory.Entropy.atomCount hT.toMeasurePreserving P n : ℝ)
-        ≤ (Ccov * Ccov') * volProd T n x := by
-  filter_upwards [hgeoCount] with n hn
-  -- The one-step covering count, read as a real-number bound on the finite covering number.
-  have hstep := hcover n
-  -- `coveringNumber … ≤ ofReal (Ccov' * volProd)` is finite on the right, so `toReal` is monotone.
-  have hfin : ENNReal.ofReal (Ccov' * volProd T n x) ≠ ⊤ := ENNReal.ofReal_ne_top
-  have hcov_toReal : coveringReal T n ε x ≤ Ccov' * volProd T n x := by
-    have hle := ENNReal.toReal_mono hfin hstep
-    rwa [ENNReal.toReal_ofReal
-      (mul_nonneg hCcov' ((one_le_volProd T n x).trans' zero_le_one))] at hle
-  calc (ErgodicTheory.Entropy.atomCount hT.toMeasurePreserving P n : ℝ)
-      ≤ Ccov * coveringReal T n ε x := hn
-    _ ≤ Ccov * (Ccov' * volProd T n x) := by gcongr
-    _ = (Ccov * Ccov') * volProd T n x := by ring
+omit [NeZero d] [IsProbabilityMeasure μ] in
+/-- A bound `B ≥ 1` for the derivative matrix on the compact set `K`. -/
+lemma exists_norm_derivativeCocycle_le (hT1 : ContDiff ℝ 1 T) {K : Set (EuclideanSpace ℝ (Fin d))}
+    (hK : IsCompact K) : ∃ B : ℝ, 1 ≤ B ∧ ∀ x ∈ K, ‖derivativeCocycle T x‖ ≤ B := by
+  have hcont : Continuous fun x => ‖fderiv ℝ T x‖ := (hT1.continuous_fderiv one_ne_zero).norm
+  obtain ⟨B, hB⟩ := hK.exists_bound_of_continuousOn hcont.continuousOn
+  refine ⟨max 1 B, le_max_left _ _, fun x hx => ?_⟩
+  have := hB x hx
+  rw [Real.norm_of_nonneg (norm_nonneg _)] at this
+  rw [← Matrix.l2_opNorm_toEuclideanCLM, toEuclideanCLM_derivativeCocycle]
+  exact this.trans (le_max_right _ _)
 
-end AtomCount
+variable {K : Set (EuclideanSpace ℝ (Fin d))}
+  {A : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
 
-/-! ## Discharging `hatom` and the sharp Margulis–Ruelle inequality -/
+omit [NeZero d] [IsProbabilityMeasure μ] in
+/-- The a.e. bound `0 ≤ log matVolProd (A⁽ⁿ⁾ x) ≤ n · d · log B`. -/
+lemma ae_log_matVolProd_le (hT : MeasurePreserving T μ μ) (hT1 : ContDiff ℝ 1 T)
+    (hK : IsCompact K) (hμK : μ Kᶜ = 0) (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) :
+    ∃ B : ℝ, 1 ≤ B ∧ ∀ᵐ x ∂μ, ∀ n : ℕ,
+      0 ≤ Real.log (matVolProd (cocycle A T n x)) ∧
+      Real.log (matVolProd (cocycle A T n x)) ≤ n * (d * Real.log B) := by
+  obtain ⟨B, hB, hBK⟩ := exists_norm_derivativeCocycle_le hT1 hK
+  refine ⟨B, hB, ?_⟩
+  filter_upwards [ae_goodOrbit hT hμK hAT] with x hx n
+  refine ⟨Real.log_nonneg (one_le_matVolProd _), ?_⟩
+  have hbd : ∀ m, ‖A (T^[m] x)‖ ≤ B := fun m => by rw [(hx m).2]; exact hBK _ (hx m).1
+  have hnorm := norm_cocycle_le_pow hB hbd n
+  have hBn : 1 ≤ B ^ n := one_le_pow₀ hB
+  calc Real.log (matVolProd (cocycle A T n x))
+      ≤ Real.log (max 1 ‖cocycle A T n x‖ ^ d) :=
+        Real.log_le_log (matVolProd_pos _) (matVolProd_le_pow _)
+    _ ≤ Real.log ((B ^ n) ^ d) :=
+        Real.log_le_log (pow_pos (one_pos.trans_le (le_max_left _ _)) d)
+          (pow_le_pow_left₀ (zero_le_one.trans (le_max_left _ _)) (max_le hBn hnorm) d)
+    _ = n * (d * Real.log B) := by rw [← pow_mul, Real.log_pow]; push_cast; ring
 
-section Discharge
+omit [NeZero d] [IsProbabilityMeasure μ] in
+lemma measurable_log_matVolProd_cocycle (hAm : Measurable A) (hTm : Measurable T) (n : ℕ) :
+    Measurable fun x => Real.log (matVolProd (cocycle A T n x)) :=
+  Real.measurable_log.comp (continuous_matVolProd.measurable.comp (measurable_cocycle hAm hTm n))
 
-variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
+omit [NeZero d] in
+lemma integrable_log_matVolProd_cocycle (hT : MeasurePreserving T μ μ) (hT1 : ContDiff ℝ 1 T)
+    (hK : IsCompact K) (hμK : μ Kᶜ = 0) (hAm : Measurable A)
+    (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (n : ℕ) :
+    Integrable (fun x => Real.log (matVolProd (cocycle A T n x))) μ := by
+  obtain ⟨B, -, hB⟩ := ae_log_matVolProd_le hT hT1 hK hμK hAT
+  refine Integrable.mono' (integrable_const (n * (d * Real.log B)))
+    (measurable_log_matVolProd_cocycle hAm hT.measurable n).aestronglyMeasurable ?_
+  filter_upwards [hB] with x hx
+  rw [Real.norm_of_nonneg (hx n).1]
+  exact (hx n).2
+
+/-- **The entropy of `Tⁿ` is bounded by the averaged log volume factor.** -/
+theorem ksEntropy_iterate_le_integral (hT : MeasurePreserving T μ μ) (hT1 : ContDiff ℝ 1 T)
+    (hK : IsCompact K) (hμK : μ Kᶜ = 0) (hAm : Measurable A)
+    (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (n : ℕ) :
+    Entropy.ksEntropy (hT.iterate n)
+      ≤ ((Real.log (1 + (12 * d) ^ d) + ∫ x, Real.log (matVolProd (cocycle A T n x)) ∂μ : ℝ) :
+          EReal) := by
+  set C : ℝ := 1 + (12 * d) ^ d with hC
+  have hC1 : 1 ≤ C := by rw [hC]; have : (0 : ℝ) ≤ (12 * d) ^ d := by positivity
+                         linarith
+  set f : EuclideanSpace ℝ (Fin d) → ℝ := fun x =>
+    Real.log C + Real.log (matVolProd (cocycle A T n x)) with hf
+  have hfint : Integrable f μ :=
+    (integrable_const _).add (integrable_log_matVolProd_cocycle hT hT1 hK hμK hAm hAT n)
+  refine ksEntropy_le_of_gridPartition (hT.iterate n) ?_
+  have hgood := ae_goodOrbit hT hμK hAT
+  have hdiff : Differentiable ℝ T := hT1.differentiable one_ne_zero
+  filter_upwards [transitionCount_gridPartition_le (μ := μ) (contDiff_iterate hT1 n) hK hμK]
+    with k hk
+  refine (Entropy.ksEntropyPartition_le_transitionCount (hT.iterate n) _).trans ?_
+  have hint_eq : ∫ x, f x ∂μ = ∑ c, ∫ x in gridCell k c, f x ∂μ := by
+    rw [← integral_iUnion_fintype (measurableSet_gridCell k)
+      (fun c c' hcc' => Set.disjoint_left.2 fun x hx hx' => hcc' (hx.symm.trans hx'))
+      (fun c => hfint.integrableOn)]
+    rw [show (⋃ c, gridCell k c) = Set.univ from (gridPartition μ k).cover, setIntegral_univ]
+  rw [show Real.log C + ∫ x, Real.log (matVolProd (cocycle A T n x)) ∂μ = ∫ x, f x ∂μ by
+    rw [hf, integral_add (integrable_const _)
+      (integrable_log_matVolProd_cocycle hT hT1 hK hμK hAm hAT n), integral_const,
+      probReal_univ, one_smul], hint_eq]
+  refine Finset.sum_le_sum fun c _ => ?_
+  rw [gridPartition_cells, ← smul_eq_mul, ← Measure.real_def, ← setIntegral_const]
+  refine setIntegral_mono_ae_restrict (integrable_const _).integrableOn hfint.integrableOn ?_
+  -- At a.e. point of the cell, the log transition count is bounded by `f`.
+  have hK' : ∀ᵐ x ∂μ, x ∈ K := measure_eq_zero_iff_ae_notMem.1 hμK |>.mono fun x hx => by
+    simpa using hx
+  refine (ae_restrict_iff' (measurableSet_gridCell k c)).2 ?_
+  filter_upwards [hgood, hK'] with x hx hxK hxc
+  have hN := hk c x ⟨hxc, hxK⟩
+  rw [linVolProd_fderiv_iterate_eq hdiff (fun m => (hx m).2) n] at hN
+  have hV := one_le_matVolProd (cocycle A T n x)
+  simp only [hf]
+  rw [← Real.log_mul (by positivity) (matVolProd_pos _).ne']
+  refine Real.log_le_log (by exact_mod_cast lt_of_lt_of_le one_pos (le_max_left _ _)) ?_
+  push_cast
+  refine max_le ?_ hN
+  nlinarith
+
+/-- `n • x ≤ c` in `EReal` (with `n ≥ 1`) gives `x ≤ c / n`. -/
+lemma EReal.le_div_of_nsmul_le {x : EReal} {n : ℕ} (hn : 1 ≤ n) {c : ℝ}
+    (h : n • x ≤ (c : EReal)) : x ≤ ((c / n : ℝ) : EReal) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  induction x using EReal.rec with
+  | bot => exact bot_le
+  | top =>
+    exfalso
+    have htop : ∀ m : ℕ, (m + 1) • (⊤ : EReal) = ⊤ := by
+      intro m
+      induction m with
+      | zero => simp
+      | succ m ih => rw [succ_nsmul, ih]; simp
+    have : n • (⊤ : EReal) = ⊤ := by
+      obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+      exact htop m
+    rw [this] at h
+    exact EReal.coe_ne_top c (top_le_iff.1 h)
+  | coe r =>
+    rw [← EReal.coe_nsmul, nsmul_eq_mul, EReal.coe_le_coe_iff] at h
+    rw [EReal.coe_le_coe_iff, le_div_iff₀ hn0, mul_comm]
+    exact h
+
+variable (hT : Ergodic T μ) (hT1 : ContDiff ℝ 1 T) (hK : IsCompact K) (hμK : μ Kᶜ = 0)
+    (hA : ∀ x, (A x).det ≠ 0) (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
+    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
+    (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x)
+
+include hT hT1 hK hμK hA hAm hint hint' hAT in
+/-- **The Margulis–Ruelle inequality, for a cocycle agreeing a.e. with the derivative.**
+
+Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)`, `μ` an ergodic `T`-invariant
+probability measure with `μ Kᶜ = 0` for a compact set `K`, and `A` a measurable invertible matrix
+cocycle with log-integrable norms of `A` and `A⁻¹` such that `A = DT` `μ`-almost everywhere. Then
+`h_μ(T) ≤ ∑ λᵢ⁺`, the sum of the positive Lyapunov exponents of `A`. -/
+theorem margulisRuelle_of_ae_eq_derivativeCocycle :
+    Entropy.ksEntropy hT.toMeasurePreserving
+      ≤ ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) := by
+  have hmp := hT.toMeasurePreserving
+  set L := sumPosExp hT hA hAm hint hint'
+  set c : ℕ → ℝ := fun n =>
+    (Real.log (1 + (12 * d) ^ d) + ∫ x, Real.log (matVolProd (cocycle A T n x)) ∂μ) / n with hc
+  -- `h(T) ≤ cₙ` for all `n ≥ 1`.
+  have hle : ∀ n : ℕ, 1 ≤ n → Entropy.ksEntropy hmp ≤ ((c n : ℝ) : EReal) := by
+    intro n hn
+    have h1 := ksEntropy_iterate_le_integral hmp hT1 hK hμK hAm hAT n
+    rw [Entropy.ksEntropy_iterate hmp] at h1
+    exact EReal.le_div_of_nsmul_le hn h1
+  -- `cₙ → ∑ λᵢ⁺`.
+  have hlim : Tendsto c atTop (𝓝 L) := by
+    obtain ⟨B, -, hB⟩ := ae_log_matVolProd_le hmp hT1 hK hμK hAT
+    have hdom : Tendsto (fun n : ℕ => ∫ x, (n : ℝ)⁻¹ * Real.log (matVolProd (cocycle A T n x)) ∂μ)
+        atTop (𝓝 (∫ _x, L ∂μ)) := by
+      refine tendsto_integral_of_dominated_convergence (fun _ => |d * Real.log B|)
+        (fun n => ((measurable_log_matVolProd_cocycle hAm hmp.measurable n).const_mul
+          _).aestronglyMeasurable) (integrable_const _) (fun n => ?_)
+        (tendsto_log_matVolProd_cocycle hT hA hAm hint hint')
+      filter_upwards [hB] with x hx
+      rcases Nat.eq_zero_or_pos n with rfl | hn
+      · simp only [Nat.cast_zero, inv_zero, zero_mul, norm_zero]; exact abs_nonneg _
+      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [Real.norm_of_nonneg (mul_nonneg (by positivity) (hx n).1)]
+      calc (n : ℝ)⁻¹ * Real.log (matVolProd (cocycle A T n x))
+          ≤ (n : ℝ)⁻¹ * (n * (d * Real.log B)) :=
+            mul_le_mul_of_nonneg_left (hx n).2 (by positivity)
+        _ = d * Real.log B := by field_simp
+        _ ≤ |d * Real.log B| := le_abs_self _
+    rw [integral_const, probReal_univ, one_smul] at hdom
+    have h0 : Tendsto (fun n : ℕ => Real.log (1 + (12 * d) ^ d) / n) atTop (𝓝 0) :=
+      tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+    have hsum := h0.add hdom
+    rw [zero_add] at hsum
+    refine hsum.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    simp only [hc]
+    rw [add_div, integral_const_mul, div_eq_inv_mul (∫ x, _ ∂μ)]
+  -- Pass to the limit in `EReal`.
+  induction h : Entropy.ksEntropy hmp using EReal.rec with
+  | bot => exact bot_le
+  | top =>
+    have := hle 1 le_rfl
+    rw [h] at this
+    exact absurd (top_le_iff.1 this) (EReal.coe_ne_top _)
+  | coe r =>
+    rw [EReal.coe_le_coe_iff]
+    refine ge_of_tendsto hlim ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have := hle n hn
+    rwa [h, EReal.coe_le_coe_iff] at this
+
+end MargulisRuelle
+
+section Classical
+
+variable [NeZero d] {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hT : Ergodic T μ)
-    (hdet : ∀ x, (ErgodicTheory.derivativeCocycle T x).det ≠ 0)
-    (hint : ErgodicTheory.IntegrableLogNorm (ErgodicTheory.derivativeCocycle T) μ)
-    (hint' : ErgodicTheory.IntegrableLogNorm (fun x => (ErgodicTheory.derivativeCocycle T x)⁻¹) μ)
+    (hdet : ∀ x, (derivativeCocycle T x).det ≠ 0)
+    (hint : IntegrableLogNorm (derivativeCocycle T) μ)
+    (hint' : IntegrableLogNorm (fun x => (derivativeCocycle T x)⁻¹) μ)
 
-/-- **Discharging the per-partition `hatom`.**  For a fixed `Fin n`-indexed partition `P` and a
-covering radius `ε`, suppose the honest geometric inputs hold *jointly at the a.e. orbit-rate set*:
-there is a constant `Ccov ≥ 0` such that, for `μ`-a.e. base point `x`, the geometric Mañé/Katok
-count
-`hgeoCount` holds (`hgeo`), and a sharp covering constant `Ccov' ≥ 0` valid at every such point
-(`hcover`).  Then the existential `hatom` of `ErgodicTheory.margulisRuelle_sharp_of_atomVolProd`
-holds for `P`: there is `C ≥ 1` and a base point `x` carrying both the orbit rate
-(`tendsto_log_volProd`, a.e.) and the `volProd` atom bound
-(`atomCount_le_volProd_of_sharpCovering`).
+include hT hdet hint hint' in
+/-- **The Margulis–Ruelle inequality** `h_μ(T) ≤ ∑ λᵢ⁺`.
 
-The base point is selected from the intersection of the (full-measure) orbit-rate set and the
-(full-measure) geometric-count set; `C := max 1 (Ccov · Ccov')` makes the constant `≥ 1` while
-preserving the bound. -/
-theorem hatom_of_sharpCovering {n : ℕ} (P : ErgodicTheory.Entropy.MeasurePartition μ (Fin n))
-    [Nonempty (Fin n)] {ε : ℝ≥0} {Ccov Ccov' : ℝ} (hCcov : 0 ≤ Ccov) (hCcov' : 0 ≤ Ccov')
-    (hcover : ∀ x, SharpLocalCovering T Ccov' ε x)
-    (hgeo : ∀ᵐ x ∂μ, ∀ᶠ m : ℕ in atTop,
-      (ErgodicTheory.Entropy.atomCount hT.toMeasurePreserving P m : ℝ)
-        ≤ Ccov * coveringReal T m ε x) :
-    ∃ (C : ℝ) (x : EuclideanSpace ℝ (Fin d)), 1 ≤ C ∧
-      Tendsto (fun m : ℕ => (m : ℝ)⁻¹ * Real.log (volProd T m x)) atTop
-        (𝓝 (ErgodicTheory.sumPosExp hT hdet
-          (ErgodicTheory.measurable_derivativeCocycle T) hint hint')) ∧
-      (∀ᶠ m : ℕ in atTop,
-        (ErgodicTheory.Entropy.atomCount hT.toMeasurePreserving P m : ℝ)
-          ≤ C * volProd T m x) := by
-  -- Select a base point in the intersection of the orbit-rate set and the geometric-count set.
-  have hrate := tendsto_log_volProd hT hdet hint hint'
-  obtain ⟨x, hxrate, hxgeo⟩ := (hrate.and hgeo).exists
-  -- Compose the geometric count with the in-tree sharp covering count at `x`.
-  have hatom := atomCount_le_volProd_of_sharpCovering hT P hCcov hCcov' (hcover x) hxgeo
-  -- `C := max 1 (Ccov · Ccov') ≥ 1`, and the bound is preserved since `volProd ≥ 0`.
-  refine ⟨max 1 (Ccov * Ccov'), x, le_max_left _ _, hxrate, ?_⟩
-  filter_upwards [hatom] with m hm
-  calc (ErgodicTheory.Entropy.atomCount hT.toMeasurePreserving P m : ℝ)
-      ≤ (Ccov * Ccov') * volProd T m x := hm
-    _ ≤ max 1 (Ccov * Ccov') * volProd T m x := by
-        gcongr
-        · exact (one_le_volProd T m x).trans' zero_le_one
-        · exact le_max_right _ _
+For a `C¹` self-map `T` of `EuclideanSpace ℝ (Fin d)` with everywhere invertible derivative and an
+ergodic invariant probability measure `μ` supported on a compact set `K` (`μ Kᶜ = 0`), the
+Kolmogorov–Sinai entropy is at most the sum of the positive Lyapunov exponents of the derivative
+cocycle. -/
+theorem margulisRuelle_sharp (hT1 : ContDiff ℝ 1 T) {K : Set (EuclideanSpace ℝ (Fin d))}
+    (hK : IsCompact K) (hμK : μ Kᶜ = 0) :
+    Entropy.ksEntropy hT.toMeasurePreserving
+      ≤ ((sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint' : ℝ) : EReal) :=
+  margulisRuelle_of_ae_eq_derivativeCocycle hT hT1 hK hμK hdet (measurable_derivativeCocycle T)
+    hint hint' (Eventually.of_forall fun _ => rfl)
 
-/-- **The sharp Margulis–Ruelle inequality (unconditional modulo the honest distortion regime).**
-
-For an ergodic self-map `T` of `EuclideanSpace ℝ (Fin d)` with nonsingular,
-log-integrable derivative cocycle, the Kolmogorov–Sinai *system* entropy is bounded by the sum of
-the
-strictly positive Lyapunov exponents:
-
-`h(T) ≤ ∑_{λᵢ > 0} λᵢ`.
-
-The **only** remaining input is the honest non-compactness atom count:
-
-* `hgeo` — the **geometric Mañé/Katok atom count** (the honest non-compactness input, same regime as
-  `ErgodicTheory.Entropy.Ruelle.Crude`: a uniform-distortion / compact-carrier hypothesis is
-  unavoidable
-  on
-  the noncompact `EuclideanSpace`, Riquelme 2017): for every finite partition `P` there is a
-  constant
-  `Ccov ≥ 0` and radius `ε > 0` so that, a.e., the atom count of the `n`-refinement is eventually
-  bounded by `Ccov ·` the per-orbit covering number.
-
-The sharp one-step covering count is **no longer a hypothesis**: it is discharged internally by
-`sharpLocalCovering_of_coveringCount` (the sibling `ErgodicTheory.Entropy.Ruelle.SharpCovering`'s
-`coveringCount_image_ball_le_volProd`), with the explicit dimensional constant `Ccov' = 6^d`.
-
-Everything between this input and the conclusion — the orbit rate `tendsto_log_volProd`, the
-sharp covering count `coveringCount_image_ball_le_volProd`, the per-partition assembly
-`ksEntropyPartition_le_sumPosExp_of_atomVolProd`, and the supremum lift
-`ErgodicTheory.margulisRuelle_le_sumPosExp` — is unconditional and sorry-free. -/
-theorem margulisRuelle_sharp
-    (hgeo : ∀ (n : ℕ) (P : ErgodicTheory.Entropy.MeasurePartition μ (Fin n)),
-      ∃ (ε : ℝ≥0) (Ccov : ℝ), 0 < ε ∧ 0 ≤ Ccov ∧
-        (∀ᵐ x ∂μ, ∀ᶠ m : ℕ in atTop,
-          (ErgodicTheory.Entropy.atomCount hT.toMeasurePreserving P m : ℝ)
-            ≤ Ccov * coveringReal T m ε x)) :
-    ErgodicTheory.Entropy.ksEntropy hT.toMeasurePreserving
-      ≤ ((ErgodicTheory.sumPosExp hT hdet
-          (ErgodicTheory.measurable_derivativeCocycle T) hint hint' : ℝ) : EReal) := by
-  -- Discharge the capstone's existential `hatom` from the honest atom-count input.
-  refine margulisRuelle_sharp_of_atomVolProd hT hdet hint hint' (fun n P => ?_)
-  rcases Nat.eq_zero_or_pos n with hn | hn
-  · -- Arity `0` is vacuous: an empty-indexed partition cannot cover a probability space.
-    subst hn
-    exact absurd P.cover (by
-      simp only [Set.iUnion_of_empty]
-      intro hcov
-      have := measure_univ (μ := μ)
-      rw [← hcov, measure_empty] at this
-      exact one_ne_zero this.symm)
-  · have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-    obtain ⟨ε, Ccov, hε, hCcov, hgeoc⟩ := hgeo n P
-    -- The sharp covering count is discharged from `SharpCovering`, with `Ccov' = 6^d ≥ 0`.
-    exact hatom_of_sharpCovering hT hdet hint hint' P hCcov (by positivity)
-      (fun x => sharpLocalCovering_of_coveringCount T hε x) hgeoc
-
-end Discharge
+end Classical
 
 end ErgodicTheory

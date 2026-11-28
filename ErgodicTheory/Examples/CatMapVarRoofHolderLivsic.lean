@@ -10,7 +10,7 @@ import ErgodicTheory.Examples.CatMapSuspensionHolderLivsic
 /-!
 # The classical (Hölder) Livšic theorem on a *variable-roof* Arnold cat-map suspension flow
 
-This module (issue #63, tier-3 instantiation) provides the **variable-roof witness** for the
+This module provides the **variable-roof witness** for the
 abstract `ErgodicTheory.livsic_holderFlow_varRoof`, which the constant-roof cat instantiation
 (`ErgodicTheory/Examples/CatMapSuspensionHolderLivsic.lean`) left uninstantiated. Over the genuine
 Arnold cat base `catTorus : 𝕋² → 𝕋²` we equip the suspension with a **genuinely non-constant,
@@ -78,8 +78,9 @@ def catVarRoof : T2 → ℝ := fun x => 2 + 4⁻¹ * ‖x 0‖
 
 /-- `catVarRoof` is continuous (hence measurable): a constant plus a scalar multiple of the
 continuous coordinate norm `x ↦ ‖x 0‖`. -/
-theorem continuous_catVarRoof : Continuous catVarRoof :=
-  continuous_const.add (continuous_const.mul ((continuous_apply 0).norm))
+theorem continuous_catVarRoof : Continuous catVarRoof := by
+  have h : Continuous fun x : T2 => ‖x 0‖ := (continuous_apply 0).norm
+  exact continuous_const.add (continuous_const.mul h)
 
 /-- `catVarRoof` is measurable. -/
 theorem measurable_catVarRoof : Measurable catVarRoof := continuous_catVarRoof.measurable
@@ -123,22 +124,18 @@ theorem lipschitzWith_catVarRoof : LipschitzWith 4⁻¹ catVarRoof := by
 /-! ### The headline: the variable-roof Hölder flow-Livšic equivalence -/
 
 /-- **The classical-strength Livšic theorem for the *variable-roof* cat-map suspension flow.**
-For an `embDistVar`-`r`-Hölder, bounded flow observable `F` (with interval-integrable fibre
-restrictions), `F` is a **variable-roof Hölder flow coboundary** of the suspension flow over the
-Arnold cat map with the non-constant roof `catVarRoof` **iff** every periodic Birkhoff sum of its
-induced base observable vanishes. The base-system hypotheses of `livsic_holderFlow_varRoof` are
-discharged exactly as in the
-constant-roof case (`catTorus_dist_le_one`, `lipschitzWith_catTorus`, `continuous_catTorus`,
-`expClosing_catTorus`, a dense orbit from `ergodic_catTorus`); the roof hypotheses are discharged by
-`catVarRoof_pos`, `catVarRoof_lb`, `catVarRoof_ub`, `lipschitzWith_catVarRoof`. -/
+For an `embDistVar`-`r`-Hölder flow observable `F`, `F` is a **variable-roof Hölder flow
+coboundary** of the suspension flow over the Arnold cat map with the non-constant roof
+`catVarRoof` **iff** every periodic Birkhoff sum of its induced base observable vanishes. The
+base-system hypotheses of `livsic_holderFlow_varRoof` are discharged exactly as in the
+constant-roof case (`catTorus_dist_le_one`, `lipschitzWith_catTorus`, `expClosing_catTorus`, a
+dense orbit from `ergodic_catTorus`); the roof hypotheses are discharged by `catVarRoof_pos`,
+`catVarRoof_lb`, `lipschitzWith_catVarRoof`. -/
 theorem livsic_catVarRoofHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
     (F : SuspensionSpace catTorusEquiv measurable_catVarRoof → ℝ)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) *
       embDistVar catTorusEquiv measurable_catVarRoof catVarRoof_pos catVarRoof_lb
-        catTorus_dist_le_one p q ^ (rr : ℝ))
-    {M : ℝ} (hM : ∀ p, |F p| ≤ M)
-    (hint : ∀ x a b, IntervalIntegrable
-      (fun s => F (suspensionMk catTorusEquiv measurable_catVarRoof (x, s))) volume a b) :
+        catTorus_dist_le_one p q ^ (rr : ℝ)) :
     IsHolderFlowCoboundaryVar catTorusEquiv measurable_catVarRoof catVarRoof_pos catVarRoof_lb
         catTorus_dist_le_one (suspensionFlowMap catTorusEquiv measurable_catVarRoof) F ↔
       HasVanishingPeriodicSums (⇑catTorusEquiv)
@@ -152,9 +149,8 @@ theorem livsic_catVarRoofHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr
   have hcl : ExpClosing catTorus (rr : ℝ) 1 (2 * Cshadow ^ (rr : ℝ) / (1 - θ ^ (rr : ℝ))) :=
     expClosing_catTorus hr0' (by exact_mod_cast hrr1)
   refine livsic_holderFlow_varRoof catTorusEquiv measurable_catVarRoof catVarRoof_pos catVarRoof_lb
-    catTorus_dist_le_one ?_ lipschitzWith_catTorus F hrr0 hrr1 hF hM catVarRoof_ub
-    lipschitzWith_catVarRoof hint one_pos hK ?_ (x₀ := x₀) ?_
-  · rw [hcoe]; exact continuous_catTorus
+    catTorus_dist_le_one lipschitzWith_catTorus F hrr0 hrr1 hF
+    lipschitzWith_catVarRoof one_pos hK ?_ (x₀ := x₀) ?_
   · rw [hcoe]; exact hcl
   · rw [hcoe]; exact hdense
 
@@ -162,24 +158,18 @@ theorem livsic_catVarRoofHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr
 
 /-- **Variable-roof witness.** The zero observable is a variable-roof Hölder flow coboundary of the
 cat-map suspension flow with the non-constant roof `catVarRoof`.  This certifies that the entire
-hypothesis bundle of `livsic_holderFlow_varRoof` — the `embDistVar`-Hölder and boundedness
-conditions on `F`, the interval-integrability of the fibre restrictions, *and* the classical
-Bowen–Walters roof conditions (`ρmin ≤ catVarRoof ≤ ρmax` with a Lipschitz, genuinely non-constant
-roof) — is simultaneously satisfiable, so `livsic_catVarRoofHolderFlow` is non-vacuous.  The zero
-observable has vanishing induced base observable (`∫ 0 = 0`), so the equivalence yields a Hölder
-flow transfer function. -/
+hypothesis bundle of `livsic_holderFlow_varRoof` — the `embDistVar`-Hölder condition on `F` *and*
+the classical Bowen–Walters roof conditions (`ρmin ≤ catVarRoof` with a Lipschitz, genuinely
+non-constant roof) — is simultaneously satisfiable, so `livsic_catVarRoofHolderFlow` is
+non-vacuous.  The zero observable has vanishing induced base observable (`∫ 0 = 0`), so the
+equivalence yields a Hölder flow transfer function. -/
 theorem livsic_catVarRoofHolderFlow_witness :
     IsHolderFlowCoboundaryVar catTorusEquiv measurable_catVarRoof catVarRoof_pos catVarRoof_lb
       catTorus_dist_le_one (suspensionFlowMap catTorusEquiv measurable_catVarRoof)
       (fun _ => (0 : ℝ)) := by
-  refine (livsic_catVarRoofHolderFlow (CF := 0) (rr := 1) (M := 0) one_pos le_rfl
-    (fun _ => (0 : ℝ)) ?_ ?_ ?_).mpr ?_
+  refine (livsic_catVarRoofHolderFlow (CF := 0) (rr := 1) one_pos le_rfl
+    (fun _ => (0 : ℝ)) ?_).mpr ?_
   · intro p q; simp
-  · intro p; simp
-  · intro x a b
-    have hfun : (fun s => (fun _ => (0 : ℝ))
-        (suspensionMk catTorusEquiv measurable_catVarRoof (x, s))) = fun _ => (0 : ℝ) := rfl
-    rw [hfun]; exact intervalIntegrable_const
   · intro n p _
     have hzero : inducedBaseCocycle catTorusEquiv measurable_catVarRoof (fun _ => (0 : ℝ))
         = fun _ => (0 : ℝ) := by

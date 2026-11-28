@@ -35,7 +35,7 @@ private lemma euclidean_zero_subsingleton : Subsingleton (EuclideanSpace ℝ (Fi
 
 private lemma submodule_zero_subsingleton :
     Subsingleton (Submodule ℝ (EuclideanSpace ℝ (Fin 0))) := by
-  haveI := euclidean_zero_subsingleton
+  have := euclidean_zero_subsingleton
   exact ⟨fun p q => by
     ext v
     have hv : v = 0 := Subsingleton.elim v 0
@@ -44,13 +44,7 @@ private lemma submodule_zero_subsingleton :
 /-- **The Oseledets filtration theorem, dimension-zero case.**
 Trivial: `k = 0`, `V ≡ ⊤ = ⊥`. -/
 theorem oseledets_filtration_dim_zero
-    {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}
-    (_hT : Ergodic T μ)
-    (A : X → Matrix (Fin 0) (Fin 0) ℝ)
-    (_hA : ∀ x, (A x).det ≠ 0)
-    (_hAmeas : Measurable A)
-    (_hint : IntegrableLogNorm A μ)
-    (_hint' : IntegrableLogNorm (fun x ↦ (A x)⁻¹) μ) :
+    {μ : Measure X} {T : X → X} (A : X → Matrix (Fin 0) (Fin 0) ℝ) :
     ∃ (k : ℕ) (lam : Fin k → ℝ)
       (V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin 0))),
       StrictAnti lam ∧
@@ -67,7 +61,7 @@ theorem oseledets_filtration_dim_zero
               (fun n : ℕ => (n : ℝ)⁻¹ *
                 Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖)
               atTop (𝓝 (lam i))) := by
-  haveI := submodule_zero_subsingleton
+  have := submodule_zero_subsingleton
   refine ⟨0, fun i => i.elim0, fun _ _ => ⊤, fun i => i.elim0, ?_, ?_⟩
   · intro i
     change Measurable fun _ : X ↦

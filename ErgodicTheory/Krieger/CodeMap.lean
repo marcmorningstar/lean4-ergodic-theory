@@ -6,68 +6,26 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Krieger.Coding
 
 /-!
-# The symbolic code map for Krieger's finite generator theorem (C3)
+# Code partitions and itineraries
 
-This file builds the **structural / measurable backbone** of the symbolic-coding step (C3) of
-Krieger's finite generator theorem (issue #15): the code partition of a measurable code symbol and
-the two-sided itinerary map, together with the one measurability fact that lets a product-measurable
-decoder of the itinerary pull back to a `twoSidedSat`-measurable set. This is exactly what the
-cross-layer mod-0 coding reduction `ErgodicTheory.Krieger.codesTwoSidedMod0c_of_aeRecovery`
-(`Generator.lean`) — which feeds the headline
-`ErgodicTheory.Krieger.krieger_finite_generator` through
-`ErgodicTheory.Krieger.ColumnCodeData` (`Recovery.lean`) — consumes. Everything here is proved
-sorry-free and **unconditionally**; the genuinely dynamical/combinatorial inputs (the code symbol
-`c : α → Fin k` and the a.e.-recovering decoder) live downstream.
+A measurable code `c : α → Fin k` determines the `Fin k`-valued **code partition**
+`codePartition c hc` with cells `c ⁻¹' {j}`, and the two-sided **itinerary map**
+`itin e c : α → (ℤ → Fin k)`, `x ↦ (n ↦ c (eⁿ x))`. In Krieger's finite generator theorem
+(`ErgodicTheory.Krieger.Krieger`) the generator is the code partition of a limit code, and the
+coding steps are phrased through the two-sided saturation `twoSidedSat e (codePartition c hc)`.
 
-## The construction (Downarowicz §4.2 Lemma 4.2.5; Einsiedler–Lindenstrauss–Ward §3; Krieger 1970)
+The one structural fact proved here, `measurable_itin`, is that the itinerary map is measurable
+from `(α, twoSidedSat e (codePartition c hc))` to the product space `ℤ → Fin k`: each coordinate
+`x ↦ c (eⁿ x)` has singleton preimages `(eⁿ)⁻¹(c ⁻¹' {j})`, which are measurable for the `n`-th
+term of the saturation. Consequently, composing any product-measurable decoder with `itin e c`
+produces a `twoSidedSat`-measurable set.
 
-Given a fixed (countable or finite) generator `Q`, the classical construction codes the columns of a
-Rokhlin tower: on each tower column one reads the `Q`-`N`-name, maps it through the **sentinel
-prefix-code** (`ErgodicTheory.Krieger.exists_sentinelEncoding`) to a length-`O(N)` block
-over `Fin k`,
-and *defines* the code symbol `c : α → Fin k` so that `c (eⁱ x)` is the `i`-th block symbol. The
-sentinel marks the column boundaries, so a decoder reading the two-sided `P`-itinerary
-`n ↦ c (eⁿ x)` can re-find the boundaries (`ErgodicTheory.Krieger.sentinelEncodeList_injective`) and
-reconstruct the `Q`-name of a.e. point. The number of distinct `N`-names is `≤ kᴺ` up to `ε`
-(the name-count layer C2, where `log k > h` and the Shannon–McMillan–Breiman theorem enter), which
-is exactly the cardinality bound `exists_sentinelEncoding` needs.
+## Main definitions and results
 
-This file does **not** build `c` or `D` (that is the dynamical heart, C1/C2 + recurrence); it proves
-that **once** a measurable code symbol `c : α → Fin k` is given, the code partition's two-sided
-itinerary map is `twoSidedSat`-measurable, so a product-measurable decoder recovering each `Q`-cell
-a.e. produces a `twoSidedSat`-measurable approximant of every cell.
-
-## The itinerary map and the central measurability transfer
-
-The bridge to the saturation σ-algebra is the **itinerary map**
-`itin e c : α → (ℤ → Fin k)`, `x ↦ (n ↦ c (eⁿ x))`. Its single structural property —
-`measurable_itin` — is that it is measurable from `(α, twoSidedSat e P)` to the product space
-`(ℤ → Fin k)`: each coordinate `x ↦ c (eⁿ x)` is `comap (eⁿ) σ(P)`-measurable (its singleton
-preimages are `(eⁿ)⁻¹(P.cells j)`), and the `n`-th term `comap (eⁿ) σ(P)` sits below
-`twoSidedSat e P`. This is exactly what lets a product-measurable decoder pull back to a
-`twoSidedSat e P`-measurable set, with **no new symbolic-dynamics infrastructure** — `Pi`
-measurability (`measurable_pi_iff`), `measurable_to_countable'` (`Fin k` is discrete), and the
-existing `comap`/`iSup` API suffice.
-
-## The code partition
-
-* `codePartition c hc` is the `Fin k`-partition with cells `c ⁻¹' {j}` — the partition `P` itself.
-* `measurable_itin` is the central transfer: the itinerary map is `twoSidedSat e (codePartition …)`-
-  measurable, so composing any product-measurable decoder `D` with it yields a `twoSidedSat`-
-  measurable set. The downstream reduction `codesTwoSidedMod0c_of_aeRecovery` (`Generator.lean`)
-  then turns an a.e.-recovering `D` into the cross-layer mod-0 code consumed by the headline.
-
-`measurable_itin` shows the harder-looking half — measurability of the decoder set in the saturation
-σ-algebra — is automatic from product-measurability of `D`; the residual is the *existence* of the
-code symbol `c` and the a.e.-recovering decoder, the genuine dynamical content of C1/C2.
-
-## References
-
-* Wolfgang Krieger, *On entropy and generators of measure-preserving transformations*,
-  Trans. Amer. Math. Soc. **149** (1970), 453–464.
-* Manfred Einsiedler, Elon Lindenstrauss and Thomas Ward, *Entropy in Ergodic Theory and
-  Homogeneous Dynamics*, §3 (the Krieger generator theorem).
-* Tomasz Downarowicz, *Entropy in Dynamical Systems*, Cambridge (2011), §4.2 (Lemma 4.2.5).
+* `ErgodicTheory.Krieger.codePartition`: the code partition of a measurable code.
+* `ErgodicTheory.Krieger.itin`: the two-sided itinerary map.
+* `ErgodicTheory.Krieger.measurable_itin`: measurability of the itinerary map for the two-sided
+  saturation.
 -/
 
 open MeasureTheory Function MeasurableSpace Filter
@@ -133,15 +91,12 @@ theorem measurable_itin_coord (e : α ≃ᵐ α) (c : α → Fin k) (hc : Measur
   exact ⟨(codePartition (μ := μ) c hc).cells j,
     MeasurableSpace.measurableSet_generateFrom ⟨j, rfl⟩, rfl⟩
 
-/-- **The central measurability transfer (the structural crux of C3).** The two-sided itinerary map
+/-- **Measurability of the itinerary map.** The two-sided itinerary map
 `itin e c` is measurable from `(α, twoSidedSat e P)` to the product space `(ℤ → Fin k)`. Each
 coordinate is measurable for the `n`-th saturation term `comap (eⁿ) σ(P)`
 (`measurable_itin_coord`), which sits below `twoSidedSat e P` (`le_iSup`); `measurable_pi_iff`
 assembles the coordinates. This is what lets a product-measurable decoder of the itinerary pull
-back to a `twoSidedSat e P`-measurable set — the property the mod-0 coding reduction
-`ErgodicTheory.Krieger.codesTwoSidedMod0c_of_aeRecovery` (`Generator.lean`) consumes. No new
-symbolic-dynamics infrastructure is needed: only `Pi`/countable measurability and the existing
-`comap`/`iSup` saturation API. -/
+back to a `twoSidedSat e P`-measurable set. -/
 theorem measurable_itin (e : α ≃ᵐ α) (c : α → Fin k) (hc : Measurable c) :
     @Measurable α (ℤ → Fin k) (twoSidedSat e (codePartition (μ := μ) c hc)) _ (itin e c) := by
   refine (@measurable_pi_iff α ℤ (fun _ => Fin k)

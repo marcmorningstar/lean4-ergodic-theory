@@ -9,10 +9,11 @@ import ErgodicTheory.OperatorEntropy.StinespringReduction
 import ErgodicTheory.OperatorEntropy.Lieb.JointConvexity
 
 /-!
-# Issue #22 — the data-processing inequality via the Weyl (Heisenberg–Weyl) twirl
+# The data-processing inequality via the Weyl (Heisenberg–Weyl) twirl
 
 This module discharges the partial-trace monotonicity `Prop`
-`RelEntropyMonotoneUnderPartialTrace` (the DPI wall isolated in `StinespringReduction.lean`)
+`RelEntropyMonotoneUnderPartialTrace` (the partial-trace DPI isolated in
+`StinespringReduction.lean`)
 from Lieb's joint convexity (`JointConvexity.lean`).
 
 The engine is the **Weyl 1-design twirl** on the traced-out factor `nE` (of dimension
@@ -182,11 +183,11 @@ lemma shift_spread (M : Matrix (nA × nE) (nA × nE) ℂ) :
     rw [e.symm.injective.eq_iff, sub_left_inj, e.injective.eq_iff]
   simp_rw [hcond]
   by_cases hpq : p.2 = q.2
-  · simp_rw [if_pos hpq]
+  · simp_rw [ite_eq_left hpq]
     rw [mul_one, partialTraceRight_apply, ← hpq]
     exact Equiv.sum_comp ((Equiv.subLeft (e p.2)).trans e.symm)
       (fun z => M (p.1, z) (q.1, z))
-  · simp_rw [if_neg hpq]
+  · simp_rw [ite_eq_right hpq]
     rw [Finset.sum_const_zero, mul_zero]
 
 /-- `1 ⊗ W a b` factors as `(1 ⊗ X^a)(1 ⊗ Z^b)`. -/
@@ -241,10 +242,10 @@ lemma shiftMat_star_mul (a : ZMod d) : star (shiftMat e a) * shiftMat e a = 1 :=
   · rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply]
     have hx0 : e.symm (e (e.symm (e s + a)) - a) = s := by
       rw [Equiv.apply_symm_apply, add_sub_cancel_right, Equiv.symm_apply_apply]
-    simp only [shiftMat, hx0, if_true, star_one, one_mul]
+    simp only [shiftMat, hx0, ite_true, star_one, one_mul]
     rcases eq_or_ne s s' with hss | hss
-    · rw [if_pos hss.symm, if_pos hss]
-    · rw [if_neg (fun h => hss h.symm), if_neg hss]
+    · rw [ite_eq_left hss.symm, ite_eq_left hss]
+    · rw [ite_eq_right (fun h => hss h.symm), ite_eq_right hss]
   · intro x _ hx
     rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply]
     have hne : s ≠ e.symm (e x - a) := by
@@ -254,7 +255,7 @@ lemma shiftMat_star_mul (a : ZMod d) : star (shiftMat e a) * shiftMat e a = 1 :=
       rw [Equiv.eq_symm_apply, hc']
       ring
     simp only [shiftMat]
-    rw [if_neg hne, star_zero, zero_mul]
+    rw [ite_eq_right hne, star_zero, zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 omit [Fintype nA] in
@@ -288,7 +289,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- The positive-definite matrices form a convex set. -/
 lemma convex_posDef : Convex ℝ {A : Matrix n n ℂ | A.PosDef} := by
   intro A hA B hB a b ha hb hab
-  rw [Set.mem_setOf_eq] at hA hB ⊢
+  rw [Set.mem_ofPred_eq] at hA hB ⊢
   have hb' : b = 1 - a := by linarith
   rw [hb']
   exact posDef_convex hA hB ⟨ha, by linarith⟩
@@ -298,7 +299,7 @@ lemma convex_posDefPairs :
     Convex ℝ {q : Matrix n n ℂ × Matrix n n ℂ | q.1.PosDef ∧ q.2.PosDef} := by
   have hset : {q : Matrix n n ℂ × Matrix n n ℂ | q.1.PosDef ∧ q.2.PosDef}
       = {A : Matrix n n ℂ | A.PosDef} ×ˢ {A : Matrix n n ℂ | A.PosDef} := by
-    ext q; simp only [Set.mem_setOf_eq, Set.mem_prod]
+    ext q; simp only [Set.mem_ofPred_eq, Set.mem_prod]
   rw [hset]
   exact convex_posDef.prod convex_posDef
 
@@ -307,7 +308,7 @@ lemma convexOn_relEntropyMat :
     ConvexOn ℝ {q : Matrix n n ℂ × Matrix n n ℂ | q.1.PosDef ∧ q.2.PosDef}
       (fun q => relEntropyMat q.1 q.2) := by
   refine ⟨convex_posDefPairs, fun x hx y hy a b ha hb hab => ?_⟩
-  rw [Set.mem_setOf_eq] at hx hy
+  rw [Set.mem_ofPred_eq] at hx hy
   have hb' : b = 1 - a := by linarith
   subst hb'
   have hcv := relEntropyMat_jointly_convex x.1 y.1 x.2 y.2 a ⟨ha, by linarith⟩
@@ -336,6 +337,8 @@ end Convexity
 
 section PartialTrace
 
+-- As in `Convexity`: the `Fintype`/`DecidableEq` instances are used by the proofs (`cfc`,
+-- `partialTraceRight`) but are inferred, not syntactic, in the statements.
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
 set_option linter.unusedDecidableInType false
@@ -358,23 +361,23 @@ end PartialTrace
 
 section Faithful
 
-variable {nA nE : Type} [Fintype nA] [DecidableEq nA] [Fintype nE] [DecidableEq nE]
+variable {nA nE : Type*} [Fintype nA] [DecidableEq nA] [Fintype nE] [DecidableEq nE]
 
 /-- **Data-processing inequality (faithful case).**  For positive-definite states `ρ, σ`, the
 partial trace never increases the Umegaki relative entropy. -/
 theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × nE))
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) :
-    relEntropy (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ)
-      ≤ relEntropy ρ σ := by
-  haveI hNE : Nonempty nE := by
+    relEntropyReal (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ)
+      ≤ relEntropyReal ρ σ := by
+  have hNE : Nonempty nE := by
     by_contra h
     rw [not_nonempty_iff] at h
-    haveI : IsEmpty (nA × nE) := inferInstance
+    have : IsEmpty (nA × nE) := inferInstance
     have ht := σ.trace_one
     simp only [Matrix.trace, Matrix.diag_apply, Finset.univ_eq_empty, Finset.sum_empty] at ht
     exact one_ne_zero ht.symm
   set d := Fintype.card nE with hd
-  haveI hd0 : NeZero d := ⟨Fintype.card_ne_zero⟩
+  have hd0 : NeZero d := ⟨Fintype.card_ne_zero⟩
   have hdpos : (0 : ℝ) < d := by rw [hd]; exact_mod_cast Fintype.card_pos
   have hdne : (d : ℝ) ≠ 0 := ne_of_gt hdpos
   have e : nE ≃ ZMod d := Fintype.equivOfCardEq (hd.symm.trans (ZMod.card d).symm)
@@ -455,22 +458,22 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     simp only [hw, ← Finset.smul_sum, h1, hscal]
     change (d : ℝ)⁻¹ • _ = partialTraceRight σ.val ⊗ₖ τ.val
     rw [hτval, Matrix.kronecker_smul]
-  -- LHS equals the relEntropy of the twirled density matrices
+  -- LHS equals the relEntropyReal of the twirled density matrices
   have hσkron : ((DensityMatrix.partialTraceRight σ).kron τ).val.PosDef :=
     Matrix.PosDef.kronecker hptrσ hτpd
   have hLHS : relEntropyMat (∑ ab, w ab • R ab) (∑ ab, w ab • S ab)
-      = relEntropy (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ) := by
+      = relEntropyReal (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ) := by
     rw [hRsum, hSsum,
       relEntropyMat_eq_relEntropy ((DensityMatrix.partialTraceRight ρ).kron τ)
         ((DensityMatrix.partialTraceRight σ).kron τ) hσkron,
       relEntropy_ancilla_invariant _ _ τ hτpd hptrσ]
   -- each twirled term has the same relative entropy as the original
-  have hterm : ∀ ab, relEntropyMat (R ab) (S ab) = relEntropy ρ σ := by
+  have hterm : ∀ ab, relEntropyMat (R ab) (S ab) = relEntropyReal ρ σ := by
     intro ab
     rw [hR, hS,
       relEntropyMat_eq_relEntropy (ρ.conj (Wg ab)) (σ.conj (Wg ab))
         ((Matrix.IsUnit.posDef_star_right_conjugate_iff (hIsUnit ab)).mpr hσ),
-      relEntropy_conj_invariant]
+      relEntropyReal_conj_invariant]
   -- weights sum to one
   have hwsum : (∑ ab : ZMod d × ZMod d, w ab) = 1 := by
     simp only [hw, Finset.sum_const, Finset.card_univ, Fintype.card_prod, ZMod.card,
@@ -483,9 +486,9 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     (fun _ _ => by rw [hw]; positivity) hwsum (fun ab _ => hRpd ab) (fun ab _ => hSpd ab)
   calc relEntropyMat (∑ ab, w ab • R ab) (∑ ab, w ab • S ab)
       ≤ ∑ ab, w ab * relEntropyMat (R ab) (S ab) := hconv
-    _ = ∑ ab, w ab * relEntropy ρ σ := by simp_rw [hterm]
-    _ = (∑ ab, w ab) * relEntropy ρ σ := by rw [Finset.sum_mul]
-    _ = relEntropy ρ σ := by rw [hwsum, one_mul]
+    _ = ∑ ab, w ab * relEntropyReal ρ σ := by simp_rw [hterm]
+    _ = (∑ ab, w ab) * relEntropyReal ρ σ := by rw [Finset.sum_mul]
+    _ = relEntropyReal ρ σ := by rw [hwsum, one_mul]
 
 end Faithful
 

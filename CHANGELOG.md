@@ -1,0 +1,118 @@
+# Changelog
+
+## 2.0.0 (unreleased)
+
+Many statements changed incompatibly: hypotheses were removed, conditional theorems were replaced
+by unconditional ones, and several declarations were renamed or deleted. Changes relative to
+v1.2.0:
+
+### Toolchain
+
+- Lean and Mathlib bumped to `v4.36.0`.
+- Finite-dimensional quantum additions made before the main rework: reservoir saturation of the
+  correlation entropy (Pauli partition), the growing qubit tower, the directed-local quantum
+  Bernoulli shift and the finite modular automorphism group.
+
+### Theorems proved or strengthened
+
+- **Krieger's finite generator theorem** (`Krieger.krieger_finite_generator`) is now
+  unconditional: the former `KriegerCodingData` hypothesis (constructible from the conclusion) is
+  gone; the coding step is proved (`krieger_coding_step`, `krieger_stage_lemma`). Stated on a
+  standard Borel space with `h(e) < log k` in `EReal`. New: ergodic automorphisms of non-atomic
+  spaces are aperiodic (`krieger_finite_generator_of_nullSingleton`).
+- **Margulis–Ruelle inequality** (`margulisRuelle_sharp`): the old statement carried an
+  unsatisfiable hypothesis and was vacuous; it is now proved for `C¹` maps of `ℝᵈ` and ergodic
+  measures with compact support (transition counts, dyadic grids, local volume count).
+- **Pesin formula**: new `pesin_entropy_formula_of_ae_eq` for cocycles agreeing with `DT` a.e.
+  (critical points on a null set allowed; `log|det DT|` integrability derived). New instance:
+  the Chebyshev map, `Examples.Chebyshev.pesin_formula_cheb`, `ksEntropy_cheb` (`h = log 2`).
+  `pesin_formula_doublingMap` is stated for the derivative cocycle of the lift.
+- **Shannon–McMillan–Breiman**: `Krieger.ae_tendsto_div_infoFun` is the unconditional pointwise
+  theorem; new `L¹` version `tendsto_integral_abs_div_infoFun_sub`.
+- **Kolmogorov–Sinai generator theorems mod 0** (`ksEntropy_eq_ksEntropyPartition_of_generatingMod0`,
+  two-sided `ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0`); entropy of Krieger's
+  generator.
+- **Abramov–Rokhlin** (`Entropy.abramov_rokhlin`): no generator hypotheses; any factor map from a
+  standard Borel system onto a countably generated one.
+- **Kingman / Furstenberg–Kesten**: the limit is identified (`tendsto_kingman_ergodic_iInf`,
+  `furstenbergKesten_norm_eq_iInf`, `furstenbergKesten_norm_inv_eq_iInf`); `EReal` versions
+  without lower bounds (`tendsto_kingman_ergodic_ereal`, `furstenbergKesten_top_ereal`).
+- **Singular cocycles**: the one-sided Oseledets theorem without invertibility
+  (`oseledets_filtration_singular`), per-index exponents and inverse-free band-projector
+  convergence; `forwardSingularExponent` is the genuine `EReal` exponent (no `log⁺` clamp);
+  `measurable_orthProjMatrix_lambdaSublevel` needs only measurability of `A` and `T`. Example
+  `diag(1/2, 0)`.
+- **Two-sided MET**: sub-exponential angles (`oseledets_splitting_angle`).
+- **Flow MET**: `oseledets_flow` now assumes ergodicity of the flow (Pugh–Shub argument:
+  all but countably many time-`t` maps are ergodic, on countably generated spaces) and gives
+  equivariance at every point and time; the old time-one statement is `oseledets_flow_timeOne`;
+  new `oseledets_flow_of_ergodic_time`, `oseledets_flow_of_ergodic_time_everywhere`. The cat-map
+  suspension flow instantiates it.
+- **Livšic**: measurable and continuous Livšic theorems for constant-roof suspension flows;
+  Hölder flow Livšic without the redundant boundedness/integrability hypotheses; two-sided
+  measurable Livšic (`Livsic.livsic_measurable_rigidity_biShift`) and Katok–Hasselblatt 19.2.4
+  for one- and two-sided Bernoulli shifts; `catTorus_eigenfunction_ae_zero` with an a.e.
+  eigen-equation.
+- **Multifractal**: Hausdorff dimension of a measure (`measureDimH`, `measureLowerDimH`);
+  `measureDimH_bern_eq_Hnu_div_log_two` for every probability vector; Rényi entropy at `q = 1`
+  is the Shannon entropy.
+- **Quantum layer**: `relEntropy` is `EReal`-valued (`⊤` outside the support condition; the
+  spectral formula is `relEntropyReal`); `KrausChannel` allows rectangular Kraus operators
+  `M_n → M_m`; the data-processing inequality for every channel and all states
+  (`KrausChannel.relEntropy_le`); Petz's theorem in both directions under the support condition
+  only (`petz_recovery_iff`; the faithful variant is `petz_recovery_iff_of_faithful`), with the
+  Petz map defined through the generalised inverse; no-recovery statements against every channel;
+  the mean entropy of the quantum Bernoulli shift.
+- Unused hypotheses were removed from many theorems (Kingman, Krieger towers, suspensions,
+  Hölder Livšic, the dimension-zero MET cases, top-gap envelope, Rokhlin, and others).
+
+### Renamed
+
+- `OperatorEntropy/CNT/` → `OperatorEntropy/AlickiFannes/`, namespace `CNT` → `AlickiFannes`,
+  `cnt*` → `alf*` (e.g. `cntDynamicalEntropy_eq_zero` → `alfDynamicalEntropy_eq_zero`,
+  `ksEntropy_eq_cntDynamicalEntropy` → `ksEntropy_eq_alfDynamicalEntropy`). The construction is
+  the Alicki–Fannes one; the dynamics is Mathlib's `StarAlgHom`.
+- `ae_tendsto_div_infoFun` (parametrised variant) → `ae_tendsto_div_of_breiman_telescoping`.
+- `abramovRokhlin_partition_of_W3` → `abramovRokhlin_partition_of_tendsto_condCellSeq`.
+- `step0_unitary` → `dilation_unitaryConj_spec`.
+- Files: `Entropy/Fekete` → `PullbackPartition`, `Subadditive` → `PreimageInvariance`,
+  `Subadditive2` → `JoinSubadditive`, `TwoSided/KingmanMeans` → `Ergodic/Kingman/Limit`;
+  in `OperatorEntropy/Lieb/`: `Step0Dilation` → `MixedAncillaDilation`, `DilationProto` →
+  `UnitaryCompletion`, `PetzSufficiencyB` → `ResolventSpan`, `RigidityTail` →
+  `IsometryRigidity`, `ContractionRigiditySkeleton` → `ContractionRigidity`, `PetzEqualityM3sc`
+  → `PetzEqualityKernel`, `PetzEqualityRecovery28` → `PetzEqualityMixedAncilla`.
+- Declarations moved out of Mathlib root namespaces into `ErgodicTheory` (`compactCap`,
+  `IsChoquetCapacity`, pushforward-continuity and covering lemmas); `AnalyticSet.{inter,union,prod}'`
+  lost their primes.
+
+### Removed
+
+- The conditional Krieger infrastructure (`KriegerCodingData`, `AlignedTowerCastle`,
+  `BracketedTowerSystem`, `StageInput`, `RefiningTowerCode`, `ColumnLayoutData`,
+  `ColumnCodeData`, sentinel prefix codes) and the countable-generator layer
+  (`KeaneSerafin*`, `exists_countable_twoSided_generator*`).
+- `MargulisRuelleAbstract` and the conditional Margulis–Ruelle wrappers
+  (`margulisRuelle_le_sumPosExp`, `margulisRuelle_sharp_of_atomVolProd`, …).
+- `abramov_rokhlin_of_W3`, `abramov_rokhlin_of_generator` (superseded by the unconditional
+  theorem).
+- Singular-cocycle wrappers that took their conclusions' key steps as hypotheses
+  (`SingularSlowSpaceUnconditional`, `SingularBandConverge`, `SingularLambdaBarMeasurable`,
+  `SingularStratumExponent`, the clamped-exponent files `SingularExponentGenLog`,
+  `SingularPerDirectionExponent`, `SingularDetGrowth`), and the gated graph theorem.
+- The local maximal ergodic theorem and Birkhoff-sum API (`maxBirkhoff`, `measurable_birkhoffSum`,
+  `integrable_birkhoffSum`, `birkhoffSum_congr_ae`, …), replaced by Mathlib's.
+- The closed-fact bundles `QuantumBernoulliShift`, `GrowingQuantumWorld` (`_exists`), replaced by
+  data-carrying structures with theorems; `UnitalStarEndo`.
+- `specList_eq_expEnum_of_subsets_standing` and other restatements padded with unused hypotheses.
+
+### Documentation and tooling
+
+- README rewritten (AI-authorship statement, hypotheses of the main results, scope and
+  limitations); `CITATION.cff`; bibliography wired into the blueprint.
+- Project-history jargon removed from docstrings; most `maxHeartbeats` bumps and linter disables
+  removed (7 bumps remain, each justified).
+- CI runs `lake build` (including the axiom audit) and `checkdecls` on pushes and pull requests.
+
+## 1.2.0, 1.1.0, 1.0.0
+
+Earlier releases; see the git tags `v1.0.0`, `v1.1.0`, `v1.2.0`.

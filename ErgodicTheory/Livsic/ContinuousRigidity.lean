@@ -9,8 +9,8 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Livšic rigidity for continuous transfer functions
 
-This file is the **continuous-solution tier** of the measurable-Livšic rigidity programme
-(issue #29). Building on the shared vocabulary of `ErgodicTheory.Livsic.Defs`
+This file is the **continuous-solution tier** of the measurable-Livšic rigidity theory.
+Building on the shared vocabulary of `ErgodicTheory.Livsic.Defs`
 (`IsCoboundary`, `HasVanishingPeriodicSums`, the telescoping identity
 `birkhoffSum_eq_of_coboundary` and the trivial direction
 `IsCoboundary.hasVanishingPeriodicSums`), it proves the *easy but genuinely useful* half of the
@@ -23,7 +23,7 @@ measurable rigidity statement outright:
 
 ## The three-tier structure of measurable Livšic rigidity
 
-The Livšic regularity programme splits by the regularity one assumes of the a.e. transfer function
+The Livšic regularity theory splits by the regularity one assumes of the a.e. transfer function
 `u` solving `φ = u ∘ T − u`:
 
 1. **Continuous tier (this file).** If `u` is already *continuous* and `μ` is fully supported, then
@@ -34,7 +34,7 @@ The Livšic regularity programme splits by the regularity one assumes of the a.e
    **bounded**; the everywhere upgrade is unavailable, and one instead runs a periodic-orbit
    shadowing argument on cylinders of the full shift, using that the endpoint difference
    `u (T^[N] x) − u x` is controlled *uniformly in `N`* precisely because `u` is bounded.
-3. **Unbounded-measurable tier** (`ErgodicTheory.Livsic.MeasurableRigidityFull`, issue #34). For a
+3. **Unbounded-measurable tier** (`ErgodicTheory.Livsic.MeasurableRigidityFull`). For a
    genuinely unbounded measurable `u` the uniform endpoint control breaks, and the theorem is the
    classical Livšic *regularity* theorem (Katok–Hasselblatt, Theorem 19.2.4). It is discharged by a
    Lusin-continuity argument on the two-sided natural extension (stable/unstable

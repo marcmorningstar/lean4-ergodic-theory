@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Entropy.KSEntropySystem
+import Mathlib.MeasureTheory.MeasurableSpace.EventuallyMeasurable
 
 /-!
 # Generating partitions and the supplied-generator entropy interface
@@ -16,8 +17,8 @@ the whole measurable structure: the smallest `T`-pullback-stable σ-algebra cont
 The classical **Kolmogorov–Sinai theorem** then asserts the entropy reduction
 `h(T) = h(P, T)` for any generator `P`: the supremum defining the entropy of the system is already
 attained on a single generating partition. Proving that theorem is a substantial undertaking; this
-file deliberately does **not** prove it. Following the verified design plan for the
-Abramov–Rokhlin assembly (issue #13), the M6 conditional-entropy layer ships under *supplied*
+file deliberately does **not** prove it. For the
+Abramov–Rokhlin assembly, the conditional-entropy layer is stated under *supplied*
 generator-reduction equalities rather than a generator theorem. Accordingly this file provides the
 `IsGenerating` **predicate**, stated in the honest exact-equality σ-algebra form, together with
 its unfolded restatement (`IsGenerating.le`). The generator-reduction equality `h(T) = h(P, T)`
@@ -84,9 +85,11 @@ is the ambient measurable structure `mα`:
 
 This is the standard one-sided generator condition for a (possibly non-invertible) endomorphism:
 the whole measurable structure is recovered from the observable `P` together with its forward
-time-translates `T^[n]`. The Kolmogorov–Sinai theorem then gives the entropy reduction
-`h(T) = h(P, T)`; that theorem is *not* proved here — this predicate is the hypothesis the
-supplied-generator entropy interface (issue #13, Abramov–Rokhlin) consumes. -/
+time-translates `T^[n]`. The Kolmogorov–Sinai generator theorem gives the entropy reduction
+`h(T) = h(P, T)` for such a `P`
+(`ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generating` in
+`ErgodicTheory.Entropy.GeneratorTheorem`; the two-sided version is in
+`ErgodicTheory.Entropy.GeneratorTheoremTwoSided`). -/
 def IsGenerating (μ : Measure α) (T : α → α) (P : MeasurePartition μ ι) : Prop :=
   (⨆ n : ℕ, MeasurableSpace.comap (T^[n]) (generatedSigmaAlgebra μ P)) = mα
 
@@ -97,5 +100,22 @@ lemma IsGenerating.le {μ : Measure α} {T : α → α}
     {P : MeasurePartition μ ι} (h : IsGenerating μ T P) :
     (⨆ n : ℕ, MeasurableSpace.comap (T^[n]) (generatedSigmaAlgebra μ P)) = mα :=
   h
+
+/-- `P` is a **generating partition mod 0** for `(α, T, μ)` when every measurable set is recovered,
+up to a `μ`-null set, from the forward `P`-itinerary: the ambient σ-algebra `mα` is contained in
+the `μ`-completion of the forward saturation `⨆ n, comap (T^[n]) σ(P)`.
+
+This is the generator condition of the measure algebra, the one relevant to entropy; it is implied
+by the literal condition `IsGenerating` (`IsGenerating.isGeneratingMod0`). The generator theorem
+`h(T) = h(P, T)` holds under it
+(`ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generatingMod0`). -/
+def IsGeneratingMod0 (μ : Measure α) (T : α → α) (P : MeasurePartition μ ι) : Prop :=
+  mα ≤ eventuallyMeasurableSpace
+    (⨆ n : ℕ, MeasurableSpace.comap (T^[n]) (generatedSigmaAlgebra μ P)) (ae μ)
+
+/-- A literal generator is a generator mod 0. -/
+lemma IsGenerating.isGeneratingMod0 {μ : Measure α} {T : α → α}
+    {P : MeasurePartition μ ι} (h : IsGenerating μ T P) : IsGeneratingMod0 μ T P :=
+  le_trans (le_of_eq h.symm) le_eventuallyMeasurableSpace
 
 end ErgodicTheory.Entropy

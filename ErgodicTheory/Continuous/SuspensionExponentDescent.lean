@@ -14,7 +14,7 @@ This module turns the two-sided bounded operator-norm **bracket** of
 `ErgodicTheory.Continuous.SuspensionGrowthDescent` (the orbit re-basing
 `coverCocycle (x, s) t = coverCocycle (suspensionAct n (x, s)) t * cocycle A T n x` and its two
 op-norm shadows) into the **limit transfer** that the special-flow / suspension Lyapunov-exponent
-program of issue #5 needs: the growth rate `lim (1/t) log ‖coverCocycle p t‖` is the *same* for a
+program needs: the growth rate `lim (1/t) log ‖coverCocycle p t‖` is the *same* for a
 cover point `(x, s)` and its re-based orbit point `suspensionAct (n : ℤ) (x, s)`. This is the
 mechanism by which the cover-cocycle growth rate — although the *matrix* cover cocycle does not
 descend to the orbit quotient `SuspensionSpace T hτ` — passes to the quotient: a fixed
@@ -84,7 +84,7 @@ theorem norm_pos_of_isUnit_det [NeZero d] {M : Matrix (Fin d) (Fin d) ℝ}
     (hM : IsUnit M.det) : 0 < ‖M‖ := by
   have hne : M ≠ 0 := by
     rintro rfl
-    rw [Matrix.det_zero (by exact ⟨0, by simp [NeZero.pos d]⟩)] at hM
+    rw [Matrix.det_zero] at hM
     exact (not_isUnit_zero) hM
   rwa [norm_pos_iff]
 
@@ -147,9 +147,6 @@ theorem coverCocycle_suspensionAct_log_discrepancy [NeZero d] (hc : ∀ x, c ≤
     have h2 : (0 : ℝ) ≤ |Real.log ‖cocycle A (⇑T) n x‖| := abs_nonneg _
     linarith [hge]
 
-set_option maxHeartbeats 400000 in -- the squeeze threads several `Tendsto` combinators plus a
--- per-`t` `abs_le`/`div` sandwich over the long `coverCocycle` terms; the default budget is
--- exceeded
 /-- **The Lyapunov-exponent limit transfer (headline).** If the cover-cocycle growth rate
 `(1/t) log ‖coverCocycle (x, s) t‖` converges to `L` as `t → ∞`, the base cocycle `cocycle A T n x`
 is invertible, and both cover-cocycle norms are eventually strictly positive (for all large `t`),

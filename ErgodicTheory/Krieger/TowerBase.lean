@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Krieger.Skyscraper
 
 /-!
-# The complete-block tower base and the residual estimate (Rokhlin tower, issue #15)
+# The complete-block tower base and the residual estimate (Rokhlin tower)
 
 To build a Rokhlin tower of height `N`, one selects from the skyscraper over a small base set `A`
 only those floors that start a **complete block** of height `N`. This file constructs that
@@ -70,9 +70,8 @@ theorem image_towerBase (e : α ≃ᵐ α) (A : Set α) (N : ℕ) (i : ℕ) :
   rw [show i + m * N = m * N + i by ring]
 
 /-- **Level disjointness.** The `N` levels `eⁱ '' B`, `i : Fin N`, are pairwise disjoint.
-The hypothesis `1 ≤ N` is kept for a uniform call shape; `i : Fin N` already forces `N ≥ 1`
-where it matters. -/
-theorem pairwise_disjoint_levels (e : α ≃ᵐ α) (A : Set α) {N : ℕ} (_hN : 1 ≤ N) :
+-/
+theorem pairwise_disjoint_levels (e : α ≃ᵐ α) (A : Set α) (N : ℕ) :
     Pairwise
       (Function.onFun Disjoint (fun i : Fin N => (e : α → α)^[i] '' towerBase e A N)) := by
   intro i₁ i₂ hne
@@ -140,7 +139,7 @@ theorem residual_arith {N : ℕ} (hN : 1 ≤ N) {ε : ℝ} (hε : 0 < ε) {a : �
 theorem tsum_residual_le {N : ℕ} (x : ℕ → ℝ≥0∞) (c : ℕ → ℕ) (hc : ∀ k, c k ≤ N) :
     (∑' k, (c k : ℝ≥0∞) * x k) ≤ (N : ℝ≥0∞) * ∑' k, x k := by
   rw [← ENNReal.tsum_mul_left]
-  exact ENNReal.tsum_le_tsum fun k => by gcongr; exact_mod_cast hc k
+  exact tsum_le_tsum fun k => by gcongr; exact_mod_cast hc k
 
 /-- Final assembly arithmetic: for a probability measure, `μ Cᶜ < ofReal ε` and `ofReal ε ≤ 1`
 imply `1 - ofReal ε < μ C`. -/
@@ -171,7 +170,7 @@ def topFloors (e : α ≃ᵐ α) (A : Set α) (N : ℕ) : Set α :=
 /-- Combinatorial heart (pure `ℕ`): if a floor height `j ≤ k` is NOT a top floor
 (i.e. `j < ⌊(k+1)/N⌋·N`), then it lies in a complete block: there is `m` with `(m+1)·N ≤ k+1`
 and `j = m·N + (j mod N)`, `j mod N < N`. -/
-theorem nonTop_covered {N : ℕ} (hN : 1 ≤ N) {j k : ℕ} (_hjk : j ≤ k)
+theorem nonTop_covered {N : ℕ} (hN : 1 ≤ N) {j k : ℕ}
     (hnotTop : j < ((k + 1) / N) * N) :
     ∃ m : ℕ, (m + 1) * N ≤ k + 1 ∧ ∃ i : ℕ, i < N ∧ j = m * N + i := by
   refine ⟨j / N, ?_, j % N, Nat.mod_lt _ (by omega), ?_⟩
@@ -192,7 +191,7 @@ theorem nonTop_covered {N : ℕ} (hN : 1 ≤ N) {j k : ℕ} (_hjk : j ≤ k)
 
 /-- The floor count of the top incomplete block of column `k+1`: the number of integers `j` with
 `⌊(k+1)/N⌋·N ≤ j ≤ k` is exactly `(k+1) mod N`. -/
-theorem topBlock_count {N : ℕ} (_hN : 1 ≤ N) (k : ℕ) :
+theorem topBlock_count (N k : ℕ) :
     k + 1 - ((k + 1) / N) * N = (k + 1) % N := by
   have h := Nat.div_add_mod (k + 1) N  -- `N · ((k+1)/N) + (k+1)%N = k+1`
   have hc : N * ((k + 1) / N) = ((k + 1) / N) * N := Nat.mul_comm _ _
@@ -213,9 +212,9 @@ theorem residual_lt_eps {N : ℕ} (hN : 1 ≤ N) {ε : ℝ} (hε : 0 < ε) (x : 
 /-- A skyscraper floor `(j, k)` with `j < ⌊(k+1)/N⌋·N` lies in the covered set: `j = m·N + i` is a
 complete-block floor (`nonTop_covered`). -/
 theorem floor_subset_coveredSet (e : α ≃ᵐ α) (A : Set α) {N : ℕ} (hN : 1 ≤ N)
-    {j k : ℕ} (hjk : j ≤ k) (hnotTop : j < ((k + 1) / N) * N) :
+    {j k : ℕ} (hnotTop : j < ((k + 1) / N) * N) :
     (e : α → α)^[j] '' (returnLevel e A (k + 1)) ⊆ coveredSet e A N := by
-  obtain ⟨m, hmk, i, hiN, hji⟩ := nonTop_covered hN hjk hnotTop
+  obtain ⟨m, hmk, i, hiN, hji⟩ := nonTop_covered hN hnotTop
   rintro y ⟨x, hx, rfl⟩
   rw [coveredSet, mem_iUnion]
   refine ⟨⟨i, hiN⟩, ?_⟩
@@ -243,7 +242,7 @@ theorem compl_inter_skyscraper_subset_topFloors (e : α ≃ᵐ α) (A : Set α) 
     rw [mem_iUnion]; exact ⟨⟨htop, hjk⟩, ⟨x, hx, hxy⟩⟩
   · -- Not top: `j < ⌊(k+1)/N⌋·N ⟹ y ∈ C`, contradicting `y ∈ Cᶜ`.
     push Not at htop
-    exact absurd (floor_subset_coveredSet e A hN hjk htop ⟨x, hx, hxy⟩) hyC
+    exact absurd (floor_subset_coveredSet e A hN htop ⟨x, hx, hxy⟩) hyC
 
 /-! ## The residual measure bound -/
 
@@ -265,18 +264,18 @@ theorem topFloors_eq_biUnion (e : α ≃ᵐ α) (A : Set α) (N : ℕ) :
 Countable + finite subadditivity, `measure_iterate_image` to normalize each floor measure, then the
 floor count `topBlock_count`. -/
 theorem measure_topFloors_le (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
-    {A : Set α} (hA : MeasurableSet A) {N : ℕ} (hN : 1 ≤ N) :
+    {A : Set α} (hA : MeasurableSet A) (N : ℕ) :
     μ (topFloors e A N) ≤ ∑' k : ℕ, ((k + 1) % N : ℕ) * μ (returnLevel e A (k + 1)) := by
   rw [topFloors_eq_biUnion]
   refine le_trans (measure_iUnion_le _) ?_
-  refine ENNReal.tsum_le_tsum fun k => ?_
+  refine tsum_le_tsum fun k => ?_
   refine le_trans (measure_biUnion_finset_le _ _) ?_
   have hfloor : ∀ j ∈ Finset.Icc (((k + 1) / N) * N) k,
       μ ((e : α → α)^[j] '' (returnLevel e A (k + 1))) = μ (returnLevel e A (k + 1)) :=
     fun j _ => measure_iterate_image e he j (measurableSet_returnLevel e hA (k + 1))
   rw [Finset.sum_congr rfl hfloor, Finset.sum_const]
   rw [Nat.card_Icc]
-  have hcard : k + 1 - ((k + 1) / N) * N = (k + 1) % N := topBlock_count hN k
+  have hcard : k + 1 - ((k + 1) / N) * N = (k + 1) % N := topBlock_count N k
   rw [hcard, nsmul_eq_mul]
 
 end Measure

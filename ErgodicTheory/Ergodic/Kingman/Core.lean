@@ -22,6 +22,9 @@ The supporting constructions live in the `ErgodicTheory.Kingman` namespace acros
 * `ErgodicTheory.tendsto_kingman` — a.e. convergence to a `T`-invariant integrable limit.
 * `ErgodicTheory.tendsto_kingman_ergodic` — the ergodic case: an a.e.-constant limit.
 
+The limit is identified (`⨅ n, (∫ g (n+1))/(n+1)`) and the lower-bound hypothesis on the means is
+removed (limits in `EReal`, possibly `-∞`) in `ErgodicTheory.Ergodic.Kingman.Limit`.
+
 ## References
 
 * J. F. C. Kingman, *The ergodic theory of subadditive stochastic processes*,
@@ -105,7 +108,6 @@ omit [MeasurableSpace X] in
 (at `x` and at `T x`), `limsup (cdiv g · x) ≤ limsup (cdiv g · (T x))`. Combines the
 subadditivity bound with the vanishing-perturbation lemma `limsup_eq_of_sub_tendsto_zero`. -/
 theorem limsup_cdiv_le_comp {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g) {x : X}
-    (_hax : BddAbove (Set.range fun n : ℕ => cdiv g n x))
     (hbx : BddBelow (Set.range fun n : ℕ => cdiv g n x))
     (haTx : BddAbove (Set.range fun n : ℕ => cdiv g n (T x)))
     (hbTx : BddBelow (Set.range fun n : ℕ => cdiv g n (T x))) :
@@ -215,8 +217,8 @@ theorem limsup_div_comp_ae [IsFiniteMeasure μ]
   have haTx := hT.quasiMeasurePreserving.tendsto_ae hax
   have hbTx := hT.quasiMeasurePreserving.tendsto_ae hbx
   refine ae_eq_comp_of_le_comp hT (aemeasurable_limsup_div hint) ?_
-  filter_upwards [hax, hbx, haTx, hbTx] with x hax hbx haTx hbTx
-  exact limsup_cdiv_le_comp hsub hax hbx haTx hbTx
+  filter_upwards [hbx, haTx, hbTx] with x hbx haTx hbTx
+  exact limsup_cdiv_le_comp hsub hbx haTx hbTx
 
 /-- **`liminf` vanishing-perturbation.** If two bounded real sequences differ by a sequence
 tending to `0`, their `liminf`s coincide. Mirrors `limsup_eq_of_sub_tendsto_zero` with the
@@ -276,7 +278,6 @@ omit [MeasurableSpace X] in
 for a fixed `x` at which the normalized cocycle is bounded (at `x` and at `T x`),
 `liminf (cdiv g · x) ≤ liminf (cdiv g · (T x))`. -/
 theorem liminf_cdiv_le_comp {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g) {x : X}
-    (_hax : BddAbove (Set.range fun n : ℕ => cdiv g n x))
     (hbx : BddBelow (Set.range fun n : ℕ => cdiv g n x))
     (haTx : BddAbove (Set.range fun n : ℕ => cdiv g n (T x)))
     (hbTx : BddBelow (Set.range fun n : ℕ => cdiv g n (T x))) :
@@ -376,8 +377,8 @@ theorem liminf_div_comp_ae [IsFiniteMeasure μ]
   have haTx := hT.quasiMeasurePreserving.tendsto_ae hax
   have hbTx := hT.quasiMeasurePreserving.tendsto_ae hbx
   refine ae_eq_comp_of_le_comp hT (aemeasurable_liminf_div hint) ?_
-  filter_upwards [hax, hbx, haTx, hbTx] with x hax hbx haTx hbTx
-  exact liminf_cdiv_le_comp hsub hax hbx haTx hbTx
+  filter_upwards [hbx, haTx, hbTx] with x hbx haTx hbTx
+  exact liminf_cdiv_le_comp hsub hbx haTx hbTx
 
 /-! ### Integrability of the limsup envelope -/
 
@@ -457,9 +458,11 @@ theorem tendsto_kingman [IsFiniteMeasure μ]
     rw [tendsto_kingman_reindex]
     exact htend
 
-/-- **Kingman, ergodic case**: under ergodicity the a.e. limit is a single constant.
-(That constant is the Fekete infimum `⨅ n, (∫ g_{n+1})/(n+1)`; the statement here asserts
-only a.e.-constancy, which is what the multiplicative ergodic theorem consumes.) -/
+/-- **Kingman, ergodic case**: under ergodicity the a.e. limit is a single constant. The constant
+is identified as the Fekete infimum `⨅ n, (∫ g_{n+1})/(n+1)` in
+`ErgodicTheory.tendsto_kingman_ergodic_iInf` (`ErgodicTheory.Ergodic.Kingman.Limit`), and the
+lower-bound hypothesis `hbdd` is removed there, in `EReal`, by
+`ErgodicTheory.tendsto_kingman_ergodic_ereal`. -/
 theorem tendsto_kingman_ergodic
     [IsProbabilityMeasure μ] (hT : Ergodic T μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)

@@ -92,7 +92,7 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
         (ENNReal.continuous_ofReal).tendsto 0
       rw [ENNReal.ofReal_zero] at this
       exact this.comp h1
-    refine le_antisymm (ge_of_tendsto htend ?_) (zero_le')
+    refine le_antisymm (ge_of_tendsto htend ?_) (zero_le)
     filter_upwards [Ioo_mem_nhdsGT hδ] with r hr using hle r hr.1 hr.2.le
   -- The mass-distribution domination: `μ.restrict A ≤ μH[a]`.
   have hdom : μ.restrict A ≤ μH[(a : ℝ)] := by
@@ -125,7 +125,7 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
           calc μ.restrict A s ≤ μ s := Measure.restrict_apply_le _ _
             _ ≤ μ {x} := measure_mono hsing
             _ = 0 := hatom x hxA
-            _ ≤ _ := zero_le'
+            _ ≤ _ := zero_le
         · calc μ.restrict A s ≤ μ s := Measure.restrict_apply_le _ _
             _ ≤ μ (closedBall x δ') := measure_mono hsub
             _ = ENNReal.ofReal (μ.real (closedBall x δ')) :=
@@ -141,7 +141,7 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
       rw [not_nonempty_iff_eq_empty] at hsA
       have : μ.restrict A s = 0 := by
         rw [Measure.restrict_apply' hA, hsA, measure_empty]
-      rw [this]; exact zero_le'
+      rw [this]; exact zero_le
   -- Evaluate the domination at `t ⊆ A`: `μ t ≤ μH[a] t`, so `μH[a] t ≠ 0`, hence `a ≤ dimH t`.
   have hHt : 0 < μH[(a : ℝ)] t := by
     have hμt : μ.restrict A t = μ t := by
@@ -201,20 +201,20 @@ theorem measurable_measure_closedBall {μ : Measure E} [IsFiniteMeasure μ] (r :
     funext x
     congr 1
     ext y
-    simp only [hC_def, mem_preimage, mem_setOf_eq, mem_closedBall, dist_comm y x]
+    simp only [hC_def, mem_preimage, mem_ofPred_eq, mem_closedBall, dist_comm y x]
   rw [heq]
   exact hmeas
 
-/-- **Lower bound from an a.e. local-dimension limit (Frostman direction).** If `μ` is a
-probability measure and, `μ`-a.e., the local-dimension quotient `log μ.real(B(x,r)) / log r` tends
-to a real value `d`, then every set `s` of full `μ`-measure has Hausdorff dimension at least `d`
-(more precisely `ENNReal.ofReal d ≤ dimH s`).
+/-- **Lower bound from an a.e. local-dimension limit (Frostman direction), positive-measure
+form.** If `μ` is a finite measure and, `μ`-a.e., the local-dimension quotient
+`log μ.real(B(x,r)) / log r` tends to a real value `d`, then every set `s` of *positive*
+`μ`-measure has Hausdorff dimension at least `d` (more precisely `ENNReal.ofReal d ≤ dimH s`).
 
 This packages the mass-distribution argument: for each `a < d` the a.e. limit yields, on a
 positive-measure measurable piece of `s`, a uniform upper ball bound `μ.real(B(x,r)) ≤ r ^ a`, and
 `le_dimH_of_uniform_ball_bound` upgrades it to `a ≤ dimH s`; letting `a → d` finishes. -/
-theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ] {d : ℝ}
-    {s : Set E} (hs : μ sᶜ = 0)
+theorem le_dimH_of_ae_tendsto_quotient_of_ne_zero {μ : Measure E} [IsFiniteMeasure μ] {d : ℝ}
+    {s : Set E} (hs : μ s ≠ 0)
     (hae : ∀ᵐ x ∂μ, Tendsto
       (fun r => Real.log (μ.real (closedBall x r)) / Real.log r) (𝓝[>] (0 : ℝ)) (𝓝 d)) :
     ENNReal.ofReal d ≤ dimH s := by
@@ -258,7 +258,7 @@ theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ
         measureReal_mono (closedBall_subset_closedBall hrq) (measure_ne_top μ _)
       have : μ.real (closedBall x q) ≤ (q : ℝ) ^ (a : ℝ) := by
         have := hmem
-        simp only [mem_setOf_eq] at this
+        simp only [mem_ofPred_eq] at this
         calc μ.real (closedBall x q) = (μ (closedBall x q)).toReal := rfl
           _ ≤ (ENNReal.ofReal ((q : ℝ) ^ (a : ℝ))).toReal :=
             ENNReal.toReal_mono ENNReal.ofReal_ne_top this
@@ -290,7 +290,7 @@ theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ
       rw [div_le_iff₀ (by positivity)]
       rw [div_lt_iff₀ hδ0] at hn
       nlinarith [hn, hδ0]
-    simp only [hBset_def, mem_iInter, mem_setOf_eq]
+    simp only [hBset_def, mem_iInter, mem_ofPred_eq]
     intro q hq0 hq1
     have hq1δ : (q : ℝ) ≤ δ := hq1.trans hn1
     have := hδ (q : ℝ) hq0 hq1δ
@@ -301,27 +301,31 @@ theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ
   have hUnull : μ ((⋃ n, Bset n)ᶜ) = 0 := by
     have hz : μ {x | ¬ ∃ n, x ∈ Bset n} = 0 := ae_iff.mp hmem_ae
     rwa [show {x | ¬ ∃ n, x ∈ Bset n} = (⋃ n, Bset n)ᶜ by
-      ext x; simp only [mem_compl_iff, mem_iUnion, mem_setOf_eq]] at hz
-  -- Combine with `s` conull: `T = (⋃ Bset n) ∩ s` has `μ T ≥ 1 > 0`.
-  set T : Set E := (⋃ n, Bset n) ∩ s with hT_def
+      ext x; simp only [mem_compl_iff, mem_iUnion, mem_ofPred_eq]] at hz
+  -- Combine with `μ s ≠ 0`: `(⋃ Bset n) ∩ s` has the full mass `μ s > 0`.
   have hpos_union : 0 < μ (⋃ n, Bset n ∩ s) := by
-    have hTc : μ Tᶜ = 0 := by
-      rw [hT_def, Set.compl_inter]
-      refine le_antisymm ?_ (zero_le')
-      calc μ ((⋃ n, Bset n)ᶜ ∪ sᶜ) ≤ μ ((⋃ n, Bset n)ᶜ) + μ sᶜ := measure_union_le _ _
-        _ = 0 := by rw [hUnull, hs, add_zero]
-    have hT1 : (1 : ℝ≥0∞) ≤ μ T := by
-      calc (1 : ℝ≥0∞) = μ (Set.univ : Set E) := (measure_univ).symm
-        _ = μ (T ∪ Tᶜ) := by rw [Set.union_compl_self]
-        _ ≤ μ T + μ Tᶜ := measure_union_le _ _
-        _ = μ T := by rw [hTc, add_zero]
-    rw [show (⋃ n, Bset n ∩ s) = T by rw [hT_def, iUnion_inter]]
-    exact lt_of_lt_of_le one_pos hT1
+    rw [← iUnion_inter, inter_comm, measure_inter_conull hUnull]
+    exact pos_iff_ne_zero.mpr hs
   obtain ⟨n, hn⟩ := exists_measure_pos_of_not_measure_iUnion_null hpos_union.ne'
   -- Apply the Frostman principle on `A = Bset n`, target `t = Bset n ∩ s ⊆ Bset n`.
   have hδn : (0 : ℝ) < 1 / ((n : ℝ) + 2) := by positivity
   refine le_dimH_of_uniform_ball_bound hapos (hBmeas n) hδn (hBbound n) inter_subset_left hn
     |>.trans (dimH_mono inter_subset_right)
+
+/-- **Lower bound from an a.e. local-dimension limit (Frostman direction).** If `μ` is a
+probability measure and, `μ`-a.e., the local-dimension quotient `log μ.real(B(x,r)) / log r` tends
+to a real value `d`, then every set `s` of full `μ`-measure has Hausdorff dimension at least `d`.
+This is `le_dimH_of_ae_tendsto_quotient_of_ne_zero` for a conull (hence positive-measure) set. -/
+theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ] {d : ℝ}
+    {s : Set E} (hs : μ sᶜ = 0)
+    (hae : ∀ᵐ x ∂μ, Tendsto
+      (fun r => Real.log (μ.real (closedBall x r)) / Real.log r) (𝓝[>] (0 : ℝ)) (𝓝 d)) :
+    ENNReal.ofReal d ≤ dimH s := by
+  refine le_dimH_of_ae_tendsto_quotient_of_ne_zero ?_ hae
+  have h := measure_inter_conull (s := (univ : Set E)) hs
+  rw [univ_inter, measure_univ] at h
+  rw [h]
+  exact one_ne_zero
 
 /-! ### The Billingsley upper bound
 
@@ -431,7 +435,7 @@ theorem dimH_le_of_fine_cover_mass_lower {μ : Measure E} [IsFiniteMeasure μ] {
       -- Sum and use disjointness: `∑ μ(B_i) ≤ μ (univ)`.
       calc ∑' i : u, ediam (closedBall ((i : A) : E) (τ * rad (i : A))) ^ a
           ≤ ∑' i : u, K * μ (closedBall ((i : A) : E) (rad (i : A))) :=
-            ENNReal.tsum_le_tsum hterm
+            tsum_le_tsum hterm
         _ = K * ∑' i : u, μ (closedBall ((i : A) : E) (rad (i : A))) := ENNReal.tsum_mul_left
         _ ≤ K * μ (univ : Set E) := by
             gcongr
@@ -619,6 +623,72 @@ theorem dimH_eq_of_localDimension_eq {μ : Measure E} [IsProbabilityMeasure μ] 
     have hlow := le_dimH_of_ae_tendsto_quotient (d := (α : ℝ)) hs hae
     rwa [ENNReal.ofReal_coe_nnreal] at hlow
 
+/-! ### The Hausdorff dimension of a measure
+
+Following Young and Falconer, the (upper) **Hausdorff dimension of a measure** `μ` is the least
+Hausdorff dimension of a set of full measure, and the **lower Hausdorff dimension** is the least
+Hausdorff dimension of a set of positive measure:
+`dim_H μ = inf {dimH s : μ sᶜ = 0}`, `dim_* μ = inf {dimH s : μ s ≠ 0}`.
+For a probability measure `dim_* μ ≤ dim_H μ`. When the local dimension is `μ`-a.e. the constant
+`α`, both equal `α` (`measureDimH_eq_of_ae_tendsto`, `measureLowerDimH_eq_of_ae_tendsto`). -/
+
+/-- The **Hausdorff dimension of a measure**: the infimum of `dimH s` over all sets `s` of full
+`μ`-measure. -/
+noncomputable def measureDimH (μ : Measure E) : ℝ≥0∞ := ⨅ (s : Set E) (_ : μ sᶜ = 0), dimH s
+
+/-- The **lower Hausdorff dimension of a measure**: the infimum of `dimH s` over all sets `s` of
+positive `μ`-measure. -/
+noncomputable def measureLowerDimH (μ : Measure E) : ℝ≥0∞ := ⨅ (s : Set E) (_ : μ s ≠ 0), dimH s
+
+omit [BorelSpace E] [SecondCountableTopology E] in
+/-- For a probability measure the lower Hausdorff dimension is at most the Hausdorff dimension: a
+conull set has positive measure. -/
+theorem measureLowerDimH_le_measureDimH (μ : Measure E) [IsProbabilityMeasure μ] :
+    measureLowerDimH μ ≤ measureDimH μ := by
+  refine le_iInf₂ fun s hs => iInf₂_le s ?_
+  have h := measure_inter_conull (s := (univ : Set E)) hs
+  rw [univ_inter, measure_univ] at h
+  rw [h]
+  exact one_ne_zero
+
+/-- **Frostman bound for the lower dimension of a measure.** If `μ`-a.e. the local-dimension
+quotient tends to `d`, then every set of positive measure has `dimH ≥ d`, i.e.
+`ofReal d ≤ measureLowerDimH μ`. -/
+theorem le_measureLowerDimH_of_ae_tendsto {μ : Measure E} [IsFiniteMeasure μ] {d : ℝ}
+    (hae : ∀ᵐ x ∂μ, Tendsto
+      (fun r => Real.log (μ.real (closedBall x r)) / Real.log r) (𝓝[>] (0 : ℝ)) (𝓝 d)) :
+    ENNReal.ofReal d ≤ measureLowerDimH μ :=
+  le_iInf₂ fun _ hs => le_dimH_of_ae_tendsto_quotient_of_ne_zero hs hae
+
+/-- **Exact dimensionality ⇒ the Hausdorff dimension of the measure.** If the local-dimension
+quotient `log μ.real(B(x,r)) / log r` tends `μ`-a.e. to the constant `α > 0`, then the Hausdorff
+dimension of `μ` (least `dimH` of a conull set) equals `α`. -/
+theorem measureDimH_eq_of_ae_tendsto {μ : Measure E} [IsProbabilityMeasure μ] {α : ℝ≥0}
+    (hα : 0 < α) (hae : ∀ᵐ x ∂μ, Tendsto
+      (fun r => Real.log (μ.real (closedBall x r)) / Real.log r) (𝓝[>] (0 : ℝ)) (𝓝 (α : ℝ))) :
+    measureDimH μ = α := by
+  set s : Set E := {x | Tendsto (fun r => Real.log (μ.real (closedBall x r)) / Real.log r)
+    (𝓝[>] (0 : ℝ)) (𝓝 (α : ℝ))} with hs_def
+  have hs : μ sᶜ = 0 := ae_iff.mp hae
+  refine le_antisymm ?_ ?_
+  · calc measureDimH μ ≤ dimH s := iInf₂_le s hs
+      _ = α := dimH_eq_of_localDimension_eq hα hs fun x hx => hx
+  · calc (α : ℝ≥0∞) = ENNReal.ofReal (α : ℝ) := (ENNReal.ofReal_coe_nnreal).symm
+      _ ≤ measureLowerDimH μ := le_measureLowerDimH_of_ae_tendsto hae
+      _ ≤ measureDimH μ := measureLowerDimH_le_measureDimH μ
+
+/-- **Exact dimensionality ⇒ the lower Hausdorff dimension of the measure.** Under the hypotheses
+of `measureDimH_eq_of_ae_tendsto`, every set of positive measure has `dimH ≥ α` and the bound is
+attained, so `measureLowerDimH μ = α`. -/
+theorem measureLowerDimH_eq_of_ae_tendsto {μ : Measure E} [IsProbabilityMeasure μ] {α : ℝ≥0}
+    (hα : 0 < α) (hae : ∀ᵐ x ∂μ, Tendsto
+      (fun r => Real.log (μ.real (closedBall x r)) / Real.log r) (𝓝[>] (0 : ℝ)) (𝓝 (α : ℝ))) :
+    measureLowerDimH μ = α := by
+  refine le_antisymm ((measureLowerDimH_le_measureDimH μ).trans
+    (measureDimH_eq_of_ae_tendsto hα hae).le) ?_
+  calc (α : ℝ≥0∞) = ENNReal.ofReal (α : ℝ) := (ENNReal.ofReal_coe_nnreal).symm
+    _ ≤ measureLowerDimH μ := le_measureLowerDimH_of_ae_tendsto hae
+
 end Metric
 
 /-! ## The Euclidean (finite-dimensional inner-product) specializations
@@ -678,7 +748,7 @@ theorem dimH_eq_finrank_carrier_of_absolutelyContinuous {μ ν : Measure E} [IsP
   have hαpos : (0 : ℝ≥0) < (finrank ℝ E : ℝ≥0) := by exact_mod_cast hpos
   have hbridge := dimH_eq_of_localDimension_eq (μ := μ) (α := (finrank ℝ E : ℝ≥0)) hαpos hs₀
     (fun x hx => by
-      simp only [hs₀_def, mem_setOf_eq, NNReal.coe_natCast] at hx ⊢
+      simp only [hs₀_def, mem_ofPred_eq, NNReal.coe_natCast] at hx ⊢
       exact hx)
   rw [hbridge]
   exact_mod_cast (ENNReal.coe_natCast (finrank ℝ E))

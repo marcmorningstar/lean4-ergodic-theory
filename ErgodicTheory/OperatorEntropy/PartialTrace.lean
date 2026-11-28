@@ -1,14 +1,10 @@
+/-
+Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Marcel Morgenstern
+-/
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.Matrix.PosDef
-
-open Matrix
-open scoped ComplexOrder Kronecker
-
-noncomputable section
-
-namespace ErgodicTheory.OperatorEntropy
-
-variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq nB]
 
 /-! # Partial traces on raw matrices
 
@@ -23,6 +19,15 @@ sum over `j` of the compressions of `M` to the `j`-th block, i.e. the conjugatio
 block-inclusion isometries `Eⱼᴴ : i ↦ (i, j)`. Each compression is positive semidefinite
 (`Matrix.PosSemidef.submatrix`), and a finite sum of positive semidefinite matrices is positive
 semidefinite. This is the Kraus / Stinespring picture of the partial trace as a CP map. -/
+
+open Matrix
+open scoped ComplexOrder Kronecker
+
+noncomputable section
+
+namespace ErgodicTheory.OperatorEntropy
+
+variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq nB]
 
 /-- Partial trace over the right (B) factor: `(Tr_B M) i i' = ∑ⱼ M (i,j) (i',j)`. -/
 def partialTraceRight (M : Matrix (nA × nB) (nA × nB) ℂ) : Matrix nA nA ℂ :=

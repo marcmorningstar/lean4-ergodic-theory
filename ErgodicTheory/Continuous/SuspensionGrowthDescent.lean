@@ -11,7 +11,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 # Orbit re-basing of the cover cocycle and growth-rate descent
 
 This module makes precise the **open keystone** in the special-flow (suspension) Lyapunov-exponent
-program of issue #5: the cover flow cocycle `coverCocycle` of
+program: the cover flow cocycle `coverCocycle` of
 `ErgodicTheory.Continuous.SuspensionCoverFlow` does **not** descend to a single matrix on the orbit
 quotient `SuspensionSpace T hτ`, yet its *growth rate* does. The geometric content is the standard
 special-flow / flow-under-a-roof bookkeeping of Cornfeld–Fomin–Sinai, *Ergodic Theory*
@@ -82,8 +82,7 @@ norm, via the `BetweenTimes` inverse bound `norm_pos_of_det_ne_zero`). That posi
 the additive `log`-discrepancy bound it unlocks, and the resulting `Filter.Tendsto` squeeze
 (constant additive error `C` divided by `t → ∞` vanishes) are the remaining gap, deferred to the
 `SuspensionSpace` flow-exponent descent. The present file lands the exact re-basing identity (the
-genuine matrix-level descent core) and the two-sided bounded operator-norm discrepancy, all
-sorry-free.
+genuine matrix-level descent core) and the two-sided bounded operator-norm discrepancy.
 -/
 
 open scoped Matrix.Norms.L2Operator

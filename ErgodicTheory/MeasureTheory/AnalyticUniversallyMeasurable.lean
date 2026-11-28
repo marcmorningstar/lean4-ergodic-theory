@@ -16,7 +16,7 @@ import Mathlib.Topology.Metrizable.Basic
 # Analytic sets are universally measurable (Choquet capacitability)
 
 This module discharges the single classical measure-theoretic residual of the singular
-("issue #6") multiplicative ergodic theorem: **every analytic set in a standard Borel space is
+multiplicative ergodic theorem: **every analytic set in a standard Borel space is
 `NullMeasurableSet` for every s-finite (`SFinite`) measure** — the classical universal-measurability
 theorem of Lusin, obtained via Choquet's capacitability theorem.  (`SFinite` covers in particular
 every finite and σ-finite measure, hence every probability measure.)
@@ -46,14 +46,17 @@ The general s-finite case follows by dominating `μ` with a finite measure
 
 ## Main results
 
-* `MeasureTheory.IsChoquetCapacity`: the three Choquet-capacity axioms.
-* `MeasureTheory.measure_isChoquetCapacity`: finite Borel measures are Choquet capacities.
+* `ErgodicTheory.IsChoquetCapacity`: the three Choquet-capacity axioms.
+* `ErgodicTheory.measure_isChoquetCapacity`: finite Borel measures are Choquet capacities.
 * `MeasureTheory.AnalyticSet.cap_eq_iSup_isCompact`: Choquet's capacitability theorem (abstract).
 * `MeasureTheory.AnalyticSet.compactCap_eq`: for analytic sets, compact capacity = measure.
 * `MeasureTheory.AnalyticSet.nullMeasurableSet_of_finite`: an analytic set is `NullMeasurableSet`
   for every finite measure.
 * `MeasureTheory.AnalyticSet.nullMeasurableSet`: the deliverable — an analytic set is
   `NullMeasurableSet` for every s-finite (`SFinite`) measure.
+
+The `MeasureTheory.AnalyticSet.*` lemmas extend Mathlib's `AnalyticSet` API (dot notation) and are
+candidates for Mathlib; the capacity notions live in the `ErgodicTheory` namespace.
 
 ## References
 
@@ -75,7 +78,7 @@ open MeasureTheory Set Filter Topology
 /-- Compact capacity of a set `s` relative to a measure `μ`: the supremum of `μ K` over
 compact subsets `K ⊆ s`. The inner-regularity functional whose equality with `μ s`
 characterises measurability for analytic sets. -/
-noncomputable def MeasureTheory.compactCap
+noncomputable def ErgodicTheory.compactCap
     {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
     (μ : MeasureTheory.Measure α) (s : Set α) : ENNReal :=
   sSup {r : ENNReal | ∃ K : Set α, IsCompact K ∧ K ⊆ s ∧ r = μ K}
@@ -88,7 +91,7 @@ unions, and sequential continuity from above along decreasing intersections of *
 sets. The third axiom is what distinguishes a capacity from a general outer measure; it
 is the asymmetry that makes the capacitability theorem possible. Every finite Borel
 measure is a Choquet capacity (`measure_isChoquetCapacity`). -/
-structure MeasureTheory.IsChoquetCapacity
+structure ErgodicTheory.IsChoquetCapacity
     {α : Type*} [TopologicalSpace α]
     (cap : Set α → ENNReal) : Prop where
   /-- A capacity is monotone in its set argument. -/
@@ -108,11 +111,11 @@ and the increasing-union axiom are immediate from `measure_mono` and `measure_iU
 the decreasing-closed-intersection axiom uses Mathlib's `Antitone.measure_iInter` for
 finite measures on closed sets (measurable via `BorelSpace`). The lemma that lets the abstract
 capacitability machinery be applied to ordinary probability measures. -/
-theorem MeasureTheory.measure_isChoquetCapacity
+theorem ErgodicTheory.measure_isChoquetCapacity
     {α : Type*}
     [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α]
     (μ : MeasureTheory.Measure α) [MeasureTheory.IsFiniteMeasure μ] :
-    MeasureTheory.IsChoquetCapacity (fun s : Set α => μ s) := by
+    ErgodicTheory.IsChoquetCapacity (fun s : Set α => μ s) := by
   constructor
   · intro s t hst; exact measure_mono hst
   · intro f hf; exact hf.measure_iUnion
@@ -126,9 +129,9 @@ theorem MeasureTheory.measure_isChoquetCapacity
 private lemma compactCap_eq_iSup_isCompact
     {α : Type*} [TopologicalSpace α] [MeasurableSpace α]
     (μ : MeasureTheory.Measure α) (s : Set α) :
-    MeasureTheory.compactCap μ s =
+    ErgodicTheory.compactCap μ s =
       ⨆ (K : Set α), ⨆ (_ : IsCompact K), ⨆ (_ : K ⊆ s), μ K := by
-  unfold MeasureTheory.compactCap
+  unfold ErgodicTheory.compactCap
   apply le_antisymm
   · apply sSup_le
     rintro r ⟨K, hKc, hKs, rfl⟩
@@ -153,7 +156,7 @@ private abbrev Bnd (N : ℕ → ℕ) : Set (ℕ → ℕ) :=
 private lemma isCompact_bnd (N : ℕ → ℕ) : IsCompact (Bnd N) := by
   have : Bnd N = Set.pi Set.univ (fun i => Set.Iic (N i)) := by
     ext g
-    simp only [Bnd, Set.mem_setOf_eq, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_Iic]
+    simp only [Bnd, Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies, Set.mem_Iic]
   rw [this]
   exact isCompact_univ_pi fun i => (Set.finite_Iic (N i)).isCompact
 
@@ -162,7 +165,7 @@ private lemma bnd_subset_cyl (N : ℕ → ℕ) (n : ℕ) : Bnd N ⊆ Cyl N n :=
 
 private lemma cyl_succ_eq (N : ℕ → ℕ) (n : ℕ) :
     Cyl N n = ⋃ k : ℕ, (Cyl N n ∩ {g | g (n + 1) ≤ k}) := by
-  ext g; simp only [Cyl, Set.mem_setOf_eq, Set.mem_iUnion, Set.mem_inter_iff]
+  ext g; simp only [Cyl, Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_inter_iff]
   exact ⟨fun h => ⟨g (n + 1), h, le_refl _⟩, fun ⟨_, h, _⟩ => h⟩
 
 private lemma monotone_cyl_split (N : ℕ → ℕ) (n : ℕ) :
@@ -173,7 +176,7 @@ private lemma monotone_cyl_split (N : ℕ → ℕ) (n : ℕ) :
 private lemma cyl_inter_eq_cyl_update (N : ℕ → ℕ) (n k : ℕ) :
     Cyl N n ∩ {g : ℕ → ℕ | g (n + 1) ≤ k} = Cyl (Function.update N (n + 1) k) (n + 1) := by
   ext g
-  simp only [Cyl, Set.mem_inter_iff, Set.mem_setOf_eq, Function.update]
+  simp only [Cyl, Set.mem_inter_iff, Set.mem_ofPred_eq, Function.update]
   constructor
   · rintro ⟨hg, hgk⟩ i hi
     by_cases heq : i = n + 1
@@ -186,7 +189,7 @@ private lemma cyl_inter_eq_cyl_update (N : ℕ → ℕ) (n k : ℕ) :
 
 private lemma cyl_ext (N N' : ℕ → ℕ) (n : ℕ) (h : ∀ i, i ≤ n → N i = N' i) :
     Cyl N n = Cyl N' n := by
-  ext g; simp only [Cyl, Set.mem_setOf_eq]
+  ext g; simp only [Cyl, Set.mem_ofPred_eq]
   exact ⟨fun hg i hi => h i hi ▸ hg i hi, fun hg i hi => (h i hi).symm ▸ hg i hi⟩
 
 /-- Truncation: replace `g i` by `min (g i) (N i)` to bring any `g` into the bounded set. -/
@@ -207,10 +210,10 @@ private lemma iInter_closure_image_cyl_eq
     {α : Type*} [TopologicalSpace α] [PolishSpace α]
     {f : (ℕ → ℕ) → α} (hf : Continuous f) (N : ℕ → ℕ) :
     ⋂ n, closure (f '' Cyl N n) = f '' Bnd N := by
-  haveI : T2Space α := inferInstance
+  have : T2Space α := inferInstance
   apply Set.Subset.antisymm
   · -- Hard direction: ⋂ closure(f '' Cyl N n) ⊆ f '' Bnd N
-    letI := TopologicalSpace.upgradeIsCompletelyMetrizable α
+    let := TopologicalSpace.upgradeIsCompletelyMetrizable α
     intro y hy
     simp only [Set.mem_iInter] at hy
     have : ∀ n, ∃ g ∈ Cyl N n, dist (f g) y < 1 / (↑n + 1) := by
@@ -280,11 +283,12 @@ The proof parametrises the analytic set as `f(ℕ → ℕ)` for continuous `f`, 
 `N : ℕ → ℕ` by induction using `iUnion_nat` at each coordinate, then uses
 `iInter_closed` on the closures of cylinder images and a truncation/compactness
 argument to show `⋂ closure(f '' Cyl N n) = f '' Bnd N` (compact). -/
+-- candidate for Mathlib
 theorem MeasureTheory.AnalyticSet.cap_eq_iSup_isCompact
     {α : Type*}
     [TopologicalSpace α] [PolishSpace α]
     {cap : Set α → ENNReal}
-    (hcap : MeasureTheory.IsChoquetCapacity cap)
+    (hcap : ErgodicTheory.IsChoquetCapacity cap)
     {s : Set α} (hs : MeasureTheory.AnalyticSet s) :
     cap s = ⨆ (K : Set α), ⨆ (_ : IsCompact K), ⨆ (_ : K ⊆ s), cap K := by
   apply le_antisymm
@@ -300,7 +304,7 @@ theorem MeasureTheory.AnalyticSet.cap_eq_iSup_isCompact
         rw [← Set.image_univ,
           show (Set.univ : Set (ℕ → ℕ)) = ⋃ k, {g : ℕ → ℕ | g 0 ≤ k} from by
             ext g
-            simp only [Set.mem_univ, Set.mem_iUnion, Set.mem_setOf_eq, true_iff]
+            simp only [Set.mem_univ, Set.mem_iUnion, Set.mem_ofPred_eq, true_iff]
             exact ⟨g 0, le_refl _⟩,
           Set.image_iUnion]
       have hmono_base : Monotone (fun k => f '' {g : ℕ → ℕ | g 0 ≤ k}) := by
@@ -382,17 +386,19 @@ theorem MeasureTheory.AnalyticSet.cap_eq_iSup_isCompact
 /-- For analytic sets and a finite Borel measure on a Polish space, the compact capacity
 `compactCap μ s` (the supremum of `μ K` over compact `K ⊆ s`) equals `μ s`. This is the
 measure-theoretic form of Choquet's capacitability theorem. -/
+-- candidate for Mathlib
 theorem MeasureTheory.AnalyticSet.compactCap_eq
     {α : Type*}
     [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α] [PolishSpace α]
     {μ : MeasureTheory.Measure α} [MeasureTheory.IsFiniteMeasure μ]
     {s : Set α} (hs : MeasureTheory.AnalyticSet s) :
-    MeasureTheory.compactCap μ s = μ s := by
+    ErgodicTheory.compactCap μ s = μ s := by
   rw [compactCap_eq_iSup_isCompact]
-  exact (hs.cap_eq_iSup_isCompact (measure_isChoquetCapacity μ)).symm
+  exact (hs.cap_eq_iSup_isCompact (ErgodicTheory.measure_isChoquetCapacity μ)).symm
 
 /-! ## From capacitability to null-measurability -/
 
+-- candidates for Mathlib
 namespace MeasureTheory.AnalyticSet
 
 variable {α : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α] [PolishSpace α]
@@ -406,7 +412,7 @@ theorem exists_measurableSet_subset_measure_eq
     ∃ B : Set α, MeasurableSet B ∧ B ⊆ s ∧ μ B = μ s := by
   -- Capacitability: `μ s = sSup {μ K | K compact ⊆ s}`. Extract compacts `Kₙ ⊆ s` with
   -- `μ s ≤ μ Kₙ + 1/(n+1)`, and let `B = ⋃ Kₙ`.
-  have hcap : MeasureTheory.compactCap μ s = μ s := hs.compactCap_eq
+  have hcap : ErgodicTheory.compactCap μ s = μ s := hs.compactCap_eq
   -- For every `c < μ s` there is a compact `K ⊆ s` with `c < μ K`.
   have hcompact : ∀ c : ENNReal, c < μ s → ∃ K : Set α, IsCompact K ∧ K ⊆ s ∧ c < μ K := by
     intro c hc
@@ -459,10 +465,10 @@ theorem nullMeasurableSet_of_finite
   rw [ae_eq_set]
   refine ⟨?_, ?_⟩
   · -- `μ (B \ s) = 0`: `B ⊆ s` so `B \ s = ∅`.
-    rw [Set.diff_eq_empty.mpr hBs]; exact measure_empty
+    rw [Set.sdiff_eq_empty.mpr hBs]; exact measure_empty
   · -- `μ (s \ B) = 0` from Carathéodory: `μ (s ∩ B) + μ (s \ B) = μ s`, with
     -- `μ (s ∩ B) = μ B = μ s < ∞`.
-    have hsplit : μ (s ∩ B) + μ (s \ B) = μ s := measure_inter_add_diff s hBmeas
+    have hsplit : μ (s ∩ B) + μ (s \ B) = μ s := measure_inter_add_sdiff s hBmeas
     rw [Set.inter_eq_right.mpr hBs, hBμ] at hsplit
     have : μ (s \ B) + μ s = 0 + μ s := by rw [zero_add, add_comm]; exact hsplit
     exact (ENNReal.add_left_inj (measure_ne_top μ s)).mp this
@@ -477,7 +483,7 @@ The finite case is `nullMeasurableSet_of_finite`. For a general s-finite `μ`, M
 finite case gives `NullMeasurableSet s ν`, and `NullMeasurableSet.mono_ac` transports it back along
 `μ ≪ ν` to `NullMeasurableSet s μ`. This covers in particular every finite and σ-finite measure,
 hence every probability measure (such as the measure of the multiplicative ergodic theorem). -/
-theorem _root_.MeasureTheory.AnalyticSet.nullMeasurableSet
+theorem nullMeasurableSet
     {s : Set α} (hs : MeasureTheory.AnalyticSet s)
     (μ : MeasureTheory.Measure α) [MeasureTheory.SFinite μ] :
     NullMeasurableSet s μ := by

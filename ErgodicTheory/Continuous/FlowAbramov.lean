@@ -14,11 +14,11 @@ import ErgodicTheory.Entropy.FinJoin
 import ErgodicTheory.Entropy.JoinEntropyCompare
 
 /-!
-# Abramov flow-entropy homogeneity via Ito's elementary proof (issue #48)
+# Abramov flow-entropy homogeneity via Ito's elementary proof
 
 Ito, *An elementary proof of Abramov's result on the entropy of a flow*, Nagoya Math. J. 41
 (1971), 1–5. The theorem `h(φ_t) = t·h(φ_1)` for a measure-continuous flow, whose only genuinely
-new analytic input is the flow measure-continuity (D.4)/(2.2). Everything else reuses the repo's
+new analytic input is the flow measure-continuity (D.4)/(2.2). Everything else reuses the library's
 conditional-entropy chain rule + the discrete power rule `nsmul_ksEntropy_flow`.
 
 The four analytic/combinatorial inputs are supplied by dedicated modules:
@@ -152,14 +152,15 @@ lemma entropy_finJoin_le_ksEntropySeq (φ : MeasurePreservingFlow μ) {ι : Type
       change x ∈ φ ((m k : ℝ) * t) ⁻¹' P.cells (f ⟨m k, hm k⟩)
       rw [← flow_iterate φ t (m k)]
       exact hx' ⟨m k, hm k⟩
-    exact hsub.eventuallyLE
-  exact entropy_le_of_refines _ (ksJoin (φ.measurePreserving t) P M)
-    (fun f k => f ⟨m k, hm k⟩) hrefine
+    exact hsub.eventuallySubset
+  have h := entropy_le_of_refines
+    (finJoin fun k : Fin n => P.pulledBack (φ.measurePreserving ((m k : ℝ) * t)))
+    (ksJoin (φ.measurePreserving t) P M) (fun f k => f ⟨m k, hm k⟩) hrefine
+  rw [finJoin_cells] at h
+  exact h
 
 /-! ## Ito's alignment inequality (the quantitative form of (2.1)) -/
 
-set_option maxHeartbeats 800000 in
--- the alignment chain elaborates many nested `Fin`-indexed joins and Fekete limits in one proof
 /-- **Ito's alignment inequality** (the ε–δ heart of (2.1), his (2.4)–(2.5)): for every `t' > 0`
 and `ε > 0` there is `δ > 0` such that for all `0 < t < δ`,
 `h(α, φ_{t'})/t' ≤ h(α, φ_t)/t + ε/t'`. The `n`-step `t'`-grid join is compared, via the
@@ -391,8 +392,6 @@ private lemma ksEntropyPartition_congr {T S : X → X} (hT : MeasurePreserving T
   subst h
   rfl
 
-set_option maxHeartbeats 400000 in
--- the two `iSup` directions elaborate `EReal` continuity/limit arguments in one proof
 /-- **Ito's assembly identity** ((2.6)–(2.9)): for every `s > 0`, `h(φ_s) = s · h({φ})`, where
 `h({φ}) = ⨆_α ⨆_{u>0} (1/u)·h(α, φ_u)` is the supremum of all partition slopes. The `≤`
 direction writes `h(α, φ_s) = s·(h(α, φ_s)/s)` and feeds the slope into the supremum; the `≥`
@@ -429,7 +428,8 @@ private lemma ksEntropy_flow_eq_mul_slope [StandardBorelSpace X] (φ : MeasurePr
       rw [tendsto_nhdsWithin_iff]
       refine ⟨tendsto_const_div_atTop_nhds_zero_nat s, ?_⟩
       filter_upwards [eventually_ge_atTop 1] with n hn
-      exact div_pos hs (by exact_mod_cast (by omega : 0 < n))
+      have hn' : (0 : ℝ) < n := by exact_mod_cast (by omega : 0 < n)
+      exact div_pos hs hn'
     have hcont : ContinuousAt (fun x : EReal => (s : EReal) * x) L := by
       have hne0 : ((s : ℝ) : EReal) ≠ 0 := by exact_mod_cast hs.ne'
       have hpair : ContinuousAt (fun x : EReal => ((s : EReal), x)) L := by fun_prop
@@ -497,7 +497,7 @@ theorem measureContinuous_bernSuspensionFlow (ν : Measure α₀) [IsProbability
     (bernSuspensionFlow ν).MeasureContinuous := by
   refine fun A hA => ?_
   have h := tendsto_measureReal_symmDiff_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-    (measurePreserving_biShiftEquiv_bernZ ν) hA
+    (μ := bernZ ν) hA
   simpa only [bernSuspensionFlow_apply, measureReal_def] using h
 
 /-- **Unit-roof time-`s` entropy for ALL `s > 0`** (including irrational): `h(ζ^{(1)}_s) = s·Hnu ν`.
@@ -508,7 +508,8 @@ theorem ksEntropy_bernSuspensionFlow_time_s_eq (ν : Measure α₀) [IsProbabili
   ksEntropy_flow_eq_coe_mul (bernSuspensionFlow ν) (measureContinuous_bernSuspensionFlow ν) hs
     (ksEntropy_bernSuspensionFlow_one_eq_Hnu ν)
 
-/-- **The issue #48 target (irrational roof allowed).** For EVERY roof `r > 0`, the time-`1` map of
+/-- **Entropy of the time-`1` map for an arbitrary roof (irrational roofs allowed).** For EVERY roof
+`r > 0`, the time-`1` map of
 the constant-roof Bernoulli suspension flow has entropy `Hnu ν / r`. Drops into the existing
 `hbridge` of `ksEntropy_bernConstSuspension_time_one`, with the rational hypotheses removed. -/
 theorem ksEntropy_bernConstSuspension_time_one_irrational (ν : Measure α₀) [IsProbabilityMeasure ν]

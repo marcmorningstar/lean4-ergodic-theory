@@ -75,6 +75,7 @@ theorem det_toEuclideanLin (M : Matrix (Fin d) (Fin d) ℝ) :
     LinearMap.det (Matrix.toEuclideanLin M) = M.det := by
   rw [Matrix.toEuclideanLin_eq_toLin_orthonormal, LinearMap.det_toLin]
 
+omit [NeZero d] in
 omit [MeasurableSpace X] in
 /-- **Product of all singular values = `|det|`** (deterministic, every `n`, `x`).
 The product of *all* `d` singular values of the cocycle iterate equals the absolute value of
@@ -138,7 +139,7 @@ theorem log_abs_det_cocycle_eq_birkhoffSum {A : X → Matrix (Fin d) (Fin d) ℝ
     rw [cocycle_succ, Matrix.det_mul, abs_mul,
       Real.log_mul (abs_ne_zero.mpr (det_cocycle_ne_zero hA n (T x)))
         (abs_ne_zero.mpr (hA x)),
-      birkhoffSum_succ', ih (T x)]
+      birkhoffSum_succ_apply', ih (T x)]
     ring
 
 /-! ## Step 3: integrability of `log|det A|` -/

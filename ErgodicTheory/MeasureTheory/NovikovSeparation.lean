@@ -58,21 +58,21 @@ lemma sepFam_of_forall_update {E : ℕ → Set X} {j : ℕ} {G : ℕ → Set X}
   · intro n
     dsimp only
     by_cases hn : n = j
-    · rw [if_pos hn]
+    · rw [ite_eq_left hn]
       exact MeasurableSet.iUnion fun m => hmeas m j
-    · rw [if_neg hn]
+    · rw [ite_eq_right hn]
       exact MeasurableSet.iInter fun m => hmeas m n
   · intro n
     dsimp only
     by_cases hn : n = j
     · subst hn
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       intro x hx
       rcases mem_iUnion.1 (hEj hx) with ⟨m, hm⟩
       refine mem_iUnion.2 ⟨m, hsub m n ?_⟩
       rw [Function.update_self]
       exact hm
-    · rw [if_neg hn]
+    · rw [ite_eq_right hn]
       intro x hx
       refine mem_iInter.2 fun m => hsub m n ?_
       rw [Function.update_of_ne hn]
@@ -81,14 +81,14 @@ lemma sepFam_of_forall_update {E : ℕ → Set X} {j : ℕ} {G : ℕ → Set X}
     simp only [mem_iInter, mem_empty_iff_false, iff_false]
     intro hx
     have hxj := hx j
-    rw [if_pos rfl] at hxj
+    rw [ite_eq_left rfl] at hxj
     rcases mem_iUnion.1 hxj with ⟨m₀, hm₀⟩
     have hmem : x ∈ ⋂ n, B m₀ n := by
       refine mem_iInter.2 fun n => ?_
       by_cases hn : n = j
       · subst hn; exact hm₀
       · have h' := hx n
-        rw [if_neg hn] at h'
+        rw [ite_eq_right hn] at h'
         exact mem_iInter.1 h' m₀
     rw [hempty m₀] at hmem
     exact hmem
@@ -156,14 +156,14 @@ lemma stage_step {σ : ℕ → ℕ → ℕ} {k : ℕ} (hσ : ¬ SepFam (famE f �
         · subst hn
           rw [Function.update_self]
           simp only [famMix, hσ'', Function.update_self]
-          rw [if_pos (Nat.lt_succ_self _)]
+          rw [ite_eq_left (Nat.lt_succ_self _)]
         · rw [Function.update_of_ne hn]
           simp only [famMix, hσ'', Function.update_of_ne hn]
           have hif : ((if n < j + 1 then k + 1 else k) : ℕ) = if n < j then k + 1 else k := by
             rcases Nat.lt_trichotomy n j with h | h | h
-            · rw [if_pos h, if_pos (by omega)]
+            · rw [ite_eq_left h, ite_eq_left (by omega)]
             · exact absurd h hn
-            · rw [if_neg (by omega), if_neg (by omega)]
+            · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
           rw [hif]
       rw [hupd] at hm₀
       refine ⟨σ'', ?_, ?_, hm₀⟩
@@ -255,7 +255,7 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
     exact this
   have hne : i ≠ j := fun h => hij (by rw [h])
   obtain ⟨u, v, u_open, v_open, hu, hv, huv⟩ := t2_separation hij
-  letI : MetricSpace (ℕ → ℕ) := metricSpaceNatNat
+  let : MetricSpace (ℕ → ℕ) := metricSpaceNatNat
   obtain ⟨εi, εipos, hεi⟩ : ∃ εi : ℝ, εi > 0 ∧ Metric.ball (α i) εi ⊆ f i ⁻¹' u :=
     Metric.mem_nhds_iff.1 ((hf i).continuousAt.preimage_mem_nhds (u_open.mem_nhds hu))
   obtain ⟨εj, εjpos, hεj⟩ : ∃ εj : ℝ, εj > 0 ∧ Metric.ball (α j) εj ⊆ f j ⁻¹' v :=
@@ -279,29 +279,29 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
   · intro n
     dsimp only
     by_cases h1 : n = i
-    · rw [if_pos h1]; exact u_open.measurableSet
+    · rw [ite_eq_left h1]; exact u_open.measurableSet
     by_cases h2 : n = j
-    · rw [if_neg h1, if_pos h2]; exact v_open.measurableSet
-    · rw [if_neg h1, if_neg h2]; exact MeasurableSet.univ
+    · rw [ite_eq_right h1, ite_eq_left h2]; exact v_open.measurableSet
+    · rw [ite_eq_right h1, ite_eq_right h2]; exact MeasurableSet.univ
   · intro n
     dsimp only
     by_cases h1 : n = i
     · subst h1
-      rw [if_pos rfl]
+      rw [ite_eq_left rfl]
       exact hcyl _ εi u (by omega) hεi (hN.trans_le (min_le_left _ _))
     by_cases h2 : n = j
     · subst h2
-      rw [if_neg h1, if_pos rfl]
+      rw [ite_eq_right h1, ite_eq_left rfl]
       exact hcyl _ εj v (by omega) hεj (hN.trans_le (min_le_right _ _))
-    · rw [if_neg h1, if_neg h2]
+    · rw [ite_eq_right h1, ite_eq_right h2]
       exact subset_univ _
   · ext x
     simp only [mem_iInter, mem_empty_iff_false, iff_false]
     intro hx
     have hxi := hx i
-    rw [if_pos rfl] at hxi
+    rw [ite_eq_left rfl] at hxi
     have hxj := hx j
-    rw [if_neg (Ne.symm hne), if_pos rfl] at hxj
+    rw [ite_eq_right (Ne.symm hne), ite_eq_left rfl] at hxj
     exact (disjoint_left.1 huv hxi) hxj
 
 end Ranges
@@ -320,15 +320,15 @@ theorem generalized_first_separation {A : ℕ → Set X} (hA : ∀ n, AnalyticSe
     refine ⟨fun n => if n = n₀ then ∅ else univ, fun n => ?_, fun n => ?_, ?_⟩
     · dsimp only
       by_cases hn : n = n₀
-      · rw [if_pos hn]; exact MeasurableSet.empty
-      · rw [if_neg hn]; exact MeasurableSet.univ
+      · rw [ite_eq_left hn]; exact MeasurableSet.empty
+      · rw [ite_eq_right hn]; exact MeasurableSet.univ
     · dsimp only
       by_cases hn : n = n₀
-      · subst hn; rw [if_pos rfl, hn₀]
-      · rw [if_neg hn]; exact subset_univ _
+      · subst hn; rw [ite_eq_left rfl, hn₀]
+      · rw [ite_eq_right hn]; exact subset_univ _
     · refine subset_antisymm (fun x hx => ?_) (empty_subset _)
       have hmem := mem_iInter.1 hx n₀
-      rw [if_pos rfl] at hmem
+      rw [ite_eq_left rfl] at hmem
       exact hmem
   · push Not at hne
     have hex : ∀ n, ∃ g : (ℕ → ℕ) → X, Continuous g ∧ range g = A n := by

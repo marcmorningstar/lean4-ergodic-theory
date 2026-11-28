@@ -114,7 +114,7 @@ theorem stepVal_exp_lam (lam : ℕ → ℝ) (D : ℕ)
       congr 1
       by_cases hjk : j + 1 ≤ k
       · -- j ≤ k-1, so lam j ≥ lam (k-1) > threshold
-        rw [if_pos hjk]
+        rw [ite_eq_left hjk]
         have hlamj : lam (k - 1) ≤ lam j := hanti j (k - 1) (by omega) (by omega)
         have hmem : Real.exp (lam j) ∈ Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2)) := by
           rw [Set.mem_Ioi, Real.exp_lt_exp]
@@ -122,7 +122,7 @@ theorem stepVal_exp_lam (lam : ℕ → ℝ) (D : ℕ)
           linarith
         rw [Set.indicator_of_mem hmem, Pi.one_apply]
       · -- j ≥ k, so lam j ≤ lam k < threshold
-        rw [if_neg hjk]
+        rw [ite_eq_right hjk]
         have hjge : k ≤ j := by omega
         have hlamj : lam j ≤ lam k := hanti k j hjge hj
         have hnmem : Real.exp (lam j) ∉ Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2)) := by
@@ -147,6 +147,7 @@ theorem stepVal_exp_lam (lam : ℕ → ℝ) (D : ℕ)
     omega
   rw [hsum, sum_Ico_increment_telescope (fun m => Real.exp (lam m)) hj]
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The block approximant `cfc (stepVal) (qpow)` as a band-projector combination.** Expanding the
 step function `stepVal lam D` through the linearity of the continuous functional calculus (valid on
 the finite matrix spectrum): the CFC of the block-value step function on `qpow A T n x` is the
@@ -184,6 +185,7 @@ theorem cfc_stepVal_qpow_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
       cfc_smul (coef k) (ind k) M (hcont _)]
     rfl
 
+omit [NeZero d] in
 /-- **The spectral-deviation bound for `M − cfc g M`.** For a self-adjoint matrix `M`, the operator
 norm of `M − cfc g M` is at most the sum over the sorted eigenvalues of `|μⱼ − g μⱼ|`. (Writing
 `M = cfc id M` and `M − cfc g M = cfc (· − g ·) M`, this is
@@ -369,7 +371,7 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
   filter_upwards [hblock, hev] with x hxblock hxev
   -- it suffices to show ∃ L, Tendsto (qpow · x) → L; then the dif picks it
   suffices hex : ∃ L, Tendsto (fun n => qpow A T n x) atTop (𝓝 L) by
-    rw [dif_pos hex]; exact hex.choose_spec
+    rw [dite_eq_left hex]; exact hex.choose_spec
   -- block approximant converges (finite sum of convergent terms + constant)
   obtain ⟨Lblock, hLblock⟩ :
       ∃ Lblock, Tendsto (fun n => Real.exp (lam (d - 1)) • (1 : Matrix (Fin d) (Fin d) ℝ)
@@ -505,9 +507,7 @@ defined entrywise as the real `limUnder` of the (measurable) matrix entries of `
 the a.e.-full convergence set this entrywise limit equals the matrix limit, so `oseledetsLimit`
 discharges `oseledetsLimitExists` while being genuinely (not merely a.e.) measurable. -/
 
-variable [NeZero d]
-
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- The Gram matrix `x ↦ gram A T n x = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾` is measurable. -/
 theorem measurable_gram {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (n : ℕ) :
@@ -519,7 +519,7 @@ theorem measurable_gram {A : X → Matrix (Fin d) (Fin d) ℝ}
     exact ((measurable_pi_apply i).comp ((measurable_pi_apply j).comp hcoc))
   exact htrans.mul hcoc
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- The matrix root `x ↦ qpow A T n x = (Qₙ)^{1/(2n)} = cfc (·^{1/(2n)}) (gram A T n x)` is
 measurable. The function `t ↦ t^{1/(2n)}` is continuous (nonnegative exponent), the Gram matrix is
 measurable (`measurable_gram`) and self-adjoint (`gram_isSelfAdjoint`), so the continuous-functional
@@ -539,7 +539,7 @@ noncomputable def oseledetsLimit (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j => limUnder atTop (fun n : ℕ => qpow A T n x i j)
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- The named Oseledets limit `oseledetsLimit A T` is measurable: each entry is a real
 `limUnder` of measurable functions (`measurable_qpow`), and a `limUnder` over `atTop` valued in the
 completely metrizable space `ℝ` of measurable functions is measurable
@@ -553,7 +553,6 @@ theorem measurable_oseledetsLimit {A : X → Matrix (Fin d) (Fin d) ℝ}
   exact (StronglyMeasurable.limUnder
     (fun n => (hentry n).stronglyMeasurable)).measurable
 
-set_option linter.unusedSectionVars false in
 /-- **`oseledetsLimit` is the a.e. limit of `qpow`.** For `μ`-a.e. `x`,
 `qpow A T n x → oseledetsLimit A T x` in the matrix metric. (On the a.e.-full convergence set the
 entrywise `limUnder` recovers the matrix limit; matrix convergence reduces to entrywise
@@ -580,12 +579,10 @@ The named limit `oseledetsLimit A T x` inherits the self-adjointness and positiv
 semidefiniteness of the approximants `qpow A T n x` (both closed under the matrix limit, proved
 entrywise / via the continuity of the quadratic form). The eigenvalue equality
 `eigenvalues₀ (Λ x) i = e^{λᵢ}` additionally requires continuity of the sorted eigenvalues in the
-Hermitian matrix. This was historically flagged as a blocker (no such lemma in Mathlib), but it is
-now supplied in-repo by the Weyl-perturbation lemma `ErgodicTheory.Weyl.tendsto_eigenvalues₀`
+Hermitian matrix, supplied by the Weyl-perturbation lemma `ErgodicTheory.Weyl.tendsto_eigenvalues₀`
 (`ErgodicTheory/Lyapunov/ExteriorNorm/Weyl.lean`), so the equality `oseledetsLimit_eigenvalues₀_eq`
 below is fully proved. -/
 
-set_option linter.unusedSectionVars false in
 /-- For `μ`-a.e. `x`, the Oseledets limit `oseledetsLimit A T x` is self-adjoint, as the
 matrix-metric limit of the self-adjoint approximants `qpow A T n x` (self-adjointness `Mᴴ = M` is
 an entrywise closed condition). -/
@@ -611,7 +608,6 @@ theorem oseledetsLimit_isSelfAdjoint [IsProbabilityMeasure μ] (hT : Ergodic T �
     tendsto_nhds_unique hcji (hcij.congr heq)
   simpa using hval
 
-set_option linter.unusedSectionVars false in
 /-- For `μ`-a.e. `x`, the Oseledets limit `oseledetsLimit A T x` is positive semidefinite,
 as the matrix-metric limit of the PSD approximants `qpow A T n x`: it is self-adjoint, and the
 quadratic form `xᵀ Λ x = lim_n xᵀ (qpow A T n x) x ≥ 0` is a limit of nonnegatives (the quadratic
@@ -638,13 +634,12 @@ theorem oseledetsLimit_posSemidef [IsProbabilityMeasure μ] (hT : Ergodic T μ)
   refine ge_of_tendsto' htq fun n => ?_
   exact (qpow_posSemidef A T n x).dotProduct_mulVec_nonneg v
 
-set_option linter.unusedSectionVars false in
 /-- **The eigenvalues of `qpow` converge to `e^{lamSing}`.** For `μ`-a.e. `x` and every sorted
 index `i`, the `i`-th sorted eigenvalue of the approximant `qpow A T n x` converges to
 `e^{lamSing A T x i}`. This is the eigenvalue statement at the level of the *approximants*; the full
 eigenvalue equality for `Λ` itself (`oseledetsLimit_eigenvalues₀_eq`, below) additionally needs
-continuity of the sorted eigenvalues in the Hermitian matrix. That was historically a blocker (no
-such Mathlib lemma), but it is now supplied in-repo by `ErgodicTheory.Weyl.tendsto_eigenvalues₀`,
+continuity of the sorted eigenvalues in the Hermitian matrix, supplied by
+`ErgodicTheory.Weyl.tendsto_eigenvalues₀`,
 so the
 equality below is proved. -/
 theorem eigenvalues₀_qpow_tendsto_exp_lamSing [IsProbabilityMeasure μ] (hT : Ergodic T μ)
@@ -662,7 +657,6 @@ theorem eigenvalues₀_qpow_tendsto_exp_lamSing [IsProbabilityMeasure μ] (hT : 
   rw [hlam]
   exact eigenvalues_qpow_tendsto hA i (by simpa using hx)
 
-set_option linter.unusedSectionVars false in
 /-- **The eigenvalue equality `eigenvalues₀ (Λ x) i = e^{lamSing A T x i}`.** For `μ`-a.e. `x`
 and every sorted index `i`, the `i`-th sorted eigenvalue of the Oseledets limit `Λ x` is exactly
 `e^{lamSing A T x i}`.
@@ -712,7 +706,8 @@ The fully general per-vector limit (with the top *active* Oseledets exponent dep
 the eigencomponent of `v` at the dominant exponent; that assembly is flagged in the module summary
 and left for a follow-up. -/
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Foundation.** The squared norm of the cocycle image is the Gram quadratic form:
 `‖A⁽ⁿ⁾(x) v‖² = ⟪gram_n v, v⟫`. (`‖f v‖² = ⟪f v, f v⟫ = ⟪(adjoint f ∘ f) v, v⟫`, and
 `adjoint(toEuclideanLin M) ∘ toEuclideanLin M = toEuclideanLin (Mᵀ M) = toEuclideanLin (gram)`.) -/
@@ -728,14 +723,14 @@ theorem norm_sq_cocycle_apply_eq_inner_gram (A : X → Matrix (Fin d) (Fin d) �
   rw [hadj, adjoint_comp_self_eq_gram]
   rw [gram]
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Upper bound.** `‖A⁽ⁿ⁾(x) v‖ ≤ ‖A⁽ⁿ⁾(x)‖ ‖v‖` — the per-vector L² operator-norm bound. -/
 theorem norm_cocycle_apply_le (A : X → Matrix (Fin d) (Fin d) ℝ)
     (n : ℕ) (x : X) (v : EuclideanSpace ℝ (Fin d)) :
     ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ ≤ ‖cocycle A T n x‖ * ‖v‖ :=
   ExteriorNorm.norm_toEuclideanLin_apply_le (cocycle A T n x) v
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Lower bound.** `‖v‖ ≤ ‖A⁽ⁿ⁾(x)⁻¹‖ · ‖A⁽ⁿ⁾(x) v‖` for an invertible cocycle, i.e.
 `‖A⁽ⁿ⁾⁻¹‖⁻¹ ‖v‖ ≤ ‖A⁽ⁿ⁾ v‖`. (`v = A⁽ⁿ⁾⁻¹ (A⁽ⁿ⁾ v)`, then the op-norm bound.) -/
 theorem norm_le_norm_inv_mul_norm_cocycle_apply {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -759,7 +754,7 @@ theorem norm_le_norm_inv_mul_norm_cocycle_apply {A : X → Matrix (Fin d) (Fin d
     _ ≤ ‖(cocycle A T n x)⁻¹‖ * ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ :=
         ExteriorNorm.norm_toEuclideanLin_apply_le _ _
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Nonvanishing.** `A⁽ⁿ⁾(x) v ≠ 0` for `v ≠ 0` (invertibility ⟹ injectivity). -/
 theorem cocycle_apply_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (n : ℕ) (x : X) {v : EuclideanSpace ℝ (Fin d)} (hv : v ≠ 0) :
@@ -767,7 +762,7 @@ theorem cocycle_apply_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
   intro h
   exact hv (injective_toEuclideanLin (det_cocycle_ne_zero hA n x) (by rw [h, map_zero]))
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] in
 /-- **Equal-exponents two-sided limit.** If the top and (negated) bottom Furstenberg–Kesten
 exponents coincide at `x` — i.e. `(1/n)log‖A⁽ⁿ⁾‖ → ℓ` and `(1/n)log‖(A⁽ⁿ⁾)⁻¹‖ → -ℓ` — then for
 **every** nonzero `v` the normalized log-growth of `A⁽ⁿ⁾ v` converges to `ℓ`. This is the genuine
@@ -814,7 +809,6 @@ theorem tendsto_log_cocycle_apply_of_eq_exponents {A : X → Matrix (Fin d) (Fin
       exact Real.log_le_log (happly_pos n) hle
     nlinarith [mul_le_mul_of_nonneg_left hlog hninv]
 
-set_option linter.unusedSectionVars false in
 /-- **A.e. equal-exponents two-sided limit.** For an ergodic, integrable, invertible cocycle
 whose top Furstenberg–Kesten exponent `ℓ_top` and bottom exponent `ℓ_bot` satisfy `ℓ_bot = -ℓ_top`
 (all Lyapunov exponents equal — the conformal/isotropic regime), there is a single exponent `ℓ` such

@@ -13,7 +13,7 @@ import ErgodicTheory.Livsic.BoundedRigidity
 /-!
 # The Livšic theorem for the one-sided full shift
 
-This is the headline instance of the abstract Livšic cohomological rigidity theorem (issue #29) for
+This is the headline instance of the abstract Livšic cohomological rigidity theorem for
 the **one-sided full shift** `shiftMap` on `Shift α₀ := ∀ _ : ℕ, α₀`, the simplest mixing subshift
 of finite type. The full shift carries **no admissibility bookkeeping** — every finite word is legal
 — so the geometric hypothesis of the abstract theorem (the summed exponential closing property) is
@@ -46,11 +46,11 @@ for every Hölder observable `φ` (exponent `0 < r ≤ 1`).
 
 ## Companion tiers (formerly deferred, since discharged)
 
-* general subshifts of finite type — `ErgodicTheory.Livsic.SubshiftFiniteType` (issue #32);
-* the two-sided (invertible) shift — `ErgodicTheory.Livsic.BiShiftFull` (issue #32);
+* general subshifts of finite type — `ErgodicTheory.Livsic.SubshiftFiniteType`;
+* the two-sided (invertible) shift — `ErgodicTheory.Livsic.BiShiftFull`;
 * the unbounded measurable regularity tier (the classical Livšic *regularity* theorem, via a
   Lusin-continuity argument on the two-sided natural extension) —
-  `ErgodicTheory.Livsic.MeasurableRigidityFull` (issue #34).
+  `ErgodicTheory.Livsic.MeasurableRigidityFull`.
 
 ## References
 
@@ -194,7 +194,7 @@ theorem isHolderCoboundary_of_continuous_aeCoboundary
     {C r : ℝ≥0} {φ u : Shift α₀ → ℝ} (hφ : HolderWith C r φ) (hr0 : 0 < r) (hr1 : r ≤ 1)
     (hu : Continuous u) (hcob : IsAeCoboundaryOf (bern ν) shiftMap φ u) :
     IsHolderCoboundary shiftMap φ := by
-  haveI := isOpenPosMeasure_bern ν hν
+  have := isOpenPosMeasure_bern ν hν
   have hvps := hasVanishingPeriodicSums_of_continuous_coboundary
     lipschitzWith_two_shiftMap.continuous hu (hφ.continuous hr0) hcob
   exact (livsic_fullShift hφ hr0 hr1).2 hvps

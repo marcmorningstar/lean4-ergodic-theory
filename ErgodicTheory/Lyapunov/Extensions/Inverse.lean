@@ -158,6 +158,7 @@ private theorem toEuclideanLin_mul' (M N : Matrix (Fin d) (Fin d) ℝ) :
   ext v i
   simp only [Matrix.toLpLin_apply, LinearMap.comp_apply, Matrix.mulVec_mulVec]
 
+omit [NeZero d] in
 /-- **The SVD reciprocal-reversed identity.** For an invertible matrix `M`, the singular values
 of `M⁻¹` are the reciprocals, in reversed order, of the singular values of `M`:
 `σᵢ(M⁻¹) = (σ_{rev i}(M))⁻¹`.
@@ -236,6 +237,7 @@ theorem singularValues_inv {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.det ≠ 0) (
   have hMinn : 0 ≤ (fM.singularValues (Fin.rev i))⁻¹ := le_of_lt (inv_pos.mpr (hMpos (Fin.rev i)))
   exact (sq_eq_sq₀ hInn hMinn).mp hsq_goal
 
+omit [NeZero d] in
 /-- **The SVD reciprocity, product form.** For an invertible matrix `M`, the `i`-th singular
 value of `M⁻¹` and the `(rev i)`-th singular value of `M` are reciprocal:
 `σᵢ(M⁻¹) · σ_{rev i}(M) = 1`. -/

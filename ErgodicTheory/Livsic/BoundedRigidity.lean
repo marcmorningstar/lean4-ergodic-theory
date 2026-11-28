@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Measurable-Livšic rigidity: the bounded-transfer-function tier
 
-This file is the **bounded-measurable tier** of the Livšic rigidity programme (issue #29), the
+This file is the **bounded-measurable tier** of the Livšic rigidity theory, the
 middle rung of the three-tier structure recorded in `ErgodicTheory.Livsic.ContinuousRigidity`:
 
 1. **Continuous tier** (`ErgodicTheory.Livsic.ContinuousRigidity`). `u` continuous, `μ` fully
@@ -27,7 +27,7 @@ middle rung of the three-tier structure recorded in `ErgodicTheory.Livsic.Contin
    full shift. The endpoint difference `u (T^[N] x) − u x` of the a.e. telescoped Birkhoff sum is
    controlled *uniformly in `N`* precisely because `u` is bounded — this is what makes the tier work
    and is exactly where unboundedness would break it.
-3. **Unbounded-measurable tier** (`ErgodicTheory.Livsic.MeasurableRigidityFull`, issue #34). For
+3. **Unbounded-measurable tier** (`ErgodicTheory.Livsic.MeasurableRigidityFull`). For
    genuinely unbounded measurable `u` the uniform endpoint control fails; the theorem becomes the
    classical Livšic *regularity* theorem (Katok–Hasselblatt, Theorem 19.2.4), discharged there by a
    Lusin-continuity argument on the two-sided natural extension (`livsic_measurable_rigidity`).
@@ -87,8 +87,8 @@ variable {X : Type*} [MeasurableSpace X]
 
 omit [MeasurableSpace X] in
 /-- **Periodic Birkhoff sum.** If `p` is `n`-periodic then the depth-`n*m` Birkhoff sum at `p` is
-`m` copies of the single-period sum `birkhoffSum T φ n p`. Induction on `m` via `birkhoffSum_add`,
-using `T^[n*m] p = p`. -/
+`m` copies of the single-period sum `birkhoffSum T φ n p`. Induction on `m` via
+`birkhoffSum_add_right_apply`, using `T^[n*m] p = p`. -/
 theorem birkhoffSum_periodic_eq_nsmul {T : X → X} (φ : X → ℝ) {n : ℕ} {p : X}
     (hp : IsPeriodicPt T n p) (m : ℕ) :
     birkhoffSum T φ (n * m) p = m • birkhoffSum T φ n p := by
@@ -96,7 +96,7 @@ theorem birkhoffSum_periodic_eq_nsmul {T : X → X} (φ : X → ℝ) {n : ℕ} {
   | zero => simp
   | succ k ih =>
     have hfix : T^[n * k] p = p := (hp.mul_const k).eq
-    rw [Nat.mul_succ, birkhoffSum_add, ih, hfix, succ_nsmul]
+    rw [Nat.mul_succ, birkhoffSum_add_right_apply, ih, hfix, succ_nsmul]
 
 /-! ### Step 2 — a.e. telescoping of the coboundary -/
 
@@ -112,7 +112,7 @@ theorem ae_birkhoffSum_eq_endpoint {T : X → X} {μ : Measure X} {φ u : X → 
       φ (T^[k] x) = u (T^[k + 1] x) - u (T^[k] x) := by
     intro k
     have hk : (fun x => φ (T^[k] x)) =ᵐ[μ] fun x => u (T (T^[k] x)) - u (T^[k] x) :=
-      (hmp.iterate k).quasiMeasurePreserving.ae_eq hcob
+      (hmp.iterate k).quasiMeasurePreserving.ae_eq_comp hcob
     filter_upwards [hk] with x hx
     rw [hx, Function.iterate_succ_apply']
   rw [← ae_all_iff] at hstep
@@ -215,7 +215,7 @@ theorem bern_cylinder_pos (ν : Measure α₀) [IsProbabilityMeasure ν]
   have hbox : {x : Shift α₀ | ∀ i < k, x i = p i}
       = Set.pi (↑(Finset.range k)) (fun i => {p i}) := by
     ext x
-    simp only [Set.mem_setOf_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio,
+    simp only [Set.mem_ofPred_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio,
       Set.mem_singleton_iff]
   rw [hbox, bern,
     Measure.infinitePi_pi (μ := fun _ : ℕ => ν) (fun i _ => measurableSet_singleton (p i))]

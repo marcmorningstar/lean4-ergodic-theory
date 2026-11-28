@@ -108,7 +108,7 @@ theorem oseledets_filtration_of_topgap
       ae_tendsto_bandProjector_cfc_indicator hT hA hAmeas hint hint'
     -- the forward graded overlap bound, consuming the top-gap envelope.
     have hfwdN :=
-      forward_graded_overlap_of_topGapEnvelope hT hA hAmeas hint hint' lam0 hlam0 b' hb' hident
+      forward_graded_overlap_of_topGapEnvelope lam0 hlam0 b' hb' hident
         (htopgap lam0 hlam0)
     -- the reverse cofactor bound for orthogonal matrices, after Ruelle.
     have hrev : ∀ (S : Matrix (Fin d) (Fin d) ℝ), S * Sᵀ = 1 →
@@ -160,7 +160,7 @@ theorem oseledets_filtration_of_topgap
         exact max_le (hMpair a e) hMnn
       linarith
     -- the per-vector spectral upper bound on the limit slow space.
-    have hupper := limsup_le_of_mem_vslow hT hTmeas hA hAmeas hint hint' hrev
+    have hupper := limsup_le_of_mem_vslow hT hA hAmeas hint hint' hrev
       lam0 hlam0 b' g hfwd hbridge
     -- the spectrum-identification residuals.
     have hslowrev : ∀ᵐ x ∂μ, ∀ t : ℝ, lambdaSublevel A T x t ≤ vslow A T (Real.exp t) x :=

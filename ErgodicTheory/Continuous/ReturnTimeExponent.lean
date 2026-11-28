@@ -94,7 +94,7 @@ theorem roofSum_natCast_eq_birkhoffSum (n : ℕ) (x : X) :
   | zero => simp [birkhoffSum_zero]
   | succ k ih =>
     rw [show ((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1 by push_cast; ring,
-      roofSum_add_one, baseIter_natCast, ih, birkhoffSum_succ]
+      roofSum_add_one, baseIter_natCast, ih, birkhoffSum_succ_apply]
 
 end Reconcile
 

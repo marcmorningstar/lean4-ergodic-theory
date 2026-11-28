@@ -12,6 +12,7 @@ import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
@@ -217,7 +218,7 @@ private lemma norm_apply_eigenvectorBasis (f : E →ₗ[ℝ] F) {n : ℕ}
     (hn : Module.finrank ℝ E = n) (i : Fin n) :
     ‖f ((f.isSymmetric_adjoint_comp_self.eigenvectorBasis hn) i)‖ = f.singularValues i := by
   have h := inner_apply_eigenvectorBasis_eq f hn i i
-  simp only [if_true] at h
+  simp only [ite_true] at h
   have hsq : ‖f ((f.isSymmetric_adjoint_comp_self.eigenvectorBasis hn) i)‖ ^ 2
       = f.singularValues i ^ 2 := by
     rw [real_inner_self_eq_norm_sq] at h; linarith
@@ -407,13 +408,14 @@ private lemma exteriorOpNorm_onbTriv_eq (bE : OrthonormalBasis ιE ℝ E)
           ((LinearMap.toContinuousLinearMap g).comp
             (onbChange bE' bE k).toLinearIsometry.toContinuousLinearMap) := by
     refine ContinuousLinearMap.ext (fun p => ?_)
-    simp only [ContinuousLinearMap.coe_comp', Function.comp_apply,
+    simp only [ContinuousLinearMap.coe_comp, Function.comp_apply,
       LinearMap.coe_toContinuousLinearMap', LinearIsometry.coe_toContinuousLinearMap,
       LinearIsometryEquiv.coe_toLinearIsometry]
     simp only [hg, hg', conjExteriorMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
       onbChange_apply, LinearEquiv.symm_apply_apply]
   rw [exteriorOpNorm, exteriorOpNorm, hrel,
     LinearIsometry.norm_toContinuousLinearMap_comp,
+    LinearIsometryEquiv.toContinuousLinearMap_toLinearIsometry,
     ContinuousLinearMap.opNorm_comp_linearIsometryEquiv]
 
 end OnbChange
@@ -438,8 +440,8 @@ private lemma normSq_apply_of_ortho {W : Type*} [NormedAddCommGroup W] [InnerPro
   intro i _
   rw [map_smul, inner_smul_left, RCLike.conj_to_real, inner_sum]
   rw [Finset.sum_eq_single i]
-  · rw [map_smul, inner_smul_right, hortho i i, if_pos rfl]; ring
-  · intro j _ hji; rw [map_smul, inner_smul_right, hortho i j, if_neg (Ne.symm hji)]; ring
+  · rw [map_smul, inner_smul_right, hortho i i, ite_eq_left rfl]; ring
+  · intro j _ hji; rw [map_smul, inner_smul_right, hortho i j, ite_eq_right (Ne.symm hji)]; ring
   · intro h; simp at h
 
 /-- **Operator norm of a map with orthogonal basis images.** If `g` sends the standard orthonormal
@@ -494,7 +496,7 @@ private lemma gram_det {ι : Type*} [LinearOrder ι] {k : ℕ}
       = if S = T then ∏ a ∈ (S : Finset ι), d a else 0 := by
   by_cases hST : S = T
   · subst hST
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     have hdiag : (Matrix.of fun i j : Fin k =>
         if (ofFinEmbEquiv.symm S j : ι) = (ofFinEmbEquiv.symm S i : ι)
           then d (ofFinEmbEquiv.symm S j) else 0)
@@ -503,7 +505,7 @@ private lemma gram_det {ι : Type*} [LinearOrder ι] {k : ℕ}
       simp only [Matrix.of_apply, Matrix.diagonal_apply]
       by_cases hij : i = j
       · subst hij; simp
-      · rw [if_neg hij, if_neg]
+      · rw [ite_eq_right hij, ite_eq_right]
         intro h
         exact hij (((ofFinEmbEquiv.symm S).injective h).symm)
     rw [hdiag, Matrix.det_diagonal, ← Finset.prod_image]
@@ -519,13 +521,13 @@ private lemma gram_det {ι : Type*} [LinearOrder ι] {k : ℕ}
         exact ⟨i, rfl⟩
     · intro i _ j _ h
       exact (ofFinEmbEquiv.symm S).injective h
-  · rw [if_neg hST]
+  · rw [ite_eq_right hST]
     obtain ⟨a, haS, haT⟩ := (Set.powersetCard.exists_mem_notMem_iff_ne S T).mp hST
     obtain ⟨j₀, hj₀⟩ := (mem_range_ofFinEmbEquiv_symm_iff_mem S a).mpr haS
     apply Matrix.det_eq_zero_of_column_eq_zero j₀
     intro i
     simp only [Matrix.of_apply, hj₀]
-    rw [if_neg]
+    rw [ite_eq_right]
     intro h
     exact haT ((mem_range_ofFinEmbEquiv_symm_iff_mem T a).mp ⟨i, h.symm⟩)
 
@@ -559,7 +561,7 @@ lemma prod_le_prod_top {n k : ℕ} (σ : Fin n → ℝ) (hσ : Antitone σ)
     ∏ a ∈ (S : Finset (Fin n)), σ a ≤ ∏ i, σ (top i) := by
   rw [← Finset.image_orderEmbOfFin_univ (S : Finset (Fin n)) S.prop,
     Finset.prod_image (fun i _ j _ h => (Finset.orderEmbOfFin S.val S.prop).injective h)]
-  apply Finset.prod_le_prod
+  apply Finset.prod_le_prod₀
   · intro i _; exact hpos _
   · intro i _
     apply hσ
@@ -603,7 +605,7 @@ lemma prod_le_second_aux {n : ℕ} (m : ℕ) (lam : ℕ → ℝ)
     rw [show (Fin.last m : Fin (m + 1)) = ⟨m, by omega⟩ from rfl]; exact htopge
   have hcast : ∏ j : Fin m, lam (e j.castSucc : ℕ) ≤ ∏ i ∈ Finset.range m, lam i := by
     rw [Finset.prod_range fun i => lam i]
-    apply Finset.prod_le_prod (fun i _ => hpos _)
+    apply Finset.prod_le_prod₀ (fun i _ => hpos _)
     intro i _
     apply hanti
     have := le_orderEmb e i.castSucc
@@ -694,8 +696,8 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
     have hiff : (((wIndexEquiv u k).symm i) = ((wIndexEquiv u k).symm j)) ↔ (i = j) :=
       (wIndexEquiv u k).symm.injective.eq_iff
     by_cases hij : i = j
-    · rw [if_pos hij, if_pos (hiff.mpr hij), hcdef]
-    · rw [if_neg hij, if_neg (fun h => hij (hiff.mp h))]
+    · rw [ite_eq_left hij, ite_eq_left (hiff.mpr hij), hcdef]
+    · rw [ite_eq_right hij, ite_eq_right (fun h => hij (hiff.mp h))]
   -- nonnegativity of the weights.
   have hcnonneg : ∀ i, 0 ≤ c i := fun i => Finset.prod_nonneg (fun a _ => sq_nonneg _)
   -- σ is antitone and nonnegative.
@@ -785,7 +787,8 @@ lemma prod_ofFinEmbEquiv_symm {ι : Type*} [LinearOrder ι] {k : ℕ} (lam : ι 
     (S : Set.powersetCard ι k) :
     ∏ i, lam ((Set.powersetCard.ofFinEmbEquiv.symm S) i) = ∏ a ∈ (S : Finset ι), lam a := by
   have himg : (S : Finset ι) = Finset.univ.image (Set.powersetCard.ofFinEmbEquiv.symm S) := by
-    rw [Set.powersetCard.ofFinEmbEquiv_symm_apply, Finset.image_orderEmbOfFin_univ]
+    rw [Set.powersetCard.ofFinEmbEquiv_symm_apply]
+    exact (Finset.image_orderEmbOfFin_univ _ _).symm
   rw [himg, Finset.prod_image
     (fun i _ j _ h => (Set.powersetCard.ofFinEmbEquiv.symm S).injective h)]
 
@@ -1260,7 +1263,7 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
             (Finset.mul_prod_erase Finset.univ t (Finset.mem_univ j)).symm
         _ ≤ t j * 1 := by
             apply mul_le_mul_of_nonneg_left _ (htnn j)
-            exact Finset.prod_le_one (fun i _ => htnn i) (fun i _ => ht1 i)
+            exact Finset.prod_le_one₀ (fun i _ => htnn i) (fun i _ => ht1 i)
         _ = t j := mul_one _
     calc (k : ℝ) * ∏ i, t i
         = ∑ _j : Fin k, ∏ i, t i := by
@@ -1274,8 +1277,6 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
     rw [← hprodeq]; nlinarith [hAMGM]
   exact le_trans hnorm hfinal
 
-set_option maxHeartbeats 800000 in -- heavy elaboration; exceeds the default budget
--- The `⋀^k`-finrank-indexed `EuclideanSpace` statement is expensive to elaborate.
 /-- **The product of singular values is the L2 operator norm of the compound matrix.** Combining
 the singular-value bridge with the compound identity: `∏_{i<k} σᵢ(toEuclideanLin M) = ‖C_k(M)‖`. -/
 theorem prod_singularValues_eq_l2_opNorm_compound (k : ℕ) (M : Matrix (Fin d) (Fin d) ℝ) :

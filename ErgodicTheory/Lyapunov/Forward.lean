@@ -90,9 +90,9 @@ theorem exists_expEnum_eq (lam : ℕ → ℝ) {d : ℕ} {j : ℕ} (hj : j < d) :
   have hr : lam j ∈ distinctExp lam d := (mem_distinctExp lam d).mpr ⟨j, hj, rfl⟩
   have hrange :
       lam j ∈ Set.range ⇑((distinctExp lam d).orderEmbOfFin (rfl : _ = numExp lam d)) := by
-    rw [Finset.range_orderEmbOfFin]; exact hr
+    exact (Finset.range_orderEmbOfFin (distinctExp lam d) rfl).ge hr
   obtain ⟨k, hk⟩ := hrange
-  exact ⟨k.rev, by simpa [expEnum] using hk⟩
+  exact ⟨k.rev, by simp only [expEnum, Fin.rev_rev]; exact hk⟩
 
 /-- Every enumerated value is realized by some `lam j`. -/
 theorem expEnum_eq_lam (lam : ℕ → ℝ) (d : ℕ) (i : Fin (numExp lam d)) :
@@ -225,6 +225,7 @@ dividing by `2n`, and sending the band-projector correction to `0`
 section LowerBound
 open scoped Matrix InnerProductSpace
 
+omit [MeasurableSpace X] in
 /-- **Gram–CFC identity.** Raising `qpowₙ = (gramₙ)^{1/(2n)}` to the `2n`-th power (via the
 CFC) recovers the Gram matrix `gramₙ`. -/
 theorem gram_eq_cfc_qpow [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
@@ -263,6 +264,7 @@ theorem gram_eq_cfc_qpow [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : 
     rw [Real.rpow_one]
   rw [cfc_congr hid, cfc_id ℝ (gram A T n x)]
 
+omit [MeasurableSpace X] in
 /-- **Band lower bound.** For `c ≥ 0`, the band projection of `v` (for the band `(c,∞)` of
 `qpowₙ`) is controlled by the cocycle growth:
 `c^{2n} · ‖Pᶜₙ v‖² ≤ ‖A⁽ⁿ⁾ v‖²`. -/
@@ -335,6 +337,7 @@ theorem tendsto_inv_mul_log_norm_bandProjector_apply [NeZero d]
   have := hinv.mul hlog
   simpa using this
 
+omit [MeasurableSpace X] in
 /-- **Per-vector lower bound, eventual form (the analytic core of the liminf bound).** If
 the band projectors for `(c,∞)` (with `c > 0`) converge to `P` with `P v ≠ 0`, then
 *eventually* `log c + (1/n) log‖Pᶜₙ v‖ ≤ (1/n) log‖A⁽ⁿ⁾ v‖`, where the left band-correction
@@ -404,6 +407,7 @@ theorem log_add_correction_le_inv_mul_log_cocycle_apply [NeZero d]
   apply mul_nonneg (le_of_lt hninv)
   nlinarith [hlog_le]
 
+omit [MeasurableSpace X] in
 /-- **Per-vector liminf lower bound.** If the band projectors for `(c,∞)` (with `c > 0`)
 converge to `P` with `P v ≠ 0`, then `log c ≤ liminf (1/n) log‖A⁽ⁿ⁾ v‖`.
 
@@ -500,6 +504,7 @@ theorem limitBandProjector_mul_of_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T :
   rw [heq] at hmul
   exact tendsto_nhds_unique hmul hP'
 
+omit [MeasurableSpace X] in
 /-- **Band-projector nesting (limit, kernel-propagation form).** With `c ≤ c'`, a vector
 with `P v = 0` for the coarser (threshold `c`) limit projector also has `P' v = 0` for the
 finer (threshold `c'`) one: transposing `P · P' = P'` (both limit projectors are symmetric)
@@ -595,6 +600,7 @@ theorem eventually_le_exp_of_limsup_le {a : ℕ → ℝ} (hann : ∀ n, 0 ≤ a 
       rw [← Real.exp_log hpos]; exact Real.exp_lt_exp.mpr hloglt
     exact le_of_lt this
 
+omit [MeasurableSpace X] in
 /-- **Spectral Parseval for the Gram quadratic form** against the sorted Gram eigenbasis:
 `⟪gram v, v⟫ = ∑ⱼ (eigenvalues₀ (gram) j) · ⟪v, uⱼ⟫²`. -/
 theorem inner_gram_apply_eq_sum_eigenvalues₀ [NeZero d]
@@ -617,6 +623,7 @@ theorem inner_gram_apply_eq_sum_eigenvalues₀ [NeZero d]
   have h2 : (inner ℝ (b j) v : ℝ) = (inner ℝ v (b j) : ℝ) := real_inner_comm _ _
   rw [h1, h2]; ring
 
+omit [MeasurableSpace X] in
 /-- **Spectral Parseval (cocycle form).** The squared cocycle norm is the sum of squared singular
 values times squared overlaps with the sorted Gram eigenbasis:
 `‖A⁽ⁿ⁾ v‖² = ∑ⱼ σⱼ(n)² · ⟪v, uⱼ(n)⟫²`. -/
@@ -636,17 +643,20 @@ noncomputable def specTerm [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n 
   ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues j) ^ 2 *
     (inner ℝ v (sortedGramEigenbasis A T n x j) : ℝ) ^ 2
 
+omit [MeasurableSpace X] in
 /-- `∑ⱼ specTermⱼ = ‖A⁽ⁿ⁾ v‖²`. -/
 theorem sum_specTerm_eq_norm_sq [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) :
     ∑ j, specTerm T A n x v j = ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ ^ 2 := by
   rw [norm_sq_cocycle_apply_eq_sum_singularValues]; rfl
 
+omit [MeasurableSpace X] in
 theorem specTerm_nonneg [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) (j : Fin (Fintype.card (Fin d))) :
     0 ≤ specTerm T A n x v j := by
   rw [specTerm]; positivity
 
+omit [MeasurableSpace X] in
 /-- **Conditional upper bound.** Given, for each spectral index `j`, the per-index exp-envelope
 `tⱼ(n) ≤ exp(n(2λᵢ + ε))`, and eventual positivity of `‖A⁽ⁿ⁾ v‖`, the per-vector growth limsup is
 `≤ λᵢ`. -/

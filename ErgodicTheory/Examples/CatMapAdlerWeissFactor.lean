@@ -21,7 +21,7 @@ results about the Arnold cat map `catTorus` on the sup-metric torus `T2`:
   `Entropy.IsFactorMap` from `(T2, catTorus, volume)` onto the two-sided full shift
   `(BiShift (Fin 5), biShiftMap, Measure.map awSymbFull volume)`.  The intertwining is an
   **exact** (everywhere, not merely a.e.) equality `awSymbFull ∘ catTorus = biShiftMap ∘ awSymbFull`
-  — this is possible only because the repo's *half-open* golden tiling has an empty (not merely
+  — this is possible only because the library's *half-open* golden tiling has an empty (not merely
   null) junk cell, so every point has a well-defined symbol at every time.  The pushforward
   concentrates on the golden subshift of finite type: `map_awSymbFull_biSFTCarrier` shows the
   admissible-sequence carrier `biSFTCarrier awM` has full measure `1`.
@@ -49,7 +49,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching the
 imported cat-map measure modules so that `volume : Measure T2` lines up. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_awFactor :
+noncomputable local instance instMeasureSpaceUnitAddCircleAwFactor :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_awFactor :
@@ -75,7 +75,7 @@ of the preimages of a (finite, hence measurable) admissible-pair set under the m
 coordinate-pair map `x ↦ (x i, x (i+1))`. -/
 theorem measurableSet_biSFTCarrier {k : ℕ} (M : Fin k → Fin k → Bool) :
     MeasurableSet (biSFTCarrier M) := by
-  rw [biSFTCarrier, Set.setOf_forall]
+  rw [biSFTCarrier, Set.ofPred_forall]
   refine MeasurableSet.iInter fun i => ?_
   have hpair : Measurable (fun x : BiShift (Fin k) => (x i, x (i + 1))) :=
     (measurable_pi_apply i).prodMk (measurable_pi_apply (i + 1))
@@ -160,7 +160,8 @@ theorem awSymbFull_equivariant (x : T2) :
 
 /-- Every itinerary is **admissible**: `awSymbFull x` lies in the golden SFT carrier. -/
 theorem awSymbFull_mem_biSFTCarrier (x : T2) : awSymbFull x ∈ biSFTCarrier awM := fun i => by
-  simpa only [awM, decide_eq_true_eq] using awSymb_admissible x i
+  simp only [awM, decide_eq_true_eq]
+  exact awSymb_admissible x i
 
 /-- The itinerary map lands entirely in the golden SFT carrier. -/
 theorem preimage_biSFTCarrier_eq_univ : awSymbFull ⁻¹' biSFTCarrier awM = Set.univ := by

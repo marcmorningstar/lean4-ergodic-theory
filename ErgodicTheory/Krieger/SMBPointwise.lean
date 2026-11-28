@@ -93,7 +93,8 @@ conditional expectation of the indicator `𝟙_{Pᵢ}`. -/
 private lemma condProb_ae_eq_condExp_indicator (h𝒜 : 𝒜 ≤ mα) {A : Set α} (hA : MeasurableSet A) :
     condProb (μ := μ) (𝒜 := 𝒜) A =ᵐ[μ] μ[A.indicator (fun _ => (1 : ℝ)) | 𝒜] := by
   have h := condExpKernel_ae_eq_condExp (μ := μ) (m := 𝒜) h𝒜 hA
-  simpa only [condProb, measureReal_def] using h
+  simp only [measureReal_def] at h
+  exact h
 
 /-- **The per-cell pull-out identity (keystone).** For a cell `A` and conditional kernel mass
 `pᵢ = (condExpKernel μ 𝒜 · A).toReal`, the `𝟙_A`-weighted information `∫ 𝟙_A·(-log pᵢ)` equals the
@@ -148,7 +149,7 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
       have := condExp_stronglyMeasurable_mul_of_bound h𝒜 (f := trunc M)
         (g := A.indicator (fun _ => (1 : ℝ))) (htrunc_meas M) hind_int (M : ℝ)
         (Eventually.of_forall (htrunc_bound M))
-      simpa [Pi.mul_apply] using this
+      simpa [Pi.mul_def] using this
     have hpeq : (μ[A.indicator (fun _ => (1 : ℝ)) | 𝒜]) =ᵐ[μ] p :=
       (condProb_ae_eq_condExp_indicator h𝒜 hA).symm
     rw [← integral_condExp h𝒜, integral_congr_ae hpull]
@@ -379,7 +380,7 @@ This section delivers:
   function, with measurability (`measurable_condInfoMaxFun`).
 * `lintegral_min_meas_exp_le` — the per-cell layer-cake estimate
   `∫⁻_{(0,∞)} min(μ Pᵢ, e^{−t}) dt ≤ ofReal(negMulLog (μ Pᵢ).toReal) + μ Pᵢ`.
-* `lintegral_condInfoMaxFun_le_of_layer` — **the R5 `L¹` bound**, sorry-free *given* the per-cell
+* `lintegral_condInfoMaxFun_le_of_layer` — **the `L¹` bound**, *given* the per-cell
   tail hypothesis `chungTail`: `∫⁻ g* ≤ ofReal (entropy μ P.cells) + 1`.
 
 The two named residual leaves (the precise missing Mathlib pieces) are:
@@ -507,7 +508,7 @@ lemma lintegral_tail_sum_le (P : MeasurePartition μ ι) :
 Given the **layer-cake tail hypothesis** `hlayer`
 `∫⁻ g* ≤ ∫⁻_{(0,∞)} ∑ᵢ min(μ Pᵢ, e^{−t}) dt`,
 the maximal information function `g* = condInfoMaxFun hT P` has `∫⁻ g* ≤ ofReal(H(P)) + 1 < ∞`,
-hence is in `L¹`.  The bound is closed sorry-free by `lintegral_tail_sum_le`.
+hence is in `L¹`.  The bound is closed by `lintegral_tail_sum_le`.
 
 The hypothesis `hlayer` is exactly what the **per-cell Chung stopping-time tail**
 `μ{x ∈ Pᵢ : λ < g* x} ≤ e^{−λ}` delivers through the layer-cake formula
@@ -532,11 +533,10 @@ variable [Nonempty ι]
 /-! ### The pointwise Shannon–McMillan–Breiman theorem: full structure
 
 This is the assembly of the pointwise SMB theorem `(1/n)·iₙ(x) → h(P,T)` from the proved pieces and
-the two precisely-isolated analytic leaves.  It records the dependency structure as an honest
-`theorem` taking the tail leaf as a hypothesis, so the reduction is machine-checked; that leaf is
-**discharged downstream** in `ErgodicTheory.Krieger.SMBLeaves`
-(`ae_tendsto_breiman_tail`/`makerTail`),
-making `ae_tendsto_div_infoFun` there — and `UpperSMB.ae_tendsto_div_infoFun_self` — unconditional.
+the Cesàro tail estimate, taken here as a hypothesis so the reduction is machine-checked; the tail
+estimate is proved in `ErgodicTheory.Krieger.SMBLeaves` (`ae_tendsto_breiman_tail`/`makerTail`),
+which yields `ae_tendsto_div_of_breiman_telescoping` there and the pointwise SMB theorem
+`ErgodicTheory.Krieger.ae_tendsto_div_infoFun` in `ErgodicTheory.Krieger.UpperSMB`.
 
 The Breiman telescoping (`SMBSharp.infoWeight_succ_eq`) gives `iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` a.e.,
 so `(1/n)·iₙ(x) = A_n(g∞)(x) + (1/n)∑_{j<n}(g_{n−j} − g∞)(Tʲx)`, where:
@@ -558,7 +558,7 @@ The proof adds the R4 main-term limit (`ae_tendsto_birkhoffAverage_condInfoFun_f
 `infoFun_n n` plays the role of the information function `iₙ` (Breiman's `iₙ(x) = ∑_{j<n}
 g_{n−j}(Tʲx)`, `SMBSharp.infoWeight_succ_eq`); the statement is `iₙ`-agnostic since the only
 property used is the tail decomposition.  Everything but `hTail` (`condInfoFun`, its integral `= h`,
-R4, the Chung `L¹` bound reduced to its tail leaf) is proved sorry-free above. -/
+R4, the Chung `L¹` bound reduced to its tail leaf) is proved above. -/
 theorem ae_tendsto_div_infoFun_of_tail (hT : Ergodic T μ) (P : MeasurePartition μ ι)
     (infoFun_n : ℕ → α → ℝ)
     (hTail : ∀ᵐ x ∂μ, Tendsto

@@ -1,6 +1,3 @@
-# Firecrawl CLI local cache / scrape output
-.firecrawl/
-
 # Lean 4 build artifacts
 /.lake/
 /build/
@@ -29,11 +26,11 @@
 /blueprint/src/*.bbl
 /blueprint/src/*.blg
 
-# Claude Code local config and session state (untracked).
+# Local assistant configuration (untracked).
 .claude/
 CLAUDE.md
 
-# Python bytecode (leancheck engine + hooks)
+# Python bytecode
 __pycache__/
 *.pyc
 

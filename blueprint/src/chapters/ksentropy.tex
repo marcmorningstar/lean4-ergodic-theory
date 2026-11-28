@@ -226,9 +226,36 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   structure is recovered from the observable \(P\) and its forward time-translates.
 \end{definition}
 
+\begin{definition}[Generating partition mod \(0\)]\label{IsGeneratingMod0}
+  \lean{ErgodicTheory.Entropy.IsGeneratingMod0}\leanok
+  \uses{MeasurePartition, IsGenerating}
+  A finite partition \(P\) is \emph{generating mod \(0\)} for \((\alpha,T,\mu)\) if every
+  measurable set agrees \(\mu\)-a.e.\ with a set measurable for \(\bigvee_{n\ge0}T^{-n}\sigma(P)\),
+  i.e.\ \(m_\alpha\) is contained in the \(\mu\)-completion of the forward saturation. A literal
+  generator is a generator mod \(0\).
+\end{definition}
+
+\begin{theorem}[Kolmogorov--Sinai generator theorem, mod \(0\)]\label{ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
+  \lean{ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generatingMod0}\leanok
+  \uses{ksEntropy, ksEntropyPartition, IsGeneratingMod0}
+  Let \(T\) be a measure-preserving transformation of a standard Borel probability space and
+  \(P\) a finite partition generating mod \(0\). Then \(h(T) = h(T,P)\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{abramovRokhlin_partition, entropy_join_le}
+  It suffices to bound \(h(T,Q)\le h(T,P)\) for every finite partition \(Q\). Let
+  \(\mathcal G=\bigvee_n\sigma(\bigvee_{k<n}T^{-k}P)\), a forward-invariant \(\sigma\)-algebra
+  saturated by the \(P\)-joins. The Abramov--Rokhlin partition identity
+  (\Cref{abramovRokhlin_partition}) for \(R=Q\vee P\) over \(P\), conditioned on \(\mathcal G\),
+  gives \(h(T,R)=h(T,P)+h(T,R\mid\mathcal G)\le h(T,P)+H(R\mid\mathcal G)\). Every cell of \(R\)
+  agrees a.e.\ with a \(\mathcal G\)-measurable set, so its conditional probability given
+  \(\mathcal G\) is a.e.\ an indicator and \(H(R\mid\mathcal G)=0\). Hence
+  \(h(T,Q)\le h(T,R)\le h(T,P)\).
+\end{proof}
+
 \begin{theorem}[Kolmogorov--Sinai generator theorem]\label{ksEntropy_eq_ksEntropyPartition_of_generating}
   \lean{ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generating}\leanok
-  \uses{ksEntropy, ksEntropyPartition, IsGenerating}
+  \uses{ksEntropy, ksEntropyPartition, IsGenerating, ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
   Let \(T\) be a measure-preserving transformation of a standard Borel probability space and
   \(P\) a one-sided generating finite partition. Then the entropy of the system is attained on
   \(P\):
@@ -239,16 +266,9 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   disintegration, and the saturation supplied by the generating hypothesis is load-bearing.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ksEntropy, ksEntropyPartition, IsGenerating, condEntropyPartition, abramovRokhlin_partition, entropy_join_le}
-  By \(\le\)-antisymmetry; \(h(T,P)\le h(T)\) is free from the defining supremum. For the
-  converse it suffices to bound \(h(T,Q)\le h(T,P)\) for every finite partition \(Q\). Apply the
-  unconditional Abramov--Rokhlin partition identity (\Cref{abramovRokhlin_partition}) to the
-  refinement \(R=Q\vee P\) over the factor \(P\), conditioning on the \emph{full}
-  \(\sigma\)-algebra: the conditional entropy against \(m_\alpha\) vanishes (each kernel cell mass
-  is a.e.\ \(0\) or \(1\), and \(\eta\) kills both), the generating hypothesis supplies the
-  saturation \(\bigvee_n\sigma(P\text{-join})=m_\alpha\) that the moving-index limit needs, and
-  each \((Q\vee P)\)-join cell lies inside a single \(P\)-join cell. Hence
-  \(h(T,Q)\le h(T,Q\vee P)=h(T,P)+0\).
+  \uses{ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
+  A literal generator is a generator mod \(0\); apply
+  \Cref{ksEntropy_eq_ksEntropyPartition_of_generatingMod0}.
 \end{proof}
 
 \begin{definition}[Two-sided generating partition]\label{IsGeneratingTwoSided}
@@ -337,33 +357,52 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   moving conditional average converges to \(h(T,P\mid\mathcal A)\).
 \end{proof}
 
-\begin{theorem}[Abramov--Rokhlin addition formula]\label{abramov_rokhlin}
-  \lean{ErgodicTheory.Entropy.abramov_rokhlin}\leanok
-  \uses{ksEntropy, condKsEntropy, abramovRokhlin_partition, ksEntropy_eq_ksEntropyPartition_of_generating}
-  Let \(\pi:(\alpha,T,\mu)\to(\beta,S,\nu)\) be a factor map of measure-preserving systems on
-  probability spaces (\(\alpha\) standard Borel), and let \(P, R\) be finite partitions of the
-  total and factor systems, supplied with the generator reductions \(h(T)=h(T,P)\),
-  \(h(S)=h(S,R)\), the relative-generator reduction
-  \(h(T\mid\pi^{-1}\mathcal B_\beta)=h(T,P\mid\pi^{-1}\mathcal B_\beta)\), and the
-  partition-level identity of \Cref{abramovRokhlin_partition} for \(P\) over \(\pi^{-1}R\). Then
-  the entropy of the total system splits as
+\begin{theorem}[Join identity]\label{ksEntropyPartition_joinPartition_eq}
+  \lean{ErgodicTheory.Entropy.ksEntropyPartition_joinPartition_eq}\leanok
+  \uses{ksEntropyPartition, condKsEntropyPartition, ksJoin}
+  Let \(T\) preserve \(\mu\) on a standard Borel probability space and let \(Q, P\) be finite
+  partitions. Write \(\mathcal G_Q=\bigvee_n\sigma\bigl(\bigvee_{k<n}T^{-k}Q\bigr)\) for the
+  forward saturation of \(Q\) (a forward-invariant \(\sigma\)-algebra). Then
   \[
-    h(T) \;=\; h(S) + h\bigl(T \mid \pi^{-1}\mathcal B_\beta\bigr),
+    h(T,Q\vee P) \;=\; h(T,Q) + h(T,P\mid\mathcal G_Q).
   \]
-  the factor entropy plus the fibrewise entropy relative to the pulled-back factor
-  \(\sigma\)-algebra \(\pi^{-1}\mathcal B_\beta=\operatorname{comap}\pi\,m_\beta\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ksEntropy, condKsEntropy, abramovRokhlin_partition, ksEntropyPartition, entropy_pullback}
-  Pure \(\overline\R\)-algebra threading three proved ingredients: rewrite \(h(T)=h(T,P)\) by the
-  generator reduction, expand by the partition-level identity into
-  \(h(T,\pi^{-1}R)+h(T,P\mid\pi^{-1}\mathcal B_\beta)\), identify
-  \(h(T,\pi^{-1}R)=h(S,R)\) by the factor-relative invariance (entropies of pulled-back joins
-  agree cell-measure by cell-measure since \(\pi\) intertwines the dynamics and pushes \(\mu\) to
-  \(\nu\)), and fold back with the two remaining reductions. In the sharpened form
-  \(\texttt{abramov\_rokhlin\_of\_W3}\) the partition identity is discharged down to the single
-  martingale \(\sigma\)-convergence input, and when \(R\) generates the base
-  (\(\texttt{IsGenerating}\ \nu\ S\ R\)) that too is proved, making the formula unconditional.
+  \uses{abramovRokhlin_partition}
+  The \(n\)-fold join of \(Q\vee P\) is the join of the \(n\)-fold joins \(Q_n\) and \(P_n\), so the
+  chain rule gives \(H((Q\vee P)_n)=H(Q_n)+H(P_n\mid\sigma(Q_n))\). Divide by \(n\): the moving
+  conditional average converges to \(h(T,P\mid\mathcal G_Q)\) by the Ces\`aro--L\'evy argument
+  behind \Cref{abramovRokhlin_partition}, the saturation holding by definition of
+  \(\mathcal G_Q\).
+\end{proof}
+
+\begin{theorem}[Abramov--Rokhlin addition formula]\label{abramov_rokhlin}
+  \lean{ErgodicTheory.Entropy.abramov_rokhlin}\leanok
+  \uses{ksEntropy, condKsEntropy, ksEntropyPartition_joinPartition_eq}
+  Let \(\pi:(\alpha,T,\mu)\to(\beta,S,\nu)\) be a factor map of measure-preserving systems on
+  probability spaces, with \(\alpha\) standard Borel and \(\beta\) countably generated. Then
+  \[
+    h(T) \;=\; h(S) + h\bigl(T \mid \pi^{-1}\mathcal B_\beta\bigr)
+  \]
+  in \([0,\infty]\): the factor entropy plus the fibrewise entropy relative to the pulled-back
+  factor \(\sigma\)-algebra \(\pi^{-1}\mathcal B_\beta=\operatorname{comap}\pi\,m_\beta\). No
+  generator is assumed. In particular \(h(S)\le h(T)\)
+  (\lean{ErgodicTheory.Entropy.ksEntropy_le_of_isFactorMap}).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{ksEntropyPartition_joinPartition_eq, abramovRokhlin_partition, ksEntropyPartition}
+  For finite partitions \(R\) of \(\beta\) and \(P\) of \(\alpha\), put \(Q=\pi^{-1}R\); then
+  \(h(T,Q)=h(S,R)\) because \(\pi\) intertwines the dynamics and pushes \(\mu\) to \(\nu\), and
+  \(\mathcal G_Q\le\pi^{-1}\mathcal B_\beta\). By \Cref{ksEntropyPartition_joinPartition_eq},
+  \(h(S,R)+h(T,P\mid\pi^{-1}\mathcal B_\beta)\le h(S,R)+h(T,P\mid\mathcal G_Q)=h(T,Q\vee P)\le
+  h(T)\); taking suprema gives \(h(S)+h(T\mid\pi^{-1}\mathcal B_\beta)\le h(T)\).
+  Conversely let \(R_k\) be the finite partitions generated by the first \(k\) sets of a
+  countable generating family of \(\beta\), so that \(\pi^{-1}\sigma(R_k)\uparrow
+  \pi^{-1}\mathcal B_\beta\). Then \(h(T,P)\le h(T,\pi^{-1}R_k\vee P)=h(S,R_k)+h(T,P\mid
+  \mathcal G_k)\), and \(h(T,P\mid\mathcal G_k)\le\frac1n H(P_n\mid\pi^{-1}\sigma(R_k))\), which
+  tends to \(\frac1n H(P_n\mid\pi^{-1}\mathcal B_\beta)\) as \(k\to\infty\) by L\'evy's upward
+  theorem; this is close to \(h(T,P\mid\pi^{-1}\mathcal B_\beta)\) for large \(n\). Hence
+  \(h(T,P)\le h(S)+h(T\mid\pi^{-1}\mathcal B_\beta)\) for every \(P\).
 \end{proof}
 
 \section{The Margulis--Ruelle inequality and Rokhlin's formula}
@@ -375,63 +414,85 @@ Chapters~\ref{chap:cocycle}--\ref{chap:corollaries}: for a smooth ergodic self-m
 its Lyapunov exponents \(\lambda_1\ge\dots\ge\lambda_d\) (\Cref{exponents}) control the
 Kolmogorov--Sinai entropy from above.
 
-\begin{theorem}[Margulis--Ruelle inequality, abstract reduction]\label{margulisRuelle_le_sumPosExp}
-  \lean{ErgodicTheory.margulisRuelle_le_sumPosExp}\leanok
-  \uses{ksEntropy, ksEntropyPartition, exponents, sumPosExp_eq_gammaK_card_pos, IntegrableLogNorm}
-  Let \(T\) be an ergodic self-map of \(\R^d\) with everywhere-nonsingular derivative cocycle and
-  one-sided log-integrable derivative data (\Cref{IntegrableLogNorm} for \(DT\) and \(DT^{-1}\)),
-  and suppose the \emph{geometric atom-counting bound} holds: every finite partition \(\alpha\)
-  satisfies \(h(T,\alpha)\le\sum_{\lambda_i>0}\lambda_i\), the sum of the strictly positive
-  Lyapunov exponents of the derivative cocycle (a deterministic constant, the spectrum being
-  a.e.\ constant by ergodicity). Then the system entropy obeys
+\begin{lemma}[Transition-count bound]\label{ksEntropyPartition_le_transitionCount}
+  \lean{ErgodicTheory.Entropy.ksEntropyPartition_le_transitionCount}\leanok
+  \uses{ksEntropyPartition, tendsto_ksEntropySeq}
+  Let \(T\) preserve the probability measure \(\mu\) and let \(P=\{P_i\}\) be a finite measurable
+  partition. Write \(N_i=\#\{j : \mu(P_i\cap T^{-1}P_j)\neq 0\}\). Then
   \[
-    h(T) \;\le\; \sum_{\lambda_i>0}\lambda_i.
+    h(T,P)\;\le\;\sum_i \mu(P_i)\,\log\max(1,N_i).
   \]
-\end{theorem}
+\end{lemma}
 \begin{proof}\leanok
-  \uses{ksEntropy, sumPosExp_eq_gammaK_card_pos}
-  The pure lattice step: unfold the defining double supremum of \(h(T)\) over arities \(n\) and
-  \(\Fin n\)-indexed partitions, and apply \(\texttt{iSup\_le}\) twice in \(\overline\R\) to the
-  uniform per-partition hypothesis. The content of this node is the exact interface: everything
-  around the genuinely geometric per-partition estimate is proved.
+  By the chain rule \(H(\alpha\vee\beta)=H(\alpha)+\sum_a\mu(A_a)H(\beta\mid A_a)\) and Jensen's
+  inequality, \(H(\beta\mid A_a)\le\log\#\{b:\mu(A_a\cap B_b)\neq0\}\). An atom of
+  \(\bigvee_{k<m}T^{-k}P\) lies in \(T^{-(m-1)}P_i\) for its last symbol \(i\), so it meets at
+  most \(N_i\) cells of \(T^{-m}P\) in positive measure. Grouping atoms by their last symbol and
+  using invariance of \(\mu\), \(H(\bigvee_{k\le m}T^{-k}P)\le H(\bigvee_{k<m}T^{-k}P)+\sum_i
+  \mu(P_i)\log\max(1,N_i)\); induct and pass to the Fekete limit.
 \end{proof}
 
-\begin{theorem}[Sharp Margulis--Ruelle inequality]\label{margulisRuelle_sharp}
-  \lean{ErgodicTheory.margulisRuelle_sharp}\leanok
-  \uses{margulisRuelle_le_sumPosExp, ksEntropy, exponents, tendsto_ksEntropySeq, oseledets_filtration}
-  Same setting (ergodic \(T\) on \(\R^d\), nonsingular log-integrable derivative cocycle). Assume
-  only the honest non-compactness input --- the Ma\~n\'e/Katok geometric atom count: for every
-  finite partition \(P\) there are \(\varepsilon>0\) and \(C\ge 0\) such that, \(\mu\)-a.e.,
-  the number of atoms of the \(n\)-fold refinement meeting an orbit eventually satisfies
+\begin{lemma}[Fine grid partitions compute the entropy]\label{ksEntropy_le_of_gridPartition}
+  \lean{ErgodicTheory.ksEntropy_le_of_gridPartition}\leanok
+  \uses{ksEntropy, ksEntropyPartition}
+  Let \(\mathcal G_k\) be the partition of \(\R^d\) into the dyadic cubes of side \(2^{-k}\)
+  inside \([-2^k,2^k)^d\) together with the complement of that box. If \(S\) preserves the
+  probability measure \(\mu\) and \(h(S,\mathcal G_k)\le c\) for all large \(k\), then
+  \(h(S)\le c\).
+\end{lemma}
+\begin{proof}\leanok
+  The partitions \(\mathcal G_k\) increase and generate the Borel \(\sigma\)-algebra. For any
+  finite partition \(Q\), \(h(S,Q)\le h(S,\mathcal G_k)+H(Q\mid\sigma(\mathcal G_k))\), and
+  \(H(Q\mid\sigma(\mathcal G_k))\to H(Q\mid\mathcal B)=0\) by L\'evy's upward theorem.
+\end{proof}
+
+\begin{lemma}[Local counting estimate]\label{transitionCount_gridPartition_le}
+  \lean{ErgodicTheory.transitionCount_gridPartition_le}\leanok
+  \uses{ksEntropy_le_of_gridPartition, ksEntropyPartition_le_transitionCount}
+  Let \(S\) be a \(C^1\) self-map of \(\R^d\), \(K\) compact and \(\mu(K^c)=0\). For all large
+  \(k\), every cell \(Q\) of \(\mathcal G_k\) and every \(x_0\in Q\cap K\), the transition count of
+  \(Q\) is at most \((1+(12d)^d)\prod_i\max(1,\sigma_i(D_{x_0}S))\).
+\end{lemma}
+\begin{proof}\leanok
+  By uniform continuity of \(DS\) on a neighbourhood of \(K\),
+  \(\|S y-Sx-D_xS(y-x)\|\le\|y-x\|\) for \(x\in K\), \(\|y-x\|\le\delta\). Hence for
+  \(2^{-k}d\le\delta\), \(S(Q\cap K)\) lies within \(\rho=d2^{-k}\) of
+  \(S x_0+D_{x_0}S(\overline B(0,\rho))\). Every cube meeting this set lies in the
+  \(2\rho\)-thickening of the ellipsoid, whose volume is at most
+  \((6\rho)^d\prod_i\max(1,\sigma_i)\,\mathrm{vol}(B(0,1))\) by the singular value
+  decomposition; the cubes are disjoint and contain balls of radius \(2^{-k}/2\), which bounds
+  their number. The cell outside the box adds one.
+\end{proof}
+
+\begin{theorem}[Margulis--Ruelle inequality]\label{margulisRuelle_sharp}
+  \lean{ErgodicTheory.margulisRuelle_sharp, ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle}\leanok
+  \uses{ksEntropy, exponents, oseledets_filtration, ksEntropy_le_of_gridPartition,
+    ksEntropyPartition_le_transitionCount, transitionCount_gridPartition_le}
+  Let \(T\) be a \(C^1\) self-map of \(\R^d\) with everywhere nonsingular derivative, and let
+  \(\mu\) be an ergodic \(T\)-invariant probability measure with \(\mu(K^c)=0\) for a compact set
+  \(K\), such that \(\log^+\|DT\|\) and \(\log^+\|DT^{-1}\|\) are \(\mu\)-integrable. Then
   \[
-    \#\{\text{atoms}\} \;\le\; C\cdot
-      \mathcal N_\varepsilon\bigl(D_x(T^{n})\,\overline B(0,\varepsilon)\bigr),
+    h_\mu(T) \;\le\; \sum_{\lambda_i>0}\lambda_i .
   \]
-  the \(\varepsilon\)-covering number of the image ellipsoid. Then
-  \[
-    h(T) \;\le\; \sum_{\lambda_i>0}\lambda_i.
-  \]
-  Some such distortion hypothesis is unavoidable on the noncompact phase space: the bare
-  inequality is false in general (Riquelme 2017).
+  More generally the exponents may be those of any measurable invertible cocycle that agrees
+  with \(DT\) \(\mu\)-almost everywhere. Some compactness hypothesis is needed on \(\R^d\): the
+  inequality fails in general for non-compactly supported measures \cite{riquelme2017}.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{margulisRuelle_le_sumPosExp, tendsto_ksEntropySeq, oseledets_filtration, exponents}
-  The one-step \emph{sharp anisotropic covering count}
-  \(\mathcal N_\varepsilon\bigl(L\,\overline B(0,\varepsilon)\bigr)\le 6^d\prod_i\max(1,\sigma_i(L))\)
-  is proved in-tree by a constructive SVD ellipsoid domination, and is composed with the assumed
-  atom count to bound the atom growth by the positive singular-value product
-  \(\prod_i\max(1,\sigma_i(D_xT^{n}))\). Along a.e.\ orbit, \(\frac1n\log\) of that product tends
-  to \(\sum\lambda_i^{+}\) by the multiplicative ergodic theorem
-  (\Cref{oseledets_filtration}); the \(\log\)-cardinality bound passes through the Fekete limit
-  to give \(h(T,P)\le\sum_{\lambda_i>0}\lambda_i\) per partition, and
-  \Cref{margulisRuelle_le_sumPosExp} folds the supremum.
+  \uses{ksEntropy_le_of_gridPartition, ksEntropyPartition_le_transitionCount,
+    transitionCount_gridPartition_le, oseledets_filtration}
+  Since \(h(T)=h(T^n)/n\), it suffices to bound \(h(T^n)\). For fine grids, the three lemmas
+  give \(h(T^n)\le\log(1+(12d)^d)+\int\log\prod_i\max(1,\sigma_i(D_xT^n))\,d\mu\). Along
+  \(\mu\)-a.e.\ orbit, \(\frac1n\log\prod_i\max(1,\sigma_i(D_xT^n))\to\sum\lambda_i^+\)
+  (\Cref{oseledets_filtration}), and the integrand is bounded by \(n\,d\log\max(1,\sup_K\|DT\|)\);
+  dominated convergence finishes the proof.
 \end{proof}
 
 \begin{theorem}[Rokhlin's volume-distortion formula]\label{ksEntropyPartition_eq_integral_log_abs_det}
   \lean{ErgodicTheory.ksEntropyPartition_eq_integral_log_abs_det}\leanok
   \uses{ksEntropyPartition, IsGenerating, condEntropyPartition, sumAllExp_eq_integral_log_abs_det}
   Let \(T\) be a measure-preserving, differentiable self-map of \(\R^d\) with
-  \(\mu\ll\mathrm{vol}\), everywhere-nonsingular derivative, a one-sided generating finite
+  \(\mu\ll\mathrm{vol}\), derivative nonsingular \(\mu\)-a.e., a one-sided generating finite
   partition \(\xi\) on whose cells \(T\) is injective, and \(\mu\)-integrable \(\log\rho\)
   (\(\rho\) the density \(d\mu/d\mathrm{vol}\)) and \(\log\abs{\det DT}\). Then the per-partition
   entropy is the integrated volume distortion:

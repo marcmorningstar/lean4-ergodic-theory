@@ -25,7 +25,7 @@ The proof is the classical route through **Kolmogorov's 0–1 law**, not mixing.
   `coordSigma n := MeasurableSpace.comap (fun x => x n) inferInstance` are independent under
   `bern ν` (`ProbabilityTheory.iIndepFun_infinitePi` on the coordinate projections, then
   `ProbabilityTheory.iIndepFun.iIndep`).
-* **Tail-bridge (the in-repo work).** A `shiftMap`-invariant measurable set `s` satisfies
+* **Tail-bridge (proved here).** A `shiftMap`-invariant measurable set `s` satisfies
   `s = (shiftMap^[n]) ⁻¹' s` for every `n`. Since `shiftMap^[n]` reads output coordinate `k` from
   input coordinate `k + n ≥ n`, it is measurable for the σ-algebra `⨆ i ≥ n, coordSigma i`; hence
   `s` is measurable for that σ-algebra for every `n`, i.e. for the tail
@@ -121,16 +121,15 @@ to the i.i.d. product measure `bern ν`. The measure-preserving half is
 `measurePreserving_shiftMap_bern`; pre-ergodicity is Kolmogorov's 0–1 law applied to the
 tail-measurable invariant sets. -/
 theorem ergodic_shiftMap_bern (ν : Measure α₀) [IsProbabilityMeasure ν] :
-    Ergodic (shiftMap (α₀ := α₀)) (bern ν) where
-  toMeasurePreserving := measurePreserving_shiftMap_bern ν
-  aeconst_set s hs hinv := by
-    rw [eventuallyConst_set']
-    rcases measure_invariant_eq_zero_or_one ν hs hinv with h0 | h1
-    · exact Or.inl (ae_eq_empty.mpr h0)
-    · refine Or.inr (ae_eq_univ.mpr ?_)
-      have : bern ν sᶜ = 1 - bern ν s := by
-        rw [measure_compl hs (measure_ne_top _ _), measure_univ]
-      rw [this, h1, tsub_self]
+    Ergodic (shiftMap (α₀ := α₀)) (bern ν) := by
+  refine Ergodic.of_preimage_eq (measurePreserving_shiftMap_bern ν) fun s hs hinv => ?_
+  rw [eventuallyEmptyOrUniv_iff']
+  rcases measure_invariant_eq_zero_or_one ν hs hinv with h0 | h1
+  · exact Or.inl (ae_eq_empty.mpr h0)
+  · refine Or.inr (ae_eq_univ.mpr ?_)
+    have : bern ν sᶜ = 1 - bern ν s := by
+      rw [measure_compl hs (measure_ne_top _ _), measure_univ]
+    rw [this, h1, tsub_self]
 
 end ErgodicTheory.Multifractal
 

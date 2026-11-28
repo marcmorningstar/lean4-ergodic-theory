@@ -10,8 +10,8 @@ import ErgodicTheory.Livsic.BiShiftFull
 /-!
 # Measurable Livšic rigidity on the two-sided Bernoulli shift (the Fubini glue)
 
-This is step **W5** of the unbounded measurable Livšic rigidity programme (GitHub issue #34,
-Katok–Hasselblatt §19.2.4): the *glue* that turns the two symmetric essential-oscillation bounds —
+This is the final step of the unbounded measurable Livšic rigidity theorem (Katok–Hasselblatt
+§19.2.4): the *glue* that turns the two symmetric essential-oscillation bounds —
 the **stable** bound (`stable_pair_osc`, same-future pairs, `BiShiftStableOscillation`) and the
 **unstable** bound (`unstable_pair_osc`, same-past pairs, `BiShiftUnstableOscillation`) — into the
 **two-sided measurable-tier rigidity theorem** for the invertible Bernoulli full shift.
@@ -37,7 +37,7 @@ returns are *not* used. Instead:
   ergodic theorem (the oscillation bounds are proved by reverse Fatou).
 
 The descent to the one-sided full shift and the full Katok–Hasselblatt 19.2.4 iff are assembled in
-`ErgodicTheory.Livsic.MeasurableRigidityFull` (step W6).
+`ErgodicTheory.Livsic.MeasurableRigidityFull`.
 
 ## Main results
 
@@ -130,7 +130,7 @@ private theorem essBounded_of_stable_unstable_osc
   have hbadmeas : MeasurableSet {x : Ω | ¬ |u x| ≤ M} := by
     have h1 : {x : Ω | |u x| ≤ M} = {x | u x ≤ M} ∩ {x | -M ≤ u x} := by
       ext x
-      simp only [Set.mem_setOf_eq, Set.mem_inter_iff, abs_le]
+      simp only [Set.mem_ofPred_eq, Set.mem_inter_iff, abs_le]
       tauto
     have h2 : MeasurableSet {x : Ω | |u x| ≤ M} := by
       rw [h1]
@@ -166,7 +166,7 @@ theorem essBounded_of_measurable_aeCoboundary_biShift
     {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ} (hφ : HolderWith C r φ) (hr : 0 < r)
     (hu : Measurable u) (hae : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :
     ∃ M : ℝ, ∀ᵐ x ∂(bernZ ν), |u x| ≤ M := by
-  haveI : Fintype α₀ := Fintype.ofFinite α₀
+  have : Fintype α₀ := Fintype.ofFinite α₀
   -- the stable bound, in the named public stable-pair marginals of `BiShiftProductStructure`
   -- (`stablePairMeasure`/`stableFst`/`stableSnd`); the abstract Fubini glue below unfolds these
   -- defs to the `joinPF` rectangle vocabulary it is stated in
@@ -221,7 +221,7 @@ theorem hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift
     rw [← coe_biShiftEquiv]
     exact measurePreserving_biShiftEquiv_bernZ ν
   have hvσ : v ∘ biShiftMap =ᵐ[bernZ ν] u ∘ biShiftMap :=
-    hmp.quasiMeasurePreserving.ae_eq huv
+    hmp.quasiMeasurePreserving.ae_eq_comp huv
   -- `v` is an a.e. transfer function for `φ`
   have hcob_v : IsAeCoboundaryOf (bernZ ν) biShiftMap φ v := by
     unfold IsAeCoboundaryOf at hae ⊢

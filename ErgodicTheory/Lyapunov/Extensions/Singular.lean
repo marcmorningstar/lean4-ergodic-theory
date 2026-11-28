@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Cocycle.FurstenbergKesten
+import ErgodicTheory.Cocycle.FurstenbergKestenLimit
 import ErgodicTheory.Ergodic.Kingman.Core
 
 /-!
@@ -117,7 +117,7 @@ theorem isSubadditiveCocycle_posLogNorm (A : X → Matrix (Fin d) (Fin d) ℝ) :
     rw [show m + n = n + m by ring, cocycle_add]
   have hmono : Real.posLog ‖cocycle A T (m + n) x‖
       ≤ Real.posLog (‖cocycle A T n (T^[m] x)‖ * ‖cocycle A T m x‖) := by
-    apply Real.posLog_le_posLog (norm_nonneg _)
+    apply Real.posLog_le_posLog (neg_one_lt_zero.le.trans (norm_nonneg _))
     rw [hcoc]; exact Matrix.l2_opNorm_mul _ _
   calc Real.posLog ‖cocycle A T (m + n) x‖
       ≤ Real.posLog (‖cocycle A T n (T^[m] x)‖ * ‖cocycle A T m x‖) := hmono
@@ -127,30 +127,6 @@ theorem isSubadditiveCocycle_posLogNorm (A : X → Matrix (Fin d) (Fin d) ℝ) :
 
 variable {μ : Measure X}
 
-omit [MeasurableSpace X] in
-/-- Upper bound by a Birkhoff sum: `log⁺‖A⁽ⁿ⁾(x)‖ ≤ birkhoffSum T (log⁺‖A‖) n x`. This is the
-subadditive-cocycle bound `g (n) ≤ birkhoffSum (g 1) n` specialised to `gₙ = log⁺‖A⁽ⁿ⁾‖`. -/
-theorem posLogNorm_cocycle_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) :
-    Real.posLog ‖cocycle A T n x‖ ≤ birkhoffSum T (fun y => Real.posLog ‖A y‖) n x := by
-  induction n generalizing x with
-  | zero =>
-    simp only [cocycle_zero, birkhoffSum_zero]
-    -- `posLog ‖1‖ = 0` since `‖(1 : Matrix)‖ ≤ 1`.
-    rw [Real.posLog_def]
-    refine max_le_iff.2 ⟨le_refl 0, ?_⟩
-    refine Real.log_nonpos (norm_nonneg _) ?_
-    rw [← Matrix.l2_opNorm_toEuclideanCLM, map_one]
-    exact ContinuousLinearMap.norm_id_le
-  | succ n ih =>
-    rw [cocycle_succ, birkhoffSum_succ']
-    calc Real.posLog ‖cocycle A T n (T x) * A x‖
-        ≤ Real.posLog (‖cocycle A T n (T x)‖ * ‖A x‖) :=
-          Real.posLog_le_posLog (norm_nonneg _) (Matrix.l2_opNorm_mul _ _)
-      _ ≤ Real.posLog ‖cocycle A T n (T x)‖ + Real.posLog ‖A x‖ := Real.posLog_mul
-      _ ≤ birkhoffSum T (fun y => Real.posLog ‖A y‖) n (T x) + Real.posLog ‖A x‖ := by
-          gcongr; exact ih (T x)
-      _ = Real.posLog ‖A x‖ + birkhoffSum T (fun y => Real.posLog ‖A y‖) n (T x) := by ring
-
 /-- **Integrability of each level `gₙ = log⁺‖A⁽ⁿ⁾‖`** from the forward hypothesis alone:
 `0 ≤ gₙ ≤ birkhoffSum (log⁺‖A‖) n`, the upper bound integrable since `log⁺‖A‖ ∈ L¹`. No
 inverse integrability is used. -/
@@ -159,7 +135,7 @@ theorem integrable_posLogNorm_cocycle (hT : MeasurePreserving T μ μ)
     (hint : IntegrableLogNorm A μ) (n : ℕ) :
     Integrable (fun x => Real.posLog ‖cocycle A T n x‖) μ := by
   have hB_int : Integrable (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
-    integrable_birkhoffSum hT hint n
+    integrable_birkhoffSum (n := n) hT hint
   have hmeas : AEStronglyMeasurable (fun x => Real.posLog ‖cocycle A T n x‖) μ :=
     ((measurable_posLog.comp
       (measurable_l2_opNorm.comp (measurable_cocycle hAmeas hTmeas n)))).aestronglyMeasurable
@@ -237,6 +213,7 @@ theorem sprod_nonneg (A : X → Matrix (Fin d) (Fin d) ℝ) (k n : ℕ) (x : X) 
   Finset.prod_nonneg fun _ _ =>
     (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg _
 
+omit [MeasurableSpace X] in
 /-- **`log⁺ sprod_k` is a subadditive cocycle with NO invertibility.** From `sprod_submul`
 (submultiplicativity of the top-`k` singular-value product, which needs no `det ≠ 0`) and
 `Real.posLog_mul`, with the symmetric Kingman split. -/
@@ -249,7 +226,7 @@ theorem isSubadditiveCocycle_posLogSprod (A : X → Matrix (Fin d) (Fin d) ℝ) 
     rwa [show n + m = m + n by ring] at this
   have hmono : Real.posLog (sprod A T k (m + n) x)
       ≤ Real.posLog (sprod A T k n (T^[m] x) * sprod A T k m x) :=
-    Real.posLog_le_posLog (sprod_nonneg A k (m + n) x) hsub
+    Real.posLog_le_posLog (neg_one_lt_zero.le.trans (sprod_nonneg A k (m + n) x)) hsub
   calc Real.posLog (sprod A T k (m + n) x)
       ≤ Real.posLog (sprod A T k n (T^[m] x) * sprod A T k m x) := hmono
     _ ≤ Real.posLog (sprod A T k n (T^[m] x)) + Real.posLog (sprod A T k m x) := Real.posLog_mul
@@ -268,14 +245,14 @@ theorem posLogSprod_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (k n :
     calc ∏ i ∈ Finset.range k,
           (Matrix.toEuclideanLin (cocycle A T n x)).singularValues i
         ≤ ∏ _i ∈ Finset.range k, ‖cocycle A T n x‖ :=
-          Finset.prod_le_prod
+          Finset.prod_le_prod₀
             (fun i _ => (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg i)
             (fun i _ => sigma_le_opNorm _ i)
       _ = ‖cocycle A T n x‖ ^ k := by rw [Finset.prod_const, Finset.card_range]
   -- `log⁺ sprod_k ≤ log⁺ (‖A⁽ⁿ⁾‖^k) = k · log⁺‖A⁽ⁿ⁾‖`.
   calc Real.posLog (sprod A T k n x)
       ≤ Real.posLog (‖cocycle A T n x‖ ^ k) :=
-        Real.posLog_le_posLog (sprod_nonneg A k n x) hle
+        Real.posLog_le_posLog (neg_one_lt_zero.le.trans (sprod_nonneg A k n x)) hle
     _ = (k : ℝ) * Real.posLog ‖cocycle A T n x‖ := Real.posLog_pow k _
     _ ≤ (k : ℝ) * birkhoffSum T (fun y => Real.posLog ‖A y‖) n x :=
         mul_le_mul_of_nonneg_left (posLogNorm_cocycle_le_birkhoffSum A n x) (Nat.cast_nonneg k)
@@ -288,7 +265,7 @@ theorem integrable_posLogSprod [NeZero d] (hT : MeasurePreserving T μ μ)
     Integrable (fun x => Real.posLog (sprod A T k n x)) μ := by
   have hB_int : Integrable
       (fun x => (k : ℝ) * birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
-    (integrable_birkhoffSum hT hint n).const_mul _
+    (integrable_birkhoffSum (n := n) hT hint).const_mul _
   have hmeas : AEStronglyMeasurable (fun x => Real.posLog (sprod A T k n x)) μ :=
     (measurable_posLog.comp (measurable_sprod hAmeas hTmeas k n)).aestronglyMeasurable
   refine Integrable.mono' hB_int hmeas (Filter.Eventually.of_forall fun x => ?_)
@@ -357,10 +334,10 @@ the `limsup` is identified, and only when `λ₁⁺ > 0`: the contracting case `
 equality, so the positivity hypothesis is essential. -/
 
 /-- When `log t` is already non-negative, its positive part is itself:
-`log⁺ t = log t`. From `Real.posLog_def` and `max_eq_right`. -/
+`log⁺ t = log t`. From `Real.posLog_apply` and `max_eq_right`. -/
 private theorem posLog_eq_log_of_log_nonneg {t : ℝ} (h : 0 ≤ Real.log t) :
     Real.posLog t = Real.log t := by
-  rw [Real.posLog_def, max_eq_right h]
+  rw [Real.posLog_apply, max_eq_right h]
 
 /-- **`EReal`-valued limit of the normalized `log⁺`-norms.** Lifts the genuine `ℝ`-limit
 `tendsto_top_posLogNorm` through the embedding `ℝ ↪ EReal` (`continuous_coe_real_ereal`): the
@@ -452,7 +429,7 @@ theorem limsup_logNorm_eq_top_of_pos [IsProbabilityMeasure μ] (hT : Ergodic T �
         (mul_pos_iff_of_pos_left hninv).1 hn
       -- `0 < max 0 (log ‖…‖)` forces `0 < log ‖…‖` (else the max is `0`).
       have hlog_pos : 0 < Real.log ‖cocycle A T n x‖ := by
-        rw [Real.posLog_def] at hposLog_pos
+        rw [Real.posLog_apply] at hposLog_pos
         rcases max_cases (0 : ℝ) (Real.log ‖cocycle A T n x‖) with ⟨he, _⟩ | ⟨he, _⟩
         · rw [he] at hposLog_pos; exact absurd hposLog_pos (lt_irrefl 0)
         · rwa [he] at hposLog_pos
@@ -538,7 +515,7 @@ theorem limsup_logSprod_eq_top_of_pos [IsProbabilityMeasure μ] [NeZero d] (hT :
       have hposLog_pos : 0 < Real.posLog (sprod A T k n x) :=
         (mul_pos_iff_of_pos_left hninv).1 hn
       have hlog_pos : 0 < Real.log (sprod A T k n x) := by
-        rw [Real.posLog_def] at hposLog_pos
+        rw [Real.posLog_apply] at hposLog_pos
         rcases max_cases (0 : ℝ) (Real.log (sprod A T k n x)) with ⟨he, _⟩ | ⟨he, _⟩
         · rw [he] at hposLog_pos; exact absurd hposLog_pos (lt_irrefl 0)
         · rwa [he] at hposLog_pos

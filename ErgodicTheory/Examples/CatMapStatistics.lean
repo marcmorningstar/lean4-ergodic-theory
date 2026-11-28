@@ -9,11 +9,11 @@ import ErgodicTheory.Examples.CatMapSuspensionDecay
 import ErgodicTheory.Continuous.ReturnTimeExponent
 
 /-!
-# Statistical laws for Arnold's cat map (issue #62)
+# Statistical laws for Arnold's cat map
 
 This module assembles the quantitative-statistics package for the cat map
 `catTorus : 𝕋² → 𝕋²` on the Fourier-decay class `𝒞_s = FourierDecay s` (`s > 2`), by composing the
-five sibling modules of the campaign into a small number of self-contained headline theorems.
+five sibling modules into a small number of self-contained headline theorems.
 
 ## Main results (namespace `ErgodicTheory.CatMapToral`)
 
@@ -24,8 +24,8 @@ five sibling modules of the campaign into a small number of self-contained headl
 * `catGreenKubo_fourierDecay` — **Green–Kubo**: `Var(Sₙ)/n → σ²` for the Fourier-decay class.
 * `catVariance_linear_fourierDecay` — the **linear variance bound** `Var(Sₙ) ≤ B·n`.
 * `catConcentration_fourierDecay` — the **finite-sample Chebyshev concentration** law with explicit
-  `1/(n·ε²)` rate (the tier-3 headline).
-* `catSuspensionDecay_fourierDecay` — **suspension-flow transport** (tier-4 headline): correlation
+  `1/(n·ε²)` rate.
+* `catSuspensionDecay_fourierDecay` — **suspension-flow transport**: correlation
   decay `θ^⌊t⌋` of fibre-product observables on the constant-roof cat suspension, with the base
   decay discharged from the Fourier-decay estimate.
 
@@ -54,7 +54,7 @@ noncomputable section
 /-- The circle carries its Haar probability measure, so `volume` on `𝕋² = UnitAddTorus (Fin 2)` is
 the product Haar probability measure used by the Fourier API.  Local instances do not cross files,
 so the trio is repeated here with names unique to this module. -/
-noncomputable local instance instMeasureSpaceUnitAddCircle_catStatistics :
+noncomputable local instance instMeasureSpaceUnitAddCircleCatStatistics :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance instIsAddHaarMeasureVolume_catStatistics :
@@ -147,7 +147,7 @@ theorem catVariance_linear_fourierDecay {s : ℝ} (hs : 2 < s) (f : C(T2, ℝ))
 
 /-! ## Finite-sample concentration -/
 
-/-- **Chebyshev concentration for the Fourier-decay class** (the tier-3 headline).  With an explicit
+/-- **Chebyshev concentration for the Fourier-decay class**.  With an explicit
 constant `B`, for every sample size `n ≥ 1` and threshold `ε > 0` the empirical average `Sₙ/n`
 deviates from the space mean `∫f` by at least `ε` with probability at most `B/(n·ε²)`. -/
 theorem catConcentration_fourierDecay {s : ℝ} (hs : 2 < s) (f : C(T2, ℝ))
@@ -164,7 +164,7 @@ theorem catConcentration_fourierDecay {s : ℝ} (hs : 2 < s) (f : C(T2, ℝ))
 
 /-! ## Suspension-flow transport -/
 
-/-- **Correlation decay for the cat-map suspension flow** (the tier-4 headline).  For base
+/-- **Correlation decay for the cat-map suspension flow**.  For base
 observables `f, g : C(𝕋², ℝ)` with `FourierDecay s` complexifications (`s > 2`) and `g` centred
 (`∫g = 0`), and bounded measurable fibre profiles `ψ, χ`, the centred flow correlation of the
 fibre-product observables on the constant-roof cat suspension decays as `θ^⌊t⌋` with
@@ -240,7 +240,8 @@ theorem integral_catReCharObs (m : Fin 2 → ℤ) (hm : m ≠ 0) :
     simp_rw [hpt]
     rw [integral_add ((integrable_mFourier m).const_mul _)
       ((integrable_mFourier (-m)).const_mul _), integral_const_mul, integral_const_mul,
-      integral_mFourier, integral_mFourier, if_neg hm, if_neg (fun h => hm (neg_eq_zero.mp h))]
+      integral_mFourier, integral_mFourier, ite_eq_right hm,
+      ite_eq_right (fun h => hm (neg_eq_zero.mp h))]
     ring
   have hbridge := hint
   rw [integral_complex_ofReal] at hbridge
@@ -260,7 +261,7 @@ example (m : Fin 2 → ℤ) :
   ⟨catGreenKubo_fourierDecay (by norm_num) (catReCharObs m) (fourierDecay_catReCharObs m),
     catConcentration_fourierDecay (by norm_num) (catReCharObs m) (fourierDecay_catReCharObs m)⟩
 
-/-- **Compile-time non-vacuity for the suspension-flow headline.**  The tier-4 decay law applies to
+/-- **Compile-time non-vacuity for the suspension-flow decay law.**  The decay law applies to
 the concrete fibre-product observable built from `catReCharObs m₁` (base) and the centred
 `catReCharObs m₂` (`m₂ ≠ 0`, whose zero mean is `integral_catReCharObs`) with constant fibre
 profiles `ψ = χ = 1`, certifying that its hypotheses are inhabited. -/

@@ -9,14 +9,14 @@ import ErgodicTheory.Examples.CatMapSuspensionFlow
 /-!
 # The cat-map suspension flow exponent as a genuine `SuspensionSpace → ℝ` function
 
-`ErgodicTheory.Examples.CatMapSuspensionFlow` (resolving GitHub issue #30) read off the positive
+`ErgodicTheory.Examples.CatMapSuspensionFlow` read off the positive
 flow Lyapunov exponent `log((3 + √5)/2)` of the Arnold cat map's suspension flow, but only in the
 **existential** `HasFlowExponent` phrasing: for `μ̂`-a.e. orbit class `q`, *some* representative
 `(x, s)` realises the cover-cocycle growth rate `L`. That module's docstring explicitly flags the
 cross-representative uniqueness (and hence the actual representative-free quotient value) as
 **deferred**.
 
-This module (issue #37, item 3) discharges that caveat. Using the descended function
+This module discharges that caveat. Using the descended function
 `ErgodicTheory.flowExponentAt` from `ErgodicTheory.Continuous.SuspensionFlowExponentQuotient` — the
 `Quotient.lift` of the representative-level growth rate, made total by global base-cocycle
 invertibility — it upgrades every cat-suspension headline from "some representative realises `L`" to
@@ -54,7 +54,8 @@ open scoped Matrix.Norms.L2Operator ENNReal
 `MeasureSpace UnitAddCircle` convention of `CatMapSuspensionFlow.lean` so that the ambient
 `volume : Measure T2` here is *the same* product Haar probability measure for which the
 cat-suspension headlines are stated. -/
-noncomputable local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
+noncomputable local instance instMeasureSpaceUnitAddCircleSuspFlowQuot :
+    MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
 local instance : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
   inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)

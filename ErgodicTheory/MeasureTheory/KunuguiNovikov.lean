@@ -61,19 +61,19 @@ theorem saintRaymond_closedSections {A₀ A₁ : Set (X × Y)}
       ext x
       constructor
       · intro hx
-        simp only [hC, mem_compl_iff, mem_setOf_eq, not_forall, not_not, exists_prop] at hx
+        simp only [hC, mem_compl_iff, mem_ofPred_eq, not_forall, not_not, exists_prop] at hx
         obtain ⟨y, hyV, hyA⟩ := hx
         exact ⟨(x, y), ⟨hyA, ⟨mem_univ _, hyV⟩⟩, rfl⟩
       · rintro ⟨⟨x', y⟩, ⟨hyA, ⟨-, hyV⟩⟩, rfl⟩
-        simp only [hC, mem_compl_iff, mem_setOf_eq, not_forall, not_not, exists_prop]
+        simp only [hC, mem_compl_iff, mem_ofPred_eq, not_forall, not_not, exists_prop]
         exact ⟨y, hyV, hyA⟩
     rw [hCeq]
-    exact (AnalyticSet.inter' h₀
+    exact (AnalyticSet.inter h₀
       ((isOpen_univ.prod (hV n)).measurableSet.analyticSet)).image_of_continuous continuous_fst
   -- the closed-section decomposition of `A₀ᶜ` over the basis
   have hcompl : A₀ᶜ = ⋃ n, (C n) ×ˢ V n := by
     ext ⟨x, y⟩
-    simp only [mem_compl_iff, mem_iUnion, mem_prod, hC, mem_setOf_eq]
+    simp only [mem_compl_iff, mem_iUnion, mem_prod, hC, mem_ofPred_eq]
     constructor
     · intro hxy
       obtain ⟨n, hyn, hsub⟩ := hbasis y {y' | (x, y') ∉ A₀} (hsec x).isOpen_compl hxy
@@ -97,9 +97,9 @@ theorem saintRaymond_closedSections {A₀ A₁ : Set (X × Y)}
       simp only [mem_compl_iff, mem_inter_iff, mem_union, mem_prod, mem_univ, true_and, and_true]
       tauto
     rw [hSc]
-    exact AnalyticSet.union' hA₁'meas.compl.analyticSet
-      (AnalyticSet.union' (AnalyticSet.prod' (hCc n) MeasurableSet.univ.analyticSet)
-        (AnalyticSet.prod' MeasurableSet.univ.analyticSet (hV n).isClosed_compl.analyticSet))
+    exact AnalyticSet.union hA₁'meas.compl.analyticSet
+      (AnalyticSet.union (AnalyticSet.prod (hCc n) MeasurableSet.univ.analyticSet)
+        (AnalyticSet.prod MeasurableSet.univ.analyticSet (hV n).isClosed_compl.analyticSet))
   have hUmeas : MeasurableSet (⋃ n, S n) := by rw [hSU]; exact hA₁'meas
   obtain ⟨D, hDmeas, hDsub, hDU, -⟩ := weak_reduction_coanalytic hScompl hUmeas
   -- separate each projection `π_X(Dₙ)` (analytic) from `Cₙᶜ` (analytic)
