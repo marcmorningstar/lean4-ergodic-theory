@@ -128,8 +128,6 @@ theorem norm_sq_compound_mul_ge (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ} (hB :
   have hcMnn : 0 ≤ ‖compoundMatrix k M‖ := norm_nonneg _
   nlinarith [hstep, hcMnn, norm_nonneg (compoundMatrix k (B * M)), hcBipos]
 
-set_option maxHeartbeats 800000 in -- heavy elaboration; exceeds the default budget
--- The `⋀^k`-finrank-indexed `EuclideanSpace` statement is expensive to elaborate.
 /-- **Lemma 1 — the rank-1 per-vector step.** The squared norm of the compound of a product,
 applied to `w`, is dominated by `‖compound B‖²` times the squared norm of the `M`-compound at `w`:
 `‖compound(B·M) w‖² ≤ ‖compound B‖²·‖compound M w‖²`. This relates the Rayleigh quotients of the
@@ -184,8 +182,6 @@ theorem rayleigh_deficit_kernel {BM CB r CBi mu : ℝ}
     have heq : mu ^ 2 - mu ^ 2 / (CB * CBi) ^ 2 = (1 - 1 / (CB * CBi) ^ 2) * mu ^ 2 := by ring
     linarith [hr2, heq.ge, heq.le]
 
-set_option maxHeartbeats 1600000 in -- heavy elaboration; exceeds the default budget
--- The `⋀^k`-finrank-indexed `EuclideanSpace` statement is expensive to elaborate.
 /-- **Lemma 3 — the rank-1 exterior Rayleigh-deficit bound.**
 For invertible `B` and a unit vector `v'` that achieves the operator norm of the compound
 `compound (B·M)` (so `‖compound(B·M) v'‖ = ‖compound(B·M)‖`, i.e. `v'` is a top right-singular
@@ -1020,8 +1016,6 @@ section StandardCoords
 
 variable {d : ℕ}
 
-set_option maxHeartbeats 800000 in -- heavy elaboration; exceeds the default budget
--- The `⋀^k`-finrank-indexed `EuclideanSpace` statement is expensive to elaborate.
 /-- **(A) — the isolated matrix-identification step.** Through the standard orthonormal-wedge
 trivialization (`onbTriv (EuclideanSpace.basisFun (Fin d) ℝ)`), the conjugated compound of
 `toEuclideanLin M` is `toEuclideanLin (compoundMatrix k M)`. This is a thin re-export of
@@ -1035,8 +1029,6 @@ theorem conjExteriorMap_basisFun_toEuclideanLin_eq_compound
       = Matrix.toEuclideanLin (compoundMatrix k M) :=
   conjExteriorMap_eq_toEuclideanLin_compound k M
 
-set_option maxHeartbeats 1200000 in -- heavy elaboration; exceeds the default budget
--- The `⋀^k`-finrank-indexed `EuclideanSpace` statement is expensive to elaborate.
 /-- **(B) — `plucker_eigenpair_ceiling_standard`.** The Plücker eigenpair + second-eigenvalue
 ceiling in *standard* compound-matrix coordinates. For a symmetric PSD `f = toEuclideanLin Q` with
 orthonormal eigenbasis `u` and antitone nonnegative eigenvalues `lam`, at a genuine gap

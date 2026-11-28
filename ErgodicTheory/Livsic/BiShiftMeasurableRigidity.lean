@@ -10,8 +10,8 @@ import ErgodicTheory.Livsic.BiShiftFull
 /-!
 # Measurable Livšic rigidity on the two-sided Bernoulli shift (the Fubini glue)
 
-This is step **W5** of the unbounded measurable Livšic rigidity programme (GitHub issue #34,
-Katok–Hasselblatt §19.2.4): the *glue* that turns the two symmetric essential-oscillation bounds —
+This is the final step of the unbounded measurable Livšic rigidity theorem (Katok–Hasselblatt
+§19.2.4): the *glue* that turns the two symmetric essential-oscillation bounds —
 the **stable** bound (`stable_pair_osc`, same-future pairs, `BiShiftStableOscillation`) and the
 **unstable** bound (`unstable_pair_osc`, same-past pairs, `BiShiftUnstableOscillation`) — into the
 **two-sided measurable-tier rigidity theorem** for the invertible Bernoulli full shift.
@@ -37,7 +37,7 @@ returns are *not* used. Instead:
   ergodic theorem (the oscillation bounds are proved by reverse Fatou).
 
 The descent to the one-sided full shift and the full Katok–Hasselblatt 19.2.4 iff are assembled in
-`ErgodicTheory.Livsic.MeasurableRigidityFull` (step W6).
+`ErgodicTheory.Livsic.MeasurableRigidityFull`.
 
 ## Main results
 

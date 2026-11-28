@@ -15,9 +15,9 @@ import Mathlib.MeasureTheory.Measure.Map
 
 This file records the **canonical factor map** `π : BiShift α₀ → Shift α₀` (the restriction of a
 bi-infinite sequence to its `ℕ`-coordinates) and the transport properties that let the two-sided
-Bernoulli shift serve as a *natural extension* of the one-sided Bernoulli shift. It is the `W1`
-foundation of the unbounded-measurable Livšic rigidity programme (GitHub issue #34,
-Katok–Hasselblatt §19.2.4 route).
+Bernoulli shift serve as a *natural extension* of the one-sided Bernoulli shift. It is the
+foundation of the unbounded-measurable Livšic rigidity theorem (Katok–Hasselblatt §19.2.4
+route).
 
 The one-sided shift `(Shift α₀, shiftMap, bern ν)` is a **measure-theoretic factor** of the
 invertible two-sided shift `(BiShift α₀, biShiftMap, bernZ ν)`:

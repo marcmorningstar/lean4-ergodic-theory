@@ -85,9 +85,6 @@ lemma lam_rpow_lt_one {s : ℝ} (hs : 2 < s) : lam ^ (-(s - 2) / 4 : ℝ) < 1 :=
 
 /-! ## The geometric tail estimate on the centred character sum -/
 
-set_option maxHeartbeats 1600000 in
--- The near/far lattice split assembles many `tsum` comparisons, subtype reindexings and `rpow`
--- exponent rewrites into a single elaboration that exceeds the default heartbeat budget.
 /-- **Geometric tail estimate.**  For `f g` in the Fourier-decay class `FourierDecay s` (`s > 2`),
 the centred character sum over `{b ≠ 0}` is summable and bounded by `C · θᵏ` with the explicit
 decay base `θ = λ^(-(s-2)/4)` and an explicit constant `C`.  This is the analytic heart of the

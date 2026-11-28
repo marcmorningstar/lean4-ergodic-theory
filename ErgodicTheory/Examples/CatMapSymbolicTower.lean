@@ -552,7 +552,8 @@ theorem ksEntropy_twoSymbolSuspFlow_lt_catSuspFlow :
   exact log_two_lt_log_lam
 
 /-- **The depth-two symbolic flow tower on the cat lineage.**  Packaged: stages `1` and `2` are
-both `Entropy.IsFactorMap`s of the time-`1` flow maps; stage 1 is injective (the conjugacy
+both `Entropy.IsFactorMap`s of the time-`1` flow maps; the first factor map is injective (the
+conjugacy
 stage); and the lumping stage `2` has flow entropy `h(ζ²_1) < h(ζ^{cat}_1) = log((3 + √5)/2)`.
 The strict inequality says no more than that a flow over a two-symbol shift with unit roof has
 time-`1` entropy at most `log 2`, which is smaller than `log((3 + √5)/2)`. -/

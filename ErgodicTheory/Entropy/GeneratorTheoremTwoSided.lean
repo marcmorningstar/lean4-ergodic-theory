@@ -36,10 +36,10 @@ two-sided Bernoulli shift; the correct hypothesis is the two-sided one. This mod
 The window invariance is assembled from two reusable identities (cf. Le Maître, *Notes on the
 Kolmogorov–Sinai theorem* (2017), Thm 5; Walkden, Manchester, Lecture 25):
 
-* **W2 (iterate invariance)** `h(e, R.pullback (ziter e c)) = h(e, R)` for any `c : ℤ` and any
+* **Iterate invariance** `h(e, R.pullback (ziter e c)) = h(e, R)` for any `c : ℤ` and any
   partition `R` — clean, holding at the level of each entropy-sequence term, no over-counting; this
   is the one place the negative iterates of the inverse `e.symm` enter.
-* **W1 (block identity)** `h(e, ksJoin he P k) = h(e, P)` — the standard `h(e, ⋁₀^{k-1} e⁻ⁱP) =
+* **Block identity** `h(e, ksJoin he P k) = h(e, P)` — the standard `h(e, ⋁₀^{k-1} e⁻ⁱP) =
   h(e, P)`, proved through the exact sequence-level telescoping
   `H(⋁₀^{m-1} e⁻ʲ(⋁₀^{k-1} e⁻ⁱP)) = H(⋁₀^{m+k-2} e⁻ˡP)` and a Cesàro shift.
 
@@ -77,7 +77,7 @@ variable [Fintype ι]
 join `⋁_{j=-N}^{N} eʲ P`, realized as the `eᴺ`-pullback of the forward `(2N+1)`-fold join of `P`:
 its cell at `g : Fin (2N+1) → ι` is `⋂_{i=0}^{2N} (e^{i-N})⁻¹(P_{g i})`. This single clean
 `pullback`-of-`ksJoin` definition is what makes both the saturation identity and the window-entropy
-invariance close (the latter via the iterate-invariance lemma `W2` and the block identity `W1`). -/
+invariance close (the latter via the iterate-invariance lemma and the block identity). -/
 noncomputable def symWindow (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
     (P : MeasurePartition μ ι) (N : ℕ) : MeasurePartition μ (Fin (2 * N + 1) → ι) :=
   (ksJoin he P (2 * N + 1)).pullback (measurePreserving_ziter e he (-(N : ℤ)))
@@ -188,7 +188,7 @@ lemma entropy_eq_of_injective_of_ae_null {I J : Type*} [Fintype I] [Fintype J]
   rw [key, Finset.sum_image (fun x _ y _ h => hψ h)]
   exact Finset.sum_congr rfl fun j _ => by rw [hmeas j]
 
-/-- **Iterate invariance of the iterated-join entropy sequence (W2, sequence level).** For any two-
+/-- **Iterate invariance of the iterated-join entropy sequence.** For any two-
 sided iterate `ziter e c`, the entropy sequence of the pullback partition `(ziter e c)⁻¹ P` equals
 that of `P` at *every* `n` — no over-counting: the `n`-fold dynamical join of `(ziter e c)⁻¹ P` is
 exactly the `(ziter e c)`-pullback of the `n`-fold join of `P` (the iterate commutes with `e^[k]`),
@@ -209,7 +209,7 @@ lemma ksEntropySeq_pullback_ziter (e : α ≃ᵐ α) (he : MeasurePreserving (�
     rw [← Set.preimage_comp, ← Set.preimage_comp, hcomm]
   rw [hcells, entropy_pullback]
 
-/-- **Iterate invariance of the Kolmogorov–Sinai entropy (W2).** `h(e, (ziter e c)⁻¹ P) = h(e, P)`:
+/-- **Iterate invariance of the Kolmogorov–Sinai entropy.** `h(e, (ziter e c)⁻¹ P) = h(e, P)`:
 the Fekete limits agree since the entropy sequences agree termwise
 (`ksEntropySeq_pullback_ziter`). -/
 lemma ksEntropyPartition_pullback_ziter (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
@@ -233,14 +233,14 @@ lemma exists_block_decomp {m K : ℕ} (hm : 1 ≤ m) (l : Fin (m + K)) :
   have hsum : ((l : ℕ) - jv) + jv = (l : ℕ) := by omega
   exact ⟨⟨jv, hjm⟩, ⟨(l : ℕ) - jv, hiK⟩, hsum⟩
 
-/-- **The block-encode relabeling** `ψ` underlying the block identity W1: a forward `(m+K)`-join
+/-- **The block-encode relabeling** `ψ` underlying the block identity: a forward `(m+K)`-join
 index `h` is read as the consistent `m`-fold join of `(K+1)`-blocks whose `(j, i)`-entry is
 `h (i + j)`. Its image is exactly the *consistent* block-join indices; the inconsistent ones index
 `μ`-null over-counted cells. -/
 def blockEncode (m K : ℕ) (h : Fin (m + K) → ι) (j : Fin m) (i : Fin (K + 1)) : ι :=
   h ⟨(i : ℕ) + (j : ℕ), by have := i.isLt; have := j.isLt; omega⟩
 
-/-- **Block identity, sequence level (W1).** For `m ≥ 1`, the `m`-fold dynamical-join entropy of the
+/-- **Block identity, sequence level.** For `m ≥ 1`, the `m`-fold dynamical-join entropy of the
 length-`(K+1)` block partition `⋁₀^K e⁻ⁱP` equals the `(m+K)`-fold dynamical-join entropy of `P`:
 `H(⋁₀^{m-1} e⁻ʲ(⋁₀^K e⁻ⁱP)) = H(⋁₀^{m+K-1} e⁻ˡP)`. The over-counted block-join cells are reindexed
 by `blockEncode` onto the forward-join cells (an injection whose image is the *consistent* cells,
@@ -326,7 +326,7 @@ lemma ksEntropySeq_ksJoin_succ (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e)
       ((P.measurable (F j i)).inter (P.measurable (F j' i'))).nullMeasurableSet]
     exact P.aedisjoint hne
 
-/-- **Block identity (W1).** `h(e, ⋁₀^K e⁻ⁱP) = h(e, P)`: the Kolmogorov–Sinai entropy of the system
+/-- **Block identity.** `h(e, ⋁₀^K e⁻ⁱP) = h(e, P)`: the Kolmogorov–Sinai entropy of the system
 relative to a length-`(K+1)` block partition equals that relative to `P`. The Cesàro limit of the
 sequence identity `ksEntropySeq_ksJoin_succ`: `H_block(m)/m = (H_P(m+K)/(m+K)) · ((m+K)/m)` for
 `m ≥ 1`, where the first factor converges to `h(e, P)` (a shift of the Fekete sequence) and the
@@ -359,9 +359,10 @@ lemma ksEntropyPartition_ksJoin (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e
 
 /-- **Window invariance (the invertibility crux).** `h(e, symWindow N) = h(e, P)`: the Kolmogorov–
 Sinai entropy of the system relative to the symmetric window `⋁_{j=-N}^{N} eʲ P` equals that
-relative to `P`. The window is the `eᴺ`-pullback of the forward `(2N+1)`-block, so iterate W2
+relative to `P`. The window is the `eᴺ`-pullback of the forward `(2N+1)`-block, so iterate
+invariance
 (`ksEntropyPartition_pullback_ziter`) strips the shift — this is the only step needing `e` to be an
-automorphism — and the block identity W1 (`ksEntropyPartition_ksJoin`) collapses the block. -/
+automorphism — and the block identity (`ksEntropyPartition_ksJoin`) collapses the block. -/
 lemma ksEntropyPartition_symWindow_eq (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
     [IsProbabilityMeasure μ] (P : MeasurePartition μ ι) (N : ℕ) :
     ksEntropyPartition he (symWindow e he P N) = ksEntropyPartition he P := by
@@ -573,7 +574,7 @@ theorem ksEntropyPartition_le_add_condEntropy_twoSided [StandardBorelSpace α]
 /-- **L2 crux — the continuity bound.** For a two-sided generating `P` and any finite partition `Q`,
 `h(e, Q) ≤ h(e, P)`. Conditioning the unconditional Abramov–Rokhlin identity on the *forward-
 invariant* windowed σ-algebra `winSat N` (not `mα`) splits `h(e, Q ∨ symWindow N)` into `h(e,
-symWindow N) + h(e, Q ∨ symWindow N | winSat N)`; window invariance (W1+W2) collapses the first to
+symWindow N) + h(e, Q ∨ symWindow N | winSat N)`; window invariance collapses the first to
 `h(e, P)`, while the relative term is `≤ condEntropy μ (winSat N) Q.cells` (the `symWindow N` part
 is `winSat N`-measurable, contributing `0`). As `N → ∞`, `winSat N ↗ mα`, so by Lévy continuity
 `condEntropy μ (winSat N) Q.cells → condEntropy μ mα Q.cells = 0`, giving the bound. -/

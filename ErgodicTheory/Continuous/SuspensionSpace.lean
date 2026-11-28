@@ -55,7 +55,7 @@ quotient — the descent of the `ℝ`-translation via the fundamental domain (th
 `MeasurePreservingFlow` — is left to a follow-up module. Establishing it requires transporting the
 fundamental-domain measure-preservation of the `ℝ`-translation through the quotient map, which is a
 separate piece of infrastructure. This file stops at the invariant probability measure, which is
-self-contained and sorry-free.
+self-contained.
 -/
 
 open MeasureTheory Set

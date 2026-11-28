@@ -8,7 +8,7 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
-# First-return level sets and tower primitives (Rokhlin tower, issue #15)
+# First-return level sets and tower primitives (Rokhlin tower)
 
 This file develops the *first-return level-set* machinery underlying the Rokhlin (Kakutani)
 tower lemma. For a measurable automorphism `e : α ≃ᵐ α` of a standard Borel probability space

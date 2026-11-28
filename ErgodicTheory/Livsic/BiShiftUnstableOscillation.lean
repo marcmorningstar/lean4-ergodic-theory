@@ -13,7 +13,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 # Unstable (same-past) essential-oscillation bound for the two-sided Bernoulli shift
 
 This is the `σ̃⁻¹` mirror of the stable oscillation core (Katok–Hasselblatt 19.2.4), the second
-symmetric half of the unbounded measurable Livšic tier (GitHub issue #34, step W4). Where the
+symmetric half of the unbounded measurable Livšic tier. Where the
 stable side controls the oscillation of a measurable transfer function `u` between two sequences
 with the **same future** (contracting under the forward shift `σ̃`), this module controls the
 oscillation between two sequences with the **same past** (contracting under the *inverse* shift
@@ -72,8 +72,7 @@ open ErgodicTheory.Multifractal ErgodicTheory.Livsic
 The product-splitting substrate — `NegZ`/`NonnegZ`/`Past`/`Future`/`bernPast`/`bernFuture`/`joinPF`/
 `joinPF_apply`/`map_joinPF_bernZ`/`measurePreserving_joinPF` and the reverse-Fatou complement helper
 `measure_not_frequently_le` — is the single public substrate in
-`ErgodicTheory.Livsic.BiShiftProductStructure`, imported above and reused here (deduplicated at
-integration; GitHub issue #34). -/
+`ErgodicTheory.Livsic.BiShiftProductStructure`, imported above and reused here. -/
 
 variable {α₀ : Type*} [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopology α₀]
   [MeasurableSpace α₀] [MeasurableSingletonClass α₀]

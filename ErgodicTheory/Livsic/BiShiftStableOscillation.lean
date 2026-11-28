@@ -12,7 +12,7 @@ import ErgodicTheory.MeasureTheory.LusinContinuousOn
 # The stable-pair oscillation bound for the measurable Livšic transfer
 
 This module supplies the analytic core of the **unbounded** measurable tier of the two-sided Livšic
-rigidity theorem (GitHub issue #34, step W3): the **stable-pair essential-oscillation bound** for
+rigidity theorem: the **stable-pair essential-oscillation bound** for
 the measurable Livšic transfer function on the two-sided Bernoulli shift.
 
 Let `φ` be an `r`-Hölder observable on the bilateral full shift `BiShift α₀` over a finite discrete

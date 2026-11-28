@@ -16,7 +16,7 @@ import Mathlib.Topology.Metrizable.Basic
 # Analytic sets are universally measurable (Choquet capacitability)
 
 This module discharges the single classical measure-theoretic residual of the singular
-("issue #6") multiplicative ergodic theorem: **every analytic set in a standard Borel space is
+multiplicative ergodic theorem: **every analytic set in a standard Borel space is
 `NullMeasurableSet` for every s-finite (`SFinite`) measure** — the classical universal-measurability
 theorem of Lusin, obtained via Choquet's capacitability theorem.  (`SFinite` covers in particular
 every finite and σ-finite measure, hence every probability measure.)

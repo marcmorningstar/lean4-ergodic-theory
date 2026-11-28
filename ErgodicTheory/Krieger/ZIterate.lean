@@ -19,7 +19,7 @@ condition for an automorphism saturates the σ-algebra over **both** time direct
 Kolmogorov–Sinai interface.
 
 This file supplies the ℤ-iterate plumbing needed to even *state* the two-sided condition, and the
-two-sided generating predicate `IsGeneratingTwoSided` itself (issue #15).
+two-sided generating predicate `IsGeneratingTwoSided` itself.
 
 ## Why a bespoke ℤ-iterate?
 
@@ -164,7 +164,7 @@ two-sided-`e`-pullback-stable σ-algebra containing the generated σ-algebra `σ
 measurable structure: `⨆ n : ℤ, comap (ziter e n) σ(P) = mα`.
 
 This is the correct generating condition for an **invertible** measure-preserving system, and the
-hypothesis of Krieger's finite generator theorem (issue #15). It saturates over both time
+hypothesis of Krieger's finite generator theorem. It saturates over both time
 directions, in contrast to the one-sided ℕ-version `ErgodicTheory.Entropy.IsGenerating`
 (which suffices
 for non-invertible endomorphisms but provably fails to recover the full σ-algebra for an

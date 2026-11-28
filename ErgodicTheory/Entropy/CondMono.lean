@@ -9,8 +9,8 @@ import ErgodicTheory.Entropy.CondPartition
 /-!
 # Monotonicity of conditional entropy under refinement of the σ-algebra
 
-This file adds the **monotonicity of conditional entropy** to the conditional-entropy milestone
-(GitHub issue #13), continuing `ErgodicTheory.Entropy.CondPartition`
+This file adds the **monotonicity of conditional entropy** to the conditional-entropy development,
+continuing `ErgodicTheory.Entropy.CondPartition`
 (which defines `condEntropy μ 𝒜 s`
 as the `μ`-average of the pointwise entropy against the regular conditional probability
 `condExpKernel μ 𝒜 ω`).

@@ -35,7 +35,7 @@ import ErgodicTheory.Livsic.MeasurableRigidityFull
 /-!
 # The Livšic cohomological rigidity theorem
 
-This is the aggregator module for the **Livšic (Livshits) theorem** (issue #29): over a
+This is the aggregator module for the **Livšic (Livshits) theorem**: over a
 hyperbolic-type map `T : X → X`, a Hölder observable `φ` is a Hölder coboundary `φ = u ∘ T − u`
 **iff** all of its periodic Birkhoff sums vanish. It collects the abstract theorem, its metric
 substrate on the one-sided full shift, the headline full-shift instance, and the measurable-rigidity
@@ -69,7 +69,7 @@ tiers.
   probability space has a point with dense forward orbit (feeds the doubling-map and cat-map
   instances).
 * `ErgodicTheory.Livsic.DoublingClosing` / `ErgodicTheory.Livsic.Doubling` — the **smooth expanding
-  instance** (issue #33) for the doubling map `y ↦ 2 • y` on `UnitAddCircle`: the rounding closing
+  instance** for the doubling map `y ↦ 2 • y` on `UnitAddCircle`: the rounding closing
   construction `expClosing_doublingMap` and the headline equivalence `livsic_doublingMap`, with the
   obstruction witness `const_one_not_isCoboundary_doublingMap` and the positive witness
   `norm_coboundary_isHolderCoboundary`.
@@ -80,14 +80,14 @@ tiers.
   `exists_denseRange_sftShiftMap_orbit` under a `SafeSymbol`, and the headline **golden-mean shift**
   instance `livsic_goldenMean` (with the properness certificate `goldenMean_proper`).
 * `ErgodicTheory.Livsic.BiShiftMetric` / `…BiShiftClosing` / `…BiShiftDenseOrbit` /
-  `…BiShiftFull` — the **two-sided (invertible) full-shift tier** (issue #32): the `ℤ`-indexed
+  `…BiShiftFull` — the **two-sided (invertible) full-shift tier**: the `ℤ`-indexed
   θ-ultrametric substrate, the min-regime two-sided closing property `expClosing_biShiftMap`, the
   bilateral dense orbit `exists_denseRange_biShiftMap_orbit`, and the headline equivalence
   `livsic_biShift` with its rigidity corollaries
   `isHolderCoboundary_of_continuous_aeCoboundary_biShift` and
   `isHolderCoboundary_of_bounded_aeCoboundary_biShift` over a fully supported two-sided Bernoulli
   measure (`isOpenPosMeasure_bernZ`).
-* `ErgodicTheory.Livsic.FlowCoboundary` — the **flow-coboundary obstruction tier** (issue #36): the
+* `ErgodicTheory.Livsic.FlowCoboundary` — the **flow-coboundary obstruction tier**: the
   regularity-free flow coboundary `IsFlowCoboundary Φ F` (the flow analogue of `IsCoboundary`,
   `u (Φ t q) − u q = ∫₀ᵗ F (Φ s q) ds`) and its periodic-orbit obstruction
   `not_isFlowCoboundary_of_periodicOrbitIntegral_ne_zero` (a nonzero closed-orbit integral defeats
@@ -99,7 +99,7 @@ tiers.
   `measurable_solution_ae_eq_holder`).
 * `ErgodicTheory.Livsic.BiShiftFactor` / `…BiShiftProductStructure` / `…BiShiftStableOscillation` /
   `…BiShiftUnstableOscillation` / `…BiShiftMeasurableRigidity` / `…MeasurableRigidityFull` — the
-  **unbounded measurable rigidity tier** (issue #34, the classical Livšic *regularity* theorem,
+  **unbounded measurable rigidity tier** (the classical Livšic *regularity* theorem,
   Katok–Hasselblatt 19.2.4). Working through the two-sided natural extension (`toShift` factor over
   the past ⊗ future Bernoulli product structure `joinPF`), the two symmetric essential-oscillation
   bounds (`stable_pair_osc`, same-future pairs; `unstable_pair_osc`, same-past pairs — the classical
@@ -107,7 +107,7 @@ tiers.
   `ErgodicTheory.MeasureTheory.LusinContinuousOn` + reverse Fatou, no Birkhoff ergodic theorem, no
   boundedness of the transfer function) feed the Fubini glue to make a merely **measurable** a.e.
   transfer function essentially bounded; a clamp then discharges vanishing periodic sums. The
-  finale is the full equivalence
+  main result is the full equivalence
   `livsic_measurable_rigidity`: over a fully supported Bernoulli measure a Hölder observable
   admits a measurable a.e. transfer function **iff** all of its periodic Birkhoff sums vanish.
 

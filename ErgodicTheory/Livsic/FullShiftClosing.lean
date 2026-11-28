@@ -14,7 +14,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 This file establishes the concrete instance of the abstracted `ExpClosing` property
 (`ErgodicTheory.Livsic.Defs`) for the **one-sided full shift** `shiftMap` on `Shift α₀`, the
 simplest mixing subshift of finite type. It is the geometric input that feeds the substantive
-Livšic direction (issue #29): every almost-periodic point is `α`-Hölder shadowed by a genuine
+Livšic direction: every almost-periodic point is `α`-Hölder shadowed by a genuine
 periodic point, with a summed shadowing cost geometrically controlled by the return gap.
 
 ## The closing construction (Parry–Pollicott, *Zeta functions and the periodic orbit structure

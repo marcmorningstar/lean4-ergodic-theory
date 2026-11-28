@@ -52,7 +52,7 @@ The proof avoids any integrability hypothesis on `u` by compressing to a bounded
 * D. L. Cohn, *Measure Theory*, 2nd ed., Birkhäuser (2013), Theorem 7.4.4.
 
 The statement is phrased for a general Polish Borel space with a finite measure and is intended to
-be Mathlib-upstreamable; it is consumed by the measurable tier of Livšic rigidity (issue #34).
+be Mathlib-upstreamable; it is consumed by the measurable tier of Livšic rigidity.
 -/
 
 open MeasureTheory Filter Set Function

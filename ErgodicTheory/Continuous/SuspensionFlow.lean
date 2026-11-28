@@ -50,7 +50,7 @@ a `MeasurePreservingFlow`, are deliberately left to a follow-up module. Establis
 transporting the fundamental-domain measure-preservation of the `ℝ`-translation through the quotient
 map (an `IsAddFundamentalDomain`/`Measure.map` argument), which is a separate piece of
 infrastructure. This file stops at the well-defined, additive, measurable flow maps, which are
-self-contained and sorry-free.
+self-contained.
 -/
 
 open MeasureTheory Set

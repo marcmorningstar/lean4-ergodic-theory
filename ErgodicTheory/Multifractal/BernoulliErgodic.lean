@@ -25,7 +25,7 @@ The proof is the classical route through **Kolmogorov's 0–1 law**, not mixing.
   `coordSigma n := MeasurableSpace.comap (fun x => x n) inferInstance` are independent under
   `bern ν` (`ProbabilityTheory.iIndepFun_infinitePi` on the coordinate projections, then
   `ProbabilityTheory.iIndepFun.iIndep`).
-* **Tail-bridge (the in-repo work).** A `shiftMap`-invariant measurable set `s` satisfies
+* **Tail-bridge (proved here).** A `shiftMap`-invariant measurable set `s` satisfies
   `s = (shiftMap^[n]) ⁻¹' s` for every `n`. Since `shiftMap^[n]` reads output coordinate `k` from
   input coordinate `k + n ≥ n`, it is measurable for the σ-algebra `⨆ i ≥ n, coordSigma i`; hence
   `s` is measurable for that σ-algebra for every `n`, i.e. for the tail

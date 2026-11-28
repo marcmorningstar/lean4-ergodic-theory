@@ -10,7 +10,7 @@ import ErgodicTheory.Entropy.CondChainRule
 import ErgodicTheory.Entropy.FactorEntropy
 
 /-!
-# Continuity of conditional entropy along a measure-continuous flow (issue #48, L1)
+# Continuity of conditional entropy along a measure-continuous flow (L1)
 
 For a **measure-continuous** measure-preserving flow `φ` (Ito's condition (D.4): every measurable
 `A` has `μ(φ_t A △ A) → 0` as `t → 0`) and any finite measurable partition `P`, the conditional

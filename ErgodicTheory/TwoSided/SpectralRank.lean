@@ -26,7 +26,7 @@ Oseledets limit operator: almost everywhere,
   unit eigenvalues.
 * `ae_finrank_vslow` — the validated a.e. dimension formula for `vslow`.
 
-The eigenvector CFC lemma generalises the repo's `toEuclideanLin_cfc_fix_eigenvector`
+The eigenvector CFC lemma generalises the library's `toEuclideanLin_cfc_fix_eigenvector`
 (which only handles the unit-eigenvalue case); the rank lemma mirrors the
 eigenbasis-span counting argument of `ExteriorNorm.finrank_spanP`.
 -/

@@ -6,13 +6,13 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Entropy.CondKSEntropy
 
 /-!
-# Block-subadditivity atoms for the conditional iterated join (issue #13)
+# Block-subadditivity atoms for the conditional iterated join
 
 This file isolates two reusable *atoms* about the conditional Shannon entropy
 `condEntropy μ ℱ (ksJoin hT P n).cells` of the flat `Fin n`-indexed iterated join, for an
 **arbitrary** fixed sub-σ-algebra `ℱ ≤ mα` — crucially **not** assumed `T`-invariant. They feed a
 blocking argument for the Abramov–Rokhlin *moving-index* conditional Kolmogorov–Sinai limit
-(GitHub issue #13), where the conditioning σ-algebra varies with the block and so cannot be assumed
+where the conditioning σ-algebra varies with the block and so cannot be assumed
 forward-invariant.
 
 The two atoms split off exactly the invariance-free portion of the subadditivity argument in
@@ -64,7 +64,7 @@ as the join cell of the `a`-fold join with the `Tᵃ`-pullback of the `b`-fold j
 sum. This is the invariance-free half of `condKsEntropySeq_subadditive`: the second summand is kept
 as the explicit `Tᵃ`-pullback `(ksJoin hT P b).pullback (hT.iterate a)`, *not* folded back to the
 `b`-fold join (which would require a forward-invariance hypothesis on `ℱ`). This is the
-block-subadditivity atom for the Abramov–Rokhlin moving-index conditional KS limit (issue #13). -/
+block-subadditivity atom for the Abramov–Rokhlin moving-index conditional KS limit. -/
 lemma condEntropy_ksJoin_append_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hℱ : ℱ ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) (a b : ℕ) :
     condEntropy μ ℱ (ksJoin hT P (a + b)).cells
@@ -100,7 +100,7 @@ conditional `log card` ceiling `condEntropy_le_log_card` bounds its conditional 
 `log (card (Fin n → ι))`. Since `card (Fin n → ι) = (card ι)ⁿ` (`Fintype.card_fun`,
 `Fintype.card_fin`), `Real.log_pow` evaluates this as `n · log (card ι)`. The constant
 `log (card ι)` is independent of `ℱ`, the uniform ceiling needed to control the moving-index
-blocks in the Abramov–Rokhlin conditional KS limit (issue #13). -/
+blocks in the Abramov–Rokhlin conditional KS limit. -/
 lemma condEntropy_ksJoin_le_nsmul_log_card [Fintype ι] [Nonempty ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hℱ : ℱ ≤ mα)
     (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :

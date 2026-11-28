@@ -9,7 +9,7 @@ import ErgodicTheory.Krieger.SmallSet
 import ErgodicTheory.Krieger.FirstReturn
 
 /-!
-# The Rokhlin (Kakutani) tower lemma (issue #15)
+# The Rokhlin (Kakutani) tower lemma
 
 This file assembles the **Rokhlin tower lemma**: for an ergodic, measure-preserving automorphism
 `e` of a standard Borel probability space with a non-atomic measure, and for any height `N ≥ 1` and
@@ -54,12 +54,12 @@ theorem rokhlin_tower_aux [NullSingletonClass μ] (e : α ≃ᵐ α)
     ∃ B : Set α, MeasurableSet B ∧
       Pairwise (Function.onFun Disjoint (fun i : Fin N => (e : α → α)^[i] '' B)) ∧
       1 - ENNReal.ofReal ε < μ (⋃ i : Fin N, (e : α → α)^[i] '' B) := by
-  -- STEP 1: a small positive base `A` with `μ A < ofReal (ε/N)`.
+  -- A small positive base `A` with `μ A < ofReal (ε/N)`.
   have hδpos : (0 : ℝ≥0∞) < ENNReal.ofReal (ε / N) := by
     rw [ENNReal.ofReal_pos]; positivity
   obtain ⟨A, hA, hApos, hAsmall⟩ :=
     exists_small_pos_measurableSet (μ := μ) (δ := ENNReal.ofReal (ε / N)) hδpos
-  -- STEP 2/3: the tower base `B := towerBase e A N`.
+  -- The tower base `B := towerBase e A N`.
   refine ⟨towerBase e A N, measurableSet_towerBase e hA N, ?_, ?_⟩
   · -- Level disjointness.
     exact pairwise_disjoint_levels e A N

@@ -11,7 +11,7 @@ import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
 /-!
 # The sharp Kolmogorov–Sinai entropy of the Arnold cat map
 
-This is the **assembly module** for the entropy half of issue #52.  It closes the two-sided
+This is the **assembly module** for the entropy half.  It closes the two-sided
 computation of the Kolmogorov–Sinai entropy of the Arnold cat map `catTorus` (the hyperbolic toral
 automorphism induced by `[[2,1],[1,1]]`), pinning it to the logarithm of the expanding eigenvalue:
 

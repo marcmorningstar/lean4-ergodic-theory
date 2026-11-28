@@ -14,8 +14,8 @@ import ErgodicTheory.Multifractal.BernoulliTwoSided
 /-!
 # The Livšic theorem for the two-sided full shift
 
-This is the two-sided (invertible) finale of the abstract Livšic cohomological rigidity theorem
-(GitHub issue #32, tier 1): the headline instance of `ErgodicTheory.isHolderCoboundary_iff`
+This is the two-sided (invertible) case of the abstract Livšic cohomological rigidity theorem:
+the main instance of `ErgodicTheory.isHolderCoboundary_iff`
 (Katok–Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, Theorem 19.2.1) for
 the **two-sided full shift** `biShiftMap` on `BiShift α₀ := ∀ _ : ℤ, α₀`, the bilateral analogue of
 the one-sided `ErgodicTheory.Livsic.livsic_fullShift`.

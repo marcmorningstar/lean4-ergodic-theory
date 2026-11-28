@@ -15,7 +15,7 @@ import Mathlib.Topology.Order.OrderClosed
 # Mixing kills eigenvalues
 
 This module records the elementary spectral input needed for time-1 ergodicity of a
-suspension flow (GitHub issue #35, step B): a **measurable eigenfunction with a
+suspension flow: a **measurable eigenfunction with a
 unimodular eigenvalue different from `1` of a strongly-mixing transformation vanishes
 almost everywhere**.
 

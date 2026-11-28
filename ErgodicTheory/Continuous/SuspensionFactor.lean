@@ -19,7 +19,7 @@ suspension (mapping-torus) flows. On `X × ℝ` the lift is the fibrewise map
 which intertwines the two suspension flows and transports the invariant
 measure (`suspensionFactorMap_* μ̂ =` the suspension measure of `π_* μ`). Packaged as an
 `Entropy.IsFactorMap` of the time-`1` flow maps, this is the ingredient for the flow entropy
-tower of issue #58. When `π` is injective, so is `suspensionFactorMap` (conjugacy stage).
+tower. When `π` is injective, so is `suspensionFactorMap` (conjugacy stage).
 
 This is the constant-roof (`τ ≡ σ ≡ 1`) case of the **Ambrose–Kakutani** functoriality of the
 suspension construction: the suspension is a functor on unit-roof factor maps.

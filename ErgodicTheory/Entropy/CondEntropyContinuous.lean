@@ -11,7 +11,7 @@ import ErgodicTheory.Entropy.CondPartition
 # Lévy-upward continuity of conditional Shannon entropy
 
 This file adds the **upward continuity** of conditional Shannon entropy to the conditional-entropy
-milestone (GitHub issue #13), continuing `ErgodicTheory.Entropy.CondPartition` (which defines
+development, continuing `ErgodicTheory.Entropy.CondPartition` (which defines
 `condEntropy μ 𝒜 s` as the `μ`-average of the pointwise entropy against the regular conditional
 probability `condExpKernel μ 𝒜 ω`).
 
@@ -20,7 +20,7 @@ sub-σ-algebras `𝒜seq 0 ≤ 𝒜seq 1 ≤ ⋯ ≤ mα` and a *fixed* finite m
 conditional entropies `H(P | 𝒜seq n)` converge to the conditional entropy `H(P | ⨆ n, 𝒜seq n)` with
 respect to the limiting (generated) σ-algebra. This is the specialization of Mathlib's almost-sure
 **Lévy upward theorem** for conditional expectations (`MeasureTheory.tendsto_ae_condExp`) to the
-nonlinear entropy functional; it is a load-bearing analytic sub-ingredient of issue #13's §5b.
+nonlinear entropy functional; it is a load-bearing analytic sub-ingredient §5b.
 
 The proof has three steps, run per cell `Pᵢ` of the partition:
 

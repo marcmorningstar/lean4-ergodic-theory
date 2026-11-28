@@ -20,23 +20,23 @@ foliation-free analogue of the expanding-Pesin / Ledrappier–Young identity:
 the **pointwise dimension exists `μ`-a.e. and equals `h / log 2`**, where `h` is the
 Kolmogorov–Sinai entropy of the time-`0` coordinate partition.
 
-The construction proceeds in four nodes.
+The construction proceeds in four steps.
 
-* **A0 (setup).** The shift map, its measurability, the time-`0` coordinate partition, and the
+* **Setup.** The shift map, its measurability, the time-`0` coordinate partition, and the
   registration of `PiNat.metricSpace` as a *local* instance (it is deliberately not a global
   Mathlib instance).
-* **A1 (atom = cylinder).** The `n`-step join atom `atomOf` of the coordinate partition equals
+* **Atom = cylinder.** The `n`-step join atom `atomOf` of the coordinate partition equals
   the length-`n` `PiNat` cylinder, hence a closed ball of radius `(1/2) ^ n`. Consequently the
   mass of that ball equals the mass of the atom.
-* **A2 (SMB on dyadic radii).** Combining A1 with the unconditional pointwise
+* **SMB on dyadic radii.** Combining the previous step with the unconditional pointwise
   Shannon–McMillan–Breiman theorem (`ae_tendsto_div_infoFun`), the dyadic mass quotient
   `log μ.real(B(x,(1/2)^n)) / log ((1/2)^n)` converges `μ`-a.e. to `h / log 2`.
-* **A3 (dyadic → continuum).** In the ultrametric `PiNat`, the closed ball is *constant* on each
+* **Dyadic → continuum.** In the ultrametric `PiNat`, the closed ball is *constant* on each
   dyadic gap `(1/2)^(n+1) ≤ r < (1/2)^n`, so the continuum quotient is squeezed between its two
   dyadic endpoint values. Since `log r → -∞` as `r → 0⁺`, the squeeze closes and the continuum
   limit equals the dyadic one. This is a pure ultrametric sandwich — no covering or doubling theory.
 
-The dimension assembly (A5/A6) and the Bernoulli witness (A7) are separate, later nodes.
+The dimension assembly follows; the Bernoulli witness is in `BernoulliDimension`.
 
 ## Main results
 
@@ -58,7 +58,7 @@ namespace ErgodicTheory.Multifractal
 
 open ErgodicTheory.Entropy ErgodicTheory.Krieger
 
-/-! ### A0 — setup -/
+/-! ### Setup -/
 
 variable {α₀ : Type*} [Fintype α₀] [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀]
   [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
@@ -115,7 +115,7 @@ def coordPartition (μ : Measure (Shift α₀)) : MeasurePartition μ α₀ wher
     intro x
     exact Set.mem_iUnion.mpr ⟨x 0, rfl⟩
 
-/-! ### A1 — the join atom is the cylinder -/
+/-! ### The join atom is the cylinder -/
 
 variable (hσmp : MeasurePreserving (shiftMap (α₀ := α₀)) μ μ)
 
@@ -142,7 +142,7 @@ theorem mem_atom_coord_iff (n : ℕ) (x y : Shift α₀) (k : Fin n) :
   rw [shiftMap_iterate_apply, Nat.zero_add]
 
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] [IsProbabilityMeasure μ] in
-/-- **A1 (atom = cylinder).** The `n`-step join atom of `x` for the coordinate partition is exactly
+/-- **Atom = cylinder.** The `n`-step join atom of `x` for the coordinate partition is exactly
 the length-`n` `PiNat` cylinder around `x`. -/
 theorem atomOf_coordPartition_eq_cylinder (n : ℕ) (x : Shift α₀) :
     atomOf hσmp (coordPartition μ) n x = PiNat.cylinder x n := by
@@ -163,17 +163,17 @@ theorem cylinder_eq_closedBall (n : ℕ) (x : Shift α₀) :
   rw [Metric.mem_closedBall, PiNat.mem_cylinder_iff_dist_le, dist_comm]
 
 omit [Nonempty α₀] [IsProbabilityMeasure μ] in
-/-- **A1 corollary (ball = atom).** The closed ball of dyadic radius `(1/2)^n` is the `n`-step join
+/-- **Ball = atom.** The closed ball of dyadic radius `(1/2)^n` is the `n`-step join
 atom, so its mass equals the atom mass. -/
 theorem closedBall_eq_atomOf (n : ℕ) (x : Shift α₀) :
     Metric.closedBall x ((1 / 2 : ℝ) ^ n) = atomOf hσmp (coordPartition μ) n x := by
   rw [atomOf_coordPartition_eq_cylinder hσmp n x, cylinder_eq_closedBall]
 
-/-! ### A2 — pointwise SMB on dyadic radii -/
+/-! ### Pointwise SMB on dyadic radii -/
 
 omit [Nonempty α₀] [IsProbabilityMeasure μ] in
 /-- The dyadic mass quotient is, for `n ≥ 1`, exactly `(infoFunₙ x / n) / log 2`: the numerator
-`log μ.real(B(x,(1/2)^n)) = -infoFunₙ(x)` (A1) and the denominator
+`log μ.real(B(x,(1/2)^n)) = -infoFunₙ(x)` and the denominator
 `log ((1/2)^n) = -n·log 2`. -/
 theorem logMass_div_dyadic_eq (n : ℕ) (hn : 1 ≤ n) (x : Shift α₀) :
     Real.log (μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ n))) / Real.log ((1 / 2 : ℝ) ^ n)
@@ -189,7 +189,7 @@ theorem logMass_div_dyadic_eq (n : ℕ) (hn : 1 ≤ n) (x : Shift α₀) :
     rw [Real.log_pow, one_div, Real.log_inv]; ring
   rw [hnum, hden, neg_div_neg_eq, div_div]
 
-/-- **A2 (pointwise SMB on dyadic radii).** The dyadic mass quotient
+/-- **Pointwise SMB on dyadic radii.** The dyadic mass quotient
 `log μ.real(B(x,(1/2)^n)) / log ((1/2)^n)` converges `μ`-a.e. to `h / log 2`, where `h` is the
 Kolmogorov–Sinai entropy of the coordinate partition. -/
 theorem ae_tendsto_logMass_div_dyadic (hσ : Ergodic (shiftMap (α₀ := α₀)) μ) :
@@ -208,7 +208,7 @@ theorem ae_tendsto_logMass_div_dyadic (hσ : Ergodic (shiftMap (α₀ := α₀))
   filter_upwards [eventually_ge_atTop 1] with n hn
   exact (logMass_div_dyadic_eq hσ.toMeasurePreserving n hn x).symm
 
-/-! ### A3 — dyadic → continuum interpolation -/
+/-! ### Dyadic → continuum interpolation -/
 
 omit [Fintype α₀] [Nonempty α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
   [IsProbabilityMeasure μ] in
@@ -376,11 +376,11 @@ theorem tendsto_dyadicIdx_nhdsGT_zero : Tendsto dyadicIdx (𝓝[>] (0 : ℝ)) at
     exact hmul
   exact tendsto_nat_ceil_atTop.comp hlog
 
-/-- **A3 (dyadic → continuum interpolation).** The continuum pointwise dimension exists `μ`-a.e.:
+/-- **Dyadic → continuum interpolation.** The continuum pointwise dimension exists `μ`-a.e.:
 the mass quotient `log μ.real(B(x,r)) / log r` converges, as `r → 0⁺`, to `h / log 2` where `h` is
 the Kolmogorov–Sinai entropy of the coordinate partition. The ultrametric makes the ball constant on
 each dyadic gap, so the continuum quotient is squeezed between two dyadic quotients, both of which
-converge to `h / log 2` by the dyadic SMB (A2). -/
+converge to `h / log 2` by the dyadic SMB. -/
 theorem ae_tendsto_logMass_div_continuum (hσ : Ergodic (shiftMap (α₀ := α₀)) μ) :
     ∀ᵐ x ∂μ, Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
       (𝓝[>] (0 : ℝ)) (𝓝 (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)
@@ -420,9 +420,9 @@ theorem ae_tendsto_logMass_div_continuum (hσ : Ergodic (shiftMap (α₀ := α�
   · filter_upwards [hev] with r hr
     exact (logMass_div_continuum_bounds x hr.1 hr.2.1 hr.2.2).2
 
-/-! ### A5 — the conditional, per-partition entropy = Hausdorff-dimension headline
+/-! ### The per-partition entropy = Hausdorff-dimension identity
 
-Feeding the `μ`-a.e. pointwise dimension limit (A3) into the metric-space Billingsley/Frostman
+Feeding the `μ`-a.e. pointwise dimension limit into the metric-space Billingsley/Frostman
 bridge `dimH_eq_of_localDimension_eq` (`ErgodicTheory/Multifractal/HausdorffDimension.lean`) yields
 the **symbolic entropy = dimension identity** on the explicit conull carrier set: the Hausdorff
 dimension of the full-measure set on which the pointwise dimension exists equals `h / log 2`, with
@@ -432,15 +432,15 @@ The hypotheses are honest **conditionals**: `hσ : Ergodic shiftMap μ` and `hpo
 genuinely satisfiable — any non-degenerate Bernoulli (i.i.d.) measure on the full shift is ergodic
 shift-invariant with strictly positive entropy — so the result is non-vacuous (the shift is a
 *compact* phase space, unlike the non-compact `EuclideanSpace` expanding case). No formalized
-Bernoulli instance is claimed here; that witness is the separate later node A7. The dimension base
+Bernoulli instance is claimed here; that witness is in `BernoulliDimension`. The dimension base
 is `log 2`, fixed by the `PiNat` ultrametric (`dist x y = (1/2) ^ firstDiff x y`); it is never a
 free `log β`. -/
 
-/-- **A5 (per-partition entropy = Hausdorff dimension).** For an ergodic shift-invariant probability
+/-- **Per-partition entropy = Hausdorff dimension.** For an ergodic shift-invariant probability
 measure `μ` on the full shift with *positive* Kolmogorov–Sinai entropy `h` of the coordinate
 partition, there is a full-measure carrier set `s` whose Hausdorff dimension is exactly `h / log 2`.
 
-The set `s` is the conull set on which the pointwise dimension exists (from A3,
+The set `s` is the conull set on which the pointwise dimension exists (from
 `ae_tendsto_logMass_div_continuum`); the bridge `dimH_eq_of_localDimension_eq` converts the
 everywhere-on-`s` pointwise limit `α := h / log 2 > 0` into `dimH s = α`. -/
 theorem dimH_eq_ksEntropyPartition_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
@@ -456,7 +456,7 @@ theorem dimH_eq_ksEntropyPartition_div_log_two (hσ : Ergodic (shiftMap (α₀ :
     {x | Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
       (𝓝[>] (0 : ℝ)) (𝓝 L)} with hsdef
   refine ⟨s, ?_, ?_⟩
-  · -- `s` is conull: the a.e. limit (A3) lands exactly in `s`.
+  · -- `s` is conull: the a.e. limit lands exactly in `s`.
     have hae := ae_tendsto_logMass_div_continuum hσ
     rw [ae_iff] at hae
     rwa [show sᶜ = {x : Shift α₀ | ¬ Tendsto
@@ -479,10 +479,11 @@ theorem dimH_eq_ksEntropyPartition_div_log_two (hσ : Ergodic (shiftMap (α₀ :
       (fun x hx => by rw [hαL]; exact hx)
     rw [hbridge, ← ENNReal.ofReal_coe_nnreal, hαL]
 
-/-! ### A6 — partition independence ⇒ the genuine entropy = dimension headline
+/-! ### Partition independence ⇒ the entropy = dimension identity
 
 The coordinate partition is a **generator** for the shift: its forward-`shiftMap`-saturated
-σ-algebra is the whole product σ-algebra. The Kolmogorov–Sinai generator theorem then upgrades A5
+σ-algebra is the whole product σ-algebra. The Kolmogorov–Sinai generator theorem then upgrades the
+per-partition identity
 to the partition-*independent* identity `h_μ(σ) = ksEntropy = dimension · log 2`. -/
 
 open ErgodicTheory.Entropy MeasurableSpace
@@ -518,7 +519,7 @@ theorem generatedSigmaAlgebra_coordPartition_eq :
     exact measurableSet_generateFrom ⟨i, rfl⟩
 
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] [IsProbabilityMeasure μ] in
-/-- **A6 generator fact.** The coordinate partition is a generating partition for the shift:
+/-- **Generator fact.** The coordinate partition is a generating partition for the shift:
 `⨆ n, comap (shiftMap^[n]) σ(coordPartition) = MeasurableSpace.pi`. The pullback of the `0`-th
 coordinate σ-algebra along `shiftMap^[n]` is the `n`-th coordinate σ-algebra (since
 `(shiftMap^[n] x) 0 = x n`), and the product σ-algebra is, by definition, the supremum of all the
@@ -605,7 +606,7 @@ theorem ksEntropy_toReal_eq_coordPartition
   rw [ksEntropy_eq_ksEntropyPartition_of_generating hσmp (coordPartitionFin μ) hgenFin,
     EReal.toReal_coe, ksEntropyPartition_coordPartitionFin_eq hσmp]
 
-/-- **A6 headline — the entropy = Hausdorff-dimension identity.** For an ergodic shift-invariant
+/-- **The entropy = Hausdorff-dimension identity.** For an ergodic shift-invariant
 probability measure `μ` on the full shift with *positive* Kolmogorov–Sinai entropy, there is a
 full-measure carrier set `s` whose Hausdorff dimension equals `h_μ(σ) / log 2`, with `h_μ(σ)` the
 **partition-independent** Kolmogorov–Sinai entropy of the system (`ksEntropy`).
@@ -613,9 +614,11 @@ full-measure carrier set `s` whose Hausdorff dimension equals `h_μ(σ) / log 2`
 This is the genuine `h_μ(σ) = dimension · log 2` identity: the coordinate partition is a generator
 (`coordPartition_isGenerating`), so the Kolmogorov–Sinai generator theorem
 (`ksEntropy_eq_ksEntropyPartition_of_generating`) identifies the system entropy `ksEntropy` with the
-coordinate partition's entropy, which A5 ties to the dimension. The hypotheses (`Ergodic shiftMap`,
+coordinate partition's entropy, which the per-partition identity ties to the dimension. The
+hypotheses (`Ergodic shiftMap`,
 positive entropy) are honest conditionals, satisfiable by any non-degenerate Bernoulli measure —
-the shift is compact, so the statement is non-vacuous (the Bernoulli witness is the later node A7);
+the shift is compact, so the statement is non-vacuous (the Bernoulli witness is in
+`BernoulliDimension`);
 no instance is claimed here. The base `log 2` is fixed by the `PiNat` ultrametric. -/
 theorem dimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
     (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :

@@ -101,7 +101,7 @@ analytic crux of the whole argument. -/
 
 namespace ChainCore
 
-/-- **A1 — telescoping chain solver.**  If `a 0 = 0` and `a (k+1) ≤ a k + src k` for all
+/-- **telescoping chain solver.**  If `a 0 = 0` and `a (k+1) ≤ a k + src k` for all
 `k`, then `a k ≤ ∑_{i<k} src i` for every `k`.  (Elementary induction; we keep the raw
 partial-sum form so the geometric bound can be applied separately.) -/
 theorem chain_le_partial_sum (a src : ℕ → ℝ) (h0 : a 0 = 0)
@@ -114,7 +114,7 @@ theorem chain_le_partial_sum (a src : ℕ → ℝ) (h0 : a 0 = 0)
     rw [Finset.sum_range_succ]
     linarith [ih]
 
-/-- **A2 — tail geometric bound.**  For `0 ≤ r < 1` and `0 ≤ K`, the partial sums of the
+/-- **tail geometric bound.**  For `0 ≤ r < 1` and `0 ≤ K`, the partial sums of the
 geometric series `∑_{i<k} K·r^i` are bounded uniformly by `K/(1-r)`. -/
 theorem geom_partial_sum_le {r K : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (hK : 0 ≤ K) (k : ℕ) :
     ∑ i ∈ Finset.range k, K * r ^ i ≤ K / (1 - r) := by
@@ -130,7 +130,7 @@ theorem geom_partial_sum_le {r K : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (hK : 0 �
   calc K * ∑ i ∈ Finset.range k, r ^ i ≤ K * (1 - r)⁻¹ := mul_le_mul_of_nonneg_left hgeo hK
     _ = K / (1 - r) := by rw [div_eq_mul_inv]
 
-/-- **A4 — multi-source geometric envelope.**  PART B's recursion has the multi-source form
+/-- **multi-source geometric envelope.**  PART B's recursion has the multi-source form
 `a (k+1) ≤ a k + ∑_{w ∈ W} srcw w k` with finitely many strata `W`, each source geometric:
 `srcw w k ≤ Mw w · (ρw w) ^ (n + k)` with `0 ≤ ρw w < 1`, `0 ≤ Mw w`.  Then, with
 `a 0 = 0`, for all `k`,
@@ -138,8 +138,9 @@ theorem geom_partial_sum_le {r K : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (hK : 0 �
 
 This is the central abstract statement: it converts the per-step multi-source recursion
 into a single k-uniform bound whose RHS is a finite sum of per-stratum geometric envelopes,
-each with its OWN rate.  Proof: A1 (with `src k = ∑_w srcw w k`), then `Finset.sum_comm` to
-reorder `∑_{i<k} ∑_w` into `∑_w ∑_{i<k}`, then A2 per stratum. -/
+each with its OWN rate.  Proof: the single-source envelope (with `src k = ∑_w srcw w k`), then
+`Finset.sum_comm` to
+reorder `∑_{i<k} ∑_w` into `∑_w ∑_{i<k}`, then the per-stratum geometric bound. -/
 theorem multi_source_envelope {W : Type*} (Wf : Finset W) (a : ℕ → ℝ) (srcw : W → ℕ → ℝ)
     (Mw ρw : W → ℝ) (n : ℕ)
     (hM : ∀ w ∈ Wf, 0 ≤ Mw w) (hρ0 : ∀ w ∈ Wf, 0 ≤ ρw w) (hρ1 : ∀ w ∈ Wf, ρw w < 1)
@@ -147,7 +148,7 @@ theorem multi_source_envelope {W : Type*} (Wf : Finset W) (a : ℕ → ℝ) (src
     (hrec : ∀ k, a (k + 1) ≤ a k + ∑ w ∈ Wf, srcw w k)
     (hsrc : ∀ w ∈ Wf, ∀ k, srcw w k ≤ Mw w * (ρw w) ^ (n + k)) (k : ℕ) :
     a k ≤ ∑ w ∈ Wf, (Mw w / (1 - ρw w)) * (ρw w) ^ n := by
-  -- a k ≤ ∑_{i<k} (∑_w srcw w i)  [A1]
+  -- a k ≤ ∑_{i<k} (∑_w srcw w i)
   refine (chain_le_partial_sum a (fun i => ∑ w ∈ Wf, srcw w i) h0 hrec k).trans ?_
   -- reorder: ∑_{i<k} ∑_w = ∑_w ∑_{i<k}
   rw [Finset.sum_comm]
@@ -219,7 +220,7 @@ def Localized [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x
 def Tempered (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) (η : ℝ) (N : ℕ) : Prop :=
   ∀ t : ℕ, N ≤ t → ‖A (T^[t] x)‖ ≤ Real.exp ((t : ℝ) * η)
 
-/-- **B0a — localization is producible.**  From the σ-convergence at `x` we get, for each `η > 0`,
+/-- **localization is producible.**  From the σ-convergence at `x` we get, for each `η > 0`,
 a localization threshold `N`.  (Thin wrapper around `eventually_qpow_eigenvalue_localized`.) -/
 theorem exists_localized [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
     (x : X) (lam0 : ℕ → ℝ) (L : ℝ)
@@ -235,7 +236,7 @@ theorem exists_localized [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ} (hA :
   exact ⟨N, fun t ht j hj => ⟨fun _ => (hN t ht j hj).1, (hN t ht j hj).2⟩⟩
 
 omit [MeasurableSpace X] in
-/-- **B0b — tempering is producible.**  From `(1/t)·log‖A(T^[t]x)‖ → 0` at `x` we get, for each
+/-- **tempering is producible.**  From `(1/t)·log‖A(T^[t]x)‖ → 0` at `x` we get, for each
 `η > 0`, a tempering threshold `N`.  (`Tendsto.eventually` of `· < η` then exp-monotone; the `t = 0`
 slot is harmless because the window only constrains `t ≥ N` and we can take `N ≥ 1`.) -/
 theorem exists_tempered {A : X → Matrix (Fin d) (Fin d) ℝ} (x : X)
@@ -287,7 +288,7 @@ def stratumBand [NeZero d] (lam0 : ℕ → ℝ) (v : ℝ) :
 `m`.  When `B ⊆ hiBand A T m x c` the sub-band sits inside the fast band of cut `c`, so its mass is
 dominated by the full band mass (Pythagoras over an index subset). -/
 
-/-- **B1 — sub-band mass ≤ band mass (Pythagoras over index subsets).**  If `B ⊆ hiBand A T m x c`
+/-- **sub-band mass ≤ band mass (Pythagoras over index subsets).**  If `B ⊆ hiBand A T m x c`
 then the projection of `u` onto `B` is dominated by the cut-`c` band projector mass. -/
 theorem subband_mass_le_bandMass [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X)
     (c : ℝ) (B : Finset (Fin (Fintype.card (Fin d))))
@@ -317,7 +318,7 @@ Under localization with `η` small relative to the distinct-stratum gap `G`, and
 `stratumBand`s of distinct stratum values `w` with `w < log c`.  We package the per-step
 slow-cap-and-floor data this needs into one combinatorial lemma. -/
 
-/-- **B2 — slow-band stratum decomposition.**  Under localization at time `t` with `η`, if `log c`
+/-- **slow-band stratum decomposition.**  Under localization at time `t` with `η`, if `log c`
 avoids every stratum then the complement of `hiBand A T t x c` is `{j : lam0 j < log c}` (membership
 characterization).  Stated as the membership equivalence at a single time `t` past the localization
 threshold, with `c = exp γ`, `γ` strictly gap-separated from every stratum by more than `η`. -/
@@ -362,7 +363,7 @@ The slow sub-band `stratumBand lam0 w` of stratum value `w` has every singular v
 `rpow_inv_le_iff_le_pow`).  The fast floor at `t+1` for the cut `c = exp γ` is `c^{t+1}`. -/
 
 omit [MeasurableSpace X] in
-/-- **B3 — per-stratum slow cap.**  Under localization, every index in `stratumBand lam0 w` has, at
+/-- **per-stratum slow cap.**  Under localization, every index in `stratumBand lam0 w` has, at
 time `t ≥ N`, `σ_j(t) ≤ exp(t(w+η))`. -/
 theorem stratum_sigma_cap [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {L η : ℝ} (_hη : 0 < η) {N : ℕ} (hloc : Localized A T x lam0 L η N)
@@ -493,7 +494,7 @@ private lemma htgmulti_oneStep_recursion_multiSource {E : Type*} [NormedAddCommG
         = tt * ‖S.fastProj (t + 1) hiT1 (S.fastProj t (Bw w) u)‖ := by ring
       _ ≤ b * sval w * ‖S.fastProj t (Bw w) u‖ := hsand
 
-/-- **B4 — multi-source one-step band-mass recursion.**  Fix a cut `c = exp γ > 0` and a finite set
+/-- **multi-source one-step band-mass recursion.**  Fix a cut `c = exp γ > 0` and a finite set
 of distinct stratum values `Wf` whose sub-bands `{stratumBand lam0 w : w ∈ Wf}` partition the slow
 band `(hiBand A T t x c)ᶜ` at time `t` (hypothesis `hpart`).  With per-stratum slow caps
 `sw : ℝ` (`σ_j(t) ≤ sw w` for `j ∈ stratumBand lam0 w`), the fast floor `c^{t+1}`, and the tempered
@@ -620,7 +621,7 @@ At time `n` past localization with `η` small, `σ_a(n)^{1/n} < exp(lam0 a + η)
 (because `log(canonCut) = v − δ* > lam0 a + η` for `η` small), so `a ∉ hiBand(n, canonCut)` and
 `bandMass_init_zero` gives `a_0 = 0`. -/
 
-/-- **B5 — initialization.**  Under localization with `η` small relative to `v − lam0 a − δ*`, the
+/-- **initialization.**  Under localization with `η` small relative to `v − lam0 a − δ*`, the
 index `a` is below the canonical cut at time `n`, so the band projector annihilates `u_a(n)`. -/
 theorem canonCut_init_zero [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) (a : Fin d) {L v G δ η : ℝ} {N n : ℕ}
@@ -659,22 +660,24 @@ Mechanism:
 * Run the recursion at `c = canonCut a v G δ = exp(v − δ*)`, `δ* = canonSlack`.
 * The slow band of `c` at time `m` is (by `mem_hiBand_iff_of_localized`) exactly the disjoint union
   of `stratumBand lam0 w` over distinct strata `w < v − δ*`, i.e. all distinct `w ≤ pred(v) < v`.
-* Per-step source for stratum `w` (B4 term):
+* Per-step source for stratum `w` (multi-source recursion term):
     `(‖A(T^[m]x)‖ · exp(m(w+η)) / c^{m+1}) · mass_w(m)`,
-  with `‖A(T^[m]x)‖ ≤ exp(mη)` (Tempered), σ-cap `exp(m(w+η))` (B3), `c^{m+1} = exp((m+1)(v−δ*))`.
+  with `‖A(T^[m]x)‖ ≤ exp(mη)` (Tempered), σ-cap `exp(m(w+η))`, `c^{m+1} = exp((m+1)(v−δ*))`.
   The coefficient is `≤ exp(mη)·exp(m(w+η))/exp((m+1)(v−δ*)) = exp(−(m+1)(v−δ*))·exp(m(w+2η))`
   `= exp(−(v−δ*)) · exp(−m((v−δ*) − w − 2η))`, a geometric factor in `m` with ratio
   `ρ_w = exp(−((v−δ*) − w − 2η)) < 1` once `η < ((v−δ*)−w)/2` (guaranteed: `w ≤ pred(v) ≤ v−G`,
   `δ* ≤ G/2`, so `(v−δ*)−w ≥ G/2 > 0`; satisfied by the single slack `η ≤ min(δ,G)/16`, see
   η-budget point 5 in the file header).
 * mass_w(m) bound:
-  - bottom strata `w ≤ lam0 a`: `mass_w(m) ≤ ‖u_a(n)‖ = 1` (B1 with the trivial cut, or directly
+  - bottom strata `w ≤ lam0 a`: `mass_w(m) ≤ ‖u_a(n)‖ = 1` (sub-band mass bound with the trivial
+  cut, or directly
     `norm_fastProj_le`).  Contribution geometric envelope: `Mw = exp(−(v−δ*))`, `ρ_w` as above; the
     `single_source` sum gives `≈ K·exp(−n((v−δ*) − w − 2η)) ≤ K·exp(−n(v − lam0 a − δ))`
     (since `w ≤ lam0 a`, `δ* + 2η ≤ δ`).
   - intermediate strata `lam0 a < w < v`: by the IH `PerStratumEnvelope … a w` at `δ' = δ/4`,
     the mass at its own canonical cut `canonCut_w = exp(w − δ*_w) ≤ C_w·exp(−n(w − lam0 a − δ'))`,
-    uniformly in `m ≥ n`; transfer `mass_w(m) ≤ ‖P^{>canonCut_w}_m u_a(n)‖` via B1, which needs
+    uniformly in `m ≥ n`; transfer `mass_w(m) ≤ ‖P^{>canonCut_w}_m u_a(n)‖` via the sub-band mass
+    bound, which needs
     `stratumBand lam0 w ⊆ hiBand(m, canonCut_w)`: under localization `σ_j(m)^{1/m} > exp(w − η)` for
     `j ∈ stratumBand w`, and `canonCut_w = exp(w − δ*_w) < exp(w − η)` provided `η < δ*_w`.  Since
     `δ*_w = min(δ'/4, G/2, (w−lam0 a)/4) ≥ min(δ/16, G/4)` (using `w − lam0 a ≥ G`), it suffices to
@@ -684,7 +687,7 @@ Mechanism:
     `≈ K_w·exp(−n((v−δ*) − w − 2η))·exp(−n(w − lam0 a − δ'))`
     `= K_w·exp(−n(v − lam0 a − δ* − δ' − 2η)) ≤ K_w·exp(−n(v − lam0 a − δ))`
     (δ* + δ' + 2η ≤ δ/4 + δ/4 + δ/8 ≤ δ).
-* Assemble via A4 (multi-source envelope): `a_k ≤ ∑_w (Mw/(1−ρw))·ρw^n`, each term
+* Assemble via the multi-source envelope: `a_k ≤ ∑_w (Mw/(1−ρw))·ρw^n`, each term
   `≤ C_w'·exp(−n·rate_v)`
   with `rate_v = v − lam0 a − δ`; the final `C = max over w of C_w'` (finite sum bounded by
   (#strata)·max), with `1 ≤ C`. -/
@@ -717,7 +720,7 @@ private lemma htgstep_rho_lt_one (η w v δstar : ℝ) (h : w + 2 * η - (v - δ
   rw [← Real.exp_zero]
   exact Real.exp_lt_exp.2 h
 
-/-- **B6 — the inductive step.**  All windows + IH ⟹ the per-stratum envelope for `v`.  The IH is
+/-- **the inductive step.**  All windows + IH ⟹ the per-stratum envelope for `v`.  The IH is
 phrased over the finite set of distinct stratum values strictly between `lam0 a` and `v`. -/
 theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {G : ℝ} (hG : 0 < G)
@@ -964,7 +967,7 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
     (‖A (T^[n + k] x)‖ * Real.exp ((↑(n + k) : ℝ) * (w + η)) / c ^ (n + k + 1))
       * ‖(chainSVD A T x).fastProj (n + k) (Bw w) (ua n)‖ with hsrcwdef
   have hc_pos : 0 < c := by rw [hcval]; exact Real.exp_pos _
-  -- Initialization a_0 = 0 (B5).
+  -- Initialization a_0 = 0.
   have h0 : aseq 0 = 0 := by
     rw [haseqdef]; dsimp only; rw [Nat.add_zero]
     have hηsmall : lam0 (a : ℕ) + η < v - canonSlack lam0 (a : ℕ) v G δ := by
@@ -973,7 +976,7 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
         refine le_trans hη_le_G16 ?_; linarith [hvla_ge_G]
       linarith [hδstar_le_vla4]
     rw [canonCut_init_zero x lam0 a hloc hnNloc hηsmall, norm_zero]
-  -- One-step recursion (B4) at each absolute time n + k.
+  -- One-step recursion at each absolute time n + k.
   have hrec : ∀ k : ℕ, aseq (k + 1) ≤ aseq k + ∑ w ∈ Wf, srcw w k := by
     intro k
     have hmm : Nloc ≤ n + k := le_trans hnNloc (Nat.le_add_right _ _)
@@ -1016,7 +1019,7 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
       rw [hmassBnddef]; dsimp only
       by_cases hlt : lam0 (a : ℕ) < w
       · rw [ite_eq_left hlt]
-        -- B1 + the IH eventual bound.
+        -- Sub-band mass bound + the IH eventual bound.
         refine le_trans (subband_mass_le_bandMass (T := T) A (n + k) x
           (canonCut lam0 (a : ℕ) w G δ') (Bw w) (hincl w hw hlt (n + k) hmm hmm1) (ua n)) ?_
         exact hevn w hw hlt (n + k) hnk
@@ -1032,7 +1035,7 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
         ≤ (Real.exp (-(v - δstar)) * ρw w ^ (n + k)) * massBnd w :=
           mul_le_mul hcoeff hmass hmass_nonneg hrhs_nonneg
       _ = Mw w * ρw w ^ (n + k) := by rw [hMwdef]; dsimp only; ring
-  -- Apply the multi-source envelope (A4).
+  -- Apply the multi-source envelope.
   have henv := ChainCore.multi_source_envelope Wf aseq srcw Mw ρw n
     (fun w _ => hMw_nonneg w) (fun w _ => hρw_pos w) hρw_lt1 h0 hrec hsrc (m - n)
   -- Per-stratum: (Mw w/(1-ρw w))·ρw^n ≤ Dw w · exp(-n(v-λ_a-δ)).
@@ -1139,7 +1142,7 @@ private lemma htgind_aux [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
       Finset.card_lt_card hssub
     exact ih w (Nat.le_of_lt_succ (lt_of_lt_of_le hcardlt hcard)) hlt hex
 
-/-- **B7 — the strong induction.**  For every index `a` and every distinct stratum value `v` with
+/-- **the strong induction.**  For every index `a` and every distinct stratum value `v` with
 `lam0 a < v`, the per-stratum envelope holds.  Strong induction on the number of distinct stratum
 values in `(lam0 a, v)` (equivalently `Finset` well-founded recursion), discharging each level by
 `perStratumEnvelope_step`. -/
@@ -1163,7 +1166,7 @@ every stratum stabilizes: `j ∈ hiBand A T m x c ↔ log c < lam0 j`, for all `
 threshold.  Hence two gap-interior cuts to the same top gap below `lam0 e` give equal bands, so
 equal band-projector masses. -/
 
-/-- **C1 — band mass equality for two gap-interior cuts** (band stabilization).  If `log c₀` and
+/-- **band mass equality for two gap-interior cuts** (band stabilization).  If `log c₀` and
 `log c₁` are both strictly gap-separated from every stratum by more than `η` (`hsep0`, `hsep1`) and
 they have the same membership pattern (`hsame : ∀ j, log c₀ < lam0 j ↔ log c₁ < lam0 j`), then for
 every `m` past the localization threshold the band-projector masses agree. -/
@@ -1203,7 +1206,7 @@ predecessor stratum is `≤ lam0 e − G`).  Both cuts have membership `lam0 j >
 so by C1 their band masses agree past localization, and the per-stratum envelope at `v = lam0 e`
 transfers.  The constant `C` is uniform over the finitely many pairs via a `Finset` max. -/
 
-/-- **C2 — transfer to a single gap-interior cut.**  From `PerStratumEnvelope … a (lam0 e)` and
+/-- **transfer to a single gap-interior cut.**  From `PerStratumEnvelope … a (lam0 e)` and
 localization, the TopGap-style bound holds at the arbitrary gap-interior cut `c₀`. -/
 theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {G : ℝ} (hG : 0 < G)
@@ -1347,7 +1350,7 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
   rw [heq]
   exact hn m hm
 
-/-- **C3 — uniform-`C` transfer (the per-`x` deterministic TopGapMassEnvelope).**  Assembling C2
+/-- **uniform-`C` transfer (the per-`x` deterministic TopGapMassEnvelope).**  Assembling C2
 across the finitely many gap pairs `(a, e)` with a single constant `C` via a `Finset` max over
 `Fin d × Fin d` gives `TopGapMassEnvelope A T lam0 x`, given the per-stratum envelopes for all
 gap pairs. -/

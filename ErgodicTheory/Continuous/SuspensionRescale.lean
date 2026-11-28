@@ -29,7 +29,7 @@ suspension (mapping-torus) flows. Its payoff is the **time-`r` entropy seal**: t
 the `r`-suspension flow has the same Kolmogorov–Sinai entropy as the time-`t/r` map of the unit
 suspension flow (`ksEntropy_suspensionFlowMap_const_eq_unit`); specialised to the constant-roof
 Bernoulli suspension it computes the entropy of the time-`r` map as the per-symbol Shannon entropy
-`Hnu ν` (`ksEntropy_bernConstSuspension_time_r`). Consumed by issue #38's entropy descent.
+`Hnu ν` (`ksEntropy_bernConstSuspension_time_r`). Used by the entropy descent for suspension flows.
 
 ## Main definitions
 

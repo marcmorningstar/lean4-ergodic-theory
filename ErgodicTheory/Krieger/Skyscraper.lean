@@ -7,7 +7,7 @@ import ErgodicTheory.Krieger.FirstReturn
 import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
-# The skyscraper over a base set and the tiling-a.e. theorem (Rokhlin tower, issue #15)
+# The skyscraper over a base set and the tiling-a.e. theorem (Rokhlin tower)
 
 For a measurable automorphism `e : α ≃ᵐ α` of a standard Borel probability space and a measurable
 base set `A`, the **skyscraper** over `A` is the disjoint union of the towers above the first-return

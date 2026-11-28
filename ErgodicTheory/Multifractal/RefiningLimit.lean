@@ -11,7 +11,7 @@ import Mathlib.Topology.Order.Real
 # Coarse-grained multifractal analysis: the refining-partition limit (degenerate case)
 
 This file discharges the **degenerate (uniform / monofractal) case** of the refining-partition
-limit of issue #16, item 6: *for the uniform (Haar / Lebesgue) measure the multifractal Rényi
+limit of : *for the uniform (Haar / Lebesgue) measure the multifractal Rényi
 spectrum degenerates to a single point, recovered exactly in the refining limit as the mesh scale
 tends to `0`.*
 
@@ -59,7 +59,7 @@ the genuine frontier is the **general non-uniform refining limit** (item 6 for a
 multifractal measure) and **general exact-dimensionality** — a.e.-constancy of the local dimension
 for a singular / SRB measure, and the Young / Ledrappier–Young identity. These need the absolute
 continuity of conditional measures on unstable manifolds (the Ledrappier–Young core), the same
-Mathlib-absent ingredient that blocks the library's Pesin–SRB work (issue #10), not any missing
+Mathlib-absent ingredient that blocks the library's Pesin–SRB work, not any missing
 metric or ergodic theorem (the Lyapunov exponents, entropy, Margulis–Ruelle inequality, and a
 pointwise Birkhoff theorem are all already present). See the issue for the research-grade statement.
 -/
@@ -96,7 +96,7 @@ docstring). At each `n ≥ 1` the equation `2 ^ (n * d) = (2 ^ (-n)) ^ (-d)` (rp
 `renyiDim_uniform_eq_dim` fire, giving the per-resolution value `d`; so the sequence is eventually
 constant and the refining limit `n → ∞` recovers the single spectral point `d` **exactly**:
 `Tendsto (fun n => renyiDim (p n) (2 ^ (-n)) q) atTop (𝓝 d)`. This is the degenerate case of
-issue #16, item 6. -/
+. -/
 theorem renyiDim_uniform_seq_tendsto_dim {ι : ℕ → Type*} [∀ n, Fintype (ι n)]
     [∀ n, Nonempty (ι n)] {p : ∀ n, ι n → ℝ} {d : ℕ}
     (huniform : ∀ n i, p n i = (Fintype.card (ι n) : ℝ)⁻¹)

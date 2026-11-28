@@ -11,7 +11,7 @@ import ErgodicTheory.Multifractal.Defs
 This file records the **equal-measure (uniform) degeneracy** of the multifractal formalism: when
 every cell carries the same weight `p i = N⁻¹` (with `N = Fintype.card ι`), the generalized
 dimension `D_q` collapses to a single, `q`-independent value, namely `log N / (-log ε)`. This is
-the standard sanity check (issue #16, item 4c): a uniform measure is *monofractal*, so its whole
+the standard sanity check: a uniform measure is *monofractal*, so its whole
 Rényi spectrum is a single point, equal to the box-counting dimension `log N / log (1/ε)`.
 
 ## Main results

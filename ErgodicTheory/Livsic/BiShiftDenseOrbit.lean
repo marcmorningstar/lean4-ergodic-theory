@@ -12,7 +12,7 @@ import ErgodicTheory.Livsic.DenseOrbit
 This file is the bilateral analogue of `ErgodicTheory.Livsic.DenseOrbit`. Over any **nonempty,
 encodable** alphabet `α₀` it exhibits a two-sided sequence whose forward `biShiftMap`-orbit is
 dense for the `ℤ`-indexed θ-ultrametric of `ErgodicTheory.Livsic.BiShiftMetric`. It supplies the
-two-sided dense-orbit ingredient for the Livšic instance (GitHub issue #32, tier 1).
+two-sided dense-orbit ingredient for the Livšic instance.
 
 ## Construction
 

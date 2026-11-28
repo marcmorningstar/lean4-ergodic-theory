@@ -61,7 +61,7 @@ subsequence. Three pieces remain, all deferred (as in `SuspensionDescent` /
    `(SuspensionSpace, suspensionMeasure)`. The denominator `∫τ` is Abramov's; the numerator is the
    base Oseledets exponent.
 
-The present file is self-contained and sorry-free.
+The present file is self-contained.
 -/
 
 open scoped Matrix.Norms.L2Operator

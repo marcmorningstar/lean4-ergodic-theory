@@ -12,8 +12,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 The exact local product structure of the two-sided Bernoulli measure: `bernZ ν = past ⊗ future`.
 This is the reason the Katok–Hasselblatt 19.2.4 absolutely-continuous-holonomy hypothesis is
 *free* for the Bernoulli measure — its conditional measures on the local stable/unstable sets are
-literally product marginals, so the holonomy maps preserve the conditional class by construction
-(GitHub issue #34, step W2).
+literally product marginals, so the holonomy maps preserve the conditional class by construction.
 
 Concretely, splitting the index set `ℤ = {j < 0} ⊔ {0 ≤ j}` into the *past* and the *future*
 identifies the bi-infinite shift space with a product `BiShift α₀ ≃ᵐ Past α₀ × Future α₀`

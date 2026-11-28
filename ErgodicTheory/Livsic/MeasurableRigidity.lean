@@ -11,7 +11,7 @@ import Mathlib.Dynamics.Ergodic.Function
 /-!
 # Livšic rigidity: the measurable tier (uniqueness and conditional regularity)
 
-This is the **measurable-solution tier** of the full-shift Livšic rigidity programme (issue #34),
+This is the **measurable-solution tier** of the full-shift Livšic rigidity theory,
 building on the continuous tier (`ErgodicTheory.Livsic.ContinuousRigidity`) and the assembled
 full-shift theorem (`ErgodicTheory.Livsic.FullShift`).  Two results are proved, both over a fully
 supported i.i.d. Bernoulli measure `bern ν` on the one-sided full shift.
@@ -45,7 +45,7 @@ tier is **discharged** in `ErgodicTheory.Livsic.MeasurableRigidityFull`
 stable/unstable essential-oscillation bounds, reverse Fatou, and the clamp onto the bounded tier —
 no Hölder-version construction).  The `aeCoboundary_unique_mod_const` uniqueness statement here is
 one of its two ingredients (the other being the existence/regularity statement for the a.e.
-solution), and `measurable_solution_ae_eq_holder` feeds the finale's a.e. identification
+solution), and `measurable_solution_ae_eq_holder` feeds the final a.e. identification
 `measurable_aeCoboundary_ae_eq_holder`.
 
 ## References

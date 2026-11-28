@@ -8,10 +8,10 @@ import ErgodicTheory.Krieger.SMBSharp
 import ErgodicTheory.Entropy.KSEntropyProps
 
 /-!
-# The name-count / asymptotic-equipartition covering bound (Krieger M2, C2)
+# The name-count / asymptotic-equipartition covering bound
 
 This file proves the **name-count / asymptotic-equipartition (AEP) covering bound** that drives the
-coding construction (C3) of Krieger's finite generator theorem (issue #15). For a finite measurable
+coding construction of Krieger's finite generator theorem. For a finite measurable
 partition `P` of a measure-preserving system, with Kolmogorov–Sinai entropy
 `h = ksEntropyPartition hT P`, the bound says: for every `ε > 0` and every large enough rank `N`,
 the rank-`N` **names** (atoms of the iterated join `⋁₀ᴺ⁻¹ T⁻ᵏP`) needed to cover all but `ε` of the
@@ -37,7 +37,7 @@ Einsiedler–Lindenstrauss–Ward, *Entropy in Ergodic Theory*, §2–3; Downaro
    measure
    `μ {x | (1/N)·infoFunₙ(x) > h+ε} → 0`,
    the upper half of the Shannon–McMillan–Breiman theorem *in measure*. It is **parameterized** here
-   as the hypothesis `UpperSMBInMeasure` (a sorry-free `Prop`); the unconditional sharp rate `h`
+   as the hypothesis `UpperSMBInMeasure` (a `Prop`); the unconditional sharp rate `h`
    (rather than the crude `log (card ι)` of `ErgodicTheory.Krieger.SMB`) is now **proved** —
    `ErgodicTheory.Krieger.UpperSMB.upperSMBInMeasure_of_ergodic` discharges this hypothesis
    for every
@@ -271,7 +271,7 @@ card bound is the unconditional pigeonhole `card_goodNames_le_exp`, and the cove
 the unconditional covering content `measure_iUnion_goodNames_ge` (good cells cover
 `{(1/N)·infoFunₙ ≤ h+ε}`) with `UpperSMBInMeasure` (the complement has measure `< ε`, eventually).
 
-This is exactly the object the coding construction (C3) consumes: with `Real.log k > h`, picking
+This is exactly the object the coding construction consumes: with `Real.log k > h`, picking
 `ε` small makes `⌊exp(N·(h+ε))⌋ < kᴺ`, so the `S` names embed into `Fin k`-codes, covering `1 − ε`
 of the space — the combinatorial seed of the `Fin k`-valued generator. -/
 theorem exists_cover_names_card_le [Nonempty ι] (hsmb : UpperSMBInMeasure hT P)
@@ -361,10 +361,10 @@ for each `ε`, `(1/N)·infoFunₙ ≤ h+ε` eventually a.e.; the bounded indicat
 `𝟙{(1/N)·infoFunₙ > h+ε}` then `→ 0` in `L¹` by dominated convergence — i.e. convergence in measure
 to `0`).
 
-This route needs **ergodicity / the Birkhoff ergodic theorem** (already in the repo) but **no
+This route needs **ergodicity / the Birkhoff ergodic theorem** (already in this library) but **no
 martingale, no conditional information function, no Chung `L¹` maximal domination**. For this
 (untaken) alternative the work would be (a) the `m`-block product likelihood ratio and its
-`∫⁻ ≤ 1` (finite measure algebra on the append factorization `ksJoinCells_append`, repo
+`∫⁻ ≤ 1` (finite measure algebra on the append factorization `ksJoinCells_append`, library
 `KSEntropy.lean`), and (b) the Birkhoff evaluation of `(1/N) ∑_{blocks} I_{P_m}∘T^{jm}` — an
 `≈100–150`-line development. This is the **minimal** such route, since only the upper half *in
 measure* is needed.

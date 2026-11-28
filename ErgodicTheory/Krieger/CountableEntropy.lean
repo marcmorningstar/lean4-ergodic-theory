@@ -15,7 +15,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 # Shannon entropy of a countable measurable partition
 
 This file builds the **countable-partition Shannon entropy** layer needed for the unconditional
-Krieger finite generator theorem (issue #15). Krieger's proof
+Krieger finite generator theorem. Krieger's proof
 (Downarowicz, *Entropy in Dynamical Systems*, Theorem 4.2.3) first produces a *countable*
 generator with **finite static (Shannon) entropy**, and only then codes it into `Fin k`. The
 repository's existing entropy stack (`ErgodicTheory.Entropy.*`) is indexed by a `Fintype`; this file

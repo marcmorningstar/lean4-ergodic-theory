@@ -52,7 +52,7 @@ This yields the pointwise SMB `(1/n)·infoFunₙ → h` for `infoFun`, hence the
 * `ErgodicTheory.Krieger.tendsto_integral_abs_div_infoFun_sub` — the `L¹` Shannon–McMillan
   theorem: `∫ |(1/n)·infoFunₙ − h(P,T)| dμ → 0`.
 * `ErgodicTheory.Krieger.upperSMBInMeasure_of_ergodic` — `UpperSMBInMeasure hT P` for ergodic `T`:
-  discharges the in-measure SMB upper bound that `exists_cover_names_card_le` (C2) consumes.
+  discharges the in-measure SMB upper bound that `exists_cover_names_card_le` consumes.
 
 ## References
 
@@ -445,7 +445,7 @@ section UpperBound
 variable [Nonempty ι]
 
 /-- **The in-measure SMB upper bound, unconditional for ergodic `T`.** This discharges the
-hypothesis `UpperSMBInMeasure` that `exists_cover_names_card_le` (C2) and the symbolic code carry:
+hypothesis `UpperSMBInMeasure` that `exists_cover_names_card_le` and the symbolic code carry:
 for every `ε > 0`, the measure of the deviation set `{x | h + ε < (1/N)·infoFunₙ(x)}` tends to `0`.
 
 Immediate from the pointwise a.e. SMB `ae_tendsto_div_infoFun` and the implication

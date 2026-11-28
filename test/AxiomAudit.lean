@@ -1966,15 +1966,16 @@ info: 'ErgodicTheory.Examples.Rokhlin.ksEntropyPartition_doublingMap_eq_log_two'
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.abramov_rokhlin
 
--- Issue #13 §5b: the partition-level Abramov–Rokhlin skeleton (B6a reduced to the W3 limit).
+-- The partition-level Abramov–Rokhlin identity, reduced to the Cesàro limit identity.
 
 /-- info: 'ErgodicTheory.Entropy.entropy_joinCells_of_refines' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.entropy_joinCells_of_refines
 
-/-- info: 'ErgodicTheory.Entropy.abramovRokhlin_partition_of_W3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.Entropy.abramovRokhlin_partition_of_W3
+/-- info: 'ErgodicTheory.Entropy.abramovRokhlin_partition_of_tendsto_condCellSeq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.abramovRokhlin_partition_of_tendsto_condCellSeq
 
 /-- info: 'ErgodicTheory.Entropy.condEntropy_tendsto_iSup' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in

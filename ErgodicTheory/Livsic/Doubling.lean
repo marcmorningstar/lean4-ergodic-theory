@@ -11,7 +11,7 @@ import ErgodicTheory.Livsic.Abstract
 # The Livšic theorem for the doubling map
 
 This is the smooth expanding instance of the abstract Livšic cohomological rigidity theorem
-(issue #33) for the **doubling map** `doublingMap : y ↦ 2 • y` on the unit circle `UnitAddCircle`.
+for the **doubling map** `doublingMap : y ↦ 2 • y` on the unit circle `UnitAddCircle`.
 The doubling map is the canonical expanding endomorphism of the circle; it is ergodic for the Haar
 (Lebesgue) measure, so it has a dense forward orbit
 (`ErgodicTheory.ergodic_exists_denseRange_iterate` applied to `ergodic_doublingMap`), and the

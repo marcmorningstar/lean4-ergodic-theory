@@ -54,7 +54,7 @@ quotient `ErgodicTheory.SuspensionSpace T hτ` (the `(x, τ x) ∼ (T x, 0)` ide
 measure `μ̂` and the `MeasurePreservingFlow` packaging of the suspension flow), is the remaining gap
 toward the genuine space-level headline theorem, and is deferred (cf. the quotient gap documented in
 `ErgodicTheory.Continuous.SuspensionCocycle`). The present file lands the constancy itself — a
-sorry-free structural milestone — and its norm corollary.
+structural result — and its norm corollary.
 -/
 
 open scoped Matrix.Norms.L2Operator

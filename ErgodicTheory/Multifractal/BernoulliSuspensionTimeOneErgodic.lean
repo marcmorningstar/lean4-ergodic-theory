@@ -11,7 +11,7 @@ import Mathlib.Analysis.Real.Sqrt
 /-!
 # Ergodicity of the time-`1` map of the constant-irrational-roof Bernoulli suspension flow
 
-This module is **the tier-1 headline of GitHub issue #35**: the time-`1` map of the constant-roof
+This module proves that the time-`1` map of the constant-roof
 suspension flow over the two-sided Bernoulli shift is **ergodic**, provided the roof height `r` is a
 positive **irrational**.
 
@@ -21,8 +21,8 @@ It assembles three green pieces into the abstract base-generic ergodicity theore
 * **base ergodicity** — `ergodic_biShiftEquiv_bernZ` (the mixing/cylinder-approximation keystone for
   the invertible two-sided Bernoulli shift);
 * **spectral rigidity** — the base shift has *no nontrivial unimodular eigenfunctions*: strong
-  mixing (`tendsto_measureReal_inter_preimage_iterate`, STEP A) kills every eigenvalue `≠ 1` on unit
-  circle (`eigenfunction_ae_zero_of_mixing`, STEP B). The two are bridged by
+  mixing (`tendsto_measureReal_inter_preimage_iterate`) kills every eigenvalue `≠ 1` on unit
+  circle (`eigenfunction_ae_zero_of_mixing`). The two are bridged by
   `coe_biShiftEquiv : ⇑biShiftEquiv = biShiftMap`, which makes the mixing lemma's `biShiftMap^[k]`
   and the eigen lemma's `f^[k]` (with `f = ⇑biShiftEquiv`) definitionally the same;
 * **the fibre-Fourier core** — packaged inside `ergodic_suspensionFlowMap_one_const_roof`.
@@ -39,7 +39,7 @@ special-flow dichotomy of Cornfeld–Fomin–Sinai (*Ergodic Theory*, Grundlehre
 transform window is the *invariance period* `1`, not the roof `r`, so no lap decomposition is
 needed.
 
-**Contrast with the entropy side (issue #38).** The Kolmogorov–Sinai entropy of the same time-`1`
+**Contrast with the entropy side.** The Kolmogorov–Sinai entropy of the same time-`1`
 map is computed in `ErgodicTheory.Continuous.SuspensionEntropyDescent` under the *opposite*
 arithmetic restriction: `h(ζ^{(r)}_1) = Hnu ν / r` is proved there for **rational** `r`
 (`ksEntropy_bernConstSuspension_time_one`). The two conditions are complementary, not
@@ -49,7 +49,7 @@ contradictory: the entropy value holds for every `r > 0` (only its proof is rest
 
 ## Main results
 
-* `ergodic_suspensionFlow_timeOne_const_irrational` — the tier-1 headline, stated against the raw
+* `ergodic_suspensionFlow_timeOne_const_irrational` — the main theorem, stated against the raw
   `suspensionFlowMap`.
 * `ergodic_suspensionFlow_packaged_timeOne_const_irrational` — the same result phrased against the
   packaged `MeasurePreservingFlow` `suspensionFlow`, applied at time `1`.
@@ -64,7 +64,7 @@ namespace ErgodicTheory
 namespace Multifractal
 
 /-- **The time-`1` map of the constant-irrational-roof Bernoulli suspension flow is ergodic**
-(issue #35, tier 1). For the invertible two-sided Bernoulli shift `biShiftEquiv` with i.i.d. measure
+For the invertible two-sided Bernoulli shift `biShiftEquiv` with i.i.d. measure
 `bernZ ν`, and any positive **irrational** roof height `r`, the time-`1` map
 `suspensionFlowMap biShiftEquiv (τ ≡ r) 1` is ergodic for the invariant suspension probability
 measure.

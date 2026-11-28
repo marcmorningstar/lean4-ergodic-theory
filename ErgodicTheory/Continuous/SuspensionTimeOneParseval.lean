@@ -10,11 +10,10 @@ import Mathlib.MeasureTheory.Function.LpSpace.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
-# Per-fibre Parseval bridge and the indicator dichotomy (issue #35)
+# Per-fibre Parseval bridge and the indicator dichotomy
 
 This module isolates the harmonic-analysis ingredient used in the proof that the
-time-`1` map of a constant-irrational-roof Bernoulli suspension is ergodic
-(GitHub issue #35, STEP D finale).
+time-`1` map of a constant-irrational-roof Bernoulli suspension is ergodic.
 
 Working on the lifted plane, the characteristic function of a `ζ₁`-invariant set
 restricts, over each base point `x`, to a bounded measurable `1`-periodic
@@ -132,7 +131,7 @@ private theorem ae_zero_of_integral_zero {k : ℝ → ℝ} (hk : Measurable k)
 taking values in `{0, 1}`, all of whose nonzero-mode Fourier coefficients (over the
 period `1`) vanish.  Then `g = 0` a.e. on `Ioc 0 1`, or `g = 1` a.e. on `Ioc 0 1`.
 
-This is the STEP-D finale ingredient of the time-`1` ergodicity argument (issue #35):
+This is the final ingredient of the time-`1` ergodicity argument:
 a `{0,1}`-valued fibre indicator with no genuine oscillation is a.e. constant. -/
 theorem fibre_indicator_dichotomy (g : ℝ → ℝ) (hg : Measurable g)
     (hval : ∀ s, g s = 0 ∨ g s = 1)

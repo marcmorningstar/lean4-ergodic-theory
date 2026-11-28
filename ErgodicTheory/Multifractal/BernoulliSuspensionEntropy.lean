@@ -12,7 +12,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # The constant-roof Bernoulli suspension's time-`1` map has entropy `Hnu ν`
 
-This is the final fibre theorem of issue #20: the **time-`1` map of the constant-roof (`τ ≡ 1`)
+This is the fibre-entropy theorem: the **time-`1` map of the constant-roof (`τ ≡ 1`)
 Bernoulli suspension flow** has Kolmogorov–Sinai entropy exactly the per-symbol Shannon entropy
 `Hnu ν`:
 
@@ -21,7 +21,7 @@ Bernoulli suspension flow** has Kolmogorov–Sinai entropy exactly the per-symbo
 
 This is the Abramov-type identity for the constant roof, where the time-`1` map of the suspension is
 *measurably conjugate* to the product of the base shift with the identity on the unit fibre. It
-upgrades the positivity result `suspensionFlow_bernZ_ksEntropy_pos` (issue #19) to the exact value.
+upgrades the positivity result `suspensionFlow_bernZ_ksEntropy_pos` to the exact value.
 
 ## Construction
 

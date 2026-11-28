@@ -46,7 +46,7 @@ so some cell has measure in `(0, δ)`.
   space with a
   non-atomic measure, every positive threshold bounds a positive-measure measurable set from below.
 
-This is a building block for the Rokhlin tower / Krieger generator development (issue #15).
+This is a building block for the Rokhlin tower / Krieger generator development.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -196,7 +196,7 @@ This is the `s = univ` instance of the divisibility property that Mathlib's `NoA
 asserts, derived here from the weaker null-singleton hypothesis. The construction is via the
 measurable embedding `MeasureTheory.embeddingReal` into the reals and the dyadic cells
 `dyadicCell`/`cell` built from it. It is a building block for the Rokhlin tower / Krieger
-generator development (issue #15). -/
+generator development. -/
 theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NullSingletonClass μ]
     {δ : ℝ≥0∞} (hδ : 0 < δ) :
     ∃ A : Set α, MeasurableSet A ∧ 0 < μ A ∧ μ A < δ := by

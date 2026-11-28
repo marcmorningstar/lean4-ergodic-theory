@@ -12,13 +12,13 @@ import ErgodicTheory.Entropy.CondEntropyContinuous
 # The Shannon–McMillan–Breiman theorem (entropy equipartition)
 
 This file builds towards the **pointwise Shannon–McMillan–Breiman (SMB) theorem** — the
-entropy-equipartition property that underlies Krieger's finite-generator theorem (issue #15).
+entropy-equipartition property that underlies Krieger's finite-generator theorem.
 For a measure-preserving `T` on a probability space `(α, μ)` and a finite measurable partition `P`,
 the information functions `iₙ(x) = -log μ(atomₙ(x))` (built in `ErgodicTheory.Krieger.InfoFunction`)
 satisfy
 `(1/n)·iₙ(x) → h(P,T) = ksEntropyPartition`  for `μ`-a.e. `x`.
 
-## What is proved here (sorry-free)
+## What is proved here
 
 * `ErgodicTheory.Krieger.ae_limsup_div_infoFun_le_log_card` — the **crude name-count upper bound**:
   `limsup (1/n)·iₙ(x) ≤ log (card ι)` a.e.  This is the Algoet–Cover engine
@@ -44,19 +44,20 @@ The chain rule `I_{P∨Q} = I_Q + I_{P|Q}` telescopes to the **exact** identity
 
 Let `g = lim_k gₖ` (a.e. and in `L¹`, by Lévy downward martingale convergence).  Then
 `(1/n)·iₙ(x) = (1/n)∑_{j<n} g(Tʲx) + (1/n)∑_{j<n} (g_{n-j} − g)(Tʲx)`.
-* The first term `→ ∫ g dμ = H(P | ⋁_{j≥1} T⁻ʲP) = h(P,T)` by **Birkhoff** (repo:
+* The first term `→ ∫ g dμ = H(P | ⋁_{j≥1} T⁻ʲP) = h(P,T)` by **Birkhoff** (library:
   `tendsto_birkhoffAverage_ae_integral`) and the conditional-entropy formula for `h`.
 * The second (Cesàro tail) `→ 0` via the **Chung domination** `g* := supₙ gₙ ∈ L¹`, a maximal
   dominator `G_N = sup_{k≥N}|gₖ − g| → 0`, and dominated convergence + the ergodic theorem.
 
-The convergence `gₖ → g` together with `∫ gₖ = H(P | ⋁₁^{k-1} T⁻ʲP) → h` is exactly the repo's
+The convergence `gₖ → g` together with `∫ gₖ = H(P | ⋁₁^{k-1} T⁻ʲP) → h` is exactly the library's
 `condEntropy_tendsto_iSup` (the fixed-partition Lévy theorem) once `I_{P|𝒜}` is in place.
 
 ### Dependency-ordered residual sub-lemmas (NOT proved here)
 
 The single genuinely missing piece of *infrastructure* is the pointwise conditional information
 function `I_{P|𝒜}` and its chain rule / telescoping identity; everything else is assembled from
-existing repo results.  See the module note at the bottom of this file for the precise Lean
+existing results of this library.  See the module note at the bottom of this file for the precise
+Lean
 signatures and the honest assessment of the hardest residual (Chung's `L¹` domination).
 
 ## References
@@ -232,7 +233,7 @@ by `R2 ▸ R3 ▸ R4 ▸ R5` and a Cesàro/squeeze.
 
 In the Breiman route the conditioning σ-algebra is *always* `σ(ksJoin hT P k)` — a **partition**
 σ-algebra, never a general sub-σ-algebra (except in the single `k → ∞` Lévy limit).  For a partition
-σ-algebra the repo already has an **explicit, computable** representative of the conditional
+σ-algebra the library already has an **explicit, computable** representative of the conditional
 expectation: `ErgodicTheory.Entropy.condCandidate B tⱼ` (`CondGivenPartitionBridge.lean`) is the
 piecewise-constant function `ω ↦ μ(Bᵢ ∩ tⱼ)/μ(Bᵢ)` on cell `Bᵢ ∋ ω`, with
 `condCandidate_ae_eq_condExp` proving it is `μ⟦tⱼ | σ(B)⟧`.  Consequently:

@@ -9,7 +9,7 @@ import ErgodicTheory.Entropy.JoinSubadditive
 /-!
 # Subadditivity and invariance of conditional entropy
 
-This file is the next layer of the conditional-entropy milestone (GitHub issue #13). It continues
+This file is the next layer of the conditional-entropy development. It continues
 `ErgodicTheory.Entropy.CondPartition` (which defines `condEntropy μ 𝒜 s`, the `μ`-average of the
 pointwise entropy against the regular conditional probability `condExpKernel μ 𝒜 ω`).
 

@@ -364,8 +364,6 @@ noncomputable def pluckerTopVec (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     (exteriorPower.ιMulti ℝ k
       (fun j : Fin k => sortedGramEigenbasis A T n x ⟨j, lt_of_lt_of_le j.2 hkd⟩))
 
-set_option maxHeartbeats 3200000 in -- load-bearing (measured): default 200000 overflows at whnf
--- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
 /-- **The Plücker eigenpair/ceiling data for the cocycle compound Gram operator.** Specialization of
 `ExteriorNorm.plucker_eigenpair_ceiling_standard'` to `gram A T n x` with the sorted eigenbasis and
 `lam = σ²`: the top eigenvector `pluckerTopVec` is a unit vector, an eigenvector of
@@ -941,8 +939,6 @@ theorem card_antitone_gt_eq {N : ℕ} (f : Fin N → ℝ) (hf : Antitone f) (c :
       exact ⟨⟨b, by omega⟩, by simp [hb], rfl⟩
   rw [hcardeq, Finset.card_range]
 
-set_option maxHeartbeats 800000 in -- heavy elaboration; exceeds the default budget
--- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
 /-- The two scalar inequalities `hμ₀lb`/`hgapμ` of `stepHypCocycle`, from the compound lower bound
 `μ̃₀ ≥ cM²/cBi²` (`norm_sq_compound_mul_ge`) and the regime `κ²r² < 1`. -/
 theorem step_inequalities {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -1076,8 +1072,6 @@ theorem bCocycle_pos_of_regime {A : X → Matrix (Fin d) (Fin d) ℝ}
     linarith [hκr]
   exact mul_pos hsqrtpos (div_pos hnumpos hdenpos)
 
-set_option maxHeartbeats 1600000 in -- heavy elaboration; exceeds the default budget
--- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
 /-- **Unconditional band-projector a.e. convergence at a distinct-exponent gap.**
 For an ergodic, integrable, invertible cocycle and a threshold `c` strictly between the
 exponentials of two consecutive distinct Lyapunov exponents at the cut index `k`

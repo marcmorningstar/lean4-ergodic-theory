@@ -8,7 +8,7 @@ import ErgodicTheory.Entropy.CondPartition
 import ErgodicTheory.Entropy.CondPullback
 
 /-!
-# The conditional chain rule (analytic heart of Abramov–Rokhlin, issue #13)
+# The conditional chain rule (analytic heart of Abramov–Rokhlin)
 
 This module proves the entropy chain rule `H(P ∨ Q) = H(P) + H(Q | P)`, the EQUALITY refining
 `entropy_join_le`, both in its absolute form and in the kernel-level conditional form

@@ -60,7 +60,7 @@ per-time measure-preservation of the suspension flow `ζ_t`, the packaging as a
 follow-up modules. Establishing those requires the `ℤ`-invariance of `μ.prod volume` (the
 "shear preserves the product measure" lemma) and the descent of the `ℝ`-translation through the
 quotient, neither of which is included here. This file deliberately stops at the
-fundamental-domain keystone, which is self-contained and sorry-free.
+fundamental-domain keystone, which is self-contained.
 -/
 
 open MeasureTheory Filter Set

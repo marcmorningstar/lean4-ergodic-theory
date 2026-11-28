@@ -13,8 +13,8 @@ import Mathlib.MeasureTheory.Function.Floor
 # Positive metric entropy of the constant-roof suspension flow over a Bernoulli base
 
 This module defines the **metric (Kolmogorov–Sinai) entropy of a measure-preserving flow** as the
-entropy of its time-`1` map (the canonical Sinai definition), and proves the headline result of
-issue #19: the **constant-roof (`τ ≡ 1`) suspension flow of the two-sided asymmetric Bernoulli
+entropy of its time-`1` map (the canonical Sinai definition), and proves that the **constant-roof
+(`τ ≡ 1`) suspension flow of the two-sided asymmetric Bernoulli
 shift has positive metric entropy**.
 
 ## Construction

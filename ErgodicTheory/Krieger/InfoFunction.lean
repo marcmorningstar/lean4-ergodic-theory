@@ -10,7 +10,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 # The information function of the iterated join
 
 This file builds the **information-function foundation** for the Shannon–McMillan–Breiman
-upper bound (Algoet–Cover) that feeds Krieger's name-count argument (issue #15, milestone M2).
+upper bound (Algoet–Cover) that feeds Krieger's name-count argument.
 
 For a measure-preserving transformation `T` of a probability space `(α, μ)` and a finite
 measurable partition `P`, every point `x` has an `n`-step **itinerary** `f : Fin n → ι` recording,

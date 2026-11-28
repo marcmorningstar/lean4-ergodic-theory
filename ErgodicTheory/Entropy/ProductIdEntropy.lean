@@ -21,7 +21,7 @@ same Kolmogorov–Sinai entropy as the base system:
 `h(T × id) = h(T)`  (`ErgodicTheory.Entropy.ksEntropy_prod_id_eq`).
 
 This is Walters' product-entropy theorem (Walters, *An Introduction to Ergodic Theory*,
-Theorem 4.23), the final assembly of GitHub issue #20. It is proved by `le_antisymm` from the two
+Theorem 4.23), the final assembly. It is proved by `le_antisymm` from the two
 inequalities, each supplied by an already-proved sub-lemma module:
 
 * the free bound `h(T) ≤ h(T × id)` (`ksEntropy_le_prod`, the projection factor map);

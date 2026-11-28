@@ -8,9 +8,9 @@ import ErgodicTheory.Multifractal.Measure
 import ErgodicTheory.Multifractal.Source.FlowPartition
 
 /-!
-# Genuine `q`-dependence of the Rényi spectrum of a biased Bernoulli measure (issue #19)
+# Genuine `q`-dependence of the Rényi spectrum of a biased Bernoulli measure
 
-The downstream WITNESS of issue #19 needs the `q`-dependence of the Rényi (generalized) dimension
+The downstream WITNESS needs the `q`-dependence of the Rényi (generalized) dimension
 spectrum to be *genuinely* non-vacuous — not a bare existential `∃ q₁ q₂, D q₁ ≠ D q₂` that could be
 satisfied trivially by a degenerate (uniform / monofractal) measure whose whole spectrum is a single
 point. This file supplies the pure measure-theoretic prerequisites that make the witness real, for

@@ -176,7 +176,7 @@ theorem measurable_orthProjMatrix_eventualKer [MeasurableSpace X] [NeZero d]
     exact tendsto_starProjection_cocycleKerEuclid A T x (EuclideanSpace.single j (1 : ℝ))
   exact measurable_of_tendsto_metrizable hstep hpt
 
-/-- **The campaign goal: the eventual-kernel subspace map is measurable.** The eventual kernel
+/-- **The eventual-kernel subspace map is measurable.** The eventual kernel
 `x ↦ eventualKerEuclid A T x` is a `MeasurableSubspace`, i.e. its orthogonal-projection matrix is
 measurable in `x`. This closes the missing piece of the *full measurable equivariant singular
 Oseledets filtration* (Quas, *Multiplicative Ergodic Theorems and Applications*, 2013, Theorem 2):

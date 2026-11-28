@@ -17,7 +17,7 @@ unit-roof suspension flow `ζ_t` on the suspension probability space is **contin
 `μ̂ (ζ_t ⁻¹' A ∆ A) → 0`  as  `t → 0`,
 
 where `μ̂ = suspensionMeasure T (τ ≡ 1) μ` and `∆` is the symmetric difference. This is the
-first-order continuity input for the ergodic theory of the flow (issue #48).
+first-order continuity input for the ergodic theory of the flow.
 
 ## Proof strategy
 

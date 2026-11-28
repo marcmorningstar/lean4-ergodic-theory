@@ -46,7 +46,7 @@ proof rather than prose.
   `const_integrableLogNorm_inv`). It reuses the proven single exponent
   `ErgodicTheory.doublingMap_topExponent_eq_log_two` (`= log 2`). This is the genuine
   positive-exponent
-  *sum* side, fully sorry-free.
+  *sum* side.
 
 * **The per-partition Ruelle inequality is instantiated at the rate `log 2`.**
   `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp` specializes the unconditional

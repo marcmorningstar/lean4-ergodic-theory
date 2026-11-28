@@ -11,11 +11,11 @@ import Mathlib.MeasureTheory.Measure.NullMeasurable
 /-!
 # Weak measurability of a subspace family from its measurable graph
 
-This module discharges the last genuinely measure-theoretic node of the singular ("issue #6")
+This module discharges the last genuinely measure-theoretic node of the singular
 multiplicative ergodic theorem: from a **measurable graph** `{(x, v) | v ∈ V x}` of a
 subspace-valued family `V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))` over a **standard Borel**
 base `X`, the scalar distance maps `x ↦ infDist c (V x)` are `μ`-a.e. measurable
-(`AEMeasurable`). This is exactly the weak-measurability hypothesis consumed by the (`sorry`-free)
+(`AEMeasurable`). This is exactly the weak-measurability hypothesis consumed by the
 polarisation converter of `ErgodicTheory.Singular.StarProjectionPolar`
 (`ErgodicTheory.starProjection_apply_coord`), now in its a.e. form.
 
@@ -55,7 +55,7 @@ argument bypasses entirely.
 ## Main results
 
 * `ErgodicTheory.analyticSet_infDist_lt`: under `[StandardBorelSpace X]`, a measurable graph makes
-  `{x | infDist c (V x) < r}` an `AnalyticSet` (`sorry`-free).
+  `{x | infDist c (V x) < r}` an `AnalyticSet`.
 * `ErgodicTheory.nullMeasurableSet_infDist_lt`: the sublevel sets are `NullMeasurableSet` (using
   the now proved `MeasureTheory.AnalyticSet.nullMeasurableSet`).
 * `ErgodicTheory.aemeasurable_infDist_of_measurableGraph`: **the deliverable** — a measurable graph

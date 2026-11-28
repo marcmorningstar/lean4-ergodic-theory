@@ -50,8 +50,7 @@ t * coverCocycle p s` in the height coordinate. Those two facts — the well-def
 and the full additive law over arbitrary (non-return) times — are the remaining gap, and are
 deferred to the `SuspensionSpace` descent (cf. the quotient gap documented in
 `ErgodicTheory.Continuous.SuspensionCocycle`). The present file lands the cover *definition*, its
-agreement with the section, and the section-level multiplicativity at return boundaries, all
-sorry-free.
+agreement with the section, and the section-level multiplicativity at return boundaries.
 -/
 
 namespace ErgodicTheory

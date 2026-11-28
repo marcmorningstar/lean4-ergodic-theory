@@ -17,7 +17,7 @@ proves the **factor-relative entropy invariance**
 
 `h(π⁻¹R, T) = h(R, S)`  (`ErgodicTheory.Entropy.factor_relative_eq`),
 
-the first reduction of the Abramov–Rokhlin addition formula (issue #13). It is a clean change of
+the first reduction of the Abramov–Rokhlin addition formula. It is a clean change of
 variables: the intertwining `π ∘ T = S ∘ π` gives `T⁻ᵏ(π⁻¹Rⱼ) = π⁻¹(S⁻ᵏRⱼ)`, so the cells of the
 iterated join of `π⁻¹R` are the `π`-preimages of the cells of the iterated join of `R`; and
 `MeasurePreserving π` gives `μ(π⁻¹E) = ν(E)`, so the two iterated-join entropy *sequences*

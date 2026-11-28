@@ -165,8 +165,6 @@ lemma branchBox_subset_awBox_src (e : Fin 5) : branchBox e ⊆ awBox (src e) := 
 
 /-! ## The keystone: one step maps each branch onto its target rectangle -/
 
-set_option maxHeartbeats 400000 in
--- The five golden-field interval computations (one per branch) exhaust the default budget.
 /-- **Keystone identity.**  For every point `v` of the `e`-th branch, one step of the real dynamics
 followed by the integer translation, `catℝ *ᵥ v − off e`, lands in the target rectangle
 `awBox (tgt e)`.  Each of the five branches is a short interval computation in the golden field:

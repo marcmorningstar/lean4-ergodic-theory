@@ -11,7 +11,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 # The Livšic theorem: basic definitions
 
 This file sets up the vocabulary for the Livšic (Livshits) cohomological rigidity theorem
-(issue #29): over a hyperbolic-type map `T : X → X`, a Hölder observable `φ` is a Hölder
+over a hyperbolic-type map `T : X → X`, a Hölder observable `φ` is a Hölder
 coboundary if and only if all of its periodic Birkhoff sums vanish.
 
 We record here:

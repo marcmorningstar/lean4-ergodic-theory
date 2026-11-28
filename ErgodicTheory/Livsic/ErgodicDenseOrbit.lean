@@ -27,7 +27,7 @@ nonempty.
 
 * `ErgodicTheory.ergodic_exists_denseRange_iterate` — a generic ergodic map on a second-countable
   open-positive probability space has a point with dense forward orbit. Used to discharge the
-  dense-orbit hypothesis of the abstract Livšic theorem for the doubling map (issue #33) and the
+  dense-orbit hypothesis of the abstract Livšic theorem for the doubling map and the
   cat map.
 
 ## References

@@ -165,7 +165,7 @@ import ErgodicTheory.Entropy.KSEntropyJoin
 import ErgodicTheory.Entropy.KSEntropyMono
 import ErgodicTheory.Entropy.KSEntropyPow
 import ErgodicTheory.Entropy.MargulisRuelleSharpened
--- Conditional / relative entropy + Abramov–Rokhlin (issue #13)
+-- Conditional / relative entropy + Abramov–Rokhlin
 import ErgodicTheory.Entropy.CondPartition
 import ErgodicTheory.Entropy.CondExpEquivariant
 import ErgodicTheory.Entropy.CondPullback

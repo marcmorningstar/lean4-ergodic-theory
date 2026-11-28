@@ -10,7 +10,7 @@ import Mathlib.Analysis.Real.Sqrt
 /-!
 # Ergodicity of the time-`1` map of the constant-irrational-roof cat-map suspension flow
 
-This module is **GitHub issue #47's dynamical payoff**: the time-`1` map of the constant-roof
+This module contains the main dynamical consequence: the time-`1` map of the constant-roof
 suspension flow over the **genuine Arnold cat map** `catTorus : 𝕋² → 𝕋²` is **ergodic**, provided
 the roof height `r` is a positive **irrational**.
 
@@ -21,7 +21,7 @@ abstract base-generic theorem `ErgodicTheory.ergodic_suspensionFlowMap_one_const
 * **base ergodicity** — `ergodic_catTorus` (the Fourier/character keystone for the hyperbolic toral
   automorphism), bridged to `⇑catTorusEquiv` through `catTorusEquiv_apply`;
 * **spectral rigidity** — the cat map has *no nontrivial unimodular eigenfunctions*
-  (`catTorus_eigenfunction_ae_zero`, issue #47), which supplies `hspec` directly.
+  (`catTorus_eigenfunction_ae_zero`), which supplies `hspec` directly.
 
 The transform window in the fibre-Fourier proof is the invariance period `1`, not the roof `r`
 (Cornfeld–Fomin–Sinai, Ch. 11): the irrational roof advances the fibre by `r`, so the fibre Fourier
@@ -59,7 +59,7 @@ local instance instIsProbabilityMeasureVolume_catSuspT1 :
 namespace ErgodicTheory.CatMapToral
 
 /-- **The time-`1` map of the constant-irrational-roof cat-map suspension flow is ergodic**
-(GitHub issue #47). For the hyperbolic toral automorphism `catTorusEquiv` with Haar `volume` on
+For the hyperbolic toral automorphism `catTorusEquiv` with Haar `volume` on
 `𝕋²`, and any positive **irrational** roof height `r`, the time-`1` map
 `suspensionFlowMap catTorusEquiv (τ ≡ r) 1` is ergodic for the invariant suspension probability
 measure.

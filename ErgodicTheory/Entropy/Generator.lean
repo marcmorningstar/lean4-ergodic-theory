@@ -17,8 +17,8 @@ the whole measurable structure: the smallest `T`-pullback-stable σ-algebra cont
 The classical **Kolmogorov–Sinai theorem** then asserts the entropy reduction
 `h(T) = h(P, T)` for any generator `P`: the supremum defining the entropy of the system is already
 attained on a single generating partition. Proving that theorem is a substantial undertaking; this
-file deliberately does **not** prove it. Following the verified design plan for the
-Abramov–Rokhlin assembly (issue #13), the M6 conditional-entropy layer ships under *supplied*
+file deliberately does **not** prove it. For the
+Abramov–Rokhlin assembly, the conditional-entropy layer is stated under *supplied*
 generator-reduction equalities rather than a generator theorem. Accordingly this file provides the
 `IsGenerating` **predicate**, stated in the honest exact-equality σ-algebra form, together with
 its unfolded restatement (`IsGenerating.le`). The generator-reduction equality `h(T) = h(P, T)`

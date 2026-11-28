@@ -253,9 +253,6 @@ theorem exists_span_approx (u : Lp ℂ 2 (volume : Measure T2)) {ε : ℝ} (hε 
 
 /-! ## The correlation-decay keystone -/
 
-set_option maxHeartbeats 1600000 in
--- the density argument assembles the limit from the character case, whose Parseval bookkeeping (a
--- finite double sum over two character supports) elaborates past the default heartbeat budget.
 /-- **`L²` correlation decay.**  For arbitrary `u v ∈ L²(𝕋²)`, the correlation `Φ k u v` converges
 to the product of the means `(∫ conj u) · (∫ v)` (the orthogonal projection onto the constants).
 
@@ -373,7 +370,7 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
 
 /-! ## Strong mixing -/
 
-/-- **Strong mixing of the Arnold cat map (GitHub issue #54).**  For arbitrary measurable sets
+/-- **Strong mixing of the Arnold cat map.**  For arbitrary measurable sets
 `A B`, the set correlation `volume.real (A ∩ catTorus^[k] ⁻¹' B)` converges to the product
 `volume.real A · volume.real B`.
 

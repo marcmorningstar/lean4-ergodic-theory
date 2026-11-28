@@ -7,13 +7,13 @@ import ErgodicTheory.Multifractal.BernoulliTwoSided
 import ErgodicTheory.Multifractal.BernoulliEntropy
 
 /-!
-# The two-sided Bernoulli entropy identity (the `hbase` for the W3 flow descent)
+# The two-sided Bernoulli entropy identity (the base entropy for the flow descent)
 
 This file lifts the one-sided Bernoulli entropy identity
 (`ErgodicTheory/Multifractal/BernoulliEntropy.lean`) to the **two-sided (invertible) full shift**
 `BiShift α₀ := ℤ → α₀` equipped with the two-sided i.i.d. measure `bernZ ν`
 (`ErgodicTheory/Multifractal/BernoulliTwoSided.lean`). The result is the base entropy datum that the
-W3 flow-entropy descent consumes.
+flow-entropy descent consumes.
 
 The combinatorial core is **identical** to the one-sided case: the depth-`n` forward join of the
 time-`0` coordinate partition `coordPartitionZ` reads the coordinates `0, 1, …, n-1` (because
@@ -30,7 +30,7 @@ coordinate-support of the join cell is `{0, 1, …, n-1} ⊆ ℤ`, packaged as
 There is deliberately **no generator-theorem step** here: `coordPartitionZ` is *not* one-sided
 generating for an invertible shift (it sees only the forward future), so the system-entropy
 reduction from the one-sided file does not port. Only the partition-relative identity is established
-(that is all the W3 descent needs).
+(that is all the flow descent needs).
 
 ## Main results
 
@@ -204,7 +204,7 @@ theorem ksEntropyPartition_coordPartitionZ_bernZ_eq :
 
 /-- The two-sided coordinate partition reindexed onto `Fin (card α₀)` via
 `(Fintype.equivFin α₀).symm`, mirroring `coordPartitionFin` for the one-sided shift. This is the
-canonical `Fin`-indexed presentation consumed by the W3 descent. -/
+canonical `Fin`-indexed presentation consumed by the flow descent. -/
 noncomputable def coordPartitionZFin (ν : Measure (BiShift α₀)) :
     MeasurePartition ν (Fin (Fintype.card α₀)) where
   cells := fun j => (coordPartitionZ ν).cells ((Fintype.equivFin α₀).symm j)
@@ -250,7 +250,7 @@ theorem ksEntropyPartition_coordPartitionZFin_eq :
 
 /-- **The headline `hbase`.** The Kolmogorov–Sinai entropy of the `Fin`-reindexed time-`0`
 coordinate partition `coordPartitionZFin` for the two-sided Bernoulli measure `bernZ ν` equals the
-single-symbol Shannon entropy `Hnu ν`. This is the base entropy datum consumed by the W3
+single-symbol Shannon entropy `Hnu ν`. This is the base entropy datum consumed by the
 flow-entropy descent. -/
 theorem ksEntropyPartition_coordPartitionZFin_bernZ_eq :
     ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZFin (bernZ ν))

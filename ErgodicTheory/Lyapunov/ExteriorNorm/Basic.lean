@@ -1277,8 +1277,6 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
     rw [← hprodeq]; nlinarith [hAMGM]
   exact le_trans hnorm hfinal
 
-set_option maxHeartbeats 800000 in -- heavy elaboration; exceeds the default budget
--- The `⋀^k`-finrank-indexed `EuclideanSpace` statement is expensive to elaborate.
 /-- **The product of singular values is the L2 operator norm of the compound matrix.** Combining
 the singular-value bridge with the compound identity: `∏_{i<k} σᵢ(toEuclideanLin M) = ‖C_k(M)‖`. -/
 theorem prod_singularValues_eq_l2_opNorm_compound (k : ℕ) (M : Matrix (Fin d) (Fin d) ℝ) :

@@ -10,7 +10,7 @@ import ErgodicTheory.Examples.CatMapSuspensionHolderLivsic
 /-!
 # The classical (Hölder) Livšic theorem on a *variable-roof* Arnold cat-map suspension flow
 
-This module (issue #63, tier-3 instantiation) provides the **variable-roof witness** for the
+This module provides the **variable-roof witness** for the
 abstract `ErgodicTheory.livsic_holderFlow_varRoof`, which the constant-roof cat instantiation
 (`ErgodicTheory/Examples/CatMapSuspensionHolderLivsic.lean`) left uninstantiated. Over the genuine
 Arnold cat base `catTorus : 𝕋² → 𝕋²` we equip the suspension with a **genuinely non-constant,

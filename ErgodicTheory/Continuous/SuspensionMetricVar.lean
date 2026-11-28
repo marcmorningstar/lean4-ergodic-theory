@@ -11,7 +11,7 @@ import ErgodicTheory.Continuous.SuspensionMetric
 This module generalises the constant-roof-1 Bowen–Walters embedding metric of
 `ErgodicTheory.Continuous.SuspensionMetric` to a **variable roof** `τ : X → ℝ` that is bounded
 below by a positive constant `ρmin` (`hρ0 : ∀ x, ρmin ≤ τ x`, `hρpos : 0 < ρmin`). This is the
-metric layer of the *variable-roof* suspension programme (issue #63, tier 3) and the substrate for
+metric layer of the *variable-roof* suspension flow development and the substrate for
 the variable-roof continuous-flow Livšic theory.
 
 ## Fibre rescaling by the roof (Bowen–Walters 1972, Barreira–Radu–Wolf §2.1)
@@ -76,7 +76,7 @@ build the metric directly on the normalized fibre coordinate.
 The metric-space topology packaging and Polishness (deliverable 8) are left concrete: they mirror
 the constant-roof `embDist_continuous` / `suspensionMetricSpace` / `suspensionPolish` development,
 whose seam-strip gluing becomes roof dependent (`{(x, s) | roofSum n x ≤ s < roofSum (n+1) x}`) and
-requires `τ` continuous; the substantive metric content (1–7 above) is complete and sorry-free.
+requires `τ` continuous; the substantive metric content (1–7 above) is complete.
 -/
 
 open MeasureTheory Set

@@ -380,7 +380,7 @@ This section delivers:
   function, with measurability (`measurable_condInfoMaxFun`).
 * `lintegral_min_meas_exp_le` — the per-cell layer-cake estimate
   `∫⁻_{(0,∞)} min(μ Pᵢ, e^{−t}) dt ≤ ofReal(negMulLog (μ Pᵢ).toReal) + μ Pᵢ`.
-* `lintegral_condInfoMaxFun_le_of_layer` — **the R5 `L¹` bound**, sorry-free *given* the per-cell
+* `lintegral_condInfoMaxFun_le_of_layer` — **the `L¹` bound**, *given* the per-cell
   tail hypothesis `chungTail`: `∫⁻ g* ≤ ofReal (entropy μ P.cells) + 1`.
 
 The two named residual leaves (the precise missing Mathlib pieces) are:
@@ -508,7 +508,7 @@ lemma lintegral_tail_sum_le (P : MeasurePartition μ ι) :
 Given the **layer-cake tail hypothesis** `hlayer`
 `∫⁻ g* ≤ ∫⁻_{(0,∞)} ∑ᵢ min(μ Pᵢ, e^{−t}) dt`,
 the maximal information function `g* = condInfoMaxFun hT P` has `∫⁻ g* ≤ ofReal(H(P)) + 1 < ∞`,
-hence is in `L¹`.  The bound is closed sorry-free by `lintegral_tail_sum_le`.
+hence is in `L¹`.  The bound is closed by `lintegral_tail_sum_le`.
 
 The hypothesis `hlayer` is exactly what the **per-cell Chung stopping-time tail**
 `μ{x ∈ Pᵢ : λ < g* x} ≤ e^{−λ}` delivers through the layer-cake formula
@@ -558,7 +558,7 @@ The proof adds the R4 main-term limit (`ae_tendsto_birkhoffAverage_condInfoFun_f
 `infoFun_n n` plays the role of the information function `iₙ` (Breiman's `iₙ(x) = ∑_{j<n}
 g_{n−j}(Tʲx)`, `SMBSharp.infoWeight_succ_eq`); the statement is `iₙ`-agnostic since the only
 property used is the tail decomposition.  Everything but `hTail` (`condInfoFun`, its integral `= h`,
-R4, the Chung `L¹` bound reduced to its tail leaf) is proved sorry-free above. -/
+R4, the Chung `L¹` bound reduced to its tail leaf) is proved above. -/
 theorem ae_tendsto_div_infoFun_of_tail (hT : Ergodic T μ) (P : MeasurePartition μ ι)
     (infoFun_n : ℕ → α → ℝ)
     (hTail : ∀ᵐ x ∂μ, Tendsto

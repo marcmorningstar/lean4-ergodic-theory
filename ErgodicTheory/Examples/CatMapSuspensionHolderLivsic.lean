@@ -13,8 +13,8 @@ import Mathlib.Analysis.Normed.Group.Int
 /-!
 # The classical (Hölder) Livšic theorem on the Arnold cat-map suspension flow
 
-This module (issue #63, tier-2 instantiation) upgrades the regularity-free tier-III demarcation of
-`ErgodicTheory/Examples/CatMapSuspensionLivsic.lean` (issue #55) to the **classical-strength Livšic
+This module upgrades the regularity-free demarcation of
+`ErgodicTheory/Examples/CatMapSuspensionLivsic.lean` to the **classical-strength Livšic
 theorem** for the suspension (special) flow over the genuine Arnold cat map `catTorus : 𝕋² → 𝕋²`
 with the unit roof `τ ≡ 1`: a *Hölder* flow observable admits a *Hölder* flow transfer function iff
 its induced base observable has vanishing periodic sums.  The equivalence is measured for the

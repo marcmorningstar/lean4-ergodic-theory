@@ -14,7 +14,7 @@ import Mathlib.Topology.MetricSpace.Pseudo.Pi
 This module builds the **universal-cover bridge** for the Arnold cat map `catTorus` on the plain
 function type `Fin 2 → ℝ` equipped with the **sup metric** (`Pi.norm_def` / `dist_pi_def`), matching
 the product sup metric of the torus `T2 = Fin 2 → UnitAddCircle`.  It is the geometric input for the
-Anosov closing lemma of `catTorus` (GitHub issue #32, tier 3, sub-lemmas L1–L3).
+Anosov closing lemma of `catTorus`.
 
 The covering projection `catProj : (Fin 2 → ℝ) → T2` reduces each real coordinate modulo `1`; it
 intertwines the real linear action `catℝ *ᵥ ·` with the toral automorphism `catTorus`

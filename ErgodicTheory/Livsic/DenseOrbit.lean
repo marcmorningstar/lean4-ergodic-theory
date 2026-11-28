@@ -12,7 +12,7 @@ import Mathlib.Topology.MetricSpace.Holder
 # A dense shift orbit and non-vacuity witnesses for the full-shift Livšic instance
 
 This file supplies two structural ingredients for the full-shift instance of the Livšic
-cohomology theorem (issue #29), both phrased on the one-sided full shift
+cohomology theorem, both phrased on the one-sided full shift
 `Shift α₀ := ∀ _ : ℕ, α₀` with Mathlib's `PiNat` ultrametric
 (`dist x y = (1/2) ^ firstDiff x y`), following
 `ErgodicTheory.Multifractal.SymbolicDimension`.

@@ -12,7 +12,7 @@ import ErgodicTheory.Continuous.SuspensionFlow
 # Fibre Fourier coefficients on the lifted plane of a constant-roof suspension
 
 This module builds the *fibre Fourier coefficient* used to prove the ergodicity of the time-one map
-of a constant-roof suspension flow (GitHub issue #35, STEP-D infrastructure). It works on the
+of a constant-roof suspension flow. It works on the
 **lifted plane** `X × ℝ` — the total space of the suspension before quotienting — rather than on the
 suspension space itself.
 

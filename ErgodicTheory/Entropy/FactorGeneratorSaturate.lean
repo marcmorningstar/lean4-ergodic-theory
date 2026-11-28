@@ -17,7 +17,7 @@ factor σ-algebra `comap π mβ`:
 `⨆ n, comap (T^[n]) σ(π⁻¹R) = comap π mβ`.
 
 This is the "the generated sub-σ-algebras `σ(B_n)` increase to `comap π mβ`" filtration fact
-underlying the §5b weak-mixing / relative-product analysis of issue #13: the factor σ-algebra is
+underlying the weak-mixing / relative-product analysis: the factor σ-algebra is
 saturated by the observable `R`, pulled back and refined under the forward dynamics.
 
 ## Proof outline (pure σ-algebra algebra)

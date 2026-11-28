@@ -8,22 +8,22 @@ import ErgodicTheory.Entropy.CondGivenPartitionBridge
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
-# The σ-algebra-form conditional chain rule (conditional analog of the W2 bridge)
+# The σ-algebra-form conditional chain rule (conditional analog of the cell/σ-algebra bridge)
 
-This module proves the **conditional analog** of the absolute W2 bridge lemma
+This module proves the **conditional analog** of the absolute bridge lemma
 `condEntropyGivenPartition_eq_condEntropy_generated` (`CondGivenPartitionBridge`): the
 additive-over-cells second summand of the *conditional* chain rule, conditioned on a fixed
 sub-σ-algebra `𝒜`, equals conditioning on the joined σ-algebra `σ(P) ⊔ 𝒜`:
 
-`condEntropyGivenPartitionCond μ 𝒜 P.cells Q.cells = condEntropy μ (σ(P) ⊔ 𝒜) Q.cells`   (A0)
+`condEntropyGivenPartitionCond μ 𝒜 P.cells Q.cells = condEntropy μ (σ(P) ⊔ 𝒜) Q.cells`  
 
 together with the σ-algebra-form conditional chain rule
 
-`H(P ∨ Q | 𝒜) = H(P | 𝒜) + H(Q | σ(P) ⊔ 𝒜)`.   (A0')
+`H(P ∨ Q | 𝒜) = H(P | 𝒜) + H(Q | σ(P) ⊔ 𝒜)`.
 
 ## Proof outline
 
-The crux (A0) is a disintegration/tower identity for the regular conditional kernel of the join.
+The crux is a disintegration/tower identity for the regular conditional kernel of the join.
 We introduce the **conditional candidate** `gⱼ(ω) = ∑ᵢ 𝟙_{Pᵢ}(ω) · r_{ij}(ω)`, where
 `r_{ij}(ω) = condExpKernel μ 𝒜 ω (Pᵢ ∩ Qⱼ) / condExpKernel μ 𝒜 ω Pᵢ` is the cell-conditional
 ratio (`condCellRatio`). This candidate is `(σ(P) ⊔ 𝒜)`-strongly measurable and is shown to be a
@@ -41,8 +41,8 @@ recovers the `condExpKernel μ 𝒜`-weighted average `condEntropyGivenPartition
 
 ## Main results
 
-* `ErgodicTheory.Entropy.condEntropyGivenPartitionCond_eq_condEntropy_sup` (A0).
-* `ErgodicTheory.Entropy.condEntropy_join_eq_sup` (A0').
+* `ErgodicTheory.Entropy.condEntropyGivenPartitionCond_eq_condEntropy_sup`.
+* `ErgodicTheory.Entropy.condEntropy_join_eq_sup`.
 -/
 
 open MeasureTheory Function Filter ProbabilityTheory MeasurableSpace
@@ -357,9 +357,9 @@ lemma condCandidateSup_ae_eq_condExp (μ : Measure α) [IsProbabilityMeasure μ]
   rw [condCandidateSup_setIntegral μ h𝒜 P ht hs, setIntegral_indicator ht, setIntegral_const,
     smul_eq_mul, mul_one, measureReal_def]
 
-/-! ### The keystone (A0) and the σ-algebra-form chain rule (A0'). -/
+/-! ### The key identity and the σ-algebra-form chain rule. -/
 
-/-- **A0 (conditional W2 bridge — KEYSTONE).** The additive-over-cells second summand of the
+/-- **Conditional cell/σ-algebra bridge.** The additive-over-cells second summand of the
 conditional chain rule, conditioned on `𝒜`, equals conditioning on the joined σ-algebra
 `σ(P) ⊔ 𝒜`. -/
 theorem condEntropyGivenPartitionCond_eq_condEntropy_sup [Fintype ι] [Fintype κ]
@@ -477,7 +477,7 @@ theorem condEntropyGivenPartitionCond_eq_condEntropy_sup [Fintype ι] [Fintype �
     exact Finset.sum_congr rfl fun k _ => (hpullk k).symm
   rw [hLHS, hRHS]
 
-/-- **A0' (σ-algebra-form conditional chain rule).** -/
+/-- **σ-algebra-form conditional chain rule.** -/
 theorem condEntropy_join_eq_sup [Fintype ι] [Fintype κ]
     {μ : Measure α} [IsProbabilityMeasure μ] (h𝒜 : 𝒜 ≤ mα)
     (P : MeasurePartition μ ι) (Q : MeasurePartition μ κ) :

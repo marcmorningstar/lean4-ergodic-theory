@@ -12,7 +12,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 /-!
 # Pointwise local dimension: the absolutely-continuous case
 
-This file delivers the **absolutely-continuous (a.c.) special case** of issue #16, item 5: for a
+This file delivers the **absolutely-continuous (a.c.) special case** of : for a
 probability measure `μ` on a finite-dimensional real normed space that is absolutely continuous with
 respect to the Haar (= Lebesgue) measure, the pointwise *local dimension*
 `d_μ(x) = lim_{r→0⁺} log μ(B(x,r)) / log r` exists and equals the **ambient dimension**
@@ -48,7 +48,7 @@ the proof assembles
 This is **only the absolutely-continuous case**, a pure measure-differentiation statement with no
 dynamics. The general **singular / SRB exact-dimensionality** theory — the
 Ledrappier–Young formula and the absolute continuity of the conditional measures on unstable
-manifolds — is the deep research frontier shared with issue #10's Pesin SRB measures and is
+manifolds — is the deep research frontier shared with Pesin's SRB measures and is
 deliberately *not* formalized here.
 -/
 

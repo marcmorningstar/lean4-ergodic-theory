@@ -517,7 +517,6 @@ theorem measurable_gram {A : X → Matrix (Fin d) (Fin d) ℝ}
     exact ((measurable_pi_apply i).comp ((measurable_pi_apply j).comp hcoc))
   exact htrans.mul hcoc
 
-set_option linter.unusedSectionVars false in
 /-- The matrix root `x ↦ qpow A T n x = (Qₙ)^{1/(2n)} = cfc (·^{1/(2n)}) (gram A T n x)` is
 measurable. The function `t ↦ t^{1/(2n)}` is continuous (nonnegative exponent), the Gram matrix is
 measurable (`measurable_gram`) and self-adjoint (`gram_isSelfAdjoint`), so the continuous-functional
@@ -537,7 +536,6 @@ noncomputable def oseledetsLimit (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j => limUnder atTop (fun n : ℕ => qpow A T n x i j)
 
-set_option linter.unusedSectionVars false in
 /-- The named Oseledets limit `oseledetsLimit A T` is measurable: each entry is a real
 `limUnder` of measurable functions (`measurable_qpow`), and a `limUnder` over `atTop` valued in the
 completely metrizable space `ℝ` of measurable functions is measurable
@@ -551,7 +549,6 @@ theorem measurable_oseledetsLimit {A : X → Matrix (Fin d) (Fin d) ℝ}
   exact (StronglyMeasurable.limUnder
     (fun n => (hentry n).stronglyMeasurable)).measurable
 
-set_option linter.unusedSectionVars false in
 /-- **`oseledetsLimit` is the a.e. limit of `qpow`.** For `μ`-a.e. `x`,
 `qpow A T n x → oseledetsLimit A T x` in the matrix metric. (On the a.e.-full convergence set the
 entrywise `limUnder` recovers the matrix limit; matrix convergence reduces to entrywise
@@ -578,12 +575,10 @@ The named limit `oseledetsLimit A T x` inherits the self-adjointness and positiv
 semidefiniteness of the approximants `qpow A T n x` (both closed under the matrix limit, proved
 entrywise / via the continuity of the quadratic form). The eigenvalue equality
 `eigenvalues₀ (Λ x) i = e^{λᵢ}` additionally requires continuity of the sorted eigenvalues in the
-Hermitian matrix. This was historically flagged as a blocker (no such lemma in Mathlib), but it is
-now supplied in-repo by the Weyl-perturbation lemma `ErgodicTheory.Weyl.tendsto_eigenvalues₀`
+Hermitian matrix, supplied by the Weyl-perturbation lemma `ErgodicTheory.Weyl.tendsto_eigenvalues₀`
 (`ErgodicTheory/Lyapunov/ExteriorNorm/Weyl.lean`), so the equality `oseledetsLimit_eigenvalues₀_eq`
 below is fully proved. -/
 
-set_option linter.unusedSectionVars false in
 /-- For `μ`-a.e. `x`, the Oseledets limit `oseledetsLimit A T x` is self-adjoint, as the
 matrix-metric limit of the self-adjoint approximants `qpow A T n x` (self-adjointness `Mᴴ = M` is
 an entrywise closed condition). -/
@@ -609,7 +604,6 @@ theorem oseledetsLimit_isSelfAdjoint [IsProbabilityMeasure μ] (hT : Ergodic T �
     tendsto_nhds_unique hcji (hcij.congr heq)
   simpa using hval
 
-set_option linter.unusedSectionVars false in
 /-- For `μ`-a.e. `x`, the Oseledets limit `oseledetsLimit A T x` is positive semidefinite,
 as the matrix-metric limit of the PSD approximants `qpow A T n x`: it is self-adjoint, and the
 quadratic form `xᵀ Λ x = lim_n xᵀ (qpow A T n x) x ≥ 0` is a limit of nonnegatives (the quadratic
@@ -636,13 +630,12 @@ theorem oseledetsLimit_posSemidef [IsProbabilityMeasure μ] (hT : Ergodic T μ)
   refine ge_of_tendsto' htq fun n => ?_
   exact (qpow_posSemidef A T n x).dotProduct_mulVec_nonneg v
 
-set_option linter.unusedSectionVars false in
 /-- **The eigenvalues of `qpow` converge to `e^{lamSing}`.** For `μ`-a.e. `x` and every sorted
 index `i`, the `i`-th sorted eigenvalue of the approximant `qpow A T n x` converges to
 `e^{lamSing A T x i}`. This is the eigenvalue statement at the level of the *approximants*; the full
 eigenvalue equality for `Λ` itself (`oseledetsLimit_eigenvalues₀_eq`, below) additionally needs
-continuity of the sorted eigenvalues in the Hermitian matrix. That was historically a blocker (no
-such Mathlib lemma), but it is now supplied in-repo by `ErgodicTheory.Weyl.tendsto_eigenvalues₀`,
+continuity of the sorted eigenvalues in the Hermitian matrix, supplied by
+`ErgodicTheory.Weyl.tendsto_eigenvalues₀`,
 so the
 equality below is proved. -/
 theorem eigenvalues₀_qpow_tendsto_exp_lamSing [IsProbabilityMeasure μ] (hT : Ergodic T μ)
@@ -660,7 +653,6 @@ theorem eigenvalues₀_qpow_tendsto_exp_lamSing [IsProbabilityMeasure μ] (hT : 
   rw [hlam]
   exact eigenvalues_qpow_tendsto hA i (by simpa using hx)
 
-set_option linter.unusedSectionVars false in
 /-- **The eigenvalue equality `eigenvalues₀ (Λ x) i = e^{lamSing A T x i}`.** For `μ`-a.e. `x`
 and every sorted index `i`, the `i`-th sorted eigenvalue of the Oseledets limit `Λ x` is exactly
 `e^{lamSing A T x i}`.
@@ -765,7 +757,6 @@ theorem cocycle_apply_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
   intro h
   exact hv (injective_toEuclideanLin (det_cocycle_ne_zero hA n x) (by rw [h, map_zero]))
 
-set_option linter.unusedSectionVars false in
 /-- **Equal-exponents two-sided limit.** If the top and (negated) bottom Furstenberg–Kesten
 exponents coincide at `x` — i.e. `(1/n)log‖A⁽ⁿ⁾‖ → ℓ` and `(1/n)log‖(A⁽ⁿ⁾)⁻¹‖ → -ℓ` — then for
 **every** nonzero `v` the normalized log-growth of `A⁽ⁿ⁾ v` converges to `ℓ`. This is the genuine
@@ -812,7 +803,6 @@ theorem tendsto_log_cocycle_apply_of_eq_exponents {A : X → Matrix (Fin d) (Fin
       exact Real.log_le_log (happly_pos n) hle
     nlinarith [mul_le_mul_of_nonneg_left hlog hninv]
 
-set_option linter.unusedSectionVars false in
 /-- **A.e. equal-exponents two-sided limit.** For an ergodic, integrable, invertible cocycle
 whose top Furstenberg–Kesten exponent `ℓ_top` and bottom exponent `ℓ_bot` satisfy `ℓ_bot = -ℓ_top`
 (all Lyapunov exponents equal — the conformal/isotropic regime), there is a single exponent `ℓ` such

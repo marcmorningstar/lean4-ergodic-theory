@@ -35,7 +35,7 @@ image of a box, via `Measure.addHaar_image_linearMap`) give the geometric bound.
 * `ErgodicTheory.CatMapToral.isCompact_eigSlab`, `volume_eigSlab` — its compactness and measure.
 * `ErgodicTheory.CatMapToral.catTorus_gridJoinAtom_volume_le` — **the wall lemma**.
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_ge` — `log((3+√5)/2) ≤ h(catTorus)`.
-* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos` — `0 < h(catTorus)` (Tier 1 of issue #52).
+* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos` — `0 < h(catTorus)` (Tier 1).
 -/
 
 open MeasureTheory Matrix
@@ -159,8 +159,6 @@ theorem volume_addLeft_image_T2 (t : T2) (S : Set T2) :
 
 /-! ## The wall lemma -/
 
-set_option maxHeartbeats 400000 in
--- The nested affine-slab image and measure calc exceed the default heartbeat budget.
 /-- **The wall lemma.** Every atom of the `n`-fold forward join of the `5 × 5` grid partition under
 `catTorus` has `volume` at most `(9√5/25) · λ · μⁿ` (with `λ = (3+√5)/2`, `μ = (3-√5)/2`).  This is
 the geometric input consumed verbatim by the conditional crowns of `CatMapGridPartition`. -/
@@ -237,7 +235,7 @@ theorem catTorus_ksEntropy_ge :
   catTorus_ksEntropy_ge_of_gridAtom_bound catTorus_gridJoinAtom_volume_le
 
 /-- **Strict positivity of the cat-map Kolmogorov–Sinai entropy** (unconditional):
-`0 < h(catTorus)`.  This is Tier 1 of issue #52. -/
+`0 < h(catTorus)`.  This is Tier 1. -/
 theorem catTorus_ksEntropy_pos :
     (0 : EReal) < Entropy.ksEntropy measurePreserving_catTorus :=
   catTorus_ksEntropy_pos_of_gridAtom_bound catTorus_gridJoinAtom_volume_le

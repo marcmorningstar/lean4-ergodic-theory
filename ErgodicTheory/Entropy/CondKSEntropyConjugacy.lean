@@ -13,7 +13,7 @@ This file transports the **relative** (conditional) Kolmogorov–Sinai entropy o
 measure-preserving system across a measurable conjugacy, with the two conditioning σ-algebras
 matched by pull-back. It is the conditional companion of `ErgodicTheory.Entropy.FactorEntropy`
 (`factor_relative_eq`) and `ErgodicTheory.Entropy.KSEntropyConjugacy`
-(`ksEntropy_congr_of_conjugacy`), needed for the conditional-fibre vanishing of issue #21.
+(`ksEntropy_congr_of_conjugacy`), needed for the conditional-fibre vanishing.
 
 The crux is the **cross-space joint pull-back** of conditional entropy: for a measure-preserving
 `e : α → β`, pulling back BOTH a finite partition `R` of `β` and a conditioning σ-algebra

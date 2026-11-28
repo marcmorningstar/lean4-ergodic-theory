@@ -12,7 +12,7 @@ import Mathlib.NumberTheory.Real.Irrational
 /-!
 # Ergodicity of the time-`1` map of a constant-irrational-roof suspension
 
-This module proves the tier-1 target of GitHub issue #35 in its **abstract, base-generic** form: the
+This module proves the ergodicity of the time-`1` map in its **abstract, base-generic** form: the
 time-`1` map of a constant-roof suspension flow over an ergodic base map with *no nontrivial
 unimodular eigenvalues* is ergodic, provided the roof height `r` is a positive **irrational**.
 
@@ -311,8 +311,8 @@ private theorem timeOne_measure_eq_zero_or_one
           measure_compl hA.compl (measure_ne_top _ _)
       _ = 1 := by rw [measure_univ, h0c, tsub_zero]
 
-/-- **Ergodicity of the time-`1` map of a constant-irrational-roof suspension flow** (issue #35,
-tier 1, abstract base-generic form).
+/-- **Ergodicity of the time-`1` map of a constant-irrational-roof suspension flow** (abstract
+base-generic form).
 
 Let `T : X ≃ᵐ X` be an ergodic, measure-preserving map of a probability space `(X, μ)` whose only
 measurable eigenfunction with a unimodular eigenvalue `≠ 1` is `0` (`hspec` — supplied in the

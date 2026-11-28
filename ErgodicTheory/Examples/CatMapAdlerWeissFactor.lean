@@ -21,7 +21,7 @@ results about the Arnold cat map `catTorus` on the sup-metric torus `T2`:
   `Entropy.IsFactorMap` from `(T2, catTorus, volume)` onto the two-sided full shift
   `(BiShift (Fin 5), biShiftMap, Measure.map awSymbFull volume)`.  The intertwining is an
   **exact** (everywhere, not merely a.e.) equality `awSymbFull ∘ catTorus = biShiftMap ∘ awSymbFull`
-  — this is possible only because the repo's *half-open* golden tiling has an empty (not merely
+  — this is possible only because the library's *half-open* golden tiling has an empty (not merely
   null) junk cell, so every point has a well-defined symbol at every time.  The pushforward
   concentrates on the golden subshift of finite type: `map_awSymbFull_biSFTCarrier` shows the
   admissible-sequence carrier `biSFTCarrier awM` has full measure `1`.

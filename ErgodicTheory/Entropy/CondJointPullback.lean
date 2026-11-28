@@ -8,7 +8,7 @@ import ErgodicTheory.Entropy.CondExpEquivariant
 import ErgodicTheory.Entropy.CondPullback
 
 /-!
-# Joint pull-back of conditional entropy (issue #13, lemma B4)
+# Joint pull-back of conditional entropy
 
 This file proves the **joint change of variables** for conditional entropy: for a
 measure-preserving map `S` (in the application `S = T^[n]`), pulling back BOTH the partition

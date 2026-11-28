@@ -25,7 +25,7 @@ squared norms `‖P c‖²`, and Pythagoras gives
 Hence **every coordinate of every projected vector `P c` is a real-arithmetic combination of the
 scalar distance maps `infDist · K`**.
 
-This algebraic core is the `sorry`-free heart of the singular ("issue #6") measurable-projector
+This algebraic core is the heart of the singular measurable-projector
 converter: composed with the measurability of the distance maps it makes the orthogonal projector
 of a measurably-varying subspace family (a.e.) measurable.
 

@@ -19,7 +19,7 @@ The chain of identities (each for an arbitrary order `q`):
 
 * **Cylinder masses are products** (`cylinderMass_bern`): the length-`n` cylinder mass of a word
   `w` is `∏ k, (ν {w k}).toReal`, by the product-measure evaluation `Measure.infinitePi_pi` on the
-  cylinder box (reusing the repo's `cylinder_eq_pi`).
+  cylinder box (reusing `cylinder_eq_pi`).
 * **Power-sum factorization** (`partitionFunction_cylinderMass_bern`): the length-`n` partition
   function factors as `Z_q^{(n)} = (Z_q)^n`, where the base `Z_q = partitionFunction (fun a =>
   (ν {a}).toReal)` is the single-symbol partition function. The guard `0 < ∏ k, p k` factors through

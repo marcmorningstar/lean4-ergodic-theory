@@ -12,7 +12,7 @@ import ErgodicTheory.Livsic.ErgodicDenseOrbit
 /-!
 # The Anosov closing property and the Livšic theorem for the Arnold cat map
 
-This module is the **tier-3 finale** of the Livšic campaign (GitHub issue #32): it discharges the
+This module discharges the
 `ExpClosing` hypothesis of the abstract Livšic theorem (`ErgodicTheory.isHolderCoboundary_iff`) for
 the genuine hyperbolic toral automorphism `catTorus : 𝕋² → 𝕋²`, and assembles the resulting
 concrete **cohomological rigidity** statement.

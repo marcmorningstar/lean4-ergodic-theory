@@ -28,7 +28,7 @@ becomes, at the level of these weights, the **one-step factorization**
 `infoWeight_{n+1}(cons i₀ g) = infoWeight_n(g) + condInfoWeight i₀ g`,
 which telescopes to `iₙ(x) = ∑_{j<n} g_{n-j}(Tʲx)`.
 
-## Results proved here (sorry-free)
+## Results proved here
 
 * `condInfoWeight` — the conditional information weight `-log (μ(Bᵦ ∩ Pᵢ)/μ(Bᵦ))` and its
   nonnegativity (`condInfoWeight_nonneg`).

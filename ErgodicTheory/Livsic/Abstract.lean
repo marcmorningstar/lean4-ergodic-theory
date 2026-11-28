@@ -11,7 +11,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 /-!
 # The Livšic theorem: the substantive (cohomological rigidity) direction
 
-This file proves the hard direction of the **Livšic theorem** (issue #29): over a
+This file proves the hard direction of the **Livšic theorem**: over a
 hyperbolic-type map `T : X → X` on a compact metric space carrying a dense forward orbit, a Hölder
 observable `φ` whose periodic Birkhoff sums all vanish is a Hölder coboundary `φ = v ∘ T - v`.
 Together with the trivial direction from `ErgodicTheory.Livsic.Defs` this yields the headline

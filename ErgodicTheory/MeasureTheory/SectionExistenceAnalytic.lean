@@ -11,7 +11,7 @@ import Mathlib.Topology.UniformSpace.CompactConvergence
 import Mathlib.Topology.UnitInterval
 
 /-!
-# Analyticity of the section-existence set (issue #61, tiers 1 + 2)
+# Analyticity of the section-existence set
 
 For a compact metric (Borel) space `X`, consider the parameter tuple
 
@@ -34,10 +34,10 @@ with the factor dynamics `S`:
   every conjunct is an equalizer of jointly continuous maps into a Hausdorff space (composition is
   jointly continuous, `ContinuousMap.continuous_comp'`; pushforward is jointly continuous,
   `ErgodicTheory.continuous_probabilityMeasure_map_compact`).
-* `ErgodicTheory.sectionExists_analyticSet` (**tier 1**) — the set of parameters admitting *some*
+* `ErgodicTheory.sectionExists_analyticSet` — the set of parameters admitting *some*
   continuous section, `{p | ∃ s, SectionRel p s}`, is **analytic**: it is the continuous image
   `Prod.fst '' (closed relation)` of a closed subset of a Polish space.
-* `ErgodicTheory.isSealed_coanalyticSet` (**tier 2**) — dually, the set of *sealed* parameters
+* `ErgodicTheory.isSealed_coanalyticSet` — dually, the set of *sealed* parameters
   (`IsSealed p`, i.e. admitting no continuous section) is **coanalytic** (its complement is
   analytic).
 
@@ -56,7 +56,7 @@ descriptive-set-theoretic hierarchy applies verbatim.
   parametrisation of measure-preserving systems.  Formalising *that* needs `L⁰` (measurable maps
   mod null sets) as a Polish space — infrastructure Mathlib currently lacks — so it is out of scope
   here (disclosed, not silently narrowed).
-* The **tier-3** hardness statement (that the sealed set is `Σ¹₁`-complete / not Borel) needs the
+* The hardness statement (that the sealed set is `Σ¹₁`-complete / not Borel) needs the
   Borel-reduction and `Σ¹₁`-completeness machinery of descriptive set theory (Kechris §14, §27),
   which is also absent from Mathlib; it is disclosed here with the FRW / Foreman–Weiss citations and
   is a separate mini-project.
@@ -185,7 +185,7 @@ section. -/
 def IsSealed (p : Params X) : Prop := ¬ ∃ s : C(X, X), SectionRel p s
 
 /-- **Tier 2 headline.**  The set of sealed parameters (admitting no continuous section) is
-**coanalytic**: its complement is exactly the analytic section-existence set of tier 1. -/
+**coanalytic**: its complement is exactly the analytic section-existence set. -/
 theorem isSealed_coanalyticSet : CoanalyticSet {p : Params X | IsSealed p} := by
   unfold CoanalyticSet
   have hcompl : {p : Params X | IsSealed p}ᶜ = {p : Params X | ∃ s : C(X, X), SectionRel p s} := by

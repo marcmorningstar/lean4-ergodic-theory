@@ -7,7 +7,7 @@ import ErgodicTheory.Multifractal.BernoulliSuspensionFlow
 import ErgodicTheory.Multifractal.BernoulliHeterogeneous
 
 /-!
-# The multifractal witness of the Bernoulli suspension flow (issue #19, deliverable (ii))
+# The multifractal witness of the Bernoulli suspension flow (deliverable (ii))
 
 Issue #19 asks for two deliverables for the constant-roof (`τ ≡ 1`) suspension flow of the
 two-sided asymmetric Bernoulli shift:

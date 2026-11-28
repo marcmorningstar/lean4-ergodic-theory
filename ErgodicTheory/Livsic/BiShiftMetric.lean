@@ -15,8 +15,7 @@ import Mathlib.Order.Lattice.Nat
 
 This file builds the bi-infinite θ-ultrametric on the two-sided full shift
 `BiShift α₀ = ∀ _ : ℤ, α₀`, the two-sided analogue of the one-sided `PiNat` substrate recorded in
-`ErgodicTheory.Livsic.ShiftMetric`. It is the metric layer for the two-sided Livšic instance
-(GitHub issue #32, tier 1).
+`ErgodicTheory.Livsic.ShiftMetric`. It is the metric layer for the two-sided Livšic instance.
 
 Rather than transport Mathlib's `PiNat` metric through a `ℤ ≃ ℕ` reindexing (which would scramble
 the cylinder/​ball dictionary) or use `PiCountable.metricSpace` (whose `tsum` distance is *not* an

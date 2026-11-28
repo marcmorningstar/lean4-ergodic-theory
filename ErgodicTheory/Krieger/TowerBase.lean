@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Krieger.Skyscraper
 
 /-!
-# The complete-block tower base and the residual estimate (Rokhlin tower, issue #15)
+# The complete-block tower base and the residual estimate (Rokhlin tower)
 
 To build a Rokhlin tower of height `N`, one selects from the skyscraper over a small base set `A`
 only those floors that start a **complete block** of height `N`. This file constructs that

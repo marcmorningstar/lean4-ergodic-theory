@@ -12,7 +12,7 @@ import ErgodicTheory.Entropy.CondGivenPartitionBridge
 
 This file proves the abstract glue lemma `SL3` for the product-entropy upper bound
 `h(T × id) ≤ h(T)` (Walters, *An Introduction to Ergodic Theory*, Theorem 4.23) of GitHub
-issue #20: for a *fixed* finite measurable partition `P` of a standard-Borel probability space and
+for a *fixed* finite measurable partition `P` of a standard-Borel probability space and
 an increasing sequence of finite partitions `B n` whose generated σ-algebras *saturate* the ambient
 σ-algebra (`⨆ n σ(B n) = mα`), the conditional Shannon entropies `H(P | σ(B n))` converge to `0`.
 
