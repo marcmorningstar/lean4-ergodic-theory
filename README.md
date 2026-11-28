@@ -82,9 +82,8 @@ Every declaration in this table is guarded in the axiom audit described below.
   only; it is not a Lean theorem. Some module docstrings mention other standard facts that are not
   formalized; only Lean declarations count.
 - **Code quality.** The library builds with Mathlib's standard linter set and warnings as errors.
-  Mathlib's environment linter (`lake exe runLinter ErgodicTheory`) still reports 79
-  unused-argument findings (mostly typeclass instances such as `[IsProbabilityMeasure μ]` that
-  could be dropped). Seven `maxHeartbeats` bumps (to 1.6M or 3.2M) remain, each with a justifying comment;
+  Mathlib's environment linter (`lake exe runLinter ErgodicTheory`, or `make lint`) reports no
+  findings. Seven `maxHeartbeats` bumps (to 1.6M or 3.2M) remain, each with a justifying comment;
   see [docs/mathlib-conventions.md](docs/mathlib-conventions.md).
 
 ## Size

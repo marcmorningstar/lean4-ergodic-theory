@@ -80,7 +80,7 @@ terms in mixed contexts. All the Borel-measurability lemmas used below only need
 
 /-- For a fixed vector `v`, the upper Lyapunov growth `x ↦ lambdaBar A T x v` is measurable: it is
 the `limsup` of the measurable sequence `x ↦ n⁻¹ · log ‖toEuclideanCLM (cocycle A T n x) v‖`. -/
-theorem measurable_lambdaBar_apply [IsProbabilityMeasure μ] (hT : Ergodic T μ)
+theorem measurable_lambdaBar_apply (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (v : EuclideanSpace ℝ (Fin d)) :
     Measurable fun x => lambdaBar A T x v := by

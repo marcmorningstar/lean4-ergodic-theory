@@ -362,7 +362,7 @@ theorem measurable_sprod {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X}
 
 /-- **Integrability of `log sprod`.** Each level `gₙ = log sprod_k` is integrable, dominated
 by the two (integrable) Furstenberg–Kesten log-norm cocycles. -/
-theorem integrable_logSprod (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_logSprod (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hTmeas : Measurable T) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) (n : ℕ) :
@@ -381,7 +381,7 @@ theorem integrable_logSprod (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ
 
 /-- **Bounded-below proviso (Fekete lower bound).** The normalized integrals of `log sprod`
 are bounded below by `−k · ∫ log⁺‖A⁻¹‖`, keeping the Kingman limit finite. -/
-theorem bddBelow_logSprod (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem bddBelow_logSprod (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hTmeas : Measurable T) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) :

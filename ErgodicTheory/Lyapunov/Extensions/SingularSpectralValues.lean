@@ -162,7 +162,7 @@ measurable `EReal`-difference: `sprod` is measurable (`ErgodicTheory.measurable_
 measurable
 (`ENNReal.measurable_log`), and `EReal` subtraction/scalar multiplication preserve measurability.
 The `ℕ`-`limsup` of measurable `EReal`-valued functions is measurable (`Measurable.limsup`). -/
-theorem measurable_singularSpectralValue [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem measurable_singularSpectralValue {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (k : ℕ) :
     Measurable (singularSpectralValue A T k) := by
   refine Measurable.limsup (fun n => ?_)
@@ -238,7 +238,7 @@ the `EReal`-`limsup` defining `λ_k^gen` is `≤ (λ₁⁺ : EReal) < ⊤`. (The
 the
 collapse stratum, so no a.e. `⊥ < λ_k^gen` companion is claimed — that is the whole point of the
 genuine `−∞`-aware exponent.) -/
-theorem ae_singularSpectralValue_lt_top {μ : Measure X} [IsProbabilityMeasure μ] [NeZero d]
+theorem ae_singularSpectralValue_lt_top {μ : Measure X} [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (k : ℕ) :
     ∀ᵐ x ∂μ, singularSpectralValue A T k x < ⊤ := by

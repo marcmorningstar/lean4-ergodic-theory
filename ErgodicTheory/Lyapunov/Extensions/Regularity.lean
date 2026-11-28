@@ -126,6 +126,7 @@ section Fekete
 
 variable [IsProbabilityMeasure μ]
 
+omit [IsProbabilityMeasure μ] in
 /-- The integral of a measure-preserving composition equals the integral:
 `∫ g (T^[m] x) ∂μ = ∫ g x ∂μ`. -/
 private theorem integral_comp_iterate_logSprod {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -144,6 +145,7 @@ private theorem integral_comp_iterate_logSprod {A : X → Matrix (Fin d) (Fin d)
   rw [hmp.map_eq] at hmap
   exact hmap.symm
 
+omit [IsProbabilityMeasure μ] in
 /-- **Subadditivity of the integral sequence.** The sequence `aₙ = ∫ log sprod_k(n)` is
 subadditive (`a (m+n) ≤ a m + a n`): integrate the subadditive-cocycle inequality
 (`isSubadditiveCocycle_logSprod`) over the measure-preserving base. This is the Fekete input. -/
@@ -193,6 +195,7 @@ private theorem range_div_succ_eq {u : ℕ → ℝ} :
     obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_lt (Nat.lt_of_lt_of_le Nat.zero_lt_one hm)
     exact ⟨n, by push_cast; ring_nf⟩
 
+omit [IsProbabilityMeasure μ] in
 /-- `gammaKInf` is the `Subadditive.lim` of the integral sequence. Both are `sInf` of the same
 set (the image of `Ici 1` under `u · / ·`); `range_div_succ_eq` reconciles the `⨅`-over-`ℕ`
 shifted indexing with the `Subadditive.lim` `Ici 1` indexing. -/
@@ -205,6 +208,7 @@ theorem gammaKInf_eq_lim {A : X → Matrix (Fin d) (Fin d) ℝ}
   rw [gammaKInf, Subadditive.lim, iInf, ← range_div_succ_eq
     (u := fun n => ∫ x, Real.log (sprod A T k n x) ∂μ)]
 
+omit [IsProbabilityMeasure μ] in
 /-- **Fekete's lemma.** The normalized integral sequence `(∫ log sprod_k(n+1))/(n+1)` converges
 to the Fekete infimum `gammaKInf`. -/
 theorem tendsto_integral_logSprod {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -493,7 +497,7 @@ USC, and the inequality can be strict — full continuity of the partial sums (a
 individual exponents) fails in general when a spectral gap closes. The per-`n` continuity
 hypothesis is the dominated-convergence conclusion and itself requires a fixed integrable
 envelope (pointwise generator convergence alone does not suffice). -/
-theorem gammaK_upperSemicontinuous (hT : Ergodic T μ) [l.IsCountablyGenerated] [l.NeBot] {k : ℕ}
+theorem gammaK_upperSemicontinuous (hT : Ergodic T μ) [l.NeBot] {k : ℕ}
     (hk : k ≤ d)
     (hcobdd : IsCoboundedUnder (· ≤ ·) l
       (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk))
@@ -534,7 +538,7 @@ private theorem gammaK_one_eq_topExponent (hT : Ergodic T μ) :
 /-- **Upper semicontinuity of the top Lyapunov exponent.** Specializing
 `gammaK_upperSemicontinuous` to `k = 1` (`λ₁ = Γ_1`): the top exponent is USC in the generator,
 `limsup_i λ₁(B i) ≤ λ₁(A)`. As for the partial sums, this is USC, **not** continuity. -/
-theorem topExponent_upperSemicontinuous (hT : Ergodic T μ) [l.IsCountablyGenerated] [l.NeBot]
+theorem topExponent_upperSemicontinuous (hT : Ergodic T μ) [l.NeBot]
     (hcobdd : IsCoboundedUnder (· ≤ ·) l
       (fun i => topExponent hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2))
     (hcont : ∀ n : ℕ, Tendsto (fun i => ∫ x, Real.log (sprod (B i) T 1 (n + 1) x) ∂μ) l
@@ -613,7 +617,7 @@ This LSC is the *opposite* asymmetry to the top exponent's USC, and is special
 to the bottom exponent: it holds precisely because `Γ_d = ∫ log|det|` is continuous (indeed
 linear) in the generator, whereas a generic *interior* exponent `λᵢ = Γ_{i+1} − Γ_i` is a
 difference of two USC functions and has **no** semicontinuity in either direction. -/
-theorem botExp_lowerSemicontinuous (hT : Ergodic T μ) [l.IsCountablyGenerated] [l.NeBot]
+theorem botExp_lowerSemicontinuous (hT : Ergodic T μ) [l.NeBot]
     (hwbelow : IsBoundedUnder (· ≥ ·) l
       (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 (Nat.sub_le d 1)))
     (hcont : ∀ n : ℕ, Tendsto
@@ -871,7 +875,7 @@ Combines `ae_tendsto_logSprod_of_ae_tendsto_generator` (a.e. generator convergen
 a.e. integrand convergence) with the Vitali theorem `tendsto_integral_logSprod_of_unifIntegrable`.
 The output is exactly the per-`n` continuity hypothesis `hcont` consumed by
 `gammaK_upperSemicontinuous`, `topExponent_upperSemicontinuous`,
-and `botExp_lowerSemicontinuous` (those take `hcont` over any countably-generated `NeBot` filter,
+and `botExp_lowerSemicontinuous` (those take `hcont` over any `NeBot` filter,
 and `atTop` on `ℕ` qualifies), so it feeds the regime-2 semicontinuity statement
 `gammaK_upperSemicontinuous_of_ae_unifIntegrable` directly.
 

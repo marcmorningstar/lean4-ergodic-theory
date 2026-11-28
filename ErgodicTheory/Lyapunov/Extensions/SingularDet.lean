@@ -34,7 +34,7 @@ variable {X : Type*} [MeasurableSpace X] {T : X → X} {d : ℕ}
 
 omit [MeasurableSpace X] in
 /-- **`γ_d` is the determinant growth rate** (deterministic, every `x`). -/
-theorem forwardSingularExponent_full_eq [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem forwardSingularExponent_full_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) :
     forwardSingularExponent A T d x
       = Filter.limsup (fun n : ℕ => (((n : ℝ)⁻¹ : ℝ) : EReal)
@@ -47,7 +47,7 @@ theorem forwardSingularExponent_full_eq [NeZero d] (A : X → Matrix (Fin d) (Fi
 measurable, possibly singular, generator with `log⁺‖A‖ ∈ L¹`, there is a constant
 `Γ_d ∈ [-∞, ∞)` such that `(1/n) log |det A⁽ⁿ⁾(x)| → Γ_d` in `EReal` for `μ`-a.e. `x` (with
 `log 0 = -∞`), and `γ_d = Γ_d` a.e. -/
-theorem tendsto_log_abs_det_cocycle_ereal {μ : Measure X} [IsProbabilityMeasure μ] [NeZero d]
+theorem tendsto_log_abs_det_cocycle_ereal {μ : Measure X} [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) :
     ∃ Γ : EReal, Γ < ⊤ ∧ ∀ᵐ x ∂μ,

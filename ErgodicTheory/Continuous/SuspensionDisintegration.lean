@@ -131,10 +131,10 @@ reads the cross-section coordinate `p.1` and ignores the flow height `p.2`.
 
 A base-a.e. fact spreads over the whole product `μ × volume` (`MeasureTheory.ae_prod_iff_ae_ae`,
 since the inner `s`-quantifier is vacuous: `P p.1` does not depend on `s`); restricting to the box
-`𝓕` only shrinks the measure (`MeasureTheory.ae_restrict_of_ae`). `SFinite μ` is needed for the
-product-measure Fubini a.e. lemma. (This step needs neither the base map `T` nor the roof
+`𝓕` only shrinks the measure (`MeasureTheory.ae_restrict_of_ae`). No finiteness assumption on
+`μ` is needed. (This step needs neither the base map `T` nor the roof
 measurability `hτ` — only the roof `τ` itself, to name the box `suspensionDomain τ`.) -/
-theorem ae_restrict_suspensionDomain_of_ae_base [SFinite μ] {P : X → Prop}
+theorem ae_restrict_suspensionDomain_of_ae_base {P : X → Prop}
     (hP : MeasurableSet {x | P x}) (h : ∀ᵐ x ∂μ, P x) :
     ∀ᵐ p ∂(μ.prod volume).restrict (suspensionDomain τ), P p.1 := by
   have hmeas : MeasurableSet {p : X × ℝ | P p.1} := measurable_fst hP
@@ -149,7 +149,7 @@ measurable property `Q` of the suspension quotient through the cross-section coo
 `Q (suspensionMk (x, s))` is implied by `P x` for every `s` — lifts to `μ̂`-a.e.-`Q` on
 `SuspensionSpace`. This chains `ae_restrict_suspensionDomain_of_ae_base` (base-a.e. ⇒ box-a.e.)
 with `ae_suspensionMeasure_of_ae_restrict` (box-a.e. ⇒ suspension-a.e.). -/
-theorem ae_suspensionMeasure_of_ae_base [SFinite μ] (hτ_pos : 0 < ∫ x, τ x ∂μ) {P : X → Prop}
+theorem ae_suspensionMeasure_of_ae_base (hτ_pos : 0 < ∫ x, τ x ∂μ) {P : X → Prop}
     {Q : SuspensionSpace T hτ → Prop} (hP : MeasurableSet {x | P x}) (hQ : MeasurableSet {q | Q q})
     (hPQ : ∀ p : X × ℝ, P p.1 → Q (suspensionMk T hτ p)) (h : ∀ᵐ x ∂μ, P x) :
     ∀ᵐ q ∂suspensionMeasure T hτ μ, Q q := by
@@ -184,7 +184,7 @@ measurability `hPmeas` of the base exponent set and `hmeas` of its lifted image 
 of a measurable set is not measurable for free — that is exactly the disintegration data this lemma
 consumes rather than re-derives). -/
 theorem ae_suspensionMeasure_section_exponent_set (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
-    (hC : ∀ x, τ x ≤ C) {μ : Measure X} [SFinite μ] {lam : ℝ}
+    (hC : ∀ x, τ x ≤ C) {μ : Measure X} {lam : ℝ}
     (hPmeas : MeasurableSet
       {x : X | Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t)
         atTop (𝓝 (lam / ∫ y, τ y ∂μ))})

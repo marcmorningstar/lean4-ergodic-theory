@@ -140,7 +140,7 @@ partition `P` with each cell of equal measure `(Fintype.card ι)⁻¹` and the c
 for every `q` and every `ε ∈ (0, 1)`. This is `renyiDimMeasure_equalMeasure` fed the count
 `N = ε ^ (-d)`. -/
 theorem renyiDimMeasure_uniform_eq_dim {α : Type*} {ι : Type*} [MeasurableSpace α] [Fintype ι]
-    [Nonempty ι] {μ : MeasureTheory.Measure α} [MeasureTheory.IsProbabilityMeasure μ]
+    [Nonempty ι] {μ : MeasureTheory.Measure α}
     (P : ErgodicTheory.Entropy.MeasurePartition μ ι) {ε d : ℝ}
     (huniform : ∀ i, (μ (P.cells i)).toReal = (Fintype.card ι : ℝ)⁻¹)
     (hε0 : 0 < ε) (hε1 : ε < 1) (hcard : (Fintype.card ι : ℝ) = ε ^ (-d)) (q : ℝ) :

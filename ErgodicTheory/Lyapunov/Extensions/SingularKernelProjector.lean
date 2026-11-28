@@ -340,7 +340,7 @@ family `(cocycle A T n ·)ᵀ * (cocycle A T n ·)`, whose measurability is
 This is the per-step analytic engine for the measurability of the bottom flag space of the singular
 (non-invertible) Oseledets filtration (Quas, *Multiplicative Ergodic Theorems and Applications*,
 2013, Theorem 2). -/
-theorem measurable_orthProjMatrix_cocycleKer [MeasurableSpace X] [NeZero d]
+theorem measurable_orthProjMatrix_cocycleKer [MeasurableSpace X]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) {T : X → X} (hT : Measurable T) (n : ℕ) :
     Measurable (fun x => orthProjMatrix (cocycleKerEuclid A T n x)) := by
   have heq : (fun x => orthProjMatrix (cocycleKerEuclid A T n x))

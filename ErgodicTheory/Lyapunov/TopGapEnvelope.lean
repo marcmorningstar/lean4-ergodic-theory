@@ -208,7 +208,7 @@ variable {X : Type*} [MeasurableSpace X] {μ : MeasureTheory.Measure X} {d : ℕ
 /-- Localization window predicate (the σ-localization fact, abstracted as a hypothesis): past time
 `N`, every `σ_j(t)^{1/t}` lies below `exp(λ_j + η)`, and above `exp(λ_j − η)` whenever `λ_j` exceeds
 the floor `L`. -/
-def Localized [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
+def Localized (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (lam0 : ℕ → ℝ) (L η : ℝ) (N : ℕ) : Prop :=
   ∀ t : ℕ, N ≤ t → ∀ j : ℕ, (hj : j < d) →
     (L < lam0 j → Real.exp (lam0 j - η)
@@ -223,7 +223,7 @@ def Tempered (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) (η : 
 omit [MeasurableSpace X] in
 /-- **localization is producible.**  From the σ-convergence at `x` we get, for each `η > 0`,
 a localization threshold `N`.  (Thin wrapper around `eventually_qpow_eigenvalue_localized`.) -/
-theorem exists_localized [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
+theorem exists_localized {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
     (x : X) (lam0 : ℕ → ℝ) (L : ℝ)
     (hconv : ∀ j : ℕ, j < d → Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
@@ -279,7 +279,7 @@ theorem exists_tempered {A : X → Matrix (Fin d) (Fin d) ℝ} (x : X)
 /-- The time-`m` sub-band of stratum value `v`: indices `j` whose Lyapunov value `lam0 j` equals
 `v`.  This is a time-independent finset (it depends only on `lam0`), but we keep `m` for symmetry
 with `hiBand`; the localization hypothesis is what ties it to the actual time-`m` band. -/
-def stratumBand [NeZero d] (lam0 : ℕ → ℝ) (v : ℝ) :
+def stratumBand (lam0 : ℕ → ℝ) (v : ℝ) :
     Finset (Fin (Fintype.card (Fin d))) :=
   Finset.univ.filter (fun j : Fin (Fintype.card (Fin d)) => lam0 (j : ℕ) = v)
 
@@ -292,7 +292,7 @@ dominated by the full band mass (Pythagoras over an index subset). -/
 omit [MeasurableSpace X] in
 /-- **sub-band mass ≤ band mass (Pythagoras over index subsets).**  If `B ⊆ hiBand A T m x c`
 then the projection of `u` onto `B` is dominated by the cut-`c` band projector mass. -/
-theorem subband_mass_le_bandMass [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X)
+theorem subband_mass_le_bandMass (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X)
     (c : ℝ) (B : Finset (Fin (Fintype.card (Fin d))))
     (hB : B ⊆ hiBand A T m x c) (u : EuclideanSpace ℝ (Fin d)) :
     ‖(chainSVD A T x).fastProj m B u‖
@@ -325,7 +325,7 @@ omit [MeasurableSpace X] in
 avoids every stratum then the complement of `hiBand A T t x c` is `{j : lam0 j < log c}` (membership
 characterization).  Stated as the membership equivalence at a single time `t` past the localization
 threshold, with `c = exp γ`, `γ` strictly gap-separated from every stratum by more than `η`. -/
-theorem mem_hiBand_iff_of_localized [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem mem_hiBand_iff_of_localized {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {L η : ℝ} (hη : 0 < η) {N : ℕ}
     (hloc : Localized A T x lam0 L η N) {γ : ℝ}
     (hgapsep : ∀ j : ℕ, j < d → lam0 j + η < γ ∨ γ < lam0 j - η) (hLγ : L ≤ γ)
@@ -368,7 +368,7 @@ The slow sub-band `stratumBand lam0 w` of stratum value `w` has every singular v
 omit [MeasurableSpace X] in
 /-- **per-stratum slow cap.**  Under localization, every index in `stratumBand lam0 w` has, at
 time `t ≥ N`, `σ_j(t) ≤ exp(t(w+η))`. -/
-theorem stratum_sigma_cap [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem stratum_sigma_cap {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {L η : ℝ} (_hη : 0 < η) {N : ℕ} (hloc : Localized A T x lam0 L η N)
     {w : ℝ} {t : ℕ} (ht : N ≤ t) (ht1 : 1 ≤ t)
     (j : Fin (Fintype.card (Fin d))) (hj : j ∈ stratumBand lam0 w) :
@@ -512,7 +512,7 @@ with a single cap; here we instead expand `slowProj` over the partition and appl
 per sub-band (each sub-band is a slow span), summing.  The cleanest formalization re-runs the
 `oneStep_recursion` derivation once per sub-band against `hiT1 = hiBand (t+1)` and uses additivity
 of `fastProj (t+1)` over the partition pieces. -/
-theorem bandMass_oneStep_multisource [NeZero d] {W : Type*} (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem bandMass_oneStep_multisource {W : Type*} (A : X → Matrix (Fin d) (Fin d) ℝ)
     {c₀ : ℝ} (hc₀ : 0 < c₀) {t : ℕ} (x : X) (Wf : Finset W) (sval : W → ℝ)
     (hsval : ∀ w ∈ Wf, 0 ≤ sval w) (Bw : W → Finset (Fin (Fintype.card (Fin d))))
     (hcap : ∀ w ∈ Wf, ∀ j ∈ Bw w,
@@ -559,7 +559,7 @@ gap, never against raw index-adjacent gaps.  There is `G > 0` below every gap be
 stratum values: `lam0 i < lam0 j ⟹ lam0 i + G ≤ lam0 j`.  (The min over the finitely many positive
 differences `lam0 j − lam0 i` is positive; if there is at most one distinct stratum the statement is
 vacuous and any `G = 1` works.)  Kept as a producer so `G` stays an abstract parameter elsewhere. -/
-theorem exists_distinctGap [NeZero d] (lam0 : ℕ → ℝ) :
+theorem exists_distinctGap (lam0 : ℕ → ℝ) :
     ∃ G : ℝ, 0 < G ∧ ∀ i j : Fin d,
       lam0 (i : ℕ) < lam0 (j : ℕ) → lam0 (i : ℕ) + G ≤ lam0 (j : ℕ) := by
   classical
@@ -610,7 +610,7 @@ def canonCut (lam0 : ℕ → ℝ) (a : ℕ) (v G δ : ℝ) : ℝ :=
 /-- **The per-stratum envelope (conclusion shape).**  For index `a` and distinct stratum value
 `v > lam0 a`: for every `δ > 0` there is `C ≥ 1` with eventually-in-`n`, for-all-`m ≥ n`, the
 canonical-cut band mass `≤ C·exp(−n(v − lam0 a − δ))`. -/
-def PerStratumEnvelope [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (lam0 : ℕ → ℝ)
+def PerStratumEnvelope (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (lam0 : ℕ → ℝ)
     (x : X) (G : ℝ) (a : Fin d) (v : ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n : ℕ in Filter.atTop, ∀ m : ℕ, n ≤ m →
     ‖Matrix.toEuclideanLin
@@ -628,7 +628,7 @@ At time `n` past localization with `η` small, `σ_a(n)^{1/n} < exp(lam0 a + η)
 omit [MeasurableSpace X] in
 /-- **initialization.**  Under localization with `η` small relative to `v − lam0 a − δ*`, the
 index `a` is below the canonical cut at time `n`, so the band projector annihilates `u_a(n)`. -/
-theorem canonCut_init_zero [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem canonCut_init_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) (a : Fin d) {L v G δ η : ℝ} {N n : ℕ}
     (hloc : Localized A T x lam0 L η N) (hn : N ≤ n)
     (hηsmall : lam0 (a : ℕ) + η < v - canonSlack lam0 (a : ℕ) v G δ) :
@@ -728,7 +728,7 @@ private lemma htgstep_rho_lt_one (η w v δstar : ℝ) (h : w + 2 * η - (v - δ
 omit [MeasurableSpace X] in
 /-- **the inductive step.**  All windows + IH ⟹ the per-stratum envelope for `v`.  The IH is
 phrased over the finite set of distinct stratum values strictly between `lam0 a` and `v`. -/
-theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {G : ℝ} (hG : 0 < G)
     (hGgap : ∀ i j : Fin d, lam0 (i : ℕ) < lam0 (j : ℕ) → lam0 (i : ℕ) + G ≤ lam0 (j : ℕ))
     {L : ℝ} (hL : ∀ j : Fin d, L ≤ lam0 (j : ℕ))
@@ -1092,12 +1092,12 @@ theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ
   rw [haseqdef]; dsimp only; rw [hmeq]
 
 /-- The finset of distinct stratum values strictly between `lam0 a` and `v`. -/
-private def htgind_S [NeZero d] (lam0 : ℕ → ℝ) (a : Fin d) (v : ℝ) : Finset ℝ :=
+private def htgind_S (lam0 : ℕ → ℝ) (a : Fin d) (v : ℝ) : Finset ℝ :=
   (Finset.univ.image (fun j : Fin d => lam0 (j : ℕ))).filter (fun w => lam0 (a : ℕ) < w ∧ w < v)
 
 /-- Membership characterization of `htgind_S`: a value `w` lies in the set iff it is a stratum
 value (`∃ j, lam0 j = w`) strictly between `lam0 a` and `v`. -/
-private lemma htgind_mem_S [NeZero d] (lam0 : ℕ → ℝ) (a : Fin d) (v w : ℝ) :
+private lemma htgind_mem_S (lam0 : ℕ → ℝ) (a : Fin d) (v w : ℝ) :
     w ∈ htgind_S lam0 a v ↔ (∃ j : Fin d, lam0 (j : ℕ) = w) ∧ lam0 (a : ℕ) < w ∧ w < v := by
   unfold htgind_S
   rw [Finset.mem_filter, Finset.mem_image]
@@ -1110,7 +1110,7 @@ private lemma htgind_mem_S [NeZero d] (lam0 : ℕ → ℝ) (a : Fin d) (v w : �
 omit [MeasurableSpace X] in
 /-- Generalized form proved by induction on a cardinality budget `M`: the per-stratum envelope holds
 for every distinct stratum value `v > lam0 a` whose number of intermediate strata `N(v) ≤ M`. -/
-private lemma htgind_aux [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+private lemma htgind_aux {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {G : ℝ} (hG : 0 < G)
     (hGgap : ∀ i j : Fin d, lam0 (i : ℕ) < lam0 (j : ℕ) → lam0 (i : ℕ) + G ≤ lam0 (j : ℕ))
     {L : ℝ} (hL : ∀ j : Fin d, L ≤ lam0 (j : ℕ))
@@ -1154,7 +1154,7 @@ omit [MeasurableSpace X] in
 `lam0 a < v`, the per-stratum envelope holds.  Strong induction on the number of distinct stratum
 values in `(lam0 a, v)` (equivalently `Finset` well-founded recursion), discharging each level by
 `perStratumEnvelope_step`. -/
-theorem perStratumEnvelope_of_lt [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem perStratumEnvelope_of_lt {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {G : ℝ} (hG : 0 < G)
     (hGgap : ∀ i j : Fin d, lam0 (i : ℕ) < lam0 (j : ℕ) → lam0 (i : ℕ) + G ≤ lam0 (j : ℕ))
     {L : ℝ} (hL : ∀ j : Fin d, L ≤ lam0 (j : ℕ))
@@ -1179,7 +1179,7 @@ omit [MeasurableSpace X] in
 `log c₁` are both strictly gap-separated from every stratum by more than `η` (`hsep0`, `hsep1`) and
 they have the same membership pattern (`hsame : ∀ j, log c₀ < lam0 j ↔ log c₁ < lam0 j`), then for
 every `m` past the localization threshold the band-projector masses agree. -/
-theorem bandMass_eq_of_gap_interior [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem bandMass_eq_of_gap_interior {A : X → Matrix (Fin d) (Fin d) ℝ}
     (x : X) (lam0 : ℕ → ℝ) {L η : ℝ} (hη : 0 < η) {N : ℕ}
     (hloc : Localized A T x lam0 L η N) {c₀ c₁ : ℝ} (hc₀ : 0 < c₀) (hc₁ : 0 < c₁)
     (hL₀ : L ≤ Real.log c₀) (hL₁ : L ≤ Real.log c₁)
@@ -1415,7 +1415,7 @@ per-stratum envelopes via `perStratumEnvelope_of_lt`, and transfer via
 /-- The top-gap band-mass envelope `topGapMassEnvelope_ae`: almost everywhere the top-gap
 fast-band-mass envelope holds, discharging `htopgap` in
 `forward_graded_overlap_of_topGapEnvelope`. -/
-theorem topGapMassEnvelope_ae [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]
+theorem topGapMassEnvelope_ae [NeZero d]
     (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)

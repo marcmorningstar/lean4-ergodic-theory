@@ -70,7 +70,7 @@ variable {X : Type*} [MeasurableSpace X] {μ : MeasureTheory.Measure X} {d : ℕ
 
 omit [MeasurableSpace X] in
 /-- The `j`-th qpow eigenvalue at time `m` equals `σ_j(m)^{1/m}`. -/
-theorem qpow_eigenvalue_eq_rpow [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X)
+theorem qpow_eigenvalue_eq_rpow (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X)
     (j : Fin (Fintype.card (Fin d))) :
     (qpow_isSelfAdjoint A T m x).isHermitian.eigenvalues₀ j
       = (Matrix.toEuclideanLin (cocycle A T m x)).singularValues j ^ ((m : ℝ)⁻¹) :=
@@ -104,7 +104,7 @@ theorem lt_rpow_inv_iff_pow_lt {σ c₀ : ℝ} (hσ : 0 ≤ σ) (hc₀ : 0 < c�
 
 omit [MeasurableSpace X] in
 /-- `σ_j(t)^{1/t} = exp((1/t)·log σ_j(t))` for `t ≥ 1` (the singular value is positive). -/
-theorem rpow_inv_eq_exp_log [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem rpow_inv_eq_exp_log {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0)
     (x : X) {j : ℕ} (hj : j < d) (t : ℕ) :
     (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j ^ ((t : ℝ)⁻¹)
@@ -119,7 +119,7 @@ omit [MeasurableSpace X] in
 /-- **σ-localization.**  If at `x` the normalized log of `σ_j(·)` converges to `λ_j` for every
 `j < d`, then for any `η > 0` there is `N` such that for all `t ≥ N` and all `j < d`,
 `exp(λ_j − η) < σ_j(t)^{1/t} < exp(λ_j + η)`. -/
-theorem eventually_qpow_eigenvalue_localized [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem eventually_qpow_eigenvalue_localized {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (x : X) (lam0 : ℕ → ℝ)
     (hconv : ∀ j : ℕ, j < d → Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
@@ -173,7 +173,7 @@ produces the per-step inequality on the band masses.  -/
 omit [MeasurableSpace X] in
 /-- The one-step operator factor along the orbit: `‖toEuclideanLin (cocycle (t+1) x) w‖
 ≤ ‖A(T^[t] x)‖ · ‖toEuclideanLin (cocycle t x) w‖`. -/
-theorem chain_oneStep_opNorm [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (t : ℕ) (x : X)
+theorem chain_oneStep_opNorm (A : X → Matrix (Fin d) (Fin d) ℝ) (t : ℕ) (x : X)
     (w : EuclideanSpace ℝ (Fin d)) :
     ‖Matrix.toEuclideanLin (cocycle A T (t + 1) x) w‖
       ≤ ‖A (T^[t] x)‖ * ‖Matrix.toEuclideanLin (cocycle A T t x) w‖ := by
@@ -207,7 +207,7 @@ The strictness in the first disjunct is essential: at a boundary cut `log c₀ =
 stratum below `λ_e`) the `λ_p`-directions can oscillate in and out of the band under
 σ-fluctuations, so the envelope fails there. Gap-interior cuts are all the Step-B consumer ever
 uses (`exists_topgap_cut` produces the gap midpoint). -/
-def TopGapMassEnvelope [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+def TopGapMassEnvelope (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (lam0 : ℕ → ℝ) (x : X) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 1 ≤ C ∧ ∀ a e : Fin d,
     lam0 (a : ℕ) < lam0 (e : ℕ) →
@@ -270,7 +270,7 @@ analytic hypothesis `htopgap` (the top-gap envelope `TopGapMassEnvelope`). The g
 selected by
 `exists_topgap_cut` (the top-gap selection). -/
 
-theorem forward_graded_overlap_of_topGapEnvelope [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]
+theorem forward_graded_overlap_of_topGapEnvelope
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     (lam0 : ℕ → ℝ)
     (hlam0 : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Filter.Tendsto
@@ -369,7 +369,7 @@ The band projector mass is `fastProj` via `toEuclideanLin_bandProjector_eq_fastP
 
 omit [MeasurableSpace X] in
 /-- Fast indices at time `t+1` have `σ ≥ c₀^{t+1}`. -/
-theorem fast_sigma_floor [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) {c₀ : ℝ} (hc₀ : 0 < c₀)
+theorem fast_sigma_floor (A : X → Matrix (Fin d) (Fin d) ℝ) {c₀ : ℝ} (hc₀ : 0 < c₀)
     {t : ℕ} (x : X)
     (j : Fin (Fintype.card (Fin d))) (hj : j ∈ hiBand A T (t + 1) x c₀) :
     c₀ ^ (t + 1) ≤ (Matrix.toEuclideanLin (cocycle A T (t + 1) x)).singularValues j := by
@@ -383,7 +383,7 @@ omit [MeasurableSpace X] in
 /-- The per-step band-mass recursion (one application of `oneStep_recursion`).  With slow cap `s`,
 fast floor `c₀^{t+1}`, step factor `b = ‖A(T^[t]x)‖`:
 `‖P^{>c₀}_{t+1} u‖ ≤ ‖P^{>c₀}_t u‖ + (b·s/c₀^{t+1})·‖slowProj_t u‖`. -/
-theorem bandMass_oneStep_recursion [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) {c₀ : ℝ}
+theorem bandMass_oneStep_recursion (A : X → Matrix (Fin d) (Fin d) ℝ) {c₀ : ℝ}
     (hc₀ : 0 < c₀) {t : ℕ} (x : X) {s : ℝ} (hs : 0 ≤ s)
     (hslow : ∀ j ∈ (hiBand A T t x c₀)ᶜ,
       (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j ≤ s)
@@ -411,7 +411,7 @@ time `n` -/
 omit [MeasurableSpace X] in
 /-- If the index `⟨a⟩` is NOT in the fast band at time `n` (i.e. `σ_a(n)^{1/n} ≤ c₀`), then the
 band projector at cut `c₀`, time `n`, annihilates the basis vector `u_a(n)`. -/
-theorem bandMass_init_zero [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
+theorem bandMass_init_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (c₀ : ℝ) {a : Fin (Fintype.card (Fin d))} (ha : a ∉ hiBand A T n x c₀) :
     Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c₀) 1) n x)
         (sortedGramEigenbasis A T n x a) = 0 := by

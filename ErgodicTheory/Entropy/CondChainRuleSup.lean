@@ -157,7 +157,7 @@ lemma integrable_condCellEntropy (μ : Measure α) [IsFiniteMeasure μ] (h𝒜 :
 
 omit 𝒜 [StandardBorelSpace α] in
 /-- On the cell `P.cells k`, a sum `∑ᵢ 𝟙_{Pᵢ} · F i` equals `F k` almost everywhere. -/
-lemma sum_indicator_ae_eq_on_cell (μ : Measure α) [IsFiniteMeasure μ] [Fintype ι]
+lemma sum_indicator_ae_eq_on_cell (μ : Measure α) [Fintype ι]
     (P : MeasurePartition μ ι) (F : ι → α → ℝ) (k : ι) :
     (fun ω => ∑ i, (P.cells i).indicator (F i) ω) =ᵐ[μ.restrict (P.cells k)] F k := by
   have hnull : ∀ i, i ≠ k → ∀ᵐ ω ∂μ.restrict (P.cells k), ω ∉ P.cells i := by

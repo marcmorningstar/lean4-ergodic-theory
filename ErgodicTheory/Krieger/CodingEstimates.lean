@@ -176,7 +176,7 @@ lemma measure_tower_eq (he : MeasurePreserving (e : α → α) μ μ) (htower : 
 
 open Classical in
 /-- **The measure of the new free set.** -/
-theorem measure_stageFree_ge [IsProbabilityMeasure μ] (he : MeasurePreserving (e : α → α) μ μ)
+theorem measure_stageFree_ge (he : MeasurePreserving (e : α → α) μ μ)
     (htower : TowerDisjoint e B N) (hB : MeasurableSet B) (hF₀ : MeasurableSet F₀)
     (hr : 2 ≤ r) {J : ℕ} (hJ : ∀ b ∈ B, ∀ j < J, slotPos r j < cnt (actWord e F₀ b) 0 N) :
     ((J - D : ℕ) : ℝ≥0∞) * μ B ≤ μ (stageFree e F₀ B N r D) := by

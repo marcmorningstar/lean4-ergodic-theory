@@ -57,11 +57,11 @@ theorem normsq_eq {n : ℕ} {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric) (hn : fin
 variable {n : ℕ} {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric) (hn : finrank ℝ E = n)
 
 /-- The subspace spanned by the eigenvectors whose (sorted) index satisfies the predicate `p`. -/
-def spanP (p : Fin n → Prop) [DecidablePred p] : Submodule ℝ E :=
+def spanP (p : Fin n → Prop) : Submodule ℝ E :=
   span ℝ ((hT.eigenvectorBasis hn).toBasis '' {j | p j})
 
 /-- Membership in `spanP p`: the inner products against the off-`p` eigenvectors vanish. -/
-theorem mem_spanP {p : Fin n → Prop} [DecidablePred p] {v : E} :
+theorem mem_spanP {p : Fin n → Prop} {v : E} :
     v ∈ spanP hT hn p ↔ ∀ j, ¬ p j → ⟪hT.eigenvectorBasis hn j, v⟫ = 0 := by
   rw [spanP, Basis.mem_span_image]
   constructor

@@ -140,7 +140,7 @@ theorem norm_sq_toEuclideanLin_eq_inner_gram
 `c < t`: `a · ‖(cfc χ Q) v‖² ≤ ⟪(cfc f Q) v, v⟫`. The band projector is a self-adjoint
 idempotent (`‖Pv‖² = ⟪Pv,v⟫`); the gap `cfc (f − a·χ) Q` is `PosSemidef` since
 `f − a·χ ≥ 0` on the spectrum. -/
-theorem inner_cfc_ge_band [NeZero d]
+theorem inner_cfc_ge_band
     (Q : Matrix (Fin d) (Fin d) ℝ) (hQ : IsSelfAdjoint Q)
     (c a : ℝ) (f : ℝ → ℝ) (hf : ContinuousOn f (_root_.spectrum ℝ Q))
     (hfnn : ∀ t ∈ _root_.spectrum ℝ Q, 0 ≤ f t)
@@ -228,7 +228,7 @@ open scoped Matrix InnerProductSpace
 omit [MeasurableSpace X] in
 /-- **Gram–CFC identity.** Raising `qpowₙ = (gramₙ)^{1/(2n)}` to the `2n`-th power (via the
 CFC) recovers the Gram matrix `gramₙ`. -/
-theorem gram_eq_cfc_qpow [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem gram_eq_cfc_qpow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     {n : ℕ} (hn : 1 ≤ n) (x : X) :
     cfc (fun t : ℝ => t ^ (2 * (n : ℝ))) (qpow A T n x) = gram A T n x := by
   have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.one_le_iff_ne_zero.mp hn)
@@ -268,7 +268,7 @@ omit [MeasurableSpace X] in
 /-- **Band lower bound.** For `c ≥ 0`, the band projection of `v` (for the band `(c,∞)` of
 `qpowₙ`) is controlled by the cocycle growth:
 `c^{2n} · ‖Pᶜₙ v‖² ≤ ‖A⁽ⁿ⁾ v‖²`. -/
-theorem cocycle_apply_sq_ge_band [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem cocycle_apply_sq_ge_band (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     {n : ℕ} (hn : 1 ≤ n) (x : X) {c : ℝ} (hc : 0 ≤ c) (v : EuclideanSpace ℝ (Fin d)) :
     c ^ (2 * (n : ℝ)) *
         ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) v‖ ^ 2
@@ -299,7 +299,7 @@ omit [MeasurableSpace X] in
 /-- **Band correction vanishes.** If the band projectors `Pᶜₙ` converge to `P` with
 `P v ≠ 0`, then the normalized log of the band projection `‖Pᶜₙ v‖` tends to `0`: the norm
 converges to a positive limit, so its log is bounded, and dividing by `n → ∞` kills it. -/
-theorem tendsto_inv_mul_log_norm_bandProjector_apply [NeZero d]
+theorem tendsto_inv_mul_log_norm_bandProjector_apply
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) {c : ℝ} {x : X}
     {P : Matrix (Fin d) (Fin d) ℝ} {v : EuclideanSpace ℝ (Fin d)}
     (hP : Filter.Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
@@ -344,7 +344,7 @@ the band projectors for `(c,∞)` (with `c > 0`) converge to `P` with `P v ≠ 0
 term tends to `0` (`tendsto_inv_mul_log_norm_bandProjector_apply`). Taking `n → ∞` (the
 band correction vanishing) yields `log c ≤ liminf (1/n) log‖A⁽ⁿ⁾ v‖`, which is packaged as
 `log_le_liminf_log_cocycle_apply` below. -/
-theorem log_add_correction_le_inv_mul_log_cocycle_apply [NeZero d]
+theorem log_add_correction_le_inv_mul_log_cocycle_apply
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (hA : ∀ x, (A x).det ≠ 0)
     {c : ℝ} (hc : 0 < c) {x : X} {P : Matrix (Fin d) (Fin d) ℝ} {v : EuclideanSpace ℝ (Fin d)}
     (hP : Filter.Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
@@ -418,7 +418,7 @@ The proof combines the eventual lower bound `log_add_correction_le_inv_mul_log_c
 in general without an a-priori upper growth bound on `(1/n) log‖A⁽ⁿ⁾‖`, a Furstenberg–Kesten
 input — is taken as a hypothesis `hcobdd`; at the application site it is supplied by the
 integrability of the top Furstenberg–Kesten exponent. -/
-theorem log_le_liminf_log_cocycle_apply [NeZero d]
+theorem log_le_liminf_log_cocycle_apply
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (hA : ∀ x, (A x).det ≠ 0)
     {c : ℝ} (hc : 0 < c) {x : X} {P : Matrix (Fin d) (Fin d) ℝ} {v : EuclideanSpace ℝ (Fin d)}
     (hP : Filter.Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
@@ -509,7 +509,7 @@ omit [MeasurableSpace X] in
 with `P v = 0` for the coarser (threshold `c`) limit projector also has `P' v = 0` for the
 finer (threshold `c'`) one: transposing `P · P' = P'` (both limit projectors are symmetric)
 gives `P' · P = P'`, hence `P' v = P' (P v) = 0`. -/
-theorem limitBandProjector_apply_eq_zero_of_le [NeZero d]
+theorem limitBandProjector_apply_eq_zero_of_le
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     {x : X} {c c' : ℝ} (h : c ≤ c') {P P' : Matrix (Fin d) (Fin d) ℝ}
     (hP : Filter.Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
@@ -603,7 +603,7 @@ theorem eventually_le_exp_of_limsup_le {a : ℕ → ℝ} (hann : ∀ n, 0 ≤ a 
 omit [MeasurableSpace X] in
 /-- **Spectral Parseval for the Gram quadratic form** against the sorted Gram eigenbasis:
 `⟪gram v, v⟫ = ∑ⱼ (eigenvalues₀ (gram) j) · ⟪v, uⱼ⟫²`. -/
-theorem inner_gram_apply_eq_sum_eigenvalues₀ [NeZero d]
+theorem inner_gram_apply_eq_sum_eigenvalues₀
     (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) (v : EuclideanSpace ℝ (Fin d)) :
     ⟪Matrix.toEuclideanLin (gram A T n x) v, v⟫_ℝ
       = ∑ j : Fin (Fintype.card (Fin d)),
@@ -627,7 +627,7 @@ omit [MeasurableSpace X] in
 /-- **Spectral Parseval (cocycle form).** The squared cocycle norm is the sum of squared singular
 values times squared overlaps with the sorted Gram eigenbasis:
 `‖A⁽ⁿ⁾ v‖² = ∑ⱼ σⱼ(n)² · ⟪v, uⱼ(n)⟫²`. -/
-theorem norm_sq_cocycle_apply_eq_sum_singularValues [NeZero d]
+theorem norm_sq_cocycle_apply_eq_sum_singularValues
     (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) (v : EuclideanSpace ℝ (Fin d)) :
     ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ ^ 2
       = ∑ j : Fin (Fintype.card (Fin d)),
@@ -638,20 +638,20 @@ theorem norm_sq_cocycle_apply_eq_sum_singularValues [NeZero d]
   rw [gram_eigenvalues₀_eq_sq_singularValues]
 
 /-- The `j`-th spectral term `σⱼ(n)² · ⟪v,uⱼ(n)⟫²`. -/
-noncomputable def specTerm [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
+noncomputable def specTerm (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) (j : Fin (Fintype.card (Fin d))) : ℝ :=
   ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues j) ^ 2 *
     (inner ℝ v (sortedGramEigenbasis A T n x j) : ℝ) ^ 2
 
 omit [MeasurableSpace X] in
 /-- `∑ⱼ specTermⱼ = ‖A⁽ⁿ⁾ v‖²`. -/
-theorem sum_specTerm_eq_norm_sq [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
+theorem sum_specTerm_eq_norm_sq (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) :
     ∑ j, specTerm T A n x v j = ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ ^ 2 := by
   rw [norm_sq_cocycle_apply_eq_sum_singularValues]; rfl
 
 omit [MeasurableSpace X] in
-theorem specTerm_nonneg [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
+theorem specTerm_nonneg (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) (j : Fin (Fintype.card (Fin d))) :
     0 ≤ specTerm T A n x v j := by
   rw [specTerm]; positivity

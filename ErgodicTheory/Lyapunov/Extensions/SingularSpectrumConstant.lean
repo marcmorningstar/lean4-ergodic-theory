@@ -428,7 +428,7 @@ top value `λ₁⁺`) with `λ_k^gen(x) ≤ lam` for `μ`-a.e. `x`. Each definin
 `≤ (1/n) log⁺‖A⁽ⁿ⁾‖` (`ErgodicTheory.singularSpectralValue_term_le_posLogNorm`), whose `limsup`
 is the
 a.e. limit `lam` of `tendsto_top_posLogNorm`. -/
-theorem ae_singularSpectralValue_le [IsProbabilityMeasure μ] [NeZero d]
+theorem ae_singularSpectralValue_le [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (k : ℕ) :
     ∃ lam : ℝ, ∀ᵐ x ∂μ, singularSpectralValue A T k x ≤ (lam : EReal) := by
@@ -451,7 +451,7 @@ transform `EReal.exp : EReal → ℝ≥0∞` gives `h := exp ∘ λ_k^gen` with 
 (since `λ_k^gen ≤ λ₁⁺` a.e., `ErgodicTheory.ae_singularSpectralValue_le`, and `μ` is a probability
 measure). As `T` is measure-preserving `∫⁻ (h ∘ T) = ∫⁻ h`, so `h =ᵐ h ∘ T`
 (`MeasureTheory.ae_eq_of_ae_le_of_lintegral_le`); injectivity of `exp` lifts back. -/
-theorem singularSpectralValue_invariant_ae [IsProbabilityMeasure μ] [NeZero d]
+theorem singularSpectralValue_invariant_ae [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (k : ℕ) :
     singularSpectralValue A T k ∘ T =ᵐ[μ] singularSpectralValue A T k := by
@@ -503,7 +503,7 @@ the
 exponent is a.e. constant by ergodicity (`Ergodic.ae_eq_const_of_ae_eq_comp₀`; `EReal` is Polish,
 hence has a countably-separated Borel structure). The value `c` can be `⊥` on the kernel /
 volume-collapse stratum — that is the whole point of the genuine `−∞`-aware exponent. -/
-theorem ae_singularSpectralValue_eq_const [IsProbabilityMeasure μ] [NeZero d]
+theorem ae_singularSpectralValue_eq_const [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (k : ℕ) :
     ∃ c : EReal, ∀ᵐ x ∂μ, singularSpectralValue A T k x = c := by

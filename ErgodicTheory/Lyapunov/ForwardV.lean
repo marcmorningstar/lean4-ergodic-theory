@@ -78,7 +78,7 @@ noncomputable def lambdaHat (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
 
 /-- The conjugate-transpose of a measurable matrix family is measurable (entrywise the `star` of a
 transposed measurable entry; over `ℝ`, `star = id`). -/
-theorem measurable_conjTranspose [MeasurableSpace X] [NeZero d]
+theorem measurable_conjTranspose [MeasurableSpace X]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hTmeas : Measurable T) :
     Measurable (fun x ↦ (oseledetsLimit A T x)ᴴ) := by
   have hΛ : Measurable (oseledetsLimit A T) := measurable_oseledetsLimit hAmeas hTmeas
@@ -90,7 +90,7 @@ theorem measurable_conjTranspose [MeasurableSpace X] [NeZero d]
 equalizer `{x | (Λ x)ᴴ = Λ x}` of the two measurable matrix-valued maps `x ↦ (Λ x)ᴴ` and
 `x ↦ Λ x`; equalizers of measurable maps into a metrizable space are measurable
 (`measurableSet_eq_fun`). -/
-theorem measurableSet_isHermitian_oseledetsLimit [MeasurableSpace X] [NeZero d]
+theorem measurableSet_isHermitian_oseledetsLimit [MeasurableSpace X]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hTmeas : Measurable T) :
     MeasurableSet {x | (oseledetsLimit A T x).IsHermitian} := by
   have hΛ : Measurable (oseledetsLimit A T) := measurable_oseledetsLimit hAmeas hTmeas
@@ -117,7 +117,7 @@ theorem measurableSet_isHermitian_oseledetsLimit [MeasurableSpace X] [NeZero d]
 /-- **Sanitization is measurable.**  `lambdaHat A T` is a measurable family: it is the piecewise
 combination of two measurable matrix maps (`Λ` and the constant `1`) over the measurable Hermitian
 set. -/
-theorem measurable_lambdaHat [MeasurableSpace X] [NeZero d]
+theorem measurable_lambdaHat [MeasurableSpace X]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hTmeas : Measurable T) :
     Measurable (lambdaHat A T) := by
   have hΛ : Measurable (oseledetsLimit A T) := measurable_oseledetsLimit hAmeas hTmeas

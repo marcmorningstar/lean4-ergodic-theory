@@ -94,7 +94,7 @@ omit [MeasurableSpace X] in
 /-- **Localization for the surrogate.** If `(1/n) log σⱼ(A⁽ⁿ⁾x) → λⱼ < ⊤` for all `j`, the
 singular values are localized around the surrogate exponents, the lower window being required
 only above the floor `L`. -/
-theorem exists_localized_surrogate [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
+theorem exists_localized_surrogate {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     {lam : ℕ → EReal} (htop : ∀ j, lam j < ⊤)
     (hx : ∀ j, Tendsto (fun n => logSingularTermE A T j n x) atTop (𝓝 (lam j)))
     (L : ℝ) {η : ℝ} (hη : 0 < η) :
@@ -170,7 +170,7 @@ theorem topGapMassEnvelope_surrogate [NeZero d] {A : X → Matrix (Fin d) (Fin d
 
 omit [MeasurableSpace X] in
 /-- A component along a fast singular direction is bounded by the band mass. -/
-theorem abs_inner_le_norm_bandProjector_apply [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem abs_inner_le_norm_bandProjector_apply (A : X → Matrix (Fin d) (Fin d) ℝ)
     (m : ℕ) (x : X) (c : ℝ) {j : Fin (Fintype.card (Fin d))} (hj : j ∈ hiBand A T m x c)
     (w : EuclideanSpace ℝ (Fin d)) :
     |⟪sortedGramEigenbasis A T m x j, w⟫|

@@ -148,7 +148,7 @@ theorem log_abs_det_cocycle_eq_birkhoffSum {A : X → Matrix (Fin d) (Fin d) ℝ
 `A` (`sprod A T d 1 = |det(A⁽¹⁾)| = |det A|`), integrability follows from the integrability of
 `log sprod_d` (`integrable_logSprod` at `k = d`, `n = 1`), which is dominated by the two
 Furstenberg–Kesten log-norm cocycles `d·(log⁺‖A‖ + log⁺‖A⁻¹‖)`. -/
-theorem integrable_log_abs_det (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_log_abs_det (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
     Integrable (fun x => Real.log |(A x).det|) μ := by

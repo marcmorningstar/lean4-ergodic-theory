@@ -35,10 +35,11 @@ Every disable carries a one-line justification at the use site.
 
 ## Environment linter
 
-`lake exe runLinter ErgodicTheory` (Mathlib's `#lint` set) reports 79 `unusedArguments` findings,
-mostly typeclass arguments such as `[IsProbabilityMeasure μ]` or `[Fintype n]` that a statement
-does not need. They do not affect correctness (removing them only makes statements more general)
-and have not been cleaned up.
+`lake exe runLinter ErgodicTheory` (Mathlib's `#lint` set; also `make lint`) reports no findings.
+The former `unusedArguments` findings (typeclass arguments such as `[NeZero d]`,
+`[IsProbabilityMeasure μ]` or `[Fintype n]` that a declaration did not use) were removed from the
+declarations, with `omit [...] in` where the argument came from a section `variable`; no
+`@[nolint]` attributes are used.
 
 ## Declarations in Mathlib namespaces
 

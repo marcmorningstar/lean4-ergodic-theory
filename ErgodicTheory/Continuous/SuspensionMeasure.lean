@@ -101,7 +101,7 @@ probability measure.
 The proof is Fubini: the `x`-fibre of the box is `Ico 0 (τ x)`, whose Lebesgue measure is
 `ENNReal.ofReal (τ x)` (as `0 ≤ τ x`), and `∫⁻ x, ofReal (τ x) ∂μ = ofReal (∫ x, τ x ∂μ)` for a
 nonnegative integrable function. -/
-theorem measure_suspensionDomain {μ : Measure X} [SFinite μ] (hτ : Measurable τ)
+theorem measure_suspensionDomain {μ : Measure X} (hτ : Measurable τ)
     (hτ_nonneg : ∀ x, 0 ≤ τ x) (hτ_int : Integrable τ μ) :
     (μ.prod volume) (suspensionDomain τ) = ENNReal.ofReal (∫ x, τ x ∂μ) := by
   rw [Measure.prod_apply (measurableSet_suspensionDomain hτ)]

@@ -66,7 +66,7 @@ noncomputable def forwardSingularExponent (A : X → Matrix (Fin d) (Fin d) ℝ)
   Filter.limsup (fun n : ℕ => logSprodTermE A T k n x) atTop
 
 /-- **`γ_k` is measurable.** -/
-theorem measurable_forwardSingularExponent [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem measurable_forwardSingularExponent {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (k : ℕ) :
     Measurable (forwardSingularExponent A T k) :=
   Measurable.limsup fun n => measurable_const.mul
@@ -141,7 +141,7 @@ theorem isSubadditiveCocycle_truncLogSprod (A : X → Matrix (Fin d) (Fin d) ℝ
         rw [Real.log_mul hbp.ne' haq.ne']
         rfl
 
-theorem integrable_truncLogSprod [NeZero d] (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_truncLogSprod (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (k M n : ℕ) : Integrable (truncLogSprod A T k M n) μ := by
   have hmeas : Measurable (truncLogSprod A T k M n) :=
@@ -198,7 +198,7 @@ with `log⁺‖A‖ ∈ L¹`, for every `k` there is a constant `Γ_k ∈ [-∞,
 `x` the normalized log volumes `(1/n) log sprod_k(A⁽ⁿ⁾ x)` converge to `Γ_k` in `EReal` (with
 `log 0 = -∞`); in particular `γ_k(x) = Γ_k`. Explicitly
 `Γ_k = ⨅ M, ⨅ n, (1/(n+1)) ∫ log max(sprod_k(A⁽ⁿ⁺¹⁾), e^{-(n+1)M})`. -/
-theorem tendsto_forwardSingularExponent [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
+theorem tendsto_forwardSingularExponent [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (k : ℕ) :
     ∃ Γ : EReal, Γ < ⊤ ∧ ∀ᵐ x ∂μ,

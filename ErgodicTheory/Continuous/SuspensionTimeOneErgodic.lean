@@ -58,7 +58,7 @@ variable {X : Type*} [MeasurableSpace X]
 measure of `A` vanishes. The `x`-fibre of the fundamental box `X × [0, r)` is `Ico 0 r`, which
 differs from `Ioc 0 r` only on the null set `{0}`, so the Fubini integrand vanishes a.e. -/
 private theorem suspensionMeasure_eq_zero_of_fibre_null
-    (T : X ≃ᵐ X) (μ : Measure X) [SFinite μ] {r : ℝ}
+    (T : X ≃ᵐ X) (μ : Measure X) {r : ℝ}
     (hτ : Measurable (fun _ : X => r))
     (A : Set (SuspensionSpace T hτ)) (hA : MeasurableSet A)
     (hfib : ∀ᵐ x ∂μ, volume ((Prod.mk x ⁻¹' (suspensionMk T hτ ⁻¹' A))

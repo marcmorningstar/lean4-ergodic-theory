@@ -217,7 +217,7 @@ The cobounded-below side-condition of `log_le_liminf_log_cocycle_apply` is suppl
 `IsBoundedUnder (· ≥ ·)` from
 `isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum`
 (`IsBoundedUnder.isCoboundedUnder_ge`, using that `atTop` is `NeBot`). -/
-theorem specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_bandProjector [NeZero d]
+theorem specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_bandProjector
     {μ : Measure X} {T : X → X}
     (A : X → Matrix (Fin d) (Fin d) ℝ) (hA : ∀ x, (A x).det ≠ 0)
     (hband : ∀ᵐ x ∂μ, ∀ i : Fin (specCard A T x),
@@ -258,7 +258,7 @@ converges to the corresponding exponent.  This feeds
 `isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum` and
 `specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_bandProjector`
 into `tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower`. -/
-theorem tendsto_inv_mul_log_norm_cocycle_apply_of_bandProjector [NeZero d] {μ : Measure X}
+theorem tendsto_inv_mul_log_norm_cocycle_apply_of_bandProjector {μ : Measure X}
     [IsProbabilityMeasure μ] {T : X → X}
     (hT : Ergodic T μ)
     (A : X → Matrix (Fin d) (Fin d) ℝ) (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)

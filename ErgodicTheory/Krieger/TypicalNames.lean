@@ -41,7 +41,7 @@ lemma measurable_blockName (e : α ≃ᵐ α) {β : Type*} [MeasurableSpace β] 
     (hp : Measurable p) (N : ℕ) : Measurable (blockName e p N) :=
   measurable_pi_iff.mpr fun i => hp.comp (e.measurable.iterate i)
 
-lemma measurableSet_blockName_eq (e : α ≃ᵐ α) {β : Type*} [MeasurableSpace β] [Finite β]
+lemma measurableSet_blockName_eq (e : α ≃ᵐ α) {β : Type*} [MeasurableSpace β]
     [MeasurableSingletonClass β] {p : α → β} (hp : Measurable p) (N : ℕ) (w : Fin N → β) :
     MeasurableSet {y | blockName e p N y = w} :=
   measurable_blockName e hp N (measurableSet_singleton w)
@@ -54,7 +54,7 @@ lemma measurableSet_blockName_pred (e : α ≃ᵐ α) {β : Type*} [MeasurableSp
 
 /-- The information function of a code partition is minus the logarithm of the measure of the
 block-name cylinder. -/
-lemma infoFun_codePartition [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
+lemma infoFun_codePartition {e : α ≃ᵐ α}
     (he : MeasurePreserving (e : α → α) μ μ) {M : ℕ} {p : α → Fin M} (hp : Measurable p)
     (N : ℕ) (x : α) :
     infoFun he (codePartition (μ := μ) p hp) N x =
@@ -77,7 +77,7 @@ and the projected name `m` has a cylinder of measure at most `b`, then the names
 to `m` number at most `b / a`. -/
 lemma card_filter_mul_le [IsFiniteMeasure μ] (e : α ≃ᵐ α) {β γ : Type*} [DecidableEq γ]
     [MeasurableSpace β]
-    [Finite β] [MeasurableSingletonClass β] {p : α → β} (hp : Measurable p) (π : β → γ)
+    [MeasurableSingletonClass β] {p : α → β} (hp : Measurable p) (π : β → γ)
     {N : ℕ} (W : Finset (Fin N → β)) {a b : ℝ} (m : Fin N → γ)
     (hW : ∀ w ∈ W, a ≤ (μ {y | blockName e p N y = w}).toReal)
     (hm : (μ {y | blockName e (π ∘ p) N y = m}).toReal ≤ b) :

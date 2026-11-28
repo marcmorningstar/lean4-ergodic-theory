@@ -293,7 +293,7 @@ omit [NeZero d] in
 /-- A.e., the per-point exponents `lamSing A T x j` equal the deterministic `lam0 j` for every
 `j : Fin d`. -/
 theorem ae_lamSing_eq_lam0
-    {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}
+    {μ : Measure X} {T : X → X}
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     (lam0 : ℕ → ℝ)
     (hlam0 : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Filter.Tendsto

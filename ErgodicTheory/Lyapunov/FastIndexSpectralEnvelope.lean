@@ -49,7 +49,7 @@ variable {d : ℕ} {T : X → X}
 /-- The `hbridge` hypothesis of `limsup_le_of_mem_vslow`, derived from the `n`-scaled forward
 graded overlap bound, slow orthogonality, singular-exponent convergence, and Ruelle's reverse
 cofactor bound. -/
-theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]
+theorem vslow_bridge_bound_of_forward_graded [NeZero d]
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     (lam0 : ℕ → ℝ)
     (hlam0 : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Filter.Tendsto

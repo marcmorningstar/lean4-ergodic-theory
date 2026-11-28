@@ -163,7 +163,7 @@ invariant probability measure (re-export of `suspensionMeasure₀_univ`, the Fub
 `measure_suspensionDomain` carried through `suspensionMeasure₀_univ_eq_measure_box`). It is the
 measure-theoretic bridge from the base integral `∫τ` (Abramov's denominator) to the suspension
 quotient: the cross-section box carries the full unit of base–roof mass. -/
-theorem suspensionMeasure₀_univ_eq_ofReal_integral [SFinite μ] (hτ_nonneg : ∀ x, 0 ≤ τ x)
+theorem suspensionMeasure₀_univ_eq_ofReal_integral (hτ_nonneg : ∀ x, 0 ≤ τ x)
     (hτ_int : Integrable τ μ) :
     suspensionMeasure₀ T hτ μ univ = ENNReal.ofReal (∫ x, τ x ∂μ) :=
   suspensionMeasure₀_univ T hτ μ hτ_nonneg hτ_int
@@ -173,7 +173,7 @@ the whole suspension space has unit mass: `μ̂ univ = 1`. This is the normalise
 box-mass bridge `suspensionMeasure₀_univ_eq_ofReal_integral`: dividing the box mass `∫τ` out of the
 raw measure yields a probability measure (re-export of `suspensionMeasure_univ`). Downstream descent
 arguments read the cross-section against this unit-mass `μ̂`. -/
-theorem suspensionMeasure_univ_eq_one [SFinite μ] (hτ_nonneg : ∀ x, 0 ≤ τ x)
+theorem suspensionMeasure_univ_eq_one (hτ_nonneg : ∀ x, 0 ≤ τ x)
     (hτ_int : Integrable τ μ) (hτ_pos : 0 < ∫ x, τ x ∂μ) :
     suspensionMeasure T hτ μ univ = 1 :=
   suspensionMeasure_univ T hτ μ hτ_nonneg hτ_int hτ_pos

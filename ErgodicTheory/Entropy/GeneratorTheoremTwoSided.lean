@@ -195,7 +195,7 @@ exactly the `(ziter e c)`-pullback of the `n`-fold join of `P` (the iterate comm
 and `entropy_pullback` then identifies the entropies. This is the one place the negative iterates of
 the inverse `e.symm` enter. -/
 lemma ksEntropySeq_pullback_ziter (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
-    [IsProbabilityMeasure μ] (P : MeasurePartition μ ι) (c : ℤ) (n : ℕ) :
+    (P : MeasurePartition μ ι) (c : ℤ) (n : ℕ) :
     ksEntropySeq he (P.pullback (measurePreserving_ziter e he c)) n = ksEntropySeq he P n := by
   rw [ksEntropySeq, ksEntropySeq]
   have hcells : (ksJoin he (P.pullback (measurePreserving_ziter e he c)) n).cells
@@ -247,7 +247,7 @@ by `blockEncode` onto the forward-join cells (an injection whose image is the *c
 their measures matching, the inconsistent cells being `μ`-null);
 `entropy_eq_of_injective_of_ae_null` then identifies the two entropies. -/
 lemma ksEntropySeq_ksJoin_succ (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
-    [IsProbabilityMeasure μ] (P : MeasurePartition μ ι) (K : ℕ) {m : ℕ} (hm : 1 ≤ m) :
+    (P : MeasurePartition μ ι) (K : ℕ) {m : ℕ} (hm : 1 ≤ m) :
     ksEntropySeq he (ksJoin he P (K + 1)) m = ksEntropySeq he P (m + K) := by
   rw [ksEntropySeq, ksEntropySeq]
   refine entropy_eq_of_injective_of_ae_null

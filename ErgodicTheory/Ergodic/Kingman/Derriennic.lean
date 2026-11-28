@@ -449,7 +449,7 @@ theorem ereal_limsup_add_coe (u : ℕ → ℝ) (c : ℝ) :
 /-- **Derriennic's maximal inequality** (Karlsson Lemma 3.4). For a measurable
 `T`-invariant set `B` on which (a.e.) `liminf (cdiv g · x) < 0`, the normalized integral
 `(∫_B g (n+1))/(n+1)` has non-positive `limsup`. -/
-theorem limsup_setIntegral_div_nonpos [IsFiniteMeasure μ]
+theorem limsup_setIntegral_div_nonpos
     (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     {B : Set X} (hB : MeasurableSet B) (hBinv : T ⁻¹' B = B)

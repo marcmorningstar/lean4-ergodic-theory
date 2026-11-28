@@ -124,14 +124,14 @@ theorem norm_sub_le_sqrt_mul_norm_mul_one_sub (P Q : Matrix (Fin d) (Fin d) ℝ)
 
 omit [MeasurableSpace X] in
 /-- The band projector is symmetric. -/
-theorem transpose_bandProjector [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem transpose_bandProjector (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (χ : ℝ → ℝ) (n : ℕ) (x : X) : (bandProjector A T χ n x)ᵀ = bandProjector A T χ n x := by
   have h := (bandProjector_isSelfAdjoint A T χ n x).star_eq
   rwa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] at h
 
 omit [MeasurableSpace X] in
 /-- The trace (rank) of the band projector at cut `c` is the size of the fast band. -/
-theorem trace_bandProjector_eq_card_hiBand [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem trace_bandProjector_eq_card_hiBand (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (c : ℝ) (n : ℕ) (x : X) :
     (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x).trace
       = ((hiBand A T n x c).card : ℝ) := by
@@ -142,7 +142,7 @@ theorem trace_bandProjector_eq_card_hiBand [NeZero d] (A : X → Matrix (Fin d) 
 omit [MeasurableSpace X] in
 /-- **Band localization.** If at time `n ≥ 1` the singular values of index `< k` exceed `cⁿ` and
 those of index `≥ k` are at most `cⁿ`, the fast band at cut `c` is exactly `{j < k}`. -/
-theorem hiBand_eq_of_windows [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) {c : ℝ} (hc : 0 < c)
+theorem hiBand_eq_of_windows (A : X → Matrix (Fin d) (Fin d) ℝ) {c : ℝ} (hc : 0 < c)
     {n : ℕ} (hn : 1 ≤ n) (x : X) {k : ℕ}
     (hfast : ∀ j : Fin (Fintype.card (Fin d)), (j : ℕ) < k →
       c ^ n < (Matrix.toEuclideanLin (cocycle A T n x)).singularValues j)
@@ -169,7 +169,7 @@ omit [MeasurableSpace X] in
 cut `c`) is at most `s`, then the part of the time-`t` slow space seen by the time-`(t+1)` fast
 band is controlled by the forward step alone:
 `‖P_{t+1}(c)·(1 − P_t(c))‖ ≤ ‖A(Tᵗx)‖·s / c^{t+1}`. -/
-theorem norm_bandProjector_succ_mul_one_sub_le [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem norm_bandProjector_succ_mul_one_sub_le (A : X → Matrix (Fin d) (Fin d) ℝ)
     {c : ℝ} (hc : 0 < c) (t : ℕ) (x : X) {s : ℝ} (hs : 0 ≤ s)
     (hslow : ∀ j ∈ (hiBand A T t x c)ᶜ,
       (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j ≤ s) :
@@ -213,7 +213,7 @@ omit [MeasurableSpace X] in
 /-- **Geometric increment bound.** Suppose that eventually the singular values of `A⁽ⁿ⁾x` of index
 `< k` exceed `cⁿ`, those of index `≥ k` are at most `ρⁿ`, and `‖A(Tⁿx)‖ ≤ θⁿ`, where `θ ≥ 1` and
 `ρθ < c`. Then eventually `‖Pₙ₊₁(c) − Pₙ(c)‖ ≤ (√(2d)/c)·(ρθ/c)ⁿ`. No invertibility. -/
-theorem eventually_norm_bandProjector_succ_sub_le [NeZero d]
+theorem eventually_norm_bandProjector_succ_sub_le
     (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) {c ρ θ : ℝ} (hc : 0 < c) (hρ : 0 ≤ ρ)
     (hθ : 1 ≤ θ) (hρθ : ρ * θ < c) {k : ℕ}
     (hfast : ∀ᶠ n in atTop, ∀ j : Fin (Fintype.card (Fin d)), (j : ℕ) < k →
@@ -257,7 +257,7 @@ theorem eventually_norm_bandProjector_succ_sub_le [NeZero d]
 omit [MeasurableSpace X] in
 /-- **Summable increments under the windows.** Under the hypotheses of
 `eventually_norm_bandProjector_succ_sub_le`, the band-projector increments are summable. -/
-theorem summable_norm_bandProjector_succ_sub_of_windows [NeZero d]
+theorem summable_norm_bandProjector_succ_sub_of_windows
     (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) {c ρ θ : ℝ} (hc : 0 < c) (hρ : 0 ≤ ρ)
     (hθ : 1 ≤ θ) (hρθ : ρ * θ < c) {k : ℕ}
     (hfast : ∀ᶠ n in atTop, ∀ j : Fin (Fintype.card (Fin d)), (j : ℕ) < k →
@@ -300,7 +300,7 @@ converge to an antitone family `λⱼ`, let `(1/n) log⁺‖A(Tⁿx)‖ → 0`, 
 `log c ≠ λⱼ` for all `j < d`. Then there are `k ≤ d` with `log c < λⱼ` exactly for `j < k`
 (`j < d`), and `ρ ≥ 0`, `θ ≥ 1` with `ρθ < c`, such that eventually the singular values of index
 `< k` exceed `cⁿ`, those of index `≥ k` are at most `ρⁿ`, and `‖A(Tⁿx)‖ ≤ θⁿ`. -/
-theorem exists_windows_of_exponents [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X)
+theorem exists_windows_of_exponents (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X)
     {lam : ℕ → EReal} (hanti : Antitone lam)
     (hx : ∀ j, Tendsto (fun n => logSingularTermE A T j n x) atTop (𝓝 (lam j)))
     (htemp : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.posLog ‖A (T^[n] x)‖) atTop (𝓝 0))
@@ -362,7 +362,7 @@ theorem exists_windows_of_exponents [NeZero d] (A : X → Matrix (Fin d) (Fin d)
 omit [MeasurableSpace X] in
 /-- **Band-projector convergence at a gap, pointwise.** Under the hypotheses of
 `exists_windows_of_exponents`, the band projectors `Pₙ(c)` converge. -/
-theorem tendsto_bandProjector_of_exponents [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X)
+theorem tendsto_bandProjector_of_exponents (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X)
     {lam : ℕ → EReal} (hanti : Antitone lam)
     (hx : ∀ j, Tendsto (fun n => logSingularTermE A T j n x) atTop (𝓝 (lam j)))
     (htemp : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.posLog ‖A (T^[n] x)‖) atTop (𝓝 0))
@@ -378,7 +378,7 @@ measure `μ` and let `A` be a measurable, possibly singular generator with `log�
 `(1/n) log σⱼ(A⁽ⁿ⁾x) → λⱼ` a.e. for an antitone family `λ` (as provided by
 `exists_tendsto_logSingularTermE`), then for `μ`-a.e. `x`, for **every** `c > 0` with `log c`
 different from all `λⱼ` (`j < d`), the band projectors `Pₙ(c)` converge. -/
-theorem ae_tendsto_bandProjector_of_exponents [NeZero d] (hT : MeasurePreserving T μ μ)
+theorem ae_tendsto_bandProjector_of_exponents (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hint : IntegrableLogNorm A μ)
     {lam : ℕ → EReal} (hanti : Antitone lam)
     (hlam : ∀ᵐ x ∂μ, ∀ j, Tendsto (fun n => logSingularTermE A T j n x) atTop (𝓝 (lam j))) :
@@ -391,7 +391,7 @@ theorem ae_tendsto_bandProjector_of_exponents [NeZero d] (hT : MeasurePreserving
 /-- **Slow-space convergence, almost surely.** In the setting of
 `ae_tendsto_bandProjector_of_exponents`, the orthogonal projectors onto the finite-step slow spaces
 `vSlowSingularStep A T c n x` converge, to the complement of the fast limit. -/
-theorem ae_tendsto_orthProjMatrix_vSlowSingularStep [NeZero d] (hT : MeasurePreserving T μ μ)
+theorem ae_tendsto_orthProjMatrix_vSlowSingularStep (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hint : IntegrableLogNorm A μ)
     {lam : ℕ → EReal} (hanti : Antitone lam)
     (hlam : ∀ᵐ x ∂μ, ∀ j, Tendsto (fun n => logSingularTermE A T j n x) atTop (𝓝 (lam j))) :

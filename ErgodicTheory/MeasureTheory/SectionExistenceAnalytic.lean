@@ -81,8 +81,7 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [SecondCountableTopology X
 
 /-- The Polish parameter space `C(X,X) × C(X,X) × C(X,X) × P(X) × P(X)`, holding
 `(T, S, π, μ, ν)`: the base map, factor map, factor projection, base measure, factor measure. -/
-abbrev Params (X : Type*) [MetricSpace X] [CompactSpace X] [SecondCountableTopology X]
-    [MeasurableSpace X] [BorelSpace X] : Type _ :=
+abbrev Params (X : Type*) [MetricSpace X] [MeasurableSpace X] : Type _ :=
   C(X, X) × C(X, X) × C(X, X) × ProbabilityMeasure X × ProbabilityMeasure X
 
 /-- The space of continuous maps on a compact, second-countable metric space is **Polish**:
@@ -120,6 +119,7 @@ private theorem continuous_map_pair {α : Type*} [TopologicalSpace α] {k : α �
     Continuous fun a ↦ (m a).map (k a) :=
   ErgodicTheory.continuous_probabilityMeasure_map_compact.comp (hk.prodMk hm)
 
+omit [SecondCountableTopology X] in
 /-- **The section relation is closed** in `Params × C(X,X)`.  Each of the five conjuncts is an
 equalizer of two jointly continuous maps into a Hausdorff space (`C(X,X)` is metric;
 `ProbabilityMeasure X` is `T2` via `HasOuterApproxClosed`), and a finite intersection of closed
@@ -204,6 +204,7 @@ private theorem map_id_self (ν : ProbabilityMeasure X) :
   rw [ProbabilityMeasure.toMeasure_map]
   simp only [ContinuousMap.coe_id, Measure.map_id]
 
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
 /-- **Non-vacuity certificate.**  The identity parameter `(id, id, id, ν, ν)` admits the identity
 section: `s = id` satisfies every conjunct of `SectionRel`. -/
 theorem sectionRel_id (ν : ProbabilityMeasure X) :
@@ -212,6 +213,7 @@ theorem sectionRel_id (ν : ProbabilityMeasure X) :
   refine ⟨rfl, map_id_self ν, ?_, rfl, map_id_self ν⟩
   exact ContinuousMap.id_comp _
 
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
 /-- The analytic section-existence set is nonempty (witnessed by the identity parameter). -/
 theorem sectionExists_nonempty (ν : ProbabilityMeasure X) :
     {p : Params X | ∃ s : C(X, X), SectionRel p s}.Nonempty :=

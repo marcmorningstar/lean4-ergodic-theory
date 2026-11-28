@@ -58,7 +58,7 @@ theorem tendsto_singularLimitProjector {A : X → Matrix (Fin d) (Fin d) ℝ} {c
 
 omit [MeasurableSpace X] in
 /-- The limit band projector is symmetric. -/
-theorem transpose_singularLimitProjector [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem transpose_singularLimitProjector (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (c : ℝ) (x : X) :
     (singularLimitProjector A T c x)ᵀ = singularLimitProjector A T c x := by
   by_cases h : ∃ P, Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
@@ -71,7 +71,7 @@ theorem transpose_singularLimitProjector [NeZero d] (A : X → Matrix (Fin d) (F
 
 omit [MeasurableSpace X] in
 /-- The limit band projector is idempotent. -/
-theorem singularLimitProjector_mul_self [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem singularLimitProjector_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (c : ℝ) (x : X) :
     singularLimitProjector A T c x * singularLimitProjector A T c x
       = singularLimitProjector A T c x := by
@@ -84,13 +84,13 @@ theorem singularLimitProjector_mul_self [NeZero d] (A : X → Matrix (Fin d) (Fi
   · simp only [singularLimitProjector, h, ↓reduceIte, Matrix.zero_mul]
 
 omit [MeasurableSpace X] in
-theorem isSelfAdjoint_singularLimitProjector [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem isSelfAdjoint_singularLimitProjector (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (c : ℝ) (x : X) : IsSelfAdjoint (singularLimitProjector A T c x) := by
   rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial,
     transpose_singularLimitProjector]
 
 /-- The band projectors are measurable in the base point. -/
-theorem measurable_bandProjector [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem measurable_bandProjector {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : Measurable A) (hT : Measurable T) (c : ℝ) (n : ℕ) :
     Measurable (fun x => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) := by
   have h : (fun x => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
@@ -103,7 +103,7 @@ theorem measurable_bandProjector [NeZero d] {A : X → Matrix (Fin d) (Fin d) �
   exact Matrix.measurable_iff.2 fun i j => measurable_const.sub (hm.eval_matrix (i := i) (j := j))
 
 /-- The limit band projector is measurable in the base point. -/
-theorem measurable_singularLimitProjector [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem measurable_singularLimitProjector {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : Measurable A) (hT : Measurable T) (c : ℝ) :
     Measurable (singularLimitProjector A T c) := by
   classical
@@ -180,7 +180,7 @@ structure IsSingularRegular (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
 
 omit [MeasurableSpace X] in
 /-- On the fast band `{j < k}`, `σₖ₋₁(A⁽ⁿ⁾x)·‖Pₙ(c) v‖ ≤ ‖A⁽ⁿ⁾x v‖`. -/
-theorem singularValue_mul_norm_bandProjector_apply_le [NeZero d]
+theorem singularValue_mul_norm_bandProjector_apply_le
     (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) (c : ℝ) {k : ℕ} (hk : 1 ≤ k)
     (hband : hiBand A T n x c = (Finset.univ : Finset (Fin (Fintype.card (Fin d)))).filter
       (fun j : Fin (Fintype.card (Fin d)) => (j : ℕ) < k))
@@ -209,7 +209,7 @@ variable {A : X → Matrix (Fin d) (Fin d) ℝ} {lam : ℕ → EReal} {x : X}
 omit [MeasurableSpace X] in
 /-- At a regular point the band projectors converge, at every cut off the exponents, to the limit
 band projector. -/
-theorem IsSingularRegular.tendsto_bandProjector [NeZero d] (hx : IsSingularRegular A T lam x)
+theorem IsSingularRegular.tendsto_bandProjector (hx : IsSingularRegular A T lam x)
     (hanti : Antitone lam) {c : ℝ} (hc : 0 < c) (hgap : ∀ j < d, lam j ≠ (Real.log c : EReal)) :
     Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) atTop
       (𝓝 (singularLimitProjector A T c x)) :=
@@ -219,7 +219,7 @@ theorem IsSingularRegular.tendsto_bandProjector [NeZero d] (hx : IsSingularRegul
 omit [MeasurableSpace X] in
 /-- **Growth of a vector seen by the limit fast band.** At a regular point, if `P(c) v ≠ 0`, some
 exponent `λⱼ > log c` satisfies `λⱼ ≤ liminf (1/n) log‖A⁽ⁿ⁾x v‖`. -/
-theorem IsSingularRegular.exists_le_liminf [NeZero d] (hx : IsSingularRegular A T lam x)
+theorem IsSingularRegular.exists_le_liminf (hx : IsSingularRegular A T lam x)
     (hanti : Antitone lam) {c : ℝ} (hc : 0 < c) (hgap : ∀ j < d, lam j ≠ (Real.log c : EReal))
     {v : EuclideanSpace ℝ (Fin d)}
     (hv : Matrix.toEuclideanLin (singularLimitProjector A T c x) v ≠ 0) :
@@ -281,7 +281,7 @@ theorem IsSingularRegular.mem_range_one_sub_iff [NeZero d] (hx : IsSingularRegul
 omit [MeasurableSpace X] in
 /-- At a regular point, the rank (trace) of the limit band projector at a cut off the exponents is
 the number of exponents above the cut. -/
-theorem IsSingularRegular.trace_singularLimitProjector [NeZero d]
+theorem IsSingularRegular.trace_singularLimitProjector
     (hx : IsSingularRegular A T lam x) (hanti : Antitone lam) {c : ℝ} (hc : 0 < c)
     (hgap : ∀ j < d, lam j ≠ (Real.log c : EReal)) :
     (singularLimitProjector A T c x).trace
@@ -334,7 +334,7 @@ theorem bandProjector_mul_bandProjector_of_le (A : X → Matrix (Fin d) (Fin d) 
 
 omit [MeasurableSpace X] in
 /-- At a regular point the limit band projectors at two cuts off the exponents are nested. -/
-theorem IsSingularRegular.singularLimitProjector_mul [NeZero d]
+theorem IsSingularRegular.singularLimitProjector_mul
     (hx : IsSingularRegular A T lam x) (hanti : Antitone lam) {c c' : ℝ} (hc' : 0 < c')
     (hcc : c' ≤ c) (hgap : ∀ j < d, lam j ≠ (Real.log c : EReal))
     (hgap' : ∀ j < d, lam j ≠ (Real.log c' : EReal)) :
@@ -395,7 +395,7 @@ theorem lambdaBarE_apply_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
 omit [MeasurableSpace X] in
 /-- The smallest singular value bounds the image from below:
 `σ_{d−1}(A⁽ⁿ⁾x)·‖v‖ ≤ ‖A⁽ⁿ⁾x v‖`. -/
-theorem singularValue_last_mul_norm_le [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ)
+theorem singularValue_last_mul_norm_le (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ)
     (x : X) (v : EuclideanSpace ℝ (Fin d)) :
     (Matrix.toEuclideanLin (cocycle A T n x)).singularValues (d - 1) * ‖v‖
       ≤ ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ := by

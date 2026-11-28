@@ -122,6 +122,7 @@ theorem measurable_spectralProjector
   rw [tendsto_pi_nhds]; intro x
   exact ((continuous_matrix_entry i j).tendsto _).comp (tendsto_cfc_gApprox t (M x))
 
+omit [NeZero d] in
 /-- Measurability of the slow (sublevel) spectral projector family
 `x ↦ slowProjector A T t x = cfc (indicator (Iic t) 1) (lambdaHat A T x)`, obtained by composing
 the spectral-projector measurability with the measurability and everywhere self-adjointness of the

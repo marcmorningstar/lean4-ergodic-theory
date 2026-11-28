@@ -47,7 +47,7 @@ variable {α : Type*} {ι : Type*} [MeasurableSpace α] [Fintype ι] [Nonempty �
 `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` has the same measure `(b ^ n)⁻¹`, where `b = Fintype.card ι ≥ 1`. Since the join is
 indexed by `Fin n → ι`, a type of cardinality `b ^ n`, the entropy is a sum of `b ^ n` equal terms
 `negMulLog (b ^ n)⁻¹ = (b ^ n)⁻¹ · n · log b`, totalling `n · log b`. -/
-theorem entropy_uniform_join {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
+theorem entropy_uniform_join {μ : Measure α} {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
     (huniform : ∀ f : Fin n → ι,
       μ ((ksJoin hT P n).cells f) = ((Fintype.card ι : ℝ≥0∞) ^ n)⁻¹) :

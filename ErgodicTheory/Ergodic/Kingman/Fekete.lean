@@ -425,7 +425,7 @@ theorem integral_fdefect (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ
 
 /-- **Fatou core.** A.e. the `ℝ≥0∞`-`liminf` of `ENNReal.ofReal (d n x)` is finite. From this
 finiteness both `⊥ < limsup (ecdiv)` and `Integrable f₊` follow. -/
-theorem ae_liminf_ofReal_fdefect_lt_top [IsFiniteMeasure μ]
+theorem ae_liminf_ofReal_fdefect_lt_top
     (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
@@ -496,7 +496,7 @@ theorem ae_liminf_ofReal_fdefect_lt_top [IsFiniteMeasure μ]
   exact lt_of_le_of_lt hFatou ENNReal.ofReal_lt_top
 
 /-- A.e. measurability of the `ℝ≥0∞`-`liminf` of the Fatou defect (for `ae_lt_top'`). -/
-theorem aemeasurable_liminf_ofReal_fdefect [IsFiniteMeasure μ]
+theorem aemeasurable_liminf_ofReal_fdefect
     (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
     (hint : ∀ n, Integrable (g n) μ) :
     AEMeasurable (fun x => Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop)
@@ -531,7 +531,7 @@ theorem aemeasurable_liminf_ofReal_fdefect [IsFiniteMeasure μ]
   rw [hFval]
 
 /-- **Fatou step, pointwise.** A.e. the `ℝ≥0∞`-`liminf` of the Fatou defect is finite. -/
-theorem ae_liminf_fdefect_lt_top [IsFiniteMeasure μ]
+theorem ae_liminf_fdefect_lt_top
     (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :

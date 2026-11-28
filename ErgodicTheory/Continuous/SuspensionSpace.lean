@@ -127,7 +127,7 @@ include hτ in
 /-- The total mass of the raw suspension measure equals `ENNReal.ofReal (∫ x, τ x ∂μ)`, for a
 nonnegative integrable roof function `τ`. This is the box mass `measure_suspensionDomain` pushed
 through the quotient. -/
-theorem suspensionMeasure₀_univ [SFinite μ] (hτ_nonneg : ∀ x, 0 ≤ τ x)
+theorem suspensionMeasure₀_univ (hτ_nonneg : ∀ x, 0 ≤ τ x)
     (hτ_int : Integrable τ μ) :
     suspensionMeasure₀ T hτ μ univ = ENNReal.ofReal (∫ x, τ x ∂μ) := by
   rw [suspensionMeasure₀_univ_eq_measure_box T hτ μ,
@@ -144,7 +144,7 @@ include hτ in
 /-- The suspension invariant probability measure has total mass `1`: with `0 < ∫ τ` (positive mass)
 and `τ` integrable (finite mass), `(∫ τ)⁻¹ • suspensionMeasure₀` evaluates to `1` on `univ` via
 `ENNReal.inv_mul_cancel`. -/
-theorem suspensionMeasure_univ [SFinite μ] (hτ_nonneg : ∀ x, 0 ≤ τ x)
+theorem suspensionMeasure_univ (hτ_nonneg : ∀ x, 0 ≤ τ x)
     (hτ_int : Integrable τ μ) (hτ_pos : 0 < ∫ x, τ x ∂μ) :
     suspensionMeasure T hτ μ univ = 1 := by
   have hmass : suspensionMeasure₀ T hτ μ univ = ENNReal.ofReal (∫ x, τ x ∂μ) :=
@@ -157,7 +157,7 @@ theorem suspensionMeasure_univ [SFinite μ] (hτ_nonneg : ∀ x, 0 ≤ τ x)
 include hτ in
 /-- With `0 < ∫ τ` and `τ` integrable, the normalised `suspensionMeasure` is a probability measure.
 -/
-theorem isProbabilityMeasure_suspensionMeasure [SFinite μ] (hτ_nonneg : ∀ x, 0 ≤ τ x)
+theorem isProbabilityMeasure_suspensionMeasure (hτ_nonneg : ∀ x, 0 ≤ τ x)
     (hτ_int : Integrable τ μ) (hτ_pos : 0 < ∫ x, τ x ∂μ) :
     IsProbabilityMeasure (suspensionMeasure T hτ μ) :=
   ⟨suspensionMeasure_univ T hτ μ hτ_nonneg hτ_int hτ_pos⟩

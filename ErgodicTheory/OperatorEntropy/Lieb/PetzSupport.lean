@@ -192,7 +192,7 @@ lemma flagE_posSemidef (j : Fin 2) : (flagE j).PosSemidef := by
 
 -- `[Fintype n]` is used by the matrix products in the proof, not by the statement.
 set_option linter.unusedFintypeInType false in
-lemma blk_posSemidef [Fintype n] {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
+lemma blk_posSemidef {A B : Matrix n n ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
     (blk A B).PosSemidef :=
   ((flagE_posSemidef 0).kronecker hA).add ((flagE_posSemidef 1).kronecker hB)
 

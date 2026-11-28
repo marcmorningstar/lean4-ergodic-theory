@@ -300,7 +300,7 @@ variable {μ : Measure X}
 /-- **Integrability of each level.** Each `restLog n` is integrable, via the sandwich
 `-(birkhoffSum log⁺‖A‖ + birkhoffSum log⁺‖A⁻¹‖) ≤ restLog n ≤ birkhoffSum log⁺‖A‖` whose
 endpoints are integrable (mirroring `integrable_logNorm_cocycle`). -/
-theorem integrable_restLog {T : X → X} (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_restLog {T : X → X} (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
     (hAmeas : Measurable A) (hV : MeasurableSubspace V) (hTmeas : Measurable T)
@@ -429,7 +429,7 @@ theorem norm_inv_cocycle_le_prod {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X �
 /-- **Floor absorption.** On the good set (`V y ≠ ⊥`), the floor is below the restricted
 cocycle norm: `sFloor A T n y ≤ ‖cocycle A T n y · P_{V y}‖`. (A unit vector `v ∈ V y` is fixed
 by the projection, so `‖A⁽ⁿ⁾ v‖ ≥ ‖(A⁽ⁿ⁾)⁻¹‖⁻¹ ≥ sFloor`.) -/
-theorem sFloor_le_norm_cocycle_mul_proj [MeasurableSpace X] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem sFloor_le_norm_cocycle_mul_proj {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} {T : X → X} (hA : ∀ x, (A x).det ≠ 0)
     [NeZero d] {y : X} (hVy : V y ≠ ⊥) (n : ℕ) :
     sFloor A T n y ≤ ‖cocycle A T n y * orthProjMatrix (V y)‖ := by
@@ -482,7 +482,7 @@ and `V y ≠ ⊥`, for `n ≥ 1` the floor is absorbed and
 `restLog A V T n y = log ‖A⁽ⁿ⁾(y) · P_{V y}‖`. (This is the form consumed by the restricted
 exponent computation; the `⊔`-floor was needed only for the everywhere-subadditivity feeding
 Kingman.) -/
-theorem restLog_eq_on_good [MeasurableSpace X] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem restLog_eq_on_good {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} {T : X → X} (hA : ∀ x, (A x).det ≠ 0)
     [NeZero d] {y : X}
     (hequiv : ∀ k : ℕ, orthProjMatrix (V (T (T^[k] y))) * A (T^[k] y) * orthProjMatrix (V (T^[k] y))
@@ -504,7 +504,7 @@ variable [MeasurableSpace X] {μ : Measure X}
 /-- The bounded-below proviso for `restLog`: each normalized integral mean is
 `≥ - ∫ log⁺‖A⁻¹‖`. From the lower sandwich `restLog n ≥ - birkhoffSum (log⁺‖A⁻¹‖) n`. -/
 theorem bddBelow_restLog_means {T : X → X} (hT : MeasurePreserving T μ μ)
-    [IsFiniteMeasure μ] {A : X → Matrix (Fin d) (Fin d) ℝ}
+    {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
     (hAmeas : Measurable A) (hV : MeasurableSubspace V) (hTmeas : Measurable T)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
@@ -584,7 +584,7 @@ theorem isSubadditiveCocycle_restLog_backward {T : X ≃ᵐ X}
 /-- The integral of the backward-shifted cocycle equals the integral of `restLog`:
 `∫ restLog n (T.symm^[n] x) ∂μ = ∫ restLog n x ∂μ` (measure preservation of `T.symm^[n]`). -/
 theorem integral_restLog_backward {T : X ≃ᵐ X} (hT : MeasurePreserving T μ μ)
-    [IsFiniteMeasure μ] {A : X → Matrix (Fin d) (Fin d) ℝ}
+    {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
     (hAmeas : Measurable A) (hV : MeasurableSubspace V)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (n : ℕ) :

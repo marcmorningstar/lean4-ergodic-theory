@@ -1087,7 +1087,7 @@ theorem bCocycle_pos_of_regime {A : X → Matrix (Fin d) (Fin d) ℝ}
 For an ergodic, integrable, invertible cocycle and a threshold `c` strictly between the
 exponentials of two consecutive distinct Lyapunov exponents at the cut index `k`
 (`e^{λₖ} < c < e^{λₖ₋₁}` with `λₖ < λₖ₋₁`), the band spectral projector converges `μ`-a.e. -/
-theorem tendsto_bandProjector_of_gap [IsProbabilityMeasure μ] (hT : Ergodic T μ)
+theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (c : ℝ) {k : ℕ} (hk1 : 1 ≤ k) (hkd : k < d)

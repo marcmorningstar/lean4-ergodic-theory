@@ -80,7 +80,7 @@ omit [MeasurableSpace X] in
 /-- **Eventual (in fact universal) positivity of `‖A⁽ⁿ⁾ v‖`.**  Since `det (A x) ≠ 0`, every
 cocycle matrix `A⁽ⁿ⁾` is invertible, hence `toEuclideanLin (A⁽ⁿ⁾)` is injective, so it sends the
 nonzero `v` to a nonzero (positive-norm) vector for *every* `n`. -/
-theorem eventually_pos_norm_cocycle_apply [NeZero d]
+theorem eventually_pos_norm_cocycle_apply
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (x : X)
     {v : EuclideanSpace ℝ (Fin d)} (hv : v ≠ 0) :
     ∀ᶠ n : ℕ in atTop, 0 < ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ := by
@@ -92,7 +92,7 @@ theorem eventually_pos_norm_cocycle_apply [NeZero d]
 omit [MeasurableSpace X] in
 /-- The squared overlap with the orthonormal Gram eigenbasis is bounded by `‖v‖²`
 (Cauchy–Schwarz, the basis vectors being unit). -/
-theorem inner_sq_sortedGramEigenbasis_le [NeZero d]
+theorem inner_sq_sortedGramEigenbasis_le
     (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) (v : EuclideanSpace ℝ (Fin d))
     (j : Fin (Fintype.card (Fin d))) :
     (inner ℝ v (sortedGramEigenbasis A T n x j) : ℝ) ^ 2 ≤ ‖v‖ ^ 2 := by
@@ -121,7 +121,7 @@ omit [MeasurableSpace X] in
 every `ε > 0`.  Pure SVD + Cauchy–Schwarz: `specTerm = σⱼ²·⟪v,uⱼ⟫² ≤ σⱼ²·‖v‖²`, with
 `σⱼ² ≤ exp(n(2lamj+ε/2)) ≤ exp(n(2lami+ε/2))` and `‖v‖² ≤ exp(n·ε/2)` eventually.  No
 overlap-decay input is needed at a slow index. -/
-theorem specTerm_envelope_slow [NeZero d]
+theorem specTerm_envelope_slow
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) {x : X}
     {v : EuclideanSpace ℝ (Fin d)} {lami lamj : ℝ} (j : Fin (Fintype.card (Fin d)))
     (hjd : (j : ℕ) < d)

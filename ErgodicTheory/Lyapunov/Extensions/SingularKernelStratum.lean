@@ -47,14 +47,14 @@ theorem mem_singularKernelSet {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → 
   Iff.rfl
 
 /-- The `-∞` stratum is measurable. -/
-theorem measurableSet_singularKernelSet [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem measurableSet_singularKernelSet {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (k : ℕ) :
     MeasurableSet (singularKernelSet A T k) :=
   (measurableSet_singleton (⊥ : EReal)).preimage
     (measurable_forwardSingularExponent hAmeas hTmeas k)
 
 /-- The complementary finite-exponent set `{x | -∞ < γ_k(x)}` is measurable. -/
-theorem measurableSet_finiteSingularExponent [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem measurableSet_finiteSingularExponent {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (k : ℕ) :
     MeasurableSet {x | ⊥ < forwardSingularExponent A T k x} :=
   measurableSet_Ioi.preimage (measurable_forwardSingularExponent hAmeas hTmeas k)

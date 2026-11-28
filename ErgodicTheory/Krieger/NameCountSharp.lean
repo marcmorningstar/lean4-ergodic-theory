@@ -274,7 +274,7 @@ the unconditional covering content `measure_iUnion_goodNames_ge` (good cells cov
 This is exactly the object the coding construction consumes: with `Real.log k > h`, picking
 `ε` small makes `⌊exp(N·(h+ε))⌋ < kᴺ`, so the `S` names embed into `Fin k`-codes, covering `1 − ε`
 of the space — the combinatorial seed of the `Fin k`-valued generator. -/
-theorem exists_cover_names_card_le [Nonempty ι] (hsmb : UpperSMBInMeasure hT P)
+theorem exists_cover_names_card_le (hsmb : UpperSMBInMeasure hT P)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N : ℕ in atTop, ∃ S : Finset (Fin N → ι),
       1 - ENNReal.ofReal ε ≤ μ (⋃ g ∈ S, (ksJoin hT P N).cells g)

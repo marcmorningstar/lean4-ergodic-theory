@@ -129,7 +129,7 @@ theorem tendsto_logSingularTermE_of_ne_bot (A : X → Matrix (Fin d) (Fin d) ℝ
 possibly singular generator with `log⁺‖A‖ ∈ L¹`, there are constants `λ₀ ≥ λ₁ ≥ ⋯` in
 `[−∞, ∞)` such that for `μ`-a.e. `x` and every index `j`, `(1/n) log σⱼ(A⁽ⁿ⁾ x) → λⱼ` in `EReal`
 (with `log 0 = −∞`). -/
-theorem exists_tendsto_logSingularTermE [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
+theorem exists_tendsto_logSingularTermE [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ) :
     ∃ lam : ℕ → EReal, Antitone lam ∧ (∀ j, lam j < ⊤) ∧ ∀ᵐ x ∂μ, ∀ j,
       Tendsto (fun n => logSingularTermE A T j n x) atTop (𝓝 (lam j)) := by

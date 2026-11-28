@@ -515,7 +515,7 @@ at `n = 1`, where `cocycle A T 1 = A`). -/
 /-- **The tempered one-step factor.** The normalized log-norm of the one-step generator
 along the orbit vanishes a.e.: `(1/n)·log‖A(Tⁿx)‖ → 0`. -/
 theorem tendsto_logNorm_orbit_div_atTop_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
-    (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ] (hA : ∀ x, (A x).det ≠ 0)
+    (hT : MeasurePreserving T μ μ) (hA : ∀ x, (A x).det ≠ 0)
     (hAmeas : Measurable A) (hTmeas : Measurable T)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖A (T^[n] x)‖) atTop (𝓝 0) := by
@@ -526,7 +526,7 @@ theorem tendsto_logNorm_orbit_div_atTop_zero {A : X → Matrix (Fin d) (Fin d) �
 /-- **The tempered one-step factor (inverse).** The normalized log-norm of the inverse of
 the one-step generator along the orbit vanishes a.e.: `(1/n)·log‖A(Tⁿx)⁻¹‖ → 0`. -/
 theorem tendsto_logNorm_inv_orbit_div_atTop_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
-    (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ] (hA : ∀ x, (A x).det ≠ 0)
+    (hT : MeasurePreserving T μ μ) (hA : ∀ x, (A x).det ≠ 0)
     (hAmeas : Measurable A) (hTmeas : Measurable T)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖(A (T^[n] x))⁻¹‖) atTop (𝓝 0) := by
@@ -589,7 +589,7 @@ orbit vanishes a.e.: `(1/n)·log‖compound k (A(Tⁿx))‖ → 0`. Squeezed bet
 (`tendsto_logNorm_orbit_div_atTop_zero` and its inverse). This makes `κ(⋀ᵏB) = ‖compound k B‖·
 ‖compound k B⁻¹‖` subexponential, so it contributes `0` to the root-test log-limit. -/
 theorem tendsto_logNorm_compound_orbit_div_atTop_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
-    (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ] (hA : ∀ x, (A x).det ≠ 0)
+    (hT : MeasurePreserving T μ μ) (hA : ∀ x, (A x).det ≠ 0)
     (hAmeas : Measurable A) (hTmeas : Measurable T)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (k : ℕ) (hk : k ≤ d) (hd : 0 < d) :

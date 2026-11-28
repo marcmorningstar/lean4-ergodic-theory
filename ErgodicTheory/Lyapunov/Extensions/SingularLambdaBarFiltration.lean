@@ -107,7 +107,7 @@ private theorem limsup_le_of_eventually_le_nonneg {u : ℕ → ℝ} {a : ℝ} (h
 /-- Eventually, the defining sequence is bounded above by the (eventually finite, det-free) value
 `(1/n)·log‖A⁽ⁿ⁾(x)‖ + (1/n)·log‖v‖`, *flooring at `0`* — robust to the cocycle killing `v`:
 where `A⁽ⁿ⁾(x)·v = 0` the term is `0`, otherwise `‖A⁽ⁿ⁾(x)·v‖ ≤ ‖A⁽ⁿ⁾(x)‖·‖v‖`. -/
-private theorem growthSeq_le_floor [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+private theorem growthSeq_le_floor (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (v : EuclideanSpace ℝ (Fin d)) (n : ℕ) :
     (n : ℝ)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖
       ≤ max 0 ((n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖ + (n : ℝ)⁻¹ * Real.log ‖v‖) := by
@@ -139,7 +139,7 @@ private theorem growthSeq_le_floor [NeZero d] (A : X → Matrix (Fin d) (Fin d) 
 /-- **`lambdaBar` is bounded above by the top growth at every `v`** under `HasFiniteTopGrowth`.
 Det-free: the upper bound `(1/n)·log‖A⁽ⁿ⁾(x)‖ + (1/n)·log‖v‖`, floored at `0`, is eventually finite
 and convergent, so its `limsup` caps `lambdaBar`. -/
-theorem lambdaBar_le_of_hasFiniteTopGrowth [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem lambdaBar_le_of_hasFiniteTopGrowth (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (x : X) (hx : HasFiniteTopGrowth A T x) (v : EuclideanSpace ℝ (Fin d)) :
     IsBoundedUnder (· ≤ ·) atTop
       (fun n : ℕ => (n : ℝ)⁻¹ *
@@ -165,7 +165,7 @@ theorem lambdaBar_le_of_hasFiniteTopGrowth [NeZero d] (A : X → Matrix (Fin d) 
 `lambdaBar A T x (v + w) ≤ max (max (lambdaBar A T x v) (lambdaBar A T x w)) 0`. The floor at `0` is
 *necessary* (the kernel of a singular cocycle can make `lambdaBar (v + w) = 0` while
 `lambdaBar v, lambdaBar w < 0`). -/
-theorem lambdaBar_add_le_max_zero [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (hx : HasFiniteTopGrowth A T x) (v w : EuclideanSpace ℝ (Fin d)) :
     lambdaBar A T x (v + w)
       ≤ max (max (lambdaBar A T x v) (lambdaBar A T x w)) 0 := by
@@ -261,7 +261,7 @@ theorem lambdaBar_add_le_max_zero [NeZero d] (A : X → Matrix (Fin d) (Fin d) �
 growth). Scaling-invariance is the unconditional `lambdaBar_smul`; the non-Archimedean inequality is
 the floored `lambdaBar_add_le_max_zero` (the floor at `0` is what makes `g` genuinely
 non-Archimedean despite the singular kernel). -/
-theorem isUltrametricGrowth_max_lambdaBar [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
+theorem isUltrametricGrowth_max_lambdaBar (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (x : X) (hx : HasFiniteTopGrowth A T x) :
     IsUltrametricGrowth (fun v : EuclideanSpace ℝ (Fin d) => max (lambdaBar A T x v) 0) := by
   refine ⟨?_, ?_⟩
@@ -285,19 +285,19 @@ theorem isUltrametricGrowth_max_lambdaBar [NeZero d] (A : X → Matrix (Fin d) (
 ultrametric growth function `v ↦ max (lambdaBar A T x v) 0`. For `c ≥ 0` it is
 `{v | lambdaBar A T x v ≤ c} ∪ {0}` (`mem_lambdaBarSublevel_iff`); for `c < 0` the floor
 collapses it to `{0}`. Det-free and inverse-free. -/
-noncomputable def lambdaBarSublevel [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+noncomputable def lambdaBarSublevel (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (c : ℝ) (x : X) (hx : HasFiniteTopGrowth A T x) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   (isUltrametricGrowth_max_lambdaBar A T x hx).sublevel c
 
 @[simp]
-theorem mem_lambdaBarSublevel [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem mem_lambdaBarSublevel (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (c : ℝ) (x : X) (hx : HasFiniteTopGrowth A T x) (v : EuclideanSpace ℝ (Fin d)) :
     v ∈ lambdaBarSublevel A T c x hx ↔ v = 0 ∨ max (lambdaBar A T x v) 0 ≤ c := Iff.rfl
 
 /-- **Antitone in the threshold.** `c ≤ c'` makes the level-`c` space a subspace of the level-`c'`
 space. -/
-theorem lambdaBarSublevel_antitone [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem lambdaBarSublevel_antitone (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (hx : HasFiniteTopGrowth A T x) {c c' : ℝ} (hcc : c ≤ c') :
     lambdaBarSublevel A T c x hx ≤ lambdaBarSublevel A T c' x hx :=
   (isUltrametricGrowth_max_lambdaBar A T x hx).sublevel_mono hcc
@@ -306,7 +306,7 @@ theorem lambdaBarSublevel_antitone [NeZero d] (A : X → Matrix (Fin d) (Fin d) 
 `v ∈ lambdaBarSublevel A T c x ↔ v = 0 ∨ lambdaBar A T x v ≤ c`. (For `c < 0` the right disjunct
 would over-count kernel directions whose `lambdaBar` is `< 0`, which is exactly why the construction
 floors at `0`.) -/
-theorem mem_lambdaBarSublevel_iff [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem mem_lambdaBarSublevel_iff (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     {c : ℝ} (hc : 0 ≤ c) (x : X) (hx : HasFiniteTopGrowth A T x)
     (v : EuclideanSpace ℝ (Fin d)) :
     v ∈ lambdaBarSublevel A T c x hx ↔ v = 0 ∨ lambdaBar A T x v ≤ c := by
@@ -346,7 +346,7 @@ private theorem lambdaBarSummand_succ (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
 ≤ max (lambdaBar A T x v) 0`. No invertibility: the image exponent at `T x` is dominated by the
 (floored) source exponent at `x`. The floor at `0` is what makes this hold without a lower bound on
 the image sequence. -/
-theorem lambdaBar_step_le [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
+theorem lambdaBar_step_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (hx : HasFiniteTopGrowth A T x) (v : EuclideanSpace ℝ (Fin d)) :
     lambdaBar A T (T x) (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v)
       ≤ max (lambdaBar A T x v) 0 := by
@@ -442,7 +442,7 @@ theorem lambdaBar_step_le [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T :
 /-- **Equivariance of the algebraic sublevel filtration.** The cocycle step `A x ·` maps the
 level-`c` space at `x` into the level-`c` space at `T x`: if `v ∈ lambdaBarSublevel A T c x`, then
 `A x · v ∈ lambdaBarSublevel A T c (T x)`. Det-free, from `lambdaBar_step_le`. -/
-theorem lambdaBarSublevel_equivariant [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem lambdaBarSublevel_equivariant (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (c : ℝ) (x : X) (hx : HasFiniteTopGrowth A T x) (hTx : HasFiniteTopGrowth A T (T x))
     {v : EuclideanSpace ℝ (Fin d)} (hv : v ∈ lambdaBarSublevel A T c x hx) :
     Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v ∈ lambdaBarSublevel A T c (T x) hTx := by

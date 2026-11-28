@@ -259,7 +259,7 @@ theorem posLogSprod_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (k n :
 
 /-- **Integrability of each level `log⁺ sprod_k`** from the forward hypothesis alone:
 `0 ≤ log⁺ sprod_k ≤ k · birkhoffSum (log⁺‖A‖) n`. No invertibility, no inverse integrability. -/
-theorem integrable_posLogSprod [NeZero d] (hT : MeasurePreserving T μ μ)
+theorem integrable_posLogSprod (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hTmeas : Measurable T)
     (hint : IntegrableLogNorm A μ) (k n : ℕ) :
     Integrable (fun x => Real.posLog (sprod A T k n x)) μ := by
@@ -285,7 +285,7 @@ theorem bddBelow_posLogSprod (A : X → Matrix (Fin d) (Fin d) ℝ) (k : ℕ) :
 possibly-singular measurable generator with `log⁺‖A‖ ∈ L¹`, the normalized positive-part log
 volumes `(1/n) log⁺ sprod_k(x)` converge `μ`-a.e. to a constant `Γ_k⁺`, using only the forward
 integrability. -/
-theorem tendsto_top_posLogSprod [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
+theorem tendsto_top_posLogSprod [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (k : ℕ) :
     ∃ gam : ℝ, ∀ᵐ x ∂μ,
@@ -306,7 +306,7 @@ i.e. the top-`k` volume growth rate is bounded above by the forward top-`k` valu
 is taken in `EReal` so the bound is unconditional even when the volume collapses
 (`sprod_k → 0`, growth `→ −∞`). One-sided UPPER bound only. Carries `[NeZero d]` (the `d = 0`
 algebra is trivial). -/
-theorem limsup_logSprod_le_top [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
+theorem limsup_logSprod_le_top [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (k : ℕ) :
     ∃ gam : ℝ, ∀ᵐ x ∂μ,
@@ -450,7 +450,7 @@ theorem limsup_logNorm_eq_top_of_pos [IsProbabilityMeasure μ] (hT : Ergodic T �
 `tendsto_top_posLogNorm_ereal`: lifts the genuine `ℝ`-limit `tendsto_top_posLogSprod` through
 `continuous_coe_real_ereal`, so `((1/n) log⁺ sprod_k(x) : EReal)` converges `μ`-a.e. to
 `(Γ_k⁺ : EReal)`. -/
-theorem tendsto_top_posLogSprod_ereal [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
+theorem tendsto_top_posLogSprod_ereal [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (k : ℕ) :
     ∃ gam : ℝ, ∀ᵐ x ∂μ,
@@ -476,7 +476,7 @@ This sharpens `limsup_logSprod_le_top` from `≤` to `=`. The `≤` half reuses 
 and `log⁺ sprod_k = log sprod_k` (`posLog_eq_log_of_log_nonneg`); the two `EReal` sequences are
 eventually equal so their `limsup`s agree (`Filter.limsup_congr`). The positivity hypothesis is
 essential (the contracting case `Γ_k⁺ = 0` breaks the equality). Carries `[NeZero d]`. -/
-theorem limsup_logSprod_eq_top_of_pos [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
+theorem limsup_logSprod_eq_top_of_pos [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (k : ℕ) :
     ∃ gam : ℝ,

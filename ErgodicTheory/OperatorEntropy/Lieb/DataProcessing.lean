@@ -286,6 +286,7 @@ set_option linter.unusedDecidableInType false
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
+omit [Fintype n] [DecidableEq n] in
 /-- The positive-definite matrices form a convex set. -/
 lemma convex_posDef : Convex ℝ {A : Matrix n n ℂ | A.PosDef} := by
   intro A hA B hB a b ha hb hab
@@ -294,6 +295,7 @@ lemma convex_posDef : Convex ℝ {A : Matrix n n ℂ | A.PosDef} := by
   rw [hb']
   exact posDef_convex hA hB ⟨ha, by linarith⟩
 
+omit [Fintype n] [DecidableEq n] in
 /-- Pairs of positive-definite matrices form a convex set. -/
 lemma convex_posDefPairs :
     Convex ℝ {q : Matrix n n ℂ × Matrix n n ℂ | q.1.PosDef ∧ q.2.PosDef} := by
@@ -345,6 +347,7 @@ set_option linter.unusedDecidableInType false
 
 variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq nB]
 
+omit [Fintype nA] [DecidableEq nA] in
 /-- The partial trace of a positive-definite state over a nonempty factor is positive definite. -/
 lemma posDef_partialTraceRight [Nonempty nB] {M : Matrix (nA × nB) (nA × nB) ℂ}
     (hM : M.PosDef) : (partialTraceRight M).PosDef := by

@@ -4,6 +4,15 @@ Release tags follow the Lean toolchain version (`v4.36.0` is the release for Lea
 Mathlib v4.36.0), as in Mathlib and Batteries. The package version in `lakefile.toml` is a separate
 semantic version.
 
+## Unreleased
+
+- Removed every `unusedArguments` finding of Mathlib's environment linter (79 before, plus the
+  findings they uncovered): unused instance arguments such as `[NeZero d]`,
+  `[IsProbabilityMeasure μ]`, `[IsFiniteMeasure μ]`, `[SFinite μ]` and `[Fintype n]` were dropped,
+  so statements only become more general. `suspensionBaseProj_eq_fst_comp_unitEquiv` lost its
+  unused explicit measure argument `ν`. `lake exe runLinter ErgodicTheory` now reports nothing.
+- `Makefile` targets `build`, `test`, `lint`, `blueprint`, `checkdecls`, `clean` and `help`.
+
 ## 2.0.0 — tag `v4.36.0`
 
 Many statements changed incompatibly: hypotheses were removed, conditional theorems were replaced

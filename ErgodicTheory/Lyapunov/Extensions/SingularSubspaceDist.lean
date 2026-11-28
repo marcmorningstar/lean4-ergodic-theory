@@ -70,7 +70,7 @@ the projector sequence `n ↦ orthProjMatrix (V n)` is Cauchy in the (L2 operato
 This is pure soft analysis: matrices over `ℝ` form a finite-dimensional, hence complete, normed
 space. -/
 theorem cauchySeq_of_summable_subspaceDist
-    {V : ℕ → Submodule ℝ (EuclideanSpace ℝ (Fin d))} [∀ n, (V n).HasOrthogonalProjection]
+    {V : ℕ → Submodule ℝ (EuclideanSpace ℝ (Fin d))}
     (hsum : Summable (fun n => ‖orthProjMatrix (V (n + 1)) - orthProjMatrix (V n)‖)) :
     CauchySeq (fun n => orthProjMatrix (V n)) :=
   cauchySeq_of_summable_norm_sub hsum

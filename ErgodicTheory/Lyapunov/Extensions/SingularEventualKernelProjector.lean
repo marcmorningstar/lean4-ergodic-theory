@@ -157,7 +157,7 @@ matrix through `measurable_orthProjMatrix_iff`.
 
 This makes the bottom flag space of the singular (non-invertible) Oseledets filtration measurable
 (Quas, *Multiplicative Ergodic Theorems and Applications*, 2013, Theorem 2). -/
-theorem measurable_orthProjMatrix_eventualKer [MeasurableSpace X] [NeZero d]
+theorem measurable_orthProjMatrix_eventualKer [MeasurableSpace X]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) {T : X → X} (hT : Measurable T) :
     Measurable (fun x => orthProjMatrix (eventualKerEuclid A T x)) := by
   -- It suffices, by the column reduction, to make each column `j` measurable.
@@ -184,7 +184,7 @@ the bottom flag space `V_{k+1}(ω) = {0}` — the eventual kernel, the direction
 — varies measurably in the base point. The proof routes through the explicit spectral
 (continuous-functional-calculus) finite-step projectors and a monotone-limit, sidestepping the
 Kuratowski–Ryll-Nardzewski measurable-selection theorem absent from Mathlib. -/
-theorem measurableSubspace_eventualKer [MeasurableSpace X] [NeZero d]
+theorem measurableSubspace_eventualKer [MeasurableSpace X]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) {T : X → X} (hT : Measurable T) :
     MeasurableSubspace (fun x => eventualKerEuclid A T x) :=
   measurable_orthProjMatrix_eventualKer hA hT

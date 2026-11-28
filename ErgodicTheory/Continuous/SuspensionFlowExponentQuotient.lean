@@ -221,6 +221,7 @@ section Final
 variable {μ : Measure X} [SFinite μ] {lam : ℝ}
 
 include hτ in
+omit [SFinite μ] in
 /-- **The representative-free flow-exponent a.e. headline.** Under a bounded roof `c ≤ τ ≤ C`
 (`0 < c`), positive integral `0 < ∫τ`, measurable base generator `A`, global invertibility
 `∀ x, (A x).det ≠ 0`, and the base-a.e. Birkhoff limits (discrete growth rate `→ λ_base`, roof

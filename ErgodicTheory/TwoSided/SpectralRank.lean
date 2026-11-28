@@ -45,7 +45,7 @@ Proof: expand `v` in the orthonormal eigenvector basis of `M`; the component `�
 only for indices with `eigenvalues j = c` (eigenvectors at distinct eigenvalues are orthogonal
 because `M` is self-adjoint), and the CFC acts diagonally there as `f (eigenvalues j) = f c`.  This
 is pointwise, so it carries no measurability content. -/
-theorem cfc_apply_of_eigenvector {d : ℕ} [NeZero d] (M : Matrix (Fin d) (Fin d) ℝ)
+theorem cfc_apply_of_eigenvector {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (hM : M.IsHermitian) (f : ℝ → ℝ) (v : EuclideanSpace ℝ (Fin d)) {c : ℝ}
     (hev : Matrix.toEuclideanLin M v = c • v) :
     Matrix.toEuclideanLin (cfc f M) v = f c • v := by

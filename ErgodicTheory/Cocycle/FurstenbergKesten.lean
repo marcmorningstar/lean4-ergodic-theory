@@ -246,7 +246,7 @@ theorem integral_birkhoffSum (hT : MeasurePreserving T μ μ) {f : X → ℝ}
 
 /-- Integrability of each top level `gₙ = log‖A⁽ⁿ⁾‖`, by domination by the (integrable)
 sum of the two Birkhoff sums `birkhoffSum (log⁺‖A‖) n + birkhoffSum (log⁺‖A⁻¹‖) n`. -/
-theorem integrable_logNorm_cocycle (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_logNorm_cocycle (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
     (hAmeas : Measurable A) (hTmeas : Measurable T)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
@@ -276,7 +276,7 @@ theorem integrable_logNorm_cocycle (hT : MeasurePreserving T μ μ) [IsFiniteMea
 forward cocycle of the generator `A⁻¹` reflected; we dominate directly by the two
 Birkhoff sums (the upper bound is `birkhoffSum (log⁺‖A⁻¹‖) n`, the lower bound comes from
 `‖(A⁽ⁿ⁾)⁻¹‖ · ‖A⁽ⁿ⁾‖ ≥ 1`). -/
-theorem integrable_logNorm_inv_cocycle (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_logNorm_inv_cocycle (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
     (hAmeas : Measurable A) (hTmeas : Measurable T)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)

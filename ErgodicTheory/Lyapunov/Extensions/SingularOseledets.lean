@@ -199,7 +199,7 @@ theorem singularFiltration_last (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   simp [singularFiltration]
 
 /-- The filtration is measurable. -/
-theorem measurableSubspace_singularFiltration [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem measurableSubspace_singularFiltration {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : Measurable A) (hT : Measurable T) {k : ℕ} (t : Fin k → ℝ) (i : Fin (k + 1)) :
     MeasurableSubspace fun x => singularFiltration A T t i x := by
   by_cases h : (i : ℕ) < k
@@ -238,7 +238,7 @@ theorem exists_toEuclideanLin_apply_ne_zero {M : Matrix (Fin d) (Fin d) ℝ} (hM
 
 omit [MeasurableSpace X] in
 /-- At a regular point the top space is everything. -/
-theorem singularFiltration_zero [NeZero d] (hx : IsSingularRegular A T lam x)
+theorem singularFiltration_zero (hx : IsSingularRegular A T lam x)
     (hanti : Antitone lam) (h : IsExponentCuts d lam lam' t) :
     singularFiltration A T t 0 x = ⊤ := by
   have h0 : (0 : Fin (k + 1)) = (⟨0, h.pos⟩ : Fin k).castSucc := rfl
@@ -256,7 +256,7 @@ theorem singularFiltration_zero [NeZero d] (hx : IsSingularRegular A T lam x)
 
 omit [MeasurableSpace X] in
 /-- At a regular point the filtration is strictly decreasing. -/
-theorem singularFiltration_succ_lt [NeZero d] (hx : IsSingularRegular A T lam x)
+theorem singularFiltration_succ_lt (hx : IsSingularRegular A T lam x)
     (hanti : Antitone lam) (h : IsExponentCuts d lam lam' t) (i : Fin k) :
     singularFiltration A T t i.succ x < singularFiltration A T t i.castSucc x := by
   set P := singularLimitProjector A T (Real.exp (t i)) x with hPdef

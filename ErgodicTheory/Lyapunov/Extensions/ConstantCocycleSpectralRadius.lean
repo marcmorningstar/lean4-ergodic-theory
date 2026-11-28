@@ -291,7 +291,7 @@ namespace ErgodicTheory
 /-- **A contracting one-dimensional example.** For the constant cocycle `A ≡ 1/2` on `ℝ¹` (over any
 map `T`), the forward singular exponent is the genuine, negative value
 `γ₁ = log (1/2) = -log 2` at every point. -/
-theorem forwardSingularExponent_const_half {X : Type*} [MeasurableSpace X] (T : X → X) (x : X) :
+theorem forwardSingularExponent_const_half {X : Type*} (T : X → X) (x : X) :
     forwardSingularExponent (fun _ => ((1 / 2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))) T 1 x
       = ((-Real.log 2 : ℝ) : EReal) := by
   rw [forwardSingularExponent_one_eq, forwardLogNormLimsup]

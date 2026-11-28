@@ -179,7 +179,7 @@ noncomputable def satCompletion (e : α ≃ᵐ α) (μ : Measure α) (c' : α �
 theorem measurable_completion_of_window (he : MeasurePreserving (e : α → α) μ μ)
     (hdec : RobustlyDecodes e μ c₀ F₀) {c' : α → Fin k} (hc' : Measurable c')
     (hagree : ∀ x ∉ F₀, c' x = c₀ x) [NeZero k] {γ : Type*} [MeasurableSpace γ] [Countable γ]
-    [MeasurableSingletonClass γ] (L : ℕ) {f : (ℤ → Bool × Fin k) → γ}
+    (L : ℕ) {f : (ℤ → Bool × Fin k) → γ}
     (hf : ∀ ω ω', (∀ j, -(L : ℤ) ≤ j → j < L → ω j = ω' j) → f ω = f ω') :
     Measurable[eventuallyMeasurableSpace (twoSidedSat e (codePartition (μ := μ) c' hc')) (ae μ)]
       fun x => f (orbitWord e F₀ c' x) := by

@@ -292,7 +292,7 @@ a
 genuine gap (`λₖ < λₖ₋₁`) this is the band-projector convergence `tendsto_bandProjector_of_gap`; at
 a
 non-gap the coefficient `e^{λₖ₋₁} − e^{λₖ}` vanishes, so the term is constantly `0`. -/
-theorem ae_forall_tendsto_block_term [IsProbabilityMeasure μ] (hT : Ergodic T μ)
+theorem ae_forall_tendsto_block_term (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (lam : ℕ → ℝ) (hanti : ∀ a b : ℕ, a ≤ b → b < d → lam b ≤ lam a)

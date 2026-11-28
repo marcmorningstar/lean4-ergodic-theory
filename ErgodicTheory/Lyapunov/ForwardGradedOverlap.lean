@@ -84,7 +84,7 @@ namespace ErgodicTheory
 Proof: expand `v` in the (orthonormal) eigenvector basis; the component `⟪b_j, v⟫` is nonzero only
 for eigenvalues `eigenvalues j = lam` (eigenvectors at distinct eigenvalues are orthogonal because
 `M` is self-adjoint), and there `f (eigenvalues j) = f lam = 1`. -/
-theorem toEuclideanLin_cfc_fix_eigenvector {d : ℕ} [NeZero d] (M : Matrix (Fin d) (Fin d) ℝ)
+theorem toEuclideanLin_cfc_fix_eigenvector {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (hM : M.IsHermitian) (f : ℝ → ℝ) (v : EuclideanSpace ℝ (Fin d)) {lam : ℝ}
     (hev : Matrix.toEuclideanLin M v = lam • v) (hf : f lam = 1) :
     Matrix.toEuclideanLin (cfc f M) v = v := by

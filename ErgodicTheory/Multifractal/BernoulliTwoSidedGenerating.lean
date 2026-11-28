@@ -150,7 +150,7 @@ The reindexed partition generates the same σ-algebra as `coordPartitionZ`, name
 coordinate σ-algebra `coordSigmaZ 0`; the two-sided iterate at `n` pulls this back to the `n`-th
 coordinate σ-algebra `coordSigmaZ n`; and the product σ-algebra over `ℤ` is, by definition, the
 supremum of all the coordinate σ-algebras, so the `ℤ`-saturation recovers `mα`. -/
-theorem coordPartitionZFin_isGeneratingTwoSided (ν : Measure α₀) [IsProbabilityMeasure ν] :
+theorem coordPartitionZFin_isGeneratingTwoSided (ν : Measure α₀) :
     IsGeneratingTwoSided (biShiftEquiv (α₀ := α₀)) (coordPartitionZFin (bernZ ν)) := by
   unfold IsGeneratingTwoSided
   simp_rw [generatedSigmaAlgebra_coordPartitionZFin_eq, generatedSigmaAlgebra_coordPartitionZ_eq,

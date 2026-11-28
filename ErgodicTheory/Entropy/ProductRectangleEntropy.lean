@@ -58,7 +58,7 @@ Under the identity, `Tᵏ = id`, so the cell of the iterated join at `f : Fin n 
 `⋂ₖ η_{f k}`.  For a non-constant `f` two coordinates pick almost-everywhere disjoint cells, so the
 intersection is null and contributes `0`; for a constant `f ≡ j` (with `n ≥ 1`) the intersection is
 `η_j`.  Summing over the constant indices recovers `H(η)`. -/
-lemma ksEntropySeq_id_of_pos {ν : Measure Y} [IsProbabilityMeasure ν]
+lemma ksEntropySeq_id_of_pos {ν : Measure Y}
     (η : MeasurePartition ν κ) {n : ℕ} (hn : 1 ≤ n) :
     ksEntropySeq (MeasurePreserving.id ν) η n = entropy ν η.cells := by
   classical

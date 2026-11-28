@@ -130,6 +130,7 @@ section SpaceExponentValue
 variable {μ : Measure X} [SFinite μ] {lam : ℝ}
 
 include hτ in
+omit [SFinite μ] in
 /-- **The space-level special-flow Lyapunov exponent.** (`HasFlowExponent` is existential over
 representatives: for `μ̂`-a.e. class *some* representative realises the value `λ_base / ∫τ`;
 cross-representative uniqueness is separate and needs base-cocycle invertibility.) For the

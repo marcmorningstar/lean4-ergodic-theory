@@ -105,7 +105,7 @@ theorem renyiDimMeasure_antitone {μ : Measure α} [IsProbabilityMeasure μ]
 probability measure `μ` is `D_1 = - H(P) / log ε`, where `H(P) = entropy μ P.cells` is the
 Shannon entropy of the partition. Indeed the `q = 1` numerator is
 `∑ i, μ(cellᵢ) log μ(cellᵢ) = - ∑ i, negMulLog (μ(cellᵢ)) = - H(P)`. -/
-theorem renyiDimMeasure_one_eq {μ : Measure α} [IsProbabilityMeasure μ]
+theorem renyiDimMeasure_one_eq {μ : Measure α}
     (P : MeasurePartition μ ι) (ε : ℝ) :
     renyiDimMeasure μ P ε 1 = - ErgodicTheory.Entropy.entropy μ P.cells / Real.log ε := by
   rw [renyiDimMeasure, renyiDim, ite_eq_left rfl]
@@ -119,7 +119,7 @@ theorem renyiDimMeasure_one_eq {μ : Measure α} [IsProbabilityMeasure μ]
 partition `P` carries the same measure `N⁻¹` (with `N = Fintype.card ι`), then for `0 < ε < 1`
 the Rényi dimension of `μ` is `q`-independent: `D_q = log N / (-log ε)` for every `q`, the
 box-counting dimension `log N / log (1/ε)`. This is the abstract `renyiDim_equalMeasure`. -/
-theorem renyiDimMeasure_equalMeasure {μ : Measure α} [IsProbabilityMeasure μ]
+theorem renyiDimMeasure_equalMeasure {μ : Measure α}
     (P : MeasurePartition μ ι) [Nonempty ι]
     (huniform : ∀ i, (μ (P.cells i)).toReal = (Fintype.card ι : ℝ)⁻¹)
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) (q : ℝ) :

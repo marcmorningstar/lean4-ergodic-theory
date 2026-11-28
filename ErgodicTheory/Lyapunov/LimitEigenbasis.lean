@@ -37,7 +37,7 @@ sanitized limit `lambdaHat A T x`, reindexed by `Fin d` so that `limitEigenbasis
 eigenvalue `eigenvalues₀ ⟨e, …⟩` (**antitone**, descending).  Built by mimicking
 `sortedGramEigenbasis`: take the eigenvector basis of `(lambdaHat_isSelfAdjoint A T x).isHermitian`,
 reindex from `Fin d` to `Fin (card (Fin d))` (the sorted index), then `finCongr` back to `Fin d`. -/
-noncomputable def limitEigenbasis [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+noncomputable def limitEigenbasis (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) :
     OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d)) :=
   (((lambdaHat_isSelfAdjoint A T x).isHermitian.eigenvectorBasis.reindex
@@ -50,7 +50,7 @@ omit [MeasurableSpace X] in
 /-- **The everywhere eigenpair.**  `limitEigenbasis A T x e` is an eigenvector of
 `toEuclideanLin (lambdaHat A T x)` with eigenvalue the sorted eigenvalue
 `eigenvalues₀ ⟨e, …⟩`.  Mimics `sortedGramEigenbasis_eigenpair`. -/
-theorem limitEigenbasis_eigenpair [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+theorem limitEigenbasis_eigenpair (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (e : Fin d) :
     Matrix.toEuclideanLin (lambdaHat A T x) (limitEigenbasis A T x e)
       = ((lambdaHat_isSelfAdjoint A T x).isHermitian.eigenvalues₀

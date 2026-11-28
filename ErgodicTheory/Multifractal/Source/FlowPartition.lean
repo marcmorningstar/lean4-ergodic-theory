@@ -289,7 +289,7 @@ mesh-refinement convergence predicate `RefiningLimitConvergesSeqProp` holds with
 to `renyiDimMeasure` via the cell-mass family — the *only* case of the general (deferred) refining
 limit provable unconditionally, and non-vacuous because the count hypothesis is a natural-number
 equation instantiable at every `d : ℕ` (unlike the continuum count `ε ^ (-d)`). -/
-theorem refiningLimitConvergesSeqProp_of_uniform [∀ n, Nonempty (κ n)] [IsProbabilityMeasure μ]
+theorem refiningLimitConvergesSeqProp_of_uniform [∀ n, Nonempty (κ n)]
     (P : ∀ n, MeasurePartition μ (κ n)) {d : ℕ}
     (huniform : ∀ n i, (μ ((P n).cells i)).toReal = (Fintype.card (κ n) : ℝ)⁻¹)
     (hcard : ∀ n, 1 ≤ n → Fintype.card (κ n) = 2 ^ (n * d)) (q : ℝ) :

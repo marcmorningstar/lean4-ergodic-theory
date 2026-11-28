@@ -78,6 +78,7 @@ section Unconditional
 variable {μ : Measure X} [SFinite μ] {lam : ℝ}
 
 include hτ in
+omit [SFinite μ] in
 /-- **The unconditional space-level special-flow Lyapunov exponent.** (`HasFlowExponent` is
 existential over representatives: for `μ̂`-a.e. class *some* representative realises `λ_base / ∫τ`;
 cross-representative uniqueness needs base-cocycle invertibility.) This is

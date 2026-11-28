@@ -144,7 +144,7 @@ This is the whole logical content of the measurable rigidity theorem in the boun
 uniformity of `B` and `2M` in `m` is exactly the place where unboundedness of `u` would break the
 argument. -/
 theorem vanishingPeriodicSum_of_bounded_shadowing
-    {T : X → X} {μ : Measure X} [IsProbabilityMeasure μ] {φ u : X → ℝ}
+    {T : X → X} {μ : Measure X} {φ u : X → ℝ}
     {n : ℕ} {p : X} {M B : ℝ} {D : ℕ → Set X}
     (hmp : MeasurePreserving T μ μ) (hp : IsPeriodicPt T n p)
     (hcob : φ =ᵐ[μ] fun x => u (T x) - u x) (hbdd : ∀ x, |u x| ≤ M)

@@ -71,7 +71,7 @@ omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **F-prep.** The base projection of the constant-roof Bernoulli suspension is the first
 coordinate of the fundamental-domain equivalence: `suspensionBaseProj = fst ∘ suspensionUnitEquiv`.
 On a representative `[x, s]` both sides send it to `baseIter ⌊s⌋ x`. -/
-theorem suspensionBaseProj_eq_fst_comp_unitEquiv (ν : Measure α₀) [IsProbabilityMeasure ν] :
+theorem suspensionBaseProj_eq_fst_comp_unitEquiv :
     (suspensionBaseProj (α₀ := α₀))
       = Prod.fst ∘ ⇑(suspensionUnitMeasurableEquiv biShiftEquiv measurable_oneRoof rfl) := by
   funext y
@@ -107,7 +107,7 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
   set e := suspensionUnitMeasurableEquiv (biShiftEquiv (α₀ := α₀)) measurable_oneRoof rfl
   -- `suspensionBaseProj = fst ∘ e`, phrased with the abbreviation `e`.
   have hsb : suspensionBaseProj (α₀ := α₀) = Prod.fst ∘ ⇑e :=
-    suspensionBaseProj_eq_fst_comp_unitEquiv ν
+    suspensionBaseProj_eq_fst_comp_unitEquiv
   -- The two conditioning σ-algebras coincide: `comap π mβ = comap e (comap fst mβ)`.
   have key : MeasurableSpace.comap (suspensionBaseProj (α₀ := α₀))
         (inferInstance : MeasurableSpace (BiShift α₀))

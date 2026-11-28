@@ -46,7 +46,7 @@ variable {α : Type*} {ι : Type*} [MeasurableSpace α]
 single intersection `⋂ₖ T⁻ᵏ (α_{f k}) = T⁰⁻¹(α_{f 0}) = α_{f 0}`, so it is `α` reindexed by the
 equivalence `(Fin 1 → ι) ≃ ι`; entropy is invariant under this reindexing. -/
 @[simp]
-lemma ksEntropySeq_one [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
+lemma ksEntropySeq_one [Fintype ι] {μ : Measure α} {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
     ksEntropySeq hT P 1 = entropy μ P.cells := by
   rw [ksEntropySeq, ksJoin_cells]

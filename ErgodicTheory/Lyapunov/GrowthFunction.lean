@@ -504,7 +504,7 @@ theorem lambdaBar_mem_Icc [MeasurableSpace X] {μ : Measure X}
 /-- Per-`n` non-Archimedean bound: `growthSeq (v+w) n ≤ (1/n)log 2 + max (growthSeq v n)
 (growthSeq w n)`, from `‖M(v+w)‖ ≤ ‖Mv‖ + ‖Mw‖ ≤ 2·max(‖Mv‖, ‖Mw‖)`. -/
 private theorem growthSeq_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
-    (hA : ∀ x, (A x).det ≠ 0) [NeZero d] (x : X) {v w : EuclideanSpace ℝ (Fin d)}
+    (hA : ∀ x, (A x).det ≠ 0) (x : X) {v w : EuclideanSpace ℝ (Fin d)}
     (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v + w ≠ 0) (n : ℕ) :
     growthSeq A T x (v + w) n ≤
       (n : ℝ)⁻¹ * Real.log 2 + max (growthSeq A T x v n) (growthSeq A T x w n) := by
@@ -548,7 +548,7 @@ private theorem growthSeq_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
 defining sequences (which holds a.e. by Furstenberg–Kesten; supplied via `growthSeq_bounded`
 in `isUltrametricGrowth_lambdaBar`). -/
 theorem lambdaBar_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
-    (hA : ∀ x, (A x).det ≠ 0) [NeZero d] (x : X) {v w : EuclideanSpace ℝ (Fin d)}
+    (hA : ∀ x, (A x).det ≠ 0) (x : X) {v w : EuclideanSpace ℝ (Fin d)}
     (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v + w ≠ 0)
     (hbv : IsBoundedUnder (· ≤ ·) atTop (growthSeq A T x v))
     (hbv' : IsBoundedUnder (· ≥ ·) atTop (growthSeq A T x v))

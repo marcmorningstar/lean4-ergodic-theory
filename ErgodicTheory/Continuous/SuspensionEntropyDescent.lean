@@ -165,7 +165,7 @@ private lemma ereal_eq_of_nsmul_eq_coe {a : ℕ} (ha : 0 < a) {x : EReal} {c : �
 rescale module (`measurePreserving_suspensionFlowMap … (measurable_constFun 1) …`) is *the same map*
 as the time-`s` map of the `bernSuspensionFlow` packaging; hence their entropies coincide (`rfl`,
 via proof irrelevance and the definitional unfolding of `bernSuspensionFlow`). -/
-theorem ksEntropy_unit_flow_eq {α₀ : Type*} [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
+theorem ksEntropy_unit_flow_eq {α₀ : Type*} [MeasurableSpace α₀]
     (ν : Measure α₀) [IsProbabilityMeasure ν] (s : ℝ) :
     Entropy.ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
         (measurable_constFun (1 : ℝ)) (measurePreserving_biShiftEquiv_bernZ ν)

@@ -104,7 +104,7 @@ where `σⱼ(n) = (toEuclideanLin (cocycle A T n x)).singularValues j` is the `j
 value of `A⁽ⁿ⁾` and `‖A⁽ⁿ⁾ · v‖` the cocycle growth of the fixed `v`. This instantiates
 `abs_inner_gramEig_le_norm_div_singularValue` at the Gram eigenvalue
 `μⱼ(n) = eigenvalues₀ (gram) j = σⱼ(n)²`, so that `√(μⱼ(n)) = σⱼ(n)`. -/
-theorem abs_inner_sortedGramEigenbasis_le_cocycle [NeZero d]
+theorem abs_inner_sortedGramEigenbasis_le_cocycle
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X)
     (j : Fin (Fintype.card (Fin d))) (v : EuclideanSpace ℝ (Fin d))
     (hσpos : 0 < (Matrix.toEuclideanLin (cocycle A T n x)).singularValues j) :
@@ -216,7 +216,7 @@ the overlap exponent obeys the block rate
 The per-`n` input is `abs_inner_sortedGramEigenbasis_le_cocycle`
 (`|⟪uⱼ, v⟫| ≤ ‖A⁽ⁿ⁾ v‖ / σⱼ`, sharp); the rate is assembled by
 `limsup_log_div_le_of_limsup_le_of_tendsto`. -/
-theorem overlap_limsup_le_of_slow_growth [NeZero d]
+theorem overlap_limsup_le_of_slow_growth
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (j : Fin (Fintype.card (Fin d))) {v : EuclideanSpace ℝ (Fin d)} {lamI lamL : ℝ}
     (hσpos : ∀ᶠ n : ℕ in atTop, 0 < (Matrix.toEuclideanLin (cocycle A T n x)).singularValues j)

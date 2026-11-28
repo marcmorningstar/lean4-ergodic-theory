@@ -60,7 +60,7 @@ def window {β : Type*} (L : ℕ) (ω : ℤ → β) : Fin (2 * L) → β :=
 
 /-- **Finite-window dependence implies measurability.** -/
 lemma measurable_of_window {β γ : Type*} [MeasurableSpace β] [Finite β] [Nonempty β]
-    [MeasurableSingletonClass β] [MeasurableSpace γ] [Countable γ] [MeasurableSingletonClass γ]
+    [MeasurableSingletonClass β] [MeasurableSpace γ]
     (L : ℕ) {f : (ℤ → β) → γ}
     (hf : ∀ ω ω', (∀ j, -(L : ℤ) ≤ j → j < L → ω j = ω' j) → f ω = f ω') :
     Measurable f := by
