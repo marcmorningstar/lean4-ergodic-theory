@@ -1,10 +1,15 @@
 # Mathlib conventions and deviations
 
-The `ErgodicTheory` library is built with Mathlib's standard linter set
-(`-Dweak.linter.mathlibStandardSet=true`) and with warnings promoted to errors
+The repository contains two libraries: `ErgodicTheory` (sources in `ErgodicTheory/`) and
+`OperatorEntropy` (sources in `OperatorEntropy/`, finite-dimensional quantum entropy). The
+`OperatorEntropy` library does not import `ErgodicTheory`; within `ErgodicTheory` only the modules
+in `ErgodicTheory/Quantum/` import `OperatorEntropy`. Both are built with Mathlib's standard linter
+set (`-Dweak.linter.mathlibStandardSet=true`) and with warnings promoted to errors
 (`-DwarningAsError=true`, see `lakefile.toml`), so style regressions fail `lake build`. Naming,
 docstrings and file headers follow the Mathlib conventions. This note records the places where the
-library still deviates from what a Mathlib PR would require.
+libraries still deviate from what a Mathlib PR would require. Paths below are relative to
+`ErgodicTheory/`, except those starting with `OperatorEntropy/`, which are relative to the
+repository root.
 
 ## `maxHeartbeats` bumps (7)
 
@@ -36,7 +41,8 @@ Every disable carries a one-line justification at the use site.
 
 ## Environment linter
 
-`lake exe runLinter ErgodicTheory` (Mathlib's `#lint` set; also `make lint`) reports no findings.
+`lake exe runLinter OperatorEntropy` and `lake exe runLinter ErgodicTheory` (Mathlib's `#lint`
+set; `make lint` runs both) report no findings.
 The former `unusedArguments` findings (typeclass arguments such as `[NeZero d]`,
 `[IsProbabilityMeasure μ]` or `[Fintype n]` that a declaration did not use) were removed from the
 declarations, with `omit [...] in` where the argument came from a section `variable`; no
@@ -44,7 +50,8 @@ declarations, with `omit [...] in` where the argument came from a section `varia
 
 ## Declarations in Mathlib namespaces
 
-Project declarations live in the `ErgodicTheory` namespace. A few lemmas about Mathlib objects stay
+Project declarations live in the `ErgodicTheory` and `OperatorEntropy` namespaces (one per
+library). A few lemmas about Mathlib objects stay
 in Mathlib namespaces so that dot notation works; they are marked `-- candidate for Mathlib`:
 
 - `Matrix`: `rank_eq_card_iff_det_ne_zero`, `le_rank_of_submatrix_det_ne_zero`,

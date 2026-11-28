@@ -19,8 +19,8 @@ abstract: >-
   Kolmogorov-Sinai entropy theory including the Shannon-McMillan-Breiman theorem, the
   Abramov-Rokhlin formula and Krieger's finite generator theorem, the Margulis-Ruelle
   inequality and a special case of Pesin's entropy formula for maps of R^d, Livsic theory,
-  and finite-dimensional quantum relative entropy (Lieb's joint convexity, the
-  data-processing inequality and Petz's theorem). The project is entirely AI-generated
+  and, in a separate library, finite-dimensional quantum relative entropy (Lieb's joint
+  convexity, the data-processing inequality and Petz's theorem). The project is entirely AI-generated
   (Anthropic's Claude models, directed by the author); all proofs are checked by the Lean
   kernel.
 keywords:

@@ -9,7 +9,8 @@ build: ## Build the library and the axiom audit
 test: ## Run the axiom audit (test/AxiomAudit.lean)
 	lake test
 
-lint: ## Run Mathlib's environment linter on the library
+lint: ## Run Mathlib's environment linter on both libraries
+	lake exe runLinter OperatorEntropy
 	lake exe runLinter ErgodicTheory
 
 blueprint: ## Build the blueprint PDF and web version (needs leanblueprint)

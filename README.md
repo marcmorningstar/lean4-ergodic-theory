@@ -6,8 +6,10 @@
 A Lean 4 / Mathlib formalization of parts of smooth and measurable ergodic theory: the Oseledets
 multiplicative ergodic theorem (one-sided, two-sided, singular and continuous-time versions),
 Kolmogorov–Sinai entropy theory up to Krieger's finite generator theorem, the Margulis–Ruelle
-inequality and a version of Pesin's entropy formula, Livšic theory, and a finite-dimensional
-quantum relative-entropy layer (Lieb's joint convexity, data processing, Petz's theorem).
+inequality and a version of Pesin's entropy formula, and Livšic theory. A separate library in the
+same repository, `OperatorEntropy`, formalizes finite-dimensional quantum relative entropy (Lieb's
+joint convexity, data processing, Petz's theorem, Alicki–Fannes entropy); it does not depend on
+`ErgodicTheory`.
 
 [Blueprint](https://marcmorningstar.github.io/lean4-ergodic-theory/blueprint/) ·
 [Blueprint (PDF)](https://marcmorningstar.github.io/lean4-ergodic-theory/blueprint.pdf) ·
@@ -25,8 +27,9 @@ in the source.
 
 ## Main results
 
-All names are in the `ErgodicTheory` namespace (omitted). "a.e." is with respect to the invariant
-measure; `log⁺‖A‖ ∈ L¹` abbreviates `IntegrableLogNorm A μ`.
+Names are in the `ErgodicTheory` namespace (omitted), except those starting with
+`OperatorEntropy.`, which belong to the `OperatorEntropy` library and namespace. "a.e." is with
+respect to the invariant measure; `log⁺‖A‖ ∈ L¹` abbreviates `IntegrableLogNorm A μ`.
 
 | Result | Lean declaration | Hypotheses |
 |---|---|---|
@@ -45,9 +48,10 @@ measure; `log⁺‖A‖ ∈ L¹` abbreviates `IntegrableLogNorm A μ`.
 | Livšic theorem, abstract | [`isHolderCoboundary_iff`](ErgodicTheory/Livsic/Abstract.lean) | compact metric `X`, `T` continuous with a dense forward orbit and an exponential closing property (a hypothesis, verified for the full shifts, subshifts of finite type, the doubling map and the cat map), `φ` `r`-Hölder, `0 < r ≤ 1`. `φ` is a Hölder coboundary iff all periodic sums vanish |
 | Livšic: measurable rigidity, suspension flows | [`Livsic.livsic_measurable_rigidity_biShift`](ErgodicTheory/Livsic/Rigidity/MeasurableBernoulli.lean), [`livsic_holderFlow_constRoof`](ErgodicTheory/Livsic/Flow/HolderConstRoof.lean) | two-sided full shift on a finite alphabet with a fully supported Bernoulli measure, `φ` Hölder: a measurable a.e. solution exists iff periodic sums vanish. Suspension flow with roof `1` over a Lipschitz measurable automorphism `T : X ≃ᵐ X` of a compact metric space of diameter `≤ 1`, with closing property and dense orbit, `F` Hölder for the Bowen–Walters metric: `F` is a Hölder flow coboundary iff the induced base observable has vanishing periodic sums |
 | Dimension of Bernoulli measures | [`Multifractal.measureDimH_bern_eq_Hnu_div_log_two`](ErgodicTheory/Multifractal/Bernoulli/Dimension.lean) | any probability `ν` on a finite alphabet; one-sided shift with the metric `2^{−n}`. `dim_H(ν^ℕ) = dim_*(ν^ℕ) = H(ν)/log 2` |
-| Data-processing inequality; Lieb | [`OperatorEntropy.KrausChannel.relEntropy_le`](ErgodicTheory/OperatorEntropy/DataProcessing/Kraus.lean), [`OperatorEntropy.Lieb.relEntropyMat_jointly_convex`](ErgodicTheory/OperatorEntropy/Lieb/JointConvexity.lean) | DPI: every channel `M_n → M_m` in Kraus form, all density matrices, `EReal`-valued Umegaki relative entropy (`⊤` when `supp ρ ⊄ supp σ`). Joint convexity: positive definite arguments |
-| Petz's theorem | [`OperatorEntropy.petz_recovery_iff`](ErgodicTheory/OperatorEntropy/Petz/Compression.lean) | channel `M_n → M_m` in Kraus form, `supp ρ ⊆ supp σ`. The Petz map (generalised-inverse form) recovers `ρ` from `Λρ` iff `D(Λρ‖Λσ) = D(ρ‖σ)` |
-| Alicki–Fannes entropy, finite dimension | [`OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero`](ErgodicTheory/OperatorEntropy/AlickiFannes/FiniteDimZero.lean) | any unital `⋆`-endomorphism of `M_d(ℂ)` and any state: the Alicki–Fannes dynamical entropy is `0` (the correlation matrices have rank `≤ d²`) |
+| Data-processing inequality; Lieb | [`OperatorEntropy.KrausChannel.relEntropy_le`](OperatorEntropy/DataProcessing/Kraus.lean), [`OperatorEntropy.Lieb.relEntropyMat_jointly_convex`](OperatorEntropy/Lieb/JointConvexity.lean) | DPI: every channel `M_n → M_m` in Kraus form, all density matrices, `EReal`-valued Umegaki relative entropy (`⊤` when `supp ρ ⊄ supp σ`). Joint convexity: positive definite arguments |
+| Petz's theorem | [`OperatorEntropy.petz_recovery_iff`](OperatorEntropy/Petz/Compression.lean) | channel `M_n → M_m` in Kraus form, `supp ρ ⊆ supp σ`. The Petz map (generalised-inverse form) recovers `ρ` from `Λρ` iff `D(Λρ‖Λσ) = D(ρ‖σ)` |
+| Alicki–Fannes entropy, finite dimension | [`OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero`](OperatorEntropy/AlickiFannes/FiniteDimZero.lean) | any unital `⋆`-endomorphism of `M_d(ℂ)` and any state: the Alicki–Fannes dynamical entropy is `0` (the correlation matrices have rank `≤ d²`) |
+| Alicki–Fannes entropy of classical systems | [`Quantum.ksEntropy_eq_alfDynamicalEntropy`](ErgodicTheory/Quantum/ClassicalSimple.lean), [`Quantum.ksEntropy_le_alfDynamicalEntropyClassical`](ErgodicTheory/Quantum/ClassicalIndicator.lean) | `T` measure-preserving on a probability space, viewed as `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)`; partitions of unity are finite families of measurable `f i : X → ℂ` with `‖f i‖ ≤ 1` and `∑ ‖f i‖² = 1` a.e. `h_KS(T)` equals the Alicki–Fannes entropy over partitions of unity whose functions take finitely many values, and `h_KS(T) ≤` the Alicki–Fannes entropy over all of them. The reverse inequality for arbitrary partitions of unity is not proved |
 
 Every declaration in this table is guarded in the axiom audit described below.
 
@@ -71,37 +75,51 @@ Every declaration in this table is guarded in the axiom audit described below.
 - **Livšic for flows** is proved for suspension flows with constant roof (and, in Hölder form, for
   variable Lipschitz roofs, `livsic_holderFlow_varRoof`); the abstract discrete theorem takes the
   closing property as a hypothesis.
-- **Quantum layer.** Everything is finite-dimensional (matrix algebras). The
-  Connes–Narnhofer–Thirring entropy is **not** formalized; the Alicki–Fannes entropy is, and in
-  finite dimensions its rate is `0` for every dynamics, so the statement relating it to the
-  classical Kolmogorov–Sinai entropy of a permutation (`ksEntropy_eq_alfDynamicalEntropy`) is an
-  identity `0 = 0`. The "quantum Bernoulli shift" is a growing family of finite matrix algebras,
+- **Quantum layer.** The `OperatorEntropy` library is finite-dimensional (matrix algebras). The
+  Connes–Narnhofer–Thirring entropy is **not** formalized; the Alicki–Fannes entropy is, and on
+  `M_d(ℂ)` it is `0` for every dynamics (`alfDynamicalEntropy_eq_zero`). For a classical
+  measure-preserving system, `ErgodicTheory.Quantum` defines the Alicki–Fannes entropy of
+  `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)` and proves that it equals the Kolmogorov–Sinai entropy when the
+  supremum is taken over partitions of unity consisting of functions with finitely many values
+  (`ksEntropy_eq_alfDynamicalEntropy`), and that the Kolmogorov–Sinai entropy is at most the
+  supremum over all bounded measurable partitions of unity. The inequality in the other direction
+  for arbitrary partitions of unity (Alicki–Fannes 1994), which needs an approximation argument,
+  is not formalized. The "quantum Bernoulli shift" is a growing family of finite matrix algebras,
   not the C\*-inductive limit `⊗_ℤ M₂`.
 - **Prose-only remarks.** The Takens–Verbitskiy remark that dynamical Rényi entropies of order
   `q ≠ 1` are not monotone under general factor maps is stated in docstrings and the blueprint
   only; it is not a Lean theorem. Some module docstrings mention other standard facts that are not
   formalized; only Lean declarations count.
-- **Code quality.** The library builds with Mathlib's standard linter set and warnings as errors.
-  Mathlib's environment linter (`lake exe runLinter ErgodicTheory`, or `make lint`) reports no
-  findings. Seven `maxHeartbeats` bumps (to 1.6M or 3.2M) remain, each with a justifying comment;
-  see [docs/mathlib-conventions.md](docs/mathlib-conventions.md).
+- **Code quality.** Both libraries build with Mathlib's standard linter set and warnings as
+  errors. Mathlib's environment linter (`lake exe runLinter ErgodicTheory` and
+  `lake exe runLinter OperatorEntropy`, or `make lint`) reports no findings. Seven
+  `maxHeartbeats` bumps (to 1.6M or 3.2M) remain, each with a justifying comment; see
+  [docs/mathlib-conventions.md](docs/mathlib-conventions.md).
 
 ## Size
 
-442 Lean modules, about 125,800 lines, 4,290 `theorem`/`lemma` declarations and 746
-`def`/`abbrev` declarations (plus 33 structures and classes). Version 2.0.0 had 445 modules; the
-module reorganisation after it merged three pairs of fragments (see
-[docs/module-renames.md](docs/module-renames.md)). Counted by
+| Library | Modules | Lines | `theorem`/`lemma` | `def`/`abbrev` | structures and classes |
+|---|---|---|---|---|---|
+| `ErgodicTheory` | 381 | about 110,800 | 3,662 | 625 | 28 |
+| `OperatorEntropy` | 64 | about 15,600 | 657 | 130 | 5 |
+
+Root files (`ErgodicTheory.lean`, `OperatorEntropy.lean`) are not counted. Version 2.0.0 had 445
+modules in one library; the module reorganisation after it merged three pairs of fragments, and
+the quantum layer then became the separate `OperatorEntropy` library (see
+[docs/module-renames.md](docs/module-renames.md)). Counted, for `D` = `ErgodicTheory` and
+`D` = `OperatorEntropy`, by
 
 ```bash
-F=$(find ErgodicTheory -name '*.lean'); echo "$F" | wc -l; cat $F | wc -l
+F=$(find $D -name '*.lean'); echo "$F" | wc -l; cat $F | wc -l
 cat $F | grep -cE '^\s*(@\[[^]]*\]\s*)?(private |protected )?(noncomputable )?(theorem|lemma) '
 cat $F | grep -cE '^\s*(@\[[^]]*\]\s*)?(private |protected )?(noncomputable )?(def|abbrev) '
+cat $F | grep -cE '^\s*(structure|class) '
 ```
 
 ## Using it as a dependency
 
-Add to your `lakefile.toml`:
+Add to your `lakefile.toml` (this provides both libraries, `ErgodicTheory` and
+`OperatorEntropy`):
 
 ```toml
 [[require]]
@@ -120,7 +138,7 @@ Lean `v4.36.0` (`lean-toolchain`) and Mathlib `v4.36.0` (exact commit in `lake-m
 
 ```bash
 lake exe cache get   # download the precompiled Mathlib cache
-lake build           # builds the library and the axiom audit
+lake build           # builds both libraries and the axiom audit
 ```
 
 The blueprint (requires a TeX distribution, graphviz and `pip install leanblueprint`):
@@ -132,7 +150,7 @@ lake exe checkdecls blueprint/lean_decls  # every \lean{...} name exists
 
 ## Axiom audit
 
-`test/AxiomAudit.lean` is a separate library that is built by every `lake build`. For 845
+`test/AxiomAudit.lean` is a separate library that is built by every `lake build`. For 856
 declarations, including all of the above, it contains a block
 
 ```lean
@@ -167,8 +185,10 @@ ErgodicTheory/
   Livsic/                       Livšic theory; BiShift/, Rigidity/, Flow/
   Multifractal/                 Rényi entropies and dimensions; Bernoulli/, Renyi/, Flow/
   MeasureTheory/                descriptive set theory
-  OperatorEntropy/              quantum relative entropy; Lieb/, DataProcessing/, Petz/,
-                                AlickiFannes/, GrowingTower/
+  Quantum/                      Alicki–Fannes entropy of classical systems vs. Kolmogorov–Sinai
+                                entropy (the only modules importing OperatorEntropy)
+OperatorEntropy/                library OperatorEntropy: quantum relative entropy; Lieb/,
+                                DataProcessing/, Petz/, AlickiFannes/, GrowingTower/, Analysis/
 test/AxiomAudit.lean            axiom audit
 blueprint/                      leanblueprint sources and bibliography
 ```

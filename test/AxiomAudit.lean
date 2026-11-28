@@ -188,49 +188,53 @@ import ErgodicTheory.Multifractal.Bernoulli.Suspension.CondEntropy
 import ErgodicTheory.Entropy.Product.RelativeIdentity
 import ErgodicTheory.Entropy.Conditional.ChainRuleSigmaAlgebra
 import ErgodicTheory.Entropy.Relative.Conjugacy
-import ErgodicTheory.OperatorEntropy
--- Direct imports of the `OperatorEntropy` guarded corner modules (the `ErgodicTheory.OperatorEntropy`
+import OperatorEntropy
+-- Direct imports of the `OperatorEntropy` guarded corner modules (the `OperatorEntropy`
 -- umbrella above still re-exports them; these keep each guarded declaration's defining module
 -- imported directly, so the axiom guards below cannot silently narrow if the umbrella is pruned).
-import ErgodicTheory.OperatorEntropy.Basic
-import ErgodicTheory.OperatorEntropy.PartialTrace
-import ErgodicTheory.OperatorEntropy.KroneckerSpectrum
-import ErgodicTheory.OperatorEntropy.Klein
-import ErgodicTheory.OperatorEntropy.Additivity
-import ErgodicTheory.OperatorEntropy.Subadditivity
-import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
-import ErgodicTheory.OperatorEntropy.EntropyRank
-import ErgodicTheory.OperatorEntropy.EntropyStrictPos
-import ErgodicTheory.OperatorEntropy.PartialTraceKraus
-import ErgodicTheory.OperatorEntropy.AlickiFannes.Refinement
-import ErgodicTheory.OperatorEntropy.AlickiFannes.Construction
-import ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianCorner
-import ErgodicTheory.OperatorEntropy.AlickiFannes.GramFactorization
-import ErgodicTheory.Entropy.BoundedRate
-import ErgodicTheory.OperatorEntropy.AlickiFannes.FiniteDimZero
-import ErgodicTheory.OperatorEntropy.AlickiFannes.ReservoirSaturation
-import ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianCornerSystem
-import ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianFekete
-import ErgodicTheory.OperatorEntropy.AlickiFannes.SubadditivityCounterexample
-import ErgodicTheory.OperatorEntropy.RelativeEntropy
-import ErgodicTheory.OperatorEntropy.Petz.RecoveryMap
-import ErgodicTheory.OperatorEntropy.Lieb.OperatorConvex
-import ErgodicTheory.OperatorEntropy.RelEntropyAdditivity
-import ErgodicTheory.OperatorEntropy.DataProcessing.StinespringReduction
-import ErgodicTheory.OperatorEntropy.Lieb.UnitaryCompletion
-import ErgodicTheory.OperatorEntropy.Lieb.Dilation
-import ErgodicTheory.OperatorEntropy.Lieb.Perspective
-import ErgodicTheory.OperatorEntropy.Lieb.JointConvexity
-import ErgodicTheory.OperatorEntropy.DataProcessing.Twirl
-import ErgodicTheory.OperatorEntropy.DataProcessing.GeneralInput
-import ErgodicTheory.OperatorEntropy.DataProcessing.Kraus
-import ErgodicTheory.OperatorEntropy.DataProcessing.Channels
-import ErgodicTheory.OperatorEntropy.Petz.MixedAncillaSufficiency
-import ErgodicTheory.OperatorEntropy.Petz.PartialTraceSufficiency
-import ErgodicTheory.OperatorEntropy.Petz.KrausSufficiency
-import ErgodicTheory.OperatorEntropy.Petz.Theorem
-import ErgodicTheory.OperatorEntropy.Petz.Support
-import ErgodicTheory.OperatorEntropy.Petz.Compression
+import OperatorEntropy.Basic
+import OperatorEntropy.PartialTrace
+import OperatorEntropy.KroneckerSpectrum
+import OperatorEntropy.Klein
+import OperatorEntropy.Additivity
+import OperatorEntropy.Subadditivity
+import OperatorEntropy.DiagonalSpectrum
+import OperatorEntropy.EntropyRank
+import OperatorEntropy.EntropyStrictPos
+import OperatorEntropy.PartialTraceKraus
+import OperatorEntropy.AlickiFannes.Refinement
+import OperatorEntropy.AlickiFannes.Construction
+import ErgodicTheory.Quantum.AbelianCorner
+import OperatorEntropy.AlickiFannes.GramFactorization
+import OperatorEntropy.Analysis.BoundedRate
+import OperatorEntropy.AlickiFannes.FiniteDimZero
+import OperatorEntropy.AlickiFannes.ReservoirSaturation
+import ErgodicTheory.Quantum.AbelianCornerSystem
+import ErgodicTheory.Quantum.AbelianFekete
+import ErgodicTheory.Quantum.ClassicalPartition
+import ErgodicTheory.Quantum.ClassicalIndicator
+import ErgodicTheory.Quantum.ClassicalSimple
+import OperatorEntropy.GramEntropy
+import OperatorEntropy.AlickiFannes.SubadditivityCounterexample
+import OperatorEntropy.RelativeEntropy
+import OperatorEntropy.Petz.RecoveryMap
+import OperatorEntropy.Lieb.OperatorConvex
+import OperatorEntropy.RelEntropyAdditivity
+import OperatorEntropy.DataProcessing.StinespringReduction
+import OperatorEntropy.Lieb.UnitaryCompletion
+import OperatorEntropy.Lieb.Dilation
+import OperatorEntropy.Lieb.Perspective
+import OperatorEntropy.Lieb.JointConvexity
+import OperatorEntropy.DataProcessing.Twirl
+import OperatorEntropy.DataProcessing.GeneralInput
+import OperatorEntropy.DataProcessing.Kraus
+import OperatorEntropy.DataProcessing.Channels
+import OperatorEntropy.Petz.MixedAncillaSufficiency
+import OperatorEntropy.Petz.PartialTraceSufficiency
+import OperatorEntropy.Petz.KrausSufficiency
+import OperatorEntropy.Petz.Theorem
+import OperatorEntropy.Petz.Support
+import OperatorEntropy.Petz.Compression
 -- Direct imports of the cat-map suspension-flow witness and the Livšic modules
 -- whose declarations are guarded below (keeping each guarded declaration's defining module imported
 -- directly, so the axiom guards cannot silently narrow if an umbrella is ever pruned).
@@ -341,17 +345,17 @@ import ErgodicTheory.Examples.CatMap.AdlerWeiss.Factor
 import ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePartition
 import ErgodicTheory.Examples.CatMap.SymbolicTower
 import ErgodicTheory.Examples.CatMap.TowerPositivity
-import ErgodicTheory.OperatorEntropy.EntropyPure
-import ErgodicTheory.OperatorEntropy.DephasingNoRecovery
-import ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianRestriction
-import ErgodicTheory.OperatorEntropy.AlickiFannes.NonCommutativeCertificate
-import ErgodicTheory.OperatorEntropy.GrowingTower.Tower
-import ErgodicTheory.OperatorEntropy.GrowingTower.DephasingLift
-import ErgodicTheory.OperatorEntropy.GrowingTower.FaithfulBlocks
-import ErgodicTheory.OperatorEntropy.GrowingTower.ChainAlgebra
-import ErgodicTheory.OperatorEntropy.GrowingTower.ChainState
-import ErgodicTheory.OperatorEntropy.GrowingTower.ModularClock
-import ErgodicTheory.OperatorEntropy.GrowingTower.QuantumBernoulli
+import OperatorEntropy.EntropyPure
+import OperatorEntropy.DephasingNoRecovery
+import OperatorEntropy.AlickiFannes.AbelianRestriction
+import OperatorEntropy.AlickiFannes.NonCommutativeCertificate
+import OperatorEntropy.GrowingTower.Tower
+import OperatorEntropy.GrowingTower.DephasingLift
+import OperatorEntropy.GrowingTower.FaithfulBlocks
+import OperatorEntropy.GrowingTower.ChainAlgebra
+import OperatorEntropy.GrowingTower.ChainState
+import OperatorEntropy.GrowingTower.ModularClock
+import OperatorEntropy.GrowingTower.QuantumBernoulli
 import ErgodicTheory.Multifractal.Renyi.Entropy
 import ErgodicTheory.Multifractal.Renyi.Rate
 import ErgodicTheory.Multifractal.Renyi.Bernoulli
@@ -2667,420 +2671,420 @@ chain: the A0 chain-rule keystone, the conditional frozen-product vanishing `h(T
 `DensityMatrix` / `vonNeumannEntropy`, the partial trace as a positive trace-preserving map,
 the Kronecker spectrum, and the scalar Klein inequality. -/
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_nonneg' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_nonneg' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_nonneg
+#print axioms OperatorEntropy.vonNeumannEntropy_nonneg
 
-/-- info: 'ErgodicTheory.OperatorEntropy.trace_partialTraceRight' depends on axioms:
+/-- info: 'OperatorEntropy.trace_partialTraceRight' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.trace_partialTraceRight
+#print axioms OperatorEntropy.trace_partialTraceRight
 
-/-- info: 'ErgodicTheory.OperatorEntropy.PosSemidef.partialTraceRight' depends on axioms:
+/-- info: 'OperatorEntropy.PosSemidef.partialTraceRight' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.PosSemidef.partialTraceRight
+#print axioms OperatorEntropy.PosSemidef.partialTraceRight
 
-/-- info: 'ErgodicTheory.OperatorEntropy.eigenvalues_kronecker_multiset' depends on axioms:
+/-- info: 'OperatorEntropy.eigenvalues_kronecker_multiset' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.eigenvalues_kronecker_multiset
+#print axioms OperatorEntropy.eigenvalues_kronecker_multiset
 
-/-- info: 'ErgodicTheory.OperatorEntropy.klein_scalar' depends on axioms:
+/-- info: 'OperatorEntropy.klein_scalar' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.klein_scalar
+#print axioms OperatorEntropy.klein_scalar
 
 /-! assembly — von Neumann entropy additivity & subadditivity, and the
 `DensityMatrix`-level Kronecker / partial-trace maps. -/
 
-/-- info: 'ErgodicTheory.OperatorEntropy.DensityMatrix.kron' depends on axioms:
+/-- info: 'OperatorEntropy.DensityMatrix.kron' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.DensityMatrix.kron
+#print axioms OperatorEntropy.DensityMatrix.kron
 
-/-- info: 'ErgodicTheory.OperatorEntropy.DensityMatrix.partialTraceRight' depends on axioms:
+/-- info: 'OperatorEntropy.DensityMatrix.partialTraceRight' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.DensityMatrix.partialTraceRight
+#print axioms OperatorEntropy.DensityMatrix.partialTraceRight
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_additive_kronecker' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_additive_kronecker' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_additive_kronecker
+#print axioms OperatorEntropy.vonNeumannEntropy_additive_kronecker
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_subadditive' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_subadditive' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_subadditive
+#print axioms OperatorEntropy.vonNeumannEntropy_subadditive
 
 /-! Left-handed partial-trace mirror guards (symmetry with the Right-handed ones). -/
 
-/-- info: 'ErgodicTheory.OperatorEntropy.trace_partialTraceLeft' depends on axioms:
+/-- info: 'OperatorEntropy.trace_partialTraceLeft' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.trace_partialTraceLeft
+#print axioms OperatorEntropy.trace_partialTraceLeft
 
-/-- info: 'ErgodicTheory.OperatorEntropy.PosSemidef.partialTraceLeft' depends on axioms:
+/-- info: 'OperatorEntropy.PosSemidef.partialTraceLeft' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.PosSemidef.partialTraceLeft
+#print axioms OperatorEntropy.PosSemidef.partialTraceLeft
 
-/-- info: 'ErgodicTheory.OperatorEntropy.DensityMatrix.partialTraceLeft' depends on axioms:
+/-- info: 'OperatorEntropy.DensityMatrix.partialTraceLeft' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.DensityMatrix.partialTraceLeft
+#print axioms OperatorEntropy.DensityMatrix.partialTraceLeft
 
 /-! ### ALF quantum dynamical entropy (construction)
 Diagonal von Neumann entropy bridge, the partition-of-unity telescoping, the correlation
 density matrix, and the `alfDynamicalEntropy` itself. -/
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_diagonal' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_diagonal' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_diagonal
+#print axioms OperatorEntropy.vonNeumannEntropy_diagonal
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.sum_refine_conjTranspose_mul_refine' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.sum_refine_conjTranspose_mul_refine' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.sum_refine_conjTranspose_mul_refine
+#print axioms OperatorEntropy.AlickiFannes.sum_refine_conjTranspose_mul_refine
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.corrMatrix' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix
+#print axioms OperatorEntropy.AlickiFannes.corrMatrix
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.alfDynamicalEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy
+#print axioms OperatorEntropy.AlickiFannes.alfDynamicalEntropy
 
 /-! ### ALF abelian-corner theorem (the headline)
 The quantum dynamical entropy restricted to the abelian (diagonal) corner equals the classical
 Kolmogorov–Sinai entropy of the induced measure-preserving permutation system. -/
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_ksEntropyPartition' depends on axioms:
+/-- info: 'ErgodicTheory.Quantum.alfEntropyPartition_eq_ksEntropyPartition' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_ksEntropyPartition
+#print axioms ErgodicTheory.Quantum.alfEntropyPartition_eq_ksEntropyPartition
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_eq_ksEntropy' depends on axioms:
+/-- info: 'ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_eq_ksEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_eq_ksEntropy
+#print axioms ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_eq_ksEntropy
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_le_alfDynamicalEntropy' depends on axioms:
+/-- info: 'ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_le_alfDynamicalEntropy
+#print axioms ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropy
 
 -- The substantive per-resolution identity behind the abelian-corner collapse (non-vacuous:
 -- positive at finite `n`, unlike the rate equality which is `0` for a finite permutation).
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq' depends on axioms:
+/-- info: 'ErgodicTheory.Quantum.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
+#print axioms ErgodicTheory.Quantum.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
 
 /-! ### Umegaki relative entropy (feasible foundations layer)
 Klein-inequality nonnegativity of the relative entropy, its vanishing on the diagonal,
 unitary-conjugation invariance, and the DPI/no-recovery-section corollary (whose
 data-processing input is an explicit hypothesis, the Lieb-gated piece staying out). -/
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_nonneg' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_nonneg' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_nonneg
+#print axioms OperatorEntropy.relEntropy_nonneg
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_self_eq_zero' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_self_eq_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_self_eq_zero
+#print axioms OperatorEntropy.relEntropy_self_eq_zero
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_conj_invariant' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_conj_invariant' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_conj_invariant
+#print axioms OperatorEntropy.relEntropy_conj_invariant
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy
+#print axioms OperatorEntropy.relEntropy
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropyReal_nonneg' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropyReal_nonneg' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropyReal_nonneg
+#print axioms OperatorEntropy.relEntropyReal_nonneg
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_eq_top_iff' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_eq_top_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_eq_top_iff
+#print axioms OperatorEntropy.relEntropy_eq_top_iff
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_eq_traceLog' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog
+#print axioms OperatorEntropy.relEntropy_eq_traceLog
 
-/-- info: 'ErgodicTheory.OperatorEntropy.DensityMatrix.SupportLE.kraus' depends on axioms:
+/-- info: 'OperatorEntropy.DensityMatrix.SupportLE.kraus' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.DensityMatrix.SupportLE.kraus
+#print axioms OperatorEntropy.DensityMatrix.SupportLE.kraus
 
-/-- info: 'ErgodicTheory.OperatorEntropy.no_monotone_section_of_strict_drop' depends on axioms:
+/-- info: 'OperatorEntropy.no_monotone_section_of_strict_drop' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.no_monotone_section_of_strict_drop
+#print axioms OperatorEntropy.no_monotone_section_of_strict_drop
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery' depends on axioms:
+/-- info: 'OperatorEntropy.petz_recovery' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_recovery
+#print axioms OperatorEntropy.petz_recovery
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.operatorConvexOn_neg_log' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.operatorConvexOn_neg_log' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.operatorConvexOn_neg_log
+#print axioms OperatorEntropy.Lieb.operatorConvexOn_neg_log
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_additive_kronecker' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_additive_kronecker' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_additive_kronecker
+#print axioms OperatorEntropy.relEntropy_additive_kronecker
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_ancilla_invariant' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_ancilla_invariant' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_ancilla_invariant
+#print axioms OperatorEntropy.relEntropy_ancilla_invariant
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_embed_invariant' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_embed_invariant' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_embed_invariant
+#print axioms OperatorEntropy.relEntropy_embed_invariant
 
-/-- info: 'ErgodicTheory.OperatorEntropy.stinespring_relEntropy_monotone' depends on axioms:
+/-- info: 'OperatorEntropy.stinespring_relEntropy_monotone' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.stinespring_relEntropy_monotone
+#print axioms OperatorEntropy.stinespring_relEntropy_monotone
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_eq_traceLog' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog
+#print axioms OperatorEntropy.relEntropy_eq_traceLog
 
-/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.adj_hsAdjoint' depends on axioms:
+/-- info: 'OperatorEntropy.KrausChannel.adj_hsAdjoint' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.adj_hsAdjoint
+#print axioms OperatorEntropy.KrausChannel.adj_hsAdjoint
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.exists_unitary_firstBlockCol' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.exists_unitary_firstBlockCol' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.exists_unitary_firstBlockCol
+#print axioms OperatorEntropy.Lieb.exists_unitary_firstBlockCol
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.hpj_affine' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.hpj_affine' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.hpj_affine
+#print axioms OperatorEntropy.Lieb.hpj_affine
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.hpj_isometry' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.hpj_isometry' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.hpj_isometry
+#print axioms OperatorEntropy.Lieb.hpj_isometry
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.operatorPerspective_jointly_convex' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.operatorPerspective_jointly_convex' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.operatorPerspective_jointly_convex
+#print axioms OperatorEntropy.Lieb.operatorPerspective_jointly_convex
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat_jointly_convex' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.relEntropyMat_jointly_convex' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat_jointly_convex
+#print axioms OperatorEntropy.Lieb.relEntropyMat_jointly_convex
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.relEntropyMonotone_partialTrace_faithful' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.relEntropyMonotone_partialTrace_faithful' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.relEntropyMonotone_partialTrace_faithful
+#print axioms OperatorEntropy.Lieb.relEntropyMonotone_partialTrace_faithful
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.twirl_sum' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.twirl_sum' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.twirl_sum
+#print axioms OperatorEntropy.Lieb.twirl_sum
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.relEntropyMonotone_partialTrace' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.relEntropyMonotone_partialTrace' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.relEntropyMonotone_partialTrace
+#print axioms OperatorEntropy.Lieb.relEntropyMonotone_partialTrace
 
-/-- info: 'ErgodicTheory.OperatorEntropy.cfc_isometry_conj' depends on axioms:
+/-- info: 'OperatorEntropy.cfc_isometry_conj' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.cfc_isometry_conj
+#print axioms OperatorEntropy.cfc_isometry_conj
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_isometryConj' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_isometryConj' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_isometryConj
+#print axioms OperatorEntropy.relEntropy_isometryConj
 
-/-- info: 'ErgodicTheory.OperatorEntropy.tendsto_trace_mul_cfc_log_regularize' depends on axioms:
+/-- info: 'OperatorEntropy.tendsto_trace_mul_cfc_log_regularize' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.tendsto_trace_mul_cfc_log_regularize
+#print axioms OperatorEntropy.tendsto_trace_mul_cfc_log_regularize
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_partialTraceRight_le' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_partialTraceRight_le' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_partialTraceRight_le
+#print axioms OperatorEntropy.relEntropy_partialTraceRight_le
 
-/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_le' depends on axioms:
+/-- info: 'OperatorEntropy.KrausChannel.relEntropy_le' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_le
+#print axioms OperatorEntropy.KrausChannel.relEntropy_le
 
-/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.isRelEntropyMonotone' depends on axioms:
+/-- info: 'OperatorEntropy.KrausChannel.isRelEntropyMonotone' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.isRelEntropyMonotone
+#print axioms OperatorEntropy.KrausChannel.isRelEntropyMonotone
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_kron_ancilla' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_kron_ancilla' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_kron_ancilla
+#print axioms OperatorEntropy.relEntropy_kron_ancilla
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_stinespring_le' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_stinespring_le' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_stinespring_le
+#print axioms OperatorEntropy.relEntropy_stinespring_le
 
-/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.no_recovery_of_strict_drop' depends on axioms:
+/-- info: 'OperatorEntropy.KrausChannel.no_recovery_of_strict_drop' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.no_recovery_of_strict_drop
+#print axioms OperatorEntropy.KrausChannel.no_recovery_of_strict_drop
 
-/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery' depends on axioms:
+/-- info: 'OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery
+#print axioms OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petzChannel_toMat' depends on axioms:
+/-- info: 'OperatorEntropy.petzChannel_toMat' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petzChannel_toMat
+#print axioms OperatorEntropy.petzChannel_toMat
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_imp_relEntropy_eq' depends on axioms:
+/-- info: 'OperatorEntropy.petz_recovery_imp_relEntropy_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_imp_relEntropy_eq
+#print axioms OperatorEntropy.petz_recovery_imp_relEntropy_eq
 
-/-- info: 'ErgodicTheory.OperatorEntropy.monotonicity_relEntropy_under_stinespring' depends on axioms:
+/-- info: 'OperatorEntropy.monotonicity_relEntropy_under_stinespring' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.monotonicity_relEntropy_under_stinespring
+#print axioms OperatorEntropy.monotonicity_relEntropy_under_stinespring
 
-/-- info: 'ErgodicTheory.OperatorEntropy.no_section_of_strict_relEntropy_drop' depends on axioms:
+/-- info: 'OperatorEntropy.no_section_of_strict_relEntropy_drop' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.no_section_of_strict_relEntropy_drop
+#print axioms OperatorEntropy.no_section_of_strict_relEntropy_drop
 
-/-- info: 'ErgodicTheory.OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop' depends on axioms:
+/-- info: 'OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop
+#print axioms OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_implies_equality' depends on axioms:
+/-- info: 'OperatorEntropy.petz_recovery_implies_equality' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_implies_equality
+#print axioms OperatorEntropy.petz_recovery_implies_equality
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.petz_equality_recovery' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery
+#print axioms OperatorEntropy.Lieb.petz_equality_recovery
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery_general' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.petz_equality_recovery_general' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery_general
+#print axioms OperatorEntropy.Lieb.petz_equality_recovery_general
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful' depends on axioms:
+/-- info: 'OperatorEntropy.petz_recovery_iff_of_faithful' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful
+#print axioms OperatorEntropy.petz_recovery_iff_of_faithful
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropyReal_mix_eq_of_eq' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropyReal_mix_eq_of_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropyReal_mix_eq_of_eq
+#print axioms OperatorEntropy.relEntropyReal_mix_eq_of_eq
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_equality_recovery_of_faithful_ref' depends on axioms:
+/-- info: 'OperatorEntropy.petz_equality_recovery_of_faithful_ref' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_equality_recovery_of_faithful_ref
+#print axioms OperatorEntropy.petz_equality_recovery_of_faithful_ref
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful_ref' depends on axioms:
+/-- info: 'OperatorEntropy.petz_recovery_iff_of_faithful_ref' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful_ref
+#print axioms OperatorEntropy.petz_recovery_iff_of_faithful_ref
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_equality_recovery' depends on axioms:
+/-- info: 'OperatorEntropy.petz_equality_recovery' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_equality_recovery
+#print axioms OperatorEntropy.petz_equality_recovery
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_eq_of_petz_recovery' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_eq_of_petz_recovery' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_eq_of_petz_recovery
+#print axioms OperatorEntropy.relEntropy_eq_of_petz_recovery
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_iff' depends on axioms:
+/-- info: 'OperatorEntropy.petz_recovery_iff' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff
+#print axioms OperatorEntropy.petz_recovery_iff
 
-/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.petz_compress' depends on axioms:
+/-- info: 'OperatorEntropy.KrausChannel.petz_compress' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.petz_compress
+#print axioms OperatorEntropy.KrausChannel.petz_compress
 
-/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.suppProj_mul_K_suppIso' depends on axioms:
+/-- info: 'OperatorEntropy.KrausChannel.suppProj_mul_K_suppIso' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.suppProj_mul_K_suppIso
+#print axioms OperatorEntropy.KrausChannel.suppProj_mul_K_suppIso
 
-/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.compress_toDM_posDef' depends on axioms:
+/-- info: 'OperatorEntropy.KrausChannel.compress_toDM_posDef' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.compress_toDM_posDef
+#print axioms OperatorEntropy.KrausChannel.compress_toDM_posDef
 
-/-- info: 'ErgodicTheory.OperatorEntropy.DensityMatrix.eq_compress_of_ker' depends on axioms:
+/-- info: 'OperatorEntropy.DensityMatrix.eq_compress_of_ker' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.DensityMatrix.eq_compress_of_ker
+#print axioms OperatorEntropy.DensityMatrix.eq_compress_of_ker
 
-/-- info: 'ErgodicTheory.OperatorEntropy.cfc_blk' depends on axioms:
+/-- info: 'OperatorEntropy.cfc_blk' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.cfc_blk
+#print axioms OperatorEntropy.cfc_blk
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropyMat_smul' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropyMat_smul' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropyMat_smul
+#print axioms OperatorEntropy.relEntropyMat_smul
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_eq_conjSqrt' depends on axioms:
+/-- info: 'OperatorEntropy.petz_eq_conjSqrt' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_eq_conjSqrt
+#print axioms OperatorEntropy.petz_eq_conjSqrt
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.intertwinesIt_imp_recovery' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.intertwinesIt_imp_recovery' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.intertwinesIt_imp_recovery
+#print axioms OperatorEntropy.Lieb.intertwinesIt_imp_recovery
 
-/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.partialTrace_equality_imp_intertwinesIt' depends on axioms:
+/-- info: 'OperatorEntropy.Lieb.partialTrace_equality_imp_intertwinesIt' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.Lieb.partialTrace_equality_imp_intertwinesIt
+#print axioms OperatorEntropy.Lieb.partialTrace_equality_imp_intertwinesIt
 
 /-! ### literal-Kraus partial traces and the finite-dimensional ALF collapse
 The explicit block-inclusion Kraus form of the partial traces; the entropy-rank maximum-entropy
@@ -3089,130 +3093,185 @@ correlation matrix; the finite-dimensional vanishing of the ALF entropy rate wit
 abelian-corner / KS-entropy consequences; the abelian Fekete well-definedness; and the explicit
 counterexample to subadditivity of the ALF entropy sequence. -/
 
-/-- info: 'ErgodicTheory.OperatorEntropy.partialTraceRight_eq_kraus' depends on axioms:
+/-- info: 'OperatorEntropy.partialTraceRight_eq_kraus' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.partialTraceRight_eq_kraus
+#print axioms OperatorEntropy.partialTraceRight_eq_kraus
 
-/-- info: 'ErgodicTheory.OperatorEntropy.partialTraceLeft_eq_kraus' depends on axioms:
+/-- info: 'OperatorEntropy.partialTraceLeft_eq_kraus' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.partialTraceLeft_eq_kraus
+#print axioms OperatorEntropy.partialTraceLeft_eq_kraus
 
-/-- info: 'ErgodicTheory.OperatorEntropy.sum_conjTranspose_mul_krausInclusionRight' depends on axioms:
+/-- info: 'OperatorEntropy.sum_conjTranspose_mul_krausInclusionRight' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.sum_conjTranspose_mul_krausInclusionRight
+#print axioms OperatorEntropy.sum_conjTranspose_mul_krausInclusionRight
 
-/-- info: 'ErgodicTheory.OperatorEntropy.krausInclusionRight_mul_conjTranspose' depends on axioms:
+/-- info: 'OperatorEntropy.krausInclusionRight_mul_conjTranspose' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.krausInclusionRight_mul_conjTranspose
+#print axioms OperatorEntropy.krausInclusionRight_mul_conjTranspose
 
-/-- info: 'ErgodicTheory.OperatorEntropy.krausInclusionLeft_mul_conjTranspose' depends on axioms:
+/-- info: 'OperatorEntropy.krausInclusionLeft_mul_conjTranspose' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.krausInclusionLeft_mul_conjTranspose
+#print axioms OperatorEntropy.krausInclusionLeft_mul_conjTranspose
 
-/-- info: 'ErgodicTheory.OperatorEntropy.sum_conjTranspose_mul_krausInclusionLeft' depends on axioms:
+/-- info: 'OperatorEntropy.sum_conjTranspose_mul_krausInclusionLeft' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.sum_conjTranspose_mul_krausInclusionLeft
+#print axioms OperatorEntropy.sum_conjTranspose_mul_krausInclusionLeft
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_le_log_rank' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_le_log_rank' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_le_log_rank
+#print axioms OperatorEntropy.vonNeumannEntropy_le_log_rank
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_le_log_card' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_le_log_card' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_le_log_card
+#print axioms OperatorEntropy.vonNeumannEntropy_le_log_card
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_pos_of_sq_ne' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_pos_of_sq_ne' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_pos_of_sq_ne
+#print axioms OperatorEntropy.vonNeumannEntropy_pos_of_sq_ne
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.corrVal_eq_conjTranspose_mul_self' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.corrVal_eq_conjTranspose_mul_self' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.corrVal_eq_conjTranspose_mul_self
+#print axioms OperatorEntropy.AlickiFannes.corrVal_eq_conjTranspose_mul_self
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.rank_corrVal_le' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.rank_corrVal_le' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.rank_corrVal_le
+#print axioms OperatorEntropy.AlickiFannes.rank_corrVal_le
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_log' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_log' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_log
+#print axioms OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_log
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_zero' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_zero
+#print axioms OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_zero
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.isBoundedUnder_alfEntropySeq_div' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.isBoundedUnder_alfEntropySeq_div' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.isBoundedUnder_alfEntropySeq_div
+#print axioms OperatorEntropy.AlickiFannes.isBoundedUnder_alfEntropySeq_div
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyRateInf_eq_zero' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.alfEntropyRateInf_eq_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyRateInf_eq_zero
+#print axioms OperatorEntropy.AlickiFannes.alfEntropyRateInf_eq_zero
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_rateInf' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_rateInf' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_rateInf
+#print axioms OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_rateInf
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyRateInf_nonneg' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.alfEntropyRateInf_nonneg' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyRateInf_nonneg
+#print axioms OperatorEntropy.AlickiFannes.alfEntropyRateInf_nonneg
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.tendsto_alfEntropySeq_div' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.tendsto_alfEntropySeq_div' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.tendsto_alfEntropySeq_div
+#print axioms OperatorEntropy.AlickiFannes.tendsto_alfEntropySeq_div
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero
+#print axioms OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelianFull_eq_ksEntropy' depends on axioms:
+/-- info: 'ErgodicTheory.Quantum.alfDynamicalEntropyAbelianFull_eq_ksEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelianFull_eq_ksEntropy
+#print axioms ErgodicTheory.Quantum.alfDynamicalEntropyAbelianFull_eq_ksEntropy
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_le_full' depends on axioms:
+/-- info: 'ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_le_full' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_le_full
+#print axioms ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_le_full
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_eq_alfDynamicalEntropy' depends on axioms:
+/-- info: 'ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_eq_alfDynamicalEntropy
+#print axioms ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropy
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.tendsto_alfEntropyPartition_abelian' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_le_sum_negMulLog_diag' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.tendsto_alfEntropyPartition_abelian
+#print axioms OperatorEntropy.vonNeumannEntropy_le_sum_negMulLog_diag
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.subadditive_vonNeumannEntropy_corrMatrix_abelian' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_eq_of_gram' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.subadditive_vonNeumannEntropy_corrMatrix_abelian
+#print axioms OperatorEntropy.vonNeumannEntropy_eq_of_gram
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq' depends on axioms:
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.corrMatrix' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.corrMatrix
+
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_refine_ofMeasurePartition' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_refine_ofMeasurePartition
+
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_ofMeasurePartition' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_ofMeasurePartition
+
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_le_entropy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_le_entropy
+
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_le_ksEntropyPartition' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_le_ksEntropyPartition
+
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_le_ksEntropy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_le_ksEntropy
+
+/-- info: 'ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropyClassical' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropyClassical
+
+/-- info: 'ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropySimple' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropySimple
+
+/-- info: 'ErgodicTheory.Quantum.ksEntropy_perm_eq_alfDynamicalEntropy_adPerm' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ksEntropy_perm_eq_alfDynamicalEntropy_adPerm
+
+/-- info: 'ErgodicTheory.Quantum.tendsto_alfEntropyPartition_abelian' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.tendsto_alfEntropyPartition_abelian
+
+/-- info: 'ErgodicTheory.Quantum.subadditive_vonNeumannEntropy_corrMatrix_abelian' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.subadditive_vonNeumannEntropy_corrMatrix_abelian
+
+/-- info: 'OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq
 
 -- Cat-map suspension flow carries the base's derivative cocycle: the four headlines of
 -- `ErgodicTheory.Examples.CatMap.Suspension.Flow`.
@@ -4311,355 +4370,355 @@ certificate -/
 
 -- Pure-state and maximally-mixed entropy identities and unitary invariance.
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_eq_zero_of_sq_eq' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_eq_zero_of_sq_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_eq_zero_of_sq_eq
+#print axioms OperatorEntropy.vonNeumannEntropy_eq_zero_of_sq_eq
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_conj' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_conj' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_conj
+#print axioms OperatorEntropy.vonNeumannEntropy_conj
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_maximallyMixed' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_maximallyMixed' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_maximallyMixed
+#print axioms OperatorEntropy.relEntropy_maximallyMixed
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_diagState' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_diagState' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_diagState
+#print axioms OperatorEntropy.relEntropy_diagState
 
 -- The dephasing quantum seal (general and faithful).
 
-/-- info: 'ErgodicTheory.OperatorEntropy.quantum_seal_dephase' depends on axioms:
+/-- info: 'OperatorEntropy.quantum_seal_dephase' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase
+#print axioms OperatorEntropy.quantum_seal_dephase
 
-/-- info: 'ErgodicTheory.OperatorEntropy.quantum_seal_dephase_faithful' depends on axioms:
+/-- info: 'OperatorEntropy.quantum_seal_dephase_faithful' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase_faithful
+#print axioms OperatorEntropy.quantum_seal_dephase_faithful
 
 -- The non-commutative certificate: abelian restriction is entropy-zero yet the seal sits strictly
 -- above it, with no common canonical MASA / no diagonal-preserving dynamics.
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero
+#print axioms OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.cex_strictly_above_abelian' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.cex_strictly_above_abelian' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.cex_strictly_above_abelian
+#print axioms OperatorEntropy.AlickiFannes.cex_strictly_above_abelian
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa
+#print axioms OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics
+#print axioms OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics
 
 /-! ### ALF rate engine, reservoir saturation, and the growing quantum world -/
 
-/-- info: 'ErgodicTheory.rate_to_zero_of_cumulative_bounded' depends on axioms:
+/-- info: 'OperatorEntropy.rate_to_zero_of_cumulative_bounded' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.rate_to_zero_of_cumulative_bounded
+#print axioms OperatorEntropy.rate_to_zero_of_cumulative_bounded
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir
+#print axioms OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove
+#print axioms OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_one' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_one' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_one
+#print axioms OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_one
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq
+#print axioms OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo.trace_map' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.MatStarEndo.trace_map' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo.trace_map
+#print axioms OperatorEntropy.AlickiFannes.MatStarEndo.trace_map
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo.surjective' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.MatStarEndo.surjective' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo.surjective
+#print axioms OperatorEntropy.AlickiFannes.MatStarEndo.surjective
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.pauli_refine_frame' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.pauli_refine_frame' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.pauli_refine_frame
+#print axioms OperatorEntropy.AlickiFannes.pauli_refine_frame
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_mul_self' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_mul_self' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_mul_self
+#print axioms OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_mul_self
 
-/-- info: 'ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_of_mul_self_eq_smul' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.vonNeumannEntropy_of_mul_self_eq_smul' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_of_mul_self_eq_smul
+#print axioms OperatorEntropy.AlickiFannes.vonNeumannEntropy_of_mul_self_eq_smul
 
-/-- info: 'ErgodicTheory.OperatorEntropy.blockEntropy_eq' depends on axioms:
+/-- info: 'OperatorEntropy.blockEntropy_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.blockEntropy_eq
+#print axioms OperatorEntropy.blockEntropy_eq
 
-/-- info: 'ErgodicTheory.OperatorEntropy.card_Qbits' depends on axioms:
+/-- info: 'OperatorEntropy.card_Qbits' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.card_Qbits
+#print axioms OperatorEntropy.card_Qbits
 
-/-- info: 'ErgodicTheory.OperatorEntropy.rhoPow_partialTraceLeft' depends on axioms:
+/-- info: 'OperatorEntropy.rhoPow_partialTraceLeft' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.rhoPow_partialTraceLeft
+#print axioms OperatorEntropy.rhoPow_partialTraceLeft
 
-/-- info: 'ErgodicTheory.OperatorEntropy.blockEntropy_maximallyMixed' depends on axioms:
+/-- info: 'OperatorEntropy.blockEntropy_maximallyMixed' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.blockEntropy_maximallyMixed
+#print axioms OperatorEntropy.blockEntropy_maximallyMixed
 
-/-- info: 'ErgodicTheory.OperatorEntropy.tendsto_blockEntropy_div' depends on axioms:
+/-- info: 'OperatorEntropy.tendsto_blockEntropy_div' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.tendsto_blockEntropy_div
+#print axioms OperatorEntropy.tendsto_blockEntropy_div
 
-/-- info: 'ErgodicTheory.OperatorEntropy.blockEntropy_rhoR_pos' depends on axioms:
+/-- info: 'OperatorEntropy.blockEntropy_rhoR_pos' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.blockEntropy_rhoR_pos
+#print axioms OperatorEntropy.blockEntropy_rhoR_pos
 
-/-- info: 'ErgodicTheory.OperatorEntropy.blockEntropy_pos' depends on axioms:
+/-- info: 'OperatorEntropy.blockEntropy_pos' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.blockEntropy_pos
+#print axioms OperatorEntropy.blockEntropy_pos
 
-/-- info: 'ErgodicTheory.OperatorEntropy.blockEntropy_rate_pos' depends on axioms:
+/-- info: 'OperatorEntropy.blockEntropy_rate_pos' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.blockEntropy_rate_pos
+#print axioms OperatorEntropy.blockEntropy_rate_pos
 
-/-- info: 'ErgodicTheory.OperatorEntropy.dephaseKronId_toDM_kron' depends on axioms:
+/-- info: 'OperatorEntropy.dephaseKronId_toDM_kron' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.dephaseKronId_toDM_kron
+#print axioms OperatorEntropy.dephaseKronId_toDM_kron
 
-/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_strict_drop_dephasing_kron' depends on axioms:
+/-- info: 'OperatorEntropy.relEntropy_strict_drop_dephasing_kron' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.relEntropy_strict_drop_dephasing_kron
+#print axioms OperatorEntropy.relEntropy_strict_drop_dephasing_kron
 
-/-- info: 'ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_faithful' depends on axioms:
+/-- info: 'OperatorEntropy.quantum_seal_dephase_kron_faithful' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_faithful
+#print axioms OperatorEntropy.quantum_seal_dephase_kron_faithful
 
-/-- info: 'ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron' depends on axioms:
+/-- info: 'OperatorEntropy.quantum_seal_dephase_kron' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron
+#print axioms OperatorEntropy.quantum_seal_dephase_kron
 
-/-- info: 'ErgodicTheory.OperatorEntropy.rhoPow_posDef' depends on axioms:
+/-- info: 'OperatorEntropy.rhoPow_posDef' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.rhoPow_posDef
+#print axioms OperatorEntropy.rhoPow_posDef
 
 
 
 /-! ### quantum Bernoulli shift and the finite modular clock -/
 
-/-- info: 'ErgodicTheory.OperatorEntropy.appendQubit_injective' depends on axioms:
+/-- info: 'OperatorEntropy.appendQubit_injective' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.appendQubit_injective
+#print axioms OperatorEntropy.appendQubit_injective
 
-/-- info: 'ErgodicTheory.OperatorEntropy.shiftAdjoinQubit_appendQubit' depends on axioms:
+/-- info: 'OperatorEntropy.shiftAdjoinQubit_appendQubit' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.shiftAdjoinQubit_appendQubit
+#print axioms OperatorEntropy.shiftAdjoinQubit_appendQubit
 
-/-- info: 'ErgodicTheory.OperatorEntropy.appendQubit_maximallyMixed_pairing' depends on axioms:
+/-- info: 'OperatorEntropy.appendQubit_maximallyMixed_pairing' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.appendQubit_maximallyMixed_pairing
+#print axioms OperatorEntropy.appendQubit_maximallyMixed_pairing
 
-/-- info: 'ErgodicTheory.OperatorEntropy.kron_maximallyMixed' depends on axioms:
+/-- info: 'OperatorEntropy.kron_maximallyMixed' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.kron_maximallyMixed
+#print axioms OperatorEntropy.kron_maximallyMixed
 
-/-- info: 'ErgodicTheory.OperatorEntropy.rhoPow_maximallyMixed' depends on axioms:
+/-- info: 'OperatorEntropy.rhoPow_maximallyMixed' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.rhoPow_maximallyMixed
+#print axioms OperatorEntropy.rhoPow_maximallyMixed
 
-/-- info: 'ErgodicTheory.OperatorEntropy.rhoPow_shiftAdjoinQubit_pairing' depends on axioms:
+/-- info: 'OperatorEntropy.rhoPow_shiftAdjoinQubit_pairing' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.rhoPow_shiftAdjoinQubit_pairing
+#print axioms OperatorEntropy.rhoPow_shiftAdjoinQubit_pairing
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_add' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_add' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_add
+#print axioms OperatorEntropy.modAut_add
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_mul' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_mul' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_mul
+#print axioms OperatorEntropy.modAut_mul
 
-/-- info: 'ErgodicTheory.OperatorEntropy.kms_boundary' depends on axioms:
+/-- info: 'OperatorEntropy.kms_boundary' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.kms_boundary
+#print axioms OperatorEntropy.kms_boundary
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_shiftAdjoinQubit' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_shiftAdjoinQubit' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_shiftAdjoinQubit
+#print axioms OperatorEntropy.modAut_shiftAdjoinQubit
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_maximallyMixed_eq_id' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_maximallyMixed_eq_id' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_maximallyMixed_eq_id
+#print axioms OperatorEntropy.modAut_maximallyMixed_eq_id
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_diagState_ne_id' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_diagState_ne_id' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_diagState_ne_id
+#print axioms OperatorEntropy.modAut_diagState_ne_id
 
-/-- info: 'ErgodicTheory.OperatorEntropy.shiftIter_pairing' depends on axioms:
+/-- info: 'OperatorEntropy.shiftIter_pairing' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.shiftIter_pairing
+#print axioms OperatorEntropy.shiftIter_pairing
 
 
 
 
 
-/-- info: 'ErgodicTheory.OperatorEntropy.trace_windowState_mul' depends on axioms:
+/-- info: 'OperatorEntropy.trace_windowState_mul' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.trace_windowState_mul
+#print axioms OperatorEntropy.trace_windowState_mul
 
-/-- info: 'ErgodicTheory.OperatorEntropy.windowState_rhoPow' depends on axioms:
+/-- info: 'OperatorEntropy.windowState_rhoPow' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.windowState_rhoPow
+#print axioms OperatorEntropy.windowState_rhoPow
 
-/-- info: 'ErgodicTheory.OperatorEntropy.windowEntropy_eq' depends on axioms:
+/-- info: 'OperatorEntropy.windowEntropy_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.windowEntropy_eq
+#print axioms OperatorEntropy.windowEntropy_eq
 
-/-- info: 'ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div' depends on axioms:
+/-- info: 'OperatorEntropy.tendsto_windowEntropy_div' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div
+#print axioms OperatorEntropy.tendsto_windowEntropy_div
 
-/-- info: 'ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.subadditive' depends on axioms:
+/-- info: 'OperatorEntropy.ShiftInvariantChainState.subadditive' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.subadditive
+#print axioms OperatorEntropy.ShiftInvariantChainState.subadditive
 
-/-- info: 'ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy' depends on axioms:
+/-- info: 'OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy
+#print axioms OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy
 
-/-- info: 'ErgodicTheory.OperatorEntropy.meanEntropy_quantumBernoulliShift' depends on axioms:
+/-- info: 'OperatorEntropy.meanEntropy_quantumBernoulliShift' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.meanEntropy_quantumBernoulliShift
+#print axioms OperatorEntropy.meanEntropy_quantumBernoulliShift
 
-/-- info: 'ErgodicTheory.OperatorEntropy.chain_seal_dephase_channel' depends on axioms:
+/-- info: 'OperatorEntropy.chain_seal_dephase_channel' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.chain_seal_dephase_channel
+#print axioms OperatorEntropy.chain_seal_dephase_channel
 
-/-- info: 'ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_channel' depends on axioms:
+/-- info: 'OperatorEntropy.quantum_seal_dephase_kron_channel' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_channel
+#print axioms OperatorEntropy.quantum_seal_dephase_kron_channel
 
-/-- info: 'ErgodicTheory.OperatorEntropy.quantum_seal_dephase_channel' depends on axioms:
+/-- info: 'OperatorEntropy.quantum_seal_dephase_channel' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase_channel
+#print axioms OperatorEntropy.quantum_seal_dephase_channel
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_dephase_rhoR_ne' depends on axioms:
+/-- info: 'OperatorEntropy.petz_dephase_rhoR_ne' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_dephase_rhoR_ne
+#print axioms OperatorEntropy.petz_dephase_rhoR_ne
 
-/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_reindex' depends on axioms:
+/-- info: 'OperatorEntropy.vonNeumannEntropy_reindex' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_reindex
+#print axioms OperatorEntropy.vonNeumannEntropy_reindex
 
-/-- info: 'ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos' depends on axioms:
+/-- info: 'OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos
+#print axioms OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos
 
-/-- info: 'ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.sealed' depends on axioms:
+/-- info: 'OperatorEntropy.GrowingQuantumWorld.sealed' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.sealed
+#print axioms OperatorEntropy.GrowingQuantumWorld.sealed
 
-/-- info: 'ErgodicTheory.OperatorEntropy.baseNonCommutative' depends on axioms:
+/-- info: 'OperatorEntropy.baseNonCommutative' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.baseNonCommutative
+#print axioms OperatorEntropy.baseNonCommutative
 
-/-- info: 'ErgodicTheory.OperatorEntropy.shiftIter_injective' depends on axioms:
+/-- info: 'OperatorEntropy.shiftIter_injective' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.shiftIter_injective
+#print axioms OperatorEntropy.shiftIter_injective
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_zero' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_zero
+#print axioms OperatorEntropy.modAut_zero
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_one' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_one' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_one
+#print axioms OperatorEntropy.modAut_one
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_star' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_star' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_star
+#print axioms OperatorEntropy.modAut_star
 
-/-- info: 'ErgodicTheory.OperatorEntropy.maximallyMixed_shiftAdjoinQubit_pairing' depends on axioms:
+/-- info: 'OperatorEntropy.maximallyMixed_shiftAdjoinQubit_pairing' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.maximallyMixed_shiftAdjoinQubit_pairing
+#print axioms OperatorEntropy.maximallyMixed_shiftAdjoinQubit_pairing
 
-/-- info: 'ErgodicTheory.OperatorEntropy.modAut_rhoPow_diagState_ne_id' depends on axioms:
+/-- info: 'OperatorEntropy.modAut_rhoPow_diagState_ne_id' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.modAut_rhoPow_diagState_ne_id
+#print axioms OperatorEntropy.modAut_rhoPow_diagState_ne_id
 
 /-! ### coarse-grained Rényi entropy: block-coding rate drop on Bernoulli measures -/
 

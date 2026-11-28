@@ -297,3 +297,89 @@ became `Multifractal/Flow`), `OperatorEntropy/{DataProcessing,Petz}`.
 | `ErgodicTheory.Singular.StarProjectionPolar` | `ErgodicTheory.Lyapunov.Singular.Borel.StarProjectionPolar` | moved |
 | `ErgodicTheory.TwoSided.SplittingAssembly` | `ErgodicTheory.TwoSided.Splitting` | renamed |
 | `ErgodicTheory.TwoSided.StrongExport` | `ErgodicTheory.TwoSided.ForwardFiltration` | renamed |
+
+## The `OperatorEntropy` library
+
+After the reorganisation above, the finite-dimensional quantum layer became a separate Lean
+library `OperatorEntropy` (sources in the top-level directory `OperatorEntropy/`, root module
+`OperatorEntropy`). Unlike the moves above, this one also changes namespaces, by a prefix only:
+
+- declarations `ErgodicTheory.OperatorEntropy.*` are now `OperatorEntropy.*`;
+- the declarations of the three modules that use Kolmogorov–Sinai entropy (`AbelianCorner`,
+  `AbelianCornerSystem`, `AbelianFekete`) moved from `ErgodicTheory.OperatorEntropy.AlickiFannes.*`
+  to `ErgodicTheory.Quantum.*` and stay in the `ErgodicTheory` library;
+- `ErgodicTheory.rate_to_zero_of_cumulative_bounded` and `ErgodicTheory.sum_negMulLog_le_log_card`,
+  used only by the quantum layer, are now `OperatorEntropy.rate_to_zero_of_cumulative_bounded` and
+  `OperatorEntropy.sum_negMulLog_le_log_card`.
+
+No declaration was otherwise renamed, removed or changed.
+
+| Old module | New module |
+|---|---|
+| `ErgodicTheory.Entropy.BoundedRate` | `OperatorEntropy.Analysis.BoundedRate` |
+| `ErgodicTheory.Entropy.NegMulLogBound` | `OperatorEntropy.Analysis.NegMulLogBound` |
+| `ErgodicTheory.OperatorEntropy` | `OperatorEntropy` |
+| `ErgodicTheory.OperatorEntropy.Additivity` | `OperatorEntropy.Additivity` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianCorner` | `ErgodicTheory.Quantum.AbelianCorner` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianCornerSystem` | `ErgodicTheory.Quantum.AbelianCornerSystem` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianFekete` | `ErgodicTheory.Quantum.AbelianFekete` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianRestriction` | `OperatorEntropy.AlickiFannes.AbelianRestriction` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.Construction` | `OperatorEntropy.AlickiFannes.Construction` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.FiniteDimZero` | `OperatorEntropy.AlickiFannes.FiniteDimZero` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.GramFactorization` | `OperatorEntropy.AlickiFannes.GramFactorization` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.NonCommutativeCertificate` | `OperatorEntropy.AlickiFannes.NonCommutativeCertificate` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.Refinement` | `OperatorEntropy.AlickiFannes.Refinement` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.ReservoirSaturation` | `OperatorEntropy.AlickiFannes.ReservoirSaturation` |
+| `ErgodicTheory.OperatorEntropy.AlickiFannes.SubadditivityCounterexample` | `OperatorEntropy.AlickiFannes.SubadditivityCounterexample` |
+| `ErgodicTheory.OperatorEntropy.Basic` | `OperatorEntropy.Basic` |
+| `ErgodicTheory.OperatorEntropy.DataProcessing.Channels` | `OperatorEntropy.DataProcessing.Channels` |
+| `ErgodicTheory.OperatorEntropy.DataProcessing.GeneralInput` | `OperatorEntropy.DataProcessing.GeneralInput` |
+| `ErgodicTheory.OperatorEntropy.DataProcessing.Kraus` | `OperatorEntropy.DataProcessing.Kraus` |
+| `ErgodicTheory.OperatorEntropy.DataProcessing.MixedAncillaDilation` | `OperatorEntropy.DataProcessing.MixedAncillaDilation` |
+| `ErgodicTheory.OperatorEntropy.DataProcessing.StinespringReduction` | `OperatorEntropy.DataProcessing.StinespringReduction` |
+| `ErgodicTheory.OperatorEntropy.DataProcessing.Twirl` | `OperatorEntropy.DataProcessing.Twirl` |
+| `ErgodicTheory.OperatorEntropy.DephasingNoRecovery` | `OperatorEntropy.DephasingNoRecovery` |
+| `ErgodicTheory.OperatorEntropy.DiagonalSpectrum` | `OperatorEntropy.DiagonalSpectrum` |
+| `ErgodicTheory.OperatorEntropy.EntropyPure` | `OperatorEntropy.EntropyPure` |
+| `ErgodicTheory.OperatorEntropy.EntropyRank` | `OperatorEntropy.EntropyRank` |
+| `ErgodicTheory.OperatorEntropy.EntropyStrictPos` | `OperatorEntropy.EntropyStrictPos` |
+| `ErgodicTheory.OperatorEntropy.GrowingTower.ChainAlgebra` | `OperatorEntropy.GrowingTower.ChainAlgebra` |
+| `ErgodicTheory.OperatorEntropy.GrowingTower.ChainState` | `OperatorEntropy.GrowingTower.ChainState` |
+| `ErgodicTheory.OperatorEntropy.GrowingTower.DephasingLift` | `OperatorEntropy.GrowingTower.DephasingLift` |
+| `ErgodicTheory.OperatorEntropy.GrowingTower.FaithfulBlocks` | `OperatorEntropy.GrowingTower.FaithfulBlocks` |
+| `ErgodicTheory.OperatorEntropy.GrowingTower.ModularClock` | `OperatorEntropy.GrowingTower.ModularClock` |
+| `ErgodicTheory.OperatorEntropy.GrowingTower.QuantumBernoulli` | `OperatorEntropy.GrowingTower.QuantumBernoulli` |
+| `ErgodicTheory.OperatorEntropy.GrowingTower.Tower` | `OperatorEntropy.GrowingTower.Tower` |
+| `ErgodicTheory.OperatorEntropy.Klein` | `OperatorEntropy.Klein` |
+| `ErgodicTheory.OperatorEntropy.KroneckerSpectrum` | `OperatorEntropy.KroneckerSpectrum` |
+| `ErgodicTheory.OperatorEntropy.Lieb.Dilation` | `OperatorEntropy.Lieb.Dilation` |
+| `ErgodicTheory.OperatorEntropy.Lieb.JointConvexity` | `OperatorEntropy.Lieb.JointConvexity` |
+| `ErgodicTheory.OperatorEntropy.Lieb.ModularOperator` | `OperatorEntropy.Lieb.ModularOperator` |
+| `ErgodicTheory.OperatorEntropy.Lieb.OperatorConvex` | `OperatorEntropy.Lieb.OperatorConvex` |
+| `ErgodicTheory.OperatorEntropy.Lieb.Perspective` | `OperatorEntropy.Lieb.Perspective` |
+| `ErgodicTheory.OperatorEntropy.Lieb.UnitaryCompletion` | `OperatorEntropy.Lieb.UnitaryCompletion` |
+| `ErgodicTheory.OperatorEntropy.PartialTrace` | `OperatorEntropy.PartialTrace` |
+| `ErgodicTheory.OperatorEntropy.PartialTraceKraus` | `OperatorEntropy.PartialTraceKraus` |
+| `ErgodicTheory.OperatorEntropy.Petz.AnalyticContinuation` | `OperatorEntropy.Petz.AnalyticContinuation` |
+| `ErgodicTheory.OperatorEntropy.Petz.ChannelContraction` | `OperatorEntropy.Petz.ChannelContraction` |
+| `ErgodicTheory.OperatorEntropy.Petz.ChoiLoewner` | `OperatorEntropy.Petz.ChoiLoewner` |
+| `ErgodicTheory.OperatorEntropy.Petz.Compression` | `OperatorEntropy.Petz.Compression` |
+| `ErgodicTheory.OperatorEntropy.Petz.ContractionRigidity` | `OperatorEntropy.Petz.ContractionRigidity` |
+| `ErgodicTheory.OperatorEntropy.Petz.IsometryRigidity` | `OperatorEntropy.Petz.IsometryRigidity` |
+| `ErgodicTheory.OperatorEntropy.Petz.KadisonSchwarz` | `OperatorEntropy.Petz.KadisonSchwarz` |
+| `ErgodicTheory.OperatorEntropy.Petz.KrausSufficiency` | `OperatorEntropy.Petz.KrausSufficiency` |
+| `ErgodicTheory.OperatorEntropy.Petz.MixedAncillaSufficiency` | `OperatorEntropy.Petz.MixedAncillaSufficiency` |
+| `ErgodicTheory.OperatorEntropy.Petz.ModularIntertwining` | `OperatorEntropy.Petz.ModularIntertwining` |
+| `ErgodicTheory.OperatorEntropy.Petz.PartialTraceSufficiency` | `OperatorEntropy.Petz.PartialTraceSufficiency` |
+| `ErgodicTheory.OperatorEntropy.Petz.QuadraticFormKernel` | `OperatorEntropy.Petz.QuadraticFormKernel` |
+| `ErgodicTheory.OperatorEntropy.Petz.RecoveryMap` | `OperatorEntropy.Petz.RecoveryMap` |
+| `ErgodicTheory.OperatorEntropy.Petz.RectOperatorJensen` | `OperatorEntropy.Petz.RectOperatorJensen` |
+| `ErgodicTheory.OperatorEntropy.Petz.ResolventSpan` | `OperatorEntropy.Petz.ResolventSpan` |
+| `ErgodicTheory.OperatorEntropy.Petz.StrictLog` | `OperatorEntropy.Petz.StrictLog` |
+| `ErgodicTheory.OperatorEntropy.Petz.Support` | `OperatorEntropy.Petz.Support` |
+| `ErgodicTheory.OperatorEntropy.Petz.Theorem` | `OperatorEntropy.Petz.Theorem` |
+| `ErgodicTheory.OperatorEntropy.Petz.TwistedIsometry` | `OperatorEntropy.Petz.TwistedIsometry` |
+| `ErgodicTheory.OperatorEntropy.Petz.Vectorisation` | `OperatorEntropy.Petz.Vectorisation` |
+| `ErgodicTheory.OperatorEntropy.RelEntropyAdditivity` | `OperatorEntropy.RelEntropyAdditivity` |
+| `ErgodicTheory.OperatorEntropy.RelativeEntropy` | `OperatorEntropy.RelativeEntropy` |
+| `ErgodicTheory.OperatorEntropy.Subadditivity` | `OperatorEntropy.Subadditivity` |

@@ -29,7 +29,7 @@ matrix trace.
 \section{Density matrices and von Neumann entropy}
 
 \begin{definition}[Density matrix]\label{DensityMatrix}
-  \lean{ErgodicTheory.OperatorEntropy.DensityMatrix}\leanok
+  \lean{OperatorEntropy.DensityMatrix}\leanok
   For a finite index type \(n\), a \emph{density matrix} is a structure bundling a matrix
   \(\rho\in\Matrix_n(\C)\) together with proofs that \(\rho\) is positive semidefinite and has
   unit trace, \(\Tr\rho = 1\). It is the finite-dimensional state of a quantum system on
@@ -37,7 +37,7 @@ matrix trace.
 \end{definition}
 
 \begin{lemma}[Eigenvalues form a probability vector]\label{DensityMatrix.sum_eigenvalues_eq_one}
-  \lean{ErgodicTheory.OperatorEntropy.DensityMatrix.sum_eigenvalues_eq_one}\leanok
+  \lean{OperatorEntropy.DensityMatrix.sum_eigenvalues_eq_one}\leanok
   \uses{DensityMatrix}
   The real eigenvalues \(\lambda_i\) of a density matrix \(\rho\) are nonnegative, each at most
   \(1\), and sum to \(1\): \(\sum_i \lambda_i = \Tr\rho = 1\).
@@ -51,7 +51,7 @@ matrix trace.
 \end{proof}
 
 \begin{definition}[Von Neumann entropy]\label{vonNeumannEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.vonNeumannEntropy}\leanok
+  \lean{OperatorEntropy.vonNeumannEntropy}\leanok
   \uses{DensityMatrix}
   The \emph{von Neumann entropy} of a density matrix \(\rho\) with eigenvalues \(\lambda_i\) is
   \[
@@ -62,7 +62,7 @@ matrix trace.
 \end{definition}
 
 \begin{theorem}[Nonnegativity of entropy]\label{vonNeumannEntropy_nonneg}
-  \lean{ErgodicTheory.OperatorEntropy.vonNeumannEntropy_nonneg}\leanok
+  \lean{OperatorEntropy.vonNeumannEntropy_nonneg}\leanok
   \(S(\rho)\ge 0\) for every density matrix \(\rho\).
 \end{theorem}
 \begin{proof}\leanok
@@ -76,7 +76,7 @@ We record the partial trace here, as it is the elementary operation underlying b
 states of a bipartite system and the data-processing inequality.
 
 \begin{definition}[Right partial trace]\label{partialTraceRight}
-  \lean{ErgodicTheory.OperatorEntropy.partialTraceRight}\leanok
+  \lean{OperatorEntropy.partialTraceRight}\leanok
   For an operator \(M\) on a bipartite system \(\C^{n_A}\otimes\C^{n_B}\), the \emph{partial
   trace over the \(B\) factor} is
   \[
@@ -86,7 +86,7 @@ states of a bipartite system and the data-processing inequality.
 \end{definition}
 
 \begin{lemma}[Partial trace preserves the trace]\label{trace_partialTraceRight}
-  \lean{ErgodicTheory.OperatorEntropy.trace_partialTraceRight}\leanok
+  \lean{OperatorEntropy.trace_partialTraceRight}\leanok
   \uses{partialTraceRight}
   \(\Tr(\Tr_B M) = \Tr M\).
 \end{lemma}
@@ -97,7 +97,7 @@ states of a bipartite system and the data-processing inequality.
 \end{proof}
 
 \begin{lemma}[Partial trace is completely positive]\label{PosSemidef.partialTraceRight}
-  \lean{ErgodicTheory.OperatorEntropy.PosSemidef.partialTraceRight}\leanok
+  \lean{OperatorEntropy.PosSemidef.partialTraceRight}\leanok
   \uses{partialTraceRight}
   If \(M\) is positive semidefinite then so is \(\Tr_B M\).
 \end{lemma}
@@ -119,7 +119,7 @@ upper bound is powered by a single uniform-weight Jensen lemma shared verbatim w
 entropy layer of Chapter~\ref{chap:ksentropy}.
 
 \begin{lemma}[Maximum-entropy Jensen bound]\label{sum_negMulLog_le_log_card}
-  \lean{ErgodicTheory.sum_negMulLog_le_log_card}\leanok
+  \lean{OperatorEntropy.sum_negMulLog_le_log_card}\leanok
   For a probability vector \(p\) supported on a nonempty finite set \(s\) (\(p_i\ge 0\) and
   \(\sum_{i\in s}p_i = 1\)), the entropy sum is bounded by the log-cardinality,
   \[
@@ -138,7 +138,7 @@ entropy layer of Chapter~\ref{chap:ksentropy}.
 \end{proof}
 
 \begin{lemma}[A state has positive rank]\label{DensityMatrix.rank_pos}
-  \lean{ErgodicTheory.OperatorEntropy.DensityMatrix.rank_pos}\leanok
+  \lean{OperatorEntropy.DensityMatrix.rank_pos}\leanok
   \uses{DensityMatrix, DensityMatrix.sum_eigenvalues_eq_one}
   The rank of a density matrix is strictly positive, \(0 < \operatorname{rank}\rho\).
 \end{lemma}
@@ -150,7 +150,7 @@ entropy layer of Chapter~\ref{chap:ksentropy}.
 \end{proof}
 
 \begin{theorem}[Maximum-entropy bound]\label{vonNeumannEntropy_le_log_rank}
-  \lean{ErgodicTheory.OperatorEntropy.vonNeumannEntropy_le_log_rank}\leanok
+  \lean{OperatorEntropy.vonNeumannEntropy_le_log_rank}\leanok
   The von Neumann entropy of a density matrix is at most the logarithm of its rank,
   \[
     S(\rho) \;\le\; \log\bigl(\operatorname{rank}\rho\bigr).
@@ -170,7 +170,7 @@ entropy layer of Chapter~\ref{chap:ksentropy}.
 \end{proof}
 
 \begin{corollary}[Bound by the ambient dimension]\label{vonNeumannEntropy_le_log_card}
-  \lean{ErgodicTheory.OperatorEntropy.vonNeumannEntropy_le_log_card}\leanok
+  \lean{OperatorEntropy.vonNeumannEntropy_le_log_card}\leanok
   \(S(\rho)\le\log(\#n)\), the logarithm of the ambient Hilbert-space dimension.
 \end{corollary}
 \begin{proof}\leanok
@@ -180,7 +180,7 @@ entropy layer of Chapter~\ref{chap:ksentropy}.
 \end{proof}
 
 \begin{theorem}[Strict positivity off the pure states]\label{vonNeumannEntropy_pos_of_sq_ne}
-  \lean{ErgodicTheory.OperatorEntropy.vonNeumannEntropy_pos_of_sq_ne}\leanok
+  \lean{OperatorEntropy.vonNeumannEntropy_pos_of_sq_ne}\leanok
   If a density matrix is not idempotent (\(\rho^2\ne\rho\)) then its von Neumann entropy is strictly
   positive, \(0 < S(\rho)\). Equivalently, a zero-entropy state is a pure state --- a rank-one
   projection.
@@ -206,7 +206,7 @@ block operators satisfy. Naming the operators as concrete \(\Matrix\)-typed \(\t
 against \(*\).
 
 \begin{definition}[Block-inclusion Kraus operators]\label{krausInclusionRight}
-  \lean{ErgodicTheory.OperatorEntropy.krausInclusionRight}\leanok
+  \lean{OperatorEntropy.krausInclusionRight}\leanok
   For each \(j\in n_B\), the \emph{right block-inclusion operator}
   \(E_j\in\Matrix_{n_A,\,n_A\times n_B}(\C)\) is the co-isometry onto the \(A\)-factor picking out the
   \(j\)-th \(B\)-slice,
@@ -214,12 +214,12 @@ against \(*\).
     (E_j)_{a,\,(a',j')} \;=\; [\,(a',j') = (a,j)\,].
   \]
   The \emph{left block-inclusion operator} \(F_i\in\Matrix_{n_B,\,n_A\times n_B}(\C)\),
-  \lean{ErgodicTheory.OperatorEntropy.krausInclusionLeft}
+  \lean{OperatorEntropy.krausInclusionLeft}
   \((F_i)_{b,\,(i',b')} = [\,(i',b') = (i,b)\,]\), is defined symmetrically for the \(A\)-factor.
 \end{definition}
 
 \begin{lemma}[Kraus conjugation is a block compression]\label{krausConjRight_eq_submatrix}
-  \lean{ErgodicTheory.OperatorEntropy.krausConjRight_eq_submatrix}\leanok
+  \lean{OperatorEntropy.krausConjRight_eq_submatrix}\leanok
   \uses{krausInclusionRight}
   The conjugation \(E_j M E_j^{*}\) is exactly the \((j,j)\)-diagonal block of \(M\), the submatrix
   \(M_{(a,j),(a',j)}\) on the \(A\)-index.
@@ -231,8 +231,8 @@ against \(*\).
 \end{proof}
 
 \begin{theorem}[Explicit Kraus form of the partial traces]\label{partialTraceRight_eq_kraus}
-  \lean{ErgodicTheory.OperatorEntropy.partialTraceRight_eq_kraus,
-    ErgodicTheory.OperatorEntropy.partialTraceLeft_eq_kraus}\leanok
+  \lean{OperatorEntropy.partialTraceRight_eq_kraus,
+    OperatorEntropy.partialTraceLeft_eq_kraus}\leanok
   \uses{partialTraceRight, krausInclusionRight, krausConjRight_eq_submatrix}
   Both partial traces are genuine sums of Kraus conjugations:
   \[
@@ -250,11 +250,11 @@ against \(*\).
 \end{proof}
 
 \begin{lemma}[Co-isometry of each block inclusion]\label{krausInclusionRight_mul_conjTranspose}
-  \lean{ErgodicTheory.OperatorEntropy.krausInclusionRight_mul_conjTranspose}\leanok
+  \lean{OperatorEntropy.krausInclusionRight_mul_conjTranspose}\leanok
   \uses{krausInclusionRight}
   Each block inclusion is a co-isometry onto its factor: for every \(j\),
   \(E_j E_j^{*} = 1\) on \(\C^{n_A}\), and symmetrically \(F_i F_i^{*} = 1\) on \(\C^{n_B}\)
-  \lean{ErgodicTheory.OperatorEntropy.krausInclusionLeft_mul_conjTranspose}.
+  \lean{OperatorEntropy.krausInclusionLeft_mul_conjTranspose}.
 \end{lemma}
 \begin{proof}\leanok
   \uses{krausInclusionRight}
@@ -263,8 +263,8 @@ against \(*\).
 \end{proof}
 
 \begin{lemma}[Completeness relation]\label{sum_conjTranspose_mul_krausInclusionRight}
-  \lean{ErgodicTheory.OperatorEntropy.sum_conjTranspose_mul_krausInclusionRight,
-    ErgodicTheory.OperatorEntropy.sum_conjTranspose_mul_krausInclusionLeft}\leanok
+  \lean{OperatorEntropy.sum_conjTranspose_mul_krausInclusionRight,
+    OperatorEntropy.sum_conjTranspose_mul_krausInclusionLeft}\leanok
   \uses{krausInclusionRight}
   The block inclusions satisfy the Kraus completeness / trace-preservation relation on the full
   \(A\otimes B\) space,
@@ -286,14 +286,14 @@ against \(*\).
 \section{Umegaki relative entropy and Klein's inequality}
 
 \begin{definition}[Support condition]\label{DensityMatrix.SupportLE}
-  \lean{ErgodicTheory.OperatorEntropy.DensityMatrix.SupportLE}\leanok
+  \lean{OperatorEntropy.DensityMatrix.SupportLE}\leanok
   \uses{DensityMatrix}
   \(\rho\preceq\sigma\) (\(\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma\)) means
   \(\ker\sigma\subseteq\ker\rho\).
 \end{definition}
 
 \begin{definition}[Umegaki relative entropy]\label{relEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy, ErgodicTheory.OperatorEntropy.relEntropyReal}\leanok
+  \lean{OperatorEntropy.relEntropy, OperatorEntropy.relEntropyReal}\leanok
   \uses{DensityMatrix, DensityMatrix.SupportLE}
   The real spectral formula is
   \[
@@ -308,8 +308,8 @@ against \(*\).
 \end{definition}
 
 \begin{theorem}[Trace form of relative entropy]\label{relEntropy_eq_traceLog}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog,
-    ErgodicTheory.OperatorEntropy.relEntropyReal_eq_traceLog}\leanok
+  \lean{OperatorEntropy.relEntropy_eq_traceLog,
+    OperatorEntropy.relEntropyReal_eq_traceLog}\leanok
   If \(\rho\preceq\sigma\), then
   \(S(\rho\|\sigma) = \Re\,\Tr\bigl(\rho\,(\log\rho - \log\sigma)\bigr)\),
   where \(\log\rho,\log\sigma\) are the Hermitian continuous functional calculus of the real
@@ -324,8 +324,8 @@ against \(*\).
 \end{proof}
 
 \begin{theorem}[Klein / Gibbs nonnegativity]\label{relEntropy_nonneg}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_nonneg,
-    ErgodicTheory.OperatorEntropy.relEntropyReal_nonneg}\leanok
+  \lean{OperatorEntropy.relEntropy_nonneg,
+    OperatorEntropy.relEntropyReal_nonneg}\leanok
   For all states \(\rho,\sigma\), \(0\le S(\rho\|\sigma)\); equivalently
   \(0\le\mathrm{relEntropyReal}(\rho,\sigma)\) whenever \(\rho\preceq\sigma\).
 \end{theorem}
@@ -339,7 +339,7 @@ against \(*\).
 \end{proof}
 
 \begin{theorem}[Vanishing on the diagonal]\label{relEntropy_self_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_self_eq_zero}\leanok
+  \lean{OperatorEntropy.relEntropy_self_eq_zero}\leanok
   \(S(\rho\|\rho) = 0\) for every density matrix \(\rho\).
 \end{theorem}
 \begin{proof}\leanok
@@ -350,10 +350,10 @@ against \(*\).
 \end{proof}
 
 \begin{theorem}[Unitary invariance]\label{relEntropy_conj_invariant}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_conj_invariant}\leanok
+  \lean{OperatorEntropy.relEntropy_conj_invariant}\leanok
   For any unitary \(W\), \(\;S(W\rho W^{*}\,\|\,W\sigma W^{*}) = S(\rho\|\sigma)\), where
   \(W\rho W^{*}\) denotes the density matrix
-  \lean{ErgodicTheory.OperatorEntropy.DensityMatrix.conj}
+  \lean{OperatorEntropy.DensityMatrix.conj}
   obtained by conjugating \(\rho\).
 \end{theorem}
 \begin{proof}\leanok
@@ -366,7 +366,7 @@ against \(*\).
 \end{proof}
 
 \begin{theorem}[Ancilla invariance]\label{relEntropy_ancilla_invariant}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_ancilla_invariant}\leanok
+  \lean{OperatorEntropy.relEntropy_ancilla_invariant}\leanok
   Tensoring both arguments with a common faithful ancilla \(\alpha\) leaves the relative entropy
   unchanged: for faithful \(\sigma\) and faithful \(\alpha\),
   \(S(\rho\otimes\alpha\,\|\,\sigma\otimes\alpha) = S(\rho\|\sigma)\).
@@ -383,7 +383,7 @@ we isolate next, is the combinatorial engine behind both nonnegativity and the s
 the von Neumann entropy.
 
 \begin{theorem}[Scalar Klein / Peierls inequality]\label{klein_scalar}
-  \lean{ErgodicTheory.OperatorEntropy.klein_scalar}\leanok
+  \lean{OperatorEntropy.klein_scalar}\leanok
   Let \(D = (D_{km})\) be a doubly stochastic \(K\times M\) matrix (\(D_{km}\ge 0\), all row sums
   and all column sums equal to \(1\)), let \(p\ge 0\) on \(K\) and \(s\ge 0\) on \(M\) have equal
   total mass \(\sum_k p_k = \sum_m s_m\), and assume the support condition
@@ -404,7 +404,7 @@ the von Neumann entropy.
 \end{proof}
 
 \begin{theorem}[Subadditivity of the von Neumann entropy]\label{vonNeumannEntropy_subadditive}
-  \lean{ErgodicTheory.OperatorEntropy.vonNeumannEntropy_subadditive}\leanok
+  \lean{OperatorEntropy.vonNeumannEntropy_subadditive}\leanok
   For a bipartite density matrix \(\rho\) on \(n_A\otimes n_B\) with reduced density matrices
   \(\rho_A = \Tr_B\rho\) and \(\rho_B = \Tr_A\rho\), the von Neumann entropy is subadditive:
   \[
@@ -434,7 +434,7 @@ and the Hansen--Pedersen--Jensen operator-Jensen inequality, following Carlen's 
 Inequalities and Quantum Entropy}.
 
 \begin{theorem}[Operator convexity of \(-\log\)]\label{operatorConvexOn_neg_log}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.operatorConvexOn_neg_log}\leanok
+  \lean{OperatorEntropy.Lieb.operatorConvexOn_neg_log}\leanok
   The function \(x\mapsto -\log x\) is operator convex on \((0,\infty)\): for every matrix
   dimension its continuous functional calculus is convex in the Loewner order on the self-adjoint
   matrices with spectrum in \((0,\infty)\).
@@ -448,7 +448,7 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{theorem}[Hansen--Pedersen--Jensen operator-Jensen inequality]\label{hpj_affine}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.hpj_affine}\leanok
+  \lean{OperatorEntropy.Lieb.hpj_affine}\leanok
   Let \(f\) be operator convex on an interval \(I\), let \(A,B\) be a contraction pair
   (\(A^{*}A + B^{*}B = 1\)), and let \(X,Y\) be self-adjoint with spectra in \(I\). Then
   \[
@@ -468,7 +468,7 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{definition}[Operator perspective]\label{operatorPerspective}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.operatorPerspective}\leanok
+  \lean{OperatorEntropy.Lieb.operatorPerspective}\leanok
   For \(f:\R\to\R\) and matrices \(L,R\) with \(R\) positive definite, the \emph{operator
   perspective} is
   \[
@@ -478,7 +478,7 @@ Inequalities and Quantum Entropy}.
 \end{definition}
 
 \begin{theorem}[Effros' theorem: joint convexity of the perspective]\label{operatorPerspective_jointly_convex}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.operatorPerspective_jointly_convex}\leanok
+  \lean{OperatorEntropy.Lieb.operatorPerspective_jointly_convex}\leanok
   Let \(f\) be operator convex on \(I\), let \(R_1,R_2\) be positive definite with the sandwiched
   arguments \(R_i^{-1/2}L_iR_i^{-1/2}\) self-adjoint and with spectra in \(I\), and let
   \(c\in[0,1]\). Then
@@ -499,13 +499,13 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{definition}[Operator perspective at a general index]\label{opPersp}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.opPersp}\leanok
+  \lean{OperatorEntropy.Lieb.opPersp}\leanok
   The same formula \(P_f(L,R) = R^{1/2}f(R^{-1/2}LR^{-1/2})R^{1/2}\) for matrices indexed by an
   arbitrary finite type \(m\) (rather than \(\Fin N\)).
 \end{definition}
 
 \begin{theorem}[Effros' theorem at a general finite index]\label{opPersp_jointly_convex}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.opPersp_jointly_convex}\leanok
+  \lean{OperatorEntropy.Lieb.opPersp_jointly_convex}\leanok
   Under the same hypotheses as \Cref{operatorPerspective_jointly_convex}, joint convexity of
   \(\mathrm{opPersp}\,f\) holds over an arbitrary finite index type \(m\).
 \end{theorem}
@@ -520,7 +520,7 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{lemma}[Logarithm of a Kronecker product]\label{cfc_log_kron}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.cfc_log_kron}\leanok
+  \lean{OperatorEntropy.Lieb.cfc_log_kron}\leanok
   For positive-definite \(A,B\), \(\ \log(A\otimes B) = \log A\otimes 1 + 1\otimes\log B\).
 \end{lemma}
 \begin{proof}\leanok
@@ -531,7 +531,7 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{lemma}[Effros realization of the relative entropy]\label{opPersp_neg_log_kron}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.opPersp_neg_log_kron}\leanok
+  \lean{OperatorEntropy.Lieb.opPersp_neg_log_kron}\leanok
   For positive-definite \(\rho,\sigma\), the perspective of \(-\log\) at the commuting pair
   \(L = 1\otimes\sigma^{\top}\), \(R = \rho\otimes 1\) has the closed form
   \[
@@ -550,7 +550,7 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{lemma}[Scalar Effros functional]\label{relForm_opPersp_neg_log}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.relForm_opPersp_neg_log}\leanok
+  \lean{OperatorEntropy.Lieb.relForm_opPersp_neg_log}\leanok
   The positive linear functional \(M\mapsto\langle\mathrm{vec}\,1,\,M\,\mathrm{vec}\,1\rangle\)
   recovers the trace-form relative entropy from the perspective:
   \[
@@ -567,14 +567,14 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{definition}[Trace-form relative entropy]\label{relEntropyMat}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat}\leanok
+  \lean{OperatorEntropy.Lieb.relEntropyMat}\leanok
   For matrices \(\rho,\sigma\), the trace-form relative entropy is
   \(\mathrm{relEntropyMat}(\rho,\sigma) = \Re\,\Tr\bigl(\rho\,(\log\rho - \log\sigma)\bigr)\), the
   logarithms taken through the continuous functional calculus.
 \end{definition}
 
 \begin{theorem}[Lieb's theorem: joint convexity of relative entropy]\label{relEntropyMat_jointly_convex}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat_jointly_convex}\leanok
+  \lean{OperatorEntropy.Lieb.relEntropyMat_jointly_convex}\leanok
   For positive-definite \(\rho_1,\rho_2,\sigma_1,\sigma_2\) and \(c\in[0,1]\),
   \[
     \mathrm{relEntropyMat}\bigl(c\rho_1 + (1-c)\rho_2,\;c\sigma_1 + (1-c)\sigma_2\bigr)
@@ -595,7 +595,7 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{lemma}[Finite Jensen form of Lieb's theorem]\label{relEntropyMat_convex_sum}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat_convex_sum}\leanok
+  \lean{OperatorEntropy.Lieb.relEntropyMat_convex_sum}\leanok
   For a finite convex combination of faithful states --- weights \(w_i\ge 0\) with
   \(\sum_i w_i = 1\) and positive-definite \(\rho_i,\sigma_i\) ---,
   \[
@@ -612,7 +612,7 @@ Inequalities and Quantum Entropy}.
 \end{proof}
 
 \begin{theorem}[Bridge to the spectral relative entropy]\label{relEntropyMat_eq_relEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat_eq_relEntropy}\leanok
+  \lean{OperatorEntropy.Lieb.relEntropyMat_eq_relEntropy}\leanok
   For density matrices \(\rho,\sigma\) with \(\sigma\) faithful (positive definite),
   \(\mathrm{relEntropyMat}(\rho,\sigma) = S(\rho\|\sigma)\), the Umegaki relative entropy.
 \end{theorem}
@@ -637,7 +637,7 @@ partial-trace case to every mixed-ancilla channel. We close with the no-recovery
 the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 
 \begin{definition}[The partial-trace DPI, as a monomorphic \texttt{Prop}]\label{RelEntropyMonotoneUnderPartialTrace}
-  \lean{ErgodicTheory.OperatorEntropy.RelEntropyMonotoneUnderPartialTrace}\leanok
+  \lean{OperatorEntropy.RelEntropyMonotoneUnderPartialTrace}\leanok
   \uses{relEntropy, partialTraceRight}
   \texttt{RelEntropyMonotoneUnderPartialTrace} is the proposition that for all finite index types
   \(n_A, n_E\) and all states \(\rho,\sigma\) on \(n_A\times n_E\) with \(\sigma\) faithful
@@ -649,7 +649,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{definition}
 
 \begin{theorem}[Partial-trace DPI, faithful case]\label{relEntropyMonotone_partialTrace_faithful}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.relEntropyMonotone_partialTrace_faithful}\leanok
+  \lean{OperatorEntropy.Lieb.relEntropyMonotone_partialTrace_faithful}\leanok
   For positive-definite states \(\rho,\sigma\) on \(n_A\times n_E\),
   \[
     S\bigl(\Tr_E\rho\,\big\|\,\Tr_E\sigma\bigr) \;\le\; S(\rho\|\sigma).
@@ -672,7 +672,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{theorem}[Partial-trace DPI, unconditional]\label{relEntropyMonotone_partialTrace}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.relEntropyMonotone_partialTrace}\leanok
+  \lean{OperatorEntropy.Lieb.relEntropyMonotone_partialTrace}\leanok
   The proposition \texttt{RelEntropyMonotoneUnderPartialTrace} holds: the faithfulness hypothesis
   on \(\rho\) is unnecessary, so \(S(\Tr_E\rho\|\Tr_E\sigma)\le S(\rho\|\sigma)\) for every
   \(\rho\) and every faithful \(\sigma\).
@@ -691,7 +691,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{lemma}[Tracing out an adjoined ancilla is the identity]\label{partialTraceRight_kron}
-  \lean{ErgodicTheory.OperatorEntropy.partialTraceRight_kron}\leanok
+  \lean{OperatorEntropy.partialTraceRight_kron}\leanok
   \uses{partialTraceRight}
   For any state \(\rho\) and any ancilla state \(\alpha\), \(\Tr_E(\rho\otimes\alpha) = \rho\).
 \end{lemma}
@@ -702,7 +702,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{theorem}[Isometric-embedding invariance]\label{relEntropy_embed_invariant}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_embed_invariant}\leanok
+  \lean{OperatorEntropy.relEntropy_embed_invariant}\leanok
   For states \(\rho,\sigma\) on \(n\), a faithful ancilla \(\alpha\) on \(e\), a unitary \(U\) on
   \(n\times e\), and faithful \(\sigma\),
   \[
@@ -717,7 +717,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{theorem}[Stinespring reduction of the DPI]\label{stinespring_relEntropy_monotone}
-  \lean{ErgodicTheory.OperatorEntropy.stinespring_relEntropy_monotone}\leanok
+  \lean{OperatorEntropy.stinespring_relEntropy_monotone}\leanok
   \emph{Given} the partial-trace DPI (\Cref{RelEntropyMonotoneUnderPartialTrace}), every
   Stinespring-dilated channel \(\Lambda\rho = \Tr_E\bigl(U(\rho\otimes\alpha)U^{*}\bigr)\) ---
   adjoin a faithful ancilla \(\alpha\), conjugate by a unitary dilation \(U\), then trace out the
@@ -735,7 +735,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{theorem}[Data-processing inequality for the faithful-ancilla mixed-Stinespring family]\label{monotonicity_relEntropy_under_stinespring}
-  \lean{ErgodicTheory.OperatorEntropy.monotonicity_relEntropy_under_stinespring}\leanok
+  \lean{OperatorEntropy.monotonicity_relEntropy_under_stinespring}\leanok
   Unconditionally, for a faithful ancilla \(\alpha\), a unitary dilation \(U\), and faithful
   \(\sigma\),
   \[
@@ -752,7 +752,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{theorem}[No faithful-monotone recovery section under a strict drop]\label{no_section_of_strict_relEntropy_drop}
-  \lean{ErgodicTheory.OperatorEntropy.no_section_of_strict_relEntropy_drop}\leanok
+  \lean{OperatorEntropy.no_section_of_strict_relEntropy_drop}\leanok
   If a map \(R\) satisfies the faithful data-processing inequality and inverts a coarse-graining
   \(\Lambda\) on the pair \(\rho,\sigma\) (\(R(\Lambda\rho) = \rho\), \(R(\Lambda\sigma) = \sigma\)
   with \(\Lambda\sigma\) faithful), then a \emph{strict} drop
@@ -766,7 +766,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{corollary}[No Stinespring recovery under a strict drop]\label{no_stinespring_section_of_strict_relEntropy_drop}
-  \lean{ErgodicTheory.OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop}\leanok
+  \lean{OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop}\leanok
   Unconditionally: a strict relative-entropy drop under a coarse-graining \(\Lambda\) (an
   endomorphism of the input space) rules out \emph{any} Stinespring recovery channel
   \(R\,x = \Tr_E(U(x\otimes\alpha)U^{*})\) inverting \(\Lambda\) on \(\rho,\sigma\).
@@ -778,8 +778,8 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{theorem}[Isometric invariance]\label{relEntropy_isometryConj}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_isometryConj,
-    ErgodicTheory.OperatorEntropy.cfc_isometry_conj}\leanok
+  \lean{OperatorEntropy.relEntropy_isometryConj,
+    OperatorEntropy.cfc_isometry_conj}\leanok
   \uses{relEntropy}
   For an isometry \(V\) (\(V^*V = 1\)) and all states, \(S(V\rho V^*\|V\sigma V^*) = S(\rho\|\sigma)\).
 \end{theorem}
@@ -789,8 +789,8 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{theorem}[Partial-trace DPI for all states]\label{relEntropy_partialTraceRight_le}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_partialTraceRight_le,
-    ErgodicTheory.OperatorEntropy.tendsto_trace_mul_cfc_log_regularize}\leanok
+  \lean{OperatorEntropy.relEntropy_partialTraceRight_le,
+    OperatorEntropy.tendsto_trace_mul_cfc_log_regularize}\leanok
   \uses{relEntropyMonotone_partialTrace}
   For all states \(\rho,\sigma\) on \(n_A\times n_E\), \(S(\Tr_E\rho\|\Tr_E\sigma)\le S(\rho\|\sigma)\).
 \end{theorem}
@@ -802,9 +802,9 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{theorem}[Data-processing inequality for every quantum channel]\label{KrausChannel.relEntropy_le}
-  \lean{ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_le,
-    ErgodicTheory.OperatorEntropy.KrausChannel.stinespring_isometry,
-    ErgodicTheory.OperatorEntropy.KrausChannel.toMat_eq_partialTraceRight}\leanok
+  \lean{OperatorEntropy.KrausChannel.relEntropy_le,
+    OperatorEntropy.KrausChannel.stinespring_isometry,
+    OperatorEntropy.KrausChannel.toMat_eq_partialTraceRight}\leanok
   \uses{relEntropy_isometryConj, relEntropy_partialTraceRight_le}
   For every completely positive trace-preserving map \(\Lambda : M_n\to M_m\) in Kraus form and all
   states \(\rho,\sigma\), \(S(\Lambda\rho\|\Lambda\sigma)\le S(\rho\|\sigma)\).
@@ -816,10 +816,10 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{proof}
 
 \begin{corollary}[Consequences]\label{relEntropy_stinespring_le}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_kron_ancilla,
-    ErgodicTheory.OperatorEntropy.relEntropy_stinespring_le,
-    ErgodicTheory.OperatorEntropy.KrausChannel.no_recovery_of_strict_drop,
-    ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery}\leanok
+  \lean{OperatorEntropy.relEntropy_kron_ancilla,
+    OperatorEntropy.relEntropy_stinespring_le,
+    OperatorEntropy.KrausChannel.no_recovery_of_strict_drop,
+    OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery}\leanok
   \uses{KrausChannel.relEntropy_le}
   Ancilla invariance \(S(\rho\otimes\alpha\|\sigma\otimes\alpha) = S(\rho\|\sigma)\) and the DPI for
   every mixed-ancilla Stinespring channel hold for all states; a strict drop under any map rules

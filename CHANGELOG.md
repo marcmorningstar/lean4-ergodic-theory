@@ -6,6 +6,35 @@ semantic version.
 
 ## Unreleased
 
+- The finite-dimensional quantum layer is now a separate Lean library `OperatorEntropy` in the
+  same repository (sources in `OperatorEntropy/`, root module `OperatorEntropy`, a default build
+  target with the same lint flags). Declarations `ErgodicTheory.OperatorEntropy.*` are renamed to
+  `OperatorEntropy.*` (prefix change only). `OperatorEntropy` does not import `ErgodicTheory`:
+  - `ErgodicTheory.rate_to_zero_of_cumulative_bounded` and `ErgodicTheory.sum_negMulLog_le_log_card`,
+    used only by the quantum layer, moved to `OperatorEntropy.Analysis.{BoundedRate,NegMulLogBound}`
+    as `OperatorEntropy.rate_to_zero_of_cumulative_bounded` and
+    `OperatorEntropy.sum_negMulLog_le_log_card`;
+  - the three modules that use Kolmogorov–Sinai entropy (`AlickiFannes.AbelianCorner`,
+    `AbelianCornerSystem`, `AbelianFekete`) moved to `ErgodicTheory/Quantum/`, and their
+    declarations from `ErgodicTheory.OperatorEntropy.AlickiFannes.*` to `ErgodicTheory.Quantum.*`.
+    These are the only `ErgodicTheory` modules that import `OperatorEntropy`.
+
+  `make lint` runs the environment linter on both libraries. The module moves are listed in
+  [docs/module-renames.md](docs/module-renames.md).
+- Alicki–Fannes entropy of classical systems (`ErgodicTheory/Quantum/Classical*.lean`): operational
+  partitions of unity of `L^∞(μ)` (`ClassicalOperationalPartition`), their time refinement and
+  correlation matrices, the entropy rate `alfEntropyRate`, and the Alicki–Fannes entropies
+  `alfDynamicalEntropyClassical` (all partitions of unity) and `alfDynamicalEntropySimple`
+  (partitions of unity whose functions take finitely many values). New theorems:
+  `ksEntropy_le_alfDynamicalEntropyClassical` (`h_KS ≤ h_AF`) and
+  `ksEntropy_eq_alfDynamicalEntropy` (`h_KS = h_AF` over simple partitions of unity), with
+  `OperatorEntropy.vonNeumannEntropy_le_sum_negMulLog_diag` and
+  `OperatorEntropy.vonNeumannEntropy_eq_of_gram` in the new module `OperatorEntropy.GramEntropy`.
+  The inequality `h_AF ≤ h_KS` over arbitrary bounded partitions of unity is not proved.
+- **Breaking:** `ksEntropy_eq_alfDynamicalEntropy` now denotes the theorem above. The former
+  statement of that name (Kolmogorov–Sinai entropy of a permutation of `Fin d` equals the
+  Alicki–Fannes entropy of `Ad P_σ`, both sides `0`) is kept as
+  `ErgodicTheory.Quantum.ksEntropy_perm_eq_alfDynamicalEntropy_adPerm`.
 - Removed every `unusedArguments` finding of Mathlib's environment linter (79 before, plus the
   findings they uncovered): unused instance arguments such as `[NeZero d]`,
   `[IsProbabilityMeasure μ]`, `[IsFiniteMeasure μ]`, `[SFinite μ]` and `[Fintype n]` were dropped,

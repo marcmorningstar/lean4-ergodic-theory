@@ -39,9 +39,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      # `lake build` builds the default targets `ErgodicTheory` and `AxiomAudit`
-      # (lakefile.toml). The library is compiled with Mathlib's standard linter set and
-      # warnings as errors; `test/AxiomAudit.lean` fails the build if a guarded declaration
+      # `lake build` builds the default targets `OperatorEntropy`, `ErgodicTheory` and
+      # `AxiomAudit` (lakefile.toml). Both libraries are compiled with Mathlib's standard linter
+      # set and warnings as errors; `test/AxiomAudit.lean` fails the build if a guarded declaration
       # depends on an axiom other than propext, Classical.choice, Quot.sound.
       - name: Build library and axiom audit
         uses: leanprover/lean-action@434f25c2f80ded67bba02502ad3a86f25db50709 # 2025-07-02

@@ -64,7 +64,6 @@ import ErgodicTheory.Continuous.Suspension.TimeOne.Parseval
 import ErgodicTheory.Entropy.AbramovRokhlin
 import ErgodicTheory.Entropy.AbramovRokhlinDefect
 import ErgodicTheory.Entropy.AbramovRokhlinPartition
-import ErgodicTheory.Entropy.BoundedRate
 import ErgodicTheory.Entropy.Conditional.Basic
 import ErgodicTheory.Entropy.Conditional.BlockSubadditive
 import ErgodicTheory.Entropy.Conditional.ChainRule
@@ -290,31 +289,12 @@ import ErgodicTheory.MeasureTheory.PushforwardContinuous
 import ErgodicTheory.MeasureTheory.SectionExistenceAnalytic
 import ErgodicTheory.Multifractal
 import ErgodicTheory.MultiplicativeErgodic
-import ErgodicTheory.OperatorEntropy
-import ErgodicTheory.OperatorEntropy.AlickiFannes.FiniteDimZero
-import ErgodicTheory.OperatorEntropy.AlickiFannes.ReservoirSaturation
-import ErgodicTheory.OperatorEntropy.DataProcessing.Channels
-import ErgodicTheory.OperatorEntropy.DataProcessing.GeneralInput
-import ErgodicTheory.OperatorEntropy.DataProcessing.StinespringReduction
-import ErgodicTheory.OperatorEntropy.DataProcessing.Twirl
-import ErgodicTheory.OperatorEntropy.GrowingTower.ChainAlgebra
-import ErgodicTheory.OperatorEntropy.GrowingTower.ChainState
-import ErgodicTheory.OperatorEntropy.GrowingTower.DephasingLift
-import ErgodicTheory.OperatorEntropy.GrowingTower.FaithfulBlocks
-import ErgodicTheory.OperatorEntropy.GrowingTower.ModularClock
-import ErgodicTheory.OperatorEntropy.GrowingTower.QuantumBernoulli
-import ErgodicTheory.OperatorEntropy.GrowingTower.Tower
-import ErgodicTheory.OperatorEntropy.Lieb.Dilation
-import ErgodicTheory.OperatorEntropy.Lieb.JointConvexity
-import ErgodicTheory.OperatorEntropy.Lieb.OperatorConvex
-import ErgodicTheory.OperatorEntropy.Lieb.Perspective
-import ErgodicTheory.OperatorEntropy.Lieb.UnitaryCompletion
-import ErgodicTheory.OperatorEntropy.Petz.KrausSufficiency
-import ErgodicTheory.OperatorEntropy.Petz.MixedAncillaSufficiency
-import ErgodicTheory.OperatorEntropy.Petz.PartialTraceSufficiency
-import ErgodicTheory.OperatorEntropy.Petz.RecoveryMap
-import ErgodicTheory.OperatorEntropy.RelEntropyAdditivity
-import ErgodicTheory.OperatorEntropy.RelativeEntropy
+import ErgodicTheory.Quantum.AbelianCorner
+import ErgodicTheory.Quantum.AbelianCornerSystem
+import ErgodicTheory.Quantum.AbelianFekete
+import ErgodicTheory.Quantum.ClassicalIndicator
+import ErgodicTheory.Quantum.ClassicalPartition
+import ErgodicTheory.Quantum.ClassicalSimple
 import ErgodicTheory.Smooth.DerivativeCocycle
 import ErgodicTheory.Smooth.Expanding
 import ErgodicTheory.Smooth.Pesin.ManeLowerBound
@@ -342,12 +322,10 @@ cocycle/matrix infrastructure. It covers the discrete forward filtration MET
 (`ErgodicTheory.oseledets_filtration`) with its additive/geometric extensions (Lyapunov spectrum,
 exponent sums, exterior-power growth, trace–det identity, inverse/time-reversal, restriction,
 non-ergodic and singular forms), the **two-sided splitting** (`ErgodicTheory.oseledets_splitting`),
-the **continuous-flow MET** (`ErgodicTheory.oseledets_flow`), and a finite-dimensional
-**quantum-information layer** (`ErgodicTheory.OperatorEntropy.*`: von Neumann and Umegaki relative
-entropy, Klein/Lieb joint convexity, the CPTP data-processing inequality, CNT dynamical entropy,
-and Petz's recovery/equality theorem). It also includes the entropy layer (Kolmogorov–Sinai,
-Abramov–Rokhlin, Margulis–Ruelle), Krieger's generator theorem, and multifractal/smooth-dynamics
-modules.
+and the **continuous-flow MET** (`ErgodicTheory.oseledets_flow`). It also includes the entropy
+layer (Kolmogorov–Sinai, Abramov–Rokhlin, Margulis–Ruelle), Krieger's generator theorem,
+multifractal/smooth-dynamics modules, and `ErgodicTheory.Quantum.*`, which compares the
+Alicki–Fannes entropy of the separate `OperatorEntropy` library with Kolmogorov–Sinai entropy.
 
 This module imports the whole development.
 
@@ -370,13 +348,14 @@ This module imports the whole development.
 * `ErgodicTheory.TwoSided.*` — the two-sided splitting `oseledets_splitting`.
 * `ErgodicTheory.Continuous.*` — the continuous-flow MET `oseledets_flow`, flow entropy, and the
   special-flow (suspension) layer `ErgodicTheory.Continuous.Suspension.*`.
-* `ErgodicTheory.OperatorEntropy.*` — the finite-dimensional quantum-information layer.
+* `ErgodicTheory.Quantum.*` — Alicki–Fannes entropy of classical systems compared with
+  Kolmogorov–Sinai entropy; the only modules that import the `OperatorEntropy` library.
 * `ErgodicTheory.Livsic.*` — the Livšic cohomological rigidity theorem (`livsic_fullShift`) for the
   one-sided full shift, with its continuous- and bounded-measurable rigidity tiers.
 
 The target theorem `ErgodicTheory.oseledets_filtration`, the two-sided `oseledets_splitting`,
 the flow
-`oseledets_flow`, and each quantum-information headline are proved using only the standard axioms
+`oseledets_flow`, and the other headline results are proved using only the standard axioms
 `propext`, `Classical.choice`, `Quot.sound`. This is **enforced**: `test/AxiomAudit.lean` is a
 default `lake` build target (`defaultTargets` in `lakefile.toml`), so every `lake build` re-checks
 these axiom sets via `#guard_msgs in #print axioms` and fails the build on any drift.
