@@ -21,8 +21,8 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 # Operator norm of the exterior power: trivializations and the compound matrix
 
 For finite-dimensional real inner product spaces `E`, `F`, this module builds the operator-norm
-theory of the `k`-th exterior power `⋀^k f` of a linear map `f : E →ₗ[ℝ] F`: the submultiplicativity
-engine, the Hodge and orthonormal-basis trivializations, and the compound matrix with its
+theory of the `k`-th exterior power `⋀^k f` of a linear map `f : E →ₗ[ℝ] F`: submultiplicativity,
+the Hodge and orthonormal-basis trivializations, and the compound matrix with its
 Cauchy–Binet multiplicativity. The Plücker eigenvalue ceilings and the Weyl perturbation theory
 that build on this layer live in `ErgodicTheory.Lyapunov.ExteriorNorm.Plucker` and
 `ErgodicTheory.Lyapunov.ExteriorNorm.Weyl`.
@@ -36,28 +36,26 @@ that build on this layer live in `ErgodicTheory.Lyapunov.ExteriorNorm.Plucker` a
 
 * `ErgodicTheory.ExteriorNorm.exteriorOpNorm_comp_le` — submultiplicativity of the exterior-power
   operator norm under composition.
-* `ErgodicTheory.ExteriorNorm.exteriorOpNorm_hodge_eq_prod_singularValues` — the bridge
-  identifying the
-  exterior operator norm with the product of the top-`k` singular values `∏_{i<k} σᵢ(f)`.
+* `ErgodicTheory.ExteriorNorm.exteriorOpNorm_hodge_eq_prod_singularValues` — the exterior
+  operator norm equals the product of the top-`k` singular values `∏_{i<k} σᵢ(f)`.
 * `ErgodicTheory.ExteriorNorm.compoundMatrix_mul`,
   `ErgodicTheory.ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound` — Cauchy–Binet
-  multiplicativity
-  and the operator-norm identity of the compound matrix.
+  multiplicativity and the operator-norm identity of the compound matrix.
 
 ## Implementation notes
 
 The type `⋀[ℝ]^k E` is definitionally `↥(Submodule …)` and already carries an `AddCommGroup`
-instance coming from the ambient submodule. Asserting or installing a *fresh*
-`NormedAddCommGroup (⋀[ℝ]^k E)` would create an `AddCommGroup`/topology **diamond** that breaks
+instance coming from the ambient submodule. Installing a new
+`NormedAddCommGroup (⋀[ℝ]^k E)` would create an `AddCommGroup`/topology diamond that breaks
 even `IsTopologicalAddGroup` synthesis on `⋀^k E`.
 
-To stay diamond-free we never put a normed structure on `⋀^k E`. Instead we carry an explicit
-**linear trivialization** `ε : ⋀^k E ≃ₗ[ℝ] EuclideanSpace ℝ (Fin n)` as *data* and measure the
-operator norm of the conjugated map in the genuine Euclidean target. Such a canonical
-trivialization exists because `⋀^k E` is a finite free `ℝ`-module.
+We therefore never put a normed structure on `⋀^k E`. Instead we carry an explicit
+linear trivialization `ε : ⋀^k E ≃ₗ[ℝ] EuclideanSpace ℝ (Fin n)` as data and measure the
+operator norm of the conjugated map in the Euclidean target. Such a trivialization exists because
+`⋀^k E` is a finite free `ℝ`-module.
 
-A small set of trivialization/ordering helper lemmas in this file are not `private` because the
-`Plucker` layer downstream reuses them; they are internal infrastructure, not public API.
+A few trivialization/ordering helper lemmas in this file are not `private` because
+`ErgodicTheory.Lyapunov.ExteriorNorm.Plucker` uses them; they are not intended as public API.
 -/
 
 open Module InnerProductSpace
@@ -67,10 +65,10 @@ noncomputable section
 
 namespace ErgodicTheory.ExteriorNorm
 
-/-! ## The submultiplicativity engine
+/-! ## Submultiplicativity
 
 We carry explicit linear trivializations `ε : ⋀^k · ≃ₗ EuclideanSpace ℝ (Fin n)` as data and
-take the operator norm of the conjugated exterior map in the genuine Euclidean target. -/
+take the operator norm of the conjugated exterior map in the Euclidean target. -/
 
 section Engine
 
@@ -81,7 +79,7 @@ variable {E F G : Type*}
   {k nE nF nG : ℕ}
 
 /-- The `k`-th exterior map `⋀^k f`, conjugated through trivializations of source and target
-exterior powers into genuine Euclidean spaces. -/
+exterior powers into Euclidean spaces. -/
 def conjExteriorMap (k : ℕ)
     (εE : (⋀[ℝ]^k E) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin nE))
     (εF : (⋀[ℝ]^k F) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin nF)) (f : E →ₗ[ℝ] F) :
@@ -89,8 +87,8 @@ def conjExteriorMap (k : ℕ)
   εF.toLinearMap ∘ₗ (exteriorPower.map k f) ∘ₗ εE.symm.toLinearMap
 
 /-- The exterior-power operator norm of `f`, measured through the trivializations `εE`, `εF`.
-When `εE`, `εF` are the orthonormal-wedge isometries for the Hodge inner product, this is the
-genuine `‖⋀^k f‖`. -/
+When `εE`, `εF` are the orthonormal-wedge isometries for the Hodge inner product, this is
+`‖⋀^k f‖`. -/
 def exteriorOpNorm (k : ℕ)
     (εE : (⋀[ℝ]^k E) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin nE))
     (εF : (⋀[ℝ]^k F) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin nF)) (f : E →ₗ[ℝ] F) : ℝ :=
@@ -105,8 +103,8 @@ lemma exteriorOpNorm_nonneg (k : ℕ)
   norm_nonneg _
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [FiniteDimensional ℝ G] in
-/-- **Submultiplicativity of the exterior-power operator norm.** Pure functoriality
-(`exteriorPower.map_comp`, with the middle trivialization telescoping) together with the
+/-- **Submultiplicativity of the exterior-power operator norm.** Follows from functoriality
+(`exteriorPower.map_comp`, with the middle trivialization cancelling) together with the
 submultiplicativity of the continuous-linear-map operator norm (`opNorm_comp_le`). -/
 theorem exteriorOpNorm_comp_le (k : ℕ)
     (εE : (⋀[ℝ]^k E) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin nE))
@@ -137,12 +135,12 @@ end Engine
 
 /-! ## The Hodge trivialization
 
-For an inner product space `E`, the **Hodge trivialization** of `⋀^k E` is the linear equiv to
+For an inner product space `E`, the *Hodge trivialization* of `⋀^k E` is the linear equiv to
 `EuclideanSpace` that sends the orthonormal *wedge basis* — the `k`-fold wedges
 `e_{i₁} ∧ ⋯ ∧ e_{i_k}` of the standard orthonormal basis `{eᵢ}` of `E` — to the standard
-Euclidean basis. It is a concrete piece of `data` (no inner product is installed on `⋀^k E`,
-avoiding the `AddCommGroup`/topology diamond). Measuring the exterior operator norm through this
-trivialization gives the genuine `‖⋀^k f‖` for the Hodge inner product. -/
+Euclidean basis. It is data (no inner product is installed on `⋀^k E`, avoiding the
+`AddCommGroup`/topology diamond). Measuring the exterior operator norm through this
+trivialization gives `‖⋀^k f‖` for the Hodge inner product. -/
 
 section Hodge
 
@@ -166,7 +164,7 @@ def wedgeIndexEquiv (k : ℕ) :
       Nat.card_eq_fintype_card, Fintype.card_fin])
 
 open scoped Classical in
-/-- The **Hodge trivialization** of `⋀^k E`: the linear equiv to a Euclidean space sending the
+/-- The Hodge trivialization of `⋀^k E`: the linear equiv to a Euclidean space sending the
 orthonormal wedge basis to the standard Euclidean basis. -/
 def hodgeTrivialization (k : ℕ) :
     (⋀[ℝ]^k E) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin (Module.finrank ℝ (⋀[ℝ]^k E))) :=
@@ -175,14 +173,14 @@ def hodgeTrivialization (k : ℕ) :
 
 end Hodge
 
-/-! ## The bridge to singular values
+/-! ## Exterior operator norm and singular values
 
 `‖⋀^k f‖ = ∏_{i<k} σᵢ(f)`, measured through the Hodge trivializations of source and target.
 Mathematically: an SVD of `f` diagonalizes `⋀^k f` on the orthonormal bases of `k`-fold wedges of
 singular vectors; the operator norm is attained on the top wedge `u₀ ∧ ⋯ ∧ u_{k-1}`, whose image
-has norm `∏_{i<k} σᵢ(f)` (the largest wedge product, since `σ` is antitone). This requires the
-SVD-decomposition packaging, the orthonormality of the wedge basis for the Hodge inner product,
-and a diagonal-operator-norm computation, none of which are currently in Mathlib. -/
+has norm `∏_{i<k} σᵢ(f)` (the largest wedge product, since `σ` is antitone). The proof uses the
+singular value decomposition, the orthonormality of the wedge basis for the Hodge inner product,
+and the operator norm of a diagonal map. -/
 
 section Bridge
 
@@ -190,12 +188,11 @@ variable {E F : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-- **SVD orthogonality core.** Let `u` be the orthonormal eigenvector basis of the symmetric,
+/-- **SVD orthogonality.** Let `u` be the orthonormal eigenvector basis of the symmetric,
 positive map `adjoint f ∘ₗ f`. Then the images `{f (uᵢ)}` of these *right singular vectors* are
 pairwise orthogonal, and `‖f (uᵢ)‖² = σᵢ(f)²`. Concretely, `⟪f uᵢ, f uⱼ⟫ = δᵢⱼ · σᵢ(f)²`.
-
-This is the analytic heart of the singular value decomposition: rescaling the nonzero `f uᵢ` to
-unit length yields the left singular vectors `wᵢ` with `f uᵢ = σᵢ · wᵢ`. -/
+Rescaling the nonzero `f uᵢ` to unit length yields the left singular vectors `wᵢ` with
+`f uᵢ = σᵢ · wᵢ`. -/
 private lemma inner_apply_eigenvectorBasis_eq (f : E →ₗ[ℝ] F) {n : ℕ}
     (hn : Module.finrank ℝ E = n) (i j : Fin n) :
     (inner ℝ (f ((f.isSymmetric_adjoint_comp_self.eigenvectorBasis hn) i))
@@ -213,7 +210,7 @@ private lemma inner_apply_eigenvectorBasis_eq (f : E →ₗ[ℝ] F) {n : ℕ}
   split_ifs with h <;> simp
 
 /-- The norm of the image of a right singular vector is the corresponding singular value:
-`‖f uᵢ‖ = σᵢ(f)`. Immediate from the SVD orthogonality core. -/
+`‖f uᵢ‖ = σᵢ(f)`. Immediate from `inner_apply_eigenvectorBasis_eq`. -/
 private lemma norm_apply_eigenvectorBasis (f : E →ₗ[ℝ] F) {n : ℕ}
     (hn : Module.finrank ℝ E = n) (i : Fin n) :
     ‖f ((f.isSymmetric_adjoint_comp_self.eigenvectorBasis hn) i)‖ = f.singularValues i := by
@@ -286,7 +283,7 @@ private lemma innerₗ_eq_coord {ι : Type*} [Fintype ι] (b : OrthonormalBasis 
 omit [FiniteDimensional ℝ E] in
 open scoped Classical in
 /-- **The wedge basis of an orthonormal basis is orthonormal for the Hodge form.** This is the
-det-Gram of the identity Gram matrix, packaged through the exterior dual pairing
+det-Gram of the identity Gram matrix, computed through the exterior dual pairing
 `ιMultiDual_apply_diag`/`_apply_nondiag`. -/
 private lemma hodgeForm_wedgeBasis {ι : Type*} [Fintype ι] [LinearOrder ι]
     (b : OrthonormalBasis ι ℝ E) (k : ℕ) (s t : Set.powersetCard ι k) :
@@ -616,7 +613,7 @@ lemma prod_le_second_aux {n : ℕ} (m : ℕ) (lam : ℕ → ℝ)
     _ ≤ (∏ i ∈ Finset.range m, lam i) * lam (m + 1) :=
         mul_le_mul_of_nonneg_left hlast (Finset.prod_nonneg (fun _ _ => hpos _))
 
-/-- **The bridge.** Through the Hodge trivializations of source and target, the exterior operator
+/-- Through the Hodge trivializations of source and target, the exterior operator
 norm equals the product of the top-`k` singular values:
 `exteriorOpNorm k (hodgeTrivialization k) (hodgeTrivialization k) f = ∏_{i<k} σᵢ(f)`. -/
 theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ] F) :
@@ -774,12 +771,12 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
     apply Finset.prod_eq_zero (Finset.mem_range.mpr (Nat.lt_of_not_le hkn))
     exact f.singularValues_of_finrank_le hnE.symm.le
 
-/-! ### The Plücker bridge: eigen-diagonalization of the compound
+/-! ### Eigen-diagonalization of the compound
 
 For a symmetric map `f` with orthonormal eigenbasis `u` and eigenvalues `lam`, the compound
 `⋀^k f` is diagonal in the wedge basis of `u`: it scales the wedge `u_S` by `∏_{a ∈ S} lam a`.
-This is the abstract spectral core behind the Plücker top eigenpair and the second-eigenvalue
-ceiling established below. -/
+This underlies the Plücker top eigenpair and the second-eigenvalue ceiling in
+`ErgodicTheory.Lyapunov.ExteriorNorm.Plucker`. -/
 
 /-- **Product reindexing.** A product of `lam` over the ordered enumeration of a `k`-subset `S`
 equals the product of `lam` over `S`. -/
@@ -826,13 +823,13 @@ lemma map_exteriorPower_wedgeBasis_eq {ι : Type*} [Fintype ι] [LinearOrder ι]
   rw [hfun]
   exact ιMulti_family_smul lam (⇑u.toBasis) S
 
-/-! ### The compound matrix and the operator-norm/compound bridge
+/-! ### The compound matrix
 
 For a square matrix `M`, the conjugated exterior map `⋀^k (toEuclideanLin M)` through the
 orthonormal-wedge trivialization of the *standard* basis `EuclideanSpace.basisFun` is itself
-`toEuclideanLin` of an explicit **compound matrix** `compoundMatrix k M`, whose entries are the
-`k × k` minors of `M`. This converts the (analytically delicate) exterior operator norm into the
-L2 operator norm of a concrete matrix of determinants — the form needed for measurability. -/
+`toEuclideanLin` of the *compound matrix* `compoundMatrix k M`, whose entries are the
+`k × k` minors of `M`. This expresses the exterior operator norm as the L2 operator norm of a
+matrix of determinants, which is the form used for measurability. -/
 
 section Compound
 
@@ -883,7 +880,7 @@ private lemma conjExteriorMap_basisFun_coord {ι : Type*} [Fintype ι] [LinearOr
   rw [hcoord, ← onbTriv_wedge_eq_basisFun bF k t, inner_onbTriv]
 
 open Set.powersetCard in
-/-- The **compound matrix** `C_k(M)`: its `(t, s)` entry is the `k × k` minor of `M` obtained by
+/-- The compound matrix `C_k(M)`: its `(t, s)` entry is the `k × k` minor of `M` obtained by
 selecting the rows enumerated by the `t`-th `k`-subset and the columns enumerated by the `s`-th
 `k`-subset (under the standard orthonormal-wedge index equivalence). -/
 noncomputable def compoundMatrix (k : ℕ) (M : Matrix (Fin d) (Fin d) ℝ) :
@@ -917,7 +914,7 @@ private lemma inner_basisFun_toEuclideanLin (M : Matrix (Fin d) (Fin d) ℝ) (p 
 
 open scoped Classical in
 open Set.powersetCard in
-/-- **The compound bridge.** Through the orthonormal-wedge trivializations of the standard basis,
+/-- Through the orthonormal-wedge trivializations of the standard basis,
 `⋀^k (toEuclideanLin M)` is `toEuclideanLin` of the compound matrix `C_k(M)`. -/
 theorem conjExteriorMap_eq_toEuclideanLin_compound (k : ℕ) (M : Matrix (Fin d) (Fin d) ℝ) :
     conjExteriorMap k (onbTriv (EuclideanSpace.basisFun (Fin d) ℝ) k)
@@ -962,7 +959,7 @@ open scoped Classical in
 product of the compounds: `C_k(B * M) = C_k(B) * C_k(M)`. This is the multiplicativity of the
 compound matrix, proved via the functoriality `⋀^k(B ∘ M) = ⋀^k B ∘ ⋀^k M`
 (`exteriorPower.map_comp`) transported through the standard orthonormal-wedge trivialization by
-the compound bridge `conjExteriorMap_eq_toEuclideanLin_compound`. -/
+`conjExteriorMap_eq_toEuclideanLin_compound`. -/
 theorem compoundMatrix_mul (k : ℕ) (B M : Matrix (Fin d) (Fin d) ℝ) :
     compoundMatrix k (B * M) = compoundMatrix k B * compoundMatrix k M := by
   -- Work through the injective `toEuclideanLin` linear equiv.
@@ -997,9 +994,7 @@ theorem compoundMatrix_gram (k : ℕ) (M : Matrix (Fin d) (Fin d) ℝ) :
 
 open scoped Classical in
 /-- **Cauchy–Binet, linear-map form.** `toEuclideanLin` of the `k`-th compound of a product is
-the composition of the compounds. This is the form consumed by the rank-1 exterior
-Rayleigh-deficit chain below, where the right-hand factor is post-composed with the inverse
-compound. -/
+the composition of the compounds. -/
 theorem toEuclideanLin_compoundMatrix_mul (k : ℕ) (B M : Matrix (Fin d) (Fin d) ℝ) :
     Matrix.toEuclideanLin (compoundMatrix k (B * M))
       = Matrix.toEuclideanLin (compoundMatrix k B)
@@ -1008,13 +1003,13 @@ theorem toEuclideanLin_compoundMatrix_mul (k : ℕ) (B M : Matrix (Fin d) (Fin d
 
 /-! ### Top singular value vs. the sum of squared singular values (Frobenius)
 
-The Frobenius back-transport below needs `‖M‖_op ≤ ‖M‖_F`. Stated through the
-singular-value bridge (`toEuclideanLin`) to avoid the L2-operator vs. Frobenius
+The Frobenius back-transport below needs `‖M‖_op ≤ ‖M‖_F`. Stated through
+`toEuclideanLin` to avoid the L2-operator vs. Frobenius
 `NormedAddCommGroup`-instance diamond on `Matrix`. The core inequality is that the top squared
 singular value is at most the sum of all squared singular values; the sum equals
 `tr(MᵀM) = ‖M‖_F²`. -/
 
-/-- **The L2 operator-norm/Frobenius bridge.** The squared L2 operator norm `‖M‖²` of a
+/-- **L2 operator norm vs. Frobenius norm.** The squared L2 operator norm `‖M‖²` of a
 matrix is at most the sum of the squared singular values of `toEuclideanLin M` (the squared
 Frobenius norm). The L2 matrix norm `‖M‖` is by definition the operator norm of `toEuclideanLin M`
 on `EuclideanSpace`; expanding any vector in the singular-value eigenbasis `u` of
@@ -1277,8 +1272,9 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
     rw [← hprodeq]; nlinarith [hAMGM]
   exact le_trans hnorm hfinal
 
-/-- **The product of singular values is the L2 operator norm of the compound matrix.** Combining
-the singular-value bridge with the compound identity: `∏_{i<k} σᵢ(toEuclideanLin M) = ‖C_k(M)‖`. -/
+/-- **The product of singular values is the L2 operator norm of the compound matrix**:
+`∏_{i<k} σᵢ(toEuclideanLin M) = ‖C_k(M)‖`. Combines
+`exteriorOpNorm_hodge_eq_prod_singularValues` with `conjExteriorMap_eq_toEuclideanLin_compound`. -/
 theorem prod_singularValues_eq_l2_opNorm_compound (k : ℕ) (M : Matrix (Fin d) (Fin d) ℝ) :
     ∏ i ∈ Finset.range k, (Matrix.toEuclideanLin M).singularValues i
       = ‖compoundMatrix k M‖ := by

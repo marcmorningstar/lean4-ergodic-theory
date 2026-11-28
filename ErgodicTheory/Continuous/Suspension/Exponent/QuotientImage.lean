@@ -6,53 +6,35 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue
 
 /-!
-# Measurability of quotient images: discharging the suspension exponent `hmeas`
+# Measurability of quotient images in the suspension space
 
-This module discharges the quotient-image measurability hypothesis `hmeas` carried as an explicit
-input by `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent`
-(`ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue`). That hypothesis asks that the
-*image* under the quotient projection `suspensionMk` of a measurable base set is a `MeasurableSet`
-in the suspension space `SuspensionSpace T hτ`. We prove this unconditionally from the
-measurable structure of the orbit quotient, following the special-flow / mapping-torus model of
-Cornfeld–Fomin–Sinai, *Ergodic Theory* (Springer 1982), Ch. 11 (special/suspension flows;
-Ambrose–Kakutani).
+This module proves that the image under the quotient projection `suspensionMk` of a measurable set
+in `X × ℝ` is measurable in `SuspensionSpace T hτ`. In particular it supplies the hypothesis
+`hmeas` of `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent`
+(`ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue`). See Cornfeld–Fomin–Sinai,
+*Ergodic Theory* (Springer 1982), Ch. 11, for special flows.
 
-## Construction
-
-The suspension space carries the canonical *coinduced* measurable structure of an orbit quotient:
-a set `U` in `SuspensionSpace T hτ` is measurable **iff** its preimage `suspensionMk ⁻¹' U` is
-measurable (`measurableSet_quotient`). For an image `U = suspensionMk '' S`, the preimage is the
-orbit-saturation
+A set `U` in the orbit quotient is measurable iff `suspensionMk ⁻¹' U` is measurable
+(`measurableSet_quotient`). For `U = suspensionMk '' S` the preimage is the orbit saturation
 
 `suspensionMk ⁻¹' (suspensionMk '' S) = ⋃ n : ℤ, suspensionAct T hτ n '' S`
 
-(`AddAction.quotient_preimage_image_eq_union_add` for the suspension orbit relation), a *countable*
-union over `ℤ`. Each translate `suspensionAct T hτ n '' S` is measurable because `suspensionAct n`
-is a measurable equivalence (`suspensionActEquiv`, with measurable inverse `suspensionAct (-n)`),
-so the saturation is measurable and the image is measurable.
+(`AddAction.quotient_preimage_image_eq_union_add`), a countable union. Each translate is measurable
+because `suspensionAct n` is a measurable equivalence (`suspensionActEquiv`, with inverse
+`suspensionAct (-n)`).
 
 ## Main results
 
-* `ErgodicTheory.suspensionActEquiv`: the suspension action `suspensionAct T hτ n` packaged as a
+* `ErgodicTheory.suspensionActEquiv`: the suspension action `suspensionAct T hτ n` as a
   `MeasurableEquiv` of `X × ℝ`, with inverse `suspensionAct T hτ (-n)`.
 * `ErgodicTheory.measurableSet_suspensionAct_image`: `S` measurable ⇒ `suspensionAct T hτ n '' S`
   measurable.
 * `ErgodicTheory.preimage_image_suspensionMk`: the orbit-saturation identity
   `suspensionMk ⁻¹' (suspensionMk '' S) = ⋃ n : ℤ, suspensionAct T hτ n '' S`.
 * `ErgodicTheory.measurableSet_suspensionMk_image`: `S` measurable ⇒ `suspensionMk T hτ '' S`
-  measurable (the general quotient-image measurability lemma).
-* `ErgodicTheory.measurableSet_suspensionMk_exponent_image`: the specialisation discharging
-  `hmeas` —
-  the lifted exponent set of `ae_suspensionMeasure_hasFlowExponent` is measurable given the base
-  exponent set is.
-
-## gap
-
-This is the unconditional measurability fact closing the explicit `hmeas` hypothesis of
-`ae_suspensionMeasure_hasFlowExponent`; it does not itself re-derive that exponent theorem (the
-statement still takes `hmeas` as an input — `measurableSet_suspensionMk_exponent_image` is the
-term one supplies for it). No invariance or a.e.-statement is asserted here beyond the pure
-measurability of the quotient image.
+  measurable.
+* `ErgodicTheory.measurableSet_suspensionMk_exponent_image`: the lifted exponent set of
+  `ae_suspensionMeasure_hasFlowExponent` is measurable if the base exponent set is.
 -/
 
 open MeasureTheory Set
@@ -66,10 +48,8 @@ section ActEquiv
 
 variable (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ)
 
-/-- The suspension action `suspensionAct T hτ n` packaged as a **measurable equivalence** of
-`X × ℝ`. Its inverse is `suspensionAct T hτ (-n)`: the two compose to `suspensionAct 0 = id` via
-the cocycle identity `suspensionAct_add` and `suspensionAct_zero`. Both directions are measurable
-by `measurable_suspensionAct`. -/
+/-- The suspension action `suspensionAct T hτ n` as a measurable equivalence of `X × ℝ`, with
+inverse `suspensionAct T hτ (-n)` (by `suspensionAct_add` and `suspensionAct_zero`). -/
 noncomputable def suspensionActEquiv (n : ℤ) : (X × ℝ) ≃ᵐ (X × ℝ) where
   toFun := suspensionAct T hτ n
   invFun := suspensionAct T hτ (-n)
@@ -99,11 +79,9 @@ section QuotientImage
 
 variable (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ)
 
-/-- **The orbit-saturation identity.** The preimage under the quotient projection `suspensionMk` of
-the image `suspensionMk '' S` is the orbit-saturation of `S`: the countable union of the translates
-`suspensionAct T hτ n '' S` over `n : ℤ`. This is
-`AddAction.quotient_preimage_image_eq_union_add` for the suspension orbit relation, rewritten with
-`suspensionAct = (n +ᵥ ·)`. -/
+/-- **Orbit-saturation identity.** The preimage under `suspensionMk` of `suspensionMk '' S` is the
+union of the translates `suspensionAct T hτ n '' S` over `n : ℤ`. This is
+`AddAction.quotient_preimage_image_eq_union_add` for the suspension orbit relation. -/
 theorem preimage_image_suspensionMk (S : Set (X × ℝ)) :
     suspensionMk T hτ ⁻¹' (suspensionMk T hτ '' S) = ⋃ n : ℤ, suspensionAct T hτ n '' S := by
   let := suspensionAddAction T hτ
@@ -116,13 +94,9 @@ theorem preimage_image_suspensionMk (S : Set (X × ℝ)) :
   exact hsat
 
 include hτ in
-/-- **General quotient-image measurability.** The image under the quotient projection `suspensionMk`
-of a measurable set `S` in `X × ℝ` is a `MeasurableSet` in the suspension space.
-
-A set in the orbit quotient is measurable iff its `suspensionMk`-preimage is measurable
-(`measurableSet_quotient`, the coinduced structure). For `suspensionMk '' S` that preimage is the
-orbit-saturation `⋃ n : ℤ, suspensionAct n '' S` (`preimage_image_suspensionMk`), a countable union
-of measurable translates (`measurableSet_suspensionAct_image`), hence measurable. -/
+/-- The image under `suspensionMk` of a measurable set `S` in `X × ℝ` is measurable in the
+suspension space. Its preimage is the countable union `⋃ n : ℤ, suspensionAct n '' S`
+(`preimage_image_suspensionMk`) of measurable sets (`measurableSet_suspensionAct_image`). -/
 theorem measurableSet_suspensionMk_image {S : Set (X × ℝ)} (hS : MeasurableSet S) :
     MeasurableSet (suspensionMk T hτ '' S) := by
   let := suspensionAddAction T hτ
@@ -146,15 +120,13 @@ variable {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X ≃ᵐ X) {τ :
 
 open Filter Topology in
 include hτ in
-/-- **Discharging `hmeas`.** The lifted exponent set of `ae_suspensionMeasure_hasFlowExponent`,
+/-- The lifted exponent set of `ae_suspensionMeasure_hasFlowExponent`,
 
 `{q | ∃ p, suspensionMk p = q ∧ <section exponent at p.1>}`,
 
-is exactly the image under `suspensionMk` of the base exponent set
-`{p : X × ℝ | <section exponent at p.1>}`; that base set is the measurable cylinder over the base
-exponent set `hPmeas` (it ignores the `ℝ`-coordinate), so its quotient image is measurable by
-`measurableSet_suspensionMk_image`. This is the `MeasurableSet` term one supplies for the `hmeas`
-hypothesis of `ae_suspensionMeasure_hasFlowExponent`. -/
+is measurable if the base exponent set is (`hPmeas`). It is the image under `suspensionMk` of the
+cylinder `Prod.fst ⁻¹'` (base exponent set), which is measurable by
+`measurableSet_suspensionMk_image`. -/
 theorem measurableSet_suspensionMk_exponent_image (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     (hPmeas : MeasurableSet
       {x : X | Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t)

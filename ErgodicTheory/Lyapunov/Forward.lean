@@ -15,18 +15,18 @@ theorem (the Oseledets limit `Λ = lim ((A⁽ⁿ⁾)ᵀA⁽ⁿ⁾)^{1/2n}` of `O
 band-projector convergence, and the limsup flag of `Filtration.lean`) to the target theorem
 `oseledets_filtration`.
 
-The mathematical content of this module is the **per-vector exact growth limit**
+The main result of this module is the per-vector exact growth limit
 `(1/n) log‖A⁽ⁿ⁾(x) v‖ → λᵢ` for `v` in the stratum `Vᵢ \ Vᵢ₊₁`:
 
-* **Lower bound** `liminf ≥ λᵢ`: the Gram quadratic-form band bound
+* Lower bound `liminf ≥ λᵢ`: the Gram quadratic-form band bound
   `⟪gramₙ v, v⟫ ≥ c^{2n} ‖Pᶜₙ v‖²` (`inner_cfc_ge_band`), the band-projector convergence
   `Pᶜₙ v → Pᶜ_∞ v ≠ 0`, and taking the threshold `c ↑ e^{λᵢ}`.
-* **Upper bound** `limsup ≤ λᵢ`: a spectral decomposition over the sorted Gram eigenbasis,
+* Upper bound `limsup ≤ λᵢ`: a spectral decomposition over the sorted Gram eigenbasis,
   with each overlap term controlled by the tilt of the band projector at its
   straddling-gap rate, paired against the block's singular-value growth.
 
 Together they upgrade the limsup flag's `lambdaBar = λᵢ` (`lambdaBar_eq_on_stratum`) to a
-genuine limit, identify the Λ-spectral filtration with `lambdaSublevel` a.e. (so it inherits
+limit, identify the Λ-spectral filtration with `lambdaSublevel` a.e. (so it inherits
 strict antitonicity and `A`-equivariance), and — with the deterministic exponents from
 `exists_lam_tendsto_singularValue` and the CFC measurability of `Measurable.lean` — yield
 the target theorem.
@@ -55,7 +55,7 @@ variable {d : ℕ}
 
 The deterministic singular-value exponents `lam : ℕ → ℝ` (from
 `exists_lam_tendsto_singularValue`) are antitone on `[0, d)`; their distinct values,
-enumerated **descending**, are the `k` Lyapunov exponents `λ₀ > ⋯ > λ_{k-1}` of the target
+enumerated in descending order, are the `k` Lyapunov exponents `λ₀ > ⋯ > λ_{k-1}` of the target
 theorem. This mirrors `Filtration.specList`. -/
 
 /-- The finite set of distinct exponent values on `[0, d)`. -/
@@ -579,8 +579,8 @@ open scoped InnerProductSpace
 
 variable (T : X → X)
 
-/-- **Helper (limsup ⟹ exp envelope).** If `a n ≥ 0` and `limsup_n (1/n) log (a n) ≤ M`, then for
-every `ε > 0` eventually `a n ≤ exp (n (M + ε))`. -/
+/-- **Exponential envelope from a limsup bound.** If `a n ≥ 0` and
+`limsup_n (1/n) log (a n) ≤ M`, then for every `ε > 0` eventually `a n ≤ exp (n (M + ε))`. -/
 theorem eventually_le_exp_of_limsup_le {a : ℕ → ℝ} (hann : ∀ n, 0 ≤ a n) {M : ℝ}
     (hbdd : IsBoundedUnder (· ≤ ·) atTop (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (a n)))
     (hlim : limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (a n)) atTop ≤ M)

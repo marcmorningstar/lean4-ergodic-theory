@@ -11,13 +11,13 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 # Measure-continuity of the constant-roof suspension flow at time zero
 
 For a measurable-equivalence base map `T : X ≃ᵐ X` and a probability measure `μ` on `X`, the
-unit-roof suspension flow `ζ_t` on the suspension probability space is **continuous in measure at
-`t = 0`**: for every measurable set `A` of the suspension space,
+unit-roof suspension flow `ζ_t` on the suspension probability space is continuous in measure at
+`t = 0`: for every measurable set `A` of the suspension space,
 
 `μ̂ (ζ_t ⁻¹' A ∆ A) → 0`  as  `t → 0`,
 
 where `μ̂ = suspensionMeasure T (τ ≡ 1) μ` and `∆` is the symmetric difference. This is the
-first-order continuity input for the ergodic theory of the flow.
+measure-continuity hypothesis of Abramov's formula (`ErgodicTheory.Continuous.Entropy.Abramov`).
 
 ## Proof strategy
 
@@ -48,8 +48,7 @@ dominated convergence (the fibres are uniformly bounded by `volume [-1, 2) = 3`)
   measure on `X × ℝ` for a window with uniformly bounded fibres.
 * `ErgodicTheory.tendsto_measure_symmDiff_suspensionFlowMap`: the `ℝ≥0∞`-valued time-zero
   measure-continuity of the unit-roof suspension flow.
-* `ErgodicTheory.tendsto_measureReal_symmDiff_suspensionFlowMap`: the real-valued version (the
-  deliverable).
+* `ErgodicTheory.tendsto_measureReal_symmDiff_suspensionFlowMap`: the real-valued version.
 -/
 
 open MeasureTheory Filter Set
@@ -285,8 +284,7 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
 
 /-- **Time-zero measure-continuity of the unit-roof suspension flow (real-valued version).** For a
 probability measure `μ` and any measurable set `A` of the suspension space, the real suspension
-measure of `ζ_t ⁻¹' A ∆ A` tends to `0` as `t → 0`. This is the deliverable form: continuity in
-measure of the suspension flow at time zero. -/
+measure of `ζ_t ⁻¹' A ∆ A` tends to `0` as `t → 0`. -/
 theorem tendsto_measureReal_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabilityMeasure μ]
     {A : Set (SuspensionSpace T (measurable_constFun (1 : ℝ)))} (hA : MeasurableSet A) :
     Tendsto (fun t : ℝ => (suspensionMeasure T (measurable_constFun (1 : ℝ)) μ).real

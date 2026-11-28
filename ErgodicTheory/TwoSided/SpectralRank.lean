@@ -10,8 +10,7 @@ import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 /-!
 # Forward spectral-rank / dimension formula (two-sided MET)
 
-This module records the
-*forward dimension formula* for the slow spectral filtration `vslow` of the sanitized
+This file proves the forward dimension formula for the slow spectral filtration `vslow` of the
 Oseledets limit operator: almost everywhere,
 
 `finrank (vslow A T (exp t) x) = #{j < d | lam0 j ≤ t}`.
@@ -24,7 +23,7 @@ Oseledets limit operator: almost everywhere,
 * `finrank_range_of_orthonormal_diag` — the rank of a self-adjoint idempotent matrix that
   is diagonal in an orthonormal basis with `0/1` eigenvalues equals the number of
   unit eigenvalues.
-* `ae_finrank_vslow` — the validated a.e. dimension formula for `vslow`.
+* `ae_finrank_vslow` — the a.e. dimension formula for `vslow`.
 
 The eigenvector CFC lemma generalises the library's `toEuclideanLin_cfc_fix_eigenvector`
 (which only handles the unit-eigenvalue case); the rank lemma mirrors the

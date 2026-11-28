@@ -12,25 +12,17 @@ import Mathlib.Analysis.Matrix.Order
 /-!
 # Measurability of the orthogonal projector onto the finite-step cocycle kernel
 
-For a non-invertible (singular) cocycle the Oseledets multiplicative ergodic theorem degenerates
-from a direct-sum decomposition to a measurable **filtration** `ℝ^d = V₁(ω) ⊃ ⋯ ⊃ V_{k+1}(ω) = {0}`
-(Quas, *Multiplicative Ergodic Theorems and Applications*, Universidade de São Paulo lecture notes,
-2013, **Theorem 2**; after Oseledec and Raghunathan), whose bottom space is the *eventual kernel*
-`⨆ n, cocycleKer A T n x`. Quas' Theorem 2 demands a *measurable* choice of each flag space; a
-robust way to make a subspace-valued map `x ↦ K x` measurable, used throughout this development, is
-to show that its **orthogonal-projection matrix** `x ↦ orthProjMatrix (K x)` is measurable (the
-`ErgodicTheory.MeasurableSubspace` notion of `ErgodicTheory.Lyapunov.MeasurableSubspace`).
-
-This file delivers exactly that for each *fixed step* `n`: the orthogonal projector onto the
-`n`-step cocycle kernel — viewed as a subspace `cocycleKerEuclid A T n x` of the Euclidean space
-`EuclideanSpace ℝ (Fin d)` — depends measurably on `x`. The eventual kernel is the (monotone) union
-of these finite-step kernels (`ErgodicTheory.eventualKer`), so this per-step projector measurability
-is the analytic engine for the measurability of the bottom flag space.
+A subspace-valued map `x ↦ K x` is measurable in the sense of `ErgodicTheory.MeasurableSubspace`
+(`ErgodicTheory.Lyapunov.MeasurableSubspace`) if its orthogonal-projection matrix
+`x ↦ orthProjMatrix (K x)` is measurable. This file proves that for each fixed step `n` the
+kernel of the `n`-step cocycle, viewed as a subspace `cocycleKerEuclid A T n x` of
+`EuclideanSpace ℝ (Fin d)`, is measurable in this sense. The eventual kernel
+(`ErgodicTheory.eventualKer`) is the monotone union of these kernels.
 
 ## Strategy
 
-The kernel projector is realised *spectrally*, so its measurability reduces to the already-proven
-`ErgodicTheory.measurable_spectralProjector` (no new measurable-selection theorem is needed). Set
+The kernel projector is realised spectrally, so its measurability reduces to
+`ErgodicTheory.measurable_spectralProjector`. Set
 `S x := (cocycle A T n x)ᵀ * (cocycle A T n x)`. Then:
 
 * `S x` is Hermitian and positive semidefinite (`Matrix.isHermitian_conjTranspose_mul_self`,
@@ -62,15 +54,6 @@ The kernel projector is realised *spectrally*, so its measurability reduces to t
   `x ↦ orthProjMatrix (cocycleKerEuclid A T n x)`
   is measurable, obtained by rewriting with the bridge and applying
   `ErgodicTheory.measurable_spectralProjector`.
-
-## Remaining gap toward the measurable equivariant flag
-
-This module makes the projector onto the *finite-step* kernel measurable. Assembling the full
-measurable bottom flag space `x ↦ eventualKer A T x` from these finite-step projectors (the
-projectors increase to the eventual-kernel projector as `n → ∞`, by kernel monotonicity), together
-with the measurability of the *intermediate* slow spaces `V_j(ω)` and their exponents from the
-Kingman/exterior-power machinery, is not carried out here; only the per-step kernel projector is
-made measurable.
 -/
 
 open MeasureTheory Filter Topology Matrix
@@ -81,14 +64,14 @@ namespace ErgodicTheory
 variable {X : Type*} {d : ℕ}
 
 /-- The kernel of the `n`-step cocycle, transported to a subspace of `EuclideanSpace ℝ (Fin d)`
-via the star-algebra equivalence `Matrix.toEuclideanCLM`. This is the Euclidean-space avatar of
-`ErgodicTheory.cocycleKer`, packaged so that `orthProjMatrix` (the orthogonal-projection matrix
-used by `ErgodicTheory.MeasurableSubspace`) applies to it directly. -/
+via the star-algebra equivalence `Matrix.toEuclideanCLM`. This is the Euclidean-space version of
+`ErgodicTheory.cocycleKer`, so that `orthProjMatrix` (the orthogonal-projection matrix
+used by `ErgodicTheory.MeasurableSubspace`) applies to it. -/
 noncomputable def cocycleKerEuclid (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
     (x : X) : Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   LinearMap.ker (Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x)).toLinearMap
 
-/-- The **Gram matrix** of the `n`-step cocycle, `(cocycle A T n x)ᵀ * (cocycle A T n x)`. It is
+/-- The Gram matrix of the `n`-step cocycle, `(cocycle A T n x)ᵀ * (cocycle A T n x)`. It is
 Hermitian and positive semidefinite, and its kernel coincides with the kernel of the cocycle; its
 spectral `≤ 0` projector is the orthogonal projector onto that kernel. -/
 noncomputable def cocycleGram (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
@@ -335,11 +318,7 @@ orthogonal-projection matrix onto the `n`-step cocycle kernel `cocycleKerEuclid 
 measurable in `x`. By the spectral bridge `orthProjMatrix_cocycleKerEuclid_eq_spectralProjector` it
 equals the spectral `≤ 0` projector `cfc (indicator (Iic 0) 1)` of the measurable, self-adjoint Gram
 family `(cocycle A T n ·)ᵀ * (cocycle A T n ·)`, whose measurability is
-`ErgodicTheory.measurable_spectralProjector`.
-
-This is the per-step analytic engine for the measurability of the bottom flag space of the singular
-(non-invertible) Oseledets filtration (Quas, *Multiplicative Ergodic Theorems and Applications*,
-2013, Theorem 2). -/
+`ErgodicTheory.measurable_spectralProjector`. -/
 theorem measurable_orthProjMatrix_cocycleKer [MeasurableSpace X]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) {T : X → X} (hT : Measurable T) (n : ℕ) :
     Measurable (fun x => orthProjMatrix (cocycleKerEuclid A T n x)) := by

@@ -9,21 +9,16 @@ import ErgodicTheory.Cocycle.Basic
 /-!
 # Rank of a linear cocycle and its drop along the dynamics
 
-For a non-invertible cocycle the Oseledets decomposition degenerates to a
-*filtration* whose strata can lose dimension as the cocycle composes: the matrix
-products `cocycle A T n x` may have strictly decreasing rank in `n`. This file
-records that rank as the function `ErgodicTheory.cocycleRank`, together with the basic
-dimension bounds and the headline **rank-drop monotonicity**: the rank of an
-`(m + n)`-step cocycle is bounded by the rank of each of its two composing factors,
-so it can only fall as the orbit advances. This is the dimension data underlying the
-singular (non-invertible) multiplicative ergodic theorem.
+For a non-invertible cocycle the matrix products `cocycle A T n x` may have strictly
+decreasing rank in `n`. This file defines that rank as the function
+`ErgodicTheory.cocycleRank` and proves the basic dimension bounds and rank-drop
+monotonicity: the rank of an `(m + n)`-step cocycle is bounded by the rank of each of its
+two factors, so it can only fall as the orbit advances.
 
-Literature source: A. Quas, *Multiplicative Ergodic Theorems and Applications*
-(lecture notes, Universidade de São Paulo, 2013), Theorem 2 (Oseledets theorem,
-non-invertible form, after Oseledec [12] and Raghunathan [13]): in the
-non-invertible case the conclusion is a filtration `ℝ^d = V₁ ⊃ V₂ ⊃ ⋯ ⊃ {0}` rather
-than a direct-sum decomposition, and the `cocycle`-rank measures the number of
-directions not yet collapsed by the matrix products.
+## References
+
+* A. Quas, *Multiplicative Ergodic Theorems and Applications* (lecture notes, Universidade de
+  São Paulo, 2013), Theorem 2.
 
 ## Main definitions
 
@@ -46,12 +41,9 @@ namespace ErgodicTheory
 
 variable {X : Type*} {d : ℕ}
 
-/-- The **rank of the `n`-step cocycle**: the dimension of the image of
-`cocycle A T n x`, i.e. the number of directions in `ℝ^d` not yet collapsed after `n`
-steps of the cocycle. In the non-invertible Oseledets theorem (Quas, *Multiplicative
-Ergodic Theorems and Applications*, 2013, Theorem 2; after Oseledec and Raghunathan)
-this rank can strictly drop along the dynamics, producing the singular filtration
-rather than a direct-sum decomposition. -/
+/-- The rank of the `n`-step cocycle: the dimension of the image of
+`cocycle A T n x`, i.e. the number of directions in `ℝ^d` not collapsed after `n`
+steps of the cocycle. -/
 noncomputable def cocycleRank (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
     (x : X) : ℕ :=
   (cocycle A T n x).rank
@@ -85,9 +77,7 @@ theorem cocycleRank_add_le_right (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   exact Matrix.rank_mul_le_right _ _
 
 /-- **Rank-drop monotonicity (combined).** The rank of the `(m + n)`-step cocycle is at
-most the minimum of the ranks of its two composing factors. This is the dimension drop
-of the singular filtration: as the cocycle composes along the orbit its rank can only
-fall. -/
+most the minimum of the ranks of its two composing factors. -/
 theorem cocycleRank_add_le_min (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (m n : ℕ) (x : X) :
     cocycleRank A T (m + n) x ≤

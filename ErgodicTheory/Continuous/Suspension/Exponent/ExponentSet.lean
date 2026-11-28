@@ -9,53 +9,44 @@ import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeMeasurable
 /-!
 # The full-time special-flow exponent set: return-time description and measurability
 
-## The full-time exponent set equals the discrete return-time exponent set
-
-The first section of this module proves the **set equality** that lets the full-time special-flow
-Lyapunov-exponent set be recognised as measurable. For a fixed value `L : ℝ`, the set of base points
-carrying the full-time cover-cocycle growth rate `L`,
+For a fixed value `L : ℝ` and a bounded roof `c ≤ τ ≤ C`, the set of base points carrying the
+full-time cover-cocycle growth rate `L`,
 
 `{x | Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t → L  as t → ∞}`,
 
-coincides — *pointwise in `x`*, under a bounded roof `c ≤ τ ≤ C` — with the set of base points
-carrying the discrete return-time growth rate `L`,
+coincides with the set of base points carrying the discrete return-time growth rate `L`,
 
 `{x | Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x → L  as n → ∞}`.
 
-The two inclusions are the two halves of the between-returns squeeze, run *per point* rather than
-`μ`-a.e.:
+The two inclusions are pointwise versions of the arguments in
+`ErgodicTheory.Continuous.Suspension.Exponent.BoundedRoof`:
 
-* **Full ⟹ discrete** (`tendsto_returnTimeExp_of_coverCocycle`). Sample the full-time limit along
-  the return-time subsequence `t = returnTime T hτ n x`, which tends to `+∞`
-  (`returnTime_tendsto_atTop`); the cover-cocycle norm at a return time equals the base cocycle norm
-  (`coverCocycle_returnTime_norm_eq`), so the sampled full-time ratio is exactly the discrete
-  return-time ratio. This direction needs only the positive *lower* roof bound.
+* **Full ⟹ discrete** (`tendsto_returnTimeExp_of_coverCocycle`): sample the full-time limit along
+  the return times `t = returnTime T hτ n x → ∞` and use `coverCocycle_returnTime_norm_eq`. This
+  direction needs only the lower roof bound.
+* **Discrete ⟹ full** (`tendsto_coverCocycle_of_returnTimeExp`): factor the full-time ratio by
+  `log_coverCocycle_div_eq_lapCount` as the time-distortion factor (which `→ 1` by
+  `lapCount_returnTime_div_tendsto_one`) times the discrete ratio at the lap count. This direction
+  needs the upper roof bound `τ ≤ C`.
 
-* **Discrete ⟹ full** (`tendsto_coverCocycle_of_returnTimeExp`). This is the per-point core of
-  `coverCocycle_tendsto_exponent_of_bddRoof`: factor the full-time ratio as the time-distortion
-  factor `returnTime (lapCount t x) x / t` (which `→ 1` by `lapCount_returnTime_div_tendsto_one`,
-  the bounded-roof input) times the discrete exponent ratio evaluated at the lap count (which `→ L`
-  by composing the discrete hypothesis with `lapCount_tendsto_atTop`). The product factorization is
-  `log_coverCocycle_div_eq_lapCount`. This direction genuinely needs the uniform *upper* roof bound
-  `τ ≤ C`.
+The discrete set is a limit set of an `ℕ`-indexed sequence of measurable functions, so the
+full-time exponent set is measurable (`measurableSet_coverCocycle_exponent`).
 
-The normal form of the discrete set is fixed exactly as
-`Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x` so that the downstream measurability rewrite
-(the second section of this file) lands on a
-`MeasureTheory.measurableSet_tendsto` shape with the per-index measurability supplied by
-`measurable_logNorm_div_returnTime`.
-
-This is the special-flow / flow-under-a-roof construction of Cornfeld–Fomin–Sinai, *Ergodic Theory*
-(Springer 1982), Ch. 11 (special/suspension flows; Ambrose–Kakutani); the Lyapunov-exponent
-analogue of Abramov's entropy formula `h(flow) = h(base)/∫τ`.
+For special flows see Cornfeld–Fomin–Sinai, *Ergodic Theory* (Springer 1982), Ch. 11.
 
 ## Main results
 
 * `ErgodicTheory.tendsto_returnTimeExp_of_coverCocycle`: full-time exponent ⟹ discrete return-time
-  exponent (sampling along the returns).
+  exponent.
 * `ErgodicTheory.tendsto_coverCocycle_of_returnTimeExp`: discrete return-time exponent ⟹ full-time
-  exponent (the bounded-roof between-returns squeeze, per point).
+  exponent, under a bounded roof.
 * `ErgodicTheory.coverCocycle_exponent_set_eq`: the two exponent sets coincide, for every value `L`.
+* `ErgodicTheory.measurableSet_coverCocycle_exponent`: the full-time exponent set is measurable.
+
+## Implementation notes
+
+The discrete set is written as `Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x` so that it
+matches `MeasureTheory.measurableSet_tendsto` with `measurable_logNorm_div_returnTime`.
 -/
 
 open MeasureTheory Filter Topology
@@ -68,12 +59,10 @@ section ExponentSetEquiv
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ)
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {c C : ℝ}
 
-/-- **Full-time exponent ⟹ discrete return-time exponent.** If the cover-cocycle log-norm rescaled
-by the elapsed flow time `t` tends to `L` as the real `t → ∞`, then the discrete return-time ratio
-`Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x` tends to `L` as `n → ∞`. The discrete ratio is
-the full-time ratio sampled along the return-time subsequence `t = returnTime T hτ n x` (which tends
-to `+∞`, `returnTime_tendsto_atTop`), and the cover-cocycle norm at a return time equals the base
-cocycle norm (`coverCocycle_returnTime_norm_eq`). Needs only the lower roof bound `0 < c ≤ τ`. -/
+/-- If `Real.log ‖coverCocycle (x, 0) t‖ / t → L` as the real `t → ∞`, then
+`Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x → L` as `n → ∞`. The discrete ratio is the
+full-time ratio sampled along `t = returnTime T hτ n x → ∞`, by `coverCocycle_returnTime_norm_eq`.
+Only the lower roof bound `0 < c ≤ τ` is needed. -/
 theorem tendsto_returnTimeExp_of_coverCocycle (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (x : X) {L : ℝ}
     (hfull : Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t)
       atTop (𝓝 L)) :
@@ -87,15 +76,11 @@ theorem tendsto_returnTimeExp_of_coverCocycle (hc : ∀ x, c ≤ τ x) (hcpos : 
   simp only [Function.comp_apply]
   rw [coverCocycle_returnTime_norm_eq A T hτ hc hcpos n x]
 
-/-- **Discrete return-time exponent ⟹ full-time exponent.** If the discrete return-time ratio
-`Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x` tends to `L` as `n → ∞`, then under a bounded
-roof `c ≤ τ ≤ C` the full-time cover-cocycle log-norm rescaled by `t` tends to `L` as the real
-`t → ∞`. This is the per-point core of `coverCocycle_tendsto_exponent_of_bddRoof`: the full-time
-ratio factors (`log_coverCocycle_div_eq_lapCount`) as the time-distortion factor
-`returnTime (lapCount t x) x / t` (`→ 1` by `lapCount_returnTime_div_tendsto_one`) times the
-discrete exponent ratio sampled at the lap count (`→ L` by composing the hypothesis with
-`lapCount_tendsto_atTop`). The product of the two limits is `L · 1 = L`. Needs the upper roof bound
-`τ ≤ C`. -/
+/-- If `Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x → L` as `n → ∞`, then under a bounded
+roof `c ≤ τ ≤ C`, `Real.log ‖coverCocycle (x, 0) t‖ / t → L` as the real `t → ∞`. The full-time
+ratio factors (`log_coverCocycle_div_eq_lapCount`) as `returnTime (lapCount t x) x / t`, which
+tends to `1` (`lapCount_returnTime_div_tendsto_one`), times the discrete ratio at the lap count,
+which tends to `L` (`lapCount_tendsto_atTop`). -/
 theorem tendsto_coverCocycle_of_returnTimeExp (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     (hC : ∀ x, τ x ≤ C) (x : X) {L : ℝ}
     (hdisc : Tendsto (fun n : ℕ => Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x)
@@ -133,15 +118,12 @@ theorem tendsto_coverCocycle_of_returnTimeExp (hc : ∀ x, c ≤ τ x) (hcpos : 
     exact ne_of_gt hpos
   exact (log_coverCocycle_div_eq_lapCount A T hτ hc hcpos ht x hrt).symm
 
-/-- **The full-time exponent set equals the discrete return-time exponent set.** For a fixed value
-`L`, under a bounded roof `c ≤ τ ≤ C`, the set of base points whose full-time cover-cocycle growth
-rate is `L` coincides with the set of base points whose discrete return-time growth rate is `L`:
+/-- For a fixed value `L` and a bounded roof `c ≤ τ ≤ C`, the set of base points whose full-time
+cover-cocycle growth rate is `L` equals the set of base points whose discrete return-time growth
+rate is `L`:
 
 `{x | log ‖coverCocycle (x, 0) t‖ / t → L} = {x | log ‖cocycle A (⇑T) n x‖ / returnTime n x → L}`.
-
-This is the two-sided between-returns squeeze, run per point. The forward inclusion samples along
-the returns (`tendsto_returnTimeExp_of_coverCocycle`), the reverse runs the bounded-roof squeeze
-(`tendsto_coverCocycle_of_returnTimeExp`). -/
+-/
 theorem coverCocycle_exponent_set_eq (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (hC : ∀ x, τ x ≤ C)
     (L : ℝ) :
     {x | Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t) atTop (𝓝 L)}
@@ -160,25 +142,10 @@ end ErgodicTheory
 /-!
 ## Measurability of the full-time special-flow exponent set
 
-This section discharges the last explicit measurability hypothesis of the unconditional space-level
-special-flow exponent (`hPmeas`): for a fixed value `L`, under a bounded roof `c ≤ τ ≤ C`, the set
-of base points carrying the full-time cover-cocycle growth rate `L`,
-
-`{x | Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t → L  as t → ∞}`,
-
-is measurable. The cover cocycle has no in-library measurability-in-`x` lemma, so this cannot be
-attacked directly. Instead the set is first rewritten — *pointwise in `x`* — as the discrete
-return-time exponent set (`coverCocycle_exponent_set_eq`, the between-returns squeeze of the first
-section), whose convergence is of an `ℕ`-indexed sequence of measurable functions and hence
-measurable by `MeasureTheory.measurableSet_tendsto`, with the per-index measurability supplied by
+The full-time exponent set is rewritten by `coverCocycle_exponent_set_eq` as the discrete
+return-time exponent set, which is measurable by `MeasureTheory.measurableSet_tendsto` and
 `measurable_logNorm_div_returnTime`
 (`ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeMeasurable`).
-
-### Main results
-
-* `ErgodicTheory.measurableSet_coverCocycle_exponent`: the full-time cover-cocycle exponent set
-  `{x | log ‖coverCocycle (x, 0) t‖ / t → L}` is measurable (under `Measurable A`, measurable roof
-  `τ`, and a bounded roof `c ≤ τ ≤ C`).
 -/
 
 open MeasureTheory Filter Topology
@@ -190,12 +157,10 @@ section ExponentSetMeasurable
 
 variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
-/-- **Measurability of the full-time cover-cocycle exponent set.** For a fixed value `L`, the set of
-base points `x` whose full-time cover-cocycle log-norm rescaled by `t` tends to `L` as the real
-`t → ∞` is measurable. The cover cocycle carries no direct measurability-in-`x` lemma; instead the
-set is rewritten as the discrete return-time exponent set (`coverCocycle_exponent_set_eq`, the
-between-returns squeeze) and that set is measurable by `MeasureTheory.measurableSet_tendsto` applied
-to the `ℕ`-indexed sequence of measurable functions
+/-- For a measurable generator `A`, a measurable roof with `c ≤ τ ≤ C` and a fixed value `L`, the
+set of base points `x` with `Real.log ‖coverCocycle (x, 0) t‖ / t → L` as `t → ∞` is measurable.
+It equals the discrete return-time exponent set (`coverCocycle_exponent_set_eq`), which is
+measurable by `MeasureTheory.measurableSet_tendsto` applied to the measurable functions
 `x ↦ Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x` (`measurable_logNorm_div_returnTime`). -/
 theorem measurableSet_coverCocycle_exponent {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : Measurable A) (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {c C : ℝ}

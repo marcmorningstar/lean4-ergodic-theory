@@ -9,13 +9,13 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 /-!
 # The constant-roof suspension space is standard Borel
 
-This module proves that the suspension (mapping-torus) space of a **standard Borel** base map under
-the **constant roof** `τ ≡ 1` is again a standard Borel space, and specialises this to the
+This module proves that the suspension (mapping-torus) space of a standard Borel base map under
+the constant roof `τ ≡ 1` is again a standard Borel space, and specialises this to the
 constant-roof Bernoulli suspension `SuspensionSpace biShiftEquiv measurable_oneRoof` over a standard
 Borel alphabet.
 
 A quotient by a group action carries the pushforward (coinduced) `MeasurableSpace`, which is *not*
-automatically standard Borel. We obtain the property honestly, through the Ambrose–Kakutani
+automatically standard Borel. We obtain the property through the Ambrose–Kakutani
 fundamental domain: for `τ ≡ 1` the box under the roof is `X × [0, 1)`, and the quotient projection
 restricted to it is a *measurable bijection*. Concretely we build the measurable equivalence
 

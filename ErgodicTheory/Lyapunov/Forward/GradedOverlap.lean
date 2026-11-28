@@ -13,7 +13,7 @@ import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 /-!
 # The `n`-scaled forward graded overlap bound
 
-This module provides the helper lemmas for the forward graded-overlap bound. The bound (proved
+This module provides auxiliary lemmas for the forward graded-overlap bound. The bound (proved
 in `Lyapunov.Forward.GradedOverlapTopGap`) states: almost everywhere, for every `δ > 0` there is a
 constant `c ≥ 1` such that, eventually in `n`, for all sorted-eigenbasis indices `a` and
 limit-eigenbasis indices `e`,
@@ -40,15 +40,15 @@ Fix `x` in the full-measure set on which all the hypotheses hold. Write `λ_a = 
 
 For a trivial pair `λ_e ≤ λ_a` we have `max(λ_e − λ_a, 0) = 0`, so the right-hand side is
 `c · exp(nδ) ≥ 1 ≥ |⟪b'_e, u_a(n)⟫|` by Cauchy–Schwarz (both are unit vectors); the bound holds
-for all `n` with `c = 1`. The content is the gap pairs `λ_e > λ_a`, where the time-`n` slow vector
-`u_a(n)` has overlap with the limit fast band decaying like `exp(−n(λ_e − λ_a − δ))`. There the
-proof proceeds in three steps:
+for all `n` with `c = 1`. The main case is that of gap pairs `λ_e > λ_a`, where the time-`n`
+slow vector `u_a(n)` has overlap with the limit fast band decaying like
+`exp(−n(λ_e − λ_a − δ))`. There the proof proceeds in three steps:
 
 1. *Gap cut.* The finitely many values `{exp(λ_j) : j < d}` form a finite set, so one may choose a
    cut `c₀` with `exp(λ_a) < c₀ < exp(λ_e)` avoiding all of them; `hident` applies at this cut.
 2. *Two-time chain.* The time-`n` slow vector has fast-band mass at the time-`m` cut decaying like
-   `exp(−n(λ_e − λ_a − δ))`, uniformly in `m ≥ n`. This is the analytic content packaged here as
-   the hypothesis `hchain` (see below).
+   `exp(−n(λ_e − λ_a − δ))`, uniformly in `m ≥ n`. This is taken as the hypothesis `hchain`
+   (see below).
 3. *Limit transfer.* The limit-eigenbasis vector `b'_e` at level `exp(λ_e) > c₀` is fixed by the
    limit band projector `Pinf = cfc (indicator (Ioi c₀)) (lambdaHat A T x)`. Self-adjointness of
    `Pinf` and convergence of the time-`m` band projectors to `Pinf` then bound `|⟪b'_e, u_a(n)⟫|`
@@ -61,8 +61,8 @@ The two-time chain envelope is supplied as the hypothesis `hchain`: for a gap pa
 any cut `c₀` strictly between the two `exp`-levels, the fast-band mass of the time-`n` slow
 eigenvector, measured by the time-`m` band projector at `c₀`, decays like `exp(−n(λ_e − λ_a − δ))`
 uniformly in `m ≥ n`. A single deterministic operator-norm step over `[n, m]` is too lossy (it
-gives `exp((m − n)λ₀ − mλ_e)`, which diverges as `m → ∞` in the gap direction), so the per-step
-recursion that keeps the vector in the slow cone is genuinely required.
+gives `exp((m − n)λ₀ − mλ_e)`, which diverges as `m → ∞` in the gap direction), so a per-step
+recursion that keeps the vector in the slow cone is needed.
 
 ## References
 
@@ -143,7 +143,7 @@ theorem tendsto_toEuclideanLin_apply {d : ℕ} {P : ℕ → Matrix (Fin d) (Fin 
     L.continuous_of_finiteDimensional
   exact (hcont.tendsto Pinf).comp hP
 
-/-- **Limit-transfer reduction (Ruelle Lemma 1.4, step 3).** Let `w` be a unit vector that is fixed
+/-- **Limit transfer (Ruelle Lemma 1.4, step 3).** Let `w` be a unit vector that is fixed
 by the limit band projector `Pinf` (`toEuclideanLin Pinf w = w`), with `Pinf` self-adjoint, and
 suppose the time-`m` band projectors `P m` converge to `Pinf`. If the fast-band mass
 `‖toEuclideanLin (P m) u‖` is eventually bounded by `B`, then `|⟪w, u⟫| ≤ B`. (No rate is needed

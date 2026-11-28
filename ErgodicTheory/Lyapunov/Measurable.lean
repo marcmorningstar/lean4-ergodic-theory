@@ -19,8 +19,8 @@ import Mathlib.Topology.ContinuousMap.Weierstrass
 # Measurability infrastructure for the Lyapunov filtration
 
 This module develops the measurability tools for the Oseledets flag. The measurability of the
-flag is established **through the concrete continuous-functional-calculus spectral projections
-of the Oseledets limit operator** `Λ x = lim_n ((A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾)^{1/(2n)}`, rather than through
+flag is established through the continuous-functional-calculus spectral projections
+of the Oseledets limit operator `Λ x = lim_n ((A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾)^{1/(2n)}`, rather than through
 a measurable selection of an orthonormal frame for the abstract sublevel subspace (which would
 require a Kuratowski–Ryll-Nardzewski selection theorem).
 
@@ -41,8 +41,8 @@ definitionally — a self-adjoint idempotent equals the orthogonal projection on
   `ErgodicTheory.measurable_aeval_matrix` — matrix-algebra measurability (a polynomial in a
   measurable matrix is measurable).
 * `ErgodicTheory.measurable_cfc_eqOn_polynomial` — if a fixed polynomial `q` agrees with `g` on the
-  spectrum of every (self-adjoint) `M x`, then `x ↦ cfc g (M x)` is measurable. This polynomial
-  bypass uses only the bare Hermitian CFC instance, not the (absent for real matrices)
+  spectrum of every (self-adjoint) `M x`, then `x ↦ cfc g (M x)` is measurable. This argument
+  uses only the bare Hermitian CFC instance, not the (absent for real matrices)
   `IsometricContinuousFunctionalCalculus`.
 * `ErgodicTheory.measurable_cfc_continuous` — for a continuous `f` and a measurable family of
   self-adjoint matrices `M`, `x ↦ cfc f (M x)` is measurable, via a per-point Weierstrass
@@ -61,20 +61,11 @@ namespace ErgodicTheory
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {T : X → X} {d : ℕ}
 
 /- The measurable and Borel structures on `EuclideanSpace ℝ (Fin d)` used by the
-`EuclideanSpace`-valued measurable maps below are Mathlib's **canonical** ones,
-`WithLp.measurableSpace` and `PiLp.borelSpace` (from `Mathlib.Analysis.Normed.Lp.MeasurableSpace`,
-imported above).
-
-Historically this module declared its own `MeasurableSpace (EuclideanSpace ℝ (Fin d)) := borel _`
-(with the `BorelSpace` witness `⟨rfl⟩`). That term is only *propositionally* — not syntactically —
-equal to Mathlib's `WithLp.measurableSpace` (which is `MeasurableSpace.comap ofLp inferInstance`);
-their agreement is exactly the content of `PiLp.borelSpace`. Since some downstream modules also
-import Mathlib measure-theory files that transitively provide `WithLp.measurableSpace`, keeping the
-local `borel _` instance created a genuine (propositional-not-syntactic) instance diamond on this
-type. We therefore use Mathlib's single canonical instance everywhere, which removes the diamond at
-its root: `MeasurableSpace`/`BorelSpace` typeclass resolution can no longer land on two distinct
-terms in mixed contexts. All the Borel-measurability lemmas used below only need
-`BorelSpace (EuclideanSpace ℝ (Fin d))`, which `PiLp.borelSpace` supplies. -/
+`EuclideanSpace`-valued measurable maps below are Mathlib's instances
+`WithLp.measurableSpace` and `PiLp.borelSpace` (from `Mathlib.Analysis.Normed.Lp.MeasurableSpace`).
+A local instance `borel _` would agree with `WithLp.measurableSpace` only propositionally (via
+`PiLp.borelSpace`), creating an instance diamond, so none is declared. The Borel-measurability
+lemmas below only need `BorelSpace (EuclideanSpace ℝ (Fin d))`. -/
 
 /-! ### Scalar measurability -/
 
@@ -207,16 +198,16 @@ theorem measurable_aeval_matrix (q : Polynomial ℝ) :
 
 /-! ### Measurability of the CFC via a fixed interpolating polynomial -/
 
-/-- **The CFC polynomial bypass.** Let `M : X → Matrix (Fin d) (Fin d) ℝ` be measurable with each
-`M x` self-adjoint (Hermitian). Suppose a *fixed* polynomial `q` agrees with `g : ℝ → ℝ` on the
-spectrum of every `M x`. Then `x ↦ cfc g (M x)` is measurable.
+/-- **Measurability of the CFC via an interpolating polynomial.** Let
+`M : X → Matrix (Fin d) (Fin d) ℝ` be measurable with each `M x` self-adjoint (Hermitian).
+Suppose a fixed polynomial `q` agrees with `g : ℝ → ℝ` on the spectrum of every `M x`. Then
+`x ↦ cfc g (M x)` is measurable.
 
 This is the situation in the intended application: `M x = Λ x` (the a.e.-existing Oseledets limit
 matrix, measurable as a limit of measurable matrices), `g = gᵢ` the continuous gap function, and
 on the a.e. good set the spectrum is the fixed gapped Lyapunov set, on which `gᵢ` equals an
-interpolating polynomial `q`. It uses only the bare Hermitian CFC instance — no
-`IsometricContinuousFunctionalCalculus` (which does not synthesize for real matrices), no
-`continuousOn_cfc`, no measurable selection, no analytic sets. -/
+interpolating polynomial `q`. Only the Hermitian CFC instance is used, not
+`IsometricContinuousFunctionalCalculus` (which is not available for real matrices). -/
 theorem measurable_cfc_eqOn_polynomial
     (g : ℝ → ℝ) (q : Polynomial ℝ)
     (M : X → Matrix (Fin d) (Fin d) ℝ)
@@ -230,18 +221,18 @@ theorem measurable_cfc_eqOn_polynomial
   simp only [hpt]
   exact (measurable_aeval_matrix q).comp hM
 
-/-! ### Measurability of the CFC for a *continuous* function (Weierstrass bypass)
+/-! ### Measurability of the CFC for a continuous function
 
-The polynomial bypass `measurable_cfc_eqOn_polynomial` needs a single polynomial agreeing with `g`
+The polynomial argument `measurable_cfc_eqOn_polynomial` needs a single polynomial agreeing with `g`
 on the spectrum of *every* `M x`. For the Oseledets root `t ↦ t^{1/(2n)}` the spectra (the squared
-singular values) range over an unbounded family, so no single polynomial works globally. The
-remedy is a **per-point** Weierstrass approximation: for each `k` pick a polynomial `qₖ` agreeing
+singular values) range over an unbounded family, so no single polynomial works globally.
+Instead we use a per-point Weierstrass approximation: for each `k` pick a polynomial `qₖ` agreeing
 with `g` to within `1/(k+1)` on the compact interval `[-k, k]`. For a fixed `x` the (finite)
 spectrum of `M x` lies in some `[-R, R]`, so `qₖ → g` uniformly on `spectrum (M x)`, whence
 `cfc qₖ (M x) → cfc g (M x)` by `tendsto_cfc_fun`. Each `x ↦ cfc qₖ (M x) = aeval (M x) qₖ` is
 measurable, and matrix-entrywise `measurable_of_tendsto_metrizable` upgrades the pointwise limit to
-measurability of `x ↦ cfc g (M x)`. This needs only the bare Hermitian CFC instance (the generic
-`tendsto_cfc_fun`, not the absent-for-real-matrices isometric CFC). -/
+measurability of `x ↦ cfc g (M x)`. This needs only the Hermitian CFC instance (through
+`tendsto_cfc_fun`), not the isometric CFC, which is not available for real matrices. -/
 
 /-- **Weierstrass polynomial approximation on `[-k, k]`.** For a continuous `f : ℝ → ℝ` and each
 `k : ℕ` there is a polynomial `q` with `|q(t) − f(t)| ≤ 1/(k+1)` on `[-k, k]`. -/

@@ -8,28 +8,24 @@ import ErgodicTheory.Lyapunov.Extensions.Spectrum
 /-!
 # Sums of Lyapunov exponents, sign/vanishing, and the telescoping identity
 
-This module is purely *additive* on top of the spectrum object
-`ErgodicTheory.exponents : Fin d → ℝ` (defined in `ErgodicTheory/Lyapunov/Spectrum.lean`) — the
+This module works with the spectrum
+`ErgodicTheory.exponents : Fin d → ℝ` (defined in `ErgodicTheory/Lyapunov/Spectrum.lean`), the
 sorted, antitone, with-multiplicity Lyapunov spectrum of an ergodic, invertible,
 log-integrable matrix cocycle (standing hypotheses `hT : Ergodic T μ`,
 `hA : ∀ x, (A x).det ≠ 0`, `hAmeas : Measurable A`, `hint : IntegrableLogNorm A μ`,
 `hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ`, together with `[IsProbabilityMeasure μ]`).
 
-It records three things requested as additive extensions:
+It contains:
 
-* **Exponent sums** (`sumPosExp`, `sumNonnegExp`, `sumNegExp`, `sumAllExp`): the sums of the
+* Exponent sums (`sumPosExp`, `sumNonnegExp`, `sumNegExp`, `sumAllExp`): the sums of the
   strictly positive / non-negative / strictly negative / all exponents, counted with
-  multiplicity. These are plain real numbers. Because `exponents` is deterministic (it does
-  not depend on the point `x`), these sums are deterministic constants; in particular they
-  are trivially almost-everywhere constant, so no further ergodic argument is needed to
-  identify them as a.e.-limits.
-* **Sign and vanishing characterizations** (`sumPosExp_nonneg`, `sumPosExp_eq_zero_iff`,
-  `sumPosExp_pos_iff`, and the dual statements for `sumNegExp`): immediate consequences of
-  the definitions and the sign of the filtered summands.
-* **The telescoping identity** (`gammaK_eq_sum_top_exponents`): the genuine ergodic growth
+  multiplicity. Since `exponents` does not depend on the point `x`, these are real constants.
+* Sign and vanishing characterizations (`sumPosExp_nonneg`, `sumPosExp_eq_zero_iff`,
+  `sumPosExp_pos_iff`, and the dual statements for `sumNegExp`).
+* The telescoping identity (`gammaK_eq_sum_top_exponents`): the ergodic growth
   rate `Γ_k = lim (1/n) log sprod_k` of the product of the top-`k` singular values equals the
-  sum `∑_{i<k} exponents i` of the top-`k` exponents. This is the shared foundation for the
-  exterior characterization and the determinant identity.
+  sum `∑_{i<k} exponents i` of the top-`k` exponents. This is used for the exterior
+  characterization and the determinant identity.
 
 ## Main definitions
 
@@ -37,8 +33,8 @@ It records three things requested as additive extensions:
 * `ErgodicTheory.sumNonnegExp` — sum of the non-negative exponents (with multiplicity).
 * `ErgodicTheory.sumNegExp` — sum of the strictly negative exponents (with multiplicity).
 * `ErgodicTheory.sumAllExp` — sum of all exponents (with multiplicity).
-* `ErgodicTheory.gammaK` — the genuine ergodic growth rate `Γ_k`, the a.e.-constant limit of
-  `(1/n) log sprod_k`, packaged as a plain real via `Classical.choose`.
+* `ErgodicTheory.gammaK` — the ergodic growth rate `Γ_k`, the a.e.-constant limit of
+  `(1/n) log sprod_k`, as a real number chosen via `Classical.choose`.
 
 ## Main results
 
@@ -68,30 +64,26 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
-/-- **Sum of the strictly positive Lyapunov exponents** (counted with multiplicity). It is a
-plain real number; since `exponents` is deterministic this sum does not depend on the point
-`x`, hence is trivially almost-everywhere constant. -/
+/-- **Sum of the strictly positive Lyapunov exponents** (counted with multiplicity). It does not
+depend on the point `x`. -/
 noncomputable def sumPosExp : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i => 0 < exponents hT hA hAmeas hint hint' i),
     exponents hT hA hAmeas hint hint' i
 
-/-- **Sum of the non-negative Lyapunov exponents** (counted with multiplicity). It is a plain
-real number; since `exponents` is deterministic this sum does not depend on the point `x`,
-hence is trivially almost-everywhere constant. -/
+/-- **Sum of the non-negative Lyapunov exponents** (counted with multiplicity). It does not
+depend on the point `x`. -/
 noncomputable def sumNonnegExp : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i => 0 ≤ exponents hT hA hAmeas hint hint' i),
     exponents hT hA hAmeas hint hint' i
 
-/-- **Sum of the strictly negative Lyapunov exponents** (counted with multiplicity). It is a
-plain real number; since `exponents` is deterministic this sum does not depend on the point
-`x`, hence is trivially almost-everywhere constant. -/
+/-- **Sum of the strictly negative Lyapunov exponents** (counted with multiplicity). It does not
+depend on the point `x`. -/
 noncomputable def sumNegExp : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i => exponents hT hA hAmeas hint hint' i < 0),
     exponents hT hA hAmeas hint hint' i
 
-/-- **Sum of all Lyapunov exponents** (counted with multiplicity). It is a plain real number;
-since `exponents` is deterministic this sum does not depend on the point `x`, hence is
-trivially almost-everywhere constant. -/
+/-- **Sum of all Lyapunov exponents** (counted with multiplicity). It does not depend on the
+point `x`. -/
 noncomputable def sumAllExp : ℝ := ∑ i, exponents hT hA hAmeas hint hint' i
 
 end Sums
@@ -162,10 +154,8 @@ theorem sumNegExp_eq_zero_iff :
 exponent is nonnegative, the positive-exponent sum equals the full exponent sum: the extra
 `univ`-summands (exponent `≤ 0`, hence `= 0` here) vanish.
 
-This is a purely spectral fact about `sumPosExp`/`sumAllExp`. It generalizes the expanding case
-`sumPosExp_eq_sumAllExp_of_expanding` (all exponents strictly positive) to a merely nonnegative
-spectrum, and it is the step that specializes the SRB reverse inequality to the volume case
-(`hspec` = nonnegative spectrum). -/
+This generalizes `sumPosExp_eq_sumAllExp_of_expanding` (all exponents strictly positive) to a
+nonnegative spectrum. -/
 theorem sumPosExp_eq_sumAllExp_of_nonneg
     (hnn : ∀ i, 0 ≤ exponents hT hA hAmeas hint hint' i) :
     sumPosExp hT hA hAmeas hint hint' = sumAllExp hT hA hAmeas hint hint' := by
@@ -195,9 +185,9 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
-/-- The genuine ergodic growth rate `Γ_k`, the `μ`-a.e.-constant limit of
-`(1/n) log sprod_k` (the product of the top-`k` singular values), packaged as a plain real
-via `Classical.choose` of `tendsto_gammaK_of_integrableLogNorm`. Defined for `k ≤ d`. -/
+/-- The ergodic growth rate `Γ_k`, the `μ`-a.e.-constant limit of
+`(1/n) log sprod_k` (the product of the top-`k` singular values), chosen via `Classical.choose`
+from `tendsto_gammaK_of_integrableLogNorm`. Defined for `k ≤ d`. -/
 noncomputable def gammaK {k : ℕ} (hk : k ≤ d) : ℝ :=
   Classical.choose (tendsto_gammaK_of_integrableLogNorm hT hA hAmeas hint hint' hk)
 
@@ -207,7 +197,7 @@ theorem gammaK_tendsto {k : ℕ} (hk : k ≤ d) :
       (𝓝 (gammaK hT hA hAmeas hint hint' hk)) :=
   Classical.choose_spec (tendsto_gammaK_of_integrableLogNorm hT hA hAmeas hint hint' hk)
 
-/-- **The telescoping identity.** The genuine ergodic growth rate `Γ_k` of the product of the
+/-- **The telescoping identity.** The ergodic growth rate `Γ_k` of the product of the
 top-`k` singular values equals the sum of the top-`k` Lyapunov exponents (with multiplicity):
 `Γ_k = ∑_{i<k} exponents i`. The top-`k` indices are realized as `Fin.castLE hk : Fin k → Fin d`.
 

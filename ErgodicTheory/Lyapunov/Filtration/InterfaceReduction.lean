@@ -9,16 +9,16 @@ import ErgodicTheory.Lyapunov.Forward.Angle
 /-!
 # Reducing the interface hypotheses of the Oseledets filtration
 
-This file provides three independent reduction steps feeding the final assembly of
+This file provides three independent reduction steps used in the proof of
 `ErgodicTheory.oseledets_filtration`:
 
 1. `tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower` — the per-vector exact growth interface
    (`hgrowth`) from the per-vector upper bound (`limsup ≤ specList`) and lower bound
-   (`specList ≤ liminf`), squeezed to a genuine `Tendsto` via
+   (`specList ≤ liminf`), squeezed to a `Tendsto` statement via
    `tendsto_inv_mul_log_norm_cocycle_apply`.
 
-2. `oseledets_filtration_of_interfaces'` — a re-pointing of the assembly from the
-   only-a.e.-measurable limsup flag `vflag` onto an everywhere-measurable family (built from the
+2. `oseledets_filtration_of_interfaces'` — the assembly with the limsup flag `vflag`, which is
+   only known to be measurable a.e., replaced by an everywhere-measurable family (built from the
    slow spectral filtration `vslow`), transporting the a.e. structural interfaces along the a.e.
    identification `vslow = vflag`.
 
@@ -46,9 +46,9 @@ variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## The per-vector growth interface from the upper and lower bounds
 
-The `hgrowth` interface of `oseledets_filtration_of_interfaces` asks, a.e., for a genuine limit
+The `hgrowth` interface of `oseledets_filtration_of_interfaces` asks, a.e., for the limit
 `(1/n) log‖A⁽ⁿ⁾ v‖ → specList A T x i` on each stratum `vflag castSucc \ vflag succ`.
-The analytic core supplies the two one-sided bounds:
+It follows from the two one-sided bounds:
 
 * the per-vector lower bound `specList A T x i ≤ liminf …` (from
   `log_le_liminf_log_cocycle_apply` at threshold `c = e^{specList i}`, packaged here as the
@@ -57,7 +57,7 @@ The analytic core supplies the two one-sided bounds:
   `hub`).
 
 The squeeze `tendsto_inv_mul_log_norm_cocycle_apply` turns the two bounds into the limit, modulo
-the two `IsBoundedUnder` side-conditions; we take those as the minimal a.e. hypothesis `hbdd`. -/
+the two `IsBoundedUnder` side-conditions, which are taken as the a.e. hypothesis `hbdd`. -/
 
 /-- **`hgrowth` from upper + lower bounds.**  Given, a.e., the per-stratum-vector upper bound
 (`limsup ≤ specList`), lower bound (`specList ≤ liminf`), and the two `IsBoundedUnder`
@@ -106,10 +106,9 @@ theorem tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower
 /-! ## The measurability-independent structural core of the assembly
 
 `oseledets_filtration_of_interfaces` bundles the a.e. structural block with the existential
-(`V := vassembled`) and the `hmeas` argument.  To re-point onto an everywhere-measurable witness
-we need that a.e. block *separately*, without the `hmeas` argument.  `vassembled_structure_ae`
-extracts exactly that block; its proof is the structural body of
-`oseledets_filtration_of_interfaces`, dropping only the existential-introduction `refine`. -/
+(`V := vassembled`) and the `hmeas` argument.  To use an everywhere-measurable witness instead,
+we need that a.e. block separately, without the `hmeas` argument; this is
+`vassembled_structure_ae`. -/
 
 /-- The a.e. structural block of the assembled flag `vassembled`: almost everywhere the flag is
 full at `0`, trivial at `Fin.last`, strictly decreasing, equivariant under `A x`, and carries the
@@ -223,11 +222,11 @@ theorem vassembled_structure_ae
       rw [this]
     rwa [hval] at hgrow
 
-/-! ## Re-pointing the assembly onto an everywhere-measurable family
+/-! ## The assembly with an everywhere-measurable family
 
 `vassembled` is built from the limsup flag `vflag`, whose measurability is only available a.e.
 The `MeasurableSubspace` predicate is an *everywhere* statement, so `hmeas` cannot be discharged
-for `vassembled` directly.  The fix is to carry the structural conclusion on a *different*,
+for `vassembled` directly.  Instead, the structural conclusion is stated for a different,
 everywhere-measurable family `vprime` (built from the slow spectral filtration `vslow`, whose
 measurability is `measurableSubspace_vslow`), and transport the a.e. structural facts along the
 a.e. identification `vprime = vassembled`.
@@ -235,16 +234,15 @@ a.e. identification `vprime = vassembled`.
 `oseledets_filtration_of_interfaces'` takes:
 * the same `hspec`/`hgrowth` interfaces as `oseledets_filtration_of_interfaces` (they feed
   `vassembled`);
-* `hmeas'` — `MeasurableSubspace` for the slow-based family `vprime` (discharged via
+* `hmeas'` — `MeasurableSubspace` for the slow-based family `vprime` (proved via
   `measurableSubspace_vslow`); and
 * `hae` — the a.e. identification `vprime i x = vassembled A T (numExp lam0 d) i x`.
 
 It produces the `oseledets_filtration` target with witness `V := vprime`.  The structural a.e. block
 is the `vassembled` block of `vassembled_structure_ae` rewritten, level by level, through `hae`.
 
-The a.e. identification `hae` is itself the substantive mathematical content (`vslow = vflag`
-a.e.); it is taken here as a cleanly-typed hypothesis and is discharged by
-`vprime_eq_vassembled_of_slowflag`. -/
+The a.e. identification `hae` (`vslow = vflag` a.e.) is taken here as a hypothesis; it is
+proved in `vprime_eq_vassembled_of_slowflag`. -/
 
 /-- The Oseledets filtration target from the structural interfaces, with the measurability clause
 carried by an everywhere-measurable family `vprime` that agrees a.e. with the assembled flag
@@ -315,14 +313,13 @@ singular-value spectrum (`numExp`/`expEnum`, built from `distinctExp lam0 d`).
 `lyapunovSpectrum A T x = lyapunovSpectrum A T (T x)` a.e.;
 ergodicity upgrades this to a.e. *constancy* of the finite set `lyapunovSpectrum A T x`, and the
 spectral identification of `Λ` pins that constant set to `distinctExp lam0 d`.  Packaging both as
-the single hypothesis `hspecconst : ∀ᵐ x, lyapunovSpectrum A T x = distinctExp lam0 d`, the `hspec`
-shape is
-then a pure `Finset`/`Fin`-reindexing computation: `specCard` and `numExp` are both the cardinality
-of the (now-equal) finite set, and `specList` and `expEnum` are both its descending
+the single hypothesis `hspecconst : ∀ᵐ x, lyapunovSpectrum A T x = distinctExp lam0 d`, the
+`hspec` statement is a `Finset`/`Fin`-reindexing computation: `specCard` and `numExp` are both the
+cardinality of the same finite set, and `specList` and `expEnum` are both its descending
 `orderEmbOfFin`-enumeration, so they agree along the cardinality cast.
 
-The constancy-to-`distinctExp` step (`hspecconst`) is the ergodic content; it is taken here as a
-cleanly-typed hypothesis and is discharged by `lyapunovSpectrum_eq_distinctExp_of_lambdaBar`. -/
+The identification `hspecconst` is taken here as a hypothesis; it is proved in
+`lyapunovSpectrum_eq_distinctExp_of_lambdaBar`. -/
 
 /-- **`hspec` from a.e. spectrum constancy.**  If the per-point limsup spectrum
 `lyapunovSpectrum A T x` equals the deterministic distinct-exponent set `distinctExp lam0 d` a.e.,

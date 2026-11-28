@@ -132,7 +132,7 @@ taking values in `{0, 1}`, all of whose nonzero-mode Fourier coefficients (over 
 period `1`) vanish.  Then `g = 0` a.e. on `Ioc 0 1`, or `g = 1` a.e. on `Ioc 0 1`.
 
 This is the final ingredient of the time-`1` ergodicity argument:
-a `{0,1}`-valued fibre indicator with no genuine oscillation is a.e. constant. -/
+a `{0,1}`-valued fibre indicator whose nonzero Fourier modes vanish is a.e. constant. -/
 theorem fibre_indicator_dichotomy (g : ℝ → ℝ) (hg : Measurable g)
     (hval : ∀ s, g s = 0 ∨ g s = 1)
     (hmodes : ∀ n : ℤ, n ≠ 0 →

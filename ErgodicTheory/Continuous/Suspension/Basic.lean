@@ -28,10 +28,10 @@ identifying `(x, s)` with `(T x, s − τ x)`. The half-open *box under the roof
 
 `suspensionDomain τ = {p : X × ℝ | 0 ≤ p.2 ∧ p.2 < τ p.1}`
 
-is a fundamental domain for this action with respect to `μ.prod volume`, and that is the keystone
-result of this file: `ErgodicTheory.isAddFundamentalDomain_suspensionDomain`. It is the
+is a fundamental domain for this action with respect to `μ.prod volume`; this is the main
+result of this file, `ErgodicTheory.isAddFundamentalDomain_suspensionDomain`. It is the
 Ambrose–Kakutani cross-section structure from which the suspension's invariant probability measure
-`(μ × Leb)|_box / ∫ τ` and the per-time measure-preservation of the flow are subsequently obtained.
+`(μ × Leb)|_box / ∫ τ` and the per-time measure-preservation of the flow are obtained.
 
 ## Main definitions
 
@@ -52,15 +52,12 @@ Ambrose–Kakutani cross-section structure from which the suspension's invariant
 * `ErgodicTheory.isAddFundamentalDomain_suspensionDomain`: the box is a fundamental domain for the
   `ℤ`-action with respect to `μ.prod volume`.
 
-## What is *not* in this file
+## Implementation notes
 
-The downstream construction — the invariant probability measure `μ̂` on `Xᵗ`, the
-per-time measure-preservation of the suspension flow `ζ_t`, the packaging as a
-`MeasurePreservingFlow`, and the exponent-transfer identity `λ_flow = λ_base / ∫ τ` — is left to
-follow-up modules. Establishing those requires the `ℤ`-invariance of `μ.prod volume` (the
-"shear preserves the product measure" lemma) and the descent of the `ℝ`-translation through the
-quotient, neither of which is included here. This file deliberately stops at the
-fundamental-domain keystone, which is self-contained.
+The invariant probability measure `μ̂` on `Xᵗ`, the measure-preservation of the suspension flow
+`ζ_t` and its packaging as a `MeasurePreservingFlow` are constructed in other files of
+`ErgodicTheory.Continuous.Suspension`; they use the `ℤ`-invariance of `μ.prod volume` and the
+descent of the `ℝ`-translation through the quotient.
 -/
 
 open MeasureTheory Filter Set
@@ -260,7 +257,7 @@ section Partition
 
 /-- A strictly monotone `ℤ`-indexed real sequence tending to `+∞` along `atTop` and to `−∞`
 along `atBot` partitions `ℝ` into the half-open intervals `[a n, a (n+1))`: every real `s` lies
-in exactly one of them. This is the pure real-analysis core of the suspension fundamental-domain
+in exactly one of them. This is the real-analysis input to the suspension fundamental-domain
 result. -/
 theorem exists_unique_lt_of_strictMono {a : ℤ → ℝ} (hmono : StrictMono a)
     (htop : Tendsto a atTop atTop) (hbot : Tendsto a atBot atBot) (s : ℝ) :
@@ -325,7 +322,7 @@ theorem suspensionAct_mem_domain_iff (n : ℤ) (x : X) (s : ℝ) :
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
 
 /-- **Every orbit meets the box exactly once.** For each `(x, s)` there is a unique integer `n`
-with `suspensionAct n (x, s)` in the half-open box. This is the heart of the fundamental-domain
+with `suspensionAct n (x, s)` in the half-open box. This is the main step of the fundamental-domain
 property; it follows from the half-open-interval partition `exists_unique_lt_of_strictMono`
 applied to the strictly increasing, two-sided-unbounded sequence `n ↦ roofSum n x`. -/
 theorem suspension_exists_unique_act_mem {c : ℝ} (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)

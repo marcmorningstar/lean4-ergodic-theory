@@ -10,19 +10,16 @@ import ErgodicTheory.Lyapunov.Extensions.DetIdentity
 # Expanding maps and the Rokhlin/Pesin right-hand-side identity
 
 For a differentiable self-map `T : E → E` of `E := EuclideanSpace ℝ (Fin d)` we call `T`
-**uniformly expanding** when there is an expansion constant `K > 1` with
+*uniformly expanding* when there is an expansion constant `K > 1` with
 `K · ‖v‖ ≤ ‖Dₓ T v‖` for every base point `x` and every tangent vector `v`. By the chain rule
 this expansion compounds along the orbit: the derivative of the `n`-th iterate satisfies
 `Kⁿ · ‖v‖ ≤ ‖D(T^[n]) v‖`. Consequently every singular value of the cocycle iterate is at least
 `Kⁿ`, so every Lyapunov exponent of the tangent cocycle is at least `log K > 0`.
 
-When **all** Lyapunov exponents are positive the positive-part filter is everything, so the sum of
-the strictly positive exponents `∑λ⁺` (the **Pesin / Margulis–Ruelle right-hand side**, the entropy
-of an SRB measure) coincides with the sum of all exponents, which by the trace–determinant identity
-equals `∫ log|det Dₓ T| dμ` (the **Rokhlin right-hand side**, the integrated volume distortion).
-This is the honest, foliation-free version of the Ledrappier–Young/Rokhlin entropy formula in the
-expanding case: no stable foliation, no SRB-density machinery — just the all-positive-spectrum
-collapse of the positive-part sum onto the determinant integral.
+When all Lyapunov exponents are positive, the sum of the positive exponents `∑λ⁺` (the right-hand
+side of the Pesin and Margulis–Ruelle formulas) coincides with the sum of all exponents, which by
+the trace–determinant identity equals `∫ log|det Dₓ T| dμ` (the right-hand side of Rokhlin's
+formula, the integrated volume distortion). This identity needs no stable or unstable foliation.
 
 ## Main results
 
@@ -31,8 +28,7 @@ collapse of the positive-part sum onto the determinant integral.
 * `ErgodicTheory.log_le_exponents_of_expanding` — every Lyapunov exponent is `≥ log K`.
 * `ErgodicTheory.exponents_pos_of_expanding` — every Lyapunov exponent is strictly positive.
 * `ErgodicTheory.sumPosExp_eq_sumAllExp_of_expanding` — for an expanding map `∑λ⁺ = ∑λ`.
-* `ErgodicTheory.sumPosExp_eq_integral_log_abs_det_of_expanding` — the **Pesin = Rokhlin** identity
-  `∑λ⁺ = ∫ log|det Dₓ T| dμ`.
+* `ErgodicTheory.sumPosExp_eq_integral_log_abs_det_of_expanding` — `∑λ⁺ = ∫ log|det Dₓ T| dμ`.
 
 ## References
 
@@ -192,15 +188,12 @@ theorem sumPosExp_eq_sumAllExp_of_expanding (hdiff : Differentiable ℝ T)
   sumPosExp_eq_sumAllExp_of_nonneg hT hdet (measurable_derivativeCocycle T) hint hint'
     (fun i => (exponents_pos_of_expanding hT hdet hint hint' hdiff hK hexp i).le)
 
-/-- **The Pesin = Rokhlin right-hand-side identity for an expanding map.** For an ergodic,
-log-integrable, differentiable uniformly expanding self-map `T`, the sum of the strictly positive
-Lyapunov exponents — the **Pesin / Margulis–Ruelle right-hand side** `∑λ⁺` — equals the integral
-of `log|det Dₓ T|` — the **Rokhlin right-hand side** (integrated volume distortion):
-`∑λ⁺ = ∫ log|det Dₓ T| dμ`.
+/-- **Pesin and Rokhlin right-hand sides agree for an expanding map.** For an ergodic,
+log-integrable, differentiable uniformly expanding self-map `T`, the sum of the positive Lyapunov
+exponents equals the integrated volume distortion: `∑λ⁺ = ∫ log|det Dₓ T| dμ`.
 
-This is the honest, foliation-free instance of the entropy formula: since *all* exponents are
-positive, `∑λ⁺ = ∑λ` (`sumPosExp_eq_sumAllExp_of_expanding`), and the trace–determinant identity
-`sumAllExp_eq_integral_log_abs_det` rewrites `∑λ` as `∫ log|det A|`. -/
+Since all exponents are positive, `∑λ⁺ = ∑λ` (`sumPosExp_eq_sumAllExp_of_expanding`), and the
+trace–determinant identity `sumAllExp_eq_integral_log_abs_det` rewrites `∑λ` as `∫ log|det A|`. -/
 theorem sumPosExp_eq_integral_log_abs_det_of_expanding (hdiff : Differentiable ℝ T)
     {K : ℝ} (hK : 1 < K) (hexp : ∀ x v, K * ‖v‖ ≤ ‖fderiv ℝ T x v‖) :
     sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint'

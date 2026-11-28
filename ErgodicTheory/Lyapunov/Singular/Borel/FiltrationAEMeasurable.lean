@@ -17,7 +17,7 @@ For a subspace-valued family `V` over a standard Borel base with a measurable gr
 `ErgodicTheory.MeasureTheory.AnalyticUniversallyMeasurable`): the distance maps
 `x ↦ infDist c (V x)` are `AEMeasurable`, and the polarisation identity
 `ErgodicTheory.starProjection_apply_coord` writes each entry of the projector as a fixed real
-combination of them. The everywhere-measurable strengthening (compact sections, Novikov) is in
+combination of them. The `Measurable` version (compact sections, Novikov) is in
 `ErgodicTheory.Lyapunov.Singular.Borel.Filtration`.
 
 ## Main results
@@ -39,7 +39,7 @@ section AEMeasurableProjector
 
 variable [TopologicalSpace X] [PolishSpace X] [BorelSpace X]
 
-/-- **The general a.e. converter: a measurable graph yields an a.e.-measurable projector.** Over a
+/-- **A measurable graph yields an a.e.-measurable projector.** Over a
 standard Borel base `X` and for every measure `μ`, a measurable graph `{(x, v) | v ∈ V x}` makes
 the orthogonal-projection matrix `x ↦ orthProjMatrix (V x)` `AEMeasurable`.
 

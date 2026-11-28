@@ -8,47 +8,43 @@ import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 
 /-!
-# The genuine per-direction singular Lyapunov exponent `λ_k^gen` (`EReal`-valued, antitone)
+# The per-direction singular Lyapunov exponent `λ_k^gen` (`EReal`-valued, antitone)
 
-For a **possibly-singular** matrix cocycle generator `A : X → Matrix (Fin d) (Fin d) ℝ` — no
-`det A ≠ 0`, no inverse integrability — this module builds the **genuine** (`−∞`-aware)
-per-direction forward singular Lyapunov exponent and proves it is **antitone in the direction
-index**, the gap
-datum that the intermediate filtration needs in order to choose its cut thresholds.
+For a possibly singular matrix cocycle generator `A : X → Matrix (Fin d) (Fin d) ℝ` this module
+defines the `EReal`-valued per-direction forward singular Lyapunov exponent and proves that it is
+antitone in the direction index; the intermediate filtration uses this to choose its cut
+thresholds.
 
-The exponents are taken with the genuine, `−∞`-valued `ENNReal.log` of the `k`-th singular value
+The exponents are taken with the `−∞`-valued `ENNReal.log` of the `k`-th singular value
 `σ_k(A⁽ⁿ⁾)` (zero-indexed, so `σ_0 ≥ σ_1 ≥ …`):
 
 `λ_k^gen(x) = limsup_n ((1/n : EReal) · log σ_k(A⁽ⁿ⁾ x))`,
 
 with `log 0 = ⊥` (the collapse `−∞` exponent). Because the singular values are antitone in `k`
 (`LinearMap.singularValues_antitone`) and `ENNReal.log` is monotone (`ENNReal.log_monotone`), the
-per-direction exponents are **deterministically antitone** — `λ_{k+1}^gen(x) ≤ λ_k^gen(x)` for
-**every** `x`, with no invertibility, integrability, or ergodicity hypothesis. This is exactly the
-property the `log⁺` packaging lacks and the reason the genuine `log` is used.
+per-direction exponents are antitone: `λ_{k+1}^gen(x) ≤ λ_k^gen(x)` for every `x`, with no
+invertibility, integrability, or ergodicity hypothesis. This fails for the `log⁺` version, which
+is why `log` is used here.
 
 ## Main definitions
 
-* `ErgodicTheory.singularSpectralValue` — the genuine per-direction forward singular exponent
+* `ErgodicTheory.singularSpectralValue` — the per-direction forward singular exponent
   `λ_k^gen`, the `EReal`-valued `limsup` of `(1/n) log σ_k(A⁽ⁿ⁾)` (with `log 0 = ⊥`). It can equal
   `⊥` on the collapse / kernel stratum.
 
 ## Main results
 
-* `ErgodicTheory.singularSpectralValue_antitone` — **the headline**: `λ_k^gen` is antitone in `k`
-  for **every** `x` (deterministic), since the singular values are antitone and `ENNReal.log` is
-  monotone.
+* `ErgodicTheory.singularSpectralValue_antitone` — `λ_k^gen` is antitone in `k` for every `x`,
+  since the singular values are antitone and `ENNReal.log` is monotone.
 
 ## Implementation notes
 
-* The `−∞`-aware `ENNReal.log : ℝ≥0∞ → EReal` (`log 0 = ⊥`, `log` monotone) is the right logarithm
-  here: with the plain `Real.log` (where `Real.log 0 = 0` by convention) the per-direction exponents
-  would **not** be antitone, because a collapsed singular value `σ = 0` would read as `log 0 = 0`
-  rather than the genuine `−∞`. So the antitone ordering is genuinely an `ENNReal.log` phenomenon.
-* Everything in the antitone core is **deterministic** (holds for every `x`); no `det A ≠ 0`, no
-  `log⁺‖A⁻¹‖ ∈ L¹`, no ergodicity. The invertible analogues (`ErgodicTheory.exponents` in
-  `ErgodicTheory/Lyapunov/Extensions/Spectrum.lean`, with their `det ≠ 0` and inverse-integrability
-  hypotheses) are deliberately **not** reused.
+* The logarithm is `ENNReal.log : ℝ≥0∞ → EReal` (`log 0 = ⊥`, `log` monotone): with `Real.log`
+  (where `Real.log 0 = 0` by convention) the per-direction exponents would not be antitone,
+  because a collapsed singular value `σ = 0` would read as `log 0 = 0` rather than `−∞`.
+* The invertible analogues (`ErgodicTheory.exponents` in
+  `ErgodicTheory/Lyapunov/Extensions/Spectrum.lean`) are not used, since they assume `det ≠ 0` and
+  inverse integrability.
 
 ## References
 
@@ -66,15 +62,14 @@ namespace ErgodicTheory
 
 variable {X : Type*} [MeasurableSpace X] {T : X → X} {d : ℕ}
 
-/-- **The genuine per-direction forward singular exponent `λ_k^gen`** of a possibly-singular
-cocycle generator, as an `EReal`-valued `limsup` built from the `−∞`-aware logarithm
-`ENNReal.log`:
+/-- The per-direction forward singular exponent `λ_k^gen` of a possibly singular cocycle
+generator, as an `EReal`-valued `limsup` built from the logarithm `ENNReal.log`:
 
 `λ_k^gen(x) = limsup_n ((1/n : EReal) · log σ_k(A⁽ⁿ⁾ x))`,
 
 where `σ_k(A⁽ⁿ⁾) = (toEuclideanLin (cocycle A T n x)).singularValues k` is the `k`-th singular value
 (zero-indexed, non-increasing) and `log = ENNReal.log` (so a collapsed singular value `σ_k = 0`
-reads as the genuine `⊥ = −∞`, not the `Real.log 0 = 0` junk); it is **antitone** in `k`. -/
+reads as `⊥ = −∞`, not as `Real.log 0 = 0`). It is antitone in `k`. -/
 noncomputable def singularSpectralValue (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (k : ℕ) (x : X) : EReal :=
   Filter.limsup
@@ -83,8 +78,7 @@ noncomputable def singularSpectralValue (A : X → Matrix (Fin d) (Fin d) ℝ) (
         ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues k))) atTop
 
 omit [MeasurableSpace X] in
-/-- **The headline: `λ_k^gen` is antitone in `k`, deterministically.** For **every** `x` (no
-invertibility, no integrability, no ergodicity), `λ_{k+1}^gen(x) ≤ λ_k^gen(x)`. The singular
+/-- `λ_k^gen` is antitone in `k`: `λ_{k+1}^gen(x) ≤ λ_k^gen(x)` for every `x`. The singular
 values are antitone in the index (`LinearMap.singularValues_antitone`), `ENNReal.ofReal` is
 monotone, and the `−∞`-aware logarithm `ENNReal.log` is monotone (`ENNReal.log_monotone`), so each
 term `(1/n) log σ_{k+1} ≤ (1/n) log σ_k` (the factor `(n : ℝ)⁻¹ ≥ 0`); the `EReal`-`limsup` is
@@ -104,22 +98,22 @@ theorem singularSpectralValue_antitone (A : X → Matrix (Fin d) (Fin d) ℝ) (T
     ENNReal.log_monotone (ENNReal.ofReal_le_ofReal hσ)
   exact mul_le_mul_of_nonneg_left hlog (by positivity)
 
-/-! ### Telescoping tie to the cumulative genuine-`log` volume and measurability -/
+/-! ### Telescoping identity with the cumulative log-volume, and measurability -/
 
 omit [MeasurableSpace X] in
-/-- **The genuine `−∞`-aware log of the `k`-th singular value is a measurable telescoping
-difference of cumulative log-volumes.** For **every** `n` and `x`,
+/-- The log of the `k`-th singular value is a telescoping difference of cumulative
+log-volumes: for every `n` and `x`,
 
 `log σ_k(A⁽ⁿ⁾) = log (ofReal sprod_{k+1}) − log (ofReal sprod_k)` (in `EReal`, `log = ENNReal.log`).
 
 When `sprod_k > 0`, the factorization `sprod_{k+1} = sprod_k · σ_k` (`Finset.prod_range_succ`) and
-the unconditional additivity `ENNReal.log_mul_add` give
+the additivity `ENNReal.log_mul_add` give
 `log (ofReal sprod_{k+1}) = log (ofReal sprod_k) + log σ_k`, and the (finite) `log (ofReal sprod_k)`
 cancels (`EReal.add_sub_cancel_left`). When `sprod_k = 0`, antitonicity of the singular values
 forces `σ_k = 0`, so the left side is `⊥`, while the right side is `⊥ − ⊥ = ⊥` (`EReal.bot_sub`),
-so the identity holds there too. This expresses the per-direction term through the **measurable**
-`sprod` (`ErgodicTheory.measurable_sprod`), sidestepping the absence of a direct singular-value
-measurability lemma. -/
+so the identity holds there too. This expresses the per-direction term through the measurable
+`sprod` (`ErgodicTheory.measurable_sprod`), which is used to prove measurability of the singular
+values. -/
 theorem log_singularValue_eq_sub_sprod (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (k n : ℕ) (x : X) :
     ENNReal.log (ENNReal.ofReal
@@ -159,8 +153,8 @@ theorem log_singularValue_eq_sub_sprod (A : X → Matrix (Fin d) (Fin d) ℝ) (T
 (`ErgodicTheory.log_singularValue_eq_sub_sprod`), each defining term is the scalar multiple of a
 measurable `EReal`-difference: `sprod` is measurable (`ErgodicTheory.measurable_sprod`,
 `[NeZero d]`), `ENNReal.ofReal` is measurable (`ENNReal.measurable_ofReal`), `ENNReal.log` is
-measurable
-(`ENNReal.measurable_log`), and `EReal` subtraction/scalar multiplication preserve measurability.
+measurable (`ENNReal.measurable_log`), and `EReal` subtraction/scalar multiplication preserve
+measurability.
 The `ℕ`-`limsup` of measurable `EReal`-valued functions is measurable (`Measurable.limsup`). -/
 theorem measurable_singularSpectralValue {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (k : ℕ) :
@@ -194,8 +188,8 @@ theorem measurable_singularSpectralValue {A : X → Matrix (Fin d) (Fin d) ℝ}
   exact (measurable_const.mul hlogσ)
 
 omit [MeasurableSpace X] in
-/-- **Each term of `λ_k^gen` is bounded above by `(1/n) log⁺‖A⁽ⁿ⁾‖`.** Deterministically, for every
-`n` and `x`, `(1/n) · log σ_k(A⁽ⁿ⁾) ≤ ((1/n) log⁺‖A⁽ⁿ⁾‖ : EReal)`. If `σ_k = 0` the left side is
+/-- **Each term of `λ_k^gen` is bounded above by `(1/n) log⁺‖A⁽ⁿ⁾‖`.** For every `n` and `x`,
+`(1/n) · log σ_k(A⁽ⁿ⁾) ≤ ((1/n) log⁺‖A⁽ⁿ⁾‖ : EReal)`. If `σ_k = 0` the left side is
 `⊥`; otherwise `σ_k ≤ ‖A⁽ⁿ⁾‖` (`ErgodicTheory.sigma_le_opNorm`) gives
 `log σ_k ≤ log ‖A⁽ⁿ⁾‖ ≤ log⁺‖A⁽ⁿ⁾‖`, and the factor `(n : ℝ)⁻¹ ≥ 0` preserves the bound. -/
 theorem singularSpectralValue_term_le_posLogNorm (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
@@ -229,15 +223,12 @@ theorem singularSpectralValue_term_le_posLogNorm (A : X → Matrix (Fin d) (Fin 
       _ ≤ (((n : ℝ)⁻¹ * Real.posLog ‖cocycle A T n x‖ : ℝ) : EReal) :=
           EReal.coe_le_coe_iff.2 (mul_le_mul_of_nonneg_left hlogle hninv)
 
-/-- **`λ_k^gen < ⊤` `μ`-a.e.** (the genuine per-direction exponent is a.e. finite above). For an
-ergodic measure-preserving `T` and a possibly-singular generator with `log⁺‖A‖ ∈ L¹`, each defining
-term is `≤ (1/n) log⁺‖A⁽ⁿ⁾‖` (`ErgodicTheory.singularSpectralValue_term_le_posLogNorm`), and the
-latter converges `μ`-a.e. to the finite forward top value `λ₁⁺`
-(`ErgodicTheory.tendsto_top_posLogNorm`). So
-the `EReal`-`limsup` defining `λ_k^gen` is `≤ (λ₁⁺ : EReal) < ⊤`. (The lower side can reach `⊥` on
-the
-collapse stratum, so no a.e. `⊥ < λ_k^gen` companion is claimed — that is the whole point of the
-genuine `−∞`-aware exponent.) -/
+/-- **`λ_k^gen < ⊤` `μ`-a.e.** For an ergodic measure-preserving `T` and a possibly singular
+generator with `log⁺‖A‖ ∈ L¹`, each defining term is `≤ (1/n) log⁺‖A⁽ⁿ⁾‖`
+(`ErgodicTheory.singularSpectralValue_term_le_posLogNorm`), and the latter converges `μ`-a.e. to
+the finite forward top value `λ₁⁺` (`ErgodicTheory.tendsto_top_posLogNorm`). So the
+`EReal`-`limsup` defining `λ_k^gen` is `≤ (λ₁⁺ : EReal) < ⊤`. (On the collapse stratum
+`λ_k^gen` can be `⊥`.) -/
 theorem ae_singularSpectralValue_lt_top {μ : Measure X} [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (k : ℕ) :
@@ -256,15 +247,13 @@ theorem ae_singularSpectralValue_lt_top {μ : Measure X} [IsProbabilityMeasure �
 /-! ### Cut thresholds between consecutive distinct finite exponents
 
 The intermediate singular filtration is built by feeding the Gram-sublevel projector
-`ErgodicTheory.cocycleSublevelEuclid` a **squared-singular-value** threshold `t` strictly between
+`ErgodicTheory.cocycleSublevelEuclid` a squared-singular-value threshold `t` strictly between
 the growth rates of two consecutive distinct exponents. A singular direction with per-direction
-exponent
-`λ` has singular value `σ ≈ e^{nλ}`, hence Gram eigenvalue `σ² ≈ e^{2nλ}`. So to separate the
-exponent `λ_{j+1}` (below) from `λ_j` (above) the threshold must satisfy
-`e^{2 λ_{j+1}} < t_j < e^{2 λ_j}`. This section constructs such thresholds from the **a.e.-constant
-distinct finite exponent vector** (the strictly-antitone list of distinct values), which is the gap
-datum the cut layer consumes. It is pure real analysis (`Real.exp` strict monotone +
-`exists_between`), with no cocycle, measure, or invertibility hypothesis. -/
+exponent `λ` has singular value `σ ≈ e^{nλ}`, hence Gram eigenvalue `σ² ≈ e^{2nλ}`. So to separate
+the exponent `λ_{j+1}` (below) from `λ_j` (above) the threshold must satisfy
+`e^{2 λ_{j+1}} < t_j < e^{2 λ_j}`. This section constructs such thresholds from the a.e.-constant
+vector of distinct finite exponents (strictly antitone). It is pure real analysis (`Real.exp`
+strictly monotone and `exists_between`). -/
 
 /-- **A cut threshold strictly between two consecutive distinct exponents.** Given finite exponents
 `a < b` (so `b` is the larger, "faster" exponent), there is a squared-singular-value threshold `t`
@@ -279,18 +268,16 @@ theorem exists_cutThreshold {a b : ℝ} (hab : a < b) :
 
 /-- **The full ladder of cut thresholds for a strictly-antitone finite exponent vector.** Given the
 distinct exponents `lam : Fin (r + 1) → ℝ` sorted strictly decreasingly (largest first; `lam` is
-the a.e.-constant list of distinct **finite** singular exponents, kernel/`−∞` directions excluded),
+the a.e.-constant list of distinct finite singular exponents, kernel/`−∞` directions excluded),
 there is a threshold vector `t : Fin r → ℝ` placing, for each consecutive pair, a
-squared-singular-value
-cut strictly between the two growth rates:
+squared-singular-value cut strictly between the two growth rates:
 
 `Real.exp (2 · lam (j+1)) < t j < Real.exp (2 · lam j)`.
 
 These are exactly the thresholds to feed `ErgodicTheory.cocycleSublevelEuclid` so that its `≤ t_j`
 Gram-sublevel space captures the directions with exponent `≤ lam (j+1)` (the slow part below the
 `j`-th gap). Built by choosing each cut independently with `ErgodicTheory.exists_cutThreshold` on
-the strict gap `lam (j.succ) < lam (j.castSucc)`. No measure-theoretic or invertibility
-hypothesis. -/
+the strict gap `lam (j.succ) < lam (j.castSucc)`. -/
 theorem exists_cutThresholds {r : ℕ} (lam : Fin (r + 1) → ℝ) (hlam : StrictAnti lam) :
     ∃ t : Fin r → ℝ, ∀ j : Fin r,
       Real.exp (2 * lam j.succ) < t j ∧ t j < Real.exp (2 * lam j.castSucc) := by

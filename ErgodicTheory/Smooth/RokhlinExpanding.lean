@@ -16,20 +16,17 @@ import ErgodicTheory.Smooth.Expanding
 /-!
 # Rokhlin's and Pesin's entropy formula for an expanding map
 
-This module proves **Rokhlin's entropy formula**
-`h_μ(T, ξ) = ∫ log |det Dₓ T| dμ` for an absolutely continuous, uniformly expanding self-map
-`T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)`, and — chaining it with the
-Kolmogorov–Sinai generator theorem and the exponent-sum identity — the corresponding **Pesin
-entropy formula** `h_μ(T) = ∑ λ⁺`. It builds up through five steps: an absolutely-continuous
-density layer, the injectivity-partition predicate, the per-cell Jacobian–measure identity, the
-conditional-entropy = Jacobian-integral identity, and their assembly into the per-partition formula
-and the Pesin formula for expanding maps.
+This file proves Rokhlin's entropy formula
+`h_μ(T, ξ) = ∫ log |det Dₓ T| dμ` for an absolutely continuous self-map
+`T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)` with a generating injectivity partition
+`ξ`, and, combining it with the Kolmogorov–Sinai generator theorem and the exponent-sum identity,
+Pesin's entropy formula `h_μ(T) = ∑ λ⁺` for uniformly expanding `T`. The steps are: the
+absolutely continuous density, the injectivity-partition predicate, the per-cell Jacobian–measure
+identity, the identity between conditional entropy and the Jacobian integral, and the assembly into
+the per-partition formula and Pesin's formula for expanding maps.
 
 The derivative is only required to be nonsingular `μ`-almost everywhere in the Jacobian identities:
 on the `μ`-null critical set the density vanishes Lebesgue-almost everywhere.
-
-The two lowest layers are small pieces whose signatures are chosen to match exactly the hypotheses
-the later steps consume; they are documented in the two subsections below.
 
 ## The absolutely-continuous density layer
 
@@ -38,9 +35,8 @@ Radon–Nikodym density `ρ := μ.rnDeriv volume` recovers `μ` as `volume.withD
 strictly positive `μ`-almost everywhere. These are thin wrappers over
 `MeasureTheory.Measure.withDensity_rnDeriv_eq` and `MeasureTheory.Measure.rnDeriv_pos`.
 
-We deliberately do **not** record any `log ρ ∈ L¹` integrability statement here: the `C¹`
-absolutely continuous case can fail it, so log-density integrability is carried as a separate
-hypothesis by the later steps.
+No integrability of `log ρ` is recorded here, since it can fail for `C¹` absolutely continuous
+systems; it is a separate hypothesis of the later steps.
 
 ## The injectivity-partition predicate
 
@@ -50,11 +46,10 @@ proof of Rokhlin's formula needs from a finite measurable partition `ξ`:
 * `T` is injective on each cell (`Set.InjOn`),
 * each cell is measurable (`MeasurableSet`).
 
-The two fields are **literally** the hypotheses `hf` and `hs` of Mathlib's change-of-
-variables lemma `MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul`, which the next
-step feeds them into. We deliberately do **not** include a Markov condition (`T '' ξᵢ` a union of
-cells) — the conditional-expectation argument needs only injectivity — and we do **not** bake in
-`IsGenerating`, which is a separate hypothesis of the final formula.
+The two fields are the hypotheses `hf` and `hs` of Mathlib's change-of-variables lemma
+`MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul`. No Markov condition (`T '' ξᵢ` a
+union of cells) is required, since the conditional-expectation argument needs only injectivity, and
+`IsGenerating` is a separate hypothesis of the final formula.
 
 ## Main definitions
 
@@ -72,11 +67,11 @@ cells) — the conditional-expectation argument needs only injectivity — and w
   identity `H(ξ | comap T mα) = ∫ log|det DT| dμ` (Coudène Prop 12.1).
 * `ErgodicTheory.ksEntropyPartition_eq_integral_log_abs_det` — the per-partition Rokhlin
   formula `h(T, ξ) = ∫ log|det DT| dμ` for a generating injectivity partition.
-* `ErgodicTheory.pesin_formula_expanding` — the expanding-map Pesin formula
+* `ErgodicTheory.pesin_formula_expanding` — Pesin's formula for expanding maps,
   `h_μ(T) = ∑ λ⁺ = ∫ log|det DT| dμ`. Its hypotheses (global uniform expansion of `ℝᵈ` together with
-  an absolutely continuous invariant probability) cannot be met; see its docstring. The general
-  Pesin formula `ErgodicTheory.pesin_entropy_formula_of_ae_eq` has a genuine instance, the Chebyshev
-  map (`ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`).
+  an absolutely continuous invariant probability) are never satisfied; see its docstring. The
+  general Pesin formula `ErgodicTheory.pesin_entropy_formula_of_ae_eq` applies to the Chebyshev map
+  (`ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`).
 -/
 
 open MeasureTheory Function
@@ -412,8 +407,8 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
     hac hdiff ξ hξ i hdet hB).symm
 
 /-- The **conditional probability candidate** `condProb ξ i T x`, the real value
-`(branchWeight ξ i T (T x)).toReal` of the per-image branch weight at the image point. By the heart
-sub-lemma this is the conditional probability of `ξᵢ` given the comap-of-`T` σ-algebra. -/
+`(branchWeight ξ i T (T x)).toReal` of the per-image branch weight at the image point. By
+`branchWeight_setLIntegral_eq` this is the conditional probability of `ξᵢ` given `comap T mα`. -/
 noncomputable def condProb (ξ : ErgodicTheory.Entropy.MeasurePartition μ ι)
     (i : ι) (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -433,7 +428,7 @@ lemma branchWeight_lt_top_ae (hT : MeasurePreserving T μ μ) (hac : μ ≪ volu
 /-- The set-integral of `condProb` over a generator `T⁻¹' B` recovers `μ.real (ξᵢ ∩ T⁻¹B)`:
 push the `μ`-integral of `(branchWeight ∘ T).toReal` through `integral_toReal` to the lintegral
 `∫⁻_{T⁻¹B} branchWeight (T ·) ∂μ`, change variables by measure-preservation (`setLIntegral_map`,
-`map T μ = μ`) to `∫⁻_B branchWeight ∂μ = μ (ξᵢ ∩ T⁻¹B)` (the heart sub-lemma). -/
+`map T μ = μ`) to `∫⁻_B branchWeight ∂μ = μ (ξᵢ ∩ T⁻¹B)` (`branchWeight_setLIntegral_eq`). -/
 lemma condProb_setIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume)
     (hdiff : Differentiable ℝ T) (hξ : IsInjectivityPartition μ T ξ) (i : ι)
     (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
@@ -496,8 +491,8 @@ lemma condProb_integrableOn (hT : MeasurePreserving T μ μ) (hac : μ ≪ volum
 /-- **Conditional probability identification.** The regular-conditional kernel mass of the
 cell `ξᵢ` given the comap-of-`T` σ-algebra equals, `μ`-a.e., the branch-weight candidate
 `condProb`. The candidate is `comap T mα`-measurable (a measurable function of `T x`) and, on every
-generator `T⁻¹' B`, has the right set-integral `μ (ξᵢ ∩ T⁻¹B)` by the heart sub-lemma; uniqueness of
-the conditional expectation (`ae_eq_condExp_of_forall_setIntegral_eq`) and
+generator `T⁻¹' B`, has set-integral `μ (ξᵢ ∩ T⁻¹B)` by `branchWeight_setLIntegral_eq`;
+uniqueness of the conditional expectation (`ae_eq_condExp_of_forall_setIntegral_eq`) and
 `condExpKernel_ae_eq_condExp` then pin the kernel mass to `condProb`. -/
 lemma condExpKernel_cell_ae_eq_condProb (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume)
     (hdiff : Differentiable ℝ T) (hξ : IsInjectivityPartition μ T ξ) (i : ι)
@@ -583,7 +578,7 @@ omit [IsProbabilityMeasure μ] in
 omit [IsProbabilityMeasure μ] in
 /-- The `μ`-integral of the Jacobian log-cocycle is the integral of `log|det DT|`: the
 `log ρ∘T − log ρ` bracket telescopes to `0` by `T`-invariance (`integral_map` with `map T μ = μ`),
-using `hlogρ : log ρ ∈ L¹(μ)` (load-bearing — without it the bracket is `∞ − ∞`) and
+using `hlogρ : log ρ ∈ L¹(μ)` (without it the bracket is `∞ − ∞`) and
 `hlogdet : log|det DT| ∈ L¹(μ)`. -/
 lemma integral_jacLog_eq (hT : MeasurePreserving T μ μ) (hdiff : Differentiable ℝ T)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
@@ -718,7 +713,7 @@ everywhere-nonsingular derivative and `μ`-integrable `log ρ` and `log|det DT|`
 Shannon entropy of `ξ` given the comap-of-`T` σ-algebra equals the integral of `log|det DT|`:
 `H(ξ | comap T mα) = ∫ log|det DT| dμ`.
 
-This is **partition-independent** (no `IsGenerating`). The proof: the condEntropy integrand
+This holds for every injectivity partition (no `IsGenerating`). The proof: the condEntropy integrand
 `∑ᵢ negMulLog (κ ω ξᵢ).toReal` has each kernel mass identified with the branch-weight candidate
 `condProb i` (`condExpKernel_cell_ae_eq_condProb`); the per-cell pull-out
 (`integral_negMulLog_condProb_eq`) turns each summand into `∫_{ξᵢ} jacLog`; the cells partition the
@@ -843,12 +838,11 @@ and the Jacobian identity (`condEntropy_comap_eq_integral_log_abs_det`). The int
 `|det (fderiv ℝ T x)| = |det (derivativeCocycle T x)|` (`det_fderiv_eq_det_derivativeCocycle`) puts
 the right-hand side in the verbatim shape of `sumPosExp_eq_integral_log_abs_det_of_expanding`.
 
-Note: no instance of this hypothesis bundle (m.p. + a.c. + everywhere-nonsingular derivative +
-finite *generating* injectivity partition) is exhibited here on `EuclideanSpace ℝ (Fin d)`. Unlike
-`pesin_formula_expanding`, this theorem carries **no** expansion hypothesis, so the escaping-mass
-obstruction of the Pesin caveat does not apply and **no `no-model` claim is made** — only that no
-instance is exhibited here. The genuine instantiated equality is `rokhlin_equality_doublingMap`
-(`ErgodicTheory/Examples/Rokhlin/DoublingEquality.lean`) on the compact circle. -/
+No instance of these hypotheses (measure-preserving, absolutely continuous, everywhere-nonsingular
+derivative, finite generating injectivity partition) on `EuclideanSpace ℝ (Fin d)` is given here.
+Unlike `pesin_formula_expanding`, the theorem assumes no expansion, so the obstruction described
+there does not apply. An instance of Rokhlin's equality on the circle is
+`rokhlin_equality_doublingMap` (`ErgodicTheory/Examples/Rokhlin/DoublingEquality.lean`). -/
 theorem ksEntropyPartition_eq_integral_log_abs_det {d : ℕ}
     {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     [StandardBorelSpace (EuclideanSpace ℝ (Fin d))]
@@ -869,43 +863,34 @@ theorem ksEntropyPartition_eq_integral_log_abs_det {d : ℕ}
 
 end Assembly
 
-/-! ### Pesin — the unconditional expanding-map entropy formula -/
+/-! ### Pesin's entropy formula for expanding maps -/
 
 section Pesin
 
 open ErgodicTheory.Entropy
 
-/-- **Pesin's entropy formula for an absolutely-continuous uniformly-expanding map** — a correct
-implication that is **vacuously true on `EuclideanSpace ℝ (Fin d)`**: its hypothesis bundle has no
-model there (full vacuity caveat below; the instantiated equality lives on the compact circle).
+/-- **Pesin's entropy formula for an absolutely continuous uniformly expanding map.**
 
-For an ergodic, absolutely-continuous (`μ ≪ volume`), differentiable, uniformly expanding map `T` of
+For an ergodic, absolutely continuous (`μ ≪ volume`), differentiable, uniformly expanding map `T` of
 `EuclideanSpace ℝ (Fin d)` with everywhere-nonsingular derivative and `μ`-integrable log-norm data,
 together with a one-sided generating injectivity partition `ξ` and `μ`-integrable `log ρ` and
 `log|det DT|`, the Kolmogorov–Sinai entropy equals the sum of the (all positive) Lyapunov exponents:
 `h_μ(T) = ∑ λ⁺ = ∫ log |det Df| dμ`.
 
-This is the **placeholder-free assembly of the implication**: the SRB property is supplied by the
-genuine absolute-continuity hypothesis `μ ≪ volume`, not an opaque SRB axiom. The proof composes
-three on-branch theorems: `ksEntropy_eq_ksEntropyPartition_of_generating` (the Kolmogorov–Sinai
-generator theorem), `ksEntropyPartition_eq_integral_log_abs_det` (Rokhlin's per-partition formula,
-`ksEntropyPartition_eq_integral_log_abs_det`), and
-`sumPosExp_eq_integral_log_abs_det_of_expanding` (the Pesin = Rokhlin right-hand-side
-identity); the two `det` hypotheses are aligned by `det_fderiv_eq_det_derivativeCocycle`. The
-`StandardBorelSpace (EuclideanSpace ℝ (Fin d))` instance is the derived `standardBorel_of_polish`
-instance — not assumed.
+The proof combines `ksEntropy_eq_ksEntropyPartition_of_generating` (the Kolmogorov–Sinai
+generator theorem), `ksEntropyPartition_eq_integral_log_abs_det` (Rokhlin's per-partition formula)
+and `sumPosExp_eq_integral_log_abs_det_of_expanding`; the two `det` hypotheses are aligned by
+`det_fderiv_eq_det_derivativeCocycle`.
 
-**The hypotheses cannot be met.** This is a correct *implication*, but its hypothesis bundle
-has **no model on the non-compact space `EuclideanSpace ℝ (Fin d) = ℝ^d`**, so the theorem is
-**vacuously true** — the EuclideanSpace assembly of the implication, not an exhibited instance.
-A globally uniformly expanding (`K > 1`) self-map of `ℝ^d` admits no ergodic absolutely-continuous
-invariant *probability* measure: e.g. for `T = c • id` (`c > 1`) the nested preimages
-`T⁻ⁿ(closedBall 0 R)` have constant `μ`-mass, forcing an atom at the fixed point `0`, contradicting
-`μ ≪ volume`; in general uniform expansion on a non-compact space forces mass to escape to infinity
-(every existence theorem for a.c. invariant measures of uniformly expanding maps is on a *compact*
-manifold). The general Pesin formula `ErgodicTheory.pesin_entropy_formula_of_ae_eq`, which needs
-no expansion, has the genuine instance `ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`
-(`h_μ(T) = log 2` for `x ↦ 2x² - 1` with the arcsine law). -/
+Warning: the hypotheses are never satisfied on the non-compact space
+`EuclideanSpace ℝ (Fin d) = ℝ^d`, so the theorem has no instances. A globally uniformly expanding
+(`K > 1`) self-map of `ℝ^d` admits no ergodic absolutely continuous invariant probability measure:
+e.g. for `T = c • id` (`c > 1`) the nested preimages `T⁻ⁿ(closedBall 0 R)` have constant `μ`-mass,
+forcing an atom at the fixed point `0`, contradicting `μ ≪ volume`; in general uniform expansion on
+a non-compact space forces mass to escape to infinity. The general Pesin formula
+`ErgodicTheory.pesin_entropy_formula_of_ae_eq`, which needs no expansion, applies to the Chebyshev
+map (`ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`, `h_μ(T) = log 2` for `x ↦ 2x² - 1` with
+the arcsine law). -/
 theorem pesin_formula_expanding {d : ℕ} [NeZero d]
     {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}

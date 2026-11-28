@@ -428,7 +428,7 @@ theorem ereal_gap_to_liminf {r c α : ℝ} (hr : 0 < r) (_hα : 0 < α) {Lm Lp :
 and any `α > 0`, the gap set `Bα := {x | liminf (ecdiv g · x) + ↑α < limsup (ecdiv g · x)}` is
 null. The argument:
 
-* Extract a genuinely `T`-invariant measurable `E =ᵐ Bα` (both envelopes are a.e. `T`-invariant,
+* Extract a strictly `T`-invariant measurable `E =ᵐ Bα` (both envelopes are a.e. `T`-invariant,
   `liminf_ecdiv_comp_ae` / `limsup_ecdiv_comp_ae`); then `(T^[M])⁻¹ E = E` for every `M`.
 * Fix `ε > 0`; pick `M ≥ 1` with `(∫ g M)/M ≤ Λ + ε` (Fekete). On `E`, the block squeeze
   (`limsup_ecdiv_eq_block` / `liminf_ecdiv_eq_block`) and the assembly (`limsup_block_eq` /
@@ -450,7 +450,7 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
   classical
   set Bα : Set X := {x | Filter.liminf (fun n => ecdiv g n x) atTop + (α : EReal)
     < Filter.limsup (fun n => ecdiv g n x) atTop} with hBαdef
-  -- `Bα` is null-measurable and a.e. `T`-invariant; extract a genuinely invariant `E =ᵐ Bα`.
+  -- `Bα` is null-measurable and a.e. `T`-invariant; extract a strictly invariant `E =ᵐ Bα`.
   have hBαnull : NullMeasurableSet Bα μ := by
     have h1 := aemeasurable_ereal_liminf (μ := μ) hint
     have h2 := aemeasurable_ereal_limsup (μ := μ) hint
@@ -655,10 +655,10 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
   -- `μ E = 0` from `(μ E).toReal = 0` and finiteness.
   rwa [hmdef, ENNReal.toReal_eq_zero_iff, or_iff_left (measure_ne_top μ E)] at hm0
 
-/-- **Stopping-time direction (the hard core of Kingman), non-positive case.** A.e. the `EReal`
+/-- **Stopping-time direction of Kingman's theorem, non-positive case.** A.e. the `EReal`
 `liminf` of the normalized non-positive subadditive cocycle equals its `EReal` `limsup`.
 
-The unconditional `liminf ≤ limsup` reduces this to `μ {liminf < limsup} = 0`, and that bad set is
+The inequality `liminf ≤ limsup` reduces this to `μ {liminf < limsup} = 0`, and that bad set is
 the countable union over `ℚ⁺` of the gap sets `Bα`, each null by `measure_gap_set_eq_zero`
 (Karlsson §3.3, the `E_α` contradiction). -/
 theorem ae_ereal_liminf_eq_limsup_nonpos [IsFiniteMeasure μ]
@@ -723,7 +723,7 @@ theorem ae_ereal_liminf_eq_limsup_nonpos [IsFiniteMeasure μ]
   rw [hset]
   exact hbad
 
-/-- **Stopping-time direction (the hard core of Kingman).** A.e. the `EReal` `liminf` of the
+/-- **Stopping-time direction of Kingman's theorem.** A.e. the `EReal` `liminf` of the
 normalized cocycle equals its `EReal` `limsup`, proved by the Riesz/Derriennic "leaders" route
 (Karlsson, *A proof of the subadditive ergodic theorem*).
 

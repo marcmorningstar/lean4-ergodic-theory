@@ -11,38 +11,36 @@ import ErgodicTheory.Ergodic.Birkhoff
 /-!
 # Exponent reflection for the two-sided Oseledets theorem
 
-This module establishes the **exponent
-reflection** principle: the backward singular spectrum is the reflected negation of the
-forward one.
+This file proves that the backward singular spectrum is the reflected negation of the forward
+one.
 
-The argument has two unconditional analytic inputs and one self-contained combinatorial
-core:
+The argument has two analytic inputs and one combinatorial lemma:
 
-* **Determinant identity (forward).** For any deterministic exponent sequence `lam0`
+* Determinant identity (forward). For any deterministic exponent sequence `lam0`
   realizing the a.e. per-index singular-value limits, the sum of the first `d` values
   equals the integral of `log|det A|`:
   `∑_{j<d} lam0 j = ∫ x, log |(A x).det| ∂μ`.  This is `sum_lam0_eq_integral_log_abs_det`,
   obtained from `ErgodicTheory.sumAllExp_eq_integral_log_abs_det` of `DetIdentity.lean` by
   identifying the limit values via uniqueness of a.e. limits.
-* **Determinant identity (backward).** Applying the same to the backward system
+* Determinant identity (backward). Applying the same to the backward system
   `(⇑T.symm, backwardGen A T)` and changing variables (`MeasurePreserving.integral_comp'`,
   `Matrix.det_nonsing_inv`, `Real.log_inv`) gives
   `∑_{j<d} mu0 j = − ∑_{j<d} lam0 j` (`sum_mu0_eq_neg_sum_lam0`).
-* **Reflection combinatorics.** A pure order/counting argument
+* Reflection combinatorics. An order/counting argument
   (`reflect_of_counting_and_sum`): two antitone tuples `p, q : ℕ → ℝ` on `[0,d)` with a
-  *counting bound* (`∀ a b, a + b < 0 → #{p ≤ a} + #{q ≤ b} ≤ d`) and equal-opposite sums
-  (`∑ q = − ∑ p`) satisfy `q j = − p (d−1−j)` pointwise.  The counting bound is supplied
-  by `ae_counting`; here every reflection corollary takes it as a
-  hypothesis, so this module does **not** depend on `ae_counting`.
+  *counting bound* (`∀ a b, a + b < 0 → #{p ≤ a} + #{q ≤ b} ≤ d`) and opposite sums
+  (`∑ q = − ∑ p`) satisfy `q j = − p (d−1−j)` pointwise. The counting bound is proved as
+  `ae_counting` in `ErgodicTheory.TwoSided.Transversality`; here the reflection corollaries take it
+  as a hypothesis.
 
 ## Main results
 
 * `ErgodicTheory.sum_lam0_eq_integral_log_abs_det` — forward determinant sum identity.
 * `ErgodicTheory.sum_mu0_eq_neg_sum_lam0` — backward sum is the negation of the forward sum.
-* `ErgodicTheory.reflect_of_counting_and_sum` — pure combinatorial reflection lemma.
+* `ErgodicTheory.reflect_of_counting_and_sum` — the combinatorial reflection lemma.
 * `ErgodicTheory.numExp_eq_of_counting`, `ErgodicTheory.expEnum_eq_neg_rev_of_counting` — the
   reflection corollaries (number of distinct exponents, reflected-negated enumeration), each
-  consuming the counting bound as a hypothesis.
+  taking the counting bound as a hypothesis.
 -/
 
 open MeasureTheory Filter Topology
@@ -152,7 +150,7 @@ theorem sum_mu0_eq_neg_sum_lam0
 
 end BackwardSum
 
-/-! ## The pure combinatorial reflection lemma -/
+/-! ## The combinatorial reflection lemma -/
 
 section Combinatorics
 

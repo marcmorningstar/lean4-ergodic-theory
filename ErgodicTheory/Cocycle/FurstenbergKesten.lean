@@ -320,8 +320,8 @@ normalized log operator norm of the cocycle converges `μ`-a.e. to a constant `�
 top Lyapunov exponent).
 
 The constant is identified as `λ₁ = ⨅ n, (1/(n+1)) ∫ log‖A⁽ⁿ⁺¹⁾‖ = lim (1/n) ∫ log‖A⁽ⁿ⁾‖` in
-`ErgodicTheory.furstenbergKesten_norm_eq_iInf`, and the invertibility and `log⁺‖A⁻¹‖`
-hypotheses are removed (limit in `EReal`) in `ErgodicTheory.furstenbergKesten_top_ereal`, both in
+`ErgodicTheory.furstenbergKesten_norm_eq_iInf`, and the version without the invertibility and
+`log⁺‖A⁻¹‖` hypotheses (limit in `EReal`) is `ErgodicTheory.furstenbergKesten_top_ereal`, both in
 `ErgodicTheory.Cocycle.FurstenbergKestenLimit`. -/
 theorem furstenbergKesten_norm
     [IsProbabilityMeasure μ] (hT : Ergodic T μ)

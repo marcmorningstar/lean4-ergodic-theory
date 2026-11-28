@@ -10,49 +10,32 @@ import ErgodicTheory.Lyapunov.Singular.Rank.Measurable
 /-!
 # The nonsingular-minor characterisation of rank and the measurable rank flag
 
-## Toward the measurable rank flag: the nonsingular-minor lower bound
-
-For the singular (non-invertible) multiplicative ergodic theorem the Oseledets
-decomposition degenerates to a **measurable filtration**
-`ℝ^d = V₁(x) ⊃ V₂(x) ⊃ ⋯ ⊃ {0}`, whose strata carry the dimension data
-(the multiplicities `m_j`) of the flag (A. Quas, *Multiplicative Ergodic Theorems
-and Applications*, lecture notes, Universidade de São Paulo, December 2013,
-Theorem 2 — the non-invertible Oseledets theorem after Oseledec [12] and
-Raghunathan [13]: in the non-invertible case the conclusion is a **measurable**
-filtration rather than a direct-sum decomposition). Assembling that measurable
-flag requires the *dimension function* `x ↦ cocycleRank A T n x` to be measurable,
-which in turn rests on the determinantal characterisation of rank via minors.
-
-`ErgodicTheory.Lyapunov.Singular.Rank.Measurable` supplies the **top stratum**
-(full rank `= d ↔ det ≠ 0`) and the determinantal building blocks
-(`measurable_minor_det`, `measurableSet_minor_det_ne_zero`). The first section proves the
-**easy half** of the minor characterisation of rank — the only half that is
-elementary from the Mathlib API.
+This file proves the characterisation of the rank of a matrix by nonsingular minors and
+deduces that the rank `x ↦ cocycleRank A T n x` of a measurable cocycle is measurable, using
+the determinantal building blocks of `ErgodicTheory.Lyapunov.Singular.Rank.Measurable`
+(`measurable_minor_det`, `measurableSet_minor_det_ne_zero`).
 
 ## The minor characterisation of rank
 
 For `M : Matrix (Fin d) (Fin d) R` over a field and `r : ℕ`, classically
-`r ≤ M.rank` **iff** some `r × r` minor of `M` is nonsingular, i.e. there exist
+`r ≤ M.rank` iff some `r × r` minor of `M` is nonsingular, i.e. there exist
 `s t : Fin r → Fin d` with `(M.submatrix s t).det ≠ 0`.
 
-* The **easy direction** `(⇐)` — a nonsingular `r × r` minor forces `r ≤ M.rank` —
+* The direction `(⇐)` — a nonsingular `r × r` minor forces `r ≤ M.rank` —
   is `Matrix.le_rank_of_submatrix_det_ne_zero` below: the `r × r` minor has full
   rank `r` by `Matrix.rank_eq_card_iff_det_ne_zero`, and `Matrix.rank_submatrix_le`
   says a submatrix's rank never exceeds the parent's, so `r ≤ M.rank`.
-* The **hard direction** `(⇒)` — `r ≤ M.rank` produces a nonsingular `r × r` minor —
-  is the classical theorem (choose `r` independent columns, then `r` independent
-  rows among them); it is **not** elementary from the Mathlib API and is proved
-  in the second section of this file
-  (`Matrix.exists_submatrix_det_ne_zero_of_le_rank`), which consumes the easy
-  direction proved here to complete the full characterisation
-  (`Matrix.le_rank_iff_exists_submatrix_det_ne_zero`) and, from it, the
-  measurability of the cocycle-rank dimension function
-  (`ErgodicTheory.measurableSet_le_cocycleRank`, `ErgodicTheory.measurable_cocycleRank`).
+* The direction `(⇒)` — `r ≤ M.rank` produces a nonsingular `r × r` minor — is proved
+  in the second section of this file (`Matrix.exists_submatrix_det_ne_zero_of_le_rank`) by
+  choosing `r` independent columns, then `r` independent rows among them. Together they give
+  `Matrix.le_rank_iff_exists_submatrix_det_ne_zero` and, from it, the measurability of the
+  cocycle rank (`ErgodicTheory.measurableSet_le_cocycleRank`,
+  `ErgodicTheory.measurable_cocycleRank`).
 
 ## Main result
 
 * `Matrix.le_rank_of_submatrix_det_ne_zero`: a nonsingular `r × r` minor forces
-  `r ≤ M.rank` (the easy half of the minor characterisation of rank).
+  `r ≤ M.rank`.
 -/
 
 namespace Matrix
@@ -60,17 +43,15 @@ namespace Matrix
 variable {n R : Type*} [Fintype n] [Field R]
 
 -- candidate for Mathlib
-/-- **Nonsingular-minor lower bound on rank** (the easy half of the minor
-characterisation of rank). If the `r × r` minor of `M` selected by `s, t` has
-nonzero determinant, then `r ≤ M.rank`.
+/-- **Nonsingular-minor lower bound on rank.** If the `r × r` minor of `M` selected by `s, t`
+has nonzero determinant, then `r ≤ M.rank`.
 
 The minor `M.submatrix s t` is a square matrix over `Fin r`; a nonzero determinant
 makes it full rank `r` (`rank_eq_card_iff_det_ne_zero`, with `Fintype.card_fin`),
 and a submatrix never has larger rank than its parent (`rank_submatrix_le`), so
 `r = (M.submatrix s t).rank ≤ M.rank`. (No injectivity of `s, t` is needed: a
 repeated index would force a zero determinant, so the hypothesis already rules it
-out.) The converse — `r ≤ M.rank` yields such a minor — is the classical hard
-direction, not available in Mathlib. -/
+out.) The converse is `Matrix.exists_submatrix_det_ne_zero_of_le_rank`. -/
 theorem le_rank_of_submatrix_det_ne_zero {r : ℕ} (M : Matrix n n R)
     (s t : Fin r → n) (h : (M.submatrix s t).det ≠ 0) :
     r ≤ M.rank := by
@@ -83,48 +64,28 @@ theorem le_rank_of_submatrix_det_ne_zero {r : ℕ} (M : Matrix n n R)
 end Matrix
 
 /-!
-## The nonsingular-minor characterisation of rank, and the measurable rank flag
+## The nonsingular-minor characterisation of rank, and the measurable rank
 
-For the singular (non-invertible) multiplicative ergodic theorem the Oseledets
-decomposition degenerates to a **measurable filtration**
-`ℝ^d = V₁(x) ⊃ V₂(x) ⊃ ⋯ ⊃ {0}`, whose strata carry the dimension data (the
-multiplicities `m_j`) of the flag (A. Quas, *Multiplicative Ergodic Theorems and
-Applications*, lecture notes, Universidade de São Paulo, December 2013, Theorem 2 —
-the non-invertible Oseledets theorem after Oseledec [12] and Raghunathan [13]: in
-the non-invertible case the conclusion is a **measurable** filtration rather than a
-direct-sum decomposition). Assembling that measurable flag requires the *dimension
-function* `x ↦ cocycleRank A T n x` to be measurable, which rests on the
-determinantal characterisation of rank via minors.
-
-The first section supplied the **easy half** of
-that characterisation — a nonsingular `r × r` minor forces `r ≤ M.rank`
-(`Matrix.le_rank_of_submatrix_det_ne_zero`) — and exhibited the union of the
-nonsingular-minor sets as a measurable **subset** of `{x | r ≤ cocycleRank A T n x}`.
-
-This section proves the **classical hard half**, absent from Mathlib:
+The first section proved that a nonsingular `r × r` minor forces `r ≤ M.rank`
+(`Matrix.le_rank_of_submatrix_det_ne_zero`). This section proves the converse:
 
 > `r ≤ M.rank ⇒ ∃ s t : Fin r → n, (M.submatrix s t).det ≠ 0`,
 
 i.e. a matrix of rank at least `r` has a nonsingular `r × r` minor. Combined with
-the easy half it gives the full minor characterisation
-`r ≤ M.rank ↔ ∃ s t, (M.submatrix s t).det ≠ 0`, which upgrades the subset above to a
-set **equality**, yielding `MeasurableSet {x | r ≤ cocycleRank A T n x}`, then the
-measurability of the dimension function `cocycleRank A T n` and of the
-eventual-kernel dimension `x ↦ d - ⨅ n, cocycleRank A T n x` — the dimension datum of
-the measurable flag.
+the first section it gives the minor characterisation
+`r ≤ M.rank ↔ ∃ s t, (M.submatrix s t).det ≠ 0`, which expresses
+`{x | r ≤ cocycleRank A T n x}` as a finite union of measurable sets. This yields the
+measurability of `cocycleRank A T n`.
 
-### The classical proof of the hard half
+### Proof of the converse
 
-The standard linear-algebra argument (chosen here because every step is supported by
-the Mathlib API):
-
-1. `M.rank` is the dimension of the **column span** (`rank_eq_finrank_span_cols`); from
+1. `M.rank` is the dimension of the column span (`rank_eq_finrank_span_cols`); from
    a finite family whose span has dimension `≥ r` one can select an injective family of
    `r` indices on which the family is linearly independent
    (`Matrix.exists_submatrix_id_rank_eq`, built from `exists_linearIndependent'` and
    `finrank_span_eq_card`). This produces `t : Fin r → n` with the tall `m × r`
    submatrix `M.submatrix id t` of rank `r`.
-2. Applying the same column selection to the **transpose** of that tall submatrix
+2. Applying the same column selection to the transpose of that tall submatrix
    selects `r` independent rows, giving `s : Fin r → m` so that the square
    `r × r` minor `M.submatrix s t` again has rank `r`.
 3. A square matrix of full rank has nonzero determinant
@@ -134,8 +95,8 @@ the Mathlib API):
 
 * `Matrix.exists_submatrix_id_rank_eq`: rank `≥ r` selects `t : Fin r → n` with the
   tall column-submatrix `M.submatrix id t` of rank exactly `r`.
-* `Matrix.exists_submatrix_det_ne_zero_of_le_rank`: **the missing lemma** — rank `≥ r`
-  yields a nonsingular `r × r` minor.
+* `Matrix.exists_submatrix_det_ne_zero_of_le_rank`: rank `≥ r` yields a nonsingular `r × r`
+  minor.
 * `Matrix.le_rank_iff_exists_submatrix_det_ne_zero`: the full minor characterisation
   of rank (both directions).
 * `ErgodicTheory.measurableSet_le_cocycleRank`: `{x | r ≤ cocycleRank A T n x}` is
@@ -190,8 +151,7 @@ theorem exists_submatrix_id_rank_eq [Finite m] [Fintype n] {r : ℕ}
   rw [rank_eq_finrank_span_cols, hcol, finrank_span_eq_card hli', Fintype.card_fin]
 
 -- candidate for Mathlib
-/-- **The missing nonsingular-minor lemma** (classical hard half of the minor
-characterisation of rank). If `r ≤ M.rank`, then some `r × r` minor of `M` is
+/-- **Existence of a nonsingular minor.** If `r ≤ M.rank`, then some `r × r` minor of `M` is
 nonsingular: there exist `s t : Fin r → n` with `(M.submatrix s t).det ≠ 0`.
 
 Proof. First select `r` independent columns: `exists_submatrix_id_rank_eq` gives
@@ -225,8 +185,8 @@ theorem exists_submatrix_det_ne_zero_of_le_rank [Finite m] [Fintype n] {r : ℕ}
 
 -- candidate for Mathlib
 /-- **The minor characterisation of rank.** For a square matrix over a field,
-`r ≤ M.rank` iff some `r × r` minor is nonsingular. The forward direction is the
-hard `exists_submatrix_det_ne_zero_of_le_rank`; the reverse is the easy
+`r ≤ M.rank` iff some `r × r` minor is nonsingular. The forward direction is
+`exists_submatrix_det_ne_zero_of_le_rank`; the reverse is
 `le_rank_of_submatrix_det_ne_zero`. -/
 theorem le_rank_iff_exists_submatrix_det_ne_zero [Fintype n] {r : ℕ}
     (M : Matrix n n R) :
@@ -247,8 +207,7 @@ By the minor characterisation of rank
 (`Matrix.le_rank_iff_exists_submatrix_det_ne_zero`) this set equals the finite union
 over all minor selections of the measurable nonsingular-minor sets
 `{x | ((cocycle A T n x).submatrix s t).det ≠ 0}`
-(`measurableSet_minor_det_ne_zero`). This is the level set whose differences cut out
-the strata of the singular measurable filtration. -/
+(`measurableSet_minor_det_ne_zero`). -/
 theorem measurableSet_le_cocycleRank [MeasurableSpace X] {r : ℕ}
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) {T : X → X}
     (hT : Measurable T) (n : ℕ) :
@@ -264,8 +223,8 @@ theorem measurableSet_le_cocycleRank [MeasurableSpace X] {r : ℕ}
   refine MeasurableSet.iUnion fun s => MeasurableSet.iUnion fun t => ?_
   exact measurableSet_minor_det_ne_zero hcoc s t
 
-/-- **The cocycle-rank dimension function is measurable.** The dimension datum
-`x ↦ cocycleRank A T n x` of the singular flag is measurable: a `ℕ`-valued function
+/-- **The cocycle rank is measurable.** The function
+`x ↦ cocycleRank A T n x` is measurable: a `ℕ`-valued function
 is measurable once every fibre `{x | f x = k}` is measurable, and each fibre is the
 difference `{x | k ≤ f x} \ {x | k + 1 ≤ f x}` of the (measurable) rank level sets
 from `measurableSet_le_cocycleRank`. -/

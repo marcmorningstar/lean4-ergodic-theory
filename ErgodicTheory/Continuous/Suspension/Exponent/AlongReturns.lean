@@ -10,56 +10,28 @@ import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeTop
 /-!
 # The special-flow Lyapunov exponent along return times
 
-This module assembles the **special-flow Lyapunov exponent transfer sampled at return times**, the
-headline `λ_flow = λ_base / ∫ τ` of Issue #5, *along the cross-section return subsequence*. It bolts
-the cover-cocycle operator-norm bridge at return times (`coverCocycle_returnTime_norm_eq`, in
-`ErgodicTheory.Continuous.Suspension.Cocycle.LapNorm`) onto the base return-time exponent
-(`returnTime_tendsto_exponent`, in `ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime`).
+This module proves the special-flow Lyapunov exponent formula `λ_flow = λ_base / ∫ τ` along the
+subsequence of return times to the cross-section. On the base section, the cover flow cocycle
+`coverCocycle` at the `n`-th return time `returnTime n x` has the same operator norm as the base
+cocycle `cocycle A T n x` (`coverCocycle_returnTime_norm_eq`,
+`ErgodicTheory.Continuous.Suspension.Cocycle.LapNorm`), and `returnTime n x = roofSum (n : ℤ) x`.
+So the statement reduces to the base return-time exponent `returnTime_tendsto_exponent`
+(`ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime`).
 
-The cover flow cocycle `coverCocycle`, sampled on the base section exactly at the `n`-th return time
-`returnTime n x`, has operator norm equal to the discrete base cocycle norm `‖cocycle A T n x‖` on
-the nose (no bounded discrepancy to wash out at the section). The return time itself is the roof
-Birkhoff sum, `returnTime n x = roofSum (n : ℤ) x` (definitionally). The headline below substitutes
-both and reduces *exactly* to `returnTime_tendsto_exponent`: the flow cocycle norm, sampled at
-return times, grows at rate `λ_base / ∫ τ`.
-
-This is the special-flow / flow-under-a-roof construction of Cornfeld–Fomin–Sinai, *Ergodic Theory*
-(Springer 1982), Ch. 11 (special/suspension flows; Ambrose–Kakutani), the first-return / ceiling
-construction underlying Abramov's entropy formula `h(flow) = h(base)/∫τ` (L.M. Abramov, *On the
-entropy of a flow*, Dokl. Akad. Nauk SSSR **128** (1959) 873–875); the Lyapunov-exponent analogue is
-the design reference of Bessa–Varandas (suspension Lyapunov exponents).
+For special flows see Cornfeld–Fomin–Sinai, *Ergodic Theory* (Springer 1982), Ch. 11; the entropy
+analogue is Abramov's formula `h(flow) = h(base)/∫τ` (L.M. Abramov, *On the entropy of a flow*,
+Dokl. Akad. Nauk SSSR **128** (1959) 873–875). Lyapunov exponents of suspension flows are treated
+by Bessa–Varandas.
 
 ## Main results
 
-* `ErgodicTheory.coverCocycle_returnTime_tendsto_exponent`: the
-  **headline return-time flow exponent**.
-  Given any base log-norm growth rate `lam` (a hypothesis, as in `returnTime_tendsto_exponent`),
-  the roof average tendsto, and `∫ τ ≠ 0`, the *cover flow cocycle* log-norm rescaled by the return
-  time converges `μ`-a.e. to `lam / ∫ τ`:
+* `ErgodicTheory.coverCocycle_returnTime_tendsto_exponent`: given a base log-norm growth rate `lam`
+  (a hypothesis, as in `returnTime_tendsto_exponent`), convergence of the roof average, and
+  `∫ τ ≠ 0`, for `μ`-a.e. `x`,
   `Real.log ‖coverCocycle (x,0) (returnTime n x)‖ / returnTime n x → lam / ∫ τ`.
-* `ErgodicTheory.IsOseledetsFiltration.coverCocycle_returnTime_tendsto_topExponent`: the concrete
-  **top-exponent** specialization, with the base-growth hypothesis discharged by the multiplicative
-  ergodic theorem, giving the rate `lam ⟨0, hk⟩ / ∫ τ` (the top Lyapunov exponent over the mean
-  roof).
-
-## What is *not* in this file — the remaining gap toward the `MeasurePreservingFlow` exponent
-
-The limits below are along the discrete return times `returnTime n x`, i.e. the flow exponent
-sampled on the cross-section at base returns. Three pieces remain, all deferred (as documented in
-`ErgodicTheory.Continuous.Suspension.Cocycle.LapNorm` / `Continuous.Suspension.Cocycle.Return` /
-`Continuous.Suspension.Cocycle.CoverFlow`):
-
-1. **Between-returns interpolation.** Upgrading the return-subsequence limit to the full
-   continuous-time limit `(1/t)·log‖coverCocycle p t‖` over arbitrary real `t → ∞` needs the
-   residual control `coverCocycle_returnTime_opNorm_le` squeezed between consecutive returns (the
-   bounded-residual sandwich) plus the additive flow law in the height coordinate.
-2. **Quotient descent to `SuspensionSpace`.** Reading the rate as a class-invariant measurable
-   function on the orbit quotient is the open keystone (the genuine space-level `FlowCocycle`).
-3. **The `MeasurePreservingFlow` exponent.** Reading `λ_flow = λ_base / ∫τ` against the invariant
-   suspension measure needs per-time measure-preservation of the suspension flow. The denominator
-   `∫τ` is Abramov's; the numerator is the base Oseledets exponent.
-
-The present file is self-contained.
+* `ErgodicTheory.IsOseledetsFiltration.coverCocycle_returnTime_tendsto_topExponent`: the top
+  exponent case, with the base growth rate supplied by the multiplicative ergodic theorem, giving
+  the rate `lam ⟨0, hk⟩ / ∫ τ`.
 -/
 
 open MeasureTheory Filter Topology
@@ -72,17 +44,14 @@ section FlowExponent
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ)
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {c : ℝ}
 
-/-- **The return-time flow exponent (headline).** Suppose the base cocycle `A` has a `μ`-a.e.
-log-norm growth rate `lam` (`n⁻¹ · log ‖cocycle A T n x‖ → lam` a.e.; the headline output of the
-discrete Oseledets/Furstenberg–Kesten theorem, taken as a hypothesis so the lemma applies to the
-top exponent, a `k`-th exponent, or any other rate), that the roof average converges a.e. to `∫ τ`,
-and that `∫ τ ≠ 0`. Then the **cover flow cocycle** log-norm, sampled on the base section at the
-`n`-th return time and rescaled by that return time, converges `μ`-a.e. to `lam / ∫ τ`.
+/-- **Special-flow exponent along return times.** Suppose the base cocycle `A` has a `μ`-a.e.
+log-norm growth rate `lam` (`n⁻¹ · log ‖cocycle A T n x‖ → lam` a.e.; taken as a hypothesis so the
+lemma applies to the top exponent or any other rate), the roof average converges a.e. to `∫ τ`,
+and `∫ τ ≠ 0`. Then the cover flow cocycle log-norm, sampled on the base section at the `n`-th
+return time and divided by that return time, converges `μ`-a.e. to `lam / ∫ τ`.
 
-The proof rewrites the cover-cocycle norm at the return time as the base cocycle norm
-(`coverCocycle_returnTime_norm_eq`) and unfolds `returnTime n x = roofSum (n : ℤ) x`, reducing
-the statement exactly to `returnTime_tendsto_exponent`. This is the special-flow exponent transfer
-along the cross-section: at return times the flow cocycle grows at rate `λ_base / ∫ τ`. -/
+The proof rewrites the norm by `coverCocycle_returnTime_norm_eq` and unfolds
+`returnTime n x = roofSum (n : ℤ) x`, reducing to `returnTime_tendsto_exponent`. -/
 theorem coverCocycle_returnTime_tendsto_exponent (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     {μ : Measure X} {lam : ℝ}
     (hgrow : ∀ᵐ x ∂μ,
@@ -110,17 +79,14 @@ variable {X : Type*} [MeasurableSpace X] {d : ℕ}
   {k : ℕ} {lam : Fin k → ℝ}
   {V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin d))}
 
-/-- **The concrete top-exponent return-time flow exponent.** Let `T` be ergodic for a probability
-measure `μ`, let `A` be an invertible base cocycle generator carrying an Oseledets filtration datum
-`(k, lam, V)` with `0 < k`, and let `τ` be a measurable integrable roof with a uniform positive
-lower bound `0 < c ≤ τ`. Then the **cover flow cocycle** log-norm, sampled on the base section at
-the `n`-th return time and rescaled by that return time, converges `μ`-a.e. to `lam ⟨0, hk⟩ / ∫ τ`,
-the **top Lyapunov exponent divided by the mean roof** — the special-flow top exponent along the
-cross-section returns.
+/-- Let `T` be ergodic for a probability measure `μ`, let `A` be an invertible cocycle generator
+with an Oseledets filtration `(k, lam, V)`, `0 < k`, and let `τ` be a measurable integrable roof
+with `0 < c ≤ τ`. Then the cover flow cocycle log-norm, sampled on the base section at the `n`-th
+return time and divided by that return time, converges `μ`-a.e. to `lam ⟨0, hk⟩ / ∫ τ`, the top
+Lyapunov exponent divided by the mean roof.
 
-The proof discharges the base-growth hypothesis of `coverCocycle_returnTime_tendsto_exponent` with
-the MET top-exponent limit, via `IsOseledetsFiltration.returnTime_tendsto_topExponent` rewritten
-through the norm bridge `coverCocycle_returnTime_norm_eq`. -/
+The proof combines `IsOseledetsFiltration.returnTime_tendsto_topExponent` with
+`coverCocycle_returnTime_norm_eq`. -/
 theorem IsOseledetsFiltration.coverCocycle_returnTime_tendsto_topExponent
     {μ : Measure X} [IsProbabilityMeasure μ] (T : X ≃ᵐ X) (hT : Ergodic (⇑T) μ)
     (hA : ∀ x, (A x).det ≠ 0)

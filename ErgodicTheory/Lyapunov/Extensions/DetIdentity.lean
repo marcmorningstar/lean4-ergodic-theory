@@ -9,34 +9,33 @@ import ErgodicTheory.Ergodic.Birkhoff
 /-!
 # The trace/determinant identity: sum of all Lyapunov exponents = ∫ log|det|
 
-This module is purely *additive* on top of the spectrum object
-`ErgodicTheory.exponents : Fin d → ℝ` and the telescoping growth rate `ErgodicTheory.gammaK`
-(both in `ErgodicTheory/Lyapunov/Extensions/ExponentSums.lean` / `Spectrum.lean`). It proves the
-classical
-**determinant identity** of multiplicative ergodic theory: under the standing hypotheses
+Using the spectrum `ErgodicTheory.exponents : Fin d → ℝ` and the growth rate
+`ErgodicTheory.gammaK` (see `ErgodicTheory/Lyapunov/Extensions/ExponentSums.lean` and
+`Spectrum.lean`), this module proves the determinant identity of multiplicative ergodic theory:
+under the standing hypotheses
 (`hT : Ergodic T μ`, `hA : ∀ x, (A x).det ≠ 0`, `hAmeas : Measurable A`,
 `hint : IntegrableLogNorm A μ`, `hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ`, together
-with `[IsProbabilityMeasure μ]`), the **sum of all Lyapunov exponents** (counted with
-multiplicity) equals the **integral of `log|det|` of the generator**:
+with `[IsProbabilityMeasure μ]`), the sum of all Lyapunov exponents (counted with
+multiplicity) equals the integral of `log|det|` of the generator:
 
 `∑ i, exponents i = ∫ x, log |(A x).det| ∂μ`.
 
-The proof is the standard composition:
+The proof:
 
-1. **Volume = product of all singular values.** The product of *all* `d` singular values of
+1. Volume = product of all singular values. The product of all `d` singular values of
    a matrix equals the absolute value of its determinant: `sprod A T d n x = |det(A⁽ⁿ⁾)|`.
-   This is proved via the squared-singular-value/Gram-eigenvalue bridge
-   (`sq_singularValues_eq_gram_eigenvalue`) and `det = ∏ eigenvalues` for the symmetric Gram
-   operator (`LinearMap.IsSymmetric.det_eq_prod_eigenvalues`): `sprod_d² = det(MᵀM) =
-   (det M)²`, hence `sprod_d = |det M|`.
-2. **`log|det|` is an additive (Birkhoff) cocycle.** Because `det` is multiplicative
-   (`Matrix.det_mul`), `log|det(A⁽ⁿ⁾)| = ∑_{k<n} log|det(A(Tᵏx))|`, i.e. the *exact* Birkhoff
-   sum of `log|det A|` (the equality analogue of the submultiplicative log-norm sandwich).
-3. **Birkhoff ergodic theorem.** `(1/n) log|det(A⁽ⁿ⁾)| → ∫ log|det A|` `μ`-a.e., using that
+   This follows from `sq_singularValues_eq_gram_eigenvalue` and `det = ∏ eigenvalues` for the
+   symmetric Gram operator (`LinearMap.IsSymmetric.det_eq_prod_eigenvalues`):
+   `sprod_d² = det(MᵀM) = (det M)²`, hence `sprod_d = |det M|`.
+2. `log|det|` is an additive cocycle. Because `det` is multiplicative
+   (`Matrix.det_mul`), `log|det(A⁽ⁿ⁾)| = ∑_{k<n} log|det(A(Tᵏx))|`, i.e. the Birkhoff
+   sum of `log|det A|`.
+3. Birkhoff ergodic theorem. `(1/n) log|det(A⁽ⁿ⁾)| → ∫ log|det A|` `μ`-a.e., using that
    `log|det A|` is integrable (it equals `log sprod_d` at `n = 1`, integrable by
    `integrable_logSprod`).
-4. **Telescoping at `k = d`.** The same normalized quantity also converges to `Γ_d = ∑ i,
-   exponents i` (`gammaK_eq_sum_top_exponents`). Uniqueness of limits gives the identity.
+4. Telescoping at `k = d`. The same normalized quantity also converges to
+   `Γ_d = ∑ i, exponents i` (`gammaK_eq_sum_top_exponents`). Uniqueness of limits gives the
+   identity.
 
 ## Main results
 
@@ -82,8 +81,7 @@ The product of *all* `d` singular values of the cocycle iterate equals the absol
 its determinant. Proof: square it, use `σᵢ² = eigenvalue_i(MᵀM)`
 (`sq_singularValues_eq_gram_eigenvalue`) and `det = ∏ eigenvalues` for the symmetric Gram
 operator, giving `sprod_d² = det(MᵀM) = (det M)²`; then take the (nonnegative) square root.
-No invertibility is required: the identity holds for every matrix (both sides are
-nonnegative and have equal squares). -/
+No invertibility is required. -/
 theorem sprod_d_eq_abs_det {A : X → Matrix (Fin d) (Fin d) ℝ}
     (n : ℕ) (x : X) :
     sprod A T d n x = |(cocycle A T n x).det| := by
@@ -126,9 +124,8 @@ theorem sprod_d_eq_abs_det {A : X → Matrix (Fin d) (Fin d) ℝ}
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- **`log|det(A⁽ⁿ⁾)|` is an additive (Birkhoff) cocycle.** Since `det` is multiplicative
-(`Matrix.det_mul`), the log of the absolute determinant of the cocycle iterate is *exactly*
-the Birkhoff sum of `log|det A|` (the equality analogue of the submultiplicative log-norm
-sandwich `logNorm_cocycle_le_birkhoffSum`). -/
+(`Matrix.det_mul`), the log of the absolute determinant of the cocycle iterate is the Birkhoff
+sum of `log|det A|` (compare the inequality `logNorm_cocycle_le_birkhoffSum`). -/
 theorem log_abs_det_cocycle_eq_birkhoffSum {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (n : ℕ) (x : X) :
     Real.log |(cocycle A T n x).det|
@@ -179,9 +176,8 @@ private theorem gammaK_d_eq_sumAllExp :
 determinant of the cocycle iterate converges to the sum of all Lyapunov exponents:
 `(1/n) log|det(A⁽ⁿ⁾)| → ∑ i, exponents i`. Two ingredients: the Birkhoff a.e. limit of the
 additive cocycle `log|det A|` (which is `∫ log|det A|`) and the telescoping growth rate
-`Γ_d = ∑ i, exponents i` (`gammaK`), tied together via `sprod_d = |det|`. This route
-identifies the *limit* as the exponent sum; the *value* `∫ log|det A|` is recorded in
-`sumAllExp_eq_integral_log_abs_det`. -/
+`Γ_d = ∑ i, exponents i` (`gammaK`), related via `sprod_d = |det|`. The value
+`∫ log|det A|` of the limit is identified in `sumAllExp_eq_integral_log_abs_det`. -/
 theorem tendsto_log_abs_det_cocycle :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log |(cocycle A T n x).det|) atTop
       (𝓝 (sumAllExp hT hA hAmeas hint hint')) := by
@@ -198,9 +194,9 @@ theorem tendsto_log_abs_det_cocycle :
 /-- **The determinant identity.** The sum of all Lyapunov exponents (counted with
 multiplicity) equals the integral of `log|det|` of the generator:
 `∑ i, exponents i = ∫ x, log |(A x).det| ∂μ`. Proved by identifying the two a.e. limits of
-`(1/n) log|det(A⁽ⁿ⁾)|`: the Birkhoff limit `∫ log|det A|` (via `log_abs_det_cocycle_eq_
-birkhoffSum` + the ergodic Birkhoff theorem) and the exponent sum (`tendsto_log_abs_det_
-cocycle`); uniqueness of limits closes the identity. -/
+`(1/n) log|det(A⁽ⁿ⁾)|`: the Birkhoff limit `∫ log|det A|` (via
+`log_abs_det_cocycle_eq_birkhoffSum` and the ergodic Birkhoff theorem) and the exponent sum
+(`tendsto_log_abs_det_cocycle`). -/
 theorem sumAllExp_eq_integral_log_abs_det :
     sumAllExp hT hA hAmeas hint hint' = ∫ x, Real.log |(A x).det| ∂μ := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving

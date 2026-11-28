@@ -10,7 +10,7 @@ import ErgodicTheory.Lyapunov.GrowthFunction
 /-!
 # Block-rate overlap bounds against sorted Gram singular directions
 
-This file proves the block-specific overlap decay rate consumed by the spectral split of the
+This file proves the block-specific overlap decay rate used in the spectral split of the
 Oseledets multiplicative ergodic theorem: writing `A⁽ⁿ⁾ = cocycle A T n x`,
 
     limsup_n (1/n) · log |⟪v, uⱼ(n)⟫| ≤ λᵢ − λ_l,
@@ -22,12 +22,10 @@ difference `λᵢ − λ_l`, the sum of all adjacent spectral gaps between the t
 
 Eigenvector-perturbation arguments (Davis–Kahan / sin-Θ bounds) only reach the nearest
 adjacent gap, because the residual leak at a nested cut is cut-invariant. The proof here
-instead goes through the sharp Gram-eigenvector cross bound
-`|⟪uⱼ(n), v⟫| ≤ ‖A⁽ⁿ⁾ v‖ / σⱼ(n)`. The required slow-growth input
-`limsup (1/n) log ‖A⁽ⁿ⁾ v‖ ≤ λᵢ` is not an output of the spectral split it feeds: it is the
-inequality `lambdaBar A T x v ≤ λᵢ`, the defining property of membership in the limsup flag
-`ErgodicTheory.vflag`, which is established strictly upstream of the overlap split. No circularity
-arises.
+instead goes through the Gram-eigenvector cross bound
+`|⟪uⱼ(n), v⟫| ≤ ‖A⁽ⁿ⁾ v‖ / σⱼ(n)`. The slow-growth input
+`limsup (1/n) log ‖A⁽ⁿ⁾ v‖ ≤ λᵢ` is the inequality `lambdaBar A T x v ≤ λᵢ`, the defining
+property of membership in the limsup flag `ErgodicTheory.vflag`.
 
 ## Main results
 
@@ -60,8 +58,7 @@ variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 Indeed `μ · ⟪u, v⟫ = ⟪adjoint f (f u), v⟫ = ⟪f u, f v⟫`, so Cauchy–Schwarz gives
 `|⟪u, v⟫| ≤ ‖f u‖ · ‖f v‖ / μ`, and `‖f u‖² = ⟪adjoint f (f u), u⟫ = μ` for unit `u`,
-so `‖f u‖ = √μ`. Pure linear algebra: no perturbation theory and no symmetry of `f` is
-used. -/
+so `‖f u‖ = √μ`. No symmetry of `f` is needed. -/
 theorem abs_inner_gramEig_le_norm_div_singularValue
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     (f : E →ₗ[ℝ] E) {u v : E} (hu : ‖u‖ = 1) {μ : ℝ} (hμ : 0 < μ)
@@ -141,7 +138,7 @@ theorem abs_inner_sortedGramEigenbasis_le_cocycle
 `aₙ, pₙ, qₙ` eventually positive), `limsup (1/n) log pₙ ≤ P`, and `(1/n) log qₙ → Q`, then
 `limsup (1/n) log aₙ ≤ P − Q`.
 
-Mechanism: `(1/n) log aₙ ≤ (1/n) log pₙ − (1/n) log qₙ` eventually; the `limsup` of the
+Proof: `(1/n) log aₙ ≤ (1/n) log pₙ − (1/n) log qₙ` eventually; the `limsup` of the
 right-hand side is `≤ limsup (1/n) log pₙ + limsup (−(1/n) log qₙ) = P + (−Q)` (the second
 `limsup` is `−Q` since `(1/n) log qₙ → Q`). -/
 theorem limsup_log_div_le_of_limsup_le_of_tendsto
@@ -204,17 +201,17 @@ omit [MeasurableSpace X] in
 /-- The block-rate overlap bound. For the sorted Gram singular vector
 `uⱼ(n) = sortedGramEigenbasis A T n x j` and a slow vector `v`, with:
 
-* the **slow growth** `limsup (1/n) log ‖A⁽ⁿ⁾ v‖ ≤ λᵢ` — this is `lambdaBar A T x v ≤ λᵢ`,
-  the defining property of `v` being slow, supplied by the limsup-flag filtration
-  (`ErgodicTheory/Lyapunov/Filtration.lean`), which is strictly upstream of the overlap split;
-* the **singular exponent** `(1/n) log σⱼ(n) → λ_l` (see `tendsto_log_singularValue`);
+* the slow growth `limsup (1/n) log ‖A⁽ⁿ⁾ v‖ ≤ λᵢ` — this is `lambdaBar A T x v ≤ λᵢ`,
+  the defining property of `v` being slow in the limsup-flag filtration
+  (`ErgodicTheory/Lyapunov/Filtration.lean`);
+* the singular exponent `(1/n) log σⱼ(n) → λ_l` (see `tendsto_log_singularValue`);
 
 the overlap exponent obeys the block rate
 
     limsup (1/n) log |⟪v, uⱼ(n)⟫| ≤ λᵢ − λ_l.
 
 The per-`n` input is `abs_inner_sortedGramEigenbasis_le_cocycle`
-(`|⟪uⱼ, v⟫| ≤ ‖A⁽ⁿ⁾ v‖ / σⱼ`, sharp); the rate is assembled by
+(`|⟪uⱼ, v⟫| ≤ ‖A⁽ⁿ⁾ v‖ / σⱼ`); the rate is assembled by
 `limsup_log_div_le_of_limsup_le_of_tendsto`. -/
 theorem overlap_limsup_le_of_slow_growth
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
@@ -251,11 +248,9 @@ theorem overlap_limsup_le_of_slow_growth
 
 The slow-growth `limsup` hypothesis of `overlap_limsup_le_of_slow_growth` is, up to the
 `toEuclideanCLM`/`toEuclideanLin` coercion, exactly `lambdaBar A T x v`
-(`lambdaBar_eq_limsup_growthSeq` in `ErgodicTheory/Lyapunov/GrowthFunction.lean`). The connector
-below restates the overlap bound with the filtration's native slow-vector hypothesis
-`lambdaBar A T x v ≤ λᵢ`, making explicit that the slow growth is supplied by
-`ErgodicTheory/Lyapunov/Filtration.lean` (`lambdaBar_eq_on_stratum` / `mem_vflag`), strictly
-upstream of the overlap split — not by the spectral split it feeds. -/
+(`lambdaBar_eq_limsup_growthSeq` in `ErgodicTheory/Lyapunov/GrowthFunction.lean`). The lemma
+below restates the overlap bound with the slow-vector hypothesis `lambdaBar A T x v ≤ λᵢ` of
+`ErgodicTheory/Lyapunov/Filtration.lean` (`lambdaBar_eq_on_stratum` / `mem_vflag`). -/
 
 omit [MeasurableSpace X] in
 /-- The `lambdaBar` form of the slow-growth `limsup`: the cocycle map's `toEuclideanLin` and

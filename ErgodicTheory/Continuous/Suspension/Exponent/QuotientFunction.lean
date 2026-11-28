@@ -8,60 +8,48 @@ import ErgodicTheory.Continuous.Suspension.Exponent.Unconditional
 import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
-# The representative-free flow exponent as a genuine `SuspensionSpace → ℝ` function
+# The flow exponent as a function on the suspension quotient
 
-`ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient` proved the growth rate
-`lim (1/t) log ‖coverCocycle p t‖` of the cover cocycle to be orbit-invariant across a **forward**
-orbit step `suspensionAct (n : ℤ)` with `n : ℕ`, but explicitly deferred the *signed*-integer
-closure (`m < 0`, a backward step) and hence the actual `Quotient.lift` of the exponent to a
-function on the orbit quotient `SuspensionSpace T hτ`. This module closes that gap.
+This module extends the invariance of the growth rate `lim (1/t) log ‖coverCocycle p t‖` from
+forward orbit steps (`ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient`) to arbitrary orbit
+steps, and defines the flow exponent as a function `flowExponentAt : SuspensionSpace T hτ → ℝ`.
 
-## The signed-step closure
+Orbit equivalence in `SuspensionSpace` unfolds to some `m : ℤ` with
+`suspensionAct m (x₂, s₂) = (x₁, s₁)`. For `0 ≤ m`, `tendsto_exponent_iff_of_orbitRel` applies
+`tendsto_exponent_iff_of_suspensionAct` at `(x₂, s₂)`; for `m ≤ 0` it applies it to
+`suspensionAct (-m) (x₁, s₁) = (x₂, s₂)` at `(x₁, s₁)`. The hypothesis `∀ x, (A x).det ≠ 0`
+supplies the invertibility and positivity side conditions at both representatives
+(`coverCocycle_norm_pos`).
 
-Orbit equivalence in `SuspensionSpace` unfolds to a *signed* `m : ℤ` with
-`suspensionAct m (x₂, s₂) = (x₁, s₁)`. `tendsto_exponent_iff_of_orbitRel` handles both signs by
-**confluence to the forward iff at a different base point**: for `0 ≤ m` it applies the forward
-`tendsto_exponent_iff_of_suspensionAct` (`ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient`)
-at base `(x₂, s₂)`; for `m ≤ 0` it inverts the connection to `suspensionAct (-m) (x₁, s₁) = (x₂,
-s₂)` and applies the *same* forward iff at base `(x₁, s₁)`. The global invertibility hypothesis
-`∀ x, (A x).det ≠ 0` supplies the unit-determinant and eventual strict-positivity side conditions on
-*both* representatives (`coverCocycle_norm_pos`), which is exactly what makes the lift **total** on
-every orbit class.
-
-## The descent
-
-`flowExponentAt` is the `Quotient.lift` of `repExponent` (the growth-rate limit read off from a
-representative, with a fixed junk value `0` when no limit exists — a plain `dite`/`Exists.choose`
-rather than `limUnder`, whose junk is not constant across representatives). Well-definedness is the
-signed-step iff above: the *existence* of the limit transfers across an orbit step, and where the
-limit exists on both sides `tendsto_nhds_unique` forces the two values to agree.
+`flowExponentAt` is the `Quotient.lift` of `repExponent`, the limit of the growth rate at a
+representative, with value `0` when the limit does not exist.
 
 ## Main definitions
 
-* `ErgodicTheory.repExponent`: the representative-level growth rate `p ↦ lim (1/t) log ‖coverCocycle
-  p t‖` (junk `0` off the convergence locus).
-* `ErgodicTheory.flowExponentAt`: the representative-free flow exponent
-  `SuspensionSpace T hτ → ℝ`, the `Quotient.lift` of `repExponent`, well defined under global
-  base-cocycle invertibility.
+* `ErgodicTheory.repExponent`: the growth rate `p ↦ lim (1/t) log ‖coverCocycle p t‖` at a
+  representative (`0` if the limit does not exist).
+* `ErgodicTheory.flowExponentAt`: the flow exponent `SuspensionSpace T hτ → ℝ`, the
+  `Quotient.lift` of `repExponent`, defined when `A x` is invertible for all `x`.
 
 ## Main results
 
-* `ErgodicTheory.tendsto_exponent_iff_of_orbitRel`: signed-step cross-representative uniqueness.
-  For any `m : ℤ` connecting two cover points, the two cover-cocycle growth-rate `Tendsto`
-  statements are equivalent.
+* `ErgodicTheory.tendsto_exponent_iff_of_orbitRel`: for any `m : ℤ` connecting two cover points,
+  the growth rates at the two points converge to the same limits.
 * `ErgodicTheory.flowExponentAt_eq_of_hasFlowExponent`: `flowExponentAt q = L` whenever
   `HasFlowExponent q L`.
-* `ErgodicTheory.ae_flowExponentAt_eq_base_div_roof`: the representative-free a.e. headline — for
-  `suspensionMeasure`-almost every orbit class `q`, `flowExponentAt q = λ_base / ∫τ`.
+* `ErgodicTheory.ae_flowExponentAt_eq_base_div_roof`: for `suspensionMeasure`-almost every orbit
+  class `q`, `flowExponentAt q = λ_base / ∫τ`.
+
+## Implementation notes
+
+`repExponent` is defined by `dite` and `Exists.choose` rather than `limUnder`, because its value
+off the convergence locus must be the same for all representatives of a class.
 
 ## References
 
-This is the standard special-flow / flow-under-a-roof bookkeeping of Cornfeld–Fomin–Sinai,
-*Ergodic Theory* (Springer 1982), Ch. 11 (special/suspension flows; Ambrose–Kakutani); the descent
-direction — the *exponent*, not the matrix, passes to the quotient — is the design reference of
-Bessa–Varandas (suspension Lyapunov exponents). The headline analogue is Abramov's entropy formula
-`h(flow) = h(base)/∫τ` (L. M. Abramov, *On the entropy of a flow*, Dokl. Akad. Nauk SSSR **128**
-(1959) 873–875).
+* I. P. Cornfeld, S. V. Fomin, Ya. G. Sinai, *Ergodic Theory*, Springer 1982, Ch. 11.
+* M. Bessa, P. Varandas (Lyapunov exponents of suspension flows).
+* L. M. Abramov, *On the entropy of a flow*, Dokl. Akad. Nauk SSSR **128** (1959) 873–875.
 -/
 
 open Filter Topology MeasureTheory
@@ -74,10 +62,9 @@ section Quotient
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ)
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {c C : ℝ}
 
-/-- **Strict positivity of the cover-cocycle norm under global invertibility.** For every cover
-point `p` and flow time `t`, if the base generator `A` is everywhere invertible (`det ≠ 0`) then
-`0 < ‖coverCocycle p t‖`: the cover cocycle reduces to a base cocycle iterate `cocycle A T
-(lapCount …) p.1`, whose norm is strictly positive by `norm_cocycle_pos`. -/
+/-- If `A x` is invertible for every `x`, then `0 < ‖coverCocycle p t‖` for every cover point `p`
+and flow time `t`: the cover cocycle is an iterate `cocycle A T (lapCount …) p.1` of the base
+cocycle, whose norm is positive by `norm_cocycle_pos`. -/
 theorem coverCocycle_norm_pos [NeZero d] (hA : ∀ x, (A x).det ≠ 0) (hc : ∀ x, c ≤ τ x)
     (hcpos : 0 < c) (p : X × ℝ) (t : ℝ) :
     0 < ‖coverCocycle A T hτ hc hcpos p t‖ := by
@@ -86,25 +73,18 @@ theorem coverCocycle_norm_pos [NeZero d] (hA : ∀ x, (A x).det ≠ 0) (hc : ∀
     simp only [coverCocycle, flowCocycleSection, suspensionCocycleReturn_returnTime]
   rw [hrw]; exact norm_cocycle_pos hA _ _
 
-/-- **Eventual dominance of a flow time over a fixed return time.** The `n`-th return time
-`returnTime T hτ n x` is a constant in the flow time `t`, so it is eventually `≤ s + t` as
-`t → ∞`. This packages the `hret` side condition of `tendsto_exponent_iff_of_suspensionAct`. -/
+/-- Eventually as `t → ∞`, `returnTime T hτ n x ≤ s + t`. This is the side condition `hret` of
+`tendsto_exponent_iff_of_suspensionAct`. -/
 theorem eventually_returnTime_le (n : ℕ) (x : X) (s : ℝ) :
     ∀ᶠ t : ℝ in atTop, returnTime T hτ n x ≤ s + t := by
   filter_upwards [eventually_ge_atTop (returnTime T hτ n x - s)] with t ht
   linarith
 
-/-- **Signed-step cross-representative uniqueness of the flow exponent.** If two cover points are
-connected by a *signed* orbit step `suspensionAct T hτ m (x₂, s₂) = (x₁, s₁)` for `m : ℤ`, and the
-base cocycle is everywhere invertible, then the cover-cocycle growth rates at `(x₁, s₁)` and at
-`(x₂, s₂)` converge to one and the same `L`: the two `Tendsto` statements are equivalent.
-
-This closes the signed-integer gap deferred in
-`ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient`. Both signs reduce to the *forward*
-`tendsto_exponent_iff_of_suspensionAct`: for `0 ≤ m` at base `(x₂, s₂)`; for `m ≤ 0` after inverting
-the connection to `suspensionAct T hτ (-m) (x₁, s₁) = (x₂, s₂)`, at base `(x₁, s₁)`. Global
-invertibility discharges the unit-determinant and eventual strict-positivity side conditions on
-both representatives via `coverCocycle_norm_pos`. -/
+/-- If `suspensionAct T hτ m (x₂, s₂) = (x₁, s₁)` for some `m : ℤ` and `A x` is invertible for all
+`x`, then the growth rates at `(x₁, s₁)` and at `(x₂, s₂)` converge to the same limits. For
+`0 ≤ m` this is `tendsto_exponent_iff_of_suspensionAct` at `(x₂, s₂)`; for `m ≤ 0` it is the same
+lemma applied to `suspensionAct T hτ (-m) (x₁, s₁) = (x₂, s₂)`. The side conditions follow from
+`coverCocycle_norm_pos`. -/
 theorem tendsto_exponent_iff_of_orbitRel [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (m : ℤ) (x₁ x₂ : X) (s₁ s₂ : ℝ)
     (hm : suspensionAct T hτ m (x₂, s₂) = (x₁, s₁)) {L : ℝ} :
@@ -147,20 +127,15 @@ theorem tendsto_exponent_iff_of_orbitRel [NeZero d] (hA : ∀ x, (A x).det ≠ 0
     exact hiff
 
 open Classical in
-/-- **The representative-level flow exponent.** The growth-rate limit `lim (1/t) log ‖coverCocycle
-p t‖` read off from a cover representative `p`, with the fixed junk value `0` off the convergence
-locus. Unlike `limUnder`, whose junk value need not be constant across representatives, this fixed
-`dite`/`Exists.choose` form is what descends to the quotient. -/
+/-- The growth rate `lim (1/t) log ‖coverCocycle p t‖` at a cover point `p`, or `0` if the limit
+does not exist. -/
 noncomputable def repExponent (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (p : X × ℝ) : ℝ :=
   if h : ∃ L, Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos p t‖ / t) atTop (𝓝 L)
   then h.choose else 0
 
-/-- **The representative-free flow exponent on the suspension quotient.** The `Quotient.lift` of
-`repExponent` to a genuine function `SuspensionSpace T hτ → ℝ`. Well-definedness is the signed-step
-uniqueness `tendsto_exponent_iff_of_orbitRel`: the *existence* of the growth-rate limit transfers
-across any orbit step, and where it exists on both representatives `tendsto_nhds_unique` forces the
-two limits to agree. The global invertibility hypothesis `∀ x, (A x).det ≠ 0` is what makes the lift
-**total** — well defined on every orbit class. -/
+/-- The flow exponent on the suspension quotient: the `Quotient.lift` of `repExponent` to a
+function `SuspensionSpace T hτ → ℝ`. It is well defined by `tendsto_exponent_iff_of_orbitRel` and
+`tendsto_nhds_unique`, using that `A x` is invertible for all `x`. -/
 noncomputable def flowExponentAt [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) : SuspensionSpace T hτ → ℝ :=
   letI := suspensionAddAction T hτ
@@ -194,8 +169,8 @@ noncomputable def flowExponentAt [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     flowExponentAt A T hτ hA hc hcpos (suspensionMk T hτ p) = repExponent A T hτ hc hcpos p :=
   rfl
 
-/-- **Reading the flow exponent off a convergent representative.** If the cover-cocycle growth rate
-at the representative `p` converges to `L`, then `flowExponentAt` of its orbit class is `L`. -/
+/-- If the cover-cocycle growth rate at `p` converges to `L`, then `flowExponentAt` of the orbit
+class of `p` is `L`. -/
 theorem flowExponentAt_eq_of_tendsto [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (p : X × ℝ) {L : ℝ}
     (hL : Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos p t‖ / t) atTop (𝓝 L)) :
@@ -206,8 +181,7 @@ theorem flowExponentAt_eq_of_tendsto [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
   simp only [repExponent, dite_eq_left hex]
   exact tendsto_nhds_unique hex.choose_spec hL
 
-/-- **`flowExponentAt` reads off `HasFlowExponent`.** If `q` carries the flow exponent `L` (some
-representative has cover-cocycle growth rate `L`), then `flowExponentAt q = L`. -/
+/-- If `HasFlowExponent q L`, then `flowExponentAt q = L`. -/
 theorem flowExponentAt_eq_of_hasFlowExponent [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) {q : SuspensionSpace T hτ} {L : ℝ}
     (hq : HasFlowExponent A T hτ hc hcpos q L) :
@@ -222,16 +196,14 @@ variable {μ : Measure X} [SFinite μ] {lam : ℝ}
 
 include hτ in
 omit [SFinite μ] in
-/-- **The representative-free flow-exponent a.e. headline.** Under a bounded roof `c ≤ τ ≤ C`
-(`0 < c`), positive integral `0 < ∫τ`, measurable base generator `A`, global invertibility
-`∀ x, (A x).det ≠ 0`, and the base-a.e. Birkhoff limits (discrete growth rate `→ λ_base`, roof
-average `→ ∫τ`), for `suspensionMeasure`-almost every orbit class `q`, the (now genuinely
-representative-free) flow exponent equals `λ_base / ∫τ`:
+/-- **Special-flow Lyapunov exponent on the quotient.** Under a bounded roof `c ≤ τ ≤ C`
+(`0 < c`), positive integral `0 < ∫τ`, a measurable generator `A` with `(A x).det ≠ 0` for all `x`,
+and the base-a.e. Birkhoff limits (discrete growth rate `→ λ_base`, roof average `→ ∫τ`), for
+`suspensionMeasure`-almost every orbit class `q`, `flowExponentAt q = λ_base / ∫τ`:
 `∀ᵐ q ∂suspensionMeasure T hτ μ, flowExponentAt q = λ_base / ∫τ`.
 
-The added global-invertibility hypothesis `hAdet` (over the existential-only
-`ae_suspensionMeasure_hasFlowExponent_of_measurable`) is the documented honest cost of upgrading the
-`HasFlowExponent` predicate to the actual `Quotient.lift` value. -/
+This follows from `ae_suspensionMeasure_hasFlowExponent_of_measurable` and
+`flowExponentAt_eq_of_hasFlowExponent`. -/
 theorem ae_flowExponentAt_eq_base_div_roof [NeZero d] (hAdet : ∀ x, (A x).det ≠ 0)
     (hA : Measurable A) (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (hC : ∀ x, τ x ≤ C)
     (hgrow : ∀ᵐ x ∂μ,

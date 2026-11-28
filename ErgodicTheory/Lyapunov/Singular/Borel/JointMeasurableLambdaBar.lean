@@ -15,7 +15,7 @@ The upper Lyapunov growth function
 `lambdaBar A T x v = limsup_n (1/n) · log ‖A⁽ⁿ⁾(x) · v‖`
 (`ErgodicTheory.lambdaBar`, in `ErgodicTheory.Lyapunov.GrowthFunction`) is known to be measurable in
 the base point `x` for each *fixed* vector `v` (`ErgodicTheory.measurable_lambdaBar_apply`). The
-measurable singular forward Oseledets filtration, however, needs the **joint** measurability
+measurable singular forward Oseledets filtration, however, needs the joint measurability
 in the pair `(x, v)`: the slow flag at `x` is the sublevel set `{v | lambdaBar A T x v ≤ c}`,
 and measurable selection of that set-valued map requires its graph
 `{(x, v) | lambdaBar A T x v ≤ c}` to be measurable in `X × EuclideanSpace ℝ (Fin d)`, which

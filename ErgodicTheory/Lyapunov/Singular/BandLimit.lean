@@ -15,8 +15,7 @@ For a matrix cocycle `A⁽ⁿ⁾(x)` over `T`, let `Pₙ(c)` be the orthogonal p
 the right-singular directions of `A⁽ⁿ⁾(x)` whose singular value exceeds `cⁿ` (the spectral
 projector `𝟙_{(c,∞)}((A⁽ⁿ⁾ᵀA⁽ⁿ⁾)^{1/2n})`, `ErgodicTheory.bandProjector`). Following Raghunathan,
 this file proves that `Pₙ(c)` converges whenever `log c` lies strictly between two consecutive
-singular exponents — **without** any invertibility of `A` and without any integrability of
-`log‖A⁻¹‖`.
+singular exponents. Neither invertibility of `A` nor integrability of `log‖A⁻¹‖` is assumed.
 
 The argument has three ingredients.
 
@@ -162,7 +161,7 @@ theorem hiBand_eq_of_windows (A : X → Matrix (Fin d) (Fin d) ℝ) {c : ℝ} (h
     exact absurd (hslow j (not_lt.mp hk)) (not_le.mpr h)
   · exact hfast j
 
-/-! ### One-step leakage, inverse-free -/
+/-! ### One-step leakage -/
 
 omit [MeasurableSpace X] in
 /-- **One-step leakage.** If every slow singular value of `A⁽ᵗ⁾x` (index outside the fast band at
@@ -212,7 +211,7 @@ theorem norm_bandProjector_succ_mul_one_sub_le (A : X → Matrix (Fin d) (Fin d)
 omit [MeasurableSpace X] in
 /-- **Geometric increment bound.** Suppose that eventually the singular values of `A⁽ⁿ⁾x` of index
 `< k` exceed `cⁿ`, those of index `≥ k` are at most `ρⁿ`, and `‖A(Tⁿx)‖ ≤ θⁿ`, where `θ ≥ 1` and
-`ρθ < c`. Then eventually `‖Pₙ₊₁(c) − Pₙ(c)‖ ≤ (√(2d)/c)·(ρθ/c)ⁿ`. No invertibility. -/
+`ρθ < c`. Then eventually `‖Pₙ₊₁(c) − Pₙ(c)‖ ≤ (√(2d)/c)·(ρθ/c)ⁿ`. -/
 theorem eventually_norm_bandProjector_succ_sub_le
     (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) {c ρ θ : ℝ} (hc : 0 < c) (hρ : 0 ≤ ρ)
     (hθ : 1 ≤ θ) (hρθ : ρ * θ < c) {k : ℕ}
@@ -376,7 +375,7 @@ theorem tendsto_bandProjector_of_exponents (A : X → Matrix (Fin d) (Fin d) ℝ
 /-- **Band-projector convergence, almost surely (Raghunathan).** Let `T` preserve the probability
 measure `μ` and let `A` be a measurable, possibly singular generator with `log⁺‖A‖ ∈ L¹`. If
 `(1/n) log σⱼ(A⁽ⁿ⁾x) → λⱼ` a.e. for an antitone family `λ` (as provided by
-`exists_tendsto_logSingularTermE`), then for `μ`-a.e. `x`, for **every** `c > 0` with `log c`
+`exists_tendsto_logSingularTermE`), then for `μ`-a.e. `x`, for every `c > 0` with `log c`
 different from all `λⱼ` (`j < d`), the band projectors `Pₙ(c)` converge. -/
 theorem ae_tendsto_bandProjector_of_exponents (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hint : IntegrableLogNorm A μ)

@@ -11,10 +11,9 @@ import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 /-!
 # The Novikov compact-section projection theorem
 
-This module reaches the **Novikov projection theorem** (Srivastava 4.7.11): a Borel subset of a
-product of Polish spaces whose sections are compact has a Borel projection. It is the headline of
-the Kunugui–Novikov development and the last measure-theoretic input to the everywhere-Borel
-singular Lyapunov filtration (`ErgodicTheory.Lyapunov.Singular.Borel.Filtration`).
+This file proves the Novikov projection theorem (Srivastava 4.7.11): a Borel subset of a
+product of Polish spaces whose sections are compact has a Borel projection. It is used for the
+everywhere-Borel singular Lyapunov filtration (`ErgodicTheory.Lyapunov.Singular.Borel.Filtration`).
 
 ## Main statements
 
@@ -29,7 +28,7 @@ singular Lyapunov filtration (`ErgodicTheory.Lyapunov.Singular.Borel.Filtration`
   general compact-section projection theorem, obtained from the compact case by pushing `B` into the
   cube along a continuous injection (a measurable embedding by Lusin–Souslin).
 
-## The proof
+## Proof
 
 For the compact-fibre case, refine `X`'s topology so that `B` is closed (4.7.4, using the
 Kunugui–Novikov rectangle structure of `Bᶜ` and a clopenable refinement), project along the proper
@@ -109,7 +108,7 @@ theorem measurableSet_image_fst_of_isCompact_sections_of_compactSpace [CompactSp
   exact h2
 
 /-- Any Polish space admits a continuous injection into the compact Polish cube
-`ℕ → Icc (0:ℝ) 1` (no embedding needed: continuity + injectivity suffice downstream). -/
+`ℕ → Icc (0:ℝ) 1` (not necessarily an embedding). -/
 theorem exists_continuous_injective_toCube (Y : Type*) [TopologicalSpace Y] [PolishSpace Y] :
     ∃ e : Y → (ℕ → Set.Icc (0 : ℝ) 1), Continuous e ∧ Function.Injective e := by
   classical
@@ -154,10 +153,10 @@ theorem exists_continuous_injective_toCube (Y : Type*) [TopologicalSpace Y] [Pol
         linarith
       exact eq_of_dist_eq_zero (le_antisymm hle dist_nonneg)
 
-/-- **Srivastava 4.7.11 (Novikov): Leaf 1.** A Borel `B ⊆ X × Y` (`X, Y` Polish) with compact
-sections has Borel projection. WLOG-compactification: push `B` into `X × (ℕ → Icc 0 1)` along a
+/-- **Srivastava 4.7.11 (Novikov).** A Borel `B ⊆ X × Y` (`X, Y` Polish) with compact
+sections has Borel projection. The proof pushes `B` into `X × (ℕ → Icc 0 1)` along a
 continuous injection (a measurable embedding by Lusin–Souslin); compact sections are preserved
-(and stay closed in the cube since compact sets are absolutely closed). -/
+(and stay closed in the cube since compact sets are closed). -/
 theorem measurableSet_image_fst_of_isCompact_sections {B : Set (X × Y)}
     (hB : MeasurableSet B) (hsec : ∀ x, IsCompact {y | (x, y) ∈ B}) :
     MeasurableSet (Prod.fst '' B) := by

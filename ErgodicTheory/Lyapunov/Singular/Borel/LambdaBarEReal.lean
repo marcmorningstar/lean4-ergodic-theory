@@ -17,12 +17,12 @@ For an arbitrary (possibly singular) matrix cocycle `A` over `T`, the per-vector
 is taken in `EReal` with the convention `log 0 = -∞` (`ENNReal.log`). Unlike the real-valued
 `ErgodicTheory.lambdaBar` (where Lean's `Real.log 0 = 0` is a junk value, and where the
 non-Archimedean inequality needs the defining sequence to be bounded), this function is an
-**ultrametric growth function at every point, for every cocycle**
+ultrametric growth function at every point, for every cocycle
 (`isUltrametricGrowth_lambdaBarE`): no invertibility, integrability, or measurability is needed.
 Vectors killed by some `A⁽ⁿ⁾(x)` get the value `-∞`.
 
 The sublevel sets `lambdaSublevelE A T x t = {v | v = 0 ∨ lambdaBarE A T x v ≤ t}` are therefore
-subspaces for every `x`, with no junk branch, and their graph over `X` is measurable whenever `A`
+subspaces for every `x`, and their graph over `X` is measurable whenever `A`
 and `T` are (`measurableSet_graph_lambdaSublevelE`).
 
 ## Main results
@@ -84,7 +84,7 @@ noncomputable def growthTermE (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → 
   (((n : ℝ)⁻¹ : ℝ) : EReal) *
     ENNReal.log (ENNReal.ofReal ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖)
 
-/-- The **extended upper Lyapunov growth function**
+/-- The extended upper Lyapunov growth function
 `lambdaBarE A T x v = limsup_n (1/n) log ‖A⁽ⁿ⁾(x) v‖ ∈ [-∞, ∞]`, with `log 0 = -∞`. -/
 noncomputable def lambdaBarE (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) : EReal :=
@@ -171,8 +171,8 @@ theorem lambdaBarE_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x 
 
 /-! ### The sublevel subspaces and their measurability -/
 
-/-- The **sublevel subspace** `{v | v = 0 ∨ lambdaBarE A T x v ≤ t}` of the extended growth
-function at threshold `t ∈ [-∞, ∞]`, defined for every `x` (no junk branch). -/
+/-- The sublevel subspace `{v | v = 0 ∨ lambdaBarE A T x v ≤ t}` of the extended growth
+function at threshold `t ∈ [-∞, ∞]`. -/
 noncomputable def lambdaSublevelE (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (t : EReal) : Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   (isUltrametricGrowth_lambdaBarE A T x).sublevel t

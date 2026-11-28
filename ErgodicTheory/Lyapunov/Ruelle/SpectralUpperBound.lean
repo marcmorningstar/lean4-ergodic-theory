@@ -12,7 +12,7 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 /-!
 # Deterministic core of Ruelle's spectral upper bound
 
-This file formalises, deterministically, the analytic heart of Ruelle's argument
+This file formalises the deterministic analytic part of Ruelle's argument
 (Publ. IHES 50, 1979, Lemma 1.4 / Prop 1.3) for the per-vector spectral upper bound
 
   `limsup (1/n) log ‖Mⁿ v‖ ≤ λ⁽ʳ⁾`   for `v` in the limit slow space.
@@ -42,8 +42,8 @@ large singular values).
   combining the slow SVD upper bound at time `n` with the fast SVD lower bound at time `n+1` through
   the one-step operator bound `b`.
 * The `k`-uniform forward leakage chain.  `geometric_recursion` solves the discrete linear
-  recursion `a(i+1) ≤ q·a i + c i` exactly, the analytic engine of Ruelle's Lemma 1.4
-  band-distance induction (his displayed geometric-series computation).
+  recursion `a(i+1) ≤ q·a i + c i` exactly; this is the geometric-series computation in the
+  band-distance induction of Ruelle's Lemma 1.4.
 -/
 
 open Filter Topology
@@ -257,10 +257,10 @@ mass arriving in a fixed fast band, a *discrete linear recursion*
 
 whose solution is the geometric envelope below.  Here `a i` is the band-leakage budget at time
 `n+i`, `q ∈ [0,1)` the one-step survival/decay factor of the gap, `R·ρ^i` the fresh mass injected at
-step `i` (itself decaying at the source rate `ρ`).  This is the core analytic engine of Lemma 1.4:
-the band-distance induction reduces to iterating exactly this recursion, and the resulting
-geometric sum is Ruelle's displayed computation.  It is stated and proved abstractly so it can be
-driven by the sandwich factors at each step. -/
+step `i` (itself decaying at the source rate `ρ`).  The band-distance induction of Lemma 1.4
+iterates this recursion, and the resulting geometric sum is Ruelle's displayed computation.  It is
+stated for arbitrary real sequences, so that it can be applied with the sandwich factors at each
+step. -/
 
 /-- **Discrete geometric recursion (Grönwall-type).**  If `a (i+1) ≤ q · a i + c i` for all `i`,
 with `0 ≤ q`, then for every `k`,

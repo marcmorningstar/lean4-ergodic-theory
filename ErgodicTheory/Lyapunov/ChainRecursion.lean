@@ -12,7 +12,7 @@ import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 /-!
 # Chain recursion for the fast-band-mass envelope
 
-Deterministic engine for the uniform-in-`m` fast-band-mass envelope appearing in Ruelle's
+Deterministic estimates for the uniform-in-`m` fast-band-mass envelope appearing in Ruelle's
 proof of the multiplicative ergodic theorem (the proof of Lemma 1.4 in [Ruelle, *Ergodic
 theory of differentiable dynamical systems*]): the slow/fast orthogonal decomposition over
 an `SVDData`, the one-step band-leakage recursion (`oneStep_recursion`, an application of
@@ -84,10 +84,10 @@ With `a_0 = 0` (at `m = n`, `u_a(n)` is orthogonal to the fast band, since event
 at absolute time `m = n+k`, this carries the `exp(−n γ)` prefactor.  The polynomial `k` and
 the `exp(−kγ̄)` tail give a constant uniform in `k = m − n`.
 
-The `δ*`/stratum-gap and `c₀`-endpoint subtleties are handled where this engine is
-consumed.  The deterministic recursion engine itself (`oneStep_sandwich`,
-`geometric_recursion`) is proved in `ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound`; this file
-builds the band / SVDData adapter on top of it.
+The `δ*`/stratum-gap and `c₀`-endpoint issues are handled where these results are used.  The
+deterministic recursion lemmas (`oneStep_sandwich`, `geometric_recursion`) are proved in
+`ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound`; this file builds the band / `SVDData`
+adapter on top of them.
 
 ## References
 

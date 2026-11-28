@@ -14,64 +14,54 @@ import ErgodicTheory.Continuous.Suspension.Exponent.QuotientFunction
 import Mathlib.MeasureTheory.Function.Floor
 
 /-!
-# The genuine quotient `FlowCocycle` on the constant-roof suspension, and its cover cohomology
+# The quotient `FlowCocycle` on the constant-roof suspension
 
-For an **invertible** measure-preserving base `T : X ≃ᵐ X` under the **constant unit roof** `τ ≡ 1`,
-this module assembles the two-sided ℤ-cocycle `ErgodicTheory.cocycleZ` into a genuine
-continuous-time `ErgodicTheory.FlowCocycle` on the suspension quotient
-`SuspensionSpace T measurable_unitRoof` (the mapping torus), and relates it, over the quotient, to
-the cover cocycle
-`ErgodicTheory.coverCocycle` on
-`X × ℝ`.
-
-## The measurable-trivialization route
+For an invertible measure-preserving base `T : X ≃ᵐ X` under the constant unit roof `τ ≡ 1`, this
+module assembles the two-sided ℤ-cocycle `ErgodicTheory.cocycleZ` into a continuous-time
+`ErgodicTheory.FlowCocycle` on the suspension quotient `SuspensionSpace T measurable_unitRoof` (the
+mapping torus), and relates it to the cover cocycle `ErgodicTheory.coverCocycle` on `X × ℝ`.
 
 For the constant roof the fundamental domain is the box `X × [0, 1)`, and the quotient projection
-restricted to it is a *measurable bijection* (`ErgodicTheory.suspensionUnitMeasurableEquiv`,
-`ErgodicTheory.Continuous.Suspension.StandardBorel`). This is the measurable trivialization of the
-suspension: over a standard Borel base every measurable bundle trivializes, so the flow cocycle can
-be read off from a genuine measurable representative `unitFwd q = (baseIter ⌊s⌋ x, Int.fract s)` of
-each orbit class `q = [x, s]`. Concretely the flow cocycle at time `t` reads the base laps completed
-by the descended flow, namely `cocycleZ A T ⌊(unitFwd q).2 + t⌋ (unitFwd q).1`; the four
-`FlowCocycle` fields are the ℤ-cocycle identity `cocycleZ_add` transported through the floor split
-`⌊a + t⌋ = ⌊a⌋ + ⌊Int.fract a + t⌋`.
+restricted to it is a measurable bijection (`ErgodicTheory.suspensionUnitMeasurableEquiv`,
+`ErgodicTheory.Continuous.Suspension.StandardBorel`). So every orbit class `q = [x, s]` has the
+measurable representative `unitFwd q = (baseIter ⌊s⌋ x, Int.fract s)`, and the flow cocycle at
+time `t` is `cocycleZ A T ⌊(unitFwd q).2 + t⌋ (unitFwd q).1`. The `FlowCocycle` axioms follow from
+the ℤ-cocycle identity `cocycleZ_add` and the floor split `⌊a + t⌋ = ⌊a⌋ + ⌊Int.fract a + t⌋`.
 
-## Cohomology to the cover
-
-Over the quotient the flow cocycle `quotientFlowCocycle` is cohomologous to the cover cocycle: at
-the canonical representative it agrees with `coverCocycle` on the nose
-(`quotientFlowCocycle_eq_coverCocycle`), and at a *general* representative `(x, s)` (with `0 ≤ s`)
-the two differ by the measurable **rep-level frame** `C (x, s) = cocycleZ A T ⌊s⌋ x`
-(`quotientFlowCocycle_frame`, packaged existentially as
-`exists_flowCocycle_cohomologous_to_cover`). Because the frame is a function of the representative —
-different representatives of the same class carry different `⌊s⌋` — a genuine *class*-level
-conjugacy (the schematic `B = C ∘ φ_t · cover · C⁻¹`) collapses to the conjugation-free canonical
-identity; the honest general statement is the rep-level frame. Finally the exponent transports:
-along the (only) `atTop` half-line `0 ≤ t` the flow-cocycle growth rate equals the descended flow
-exponent `flowExponentAt` (`flowExponentAt_quotientFlowCocycle`).
-
-The **general non-constant roof is out of scope**: there is no measurable canonical representative
-of the orbit quotient in the library for a non-constant roof (cf. the deferred-infrastructure note
-in `ErgodicTheory.Continuous.Suspension.Cocycle.Return`), so the matrix-level descent is available
-only for the constant roof handled here; the exponent alone descends for general bounded roofs
-(`ErgodicTheory.flowExponentAt`).
+At the canonical representative `quotientFlowCocycle` agrees with `coverCocycle`
+(`quotientFlowCocycle_eq_coverCocycle`); at a general representative `(x, s)` with `0 ≤ s` the two
+differ by the measurable frame `C (x, s) = cocycleZ A T ⌊s⌋ x` (`quotientFlowCocycle_frame`). Along
+`0 ≤ t` the growth rate of the flow cocycle is the flow exponent `flowExponentAt`
+(`flowExponentAt_quotientFlowCocycle`).
 
 ## Main definitions
 
 * `ErgodicTheory.unitFwd`: the measurable fundamental-domain coordinate of an orbit class.
-* `ErgodicTheory.quotientFlowCocycle`: the genuine quotient `FlowCocycle` for the unit roof.
+* `ErgodicTheory.quotientFlowCocycle`: the quotient `FlowCocycle` for the unit roof.
 
 ## Main results
 
 * `ErgodicTheory.floor_add_split`: `⌊a + t⌋ = ⌊a⌋ + ⌊Int.fract a + t⌋`.
 * `ErgodicTheory.lapCount_oneRoof`: for the unit roof, `lapCount t x = ⌊t⌋.toNat` (`0 ≤ t`).
-* `ErgodicTheory.quotientFlowCocycle_eq_coverCocycle`: canonical-rep agreement with the cover.
-* `ErgodicTheory.quotientFlowCocycle_frame`: the general-rep frame identity.
-* `ErgodicTheory.exists_flowCocycle_cohomologous_to_cover`: the existential cohomology headline.
-* `ErgodicTheory.flowExponentAt_quotientFlowCocycle`: exponent transport to `flowExponentAt`.
+* `ErgodicTheory.quotientFlowCocycle_eq_coverCocycle`: agreement with the cover cocycle at the
+  canonical representative.
+* `ErgodicTheory.quotientFlowCocycle_frame`: the frame identity at a general representative.
+* `ErgodicTheory.exists_flowCocycle_cohomologous_to_cover`: the quotient flow cocycle is the cover
+  cocycle twisted by a measurable invertible frame.
+* `ErgodicTheory.flowExponentAt_quotientFlowCocycle`: the growth rate of the quotient flow cocycle
+  is `flowExponentAt`.
 * `ErgodicTheory.measurable_suspensionFlow_unitRoof_uncurry`,
   `ErgodicTheory.measurable_quotientFlowCocycle_uncurry`: joint measurability in `(t, q)` of the
   unit-roof suspension flow and of the quotient flow cocycle.
+
+## Implementation notes
+
+The construction is restricted to the constant roof because it uses a measurable canonical
+representative of each orbit class. For general bounded roofs only the exponent descends
+(`ErgodicTheory.flowExponentAt`).
+
+The frame `C` is a function of the representative, not of the class: equivalent representatives
+have different `⌊s⌋`.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -100,9 +90,8 @@ theorem returnTime_oneRoof (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable �
   rw [roofSum_oneRoof T hτ hτ1]
   simp
 
-/-- **The unit-roof lap counter is a floor.** For the constant roof `τ ≡ 1` and `0 ≤ u`, the number
-of base returns completed by flow time `u` is `⌊u⌋.toNat`: the return times are the integers, so the
-first-passage index is the integer part of `u`. -/
+/-- For the constant roof `τ ≡ 1` and `0 ≤ u`, the number of base returns completed by flow time
+`u` is `⌊u⌋.toNat`. -/
 theorem lapCount_oneRoof (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ)
     (hτ1 : τ = fun _ => (1 : ℝ)) {c : ℝ} (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     {u : ℝ} (hu : 0 ≤ u) (x : X) :
@@ -126,9 +115,7 @@ section Assembly
 
 variable (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X ≃ᵐ X)
 
-/-- The constant unit roof function `fun _ : X => (1 : ℝ)` is measurable.  This is the roof used to
-build the constant-`1` suspension `SuspensionSpace T measurable_unitRoof` on which the
-quotient-level `FlowCocycle` below is defined. -/
+/-- The constant unit roof function `fun _ : X => (1 : ℝ)` is measurable. -/
 theorem measurable_unitRoof : Measurable (fun _ : X => (1 : ℝ)) := measurable_const
 
 /-- The forward fundamental-domain coordinate for the unit roof. -/
@@ -136,9 +123,9 @@ noncomputable def unitFwd (q : SuspensionSpace T (measurable_unitRoof (X := X)))
     X × ↥(Set.Ico (0 : ℝ) 1) :=
   suspensionUnitFwd T (measurable_unitRoof (X := X)) rfl q
 
-/-- **The quotient (suspension) flow cocycle for the constant roof `τ ≡ 1`.** At time `t` the
-cocycle reads the base laps completed by the descended flow, `cocycleZ A T ⌊(unitFwd q).2 + t⌋
-(unitFwd q).1`, over the measurable fundamental-domain representative `unitFwd q` of `q`. -/
+/-- The suspension flow cocycle for the constant roof `τ ≡ 1`: at time `t` it is
+`cocycleZ A T ⌊(unitFwd q).2 + t⌋ (unitFwd q).1`, read at the measurable fundamental-domain
+representative `unitFwd q` of `q`. -/
 noncomputable def quotientFlowCocycle {μ : Measure X} [SFinite μ]
     (hA : ∀ x, (A x).det ≠ 0) (hmeas : Measurable A) (hT : MeasurePreserving T μ μ) :
     FlowCocycle (suspensionFlow T (measurable_unitRoof (X := X)) hT
@@ -249,10 +236,8 @@ theorem measurable_quotientFlowCocycle_uncurry {μ : Measure X} [SFinite μ]
 
 /-! ## Cohomology to the cover cocycle -/
 
-/-- **The cover cocycle over the unit roof is a `cocycleZ` at a floor index.** For `0 ≤ p.2 + t` the
-suspension-flow cover cocycle equals the two-sided ℤ-cocycle at the completed-lap count `⌊p.2 + t⌋`:
-`coverCocycle p t = cocycleZ A T ⌊p.2 + t⌋ p.1`. This is the cover-level shadow of
-`quotientFlowCocycle`. -/
+/-- For the unit roof and `0 ≤ p.2 + t`, the cover cocycle is the two-sided ℤ-cocycle at the
+completed-lap count `⌊p.2 + t⌋`: `coverCocycle p t = cocycleZ A T ⌊p.2 + t⌋ p.1`. -/
 theorem coverCocycle_eq_cocycleZ_floor (p : X × ℝ) {t : ℝ} (hst : 0 ≤ p.2 + t) :
     coverCocycle A T (measurable_unitRoof (X := X)) (fun _ => le_refl (1 : ℝ)) one_pos p t
       = cocycleZ A T ⌊p.2 + t⌋ p.1 := by
@@ -266,13 +251,10 @@ theorem coverCocycle_eq_cocycleZ_floor (p : X × ℝ) {t : ℝ} (hst : 0 ≤ p.2
     ← cocycleZ_natCast (A := A) (T := T) ⌊p.2 + t⌋.toNat p.1,
     Int.toNat_of_nonneg (Int.floor_nonneg.mpr hst)]
 
-/-- **General-rep frame identity.** For a representative `(x, s)` with `0 ≤ s` and `0 ≤ t`, the
-quotient flow cocycle differs from the cover cocycle by the measurable **rep-level frame**
-`C (x, s) = cocycleZ A T ⌊s⌋ x`:
+/-- **Frame identity.** For a representative `(x, s)` with `0 ≤ s` and `0 ≤ t`, the quotient flow
+cocycle differs from the cover cocycle by the frame `C (x, s) = cocycleZ A T ⌊s⌋ x`:
 `quotientFlowCocycle t [x, s] = coverCocycle (x, s) t * (cocycleZ A T ⌊s⌋ x)⁻¹`.
-The frame absorbs the `⌊s⌋` completed laps between the general representative and the canonical one;
-it is proved from the ℤ-cocycle identity `cocycleZ_add`, the floor split `floor_add_split`, and the
-cover formula `coverCocycle_eq_cocycleZ_floor`. -/
+The proof uses `cocycleZ_add`, `floor_add_split` and `coverCocycle_eq_cocycleZ_floor`. -/
 theorem quotientFlowCocycle_frame {μ : Measure X} [SFinite μ]
     (hA : ∀ x, (A x).det ≠ 0) (hmeas : Measurable A) (hT : MeasurePreserving T μ μ)
     (p : X × ℝ) (hs : 0 ≤ p.2) {t : ℝ} (ht : 0 ≤ t) :
@@ -294,10 +276,10 @@ theorem quotientFlowCocycle_frame {μ : Measure X} [SFinite μ]
     rw [add_comm ⌊Int.fract p.2 + t⌋ ⌊p.2⌋, ← floor_add_split]] at hadd
   rw [hadd, mul_assoc, Matrix.mul_nonsing_inv _ (cocycleZ_det_ne_zero hA _ _).isUnit, mul_one]
 
-/-- **Canonical-rep agreement with the cover (conjugation-free).** For `0 ≤ t`, the quotient flow
-cocycle at any class `q` equals the cover cocycle at the *canonical* representative `unitFwd q`:
-`quotientFlowCocycle t q = coverCocycle ((unitFwd q).1, (unitFwd q).2) t`. At the canonical
-representative `⌊s⌋ = 0`, so the frame is the identity. -/
+/-- For `0 ≤ t`, the quotient flow cocycle at a class `q` equals the cover cocycle at the canonical
+representative `unitFwd q`:
+`quotientFlowCocycle t q = coverCocycle ((unitFwd q).1, (unitFwd q).2) t`.
+At the canonical representative `⌊s⌋ = 0`, so the frame is the identity. -/
 theorem quotientFlowCocycle_eq_coverCocycle {μ : Measure X} [SFinite μ]
     (hA : ∀ x, (A x).det ≠ 0) (hmeas : Measurable A) (hT : MeasurePreserving T μ μ)
     {t : ℝ} (ht : 0 ≤ t) (q : SuspensionSpace T (measurable_unitRoof (X := X))) :
@@ -310,9 +292,8 @@ theorem quotientFlowCocycle_eq_coverCocycle {μ : Measure X} [SFinite μ]
   rw [coverCocycle_eq_cocycleZ_floor A T ((unitFwd T q).1, ((unitFwd T q).2 : ℝ)) hst]
   rfl
 
-/-- **Section identity on the base (`s = 0`).** On the base section the quotient flow cocycle is the
-cover cocycle: `quotientFlowCocycle t [x, 0] = coverCocycle (x, 0) t` for `0 ≤ t`. This is the
-frame identity at the canonical representative `(x, 0)` (`⌊0⌋ = 0`, frame `= 1`). -/
+/-- On the base section the quotient flow cocycle is the cover cocycle:
+`quotientFlowCocycle t [x, 0] = coverCocycle (x, 0) t` for `0 ≤ t`. -/
 theorem quotientFlowCocycle_section {μ : Measure X} [SFinite μ]
     (hA : ∀ x, (A x).det ≠ 0) (hmeas : Measurable A) (hT : MeasurePreserving T μ μ)
     (x : X) {t : ℝ} (ht : 0 ≤ t) :
@@ -324,16 +305,12 @@ theorem quotientFlowCocycle_section {μ : Measure X} [SFinite μ]
     rw [h0]; exact cocycleZ_zero _
   rw [quotientFlowCocycle_frame A T hA hmeas hT (x, 0) (le_refl 0) ht, hz, inv_one, mul_one]
 
-/-- **The cohomology headline (existential form).** There is a genuine quotient `FlowCocycle` `B`
-(the `quotientFlowCocycle`) and a **measurable, everywhere-invertible rep-level frame** `C : X × ℝ →
-Matrix …` with `C (x, s) = cocycleZ A T ⌊s⌋ x`, such that over every representative `(x, s)` with
-`0 ≤ s` (and `0 ≤ t`) the flow cocycle is the cover cocycle conjugated by the frame:
+/-- There are a `FlowCocycle` `B` on the suspension (namely `quotientFlowCocycle`) and a measurable,
+everywhere invertible frame `C : X × ℝ → Matrix …`, `C (x, s) = cocycleZ A T ⌊s⌋ x`, such that for
+every representative `(x, s)` with `0 ≤ s` and every `0 ≤ t`,
 `B t [x, s] = coverCocycle (x, s) t * (C (x, s))⁻¹`.
 
-The frame is a function of the *representative*, not the class (equivalent representatives carry
-different `⌊s⌋`); a genuine class-level conjugacy collapses to the conjugation-free canonical
-identity `quotientFlowCocycle_eq_coverCocycle`. This is the honest formalization of "a genuine
-quotient `FlowCocycle` cohomologous to the cover cocycle via measurable rep-level frame data". -/
+The frame depends on the representative, not only on the class. -/
 theorem exists_flowCocycle_cohomologous_to_cover {μ : Measure X} [SFinite μ]
     (hA : ∀ x, (A x).det ≠ 0) (hmeas : Measurable A) (hT : MeasurePreserving T μ μ) :
     ∃ (B : FlowCocycle (suspensionFlow T (measurable_unitRoof (X := X)) hT
@@ -356,11 +333,9 @@ theorem exists_flowCocycle_cohomologous_to_cover {μ : Measure X} [SFinite μ]
 
 /-! ## Exponent transport -/
 
-/-- **From `HasFlowExponent` to the canonical-representative growth limit.** If the orbit class `q`
-carries the flow exponent `L`, then the cover-cocycle growth rate at the *canonical* representative
-`unitFwd q` converges to `L`. The existential `HasFlowExponent` provides a limit at *some*
-representative; the signed-step cross-representative uniqueness
-`tendsto_exponent_iff_of_orbitRel` transfers it to the canonical one. -/
+/-- If the orbit class `q` carries the flow exponent `L`, then the cover-cocycle growth rate at the
+canonical representative `unitFwd q` converges to `L`. `HasFlowExponent` provides the limit at
+some representative, and `tendsto_exponent_iff_of_orbitRel` transfers it to the canonical one. -/
 theorem hasFlowExponent_canonRep_tendsto [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     {q : SuspensionSpace T (measurable_unitRoof (X := X))} {L : ℝ}
     (hq : HasFlowExponent A T (measurable_unitRoof (X := X))
@@ -385,11 +360,9 @@ theorem hasFlowExponent_canonRep_tendsto [NeZero d] (hA : ∀ x, (A x).det ≠ 0
   exact (tendsto_exponent_iff_of_orbitRel A T (measurable_unitRoof (X := X)) hA
     (fun _ => le_refl (1 : ℝ)) one_pos m (unitFwd T q).1 x ((unitFwd T q).2 : ℝ) s hm').mpr hL
 
-/-- **Exponent transport.** If the orbit class `q` carries the flow exponent `L`, then the growth
-rate of the quotient flow cocycle converges to the descended flow exponent `flowExponentAt q`
-(`= L`). The `atTop` filter only sees `0 ≤ t`, where `quotientFlowCocycle` agrees with the cover
-cocycle at the canonical representative (`quotientFlowCocycle_eq_coverCocycle`); the value is the
-representative-free `flowExponentAt`. -/
+/-- If the orbit class `q` carries the flow exponent `L`, then the growth rate of the quotient flow
+cocycle converges to `flowExponentAt q` (`= L`). Along `0 ≤ t`, `quotientFlowCocycle` agrees with
+the cover cocycle at the canonical representative (`quotientFlowCocycle_eq_coverCocycle`). -/
 theorem flowExponentAt_quotientFlowCocycle [NeZero d] (hA : ∀ x, (A x).det ≠ 0)
     (hmeas : Measurable A) {μ : Measure X} [SFinite μ] (hT : MeasurePreserving T μ μ)
     {q : SuspensionSpace T (measurable_unitRoof (X := X))} {L : ℝ}

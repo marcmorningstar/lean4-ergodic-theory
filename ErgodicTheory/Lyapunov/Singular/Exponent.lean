@@ -9,16 +9,16 @@ import ErgodicTheory.Cocycle.FurstenbergKestenLimit
 import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 
 /-!
-# The forward singular Lyapunov exponent `γ_k` (`EReal`-valued, invertibility-free)
+# The forward singular Lyapunov exponent `γ_k` (`EReal`-valued)
 
-For a **possibly-singular** matrix cocycle generator `A : X → Matrix (Fin d) (Fin d) ℝ` — no
-`det A ≠ 0`, no inverse integrability, only `log⁺‖A‖ ∈ L¹` — this module studies the cumulative
-**forward singular exponent**
+For a possibly singular matrix cocycle generator `A : X → Matrix (Fin d) (Fin d) ℝ` with
+`log⁺‖A‖ ∈ L¹` (no invertibility or inverse integrability assumed), this module studies the
+cumulative forward singular exponent
 
 `γ_k(x) = limsup_n (1/n) log sprod_k(A⁽ⁿ⁾ x) ∈ [-∞, ∞]`,
 
 where `sprod_k` is the product of the top `k` singular values (the growth of `k`-volumes) and
-`log 0 = -∞` (`ENNReal.log`). It is the genuine exponent: it can be negative and it is `-∞` when
+`log 0 = -∞` (`ENNReal.log`). It can be negative, and it is `-∞` when
 `k`-volumes collapse (for instance when `A⁽ⁿ⁾` eventually has rank `< k`).
 
 The main theorem `tendsto_forwardSingularExponent` is the Furstenberg–Kesten theorem for the
@@ -59,7 +59,7 @@ noncomputable def logSprodTermE (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     (x : X) : EReal :=
   (((n : ℝ)⁻¹ : ℝ) : EReal) * ENNReal.log (ENNReal.ofReal (sprod A T k n x))
 
-/-- **The forward singular Lyapunov exponent `γ_k`** of a possibly-singular cocycle generator:
+/-- **The forward singular Lyapunov exponent `γ_k`** of a possibly singular cocycle generator:
 `γ_k(x) = limsup_n (1/n) log sprod_k(A⁽ⁿ⁾ x) ∈ [-∞, ∞]`, with `log 0 = -∞`. -/
 noncomputable def forwardSingularExponent (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (k : ℕ) (x : X) : EReal :=
@@ -108,7 +108,7 @@ lemma truncLogSprod_le_posLog (A : X → Matrix (Fin d) (Fin d) ℝ) (k M n : �
     exact le_max_right _ _
 
 omit [MeasurableSpace X] in
-/-- The truncated log-volume cocycle is subadditive (no invertibility needed). -/
+/-- The truncated log-volume cocycle is subadditive. -/
 theorem isSubadditiveCocycle_truncLogSprod (A : X → Matrix (Fin d) (Fin d) ℝ) (k M : ℕ) :
     IsSubadditiveCocycle T (truncLogSprod A T k M) := by
   refine ⟨fun m n x => ?_⟩

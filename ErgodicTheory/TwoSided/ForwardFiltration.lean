@@ -8,29 +8,27 @@ import ErgodicTheory.Lyapunov.TopGapEnvelope
 import ErgodicTheory.TwoSided.SpectralRank
 
 /-!
-# Strong export of the forward Oseledets filtration (two-sided MET)
+# The forward Oseledets filtration with dimension formula
 
-This module records the
-one-sided Oseledets filtration theorem in a **strong form**: the deterministic spectral
-data `lam0` and the everywhere-measurable filtration `V` are *exposed* by the
-existential (rather than buried), the Lyapunov exponents are the concrete descending
-enumeration `expEnum lam0 d`, and — the new content — the dimension of each interior
-filtration level is given by the forward dimension formula
+This file states the one-sided Oseledets filtration theorem in the form used for the two-sided
+theorem: the deterministic spectral data `lam0` and the everywhere-measurable filtration `V` appear
+explicitly in the existential, the Lyapunov exponents are the descending enumeration
+`expEnum lam0 d`, and the dimension of each interior filtration level is given by the forward
+dimension formula
 
 `finrank (V i.castSucc x) = #{j < d | lam0 j ≤ expEnum lam0 d i}`.
 
-The proof reuses the one-sided composition with the concrete witness
-`V := vprime A T lam0`: it discharges the top-gap fast-band-mass envelope, builds the
-spectral, slow-flag and growth interfaces exactly as `oseledets_filtration_of_topgap`
+The proof uses the witness `V := vprime A T lam0`: it proves the top-gap fast-band-mass envelope,
+builds the spectral, slow-flag and growth interfaces as `oseledets_filtration_of_topgap`
 and `oseledets_filtration_of_upper'` do, and reads the structural block off
-`vassembled_structure_ae` transported through `vprime_eq_vassembled_of_slowflag`.  The dimension
-clause is supplied by `ae_finrank_vslow`, using that on the interior `vprime A T lam0`
+`vassembled_structure_ae` transported through `vprime_eq_vassembled_of_slowflag`. The dimension
+clause is `ae_finrank_vslow`, using that on the interior `vprime A T lam0`
 reduces definitionally to `vslow` at the deterministic cutoff `expEnum lam0 d i`.
 
 ## Main results
 
-* `oseledets_filtration_dims` — the strong export with the spectral data exposed and the
-  forward dimension formula adjoined.
+* `oseledets_filtration_dims` — the forward Oseledets filtration with its spectral data and the
+  forward dimension formula.
 -/
 
 open MeasureTheory Filter Topology Matrix
@@ -42,9 +40,9 @@ namespace ErgodicTheory
 
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
 
-/-- **Strong forward Oseledets filtration with dimensions.**
+/-- **Forward Oseledets filtration with dimensions.**
 
-The one-sided Oseledets theorem stated with its spectral data exposed: there is a
+The one-sided Oseledets theorem with explicit spectral data: there is a
 deterministic antitone-on-`[0, d)` singular-exponent sequence `lam0` such that, for every
 `i < d`, the normalized log of the `i`-th singular value of `A⁽ⁿ⁾` converges to `lam0 i`
 a.e.; and there is an everywhere-measurable filtration `V` of `EuclideanSpace ℝ (Fin d)`
@@ -90,7 +88,7 @@ theorem oseledets_filtration_dims
   -- The deterministic singular-value exponents.
   obtain ⟨lam0, hmono, hlam0⟩ :=
     exists_lam_tendsto_singularValue hT hA hAmeas hint hint'
-  -- Discharge the top-gap fast-band-mass envelope.
+  -- The top-gap fast-band-mass envelope.
   have htopgap : ∀ᵐ x ∂μ, TopGapMassEnvelope A T lam0 x :=
     topGapMassEnvelope_ae hT hA hAmeas hint hint' lam0 hlam0
   -- The limit eigenbasis and its eigenpair / slow-orthogonality data.
@@ -124,7 +122,7 @@ theorem oseledets_filtration_dims
   have hbridge := vslow_bridge_bound_of_forward_graded (A := A) lam0 hlam0 b' hslowperp hfwdN hrev
   -- The grading `g x e := lam0 e`.
   set g : X → Fin d → ℝ := fun _ e => lam0 (e : ℕ) with hgdef
-  -- The trivial discharge of the forward graded-overlap hypothesis.
+  -- The forward graded-overlap hypothesis holds trivially.
   have hfwd : ∀ᵐ x ∂μ, ∀ t : ℝ, ∀ v ∈ vslow A T (Real.exp t) x, v ≠ 0 →
       ∃ c : ℝ, 1 ≤ c ∧ ∀ᶠ n : ℕ in atTop,
         ∀ a e : Fin d, |(inner ℝ (b' x e)
@@ -186,7 +184,7 @@ theorem oseledets_filtration_dims
   have haeT := hT.toMeasurePreserving.quasiMeasurePreserving.ae hae
   -- The a.e. forward dimension formula (`ae_finrank_vslow`).
   have hdims := ae_finrank_vslow hT hA hAmeas hint hint' lam0 hlam0
-  -- Assemble the strong export with the concrete witness `V := vprime A T lam0`.
+  -- Assemble the result with the witness `V := vprime A T lam0`.
   refine ⟨lam0, hmono, hlam0, vprime A T lam0,
     measurableSubspace_vprime A T hAmeas hTmeas lam0, ?_⟩
   filter_upwards [hstruct, hae, haeT, hdims] with x hsx haex haeTx hdimx

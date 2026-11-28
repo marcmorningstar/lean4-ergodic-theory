@@ -22,30 +22,30 @@ This file contains the continuous-flow Oseledets multiplicative ergodic theorem 
 
 The proof combines the following continuous-flow ingredients:
 
-* **Reduction** (`ErgodicTheory.exists_isOseledetsFiltration_timeOne`): the discrete MET applied to
+* Reduction (`ErgodicTheory.exists_isOseledetsFiltration_timeOne`): the discrete MET applied to
   the generator `A 1` over the ergodic time-`1` dynamics `φ 1` produces an Oseledets filtration
   for the time-`1` cocycle map. This yields the dimension `k`, the exponents `lam`, the
   measurable subspace family `V`, the strictly decreasing flag, and the integer-time growth
   rates.
-* **Per-time equivariance** (`ErgodicTheory.ae_flow_equivariant`): for every fixed time `t₀`, the
+* Per-time equivariance (`ErgodicTheory.ae_flow_equivariant`): for every fixed time `t₀`, the
   time-`t₀` cocycle map sends each level of the filtration at `x` onto the corresponding level at
   `φ t₀ x`, almost everywhere.
-* **Error sublinearity** (`ErgodicTheory.ae_tendsto_flowError_zero`) and the **between-times
-  limit** (`ErgodicTheory.tendsto_log_norm_atTop_of_discrete`): the integer-time growth rate of a
-  vector forces the *continuous-time* growth rate `t⁻¹ log ‖A t x v‖` to the same limit as
+* Error sublinearity (`ErgodicTheory.ae_tendsto_flowError_zero`) and the between-times
+  limit (`ErgodicTheory.tendsto_log_norm_atTop_of_discrete`): the integer-time growth rate of a
+  vector forces the continuous-time growth rate `t⁻¹ log ‖A t x v‖` to the same limit as
   `t → ∞`.
-* **Rescaling** (`ErgodicTheory.oseledets_flow_of_ergodic_time`): any ergodic positive time `t₀`
+* Rescaling (`ErgodicTheory.oseledets_flow_of_ergodic_time`): any ergodic positive time `t₀`
   can replace the time `1`.
-* **Strict regularisation** (`ErgodicTheory.FlowCocycle.regularize`, in
+* Strict regularisation (`ErgodicTheory.FlowCocycle.regularize`, in
   `ErgodicTheory.Continuous.StrictEquivariance`): under joint measurability, the filtration is
-  modified on a null set so that it becomes equivariant at **every** point and **every** time.
-* **Pugh–Shub** (`ErgodicTheory.MeasurePreservingFlow.IsErgodic.exists_ergodic_time`, in
+  modified on a null set so that it becomes equivariant at every point and every time.
+* Pugh–Shub (`ErgodicTheory.MeasurePreservingFlow.IsErgodic.exists_ergodic_time`, in
   `ErgodicTheory.Continuous.ErgodicFlow`): an ergodic jointly measurable flow on a countably
   generated probability space has an ergodic positive time.
 
 ## Main statements
 
-* `ErgodicTheory.oseledets_flow`: the continuous-flow Oseledets MET for an **ergodic flow**
+* `ErgodicTheory.oseledets_flow`: the continuous-flow Oseledets MET for an ergodic flow
   (`MeasurePreservingFlow.IsErgodic`) on a countably generated probability space, with the flow and
   the cocycle jointly measurable and integrable `[0,1]`-dominations of `log⁺ ‖A s‖`,
   `log⁺ ‖(A s)⁻¹‖`. The filtration is measurable, equivariant at every point and every time, and
@@ -86,11 +86,11 @@ Then there is a finite Oseledets spectrum: a number `k` of distinct Lyapunov exp
 
 * the exponents are strictly decreasing;
 * each level `V i` is a measurable family of subspaces;
-* **(per-time flow equivariance)** for every time `t`, almost every `x` has each level mapped by
+* (per-time flow equivariance) for every time `t`, almost every `x` has each level mapped by
   the time-`t` cocycle onto the level at the flowed point: `A t x · V i x = V i (φ t x)` (the
   null set may depend on `t`; see `oseledets_flow` for equivariance at every point and time);
 * almost every `x` carries the strictly decreasing flag `⊤ = V 0 x ⊋ ⋯ ⊋ V k x = ⊥`, and on
-  each stratum `V i \ V (i+1)` the **continuous-time** growth rate is exactly `lam i`:
+  each stratum `V i \ V (i+1)` the continuous-time growth rate is exactly `lam i`:
   `t⁻¹ log ‖A t x v‖ → lam i` as `t → ∞`. -/
 theorem oseledets_flow_timeOne [IsProbabilityMeasure μ]
     (φ : MeasurePreservingFlow μ) (herg : Ergodic (φ 1) μ)
@@ -171,7 +171,7 @@ private theorem le_orbitSum_of_step {μ : Measure X} (φ : MeasurePreservingFlow
 /-- **The continuous-flow Oseledets multiplicative ergodic theorem, ergodic at a positive time.**
 
 The same conclusion as `ErgodicTheory.oseledets_flow_timeOne`, assuming only that the time-`t₀`
-map `φ t₀` is ergodic for **some** `t₀ > 0` (rather than the time-`1` map). The integrability
+map `φ t₀` is ergodic for some `t₀ > 0` (rather than the time-`1` map). The integrability
 hypotheses are unchanged: integrable dominations of the one-step log-norms on `[0,1]`.
 
 The proof runs `ErgodicTheory.oseledets_flow_timeOne` for the time-rescaled flow
@@ -260,17 +260,17 @@ point and every time.**
 
 The hypotheses of `ErgodicTheory.oseledets_flow_of_ergodic_time` (some time-`t₀` map, `t₀ > 0`,
 ergodic; integrable `[0,1]`-dominations of `log⁺ ‖A s‖` and `log⁺ ‖(A s)⁻¹‖`), together with the
-standard **joint measurability** of the flow `(t, x) ↦ φ t x` and of the cocycle
+standard joint measurability of the flow `(t, x) ↦ φ t x` and of the cocycle
 `(t, x) ↦ A t x`, give a measurable Oseledets filtration that is equivariant under the flow at
-**every** point and **every** time, `A t x · V i x = V i (φ t x)` for all `x` and `t` (in
+every point and every time, `A t x · V i x = V i (φ t x)` for all `x` and `t` (in
 particular `∀ᵐ x, ∀ t`), with the continuous-time growth rates `t⁻¹ log ‖A t x v‖ → lam i` as
 `t → ∞` on the strata.
 
 The filtration is the strict regularisation (`ErgodicTheory.FlowCocycle.regularize`) of the
 filtration of `oseledets_flow_of_ergodic_time`: at a point `x` of the (strictly flow-invariant,
-measurable, conull) coherence set it is the subspace of vectors carried into the old filtration
-at Lebesgue-almost every time, `⊥` elsewhere. It agrees almost everywhere with the old filtration
-(Fubini, `ae_regularize_eq`), so it inherits the flag and the growth rates. -/
+measurable, conull) coherence set it is the subspace of vectors carried into the original filtration
+at Lebesgue-almost every time, `⊥` elsewhere. It agrees almost everywhere with the original
+filtration (Fubini, `ae_regularize_eq`), so it inherits the flag and the growth rates. -/
 theorem oseledets_flow_of_ergodic_time_everywhere [IsProbabilityMeasure μ]
     (φ : MeasurePreservingFlow μ) (hφ : Measurable fun p : ℝ × X => φ p.1 p.2)
     {t₀ : ℝ} (ht₀ : 0 < t₀) (herg : Ergodic (φ t₀) μ)
@@ -310,8 +310,8 @@ theorem oseledets_flow_of_ergodic_time_everywhere [IsProbabilityMeasure μ]
 /-- **The continuous-flow Oseledets multiplicative ergodic theorem.**
 
 Let `μ` be a probability measure on a countably generated measurable space `X`, let `φ` be a
-measure-preserving flow that is **ergodic** (`MeasurePreservingFlow.IsErgodic`: every measurable
-set invariant under all time-`t` maps is null or conull) and **jointly measurable** in `(t, x)`,
+measure-preserving flow that is ergodic (`MeasurePreservingFlow.IsErgodic`: every measurable
+set invariant under all time-`t` maps is null or conull) and jointly measurable in `(t, x)`,
 and let `A` be a jointly measurable continuous-time linear cocycle over `φ` valued in invertible
 `d × d` real matrices whose log-norms are dominated on `[0, 1]` by integrable functions:
 `log⁺ ‖A s x‖ ≤ g x` and `log⁺ ‖(A s x)⁻¹‖ ≤ g' x` for `s ∈ [0, 1]`, `g, g' ∈ L¹(μ)`.
@@ -319,7 +319,7 @@ and let `A` be a jointly measurable continuous-time linear cocycle over `φ` val
 Then there are `k` strictly decreasing Lyapunov exponents `lam : Fin k → ℝ` and a measurable
 filtration `V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin d))` such that
 
-* `A t x · V i x = V i (φ t x)` for **every** `x` and **every** `t` (in particular
+* `A t x · V i x = V i (φ t x)` for every `x` and every `t` (in particular
   `∀ᵐ x, ∀ t`);
 * almost every `x` carries the strictly decreasing flag `⊤ = V 0 x ⊋ ⋯ ⊋ V k x = ⊥`, and every
   `v ∈ V i x \ V (i+1) x` has continuous-time growth rate `t⁻¹ log ‖A t x v‖ → lam i` as

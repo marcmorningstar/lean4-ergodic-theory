@@ -25,7 +25,7 @@ This is `ErgodicTheory.oseledets_filtration_singular`.
 The exponents are the distinct values of the per-index singular exponents
 (`ErgodicTheory.exists_tendsto_logSingularTermE`). The space `Vᵢ(x)` (`i < k`) is the slow space of
 the limit band projector at a cut `cᵢ` with `λᵢ < log cᵢ < λᵢ₋₁`
-(`ErgodicTheory.singularLimitProjector`, whose existence is Raghunathan's inverse-free argument,
+(`ErgodicTheory.singularLimitProjector`, whose existence is Raghunathan's argument,
 `Lyapunov/Singular/BandLimit.lean`); it coincides almost everywhere with the sublevel set
 `{v | λ̄(v) ≤ log cᵢ}` of the growth function (`Lyapunov/Singular/Filtration.lean`), which gives the
 equivariance. The exact growth rates come from Ruelle's graded estimates

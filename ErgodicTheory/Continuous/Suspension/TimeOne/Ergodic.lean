@@ -12,9 +12,9 @@ import Mathlib.NumberTheory.Real.Irrational
 /-!
 # Ergodicity of the time-`1` map of a constant-irrational-roof suspension
 
-This module proves the ergodicity of the time-`1` map in its **abstract, base-generic** form: the
-time-`1` map of a constant-roof suspension flow over an ergodic base map with *no nontrivial
-unimodular eigenvalues* is ergodic, provided the roof height `r` is a positive **irrational**.
+This module proves that the time-`1` map of a constant-roof suspension flow over an ergodic base
+map with no nontrivial unimodular eigenvalues is ergodic, provided the roof height `r` is a
+positive irrational.
 
 ## Statement
 
@@ -26,10 +26,10 @@ unimodular eigenvalue `≠ 1` is the zero function (`hspec`), the time-`1` map
 ## Method
 
 Following Cornfeld–Fomin–Sinai (*Ergodic Theory*, Grundlehren 245, Ch. 11: special flows and their
-spectral analysis), the proof is a **fibre-Fourier** argument on the lifted plane `X × ℝ`. Given a
+spectral analysis), the proof is a fibre-Fourier argument on the lifted plane `X × ℝ`. Given a
 time-`1`-invariant set `A`, its lifted indicator `F = 𝟙_{π⁻¹ A}` is `1`-periodic in the fibre and
 satisfies the deck identity `F(Tx, s) = F(x, s + r)`. The transform window is the period of the
-**invariance** (length `1`), *not* the roof `r`, so **no lap decomposition** is needed. Then:
+invariance (length `1`), not the roof `r`, so no lap decomposition is needed. Then:
 
 * the fibre Fourier coefficients `cₙ(x) = ∫₀¹ e^{-2πi n s} F(x, s) ds` satisfy the twist
   `cₙ(Tx) = e^{2πi n r} cₙ(x)`; for `n ≠ 0` the eigenvalue `e^{2πi n r}` is unimodular and `≠ 1`
@@ -40,7 +40,7 @@ satisfies the deck identity `F(Tx, s) = F(x, s + r)`. The transform window is th
   `Ioc 0 r` (`measure_periodic_ae_zero_spread`);
 * Fubini over the fundamental box `X × [0, r)` then yields `μ̂ A ∈ {0, 1}`.
 
-The main content is packaged in the private key theorem `timeOne_measure_eq_zero_or_one` and the
+The main step is the private theorem `timeOne_measure_eq_zero_or_one`, together with the
 Fubini descent lemma `suspensionMeasure_eq_zero_of_fibre_null`.
 -/
 
@@ -99,7 +99,7 @@ private theorem suspensionMeasure_eq_zero_of_fibre_null
   rw [suspensionMeasure, smul_apply, hraw, hzero, smul_zero]
 
 /-- **Key zero–one law for the constant-irrational-roof time-`1` map.** For a `ζ₁`-invariant
-measurable set `A`, the fibre-Fourier argument yields `μ̂ A ∈ {0, 1}`. This is the substantive core
+measurable set `A`, the fibre-Fourier argument yields `μ̂ A ∈ {0, 1}`. This is the main step
 of `ergodic_suspensionFlowMap_one_const_roof`. -/
 private theorem timeOne_measure_eq_zero_or_one
     (T : X ≃ᵐ X) {r : ℝ} (hr0 : 0 < r) (hr : Irrational r)
@@ -311,13 +311,12 @@ private theorem timeOne_measure_eq_zero_or_one
           measure_compl hA.compl (measure_ne_top _ _)
       _ = 1 := by rw [measure_univ, h0c, tsub_zero]
 
-/-- **Ergodicity of the time-`1` map of a constant-irrational-roof suspension flow** (abstract
-base-generic form).
+/-- **Ergodicity of the time-`1` map of a constant-irrational-roof suspension flow.**
 
 Let `T : X ≃ᵐ X` be an ergodic, measure-preserving map of a probability space `(X, μ)` whose only
 measurable eigenfunction with a unimodular eigenvalue `≠ 1` is `0` (`hspec` — supplied in the
 Bernoulli case by the mixing eigenfunction rigidity `eigenfunction_ae_zero_of_mixing`). For a
-positive **irrational** roof height `r`, the time-`1` map of the constant-roof suspension flow is
+positive irrational roof height `r`, the time-`1` map of the constant-roof suspension flow is
 ergodic for the invariant suspension probability measure.
 
 The transform window in the fibre-Fourier proof is the invariance period `1`, not the roof `r`, so

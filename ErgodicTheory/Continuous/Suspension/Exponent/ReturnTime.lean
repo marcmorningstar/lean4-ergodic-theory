@@ -11,33 +11,24 @@ import ErgodicTheory.Cocycle.Norm
 /-!
 # The return-time exponent of a suspension
 
-This module isolates the mathematical core of the suspension exponent-transfer identity
-
-`λ_flow = λ_base / ∫ τ`,
-
-namely the *denominator* `∫ τ` and the rescaling of the base index `n` by the roof Birkhoff
-sum `roofSum n` (the return time after `n` base steps). The full flow-cocycle and its
-identification with the base cocycle along the cross-section are deferred to a follow-up
-module; here we land the base-only statement, which already captures the limit
-`n / roofSum n x → 1 / ∫ τ` and combines it with an arbitrary base exponent to produce the
-rescaled exponent `λ_base / ∫ τ`.
+This module proves the base-level part of the formula `λ_flow = λ_base / ∫ τ` for suspension
+flows: the rescaling of the base index `n` by the roof Birkhoff sum `roofSum n` (the return time
+after `n` base steps). It shows `n / roofSum n x → 1 / ∫ τ` a.e. and combines this with an
+arbitrary base growth rate to obtain `λ_base / ∫ τ`.
 
 ## Main results
 
-* `ErgodicTheory.tendsto_div_of_tendsto_div`: a pure real-analysis ratio lemma — if
-  `n⁻¹ · a n → L` and `n⁻¹ · r n → R ≠ 0` then `a n / r n → L / R`.
-* `ErgodicTheory.roofSum_natCast_eq_birkhoffSum`: the reconciliation of the integer-indexed
-  `roofSum` (restricted to `ℕ`) with Mathlib's `Function.birkhoffSum` of the roof along the
-  base map; the crux that turns the suspension roof cocycle into a Birkhoff sum.
+* `ErgodicTheory.tendsto_div_of_tendsto_div`: if `n⁻¹ · a n → L` and `n⁻¹ · r n → R ≠ 0` then
+  `a n / r n → L / R`.
+* `ErgodicTheory.roofSum_natCast_eq_birkhoffSum`: the integer-indexed `roofSum`, restricted to `ℕ`,
+  is Mathlib's `Function.birkhoffSum` of the roof along the base map.
 * `ErgodicTheory.tendsto_roofAverage_ae`: under ergodicity and integrability of `τ`, the roof
-  average `n⁻¹ · roofSum n x` converges `μ`-a.e. to `∫ τ` (the ergodic Birkhoff theorem
-  applied to the roof).
-* `ErgodicTheory.integral_roof_pos`: positivity of `∫ τ` from a uniform lower bound on `τ` and a
-  probability measure.
-* `ErgodicTheory.returnTime_tendsto_exponent`: the **return-time exponent**. Given any base
-  log-norm growth rate `lam` (a hypothesis, so the lemma applies to the top exponent, a
-  `k`-th exponent, etc.), the cocycle log-norm rescaled by the return time `roofSum n x`
-  converges `μ`-a.e. to `lam / ∫ τ`.
+  average `n⁻¹ · roofSum n x` converges `μ`-a.e. to `∫ τ`.
+* `ErgodicTheory.integral_roof_pos`: `0 < ∫ τ` for a probability measure and a roof bounded below
+  by a positive constant.
+* `ErgodicTheory.returnTime_tendsto_exponent`: given a base log-norm growth rate `lam` (a
+  hypothesis, so the lemma applies to the top exponent, a `k`-th exponent, etc.), the cocycle
+  log-norm divided by the return time `roofSum n x` converges `μ`-a.e. to `lam / ∫ τ`.
 -/
 
 open MeasureTheory Filter Topology
@@ -47,10 +38,7 @@ namespace ErgodicTheory
 
 /-! ### A pure real-analysis ratio lemma -/
 
-/-- **Ratio lemma.** If `n⁻¹ · a n → L` and `n⁻¹ · r n → R` with `R ≠ 0`, then the ratio
-`a n / r n → L / R`. The common factor `n⁻¹` cancels for `n ≥ 1`, so the ratio is eventually
-the quotient of the two averages, and `Filter.Tendsto.div` finishes (the limit denominator is
-`R ≠ 0`). -/
+/-- If `n⁻¹ · a n → L` and `n⁻¹ · r n → R` with `R ≠ 0`, then `a n / r n → L / R`. -/
 theorem tendsto_div_of_tendsto_div {a r : ℕ → ℝ} {L R : ℝ} (hR : R ≠ 0)
     (ha : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * a n) atTop (𝓝 L))
     (hr : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * r n) atTop (𝓝 R)) :
@@ -84,10 +72,9 @@ theorem baseIter_natCast (n : ℕ) (x : X) :
     rw [show ((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1 by push_cast; ring, hstep, ih,
       Function.iterate_succ_apply']
 
-/-- **Reconciliation.** For a natural index `n`, the suspension roof sum `roofSum (n : ℤ) x`
-equals Mathlib's Birkhoff sum `birkhoffSum (⇑T) τ n x = ∑_{k<n} τ ((⇑T)^[k] x)`. Both satisfy
-`F 0 = 0` and `F (n+1) = F n + τ ((⇑T)^[n] x)` (via `roofSum_add_one` and `baseIter_natCast`),
-so they agree by induction. -/
+/-- For a natural index `n`, the suspension roof sum `roofSum (n : ℤ) x` equals the Birkhoff sum
+`birkhoffSum (⇑T) τ n x = ∑_{k<n} τ ((⇑T)^[k] x)`. Both satisfy `F 0 = 0` and
+`F (n+1) = F n + τ ((⇑T)^[n] x)` (`roofSum_add_one`, `baseIter_natCast`). -/
 theorem roofSum_natCast_eq_birkhoffSum (n : ℕ) (x : X) :
     roofSum T hτ (n : ℤ) x = birkhoffSum (⇑T) τ n x := by
   induction n with
@@ -101,9 +88,8 @@ end Reconcile
 /-! ### The roof average converges a.e. to `∫ τ` -/
 
 /-- **Roof average.** When `T` is ergodic for a probability measure `μ` and the roof `τ` is
-integrable, the roof average `n⁻¹ · roofSum n x` converges `μ`-a.e. to the space average
-`∫ τ ∂μ`. This is the ergodic Birkhoff theorem `tendsto_birkhoffAverage_ae_integral` applied to
-the roof, after reconciling `roofSum` with the Birkhoff sum and unfolding `birkhoffAverage`. -/
+integrable, `n⁻¹ · roofSum n x` converges `μ`-a.e. to `∫ τ ∂μ`. This is Birkhoff's ergodic theorem
+`tendsto_birkhoffAverage_ae_integral` applied to the roof. -/
 theorem tendsto_roofAverage_ae {X : Type*} [MeasurableSpace X] (T : X ≃ᵐ X) {τ : X → ℝ}
     (hτ : Measurable τ) {μ : Measure X} [IsProbabilityMeasure μ] (hT : Ergodic (⇑T) μ)
     (hτint : Integrable τ μ) :
@@ -115,8 +101,7 @@ theorem tendsto_roofAverage_ae {X : Type*} [MeasurableSpace X] (T : X ≃ᵐ X) 
 
 /-! ### Positivity of the roof integral -/
 
-/-- **Positivity of `∫ τ`.** A uniform lower bound `c ≤ τ` with `0 < c` on a probability
-measure forces `0 < ∫ τ ∂μ`, since `∫ τ ≥ ∫ c = c · μ univ = c > 0`. -/
+/-- A uniform lower bound `c ≤ τ` with `0 < c` on a probability measure gives `0 < ∫ τ ∂μ`. -/
 theorem integral_roof_pos {X : Type*} [MeasurableSpace X] {τ : X → ℝ} {μ : Measure X}
     [IsProbabilityMeasure μ] {c : ℝ} (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     (hτint : Integrable τ μ) :
@@ -128,17 +113,11 @@ theorem integral_roof_pos {X : Type*} [MeasurableSpace X] {τ : X → ℝ} {μ :
 
 /-! ### The return-time exponent -/
 
-/-- **The return-time exponent.** Suppose the base cocycle `A` has a `μ`-a.e. log-norm growth
-rate `lam`, i.e. `n⁻¹ · log ‖cocycle A T n x‖ → lam` a.e. (this is the headline output of the
-discrete Oseledets/Furstenberg–Kesten theorem; it is taken as a hypothesis so the lemma applies
-to the top exponent, a `k`-th exponent, or any other rate). Suppose moreover that the roof
-average converges a.e. to `∫ τ` and that `∫ τ ≠ 0`. Then the cocycle log-norm rescaled by the
-*return time* `roofSum n x` (the time spent in the suspension after `n` base steps) converges
-`μ`-a.e. to the rescaled exponent `lam / ∫ τ`.
-
-The proof combines the two a.e. statements pointwise and applies the ratio lemma
-`tendsto_div_of_tendsto_div` with `a n = log ‖cocycle A T n x‖`, `r n = roofSum n x`, `L = lam`
-and `R = ∫ τ`. -/
+/-- **Return-time exponent.** Suppose the base cocycle `A` has a `μ`-a.e. log-norm growth rate
+`lam`, i.e. `n⁻¹ · log ‖cocycle A T n x‖ → lam` a.e. (a hypothesis, so the lemma applies to the
+top exponent, a `k`-th exponent, or any other rate), the roof average converges a.e. to `∫ τ`, and
+`∫ τ ≠ 0`. Then the cocycle log-norm divided by the return time `roofSum n x` converges `μ`-a.e. to
+`lam / ∫ τ`. This is `tendsto_div_of_tendsto_div` applied pointwise. -/
 theorem returnTime_tendsto_exponent {X : Type*} [MeasurableSpace X] {d : ℕ}
     (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {μ : Measure X}
     {A : X → Matrix (Fin d) (Fin d) ℝ} {lam : ℝ}

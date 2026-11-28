@@ -25,10 +25,10 @@ singular-exponent data `lam0`.
 
 The proof composes the deterministic singular-value exponents, the limit eigenbasis with its
 eigenpair and slow-orthogonality data, the spectral-identification band projectors, the forward
-graded-overlap bound (which consumes the envelope), Ruelle's reverse cofactor bound for
+graded-overlap bound (which uses the envelope), Ruelle's reverse cofactor bound for
 orthogonal matrices, and the spectrum-identification residuals.
 
-`ErgodicTheory.oseledets_filtration` follows by discharging the envelope hypothesis with
+`ErgodicTheory.oseledets_filtration` follows by proving the envelope hypothesis with
 `ErgodicTheory.topGapMassEnvelope_ae` and treating dimension zero separately.
 
 ## Main results
@@ -121,7 +121,7 @@ theorem oseledets_filtration_of_topgap
     have hbridge := vslow_bridge_bound_of_forward_graded (A := A) lam0 hlam0 b' hslowperp hfwdN hrev
     -- the grading `g x e := lam0 e`.
     set g : X → Fin d → ℝ := fun _ e => lam0 (e : ℕ) with hgdef
-    -- the trivial discharge of the forward graded-overlap hypothesis (no analytic content):
+    -- the forward graded-overlap hypothesis, which holds for trivial reasons:
     -- pick `c := exp M` with `M` the finite max of `lam0 e - lam0 a` over pairs (and `≥ 0`);
     -- then `c · exp(-(max (g e - g a) 0)) ≥ exp 0 = 1 ≥ |⟪b' e, u_a(n)⟫|`.
     have hfwd : ∀ᵐ x ∂μ, ∀ t : ℝ, ∀ v ∈ vslow A T (Real.exp t) x, v ≠ 0 →

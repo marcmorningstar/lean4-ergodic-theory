@@ -18,35 +18,35 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 /-!
 # The two-sided Oseledets splitting
 
-This is the two-sided Oseledets multiplicative ergodic theorem.  It assembles the
+This file proves the two-sided Oseledets multiplicative ergodic theorem. It assembles the
 forward and backward one-sided Oseledets filtrations into a single measurable,
-`A`-equivariant **splitting** `ℝᵈ = E₁(x) ⊕ ⋯ ⊕ E_k(x)` with two-sided growth: for a
+`A`-equivariant splitting `ℝᵈ = E₁(x) ⊕ ⋯ ⊕ E_k(x)` with two-sided growth: for a
 nonzero `v ∈ Eᵢ(x)` the forward cocycle grows at rate `λᵢ` and the backward cocycle at
 rate `−λᵢ`.
 
-The pieces consumed are:
+The ingredients are:
 
 * `oseledets_filtration_dims`, instantiated for the forward system `(T, A)` and (via
   `backwardData_of`) for the backward system `(T.symm, backwardGen A T)`, giving the
   forward data `lam0`, `V` and the backward data `mu0`, `W`, each with its dimension
   formula;
-* `ae_crux` and `ae_counting` (the transversality crux and the resulting counting
-  bound);
+* `ae_crux` and `ae_counting` (transversality of the forward and backward filtrations and the
+  resulting counting bound);
 * `sum_mu0_eq_neg_sum_lam0`, `reflect_of_counting_and_sum` and the reflection
   corollaries (`numExp_eq_of_counting`, `expEnum_eq_neg_rev_of_counting`,
   `backward_count_eq_of_counting`), which align the backward index to the forward one
   (`l = k`, `μ_{sᵢ} = −λᵢ`);
 * `MeasurableSubspace.inf` for the measurability of the intersection bundle.
 
-The internal-direct-sum structure is obtained from a pure telescoping-flag lattice lemma
-(`flag_iSupIndep_and_iSup`): the split subspaces `Eᵢ = V i.castSucc ⊓ W (sidx i).castSucc`
+The internal direct sum structure comes from a lattice lemma on flags
+(`flag_iSupIndep_and_iSup`): the subspaces `Eᵢ = V i.castSucc ⊓ W (sidx i).castSucc`
 satisfy `V i.castSucc = Eᵢ ⊔ V i.succ` and `Eᵢ ⊓ V i.succ = ⊥`, which telescope a
 `⊤`-to-`⊥` flag into an internal direct sum.
 
 ## Main results
 
 * `ErgodicTheory.oseledets_splitting_dim_zero` — the trivial `d = 0` case.
-* `ErgodicTheory.oseledets_splitting` — the headline two-sided splitting theorem.
+* `ErgodicTheory.oseledets_splitting` — the two-sided Oseledets splitting.
 
 ## References
 
@@ -64,7 +64,7 @@ namespace ErgodicTheory
 
 variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
-/-! ### A pure telescoping-flag lattice lemma -/
+/-! ### A telescoping lattice lemma for flags -/
 
 section Flag
 
@@ -247,7 +247,7 @@ theorem finrank_Wsidx
       = d - ((Finset.range d).filter (fun j => lam0 j < expEnum lam0 d i)).card := by
   rw [hWdim (sidx hrefl i), sidx_exp hrefl i, backward_count_eq_of_counting hrefl]
 
-/-- **Crux disjointness at the forward successor level.** -/
+/-- **Disjointness at the forward successor level.** -/
 theorem crux_succ
     (hVlast : Vx (Fin.last (numExp lam0 d)) = ⊥)
     (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
@@ -265,7 +265,7 @@ theorem crux_succ
   · have hlast : i.succ = Fin.last (numExp lam0 d) := by ext; simp; omega
     rw [hlast, hVlast, bot_inf_eq]
 
-/-- **Crux disjointness at the backward successor level.** -/
+/-- **Disjointness at the backward successor level.** -/
 theorem crux_succ_backward
     (hWlast : Wx (Fin.last (numExp mu0 d)) = ⊥)
     (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
@@ -413,9 +413,8 @@ section Pos
 
 variable [NeZero d] {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ᵐ X}
 
-/-- **The two-sided Oseledets splitting (positive dimension).** The headline statement,
-established for `d > 0`; the public `oseledets_splitting` adds the trivial
-`d = 0` branch. -/
+/-- **The two-sided Oseledets splitting (positive dimension).** The statement of
+`oseledets_splitting` for `d > 0`; `oseledets_splitting` adds the trivial `d = 0` case. -/
 theorem oseledets_splitting_pos
     (hT : Ergodic T μ)
     (A : X → Matrix (Fin d) (Fin d) ℝ)
@@ -444,10 +443,10 @@ theorem oseledets_splitting_pos
             atTop (𝓝 (-lam i))) := by
   classical
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  -- Forward strong export.
+  -- Forward filtration data.
   obtain ⟨lam0, hlam0mono, hlam0sv, V, hVmeas, hVae⟩ :=
     oseledets_filtration_dims hT A hA hAmeas hint hint'
-  -- Backward strong export.
+  -- Backward filtration data.
   have hbd : BackwardData μ A T := backwardData_of hA hAmeas hmp hint hint'
   obtain ⟨mu0, hmu0mono, hmu0sv, W, hWmeas, hWae⟩ :=
     oseledets_filtration_dims (T := ⇑T.symm) hT.symm (backwardGen A T)
@@ -461,7 +460,7 @@ theorem oseledets_splitting_pos
       Module.finrank ℝ (W s.castSucc x)
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card := by
     filter_upwards [hWae] with x hx; exact hx.2.2.2.2.2
-  -- Backward structural facts for the crux (4-tuple form).
+  -- Backward structural facts for the transversality lemma (4-tuple form).
   have hWstruct : ∀ᵐ x ∂μ,
       W 0 x = ⊤ ∧ W (Fin.last (numExp mu0 d)) x = ⊥ ∧
       (∀ s : Fin (numExp mu0 d), W s.succ x < W s.castSucc x) ∧
@@ -472,7 +471,7 @@ theorem oseledets_splitting_pos
             atTop (𝓝 (expEnum mu0 d s))) := by
     filter_upwards [hWae] with x hx
     exact ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.2.1⟩
-  -- Forward structural facts for the crux (5-tuple form, dropping the dim conjunct).
+  -- Forward structural facts for the transversality lemma (5-tuple form, without dimensions).
   have hVstruct : ∀ᵐ x ∂μ,
       V 0 x = ⊤ ∧ V (Fin.last (numExp lam0 d)) x = ⊥ ∧
       (∀ i : Fin (numExp lam0 d), V i.succ x < V i.castSucc x) ∧
@@ -486,7 +485,7 @@ theorem oseledets_splitting_pos
             atTop (𝓝 (expEnum lam0 d i))) := by
     filter_upwards [hVae] with x hx
     exact ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.1, hx.2.2.2.2.1⟩
-  -- The a.e. crux, counting bound, reflection.
+  -- The a.e. transversality, counting bound, reflection.
   have hcrux := ae_crux hT hA hAmeas hint hint' lam0 mu0 V W hVmeas hVstruct hWstruct
   have hcount := ae_counting (μ := μ) lam0 mu0 V W hVdim hWdim hcrux
   have hsum := sum_mu0_eq_neg_sum_lam0 hT hA hAmeas hint hint' lam0 mu0 hlam0sv hmu0sv
@@ -645,7 +644,7 @@ theorem oseledets_splitting_dim_zero
 For an *invertible* ergodic measure-preserving system `T : X ≃ᵐ X` and a measurable
 everywhere-invertible cocycle generator `A` with `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹(μ)`, there are
 `k` distinct Lyapunov exponents `λ₀ > ⋯ > λ_{k-1}` and a measurable, `A`-equivariant
-**splitting** `ℝᵈ = E₀(x) ⊕ ⋯ ⊕ E_{k-1}(x)` of `EuclideanSpace ℝ (Fin d)` such that, for
+splitting `ℝᵈ = E₀(x) ⊕ ⋯ ⊕ E_{k-1}(x)` of `EuclideanSpace ℝ (Fin d)` such that, for
 `μ`-a.e. `x`, every nonzero `v ∈ Eᵢ(x)` grows forward at rate `λᵢ` and backward at rate
 `−λᵢ`:
 `(1/n) log‖A⁽ⁿ⁾(x) v‖ → λᵢ` and `(1/n) log‖(A⁽ⁿ⁾(T⁻ⁿx))⁻¹ v‖ → −λᵢ`. -/

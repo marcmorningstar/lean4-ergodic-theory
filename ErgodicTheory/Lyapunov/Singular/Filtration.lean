@@ -171,7 +171,7 @@ theorem le_liminf_growthTermE {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
 
 /-! ### Pointwise analysis at a regular point -/
 
-/-- A point is **regular** for the exponents `λ` if every normalized log singular value converges
+/-- A point is *regular* for the exponents `λ` if every normalized log singular value converges
 to `λⱼ` and the one-step norms grow subexponentially. -/
 structure IsSingularRegular (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (lam : ℕ → EReal)
     (x : X) : Prop where

@@ -16,39 +16,35 @@ to the single hypothesis
 hspecconst : ∀ᵐ x ∂μ, lyapunovSpectrum A T x = distinctExp lam0 d.
 ```
 
-This file discharges `hspecconst`.  The per-point limsup spectrum `lyapunovSpectrum A T x` is the
-finite set of values of the upper Lyapunov growth function `lambdaBar A T x` on nonzero vectors
-(`ErgodicTheory.lyapunovSpectrum`, `ErgodicTheory.mem_lyapunovSpectrum`). Pinning that finite set to
-the deterministic distinct-exponent set `distinctExp lam0 d` is a `Finset.Subset.antisymm` of two
-per-vector inclusions:
+This file derives `hspecconst` from two per-vector inclusions.  The per-point limsup spectrum
+`lyapunovSpectrum A T x` is the finite set of values of the upper Lyapunov growth function
+`lambdaBar A T x` on nonzero vectors (`ErgodicTheory.lyapunovSpectrum`,
+`ErgodicTheory.mem_lyapunovSpectrum`). Identifying that finite set with the deterministic
+distinct-exponent set `distinctExp lam0 d` is a `Finset.Subset.antisymm` of two per-vector
+inclusions:
 
-* **upper inclusion** `lyapunovSpectrum A T x ⊆ distinctExp lam0 d` — every realized `lambdaBar`
+* upper inclusion `lyapunovSpectrum A T x ⊆ distinctExp lam0 d` — every realized `lambdaBar`
   value is one of the deterministic singular-value exponents `lam0 i` (`i < d`).  This is the
-  growth→exponent direction; its per-vector core is the spectral upper bound, the genuine
-  analytic step of the multiplicative ergodic theorem (via the determinant/tempering squeeze).
+  growth→exponent direction; its per-vector core is the spectral upper bound, the main
+  analytic step of the multiplicative ergodic theorem.
 
-* **lower inclusion** `distinctExp lam0 d ⊆ lyapunovSpectrum A T x` — every distinct deterministic
+* lower inclusion `distinctExp lam0 d ⊆ lyapunovSpectrum A T x` — every distinct deterministic
   exponent `lam0 i` is *attained* by some nonzero vector, i.e. lies in the `lambdaBar`-range.  Its
   per-vector core is the lower bound (`log_le_liminf_log_cocycle_apply`) combined with the
   stratum-exact `lambdaBar_eq_on_stratum`.
 
-The two inclusions compose to the constant `distinctExp lam0 d`, so ergodic constancy of the
-spectrum is automatic — the limit set is deterministic by construction, hence trivially
-`T`-invariant and constant; no separate `Finset ℝ` measurability / ergodic-averaging step
-is needed once the identification is in hand.  For completeness we also record, unconditionally
-from `lyapunovSpectrum_equivariant_ae` together with ergodicity, that the identification
-self-propagates: if it holds it holds at `T x` too, and on the full orbit.
+The two inclusions identify the spectrum with the constant `distinctExp lam0 d`, so a.e.
+constancy of the spectrum follows directly: no separate measurability or ergodic-averaging
+argument for the `Finset ℝ`-valued map is needed.
 
-## What is unconditional vs. hypothesis-gated
+## Implementation notes
 
 * `lyapunovSpectrum_eq_of_subsets` and `lyapunovSpectrum_eq_distinctExp_of_subsets_ae` are
-  unconditional `Finset` algebra: they turn the two per-vector inclusions into the Finset identity /
-  the `hspec` interface, using nothing but
-  `ErgodicTheory.specList_eq_expEnum_of_lyapunovSpectrum_const`.
-* The two per-vector inclusion hypotheses `hub_spec` / `hlb_spec` are the analytic interface.  The
-  lower one follows from the established lower bound; the upper one is the spectral upper bound.
-  They are stated here in a minimal cleanly-typed Finset shape so that the surrounding assembly can
-  plug the per-vector outputs in directly.
+  `Finset` algebra: they turn the two per-vector inclusions into the Finset identity /
+  the `hspec` interface, using `ErgodicTheory.specList_eq_expEnum_of_lyapunovSpectrum_const`.
+* The two per-vector inclusions `hub_spec` / `hlb_spec` are hypotheses.  The lower one follows
+  from the lower bound `log_le_liminf_log_cocycle_apply`; the upper one is the spectral upper
+  bound.
 -/
 
 open MeasureTheory Filter Topology
@@ -57,7 +53,7 @@ namespace ErgodicTheory
 
 variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
-/-! ## Unconditional Finset algebra: two inclusions ⟹ the identity -/
+/-! ## Finset algebra: two inclusions ⟹ the identity -/
 
 omit [MeasurableSpace X] in
 /-- **The spectrum identity from the two per-vector inclusions (pointwise).**  If, at the point `x`,
@@ -70,10 +66,10 @@ theorem lyapunovSpectrum_eq_of_subsets
     lyapunovSpectrum A T x = distinctExp lam0 d :=
   Finset.Subset.antisymm hub hlb
 
-/-- **`hspecconst` from the two a.e. per-vector inclusions.**  The minimal cleanly-typed reduction:
-the a.e. upper inclusion (`spectrum ⊆ distinctExp`, the spectral upper bound) and the a.e.
-lower inclusion (`distinctExp ⊆ spectrum`, the attainment/lower-bound layer) give the a.e. spectrum
-constancy `lyapunovSpectrum A T x = distinctExp lam0 d` consumed by
+/-- **`hspecconst` from the two a.e. per-vector inclusions.**  The a.e. upper inclusion
+(`spectrum ⊆ distinctExp`, the spectral upper bound) and the a.e. lower inclusion
+(`distinctExp ⊆ spectrum`, attainment of the exponents) give the a.e. spectrum
+constancy `lyapunovSpectrum A T x = distinctExp lam0 d` used by
 `specList_eq_expEnum_of_lyapunovSpectrum_const`. -/
 theorem lyapunovSpectrum_eq_distinctExp_of_subsets_ae
     {μ : Measure X} {T : X → X} (A : X → Matrix (Fin d) (Fin d) ℝ) (lam0 : ℕ → ℝ)
@@ -83,7 +79,7 @@ theorem lyapunovSpectrum_eq_distinctExp_of_subsets_ae
   filter_upwards [hub_spec, hlb_spec] with x hub hlb
   exact lyapunovSpectrum_eq_of_subsets hub hlb
 
-/-- **The `hspec` interface, discharged from the two a.e. per-vector inclusions.**  Composes
+/-- **The `hspec` interface from the two a.e. per-vector inclusions.**  Composes
 `lyapunovSpectrum_eq_distinctExp_of_subsets_ae` with
 `specList_eq_expEnum_of_lyapunovSpectrum_const`: the output is *exactly* the
 `hspec` hypothesis of `oseledets_filtration_of_interfaces`. -/
@@ -106,10 +102,10 @@ statements:
   this is the spectral-upper-bound output (`lambdaBar v = λᵢ` on each stratum,
   the values being the deterministic exponents);
 * lower inclusion ⟺ every `lam0 j` (`j < d`) is realized by some nonzero `v` — the attainment/
-  lower-bound layer.
+  lower bound.
 
-These reductions are unconditional `mem_lyapunovSpectrum`/`mem_distinctExp` unfoldings; they let the
-per-vector outputs be fed in without first repackaging into Finsets. -/
+These reductions are `mem_lyapunovSpectrum`/`mem_distinctExp` unfoldings; they let the
+per-vector statements be used without first repackaging them into Finsets. -/
 
 omit [MeasurableSpace X] in
 /-- **Upper inclusion in native `lambdaBar`/`lam0` form.**  On the `IsUltrametricGrowth` good set,
@@ -153,7 +149,7 @@ theorem distinctExp_subset_iff_lambdaBar_attained
 /-- **`hspecconst` from the native per-vector outputs.**  Combines the two `lambdaBar`-level
 reductions with the a.e. `IsUltrametricGrowth` good set: given a.e. that every realized
 `lambdaBar` value is a deterministic exponent (`hub_lam`, the spectral upper bound) and every
-deterministic exponent is attained (`hlb_lam`, the lower-bound/attainment layer), the spectrum is
+deterministic exponent is attained (`hlb_lam`, attainment of the exponents), the spectrum is
 a.e. the deterministic constant `distinctExp lam0 d`. -/
 theorem lyapunovSpectrum_eq_distinctExp_of_lambdaBar
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}

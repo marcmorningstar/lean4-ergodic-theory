@@ -8,7 +8,7 @@ import ErgodicTheory.Lyapunov.Filtration.FromSpectralUpper
 /-!
 # Spectral residuals: `hub_spec`, `hlb_spec`, and the per-stratum lower bound
 
-This module discharges three residuals of the MET final composer
+This module proves three hypotheses of the multiplicative ergodic theorem assembly
 `ErgodicTheory.oseledets_filtration_of_upper'`:
 
 * `lyapunovSpectrum_subset_distinctExp_of_slowflag` — every realized exponent is one of the
@@ -17,7 +17,7 @@ This module discharges three residuals of the MET final composer
 * `specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_slowflag` — the per-stratum liminf lower
   bound.
 
-All three are derived from two hypotheses with fixed shapes: `hident` (band-projector
+All three are derived from two hypotheses: `hident` (band-projector
 convergence to the indicator CFC of `lambdaHat`) and `hslowflag`
 (`vslow (exp t) = lambdaSublevel t`).
 -/
@@ -256,7 +256,7 @@ theorem exists_gap_below
     exact lt_of_le_of_ne (not_lt.mp hge) (Ne.symm (hnot j))
 
 omit [MeasurableSpace X] [NeZero d] in
-/-- **Finding a gap with no eigenvalue in the open interval `(t', s)`.**  For ANY `s` there is
+/-- **Finding a gap with no eigenvalue in the open interval `(t', s)`.**  For every `s` there is
 `t' < s` with no `lamSing j` strictly between `t'` and `s` (each `lamSing j` is `≤ t'` or
 `≥ s`). -/
 theorem exists_gap_below_open

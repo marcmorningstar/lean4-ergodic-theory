@@ -36,7 +36,7 @@ almost-everywhere singular-value asymptotics to yield this bound.
 ## Implementation notes
 
 The bound `limsup_le_of_mem_vslow` follows from the envelope criterion
-`limsup_inv_mul_log_norm_cocycle_apply_le`. Its two side conditions hold outright:
+`limsup_inv_mul_log_norm_cocycle_apply_le`. Its two side conditions are:
 positivity `0 < ‖A⁽ⁿ⁾ v‖` for every `n` from `cocycle_apply_ne_zero` (`det (A x) ≠ 0` makes
 `A⁽ⁿ⁾` invertible, hence injective on `v ≠ 0`), and the `IsCoboundedUnder (· ≤ ·)` condition
 from a bounded-below lower bound (`isCoboundedUnder_le_of_boundedUnder_ge`).
@@ -77,7 +77,7 @@ theorem isCoboundedUnder_le_of_boundedUnder_ge {f : ℕ → ℝ}
 /-! ## Positivity of the cocycle applied to a nonzero vector -/
 
 omit [MeasurableSpace X] in
-/-- **Eventual (in fact universal) positivity of `‖A⁽ⁿ⁾ v‖`.**  Since `det (A x) ≠ 0`, every
+/-- **Positivity of `‖A⁽ⁿ⁾ v‖`.**  Since `det (A x) ≠ 0`, every
 cocycle matrix `A⁽ⁿ⁾` is invertible, hence `toEuclideanLin (A⁽ⁿ⁾)` is injective, so it sends the
 nonzero `v` to a nonzero (positive-norm) vector for *every* `n`. -/
 theorem eventually_pos_norm_cocycle_apply
@@ -158,9 +158,7 @@ theorem specTerm_envelope_slow
 An orthonormal change-of-basis matrix `S i j = ⟪b' j, b i⟫` is orthogonal (`S Sᵀ = 1`, pure
 Parseval).  If its *forward* (level-increasing) entries decay at the graded rate
 `c·exp(-(g j - g i)₊)`, then Ruelle's cofactor bound `hrev` transfers this to the *reverse*
-(level-decreasing) entries: `|S i j| ≤ (d-1)!·c^{d-1}·exp(-(g i - g j))`.
-the orthogonal change of basis is Frobenius-mass-symmetric across the band diagonal;
-here `hrev` supplies the per-entry graded transfer. -/
+(level-decreasing) entries: `|S i j| ≤ (d-1)!·c^{d-1}·exp(-(g i - g j))`. -/
 
 open scoped Matrix in
 /-- **Reverse-side graded overlap transfer.**  For orthonormal bases `b, b'` of a
@@ -196,8 +194,7 @@ theorem reverse_graded_overlap_bound
 The Ruelle-dependent content enters through three hypotheses:
 
 * `hrev` — Ruelle's reverse-side cofactor bound
-  (`ErgodicTheory.RuelleCofactor.entry_reverse_bound_of_orthogonal`), with the exact statement
-  needed;
+  (`ErgodicTheory.RuelleCofactor.entry_reverse_bound_of_orthogonal`);
 * `hfwd` — the forward graded overlap bound, uniform in the band index, the output of the
   forward chain of Ruelle's Lemma 1.4 (`ErgodicTheory.RuelleCofactor.SVDData.oneStep_sandwich` and
   the forward leakage chain, at the full pairwise gap);
@@ -229,7 +226,7 @@ hypotheses:
 
 The hypothesis `hrev` is consumed by `reverse_graded_overlap_bound`, which turns the forward
 graded decay `hfwd` into the reverse graded decay that `hbridge` requires.  Positivity and
-the cobounded side condition are discharged by `cocycle_apply_ne_zero` and
+the cobounded side condition follow from `cocycle_apply_ne_zero` and
 `isBoundedUnder_log_norm_cocycle_apply`. -/
 theorem limsup_le_of_mem_vslow
     [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]

@@ -14,11 +14,11 @@ import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 # Strict (everywhere, every-time) equivariance of a flow-equivariant subspace family
 
 Let `φ` be a measure-preserving flow and `A` a continuous-time linear cocycle over it, both
-**jointly measurable** in `(t, x)`. Given a measurable subspace family `W` that is equivariant at
-each *fixed* time almost everywhere (`∀ t, ∀ᵐ x, A t x · W x = W (φ t x)`), this module produces a
+jointly measurable in `(t, x)`. Given a measurable subspace family `W` that is equivariant at
+each fixed time almost everywhere (`∀ t, ∀ᵐ x, A t x · W x = W (φ t x)`), this module constructs a
 measurable family `A.regularize W` that
 
-* is equivariant at **every** point and **every** time:
+* is equivariant at every point and every time:
   `A t x · regularize W x = regularize W (φ t x)` for all `x`, `t` (`map_regularize`);
 * agrees with `W` almost everywhere (`ae_regularize_eq`);
 * is measurable (`measurableSubspace_regularize`).
@@ -318,7 +318,7 @@ theorem ae_add_right_iff_prod {P : ℝ × ℝ → Prop} (r : ℝ) :
       ext <;> simp [add_comm]
     simpa only [he] using hp
 
-/-- The coherence set is **strictly** flow-invariant: `φ_r x` is coherent iff `x` is. -/
+/-- The coherence set is strictly flow-invariant: `φ_r x` is coherent iff `x` is. -/
 theorem flow_mem_coherentSet_iff (x : X) (r : ℝ) :
     φ r x ∈ A.coherentSet W ↔ x ∈ A.coherentSet W := by
   simp only [coherentSet, Set.mem_ofPred_eq]

@@ -15,23 +15,22 @@ import Mathlib.Topology.Metrizable.Basic
 /-!
 # Analytic sets are universally measurable (Choquet capacitability)
 
-This module discharges the single classical measure-theoretic residual of the singular
-multiplicative ergodic theorem: **every analytic set in a standard Borel space is
-`NullMeasurableSet` for every s-finite (`SFinite`) measure** — the classical universal-measurability
-theorem of Lusin, obtained via Choquet's capacitability theorem.  (`SFinite` covers in particular
-every finite and σ-finite measure, hence every probability measure.)
+This file proves that every analytic set in a standard Borel space is a `NullMeasurableSet` for
+every s-finite (`SFinite`) measure: the universal-measurability theorem of Lusin, obtained via
+Choquet's capacitability theorem. (`SFinite` covers in particular every finite and σ-finite measure,
+hence every probability measure.) This is used in the singular multiplicative ergodic theorem.
 
 Mathlib provides the analytic-set construction (`MeasureTheory.AnalyticSet`) and the Lusin
 separation / Suslin theorems (`AnalyticSet.measurablySeparable`,
-`AnalyticSet.measurableSet_of_compl`), but **not** universal measurability: Suslin's theorem needs
-the complement to be analytic too, which a Borel projection does not satisfy. The capacitability
-route used here needs no analytic complement.
+`AnalyticSet.measurableSet_of_compl`), but not universal measurability: Suslin's theorem needs
+the complement to be analytic too, which a Borel projection need not satisfy. The capacitability
+argument used here needs no analytic complement.
 
-## The route
+## Proof
 
 For a finite Borel measure `μ` on a Polish space, the *compact capacity*
 `compactCap μ s = sSup {μ K | K compact, K ⊆ s}` agrees with `μ s` on analytic sets — this is
-**Choquet's capacitability theorem** (`AnalyticSet.compactCap_eq`). The proof parametrises the
+Choquet's capacitability theorem (`AnalyticSet.compactCap_eq`). The proof parametrises the
 analytic set as `f(ℕ → ℕ)` for continuous `f`, builds a coordinate-bound sequence `N : ℕ → ℕ` by
 induction (each coordinate via continuity of the capacity along increasing unions), and identifies
 the decreasing intersection of closures of cylinder images with the *compact* image `f '' Bnd N`
@@ -52,8 +51,8 @@ The general s-finite case follows by dominating `μ` with a finite measure
 * `MeasureTheory.AnalyticSet.compactCap_eq`: for analytic sets, compact capacity = measure.
 * `MeasureTheory.AnalyticSet.nullMeasurableSet_of_finite`: an analytic set is `NullMeasurableSet`
   for every finite measure.
-* `MeasureTheory.AnalyticSet.nullMeasurableSet`: the deliverable — an analytic set is
-  `NullMeasurableSet` for every s-finite (`SFinite`) measure.
+* `MeasureTheory.AnalyticSet.nullMeasurableSet`: an analytic set is `NullMeasurableSet` for every
+  s-finite (`SFinite`) measure.
 
 The `MeasureTheory.AnalyticSet.*` lemmas extend Mathlib's `AnalyticSet` API (dot notation) and are
 candidates for Mathlib; the capacity notions live in the `ErgodicTheory` namespace.
@@ -109,8 +108,8 @@ structure ErgodicTheory.IsChoquetCapacity
 /-- Every finite Borel measure is a Choquet capacity. Monotonicity
 and the increasing-union axiom are immediate from `measure_mono` and `measure_iUnion`;
 the decreasing-closed-intersection axiom uses Mathlib's `Antitone.measure_iInter` for
-finite measures on closed sets (measurable via `BorelSpace`). The lemma that lets the abstract
-capacitability machinery be applied to ordinary probability measures. -/
+finite measures on closed sets (measurable via `BorelSpace`). This lets the abstract
+capacitability theorem be applied to ordinary probability measures. -/
 theorem ErgodicTheory.measure_isChoquetCapacity
     {α : Type*}
     [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α]
@@ -473,7 +472,7 @@ theorem nullMeasurableSet_of_finite
     have : μ (s \ B) + μ s = 0 + μ s := by rw [zero_add, add_comm]; exact hsplit
     exact (ENNReal.add_left_inj (measure_ne_top μ s)).mp this
 
-/-- **Analytic sets are universally measurable (the isolated classical residual, now proved).**
+/-- **Analytic sets are universally measurable.**
 Every analytic set in a standard Borel (Polish) space is `NullMeasurableSet` with respect to every
 s-finite (`SFinite`) measure `μ` — the classical universal-measurability theorem of Lusin, via
 Choquet's capacitability theorem.

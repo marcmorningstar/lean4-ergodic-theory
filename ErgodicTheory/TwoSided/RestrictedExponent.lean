@@ -10,11 +10,11 @@ import ErgodicTheory.Lyapunov.Forward
 /-!
 # The restricted Lyapunov exponent (two-sided MET)
 
-This module identifies the **restricted Kingman constant** of the restricted cocycle
-`restGen A V x = A x · P_{V x}` on the forward Oseledets level `V := Vᵢ`, showing it equals the
+This file identifies the Kingman constant of the restricted cocycle
+`restGen A V x = A x · P_{V x}` on the forward Oseledets level `V := Vᵢ` with the
 Lyapunov exponent `λᵢ = expEnum lam0 d i`.
 
-The architecture:
+## Main results
 
 * `exists_stratum` — every nonzero `v ∈ Vᵢ(x)` lies in a stratum `j ≥ i` of the flag
   (pure order logic on the `oseledets_filtration_dims` flag), so its growth rate `≤ λᵢ`.

@@ -29,9 +29,7 @@ noncomputable section
 
 namespace ErgodicTheory.RuelleCofactor
 
-/-- A bare-handed Leibniz bound on `|det M|`: it is at most the number of permutations
-`σ` with `nonzero ∏` times the worst per-permutation product bound.  Here we directly bound
-`|det M| ≤ ∑_σ ∏_k |M (σ k) k|`. -/
+/-- The Leibniz bound `|det M| ≤ ∑_σ ∏_k |M (σ k) k|`. -/
 lemma abs_det_le_sum_abs_prod {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ) :
     |M.det| ≤ ∑ σ : Equiv.Perm (Fin d), ∏ k, |M (σ k) k| := by
   rw [Matrix.det_apply']

@@ -7,11 +7,11 @@ import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 import ErgodicTheory.Lyapunov.Extensions.Corollaries
 
 /-!
-# The full Lyapunov spectrum as a consumable object
+# The Lyapunov spectrum
 
 This module packages the deterministic Lyapunov spectrum produced by
-`ErgodicTheory.exists_lam_tendsto_singularValue` into a single, directly usable term: the
-**sorted, with-multiplicity** exponent vector
+`ErgodicTheory.exists_lam_tendsto_singularValue` as the sorted exponent vector, with
+multiplicity,
 
 `exponents A T hT hA hAmeas hint hint' : Fin d → ℝ`.
 
@@ -19,10 +19,8 @@ For an ergodic, invertible, log-integrable matrix cocycle (the standing hypothes
 `hT : Ergodic T μ`, `hA : ∀ x, (A x).det ≠ 0`, `hAmeas : Measurable A`,
 `hint : IntegrableLogNorm A μ`, `hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ`,
 together with `[IsProbabilityMeasure μ]`), `exponents` is the antitone `Fin d → ℝ` whose
-`i`-th entry is the deterministic limit of `(1/n) log σᵢ(A⁽ⁿ⁾)`. It is the canonical
-spectrum object that downstream consumers (exponent sums, the determinant identity, the
-exterior characterization, …) build on, so all later statements funnel through this one
-definition.
+`i`-th entry is the deterministic limit of `(1/n) log σᵢ(A⁽ⁿ⁾)`. Exponent sums, the
+determinant identity and the exterior characterization are stated in terms of it.
 
 ## Main definitions
 
@@ -36,7 +34,7 @@ definition.
 * `ErgodicTheory.exponents_antitone` — the spectrum is antitone (largest first).
 * `ErgodicTheory.exponents_tendsto_log_singularValue` — for each `i`, a.e. `x`, the normalized
   log of the `i`-th singular value of `A⁽ⁿ⁾` converges to `exponents … i`.
-* `ErgodicTheory.exp_exponents_eq_eigenvalues₀_oseledetsLimit` — the eigenvalue tie:
+* `ErgodicTheory.exp_exponents_eq_eigenvalues₀_oseledetsLimit` — exponents and eigenvalues:
   a.e. `x`, for every sorted index `i`, `exp (exponents … i)` is the `i`-th sorted
   eigenvalue of the Oseledets limit `Λ x`.
 
@@ -61,8 +59,8 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
 /-- The chosen deterministic exponent sequence `lam : ℕ → ℝ` underlying the spectrum,
 extracted from `exists_lam_tendsto_singularValue` via `Classical.choose`. It is antitone on
 `[0, d)` and gives the a.e. σ-limits; both properties are recorded as `chosenLam_antitone`
-and `chosenLam_tendsto`. Use `exponents` (the `Fin d → ℝ` restriction) as the public
-object. -/
+and `chosenLam_tendsto`. The main definition is `exponents`, its `Fin d → ℝ`
+restriction. -/
 noncomputable def chosenLam : ℕ → ℝ :=
   Classical.choose (exists_lam_tendsto_singularValue hT hA hAmeas hint hint')
 
@@ -80,7 +78,7 @@ theorem chosenLam_spec :
 /-- **The full sorted Lyapunov spectrum, with multiplicity, as a total `Fin d → ℝ`.**
 Its `i`-th entry is the deterministic limit of `(1/n) log σᵢ(A⁽ⁿ⁾)`; the entries are
 sorted in non-increasing order (largest exponent first) and each distinct exponent is
-repeated according to its multiplicity. This is the canonical spectrum object. -/
+repeated according to its multiplicity. -/
 noncomputable def exponents : Fin d → ℝ :=
   fun i => chosenLam hT hA hAmeas hint hint' (i : ℕ)
 
@@ -106,12 +104,12 @@ is `⟨0, _⟩ : Fin d`), which is available from `[NeZero d]`. -/
 noncomputable def topExponent : ℝ :=
   exponents hT hA hAmeas hint hint' ⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩
 
-/-- **The eigenvalue tie.** For `μ`-a.e. `x` and every sorted index `i`, the exponential
+/-- **Exponents and eigenvalues of the Oseledets limit.** For `μ`-a.e. `x` and every sorted
+index `i`, the exponential
 of the `i`-th Lyapunov exponent is the `i`-th sorted eigenvalue of the Oseledets limit
 matrix `Λ x`: `exp (exponents … i) = eigenvalues₀ (Λ x) i`.
 
-This couples the deterministic spectrum to the (per-point) spectral data of the Oseledets
-limit, combining `oseledetsLimit_eigenvalues₀_eq` (eigenvalues of `Λ` are `e^{lamSing}`)
+Proof: combine `oseledetsLimit_eigenvalues₀_eq` (eigenvalues of `Λ` are `e^{lamSing}`)
 with the identification `lamSing A T x i = exponents … i` valid a.e. -/
 theorem exp_exponents_eq_eigenvalues₀_oseledetsLimit :
     ∀ᵐ x ∂μ, ∀ (hH : (oseledetsLimit A T x).IsHermitian) (i : Fin (Fintype.card (Fin d))),

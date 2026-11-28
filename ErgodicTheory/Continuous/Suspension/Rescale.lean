@@ -12,8 +12,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Fibre time-rescaling of constant-roof suspensions (Abramov time-change, constant case)
 
 For a measurable automorphism `T : X ≃ᵐ X` and a scale `r > 0`, the fibre-rescaling map
-`(x, s) ↦ (x, s / r)` on `X × ℝ` conjugates the suspension `ℤ`-action of the **constant roof**
-`τ ≡ r` to that of the **unit roof** `τ ≡ 1`: the generator `G_r (x, s) = (T x, s − r)` is sent
+`(x, s) ↦ (x, s / r)` on `X × ℝ` conjugates the suspension `ℤ`-action of the constant roof
+`τ ≡ r` to that of the unit roof `τ ≡ 1`: the generator `G_r (x, s) = (T x, s − r)` is sent
 to `G_1 (x, s) = (T x, s − 1)` because `(s − r) / r = s / r − 1`. Descending through the orbit
 quotients gives a measurable equivalence
 
@@ -25,11 +25,11 @@ suspension — the box `X × [0, r)` maps to `X × [0, 1)`, scaling the fibre Le
 exactly cancelling the `r⁻¹` vs `1⁻¹` normalisation factors.
 
 This is the constant-roof special case of the Ambrose–Kakutani / Abramov time-change for
-suspension (mapping-torus) flows. Its payoff is the **time-`r` entropy seal**: the time-`t` map of
+suspension (mapping-torus) flows. As a consequence, the time-`t` map of
 the `r`-suspension flow has the same Kolmogorov–Sinai entropy as the time-`t/r` map of the unit
 suspension flow (`ksEntropy_suspensionFlowMap_const_eq_unit`); specialised to the constant-roof
 Bernoulli suspension it computes the entropy of the time-`r` map as the per-symbol Shannon entropy
-`Hnu ν` (`ksEntropy_bernConstSuspension_time_r`). Used by the entropy descent for suspension flows.
+`Hnu ν` (`ksEntropy_bernConstSuspension_time_r`).
 
 ## Main definitions
 
@@ -41,7 +41,7 @@ Bernoulli suspension it computes the entropy of the time-`r` map as the per-symb
 ## Main results
 
 * `ErgodicTheory.rescaleRaw_act`: the `ℤ`-action intertwining
-  `ρ ∘ suspensionAct^{(r)} n = suspensionAct^{(1)} n ∘ ρ` (the well-definedness core).
+  `ρ ∘ suspensionAct^{(r)} n = suspensionAct^{(1)} n ∘ ρ`.
 * `ErgodicTheory.suspensionRescale_comp_suspensionFlowMap`: the flow intertwining
   `ρ ∘ ζ^{(r)}_t = ζ^{(1)}_{t/r} ∘ ρ`.
 * `ErgodicTheory.map_suspensionRescale_suspensionMeasure`: the invariant-measure transport.
@@ -128,8 +128,8 @@ theorem rescaleRaw_gen_symm {r : ℝ} (hr : 0 < r) (p : X × ℝ) :
   rw [add_div, div_self hr.ne']
 
 /-- **The `ℤ`-action intertwining.** The rescale map conjugates the whole constant-`r` suspension
-action to the unit one: `ρ ∘ suspensionAct^{(r)} n = suspensionAct^{(1)} n ∘ ρ`. This is the
-well-definedness core from which the descended equivalence is built. -/
+action to the unit one: `ρ ∘ suspensionAct^{(r)} n = suspensionAct^{(1)} n ∘ ρ`. This makes the
+descended equivalence well defined. -/
 theorem rescaleRaw_act {r : ℝ} (hr : 0 < r) (n : ℤ) (p : X × ℝ) :
     rescaleRaw r (suspensionAct T (measurable_constFun r) n p)
       = suspensionAct T (measurable_constFun (1 : ℝ)) n (rescaleRaw r p) := by
@@ -401,7 +401,7 @@ instance isProbabilityMeasure_suspensionMeasure_constFun (T : X ≃ᵐ X) (r : �
   isProbabilityMeasure_suspensionMeasure T (measurable_constFun r) μ
     (fun _ => hr.out.le) (integrable_const r) (by rw [integral_constFun]; exact hr.out)
 
-/-! ### The time-`r` entropy seal -/
+/-! ### Entropy of the time-`t` maps -/
 
 /-- **The time-`r` entropy conjugacy.** The time-`t` map of the constant-`r` suspension flow has
 the same Kolmogorov–Sinai entropy as the time-`t/r` map of the unit-roof suspension flow. Proved
@@ -423,10 +423,10 @@ theorem ksEntropy_suspensionFlowMap_const_eq_unit (T : X ≃ᵐ X) (r : ℝ) [hr
       map_suspensionRescale_suspensionMeasure T hr.out⟩
     (suspensionRescale_comp_suspensionFlowMap T hr.out t)
 
-/-! ### The time-`r` entropy seal on the constant-roof Bernoulli suspension -/
+/-! ### Entropy of the time-`r` map of the constant-roof Bernoulli suspension -/
 
 open Multifractal in
-/-- **The time-`r` entropy seal.** For the constant-roof (`τ ≡ r`) suspension of the two-sided
+/-- **Entropy of the time-`r` map.** For the constant-roof (`τ ≡ r`) suspension of the two-sided
 Bernoulli shift, the time-`r` map has Kolmogorov–Sinai entropy exactly the per-symbol Shannon
 entropy `Hnu ν`. This is `ksEntropy_suspensionFlowMap_const_eq_unit` at `t = r` (so `t / r = 1`)
 composed with the unit-roof value `ksEntropy_bernSuspensionFlow_one_eq_Hnu`. -/

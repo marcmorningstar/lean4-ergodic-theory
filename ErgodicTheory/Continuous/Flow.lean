@@ -8,7 +8,7 @@ import ErgodicTheory.Cocycle.Basic
 /-!
 # Measure-preserving flows and continuous-time linear cocycles
 
-This file lays the foundation for a **continuous-flow** version of the Oseledets
+This file sets up the continuous-time version of the Oseledets
 multiplicative ergodic theorem (MET). The discrete-time MET is stated over a single
 measure-preserving self-map `T : X → X`; the continuous-time version replaces `T` by a
 measure-preserving one-parameter flow `φ : ℝ → X → X` and the iterated matrix cocycle by a

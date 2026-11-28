@@ -8,53 +8,52 @@ import ErgodicTheory.Continuous.Suspension.Metric.RouteDist
 /-!
 # The Bowen–Walters metric on the constant-roof-1 suspension space
 
-This module builds the **Bowen–Walters metric** on the suspension (mapping-torus) space
-`SuspensionSpace T hτ` of a base map `T : X ≃ᵐ X` over a metric base `X` under the **constant
-roof** `τ ≡ 1`: the substrate on which the flow acts by (essentially) isometries in the time
-direction. The route gauge `suspensionDist` and the quotient topology are built in
-`ErgodicTheory.Continuous.Suspension.Metric.RouteDist`.
+This module builds the Bowen–Walters metric on the suspension (mapping-torus) space
+`SuspensionSpace T hτ` of a base map `T : X ≃ᵐ X` over a metric base `X` under the constant
+roof `τ ≡ 1`, for which the flow is Lipschitz in time. The route gauge `suspensionDist` and the
+quotient topology are built in `ErgodicTheory.Continuous.Suspension.Metric.RouteDist`.
 
-## The genuine metric: an explicit Kuratowski-type embedding
+## The embedding metric
 
-The route gauge `suspensionDist` is *provably not* a metric — it fails the triangle inequality (the
-`low`/`high` routes are essential, and a documented counterexample shows the finite minimum is only
-bi-Lipschitz to, not equal to, the chain-infimum distance). We therefore build an **honest
-metric** `embDist` realising the Bowen–Walters metric class through an explicit embedding, following
+The route gauge `suspensionDist` is not a metric: it fails the triangle inequality, and it is
+only bi-Lipschitz to, not equal to, the chain-infimum distance. We therefore build a metric
+`embDist` in the Bowen–Walters metric class through an explicit embedding, following
 Bowen–Walters (1972), Barreira–Saussol (Comm. Math. Phys. 214, 2000) and Barreira–Radu–Wolf
-(Dyn. Syst. 19, 2004, §2.1). Under `diam X ≤ 1` the **Kuratowski embedding** `kur a = dist a (·)`
+(Dyn. Syst. 19, 2004, §2.1). Under `diam X ≤ 1` the Kuratowski embedding `kur a = dist a (·)`
 isometrically embeds `X` into `X →ᵇ ℝ`; two test bundles `muFun (x, s)`, `nuFun (x, s)` interpolate
-the Kuratowski images of `x` and `T x` with two *distinct* height weightings, and the circle-height
+the Kuratowski images of `x` and `T x` with two distinct height weightings, and the circle-height
 distance `hgt` measures the vertical `ℝ / ℤ` coordinate. Their sum, evaluated at the canonical
-representatives, is `embDist`, which satisfies the genuine triangle inequality (the test parts by
+representatives, is `embDist`. It satisfies the triangle inequality (the test parts by
 the sup-norm triangle inequality of `X →ᵇ ℝ`, the height part by the `ℝ / ℤ` quotient metric) and
 separates points (a `2 × 2` linear solve on the two weightings recovers the base point). `embDist`
-is bi-Lipschitz to the route gauge, delivered as elementary comparison lemmas.
+is bi-Lipschitz to the route gauge.
 
 ## Main definitions
 
 * `ErgodicTheory.hgt`: the circle-height (`ℝ / ℤ`) geodesic distance on representatives.
 * `ErgodicTheory.kur`, `muFun`, `nuFun`: the Kuratowski embedding and the two test bundles.
-* `ErgodicTheory.embDist`: the honest embedding metric on `SuspensionSpace T hτ`.
+* `ErgodicTheory.embDist`: the embedding metric on `SuspensionSpace T hτ`.
+* `ErgodicTheory.suspensionMetricSpace`: `embDist` packaged as a `MetricSpace` structure.
 
 ## Main results
 
 * `hgt_triangle`, `hgt_comm`, `hgt_self`, `hgt_nonneg`: the circle-height distance is a metric.
 * `dist_kur`: the Kuratowski map is an isometry; `muFun_seam`, `nuFun_seam`: seam consistency;
   `continuous_kur`, `continuous_muFun`, `continuous_nuFun`.
-* `embDist_nonneg`, `embDist_self`, `embDist_comm`, **`embDist_triangle`**, **`embDist_eq_zero`**:
-  `embDist` is a genuine metric (triangle + separation, unlike the route gauge).
-* `embDist_le_three_hlen`, `embDist_vertical_le`, `embDist_seam_le`: bi-Lipschitz **upper** move
+* `embDist_nonneg`, `embDist_self`, `embDist_comm`, `embDist_triangle`, `embDist_eq_zero`:
+  `embDist` is a metric.
+* `embDist_le_three_hlen`, `embDist_vertical_le`, `embDist_seam_le`: bi-Lipschitz upper move
   bounds (composed through `embDist_triangle`); `hgt_le_embDist`, `dist_muFun_le_embDist`,
-  `dist_nuFun_le_embDist`, `dist_base_le_embDist`: the **lower** comparison primitives (the last a
+  `dist_nuFun_le_embDist`, `dist_base_le_embDist`: the lower comparison bounds (the last a
   quantitative same-height base-distance bound `dist x y ≤ (16/3)·embDist`).
-* **`embDist_continuous`**: quotient-continuity of `embDist (·) q` — the mapping-torus
-  seam-continuity of `(x, s) ↦ embDist [x, s] q` across the integer seams, obtained by descending
+* `embDist_continuous`: continuity of `embDist (·) q` for the quotient topology, i.e. continuity of
+  `(x, s) ↦ embDist [x, s] q` across the integer seams, obtained by descending
   the seam-consistent `muFun`/`nuFun`/`hgt` strip data through the floor/fractional-part
   representative map via a `Continuous.if_le` gluing (needs `T`, `T⁻¹` continuous).
-* **`embDist_isOpen_iff`**, **`suspensionMetricSpace`**: the metric topology *is* the quotient
-  topology, packaging `embDist` as a Mathlib `MetricSpace` via `MetricSpace.ofDistTopology` with no
-  diamond; **`suspensionPolish`**: the space is Polish for a compact base.
-* **`embDist_flow_le`**: the flow is `5`-Lipschitz in time on each orbit
+* `embDist_isOpen_iff`, `suspensionMetricSpace`: the metric topology is the quotient
+  topology, so `embDist` is packaged as a `MetricSpace` via `MetricSpace.ofDistTopology` without a
+  topology diamond; `suspensionPolish`: the space is Polish for a compact base.
+* `embDist_flow_le`: the flow is `5`-Lipschitz in time on each orbit
   (`embDist (ζ_a q) (ζ_b q) ≤ 5·|a − b|`), via the unit-step bound `embDist_step_le` and the global
   bound `embDist_le_five`.
 -/
@@ -75,7 +74,7 @@ variable (hτ1 : τ = fun _ => (1 : ℝ))
 
 The vertical coordinate of the mapping torus lives on the circle `ℝ / ℤ` (the roof is `1`). Its
 geodesic distance, expressed on canonical `[0, 1)`-representatives, is `hgt s t = min |s − t|
-(1 − |s − t|)`. It is a genuine metric (the quotient metric of `ℝ / ℤ`), whose triangle inequality
+(1 − |s − t|)`. It is a metric (the quotient metric of `ℝ / ℤ`), whose triangle inequality
 we prove by the "nearest lattice point" argument. -/
 
 /-- The **circle-height distance** between two heights, the geodesic distance on `ℝ / ℤ` written on
@@ -153,11 +152,11 @@ theorem hgt_triangle {s t r : ℝ} (hs : s ∈ Set.Ico (0 : ℝ) 1) (ht : t ∈ 
 
 /-! ### The Kuratowski test functions
 
-We realise the Bowen–Walters metric class through an explicit **Kuratowski-type embedding**. Under
+We realise the Bowen–Walters metric class through an explicit Kuratowski-type embedding. Under
 `diam X ≤ 1` the map `a ↦ dist a (·)` is an isometry of `X` into the bounded continuous functions
 `X →ᵇ ℝ`; the two test bundles `muFun`, `nuFun` interpolate the Kuratowski images of `x` and `T x`
-with two *distinct* height weightings, so that the pair recovers both base points from a
-common-height comparison. Their seam consistency (`muFun_seam`, `nuFun_seam`) is exactly what lets
+with two distinct height weightings, so that the pair recovers both base points from a
+common-height comparison. Their seam consistency (`muFun_seam`, `nuFun_seam`) lets
 the metric descend across the gluing `(x, 1) ∼ (T x, 0)`. -/
 
 /-- The **Kuratowski image** `kur a = dist a (·)` of a base point, a bounded continuous function on
@@ -177,7 +176,7 @@ omit [MeasurableSpace X] [BorelSpace X] in
     (kur hdiam a) w = dist a w := rfl
 
 omit [MeasurableSpace X] [BorelSpace X] in
-/-- The Kuratowski embedding is a genuine **isometry**: `‖kur a − kur b‖ = dist a b`. -/
+/-- The Kuratowski embedding is an isometry: `‖kur a − kur b‖ = dist a b`. -/
 theorem dist_kur (hdiam : ∀ a b : X, dist a b ≤ 1) (a b : X) :
     dist (kur hdiam a) (kur hdiam b) = dist a b := by
   refine le_antisymm ?_ ?_
@@ -199,7 +198,8 @@ def muFun (hdiam : ∀ a b : X, dist a b ≤ 1) (a : X × ℝ) : X →ᵇ ℝ :=
   (1 - a.2) • kur hdiam a.1 + a.2 • kur hdiam (T a.1)
 
 /-- The **second test bundle** `nuFun (x, s) = (1 − s)²·kur x + (1 − (1 − s)²)·kur (T x)`, a second,
-convex-but-*different* height weighting. Paired with `muFun` it recovers both base points. -/
+convex height weighting different from that of `muFun`. Paired with `muFun` it recovers both base
+points. -/
 def nuFun (hdiam : ∀ a b : X, dist a b ≤ 1) (a : X × ℝ) : X →ᵇ ℝ :=
   (1 - a.2) ^ 2 • kur hdiam a.1 + (1 - (1 - a.2) ^ 2) • kur hdiam (T a.1)
 
@@ -238,8 +238,8 @@ theorem continuous_nuFun (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous 
 /-! ### The embedding metric
 
 Comparing the two test bundles and the circle height at the canonical `[0, 1)`-representatives
-yields the **embedding distance** `embDist`. Unlike the route gauge `suspensionDist` it satisfies
-the genuine triangle inequality (the `muFun`/`nuFun` parts by the norm triangle inequality of
+yields the embedding distance `embDist`. Unlike the route gauge `suspensionDist` it satisfies
+the triangle inequality (the `muFun`/`nuFun` parts by the norm triangle inequality of
 `X →ᵇ ℝ`, the height part by `hgt_triangle`), and it separates points (a `2 × 2` linear solve on the
 two Kuratowski weightings recovers the base point). It is the explicit realization of the
 Bowen–Walters metric class. -/
@@ -375,9 +375,9 @@ theorem embDist_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : SuspensionS
 /-! ### Bi-Lipschitz comparison with the route gauge
 
 The embedding metric is bi-Lipschitz to the route gauge `suspensionDist`. We record the two
-directions as elementary "move" bounds, the shape consumed downstream (Bowen–Walters
+directions as elementary "move" bounds (the form used for Bowen–Walters
 `α`-Hölder gluing): upper bounds `embDist ≤ C · (elementary route cost)` for the horizontal,
-vertical and seam moves (composed through `embDist_triangle`), and the lower-bound primitives
+vertical and seam moves (composed through `embDist_triangle`), and the lower bounds
 extracting the height gap and the two Kuratowski parts from a small embedding distance. -/
 
 omit [MeasurableSpace X] [BorelSpace X] in
@@ -388,9 +388,9 @@ theorem norm_kur_sub (hdiam : ∀ a b : X, dist a b ≤ 1) (x y : X) :
 
 omit [BorelSpace X] in
 /-- **Same-base vertical bound for `muFun`.** The `muFun` Kuratowski bundle over a fixed base point
-moves by at most the height gap: `dist (muFun (x, s)) (muFun (x, t)) ≤ |s − t|`. Roof independent
-(point-level, not class-level); reused at raw heights (constant roof) and normalized heights
-(variable roof). -/
+moves by at most the height gap: `dist (muFun (x, s)) (muFun (x, t)) ≤ |s − t|`. This is a
+statement about points of `X × ℝ`, independent of the roof; it is used at raw heights (constant
+roof) and at normalized heights (variable roof). -/
 theorem dist_muFun_sameBase_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) (s t : ℝ) :
     dist (muFun T hdiam (x, s)) (muFun T hdiam (x, t)) ≤ |s - t| := by
   have hsub : muFun T hdiam (x, s) - muFun T hdiam (x, t)
@@ -402,8 +402,8 @@ theorem dist_muFun_sameBase_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) (s 
 
 omit [BorelSpace X] in
 /-- **Same-base vertical bound for `nuFun`** (at heights in `[0, 1]`):
-`dist (nuFun (x, s)) (nuFun (x, t)) ≤ 2 · |s − t|`. Roof independent; reused at raw and normalized
-heights. -/
+`dist (nuFun (x, s)) (nuFun (x, t)) ≤ 2 · |s − t|`. Independent of the roof; used at raw and
+normalized heights. -/
 theorem dist_nuFun_sameBase_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) {s t : ℝ}
     (hs0 : 0 ≤ s) (hs1 : s ≤ 1) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     dist (nuFun T hdiam (x, s)) (nuFun T hdiam (x, t)) ≤ 2 * |s - t| := by
@@ -613,7 +613,7 @@ theorem dist_base_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ}
   linarith
 
 omit [BorelSpace X] in
-/-- **Lower-bound primitive.** The height gap is controlled by the embedding distance. -/
+/-- **Lower bound.** The height gap is controlled by the embedding distance. -/
 theorem hgt_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     hgt (suspensionRep T hτ hτ1 p).2 (suspensionRep T hτ hτ1 q).2 ≤ embDist T hτ hτ1 hdiam p q := by
   have h1 : (0 : ℝ) ≤ dist (muFun T hdiam (suspensionRep T hτ hτ1 p))
@@ -623,7 +623,7 @@ theorem hgt_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSp
   unfold embDist; linarith
 
 omit [BorelSpace X] in
-/-- **Lower-bound primitive.** The `muFun` Kuratowski part is controlled by the embedding
+/-- **Lower bound.** The `muFun` Kuratowski part is controlled by the embedding
 distance. -/
 theorem dist_muFun_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     dist (muFun T hdiam (suspensionRep T hτ hτ1 p)) (muFun T hdiam (suspensionRep T hτ hτ1 q))
@@ -635,7 +635,7 @@ theorem dist_muFun_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : Suspe
   unfold embDist; linarith
 
 omit [BorelSpace X] in
-/-- **Lower-bound primitive.** The `nuFun` Kuratowski part is controlled by the embedding
+/-- **Lower bound.** The `nuFun` Kuratowski part is controlled by the embedding
 distance. -/
 theorem dist_nuFun_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     dist (nuFun T hdiam (suspensionRep T hτ hτ1 p)) (nuFun T hdiam (suspensionRep T hτ hτ1 q))
@@ -648,10 +648,10 @@ theorem dist_nuFun_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : Suspe
 
 /-! ### Quotient-continuity of the embedding distance
 
-The one substantial topological ingredient: `embDist (·) q` is continuous for the canonical
+The main topological ingredient: `embDist (·) q` is continuous for the canonical
 quotient topology. The map `suspensionMk` is a topological quotient map, so continuity reduces to
 that of the composite `(x, s) ↦ embDist [x, s] q` on `X × ℝ`. On the open strip `s ∈ (n, n+1)` this
-composite equals a manifestly continuous "strip formula" built from the raw `muFun`/`nuFun`/`hgt`
+composite equals a continuous "strip formula" built from the raw `muFun`/`nuFun`/`hgt`
 data at `(Tⁿ x, s − n)`; the seam consistency `muFun_seam`, `nuFun_seam` and the circle-height
 identity `hgt 1 = hgt 0` glue the strips across the integer seams. Concretely, near any point the
 composite agrees with a single `Continuous.if_le` gluing of the two adjacent strip formulas. -/
@@ -714,7 +714,7 @@ theorem suspensionRep_mk' (x : X) (s : ℝ) :
 omit [BorelSpace X] in
 /-- **Quotient-continuity of the embedding distance.** For the canonical quotient topology on the
 suspension space, `p ↦ embDist p q` is continuous. This is the seam-continuity across the integer
-gluings of the mapping torus, and it is the ingredient that identifies the `embDist`-metric topology
+gluings of the mapping torus, and it identifies the `embDist`-metric topology
 with the quotient topology (see `suspensionMetricSpace`). -/
 theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous ⇑T)
     (hTs : Continuous ⇑T.symm) (q : SuspensionSpace T hτ) :
@@ -814,14 +814,14 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
 
 /-! ### The metric-space packaging
 
-With the quotient-continuity in hand, we identify the `embDist` metric topology with the canonical
-quotient topology (`embDist_isOpen_iff`) and package `embDist` as a genuine `MetricSpace` instance
-on the suspension space whose topology is *definitionally* the quotient one (no diamond), following
-`MetricSpace.ofDistTopology` idiom. For a compact base this then makes the suspension space a Polish
+Using the quotient-continuity, we identify the `embDist` metric topology with the canonical
+quotient topology (`embDist_isOpen_iff`) and package `embDist` as a `MetricSpace` structure
+on the suspension space whose topology is definitionally the quotient one (no diamond), following
+the `MetricSpace.ofDistTopology` idiom. For a compact base this makes the suspension space a Polish
 space. -/
 
 omit [BorelSpace X] in
-/-- Continuity of the embedding distance in its **second** argument, from the first by symmetry. -/
+/-- Continuity of the embedding distance in its second argument, from the first by symmetry. -/
 theorem continuous_embDist_right (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous ⇑T)
     (hTs : Continuous ⇑T.symm) (p : SuspensionSpace T hτ) :
     Continuous (fun r => embDist T hτ hτ1 hdiam p r) :=
@@ -866,8 +866,8 @@ theorem embDist_isOpen_iff (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
     rw [embDist_self]; exact hε
 
 include hτ1 in
-/-- **The Bowen–Walters metric space.** `embDist` packaged as a genuine `MetricSpace` instance on
-the constant-roof suspension space, built with `MetricSpace.ofDistTopology` against the pre-existing
+/-- **The Bowen–Walters metric space.** `embDist` packaged as a `MetricSpace` structure on
+the constant-roof suspension space, built with `MetricSpace.ofDistTopology` against the
 canonical quotient topology, so the metric topology is definitionally the quotient topology and
 inherited structure (`CompactSpace`, `BorelSpace`, …) carries over with no diamond. Hypotheses
 (`diam X ≤ 1`, continuity of `T`/`T⁻¹`, `CompactSpace X`) live on the `def`, mirroring
@@ -895,8 +895,8 @@ theorem suspensionPolish (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous 
 
 /-! ### The flow-Lipschitz estimate
 
-The suspension flow moves points along the fibres at unit speed, and under `diam X ≤ 1` this is an
-(almost) isometry: `embDist (ζ_a q) (ζ_b q) ≤ 5 · |a − b|`. For a unit step the estimate follows
+The suspension flow moves points along the fibres at unit speed, and under `diam X ≤ 1` it is
+Lipschitz in time: `embDist (ζ_a q) (ζ_b q) ≤ 5 · |a − b|`. For a unit step the estimate follows
 from the vertical and seam move bounds (a single seam is crossed); for a large step the global bound
 `embDist ≤ 5` (the Kuratowski parts are `≤ 1` in norm, the height part `≤ 1`) closes it. -/
 
@@ -1094,11 +1094,11 @@ theorem dist_map_le_embDist_wrap (hdiam : ∀ a b : X, dist a b ≤ 1) {s t : �
         have hB : t * dist (T y) y ≤ t := mul_le_of_le_one_right ht.1 (hdiam _ _)
         linarith [hmu]
 
-/-! ### Sanity: the metric layer under the local instance -/
+/-! ### The distance of `suspensionMetricSpace` -/
 
 omit [BorelSpace X] in
-/-- **Sanity certificate.** Under the `embDist` metric instance `suspensionMetricSpace`, the bundled
-`dist` is *definitionally* `embDist` (mirrors `Livsic.BiShift.Metric.dist_eq_distZ`). Because
+/-- Under the metric structure `suspensionMetricSpace`, the bundled
+`dist` is definitionally `embDist` (compare `Livsic.BiShift.Metric.dist_eq_distZ`). Because
 `suspensionMetricSpace` carries the geometric hypotheses `hdiam`/`hT`/`hTs` (and `CompactSpace X`)
 as explicit arguments rather than as instances, the instance is threaded with `letI` in the
 statement instead of a bare `attribute [local instance]`. -/

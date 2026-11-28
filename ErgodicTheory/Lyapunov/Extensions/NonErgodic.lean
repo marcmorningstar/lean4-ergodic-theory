@@ -9,25 +9,23 @@ import ErgodicTheory.Lyapunov.Extensions.Spectrum
 /-!
 # The non-ergodic Lyapunov spectrum (exponents as invariant functions)
 
-This module is the **non-ergodic relaxation** of the singular-value layer. In the ergodic
-theory (`ErgodicTheory.tendsto_gammaK`, `ErgodicTheory.exists_lam_tendsto_singularValue`,
+This module treats the singular-value exponents without ergodicity. In the ergodic
+case (`ErgodicTheory.tendsto_gammaK`, `ErgodicTheory.exists_lam_tendsto_singularValue`,
 `ErgodicTheory.exponents`) the partial-sum limits `Γ_k` and the per-`σ` Lyapunov exponents
-`λᵢ = Γ_{i+1} − Γ_i` are almost-everywhere **constants**. Without ergodicity these limits
-still exist almost everywhere, but they are now `T`-**invariant measurable functions**
-rather than constants. (Heuristically the limit is the conditional expectation
-`μ[log sprod_k(·, 1) | invariants T]`; the theorems below prove only its existence,
-`T`-invariance, and integrability — not that identification.)
+`λᵢ = Γ_{i+1} − Γ_i` are almost-everywhere constants. Without ergodicity these limits
+still exist almost everywhere, but they are `T`-invariant measurable functions
+rather than constants. The theorems below give the existence, `T`-invariance and integrability
+of these limits.
 
-The whole development is a *mechanical re-derivation* swapping the ergodic Kingman theorem
-(`ErgodicTheory.tendsto_kingman_ergodic`) for the non-ergodic one (`ErgodicTheory.tendsto_kingman`):
-the latter produces a `T`-invariant integrable limit `G` instead of a constant `c`. Every
-integrability / positivity / subadditivity fact about `log sprod_k` that the ergodic proof
-discharged (`integrable_logSprod`, `bddBelow_logSprod`, `sprod_pos`,
-`isSubadditiveCocycle_logSprod`) is reused verbatim — only the `Ergodic` hypothesis is
-dropped in favour of bare `MeasurePreserving`. The pointwise telescoping that turns the
-`Γ_k` limits into per-`σ` exponents (`tendsto_log_singularValue`) is unchanged.
+The proofs replace the ergodic Kingman theorem (`ErgodicTheory.tendsto_kingman_ergodic`) by the
+non-ergodic one (`ErgodicTheory.tendsto_kingman`), which produces a `T`-invariant integrable
+limit `G` instead of a constant `c`. The integrability, positivity and subadditivity facts about
+`log sprod_k` (`integrable_logSprod`, `bddBelow_logSprod`, `sprod_pos`,
+`isSubadditiveCocycle_logSprod`) only need `MeasurePreserving`. The pointwise telescoping that
+turns the `Γ_k` limits into per-`σ` exponents is `tendsto_log_singularValue`, as in the ergodic
+case.
 
-The ergodic results are recovered as the special case where the σ-algebra of `T`-invariants
+The ergodic results correspond to the case where the σ-algebra of `T`-invariants
 is trivial (so each invariant function is a.e. constant): see
 `ErgodicTheory.tendsto_gammaK_of_integrableLogNorm` and
 `ErgodicTheory.exists_lam_tendsto_singularValue`.
@@ -102,7 +100,7 @@ theorem exists_exponents_nonergodic (hmp : MeasurePreserving T μ μ)
         atTop (𝓝 (lam i x)) := by
   classical
   -- The non-ergodic partial-sum functions `G_k`, for `0 ≤ k ≤ d`, packaged for ALL `k` by
-  -- using the genuine limit when `k ≤ d` and the constant `0` otherwise.
+  -- using the limit when `k ≤ d` and the constant `0` otherwise.
   have hG : ∀ k : ℕ, ∃ G : X → ℝ, (k ≤ d → (G ∘ T =ᵐ[μ] G) ∧ Integrable G μ ∧
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x))
         atTop (𝓝 (G x))) ∧ (d < k → G = 0) := by

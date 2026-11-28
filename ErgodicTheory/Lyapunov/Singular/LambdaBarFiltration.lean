@@ -9,53 +9,50 @@ import ErgodicTheory.Lyapunov.Ultrametric
 /-!
 # The algebraic forward filtration from the upper Lyapunov exponent `lambdaBar`
 
-For a (possibly **singular**) matrix cocycle generator `A : X → Matrix (Fin d) (Fin d) ℝ` over
-`T : X → X`, this module builds — purely algebraically, **det-free and inverse-free** — the forward
-sublevel filtration of the pointwise upper Lyapunov exponent
+For a possibly singular matrix cocycle generator `A : X → Matrix (Fin d) (Fin d) ℝ` over
+`T : X → X`, this module builds, without invertibility assumptions, the forward sublevel
+filtration of the pointwise upper Lyapunov exponent
 `lambdaBar A T x v = limsup_n (1/n)·log‖A⁽ⁿ⁾(x)·v‖` (`ErgodicTheory.lambdaBar`,
 `ErgodicTheory/Lyapunov/GrowthFunction.lean`).
 
-## The origin/kernel subtlety (and why we floor at `0`)
+## The kernel and the floor at `0`
 
-`lambdaBar` is **`ℝ`-valued** with the convention `Real.log 0 = 0`, so `lambdaBar A T x 0 = 0`
-(*not* `−∞`). More importantly, for a *singular* cocycle a nonzero vector can be eventually killed:
+`lambdaBar` is `ℝ`-valued with the convention `Real.log 0 = 0`, so `lambdaBar A T x 0 = 0`
+(not `−∞`). Moreover, for a singular cocycle a nonzero vector can be eventually killed:
 if `v + w ∈ ker (A⁽ⁿ⁾(x))` for infinitely many `n`, then `growthSeq (v+w) n = (1/n)·log 0 = 0`
 along that subsequence, so `lambdaBar A T x (v + w) ≥ 0` even when `lambdaBar A T x v` and
 `lambdaBar A T x w` are both strictly negative. Concretely, for the constant cocycle
 `A x = diag(1/2, 0)` one has `lambdaBar (e₁ + e₂) = lambdaBar (−e₁) = log(1/2) < 0` while
-`lambdaBar ((e₁ + e₂) + (−e₁)) = lambdaBar e₂ = 0`. Hence the **naive** sublevel set
-`{v | lambdaBar A T x v ≤ c} ∪ {0}` is **not** a submodule for `c < 0`: closure under addition fails
-at the kernel. This is the genuine `−∞`-vs-`0` obstruction of the singular forward filtration.
+`lambdaBar ((e₁ + e₂) + (−e₁)) = lambdaBar e₂ = 0`. Hence the sublevel set
+`{v | lambdaBar A T x v ≤ c} ∪ {0}` is not a submodule for `c < 0`: closure under addition fails
+at the kernel.
 
-The honest, unconditional non-Archimedean inequality is therefore the **floored** one:
+The non-Archimedean inequality that does hold is the floored one:
 
   `lambdaBar A T x (v + w) ≤ max (max (lambdaBar A T x v) (lambdaBar A T x w)) 0`
 
-(`lambdaBar_add_le_max_zero`). Consequently the function `v ↦ max (lambdaBar A T x v) 0` *is* a
-genuine `IsUltrametricGrowth` function (`isUltrametricGrowth_max_lambdaBar`), and its sublevel sets
-are honest submodules. For thresholds `c ≥ 0` — the regime of the genuine nonnegative singular
-spectrum — the floored sublevel set **coincides** with the intended set
+(`lambdaBar_add_le_max_zero`). Consequently `v ↦ max (lambdaBar A T x v) 0` is an
+`IsUltrametricGrowth` function (`isUltrametricGrowth_max_lambdaBar`), and its sublevel sets are
+submodules. For thresholds `c ≥ 0` the floored sublevel set coincides with
 `{v | lambdaBar A T x v ≤ c} ∪ {0}` (`mem_lambdaBarSublevel_iff`).
 
-## The mild det-free finiteness hypothesis
+## The finiteness hypothesis
 
-Both the floored ultrametric inequality and the genuineness of `lambdaBar` (as opposed to the
-`Real`-junk value of an unbounded `limsup`) need the top growth sequence
-`n ↦ (1/n)·log‖A⁽ⁿ⁾(x)‖` to be bounded above at `x`. This is the **det-free, inverse-free**
-finiteness hypothesis `HasFiniteTopGrowth A T x`; it holds a.e. by Furstenberg–Kesten, and holds
-**everywhere** whenever `A` has uniformly bounded norm (e.g. `A` continuous on a compact base).
-It is strictly weaker than `det A ≠ 0`.
+Both the floored ultrametric inequality and the identification of `lambdaBar` with the actual
+`limsup` (rather than the junk value `0` of an unbounded `Real` `limsup`) need the top growth
+sequence `n ↦ (1/n)·log‖A⁽ⁿ⁾(x)‖` to be bounded above at `x`. This is the hypothesis
+`HasFiniteTopGrowth A T x`; it holds a.e. by Furstenberg–Kesten, and everywhere whenever `A` has
+uniformly bounded norm (e.g. `A` continuous on a compact base).
 
 ## Main results
 
-* `ErgodicTheory.lambdaBar_step_le`: the **floored** det-free cocycle-step inequality
-  `lambdaBar A T (T x) (A x · v) ≤ max (lambdaBar A T x v) 0` (the `(n+1)/n → 1` reindexing);
-  fully elementary, carrying only the finiteness hypothesis `HasFiniteTopGrowth A T x`. The full
-  identity `= lambdaBar A T x v` would need invertibility (see the section prose above).
+* `ErgodicTheory.lambdaBar_step_le`: the floored cocycle-step inequality
+  `lambdaBar A T (T x) (A x · v) ≤ max (lambdaBar A T x v) 0` (the `(n+1)/n → 1` reindexing),
+  under `HasFiniteTopGrowth A T x`. The identity `= lambdaBar A T x v` would need invertibility.
 * `ErgodicTheory.lambdaBar_add_le_max_zero`: the floored non-Archimedean inequality.
 * `ErgodicTheory.isUltrametricGrowth_max_lambdaBar`: `v ↦ max (lambdaBar A T x v) 0` is an
   `IsUltrametricGrowth` function.
-* `ErgodicTheory.lambdaBarSublevel`: the sublevel **submodule** at threshold `c`.
+* `ErgodicTheory.lambdaBarSublevel`: the sublevel submodule at threshold `c`.
 * `ErgodicTheory.lambdaBarSublevel_antitone`: monotonicity in `c`.
 * `ErgodicTheory.mem_lambdaBarSublevel_iff`: membership, `v = 0 ∨ lambdaBar A T x v ≤ c`, in the
   regime `0 ≤ c` (where the floor is invisible).
@@ -76,19 +73,17 @@ namespace ErgodicTheory
 
 variable {X : Type*} {T : X → X} {d : ℕ}
 
-/-- **Det-free top-growth finiteness at `x`.** The defining hypothesis of this module: the top
-growth sequence `n ↦ (1/n)·log‖A⁽ⁿ⁾(x)‖` is bounded above at `x`. This is inverse-free and
-det-free; it holds a.e. by Furstenberg–Kesten and everywhere when `A` has bounded norm. -/
+/-- Finite top growth at `x`: the top growth sequence `n ↦ (1/n)·log‖A⁽ⁿ⁾(x)‖` is bounded above
+at `x`. It holds a.e. by Furstenberg–Kesten and everywhere when `A` has bounded norm. -/
 def HasFiniteTopGrowth (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) : Prop :=
   IsBoundedUnder (· ≤ ·) atTop
     (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖)
 
-/-! ### A robust floored `limsup` bound
+/-! ### A floored `limsup` bound
 
-The single soft-analysis fact that makes the floored non-Archimedean inequality unconditional:
-an **eventual** upper bound by a **nonnegative constant** caps the `limsup`, with *no* boundedness
-side condition — the nonnegativity of the cap absorbs the `Real`-junk value of an unbounded
-`limsup`. -/
+An eventual upper bound by a nonnegative constant bounds the `Real` `limsup` without any
+boundedness side condition, since the junk value `0` of an unbounded `limsup` is below the
+constant. -/
 
 /-- If `u n ≤ a` eventually and `0 ≤ a`, then `limsup u ≤ a`. No coboundedness hypothesis: the
 `bddBelow` case is `csInf_le`, and the unbounded case gives `limsup u = 0 ≤ a` via
@@ -104,8 +99,9 @@ private theorem limsup_le_of_eventually_le_nonneg {u : ℕ → ℝ} {a : ℝ} (h
 
 /-! ### The floored non-Archimedean inequality -/
 
-/-- Eventually, the defining sequence is bounded above by the (eventually finite, det-free) value
-`(1/n)·log‖A⁽ⁿ⁾(x)‖ + (1/n)·log‖v‖`, *flooring at `0`* — robust to the cocycle killing `v`:
+/-- Eventually, the defining sequence is bounded above by
+`(1/n)·log‖A⁽ⁿ⁾(x)‖ + (1/n)·log‖v‖`, floored at `0` (this covers the case that the cocycle
+kills `v`):
 where `A⁽ⁿ⁾(x)·v = 0` the term is `0`, otherwise `‖A⁽ⁿ⁾(x)·v‖ ≤ ‖A⁽ⁿ⁾(x)‖·‖v‖`. -/
 private theorem growthSeq_le_floor (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (v : EuclideanSpace ℝ (Fin d)) (n : ℕ) :
@@ -136,9 +132,9 @@ private theorem growthSeq_le_floor (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X
           mul_le_mul_of_nonneg_left hlogle hninv
       _ = (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖ + (n : ℝ)⁻¹ * Real.log ‖v‖ := by ring
 
-/-- **`lambdaBar` is bounded above by the top growth at every `v`** under `HasFiniteTopGrowth`.
-Det-free: the upper bound `(1/n)·log‖A⁽ⁿ⁾(x)‖ + (1/n)·log‖v‖`, floored at `0`, is eventually finite
-and convergent, so its `limsup` caps `lambdaBar`. -/
+/-- Under `HasFiniteTopGrowth`, the defining sequence of `lambdaBar` at every `v` is bounded
+above: the upper bound `(1/n)·log‖A⁽ⁿ⁾(x)‖ + (1/n)·log‖v‖`, floored at `0`, is eventually
+bounded. -/
 theorem lambdaBar_le_of_hasFiniteTopGrowth (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (x : X) (hx : HasFiniteTopGrowth A T x) (v : EuclideanSpace ℝ (Fin d)) :
     IsBoundedUnder (· ≤ ·) atTop
@@ -161,9 +157,9 @@ theorem lambdaBar_le_of_hasFiniteTopGrowth (A : X → Matrix (Fin d) (Fin d) ℝ
       ≤ U + 1 := add_le_add hUn hvn
     _ ≤ max (U + 1) 0 := le_max_left _ _
 
-/-- **The floored non-Archimedean inequality (unconditional given finite top growth).**
+/-- **The floored non-Archimedean inequality.** Under finite top growth,
 `lambdaBar A T x (v + w) ≤ max (max (lambdaBar A T x v) (lambdaBar A T x w)) 0`. The floor at `0` is
-*necessary* (the kernel of a singular cocycle can make `lambdaBar (v + w) = 0` while
+necessary (the kernel of a singular cocycle can make `lambdaBar (v + w) = 0` while
 `lambdaBar v, lambdaBar w < 0`). -/
 theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (hx : HasFiniteTopGrowth A T x) (v w : EuclideanSpace ℝ (Fin d)) :
@@ -173,7 +169,7 @@ theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
   have ha0 : (0 : ℝ) ≤ max (max (lambdaBar A T x v) (lambdaBar A T x w)) 0 := le_max_right _ _
   -- It suffices, for every `ε > 0`, to bound `lambdaBar (v+w) ≤ cap + ε`.
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  -- `lambdaBar v, lambdaBar w` are genuine (bounded-above sequences).
+  -- the sequences defining `lambdaBar v`, `lambdaBar w` are bounded above.
   have hbv := lambdaBar_le_of_hasFiniteTopGrowth A T x hx v
   have hbw := lambdaBar_le_of_hasFiniteTopGrowth A T x hx w
   -- Eventually `growthSeq v n < lambdaBar v + ε/2` and likewise for `w`.
@@ -255,12 +251,11 @@ theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
       _ ≤ ε / 2 + (a + ε / 2) := add_le_add h2n hmaxlt
       _ = a + ε := by ring
 
-/-! ### The genuine ultrametric growth function `max (lambdaBar ·) 0` -/
+/-! ### The ultrametric growth function `max (lambdaBar ·) 0` -/
 
 /-- **`v ↦ max (lambdaBar A T x v) 0` is an ultrametric growth function** (under finite top
-growth). Scaling-invariance is the unconditional `lambdaBar_smul`; the non-Archimedean inequality is
-the floored `lambdaBar_add_le_max_zero` (the floor at `0` is what makes `g` genuinely
-non-Archimedean despite the singular kernel). -/
+growth). Scaling invariance is `lambdaBar_smul`; the non-Archimedean inequality is the floored
+`lambdaBar_add_le_max_zero`. -/
 theorem isUltrametricGrowth_max_lambdaBar (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (x : X) (hx : HasFiniteTopGrowth A T x) :
     IsUltrametricGrowth (fun v : EuclideanSpace ℝ (Fin d) => max (lambdaBar A T x v) 0) := by
@@ -284,7 +279,7 @@ theorem isUltrametricGrowth_max_lambdaBar (A : X → Matrix (Fin d) (Fin d) ℝ)
 /-- **The algebraic forward sublevel submodule** at threshold `c`: the sublevel set of the
 ultrametric growth function `v ↦ max (lambdaBar A T x v) 0`. For `c ≥ 0` it is
 `{v | lambdaBar A T x v ≤ c} ∪ {0}` (`mem_lambdaBarSublevel_iff`); for `c < 0` the floor
-collapses it to `{0}`. Det-free and inverse-free. -/
+collapses it to `{0}`. -/
 noncomputable def lambdaBarSublevel (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (c : ℝ) (x : X) (hx : HasFiniteTopGrowth A T x) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
@@ -302,10 +297,9 @@ theorem lambdaBarSublevel_antitone (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X
     lambdaBarSublevel A T c x hx ≤ lambdaBarSublevel A T c' x hx :=
   (isUltrametricGrowth_max_lambdaBar A T x hx).sublevel_mono hcc
 
-/-- **Membership in the genuine regime `0 ≤ c`.** For nonnegative thresholds the floor is invisible:
-`v ∈ lambdaBarSublevel A T c x ↔ v = 0 ∨ lambdaBar A T x v ≤ c`. (For `c < 0` the right disjunct
-would over-count kernel directions whose `lambdaBar` is `< 0`, which is exactly why the construction
-floors at `0`.) -/
+/-- **Membership for `0 ≤ c`.** For nonnegative thresholds the floor plays no role:
+`v ∈ lambdaBarSublevel A T c x ↔ v = 0 ∨ lambdaBar A T x v ≤ c`. (For `c < 0` the right-hand side
+need not define a submodule.) -/
 theorem mem_lambdaBarSublevel_iff (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     {c : ℝ} (hc : 0 ≤ c) (x : X) (hx : HasFiniteTopGrowth A T x)
     (v : EuclideanSpace ℝ (Fin d)) :
@@ -325,16 +319,15 @@ The cocycle reindexing `A⁽ⁿ⁾(Tx)·(A x·v) = A⁽ⁿ⁺¹⁾(x)·v` ties t
 to a one-shifted copy of the defining sequence at `x`. Writing
 `L n = log‖A⁽ⁿ⁾(Tx)·(A x·v)‖`, the image sequence is `f n = n⁻¹·L n` (the defining sequence at
 `T x`) and the shifted source sequence is `g n = (n+1)⁻¹·L n` (the source sequence at `n+1`). They
-are related by `f n = ((n+1)/n)·g n` (for `n ≥ 1`). The **full identity** at the spectrum level
-needs `f` bounded on *both* sides (lower boundedness is the invertible/det data, see
-`ErgodicTheory.lambdaBar_equivariant`). The **one-sided inequality** below — which is all the
-sublevel filtration requires — is **det-free**: where `L n ≥ 0` we have `f n = g n + g n/n` with `g`
-bounded
-above by `HasFiniteTopGrowth A T x`, and where `L n < 0` we have `f n < 0`, so the floor at `0`
+are related by `f n = ((n+1)/n)·g n` (for `n ≥ 1`). The identity `lambdaBar (A x · v) = lambdaBar v`
+needs `f` bounded on both sides (lower boundedness comes from invertibility, see
+`ErgodicTheory.lambdaBar_equivariant`). The one-sided inequality below, which is all the sublevel
+filtration requires, does not: where `L n ≥ 0` we have `f n = g n + g n/n` with `g` bounded above
+by `HasFiniteTopGrowth A T x`, and where `L n < 0` we have `f n < 0`, so the floor at `0`
 absorbs it. -/
 
 /-- The `(n+1)`-th source summand equals the `n`-th image summand of `w = A x · v`, by the cocycle
-identity `A⁽ⁿ⁺¹⁾(x)·v = A⁽ⁿ⁾(Tx)·(A x·v)` — the elementary reindexing, det-free. -/
+identity `A⁽ⁿ⁺¹⁾(x)·v = A⁽ⁿ⁾(Tx)·(A x·v)`. -/
 private theorem lambdaBarSummand_succ (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) (n : ℕ) :
     ((n : ℝ) + 1)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T (n + 1) x) v‖
@@ -342,10 +335,9 @@ private theorem lambdaBarSummand_succ (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
           (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v)‖ := by
   rw [cocycle_succ, map_mul, mul_apply_eq_comp]
 
-/-- **The det-free cocycle-step inequality** `lambdaBar A T (T x) (A x · v)
-≤ max (lambdaBar A T x v) 0`. No invertibility: the image exponent at `T x` is dominated by the
-(floored) source exponent at `x`. The floor at `0` is what makes this hold without a lower bound on
-the image sequence. -/
+/-- **The cocycle-step inequality** `lambdaBar A T (T x) (A x · v) ≤ max (lambdaBar A T x v) 0`:
+the image exponent at `T x` is dominated by the floored source exponent at `x`. The floor at `0`
+makes this hold without a lower bound on the image sequence, hence without invertibility. -/
 theorem lambdaBar_step_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (hx : HasFiniteTopGrowth A T x) (v : EuclideanSpace ℝ (Fin d)) :
     lambdaBar A T (T x) (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v)
@@ -441,7 +433,7 @@ theorem lambdaBar_step_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (
 
 /-- **Equivariance of the algebraic sublevel filtration.** The cocycle step `A x ·` maps the
 level-`c` space at `x` into the level-`c` space at `T x`: if `v ∈ lambdaBarSublevel A T c x`, then
-`A x · v ∈ lambdaBarSublevel A T c (T x)`. Det-free, from `lambdaBar_step_le`. -/
+`A x · v ∈ lambdaBarSublevel A T c (T x)`. From `lambdaBar_step_le`. -/
 theorem lambdaBarSublevel_equivariant (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (c : ℝ) (x : X) (hx : HasFiniteTopGrowth A T x) (hTx : HasFiniteTopGrowth A T (T x))
     {v : EuclideanSpace ℝ (Fin d)} (hv : v ∈ lambdaBarSublevel A T c x hx) :

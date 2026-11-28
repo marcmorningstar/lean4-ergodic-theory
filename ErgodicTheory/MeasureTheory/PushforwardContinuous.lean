@@ -46,11 +46,10 @@ The second bracket → 0 by weak convergence `νs → ν` tested against the bou
 `ContinuousMap.continuous_postcomp`, transported along the compact-domain isometry
 `ContinuousMap.equivBoundedOfCompact`).
 
-The postcomposition-continuity fact repackaged here has a self-contained Mathlib analogue in
-`ContinuousMap.continuous_postcomp`; no `C(X, Y)`-composition lemmas are duplicated.
+The postcomposition continuity used here is `ContinuousMap.continuous_postcomp`.
 
-This fills a genuine gap: Mathlib currently only provides the fixed-map continuity
-`ProbabilityMeasure.continuous_map`; the joint statement is a candidate for upstreaming.
+Mathlib provides only the fixed-map continuity `ProbabilityMeasure.continuous_map`; the joint
+statement is a candidate for Mathlib.
 -/
 
 open MeasureTheory Filter Topology BoundedContinuousFunction
@@ -146,8 +145,8 @@ theorem isClosed_setOf_map_eq (μ₀ : ProbabilityMeasure Y) :
       p.2.map p.1 = μ₀} :=
   isClosed_eq continuous_probabilityMeasure_map_compact continuous_const
 
-/-- Non-vacuity of `isClosed_setOf_map_eq`: the identity map pushes any measure to itself, so the
-fixed-target set is inhabited whenever the target is realised as a pushforward. -/
+/-- The identity map pushes any measure to itself, so the set in `isClosed_setOf_map_eq` is
+nonempty whenever the target is a pushforward. -/
 example (ν : ProbabilityMeasure X) :
     (ContinuousMap.id X, ν) ∈ {p : C(X, X) × ProbabilityMeasure X |
       p.2.map p.1

@@ -9,10 +9,11 @@ import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 /-!
 # The measurable Λ-spectral filtration `V`
 
-This module constructs the **measurable spectral filtration** of the Oseledets limit operator
-`Λ x = oseledetsLimit A T x` and discharges its global measurability through the
-projector/range bridge `measurableSubspace_range_of_measurable`
-(`ErgodicTheory/Lyapunov/Forward/MeasurableProjector.lean`).
+This module constructs the spectral filtration of the Oseledets limit operator
+`Λ x = oseledetsLimit A T x` and reduces its measurability, via the projector/range lemma
+`measurableSubspace_range_of_measurable`
+(`ErgodicTheory/Lyapunov/Forward/MeasurableProjector.lean`), to the measurability of the
+spectral projectors.
 
 ## Main results
 
@@ -20,44 +21,39 @@ projector/range bridge `measurableSubspace_range_of_measurable`
 * `measurableSet_isHermitian_oseledetsLimit` — the Hermitian set is measurable.
 * `measurable_lambdaHat`, `lambdaHat_isSelfAdjoint` — sanitization is measurable and self-adjoint.
 * `slowProjector_isSelfAdjoint`, `slowProjector_mul_self` — the indicator-CFC is, for every `x`, a
-  self-adjoint idempotent (a genuine orthogonal projector).
+  self-adjoint idempotent, i.e. an orthogonal projector.
 * `vslow` — the spectral sublevel filtration `t ↦ x ↦ range (toEuclideanCLM (slowProjector t x))`.
-* `measurableSubspace_vslow_of_measurable_slowProjector` — the bridge application: `vslow t` is a
+* `measurableSubspace_vslow_of_measurable_slowProjector` — `vslow t` is a
   `MeasurableSubspace` once `x ↦ slowProjector t x` is measurable.
 * `measurableSubspace_vslow` — measurability of the filtration, given measurability of the
   indicator-CFC family (`measurable_slowProjector`).
 
 ## Implementation notes
 
-The projector/range bridge consumes a measurable family of **self-adjoint idempotent** matrices
-`P x`, and requires those two algebraic facts to hold *globally* (for every `x`), not merely
-almost everywhere. Two obstructions are resolved here, and the residual measurability obligation
-is taken as a hypothesis.
+The projector/range lemma `measurableSubspace_range_of_measurable` takes a measurable family of
+self-adjoint idempotent matrices `P x`, and requires those two algebraic facts to hold for every
+`x`, not merely almost everywhere.
 
-### Everywhere a genuine projector
+### A projector at every point
 
-1. **`Λ` need not be self-adjoint off the a.e.-full convergence set.** The named limit
-   `oseledetsLimit A T x` is only known to be Hermitian almost everywhere. It is **sanitized** to a
-   genuinely-everywhere-self-adjoint matrix `lambdaHat A T x`, equal to `Λ x` on the (measurable)
+1. `Λ` need not be self-adjoint off the a.e.-full convergence set: the limit
+   `oseledetsLimit A T x` is only known to be Hermitian almost everywhere. It is replaced by the
+   everywhere self-adjoint matrix `lambdaHat A T x`, equal to `Λ x` on the (measurable)
    Hermitian set and to the (self-adjoint) identity off it. Measurability is preserved because the
    Hermitian set is the equalizer of two measurable matrix-valued maps.
 
-2. **A *continuous* gap function does not give an idempotent CFC.** For a genuine orthogonal
-   projector the `0/1`-valued **indicator** `Set.indicator (Set.Iic t) 1` is used: being
-   `0/1`-valued it satisfies `g² = g` on *any* finite spectrum, so `cfc g (lambdaHat A T x)` is
-   self-adjoint (`cfc_predicate`) and idempotent (`cfc_mul` + `cfc_congr`) for **every** `x`.
+2. A continuous gap function does not give an idempotent CFC. Instead the `0/1`-valued
+   indicator `Set.indicator (Set.Iic t) 1` is used: it satisfies `g² = g` on any finite
+   spectrum, so `cfc g (lambdaHat A T x)` is self-adjoint (`cfc_predicate`) and idempotent
+   (`cfc_mul` + `cfc_congr`) for every `x`.
 
 ### Indicator-CFC measurability
 
-The remaining genuine obligation is `Measurable (fun x => slowProjector t x)`, i.e. measurability of
-`x ↦ cfc (Set.indicator (Set.Iic t) 1) (lambdaHat A T x)`. The indicator is **discontinuous**, so
-the continuous-CFC measurability crux `measurable_cfc_continuous` does not apply, and the polynomial
-bypass `measurable_cfc_eqOn_polynomial` would need a *single* polynomial agreeing with the indicator
-on the spectrum of *every* `lambdaHat A T x` — which requires global control of the spectra that is
-not available here. This module therefore takes that measurability as an explicit hypothesis
-(`measurable_slowProjector`) and discharges everything else: the sanitization and its properties,
-the everywhere self-adjointness and idempotence of the indicator-CFC, and the bridge application
-reduced to exactly that one measurability goal.
+The measurability of `x ↦ cfc (Set.indicator (Set.Iic t) 1) (lambdaHat A T x)` does not follow
+from `measurable_cfc_continuous`, since the indicator is discontinuous. In this module it is taken
+as a hypothesis (`measurable_slowProjector`); it is proved in
+`ErgodicTheory.Lyapunov.SpectralMeasurable` by approximating the indicator with continuous
+ramps.
 -/
 
 open MeasureTheory Filter Topology Matrix
@@ -67,11 +63,11 @@ namespace ErgodicTheory
 
 variable {X : Type*} {T : X → X} {d : ℕ}
 
-/-! ### Step 1 — sanitize `Λ` to be self-adjoint everywhere -/
+/-! ### Step 1 — an everywhere self-adjoint version of `Λ` -/
 
 /-- **Sanitized Oseledets limit.**  Equal to `oseledetsLimit A T x` on the Hermitian set and to the
-identity matrix off it.  This is genuinely (everywhere) self-adjoint, while remaining measurable and
-agreeing with the named limit `Λ` wherever the latter is Hermitian (in particular a.e.). -/
+identity matrix off it.  It is self-adjoint everywhere, measurable, and agrees with the limit `Λ`
+wherever the latter is Hermitian (in particular a.e.). -/
 noncomputable def lambdaHat (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) :
     Matrix (Fin d) (Fin d) ℝ :=
   if (oseledetsLimit A T x).IsHermitian then oseledetsLimit A T x else 1
@@ -135,12 +131,12 @@ theorem lambdaHat_isSelfAdjoint (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   · rw [ite_eq_left h]; exact (Matrix.isHermitian_iff_isSelfAdjoint).mp h
   · rw [ite_eq_right h]; exact IsSelfAdjoint.one _
 
-/-! ### Step 2 — the indicator-CFC is everywhere a genuine projector -/
+/-! ### Step 2 — the indicator-CFC is a projector at every point -/
 
 /-- **Slow (sublevel) band projector.**  The continuous functional calculus of the `0/1`-valued
 indicator of `(-∞, t]` applied to the sanitized limit `lambdaHat A T x`.  Being a CFC of a
 real-valued function it is self-adjoint for every `x`, and being cut by a `0/1`-valued indicator it
-is idempotent for every `x` — a genuine orthogonal projector at *every* point. -/
+is idempotent for every `x`, hence an orthogonal projector at every point. -/
 noncomputable def slowProjector (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (t : ℝ) (x : X) :
     Matrix (Fin d) (Fin d) ℝ :=
   cfc (Set.indicator (Set.Iic t) (1 : ℝ → ℝ)) (lambdaHat A T x)
@@ -154,7 +150,7 @@ theorem slowProjector_isSelfAdjoint (A : X → Matrix (Fin d) (Fin d) ℝ) (T : 
 /-- **The slow projector is idempotent for every `x`.**  The `0/1`-valued indicator satisfies
 `g² = g` on *any* set, in particular on the (finite) spectrum of `lambdaHat A T x`; the continuity
 hypothesis of `cfc_mul` holds since any function is continuous on the finite spectrum.  Hence
-`cfc g (lambdaHat …)` is idempotent, a genuine orthogonal projector at every point. -/
+`cfc g (lambdaHat …)` is idempotent. -/
 theorem slowProjector_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (t : ℝ) (x : X) :
     slowProjector A T t x * slowProjector A T t x = slowProjector A T t x := by
   -- On any set the `0/1`-valued indicator satisfies `g² = g`.
@@ -171,21 +167,20 @@ theorem slowProjector_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X →
     (Matrix.finite_real_spectrum (A := lambdaHat A T x)).continuousOn _
   rw [slowProjector, ← cfc_mul _ _ _ hcont hcont, cfc_congr hidem]
 
-/-! ### Step 3 — the spectral filtration and the bridge application -/
+/-! ### Step 3 — the spectral filtration and its measurability -/
 
 /-- **The slow (sublevel) spectral filtration.**  For each cutoff `t`, the family of range
 subspaces of the slow band projector.  By construction `slowProjector A T t x` is, for every `x`, a
-self-adjoint idempotent matrix, so `range (toEuclideanCLM (slowProjector …))` is exactly the kind of
-family the projector/range bridge consumes. -/
+self-adjoint idempotent matrix, so `measurableSubspace_range_of_measurable` applies to
+`range (toEuclideanCLM (slowProjector …))`. -/
 noncomputable def vslow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (t : ℝ) (x : X) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
   LinearMap.range (Matrix.toEuclideanCLM (𝕜 := ℝ) (slowProjector A T t x)).toLinearMap
 
-/-- **The bridge application (reduced to the one measurability goal).**  Given measurability of the
-indicator-CFC family `x ↦ slowProjector A T t x`, the spectral filtration `vslow A T t` is a
-`MeasurableSubspace`.  The two algebraic hypotheses of the bridge
-(`measurableSubspace_range_of_measurable`) — self-adjointness and idempotence *everywhere* — are the
-discharged `slowProjector_isSelfAdjoint` and `slowProjector_mul_self`. -/
+/-- Given measurability of the indicator-CFC family `x ↦ slowProjector A T t x`, the spectral
+filtration `vslow A T t` is a `MeasurableSubspace`.  The two algebraic hypotheses of
+`measurableSubspace_range_of_measurable` (self-adjointness and idempotence everywhere) are
+`slowProjector_isSelfAdjoint` and `slowProjector_mul_self`. -/
 theorem measurableSubspace_vslow_of_measurable_slowProjector [MeasurableSpace X]
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (t : ℝ)
     (hP : Measurable (fun x ↦ slowProjector A T t x)) :
@@ -194,10 +189,8 @@ theorem measurableSubspace_vslow_of_measurable_slowProjector [MeasurableSpace X]
     (fun x ↦ slowProjector_isSelfAdjoint A T t x)
     (fun x ↦ slowProjector_mul_self A T t x)
 
-/-- **Measurability of the slow spectral filtration.**  Under the single isolated measurability
-hypothesis on the indicator-CFC family, `vslow A T t` is a `MeasurableSubspace`: the
-sanitization, the everywhere self-adjointness and idempotence of the slow projector, and the
-projector/range bridge reduce the measurability of the filtration to exactly this hypothesis. -/
+/-- **Measurability of the slow spectral filtration.**  If the indicator-CFC family
+`x ↦ slowProjector A T t x` is measurable, then `vslow A T t` is a `MeasurableSubspace`. -/
 theorem measurableSubspace_vslow [MeasurableSpace X]
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (t : ℝ)
     (measurable_slowProjector : Measurable (fun x ↦ slowProjector A T t x)) :

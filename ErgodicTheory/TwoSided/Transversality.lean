@@ -8,39 +8,36 @@ import ErgodicTheory.TwoSided.ForwardFiltration
 import ErgodicTheory.TwoSided.RestrictedExponent
 
 /-!
-# The transversality crux of the two-sided Oseledets theorem
+# Transversality in the two-sided Oseledets theorem
 
-This module establishes the **transversality crux** `χ⁺ + χ⁻ ≥ 0`: if a
-nonzero vector has forward (restricted) growth rate `≤ a` along the backward orbit and backward
-decay rate `≤ b` with `a + b < 0`, then it cannot exist.  Concretely the opposite-sign
-sublevels of the forward and backward Oseledets filtrations are transverse, and the resulting
-dimension count is the combinatorial input consumed by `reflect_of_counting_and_sum`.
+This file proves that the forward and backward Oseledets filtrations are transverse at
+opposite-sign levels: no nonzero vector can have forward growth rate `≤ a` (along the backward
+orbit) and backward decay rate `≤ b` with `a + b < 0`. The resulting dimension count is the
+combinatorial input of `reflect_of_counting_and_sum`.
 
-The architecture:
+## Main results
 
-* `inf_eq_bot_of_neg_sum` — the **per-point** crux.  For a forward level family `Vfam` whose
+* `inf_eq_bot_of_neg_sum` — the pointwise statement. For a forward level family `Vfam` whose
   backward-orbit envelope has limsup `≤ a` and a backward level `Ux` along which a nonzero
-  vector decays with limsup `≤ b`, if `a + b < 0` then `Vfam x ⊓ Ux = ⊥`.  The argument writes
+  vector decays with limsup `≤ b`, if `a + b < 0` then `Vfam x ⊓ Ux = ⊥`. The proof writes
   `v = A⁽ⁿ⁾(Sⁿx) · (B⁽ⁿ⁾(x) v)` via the cocycle identity `cocycle_succ'`, uses forward
   equivariance to place `B⁽ⁿ⁾(x) v ∈ Vfam(Sⁿx)`, and bounds
   `log‖v‖ ≤ log‖A⁽ⁿ⁾(Sⁿx)·P‖ + log‖B⁽ⁿ⁾(x) v‖`, whose
   normalized limit is `≤ a + b < 0`, forcing `‖v‖ = 0`.
 
-* `ae_crux` — assembles the per-point crux a.e., for all forward level / backward level pairs
-  `(i, s)` with `λᵢ + μₛ < 0`: `V i.castSucc x ⊓ W s.castSucc x = ⊥`.  The envelope comes from
-  `ae_tendsto_restricted_backward`, the backward decay from the backward strong
-  export (`oseledets_filtration_dims` applied to `(T.symm, backwardGen A T)`), and all the a.e.
-  facts are bundled onto a single conull good set; the
-  level quantifiers range over finite `Fin k × Fin l`.
+* `ae_crux` — the a.e. statement, for all forward level / backward level pairs
+  `(i, s)` with `λᵢ + μₛ < 0`: `V i.castSucc x ⊓ W s.castSucc x = ⊥`. The envelope comes from
+  `ae_tendsto_restricted_backward` and the backward decay from the backward Oseledets filtration
+  (`oseledets_filtration_dims` applied to `(T.symm, backwardGen A T)`); all a.e. facts are
+  collected on a single conull set, and the level quantifiers range over finite `Fin k × Fin l`.
 
-* `ae_counting` — the **counting bound**, holding a.e. and hence (being a deterministic
+* `ae_counting` — the counting bound, holding a.e. and hence (being a deterministic
   inequality on the spectra) outright:
-  `∀ a b, a + b < 0 → #{j<d | lam0 j ≤ a} + #{j<d | mu0 j ≤ b} ≤ d`.  Thresholds are converted to
+  `∀ a b, a + b < 0 → #{j<d | lam0 j ≤ a} + #{j<d | mu0 j ≤ b} ≤ d`. Thresholds are converted to
   levels via the largest enumerated exponent `≤ a` (resp. `≤ b`), the dimension formula
   `oseledets_filtration_dims` identifies the filtration finranks with the counts, and the
   Grassmann identity `Submodule.finrank_sup_add_finrank_inf_eq` with `V ⊓ W = ⊥` from `ae_crux`
   closes the count.
-
 -/
 
 open MeasureTheory Filter Topology
@@ -50,14 +47,14 @@ namespace ErgodicTheory
 
 variable {X : Type*} {d : ℕ}
 
-/-! ### The per-point transversality crux -/
+/-! ### Pointwise transversality -/
 
 section PerPoint
 
 variable [MeasurableSpace X] [NeZero d]
 
 omit [NeZero d] in
-/-- **The per-point transversality crux.**
+/-- **Pointwise transversality of forward and backward levels.**
 
 Let `A` be an everywhere-invertible generator over the invertible system `T : X ≃ᵐ X`, with
 backward generator `B = backwardGen A T` running over `S = T.symm`.  Suppose:
@@ -206,7 +203,7 @@ theorem inf_eq_bot_of_neg_sum
 
 end PerPoint
 
-/-! ### The a.e. crux and the counting bound -/
+/-! ### Transversality a.e. and the counting bound -/
 
 section AeMain
 
@@ -263,8 +260,8 @@ converges to the Lyapunov exponent `λᵢ`:
 This is the convergent form of the backward-orbit envelope (`limsup ≤ λᵢ`): it is obtained from
 the backward Kingman limit `restLog_backward_kingman` (shared constant `c`), the identification
 `c = λᵢ` (`restricted_const_eq`), and the floor absorption along the backward orbit
-(`restLog_eq_on_good`).  The convergence supplies both the `IsBoundedUnder` proviso that the crux
-needs and the rate bound itself (via `limsup_eq`). -/
+(`restLog_eq_on_good`). The convergence supplies both the `IsBoundedUnder` hypothesis of
+`inf_eq_bot_of_neg_sum` and the rate bound itself (via `limsup_eq`). -/
 theorem ae_tendsto_restricted_backward
     (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
@@ -330,7 +327,7 @@ theorem ae_tendsto_restricted_backward
   rw [← hceq]
   exact hxc.congr' hcongr
 
-/-- **The a.e. transversality crux.**
+/-- **Transversality of forward and backward Oseledets filtrations, a.e.**
 
 For the forward Oseledets filtration `V` (with exponents `expEnum lam0 d`) of the system
 `(T, A)` and the backward Oseledets filtration `W` (with exponents `expEnum mu0 d`) of the
@@ -338,12 +335,12 @@ backward system `(T.symm, backwardGen A T)`, at a.e. `x` the opposite-sign inter
 are transverse: for every forward level `i` and backward level `s` with
 `λᵢ + μₛ < 0`, `V i.castSucc x ⊓ W s.castSucc x = ⊥`.
 
-The proof bundles, on a single conull set, the backward-orbit envelope
+The proof collects, on a single conull set, the backward-orbit envelope
 (`ae_tendsto_restricted_backward`, which supplies both the `limsup ≤ λᵢ` bound and the
-`IsBoundedUnder` proviso), the forward equivariance along the backward
+`IsBoundedUnder` hypothesis), the forward equivariance along the backward
 orbit (`ae_forall_iterate_of_ae` over `T.symm` + `mem_iterate_backward_of_orbit`), and the
-backward growth limits (the backward strong-export growth clause + flag descent
-`exists_stratum`), then applies the per-point crux `inf_eq_bot_of_neg_sum`.  All quantifiers
+backward growth limits (the growth clause of the backward filtration and `exists_stratum`), then
+applies the pointwise statement `inf_eq_bot_of_neg_sum`. All quantifiers
 over levels range over the finite types `Fin (numExp lam0 d)` and `Fin (numExp mu0 d)`. -/
 theorem ae_crux
     (hT : Ergodic T μ)
@@ -412,13 +409,13 @@ theorem ae_crux
     filter_upwards [hiter] with x hx i m
     have h := hx m i
     rwa [← Function.iterate_succ_apply' (⇑T.symm) m x] at h
-  -- Assemble the crux on the common conull set.
+  -- Apply the pointwise statement on the common conull set.
   filter_upwards [henvT, hmapAll_ae, hWae] with x hxenv hxmap hxW i s hsum
   -- The backward decay rate for `Wₛ` is `μₛ`, attained on the relevant stratum.
   obtain ⟨_hW0, _hWlast, hWstrict, hWgrow⟩ := hxW
   have hWanti : Antitone fun j => W j x :=
     (Fin.strictAnti_iff_succ_lt.mpr hWstrict).antitone
-  -- The per-point crux ingredients.
+  -- The hypotheses of the pointwise statement.
   set Vfam : X → Submodule ℝ (EuclideanSpace ℝ (Fin d)) := fun y => V i.castSucc y with hVfam
   -- Envelope at rate `λᵢ`.
   have henv_t := hxenv i
@@ -525,11 +522,11 @@ variable [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ]
 spectra) outright — for all thresholds `a, b` with `a + b < 0`,
 `#{j < d | lam0 j ≤ a} + #{j < d | mu0 j ≤ b} ≤ d`.
 
-The bound is the combinatorial input consumed by `reflect_of_counting_and_sum`.
+This is the combinatorial input of `reflect_of_counting_and_sum`.
 Each positive count is realized by a forward (resp. backward) interior level via
 `exists_level_eq_countLe`, the dimension formula `oseledets_filtration_dims` identifies the
 filtration finrank with the count, and the Grassmann identity
-`Submodule.finrank_sup_add_finrank_inf_eq` with the crux
+`Submodule.finrank_sup_add_finrank_inf_eq` with the transversality
 `V i.castSucc x ⊓ W s.castSucc x = ⊥` (from `ae_crux`) bounds the sum by
 `finrank (V ⊔ W) ≤ d`. -/
 theorem ae_counting

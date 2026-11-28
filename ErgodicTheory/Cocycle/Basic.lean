@@ -74,7 +74,7 @@ theorem cocycle_add (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (m n : 
 
 /-- The one-sided integrability hypothesis: `log⁺‖A‖ ∈ L¹(μ)`.
 
-Despite the name (`LogNorm`), the integrand is the **positive part**
+Despite the name (`LogNorm`), the integrand is the positive part
 `log⁺‖A‖ = Real.posLog ‖A‖`, not `log‖A‖`; this is strictly weaker than two-sided
 `log‖A‖ ∈ L¹(μ)`. -/
 def IntegrableLogNorm [MeasurableSpace X] (A : X → Matrix (Fin d) (Fin d) ℝ)

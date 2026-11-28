@@ -17,11 +17,20 @@ import ErgodicTheory.Entropy.Partition.JoinCompare
 # Abramov flow-entropy homogeneity via Ito's elementary proof
 
 Ito, *An elementary proof of Abramov's result on the entropy of a flow*, Nagoya Math. J. 41
-(1971), 1–5. The theorem `h(φ_t) = t·h(φ_1)` for a measure-continuous flow, whose only genuinely
-new analytic input is the flow measure-continuity (D.4)/(2.2). Everything else reuses the library's
-conditional-entropy chain rule + the discrete power rule `nsmul_ksEntropy_flow`.
+(1971), 1–5. This file proves Abramov's formula `h(φ_t) = t·h(φ_1)` for a measure-continuous
+flow. Beyond the discrete theory (the conditional-entropy chain rule and the power rule
+`nsmul_ksEntropy_flow`), the only analytic input is the measure-continuity (D.4)/(2.2) of the flow.
 
-The four analytic/combinatorial inputs are supplied by dedicated modules:
+## Main results
+
+* `ErgodicTheory.exists_isLUB_ksEntropyPartition_flow_ratio`: Ito's Proposition (2.1).
+* `ErgodicTheory.ksEntropy_flow_eq_mul`: Abramov's formula `h(φ_t) = t · h(φ_1)` in `EReal`.
+* `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational`: the time-`1` map of the
+  constant-roof Bernoulli suspension flow with roof `r > 0` has entropy `Hnu ν / r`.
+
+## Implementation notes
+
+The analytic and combinatorial inputs come from the following modules:
 * `MeasurePreservingFlow.MeasureContinuous` and the small-shift limit `L1`
   (`condEntropyGivenPartition_flow_tendsto_zero`) from `Continuous.Entropy.Continuity`;
 * the common-pullback invariance `W_inv` (`condEntropyGivenPartition_comap_left`) and the flow-shift
@@ -30,7 +39,7 @@ The four analytic/combinatorial inputs are supplied by dedicated modules:
 * Ito's static join comparison `L2` (`entropy_finJoin_le_add_sum_condEntropy`) from
   `Entropy.Partition.JoinCompare`, over the finite-family join primitive of
   `Entropy.Partition.FinJoin`;
-* the keystone measure-continuity of the Bernoulli suspension flow from
+* the measure-continuity of the Bernoulli suspension flow from
   `Continuous.Suspension.MeasureContinuity`.
 -/
 
@@ -162,7 +171,7 @@ lemma entropy_finJoin_le_ksEntropySeq (φ : MeasurePreservingFlow μ) {ι : Type
 
 /-! ## Ito's alignment inequality (the quantitative form of (2.1)) -/
 
-/-- **Ito's alignment inequality** (the ε–δ heart of (2.1), his (2.4)–(2.5)): for every `t' > 0`
+/-- **Ito's alignment inequality** (the ε–δ step of (2.1), his (2.4)–(2.5)): for every `t' > 0`
 and `ε > 0` there is `δ > 0` such that for all `0 < t < δ`,
 `h(α, φ_{t'})/t' ≤ h(α, φ_t)/t + ε/t'`. The `n`-step `t'`-grid join is compared, via the
 half-`t`-close alignment `m_k = ⌊k·t'/t + 1/2⌋₊`, with the `M_n`-step fine `t`-grid join
@@ -318,19 +327,16 @@ lemma ksEntropyPartition_flow_ratio_le [StandardBorelSpace X] (φ : MeasurePrese
 
 /-! ## Proposition (Ito (2.1)): the per-partition slope is attained in the `t → 0⁺` limit
 
-NOTE (statement corrected during implementation): the originally skeleton'd `∃ L : ℝ` packaging
-is **false** in general — for the shift flow of a stationary telegraph process (rate-`λ` Markov
-flips on `{0,1}`; a measure-continuous flow of infinite entropy) and the two-cell time-zero
-partition `α`, one has `h(α, φ_t) = H₂(p(t))` with `p(t) ~ λt`, so
-`h(α, φ_t)/t ~ λ·log(1/(λt)) → ∞`: the slope family has no real upper bound. Ito's (2.1) itself
-is an extended-real statement, so the limit `L` lives in `EReal` (only the codomain of the
-packaging changed; the `Tendsto`/`IsLUB` shape is untouched). -/
+The limit `L` is taken in `EReal`, as in Ito's (2.1): a real limit need not exist. For the shift
+flow of a stationary telegraph process (rate-`λ` Markov flips on `{0,1}`; a measure-continuous
+flow of infinite entropy) and the two-cell time-zero partition `α`, one has
+`h(α, φ_t) = H₂(p(t))` with `p(t) ~ λt`, so `h(α, φ_t)/t ~ λ·log(1/(λt)) → ∞`. -/
 
 /-- **Proposition (Ito (2.1)).** For a measure-continuous flow and each finite partition `P`, the
 averaged partition entropy `(1/t)·h(P, φ_t)` converges (in `EReal`) as `t → 0⁺` to the supremum
-`L` of the same ratios over all `t' > 0`; `L` is that least upper bound. This is the analytic
-heart: the ε–δ subsequence bookkeeping consumes L1 (small-shift control) and L2 (grid
-comparison), with the discrete power rule entering through the integer alignment. -/
+`L` of the same ratios over all `t' > 0`; `L` is that least upper bound. The proof is an ε–δ
+subsequence argument combining L1 (small-shift control) and L2 (grid comparison), with the
+discrete power rule entering through the integer alignment. -/
 theorem exists_isLUB_ksEntropyPartition_flow_ratio [StandardBorelSpace X]
     (φ : MeasurePreservingFlow μ)
     (hφ : φ.MeasureContinuous) {ι : Type*} [Fintype ι] (P : MeasurePartition μ ι) :
@@ -480,7 +486,7 @@ theorem ksEntropy_flow_eq_coe_mul [StandardBorelSpace X] (φ : MeasurePreserving
 
 end ErgodicTheory
 
-/-! ## Bernoulli instantiation and the final irrational-roof result -/
+/-! ## The Bernoulli suspension flow with arbitrary constant roof -/
 
 namespace ErgodicTheory
 
@@ -489,7 +495,7 @@ open Entropy Multifractal
 variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
 
 omit [Fintype α₀] [MeasurableSingletonClass α₀] in
-/-- **Measure-continuity of the Bernoulli suspension flow** (the keystone, instantiated). This is
+/-- **Measure-continuity of the Bernoulli suspension flow.** This is
 the unit-roof time-zero continuity-in-measure of the suspension flow, proved for an arbitrary
 measure-preserving base in `Continuous.Suspension.MeasureContinuity`
 (`tendsto_measureReal_symmDiff_suspensionFlowMap`, via fibre-translation continuity + dominated
@@ -501,18 +507,18 @@ theorem measureContinuous_bernSuspensionFlow (ν : Measure α₀) [IsProbability
     (μ := bernZ ν) hA
   simpa only [bernSuspensionFlow_apply, measureReal_def] using h
 
-/-- **Unit-roof time-`s` entropy for ALL `s > 0`** (including irrational): `h(ζ^{(1)}_s) = s·Hnu ν`.
-The general form the irrational-roof target reduces to. -/
+/-- **Unit-roof time-`s` entropy.** For every real `s > 0`, the time-`s` map of the unit-roof
+Bernoulli suspension flow has entropy `h(ζ^{(1)}_s) = s·Hnu ν`. -/
 theorem ksEntropy_bernSuspensionFlow_time_s_eq (ν : Measure α₀) [IsProbabilityMeasure ν]
     {s : ℝ} (hs : 0 < s) :
     ksEntropy ((bernSuspensionFlow ν).measurePreserving s) = ((s * Hnu ν : ℝ) : EReal) :=
   ksEntropy_flow_eq_coe_mul (bernSuspensionFlow ν) (measureContinuous_bernSuspensionFlow ν) hs
     (ksEntropy_bernSuspensionFlow_one_eq_Hnu ν)
 
-/-- **Entropy of the time-`1` map for an arbitrary roof (irrational roofs allowed).** For EVERY roof
-`r > 0`, the time-`1` map of
-the constant-roof Bernoulli suspension flow has entropy `Hnu ν / r`. Drops into the existing
-`hbridge` of `ksEntropy_bernConstSuspension_time_one`, with the rational hypotheses removed. -/
+/-- **Entropy of the time-`1` map for an arbitrary constant roof.** For every real roof `r > 0`
+(rational or not), the time-`1` map of the constant-roof Bernoulli suspension flow has entropy
+`Hnu ν / r`. The roof-`r` time-`1` map is identified with the unit-roof time-`1/r` map, as in
+`ksEntropy_bernConstSuspension_time_one`. -/
 theorem ksEntropy_bernConstSuspension_time_one_irrational (ν : Measure α₀) [IsProbabilityMeasure ν]
     (r : ℝ) [hr : Fact (0 < r)] :
     ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))

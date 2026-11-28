@@ -8,8 +8,8 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 /-!
 # Small analytic-set closure helpers
 
-Three closure properties of analytic sets that are genuine gaps in Mathlib's `AnalyticSet` API and
-are consumed by the Novikov/Kunugui–Novikov development (`ErgodicTheory.MeasureTheory`):
+Three closure properties of analytic sets not available in Mathlib's `AnalyticSet` API, used in the
+Novikov/Kunugui–Novikov development (`ErgodicTheory.MeasureTheory`):
 
 * `MeasureTheory.AnalyticSet.inter` — binary intersection of analytic sets is analytic (from
   `MeasureTheory.AnalyticSet.iInter` over `Bool`);
@@ -17,8 +17,7 @@ are consumed by the Novikov/Kunugui–Novikov development (`ErgodicTheory.Measur
   `MeasureTheory.AnalyticSet.iUnion` over `Bool`);
 * `MeasureTheory.AnalyticSet.prod` — a product of analytic sets is analytic.
 
-All three are natural **upstream candidates** for Mathlib's
-`Mathlib.MeasureTheory.Constructions.Polish.Basic`.
+These belong in `Mathlib.MeasureTheory.Constructions.Polish.Basic`.
 
 Reference: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, §4.3 (analytic sets and
 their closure properties); A. S. Kechris, *Classical Descriptive Set Theory*, §14.

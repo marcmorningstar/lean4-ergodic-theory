@@ -16,7 +16,7 @@ import Mathlib.Dynamics.Ergodic.Function
 
 A measure-preserving flow `φ` is **ergodic** (`MeasurePreservingFlow.IsErgodic`) if every
 measurable set invariant under all time-`t` maps is null or conull. This module proves that, for a
-**jointly measurable** ergodic flow on a **countably generated** probability space, all but
+jointly measurable ergodic flow on a countably generated probability space, all but
 countably many time-`t` maps are ergodic (Pugh–Shub); in particular some `φ t₀`, `t₀ > 0`, is
 ergodic.
 
@@ -397,7 +397,7 @@ theorem exists_isEigenvalue_of_not_ergodic [IsProbabilityMeasure μ] (φ : Measu
     apply hns1
     have hc : μ sᶜ = 0 := by
       rw [prob_compl_eq_zero_iff hsm]
-      rw [← ENNReal.toReal_eq_one_iff] -- placeholder
+      rw [← ENNReal.toReal_eq_one_iff]
       exact h1
     rw [ae_iff]
     exact hc

@@ -31,9 +31,9 @@ inequality**, which is proved here.
    `sumAllExp = ∫ log|det A|`. The second form allows any invertible cocycle `A` that agrees with
    the derivative matrix `μ`-almost everywhere, so that `T` may have critical points on a null set.
 
-The nonnegativity of the spectrum (`hspec`) is a genuine extra hypothesis: for a measure with
-negative exponents `∫ log|det DT| = ∑ λ⁺ + ∑ λ⁻ < ∑ λ⁺`, and Rokhlin's inequality is then weaker
-than the reverse inequality.
+The nonnegativity of the spectrum (`hspec`) is an extra hypothesis: for a measure with negative
+exponents `∫ log|det DT| = ∑ λ⁺ + ∑ λ⁻ < ∑ λ⁺`, and Rokhlin's inequality is then weaker than the
+reverse inequality.
 
 ## Main results
 
@@ -50,7 +50,7 @@ than the reverse inequality.
   Math. Surveys **22** (1967), no. 5, 1–52, §9.
 * W. Parry, *Entropy and Generators in Ergodic Theory*, Benjamin, 1969.
 * Y. Coudène, *Ergodic Theory and Dynamical Systems*, Universitext, Springer, 2016, Ch. 12,
-  Cor. 12.1 (the inequality is unconditional; the one-sided generator is needed only for equality),
+  Cor. 12.1 (the inequality needs no generator; a one-sided generator is needed for equality),
   and the Remark `|T'_μ| = |det DT|` a.e. for `μ ≪ Leb`.
 * R. Mañé, *A proof of Pesin's formula*, Ergodic Theory Dynam. Systems **1** (1981) 95–102.
 * F. Ledrappier, L.-S. Young, *The metric entropy of diffeomorphisms I*, Ann. of Math. **122**
@@ -77,10 +77,9 @@ omit [IsProbabilityMeasure μ] in
 /-- **The strict-future σ-algebra lies below `comap T`.** The strict-future σ-algebra
 `⨆ₖ σ((ksJoin ξ k).pullback)` is below `comap T mα`.
 
-This is the **generator-free half** of `strictFuture_eq_comap_of_generating`: the equality there
-needs a one-sided generating partition, but the `≤` direction is unconditional. It mimics that
-lemma's per-term step, then closes with `iSup_le` and `comap_mono (generatedSigmaAlgebra_le _)`.
-This `≤` is exactly what makes Rokhlin's inequality (below) unconditional — no generator. -/
+This is the `≤` half of `strictFuture_eq_comap_of_generating`, which holds without a generating
+partition. The proof follows that lemma's per-term step, then closes with `iSup_le` and
+`comap_mono (generatedSigmaAlgebra_le _)`. -/
 theorem strictFuture_le_comap (hT : MeasurePreserving T μ μ)
     (ξ : Entropy.MeasurePartition μ (Fin m)) :
     (⨆ k, Entropy.generatedSigmaAlgebra μ ((Entropy.ksJoin hT ξ k).pullback hT))
@@ -99,25 +98,24 @@ section Rokhlin
 variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {m : ℕ}
 
-/-- **Rokhlin's inequality (Rokhlin §9; Parry 1969; Coudène Cor. 12.1), generator-free.**
+/-- **Rokhlin's inequality** (Rokhlin §9; Parry 1969; Coudène Cor. 12.1).
 `∫ log|det DT| dμ ≤ h_μ(T)`.
 
 For an absolutely continuous (`μ ≪ volume`), differentiable, injectivity-partitioned self-map of
 `EuclideanSpace ℝ (Fin d)` whose derivative is nonsingular `μ`-almost everywhere, with integrable
 log data, the integrated volume distortion is bounded by the Kolmogorov–Sinai entropy.
 
-**Unconditional**: this is Rokhlin's *inequality*, and it needs **no** one-sided generating
-partition (`IsGenerating`), **no** ergodicity, and **no** expansion — those are needed only for
-Rokhlin's *equality*. Here `μ ≪ volume` enters solely through the Coudène Remark
-`|T'_μ| = |det DT|` a.e., identifying the Radon–Nikodym distortion with the Jacobian determinant.
+No one-sided generating partition, ergodicity or expansion is assumed; these are needed only for
+Rokhlin's *equality*. The hypothesis `μ ≪ volume` enters through the identity `|T'_μ| = |det DT|`
+a.e. (Coudène's Remark), identifying the Radon–Nikodym distortion with the Jacobian determinant.
 
-Chain: `condEntropy_comap_eq_integral_log_abs_det` identifies the integral with the conditional
-entropy `H(ξ | comap T mα)`; `condEntropy_mono_of_le` against the generator-free
-`strictFuture_le_comap` bounds it by `H(ξ | 𝒮∞)`; `ksEntropyPartition_eq_condEntropy_iSup`
-identifies that with `h(T, ξ)`; and `le_ksEntropy` lifts to the system entropy `h_μ(T)`.
+Proof: `condEntropy_comap_eq_integral_log_abs_det` identifies the integral with the conditional
+entropy `H(ξ | comap T mα)`; `condEntropy_mono_of_le` and `strictFuture_le_comap` bound it by
+`H(ξ | 𝒮∞)`; `ksEntropyPartition_eq_condEntropy_iSup` identifies that with `h(T, ξ)`; and
+`le_ksEntropy` passes to the system entropy `h_μ(T)`.
 
-The hypotheses are satisfiable — e.g. `T = id` with any absolutely continuous probability `μ`
-gives `∫ log|det D(id)| dμ = 0 ≤ h_μ(id)`; a positive-entropy instance is the Chebyshev map
+Example: `T = id` with any absolutely continuous probability `μ` gives
+`∫ log|det D(id)| dμ = 0 ≤ h_μ(id)`; a positive-entropy instance is the Chebyshev map
 (`ErgodicTheory.Examples.Chebyshev`). -/
 theorem integral_log_abs_det_le_ksEntropy (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume)
     (hdiff : Differentiable ℝ T) {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
@@ -160,15 +158,15 @@ For an ergodic, differentiable, injectivity-partitioned self-map preserving an a
 continuous measure (`hSRB : μ ≪ volume`) with **nonnegative Lyapunov spectrum** (`hspec`) and
 integrable log data, the positive-exponent sum is bounded by the Kolmogorov–Sinai entropy.
 
-**The chain** is `∑ λ⁺ =`(hspec)` ∑ λ = ∫ log|det Df| dμ ≤ h_μ(T)`:
+The proof is the chain `∑ λ⁺ =`(hspec)` ∑ λ = ∫ log|det Df| dμ ≤ h_μ(T)`:
 
 * `=`(hspec): `sumPosExp_eq_sumAllExp_of_nonneg` — the nonnegative spectrum kills the negative part.
 * `=`: the trace–determinant identity `sumAllExp_eq_integral_log_abs_det`, aligned to `fderiv` by
   `det_fderiv_eq_det_derivativeCocycle`.
 * `≤`: **Rokhlin's inequality** `integral_log_abs_det_le_ksEntropy`.
 
-**On `hspec`.** With no negative exponents, `∫ log|det DT| = ∑ λ⁺` and the chain closes. For a
-measure with genuinely negative exponents, `∫ log|det DT| = ∑ λ⁺ + ∑ λ⁻ < ∑ λ⁺`, so Rokhlin's
+On `hspec`: with no negative exponents, `∫ log|det DT| = ∑ λ⁺` and the chain closes. For a
+measure with negative exponents, `∫ log|det DT| = ∑ λ⁺ + ∑ λ⁻ < ∑ λ⁺`, so Rokhlin's
 inequality gives only `∑ λ⁺ + ∑ λ⁻ ≤ h`; the reverse inequality then requires the Ledrappier–Young
 theory, which is not formalized here. `hspec` does not follow from `μ ≪ volume`
 (volume-preserving hyperbolic maps have `∫ log|det| = 0` with negative exponents). -/

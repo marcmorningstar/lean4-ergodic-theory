@@ -12,18 +12,18 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Livšic theory for constant-roof suspension flows
 
-This module proves the **cohomological reduction** of the suspension (special) flow over a
-measurable base automorphism `T : X ≃ᵐ X` with a *constant* roof `τ ≡ c` to its base map, **with
-regularity of the transfer functions on both sides**. For a flow observable `F` on the suspension
+This module reduces the cohomology of the suspension (special) flow over a
+measurable base automorphism `T : X ≃ᵐ X` with a constant roof `τ ≡ c` to that of its base map,
+with regularity of the transfer functions on both sides. For a flow observable `F` on the suspension
 space let `inducedBaseCocycle T hτ F x = ∫₀ᶜ F [x, s] ds` be its one-lap integral.
 
-* **Measurable form** (`isMeasurableFlowCoboundary_iff_constRoof`): for measurable `F`, integrable
+* Measurable form (`isMeasurableFlowCoboundary_iff_constRoof`): for measurable `F`, integrable
   along fibres, `F` is a flow coboundary with a measurable transfer function iff the induced base
   observable is a base coboundary with a measurable transfer function.
-* **Continuous form** (`isContinuousFlowCoboundary_iff_constRoof`): for `F` continuous for the
+* Continuous form (`isContinuousFlowCoboundary_iff_constRoof`): for `F` continuous for the
   quotient topology, `F` is a flow coboundary with a continuous transfer function iff the induced
   base observable is a base coboundary with a continuous transfer function.
-* **Livšic theorems** (`livsic_suspensionFlow_constRoof`, `..._measurable`, `..._orbitIntegral`):
+* Livšic theorems (`livsic_suspensionFlow_constRoof`, `..._measurable`, `..._orbitIntegral`):
   combined with a base Livšic theorem of the same regularity (vanishing periodic sums give a
   regular transfer function, e.g. the Hölder Livšic theorem for a hyperbolic base), the regular
   flow coboundaries are exactly the observables whose closed-orbit integrals vanish.
@@ -268,8 +268,8 @@ theorem uCover_gen_const (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
 
 /-- **Measurable cohomology of a constant-roof suspension flow.** For a constant roof `τ ≡ c` and
 a measurable flow observable `F` that is interval-integrable along each fibre, `F` is a flow
-coboundary with a **measurable** transfer function iff its induced base observable
-`inducedBaseCocycle F` (the one-lap integral) is a base coboundary with a **measurable** transfer
+coboundary with a measurable transfer function iff its induced base observable
+`inducedBaseCocycle F` (the one-lap integral) is a base coboundary with a measurable transfer
 function. The converse lifts a measurable base transfer function `u₀` to
 `[x, s] ↦ u₀ x + ∫₀ˢ F [x, σ] dσ`, which is measurable by joint measurability of the fibre
 primitive. -/
@@ -385,8 +385,8 @@ theorem inducedBaseCocycle_isContinuousCoboundary (F : SuspensionSpace T hτ →
 omit [BorelSpace X] in
 /-- **Continuous cohomology of a constant-roof suspension flow.** For a constant roof `τ ≡ c` and a
 continuous flow observable `F` on the suspension space (quotient topology), `F` is a flow
-coboundary with a **continuous** transfer function iff its induced base observable is a base
-coboundary with a **continuous** transfer function. -/
+coboundary with a continuous transfer function iff its induced base observable is a base
+coboundary with a continuous transfer function. -/
 theorem isContinuousFlowCoboundary_iff_constRoof
     {F : SuspensionSpace T hτ → ℝ} (hF : Continuous F) (c : ℝ) (hconst : τ = fun _ => c) :
     IsContinuousFlowCoboundary (suspensionFlowMap T hτ) F ↔
@@ -413,7 +413,7 @@ theorem livsic_suspensionFlow_constRoof
   exact ⟨fun h => h.isCoboundary.hasVanishingPeriodicSums, hbase⟩
 
 omit [BorelSpace X] in
-/-- **Flow-native Livšic theorem for constant-roof suspension flows (continuous form).** Under the
+/-- **Livšic theorem for constant-roof suspension flows (closed-orbit form).** Under the
 hypotheses of `livsic_suspensionFlow_constRoof`, `F` is a flow coboundary with continuous transfer
 function iff the integral of `F` around every closed orbit through the cross-section vanishes. -/
 theorem livsic_suspensionFlow_constRoof_orbitIntegral

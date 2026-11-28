@@ -34,9 +34,8 @@ limit `specList A T x i` on each stratum.
   `specList A T x i ≤ liminf (1/n) log‖A⁽ⁿ⁾ v‖`, derived from a band-projector
   convergence hypothesis via `ErgodicTheory.log_le_liminf_log_cocycle_apply`.
 * `ErgodicTheory.tendsto_inv_mul_log_norm_cocycle_apply_of_bandProjector`: the exact per-vector
-  growth
-  limit, combining the limsup
-  upper bound, the two-sided boundedness, and the liminf lower bound.
+  growth limit, combining the limsup upper bound, the two-sided boundedness, and the liminf
+  lower bound.
 -/
 
 open MeasureTheory Filter Topology
@@ -204,8 +203,7 @@ cobounded-below).
 The band-projector convergence datum (`hP`, `hPv`) is the spectral-band identification of
 `vflag` membership: `v ∉ vflag i.succ` says `v` has a nonzero component in the band at level
 `≥ specList i`, i.e. `P v ≠ 0` for the limit projector at threshold `e^{specList i}`.  This
-identification appears as the hypothesis `hband`, discharged by any `vflag`-to-band lemma of
-this shape. -/
+identification is taken as the hypothesis `hband`. -/
 
 /-- **Liminf lower bound from band-projector convergence.**  Given, a.e. and per stratum-vector,
 the band projector convergence datum at threshold `e^{specList i}` (`hband`) and the lower

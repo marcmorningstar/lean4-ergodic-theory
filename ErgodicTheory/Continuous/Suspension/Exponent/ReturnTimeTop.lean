@@ -7,31 +7,21 @@ import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
 import ErgodicTheory.Lyapunov.Extensions.Corollaries
 
 /-!
-# The concrete top-exponent return-time transfer
+# The return-time exponent for the top Lyapunov exponent
 
-`ErgodicTheory.returnTime_tendsto_exponent` (in
-`ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime`)
-transfers *any* base log-norm growth rate `lam` through the suspension roof to the
-return-time exponent `lam / ∫ τ`, but it takes the base growth rate as a *hypothesis*
-`hgrow`. This module discharges that hypothesis with the genuine top Lyapunov exponent
-supplied by the multiplicative ergodic theorem.
-
-The base growth rate is produced by
+`ErgodicTheory.returnTime_tendsto_exponent`
+(`ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime`) takes the base growth rate `lam` as a
+hypothesis `hgrow`. This module supplies it from the multiplicative ergodic theorem: by
 `ErgodicTheory.IsOseledetsFiltration.tendsto_log_opNorm_cocycle`
-(`ErgodicTheory.Lyapunov.Extensions.Corollaries`), which states that, for an Oseledets
-filtration datum `(k, lam, V)` of an invertible cocycle, the operator-norm growth rate
-`n⁻¹ · log ‖A⁽ⁿ⁾(x)‖` converges `μ`-a.e. to the **top exponent** `lam ⟨0, hk⟩`. Feeding this
-into `returnTime_tendsto_exponent` (with the roof average from
-`ErgodicTheory.tendsto_roofAverage_ae` and `∫ τ ≠ 0` from `ErgodicTheory.integral_roof_pos`) yields
-the concrete identity
+(`ErgodicTheory.Lyapunov.Extensions.Corollaries`), for an Oseledets filtration `(k, lam, V)` of an
+invertible cocycle, `n⁻¹ · log ‖A⁽ⁿ⁾(x)‖ → lam ⟨0, hk⟩` a.e. Together with
+`ErgodicTheory.tendsto_roofAverage_ae` and `ErgodicTheory.integral_roof_pos` this gives
 
 `log ‖A⁽ⁿ⁾(x)‖ / roofSum n x → lam ⟨0, hk⟩ / ∫ τ`  (`μ`-a.e.).
 
 ## Main results
 
-* `ErgodicTheory.IsOseledetsFiltration.returnTime_tendsto_topExponent`: the concrete top-exponent
-  return-time transfer, with the base-growth hypothesis of `returnTime_tendsto_exponent`
-  discharged by the MET top-exponent limit `tendsto_log_opNorm_cocycle`.
+* `ErgodicTheory.IsOseledetsFiltration.returnTime_tendsto_topExponent`: the above limit.
 -/
 
 open MeasureTheory Filter Topology
@@ -44,17 +34,10 @@ variable {X : Type*} [MeasurableSpace X] {d : ℕ}
   {k : ℕ} {lam : Fin k → ℝ}
   {V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin d))}
 
-/-- **Concrete top-exponent return-time transfer.** Let `T : X ≃ᵐ X` be ergodic for a
-probability measure `μ`, let `A` be an invertible base cocycle generator (`(A x).det ≠ 0`)
-carrying an Oseledets filtration datum `(k, lam, V)` with `0 < k`, and let `τ` be a measurable
-integrable roof with a uniform positive lower bound `0 < c ≤ τ`. Then the base cocycle
-log-norm, rescaled by the return time `roofSum n x` (the suspension time after `n` base
-steps), converges `μ`-a.e. to `lam ⟨0, hk⟩ / ∫ τ`, the **top Lyapunov exponent divided by the
-mean roof**.
-
-The proof discharges the base-growth hypothesis of `returnTime_tendsto_exponent` with the MET
-top-exponent limit `IsOseledetsFiltration.tendsto_log_opNorm_cocycle`, supplies the roof
-average via `tendsto_roofAverage_ae`, and obtains `∫ τ ≠ 0` from `integral_roof_pos`. -/
+/-- Let `T : X ≃ᵐ X` be ergodic for a probability measure `μ`, let `A` be an invertible cocycle
+generator (`(A x).det ≠ 0`) with an Oseledets filtration `(k, lam, V)`, `0 < k`, and let `τ` be a
+measurable integrable roof with `0 < c ≤ τ`. Then `log ‖A⁽ⁿ⁾(x)‖ / roofSum n x` converges `μ`-a.e.
+to `lam ⟨0, hk⟩ / ∫ τ`, the top Lyapunov exponent divided by the mean roof. -/
 theorem IsOseledetsFiltration.returnTime_tendsto_topExponent
     {μ : Measure X} [IsProbabilityMeasure μ] (T : X ≃ᵐ X) (hT : Ergodic (⇑T) μ)
     (hA : ∀ x, (A x).det ≠ 0)

@@ -6,61 +6,34 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
 
 /-!
-# Pesin's entropy formula, part 1: the SRB data interface (volume case)
+# Pesin's entropy formula: SRB hypothesis (volume case)
 
-This is the first of the three-module **Pesin-entropy-formula chain** — the migrated and
-**discharged** issue-#10 reverse inequality — completing the Margulis–Ruelle inequality
-`h_μ(T) ≤ ∑_i λ_i⁺` (already proved in `ErgodicTheory.margulisRuelle_sharp`) to Pesin's
-*equality* `h_μ(T) = ∑_i λ_i⁺`.
+This file sets up the hypotheses for Pesin's entropy formula `h_μ(T) = ∑_i λ_i⁺`, the converse of
+the Margulis–Ruelle inequality `h_μ(T) ≤ ∑_i λ_i⁺` (`ErgodicTheory.margulisRuelle_sharp`). The
+proof is split over three files:
 
 ```
-  SRBData          (this file)  — the SRB hypothesis + the unstable-Jacobian bridge object
-  ManeLowerBound                — Rokhlin's inequality ⇒ the reverse leaf  ∑ λ⁺ ≤ h_μ(T)
-  PesinFormula                  — le_antisymm capstone:  h_μ(T) = ∑ λ⁺ = ∫ ∑ λ⁺ dμ
+  SRBData          (this file)  — the SRB hypothesis and the unstable-Jacobian rate
+  ManeLowerBound                — Rokhlin's inequality ⇒ ∑ λ⁺ ≤ h_μ(T)
+  PesinFormula                  — h_μ(T) = ∑ λ⁺ = ∫ ∑ λ⁺ dμ
 ```
 
-## What "SRB, volume case" means here — the honest story
+## Implementation notes
 
-Pesin's formula holds **exactly for SRB measures**: those whose conditional measures on unstable
-manifolds are absolutely continuous with respect to the leaf (Lebesgue / Riemannian) volume
-(Ledrappier–Strelcyn–Young). In full generality that condition is **not stateable in Mathlib**: it
-needs the Pesin unstable-manifold theorem (integrating the measurable distribution `Eᵘ` into the
-foliation `Wᵘ`), the disintegration of `μ` along *that specific* foliation, and the leaf-volume
-measure — none of which exist in the library.
+Pesin's formula holds exactly for SRB measures: those whose conditional measures on unstable
+manifolds are absolutely continuous with respect to leaf volume (Ledrappier–Strelcyn–Young). Stating
+this in general requires the Pesin unstable-manifold theorem, the disintegration of `μ` along the
+unstable foliation and leaf volume, none of which are available in Mathlib.
 
-This chain formalizes the **volume case**: the situation in which the *whole space is a single
-unstable leaf*, so the Ledrappier–Strelcyn–Young condition collapses to the honest, first-order
-statement `μ ≪ volume`. Accordingly `SRBProperty` here carries the single field
-`absolutelyContinuous : μ ≪ volume`. This is the largest fragment of the SRB condition expressible
-without the Mathlib-absent Pesin foliation machinery, and — crucially — it is *consumable*: the
-downstream reverse inequality is proved from it, via Rokhlin's inequality.
-
-### Earlier framings of the SRB interface (why the volume case is the honest scope)
-
-Three earlier framings of `SRBProperty` were all defective, and are recorded here so the rescope is
-auditable (see the issue-#10 record):
-
-* `acConditionalUnstable : True` — vacuous; dischargeable by `⟨trivial⟩`, so it carried no content.
-* `∃ π η, Kernel.singularPart (condDistrib id π μ) η = 0` — *also* vacuous; satisfied by **every**
-  `μ` (take `η := condDistrib id π μ`, or `π` constant and `η := μ`), because an existential over an
-  arbitrary measurable factor self-trivialises. The SRB content lives only in the *actual geometric*
-  unstable foliation.
-* `opaque ACConditionalsUnstable T μ` — honest (neither provable nor refutable) but *unconsumable*:
-  an opaque marker cannot feed any proof, so the reverse inequality remained a documented `BLOCKED`
-  leaf rather than a theorem.
-
-The volume case `μ ≪ volume` is the honest fix that is *both* genuine (non-vacuously dischargeable —
-`volume ≪ volume` is a witness, but a Dirac mass is **not** `≪ volume`) *and* consumable (the
-reverse inequality is a real theorem, `ManeLowerBound.sumPosExp_le_ksEntropy_of_SRB`). A general
-(fractal-attractor) SRB measure is typically *singular* w.r.t. ambient volume — its content is
-absolute continuity of the conditionals *on leaves* — so `μ ≪ volume` is not the general SRB
-condition; it is exactly its volume-case specialization, and that is disclosed throughout.
+We treat the *volume case*, in which the whole space is a single unstable leaf, so that the SRB
+condition becomes `μ ≪ volume`. This is a proper restriction: an SRB measure on a fractal attractor
+is typically singular with respect to ambient volume.
 
 ## Main definitions
 
 * `ErgodicTheory.SRBProperty` — the volume-case SRB property `μ ≪ volume`.
-* `ErgodicTheory.UnstableJacobianRate` — the bridge object: the Pesin integrand `χ` is `μ`-a.e.
-  equal to the a.e.-constant positive-exponent sum `sumPosExp`, so `∫ χ dμ = sumPosExp`.
+* `ErgodicTheory.UnstableJacobianRate` — the Pesin integrand `χ` is `μ`-a.e. equal to the
+  a.e.-constant positive-exponent sum `sumPosExp`, so `∫ χ dμ = sumPosExp`.
 
 ## References
 
@@ -85,20 +58,15 @@ variable {d : ℕ}
 /-- **The SRB property, volume case.** `μ` is absolutely continuous with respect to ambient
 Lebesgue volume, `μ ≪ volume`.
 
-This is the volume-case specialization of the Ledrappier–Strelcyn–Young SRB condition (absolute
-continuity of `μ`'s conditional measures on unstable manifolds): when the whole space is a single
-unstable leaf the leaf volume *is* ambient volume, and the condition collapses to `μ ≪ volume`.
-See the module docstring for why this — rather than the vacuous `True`/existential framings or the
-unconsumable opaque marker — is the honest, consumable interface. It is a genuine, non-vacuous
-hypothesis: a Dirac mass is not `≪ volume`. -/
+This is the Ledrappier–Strelcyn–Young SRB condition (absolute continuity of the conditional
+measures of `μ` on unstable manifolds) in the case where the whole space is a single unstable leaf,
+so that leaf volume is ambient volume. -/
 structure SRBProperty (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (μ : Measure (EuclideanSpace ℝ (Fin d))) : Prop where
   /-- The measure is absolutely continuous with respect to ambient Lebesgue volume. -/
   absolutelyContinuous : μ ≪ volume
 
-/-- Satisfiability: `SRBProperty` is inhabited — here by the trivial `volume ≪ volume` witness — so
-the structure is a genuine, non-vacuous, dischargeable hypothesis (unlike the historical `True` /
-existential framings, which were satisfied by *every* measure). -/
+/-- Lebesgue measure satisfies `SRBProperty`; a Dirac mass does not. -/
 example : SRBProperty (id : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) volume :=
   ⟨Measure.AbsolutelyContinuous.rfl⟩
 
@@ -108,26 +76,16 @@ section Bridge
 
 variable [NeZero d]
 
-/-- **The unstable-Jacobian growth rate, equal to the positive-exponent sum.**
+/-- **The unstable-Jacobian growth rate.**
 
 For an ergodic differentiable self-map `T` of `EuclideanSpace ℝ (Fin d)` with nonsingular,
-log-integrable derivative cocycle, this is the `Prop`-valued packaging of the Pesin integrand
-identity: the integrand `χ(x)` of Pesin's formula is the a.e. orbit growth rate of the **unstable
-Jacobian** `log|det (D_x T^[n])|Eᵘ(x)|`, and equals the deterministic positive-exponent sum
-`∑_i λ_i⁺ = sumPosExp`.
+log-integrable derivative cocycle, `UnstableJacobianRate hT hdet hint hint' χ` states that `χ` is
+`μ`-a.e. equal to the positive-exponent sum `∑_i λ_i⁺ = sumPosExp`.
 
-Concretely, `UnstableJacobianRate hT hdet hint hint' χ` asserts that the candidate integrand
-`χ : … → ℝ` is `μ`-a.e. equal to the constant `sumPosExp`. Since the spectrum is ergodic, `∑ λ_i⁺`
-is a.e.-constant (`ErgodicTheory.sumPosExp` is exactly that constant), so the integrand is a.e. the
-constant `sumPosExp`; the genuinely geometric content — that `χ` *is* the unstable-Jacobian rate —
-is recorded by whoever supplies this interface from Pesin theory.
-
-This is the bridge object powering the integral form of Pesin's formula: `∫ χ dμ = sumPosExp` (a
-probability measure integrates the a.e.-constant `χ` to itself), so the equality `h_μ(T) = ∫ χ dμ`
-reduces to the spectral `h_μ(T) = sumPosExp`. In the **volume case** of this chain the reverse
-inequality is proved *without* this interface (it goes through Rokhlin's inequality directly); the
-object is retained only to phrase the integral form `pesin_entropy_formula` as the literal
-`h_μ(T) = ∫ ∑ λ_i⁺ dμ`. -/
+In Pesin theory `χ(x)` is the growth rate of the unstable Jacobian `log|det (D_x T^[n])|Eᵘ(x)|`,
+which is a.e. equal to `∑_i λ_i⁺`; this predicate records only the resulting a.e. identity. It is
+used to state the integral form `pesin_entropy_formula`, `h_μ(T) = ∫ χ dμ`, since a probability
+measure integrates the a.e.-constant `χ` to `sumPosExp`. -/
 def UnstableJacobianRate {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hT : Ergodic T μ)
     (hdet : ∀ x, (derivativeCocycle T x).det ≠ 0)

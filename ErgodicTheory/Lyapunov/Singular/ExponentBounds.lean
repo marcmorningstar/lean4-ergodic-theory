@@ -10,7 +10,7 @@ import ErgodicTheory.Lyapunov.Singular.Exponent
 
 Each singular value of `A⁽ⁿ⁾(x)` is at most `‖A⁽ⁿ⁾(x)‖` (`ErgodicTheory.sigma_le_opNorm`), so
 `sprod_k ≤ ‖A⁽ⁿ⁾‖^k` and `log sprod_k ≤ k · log ‖A⁽ⁿ⁾‖` in `[-∞, ∞)`. Passing to the `EReal`
-`limsup` gives the **deterministic** bound
+`limsup` gives the bound
 
 `γ_k(x) ≤ k · limsup_n (1/n) log ‖A⁽ⁿ⁾(x)‖`
 
@@ -34,13 +34,13 @@ namespace ErgodicTheory
 
 variable {X : Type*} {T : X → X} {d : ℕ}
 
-/-- The **top forward growth rate** `limsup_n (1/n) log ‖A⁽ⁿ⁾(x)‖ ∈ [-∞, ∞]` (`log 0 = -∞`). -/
+/-- The top forward growth rate `limsup_n (1/n) log ‖A⁽ⁿ⁾(x)‖ ∈ [-∞, ∞]` (`log 0 = -∞`). -/
 noncomputable def forwardLogNormLimsup (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) : EReal :=
   Filter.limsup (fun n : ℕ => (((n : ℝ)⁻¹ : ℝ) : EReal)
     * ENNReal.log (ENNReal.ofReal ‖cocycle A T n x‖)) atTop
 
-/-- **Deterministic linear-in-`k` ceiling**: `γ_k(x) ≤ k · forwardLogNormLimsup A T x`. -/
+/-- Linear-in-`k` upper bound: `γ_k(x) ≤ k · forwardLogNormLimsup A T x` for every `x`. -/
 theorem forwardSingularExponent_le_natCast_mul (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (k : ℕ) (x : X) :
     forwardSingularExponent A T k x ≤ (k : EReal) * forwardLogNormLimsup A T x := by

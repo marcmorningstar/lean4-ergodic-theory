@@ -299,7 +299,7 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
     {c : ℝ} (hc : ∀ᵐ x ∂μ, Tendsto (fun k : ℕ => (k : ℝ)⁻¹ * g k x) atTop (𝓝 c))
     {γ : ℝ} (hγ : Tendsto (fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1)) atTop (𝓝 γ)) :
     γ ≤ c := by
-  -- Measurable representatives of each level, to feed the genuine-measurability Fatou.
+  -- Measurable representatives of each level, to apply Fatou's lemma for measurable functions.
   set g₀ : ℕ → X → ℝ := fun n => (hint n).1.mk with hg₀def
   have hg₀m : ∀ n, Measurable (g₀ n) := fun n => (hint n).1.measurable_mk
   have hgg₀ : ∀ n, g n =ᵐ[μ] g₀ n := fun n => (hint n).1.ae_eq_mk
@@ -381,7 +381,7 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
       = ENNReal.ofReal (ig1 - c) := by
     rw [lintegral_congr_ae (by filter_upwards [hLHSpt] with x hx; rw [hx]),
       ← ofReal_integral_eq_lintegral_ofReal hhint hhnn, hinth]
-  -- Genuine-measurability Fatou on the model `F`, transferred to `kmDefect`.
+  -- Fatou's lemma on the measurable model `F`, transferred to `kmDefect`.
   have hFatou : ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (kmDefect (T := T) g n x)) atTop ∂μ
       ≤ Filter.liminf (fun n => ∫⁻ x, ENNReal.ofReal (kmDefect (T := T) g n x) ∂μ) atTop := by
     have hbase : ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (F n x)) atTop ∂μ

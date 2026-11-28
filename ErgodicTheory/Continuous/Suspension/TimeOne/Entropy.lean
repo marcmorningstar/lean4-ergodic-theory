@@ -14,56 +14,43 @@ import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
 Let `φ` be a measure-preserving flow on a probability space. The discrete entropy power rule
 `h(Tⁿ) = n · h(T)` (`ErgodicTheory.Entropy.ksEntropy_iterate`), applied to the time-`t` map
 `φ_t` whose `n`-th iterate is the time-`(n·t)` map `φ_{n·t}` (`flow_iterate`), yields the
-**flow entropy homogeneity along `ℕ`-multiples**:
+flow entropy homogeneity along `ℕ`-multiples:
 
 `n • h(φ_t) = h(φ_{n·t})`  (`nsmul_ksEntropy_flow`).
 
 Specialised to the constant-roof (`τ ≡ r`) suspension flow of the two-sided Bernoulli shift, this
-computes the Kolmogorov–Sinai entropy of the **time-`1` map** whenever the roof `r` is **rational**:
+computes the Kolmogorov–Sinai entropy of the time-`1` map whenever the roof `r` is rational:
 
 `h(ζ^{(r)}_1) = h_base / r`  (`ksEntropy_bernConstSuspension_time_one`),
 
 equivalently `h(ζ^{(r)}_1) · r = h_base` (`ksEntropy_bernConstSuspension_time_one_mul`), where
-`h_base = Hnu ν` is the per-symbol Shannon entropy of the base. The route is:
+`h_base = Hnu ν` is the per-symbol Shannon entropy of the base. The proof has three steps:
 
-1. **Fibre time-rescaling** (`ksEntropy_suspensionFlowMap_const_eq_unit`, the Abramov constant-roof
+1. Fibre time-rescaling (`ksEntropy_suspensionFlowMap_const_eq_unit`, the Abramov constant-roof
    time-change): `h(ζ^{(r)}_1) = h(ζ^{(1)}_{1/r})` reduces the `r`-roof time-`1` map to the
    unit-roof time-`(1/r)` map;
-2. **Homogeneity along `ℕ`-multiples** for the unit-roof Bernoulli flow: writing `r = a / b` with
+2. Homogeneity along `ℕ`-multiples for the unit-roof Bernoulli flow: writing `r = a / b` with
    `a, b : ℕ` positive, `a • h(ζ^{(1)}_{b/a}) = h(ζ^{(1)}_b) = b • h(ζ^{(1)}_1) = b · Hnu ν`, so
    `a • h(ζ^{(r)}_1) = b · Hnu ν`;
-3. **Finiteness descent**: since `Hnu ν` is finite and `a > 0`, the `ℕ`-scalar equation
+3. Finiteness: since `Hnu ν` is finite and `a > 0`, the `ℕ`-scalar equation
    `a • h(ζ^{(r)}_1) = ↑(b · Hnu ν)` pins `h(ζ^{(r)}_1) = ↑(b · Hnu ν / a) = ↑(Hnu ν / r)`
    (`ereal_eq_of_nsmul_eq_coe`); all `EReal` values are finite reals so the arithmetic descends to
    `ℝ`, avoiding `EReal` division/multiplication pitfalls.
 
-## The irrational-roof wall (now closed downstream)
+## Irrational roofs
 
-For an **irrational** roof `r`, the identity `h(ζ^{(r)}_1) = Hnu ν / r` needs the full **Abramov
-flow-entropy homogeneity** `h(φ_t) = t · h(φ_1)` for *every* real time `t`, not just the rational
-skeleton `h(φ_{n·t}) = n · h(φ_t)` along `ℕ`-multiples available here from the discrete power rule
-(the multiplicative group `{a/b : a, b ∈ ℕ, b ≠ 0}` generated from a single positive time does not
-reach irrational scalings, so the argument in *this* file is restricted to rational `r`).
+The argument here uses only the discrete power rule, i.e. `h(φ_{n·t}) = n · h(φ_t)` along
+`ℕ`-multiples of a single time, and therefore only reaches rational `r`. For irrational `r` the
+identity `h(ζ^{(r)}_1) = Hnu ν / r` needs Abramov's formula `h(φ_t) = t · h(φ_1)` for every real
+time `t`; this is `ErgodicTheory.ksEntropy_flow_eq_mul` (Ito's elementary proof, in
+`ErgodicTheory.Continuous.Entropy.Abramov`), and the time-`1` value for every `r > 0` is
+`ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational`.
 
-**Status: this wall is now closed** — not by flow generators / Rokhlin towers, but by Ito's
-*elementary* proof of Abramov's homogeneity theorem (Ito, *Nagoya Math. J.* **41** (1971)),
-formalized in `ErgodicTheory.Continuous.Entropy.Abramov`
-(`ErgodicTheory.ksEntropy_flow_eq_mul`: `h(φ_t) = t · h(φ_1)` for every measure-continuous flow).
-Its keystone measure-continuity input for the suspension flow is
-`ErgodicTheory.tendsto_measureReal_symmDiff_suspensionFlowMap`. The unconditional (every `r > 0`,
-irrational allowed) time-`1` value is
-`ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational`. The rational-roof route below is
-retained as the elementary special case that needs only the discrete power rule.
-
-**Contrast with time-`1` ergodicity.** The same constant-roof Bernoulli suspension
-carries the *opposite* arithmetic restriction on the ergodicity side: the time-`1` map is ergodic
-precisely when the roof `r` is **irrational**
-(`ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_const_irrational`); for rational `r`
-it is genuinely non-ergodic (e.g. `r = 1`:
-`ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one`). The two conditions are
-complementary, not contradictory: the entropy value `Hnu ν / r` holds for *every* `r > 0` — only
-its proof here is restricted to rational `r` — and Kolmogorov–Sinai entropy is defined (and equals
-`Hnu ν / r`) also on the non-ergodic rational-roof time-`1` maps.
+For comparison, the time-`1` map of the same suspension is ergodic precisely when the roof `r` is
+irrational (`ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_const_irrational`); for
+rational `r` it is not ergodic (e.g. `r = 1`:
+`ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one`). The entropy value
+`Hnu ν / r` holds for every `r > 0`, ergodic or not.
 
 ## Main results
 
@@ -136,7 +123,7 @@ theorem nsmul_ksEntropy_flow {μ : Measure X} [IsProbabilityMeasure μ]
   rw [← Entropy.ksEntropy_iterate (φ.measurePreserving t) n]
   exact ksEntropy_flow_iterate φ t n
 
-/-! ### An `EReal` finiteness-descent helper -/
+/-! ### Solving `ℕ`-scalar equations in `EReal` -/
 
 /-- If `a • x = ↑c` in `EReal` with `a : ℕ` positive and `c : ℝ`, then `x` is the finite value
 `↑(c / a)`. The scalar product forces `x ≠ ⊥, ⊤` (else the left side would be `±∞`, not the finite
@@ -201,7 +188,7 @@ theorem ksEntropy_bernSuspensionFlow_frac (ν : Measure α₀) [IsProbabilityMea
       = a • Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving (1 / (b : ℝ))) := by
   rw [nsmul_ksEntropy_flow (bernSuspensionFlow ν) (1 / (b : ℝ)) a, mul_one_div]
 
-/-! ### The target: constant-roof time-`1` entropy for rational roofs -/
+/-! ### Constant-roof time-`1` entropy for rational roofs -/
 
 /-- **Constant-roof time-`1` entropy (rational roof).** For a rational roof `r = a/b`
 (`a, b : ℕ` positive), the time-`1` map of the constant-roof (`τ ≡ r`) Bernoulli suspension flow has
@@ -211,7 +198,7 @@ Proof: fibre time-rescaling reduces `h(ζ^{(r)}_1)` to the unit-roof `h(ζ^{(1)}
 (`ksEntropy_suspensionFlowMap_const_eq_unit` at `t = 1`, then the definitional bridge
 `ksEntropy_unit_flow_eq`); the flow homogeneity gives `a • h(ζ^{(1)}_{1/r}) = b · Hnu ν`
 (via `1/r = b/a`, `a • h(ζ^{(1)}_{b/a}) = h(ζ^{(1)}_b) = b • h(ζ^{(1)}_1) = b · Hnu ν`); and the
-finiteness descent `ereal_eq_of_nsmul_eq_coe` pins the value, the final identity
+finiteness lemma `ereal_eq_of_nsmul_eq_coe` pins the value, the final identity
 `b · Hnu ν / a = Hnu ν / r` being real arithmetic. -/
 theorem ksEntropy_bernConstSuspension_time_one (ν : Measure α₀) [IsProbabilityMeasure ν] (r : ℝ)
     [hr : Fact (0 < r)] {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hrab : r = a / b) :

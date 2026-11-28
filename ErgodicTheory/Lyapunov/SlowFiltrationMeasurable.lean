@@ -22,7 +22,7 @@ This module provides the `vprime`/`hmeas'`/`hae` inputs of
 
 ### The construction
 
-`vprime` is the deterministic-index reindexing of the **slow spectral filtration** `vslow`:
+`vprime` is the deterministic-index reindexing of the slow spectral filtration `vslow`:
 for an index `i : Fin (numExp lam0 d + 1)`,
 
 * on the interior `(i : ℕ) < numExp lam0 d` it is `vslow` at the deterministic cutoff
@@ -43,20 +43,19 @@ single a.e. hypothesis
 
   `hslowflag : ∀ᵐ x, ∀ t : ℝ, vslow A T (Real.exp t) x = lambdaSublevel A T x t`
 
-— the per-point identification of the slow band's range with the `lambdaBar`-sublevel, **with the
-exponential change of scale**: `vslow`'s threshold cuts the spectrum of the limit matrix
+— the per-point identification of the slow band's range with the `lambdaBar`-sublevel, with the
+exponential change of scale: `vslow`'s threshold cuts the spectrum of the limit matrix
 `Λ = lim (Qₙ)^{1/2n}` whose eigenvalues are `e^{λᵢ}` (exp scale), while `lambdaSublevel`'s
 threshold cuts the growth function `lambdaBar` whose values are the exponents `λᵢ` themselves
 (log scale).  This `hslowflag` packages the two inclusions:
 
 * `lambdaSublevel ⊆ vslow` — the *growth-slowness ⟹ membership in the Λ-slow space*
   direction (via `overlap_limsup_le_of_slow_growth` / `limsup_log_norm_cocycle_eq_lambdaBar`);
-* `vslow ⊆ lambdaSublevel` — the per-vector **spectral upper bound** (`v` in the Λ-slow space at
+* `vslow ⊆ lambdaSublevel` — the per-vector spectral upper bound (`v` in the Λ-slow space at
   level `e^t` ⟹ `lambdaBar v ≤ t`), following Ruelle's Prop. 1.3.
 
-A `vslow (exp t) = lambdaSublevel t` lemma discharges `hslowflag` verbatim, and `hae`
-follows from it together with the deterministic `vassembled` cast bookkeeping and the ergodic
-`hspec` alignment (the same `hspec` interface consumed by the assembly).
+Given `hslowflag`, `hae` follows from the deterministic `vassembled` cast bookkeeping and the
+ergodic `hspec` alignment (the same `hspec` interface used in the assembly).
 -/
 
 open MeasureTheory Filter Topology Matrix
@@ -88,8 +87,7 @@ omit [NeZero d] in
 levels are `vslow` at a fixed cutoff (measurable via `measurableSubspace_vslow` fed
 `measurable_slowProjector`); the last level is the constant `⊥`, trivially a `MeasurableSubspace`.
 
-This carries no a.e. hypothesis — only the measurability of `A` and `T`, as the slow-projector
-measurability bridge requires. -/
+This needs no a.e. hypothesis, only the measurability of `A` and `T`. -/
 theorem measurableSubspace_vprime (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (hAmeas : Measurable A) (hTmeas : Measurable T) (lam0 : ℕ → ℝ) :
     ∀ i : Fin (numExp lam0 d + 1), MeasurableSubspace (fun x => vprime A T lam0 i x) := by
@@ -106,8 +104,8 @@ theorem measurableSubspace_vprime (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
 /-! ## `hae` — the levelwise identification `vprime = vassembled` a.e.
 
 The only non-spectral input is `hslowflag`: the per-point identification of the slow band range
-with the `lambdaBar`-sublevel at the same real threshold.  Given it, `hae` is pure `vassembled`/cast
-bookkeeping against the ergodic `hspec` interface. -/
+with the `lambdaBar`-sublevel at the same real threshold.  Given it, `hae` reduces to
+`vassembled`/cast bookkeeping against the ergodic `hspec` interface. -/
 
 omit [NeZero d] in
 /-- **`hae` from the slow-flag identification.**  Under
@@ -163,7 +161,7 @@ theorem vprime_eq_vassembled_of_slowflag
 /-! ## The end-to-end application
 
 Feeding `vprime`, `measurableSubspace_vprime`, and `vprime_eq_vassembled_of_slowflag` into
-`oseledets_filtration_of_interfaces'` discharges its `vprime`/`hmeas'`/`hae` arguments. -/
+`oseledets_filtration_of_interfaces'` supplies its `vprime`/`hmeas'`/`hae` arguments. -/
 
 omit [NeZero d] in
 /-- **End-to-end application.**  The theorem `oseledets_filtration_of_interfaces'` with its

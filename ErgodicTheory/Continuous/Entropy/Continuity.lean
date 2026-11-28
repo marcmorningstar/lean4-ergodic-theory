@@ -12,11 +12,11 @@ import ErgodicTheory.Entropy.FactorEntropy
 /-!
 # Continuity of conditional entropy along a measure-continuous flow (L1)
 
-For a **measure-continuous** measure-preserving flow `φ` (Ito's condition (D.4): every measurable
+For a measure-continuous measure-preserving flow `φ` (Ito's condition (D.4): every measurable
 `A` has `μ(φ_t A △ A) → 0` as `t → 0`) and any finite measurable partition `P`, the conditional
 entropy of the time-`t` pulled-back partition given `P` — and, symmetrically, of `P` given the
 pulled-back partition — tends to `0` as `t → 0`. This is Ito's Lemma (2.2), the small-shift control
-feeding the analytic heart of the elementary Abramov homogeneity proof.
+used in Ito's elementary proof of Abramov's formula.
 
 ## Main definitions
 
@@ -43,10 +43,10 @@ open Entropy
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ]
 
-/-! ## The keystone predicate: measure-continuity of a flow (Ito's (D.4)) -/
+/-! ## Measure-continuity of a flow (Ito's (D.4)) -/
 
 /-- **Flow measure-continuity** (Ito's (D.4)): for every measurable `A`,
-`μ(φ_t A △ A) → 0` as `t → 0`. The one analytic hypothesis specific to this route. -/
+`μ(φ_t A △ A) → 0` as `t → 0`. -/
 def MeasurePreservingFlow.MeasureContinuous (φ : MeasurePreservingFlow μ) : Prop :=
   ∀ (A : Set X), MeasurableSet A →
     Tendsto (fun t : ℝ => (μ (symmDiff (φ t ⁻¹' A) A)).toReal) (𝓝 0) (𝓝 0)
@@ -128,9 +128,8 @@ lemma condEntropyGivenPartition_flow_tendsto_zero (φ : MeasurePreservingFlow μ
 
 /-- **L1, swapped conditioning.** For a measure-continuous flow, `H(P | φ_t P) → 0` as `t → 0`.
 The conditioning partition is the pullback `φ_t P`; the subject is `P`. This is the swapped-
-conditioning companion of `condEntropyGivenPartition_flow_tendsto_zero` (symmetric API; the
-Proposition itself consumes the unprimed form and derives swapped variants via the flow-shift
-identity). The leading factors `μ(φ_t⁻¹ Pᵢ) = μ(Pᵢ)` are constant by measure-preservation, and the
+conditioning companion of `condEntropyGivenPartition_flow_tendsto_zero`.
+The leading factors `μ(φ_t⁻¹ Pᵢ) = μ(Pᵢ)` are constant by measure-preservation, and the
 paired cell measures `μ(φ_t⁻¹ Pᵢ ∩ Pⱼ) → μ(Pᵢ ∩ Pⱼ)` by the same squeeze as L1 (with the moving
 factor commuted to the right). -/
 lemma condEntropyGivenPartition_flow_tendsto_zero' (φ : MeasurePreservingFlow μ)

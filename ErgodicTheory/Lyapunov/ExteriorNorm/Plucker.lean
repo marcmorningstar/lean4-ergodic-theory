@@ -8,10 +8,10 @@ import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
 /-!
 # Singular-value submultiplicativity, Plücker coordinates and the eigenvalue ceiling
 
-Building on the exterior-power operator-norm engine and the compound matrix, this module proves the
-submultiplicativity of the product of the top-`k` singular values, the Rayleigh / sin-Θ
-off-diagonal estimates, and the Plücker bridge giving the top eigenpair and second-eigenvalue
-ceiling of the compound of a gapped symmetric map in compound-matrix coordinates.
+Using the exterior-power operator norm and the compound matrix, this module proves the
+submultiplicativity of the product of the top-`k` singular values, Rayleigh-quotient and
+off-diagonal estimates for compound Gram operators, and the top eigenpair and second-eigenvalue
+ceiling of the compound of a symmetric map with a spectral gap, in compound-matrix coordinates.
 
 ## Main results
 
@@ -20,10 +20,10 @@ ceiling of the compound of a gapped symmetric map in compound-matrix coordinates
   singular-value exponents via Kingman's subadditive ergodic theorem.
 * `ErgodicTheory.ExteriorNorm.plucker_eigenpair_ceiling_standard` — for a symmetric map with an
   eigenvalue gap, the top eigenpair and second-eigenvalue ceiling of the compound, in
-  compound-matrix coordinates (the Plücker bridge).
+  compound-matrix coordinates.
 * `ErgodicTheory.ExteriorNorm.norm_offdiag_residual_compound_le`,
   `ErgodicTheory.ExteriorNorm.perturbed_compound_gram_ceiling` — the off-diagonal numerator bound
-  and the `ν`-ceiling feeding the band-projector increment estimate.
+  and the `ν`-ceiling used in the band-projector increment estimate.
 -/
 
 open Module InnerProductSpace
@@ -42,8 +42,8 @@ variable {E F G : Type*}
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
   [NormedAddCommGroup G] [InnerProductSpace ℝ G] [FiniteDimensional ℝ G]
 
-/-- **Submultiplicativity of the product of the top-`k` singular values**, assembled from the
-submultiplicativity engine and the singular-value bridge:
+/-- **Submultiplicativity of the product of the top-`k` singular values**, from
+`exteriorOpNorm_comp_le` and `exteriorOpNorm_hodge_eq_prod_singularValues`:
 `∏_{i<k} σᵢ(g ∘ f) ≤ (∏_{i<k} σᵢ(g)) · (∏_{i<k} σᵢ(f))`. -/
 theorem prod_singularValues_comp_le (k : ℕ) (f : E →ₗ[ℝ] F) (g : F →ₗ[ℝ] G) :
     ∏ i ∈ Finset.range k, (g ∘ₗ f).singularValues i
@@ -59,20 +59,17 @@ end Crux
 
 /-! ## The rank-1 exterior Rayleigh-deficit bound
 
-The band-projector increment reduces to a rank-1 dominant-eigenvector `sin Θ` estimate
-(`offdiag_sin_le_residual_div_gap` in `ErgodicTheory.Lyapunov.OseledetsLimit`, now in
-off-diagonal/residual form). This section provides the Rayleigh-deficit pieces of the earlier
-deficit form of that core: the per-vector compound operator-norm step (Lemma 1), the Rayleigh
-quotient identity and top-eigenvalue ceiling `μ₀ = ‖compound‖²` (Lemma 2), and the assembled
-deficit bound `μ₀ − ⟨C_n v', v'⟩ ≤ (1 − 1/κ²)·μ₀` (Lemma 3), with
-`κ = ‖compound B‖·‖(compound B)⁻¹‖` the compound condition number. -/
+Estimates comparing the compound Gram operators of `M` and `B · M`: the per-vector compound
+operator-norm step (Lemma 1), the Rayleigh quotient identity and top-eigenvalue ceiling
+`μ₀ = ‖compound‖²` (Lemma 2), and the deficit bound `μ₀ − ⟨C_n v', v'⟩ ≤ (1 − 1/κ²)·μ₀`
+(Lemma 3), with `κ = ‖compound B‖·‖(compound B)⁻¹‖` the compound condition number. -/
 
 section Rayleigh
 
 variable {d : ℕ}
 
 /-- Per-vector L2 operator-norm bound for `toEuclideanLin`: `‖toEuclideanLin N w‖ ≤ ‖N‖·‖w‖`.
-Routed through the bundled continuous-linear-map `toEuclideanCLM`, whose operator norm is the L2
+Proved via the bundled continuous linear map `toEuclideanCLM`, whose operator norm is the L2
 matrix norm `‖N‖` by `Matrix.l2_opNorm_toEuclideanCLM`. -/
 theorem norm_toEuclideanLin_apply_le (N : Matrix (Fin d) (Fin d) ℝ)
     (w : EuclideanSpace ℝ (Fin d)) :
@@ -84,7 +81,7 @@ theorem norm_toEuclideanLin_apply_le (N : Matrix (Fin d) (Fin d) ℝ)
       ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) N‖ * ‖w‖ := (Matrix.toEuclideanCLM (𝕜 := ℝ) N).le_opNorm w
     _ = ‖N‖ * ‖w‖ := by rw [Matrix.l2_opNorm_toEuclideanCLM]
 
-/-- The `k`-th compound of the identity matrix is the identity. Via the compound bridge
+/-- The `k`-th compound of the identity matrix is the identity. Via
 `conjExteriorMap_eq_toEuclideanLin_compound`, since `⋀^k id = id` (`exteriorPower.map_id`). -/
 theorem compoundMatrix_one (k : ℕ) :
     compoundMatrix k (1 : Matrix (Fin d) (Fin d) ℝ) = 1 := by
@@ -113,7 +110,7 @@ theorem compoundMatrix_eq_inv_mul (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ} (hB
 /-- **The rank-1 lower bound `μ̃₀ ≥ cM²/cBi²`.** For invertible `B`, the
 squared compound operator norm of the perturbed cocycle step `B · M` (= the top eigenvalue `μ̃₀` of
 `Cₙ₊₁ = adjoint Gₙ₊₁ ∘ₗ Gₙ₊₁`) is bounded below by `cM²/cBi²`, where `cM = ‖compound k M‖` and
-`cBi = ‖compound k B⁻¹‖`. Route: `compound k M = compound k B⁻¹ · compound k (B·M)` gives
+`cBi = ‖compound k B⁻¹‖`. Proof: `compound k M = compound k B⁻¹ · compound k (B·M)` gives
 `cM ≤ cBi·‖compound(B·M)‖`, hence `‖compound(B·M)‖ ≥ cM/cBi`; squaring yields the bound. -/
 theorem norm_sq_compound_mul_ge (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ} (hB : B.det ≠ 0)
     (M : Matrix (Fin d) (Fin d) ℝ) (hcBipos : 0 < ‖compoundMatrix k B⁻¹‖) :
@@ -161,7 +158,7 @@ theorem rayleigh_compound_eq_norm_sq (k : ℕ) (M : Matrix (Fin d) (Fin d) ℝ)
       = ‖Matrix.toEuclideanLin (compoundMatrix k M) w‖ ^ 2 := by
   rw [LinearMap.comp_apply, LinearMap.adjoint_inner_left, real_inner_self_eq_norm_sq]
 
-/-- Pure-real algebraic kernel of the deficit bound: from `BM ≤ CB·r` and `mu ≤ CBi·BM` (with all
+/-- Real-number inequality behind the deficit bound: from `BM ≤ CB·r` and `mu ≤ CBi·BM` (with all
 nonnegative) one gets `mu² − r² ≤ (1 − 1/(CB·CBi)²)·mu²`. -/
 theorem rayleigh_deficit_kernel {BM CB r CBi mu : ℝ}
     (hCBn : 0 ≤ CB) (hCBin : 0 ≤ CBi) (hmun : 0 ≤ mu)
@@ -188,11 +185,8 @@ For invertible `B` and a unit vector `v'` that achieves the operator norm of the
 vector / dominant eigenvector of `C_{n+1}`), the Rayleigh deficit of the operator
 `C_n = adjoint(compound M) ∘ₗ compound M` at `v'` against its top value `μ₀ = ‖compound M‖²`
 obeys `μ₀ − ⟨C_n v', v'⟩ ≤ (1 − 1/κ²)·μ₀` with `κ = ‖compound B‖·‖(compound B)⁻¹‖`.
-
-This is the deficit-side input to the sin-Θ core's earlier deficit form (superseded by the
-residual form `offdiag_sin_le_residual_div_gap`), with `ε := μ₀ − ⟨C_n v', v'⟩`,
-`μ₀ := ‖compound M‖²`. The `v'`-achieves-the-op-norm hypothesis encodes
-that `v'` is the top eigenvector of `C_{n+1}`; its existence is the caller's responsibility. -/
+The hypothesis that `v'` achieves the operator norm says that `v'` is a top eigenvector of
+`C_{n+1}`. -/
 theorem rayleigh_deficit_le (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ} (hB : B.det ≠ 0)
     (M : Matrix (Fin d) (Fin d) ℝ)
     {v' : EuclideanSpace ℝ (Fin (Module.finrank ℝ (⋀[ℝ]^k (EuclideanSpace ℝ (Fin d)))))}
@@ -220,21 +214,21 @@ end Rayleigh
 
 /-! ## The off-diagonal residual estimate and the perturbed Gram ceiling
 
-The refined Davis–Kahan sin-Θ estimate in **off-diagonal/residual form**
+The Davis–Kahan sin-Θ estimate in off-diagonal (residual) form
 (`offdiag_sin_le_residual_div_gap` in `ErgodicTheory.Lyapunov.OseledetsLimit`) needs two
 cocycle-specific inputs:
 
-* the **off-diagonal residual numerator** `‖Cₙ₊₁ v₀ − ⟪Cₙ₊₁ v₀, v₀⟫ v₀‖ ≤ τ₀ τ₁ ‖H‖²`, where
+* the off-diagonal residual numerator `‖Cₙ₊₁ v₀ − ⟪Cₙ₊₁ v₀, v₀⟫ v₀‖ ≤ τ₀ τ₁ ‖H‖²`, where
   `Cₙ₊₁ = adjoint G' ∘ₗ G'`, `G' = H ∘ₗ G`, and `v₀` is the top eigenvector of
   `Cₙ = adjoint G ∘ₗ G` (`offdiag_residual_norm_le`);
-* the **`ν`-ceiling** `∀ z ⊥ v₀, ⟪Cₙ₊₁ z, z⟫ ≤ (μ₁ ‖H‖²) ‖z‖²` transported from the `Cₙ`-ceiling
+* the `ν`-ceiling `∀ z ⊥ v₀, ⟪Cₙ₊₁ z, z⟫ ≤ (μ₁ ‖H‖²) ‖z‖²` transported from the `Cₙ`-ceiling
   `∀ z ⊥ v₀, ⟪Cₙ z, z⟫ ≤ μ₁ ‖z‖²` (`perturbed_gram_ceiling`).
 
 Both are abstract operator facts (no compound/exterior structure); the cocycle specialisation in
 standard coordinates (where `G = toEuclideanLin (compoundMatrix k ·)`) follows by
 `toEuclideanLin_compoundMatrix_mul` (functoriality `G' = H ∘ₗ G`) and the per-vector operator-norm
-bound `norm_toEuclideanLin_apply_le`. These pieces feed the band-projector increment bound
-together with the back-transport `norm_proj_sub_le_wedge`. -/
+bound `norm_toEuclideanLin_apply_le`. Together with `norm_proj_sub_le_wedge` they give the
+band-projector increment bound. -/
 
 section OffDiag
 
@@ -328,8 +322,8 @@ theorem offdiag_residual_norm_le
 From a Rayleigh ceiling `∀ z ⊥ v₀, ⟪Cₙ z, z⟫ ≤ μ₁ ‖z‖²` on the unperturbed Gram operator
 `Cₙ = adjoint G ∘ₗ G`, the perturbed operator `Cₙ₊₁ = adjoint G' ∘ₗ G'` with `G' = H ∘ₗ G` obeys
 the amplified ceiling `∀ z ⊥ v₀, ⟪Cₙ₊₁ z, z⟫ ≤ (μ₁ ‖H‖²) ‖z‖²`. Proof: `⟪Cₙ₊₁ z, z⟫ = ‖H G z‖²
-≤ ‖H‖² ‖G z‖² = ‖H‖² ⟪Cₙ z, z⟫ ≤ ‖H‖² μ₁ ‖z‖²`. This supplies the `ν := μ₁ ‖H‖²` ceiling consumed
-by `offdiag_sin_le_residual_div_gap`. -/
+≤ ‖H‖² ‖G z‖² = ‖H‖² ⟪Cₙ z, z⟫ ≤ ‖H‖² μ₁ ‖z‖²`. This is the `ν := μ₁ ‖H‖²` ceiling used
+in `offdiag_sin_le_residual_div_gap`. -/
 theorem perturbed_gram_ceiling
     {G : E →ₗ[ℝ] F} {H : F →ₗ[ℝ] F} {G' : E →ₗ[ℝ] F}
     (hcomp : G' = H ∘ₗ G)
@@ -358,7 +352,7 @@ end OffDiag
 Specialising `offdiag_residual_norm_le` / `perturbed_gram_ceiling` to the cocycle Gram operators
 `Cₙ = adjoint Gₙ ∘ₗ Gₙ`, `Gₙ = toEuclideanLin (compoundMatrix k Mₙ)`, with the one-step left factor
 `B = A(Tⁿx)` (so `Mₙ₊₁ = B · Mₙ` and `Gₙ₊₁ = (compound B) ∘ Gₙ` by
-`toEuclideanLin_compoundMatrix_mul`). The SVD ceiling `hperp` of the abstract lemma is discharged
+`toEuclideanLin_compoundMatrix_mul`). The SVD ceiling `hperp` of the abstract lemma follows
 from a `μ₁`-ceiling on `Cₙ` via `rayleigh_compound_eq_norm_sq`:
 `‖Gₙ z‖² = ⟪Cₙ z, z⟫ ≤ μ₁ ‖z‖² ≤ μ₁` for `‖z‖ ≤ 1`, hence `‖Gₙ z‖ ≤ √μ₁ =: τ₁`. -/
 
@@ -418,7 +412,7 @@ theorem norm_offdiag_residual_compound_le (k : ℕ) (B M : Matrix (Fin d) (Fin d
 From a `μ₁`-Rayleigh ceiling on `Cₙ = adjoint Gₙ ∘ₗ Gₙ` over `v₀^⊥`, the perturbed compound Gram
 operator `Cₙ₊₁ = adjoint Gₙ₊₁ ∘ₗ Gₙ₊₁` (with `Gₙ₊₁ = toEuclideanLin (compoundMatrix k (B * M))`)
 obeys the amplified ceiling `∀ z ⊥ v₀, ⟪Cₙ₊₁ z, z⟫ ≤ (μ₁ ‖compoundMatrix k B‖²) ‖z‖²`. This is the
-`ν := μ₁ ‖H‖²` ceiling consumed by `offdiag_sin_le_residual_div_gap`. -/
+`ν := μ₁ ‖H‖²` ceiling used in `offdiag_sin_le_residual_div_gap`. -/
 theorem perturbed_compound_gram_ceiling (k : ℕ) (B M : Matrix (Fin d) (Fin d) ℝ)
     {v₀ : EuclideanSpace ℝ (Fin (Module.finrank ℝ (⋀[ℝ]^k (EuclideanSpace ℝ (Fin d)))))}
     {μ₁ : ℝ}
@@ -439,15 +433,15 @@ theorem perturbed_compound_gram_ceiling (k : ℕ) (B M : Matrix (Fin d) (Fin d) 
 
 end CompoundOffDiag
 
-/-! ## The Plücker bridge
+/-! ## The Plücker eigenpair
 
 For a symmetric PD map `f` with orthonormal eigenbasis `u` and eigenvalues `lam`, the compound
-`⋀^k f`, conjugated through the eigenbasis wedge trivialization `onbTriv u`, is a **diagonal**
+`⋀^k f`, conjugated through the eigenbasis wedge trivialization `onbTriv u`, is a diagonal
 Euclidean operator: it scales `basisFun i` by the subset product `∏_{a ∈ Sᵢ} lam a`. The top set
 `{0,…,k-1}` (maximal by `prod_le_prod_top` for antitone weights) gives the top eigenvector
 `v₀ = basisFun i₀` with eigenvalue `μ₀`, and every other weight is `≤ μ₁` (the second-eigenvalue
-ceiling). The bridge is completed by the det-Gram identity for the Plücker (wedge) inner
-product. -/
+ceiling). The det-Gram identity for the Plücker (wedge) inner product relates `v₀` to the
+top-`k` eigenframe. -/
 
 section Plucker
 
@@ -478,8 +472,8 @@ private lemma conjExteriorMap_onbTriv_diag {ι : Type*} [Fintype ι] [LinearOrde
 open scoped Classical in
 /-- **The Plücker (wedge) inner product is the cross-Gram determinant.** For two families
 `v, w : Fin k → E`, the L2 inner product of their Hodge-trivialized wedges equals the determinant
-of the cross-Gram matrix `⟪v j, w i⟫`. With orthonormal frames this is the wedge-sine identity
-`⟪w_E, w_E'⟫ = det(UᵀV)` feeding the Frobenius back-transport `norm_proj_sub_le_wedge`. -/
+of the cross-Gram matrix `⟪v j, w i⟫`. With orthonormal frames this is the identity
+`⟪w_E, w_E'⟫ = det(UᵀV)` used with `norm_proj_sub_le_wedge`. -/
 theorem inner_hodgeTrivialization_ιMulti (k : ℕ) (v w : Fin k → E) :
     (inner ℝ (hodgeTrivialization k (exteriorPower.ιMulti ℝ k v))
         (hodgeTrivialization k (exteriorPower.ιMulti ℝ k w)) : ℝ)
@@ -594,20 +588,19 @@ private lemma diag_rayleigh_ceiling {N : ℕ}
 /-! ### The Plücker eigenpair and second-eigenvalue ceiling -/
 
 open scoped Classical in
-/-- **The Plücker bridge for a symmetric map.** Let `f` be symmetric with orthonormal
+/-- **The Plücker eigenpair of a symmetric map.** Let `f` be symmetric with orthonormal
 eigenbasis `u : OrthonormalBasis (Fin n)` and antitone nonnegative eigenvalues
-`lam : ℕ → ℝ` (`f (u i) = lam i • u i`). At a genuine gap `lam k < lam (k-1)` (with `1 ≤ k ≤ n`),
+`lam : ℕ → ℝ` (`f (u i) = lam i • u i`). At a gap `lam k < lam (k-1)` (with `1 ≤ k ≤ n`),
 the conjugated compound `C = ⋀^k f` (through the eigenbasis wedge trivialization `onbTriv u`) is a
-**symmetric operator** with:
+symmetric operator with:
 
-* **top eigenpair:** `C v₀ = μ₀ • v₀`, where `v₀ = basisFun i₀` is the Plücker image of the
+* top eigenpair: `C v₀ = μ₀ • v₀`, where `v₀ = basisFun i₀` is the Plücker image of the
   top-`k` eigenframe and `μ₀ = ∏_{i<k} lam i`;
-* **second-eigenvalue ceiling:** `∀ w ⊥ v₀, ⟪C w, w⟫ ≤ μ₁ ‖w‖²` with
+* second-eigenvalue ceiling: `∀ w ⊥ v₀, ⟪C w, w⟫ ≤ μ₁ ‖w‖²` with
   `μ₁ = (∏_{i<k-1} lam i)·lam k`;
-* **the gap:** `μ₁ < μ₀`.
+* the gap: `μ₁ < μ₀`.
 
-This lands in exactly the shape consumed by `offdiag_sin_le_residual_div_gap` (`hv₀`, `hev`,
-`hgap`, `hν`). -/
+These are the hypotheses `hv₀`, `hev`, `hgap`, `hν` of `offdiag_sin_le_residual_div_gap`. -/
 theorem plucker_eigenpair_ceiling {n : ℕ} (f : E →ₗ[ℝ] E)
     (u : OrthonormalBasis (Fin n) ℝ E) (lam : ℕ → ℝ) (hanti : Antitone lam)
     (hpos : ∀ i, 0 ≤ lam i) (hf : ∀ i, f (u i) = lam (i : ℕ) • u i)
@@ -746,13 +739,12 @@ theorem plucker_eigenpair_ceiling {n : ℕ} (f : E →ₗ[ℝ] E)
     exact mul_nonneg hprefix (hpos k)
 
 open scoped Classical in
-/-- **Witness-exposing Plücker bridge (eigenbasis coords).** Same as `plucker_eigenpair_ceiling`,
-but with the top eigenvector index `i₀` produced *explicitly* as `wIndexEquiv u k topSet` (where
-`topSet` is the top-`k` prefix subset), and with the extra identity pinning the standard basis
-vector `basisFun i₀` to the explicit Hodge-trivialized wedge
-`onbTriv u k (e_{u₀} ∧ ⋯ ∧ e_{u_{k-1}})` of the top-`k` eigenframe. This is the variant
-`plucker_eigenpair_ceiling_standard'` transports to standard coordinates to expose the
-band-projector frame wedge. -/
+/-- **Plücker eigenpair with explicit witness (eigenbasis coordinates).** Same as
+`plucker_eigenpair_ceiling`, but with the top eigenvector index `i₀` given explicitly as
+`wIndexEquiv u k topSet` (where `topSet` is the top-`k` prefix subset), together with the identity
+of the standard basis vector `basisFun i₀` with the Hodge-trivialized wedge
+`onbTriv u k (e_{u₀} ∧ ⋯ ∧ e_{u_{k-1}})` of the top-`k` eigenframe. This is the version
+`plucker_eigenpair_ceiling_standard'` transports to standard coordinates. -/
 theorem plucker_eigenpair_ceiling' {n : ℕ} (f : E →ₗ[ℝ] E)
     (u : OrthonormalBasis (Fin n) ℝ E) (lam : ℕ → ℝ) (hanti : Antitone lam)
     (hpos : ∀ i, 0 ≤ lam i) (hf : ∀ i, f (u i) = lam (i : ℕ) • u i)
@@ -890,18 +882,16 @@ theorem plucker_eigenpair_ceiling' {n : ℕ} (f : E →ₗ[ℝ] E)
     have hprefix : 0 ≤ ∏ i ∈ Finset.range (k-1), lam i := Finset.prod_nonneg (fun _ _ => hpos _)
     exact mul_nonneg hprefix (hpos k)
 
-/-! ### The reconciliation bridge: transporting the Plücker eigenpair into standard coordinates
+/-! ### Transporting the Plücker eigenpair into standard coordinates
 
 `plucker_eigenpair_ceiling` produces the top eigenpair and second-eigenvalue ceiling of the
-conjugated compound `conjExteriorMap k (onbTriv u) (onbTriv u) f` in the **eigenbasis** wedge
-trivialization (`u` = an orthonormal eigenbasis of the symmetric `f`). The Rayleigh-deficit input
-`rayleigh_deficit_le` lives in the **standard** trivialization, where the conjugated compound is
-`toEuclideanLin (compoundMatrix k ·)` (the compound matrix). These are the *same* abstract operator
-`⋀^k f` viewed through two isometric o.n.-basis wedge trivializations, hence unitarily equivalent by
-the orthogonal change-of-coordinates `onbChange`. Since an isometry preserves the inner product, the
-Rayleigh quotient is trivialization-independent; this lets the sin-Θ core
-`offdiag_sin_le_residual_div_gap` be applied in eigenbasis coordinates with the top-eigenpair and
-second-eigenvalue ceiling transported from standard coordinates. -/
+conjugated compound `conjExteriorMap k (onbTriv u) (onbTriv u) f` in the eigenbasis wedge
+trivialization (`u` = an orthonormal eigenbasis of the symmetric `f`). The compound-matrix
+estimates (e.g. `rayleigh_deficit_le`) live in the standard trivialization, where the conjugated
+compound is `toEuclideanLin (compoundMatrix k ·)`. Both are the operator `⋀^k f` viewed through
+two orthonormal-basis wedge trivializations, hence unitarily equivalent by the orthogonal change of
+coordinates `onbChange`. Since an isometry preserves the inner product, Rayleigh quotients agree,
+and the top eigenpair and second-eigenvalue ceiling transfer between the two coordinate systems. -/
 
 section Reconciliation
 
@@ -948,9 +938,7 @@ trivialization.** Given the top eigenpair (`hev`) and the `μ₁`-ceiling on the
 (`hceil`) of the conjugated compound in the `b'`-trivialization (`b'` = the eigenbasis), the same
 data transports — via the orthogonal `W = onbChange b b' k` — to the `b`-trivialization (`b` = the
 standard basis): the eigenvector is `v₀ = W⁻¹ (basisFun i₀)`, the eigenvalue/gap are unchanged, and
-the Rayleigh ceiling holds verbatim on `v₀ᗮ`. This is the abstract (matrix-free) reconciliation core
-that feeds `offdiag_sin_le_residual_div_gap` once `conjExteriorMap (onbTriv b) f` is identified
-with the standard compound. -/
+the Rayleigh ceiling holds verbatim on `v₀ᗮ`. -/
 lemma eigenpair_ceiling_transport {ιE ιE' : Type*}
     [Fintype ιE] [LinearOrder ιE] [Fintype ιE'] [LinearOrder ιE']
     (b : OrthonormalBasis ιE ℝ E) (b' : OrthonormalBasis ιE' ℝ E) (k : ℕ) (f : E →ₗ[ℝ] E)
@@ -997,31 +985,27 @@ end Reconciliation
 
 /-! ### The Plücker eigenpair in standard (compound-matrix) coordinates
 
-The matrix-level packaging `plucker_eigenpair_ceiling_standard` transports
+The matrix-level statement `plucker_eigenpair_ceiling_standard` transports
 `plucker_eigenpair_ceiling` through the orthogonal change-of-trivialization `onbChange`
-(via `eigenpair_ceiling_transport`) into the **standard** wedge trivialization
-`onbTriv (EuclideanSpace.basisFun (Fin d) ℝ)`, where the compound bridge
+(via `eigenpair_ceiling_transport`) into the standard wedge trivialization
+`onbTriv (EuclideanSpace.basisFun (Fin d) ℝ)`, where
 `conjExteriorMap_eq_toEuclideanLin_compound` identifies the conjugated compound of
-`toEuclideanLin Q` with `toEuclideanLin (compoundMatrix k Q)` — exactly the operator consumed by
-the off-diagonal residual lemmas `norm_offdiag_residual_compound_le` /
-`perturbed_compound_gram_ceiling`.
+`toEuclideanLin Q` with `toEuclideanLin (compoundMatrix k Q)`, the operator appearing in
+`norm_offdiag_residual_compound_le` / `perturbed_compound_gram_ceiling`.
 
-A single declaration combining plucker ∘ transport ∘ matrix-identification times out even at
-`maxHeartbeats 1600000`. The fix is to *split* the heavy matrix-identification step into an
-isolated scoped lemma (`conjExteriorMap_basisFun_toEuclideanLin_eq_compound` below — a thin alias
-of the compound bridge, kept separate so its `⋀^k` finrank elaboration cost is contained) and to
-keep the transport/assembly in its own scoped declaration. -/
+The matrix-identification step is stated as a separate lemma
+(`conjExteriorMap_basisFun_toEuclideanLin_eq_compound`) because elaborating it together with the
+transport in a single declaration exceeds the heartbeat budget. -/
 
 section StandardCoords
 
 variable {d : ℕ}
 
-/-- **(A) — the isolated matrix-identification step.** Through the standard orthonormal-wedge
-trivialization (`onbTriv (EuclideanSpace.basisFun (Fin d) ℝ)`), the conjugated compound of
-`toEuclideanLin M` is `toEuclideanLin (compoundMatrix k M)`. This is a thin re-export of
-`conjExteriorMap_eq_toEuclideanLin_compound`, isolated in its own scoped declaration so
-that the (heavy) `⋀^k` finrank-indexed elaboration is paid here exactly once, keeping the
-assembled `plucker_eigenpair_ceiling_standard` under budget. -/
+/-- Through the standard orthonormal-wedge trivialization
+(`onbTriv (EuclideanSpace.basisFun (Fin d) ℝ)`), the conjugated compound of `toEuclideanLin M` is
+`toEuclideanLin (compoundMatrix k M)`. A restatement of
+`conjExteriorMap_eq_toEuclideanLin_compound`, kept separate to limit elaboration cost in
+`plucker_eigenpair_ceiling_standard`. -/
 theorem conjExteriorMap_basisFun_toEuclideanLin_eq_compound
     (k : ℕ) (M : Matrix (Fin d) (Fin d) ℝ) :
     conjExteriorMap k (onbTriv (EuclideanSpace.basisFun (Fin d) ℝ) k)
@@ -1029,21 +1013,19 @@ theorem conjExteriorMap_basisFun_toEuclideanLin_eq_compound
       = Matrix.toEuclideanLin (compoundMatrix k M) :=
   conjExteriorMap_eq_toEuclideanLin_compound k M
 
-/-- **(B) — `plucker_eigenpair_ceiling_standard`.** The Plücker eigenpair + second-eigenvalue
-ceiling in *standard* compound-matrix coordinates. For a symmetric PSD `f = toEuclideanLin Q` with
-orthonormal eigenbasis `u` and antitone nonnegative eigenvalues `lam`, at a genuine gap
-`lam k < lam (k-1)`, the operator `toEuclideanLin (compoundMatrix k Q)` (`= ⋀^k Q` in the standard
-trivialization) has:
+/-- **Plücker eigenpair in compound-matrix coordinates.** For a symmetric PSD
+`f = toEuclideanLin Q` with orthonormal eigenbasis `u` and antitone nonnegative eigenvalues `lam`,
+at a gap `lam k < lam (k-1)`, the operator `toEuclideanLin (compoundMatrix k Q)` (`= ⋀^k Q` in the
+standard trivialization) has:
 
-* **top eigenpair:** a unit vector `v₀` with `toEuclideanLin (compoundMatrix k Q) v₀ = μ₀ • v₀`,
+* top eigenpair: a unit vector `v₀` with `toEuclideanLin (compoundMatrix k Q) v₀ = μ₀ • v₀`,
   `μ₀ = ∏_{i<k} lam i`;
-* **the gap:** `μ₁ < μ₀` with `μ₁ = (∏_{i<k-1} lam i)·lam k`;
-* **second-eigenvalue ceiling:** `∀ w ⊥ v₀, ⟪(toEuclideanLin (compoundMatrix k Q)) w, w⟫ ≤ μ₁‖w‖²`.
+* the gap: `μ₁ < μ₀` with `μ₁ = (∏_{i<k-1} lam i)·lam k`;
+* second-eigenvalue ceiling: `∀ w ⊥ v₀, ⟪(toEuclideanLin (compoundMatrix k Q)) w, w⟫ ≤ μ₁‖w‖²`.
 
-Assembled from `plucker_eigenpair_ceiling` (eigenbasis-wedge coords) → `eigenpair_ceiling_transport`
-(`onbChange` to standard `basisFun` coords) → `conjExteriorMap_basisFun_toEuclideanLin_eq_compound`
-(matrix identification, isolated in (A)). This is the top spectral data of `Cₙ = ⋀^k Qₙ` that
-`norm_offdiag_residual_compound_le` / `perturbed_compound_gram_ceiling` consume. -/
+Proved from `plucker_eigenpair_ceiling` (eigenbasis-wedge coordinates),
+`eigenpair_ceiling_transport` (change to standard coordinates) and
+`conjExteriorMap_basisFun_toEuclideanLin_eq_compound`. -/
 theorem plucker_eigenpair_ceiling_standard {n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
     (u : OrthonormalBasis (Fin n) ℝ (EuclideanSpace ℝ (Fin d)))
     (lam : ℕ → ℝ) (hanti : Antitone lam) (hpos : ∀ i, 0 ≤ lam i)
@@ -1069,7 +1051,7 @@ theorem plucker_eigenpair_ceiling_standard {n : ℕ} (Q : Matrix (Fin d) (Fin d)
   -- the transported eigenvector, named once.
   refine ⟨(onbChange (EuclideanSpace.basisFun (Fin d) ℝ) u k).symm
       (EuclideanSpace.basisFun _ ℝ i₀), hv₀norm, ?_, hgapμ, ?_⟩
-  · -- identify the standard-coords conjugated compound with the compound matrix (step (A)).
+  · -- identify the standard-coords conjugated compound with the compound matrix.
     rw [← conjExteriorMap_basisFun_toEuclideanLin_eq_compound k Q]
     exact hv₀ev
   · intro w hw
@@ -1091,12 +1073,11 @@ private lemma onbChange_symm_apply {E : Type*}
 
 set_option maxHeartbeats 1600000 in -- heavy elaboration; exceeds the default budget
 -- The `⋀^k`-finrank-indexed `EuclideanSpace` statement is expensive to elaborate.
-/-- **(B') — witness-exposing `plucker_eigenpair_ceiling_standard`.** Same spectral data as
-`plucker_eigenpair_ceiling_standard`, but with the top eigenvector produced *explicitly* as the
+/-- **Plücker eigenpair in compound-matrix coordinates, explicit witness.** Same spectral data as
+`plucker_eigenpair_ceiling_standard`, but with the top eigenvector given explicitly as the
 standard-trivialization wedge `w₀ = onbTriv basisFun k (e_{u₀} ∧ ⋯ ∧ e_{u_{k-1}})` of the top-`k`
-eigenframe of `u` — exactly the Plücker top eigenvector that the band-projector frame wedge equals.
-This is the variant whose witness can be plugged into `det_transpose_mul_eq_inner_onbTriv` to
-discharge the `hdet` hypothesis of `ErgodicTheory.norm_bandProjector_succ_sub_le`. -/
+eigenframe of `u`. With `det_transpose_mul_eq_inner_onbTriv` this gives the `hdet` hypothesis of
+`ErgodicTheory.norm_bandProjector_succ_sub_le`. -/
 theorem plucker_eigenpair_ceiling_standard' {n : ℕ} (Q : Matrix (Fin d) (Fin d) ℝ)
     (u : OrthonormalBasis (Fin n) ℝ (EuclideanSpace ℝ (Fin d)))
     (lam : ℕ → ℝ) (hanti : Antitone lam) (hpos : ∀ i, 0 ≤ lam i)
@@ -1137,13 +1118,12 @@ theorem plucker_eigenpair_ceiling_standard' {n : ℕ} (Q : Matrix (Fin d) (Fin d
     rw [← conjExteriorMap_basisFun_toEuclideanLin_eq_compound k Q]
     exact hv₀ceil w hw
 
-/-- **(C) — the Plücker frame ↔ wedge determinant bridge through the *standard* trivialization.**
-The `hdet` plumbing fact for `ErgodicTheory.norm_bandProjector_succ_sub_le`, expressed
-through the same
-trivialization `onbTriv basisFun` in which `plucker_eigenpair_ceiling_standard'` produces its top
-eigenvectors: `det(UᵀV) = ⟪onbTriv basisFun (⋀ V-cols), onbTriv basisFun (⋀ U-cols)⟫`. Together with
-`plucker_eigenpair_ceiling_standard'` (whose `v₀`/`vt` ARE these column wedges), this discharges the
-`hdet` hypothesis with `v₀ = U-column wedge`, `vt = V-column wedge`. -/
+/-- **Frame determinant as a wedge inner product, standard trivialization.**
+`det(UᵀV) = ⟪onbTriv basisFun (⋀ V-cols), onbTriv basisFun (⋀ U-cols)⟫`, in the trivialization
+`onbTriv basisFun` used by `plucker_eigenpair_ceiling_standard'`. With that lemma (whose `v₀`/`vt`
+are these column wedges) this gives the `hdet` hypothesis of
+`ErgodicTheory.norm_bandProjector_succ_sub_le`, with `v₀ = U-column wedge`,
+`vt = V-column wedge`. -/
 theorem det_transpose_mul_eq_inner_onbTriv {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ) :
     (Uᵀ * V).det
       = (inner ℝ

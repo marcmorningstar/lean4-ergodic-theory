@@ -20,13 +20,13 @@ import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
 /-!
 # The Oseledets singular-value (scalar) layer
 
-This module builds the **scalar (singular-value) layer** of the Oseledets multiplicative
-ergodic theorem: the genuine ergodic limits
+This module builds the scalar (singular-value) part of the Oseledets multiplicative
+ergodic theorem: the ergodic limits
 `Γ_k = lim_n (1/n) log ∏_{i<k} σᵢ(A⁽ⁿ⁾)` and the per-exponent limits
 `λᵢ = Γ_{i+1} − Γ_i` (the logarithms of the eigenvalues of the limiting matrix `Λ`),
-*without ever constructing `Λ` as a matrix limit*.
+without constructing `Λ` as a matrix limit.
 
-The analytic input is the already-proved submultiplicativity of the product of the top-`k`
+The analytic input is the submultiplicativity of the product of the top-`k`
 singular values (`ExteriorNorm.prod_singularValues_comp_le`), turned into a subadditive
 cocycle and fed to Kingman's ergodic theorem (`tendsto_kingman_ergodic`).
 
@@ -43,7 +43,7 @@ cocycle and fed to Kingman's ergodic theorem (`tendsto_kingman_ergodic`).
   `ErgodicTheory.isSubadditiveCocycle_logSprod` — subadditivity of `log sprod`.
 * `ErgodicTheory.integrable_logSprod`, `ErgodicTheory.bddBelow_logSprod` — integrability/lower
   bound.
-* `ErgodicTheory.tendsto_gammaK` — the genuine ergodic `Γ_k` limit.
+* `ErgodicTheory.tendsto_gammaK` — the ergodic `Γ_k` limit.
 * `ErgodicTheory.lamSing`, `ErgodicTheory.tendsto_log_singularValue` — the per-singular-value
   exponents.
 * `ErgodicTheory.sq_singularValues_eq_gram_eigenvalue` — squared singular values are Gram
@@ -57,9 +57,8 @@ noncomputable section
 
 /-! ## A singular value is bounded by the operator norm
 
-`σᵢ(f) ≤ ‖f‖` for a linear map `f` between finite-dimensional inner product spaces.
-This is genuinely missing from Mathlib (`SingularValues.lean` has no connection to the
-operator norm); it is upstreamable. The proof: the right singular vectors `uᵢ` (an
+`σᵢ(f) ≤ ‖f‖` for a linear map `f` between finite-dimensional inner product spaces. The proof:
+the right singular vectors `uᵢ` (an
 orthonormal eigenvector basis of `adjoint f ∘ₗ f`) satisfy `‖f uᵢ‖ = σᵢ(f)`, and
 `‖f uᵢ‖ ≤ ‖f‖ · ‖uᵢ‖ = ‖f‖`. -/
 
@@ -71,8 +70,7 @@ variable {E F : Type*}
 
 -- candidate for Mathlib
 /-- The norm of the image of a right singular vector is the corresponding singular value:
-`‖f uᵢ‖ = σᵢ(f)`, where `u` is the orthonormal eigenvector basis of `adjoint f ∘ₗ f`. This is
-the analytic heart of the singular value decomposition. -/
+`‖f uᵢ‖ = σᵢ(f)`, where `u` is the orthonormal eigenvector basis of `adjoint f ∘ₗ f`. -/
 theorem norm_apply_eigenvectorBasis_eq_singularValues (f : E →ₗ[ℝ] F) {n : ℕ}
     (hn : Module.finrank ℝ E = n) (i : Fin n) :
     ‖f ((f.isSymmetric_adjoint_comp_self.eigenvectorBasis hn) i)‖ = f.singularValues i := by
@@ -120,13 +118,14 @@ variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## The Gram matrix and the singular-value product -/
 
-/-- The **Gram matrix** `Qₙ = (A⁽ⁿ⁾)ᵀ · A⁽ⁿ⁾` of the cocycle iterate. Its eigenvalues are the
+/-- The Gram matrix `Qₙ = (A⁽ⁿ⁾)ᵀ · A⁽ⁿ⁾` of the cocycle iterate. Its eigenvalues are the
 squared singular values of `A⁽ⁿ⁾` (see `sq_singularValues_eq_gram_eigenvalue`). -/
 def gram (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) :
     Matrix (Fin d) (Fin d) ℝ :=
   (cocycle A T n x)ᵀ * cocycle A T n x
 
-/-- The **top-`k` singular value product** of the cocycle iterate, as a Euclidean linear map. -/
+/-- The product of the top `k` singular values of the cocycle iterate, as a Euclidean linear
+map. -/
 def sprod (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (k n : ℕ) (x : X) : ℝ :=
   ∏ i ∈ Finset.range k,
     (Matrix.toEuclideanLin (cocycle A T n x)).singularValues i
@@ -266,8 +265,8 @@ theorem sprod_pos {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X}
 /-! ## Integrability and bounded-below of `log sprod`
 
 The sandwich `−k·log‖(A⁽ⁿ⁾)⁻¹‖ ≤ log sprod ≤ k·log‖A⁽ⁿ⁾‖` (from the singular-value/operator-norm
-bound and its inverse companion) dominates `log sprod` by integrable functions, reusing the
-Furstenberg–Kesten integrability plumbing. -/
+bound and its inverse companion) dominates `log sprod` by integrable functions, as in the
+Furstenberg–Kesten theorem. -/
 
 variable [NeZero d]
 
@@ -332,13 +331,12 @@ theorem measurable_det_comp {k : ℕ} {N : X → Matrix (Fin k) (Fin k) ℝ}
   exact Finset.measurable_prod _ fun i _ => hentry _ _
 
 omit [NeZero d] in
-/-- Measurability of `x ↦ sprod A T k n x`. By the **compound-matrix bridge**
+/-- Measurability of `x ↦ sprod A T k n x`. By
 `ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound`, the product of the top-`k` singular
-values equals the L2 operator norm of the `k`-th **compound matrix** `C_k(A⁽ⁿ⁾ x)`, whose entries
+values equals the L2 operator norm of the `k`-th compound matrix `C_k(A⁽ⁿ⁾ x)`, whose entries
 are the `k × k` minors of `A⁽ⁿ⁾ x`. Each minor is the determinant of a submatrix of the
 (measurable) cocycle iterate, hence measurable; the matrix-valued map is then measurable
-entrywise, and the (continuous) L2 operator norm preserves measurability. No exterior-power /
-linear-map continuity is needed. -/
+entrywise, and the (continuous) L2 operator norm preserves measurability. -/
 theorem measurable_sprod {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (k n : ℕ) :
     Measurable (fun x => sprod A T k n x) := by
@@ -379,7 +377,7 @@ theorem integrable_logSprod (hT : MeasurePreserving T μ μ)
     (Filter.Eventually.of_forall fun x => neg_le_logSprod hA hk n x)
     (Filter.Eventually.of_forall fun x => logSprod_le hA hk n x) hL hU
 
-/-- **Bounded-below proviso (Fekete lower bound).** The normalized integrals of `log sprod`
+/-- **Fekete lower bound.** The normalized integrals of `log sprod`
 are bounded below by `−k · ∫ log⁺‖A⁻¹‖`, keeping the Kingman limit finite. -/
 theorem bddBelow_logSprod (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
@@ -422,22 +420,21 @@ theorem adjoint_comp_self_eq_gram (M : Matrix (Fin d) (Fin d) ℝ) :
   simp only [LinearMap.comp_apply, Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
 
 omit [NeZero d] in
-/-- **The eigenvalue bridge.** The squared singular values of `toEuclideanLin M` are the
+/-- The squared singular values of `toEuclideanLin M` are the
 eigenvalues of the symmetric operator `adjoint ∘ self = toEuclideanLin (Mᵀ M)`, i.e. the
-eigenvalues of the Gram matrix `Qₙ = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾`. This delivers the eigenvalues of the
-Oseledets limit `Λ` as genuine ergodic limits (via `tendsto_gammaK`) without constructing `Λ`. -/
+eigenvalues of the Gram matrix `Qₙ = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾`. -/
 theorem sq_singularValues_eq_gram_eigenvalue {n : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (hn : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = n) (i : Fin n) :
     (Matrix.toEuclideanLin M).singularValues i ^ 2
       = (Matrix.toEuclideanLin M).isSymmetric_adjoint_comp_self.eigenvalues hn i :=
   (Matrix.toEuclideanLin M).sq_singularValues_fin hn i
 
-/-! ## The genuine ergodic `Γ_k` limit -/
+/-! ## The ergodic `Γ_k` limit -/
 
 omit [NeZero d] in
-/-- **The genuine ergodic `Γ_k` limit** (spike form). Under ergodicity, with the
-Furstenberg–Kesten-style integrability (`hint`) and bounded-below (`hbdd`) provisos and the
-positivity proviso (`hpos`, valid for `k ≤ d` on an invertible cocycle), the normalized
+/-- **The ergodic `Γ_k` limit.** Under ergodicity, with the
+integrability (`hint`), bounded-below (`hbdd`) and positivity (`hpos`, valid for `k ≤ d` on an
+invertible cocycle) hypotheses, the normalized
 `log sprod_k` converges `μ`-a.e. to a constant `Γ_k`. -/
 theorem tendsto_gammaK [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     (A : X → Matrix (Fin d) (Fin d) ℝ) (k : ℕ)
@@ -450,8 +447,7 @@ theorem tendsto_gammaK [IsProbabilityMeasure μ] (hT : Ergodic T μ)
   tendsto_kingman_ergodic hT (g := fun n x => Real.log (sprod A T k n x))
     (isSubadditiveCocycle_logSprod A k hpos) hint hbdd
 
-/-- **The genuine ergodic `Γ_k` limit** (with the integrability/lower-bound provisos discharged).
-For an ergodic
+/-- **The ergodic `Γ_k` limit.** For an ergodic
 measure-preserving `T`, an everywhere-invertible measurable cocycle generator with
 `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹`, and `k ≤ d`, the normalized `log sprod_k` converges `μ`-a.e. to a
 constant `Γ_k`. -/
@@ -510,10 +506,10 @@ theorem antitone_log_singularValue (A : X → Matrix (Fin d) (Fin d) ℝ) (n : �
   (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_antitone
 
 /-- **The per-point singular-value Lyapunov exponent.** The `i`-th Lyapunov exponent at the
-point `x`, defined as the (junk-on-divergence) limit of the normalized log of the `i`-th singular
-value of `A⁽ⁿ⁾`. Where the singular-value limit exists (`μ`-a.e., by `tendsto_log_singularValue`)
-this equals the deterministic exponent `λᵢ`; `lamSing` packages it as a concrete per-point datum so
-that the spectrum of the Oseledets limit `Λ` can be labelled by `e^{lamSing}`. -/
+point `x`, defined as the limit (`limUnder`, a junk value if it does not exist) of the normalized
+log of the `i`-th singular value of `A⁽ⁿ⁾`. Where the singular-value limit exists (`μ`-a.e., by
+`tendsto_log_singularValue`) this equals the deterministic exponent `λᵢ`; the spectrum of the
+Oseledets limit `Λ` is labelled by `e^{lamSing}`. -/
 noncomputable def lamSing (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) (i : ℕ) : ℝ :=
   limUnder atTop (fun n : ℕ => (n : ℝ)⁻¹ *
     Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
@@ -586,8 +582,8 @@ theorem qpow_posSemidef (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n 
 The eigenvalues of `qpow A T n x = (Qₙ)^{1/(2n)}` are the `1/n`-th powers of the singular values
 of `A⁽ⁿ⁾`. Since `(1/n) log σᵢ → λᵢ` a.e. (`tendsto_log_singularValue`), these converge to
 `e^{λᵢ}`. The CFC of a monotone function applied to a Hermitian matrix has, as its sorted
-eigenvalues, that function applied to the sorted eigenvalues of the matrix; we package this as a
-helper and then chain it with the singular-value layer. -/
+eigenvalues, that function applied to the sorted eigenvalues of the matrix; we prove this first and
+then combine it with the singular-value limits. -/
 
 /-- The roots of the characteristic polynomial of `cfc f A` (for Hermitian `A`) are `f` applied to
 the eigenvalues of `A` (cast into `𝕜`). The matrix analogue of
@@ -641,9 +637,8 @@ theorem eigenvalues₀_cfc_of_monotoneOn {n : Type*} [Fintype n] [DecidableEq n]
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- The sorted eigenvalues `eigenvalues₀` of the Gram matrix `Qₙ = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾` are the squared
-singular values of `A⁽ⁿ⁾`: `eigenvalues₀ (Qₙ) i = σᵢ(A⁽ⁿ⁾)²`. This bridges the matrix-eigenvalue
-layer (`Matrix.IsHermitian.eigenvalues₀`) to the singular-value layer
-(`sq_singularValues_eq_gram_eigenvalue`). -/
+singular values of `A⁽ⁿ⁾`: `eigenvalues₀ (Qₙ) i = σᵢ(A⁽ⁿ⁾)²`. This is the matrix form
+(`Matrix.IsHermitian.eigenvalues₀`) of `sq_singularValues_eq_gram_eigenvalue`. -/
 theorem gram_eigenvalues₀_eq_sq_singularValues (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (n : ℕ) (x : X) (i : Fin (Fintype.card (Fin d))) :
     (gram_posSemidef A T n x).isHermitian.eigenvalues₀ i
@@ -707,10 +702,7 @@ omit [MeasurableSpace X] [NeZero d] in
 /-- **The eigenvalues of `qpow` converge to `e^{λᵢ}`.** If, at a point `x`, the normalized log
 of the `i`-th singular value of `A⁽ⁿ⁾` converges to `λᵢ` (which holds `μ`-a.e. by
 `tendsto_log_singularValue`), then the `i`-th sorted eigenvalue of `qpow A T n x = (Qₙ)^{1/(2n)}`
-converges to `e^{λᵢ}`. This is the eigenvalue layer of the Oseledets limit: the eigenvalues of the
-candidate matrix limit are the exponentials of the Lyapunov exponents. Stated per eigenvalue-index
-`i` (eigenvalues may repeat across distinct exponents — that is harmless here; the
-per-distinct-exponent constraint only bites for the band spectral projectors below). -/
+converges to `e^{λᵢ}`. Stated per eigenvalue index `i` (eigenvalues may repeat). -/
 theorem eigenvalues_qpow_tendsto {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X}
     (hA : ∀ x, (A x).det ≠ 0) {x : X} (i : Fin (Fintype.card (Fin d))) {lam : ℝ}
     (hlam : Tendsto
@@ -742,14 +734,13 @@ theorem eigenvalues_qpow_tendsto {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X �
 
 /-! ## The Oseledets-limit existence statement (`oseledetsLimit`)
 
-The Prop that the band-projector machinery below discharges: a.e., the matrix sequence
+The statement proved by the band-projector argument (`tendsto_qpow`): a.e., the matrix sequence
 `(Qₙ)^{1/(2n)} = qpow A T n x` converges, in the (complete, finite-dimensional) matrix metric, to
 a single matrix `Λ x`. -/
 
 /-- **The Oseledets-limit existence statement.** A.e. the `1/(2n)`-th matrix power of the Gram
-matrix converges (in the finite-dimensional matrix metric) to a single matrix `Λ x`. This is the
-existence statement of the Oseledets limit; it is proved jointly with its eigen-data conclusions
-below (the gapped band-projector-Cauchy estimate). -/
+matrix converges (in the finite-dimensional matrix metric) to a single matrix `Λ x`. It is proved
+in `tendsto_qpow`. -/
 def oseledetsLimitExists (μ : Measure X) (T : X → X) (A : X → Matrix (Fin d) (Fin d) ℝ) : Prop :=
   ∃ Λ : X → Matrix (Fin d) (Fin d) ℝ,
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => qpow A T n x) atTop (𝓝 (Λ x))

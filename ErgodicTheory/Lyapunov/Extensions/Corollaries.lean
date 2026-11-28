@@ -18,16 +18,16 @@ rate `lam i` on each stratum `V i \ V (i+1)`. This file bundles that conclusion 
 predicate `ErgodicTheory.IsOseledetsFiltration` and derives the standard companion corollaries
 from the *statement* alone, quantified over an arbitrary witness:
 
-* **canonical characterization**: a.e., each level is exactly the sublevel set of the
-  exponential growth rate, so the data `(k, lam, V)` is **unique**;
-* **top exponent**: the operator norm of the cocycle grows at the exact rate `lam 0`, so
+* canonical characterization: a.e., each level is exactly the sublevel set of the
+  exponential growth rate, so the data `(k, lam, V)` is unique;
+* top exponent: the operator norm of the cocycle grows at the exact rate `lam 0`, so
   the top Oseledets exponent is the Furstenberg–Kesten constant;
-* **multiplicities**: for ergodic `T` the level dimensions are a.e. constant, yielding
+* multiplicities: for ergodic `T` the level dimensions are a.e. constant, yielding
   positive per-exponent multiplicities summing to `d`.
 
 Only the multiplicity corollary uses ergodicity (an a.e.-invariant measurable `ℕ`-valued
-function is a.e. constant); it is also where the `MeasurableSubspace` conjunct of the main
-theorem becomes load-bearing, via the trace of the orthogonal projector.
+function is a.e. constant); it also uses the `MeasurableSubspace` conjunct of the main
+theorem, via the trace of the orthogonal projector.
 
 ## Main results
 

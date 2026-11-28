@@ -14,10 +14,9 @@ import Mathlib.Topology.Order.OrderClosed
 /-!
 # Mixing kills eigenvalues
 
-This module records the elementary spectral input needed for time-1 ergodicity of a
-suspension flow: a **measurable eigenfunction with a
-unimodular eigenvalue different from `1` of a strongly-mixing transformation vanishes
-almost everywhere**.
+This file proves the spectral input needed for time-one ergodicity of a suspension flow: a
+measurable eigenfunction of a strongly mixing transformation with a unimodular eigenvalue
+different from `1` vanishes almost everywhere.
 
 The argument is purely set-theoretic — no `L²` theory, no Fourier analysis. If `g` is a
 measurable eigenfunction, `g ∘ f = l • g` with `‖l‖ = 1`, `l ≠ 1`, and `g` is not a.e.
@@ -38,7 +37,7 @@ zero, then:
   from `1` frequently.
 * `ErgodicTheory.exists_ball_pos_measure`: a not-a.e.-zero measurable `ℂ`-function hits a
   small admissible ball with positive measure.
-* `ErgodicTheory.eigenfunction_ae_zero_of_mixing`: the headline — mixing kills eigenvalues.
+* `ErgodicTheory.eigenfunction_ae_zero_of_mixing`: mixing kills eigenvalues.
 
 ## References
 

@@ -7,12 +7,13 @@ import ErgodicTheory.Lyapunov.Singular.Exponent
 import ErgodicTheory.Lyapunov.Singular.SpectralValues
 
 /-!
-# Per-index singular exponents of a possibly-singular cocycle
+# Per-index singular exponents of a possibly singular cocycle
 
 For an ergodic measure-preserving `T` on a probability space and a measurable generator
-`A : X → Matrix (Fin d) (Fin d) ℝ` with `log⁺‖A‖ ∈ L¹` — **no** invertibility, no integrability
-of `log‖A⁻¹‖` — the normalized logarithms of the individual singular values of the cocycle
-iterates converge almost everywhere, in `EReal` and with the convention `log 0 = −∞`:
+`A : X → Matrix (Fin d) (Fin d) ℝ` with `log⁺‖A‖ ∈ L¹` (neither invertibility nor
+integrability of `log‖A⁻¹‖` is assumed), the normalized logarithms of the individual singular
+values of the cocycle iterates converge almost everywhere, in `EReal` and with the convention
+`log 0 = −∞`:
 
   `(1/n) log σⱼ(A⁽ⁿ⁾ x) ⟶ λⱼ ∈ [−∞, ∞)`,
 

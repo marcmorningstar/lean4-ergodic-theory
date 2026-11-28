@@ -8,18 +8,16 @@ import ErgodicTheory.Lyapunov.Singular.SubspaceDist
 import ErgodicTheory.Lyapunov.SpectralMeasurable
 
 /-!
-# The intermediate slow space `Vⱼ` of the singular forward flag — det-free structural reduction
+# The intermediate slow spaces `Vⱼ` of the singular forward flag
 
-This module constructs the finite-step approximants of an intermediate **slow space** `Vⱼ(ω)` of the
+This module constructs the finite-step approximants of an intermediate slow space `Vⱼ(ω)` of the
 singular (non-invertible) Oseledets forward filtration (Quas, *Multiplicative Ergodic Theorems and
-Applications*, 2013, **Theorem 2**; Ruelle, Publ. IHES 50, 1979, **Lemma 1.4**), and reduces its
-convergence — **det-free, unconditionally** — to the convergence of the *fast* band projector
-`ErgodicTheory.bandProjector`.
+Applications*, 2013, Theorem 2; Ruelle, Publ. IHES 50, 1979, Lemma 1.4), and reduces their
+convergence to the convergence of the fast band projector `ErgodicTheory.bandProjector`.
 
-It works at the **`qpow` / Lyapunov-scale cut** — the cut at which the existing fast engine actually
-converges — rather than a **fixed raw-Gram threshold** (which is *not* Cauchy — threshold-scale
-mismatch), defining the slow space as the orthogonal **complement** of the fast band at a Lyapunov
-gap value `c`.
+The cut is taken at the Lyapunov scale of `qpow` (i.e. on `σᵢ^{1/n}`), not at a fixed threshold
+on the Gram matrix (at a fixed Gram threshold the projectors need not converge); the slow space is
+the orthogonal complement of the fast band at a Lyapunov gap value `c`.
 
 ## The construction
 
@@ -27,27 +25,26 @@ The `n`-step slow approximant at a Lyapunov gap value `c` is
 
   `vSlowSingularStep A T c n x` := the range of `1 − bandProjector A T (𝟙_{(c,∞)}) n x`,
 
-the orthogonal complement of the **fast** band (the span of `qpow` eigenvectors with eigenvalue
+the orthogonal complement of the fast band (the span of `qpow` eigenvectors with eigenvalue
 `> c`). Equivalently it is the span of the `qpow` eigenvectors with eigenvalue `≤ c`, i.e. the
-singular directions with `σᵢ(cocycle n x)^{1/n} ≤ c` (the *slow / sub-`c`-multiplier* side).
+singular directions with `σᵢ(cocycle n x)^{1/n} ≤ c`.
 
-## The structural finding (det-free, unconditional)
+## Reduction to the fast band
 
 Because `bandProjector` is a self-adjoint idempotent (`bandProjector_isSelfAdjoint`,
 `bandProjector_indicator_mul_self`), its complement `1 − bandProjector` is again a self-adjoint
 idempotent, and `orthProjMatrix (vSlowSingularStep …) = 1 − bandProjector …`
 (`orthProjMatrix_vSlowSingularStep`). The two `1`s then cancel in the consecutive-step difference,
-so the **slow** projector increments equal — *in operator norm* — the **fast** band increments:
+so the slow projector increments equal the fast band increments in operator norm:
 
   `‖P_slow(n+1) − P_slow(n)‖ = ‖bandProjector(n+1) − bandProjector(n)‖`
     (`norm_vSlowSingularStep_proj_succ_sub_eq_band`).
 
-Hence summability of the slow increments is **definitionally** the summability of the fast
-increments (`summable_vSlowSingularStep_increment_iff_band`), and feeding it through
+Hence summability of the slow increments is equivalent to summability of the fast increments
+(`summable_vSlowSingularStep_increment_iff_band`), and
 `exists_tendsto_orthProjMatrix_of_summable` produces the limit slow projector
-(`exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable`). No invertibility, no separate
-small-σ leakage bound: the det-free `norm_proj_sub_le_wedge` engine that bounds the *fast* band
-increments controls the *slow* projector increments verbatim.
+(`exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable`). In particular no separate
+estimate for the small singular values is needed.
 
 The convergence of the fast band projectors at a cut between two consecutive singular exponents
 — hence, by the complement bridge, of the slow spaces — is proved almost surely, without
@@ -63,16 +60,13 @@ invertibility, in `ErgodicTheory/Lyapunov/Singular/BandLimit.lean`
 * `ErgodicTheory.orthProjMatrix_vSlowSingularStep` — the complement bridge
   `orthProjMatrix (vSlowSingularStep …) = 1 − bandProjector …`.
 * `ErgodicTheory.norm_vSlowSingularStep_proj_succ_sub_eq_band` — slow increment = fast band
-  increment
-  in norm.
-* `ErgodicTheory.summable_vSlowSingularStep_increment_iff_band` — summability transfer
-  (definitional).
+  increment in norm.
+* `ErgodicTheory.summable_vSlowSingularStep_increment_iff_band` — summability transfer.
 * `ErgodicTheory.exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable` — the limit
   slow projector from summable fast-band increments.
 * `ErgodicTheory.measurableSubspace_vSlowSingularStep` — measurability of each `n`-step slow space.
-* `ErgodicTheory.vSlowSingularStep_antitone` — the `n`-step slow spaces are **antitone** in
-  the cut `c`
-  (a larger Lyapunov threshold admits more slow directions): the finite-step flag.
+* `ErgodicTheory.vSlowSingularStep_antitone` — the `n`-step slow spaces increase with the cut
+  `c` (a larger Lyapunov threshold admits more slow directions): the finite-step flag.
 -/
 
 open MeasureTheory Filter Topology Matrix
@@ -87,14 +81,12 @@ variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
 /-! ## The complement-projector algebra at the `qpow` (Lyapunov) cut
 
 The fast band `bandProjector A T (𝟙_{(c,∞)}) n x = cfc (𝟙_{(c,∞)}) (qpow A T n x)` is a self-adjoint
-idempotent (unconditionally — `bandProjector_isSelfAdjoint`, `bandProjector_indicator_mul_self`). We
-record that its complement `1 − bandProjector` is one too; this is the `qpow`-scale analogue of the
-`Iic`/`Ioi` complement identity, but stated directly on the band projector so
-it composes with the existing convergence engine. -/
+idempotent (`bandProjector_isSelfAdjoint`, `bandProjector_indicator_mul_self`). We record that its
+complement `1 − bandProjector` is one too; this is the `qpow`-scale analogue of the `Iic`/`Ioi`
+complement identity, stated directly on the band projector. -/
 
 omit [MeasurableSpace X] [NeZero d] in
-/-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` of the fast band is **self-adjoint**: the
-difference of the self-adjoint identity and the self-adjoint band projector. -/
+/-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` of the fast band is self-adjoint. -/
 theorem isSelfAdjoint_one_sub_bandProjector (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (c : ℝ)
     (n : ℕ) (x : X) :
     IsSelfAdjoint (1 - bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) :=
@@ -102,7 +94,7 @@ theorem isSelfAdjoint_one_sub_bandProjector (A : X → Matrix (Fin d) (Fin d) �
     (bandProjector_isSelfAdjoint A T (Set.indicator (Set.Ioi c) 1) n x)
 
 omit [MeasurableSpace X] [NeZero d] in
-/-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` of the fast band is **idempotent**:
+/-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` of the fast band is idempotent:
 `(1 − P)² = 1 − 2P + P² = 1 − P` since `P² = P` (`bandProjector_indicator_mul_self`). -/
 theorem one_sub_bandProjector_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (c : ℝ)
     (n : ℕ) (x : X) :
@@ -117,7 +109,7 @@ theorem one_sub_bandProjector_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T
 
 /-! ## The `n`-step slow approximant and the complement bridge -/
 
-/-- The **`n`-step slow approximant** at the Lyapunov gap value `c`: the range of the complement
+/-- The `n`-step slow approximant at the Lyapunov gap value `c`: the range of the complement
 `1 − bandProjector A T (𝟙_{(c,∞)}) n x` of the fast band, transported to a subspace of
 `EuclideanSpace ℝ (Fin d)`. It is the orthogonal complement of the span of the `qpow` eigenvectors
 with eigenvalue `> c`, i.e. the span of the singular directions with `σᵢ^{1/n} ≤ c` — the
@@ -142,10 +134,8 @@ theorem orthProjMatrix_vSlowSingularStep (A : X → Matrix (Fin d) (Fin d) ℝ) 
 
 /-! ## Slow increment = fast (band) increment in norm
 
-The complement bridge turns the consecutive **slow** projector increment into the consecutive
-**fast** band increment: the `1`s cancel and the difference flips sign, which is norm-invariant.
-This is the det-free structural heart — the slow-side increment estimate IS the fast-side increment
-estimate, verbatim, with no invertibility and no new small-σ leakage bound. -/
+The complement bridge turns the consecutive slow projector increment into the consecutive fast
+band increment: the `1`s cancel and the difference flips sign, which does not change the norm. -/
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- **Slow increment equals fast (band) increment in norm.** The consecutive slow-projector
@@ -172,10 +162,9 @@ theorem norm_vSlowSingularStep_proj_succ_sub_eq_band (A : X → Matrix (Fin d) (
 
 /-! ## Summability transfer and the limit slow projector
 
-The norm identity makes summability of the slow increments **literally the same proposition** as
-summability of the fast band increments. Feeding it through
-`exists_tendsto_orthProjMatrix_of_summable` produces the limit slow projector — the analytic crux of
-the `Vⱼ` construction, *given* the summable fast-band increments (supplied almost surely by
+By the norm identity, summability of the slow increments is equivalent to summability of the fast
+band increments. Then `exists_tendsto_orthProjMatrix_of_summable` produces the limit slow
+projector, given summable fast-band increments (supplied almost surely by
 `ErgodicTheory.summable_norm_bandProjector_succ_sub_of_windows`,
 `Lyapunov/Singular/BandLimit.lean`). -/
 
@@ -195,16 +184,15 @@ theorem summable_vSlowSingularStep_increment_iff_band (A : X → Matrix (Fin d) 
   exact norm_vSlowSingularStep_proj_succ_sub_eq_band A T c n x
 
 omit [MeasurableSpace X] [NeZero d] in
-/-- **The limit slow projector (the `Vⱼ` construction crux).** If the **fast** band-projector
-increments are summable, then the **slow** orthogonal projectors
+/-- **The limit slow projector.** If the fast band-projector increments are summable, then the
+slow orthogonal projectors
 `orthProjMatrix (vSlowSingularStep A T c n x)` converge to a matrix `P` that is again an orthogonal
 projector (self-adjoint and idempotent, `P * P = P`) — the candidate limit slow projector encoding
 `Vⱼ(ω) = limₙ vSlowSingularStep A T c n x`.
 
-This is the assembly of the det-free reduction: the summability transfer
-(`summable_vSlowSingularStep_increment_iff_band`) feeds
-`exists_tendsto_orthProjMatrix_of_summable`. The only remaining input is the **fast-band increment
-summability**, supplied almost surely by
+The proof combines the summability transfer (`summable_vSlowSingularStep_increment_iff_band`)
+with `exists_tendsto_orthProjMatrix_of_summable`. The fast-band increment summability is
+supplied almost surely by
 `ErgodicTheory.summable_norm_bandProjector_succ_sub_of_windows`
 (`Lyapunov/Singular/BandLimit.lean`). -/
 theorem exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable
@@ -221,10 +209,8 @@ theorem exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable
 
 /-! ## Convergence of the slow projector to a concrete limit (the band-limit complement)
 
-Beyond mere existence of a limit projector, the slow projector converges to the **explicit**
-complement `1 − P_fast` of the fast band limit `P_fast`. This is the cleanest packaging of the
-reduction: the slow space limit is *literally* the orthogonal complement of the fast Oseledets
-spectral projector, with no extra analysis once `bandProjector` converges. -/
+The slow projector converges to the complement `1 − P_fast` of the fast band limit `P_fast`:
+the limit slow space is the orthogonal complement of the limit fast space. -/
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- **Slow projector → complement of the fast limit.** If the fast band projectors converge to
@@ -244,8 +230,8 @@ theorem tendsto_orthProjMatrix_vSlowSingularStep_of_tendsto_bandProjector
 
 /-! ## Measurability of the `n`-step slow space
 
-Each `n`-step slow space is a `MeasurableSubspace` (in `x`), unconditionally. The complement of the
-fast band is the **slow** spectral projector `cfc (𝟙_{(-∞,c]}) (qpow)`, which is measurable by
+Each `n`-step slow space is a `MeasurableSubspace` (in `x`). The complement of the
+fast band is the slow spectral projector `cfc (𝟙_{(-∞,c]}) (qpow)`, which is measurable by
 `measurable_spectralProjector` applied to the measurable, self-adjoint `qpow` family. -/
 
 omit [MeasurableSpace X] [NeZero d] in
@@ -301,7 +287,7 @@ family `x ↦ vSlowSingularStep A T c n x` is a `MeasurableSubspace`. The defini
 `qpow` spectral projector `cfc (𝟙_{(-∞,c]} 1) (qpow A T n x)`
 (`vSlowSingularStep_eq_range_cfc`), a measurable (`measurable_spectralProjector` on the measurable,
 self-adjoint `qpow` family `measurable_qpow` / `qpow_isSelfAdjoint`) self-adjoint idempotent; the
-projector/range bridge `measurableSubspace_range_of_measurable` closes it. Unconditional. -/
+projector/range bridge `measurableSubspace_range_of_measurable` concludes. -/
 theorem measurableSubspace_vSlowSingularStep {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A)
     {T : X → X} (hT : Measurable T) (c : ℝ) (n : ℕ) :
     MeasurableSubspace (fun x => vSlowSingularStep A T c n x) := by
@@ -330,7 +316,7 @@ theorem measurableSubspace_vSlowSingularStep {A : X → Matrix (Fin d) (Fin d) �
 
 /-! ## The antitone finite-step flag
 
-The `n`-step slow spaces are **antitone** in the Lyapunov cut `c`: a larger threshold admits *more*
+The `n`-step slow spaces increase with the Lyapunov cut `c`: a larger threshold admits more
 slow (subthreshold) singular directions, so `c ≤ c'` gives `vSlowSingularStep … c … ≤
 vSlowSingularStep … c' …`. This is the finite-step incarnation of the nested slow flag
 `V₁ ⊆ V₂ ⊆ ⋯` of Oseledets' filtration. The range of a spectral `≤ c` projector is the `≤ c`

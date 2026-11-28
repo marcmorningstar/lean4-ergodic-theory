@@ -8,19 +8,19 @@ import ErgodicTheory.Lyapunov.LimitSlowSpaceSpectralBound
 /-!
 # The fast-index spectral envelope from the graded overlap bound
 
-This module proves `vslow_bridge_bound_of_forward_graded`, which discharges the `hbridge`
+This module proves `vslow_bridge_bound_of_forward_graded`, which establishes the `hbridge`
 hypothesis of `ErgodicTheory.limsup_le_of_mem_vslow`
 (see `ErgodicTheory/Lyapunov/LimitSlowSpaceSpectralBound.lean`), instantiated at `lam := lam0`,
 `g := fun x e ↦ lam0 (e : ℕ)`, `b' := b'`.
 
-The proof consumes:
+The proof uses:
 * `hslowperp` — slow orthogonality of `b'` against `vslow`;
 * `hfwdN` — the `n`-scaled forward graded overlap bound;
 * `hlam0` — per-index singular-exponent convergence;
 * `hrev` — Ruelle's reverse cofactor bound.
 
-It produces the fast-index `specTerm` envelope outright; the reverse-bound premise inside the
-`hbridge` conclusion is introduced and ignored.
+It produces the fast-index `specTerm` envelope directly; the reverse-bound premise inside the
+`hbridge` conclusion is not used.
 
 ## Main results
 
@@ -31,7 +31,7 @@ It produces the fast-index `specTerm` envelope outright; the reverse-bound premi
 
 ## References
 
-The reverse cofactor bound consumed as the `hrev` premise is the reverse side of Lemma 1.4 in
+The reverse cofactor bound used as the `hrev` premise is the reverse side of Lemma 1.4 in
 D. Ruelle, *Ergodic theory of differentiable dynamical systems*, Publ. Math. IHÉS 50 (1979),
 27–58.
 -/

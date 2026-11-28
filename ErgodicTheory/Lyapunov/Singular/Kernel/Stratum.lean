@@ -8,7 +8,7 @@ import ErgodicTheory.Lyapunov.Singular.Exponent
 /-!
 # The `−∞` volume stratum of a singular cocycle
 
-For a possibly-singular cocycle, the cumulative forward singular exponent
+For a possibly singular cocycle, the cumulative forward singular exponent
 `γ_k = ErgodicTheory.forwardSingularExponent A T k ∈ [-∞, ∞]` can be `-∞`: the top-`k` volumes
 `sprod_k(A⁽ⁿ⁾ x)` decay super-exponentially, in particular whenever they vanish eventually (rank
 drop below `k`). This module records the corresponding stratum
@@ -37,7 +37,7 @@ namespace ErgodicTheory
 
 variable {X : Type*} [MeasurableSpace X] {T : X → X} {d : ℕ}
 
-/-- The **`-∞` stratum** of the top-`k` volume growth: `{x | γ_k(x) = -∞}`. -/
+/-- The `-∞` stratum of the top-`k` volume growth: `{x | γ_k(x) = -∞}`. -/
 def singularKernelSet (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (k : ℕ) : Set X :=
   {x | forwardSingularExponent A T k x = ⊥}
 

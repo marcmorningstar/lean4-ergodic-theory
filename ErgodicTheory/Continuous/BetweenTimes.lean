@@ -11,8 +11,8 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 /-!
 # Between integer times: continuous growth equals integer-time growth
 
-This file is the analysis core of the **continuous-flow** Oseledets multiplicative ergodic
-theorem (MET). It shows that the continuous-parameter exponential growth rate of a flow
+This file contains the analytic step of the continuous-time Oseledets multiplicative ergodic
+theorem (MET): the continuous-parameter exponential growth rate of a flow
 cocycle along a fixed direction agrees with the integer-time growth rate.
 
 Concretely, fix a measure-preserving flow `φ`, a continuous-time linear cocycle `A` over `φ`,
@@ -116,7 +116,7 @@ theorem ae_tendsto_flowError_zero (φ : MeasurePreservingFlow μ)
 
 /-! ### From the discrete limit to the continuous limit -/
 
-/-- **Crux: continuous growth equals integer-time growth.** Fix a flow `φ`, a flow cocycle
+/-- **Continuous growth equals integer-time growth.** Fix a flow `φ`, a flow cocycle
 `A`, a point `x`, and a nonzero vector `v`. Suppose:
 
 * `g` controls the forward one-step log-norm on `[0,1]` (`Real.posLog ‖A s y‖ ≤ g y`),

@@ -555,7 +555,7 @@ private theorem limsup_birkhoffAverage_comp_ae [IsFiniteMeasure μ]
 `limsup` of the Birkhoff averages strictly exceeds `μ[g | I] + ε` is null.
 
 The set `E = {x | L x + ε < Ls x}` (with `L = μ[g|I]`, `Ls = limsup A_·(g)`) is a.e.
-`T`-invariant, so a.e. equal to a genuinely invariant `I`-measurable set `E'`
+`T`-invariant, so a.e. equal to a strictly invariant `I`-measurable set `E'`
 (`exists_preimage_eq_of_preimage_ae`). Applying the maximal ergodic inequality to
 `φ = E'.indicator (g - L - ε)` and showing the maximal set equals `E'`, one gets
 `0 ≤ ∫_{E'} (g - L - ε) = -ε · μ E'` (using `∫_{E'} g = ∫_{E'} L`), forcing
@@ -607,7 +607,7 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     filter_upwards [hLinv, hLsinv] with x hLx hLsx
     simp only [Function.comp] at hLx hLsx
     simp only [Set.mem_preimage, hEdef, Set.mem_ofPred_eq, hLx, hLsx]
-  -- Extract a genuinely invariant `I`-measurable set `E'` with `E' =ᵐ E`.
+  -- Extract a strictly invariant `I`-measurable set `E'` with `E' =ᵐ E`.
   obtain ⟨E', hE'm, hE'eq, hE'inv⟩ :=
     hT.quasiMeasurePreserving.exists_preimage_eq_of_preimage_ae hT.measurable hEnull hEinv
   have hE'I : MeasurableSet[MeasurableSpace.invariants T] E' :=
@@ -655,7 +655,7 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     filter_upwards [hSφ, hE'eq, hLseq, ae_bddBelow_birkhoffAverage hT hg]
       with x hSφx hE'x hLsx hbb
     constructor
-    · -- `Bφ ⊆ E'` (genuine): off `E'`, all partial sums vanish.
+    · -- `Bφ ⊆ E'` (everywhere): off `E'`, all partial sums vanish.
       intro hxB
       by_contra hxE'
       simp only [hBφdef, Set.mem_ofPred_eq] at hxB
@@ -809,8 +809,7 @@ the a.e. bounds `limsup ≤ μ[g|I]` and `μ[g|I] ≤ liminf` via
 
 The `[IsFiniteMeasure μ]` hypothesis is necessary: without it (e.g. when the trim of `μ`
 to `invariants T` is not σ-finite) `μ[g | invariants T] = 0` while the Birkhoff averages
-need not converge to `0`. The Oseledets MET only ever uses this for probability measures,
-where it applies directly. -/
+need not converge to `0`. -/
 theorem tendsto_birkhoffAverage_ae [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {g : X → ℝ} (hg : Integrable g μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T g n x) atTop

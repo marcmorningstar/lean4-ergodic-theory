@@ -18,8 +18,7 @@ limiting spectral projectors from the candidates.
 * `ErgodicTheory.bandProjector` — the band spectral projector of `qpow A T n x` cut at a threshold
   `χ`.
 * `ErgodicTheory.sortedGramEigenbasis`, `ErgodicTheory.sortedTopFrame` — the sorted Gram eigenbasis
-  and the
-  orthonormal frame spanning the top eigenvalue-block.
+  and the orthonormal frame spanning the top eigenvalue-block.
 
 ## Main results
 
@@ -48,13 +47,12 @@ projectors* of the candidate matrices `qpow A T n x = (Qₙ)^{1/(2n)}`: cut the 
 continuous threshold function `χ` via the continuous functional calculus. For a `χ` that equals the
 `0/1` indicator of a spectral gap on the (finite) spectrum, `cfc χ (qpow)` is the orthogonal
 projector onto the top eigenvalue-block. This subsection records the projector and its self-adjoint
-/ idempotent algebra; the gap hypothesis discharging idempotence is supplied by the root-test layer
-below. -/
+/ idempotent algebra. -/
 
 /-- The band spectral projector of `qpow A T n x` cut at a continuous threshold function
 `χ`: `bandProjector A T χ n x = cfc χ (qpow A T n x)`. For a `χ` that equals the `0/1` indicator of
 a spectral gap on the (finite) spectrum it is the orthogonal projector onto the top
-eigenvalue-block; the projector identity is provided conditionally below. -/
+eigenvalue-block (`bandProjector_indicator_mul_self`). -/
 def bandProjector (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (χ : ℝ → ℝ) (n : ℕ) (x : X) :
     Matrix (Fin d) (Fin d) ℝ :=
   cfc χ (qpow A T n x)
@@ -69,15 +67,15 @@ theorem bandProjector_isSelfAdjoint (A : X → Matrix (Fin d) (Fin d) ℝ) (T : 
 /-! ## The band projector is the top-block eigenprojector
 
 For a cutoff `χ` equal on the (finite) spectrum of `qpow A T n x` to the `0/1` indicator of
-`(c, ∞)`, the band projector `bandProjector A T χ n x = cfc χ (qpow…)` is a genuine orthogonal
+`(c, ∞)`, the band projector `bandProjector A T χ n x = cfc χ (qpow…)` is an orthogonal
 projector: self-adjoint and idempotent. The explicit Hermitian-CFC triple-product formula
 `cfc χ A = U · diag(χ ∘ eigenvalues) · Uᴴ` makes the projector concrete, exhibiting it as the
 orthogonal projector onto the eigenvalue-block selected by the `{0,1}`-valued `χ`. -/
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- When `χ` equals the `0/1` indicator of `(c, ∞)` on the spectrum of `qpow`, the band
-projector is idempotent (a genuine orthogonal projector): the continuity hypothesis is discharged
-because the spectrum is finite and the indicator is `0/1`-valued (hence `χ² = χ` on it). -/
+projector is idempotent. Continuity of `χ` on the spectrum is automatic since the spectrum is
+finite, and `χ² = χ` there since `χ` is `0/1`-valued. -/
 theorem bandProjector_indicator_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) {c : ℝ}
     (n : ℕ) (x : X) :
     bandProjector A T (Set.indicator (Set.Ioi c) 1) n x
@@ -109,25 +107,23 @@ theorem cfc_eq_eigenvectorUnitary_conj {m : Type*} [Fintype m] [DecidableEq m] {
           * star (hM.eigenvectorUnitary : Matrix m m 𝕜) := by
   rw [hM.cfc_eq χ, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
 
-/-! ## Sorted frame: the band projector is the SORTED top-`k` gram eigenframe projector
+/-! ## Sorted frame: the band projector is the sorted top-`k` Gram eigenframe projector
 
-The Plücker eigenpair `ExteriorNorm.plucker_eigenpair_ceiling_standard'` and the det-Gram bridge
-`ExteriorNorm.det_transpose_mul_eq_inner_onbTriv` both speak of the **sorted** gram eigenbasis: the
+The Plücker eigenpair `ExteriorNorm.plucker_eigenpair_ceiling_standard'` and the det-Gram identity
+`ExteriorNorm.det_transpose_mul_eq_inner_onbTriv` both refer to the sorted Gram eigenbasis: the
 top eigenvector wedge is `onbTriv basisFun (⋀ {u₀, …, u_{k-1}})` of the orthonormal eigenframe `u`
-with **antitone** eigenvalues `lam = σ²`. The band projector is expressed through `qpow`'s
-**unsorted** eigenvector unitary via its `cfc`; this subsection reconciles the
-two by showing the band projector equals `W Wᵀ`, where `W` is the `d×k` matrix whose columns are the
-**sorted** top-`k` gram eigenvectors. Both are the orthogonal projector onto the same eigenvalue-`>
-c`
-subspace; the reconciliation is via the elementary "self-adjoint idempotent of trace `k` and range
-fixing `W` is `W Wᵀ`" device (trace-zero symmetric idempotent vanishes). -/
+with antitone eigenvalues `lam = σ²`. The band projector is expressed through the unsorted
+eigenvector unitary of `qpow` via its `cfc`; this subsection shows that the band projector equals
+`W Wᵀ`, where `W` is the `d×k` matrix whose columns are the sorted top-`k` Gram eigenvectors. Both
+are the orthogonal projector onto the eigenvalue-`> c` subspace; the proof uses that a symmetric
+idempotent of trace zero vanishes. -/
 
 omit [NeZero d] in
 /-- **CFC acts diagonally on the matrix eigenbasis.** For a Hermitian real matrix `M` with
 eigenvector basis `eigenvectorBasis` and eigenvalues `eigenvalues`, `cfc g M` sends the `j`-th
 eigenvector to `g (eigenvalues j)` times itself: `cfc g M *ᵥ (eigenvectorBasis j) =
-g (eigenvalues j) • eigenvectorBasis j`. The matrix-level spectral action, derived from the explicit
-triple product `cfc g M = U · diag(g ∘ eig) · Uᴴ` (`cfc_eq_eigenvectorUnitary_conj`). -/
+g (eigenvalues j) • eigenvectorBasis j`. Derived from the triple product
+`cfc g M = U · diag(g ∘ eig) · Uᴴ` (`cfc_eq_eigenvectorUnitary_conj`). -/
 theorem cfc_mulVec_eigenvectorBasis (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsHermitian) (g : ℝ → ℝ)
     (j : Fin d) :
     cfc g M *ᵥ ⇑(hM.eigenvectorBasis j) = g (hM.eigenvalues j) • ⇑(hM.eigenvectorBasis j) := by
@@ -149,8 +145,7 @@ theorem cfc_mulVec_eigenvectorBasis (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsH
 omit [NeZero d] in
 /-- **CFC acts diagonally on the matrix eigenbasis (Euclidean-linear form).** The `EuclideanSpace`
 analogue of `cfc_mulVec_eigenvectorBasis`: `toEuclideanLin (cfc g M)` sends the `j`-th eigenvector
-to
-`g (eigenvalues j)` times itself. -/
+to `g (eigenvalues j)` times itself. -/
 theorem toEuclideanLin_cfc_eigenvectorBasis (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsHermitian)
     (g : ℝ → ℝ) (j : Fin d) :
     Matrix.toEuclideanLin (cfc g M) (hM.eigenvectorBasis j)
@@ -160,11 +155,9 @@ theorem toEuclideanLin_cfc_eigenvectorBasis (M : Matrix (Fin d) (Fin d) ℝ) (hM
 omit [NeZero d] in
 /-- **The spectral operator-norm bound.** For a Hermitian matrix `M` and a function
 `g`, if `|g (eigenvalue i)| ≤ c` for every eigenvalue (and `0 ≤ c`), then the L2 operator norm of
-`cfc g M` is at most `c`. This is the analytic core of the spectral-block approximation: applied
-with
-`g = (· − v ·)` (the deviation between the identity and the block-value step function), it bounds
-the
-distance between `qpow` and its block-approximant by the maximal eigenvalue deviation.
+`cfc g M` is at most `c`. Applied with `g = (· − v ·)` (the deviation between the identity and the
+block-value step function), it bounds the distance between `qpow` and its block-approximant by the
+maximal eigenvalue deviation.
 
 Proof: in the orthonormal eigenbasis `b` of `M`, `cfc g M` acts diagonally
 (`toEuclideanLin_cfc_eigenvectorBasis`), so `⟪b i, (cfc g M) v⟫ = g (eig i) · ⟪b i, v⟫`; Parseval
@@ -204,10 +197,7 @@ theorem norm_cfc_le_of_forall_eigenvalue_abs_le (M : Matrix (Fin d) (Fin d) ℝ)
 
 omit [NeZero d] in
 /-- **Trace of the indicator band projector = number of eigenvalues above the cut.** For a Hermitian
-real matrix `M`, the trace of `cfc (𝟙_{(c,∞)}) M` is the count of eigenvalues `> c`. The
-`0/1`-valued
-cutoff makes the conjugated-diagonal trace a count. (For a self-adjoint idempotent this is its
-rank.) -/
+real matrix `M`, the trace of `cfc (𝟙_{(c,∞)}) M` is the number of eigenvalues `> c`. -/
 theorem trace_cfc_indicator_eq_count (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsHermitian) (c : ℝ) :
     (cfc (Set.indicator (Set.Ioi c) (1:ℝ→ℝ)) M).trace
       = (Fintype.card {i : Fin d // c < hM.eigenvalues i} : ℝ) := by
@@ -234,8 +224,7 @@ theorem trace_cfc_indicator_eq_count (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.Is
 
 /-- **A symmetric idempotent of trace `0` vanishes.** Over `ℝ`, a matrix `E` with `Eᵀ = E` and
 `E * E = E` and `tr E = 0` is the zero matrix: `tr(Eᴴ E) = tr(E²) = tr E = 0`, and the squared
-Frobenius norm `tr(Eᴴ E) = ∑ Eᵢⱼ²` is zero only for `E = 0`. The kernel that turns "same range,
-same trace" into a projector identity. -/
+Frobenius norm `tr(Eᴴ E) = ∑ Eᵢⱼ²` is zero only for `E = 0`. -/
 theorem eq_zero_of_transpose_eq_of_mul_self_of_trace_zero {D : ℕ} (E : Matrix (Fin D) (Fin D) ℝ)
     (hsym : Eᵀ = E) (hidem : E * E = E) (htr : E.trace = 0) : E = 0 := by
   have hconj : Eᴴ = E := by rw [E.conjTranspose_eq_transpose_of_trivial, hsym]
@@ -243,10 +232,8 @@ theorem eq_zero_of_transpose_eq_of_mul_self_of_trace_zero {D : ℕ} (E : Matrix 
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- **The band projector via the `cfc` on the Gram matrix.** Since `qpow = cfc (·^{1/(2n)}) (gram)`
-and `cfc` composes, `bandProjector A T 𝟙_{(c,∞)} n x = cfc (𝟙_{(c,∞)} ∘ (·^{1/(2n)})) (gram A T n
-x)`.
-This unfolds the band projector onto the **gram** spectral data, where the sorted eigenbasis lives.
--/
+and `cfc` composes,
+`bandProjector A T 𝟙_{(c,∞)} n x = cfc (𝟙_{(c,∞)} ∘ (·^{1/(2n)})) (gram A T n x)`. -/
 theorem bandProjector_eq_cfc_gram (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X)
     (c : ℝ) :
     bandProjector A T (Set.indicator (Set.Ioi c) 1) n x
@@ -260,19 +247,18 @@ theorem bandProjector_eq_cfc_gram (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
 
 /-- **The sorted Gram eigenbasis.** The orthonormal eigenbasis of `gram A T n x`, reindexed by
 `Fin (card (Fin d))` so that `sortedGramEigenbasis i` has eigenvalue `eigenvalues₀ i = σᵢ²`
-(**antitone**, descending). This is exactly the `u` consumed by
-`ExteriorNorm.plucker_eigenpair_ceiling_standard'` (with `lam = σ²`). -/
+(antitone). This is the `u` of `ExteriorNorm.plucker_eigenpair_ceiling_standard'` (with
+`lam = σ²`). -/
 noncomputable def sortedGramEigenbasis (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
     (x : X) : OrthonormalBasis (Fin (Fintype.card (Fin d))) ℝ (EuclideanSpace ℝ (Fin d)) :=
   (gram_posSemidef A T n x).isHermitian.eigenvectorBasis.reindex
     (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))).symm
 
 omit [MeasurableSpace X] [NeZero d] in
-/-- The sorted Gram eigenbasis diagonalizes `toEuclideanLin (gram)` with the **antitone**
-eigenvalues
+/-- The sorted Gram eigenbasis diagonalizes `toEuclideanLin (gram)` with the antitone eigenvalues
 `eigenvalues₀`: `toEuclideanLin (gram) (sortedGramEigenbasis i) = eigenvalues₀ i •
-sortedGramEigenbasis i`.
-The eigenpair hypothesis `hf` of `ExteriorNorm.plucker_eigenpair_ceiling_standard'`. -/
+sortedGramEigenbasis i`. This is the hypothesis `hf` of
+`ExteriorNorm.plucker_eigenpair_ceiling_standard'`. -/
 theorem sortedGramEigenbasis_eigenpair (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
     (x : X) (i : Fin (Fintype.card (Fin d))) :
     Matrix.toEuclideanLin (gram A T n x) (sortedGramEigenbasis A T n x i)
@@ -293,8 +279,8 @@ theorem sortedGramEigenbasis_eigenpair (A : X → Matrix (Fin d) (Fin d) ℝ) (T
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- The `1/(2n)`-power of the sorted Gram eigenvalue is the sorted `qpow` eigenvalue:
-`(eigenvalues₀(gram) i)^{1/(2n)} = eigenvalues₀(qpow) i`. The monotone-CFC bridge identifying the
-gram cut with the qpow cut. -/
+`(eigenvalues₀(gram) i)^{1/(2n)} = eigenvalues₀(qpow) i`. This identifies the cut of the Gram
+matrix with the cut of `qpow`. -/
 theorem rpow_gram_eigenvalues₀_eq_qpow_eigenvalues₀ (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (n : ℕ) (x : X) (i : Fin (Fintype.card (Fin d))) :
     ((gram_posSemidef A T n x).isHermitian.eigenvalues₀ i) ^ ((2 * (n:ℝ))⁻¹)
@@ -314,9 +300,9 @@ theorem rpow_gram_eigenvalues₀_eq_qpow_eigenvalues₀ (A : X → Matrix (Fin d
   rw [hi]
 
 /-- **The sorted top-`k` Gram eigenframe.** The `d×k` matrix whose `j`-th column is the `j`-th
-sorted
-Gram eigenvector `sortedGramEigenbasis ⟨j, …⟩`. Its column wedge is the Plücker top eigenvector
-`w₀ = onbTriv basisFun (⋀ {u₀, …, u_{k-1}})` of `ExteriorNorm.plucker_eigenpair_ceiling_standard'`,
+sorted Gram eigenvector `sortedGramEigenbasis ⟨j, …⟩`. Its column wedge is the Plücker top
+eigenvector `w₀ = onbTriv basisFun (⋀ {u₀, …, u_{k-1}})` of
+`ExteriorNorm.plucker_eigenpair_ceiling_standard'`,
 and it is the `W` of the band-projector frame identity `bandProjector = W Wᵀ`. -/
 noncomputable def sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X)
     {k : ℕ} (hk : k ≤ Fintype.card (Fin d)) : Matrix (Fin d) (Fin k) ℝ :=
@@ -324,8 +310,8 @@ noncomputable def sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- The `j`-th column of `sortedTopFrame` (as a Euclidean vector) is the `j`-th sorted Gram
-eigenvector. This is the identification that makes `ExteriorNorm.det_transpose_mul_eq_inner_onbTriv`
-and `ExteriorNorm.plucker_eigenpair_ceiling_standard'` share the same wedge. -/
+eigenvector. Through this, `ExteriorNorm.det_transpose_mul_eq_inner_onbTriv` and
+`ExteriorNorm.plucker_eigenpair_ceiling_standard'` refer to the same wedge. -/
 theorem colE_sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X)
     {k : ℕ} (hk : k ≤ Fintype.card (Fin d)) (j : Fin k) :
     ExteriorNorm.colE (sortedTopFrame A T n x hk) j
@@ -335,7 +321,7 @@ theorem colE_sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
   simp [EuclideanSpace.equiv]
 
 omit [MeasurableSpace X] [NeZero d] in
-/-- The sorted top-`k` Gram eigenframe has **orthonormal columns**: `Wᵀ W = 1`. -/
+/-- The sorted top-`k` Gram eigenframe has orthonormal columns: `Wᵀ W = 1`. -/
 theorem sortedTopFrame_transpose_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
     (x : X) {k : ℕ} (hk : k ≤ Fintype.card (Fin d)) :
     (sortedTopFrame A T n x hk)ᵀ * (sortedTopFrame A T n x hk) = 1 := by
@@ -358,8 +344,7 @@ theorem sortedTopFrame_transpose_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ)
 omit [MeasurableSpace X] [NeZero d] in
 /-- **The band projector fixes the sorted top-`k` Gram eigenframe.** If each of the top-`k` sorted
 `qpow` eigenvalues exceeds the cut `c`, then `bandProjector * W = W`, i.e. the band projector acts
-as
-the identity on each top-`k` sorted Gram eigenvector. (Each column is a `qpow`-eigenvector with
+as the identity on each top-`k` sorted Gram eigenvector. (Each column is a `qpow`-eigenvector with
 eigenvalue `> c`, where the `0/1` cutoff is `1`.) -/
 theorem bandProjector_mul_sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
     (x : X) (c : ℝ) {k : ℕ} (hk : k ≤ Fintype.card (Fin d))
@@ -403,23 +388,14 @@ theorem bandProjector_mul_sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) 
   exact (congrFun hcolvec a).symm
 
 omit [MeasurableSpace X] [NeZero d] in
-/-- **The band projector is the SORTED top-`k` Gram eigenframe projector.** For a
-cut
-`c` such that exactly `k` of the `qpow` eigenvalues exceed `c` (`hcount`) and the top-`k` sorted
-ones
-all exceed it (`htop`), the band projector equals `W Wᵀ` with `Wᵀ W = 1`, where `W = sortedTopFrame`
-has the sorted top-`k` Gram eigenvectors as columns. The unsorted↔sorted eigenframe reconciliation:
-both `bandProjector` (the `cfc`-indicator eigenvalue-`> c` projector of `qpow`) and `W Wᵀ` (the
-sorted
-top-`k` Gram eigenspace projector) are the orthogonal projector onto the **same** subspace. Proof:
-the
-difference `E = bandProjector − W Wᵀ` is a symmetric idempotent (`bandProjector` fixes the columns
-of
-`W` — `bandProjector_mul_sortedTopFrame`) of trace `k − k = 0`, hence vanishes
-(`eq_zero_of_transpose_eq_of_mul_self_of_trace_zero`). The frame `W` and its column wedge are
-exactly
-the data consumed by `ExteriorNorm.plucker_eigenpair_ceiling_standard'` and
-`ExteriorNorm.det_transpose_mul_eq_inner_onbTriv`. -/
+/-- **The band projector is the sorted top-`k` Gram eigenframe projector.** For a cut `c` such
+that exactly `k` of the `qpow` eigenvalues exceed `c` (`hcount`) and the top-`k` sorted ones all
+exceed it (`htop`), the band projector equals `W Wᵀ` with `Wᵀ W = 1`, where `W = sortedTopFrame`
+has the sorted top-`k` Gram eigenvectors as columns.
+
+Proof: the difference `E = bandProjector − W Wᵀ` is a symmetric idempotent (`bandProjector` fixes
+the columns of `W` by `bandProjector_mul_sortedTopFrame`) of trace `k − k = 0`, hence vanishes
+(`eq_zero_of_transpose_eq_of_mul_self_of_trace_zero`). -/
 theorem bandProjector_indicator_eq_sortedTopFrame (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (n : ℕ) (x : X) (c : ℝ) {k : ℕ} (hk : k ≤ Fintype.card (Fin d))
     (htop : ∀ j : Fin k, c < (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀
@@ -468,36 +444,29 @@ theorem bandProjector_indicator_eq_sortedTopFrame (A : X → Matrix (Fin d) (Fin
   rw [hE] at hE0
   exact sub_eq_zero.mp hE0
 
-/-! ## Cauchy packaging — summable increments give a convergent (band-projector) sequence
+/-! ## Summable increments give a convergent sequence
 
-The hard mathematical content (the gapped band-projector-Cauchy estimate and its summability)
-produces
-the *summability* of the consecutive-norm increments of the band projectors. Once that is in hand,
-convergence is pure soft analysis: matrices form a finite-dimensional, hence complete, normed space,
-so a sequence with summable increments is Cauchy and converges. We package this abstractly (no
-dynamics) so it is upstreamable and reusable for any matrix sequence — and keep a `cfc χ (H n)`
-specialization that plugs directly into `bandProjector`. -/
+Matrices form a finite-dimensional, hence complete, normed space, so a sequence with summable
+increments is Cauchy and converges. We state this for arbitrary matrix sequences, with a
+`cfc χ (H n)` specialization matching `bandProjector`. -/
 
 /-- A matrix sequence whose consecutive-difference norms `‖f (n+1) - f n‖` are summable is Cauchy
-(matrices over `ℝ` are a finite-dimensional, hence complete, normed space). General soft-analysis
-fact, independent of the continuous functional calculus. -/
+(matrices over `ℝ` are a finite-dimensional, hence complete, normed space). -/
 theorem cauchySeq_of_summable_norm_sub {d : ℕ} {f : ℕ → Matrix (Fin d) (Fin d) ℝ}
     (hsum : Summable (fun n => ‖f (n + 1) - f n‖)) : CauchySeq f := by
   refine cauchySeq_of_summable_dist ?_
   refine hsum.congr (fun n => ?_)
   rw [dist_eq_norm, norm_sub_rev]
 
-/-- **Packaging.** A sequence of band-projector-shaped matrices `cfc χ (H n)` whose
-consecutive-norm increments are summable is Cauchy. The mathematical content lives in supplying the
-summability (the gapped-Cauchy estimate and root test); this is the soft-analysis packaging. -/
+/-- A sequence of matrices `cfc χ (H n)` whose consecutive-norm increments are summable is
+Cauchy. -/
 theorem cauchySeq_cfc_of_summable {d : ℕ} (H : ℕ → Matrix (Fin d) (Fin d) ℝ) (χ : ℝ → ℝ)
     (hsum : Summable (fun n => ‖cfc χ (H (n + 1)) - cfc χ (H n)‖)) :
     CauchySeq (fun n => cfc χ (H n)) :=
   cauchySeq_of_summable_norm_sub hsum
 
-/-- **Packaging.** A band-projector-shaped sequence `cfc χ (H n)` with summable
-consecutive-norm increments converges (matrices are a complete space). The limit is the candidate
-Oseledets spectral projector. -/
+/-- A sequence of matrices `cfc χ (H n)` with summable consecutive-norm increments converges
+(matrices form a complete space). -/
 theorem exists_tendsto_cfc_of_summable {d : ℕ} (H : ℕ → Matrix (Fin d) (Fin d) ℝ) (χ : ℝ → ℝ)
     (hsum : Summable (fun n => ‖cfc χ (H (n + 1)) - cfc χ (H n)‖)) :
     ∃ L, Tendsto (fun n => cfc χ (H n)) atTop (𝓝 L) :=
@@ -537,8 +506,7 @@ theorem tendsto_logNorm_inv_orbit_div_atTop_zero {A : X → Matrix (Fin d) (Fin 
 omit [NeZero d] in
 /-- **Compound operator-norm upper bound** `‖compound k B‖ ≤ ‖B‖^k`. From the singular-value
 product `∏_{i<k} σᵢ = ‖compound k B‖` (`prod_singularValues_eq_l2_opNorm_compound`) and the
-per-index
-ceiling `σᵢ ≤ ‖B‖` (`sigma_le_opNorm`). -/
+per-index bound `σᵢ ≤ ‖B‖` (`sigma_le_opNorm`). -/
 theorem norm_compound_le (k : ℕ) (B : Matrix (Fin d) (Fin d) ℝ) :
     ‖ExteriorNorm.compoundMatrix k B‖ ≤ ‖B‖ ^ k := by
   rw [← ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound k B]
@@ -642,20 +610,16 @@ theorem tendsto_logNorm_compound_orbit_div_atTop_zero {A : X → Matrix (Fin d) 
 
 /-! ## Refined Davis–Kahan off-diagonal sin-Θ
 
-The Rayleigh-*deficit* form of the rank-1 sin-Θ bound is *true* but the WRONG tool for the
-gapped band-projector summability: feeding it the only provable deficit `ε ≤ (1−1/κ²)μ₀` yields
-`sin²θ ≤ (1−1/κ²)/(1−r²)`, which is NOT summable along the orbit (the one-step `κ` is tempered with
-positive mean, so `1−1/κ²` does not decay), and the route is structurally circular (`ε ≈ μ₀ sin²θ`).
-The summable estimate needs the refined Davis–Kahan sin-Θ in **off-diagonal/residual form**: the
-numerator is the off-diagonal block `C v₀ − ⟪C v₀, v₀⟫ v₀`, which (for the cocycle compound) carries
-the extra `σₖ/σₖ₋₁` factor the deficit route loses. -/
+For the summability of the band-projector increments we use the Davis–Kahan sin-Θ bound in
+off-diagonal (residual) form: the numerator is the off-diagonal block `C v₀ − ⟪C v₀, v₀⟫ v₀`,
+which for the cocycle compound carries a factor `σₖ/σₖ₋₁`. (The Rayleigh-deficit form of the
+rank-1 bound only gives `sin²θ ≤ (1−1/κ²)/(1−r²)`, which is not summable along the orbit.) -/
 
 /-- **Refined off-diagonal rank-1 sin-Θ.** For a perturbed operator `C`
 with top unit eigenvector `vt` (eigenvalue `μ₀`), an unperturbed top eigenline `v₀`, and a Rayleigh
 ceiling `ν < μ₀` of `C` on `v₀^⊥`, the sine of the angle between `vt` and `v₀` is bounded by the
-*off-diagonal residual* `‖C v₀ − ⟪C v₀, v₀⟫ v₀‖` over the gap `μ₀ − ν`. Elementary (Rayleigh +
-Cauchy–Schwarz + `|⟪vt,v₀⟫| ≤ 1`); no symmetry, no functional calculus. This is the
-load-bearing sin-Θ core, replacing the earlier Rayleigh-deficit form. -/
+*off-diagonal residual* `‖C v₀ − ⟪C v₀, v₀⟫ v₀‖` over the gap `μ₀ − ν`. The proof uses only the
+Rayleigh bound, Cauchy–Schwarz and `|⟪vt,v₀⟫| ≤ 1`; no symmetry of `C` is needed. -/
 theorem offdiag_sin_le_residual_div_gap {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {C : E →ₗ[ℝ] E} {μ₀ ν : ℝ} {v₀ vt : E} (hv₀ : ‖v₀‖ = 1) (hvtnorm : ‖vt‖ = 1)
     (hev : C vt = μ₀ • vt) (hgap : ν < μ₀)
@@ -715,11 +679,11 @@ theorem offdiag_sin_le_residual_div_gap {E : Type*} [NormedAddCommGroup E] [Inne
     have hcancel := le_of_mul_le_mul_right h2 hwpos
     linarith [hcancel]
 
-/-! ## Summability by the root test (engine)
+/-! ## Summability by the root test
 
-The corrected per-step bound has the shape `‖Pₙ₊₁ − Pₙ‖ ≤ √(2k)·κ(⋀ᵏB)²·rₙ` with
+The per-step bound has the shape `‖Pₙ₊₁ − Pₙ‖ ≤ √(2k)·κ(⋀ᵏB)²·rₙ` with
 `rₙ = σₖ(Mₙ)/σₖ₋₁(Mₙ)` geometric (`(1/n)log rₙ → λₖ−λₖ₋₁ < 0`) and `κ(⋀ᵏB)²` subexponential
-(`(1/n)log → 0`). Their product is summable by the root test. These are the scalar engines. -/
+(`(1/n)log → 0`). Their product is summable by the root test. -/
 
 /-- **Geometric tail ⟹ summable.** A nonnegative sequence eventually dominated by `ρⁿ`
 (`0 ≤ ρ < 1`) is summable. -/
@@ -751,8 +715,8 @@ theorem summable_of_eventually_le_geometric (a : ℕ → ℝ) (ha : ∀ n, 0 ≤
     linarith [htail]
 
 /-- **Root test (log form).** For an eventually-positive `a` whose normalized log tends to a
-negative limit `L`, `a` is summable. The engine that turns the geometric×subexponential per-step
-projector bound into summability (take `L = λₖ − λₖ₋₁ < 0`). -/
+negative limit `L`, `a` is summable. Used with `L = λₖ − λₖ₋₁ < 0` for the per-step projector
+bound. -/
 theorem summable_of_logLimit_neg (a : ℕ → ℝ) (hnn : ∀ n, 0 ≤ a n) (hpos : ∀ᶠ n in atTop, 0 < a n)
     {L : ℝ} (hL : L < 0)
     (hlog : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (a n)) atTop (𝓝 L)) :

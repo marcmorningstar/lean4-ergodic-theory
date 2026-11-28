@@ -9,7 +9,7 @@ import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 /-!
 # Limit eigenbasis of the Oseledets limit operator
 
-This module builds the **limit eigenbasis** of the sanitized (everywhere self-adjoint)
+This module builds the limit eigenbasis of the sanitized (everywhere self-adjoint)
 Oseledets limit operator `lambdaHat A T x`, indexed by `Fin d` and sorted *decreasingly*
 consistently with `Matrix.IsHermitian.eigenvalues₀`.
 
@@ -34,7 +34,7 @@ variable {X : Type*} [MeasurableSpace X] {μ : MeasureTheory.Measure X} {d : ℕ
 
 /-- **The sorted limit eigenbasis.**  The orthonormal eigenbasis of the everywhere self-adjoint
 sanitized limit `lambdaHat A T x`, reindexed by `Fin d` so that `limitEigenbasis A T x e` has
-eigenvalue `eigenvalues₀ ⟨e, …⟩` (**antitone**, descending).  Built by mimicking
+eigenvalue `eigenvalues₀ ⟨e, …⟩` (antitone, i.e. descending).  As for
 `sortedGramEigenbasis`: take the eigenvector basis of `(lambdaHat_isSelfAdjoint A T x).isHermitian`,
 reindex from `Fin d` to `Fin (card (Fin d))` (the sorted index), then `finCongr` back to `Fin d`. -/
 noncomputable def limitEigenbasis (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
@@ -49,7 +49,7 @@ noncomputable def limitEigenbasis (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
 omit [MeasurableSpace X] in
 /-- **The everywhere eigenpair.**  `limitEigenbasis A T x e` is an eigenvector of
 `toEuclideanLin (lambdaHat A T x)` with eigenvalue the sorted eigenvalue
-`eigenvalues₀ ⟨e, …⟩`.  Mimics `sortedGramEigenbasis_eigenpair`. -/
+`eigenvalues₀ ⟨e, …⟩`.  Analogue of `sortedGramEigenbasis_eigenpair`. -/
 theorem limitEigenbasis_eigenpair (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (e : Fin d) :
     Matrix.toEuclideanLin (lambdaHat A T x) (limitEigenbasis A T x e)
@@ -117,7 +117,7 @@ theorem limitEigenbasis_eigenpair_exp [MeasureTheory.IsProbabilityMeasure μ] [N
 exponent `lam0 e` strictly exceeds the cutoff `t` is orthogonal to every vector in the slow subspace
 `vslow A T (exp t) x`.
 
-Route: `v ∈ vslow` means `slowProjector` fixes `v`; self-adjointness moves the projector onto the
+Proof: `v ∈ vslow` means `slowProjector` fixes `v`; self-adjointness moves the projector onto the
 eigenvector, where the indicator-CFC `slowProjector` annihilates it (its eigenvalue `exp (lam0 e)`
 exceeds `exp t`, outside `Iic (exp t)`). -/
 theorem inner_limitEigenbasis_eq_zero_of_slow [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]

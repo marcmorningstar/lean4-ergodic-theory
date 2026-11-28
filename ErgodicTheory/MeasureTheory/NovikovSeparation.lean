@@ -10,9 +10,9 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # The generalized first separation theorem (Novikov)
 
-This module formalises the **generalized first separation theorem** for a countable family of
-analytic sets — the ℕ-ary generalization, due to Novikov (with the elegant proof of Mokobodzki), of
-Mathlib's binary Lusin separation `MeasureTheory.measurablySeparable_range_of_disjoint`.
+This file proves the generalized first separation theorem for a countable family of analytic sets,
+the ℕ-ary generalization, due to Novikov (with the proof of Mokobodzki), of Mathlib's binary Lusin
+separation `MeasureTheory.measurablySeparable_range_of_disjoint`.
 
 ## Main statement
 
@@ -20,10 +20,10 @@ Mathlib's binary Lusin separation `MeasureTheory.measurablySeparable_range_of_di
 `⋂ₙ Aₙ = ∅`, there are measurable supersets `Bₙ ⊇ Aₙ` with `⋂ₙ Bₙ = ∅` — the family is *Borel
 separated*.
 
-## The proof
+## Proof
 
-Following Srivastava, we say a countable family `E` is **Borel separated** (`ErgodicTheory.SepFam`)
-when such measurable supersets exist. The engine is the combinatorial Lemma 4.6.2, formalised
+Following Srivastava, we say a countable family `E` is *Borel separated* (`ErgodicTheory.SepFam`)
+when such measurable supersets exist. The main step is the combinatorial Lemma 4.6.2, formalised
 here as the single-entry split `ErgodicTheory.sepFam_of_forall_update` /
 `ErgodicTheory.exists_not_sepFam_update` and its inductive one-stage form
 `ErgodicTheory.stage_step`. Applied to the images `Aₙ = range fₙ` of continuous maps
@@ -93,7 +93,7 @@ lemma sepFam_of_forall_update {E : ℕ → Set X} {j : ℕ} {G : ℕ → Set X}
     rw [hempty m₀] at hmem
     exact hmem
 
-/-- Existential form of the single-entry split (Lemma 4.6.2's engine). -/
+/-- Existential form of the single-entry split (the main step of Lemma 4.6.2). -/
 lemma exists_not_sepFam_update {E : ℕ → Set X} (hE : ¬ SepFam E) (j : ℕ) {G : ℕ → Set X}
     (hEj : E j ⊆ ⋃ m, G m) : ∃ m, ¬ SepFam (Function.update E j (G m)) := by
   by_contra h

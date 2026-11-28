@@ -8,8 +8,8 @@ import ErgodicTheory.Continuous.Suspension.Measure
 /-!
 # The suspension quotient space and its invariant probability measure
 
-This module assembles the *suspension* (mapping-torus) measure space from the fundamental-domain
-keystone of `ErgodicTheory.Continuous.Suspension.Basic` and the measure facts of
+This module constructs the *suspension* (mapping-torus) measure space from the fundamental domain
+of `ErgodicTheory.Continuous.Suspension.Basic` and the measure facts of
 `ErgodicTheory.Continuous.Suspension.Measure`. The suspension space is the quotient of `X × ℝ` by
 the suspension `ℤ`-action `G (x, s) = (T x, s − τ x)`, i.e. the mapping torus of the base map `T`
 under the roof function `τ`.
@@ -47,15 +47,9 @@ measure `suspensionMeasure`.
 * `ErgodicTheory.isProbabilityMeasure_suspensionMeasure`: with `0 < ∫ τ` and `Integrable τ`, the
   normalised measure `suspensionMeasure` is a probability measure.
 
-## What is *not* in this file
-
-The per-time measure-preservation of the suspension flow `ζ_t [x, s] = [x, s + t]` through the
-quotient — the descent of the `ℝ`-translation via the fundamental domain (the
-`IsAddFundamentalDomain.measurePreserving_quotient`-style argument) and its packaging as a
-`MeasurePreservingFlow` — is left to a follow-up module. Establishing it requires transporting the
-fundamental-domain measure-preservation of the `ℝ`-translation through the quotient map, which is a
-separate piece of infrastructure. This file stops at the invariant probability measure, which is
-self-contained.
+The suspension flow `ζ_t [x, s] = [x, s + t]` and its measure-preservation are constructed in
+`ErgodicTheory.Continuous.Suspension.Flow` and
+`ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving`.
 -/
 
 open MeasureTheory Set

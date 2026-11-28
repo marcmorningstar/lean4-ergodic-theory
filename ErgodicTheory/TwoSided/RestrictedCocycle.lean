@@ -13,8 +13,8 @@ import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 # The backward-orbit restricted envelope
 
 For a fixed measurable family of subspaces `V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))`
-this module builds the **restricted cocycle** used in the transversality crux of the
-two-sided multiplicative ergodic theorem. The restricted generator is
+this file builds the restricted cocycle used to prove transversality of the forward and backward
+Oseledets filtrations (`ErgodicTheory.TwoSided.Transversality`). The restricted generator is
 `restGen A V x = A x * orthProjMatrix (V x)` and the restricted log-norm cocycle is
 
 ```
@@ -23,11 +23,10 @@ restLog A V T n x = Real.log (‖cocycle (restGen A V) T n x‖ ⊔ sFloor A T n
 
 where `sFloor A T n x = ∏_{j<n} (‖(A (T^[j] x))⁻¹‖)⁻¹` is a strictly-positive *floor*.
 
-The floor is the key device: plain `log ‖cocycle (A·P)‖` fails to be subadditive at the
-"junk" points where the restricted product collapses to the zero matrix (`log 0 = 0`). The
-`⊔`-floor makes the floored quantity *everywhere* strictly positive, so
-`restLog` is subadditive over `T` for *all* `m, n, x` — exactly the everywhere hypothesis
-Kingman's theorem needs. On a biinvariant conull *good* set (flag equivariance along the
+The floor is needed because `log ‖cocycle (A·P)‖` fails to be subadditive at the points where the
+restricted product collapses to the zero matrix (`log 0 = 0`). The floor makes the quantity inside
+the logarithm everywhere strictly positive, so `restLog` is subadditive over `T` for all `m, n, x`,
+as Kingman's theorem requires. On a biinvariant conull good set (flag equivariance along the
 orbit plus `V ≠ ⊥`) the floor is absorbed and `restLog n x = log ‖A⁽ⁿ⁾(x)·P_{V(x)}‖`.
 
 ## Main definitions

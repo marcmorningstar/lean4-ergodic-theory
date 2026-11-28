@@ -9,11 +9,9 @@ import ErgodicTheory.Continuous.Flow
 /-!
 # Measure-preservation of the suspension flow
 
-This module supplies the measure-theoretic content that
-`ErgodicTheory.Continuous.Suspension.Flow` deliberately deferred: the per-time
-**measure-preservation**
-of the suspension flow `ζ_t` on the suspension probability space, and its packaging as a
-`MeasurePreservingFlow`.
+This module proves that each time-`t` map `ζ_t` of the suspension flow of
+`ErgodicTheory.Continuous.Suspension.Flow` preserves the suspension probability measure, and
+packages the suspension flow as a `MeasurePreservingFlow`.
 
 The descent argument runs through the fundamental domain. The suspension measure is the
 pushforward of `μ × volume` restricted to the half-open box `𝓕 = suspensionDomain τ` along the

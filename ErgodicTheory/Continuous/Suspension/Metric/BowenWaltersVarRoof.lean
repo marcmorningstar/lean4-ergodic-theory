@@ -9,10 +9,9 @@ import ErgodicTheory.Continuous.Suspension.Metric.BowenWalters
 # The Bowen–Walters metric for a variable roof bounded below
 
 This module generalises the constant-roof-1 Bowen–Walters embedding metric of
-`ErgodicTheory.Continuous.Suspension.Metric.BowenWalters` to a **variable roof** `τ : X → ℝ` that is
-bounded below by a positive constant `ρmin` (`hρ0 : ∀ x, ρmin ≤ τ x`, `hρpos : 0 < ρmin`). This is
-the metric layer of the *variable-roof* suspension flow development and the substrate for
-the variable-roof continuous-flow Livšic theory.
+`ErgodicTheory.Continuous.Suspension.Metric.BowenWalters` to a variable roof `τ : X → ℝ` that is
+bounded below by a positive constant `ρmin` (`hρ0 : ∀ x, ρmin ≤ τ x`, `hρpos : 0 < ρmin`). It is
+used for the Livšic theory of variable-roof suspension flows.
 
 ## Fibre rescaling by the roof (Bowen–Walters 1972, Barreira–Radu–Wolf §2.1)
 
@@ -21,33 +20,32 @@ Bowen–Walters distance rescales each fibre by its roof height:
 
 `d_Y((x, t), (y, s)) = d₁((x, t / τ x), (y, s / τ y))`,
 
-so the vertical coordinate is normalised to the *unit* circle `ℝ / ℤ` before comparison. The key
-structural fact is that this normalisation makes the seam gluing `(x, τ x) ∼ (T x, 0)` **roof
-independent**: the normalized height `u = s / τ x` runs over `[0, 1)` on every fibre regardless of
+so the vertical coordinate is normalised to the unit circle `ℝ / ℤ` before comparison. This
+normalisation makes the seam gluing `(x, τ x) ∼ (T x, 0)` independent of the roof: the
+normalized height `u = s / τ x` runs over `[0, 1)` on every fibre regardless of
 `τ`, and the endpoint `u → 1` glues to `u = 0` on the next fibre exactly as in the constant-roof
-case. We may therefore *reuse verbatim* the constant-roof Kuratowski test bundles `muFun`, `nuFun`,
+case. We therefore reuse the constant-roof Kuratowski test bundles `muFun`, `nuFun`,
 the circle-height distance `hgt` and the isometric embedding `kur` of
-`ErgodicTheory.Continuous.Suspension.Metric.BowenWalters`, feeding them the **normalized height** in
-place of the raw height. All those lemmas are roof independent (statements about points of `X × ℝ`,
-not about classes), so the embedding metric, its triangle inequality and its point separation
+`ErgodicTheory.Continuous.Suspension.Metric.BowenWalters`, evaluated at the normalized height in
+place of the raw height. Those lemmas are statements about points of `X × ℝ`, not about classes,
+so the embedding metric, its triangle inequality and its point separation
 descend with the same `2 × 2` Kuratowski elimination.
 
-The one ingredient not inherited from the constant-roof module is the **canonical
-fundamental-domain representative**
+The ingredient not inherited from the constant-roof module is the canonical
+fundamental-domain representative
 `suspensionRepVar` for a variable roof: with `τ ≥ ρmin > 0` every orbit meets the box
 `suspensionDomain τ = {(x, s) | 0 ≤ s < τ x}` exactly once (the roof-cocycle `roofSum n x` is
 strictly increasing in `n` with gaps `≥ ρmin`, so it partitions `ℝ`), and the unique meeting index
-descends through the quotient to a genuine representative map. The realisation cost of the variable
-roof shows up only in the **flow-Lipschitz constant**: the flow moves the raw height at unit speed,
+descends through the quotient to a representative map. The variable
+roof affects only the flow-Lipschitz constant: the flow moves the raw height at unit speed,
 hence the normalized height at speed `1 / τ ≤ 1 / ρmin`, giving
 `embDistVar (ζ_a q) (ζ_b q) ≤ (5 / ρmin) · |a − b|`.
 
-## Route β is a wall
+## Implementation notes
 
-The alternative of *rescaling a variable roof to a constant roof* is **not** available: the time
-change realising `τ` as a constant is bi-Lipschitz only when `τ` is cohomologous to a constant
-(`τ = c + φ ∘ T − φ`), which is precisely the circular hypothesis one wants to avoid. That is why we
-build the metric directly on the normalized fibre coordinate.
+The metric is built directly on the normalized fibre coordinate rather than by reparametrising
+time to make the roof constant: such a time change is bi-Lipschitz only when `τ` is cohomologous
+to a constant (`τ = c + φ ∘ T − φ`).
 
 ## Main definitions
 
@@ -55,28 +53,28 @@ build the metric directly on the normalized fibre coordinate.
   class, selected as the unique orbit representative in the fundamental box.
 * `ErgodicTheory.normHeightVar`: the normalized fibre height `s / τ x ∈ [0, 1)` of the canonical
   representative.
-* `ErgodicTheory.embDistVar`: the honest embedding metric on `SuspensionSpace T hτ` for a variable
+* `ErgodicTheory.embDistVar`: the embedding metric on `SuspensionSpace T hτ` for a variable
   roof, the sum of the two Kuratowski test-bundle distances and the circle-height distance evaluated
-  at the *normalized* representatives.
+  at the normalized representatives.
 
 ## Main results
 
 * `suspensionRepVar_mem_domain`, `suspensionMk_suspensionRepVar`, `suspensionRepVar_mk`,
   `suspensionRepVar_injective`: the representative map lands in the box, is a section of the
   quotient, is the identity on the box, and is injective.
-* `embDistVar_nonneg`, `embDistVar_self`, `embDistVar_comm`, **`embDistVar_triangle`**,
-  **`embDistVar_eq_zero`**: `embDistVar` is a genuine metric.
+* `embDistVar_nonneg`, `embDistVar_self`, `embDistVar_comm`, `embDistVar_triangle`,
+  `embDistVar_eq_zero`: `embDistVar` is a metric.
 * `embDistVar_le_three_hlen`, `embDistVar_vertical_le`, `embDistVar_seam_le`: the bi-Lipschitz
-  **upper** move bounds (the vertical constant picks up `1 / ρmin`).
-* `hgtVar_le_embDistVar`, `dist_base_le_embDistVar`, `dist_map_le_embDistVar_wrap`: the **lower**
-  comparison primitives (height gap, mid-band base recovery, seam wrap).
-* `embDistVar_le_five`, `embDistVar_step_le`, **`embDistVar_flow_le`**: the flow is
+  upper move bounds (the vertical constant picks up `1 / ρmin`).
+* `hgtVar_le_embDistVar`, `dist_base_le_embDistVar`, `dist_map_le_embDistVar_wrap`: the lower
+  comparison bounds (height gap, mid-band base recovery, seam wrap).
+* `embDistVar_le_five`, `embDistVar_step_le`, `embDistVar_flow_le`: the flow is
   `(5 / ρmin)`-Lipschitz in time on each orbit.
 
-The metric-space topology packaging and Polishness (deliverable 8) are left concrete: they mirror
-the constant-roof `embDist_continuous` / `suspensionMetricSpace` / `suspensionPolish` development,
-whose seam-strip gluing becomes roof dependent (`{(x, s) | roofSum n x ≤ s < roofSum (n+1) x}`) and
-requires `τ` continuous; the substantive metric content (1–7 above) is complete.
+This file does not identify the `embDistVar` topology with the quotient topology, nor package
+`embDistVar` as a `MetricSpace` (the analogues of `embDist_continuous`, `suspensionMetricSpace`
+and `suspensionPolish` for the constant roof); there the seam-strip gluing depends on the roof
+(`{(x, s) | roofSum n x ≤ s < roofSum (n+1) x}`) and requires `τ` continuous.
 -/
 
 open MeasureTheory Set
@@ -92,9 +90,9 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-! ### Roof-free raw test-function primitives
 
-These are the raw (point-level, not class-level) Kuratowski estimates that the constant-roof file
-uses internally; we extract them as standalone lemmas because the variable-roof metric reuses them
-at *normalized* heights. They are entirely roof independent. -/
+These are the raw (point-level, not class-level) Kuratowski estimates of the constant-roof file,
+stated as standalone lemmas because the variable-roof metric uses them at normalized heights.
+They do not involve the roof. -/
 
 omit [BorelSpace X] in
 /-- **Raw base-recovery bound.** The `2 × 2` Kuratowski elimination at a common height `u ∈ [0, 1]`:
@@ -323,7 +321,7 @@ theorem normHeightVar_mk {x : X} {s : ℝ} (h : (x, s) ∈ suspensionDomain τ) 
   rw [suspensionRepVar_mk T hτ hρpos hρ0 h]
 
 /-- The **variable-roof embedding distance**: the sum of the two Kuratowski test-bundle distances
-and the circle-height distance, evaluated at the *normalized* canonical representatives. -/
+and the circle-height distance, evaluated at the normalized canonical representatives. -/
 def embDistVar (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) : ℝ :=
   dist (muFun T hdiam ((suspensionRepVar T hτ hρpos hρ0 p).1, normHeightVar T hτ hρpos hρ0 p))
       (muFun T hdiam ((suspensionRepVar T hτ hρpos hρ0 q).1, normHeightVar T hτ hρpos hρ0 q))
@@ -562,10 +560,10 @@ theorem embDistVar_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) {s : �
       _ = 1 - s / τ x := by rw [sub_zero, abs_of_nonneg hu.1]
   linarith
 
-/-! ### Lower comparison primitives -/
+/-! ### Lower comparison bounds -/
 
 omit [BorelSpace X] in
-/-- **Lower-bound primitive.** The normalized height gap is controlled by the embedding distance. -/
+/-- **Lower bound.** The normalized height gap is controlled by the embedding distance. -/
 theorem hgtVar_le_embDistVar (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     hgt (normHeightVar T hτ hρpos hρ0 p) (normHeightVar T hτ hρpos hρ0 q)
       ≤ embDistVar T hτ hρpos hρ0 hdiam p q := by
@@ -658,7 +656,7 @@ The suspension flow moves the raw height at unit speed, hence the normalized hei
 step; the global bound `embDistVar ≤ 5` closes the large-step case. -/
 
 omit [BorelSpace X] in
-/-- **Global bound.** The embedding distance never exceeds `5` (roof independent: normalized heights
+/-- **Global bound.** The embedding distance never exceeds `5` (normalized heights
 lie in `[0, 1)`, the Kuratowski parts are `≤ 2` and the height part `≤ 1`). -/
 theorem embDistVar_le_five (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     embDistVar T hτ hρpos hρ0 hdiam p q ≤ 5 := by

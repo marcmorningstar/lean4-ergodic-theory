@@ -18,15 +18,15 @@ import Mathlib.Topology.ContinuousMap.Bounded.Basic
 
 This module builds the **route gauge** underlying the Bowen–Walters metric on the suspension
 (mapping-torus) space `SuspensionSpace T hτ` of a base map `T : X ≃ᵐ X` over a metric base `X`
-under the **constant roof** `τ ≡ 1`, together with the quotient topology of the suspension space.
-The genuine metric is built on top of it in
+under the constant roof `τ ≡ 1`, together with the quotient topology of the suspension space.
+The Bowen–Walters metric `embDist`, which is bi-Lipschitz to the route gauge, is built in
 `ErgodicTheory.Continuous.Suspension.Metric.BowenWalters`.
 
 ## The horizontal length and the route distance
 
 Following Bowen–Walters (1972), Barreira–Radu–Wolf (Dyn. Syst. 19, 2004, §2.1) and
 Ledrappier–Lima–Sarig, a *horizontal* segment joins two points `(x, t)` and `(y, t)` at a common
-height `t ∈ [0, 1)`, and its length is the **height-interpolated** value
+height `t ∈ [0, 1)`, and its length is the height-interpolated value
 
 `hlen t x y = (1 − t) · d(x, y) + t · d(T x, T y)`
 
@@ -37,7 +37,7 @@ vertical segments.
 
 Because the roof is constant `1` and `diam X ≤ 1`, that chain infimum, evaluated on the canonical
 fundamental-domain representatives `(x, s), (y, u)` with `s, u ∈ [0, 1)`, is bi-Lipschitz to the
-minimum of **five** explicit routes:
+minimum of five explicit routes:
 
 * **direct** (no seam crossed): `|s − u| + min (hlen s x y) (hlen u x y)`;
 * **low** (both flow down to the floor, jump at height `0`): `s + u + d(x, y)`;
@@ -46,8 +46,8 @@ minimum of **five** explicit routes:
   `(1 − s) + u + d(T x, y)`;
 * **down-wrap** (mirror): `s + (1 − u) + d(x, T y)`.
 
-The `low` and `high` routes are essential: a naive minimum of only the direct and two wrap routes is
-**provably not** a metric (it fails the triangle inequality when `T` strongly contracts a pair,
+The `low` and `high` routes are needed: the minimum of only the direct and two wrap routes is
+not a metric (it fails the triangle inequality when `T` strongly contracts a pair,
 because the cheap path climbs both fibres to the seam and traverses at cost `d(T x, T y)` without
 crossing it). We take the five-route minimum as the *route distance* `routeDist`, and define
 `suspensionDist` by applying `routeDist` to the canonical representatives obtained from
@@ -64,7 +64,7 @@ crossing it). We take the five-route minimum as the *route distance* `routeDist`
 
 * `suspensionDist_self`, `_comm`, `_nonneg`, `_eq_zero`, `suspensionDist_le_*`,
   `suspensionDist_lt_cases`: the route-gauge reflexivity/symmetry/nonnegativity/separation, route
-  bounds and downstream case lemma.
+  bounds and a case analysis of small distances.
 * the quotient `TopologicalSpace` instance, continuity of the projection, and
   `CompactSpace (SuspensionSpace T hτ)` for a compact base.
 -/
@@ -158,9 +158,9 @@ theorem hlen_height_lipschitz (hdiam : ∀ a b : X, dist a b ≤ 1) (r r' : ℝ)
 
 /-! ### The five routes and the route distance on `X × ℝ`
 
-A finite minimum of only *three* routes (direct + the two seam-wraps) is **not** a metric: when `T`
+A finite minimum of only three routes (direct and the two seam-wraps) is not a metric: when `T`
 strongly contracts a pair it violates the triangle inequality, because the cheapest path may climb
-*both* fibres to the seam and traverse there at cost `d(T x, T y)` without crossing it (Barreira–
+both fibres to the seam and traverse there at cost `d(T x, T y)` without crossing it (Barreira–
 Radu–Wolf, Dyn. Syst. 19 (2004) §2.1, only claim a bi-Lipschitz equivalence of the finite minimum
 to the chain-infimum metric). We therefore include the `low` and `high` routes below. -/
 
@@ -175,8 +175,7 @@ def routeDirect (a b : X × ℝ) : ℝ :=
 def routeLow (a b : X × ℝ) : ℝ := a.2 + b.2 + hlen T 0 a.1 b.1
 
 /-- The **high route**: both points flow up to the seam and jump at height `1`,
-`(1 − s) + (1 − u) + d(T x, T y)`. This is the route missed by a naive three-route minimum; it is
-cheap exactly when `T` contracts the pair. -/
+`(1 − s) + (1 − u) + d(T x, T y)`. It is cheap exactly when `T` contracts the pair. -/
 def routeHigh (a b : X × ℝ) : ℝ := (1 - a.2) + (1 - b.2) + dist (T a.1) (T b.1)
 
 /-- The **up-wrap route**: `a` flows up through the top seam (arriving at base `T a.1`, height `0`),
@@ -518,12 +517,12 @@ theorem suspensionDist_le_seam (x : X) {s : ℝ} (hs : s ∈ Set.Ico (0 : ℝ) 1
   rw [suspensionRep_mk T hτ hτ1 x hs, suspensionRep_mk T hτ hτ1 (T x) h0]
   simp only [routeUp, dist_self, add_zero]
 
-/-! ### The downstream case lemma -/
+/-! ### Small distances -/
 
 omit [BorelSpace X] in
 /-- **Case lemma (lower bound).** If the Bowen–Walters distance between two classes is `< δ`, then
-at least one of the five routes between the canonical representatives is `< δ`. Downstream this
-extracts a same-strip / floor / seam / seam-up / seam-down alternative from a small distance. -/
+at least one of the five routes between the canonical representatives is `< δ`, giving a
+same-strip / floor / seam / seam-up / seam-down alternative for a small distance. -/
 theorem suspensionDist_lt_cases {p q : SuspensionSpace T hτ} {δ : ℝ}
     (h : suspensionDist T hτ hτ1 p q < δ) :
     routeDirect T (suspensionRep T hτ hτ1 p) (suspensionRep T hτ hτ1 q) < δ ∨

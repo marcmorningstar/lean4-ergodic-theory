@@ -8,11 +8,11 @@ import ErgodicTheory.Ergodic.Kingman.BlockSqueeze
 /-!
 # Kingman's subadditive ergodic theorem
 
-The core a.e.-existence of an integrable limit, the a.e. `T`-invariance and integrability of the
-envelopes, the hard direction `limsup ≤ liminf` a.e., and the final assembly of **Kingman's
-subadditive ergodic theorem**: for a measure-preserving `T` and an integrable subadditive cocycle
-whose normalized integrals are bounded below, `gₙ / n` converges `μ`-a.e. to a `T`-invariant
-integrable limit; under ergodicity the limit is a.e. constant.
+This file proves the a.e. existence of an integrable limit, the a.e. `T`-invariance and
+integrability of the envelopes, the inequality `limsup ≤ liminf` a.e., and
+Kingman's subadditive ergodic theorem: for a measure-preserving `T` and an integrable subadditive
+cocycle whose normalized integrals are bounded below, `gₙ / n` converges `μ`-a.e. to a
+`T`-invariant integrable limit; under ergodicity the limit is a.e. constant.
 
 The supporting constructions live in the `ErgodicTheory.Kingman` namespace across the sibling files
 `Fekete`, `Derriennic`, `Companion`, `BlockSqueeze`.
@@ -22,8 +22,8 @@ The supporting constructions live in the `ErgodicTheory.Kingman` namespace acros
 * `ErgodicTheory.tendsto_kingman` — a.e. convergence to a `T`-invariant integrable limit.
 * `ErgodicTheory.tendsto_kingman_ergodic` — the ergodic case: an a.e.-constant limit.
 
-The limit is identified (`⨅ n, (∫ g (n+1))/(n+1)`) and the lower-bound hypothesis on the means is
-removed (limits in `EReal`, possibly `-∞`) in `ErgodicTheory.Ergodic.Kingman.Limit`.
+The limit is identified as `⨅ n, (∫ g (n+1))/(n+1)`, and the case without the lower bound on the
+means (limits in `EReal`, possibly `-∞`) is treated, in `ErgodicTheory.Ergodic.Kingman.Limit`.
 
 ## References
 
@@ -43,15 +43,15 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {T : X → X}
 /-! ### The Kingman core: a.e. existence of an integrable limit -/
 
 /-- **Kingman core.** The normalized cocycle `g (n+1) x / (n+1)`
-converges, for `μ`-a.e. `x`, to the value `G x` of some integrable `G`. This packages the
-entire analytic content of Kingman's theorem that is *not* generic measure theory:
+converges, for `μ`-a.e. `x`, to the value `G x` of some integrable `G`. This contains the
+analytic content of Kingman's theorem:
 
-* a.e. **convergence** (the stopping-time / greedy block partition, Katznelson–Weiss); and
-* **integrability** of the limit (the Fatou step).
+* a.e. convergence (the stopping-time / greedy block partition, Katznelson–Weiss); and
+* integrability of the limit (the Fatou step).
 
-Everything else in this file — a.e. boundedness (`ae_bddBelow_cdiv`), `limsup ≤ liminf`
+The rest of this file — a.e. boundedness (`ae_bddBelow_cdiv`), `limsup ≤ liminf`
 (`ae_limsup_le_liminf_div`), integrability of the envelope (`int_limsup_div_integrable`),
-`T`-invariance, and the ergodic collapse — is derived from this one lemma by soft arguments.
+`T`-invariance, and the ergodic case — is derived from this lemma.
 
 The proof works with the `EReal`-valued `limsup`/`liminf` to avoid the `ℝ` junk value at
 `−∞`: the `ℝ≥0∞` Fatou step (`ae_bot_lt_ereal_limsup`, `int_limsup_div_integrable_aux`)
@@ -395,11 +395,11 @@ theorem int_limsup_div_integrable [IsFiniteMeasure μ]
   filter_upwards [hG] with x hx
   exact hx.limsup_eq
 
-/-! ### The hard direction: `limsup ≤ liminf` almost everywhere -/
+/-! ### `limsup ≤ liminf` almost everywhere -/
 
 /-- **`limsup ≤ liminf` a.e.** For a.e. `x` the limsup of the normalized cocycle is dominated
 by its liminf. Derived from `ae_tendsto_cdiv`: where the sequence converges, both equal the
-limit. (The deep content is in `ae_tendsto_cdiv`; this is a soft corollary.) -/
+limit. -/
 theorem ae_limsup_le_liminf_div [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
@@ -461,7 +461,7 @@ theorem tendsto_kingman [IsFiniteMeasure μ]
 /-- **Kingman, ergodic case**: under ergodicity the a.e. limit is a single constant. The constant
 is identified as the Fekete infimum `⨅ n, (∫ g_{n+1})/(n+1)` in
 `ErgodicTheory.tendsto_kingman_ergodic_iInf` (`ErgodicTheory.Ergodic.Kingman.Limit`), and the
-lower-bound hypothesis `hbdd` is removed there, in `EReal`, by
+version without the lower-bound hypothesis `hbdd`, in `EReal`, is
 `ErgodicTheory.tendsto_kingman_ergodic_ereal`. -/
 theorem tendsto_kingman_ergodic
     [IsProbabilityMeasure μ] (hT : Ergodic T μ) {g : ℕ → X → ℝ}

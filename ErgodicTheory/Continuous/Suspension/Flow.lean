@@ -35,22 +35,15 @@ orbit onto another and makes `ζ_t` well-defined on the quotient.
 * `ErgodicTheory.measurePreserving_translate`: `S t` preserves `μ × volume` (fibrewise translation
   invariance of Lebesgue measure).
 * `ErgodicTheory.suspensionAct_translate`: the commutation
-  `suspensionAct n (S t p) = S t (suspensionAct n p)` of the action with the translation — the
-  well-definedness core.
+  `suspensionAct n (S t p) = S t (suspensionAct n p)` of the action with the translation, which
+  makes `ζ_t` well defined.
 * `ErgodicTheory.suspensionFlowMap_mk`: the descent identity `ζ_t [p] = [S t p]`.
 * `ErgodicTheory.suspensionFlowMap_zero`: `ζ_0 = id`.
 * `ErgodicTheory.suspensionFlowMap_add`: `ζ_(s+t) = ζ_s ∘ ζ_t`.
 * `ErgodicTheory.measurable_suspensionFlowMap`: each `ζ_t` is measurable.
 
-## What is *not* in this file
-
-The per-time *measure-preservation* of the suspension flow,
-`MeasurePreserving (suspensionFlowMap t) suspensionMeasure suspensionMeasure`, and its packaging as
-a `MeasurePreservingFlow`, are deliberately left to a follow-up module. Establishing them requires
-transporting the fundamental-domain measure-preservation of the `ℝ`-translation through the quotient
-map (an `IsAddFundamentalDomain`/`Measure.map` argument), which is a separate piece of
-infrastructure. This file stops at the well-defined, additive, measurable flow maps, which are
-self-contained.
+The measure-preservation of `ζ_t` and its packaging as a `MeasurePreservingFlow` are in
+`ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving`.
 -/
 
 open MeasureTheory Set
@@ -103,7 +96,7 @@ section Commute
 
 variable (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ)
 
-/-- The suspension `ℤ`-action **commutes** with the `ℝ`-translation:
+/-- The suspension `ℤ`-action commutes with the `ℝ`-translation:
 `suspensionAct n (S t p) = S t (suspensionAct n p)`. The action subtracts `roofSum n x` (a quantity
 independent of the time coordinate) from the time coordinate and moves the base coordinate by the
 iterate of `T`; the translation adds `t` to the time coordinate; these two operations on the time

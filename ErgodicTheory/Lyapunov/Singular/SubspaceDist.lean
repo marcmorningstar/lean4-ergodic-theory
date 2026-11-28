@@ -9,30 +9,26 @@ import ErgodicTheory.Lyapunov.OseledetsLimit.BandProjector
 /-!
 # Subspace convergence via orthogonal-projector distances
 
-A measurably-varying family of subspaces of `EuclideanSpace ℝ (Fin d)` is encoded in this
-formalization by the matrix of its orthogonal projection, `ErgodicTheory.orthProjMatrix`
-(`ErgodicTheory.Lyapunov.MeasurableSubspace`). This module turns the abstract
-finite-dimensional-completeness `CauchySeq` machinery of
+A measurably varying family of subspaces of `EuclideanSpace ℝ (Fin d)` is encoded by the matrix
+of its orthogonal projection, `ErgodicTheory.orthProjMatrix`
+(`ErgodicTheory.Lyapunov.MeasurableSubspace`). This module applies
 `ErgodicTheory.cauchySeq_of_summable_norm_sub`
-(`ErgodicTheory.Lyapunov.OseledetsLimit.BandProjector`)
-into a **subspace-convergence tool** keyed on the differences of those orthogonal-projection
-matrices.
+(`ErgodicTheory.Lyapunov.OseledetsLimit.BandProjector`) to sequences of subspaces, in terms of
+the differences of their orthogonal-projection matrices.
 
 The metric we attach to a pair of subspaces is the operator-norm distance between their
 orthogonal projectors, `‖orthProjMatrix U - orthProjMatrix V‖`,
 which is the standard gap (aperture) distance on the Grassmannian. A sequence of subspaces
 whose consecutive projector gaps are summable then has a convergent projector sequence, and the
-limit is again an orthogonal projector — self-adjoint and idempotent. This is exactly the soft
-analysis needed to extract a limiting flag space from a Cauchy sequence of finite-step subspaces
-(e.g. the eventual-kernel / Oseledets filtration constructions for singular cocycles).
+limit is again an orthogonal projector — self-adjoint and idempotent. This is used to obtain
+limiting subspaces of the Oseledets filtration of a singular cocycle.
 
 ## Main results
 
 * `ErgodicTheory.cauchySeq_of_summable_subspaceDist`: summable consecutive projector gaps give a
   Cauchy projector sequence.
 * `ErgodicTheory.exists_tendsto_orthProjMatrix_of_summable`: such a sequence converges
-  to a matrix `P`
-  that is self-adjoint and idempotent (`P * P = P`) — an orthogonal projector.
+  to a matrix `P` that is self-adjoint and idempotent (`P * P = P`) — an orthogonal projector.
 -/
 
 open scoped Matrix.Norms.L2Operator
@@ -67,8 +63,7 @@ theorem isIdempotentElem_orthProjMatrix (K : Submodule ℝ (EuclideanSpace ℝ (
 /-- **Cauchy from summable gaps.** If the consecutive projector gaps
 `‖orthProjMatrix (V (n+1)) - orthProjMatrix (V n)‖` of a sequence of subspaces are summable, then
 the projector sequence `n ↦ orthProjMatrix (V n)` is Cauchy in the (L2 operator) matrix metric.
-This is pure soft analysis: matrices over `ℝ` form a finite-dimensional, hence complete, normed
-space. -/
+Matrices over `ℝ` form a finite-dimensional, hence complete, normed space. -/
 theorem cauchySeq_of_summable_subspaceDist
     {V : ℕ → Submodule ℝ (EuclideanSpace ℝ (Fin d))}
     (hsum : Summable (fun n => ‖orthProjMatrix (V (n + 1)) - orthProjMatrix (V n)‖)) :

@@ -10,7 +10,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 # Polarisation of the orthogonal projector onto a subspace
 
 For a finite-dimensional real inner-product space `EuclideanSpace ℝ (Fin d)` and a subspace
-`K`, this module records the **polarisation identity for the orthogonal projector**
+`K`, this module records the polarisation identity for the orthogonal projector
 `K.starProjection`, expressing every coordinate of a projected vector as a fixed real-arithmetic
 combination of the scalar distance-to-subspace maps `c ↦ infDist c K`.
 
@@ -22,12 +22,11 @@ projections. The polarisation identity expands such an inner product into a comb
 squared norms `‖P c‖²`, and Pythagoras gives
 `‖P c‖² = ‖c‖² − infDist c K²`
 (`c = P c + (c − P c)` is an orthogonal decomposition and `infDist c K` realises `‖c − P c‖`).
-Hence **every coordinate of every projected vector `P c` is a real-arithmetic combination of the
-scalar distance maps `infDist · K`**.
+Hence every coordinate of every projected vector `P c` is a real-arithmetic combination of the
+scalar distance maps `infDist · K`.
 
-This algebraic core is the heart of the singular measurable-projector
-converter: composed with the measurability of the distance maps it makes the orthogonal projector
-of a measurably-varying subspace family (a.e.) measurable.
+Combined with measurability of the distance maps, this makes the orthogonal projector of a
+measurably varying subspace family (a.e.) measurable.
 
 ## Main results
 

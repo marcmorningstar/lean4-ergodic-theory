@@ -8,28 +8,26 @@ import ErgodicTheory.Lyapunov.Singular.ExponentBounds
 /-!
 # Top singular value = operator norm, and the `k = 1` singular exponent tie-in
 
-This module supplies the infrastructure lemma left open by
-`ErgodicTheory/Lyapunov/Singular/ExponentBounds.lean`: the **largest singular value of a
-matrix equals its L2 operator norm**,
+This module proves that the largest singular value of a matrix equals its L2 operator norm,
 
 `σ₀(toEuclideanLin M) = ‖M‖`.
 
 The singular values `LinearMap.singularValues` are the descending square roots of the eigenvalues
 of `adjoint f ∘ₗ f`, so `σ₀` is the *largest* one. The bound `σ₀ ≤ ‖M‖` is already available
-(`ErgodicTheory.sigma_le_opNorm`). The reverse `‖M‖ ≤ σ₀` is the new content: for every vector `x`,
+(`ErgodicTheory.sigma_le_opNorm`). For the reverse `‖M‖ ≤ σ₀`: for every vector `x`,
 `‖f x‖² = ⟪(adjoint f ∘ₗ f) x, x⟫ = Σᵢ eᵢ ⟪uᵢ, x⟫² ≤ e₀ Σᵢ ⟪uᵢ, x⟫² = σ₀² ‖x‖²`, where `u` is
 the eigenvector basis of `adjoint f ∘ₗ f` and `e` its descending eigenvalues (`e₀ = σ₀²`). Hence
 `‖f x‖ ≤ σ₀ ‖x‖`, giving `‖M‖ = ‖toEuclideanLin M‖ ≤ σ₀` via `ContinuousLinearMap.opNorm_le_bound`.
 
 With `σ₀ = ‖M‖` in hand, the `k = 1` singular-value product collapses to the operator norm
-(`sprod A T 1 n x = ‖A⁽ⁿ⁾(x)‖`), so the cumulative forward singular exponent `γ₁` is *exactly* the
+(`sprod A T 1 n x = ‖A⁽ⁿ⁾(x)‖`), so the cumulative forward singular exponent `γ₁` is the
 top forward growth rate `limsup (1/n) log ‖A⁽ⁿ⁾‖ ∈ [-∞, ∞]` (`forwardLogNormLimsup`). Under
 ergodicity and `log⁺‖A‖ ∈ L¹` it is a.e. the Furstenberg–Kesten top exponent of the (possibly
 singular) cocycle, `λ₁ ∈ [-∞, ∞)` (`furstenbergKesten_top_ereal`).
 
 ## Main results
 
-* `ErgodicTheory.top_singularValue_eq_opNorm` — `σ₀(toEuclideanLin M) = ‖M‖` (the crux infra lemma).
+* `ErgodicTheory.top_singularValue_eq_opNorm` — `σ₀(toEuclideanLin M) = ‖M‖`.
 * `ErgodicTheory.sprod_one_eq_opNorm` — `sprod A T 1 n x = ‖A⁽ⁿ⁾(x)‖`.
 * `ErgodicTheory.forwardSingularExponent_one_eq` — `γ₁(x) = forwardLogNormLimsup A T x`
   (deterministic, every `x`).

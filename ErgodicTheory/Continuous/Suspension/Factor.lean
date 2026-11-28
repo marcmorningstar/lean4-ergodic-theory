@@ -9,7 +9,7 @@ import ErgodicTheory.Entropy.FactorMap
 /-!
 # Functoriality of the unit-roof suspension on factor maps
 
-For measurable automorphisms `T : X ≃ᵐ X`, `S : Y ≃ᵐ Y` with **unit roofs** `τ ≡ 1`, `σ ≡ 1`, a
+For measurable automorphisms `T : X ≃ᵐ X`, `S : Y ≃ᵐ Y` with unit roofs `τ ≡ 1`, `σ ≡ 1`, a
 base factor map `π : X → Y` (measurable, `π ∘ T = S ∘ π`) lifts to a factor map of the two
 suspension (mapping-torus) flows. On `X × ℝ` the lift is the fibrewise map
 `(x, s) ↦ (π x, s)`; descending through the two orbit quotients gives
@@ -18,10 +18,10 @@ suspension (mapping-torus) flows. On `X × ℝ` the lift is the fibrewise map
 
 which intertwines the two suspension flows and transports the invariant
 measure (`suspensionFactorMap_* μ̂ =` the suspension measure of `π_* μ`). Packaged as an
-`Entropy.IsFactorMap` of the time-`1` flow maps, this is the ingredient for the flow entropy
-tower. When `π` is injective, so is `suspensionFactorMap` (conjugacy stage).
+`Entropy.IsFactorMap` of the time-`1` flow maps, this compares the entropies of the two
+suspension flows. When `π` is injective, so is `suspensionFactorMap`.
 
-This is the constant-roof (`τ ≡ σ ≡ 1`) case of the **Ambrose–Kakutani** functoriality of the
+This is the constant-roof (`τ ≡ σ ≡ 1`) case of the Ambrose–Kakutani functoriality of the
 suspension construction: the suspension is a functor on unit-roof factor maps.
 
 ## Main definitions
@@ -31,7 +31,7 @@ suspension construction: the suspension is a functor on unit-roof factor maps.
 
 ## Main results
 
-* `ErgodicTheory.suspensionFactorRaw_act`: the `ℤ`-action intertwining (well-definedness core).
+* `ErgodicTheory.suspensionFactorRaw_act`: the `ℤ`-action intertwining (well-definedness).
 * `ErgodicTheory.suspensionFactorMap_comp_flow`: the flow intertwining.
 * `ErgodicTheory.map_suspensionFactorMap_suspensionMeasure`: the measure transport.
 * `ErgodicTheory.measurePreserving_suspensionFactorMap`: it is measure preserving.
@@ -100,8 +100,8 @@ theorem suspensionFactorRaw_gen_symm (p : X × ℝ) :
 
 include hτ1 hσ1 hsemiconj in
 /-- **The `ℤ`-action intertwining.** The raw factor map conjugates the whole source suspension
-action to the target one: `π̃ ∘ suspensionAct^T n = suspensionAct^S n ∘ π̃`. This is the
-well-definedness core from which the descended factor map is built. -/
+action to the target one: `π̃ ∘ suspensionAct^T n = suspensionAct^S n ∘ π̃`. This makes the
+descended factor map well defined. -/
 theorem suspensionFactorRaw_act (n : ℤ) (p : X × ℝ) :
     suspensionFactorRaw π (suspensionAct T hτ n p)
       = suspensionAct S hσ n (suspensionFactorRaw π p) := by
@@ -284,8 +284,7 @@ include hπ in
 /-- **The time-`1` factor-map package.** The suspension factor map is an `Entropy.IsFactorMap` from
 the time-`1` map of the source suspension flow onto the time-`1` map of the target suspension flow
 (over the pushed-forward base measure `π_* μ`): it is measure preserving, the target flow map is
-measurable, and it intertwines the two time-`1` maps. This is the ingredient a downstream flow
-entropy tower chains with the base factor. -/
+measurable, and it intertwines the two time-`1` maps. -/
 theorem isFactorMap_suspensionFactorMap {μ : Measure X} [IsProbabilityMeasure μ] :
     Entropy.IsFactorMap (suspensionFactorMap T S hτ hσ hτ1 hσ1 π hsemiconj)
       (suspensionFlowMap T hτ 1) (suspensionFlowMap S hσ 1)

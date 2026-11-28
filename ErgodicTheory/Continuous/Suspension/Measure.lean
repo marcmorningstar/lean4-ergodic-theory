@@ -10,11 +10,10 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 /-!
 # Measure-preservation for the suspension construction
 
-This module supplies the measure-theoretic infrastructure that the suspension (mapping-torus)
-construction of `ErgodicTheory.Continuous.Suspension.Basic` deliberately deferred: the fact that the
-generating automorphism of the suspension `ℤ`-action preserves the product measure `μ × volume`.
+This module proves that the generating automorphism of the suspension `ℤ`-action of
+`ErgodicTheory.Continuous.Suspension.Basic` preserves the product measure `μ × volume`.
 
-The key new ingredient is the **shear** map `(x, s) ↦ (x, s − τ x)`. It is a fibered translation:
+The main ingredient is the shear map `(x, s) ↦ (x, s − τ x)`. It is a fibered translation:
 on each fibre `{x} × ℝ` it is the translation `s ↦ s − τ x`, which preserves Lebesgue measure
 because `volume` on `ℝ` is right-invariant. Assembling the fibrewise translations via the
 skew-product Fubini lemma `MeasureTheory.MeasurePreserving.skew_product` shows the shear preserves
@@ -33,7 +32,7 @@ the same skew product over the base map `T`, so it preserves `μ × volume` when
 
 These are the measure facts from which the suspension's invariant probability measure
 `(μ × volume)|_box / ∫ τ` and the per-time measure-preservation of the suspension flow are
-subsequently built.
+built.
 -/
 
 open MeasureTheory Set

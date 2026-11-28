@@ -13,7 +13,7 @@ import ErgodicTheory.Continuous.Suspension.Flow
 
 This module builds the *fibre Fourier coefficient* used to prove the ergodicity of the time-one map
 of a constant-roof suspension flow. It works on the
-**lifted plane** `X × ℝ` — the total space of the suspension before quotienting — rather than on the
+lifted plane `X × ℝ` — the total space of the suspension before quotienting — rather than on the
 suspension space itself.
 
 ## The transform
@@ -24,9 +24,9 @@ For a function `F : X × ℝ → ℂ` on the lifted plane we integrate its `n`-t
 `coeffFn F n x := ∫ s in 0..1, fourier (-n) (↑s) • F (x, s)`.
 
 The key point (Cornfeld–Fomin–Sinai, *Ergodic Theory*, Ch. 11: special flows and their spectral
-analysis) is that the transform window is the period of the **invariance** — the time-one map has
-period `1` in the fibre — and *not* the roof `r`. Consequently no piecewise "lap" decomposition of
-the roof is needed: everything is a clean global change of variables.
+analysis) is that the transform window is the period of the invariance — the time-one map has
+period `1` in the fibre — and not the roof `r`. Consequently no piecewise "lap" decomposition of
+the roof is needed: everything is a global change of variables.
 
 ## Main results
 
@@ -34,7 +34,7 @@ the roof is needed: everything is a clean global change of variables.
 * `ErgodicTheory.measurable_coeffFn` — measurability of `x ↦ coeffFn F n x`, by Fubini
   (`StronglyMeasurable.integral_prod_right'`).
 * `ErgodicTheory.norm_coeffFn_le` — the trivial sup bound `‖coeffFn F n x‖ ≤ M` for `‖F‖ ≤ M`.
-* `ErgodicTheory.coeffFn_twist` — **the twisted eigenfunction relation.** For `F` that is
+* `ErgodicTheory.coeffFn_twist` — the twisted eigenfunction relation: for `F` that is
   `1`-periodic in the fibre (`F (x, s + 1) = F (x, s)`) and satisfies the deck identity
   `F (T x, s) = F (x, s + r)`,
   `coeffFn F n (T x) = e^{2πinr} · coeffFn F n x`. Its proof is a three-step change of variables:
@@ -43,14 +43,14 @@ the roof is needed: everything is a clean global change of variables.
 
 ## The lift dictionary
 
-For a measurable set `A` in a constant-roof (`τ ≡ r`) suspension, its **lifted indicator**
+For a measurable set `A` in a constant-roof (`τ ≡ r`) suspension, its lifted indicator
 `liftedIndicator A := 𝟙_{suspensionMk ⁻¹' A}` on the plane realises exactly the two hypotheses of
 `coeffFn_twist`:
 
 * `ErgodicTheory.lifted_indicator_periodic` — if `A` is invariant under the time-one flow map
   (`suspensionFlowMap 1 ⁻¹' A = A`) then the lifted indicator is `1`-periodic in the fibre.
 * `ErgodicTheory.lifted_indicator_deck` — quotient saturation gives the deck identity
-  `liftedIndicator A (T x, s) = liftedIndicator A (x, s + r)` unconditionally.
+  `liftedIndicator A (T x, s) = liftedIndicator A (x, s + r)` for every set `A`.
 * `ErgodicTheory.coeffFn_liftedIndicator_twist` — assembling the two, the fibre Fourier coefficient
   of a `ζ₁`-invariant set's lifted indicator is a twisted eigenfunction.
 
@@ -161,7 +161,7 @@ def liftedIndicator (A : Set (SuspensionSpace T hτ)) : X × ℝ → ℂ :=
 
 /-- **Deck identity for the lifted indicator** (constant roof `τ ≡ r`). Quotient saturation gives
 `suspensionMk (T x, s) = suspensionMk (x, s + r)`, so the lifted indicator satisfies
-`liftedIndicator A (T x, s) = liftedIndicator A (x, s + r)` unconditionally on `A`. This is the
+`liftedIndicator A (T x, s) = liftedIndicator A (x, s + r)` for every set `A`. This is the
 `hdeck` hypothesis consumed by `coeffFn_twist`. -/
 theorem lifted_indicator_deck {r : ℝ} (hconst : ∀ y, τ y = r) (A : Set (SuspensionSpace T hτ))
     (x : X) (s : ℝ) :

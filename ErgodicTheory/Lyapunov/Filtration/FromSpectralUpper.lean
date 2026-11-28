@@ -10,23 +10,22 @@ import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
 /-!
 # The Oseledets filtration theorem from the spectral upper bound
 
-This file collects the slow-flag and per-stratum growth helper lemmas that feed the assembly
-of the Oseledets filtration theorem from a single analytic input `hupper` — the per-vector
+This file proves the slow-flag and per-stratum growth lemmas used to derive the Oseledets
+filtration theorem from the analytic input `hupper` — the per-vector
 spectral upper bound: every nonzero vector of the slow space `vslow A T (Real.exp t) x` has
-upper growth exponent at most `t`.  The full assembly (`oseledets_filtration_of_upper'`) is
-carried out downstream in `Lyapunov.Filtration.FromSpectralIdent`; here we prove the three pieces it
-uses.
+upper growth exponent at most `t`.  The theorem itself (`oseledets_filtration_of_upper'`) is
+proved in `Lyapunov.Filtration.FromSpectralIdent`; here we prove the three pieces it uses.
 
-* **Forward slow-flag inclusion.**  `vslow (exp t) ≤ lambdaSublevel t` is derived from
+* Forward slow-flag inclusion.  `vslow (exp t) ≤ lambdaSublevel t` is derived from
   `hupper`: a nonzero vector of the slow space grows slowly, hence lies in the growth sublevel
   (`vslow_subset_lambdaSublevel_of_upper`).
 
-* **Per-stratum `limsup` upper half.**  On the `IsUltrametricGrowth` good set the per-stratum
-  `limsup` equals the exact exponent `specList i`, so in particular `limsup ≤ specList i` holds
-  unconditionally (`limsup_log_norm_cocycle_apply_le_specList_of_mem_stratum`); this is the
-  upper half consumed by `tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower`.
+* Per-stratum `limsup` upper half.  On the `IsUltrametricGrowth` good set the per-stratum
+  `limsup` equals the exact exponent `specList i`, so in particular `limsup ≤ specList i`
+  (`limsup_log_norm_cocycle_apply_le_specList_of_mem_stratum`); this is the upper half used by
+  `tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower`.
 
-* **Slow-flag identification.**  Combining the forward inclusion with a reverse-inclusion
+* Slow-flag identification.  Combining the forward inclusion with a reverse-inclusion
   hypothesis `hslowrev` (`lambdaSublevel t ≤ vslow (exp t)`) yields the per-point identification
   `vslow (exp t) = lambdaSublevel t` (`vslow_eq_lambdaSublevel_of_upper`) consumed by
   `oseledets_filtration_of_slowflag`.
@@ -73,8 +72,8 @@ theorem vslow_subset_lambdaSublevel_of_upper
 
 /-! ## The `hgrowth` upper half from `vflag` membership
 
-The upper half `hub` of `ErgodicTheory.tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower` is, in
-fact, *unconditional* given the `IsUltrametricGrowth` good set: a vector in the stratum
+The upper half `hub` of `ErgodicTheory.tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower`
+holds on the `IsUltrametricGrowth` good set: a vector in the stratum
 `vflag i.castSucc \ vflag i.succ`
 has `lambdaBar = specList i` exactly (`lambdaBar_eq_on_stratum`), and that `lambdaBar` is the
 `limsup` (`limsup_log_norm_cocycle_eq_lambdaBar`).  So `limsup ≤ specList i` holds (with

@@ -14,28 +14,22 @@ import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 /-!
 # The everywhere-Borel forward Lyapunov filtration of a singular cocycle
 
-This module proves **everywhere Borel measurability** of the forward Lyapunov sublevel projectors
-of an arbitrary (possibly singular) measurable cocycle. Where
+This module proves Borel measurability (everywhere, not just almost everywhere) of the forward
+Lyapunov sublevel projectors of an arbitrary (possibly singular) measurable cocycle. Where
 `ErgodicTheory.Lyapunov.Singular.Borel.FiltrationAEMeasurable` produces `AEMeasurable` projectors
-from a measurable graph via the universal measurability of analytic sets, here we obtain honest
-`Measurable` projectors via the **Novikov compact-section projection theorem**
+from a measurable graph via the universal measurability of analytic sets, here we obtain
+`Measurable` projectors via the Novikov compact-section projection theorem
 `ErgodicTheory.measurableSet_image_fst_of_isCompact_sections`
 (`ErgodicTheory.MeasureTheory.CompactSectionProjection`).
 
-## The route: closed balls make the sections compact
+## Closed balls make the sections compact
 
 For a subspace-valued family `V` with a measurable graph `{(x, v) | v ∈ V x}` over a standard Borel
 base, each sublevel set `{x | infDist c (V x) ≤ r}` is the projection of the graph sliced with the
-**closed** ball `closedBall c r`. The section `V x ∩ closedBall c r` is a closed subspace
-intersected with a compact ball in the proper Euclidean space, hence **compact**, so Novikov 4.7.11
-applies directly and `x ↦ infDist c (V x)` is `Measurable` (via `measurable_of_Iic`). No σ-compact
-Saint-Raymond (5.12.2) machinery is needed.
-
-**Scope.** The fully general σ-compact-section projection theorem (Arsenin–Kunugui, Saint-Raymond
-5.12.2 — Effros Borel hyperspace, Π¹₁-boundedness, transfinite ranks) is a documented research wall
-and is deliberately *not* formalized in this development. Only the compact-section case (Novikov
-4.7.11) is, and it suffices for the subspace-valued Oseledets filtration precisely because
-closed-ball slices of the subspace fibres are compact.
+closed ball `closedBall c r`. The section `V x ∩ closedBall c r` is a closed subspace
+intersected with a compact ball in the proper Euclidean space, hence compact, so Novikov 4.7.11
+applies and `x ↦ infDist c (V x)` is `Measurable` (via `measurable_of_Iic`). The more general
+σ-compact-section projection theorem (Arsenin–Kunugui, Saint-Raymond 5.12.2) is not needed.
 
 ## From measurable distances to a measurable projector via polarisation
 
@@ -49,12 +43,12 @@ carries the Pi structure) then give the full projector. This is the everywhere a
 ## Main results
 
 * `ErgodicTheory.measurable_infDist_of_measurableGraph`: a measurable graph yields
-  `Measurable fun x => infDist c (V x)` for every `c` (closed-ball route, only Novikov 4.7.11).
+  `Measurable fun x => infDist c (V x)` for every `c`.
 * `ErgodicTheory.measurable_orthProjMatrix_of_measurableGraph`: the general converter — a measurable
   graph yields `Measurable fun x => orthProjMatrix (V x)`.
 * `ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel`: the forward Lyapunov sublevel projector
-  `x ↦ orthProjMatrix (lambdaSublevelE A T x t)` of any measurable cocycle is *everywhere*
-  `Measurable` (no invertibility, integrability, ergodicity, or measure-preservation assumed).
+  `x ↦ orthProjMatrix (lambdaSublevelE A T x t)` of any measurable cocycle is `Measurable`
+  (no invertibility, integrability, ergodicity, or measure-preservation assumed).
 
 Literature: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, §4.7; A. S. Kechris,
 *Classical Descriptive Set Theory*, §28 (Arsenin–Kunugui); C. González-Tokman, A. Quas, *A
@@ -68,18 +62,17 @@ namespace ErgodicTheory
 variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 variable {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))}
 
-/-! ### The everywhere-Borel distance map via closed balls (Novikov 4.7.11 only) -/
+/-! ### Measurability of the distance map via closed balls -/
 
 section Consumer
 
 variable [TopologicalSpace X] [PolishSpace X] [BorelSpace X]
 
-/-- **A measurable graph yields everywhere-Borel `infDist`-measurability, via closed balls (only
-Novikov 4.7.11 is consumed).** A measurable subspace graph gives *everywhere* Borel measurability of
-`x ↦ infDist c (V x)` for every `c`: the `Iic`-sublevels are projections of the graph sliced with
-**closed** balls, whose sections `V x ∩ closedBall c r` are **compact** (closed subspace ∩ compact
-ball in the proper Euclidean space), so Novikov 4.7.11
-(`measurableSet_image_fst_of_isCompact_sections`) applies directly. -/
+/-- A measurable subspace graph over a standard Borel base makes `x ↦ infDist c (V x)`
+measurable for every `c`: the `Iic`-sublevels are projections of the graph sliced with closed
+balls, whose sections `V x ∩ closedBall c r` are compact (closed subspace ∩ compact ball in the
+proper Euclidean space), so Novikov 4.7.11 (`measurableSet_image_fst_of_isCompact_sections`)
+applies. -/
 theorem measurable_infDist_of_measurableGraph
     (hgraph : MeasurableSet {p : X × EuclideanSpace ℝ (Fin d) | p.2 ∈ V p.1}) :
     ∀ c : EuclideanSpace ℝ (Fin d), Measurable fun x => infDist c (V x) := by
@@ -117,9 +110,9 @@ theorem measurable_infDist_of_measurableGraph
     ((V x).isClosed_of_finiteDimensional.inter Metric.isClosed_closedBall)
     (Metric.isBounded_closedBall.subset inter_subset_right)
 
-/-- **The general converter: a measurable graph yields an everywhere-measurable projector.** Over a
-standard Borel base `X`, a measurable graph `{(x, v) | v ∈ V x}` makes the orthogonal-projection
-matrix `x ↦ orthProjMatrix (V x)` `Measurable`.
+/-- **A measurable graph yields a measurable projector.** Over a standard Borel base `X`, a
+measurable graph `{(x, v) | v ∈ V x}` makes the orthogonal-projection matrix
+`x ↦ orthProjMatrix (V x)` `Measurable`.
 
 Each entry is a projected-basis coordinate (`ErgodicTheory.orthProjMatrix_apply`), which the
 polarisation identity `starProjection_apply_coord` writes as a fixed real combination of the
@@ -158,13 +151,13 @@ theorem measurable_orthProjMatrix_of_measurableGraph
 
 end Consumer
 
-/-! ### The headline: everywhere-Borel projectors of the Lyapunov sublevel filtration -/
+/-! ### Measurable projectors of the Lyapunov sublevel filtration -/
 
 section Headline
 
 variable {T : X → X}
 
-/-- **Everywhere-Borel forward Lyapunov projectors, for any measurable cocycle.** For a measurable
+/-- **Measurable forward Lyapunov projectors, for any measurable cocycle.** For a measurable
 generator `A` and a measurable `T` over a standard Borel base `X`, and any threshold
 `t ∈ [-∞, ∞]`, the orthogonal projector `x ↦ orthProjMatrix (lambdaSublevelE A T x t)` onto the
 sublevel subspace `{v | limsup (1/n) log ‖A⁽ⁿ⁾(x) v‖ ≤ t}` is `Measurable`. No invertibility,

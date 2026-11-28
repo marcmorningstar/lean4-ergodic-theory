@@ -17,21 +17,21 @@ import ErgodicTheory.Lyapunov.Forward.GradedOverlap
 envelope (Ruelle Lemma 1.4)
 
 This module proves the forward graded overlap estimate using the envelope `TopGapMassEnvelope`,
-in which the cut `c₀` is restricted to the **top gap** below `λ_e`: no stratum value of `lam0`
+in which the cut `c₀` is restricted to the *top gap* below `λ_e`: no stratum value of `lam0`
 lies in `(log c₀, λ_e)` (encoded `∀ i, lam0 i ≤ log c₀ ∨ lam0 e ≤ lam0 i`). An
-arbitrary-cut chain envelope is *not* available here: at a cut interior to the spectrum,
+envelope for arbitrary cuts does not hold: at a cut interior to the spectrum,
 directions belonging to intermediate strata can oscillate in and out of the band under
 singular-value fluctuations, so the band mass need not decay. Restricting the cut to the top
 gap removes that obstruction.
 
-* `forward_graded_overlap_of_topGapEnvelope` carries the single isolated analytic hypothesis
-  `htopgap : ∀ᵐ x ∂μ, TopGapMassEnvelope A T lam0 x`. The gap-pair cut selection goes through
+* `forward_graded_overlap_of_topGapEnvelope` takes the hypothesis
+  `htopgap : ∀ᵐ x ∂μ, TopGapMassEnvelope A T lam0 x`. The gap-pair cut is chosen by
   `exists_topgap_cut` (a top-gap, spectrum-avoiding cut).
-* The remainder of the module is the Step-A engine for discharging `htopgap` via Ruelle's
-  per-stratum strong induction: qpow↔rpow singular-value comparisons, σ-localization at all
-  times, the tempered one-step operator factor, the per-step band-mass recursion
-  (`bandMass_oneStep_recursion`, built on `ErgodicTheory.RuelleCofactor.SVDData.oneStep_recursion`
-  and
+* The remainder of the module provides the ingredients for proving `htopgap` by Ruelle's
+  per-stratum strong induction (see `ErgodicTheory.Lyapunov.TopGapEnvelope`): qpow↔rpow
+  singular-value comparisons, σ-localization at all times, the tempered one-step operator factor,
+  the per-step band-mass recursion (`bandMass_oneStep_recursion`, built on
+  `ErgodicTheory.RuelleCofactor.SVDData.oneStep_recursion` and
   `toEuclideanLin_bandProjector_eq_fastProj`), and the `a₀ = 0` initialization
   (`bandMass_init_zero`).
 
@@ -42,8 +42,7 @@ gap removes that obstruction.
 ## Main results
 
 * `ErgodicTheory.forward_graded_overlap_of_topGapEnvelope` — the forward graded-overlap
-  bound obtained
-  from the top-gap band-mass envelope (the headline result of the module).
+  bound obtained from the top-gap band-mass envelope.
 * `ErgodicTheory.exists_topgap_cut` — existence of a top-gap spectral cut.
 
 ## Implementation notes
@@ -52,9 +51,9 @@ With the top-gap cut `c₀ = exp(λ_e − g/2)` (`g` the top gap), the direct bo
 rate is `log c₀ − λ_a = λ_e − g/2 − λ_a`, which misses the target rate `λ_e − λ_a − δ`
 whenever `δ < g/2`. The leakage source is not of mass one: it is itself the graded overlap of
 `u_a(n)` with the intermediate strata, decaying at rate `λ_r − λ_a`, so the recursion is
-self-referential and Ruelle's strong induction over distinct stratum values is mathematically
-required. Slacks must be quantized against the minimum distinct-stratum gap, since raw
-index-adjacent gaps can vanish under multiplicity.
+self-referential and Ruelle's strong induction over distinct stratum values is needed. Slacks
+are measured against the minimum gap between distinct strata, since gaps between adjacent
+indices can vanish under multiplicity.
 -/
 
 open MeasureTheory Filter Topology Matrix
@@ -187,15 +186,13 @@ theorem chain_oneStep_opNorm (A : X → Matrix (Fin d) (Fin d) ℝ) (t : ℕ) (x
   exact ExteriorNorm.norm_toEuclideanLin_apply_le (A (T^[t] x))
     (Matrix.toEuclideanLin (cocycle A T t x) w)
 
-/-! ## Step A — the top-gap fast-band-mass envelope (Ruelle Lemma 1.4 core)
+/-! ## Step A — the top-gap fast-band-mass envelope (Ruelle Lemma 1.4)
 
 In this envelope the cut `c₀` is restricted to the top gap below `λ_e`, i.e. no stratum value
-lies in `(log c₀, λ_e)`. It is stated here as the single isolated analytic hypothesis
-`TopGapMassEnvelope`, established by Ruelle's band-distance strong induction over strata
-(eqns (1.3)/(1.4)); the deterministic engine
-`ErgodicTheory.RuelleCofactor.SVDData.oneStep_recursion` and the
-σ-localization layer above are its ingredients. Everything downstream (Step B) is discharged
-from it. -/
+lies in `(log c₀, λ_e)`. It is stated here as the predicate `TopGapMassEnvelope`; that it holds
+a.e. is proved by Ruelle's band-distance strong induction over strata (eqns (1.3)/(1.4)), using
+`ErgodicTheory.RuelleCofactor.SVDData.oneStep_recursion` and the σ-localization lemmas above.
+Step B derives the graded overlap bound from it. -/
 
 /-- **Top-gap fast-band-mass envelope.** For a gap pair `λ_a < λ_e` and any cut `c₀` in the open
 interior of the top gap below `λ_e` (`exp λ_a < c₀ < exp λ_e`, with every stratum value of
@@ -205,8 +202,8 @@ eigenvector `u_a(n)` decays like `exp(−n(λ_e − λ_a − δ))` uniformly in 
 
 The strictness in the first disjunct is essential: at a boundary cut `log c₀ = λ_p` (the largest
 stratum below `λ_e`) the `λ_p`-directions can oscillate in and out of the band under
-σ-fluctuations, so the envelope fails there. Gap-interior cuts are all the Step-B consumer ever
-uses (`exists_topgap_cut` produces the gap midpoint). -/
+σ-fluctuations, so the envelope fails there. Step B only uses gap-interior cuts
+(`exists_topgap_cut` produces the gap midpoint). -/
 def TopGapMassEnvelope (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (lam0 : ℕ → ℝ) (x : X) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 1 ≤ C ∧ ∀ a e : Fin d,
@@ -263,12 +260,10 @@ theorem exists_topgap_cut (lam0 : ℕ → ℝ) {a e : Fin d}
     · rw [hii] at h; linarith
     · rw [hii] at h; linarith
 
-/-! ## Step B — the almost-everywhere wrapper
+/-! ## Step B — the almost-everywhere statement
 
-This is the theorem `forward_graded_overlap_of_topGapEnvelope`. It carries the single isolated
-analytic hypothesis `htopgap` (the top-gap envelope `TopGapMassEnvelope`). The gap-cut is
-selected by
-`exists_topgap_cut` (the top-gap selection). -/
+This is the theorem `forward_graded_overlap_of_topGapEnvelope`, with hypothesis `htopgap` (the
+top-gap envelope `TopGapMassEnvelope`). The gap cut is chosen by `exists_topgap_cut`. -/
 
 theorem forward_graded_overlap_of_topGapEnvelope
     {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -285,7 +280,7 @@ theorem forward_graded_overlap_of_topGapEnvelope
         (∀ i : Fin d, Real.exp (lamSing A T x (i : ℕ)) ≠ c) →
       Filter.Tendsto (fun n : ℕ => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
         Filter.atTop (𝓝 (cfc (Set.indicator (Set.Ioi c) (1 : ℝ → ℝ)) (lambdaHat A T x))))
-    -- The isolated analytic hypothesis: the top-gap fast-band-mass envelope.
+    -- The top-gap fast-band-mass envelope.
     (htopgap : ∀ᵐ x ∂μ, TopGapMassEnvelope A T lam0 x) :
     ∀ᵐ x ∂μ, ∀ δ : ℝ, 0 < δ → ∃ c : ℝ, 1 ≤ c ∧
       ∀ᶠ n : ℕ in Filter.atTop, ∀ a e : Fin d,
@@ -303,7 +298,7 @@ theorem forward_graded_overlap_of_topGapEnvelope
         ≤ C * Real.exp (-(n : ℝ) * (max (lam0 (p.2 : ℕ) - lam0 (p.1 : ℕ)) 0 - δ)) := by
     rintro ⟨a, e⟩
     by_cases hgap : lam0 (a : ℕ) < lam0 (e : ℕ)
-    · -- GAP pair: top-gap cut, then chain + limit transfer.
+    · -- Gap pair: top-gap cut, then chain + limit transfer.
       obtain ⟨c₀, hc₀lo, hc₀hi, hc₀gap, hc₀avoid⟩ := exists_topgap_cut lam0 hgap
       have hc₀pos : 0 < c₀ := lt_trans (Real.exp_pos _) hc₀lo
       have hc₀spec : ∀ i : Fin d, Real.exp (lamSing A T x (i : ℕ)) ≠ c₀ := by
@@ -327,7 +322,7 @@ theorem forward_graded_overlap_of_topGapEnvelope
           ⟨(a : ℕ), lt_of_lt_of_eq a.isLt (Fintype.card_fin d).symm⟩)
         (le_of_eq ((b' x).orthonormal.1 e)) hfix
         (Filter.eventually_atTop.2 ⟨n, hmassn⟩)
-    · -- TRIVIAL pair.
+    · -- Trivial pair.
       have hmaxeq : max (lam0 (e : ℕ) - lam0 (a : ℕ)) 0 = 0 :=
         max_eq_right (by linarith [not_lt.mp hgap])
       filter_upwards with n
@@ -357,7 +352,7 @@ theorem forward_graded_overlap_of_topGapEnvelope
   filter_upwards [hall] with n hn a e
   exact hn (a, e)
 
-/-! ## The per-step band-mass recursion at a fixed cut (engine instantiation)
+/-! ## The per-step band-mass recursion at a fixed cut
 
 We instantiate `ErgodicTheory.RuelleCofactor.SVDData.oneStep_recursion` on `chainSVD A T x`.  The
 fast band at time `t` is `hiBand A T t x c₀`; its complement is the slow band.  We supply:
@@ -409,7 +404,7 @@ theorem bandMass_oneStep_recursion (A : X → Matrix (Fin d) (Fin d) ℝ) {c₀ 
 time `n` -/
 
 omit [MeasurableSpace X] in
-/-- If the index `⟨a⟩` is NOT in the fast band at time `n` (i.e. `σ_a(n)^{1/n} ≤ c₀`), then the
+/-- If the index `⟨a⟩` is not in the fast band at time `n` (i.e. `σ_a(n)^{1/n} ≤ c₀`), then the
 band projector at cut `c₀`, time `n`, annihilates the basis vector `u_a(n)`. -/
 theorem bandMass_init_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (c₀ : ℝ) {a : Fin (Fintype.card (Fin d))} (ha : a ∉ hiBand A T n x c₀) :

@@ -8,28 +8,26 @@ import ErgodicTheory.Lyapunov.Extensions.ExponentSums
 /-!
 # The exterior (wedge) cocycle and the growth-rate characterization
 
-This module is purely *additive* on top of the spectrum object
+This module works with the spectrum
 `ErgodicTheory.exponents : Fin d → ℝ` and the partial sums `ErgodicTheory.gammaK` (`Γ_k`), under the
 standing hypotheses (`hT : Ergodic T μ`, `hA : ∀ x, (A x).det ≠ 0`, `hAmeas : Measurable A`,
 `hint : IntegrableLogNorm A μ`, `hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ`, together with
 `[IsProbabilityMeasure μ]`).
 
-It realizes the **exterior / wedge characterization** of the partial sums of Lyapunov
-exponents. Three layers:
+It proves the exterior (wedge) characterization of the partial sums of Lyapunov
+exponents:
 
-* **The exterior cocycle is a cocycle.** For each `k`, the `k`-th compound (exterior power)
+* The exterior cocycle. For each `k`, the `k`-th compound (exterior power)
   `ExteriorNorm.compoundMatrix k (A ·)` generates a matrix cocycle, and its iterate is the
   compound of the iterate: `cocycle (extGen k A) T n x = compoundMatrix k (cocycle A T n x)`
-  (`cocycle_extGen_eq_compound`). This is precisely Cauchy–Binet
-  (`ExteriorNorm.compoundMatrix_mul`) packaged dynamically.
-* **The `k`-volume growth rate.** For `μ`-a.e. `x`,
+  (`cocycle_extGen_eq_compound`), by Cauchy–Binet (`ExteriorNorm.compoundMatrix_mul`).
+* The `k`-volume growth rate. For `μ`-a.e. `x`,
   `(1/n) log ‖compoundMatrix k (cocycle A T n x)‖ → Γ_k` (`tendsto_log_opNorm_compound_cocycle`).
   The operator norm `‖compoundMatrix k (cocycle A T n x)‖` is exactly the product of the
   top-`k` singular values (`ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound`), i.e. the
-  norm of the largest `k × k` minor block — the `k`-dimensional volume growth rate. We take
-  the *scalar* route (rewriting through `sprod`), which avoids re-establishing
-  Furstenberg–Kesten integrability for the compound generator.
-* **The positive-exponent sum as a maximal partial sum.** Since the partial sums
+  `k`-dimensional volume growth rate. The proof rewrites through `sprod`, which avoids
+  establishing Furstenberg–Kesten integrability for the compound generator.
+* The positive-exponent sum as a maximal partial sum. Since the partial sums
   `Γ_k = ∑_{i<k} exponents i` are partial sums of the antitone sequence `exponents`, they are
   maximized exactly at `k₊ = #{i | 0 < exponents i}`, the number of positive exponents. Hence
   `sumPosExp = Γ_{k₊}` (`sumPosExp_eq_gammaK_card_pos`).
@@ -42,7 +40,7 @@ exponents. Three layers:
 ## Main results
 
 * `ErgodicTheory.cocycle_extGen_eq_compound` — the exterior power of the cocycle is the cocycle of
-  the exterior power (Cauchy–Binet, packaged dynamically).
+  the exterior power (Cauchy–Binet).
 * `ErgodicTheory.tendsto_log_opNorm_compound_cocycle` — the `k`-volume / largest-minor growth rate
   equals `Γ_k`.
 * `ErgodicTheory.gammaK_eq_sum_top_exponents` (re-exported from `ExponentSums`) — `Γ_k` is the sum
@@ -58,11 +56,10 @@ The compound generator `extGen k A` has values in the `⋀^k`-finrank-indexed sq
 (`cocycle`, `cocycle_succ`, `cocycle_one`) is generic over the matrix index type, so it
 applies verbatim.
 
-The Furstenberg–Kesten-on-the-compound-generator route (feeding `extGen k A` to the top-exponent
-FK theorem) is **not** used and **not** required: it would demand its own integrability bound
-`log⁺‖C_k(A)‖ ≤ k · log⁺‖A‖ + C`. The scalar route through `sprod` is far cheaper and is what we
-use here. The cocycle structure (`cocycle_extGen_eq_compound`) is nonetheless proved, since it is
-the conceptual content of "the wedge of the cocycle is a cocycle".
+The growth rate of the compound cocycle is computed through `sprod` rather than by applying the
+Furstenberg–Kesten theorem to `extGen k A`, which would require the integrability bound
+`log⁺‖C_k(A)‖ ≤ k · log⁺‖A‖ + C`. The cocycle identity `cocycle_extGen_eq_compound` is proved
+separately.
 
 ## References
 
@@ -96,9 +93,8 @@ omit [MeasurableSpace X] [NeZero d] in
 the compound cocycle generator equals the compound of the cocycle iterate:
 `cocycle (extGen k A) T n x = C_k(cocycle A T n x)`.
 
-This is Cauchy–Binet (`ExteriorNorm.compoundMatrix_mul`) packaged dynamically: induction on `n`
-with `compoundMatrix_one` for the base and `compoundMatrix_mul` for the step. It shows that the
-`k`-th exterior power of a matrix cocycle is itself a matrix cocycle. -/
+Proof: induction on `n`, with `compoundMatrix_one` for the base case and Cauchy–Binet
+(`ExteriorNorm.compoundMatrix_mul`) for the step. -/
 theorem cocycle_extGen_eq_compound (k : ℕ) (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) :
     cocycle (extGen k A) T n x = ExteriorNorm.compoundMatrix k (cocycle A T n x) := by
   induction n generalizing x with
@@ -122,8 +118,7 @@ product of the top-`k` singular values (`ExteriorNorm.prod_singularValues_eq_l2_
 i.e. the largest `k × k` minor growth / `k`-dimensional volume growth; its growth rate is the
 partial sum `Γ_k` of the top-`k` Lyapunov exponents.
 
-We rewrite `‖C_k(cocycle A T n x)‖ = sprod_k` and apply `gammaK_tendsto` (the scalar route),
-avoiding any Furstenberg–Kesten integrability bound for the compound generator. -/
+We rewrite `‖C_k(cocycle A T n x)‖ = sprod_k` and apply `gammaK_tendsto`. -/
 theorem tendsto_log_opNorm_compound_cocycle {k : ℕ} (hk : k ≤ d) :
     ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
@@ -169,7 +164,7 @@ private lemma card_filter_lt_eq {n : ℕ} (hn : n ≤ d) :
   simp
 
 omit [NeZero d] in
-/-- **Arithmetic core: an antitone sequence's positive entries are the top prefix.**
+/-- **The positive entries of an antitone sequence form an initial segment.**
 For an antitone `lam : Fin d → ℝ` and `i : Fin d`, `lam i` is strictly positive iff its index
 is below the count of positive entries. -/
 private lemma pos_iff_lt_card_pos {lam : Fin d → ℝ} (hanti : Antitone lam) (i : Fin d) :

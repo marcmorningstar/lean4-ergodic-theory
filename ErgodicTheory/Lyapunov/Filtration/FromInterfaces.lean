@@ -11,10 +11,10 @@ import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
 /-!
 # The Oseledets filtration from structural interfaces
 
-This file assembles the full Oseledets filtration statement from the structural layers
-already in place — the limsup flag `ErgodicTheory.vflag` and the deterministic exponent
-enumeration `ErgodicTheory.expEnum` — together with explicit analytic hypotheses (ergodic
-spectrum constancy, measurability of the flag levels, and exact per-vector growth).
+This file derives the Oseledets filtration statement from the limsup flag `ErgodicTheory.vflag`
+and the deterministic exponent enumeration `ErgodicTheory.expEnum`, together with explicit
+analytic hypotheses (ergodic spectrum constancy, measurability of the flag levels, and exact
+per-vector growth).
 
 ## Main definitions
 
@@ -57,19 +57,15 @@ come from the ergodic singular-value Lyapunov spectrum `lam0` of
 `exists_lam_tendsto_singularValue`.  The subspace family is the limsup flag `vflag` reindexed
 to the deterministic index set (`vassembled`).
 
-Three structural inputs are taken as explicit hypotheses; they are discharged downstream by
-the spectrum-constancy, measurability, and exact-growth layers:
+Three structural inputs are taken as explicit hypotheses:
 
-* `hspec` — **ergodic spectrum constancy**: for a.e. `x` the per-point limsup spectrum
+* `hspec` — ergodic spectrum constancy: for a.e. `x` the per-point limsup spectrum
   cardinality equals `k` and its descending enumeration equals the deterministic `lam`.
-* `hmeas` — **measurability**: each reindexed flag level is a `MeasurableSubspace`
-  (discharged via `measurableSubspace_vslow` after the a.e. flag/Λ-spectral
-  identification).
-* `hgrowth` — **per-vector exact growth**: for a.e. `x`, on each stratum
+* `hmeas` — measurability: each reindexed flag level is a `MeasurableSubspace`.
+* `hgrowth` — per-vector exact growth: for a.e. `x`, on each stratum
   `vflag castSucc \ vflag succ` the normalized log-growth converges to the stratum exponent
-  `specList A T x i` (the limsup is already pinned by `lambdaBar_eq_on_stratum`; this is
-  upgraded to a genuine limit via
-  `tendsto_inv_mul_log_norm_cocycle_apply`). -/
+  `specList A T x i` (`lambdaBar_eq_on_stratum` identifies the limsup; the hypothesis asks for
+  the limit). -/
 theorem oseledets_filtration_of_interfaces
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}
     (hT : Ergodic T μ)

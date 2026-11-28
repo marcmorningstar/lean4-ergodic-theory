@@ -14,9 +14,8 @@ the increments that yields a.e. convergence of the band projectors at a spectral
 
 ## Main definitions
 
-* `ErgodicTheory.lamCocycle`, `ErgodicTheory.pluckerTopVec` — the per-step exponent cocycle and the
-  Plücker
-  (wedge) top vector carrying the gap data.
+* `ErgodicTheory.lamCocycle`, `ErgodicTheory.pluckerTopVec` — the sorted Gram eigenvalues of the
+  cocycle iterate and the Plücker (wedge) top vector carrying the gap data.
 * `ErgodicTheory.bCocycle`, `ErgodicTheory.stepHypCocycle` — the increment-bound and step cocycles.
 
 ## Main results
@@ -25,7 +24,8 @@ the increments that yields a.e. convergence of the band projectors at a spectral
   `ErgodicTheory.norm_bandProjector_succ_sub_le_cocycle` —
   the single-step band-projector increment bound, abstract and cocycle forms.
 * `ErgodicTheory.exists_tendsto_bandProjector` — a.e. convergence of the band projectors.
-* `ErgodicTheory.tendsto_bandProjector_of_gap` — convergence at a genuine spectral gap.
+* `ErgodicTheory.tendsto_bandProjector_of_gap` — convergence at a spectral gap
+  `λₖ < λₖ₋₁`.
 -/
 
 open Module InnerProductSpace MeasureTheory Filter Topology
@@ -41,8 +41,7 @@ variable {μ : Measure X} {T : X → X}
 
 /-! ## The band-projector increment bound (assembly)
 
-The single-step band-projector increment bound `norm_bandProjector_succ_sub_le` — the convergence
-point of the refined off-diagonal sin-Θ route. It threads:
+The single-step band-projector increment bound `norm_bandProjector_succ_sub_le` combines:
 
 * the Frobenius back-transport `ExteriorNorm.norm_proj_sub_le_wedge`
   (`‖UUᵀ − VVᵀ‖² ≤ 2k(1 − det(UᵀV)²)`),
@@ -121,13 +120,12 @@ theorem norm_proj_sub_le_residual_div_gap {k : ℕ} (U V : Matrix (Fin d) (Fin k
   have hrhsnn : 0 ≤ Real.sqrt (2 * k) * res := by positivity
   nlinarith [hbound, hlhsnn, hrhsnn, sq_nonneg (‖U * Uᵀ - V * Vᵀ‖ - Real.sqrt (2 * k) * res)]
 
-/-- **Scalar simplification.** The off-diagonal numerator over the gap denominator
-collapses
-to the `κ²·r/(1 − κ²r²)` shape that drives the root test. With the compound-norm abbreviations
-`cM = ‖compound k Mₙ‖`, `cB = ‖compound k B‖`, `cBi = ‖compound k B⁻¹‖`, `κ = cB·cBi`, `r =
-σₖ/σₖ₋₁`,
-the off-diagonal numerator is `cM·√μ₁·cB²` with `μ₁ = cM²·r²` (so `√μ₁ = cM·r`, using `cM ≥ 0`,
-`r ≥ 0`), and a lower bound on the gap `μ̃₀ − ν ≥ cM²/cBi² · (1 − κ²r²)`. When `κ²r² < 1` the ratio
+/-- **Scalar simplification.** The off-diagonal numerator over the gap denominator is bounded by
+`κ²·r/(1 − κ²r²)`, the form used in the root test. With the compound-norm abbreviations
+`cM = ‖compound k Mₙ‖`, `cB = ‖compound k B‖`, `cBi = ‖compound k B⁻¹‖`, `κ = cB·cBi`,
+`r = σₖ/σₖ₋₁`, the off-diagonal numerator is `cM·√μ₁·cB²` with `μ₁ = cM²·r²` (so `√μ₁ = cM·r`,
+using `cM ≥ 0`, `r ≥ 0`), and a lower bound on the gap `μ̃₀ − ν ≥ cM²/cBi² · (1 − κ²r²)`. When
+`κ²r² < 1` the ratio
 `numerator / (μ̃₀ − ν) ≤ κ²·r / (1 − κ²r²)`. This is the constant whose `(1/n)·log` limit is
 `λₖ − λₖ₋₁ < 0`. -/
 theorem numerator_div_gap_le {cM cB cBi r denom : ℝ}
@@ -168,12 +166,10 @@ theorem numerator_div_gap_le {cM cB cBi r denom : ℝ}
 
 /-! ### The per-step band-projector increment bound (cocycle target)
 
-The convergence point of the refined off-diagonal sin-Θ route. With `Mₙ = cocycle A T n x`,
-`B = A(T^[n] x)`
-the one-step left factor (so `cocycle A T (n+1) x = B * Mₙ`), `σ = (toEuclideanLin
-Mₙ).singularValues`,
-`r = σₖ/σₖ₋₁`, and `κ = ‖compound k B‖·‖compound k B⁻¹‖`, the band projectors at consecutive steps
-satisfy `‖Pₙ₊₁ − Pₙ‖ ≤ √(2k)·κ²r/(1 − κ²r²)` in the EVENTUAL regime `κ²r² < 1`.
+With `Mₙ = cocycle A T n x`, `B = A(T^[n] x)` the one-step left factor (so
+`cocycle A T (n+1) x = B * Mₙ`), `σ = (toEuclideanLin Mₙ).singularValues`, `r = σₖ/σₖ₋₁`, and
+`κ = ‖compound k B‖·‖compound k B⁻¹‖`, the band projectors at consecutive steps satisfy
+`‖Pₙ₊₁ − Pₙ‖ ≤ √(2k)·κ²r/(1 − κ²r²)` in the eventual regime `κ²r² < 1`.
 
 The proof composes the pieces:
 * `bandProjector_indicator_eq_sortedTopFrame` (n, n+1) → `Pₙ = UUᵀ`, `Pₙ₊₁ = VVᵀ`, `UᵀU = VᵀV = 1`;
@@ -184,29 +180,23 @@ The proof composes the pieces:
   → `‖Pₙ₊₁ − Pₙ‖ ≤ √(2k)·(numerator/(μ̃₀ − ν))`;
 * `numerator_div_gap_le` → the final `κ²r/(1 − κ²r²)` shape.
 
-**Eventual-regime caveat.** The denominator positivity `μ̃₀ − ν > 0` holds only for `r < 1/κ`,
-which is a tail property along the orbit (since `r → 0` geometrically while `κ` is tempered); hence
-the bound is stated under the explicit regime hypothesis `hev`.
+The denominator positivity `μ̃₀ − ν > 0` holds only for `r < 1/κ`, which is a tail property along
+the orbit (`r → 0` geometrically while `κ` is tempered); hence the bound is stated under the
+explicit regime hypotheses `hgap`/`hκr`.
 
-**Threaded gap hypotheses.** To keep the statement's elaboration
-cheap (the `⋀^k`-finrank-indexed Euclidean types are extremely costly to `whnf` repeatedly), the
-perturbed compound Gram operator is kept ABSTRACT here: `C : EuclideanSpace ℝ (Fin N) →ₗ[ℝ] _` with
-`N` the wedge dimension, `v₀`/`vt` the reference / perturbed top eigenvectors, and `cM, cB, cBi` the
-abstract compound operator norms `‖compound k Mₙ‖`, `‖compound k B‖`, `‖compound k B⁻¹‖`. The
-cocycle instantiation — `N = finrank(⋀^k ℝᵈ)`, `C = adjoint Gₙ₊₁ ∘ₗ Gₙ₊₁`, the eigenpair/ceiling
-data from `ExteriorNorm.plucker_eigenpair_ceiling_standard` (at `gram A T n x`, `gram A T (n+1) x`,
-identified with the compound Gram via `ExteriorNorm.compoundMatrix_gram`), the off-diagonal
-numerator
+## Implementation notes
+
+The perturbed compound Gram operator is kept abstract here, as
+`C : EuclideanSpace ℝ (Fin N) →ₗ[ℝ] _` with `N` the wedge dimension, `v₀`/`vt` the reference /
+perturbed top eigenvectors, and `cM, cB, cBi` standing for the compound operator norms
+`‖compound k Mₙ‖`, `‖compound k B‖`, `‖compound k B⁻¹‖`, because the `⋀^k`-finrank-indexed
+Euclidean types are expensive to elaborate. The cocycle instantiation (`N = finrank(⋀^k ℝᵈ)`,
+`C = adjoint Gₙ₊₁ ∘ₗ Gₙ₊₁`, the eigenpair/ceiling data from
+`ExteriorNorm.plucker_eigenpair_ceiling_standard`, the off-diagonal numerator
 `ExteriorNorm.norm_offdiag_residual_compound_le`, the `ν = μ₁·cB²` ceiling
-`ExteriorNorm.perturbed_compound_gram_ceiling`, and the det-Gram / wedge↔frame identification
-`det(UᵀV) = ⟪vt, v₀⟫` (via `ExteriorNorm.inner_hodgeTrivialization_ιMulti`) — is pure bookkeeping
-with no further analytic content; it is threaded as hypotheses here because the band-projector
-frame ↔ Plücker eigenvector bridge and the rank-1 lower bound `μ̃₀ ≥ cM²/cBi²` are discharged
-separately, and the `⋀^k`-type instantiation times out the elaborator at this granularity.
-
-**Eventual-regime caveat.** The denominator positivity `μ̃₀ − ν > 0` holds only for `r < 1/κ`,
-which is a tail property along the orbit (since `r → 0` geometrically while `κ` is tempered); hence
-the bound is stated under the explicit regime hypotheses `hgap`/`hκr`. -/
+`ExteriorNorm.perturbed_compound_gram_ceiling`, and the identification `det(UᵀV) = ⟪vt, v₀⟫` via
+`ExteriorNorm.inner_hodgeTrivialization_ιMulti`) is carried out in
+`norm_bandProjector_succ_sub_le_cocycle`. -/
 omit [NeZero d] in
 omit [MeasurableSpace X] in
 open scoped RealInnerProductSpace in
@@ -271,17 +261,16 @@ Plücker top eigenvectors `v₀ = ⋀{u₀…u_{k-1}}(gram n)`, `vt = ⋀{u'₀�
 * `hceil` from `ExteriorNorm.perturbed_compound_gram_ceiling`;
 * `hdet` from `ExteriorNorm.det_transpose_mul_eq_inner_onbTriv` + `colE_sortedTopFrame`;
 * `hPn`, `hPn1` from `bandProjector_indicator_eq_sortedTopFrame`;
-* the scalar regime hypotheses (`hμ₀lb`, `hgapμ`, `hκr`, `hcBipos`) threaded as inputs (the EVENTUAL
-  `κ²r² < 1` regime — discharged a.e. by the unconditional root-test convergence layer below). -/
+* the scalar regime hypotheses (`hμ₀lb`, `hgapμ`, `hκr`, `hcBipos`) taken as inputs (the eventual
+  regime `κ²r² < 1`, which holds a.e. along the orbit; see `tendsto_bandProjector_of_gap`). -/
 
 set_option maxHeartbeats 1600000 in -- heavy elaboration; exceeds the default budget
 -- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
 omit [MeasurableSpace X] [NeZero d] in
 /-- **The compound Gram operator of the cocycle is `toEuclideanLin (compoundMatrix k (gram))`.**
 `adjoint Gₙ ∘ₗ Gₙ = toEuclideanLin (compoundMatrix k (gram A T n x))`, where
-`Gₙ = toEuclideanLin (compoundMatrix k (cocycle A T n x))`. Via `compoundMatrix_gram` and the matrix
-adjoint identity `toEuclideanLin (Nᴴ) = (toEuclideanLin N).adjoint` (no `NeZero` on the wedge
-dimension needed). -/
+`Gₙ = toEuclideanLin (compoundMatrix k (cocycle A T n x))`. Proved via `compoundMatrix_gram` and
+the identity `toEuclideanLin (Nᴴ) = (toEuclideanLin N).adjoint`. -/
 theorem compound_gram_op_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) (k : ℕ) :
     (LinearMap.adjoint (Matrix.toEuclideanLin (ExteriorNorm.compoundMatrix k (cocycle A T n x))) ∘ₗ
       Matrix.toEuclideanLin (ExteriorNorm.compoundMatrix k (cocycle A T n x)))
@@ -296,10 +285,9 @@ set_option maxHeartbeats 1600000 in -- heavy elaboration; exceeds the default bu
 -- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
 omit [MeasurableSpace X] [NeZero d] in
 /-- **The Plücker top eigenvector achieves the compound operator norm.** If `v₀` is a unit Plücker
-top eigenvector of `Cₙ = adjoint Gₙ ∘ₗ Gₙ` (eigenvalue `∏_{i<k} σᵢ²`), then `‖Gₙ v₀‖ = ‖compound
-Mₙ‖`
-(`= ∏_{i<k} σᵢ = √μ₀`). This `htop` hypothesis of `ExteriorNorm.norm_offdiag_residual_compound_le`.
--/
+top eigenvector of `Cₙ = adjoint Gₙ ∘ₗ Gₙ` (eigenvalue `∏_{i<k} σᵢ²`), then
+`‖Gₙ v₀‖ = ‖compound Mₙ‖` (`= ∏_{i<k} σᵢ = √μ₀`). This is the `htop` hypothesis of
+`ExteriorNorm.norm_offdiag_residual_compound_le`. -/
 theorem norm_compound_apply_pluckerVec (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ)
     (x : X)
     {k : ℕ}
@@ -331,7 +319,7 @@ theorem norm_compound_apply_pluckerVec (A : X → Matrix (Fin d) (Fin d) ℝ) (T
   nlinarith [hsq, hGnn, hprodnn]
 
 /-- The sorted-Gram-eigenvalue family `lam i = σᵢ²` of the cocycle iterate (= `eigenvalues₀ (gram)`,
-antitone, nonneg). The `lam` consumed by `ExteriorNorm.plucker_eigenpair_ceiling_standard'`. -/
+antitone, nonneg), as used in `ExteriorNorm.plucker_eigenpair_ceiling_standard'`. -/
 noncomputable def lamCocycle (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) :
     ℕ → ℝ :=
   fun i => (Matrix.toEuclideanLin (cocycle A T n x)).singularValues i ^ 2
@@ -354,12 +342,10 @@ theorem lamCocycle_eigenpair (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X
       = lamCocycle A T n x (i:ℕ) • sortedGramEigenbasis A T n x i := by
   rw [sortedGramEigenbasis_eigenpair, lamCocycle, gram_eigenvalues₀_eq_sq_singularValues]
 
-/-- The Plücker top eigenvector of `Cₙ`: the Hodge-trivialized wedge `onbTriv basisFun (⋀
-{u₀…u_{k-1}})`
-of the sorted top-`k` Gram eigenvectors. This is the `v₀` shared by
-`ExteriorNorm.plucker_eigenpair_ceiling_standard'` and
-`ExteriorNorm.det_transpose_mul_eq_inner_onbTriv`
-(via `colE_sortedTopFrame`). -/
+/-- The Plücker top eigenvector of `Cₙ`: the Hodge-trivialized wedge
+`onbTriv basisFun (⋀ {u₀…u_{k-1}})` of the sorted top-`k` Gram eigenvectors. This is the `v₀`
+shared by `ExteriorNorm.plucker_eigenpair_ceiling_standard'` and
+`ExteriorNorm.det_transpose_mul_eq_inner_onbTriv` (via `colE_sortedTopFrame`). -/
 noncomputable def pluckerTopVec (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X)
     {k : ℕ} (hkd : k ≤ Fintype.card (Fin d)) :
     EuclideanSpace ℝ (Fin (Module.finrank ℝ (⋀[ℝ]^k (EuclideanSpace ℝ (Fin d))))) :=
@@ -392,24 +378,19 @@ theorem plucker_cocycle_data (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X
     (lamCocycle_nonneg A T n x) (lamCocycle_eigenpair A T n x) hk1 hkd hgap
   convert h using 1
 
-set_option maxHeartbeats 3200000 in -- load-bearing (measured): default 200000 overflows at whnf
+set_option maxHeartbeats 3200000 in -- the default 200000 overflows at `whnf`
 -- raised: the `⋀^k`-indexed compound/Plücker Euclidean elaboration is heartbeat-heavy.
 omit [MeasurableSpace X] [NeZero d] in
-/-- **The cocycle per-step band-projector increment bound.** Instantiating the
-abstract `norm_bandProjector_succ_sub_le` with the SORTED Gram eigenframes
-(`bandProjector_indicator_eq_sortedTopFrame`), the
-Plücker eigenpairs of `gram n`/`gram (n+1)`, and the off-diagonal numerator / `ν`-ceiling
-/
-lower-bound exterior lemmas. With `B = A(T^[n] x)`, `cM = ‖compound k Mₙ‖`, `cB = ‖compound k B‖`,
-`cBi = ‖compound k B⁻¹‖`, `r = σₖ/σₖ₋₁`, in the EVENTUAL regime `(cB·cBi)²r² < 1`, the band
-projectors
-satisfy `‖Pₙ₊₁ − Pₙ‖ ≤ √(2k)·(cB·cBi)²·r/(1 − (cB·cBi)²r²)`. The cut hypotheses (`htop*`, `hcount*`)
-identify both band projectors with the sorted top-`k` frames; the gap hypotheses (`hgap*`) feed the
-Plücker spectral gap; the scalar linkage hypotheses (`hμ₀lb`, `hgapμ`, `hκr`) are the genuine
-outputs
-of `ExteriorNorm.norm_sq_compound_mul_ge` + the eventual regime, discharged a.e. by the
-unconditional root-test convergence layer below.
--/
+/-- **The cocycle per-step band-projector increment bound.** This instantiates the abstract
+`norm_bandProjector_succ_sub_le` with the sorted Gram eigenframes
+(`bandProjector_indicator_eq_sortedTopFrame`), the Plücker eigenpairs of `gram n`/`gram (n+1)`,
+and the off-diagonal numerator / `ν`-ceiling / lower-bound exterior lemmas. With `B = A(T^[n] x)`,
+`cM = ‖compound k Mₙ‖`, `cB = ‖compound k B‖`, `cBi = ‖compound k B⁻¹‖`, `r = σₖ/σₖ₋₁`, in the
+eventual regime `(cB·cBi)²r² < 1`, the band projectors satisfy
+`‖Pₙ₊₁ − Pₙ‖ ≤ √(2k)·(cB·cBi)²·r/(1 − (cB·cBi)²r²)`. The cut hypotheses (`htop*`, `hcount*`)
+identify both band projectors with the sorted top-`k` frames; the gap hypotheses (`hgap*`) give
+the Plücker spectral gap; the scalar hypotheses (`hμ₀lb`, `hgapμ`, `hκr`) follow from
+`ExteriorNorm.norm_sq_compound_mul_ge` in the eventual regime. -/
 theorem norm_bandProjector_succ_sub_le_cocycle
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (hA : ∀ x, (A x).det ≠ 0)
     (n : ℕ) (x : X) (c : ℝ) {k : ℕ} (hk1 : 1 ≤ k) (hkd : k ≤ Fintype.card (Fin d))
@@ -553,10 +534,9 @@ The per-step band-projector bound `‖Pₙ₊₁ − Pₙ‖ ≤ bₙ` with `b�
 `tendsto_log_singularValue` at indices `k`, `k−1`; the `κ²` factor subexponential via
 `tendsto_logNorm_compound_orbit_div_atTop_zero`; the `1/(1−κ²rₙ²)` factor `→ 1` since `κ²rₙ² → 0`).
 We package the comparison + root test abstractly, then state the cocycle conclusion taking the
-per-step bound and the negative log-limit of its RHS as hypotheses (the genuine outputs of the
-per-step bound `norm_bandProjector_succ_sub_le` and the scalar layer). -/
+per-step bound and the negative log-limit of its right-hand side as hypotheses. -/
 
-/-- **Packaging: comparison + root test.** If the increment norms `‖incr n‖` are eventually
+/-- **Comparison and root test.** If the increment norms `‖incr n‖` are eventually
 dominated by a nonnegative sequence `b` whose normalized log tends to a negative limit, then the
 increment norms are summable. Pure soft analysis (`summable_of_logLimit_neg` +
 `Summable.of_norm_bounded_eventually_nat`). -/
@@ -578,11 +558,9 @@ omit [NeZero d] in
 consecutive band-projector increments `‖Pₙ₊₁ − Pₙ‖` are summable. The per-step dominating sequence
 `b x n` (the RHS of `norm_bandProjector_succ_sub_le`, eventually `√(2k)·κ²rₙ/(1−κ²rₙ²)`), its
 nonnegativity / eventual positivity, the negative root-test log-limit `L x` (`= λₖ − λₖ₋₁`), and the
-eventual per-step bound are taken as hypotheses — the genuine outputs of the per-step bound and the
-scalar layer (`tendsto_log_singularValue`,
-`tendsto_logNorm_compound_orbit_div_atTop_zero`).
-The conclusion is the summability that feeds the Cauchy packaging
-`cauchySeq_cfc_of_summable`. -/
+eventual per-step bound are taken as hypotheses (they are supplied by the per-step bound and by
+`tendsto_log_singularValue`, `tendsto_logNorm_compound_orbit_div_atTop_zero`). The conclusion is
+the summability used in `cauchySeq_cfc_of_summable`. -/
 theorem summable_norm_bandProjector_succ_sub {c : ℝ} (A : X → Matrix (Fin d) (Fin d) ℝ)
     (b : X → ℕ → ℝ)
     (hb : ∀ᵐ x ∂μ, ∀ n, 0 ≤ b x n)
@@ -601,7 +579,7 @@ theorem summable_norm_bandProjector_succ_sub {c : ℝ} (A : X → Matrix (Fin d)
 
 /-! ## A.e. assembly: the band projectors converge
 
-The Cauchy packaging `exists_tendsto_cfc_of_summable` turns the a.e. summability of the
+The Cauchy criterion `exists_tendsto_cfc_of_summable` turns the a.e. summability of the
 band-projector increments (`summable_norm_bandProjector_succ_sub`) into a.e. convergence of
 the band projectors themselves: the candidate Oseledets spectral projector exists `μ`-a.e. The
 `bandProjector A T (indicator (Ioi c) 1) n x = cfc (indicator (Ioi c) 1) (qpow A T n x)` sequence is
@@ -613,10 +591,9 @@ omit [NeZero d] in
 `Tendsto (fun n => bandProjector A T (indicator (Ioi c) 1) n x) atTop (𝓝 P)`. This is the
 convergence of the Oseledets spectral projector pinned by the growing spectral gap, obtained by
 feeding the a.e. summability of the increments (`summable_norm_bandProjector_succ_sub`) into
-the soft-analysis Cauchy packaging `exists_tendsto_cfc_of_summable`. The summability
-hypotheses are the genuine outputs of the per-step bound `norm_bandProjector_succ_sub_le` and the
-scalar root-test layer (`tendsto_log_singularValue`,
-`tendsto_logNorm_compound_orbit_div_atTop_zero`). -/
+the Cauchy criterion `exists_tendsto_cfc_of_summable`. The summability hypotheses are supplied by
+the per-step bound `norm_bandProjector_succ_sub_le` and the root-test estimates
+(`tendsto_log_singularValue`, `tendsto_logNorm_compound_orbit_div_atTop_zero`). -/
 theorem exists_tendsto_bandProjector {c : ℝ} (A : X → Matrix (Fin d) (Fin d) ℝ)
     (b : X → ℕ → ℝ)
     (hb : ∀ᵐ x ∂μ, ∀ n, 0 ≤ b x n)
@@ -635,19 +612,16 @@ theorem exists_tendsto_bandProjector {c : ℝ} (A : X → Matrix (Fin d) (Fin d)
   exact exists_tendsto_cfc_of_summable (fun n => qpow A T n x)
     (Set.indicator (Set.Ioi c) 1) hx
 
-/-! ### Unconditional band-projector a.e. convergence (cocycle)
+/-! ### A.e. convergence of the cocycle band projectors
 
 Feeding the per-step bound `norm_bandProjector_succ_sub_le_cocycle` through the Cauchy
-packaging `exists_tendsto_bandProjector`: for `μ`-a.e. `x`, the band projector
+criterion `exists_tendsto_bandProjector`: for `μ`-a.e. `x`, the band projector
 `bandProjector A T (indicator (Ioi c) 1) n x` converges. The per-step bound
 `bCocycle x n = √(2k)·κ²r/(1 − κ²r²)` is summable along the orbit by the root test (its `(1/n)·log`
-tends to `λₖ − λₖ₋₁ < 0` a.e. via the scalar layer `tendsto_log_singularValue` at the two
-cut indices and `tendsto_logNorm_compound_orbit_div_atTop_zero`; the eventual regime `κ²r² < 1`
-holds
-a.e. since `r → 0` geometrically while `κ` is tempered). The a.e. eventual cut/gap/regime conditions
-are packaged as `stepHypCocycle` and discharged through the per-step bound by
-`stepHypCocycle_imp_step`.
--/
+tends to `λₖ − λₖ₋₁ < 0` a.e. via `tendsto_log_singularValue` at the two cut indices and
+`tendsto_logNorm_compound_orbit_div_atTop_zero`; the eventual regime `κ²r² < 1` holds a.e. since
+`r → 0` geometrically while `κ` is tempered). The a.e. eventual cut/gap/regime conditions are
+packaged as `stepHypCocycle` and turned into the per-step bound by `stepHypCocycle_imp_step`. -/
 
 /-- **The per-step dominating sequence.** The RHS of the cocycle band-projector
 increment bound (`norm_bandProjector_succ_sub_le_cocycle`): `√(2k)·κ²·r/(1 − κ²r²)` with
@@ -665,8 +639,7 @@ noncomputable def bCocycle (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) 
         * ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues k
           / (Matrix.toEuclideanLin (cocycle A T n x)).singularValues (k-1)) ^ 2))
 
-/-- **The per-step cut/gap/regime conditions at a single `n`.** The conjunction of
-all
+/-- **The per-step cut/gap/regime conditions at a single `n`.** The conjunction of all
 hypotheses of `norm_bandProjector_succ_sub_le_cocycle` at step `n`: the cut counts `= k` (at `n` and
 `n+1`), the top-`k` sorted `qpow` eigenvalues exceed `c`, the Plücker spectral gaps, and the scalar
 regime/linkage conditions. Eventually true a.e. along the orbit (the cut is stable in the eventual
@@ -712,19 +685,14 @@ theorem stepHypCocycle_imp_step (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   exact norm_bandProjector_succ_sub_le_cocycle A T hA n x c hk1 hkd h1 h2 h3 h4 h5 h6 h7 h8 h9 h10
 
 omit [NeZero d] in
-/-- **Unconditional band-projector a.e. convergence.** For `μ`-a.e. `x`, the band
-projector `bandProjector A T (indicator (Ioi c) 1) n x` converges to a limiting projector `P`. This
-is
-the convergence of the Oseledets spectral projector pinned by the growing spectral gap. The proof
-discharges the per-step increment bound (via `stepHypCocycle_imp_step`) from the a.e.
-eventual cut/gap/regime conditions `hstepAE`, and feeds the resulting a.e. summability — by the root
-test on `bCocycle` (whose `(1/n)·log` tends to `λₖ − λₖ₋₁ < 0` a.e., supplied as `hblog`/`hLneg` by
-the scalar layer) — into the soft-analysis Cauchy packaging
-`exists_tendsto_bandProjector`.
-The hypotheses `hstepAE`, `hblog`, `hLneg`, `hbnn`, `hbpos` are the genuine outputs of the ergodic
-Lyapunov-spectrum structure and the scalar root-test layer (`tendsto_log_singularValue`,
-`tendsto_logNorm_compound_orbit_div_atTop_zero`); the conclusion is the UNCONDITIONAL a.e. existence
-of the limiting Oseledets band projector. -/
+/-- **A.e. convergence of the band projectors.** For `μ`-a.e. `x`, the band projector
+`bandProjector A T (indicator (Ioi c) 1) n x` converges to a limiting projector `P`, the Oseledets
+spectral projector at the gap. The proof obtains the per-step increment bound (via
+`stepHypCocycle_imp_step`) from the a.e. eventual cut/gap/regime conditions `hstepAE`, and feeds
+the resulting a.e. summability (root test on `bCocycle`, whose `(1/n)·log` tends to
+`λₖ − λₖ₋₁ < 0` a.e. by `hblog`/`hLneg`) into `exists_tendsto_bandProjector`. The hypotheses
+`hstepAE`, `hblog`, `hLneg`, `hbnn`, `hbpos` hold at a gap between consecutive distinct exponents
+(see the proof of `tendsto_bandProjector_of_gap`). -/
 theorem exists_tendsto_bandProjector_cocycle
     (A : X → Matrix (Fin d) (Fin d) ℝ) (hA : ∀ x, (A x).det ≠ 0)
     (c : ℝ) {k : ℕ} (hk1 : 1 ≤ k) (hkd : k ≤ Fintype.card (Fin d))
@@ -1083,7 +1051,7 @@ theorem bCocycle_pos_of_regime {A : X → Matrix (Fin d) (Fin d) ℝ}
     linarith [hκr]
   exact mul_pos hsqrtpos (div_pos hnumpos hdenpos)
 
-/-- **Unconditional band-projector a.e. convergence at a distinct-exponent gap.**
+/-- **A.e. convergence of the band projector at a gap between distinct exponents.**
 For an ergodic, integrable, invertible cocycle and a threshold `c` strictly between the
 exponentials of two consecutive distinct Lyapunov exponents at the cut index `k`
 (`e^{λₖ} < c < e^{λₖ₋₁}` with `λₖ < λₖ₋₁`), the band spectral projector converges `μ`-a.e. -/
@@ -1228,7 +1196,7 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
       tendsto_zero_of_logLimit_neg _ (fun n => le_of_lt (hκ2r2pos n))
         (Filter.Eventually.of_forall hκ2r2pos) (L := 2 * 0 + 2 * (lamK - lamK1))
         (by linarith) hlogκ2r2
-    -- now eventual facts
+    -- eventual facts
     have e1 : ∀ᶠ n in atTop,
         c < (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ ⟨k - 1, hk1card⟩ :=
       hev_k1.eventually (eventually_gt_nhds hchi)
@@ -1313,7 +1281,7 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
         rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero (hA _)
       exact (step_inequalities hA n x hk1 hkd
         (norm_compound_pos k hcBidet (le_of_lt hkd) hd) hd').2
-  -- now route through the abstract Cauchy packaging with `b = max 0 bCocycle`
+  -- apply `exists_tendsto_bandProjector` with `b = max 0 bCocycle`
   have hb : ∀ᵐ x ∂μ, ∀ n, 0 ≤ b x n :=
     Filter.Eventually.of_forall (fun x n => le_max_left _ _)
   have hbpos : ∀ᵐ x ∂μ, ∀ᶠ n in atTop, 0 < b x n := by

@@ -36,36 +36,36 @@ spectrum realized inside `W` is a sub-object of the ambient limsup spectrum.
 * `restricted_inf_witness_equivariant` / `restricted_inf_witness_finrank_invariant_ae` — the
   restricted levels are `A`-equivariant a.e., so their dimensions are a.e. `T`-invariant.
 * `restricted_inf_finrank_ae_eq` — for ergodic `T`, the restricted dimension profile
-  `i ↦ finrank (W ⊓ V i)` is a.e. a deterministic **antitone** sequence `m`.
+  `i ↦ finrank (W ⊓ V i)` is a.e. a deterministic antitone sequence `m`.
 * `restricted_flag_structure_ae` — the non-strict `Fin (k+1)`-indexed flag `i ↦ W ⊓ V i` a.e.
   runs from `W` (level `0`) to `⊥` (level `last k`), is equivariant and antitone, with exact
   growth rate `lam i` on each non-strict stratum.
 * `restricted_strict_filtration` — collapsing the constant-dimension levels (via the
   first-occurrence `survivingSet` of `m`, enumerated by `Finset.orderEmbOfFin`) yields a
-  **strict** Oseledets filtration realized inside `W`: a `StrictAnti` exponent list `lam'`, an
+  strict Oseledets filtration realized inside `W`: a `StrictAnti` exponent list `lam'`, an
   everywhere-measurable strictly descending equivariant flag from `W` to `⊥` with exact growth
   rates, and all levels `≤ W`.
 
 ## Implementation notes
 
-The "interlacing" here means that the restricted exponents form a **sub-multiset of the ambient
-exponent multiset** (with multiplicities bounded by `finrank` monotonicity of `W ⊓ vflag` inside
-`vflag`). This is **not** classical Cauchy eigenvalue interlacing. The restricted dimension
+The "interlacing" here means that the restricted exponents form a sub-multiset of the ambient
+exponent multiset (with multiplicities bounded by `finrank` monotonicity of `W ⊓ vflag` inside
+`vflag`). This is not Cauchy eigenvalue interlacing. The restricted dimension
 profile is antitone but not strictly so: `W` may capture the same dimension at consecutive
 ambient levels.
 
-The full restricted filtration intersects `W` with the **forward Oseledets witness** `V` of an
-`IsOseledetsFiltration` (the everywhere-measurable family — *not* the a.e.-only `vflag`, which
+The restricted filtration intersects `W` with the forward Oseledets witness `V` of an
+`IsOseledetsFiltration` (the everywhere-measurable family, not the a.e.-only `vflag`, which
 has no `MeasurableSubspace` instance). Measurability of `x ↦ W x ⊓ V i x` then follows from
 `MeasurableSubspace.inf` (`ErgodicTheory/TwoSided/MeasurableInf.lean`).
 
 The top level of the restricted strict flag is `W`, which equals the ambient `⊤` only when
 `W = ⊤`. Since `IsOseledetsFiltration` hard-codes `V 0 = ⊤`, a strict restricted flag with all
-levels `≤ W` for a *proper* subbundle cannot satisfy that predicate (it would force `⊤ ≤ W`).
-`restricted_strict_filtration` therefore states the restricted-filtration content directly
-(top `= W`) rather than reusing `IsOseledetsFiltration`.
+levels `≤ W` for a proper subbundle cannot satisfy that predicate (it would force `⊤ ≤ W`).
+`restricted_strict_filtration` therefore states the properties of the restricted filtration
+directly (top `= W`) rather than using `IsOseledetsFiltration`.
 
-All standing hypotheses match the rest of the development
+The standing hypotheses are as in the rest of the library
 (`hT : Ergodic T μ`, `hA : ∀ x, (A x).det ≠ 0`, `hAmeas : Measurable A`,
 `hint : IntegrableLogNorm A μ`, `hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ`,
 `[IsProbabilityMeasure μ]`).
@@ -84,7 +84,7 @@ variable {X : Type*} {d : ℕ}
 
 /-! ### The invariant subbundle structure -/
 
-/-- A **measurable, cocycle-invariant subbundle** of the ambient bundle
+/-- A measurable, cocycle-invariant subbundle of the ambient bundle
 `EuclideanSpace ℝ (Fin d)` over the base `X`, relative to a measure `μ`, dynamics `T`, and
 linear cocycle generator `A`.
 
@@ -103,7 +103,7 @@ structure InvariantSubbundle [MeasurableSpace X] (μ : Measure X) (T : X → X)
 
 /-! ### The restricted spectrum -/
 
-/-- The **restricted limsup spectrum** at `x`: the sub-`Finset` of the ambient spectrum
+/-- The restricted limsup spectrum at `x`: the sub-`Finset` of the ambient spectrum
 `lyapunovSpectrum A T x` consisting of the exponents realized by some nonzero vector of `W x`. -/
 noncomputable def restrictedSpectrum (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (W : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))) (x : X) : Finset ℝ :=
@@ -211,7 +211,7 @@ the index-type transport `specCard A T x = specCard A T (T x)`; the flag levels 
 on the interior are exactly such sublevels (`vflag_of_lt`).
 
 Hence the restricted multiplicities `finrank (W ⊓ lambdaSublevel … t)` are a.e. `T`-invariant.
-Their a.e. *constancy* by ergodicity is obtained via the forward witness `V` below, whose levels
+Their a.e. constancy by ergodicity is obtained via the forward witness `V` below, whose levels
 carry a `MeasurableSubspace` instance. -/
 
 /-- **`A`-equivariance of the restricted sublevels (a.e.).** For a.e. `x` and every threshold
@@ -274,16 +274,16 @@ theorem restricted_finrank_invariant_ae [IsProbabilityMeasure μ] (hT : Ergodic 
   rw [← hx t]
   exact heq.symm
 
-/-! ### The full restricted Oseledets filtration
+/-! ### The restricted Oseledets filtration
 
-Intersecting the invariant subbundle `W` with the **forward Oseledets witness** `V` (the
-everywhere-measurable family from `IsOseledetsFiltration`, *not* the a.e.-only `vflag`) gives a
+Intersecting the invariant subbundle `W` with the forward Oseledets witness `V` (the
+everywhere-measurable family from `IsOseledetsFiltration`, not the a.e.-only `vflag`) gives a
 `Fin (k+1)`-indexed non-strict flag `i ↦ W ⊓ V i`. By `MeasurableSubspace.inf` this is
 everywhere measurable, and it inherits equivariance, a.e. constancy of dimensions, and the
-exact growth clause. Collapsing the levels where the dimension does not drop produces a *strict*
-flag, which is a genuine `IsOseledetsFiltration` whose levels lie inside `W`. -/
+exact growth clause. Collapsing the levels where the dimension does not drop produces a strict
+flag from `W` to `⊥` (`restricted_strict_filtration`). -/
 
-/-- **(A) Measurability of the restricted level `W ⊓ V i`.** For an everywhere-measurable
+/-- **Measurability of the restricted level `W ⊓ V i`.** For an everywhere-measurable
 forward witness family `V`, the intersection with the subbundle `W` is everywhere measurable
 (via `MeasurableSubspace.inf`). -/
 theorem restricted_inf_measurableSubspace {A : X → Matrix (Fin d) (Fin d) ℝ} {k : ℕ}
@@ -344,7 +344,7 @@ theorem restricted_inf_witness_finrank_invariant_ae
   rw [← hx i]
   exact heq.symm
 
-/-- **(B) A.e.-constant restricted level dimensions.** For ergodic `T`, the restricted
+/-- **A.e.-constant restricted level dimensions.** For ergodic `T`, the restricted
 multiplicity profile `i ↦ finrank (W ⊓ V i)` is a.e. equal to a deterministic antitone
 sequence `m : Fin (k+1) → ℕ`. The sequence is antitone but not strictly so: `W` may capture the
 same dimension at consecutive levels. -/
@@ -391,9 +391,8 @@ theorem restricted_inf_finrank_ae_eq [IsProbabilityMeasure μ] (hT : Ergodic T �
 `i ↦ W ⊓ V i` (intersection of the subbundle with the forward Oseledets witness) is everywhere
 measurable, and a.e. forms an `A`-equivariant antitone flag from `W` (level `0`) to `⊥`
 (level `last k`), on which every vector of stratum `i` (in `W ⊓ V i.castSucc` but not in
-`W ⊓ V i.succ`) grows at the exact rate `lam i`. This is the non-strict precursor of the
-restricted Oseledets filtration; collapsing the constant-dimension levels turns it into a
-strict flag (`restricted_strict_filtration`). -/
+`W ⊓ V i.succ`) grows at the exact rate `lam i`. Collapsing the constant-dimension levels turns
+it into a strict flag (`restricted_strict_filtration`). -/
 theorem restricted_flag_structure_ae
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
     {k : ℕ} {lam : Fin k → ℝ}
@@ -431,12 +430,12 @@ theorem restricted_flag_structure_ae
 
 /-! ### Level-collapse of an antitone profile to a strict flag
 
-Reindexing infrastructure for `restricted_strict_filtration`. Given the antitone dimension
+Reindexing lemmas for `restricted_strict_filtration`. Given the antitone dimension
 profile `m : Fin (k+1) → ℕ` of the non-strict restricted flag, the *surviving levels* are the
 first-occurrence indices of each distinct value (`survivingSet`). Enumerating them in order via
 `Finset.orderEmbOfFin` selects a strictly nested subflag. -/
 
-/-- The **surviving index set** of an antitone profile `m`: the indices `i` whose value is
+/-- The surviving index set of an antitone profile `m`: the indices `i` whose value is
 strictly smaller than every earlier value (equivalently, the first occurrence of each distinct
 value of `m`). These index the strict-flag levels. -/
 private def survivingSet {k : ℕ} (m : Fin (k + 1) → ℕ) : Finset (Fin (k + 1)) :=
@@ -563,35 +562,21 @@ private theorem survivingSet_m_max' {k : ℕ} {m : Fin (k + 1) → ℕ} (hm : An
   rw [hi₀mem] at this
   exact Nat.le_zero.mp this
 
-/-! ### The full restricted Oseledets filtration (strict flag)
+/-! ### The restricted Oseledets filtration (strict flag)
 
-The full restricted (strict) Oseledets filtration: a **strict** Oseledets
-filtration realized *inside* the invariant subbundle `W`. Its top level is `W` (not the ambient
-`⊤`), so it is the Oseledets filtration of the restricted sub-cocycle, with all levels lying in
-`W`.
+A strict Oseledets filtration realized inside the invariant subbundle `W`. Its top level is `W`
+(not the ambient `⊤`), so it is the Oseledets filtration of the restricted cocycle. Since
+`IsOseledetsFiltration` requires `V 0 = ⊤`, the statement lists the properties directly (top
+`= W`, strictly descending flag to `⊥`, equivariance, exact growth rates, all levels `≤ W`). -/
 
-The non-strict precursor `i ↦ W ⊓ V i` has `W ⊓ V 0 = W`. Hence the top level of the strict
-restricted flag is `W`, which is `⊤` *only when `W = ⊤`*. The `IsOseledetsFiltration` predicate
-hard-codes `V 0 = ⊤` (the ambient top), so a strict flag with all levels `≤ W` for a *proper*
-subbundle `W` cannot satisfy `IsOseledetsFiltration` (that would force `⊤ ≤ W`). The statement
-below therefore expresses the restricted-filtration content directly (top `= W`, strict
-descending flag to `⊥`, equivariance, exact growth rates, all levels `≤ W`) rather than reusing
-`IsOseledetsFiltration`. -/
-
-/-- **The full restricted (strict) Oseledets filtration.** Collapsing the constant-dimension
-levels of the non-strict precursor `i ↦ W ⊓ V i` (via the first-occurrence `survivingSet` of its
-antitone dimension profile, enumerated by `Finset.orderEmbOfFin`) yields a genuine **strict**
-Oseledets filtration realized *inside* the invariant subbundle `W`. There is a `StrictAnti`
+/-- **The restricted Oseledets filtration.** Collapsing the constant-dimension
+levels of the non-strict flag `i ↦ W ⊓ V i` (via the first-occurrence `survivingSet` of its
+antitone dimension profile, enumerated by `Finset.orderEmbOfFin`) yields a strict
+Oseledets filtration realized inside the invariant subbundle `W`. There is a `StrictAnti`
 exponent list `lam' : Fin k' → ℝ` and an everywhere-measurable family `vprime` such that, `μ`-a.e.,
 the flag `vprime` is strictly descending (`vprime i.succ x < vprime i.castSucc x`) from its top
 level `vprime 0 x = W x` down to `vprime (last k') x = ⊥`, is `A`-equivariant, has exact growth
-rate `lam' i` on each stratum, and has all levels lying inside `W` (`vprime i x ≤ W x`).
-
-The top level of the restricted strict flag is `W`, which equals the ambient `⊤` only when
-`W = ⊤`. Since `IsOseledetsFiltration` hard-codes `V 0 = ⊤`, a strict restricted flag with all
-levels `≤ W` for a *proper* subbundle cannot satisfy that predicate (it would force `⊤ ≤ W`),
-so the statement expresses the restricted-filtration content directly (top `= W`) rather than
-reusing `IsOseledetsFiltration`. -/
+rate `lam' i` on each stratum, and has all levels lying inside `W` (`vprime i x ≤ W x`). -/
 theorem restricted_strict_filtration [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)

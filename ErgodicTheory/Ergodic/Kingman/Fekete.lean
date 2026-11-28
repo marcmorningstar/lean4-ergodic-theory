@@ -307,8 +307,8 @@ theorem ae_bddAbove_cdiv [IsFiniteMeasure μ]
 The normalized cocycle may a priori tend to `−∞` on a positive-measure set, where the
 `ℝ`-valued `Filter.liminf`/`limsup` return the junk value `0`. To control the relevant
 extrema before finiteness is established we coerce the sequence into `EReal`, a
-`CompleteLinearOrder` where `Filter.limsup`/`liminf` are total and `liminf ≤ limsup` is
-unconditional. The two facts produced here — `limsup < ⊤` (envelope, from
+`CompleteLinearOrder` where `Filter.limsup`/`liminf` are total and `liminf ≤ limsup` always
+holds. The two facts produced here — `limsup < ⊤` (envelope, from
 `le_birkhoffSum_one` and Birkhoff convergence) and
 `limsup > ⊥` (Fatou) — together with the hard `limsup ≤ liminf` (`ae_ereal_liminf_eq_limsup`)
 pin the `EReal` `limsup`/`liminf` to a common finite value, from which the `ℝ` convergence
@@ -593,8 +593,8 @@ envelope `f₊ ≤ B`) and `Δ ≤ liminf_n (d n) =: D` (by `le_liminf_add` appl
 `ENNReal.ofReal D = liminf_n (ENNReal.ofReal (d n))` (`Monotone.map_liminf_of_continuousAt`),
 so `∫⁻ ofReal Δ ≤ ∫⁻ liminf (ofReal d_n) < ∞` (the Fatou core
 `ae_liminf_ofReal_fdefect_lt_top`). Hence `Δ` is integrable and `f₊ = B − Δ` is integrable.
-This is a *direct* Fatou proof, independent of `ae_tendsto_cdiv` (no circularity), and — crucially
-— it never assumes `cdiv` is bounded below (which only follows after the stopping-time lemma). -/
+This Fatou argument does not use `ae_tendsto_cdiv` and does not assume that `cdiv` is bounded
+below (which is only known after the stopping-time lemma). -/
 theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)

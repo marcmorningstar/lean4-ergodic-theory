@@ -9,40 +9,35 @@ import Mathlib.Dynamics.Ergodic.Function
 import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 
 /-!
-# The genuine singular Lyapunov spectrum is `μ`-a.e. constant (det-free)
+# The singular Lyapunov spectrum is `μ`-a.e. constant
 
-For a **possibly-singular** matrix cocycle generator `A : X → Matrix (Fin d) (Fin d) ℝ` — no
-`det A ≠ 0`, no inverse integrability, only forward integrability `log⁺‖A‖ ∈ L¹` — this module
-proves that the **genuine** (`−∞`-aware) per-direction forward singular Lyapunov exponent
-`λ_k^gen = ErgodicTheory.singularSpectralValue A T k` is `μ`-**a.e. constant** under an ergodic
+For a possibly singular matrix cocycle generator `A : X → Matrix (Fin d) (Fin d) ℝ` with
+`log⁺‖A‖ ∈ L¹` (no invertibility or inverse integrability assumed), this module proves that the
+`EReal`-valued per-direction forward singular Lyapunov exponent
+`λ_k^gen = ErgodicTheory.singularSpectralValue A T k` is `μ`-a.e. constant under an ergodic
 measure-preserving `T`:
 
 `∃ c : EReal, ∀ᵐ x ∂μ, singularSpectralValue A T k x = c`.
 
-## The route (integrability-free sub-invariance)
+## Proof outline
 
-The standard Kingman path to a.e.-constant exponents needs the cocycle bounded below, a proviso the
-genuine `−∞`-aware exponent lacks (it can fall to `⊥` on the kernel / volume-collapse stratum). We
-sidestep integrability entirely:
+The Kingman approach to a.e.-constant exponents needs the cocycle bounded below, which fails for
+the `−∞`-valued exponent (it can be `⊥` on the kernel / volume-collapse stratum). Instead:
 
-1. **Per-direction singular-value submultiplicativity** `σ_k(g ∘ f) ≤ σ_k(g) · ‖f‖`
+1. Per-direction singular-value submultiplicativity `σ_k(g ∘ f) ≤ σ_k(g) · ‖f‖`
    (`ErgodicTheory.singularValues_comp_le_opNorm`). This is a Courant–Fischer dimension count
-   built on
-   `ErgodicTheory.Weyl` (`spanP`, `quad_ge_on_top`, `quad_le_on_bot`, `finrank_spanP`):
-   the top-`(k+1)`
-   eigenspace of `(g ∘ f)*(g ∘ f)` (dim `k+1`) and the `f`-preimage of the bottom-`(n-k)` eigenspace
-   of `g*g` (dim `≥ n-k`) sum to dimension `> n`, hence meet nonzero, pinning the squared singular
-   value. It is the genuine Horn inequality that Mathlib lacks.
+   built on `ErgodicTheory.Weyl` (`spanP`, `quad_ge_on_top`, `quad_le_on_bot`, `finrank_spanP`):
+   the top-`(k+1)` eigenspace of `(g ∘ f)*(g ∘ f)` (dim `k+1`) and the `f`-preimage of the
+   bottom-`(n-k)` eigenspace of `g*g` (dim `≥ n-k`) sum to dimension `> n`, hence meet nonzero,
+   which bounds the squared singular value.
 
-2. **Sub-invariance** `λ_k^gen(x) ≤ λ_k^gen(T x)` for **every** `x`
+2. Sub-invariance `λ_k^gen(x) ≤ λ_k^gen(T x)` for every `x`
    (`ErgodicTheory.singularSpectralValue_le_comp`). From `cocycle (n+1) x = cocycle n (T x) · A x`
-   and
-   step 1, `σ_k(A⁽ⁿ⁺¹⁾ x) ≤ σ_k(A⁽ⁿ⁾(T x)) · ‖A x‖`. After `(1/n) log` and `limsup`, the fixed
+   and step 1, `σ_k(A⁽ⁿ⁺¹⁾ x) ≤ σ_k(A⁽ⁿ⁾(T x)) · ‖A x‖`. After `(1/n) log` and `limsup`, the fixed
    single-step factor `log ‖A x‖` washes out (`(1/n) · c → 0`), giving the bound. The reverse
-   genuinely needs the **smallest** singular value of `A x` (invertibility), so only sub-invariance
-   is claimed.
+   inequality would need the smallest singular value of `A x`, i.e. invertibility.
 
-3. **Sub-invariant ⟹ invariant** without integrability
+3. Sub-invariant ⟹ invariant without integrability
    (`ErgodicTheory.singularSpectralValue_invariant_ae`). Compose with the bounded strictly-monotone
    transform `EReal.exp : EReal → ℝ≥0∞` (an order-iso, so injective). `h := exp ∘ λ_k^gen` is `≤`
    a finite constant `exp λ₁⁺` a.e. (the forward top value, via
@@ -51,7 +46,7 @@ sidestep integrability entirely:
    (`MeasureTheory.ae_eq_of_ae_le_of_lintegral_le`); injectivity of `exp` lifts back to
    `λ_k^gen =ᵐ λ_k^gen ∘ T`.
 
-4. **Invariant ⟹ a.e. constant** under ergodicity
+4. Invariant ⟹ a.e. constant under ergodicity
    (`ErgodicTheory.ae_singularSpectralValue_eq_const`), via `Ergodic.ae_eq_const_of_ae_eq_comp₀`
    (`EReal` is Polish, hence has a countably-separated Borel structure).
 
@@ -61,10 +56,8 @@ sidestep integrability entirely:
   `σ_k(g ∘ f) ≤ σ_k(g) · ‖f‖`.
 * `ErgodicTheory.singularSpectralValue_le_comp` — deterministic sub-invariance
   `λ_k^gen(x) ≤ λ_k^gen(T x)`.
-* `ErgodicTheory.singularSpectralValue_invariant_ae` — `λ_k^gen =ᵐ λ_k^gen ∘ T`
-  (integrability-free).
-* `ErgodicTheory.ae_singularSpectralValue_eq_const` — **the headline**: `λ_k^gen` is `μ`-a.e.
-  constant.
+* `ErgodicTheory.singularSpectralValue_invariant_ae` — `λ_k^gen =ᵐ λ_k^gen ∘ T`.
+* `ErgodicTheory.ae_singularSpectralValue_eq_const` — `λ_k^gen` is `μ`-a.e. constant.
 
 ## References
 
@@ -82,10 +75,8 @@ namespace ErgodicTheory
 
 /-! ## Per-direction singular-value submultiplicativity (Horn inequality)
 
-The genuine Horn inequality `σ_k(g ∘ f) ≤ σ_k(g) · ‖f‖` is built from the Courant–Fischer
-dimension-count infrastructure of `ErgodicTheory.Weyl`. Mathlib provides only `σ_k ≤ ‖·‖`
-(`LinearMap.singularValues_le_opNorm`) and the product submultiplicativity of `ErgodicTheory.sprod`;
-the per-index bound is new. -/
+The Horn inequality `σ_k(g ∘ f) ≤ σ_k(g) · ‖f‖` is proved with the Courant–Fischer
+dimension-count lemmas of `ErgodicTheory.Weyl`. -/
 
 section Horn
 
@@ -115,7 +106,7 @@ theorem singularValues_comp_le_opNorm (f g : E →ₗ[ℝ] E) (i : ℕ) :
   set nf : ℝ := ‖LinearMap.toContinuousLinearMap f‖ with hnf
   have hnf0 : 0 ≤ nf := norm_nonneg _
   by_cases hi : i < n
-  · -- the genuine regime: dimension count
+  · -- `i < n`: dimension count
     set S' := LinearMap.adjoint (g ∘ₗ f) ∘ₗ (g ∘ₗ f) with hS'
     set S := LinearMap.adjoint g ∘ₗ g with hS
     have hS'sym : S'.IsSymmetric := (g ∘ₗ f).isSymmetric_adjoint_comp_self
@@ -212,10 +203,10 @@ end Horn
 Sub-invariance compares `cocycle (n+1) x` (at `x`) with `cocycle n (T x)` (at `T x`), so the
 defining `limsup` of `λ_k^gen(x)` (normalized by `(n+1)⁻¹` after the `+1` shift) must be compared
 with that of `λ_k^gen(T x)` (normalized by `n⁻¹`). The two normalizations are asymptotically
-equivalent, but because the genuine exponent is **unbounded below** (it can fall to `⊥`), the
-standard "perturbation tends to `0`" lemma (which needs two-sided boundedness, à la
-`ErgodicTheory.lambdaBar_equivariant`) does **not** apply. The bound `limsup ((n+1)⁻¹ Bₙ) ≤ limsup
-(n⁻¹ Bₙ)` is still true and proved here directly via `Filter.limsup_le_iff`, using only that the
+equivalent, but because the exponent is unbounded below (it can be `⊥`), the "perturbation
+tends to `0`" argument of `ErgodicTheory.lambdaBar_equivariant` (which needs two-sided
+boundedness) does not apply. The bound `limsup ((n+1)⁻¹ Bₙ) ≤ limsup (n⁻¹ Bₙ)` is proved
+directly via `Filter.limsup_le_iff`, using only that the
 target `limsup` is `< ⊤`: for any threshold `y` above it, `n⁻¹ Bₙ < y'` eventually for some
 `y' < y`, and then `(n+1)⁻¹ Bₙ = (n⁻¹ Bₙ) · (n/(n+1))` is `≤ y'` (if `n⁻¹ Bₙ ≥ 0`) or `≤ y' ·
 n/(n+1) → y' < y` (if `n⁻¹ Bₙ < 0`); either way `< y` eventually. -/
@@ -347,15 +338,13 @@ theorem logSingularValue_cocycle_succ_le (A : X → Matrix (Fin d) (Fin d) ℝ) 
         + ENNReal.log (ENNReal.ofReal ‖A x‖) := ENNReal.log_mul_add
 
 omit [MeasurableSpace X] in
-/-- **Deterministic sub-invariance of the genuine per-direction exponent.** For **every** `x` (no
-invertibility, no integrability, no ergodicity), `λ_k^gen(x) ≤ λ_k^gen(T x)`. From the single-step
-Horn log bound `log σ_k(A⁽ⁿ⁺¹⁾ x) ≤ log σ_k(A⁽ⁿ⁾(T x)) + log ‖A x‖`
+/-- Sub-invariance of the per-direction exponent: `λ_k^gen(x) ≤ λ_k^gen(T x)` for every `x`.
+From the single-step Horn log bound `log σ_k(A⁽ⁿ⁺¹⁾ x) ≤ log σ_k(A⁽ⁿ⁾(T x)) + log ‖A x‖`
 (`ErgodicTheory.logSingularValue_cocycle_succ_le`), the defining `limsup` of `λ_k^gen(x)`
-shifts by `+1`
-(`Filter.limsup_nat_add`) and is dominated by the `n⁻¹`-normalized `limsup` at `T x` plus the fixed
-single-step term `log ‖A x‖` that washes out, via the reindexing
-`ErgodicTheory.limsup_inv_succ_mul_add_le`. The reverse inequality genuinely needs the **smallest**
-singular value of `A x` (invertibility), so only the sub-invariant direction is established. -/
+shifts by `+1` (`Filter.limsup_nat_add`) and is dominated by the `n⁻¹`-normalized `limsup` at
+`T x` plus the fixed single-step term `log ‖A x‖`, which washes out by the reindexing
+`ErgodicTheory.limsup_inv_succ_mul_add_le`. The reverse inequality would need the smallest
+singular value of `A x`, i.e. invertibility. -/
 theorem singularSpectralValue_le_comp (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (k : ℕ) (x : X) :
     singularSpectralValue A T k x ≤ singularSpectralValue A T k (T x) := by
@@ -423,11 +412,10 @@ variable {X : Type*} [MeasurableSpace X] {T : X → X} {d : ℕ} {μ : Measure X
 open scoped Matrix.Norms.L2Operator
 
 /-- **An a.e. finite upper bound on `λ_k^gen`.** For an ergodic measure-preserving `T` and a
-possibly-singular generator with `log⁺‖A‖ ∈ L¹`, there is a finite real constant `lam` (the forward
+possibly singular generator with `log⁺‖A‖ ∈ L¹`, there is a finite real constant `lam` (the forward
 top value `λ₁⁺`) with `λ_k^gen(x) ≤ lam` for `μ`-a.e. `x`. Each defining term is
 `≤ (1/n) log⁺‖A⁽ⁿ⁾‖` (`ErgodicTheory.singularSpectralValue_term_le_posLogNorm`), whose `limsup`
-is the
-a.e. limit `lam` of `tendsto_top_posLogNorm`. -/
+is the a.e. limit `lam` of `tendsto_top_posLogNorm`. -/
 theorem ae_singularSpectralValue_le [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (k : ℕ) :
@@ -442,11 +430,10 @@ theorem ae_singularSpectralValue_le [IsProbabilityMeasure μ]
   refine Filter.limsup_le_limsup (Filter.Eventually.of_forall fun n => ?_)
   exact singularSpectralValue_term_le_posLogNorm A T k n x
 
-/-- **Integrability-free invariance of `λ_k^gen`.** For an ergodic measure-preserving `T` and a
-possibly-singular generator with `log⁺‖A‖ ∈ L¹`, the genuine per-direction exponent is `μ`-a.e.
-`T`-invariant: `λ_k^gen =ᵐ λ_k^gen ∘ T`. From the deterministic sub-invariance
-`λ_k^gen ≤ λ_k^gen ∘ T` (`ErgodicTheory.singularSpectralValue_le_comp`), the bounded
-strictly-monotone
+/-- **Invariance of `λ_k^gen`.** For an ergodic measure-preserving `T` and a possibly singular
+generator with `log⁺‖A‖ ∈ L¹`, the per-direction exponent is `μ`-a.e. `T`-invariant:
+`λ_k^gen =ᵐ λ_k^gen ∘ T`. From the sub-invariance `λ_k^gen ≤ λ_k^gen ∘ T`
+(`ErgodicTheory.singularSpectralValue_le_comp`), the bounded strictly monotone
 transform `EReal.exp : EReal → ℝ≥0∞` gives `h := exp ∘ λ_k^gen` with `h ≤ h ∘ T` and `∫⁻ h < ∞`
 (since `λ_k^gen ≤ λ₁⁺` a.e., `ErgodicTheory.ae_singularSpectralValue_le`, and `μ` is a probability
 measure). As `T` is measure-preserving `∫⁻ (h ∘ T) = ∫⁻ h`, so `h =ᵐ h ∘ T`
@@ -489,20 +476,16 @@ theorem singularSpectralValue_invariant_ae [IsProbabilityMeasure μ]
   have : EReal.exp (g (T x)) = EReal.exp (g x) := hx.symm
   exact EReal.exp_strictMono.injective this
 
-/-- **The genuine singular Lyapunov spectrum is `μ`-a.e. constant (det-free).** For an ergodic
-measure-preserving `T` and a **possibly-singular** measurable generator with `log⁺‖A‖ ∈ L¹` (and
-*no* `det A ≠ 0`, *no* inverse integrability), the genuine `−∞`-aware per-direction singular
-exponent `λ_k^gen = ErgodicTheory.singularSpectralValue A T k` is `μ`-a.e. equal to a single
-constant
-`c : EReal`:
+/-- **The singular Lyapunov spectrum is `μ`-a.e. constant.** For an ergodic measure-preserving
+`T` and a possibly singular measurable generator with `log⁺‖A‖ ∈ L¹`, the `EReal`-valued
+per-direction singular exponent `λ_k^gen = ErgodicTheory.singularSpectralValue A T k` is `μ`-a.e.
+equal to a single constant `c : EReal`:
 
 `∃ c : EReal, ∀ᵐ x ∂μ, singularSpectralValue A T k x = c`.
 
-From the integrability-free a.e. `T`-invariance `ErgodicTheory.singularSpectralValue_invariant_ae`,
-the
-exponent is a.e. constant by ergodicity (`Ergodic.ae_eq_const_of_ae_eq_comp₀`; `EReal` is Polish,
-hence has a countably-separated Borel structure). The value `c` can be `⊥` on the kernel /
-volume-collapse stratum — that is the whole point of the genuine `−∞`-aware exponent. -/
+This follows from the a.e. `T`-invariance `ErgodicTheory.singularSpectralValue_invariant_ae` and
+ergodicity (`Ergodic.ae_eq_const_of_ae_eq_comp₀`; `EReal` is Polish, hence has a
+countably separated Borel structure). The value `c` can be `⊥`. -/
 theorem ae_singularSpectralValue_eq_const [IsProbabilityMeasure μ]
     (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (k : ℕ) :
