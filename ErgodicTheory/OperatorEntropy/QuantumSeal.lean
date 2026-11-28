@@ -420,7 +420,7 @@ fixed point (`dephase ρ ≠ dephase σ`).  The relative entropy against `diagSt
 by `S(I/2) − S(|+⟩⟨+|) = log 2 > 0` (the common cross term cancels).  Hence no faithful-ancilla
 Stinespring channel inverts the dephasing on `|+⟩⟨+|` and `diagState s` simultaneously (Petz
 recovery ⟺ DPI saturation; the drop is strict). -/
-theorem quantum_seal_dephase {e : Type} [Fintype e] [DecidableEq e]
+theorem quantum_seal_dephase {e : Type*} [Fintype e] [DecidableEq e]
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
     (α : DensityMatrix e) (U : Matrix.unitaryGroup (Fin 2 × e) ℂ) (hα : α.val.PosDef)
     (hsecρ : (((dephase.toDM plusState).kron α).conj U).partialTraceRight = plusState)
@@ -446,7 +446,7 @@ Stinespring channel inverts the dephasing on `ρ_r` and `diagState s` simultaneo
 pure-state seal this is a *faithful* (full-rank) input, so the seal is not an artefact of purity —
 it is coherence, destroyed by the dephasing MASA, that no reversal recovers (Petz 1986/2003; Wilde,
 recoverability). -/
-theorem quantum_seal_dephase_faithful {e : Type} [Fintype e] [DecidableEq e]
+theorem quantum_seal_dephase_faithful {e : Type*} [Fintype e] [DecidableEq e]
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
     (α : DensityMatrix e) (U : Matrix.unitaryGroup (Fin 2 × e) ℂ) (hα : α.val.PosDef)

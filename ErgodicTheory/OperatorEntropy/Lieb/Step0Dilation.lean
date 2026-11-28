@@ -8,15 +8,15 @@ import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingCPTP
 import ErgodicTheory.OperatorEntropy.PetzRecovery
 
 /-!
-# Issue #28 — STEP 0: the Stinespring dilation with the relative-entropy identity
+# The mixed-ancilla Stinespring dilation and its relative-entropy identity
 
-The `⟸` direction of Petz's equality theorem (`petz_recovery_implies_equality` in
-`Lieb/DataProcessingCPTP.lean`) is fed by the **data-processing inequality** for the on-main
-*faithful-ancilla Stinespring family*
+This module packages the *faithful-ancilla Stinespring family*
 
-`Λ_{α,U} ρ = Tr_e (U (ρ ⊗ α) Uᴴ) = ((ρ ⊗ α)ᵁ)_A`   (`monotonicity_relEntropy_under_stinespring`).
+`Λ_{α,U} ρ = Tr_e (U (ρ ⊗ α) Uᴴ) = ((ρ ⊗ α)ᵁ)_A`   (`monotonicity_relEntropy_under_stinespring`)
 
-STEP 0 packages that dilation into reusable named pieces:
+into reusable named pieces.  (The data-processing inequality for *every* channel, via the
+isometric pure-ancilla Stinespring dilation, is `KrausChannel.relEntropy_le` in
+`Lieb/DataProcessingKraus.lean`; this module is only about the faithful-ancilla family.)
 
 * `dilatedState α U ρ` — the pre-trace dilated state `ω(ρ) = U (ρ ⊗ α) Uᴴ`.
 * `dilationChannel α U ρ` — the realized channel `Tr_e (ω(ρ))`.
@@ -48,8 +48,9 @@ amplitude damping (`M₀ = diag(1, √(1-γ))`, `M₁ = √γ · E₀₁`), the 
 `{y^{(a)}}` (coordinates in the `M₀, M₁` basis) to be two orthonormal bases of `ℂ^{|E|}` that are
 *mutually* orthogonal — forcing `y = 0`, a contradiction.  So amplitude damping lies **outside**
 the faithful-ancilla Stinespring family; the standard exact dilation of a general channel uses a
-**pure** ancilla (via the isometry `V ψ = ∑ᵢ (Mᵢ ψ) ⊗ |i⟩`), which is incompatible with the
-faithful-ancilla relative-entropy identity used here.  See the STEP 0 report.
+**pure** ancilla (via the isometry `V ψ = ∑ᵢ (Mᵢ ψ) ⊗ |i⟩`); that dilation is formalised as
+`KrausChannel.stinespring` and yields the general data-processing inequality
+`KrausChannel.relEntropy_le` (`Lieb/DataProcessingKraus.lean`).
 -/
 
 open Matrix Real
@@ -185,12 +186,11 @@ theorem step0_unitary (W : Matrix.unitaryGroup n ℂ) (α : DensityMatrix e) (h�
 
 end Dilation
 
-/-! ## The data-processing inequality for the dilation channel (universe `0`) -/
+/-! ## The data-processing inequality for the dilation channel -/
 
 section Mono
 
--- `Type` (universe `0`) to match the monomorphic wall `RelEntropyMonotoneUnderPartialTrace`.
-variable {n e : Type} [Fintype n] [DecidableEq n] [Fintype e] [DecidableEq e]
+variable {n e : Type*} [Fintype n] [DecidableEq n] [Fintype e] [DecidableEq e]
 
 /-- **The data-processing inequality for the dilation channel** (unconditional): the faithful-
 ancilla Stinespring channel never increases relative entropy, `D(Λ_{α,U} ρ ‖ Λ_{α,U} σ) ≤ D(ρ ‖ σ)`.
