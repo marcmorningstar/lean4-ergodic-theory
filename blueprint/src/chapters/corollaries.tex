@@ -352,3 +352,12 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
   \uses{exists_tendsto_logSingularTermE}
   With $k$ the number of exponents above $\log c$: a vector $u$ of the time-$t$ slow space satisfies $\norm{A^{(t)}u} \le \sigma_k(A^{(t)})\norm u$, hence $\norm{A^{(t+1)}u} \le \norm{A(T^tx)}\sigma_k(A^{(t)})\norm u$, so its component in the time-$(t+1)$ fast space is at most $\norm{A(T^tx)}\sigma_k(A^{(t)})c^{-(t+1)}\norm u$. For orthogonal projectors $P,Q$ of equal trace, $\operatorname{tr}((Q-P)^\top(Q-P)) = 2\operatorname{tr}((Q(1-P))^\top Q(1-P))$, so $\norm{Q-P} \le \sqrt{2d}\,\norm{Q(1-P)}$. Eventually both projectors have rank $k$, $\sigma_k(A^{(t)}) \le \rho^t$ and $\norm{A(T^tx)} \le \theta^t$ (Birkhoff for $\log^+\norm A$) with $\rho\theta < c$, so the increments decay geometrically.
 \end{proof}
+
+\begin{theorem}[Growth of the limit slow space]\label{lambdaBarE_le_of_limit_slow}
+  \lean{ErgodicTheory.lambdaBarE_le_of_limit_slow, ErgodicTheory.exists_reverse_overlap, ErgodicTheory.topGapMassEnvelope_surrogate}\leanok
+  In the setting of $\ref{ae_tendsto_bandProjector_of_exponents}$, let $P$ be the limit of $P_n(c)$ at a cut with $\log c \ne \lambda_j$. Every $v \in \ker P$ satisfies $\limsup_n \tfrac1n\log\norm{A^{(n)}(x)v} \le \tau$ for every real $\tau$ exceeding all exponents $\lambda_j < \log c$ (in particular the limsup is $-\infty$ when no finite exponent lies below $\log c$).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{ae_tendsto_bandProjector_of_exponents, entry_reverse_bound_of_orthogonal, perStratumEnvelope_step}
+  Replace the exponents $-\infty$ by a real floor $L$ below all finite exponents; the localization windows are needed only above $L$. The per-stratum band-mass envelope gives the forward overlaps $|\langle u_e(m), u_a(n)\rangle| \lesssim e^{-n(\lambda_e - \lambda_a - \delta)}$ for $m \ge n$; Ruelle's cofactor bound for the orthogonal change of basis gives the reverse overlaps $|\langle u_j(m), u_i(n)\rangle| \lesssim e^{-n(\lambda_i - \lambda_j - d\delta)}$. Expanding the slow part $(1-P_m)v \to v$ in the time-$m$ basis bounds $|\langle u_i(n), v\rangle|$ by $e^{-n(\lambda_i - \tau - d\delta)}$, and summing $\sigma_i(n)^2\langle u_i(n),v\rangle^2$ bounds $\norm{A^{(n)}v}$ by $e^{n(\tau + \varepsilon)}$.
+\end{proof}
