@@ -19,9 +19,10 @@ recovery map `P_{σ,Λ}(X) = σ^{1/2} Λ†((Λσ)^{-1/2} X (Λσ)^{-1/2}) σ^{1
 * `Lieb.petz_equality_recovery_general` (`⟹`): if `D(Λρ‖Λσ) = D(ρ‖σ)` then `P_{σ,Λ}(Λρ) = ρ`,
   under the hypothesis that `ρ, σ, Λρ, Λσ` are all faithful.
 
-`petz_recovery_iff` combines the two.  **Scope:** the `⟹` direction is proved only for faithful
-`ρ, σ, Λρ, Λσ`; the general case (with the support condition `supp ρ ⊆ supp σ` and the Petz map
-built from generalised inverses, Hiai–Mosonyi–Petz–Bény 2011) is not formalised.
+`petz_recovery_iff` combines the two.  `Lieb/PetzSupport.lean` removes the hypotheses on `ρ` and
+`Λρ` (`petz_recovery_iff_of_faithful_ref`: only `σ, Λσ` faithful).  **Scope:** the case of a
+singular reference `σ` or `Λσ` (compression to `supp σ`, `supp Λσ`) is not formalised; the Petz
+map itself is total (generalised inverse square root of `Λσ`).
 -/
 
 open scoped ComplexOrder

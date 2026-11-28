@@ -117,6 +117,22 @@ on monotonicity (the data-processing inequality); the other is the analytic hear
   \Cref{petz_recovery_imp_relEntropy_eq} and \Cref{petz_equality_recovery_general}.
 \end{proof}
 
+\begin{theorem}[Petz's theorem, arbitrary first state]\label{petz_recovery_iff_of_faithful_ref}
+  \lean{ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful_ref,
+    ErgodicTheory.OperatorEntropy.petz_equality_recovery_of_faithful_ref,
+    ErgodicTheory.OperatorEntropy.relEntropyReal_mix_eq_of_eq}\leanok
+  \uses{petz_recovery_iff}
+  For \(\Lambda : M_n\to M_m\) and states \(\rho,\sigma\) with only \(\sigma,\Lambda\sigma\) faithful:
+  \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\iff S(\Lambda\rho\|\Lambda\sigma)=S(\rho\|\sigma)\).
+\end{theorem}
+\begin{proof}\leanok
+  Equality passes to the faithful midpoint \(\rho_h=(\rho+\sigma)/2\): apply the data-processing
+  inequality to \(\mathrm{id}_2\otimes\Lambda\) on \(\tfrac12(|0\rangle\langle0|\otimes\rho
+  +|1\rangle\langle1|\otimes\sigma)\) against \(\tfrac12(1\otimes\rho_h)\) and use block additivity
+  and \(D(\rho\|Z)+D(\sigma\|Z)-2D(\rho_h\|Z)=\mathrm{const}\). Then \Cref{petz_recovery_iff} for
+  \(\rho_h\) and linearity of the Petz map.
+\end{proof}
+
 \begin{theorem}[Recovery \(\Rightarrow\) saturation, abstract maps]\label{petz_recovery_implies_equality}
   \lean{ErgodicTheory.OperatorEntropy.petz_recovery_implies_equality}\leanok
   Let \(\Lambda\) and \(R\) be maps on states, each monotone under relative entropy (each satisfies
