@@ -1,0 +1,66 @@
+# Mathlib conventions and deviations
+
+The `ErgodicTheory` library is built with Mathlib's standard linter set
+(`-Dweak.linter.mathlibStandardSet=true`) and with warnings promoted to errors
+(`-DwarningAsError=true`, see `lakefile.toml`), so style regressions fail `lake build`. Naming,
+docstrings and file headers follow the Mathlib conventions. This note records the places where the
+library still deviates from what a Mathlib PR would require.
+
+## `maxHeartbeats` bumps (7)
+
+Each has a comment at the use site.
+
+| File | Value | Reason |
+|---|---|---|
+| `Lyapunov/OseledetsLimit/ProjectorIncrement.lean` (3×) | 1.6M, 1.6M, 3.2M | elaboration of `⋀^k`-indexed compound / Plücker statements |
+| `Lyapunov/ExteriorNorm/Plucker.lean` | 1.6M | same |
+| `Livsic/HolderFlowCoboundary.lean` | 1.6M | long four-way case analysis |
+| `Livsic/HolderFlowCoboundaryVar.lean` | 3.2M | four-way case analysis with change of variables |
+| `Examples/CatMapAdlerWeiss.lean` | 1.6M | `nlinarith` over 4 regions × 9 lattice candidates |
+
+## Linter disables (28 `set_option linter.* false`)
+
+- `linter.unusedSimpArgs` (12, all in `OperatorEntropy/QuantumSeal.lean`): branchy
+  `fin_cases`/`simp` matrix computations in which each branch uses a different subset of the simp
+  set.
+- `linter.unusedFintypeInType` (9), `linter.unusedDecidableInType` (5),
+  `linter.unusedSectionVars` (2), in `OperatorEntropy/Lieb/` (`DataProcessing`,
+  `DataProcessingCPTP`, `PetzKadison`, `PetzSupport`), `Multifractal/` (`RenyiRate`,
+  `RenyiBernoulli`, `BernoulliSuspensionFlow`, `BernoulliSuspensionCondEntropy`) and
+  `Livsic/BiShiftUnstableOscillation.lean`: instances that the proofs need (for `cfc`,
+  `Matrix.trace`, finite sums or entropy bounds) but that do not occur syntactically in the
+  statements.
+
+Every disable carries a one-line justification at the use site.
+
+## Environment linter
+
+`lake exe runLinter ErgodicTheory` (Mathlib's `#lint` set) reports 79 `unusedArguments` findings,
+mostly typeclass arguments such as `[IsProbabilityMeasure μ]` or `[Fintype n]` that a statement
+does not need. They do not affect correctness (removing them only makes statements more general)
+and have not been cleaned up.
+
+## Declarations in Mathlib namespaces
+
+Project declarations live in the `ErgodicTheory` namespace. A few lemmas about Mathlib objects stay
+in Mathlib namespaces so that dot notation works; they are marked `-- candidate for Mathlib`:
+
+- `Matrix`: `rank_eq_card_iff_det_ne_zero`, `le_rank_of_submatrix_det_ne_zero`,
+  `exists_submatrix_id_rank_eq`, `exists_submatrix_det_ne_zero_of_le_rank`,
+  `le_rank_iff_exists_submatrix_det_ne_zero`, `l2_opNorm_le_sum_norm_basisFun`;
+- `LinearMap`: `singularValues_le_opNorm`, `norm_apply_eigenvectorBasis_eq_singularValues`,
+  `norm_apply_le_top_singularValue`;
+- `MeasureTheory.AnalyticSet`: `cap_eq_iSup_isCompact`, `compactCap_eq`, and the closure lemmas
+  `inter`, `union`, `prod` (`MeasureTheory/AnalyticSetLemmas.lean`);
+- `Metric.IsSeparated.pairwiseDisjoint_closedBall`, `isCompletelyMetrizableSpace_of_compactSpace`,
+  the joint continuity of `(f, ν) ↦ f_* ν` on probability measures
+  (`MeasureTheory/PushforwardContinuous.lean`), and the instance
+  `IsProbabilityMeasure (volume : Measure UnitAddCircle)`.
+
+## Other deviations
+
+- All files are below Mathlib's 1500-line limit.
+- Module docstrings cite references in prose (`## References`); the corresponding BibTeX entries
+  are in `blueprint/src/references.bib`.
+- The axiom audit (`test/AxiomAudit.lean`) uses `#print axioms`, which Mathlib forbids in library
+  code; it is therefore a separate, unlinted Lean library.

@@ -29,8 +29,11 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-- A finite-dimensional density matrix over `ℂ`: a positive-semidefinite, unit-trace matrix. -/
 @[ext]
 structure DensityMatrix (n : Type*) [Fintype n] [DecidableEq n] where
+  /-- The underlying matrix. -/
   val : Matrix n n ℂ
+  /-- The matrix is positive semidefinite. -/
   posSemidef : val.PosSemidef
+  /-- The matrix has trace one. -/
   trace_one : val.trace = 1
 
 /-- The von Neumann entropy `S(ρ) = ∑ᵢ negMulLog(λᵢ)` over the (real) eigenvalues of `ρ`. -/

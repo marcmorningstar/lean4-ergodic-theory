@@ -102,6 +102,7 @@ theorem adPerm_diagonal (σ : Equiv.Perm (Fin d)) (v : Fin d → ℂ) :
   simp only [Function.comp_id, Function.id_comp, Equiv.Perm.inv_def, Equiv.symm_symm,
     Matrix.submatrix_diagonal_equiv]
 
+/-- The probability vector `(μ i).toReal` of a measure on `Fin d`. -/
 def stateVec (μ : Fin d → ℝ≥0∞) : Fin d → ℝ := fun i => (μ i).toReal
 
 theorem stateVec_nonneg (μ : Fin d → ℝ≥0∞) (i : Fin d) : 0 ≤ stateVec μ i :=
@@ -115,6 +116,7 @@ theorem stateVec_sum (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1) : ∑ i
   simp only [stateVec]
   rw [← ENNReal.toReal_sum (fun i _ => hfin i), hμ, ENNReal.toReal_one]
 
+/-- The diagonal density matrix with diagonal entries given by the probability vector `μ`. -/
 def densityOfPMF (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1) : DensityMatrix (Fin d) where
   val := Matrix.diagonal (fun i => ((stateVec μ i : ℝ) : ℂ))
   posSemidef := by
@@ -127,6 +129,7 @@ def densityOfPMF (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1) : DensityMa
 
 /-! ## 3. The projection operational partition from a cell map `c : Fin d → Fin k` -/
 
+/-- The operational partition by diagonal projections onto the fibres of `c : Fin d → Fin k`. -/
 def projPartition (c : Fin d → Fin k) : OperationalPartition d k where
   op i := Matrix.diagonal (fun j => if c j = i then (1 : ℂ) else 0)
   partUnity := by
@@ -146,6 +149,7 @@ def projPartition (c : Fin d → Fin k) : OperationalPartition d k where
 @[simp] theorem projPartition_op (c : Fin d → Fin k) (i : Fin k) :
     (projPartition c).op i = Matrix.diagonal (fun j => if c j = i then (1 : ℂ) else 0) := rfl
 
+/-- The measurable partition of `Fin d` into the fibres of `c`, for the measure `probMeasure μ`. -/
 def projMeasurePartition (μ : Fin d → ℝ≥0∞) (c : Fin d → Fin k) :
     ErgodicTheory.Entropy.MeasurePartition (probMeasure μ) (Fin k) where
   cells i := c ⁻¹' {i}
