@@ -131,10 +131,10 @@ the off-diagonal numerator is `cM·√μ₁·cB²` with `μ₁ = cM²·r²` (so 
 `numerator / (μ̃₀ − ν) ≤ κ²·r / (1 − κ²r²)`. This is the constant whose `(1/n)·log` limit is
 `λₖ − λₖ₋₁ < 0`. -/
 theorem numerator_div_gap_le {cM cB cBi r denom : ℝ}
-    (hcM : 0 ≤ cM) (_hcB : 0 ≤ cB) (_hcBi : 0 ≤ cBi) (hr : 0 ≤ r)
+    (hcM : 0 ≤ cM) (hr : 0 ≤ r)
     (hκr : (cB * cBi) ^ 2 * r ^ 2 < 1)
     (hdenom : cM ^ 2 / cBi ^ 2 * (1 - (cB * cBi) ^ 2 * r ^ 2) ≤ denom)
-    (_hdenompos : 0 < denom) (hcBipos : 0 < cBi) :
+    (hcBipos : 0 < cBi) :
     cM * (cM * r) * cB ^ 2 / denom
       ≤ (cB * cBi) ^ 2 * r / (1 - (cB * cBi) ^ 2 * r ^ 2) := by
   set κ2 : ℝ := (cB * cBi) ^ 2 with hκ2
@@ -219,7 +219,7 @@ theorem norm_bandProjector_succ_sub_le {c : ℝ} (A : X → Matrix (Fin d) (Fin 
     {v₀ vt : EuclideanSpace ℝ (Fin N)} (hv₀ : ‖v₀‖ = 1) (hvt : ‖vt‖ = 1)
     {μ₀ μ₁ : ℝ} (hev : C vt = μ₀ • vt)
     -- the off-diagonal numerator and `ν = μ₁·cB²` ceiling (cocycle lemmas):
-    {cM cB cBi r : ℝ} (hcM : 0 ≤ cM) (hcB : 0 ≤ cB) (hr : 0 ≤ r)
+    {cM cB cBi r : ℝ} (hcM : 0 ≤ cM) (hr : 0 ≤ r)
     (hnum : ‖C v₀ - (⟪C v₀, v₀⟫_ℝ) • v₀‖ ≤ cM * (cM * r) * cB ^ 2)
     (hceil : ∀ z, (inner ℝ z v₀ : ℝ) = 0 → ⟪C z, z⟫_ℝ ≤ (μ₁ * cB ^ 2) * ‖z‖ ^ 2)
     -- the det-Gram / wedge identification (the Plücker bridge):
@@ -247,7 +247,7 @@ theorem norm_bandProjector_succ_sub_le {c : ℝ} (A : X → Matrix (Fin d) (Fin 
       _ ≤ (cB * cBi) ^ 2 * r / (1 - (cB * cBi) ^ 2 * r ^ 2) := by
           have hμ₀lb' : cM ^ 2 / cBi ^ 2 * (1 - (cB * cBi) ^ 2 * r ^ 2) ≤ μ₀ - ν := by
             rw [hν]; exact hμ₀lb
-          exact numerator_div_gap_le hcM hcB (le_of_lt hcBipos) hr hκr hμ₀lb' hgappos hcBipos
+          exact numerator_div_gap_le hcM hr hκr hμ₀lb' hcBipos
   -- assemble.
   rw [hPn, hPn1, ← norm_sub_rev]
   calc ‖U * Uᵀ - V * Vᵀ‖
@@ -539,7 +539,7 @@ theorem norm_bandProjector_succ_sub_le_cocycle
     (C := C) (v₀ := v₀) (vt := vt) hv₀norm hvtnorm
     (μ₀ := μ₀) (μ₁ := μ₁) hev
     (cM := cM) (cB := cB) (cBi := cBi) (r := r)
-    (norm_nonneg _) (norm_nonneg _) hrnn
+    (norm_nonneg _) hrnn
     hnum hceil hdet hμ₀lb hgapμ hκr hcBipos
 
 /-! ## A.e. summability of the band-projector increments (the root-test conclusion)

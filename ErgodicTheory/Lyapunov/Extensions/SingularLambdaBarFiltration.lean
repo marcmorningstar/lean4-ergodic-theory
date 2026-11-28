@@ -269,7 +269,7 @@ theorem isUltrametricGrowth_max_lambdaBar [NeZero d] (A : X → Matrix (Fin d) (
     intro c v hc
     rcases eq_or_ne v 0 with rfl | hv
     · simp
-    · rw [lambdaBar_smul A T x hc v hv]
+    · rw [lambdaBar_smul A T x hc v]
   · -- non-Archimedean: from `lambdaBar_add_le_max_zero`.
     intro v w _ _ _
     have h := lambdaBar_add_le_max_zero A T x hx v w

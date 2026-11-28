@@ -158,7 +158,7 @@ theorem oseledets_filtration_dims
       exact max_le (hMpair a e) hMnn
     linarith
   -- The per-vector spectral upper bound on the limit slow space.
-  have hupper := limsup_le_of_mem_vslow hT hTmeas hA hAmeas hint hint' hrev
+  have hupper := limsup_le_of_mem_vslow hT hA hAmeas hint hint' hrev
     lam0 hlam0 b' g hfwd hbridge
   -- The reverse slow-flag inclusion and the slow flag identification.
   have hslowrev : ∀ᵐ x ∂μ, ∀ t : ℝ, lambdaSublevel A T x t ≤ vslow A T (Real.exp t) x :=

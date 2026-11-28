@@ -177,7 +177,7 @@ theorem integral_logSprod_subadditive {A : X → Matrix (Fin d) (Fin d) ℝ}
 normalized integral sequence of a subadditive sequence decreases to its infimum; this packages
 that infimum as a plain real. (It is identified with the ergodic constant `gammaK` in
 `gammaK_eq_gammaKInf`.) -/
-noncomputable def gammaKInf {A : X → Matrix (Fin d) (Fin d) ℝ} {k : ℕ} (_hk : k ≤ d) : ℝ :=
+noncomputable def gammaKInf {A : X → Matrix (Fin d) (Fin d) ℝ} (k : ℕ) : ℝ :=
   ⨅ n : ℕ, (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1)
 
 /-- The range of the normalized shifted integral sequence equals the image of `Ici 1` under
@@ -200,7 +200,7 @@ theorem gammaKInf_eq_lim {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (hT : MeasurePreserving T μ μ)
     (hTmeas : Measurable T) {k : ℕ} (hk : k ≤ d) :
-    gammaKInf (T := T) (μ := μ) (A := A) hk
+    gammaKInf (T := T) (μ := μ) (A := A) k
       = (integral_logSprod_subadditive hA hAmeas hT hTmeas hint hint' hk).lim := by
   rw [gammaKInf, Subadditive.lim, iInf, ← range_div_succ_eq
     (u := fun n => ∫ x, Real.log (sprod A T k n x) ∂μ)]
@@ -212,7 +212,7 @@ theorem tendsto_integral_logSprod {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (hT : MeasurePreserving T μ μ)
     (hTmeas : Measurable T) {k : ℕ} (hk : k ≤ d) :
     Tendsto (fun n : ℕ => (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1)) atTop
-      (𝓝 (gammaKInf (T := T) (μ := μ) (A := A) hk)) := by
+      (𝓝 (gammaKInf (T := T) (μ := μ) (A := A) k)) := by
   set u : ℕ → ℝ := fun n => ∫ x, Real.log (sprod A T k n x) ∂μ with hudef
   have hsa : Subadditive u := integral_logSprod_subadditive hA hAmeas hT hTmeas hint hint' hk
   have hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ)
@@ -268,11 +268,11 @@ inequality `gammaK ≤ gammaKInf` is a Fatou estimate on `f_n − L_n ≥ 0` whe
 the dominating-Birkhoff integrals are constant by measure preservation. -/
 theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
     gammaK hT hA hAmeas hint hint' hk
-      = gammaKInf (T := T) (μ := μ) (A := A) hk := by
+      = gammaKInf (T := T) (μ := μ) (A := A) k := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
   have hTmeas : Measurable T := hmp.measurable
   set c := gammaK hT hA hAmeas hint hint' hk with hcdef
-  set G := gammaKInf (T := T) (μ := μ) (A := A) hk with hGdef
+  set G := gammaKInf (T := T) (μ := μ) (A := A) k with hGdef
   -- normalized integrand `f_n x = log sprod_k(n+1, x)/(n+1)`.
   set f : ℕ → X → ℝ := fun n x => Real.log (sprod A T k (n + 1) x) / (n + 1) with hfdef
   -- a.e. `f_n → c`.

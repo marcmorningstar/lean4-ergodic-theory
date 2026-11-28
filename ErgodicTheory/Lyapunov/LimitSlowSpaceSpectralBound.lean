@@ -230,7 +230,7 @@ the cobounded side condition are discharged by `cocycle_apply_ne_zero` and
 `isBoundedUnder_log_norm_cocycle_apply`. -/
 theorem limsup_le_of_mem_vslow
     [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]
-    (hT : Ergodic T μ) (_hTmeas : Measurable T)
+    (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)

@@ -272,7 +272,7 @@ private theorem limsup_eq_of_tendsto_sub_zero {u w : ℕ → ℝ}
 
 /-- **Scaling invariance.** `lambdaBar` is invariant under nonzero scaling of the vector. -/
 theorem lambdaBar_smul (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
-    {c : ℝ} (hc : c ≠ 0) (v : EuclideanSpace ℝ (Fin d)) (_hv : v ≠ 0) :
+    {c : ℝ} (hc : c ≠ 0) (v : EuclideanSpace ℝ (Fin d)) :
     lambdaBar A T x (c • v) = lambdaBar A T x v := by
   -- The two defining sequences differ by `(1/n)·(log‖M(c•v)‖ - log‖Mv‖)`, which
   -- tends to `0`.
@@ -333,7 +333,7 @@ limsup of the `(x,v)` sequence is the limsup of the same log-data scaled by
 because `n⁻¹·log‖·‖` is bounded. This boundedness holds a.e. by
 Furstenberg–Kesten and is supplied from `growthSeq_bounded`. -/
 theorem lambdaBar_equivariant (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
-    (_hA : (A x).det ≠ 0) (v : EuclideanSpace ℝ (Fin d)) (_hv : v ≠ 0)
+    (v : EuclideanSpace ℝ (Fin d))
     (hbddA : IsBoundedUnder (· ≤ ·) atTop
       (growthSeq A T (T x) (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v)))
     (hbddB : IsBoundedUnder (· ≥ ·) atTop
@@ -618,7 +618,7 @@ theorem isUltrametricGrowth_lambdaBar [MeasurableSpace X] {μ : Measure X}
       intro c v hc
       rcases eq_or_ne v 0 with rfl | hv
       · simp
-      · exact lambdaBar_smul A T x hc v hv
+      · exact lambdaBar_smul A T x hc v
     · -- `ultra`: `lambdaBar_add_le`, boundedness from `growthSeq_bounded`.
       intro v w hv hw hvw
       obtain ⟨hbv, hbv'⟩ := growthSeq_bounded hA x hx1 hx2 hv
@@ -665,6 +665,6 @@ theorem lambdaBar_equivariant_ae [MeasurableSpace X] {μ : Measure X}
       have := cocycleVec_ne_zero (A := A) (T := T) hA 1 x hv
       rwa [cocycle_one] at this
     obtain ⟨hbddA, hbddB⟩ := hPx (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v) hAxv
-    exact lambdaBar_equivariant A T x (hA x) v hv hbddA hbddB
+    exact lambdaBar_equivariant A T x v hbddA hbddB
 
 end ErgodicTheory
