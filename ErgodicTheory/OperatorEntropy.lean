@@ -13,17 +13,17 @@ import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
 import ErgodicTheory.OperatorEntropy.EntropyRank
 import ErgodicTheory.OperatorEntropy.EntropyStrictPos
 import ErgodicTheory.OperatorEntropy.PartialTraceKraus
-import ErgodicTheory.OperatorEntropy.CNT.Refinement
-import ErgodicTheory.OperatorEntropy.CNT.Construction
-import ErgodicTheory.OperatorEntropy.CNT.AbelianCorner
-import ErgodicTheory.OperatorEntropy.CNT.GramFactorization
-import ErgodicTheory.OperatorEntropy.CNT.FiniteDimZero
-import ErgodicTheory.OperatorEntropy.CNT.ReservoirSaturation
-import ErgodicTheory.OperatorEntropy.CNT.AbelianCornerFull
-import ErgodicTheory.OperatorEntropy.CNT.AbelianFekete
-import ErgodicTheory.OperatorEntropy.CNT.SubadditivityCounterexample
-import ErgodicTheory.OperatorEntropy.CNT.AbelianRestriction
-import ErgodicTheory.OperatorEntropy.CNT.NonCommutativeCertificate
+import ErgodicTheory.OperatorEntropy.AlickiFannes.Refinement
+import ErgodicTheory.OperatorEntropy.AlickiFannes.Construction
+import ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianCorner
+import ErgodicTheory.OperatorEntropy.AlickiFannes.GramFactorization
+import ErgodicTheory.OperatorEntropy.AlickiFannes.FiniteDimZero
+import ErgodicTheory.OperatorEntropy.AlickiFannes.ReservoirSaturation
+import ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianCornerFull
+import ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianFekete
+import ErgodicTheory.OperatorEntropy.AlickiFannes.SubadditivityCounterexample
+import ErgodicTheory.OperatorEntropy.AlickiFannes.AbelianRestriction
+import ErgodicTheory.OperatorEntropy.AlickiFannes.NonCommutativeCertificate
 import ErgodicTheory.OperatorEntropy.EntropyPure
 import ErgodicTheory.OperatorEntropy.QuantumSeal
 import ErgodicTheory.OperatorEntropy.RelativeEntropy
@@ -94,14 +94,17 @@ dilation, and both directions of Petz's equality theorem.
 * `ErgodicTheory.OperatorEntropy.eigenvalues_kronecker_multiset` — the spectrum of `A ⊗ₖ B`.
 * `ErgodicTheory.OperatorEntropy.vonNeumannEntropy_additive_kronecker` — `S(ρ ⊗ σ) = S(ρ) + S(σ)`.
 * `ErgodicTheory.OperatorEntropy.vonNeumannEntropy_subadditive` — `S(ρ_AB) ≤ S(ρ_A) + S(ρ_B)`.
-* `ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropy` / `cntDynamicalEntropyAbelian` — the
-  Connes–Narnhofer–Thirring / Alicki–Fannes quantum dynamical entropy (supremum of the
+* `ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy` / `alfDynamicalEntropyAbelian` —
+the
+  Alicki–Fannes (ALF) quantum dynamical entropy (supremum of the
   per-partition entropy rate over all, resp. all projection, operational partitions).
-* `ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropyAbelian_eq_ksEntropy` — on the abelian
-  (diagonal-subalgebra) corner the CNT dynamical entropy of `adPerm σ` equals the classical
+* `ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_eq_ksEntropy` — on the
+abelian
+  (diagonal-subalgebra) corner the ALF dynamical entropy of `adPerm σ` equals the classical
   Kolmogorov–Sinai entropy `h(⇑σ)`. A permutation of a finite set has KS entropy `0`, so this
   system-level identity is `0 = 0`; the substantive content is the per-resolution identity below.
-* `ErgodicTheory.OperatorEntropy.CNT.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` — the substantive
+* `ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` — the
+substantive
   per-resolution identity `S(corrMatrix n) = ksEntropySeq n` underlying that collapse.
 * `ErgodicTheory.OperatorEntropy.partialTraceRight_eq_kraus` / `partialTraceLeft_eq_kraus` — the
   literal explicit-Kraus (block-inclusion) presentation of the partial traces,
@@ -109,21 +112,23 @@ dilation, and both directions of Petz's equality theorem.
 * `ErgodicTheory.OperatorEntropy.vonNeumannEntropy_le_log_rank` — the maximum-entropy bound
   `S(ρ) ≤ log(rank ρ)`; `vonNeumannEntropy_pos_of_sq_ne` — strict positivity of the entropy for a
   non-idempotent (mixed) state.
-* `ErgodicTheory.OperatorEntropy.CNT.corrVal_eq_conjTranspose_mul_self` / `rank_corrVal_le` — the
-  CNT correlation matrix is a Gram matrix `Vᴴ V`, so its rank is `≤ d²` uniformly in the resolution.
-* `ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropy_eq_zero` and `cntEntropyPartition_eq_zero`
-  — the finite-dimensional collapse: the CNT/ALF entropy rate is `≡ 0` for every operational
-  partition, with `tendsto_cntEntropySeq_div` the accompanying well-definedness (the rate is a
+* `ErgodicTheory.OperatorEntropy.AlickiFannes.corrVal_eq_conjTranspose_mul_self` /
+`rank_corrVal_le` — the
+  ALF correlation matrix is a Gram matrix `Vᴴ V`, so its rank is `≤ d²` uniformly in the resolution.
+* `ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero` and
+`alfEntropyPartition_eq_zero`
+  — the finite-dimensional collapse: the ALF entropy rate is `≡ 0` for every operational
+  partition, with `tendsto_alfEntropySeq_div` the accompanying well-definedness (the rate is a
   genuine limit) (issue #26).
-* `ErgodicTheory.OperatorEntropy.CNT.ksEntropy_eq_cntDynamicalEntropy` and
-  `cntDynamicalEntropyAbelianFull_eq_ksEntropy` — the classical KS entropy equals the full (resp.
-  full-diagonal) CNT dynamical entropy of `adPerm σ`, upgrading the one-sided abelian-corner bound
+* `ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_eq_alfDynamicalEntropy` and
+  `alfDynamicalEntropyAbelianFull_eq_ksEntropy` — the classical KS entropy equals the full (resp.
+  full-diagonal) ALF dynamical entropy of `adPerm σ`, upgrading the one-sided abelian-corner bound
   (both sides `0` in finite dimension).
-* `ErgodicTheory.OperatorEntropy.CNT.subadditive_vonNeumannEntropy_corrMatrix_abelian` and
-  `tendsto_cntEntropyPartition_abelian` — on the abelian corner the entropy sequence is
-  `Subadditive` (Fekete), so the CNT rate is a genuine limit there; `not_subadditive_cnt_entropySeq`
+* `ErgodicTheory.OperatorEntropy.AlickiFannes.subadditive_vonNeumannEntropy_corrMatrix_abelian` and
+  `tendsto_alfEntropyPartition_abelian` — on the abelian corner the entropy sequence is
+  `Subadditive` (Fekete), so the ALF rate is a genuine limit there; `not_subadditive_alf_entropySeq`
   exhibits an explicit two-element operational partition (identity dynamics, pure state) for which
-  subadditivity **fails**, explaining why the CNT rate must be defined as an infimum, not a Fekete
+  subadditivity **fails**, explaining why the ALF rate must be defined as an infimum, not a Fekete
   limit (issue #26).
 * `ErgodicTheory.OperatorEntropy.relEntropyReal_nonneg` — nonnegativity of the Umegaki relative
   entropy `D(ρ‖σ) ≥ 0` (Klein's inequality).
@@ -134,10 +139,11 @@ dilation, and both directions of Petz's equality theorem.
 * `ErgodicTheory.OperatorEntropy.petz_recovery` and
   `ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery_general` — the two directions of
   Petz's equality theorem (Petz recovery ⟺ saturation of the data-processing inequality).
-* `ErgodicTheory.OperatorEntropy.CNT.vonNeumannEntropy_corrMatrix_pauliPartition_eq` — the reservoir
-  saturation: for the four-element Pauli partition the one-step CNT correlation entropy hits its
-  `log(d²)` cap exactly, so the cumulative-entropy cap `cntCumulativeEntropy_le_reservoir`
-  (`S(corrMatrix n) ≤ 2·log d`, with `cntEntropySeq_bddAbove` the bounded sequence) is tight by
+* `ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq` — the
+reservoir
+  saturation: for the four-element Pauli partition the one-step ALF correlation entropy hits its
+  `log(d²)` cap exactly, so the cumulative-entropy cap `alfCumulativeEntropy_le_reservoir`
+  (`S(corrMatrix n) ≤ 2·log d`, with `alfEntropySeq_bddAbove` the bounded sequence) is tight by
   saturation, not zero (issue #69).
 * `ErgodicTheory.OperatorEntropy.blockEntropy_eq` / `tendsto_blockEntropy_div` — the growing tower:
   the `n`-block von Neumann entropy is `n · S(ρ)`, so block entropy grows linearly with a positive

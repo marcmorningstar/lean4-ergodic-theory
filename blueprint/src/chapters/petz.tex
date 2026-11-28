@@ -424,8 +424,8 @@ construction collapses onto the classical Kolmogorov--Sinai entropy of the under
 measure-preserving system (Lean: \texttt{ErgodicTheory.Entropy.ksEntropy}), tying the quantum layer back
 to the ergodic theory of the MET core.
 
-\begin{definition}[Unital \(*\)-endomorphism]\label{UnitalStarEndo}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.UnitalStarEndo}\leanok
+\begin{definition}[Unital \(*\)-endomorphism]\label{MatStarEndo}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo}\leanok
   A \emph{finite quantum dynamics} is a map \(\Phi:\Matrix_d(\mathbb{C})\to\Matrix_d(\mathbb{C})\)
   that is additive, multiplicative, unital (\(\Phi(1)=1\)) and \(*\)-preserving
   (\(\Phi(x^{\dagger})=\Phi(x)^{\dagger}\)). Additivity is carried as part of the datum: it is
@@ -434,15 +434,15 @@ to the ergodic theory of the MET core.
 \end{definition}
 
 \begin{definition}[Operational partition of unity]\label{OperationalPartition}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.OperationalPartition}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.OperationalPartition}\leanok
   An \emph{operational partition of unity} of size \(k\) is a family \((x_i)_{i<k}\) of operators in
   \(\Matrix_d(\mathbb{C})\) satisfying the partition-of-unity relation \(\sum_i x_i^{\dagger}x_i=1\).
   This is the noncommutative analogue of a measurable partition of the state space.
 \end{definition}
 
 \begin{definition}[Time-ordered refinement]\label{refine}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.refine}\leanok
-  \uses{UnitalStarEndo, OperationalPartition}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.refine}\leanok
+  \uses{MatStarEndo, OperationalPartition}
   Given a dynamics \(\Phi\) and an operational partition \(X=(x_i)\), the \emph{time-ordered
   refinement} of depth \(n\) along a word \(f\in(\Fin k)^{\Fin n}\) is the operator
   \[
@@ -456,7 +456,7 @@ to the ergodic theory of the MET core.
 \end{definition}
 
 \begin{lemma}[Telescoping identity]\label{sum_refine_conjTranspose_mul_refine}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.sum_refine_conjTranspose_mul_refine}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.sum_refine_conjTranspose_mul_refine}\leanok
   The refinement of an operational partition of unity is again an operational partition of unity: for
   every \(n\),
   \[
@@ -466,17 +466,17 @@ to the ergodic theory of the MET core.
   \]
 \end{lemma}
 \begin{proof}\leanok
-  \uses{refine, OperationalPartition, UnitalStarEndo}
+  \uses{refine, OperationalPartition, MatStarEndo}
   Induct on \(n\). Splitting the word as \(f=(i,g)\) with \(i=f_0\), the summand factors as
   \(\Phi(\mathrm{refine}(n,g))^{\dagger}\,(x_i^{\dagger}x_i)\,\Phi(\mathrm{refine}(n,g))\); summing over
   the leading letter \(i\) and applying \(\sum_i x_i^{\dagger}x_i=1\) removes it. What remains is
   \(\sum_g\Phi\!\bigl(\mathrm{refine}(n,g)^{\dagger}\mathrm{refine}(n,g)\bigr)\); pulling \(\Phi\) out of
-  the finite sum (its additivity, Definition~\ref{UnitalStarEndo}) and applying the inductive
+  the finite sum (its additivity, Definition~\ref{MatStarEndo}) and applying the inductive
   hypothesis leaves \(\Phi(1)=1\).
 \end{proof}
 
 \begin{definition}[Correlation density matrix]\label{corrMatrix}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.corrMatrix}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix}\leanok
   \uses{refine, sum_refine_conjTranspose_mul_refine}
   For a dynamics \(\Phi\), a state \(\rho\) (a density matrix on \(\mathbb{C}^d\)) and an operational
   partition \(X\), the depth-\(n\) \emph{correlation density matrix}
@@ -492,28 +492,28 @@ to the ergodic theory of the MET core.
   \(T=\sum_f x_f\,\mathrm{refine}(n,f)\).
 \end{definition}
 
-\begin{definition}[CNT/ALF dynamical entropy]\label{cntDynamicalEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropy}\leanok
+\begin{definition}[ALF dynamical entropy]\label{alfDynamicalEntropy}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy}\leanok
   \uses{corrMatrix}
   The \emph{entropy of a partition} is the infimum von Neumann entropy rate
   \[
     h_\Phi(\rho,X)\;=\;\inf_{n\ge 1}\ \frac{S\!\bigl(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n\bigr)}{n},
     \qquad S(\tau)=-\tr(\tau\log\tau),
   \]
-  and the \emph{CNT dynamical entropy} of \(\Phi\) in the state \(\rho\) is the supremum over all
+  and the \emph{ALF dynamical entropy} of \(\Phi\) in the state \(\rho\) is the supremum over all
   finite operational partitions, \(h_\Phi(\rho)=\sup_{k,X}h_\Phi(\rho,X)\) (valued in
   \(\overline{\R}\)). The \(\inf_n\) form is the honest analogue of the subadditive limit
   \(\lim_n S(\cdot)/n\) and sidesteps an operator-Fekete argument.
 \end{definition}
 
 \begin{definition}[Diagonal state]\label{densityOfPMF}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.densityOfPMF}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.densityOfPMF}\leanok
   For a probability vector \(\mu:\Fin d\to\R_{\ge 0}\) (\(\sum_i\mu_i=1\)), the associated diagonal
   state is \(\rho_\mu=\operatorname{diag}\mu\), a density matrix on \(\mathbb{C}^d\).
 \end{definition}
 
 \begin{definition}[Projection partition]\label{projPartition}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.projPartition}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.projPartition}\leanok
   \uses{OperationalPartition}
   For a cell map \(c:\Fin d\to\Fin k\), the diagonal \emph{projection partition} is
   \(\{\operatorname{diag}\mathbf 1_{c^{-1}(i)}\}_{i<k}\); it is an operational partition of unity
@@ -521,8 +521,8 @@ to the ergodic theory of the MET core.
 \end{definition}
 
 \begin{definition}[The permutation dynamics (abelian corner)]\label{adPerm}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.adPerm}\leanok
-  \uses{UnitalStarEndo}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.adPerm}\leanok
+  \uses{MatStarEndo}
   For a permutation \(\sigma\in\mathfrak{S}_d\), the \emph{permutation dynamics}
   \(\mathrm{adPerm}\,\sigma\) is conjugation \(x\mapsto P_\sigma\,x\,P_\sigma^{\dagger}\) by the
   permutation matrix, a unital \(*\)-endomorphism; on diagonal matrices it acts by
@@ -534,7 +534,7 @@ to the ergodic theory of the MET core.
 \end{definition}
 
 \begin{theorem}[Per-resolution diagonal collapse]\label{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}\leanok
   On the abelian corner the correlation matrix is diagonal, carrying the masses of the classical
   \(n\)-fold join on its diagonal; hence its von Neumann entropy equals the classical iterated-join
   Shannon entropy of the system \((\Fin d,\mu,\sigma)\):
@@ -562,9 +562,9 @@ resolution-\(1\) correlation matrix has von Neumann entropy \(\log 2>0\). (The l
 an executable positivity certificate, so the equality genuinely relates a positive quantum entropy to a
 positive classical join entropy.)
 
-\begin{theorem}[Per-partition equality of entropy rates]\label{cntEntropyPartition_eq_ksEntropyPartition}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntEntropyPartition_eq_ksEntropyPartition}\leanok
-  For each projection partition \(\mathrm{projPartition}\,c\), the CNT partition entropy in the
+\begin{theorem}[Per-partition equality of entropy rates]\label{alfEntropyPartition_eq_ksEntropyPartition}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_ksEntropyPartition}\leanok
+  For each projection partition \(\mathrm{projPartition}\,c\), the ALF partition entropy in the
   abelian corner equals the classical Kolmogorov--Sinai partition entropy of the corresponding
   measurable partition \(c^{-1}(\cdot)\):
   \[
@@ -573,7 +573,7 @@ positive classical join entropy.)
   \]
 \end{theorem}
 \begin{proof}\leanok
-  \uses{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq, cntDynamicalEntropy}
+  \uses{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq, alfDynamicalEntropy}
   Both sides are the subadditive limit of the same sequence divided by \(n\): the quantum partition
   rate is \(\inf_n S(\mathrm{corrMatrix}\,n)/n\) and the classical partition entropy is the
   corresponding limit of \(H(\bigvee_{l<n}\sigma^{-l}c^{-1})/n\). The per-resolution collapse
@@ -581,18 +581,18 @@ positive classical join entropy.)
   term by term, so the limits agree.
 \end{proof}
 
-\begin{definition}[Abelian-corner CNT entropy]\label{cntDynamicalEntropyAbelian}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropyAbelian}\leanok
-  \uses{cntDynamicalEntropy}
-  The \emph{abelian-corner CNT dynamical entropy} of \(\mathrm{adPerm}\,\sigma\) in the state
+\begin{definition}[Abelian-corner ALF entropy]\label{alfDynamicalEntropyAbelian}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian}\leanok
+  \uses{alfDynamicalEntropy}
+  The \emph{abelian-corner ALF dynamical entropy} of \(\mathrm{adPerm}\,\sigma\) in the state
   \(\rho_\mu\) is the supremum of the partition rate over all \emph{projection} operational
   partitions, \(h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu)
   =\sup_{k,c}h_{\mathrm{adPerm}\,\sigma}(\rho_\mu,\mathrm{projPartition}\,c)\).
 \end{definition}
 
-\begin{theorem}[Abelian corner \(=\) Kolmogorov--Sinai entropy]\label{cntDynamicalEntropyAbelian_eq_ksEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropyAbelian_eq_ksEntropy}\leanok
-  Suppose every state carries positive mass (\(\mu_i>0\) for all \(i\)). Then the abelian-corner CNT
+\begin{theorem}[Abelian corner \(=\) Kolmogorov--Sinai entropy]\label{alfDynamicalEntropyAbelian_eq_ksEntropy}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_eq_ksEntropy}\leanok
+  Suppose every state carries positive mass (\(\mu_i>0\) for all \(i\)). Then the abelian-corner ALF
   dynamical entropy equals the classical Kolmogorov--Sinai entropy of the permutation system:
   \[
     h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu)
@@ -600,9 +600,9 @@ positive classical join entropy.)
   \]
 \end{theorem}
 \begin{proof}\leanok
-  \uses{cntEntropyPartition_eq_ksEntropyPartition, cntDynamicalEntropyAbelian}
+  \uses{alfEntropyPartition_eq_ksEntropyPartition, alfDynamicalEntropyAbelian}
   Two inequalities. For \(\le\), each projection partition's rate equals a classical partition
-  entropy (Theorem~\ref{cntEntropyPartition_eq_ksEntropyPartition}), which is dominated by the
+  entropy (Theorem~\ref{alfEntropyPartition_eq_ksEntropyPartition}), which is dominated by the
   classical KS entropy (a supremum over all measurable partitions); take the supremum. For \(\ge\),
   positivity of every \(\mu_i\) forces the cells of any measurable partition \(P\) to be genuinely
   disjoint (not merely a.e.), so \(P\) is realized by an honest cell map \(c\) with
@@ -610,9 +610,9 @@ positive classical join entropy.)
   of the terms of the abelian supremum. Antisymmetry gives the equality.
 \end{proof}
 
-\begin{theorem}[Full CNT entropy dominates KS entropy]\label{ksEntropy_le_cntDynamicalEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.ksEntropy_le_cntDynamicalEntropy}\leanok
-  Under the same positivity hypothesis, the \emph{full} CNT dynamical entropy of
+\begin{theorem}[Full ALF entropy dominates KS entropy]\label{ksEntropy_le_alfDynamicalEntropy}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_le_alfDynamicalEntropy}\leanok
+  Under the same positivity hypothesis, the \emph{full} ALF dynamical entropy of
   \(\mathrm{adPerm}\,\sigma\) in the state \(\rho_\mu\) --- the supremum over \emph{all} operational
   partitions --- dominates the classical Kolmogorov--Sinai entropy:
   \[
@@ -620,25 +620,25 @@ positive classical join entropy.)
   \]
 \end{theorem}
 \begin{proof}\leanok
-  \uses{cntDynamicalEntropyAbelian_eq_ksEntropy, cntDynamicalEntropy}
+  \uses{alfDynamicalEntropyAbelian_eq_ksEntropy, alfDynamicalEntropy}
   The abelian dynamical entropy is a supremum over the sub-family of projection partitions, hence is
-  \(\le\) the full CNT dynamical entropy taken over all operational partitions. Rewriting the left
-  endpoint by the corner equality (Theorem~\ref{cntDynamicalEntropyAbelian_eq_ksEntropy}) turns this
+  \(\le\) the full ALF dynamical entropy taken over all operational partitions. Rewriting the left
+  endpoint by the corner equality (Theorem~\ref{alfDynamicalEntropyAbelian_eq_ksEntropy}) turns this
   into the claimed bound.
 \end{proof}
 
-\subsection{Finite-dimensional vanishing of the CNT rate (issue \#26)}
+\subsection{Finite-dimensional vanishing of the ALF rate (issue \#26)}
 \label{sec:cnt-finitedim}
 
-The one-sided bound above (Theorem~\ref{ksEntropy_le_cntDynamicalEntropy}) is completed in two
-complementary directions. First, in \emph{finite dimension} the CNT/ALF dynamical entropy of
+The one-sided bound above (Theorem~\ref{ksEntropy_le_alfDynamicalEntropy}) is completed in two
+complementary directions. First, in \emph{finite dimension} the ALF dynamical entropy of
 \emph{any} dynamics vanishes identically: the correlation matrices are Gram matrices factoring
 through the fixed \(d^{2}\)-dimensional matrix space \(\Matrix_d(\mathbb{C})\), so their rank --- and
 hence their entropy --- is bounded independently of the resolution \(n\), squeezing the rate to
 \(0\). This is the well-known degeneracy of quantum dynamical entropy in finite dimension
 (Alicki--Fannes, \emph{Quantum Dynamical Systems}, OUP 2001, where the AF entropy vanishes precisely
 because \(\operatorname{rank}(\rho[X^{(n)}])\le(\dim\mathcal H)^{2}\); Neshveyev--Størmer,
-\emph{Dynamical Entropy in Operator Algebras}, Springer 2006, that the CNT entropy of a
+\emph{Dynamical Entropy in Operator Algebras}, Springer 2006, that the ALF entropy of a
 finite-dimensional algebra is \(0\)). We disclose it honestly: the system-level equalities are
 degenerate \(0 = 0\) collapses, and the substantive content is the \emph{per-resolution}
 rank/entropy bound below --- and, on the abelian corner, the collapse
@@ -646,7 +646,7 @@ rank/entropy bound below --- and, on the abelian corner, the collapse
 Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 
 \begin{definition}[Hilbert--Schmidt Gram vectors]\label{gramVec}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.gramVec}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.gramVec}\leanok
   \uses{refine, corrMatrix}
   For a dynamics \(\Phi\), a state \(\rho\) on \(\mathbb{C}^{d}\) and an operational partition \(X\),
   the depth-\(n\) \emph{Gram vectors} are the Hilbert--Schmidt vectors
@@ -657,9 +657,9 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 \end{definition}
 
 \begin{theorem}[Gram factorization of the correlation matrix]\label{corrVal_eq_conjTranspose_mul_self}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.corrVal_eq_conjTranspose_mul_self}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.corrVal_eq_conjTranspose_mul_self}\leanok
   \uses{gramVec, corrMatrix}
-  The CNT correlation matrix is the Gram matrix of its Hilbert--Schmidt vectors:
+  The ALF correlation matrix is the Gram matrix of its Hilbert--Schmidt vectors:
   \[
     \mathrm{corrMatrix}\,\Phi\,\rho\,X\,n
       \;=\; (\mathrm{gramVec}\,\Phi\,\rho\,X\,n)^{\dagger}\,(\mathrm{gramVec}\,\Phi\,\rho\,X\,n).
@@ -675,7 +675,7 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 \end{proof}
 
 \begin{theorem}[Uniform rank bound]\label{rank_corrVal_le}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.rank_corrVal_le}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.rank_corrVal_le}\leanok
   \uses{corrVal_eq_conjTranspose_mul_self, gramVec}
   The correlation density matrix of an \(n\)-fold refinement has rank at most \(d^{2}\),
   \emph{uniformly in \(n\)}:
@@ -693,7 +693,7 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 \end{proof}
 
 \begin{theorem}[Uniform entropy bound]\label{vonNeumannEntropy_corrMatrix_le_log}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.vonNeumannEntropy_corrMatrix_le_log}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_log}\leanok
   \uses{rank_corrVal_le}
   At every resolution \(n\), the von Neumann entropy of the correlation matrix is bounded by
   \(\log(d^{2})\), a constant independent of \(n\):
@@ -709,10 +709,10 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
   and positivity of the rank (Lemma~\ref{DensityMatrix.rank_pos}).
 \end{proof}
 
-\begin{theorem}[The entropy rate vanishes for every partition]\label{cntEntropyPartition_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntEntropyPartition_eq_zero}\leanok
-  \uses{vonNeumannEntropy_corrMatrix_le_log, cntDynamicalEntropy}
-  For every operational partition \(X\), the CNT partition entropy is \(0\):
+\begin{theorem}[The entropy rate vanishes for every partition]\label{alfEntropyPartition_eq_zero}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_zero}\leanok
+  \uses{vonNeumannEntropy_corrMatrix_le_log, alfDynamicalEntropy}
+  For every operational partition \(X\), the ALF partition entropy is \(0\):
   \(h_\Phi(\rho,X) = \inf_{n\ge 1}S(\mathrm{corrMatrix}\,n)/n = 0\).
 \end{theorem}
 \begin{proof}\leanok
@@ -723,29 +723,29 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
   \(0\).
 \end{proof}
 
-\begin{theorem}[The \(\inf\)-rate is a genuine limit]\label{tendsto_cntEntropySeq_div}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.tendsto_cntEntropySeq_div}\leanok
-  \uses{cntEntropyPartition_eq_zero}
+\begin{theorem}[The \(\inf\)-rate is a genuine limit]\label{tendsto_alfEntropySeq_div}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.tendsto_alfEntropySeq_div}\leanok
+  \uses{alfEntropyPartition_eq_zero}
   For every operational partition, the entropy rate converges to the partition entropy,
   \(S(\mathrm{corrMatrix}\,n)/n\to h_\Phi(\rho,X)\); the \(\inf\)-definition captures a true limit
   here because \(0\le S(\mathrm{corrMatrix}\,n)/n\le\log(d^{2})/n\to 0\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{cntEntropyPartition_eq_zero, vonNeumannEntropy_corrMatrix_le_log}
+  \uses{alfEntropyPartition_eq_zero, vonNeumannEntropy_corrMatrix_le_log}
   Squeeze between \(0\) and \(\log(d^{2})/n\to 0\); the limit is \(0\), which
-  Theorem~\ref{cntEntropyPartition_eq_zero} identifies with \(h_\Phi(\rho,X)\).
+  Theorem~\ref{alfEntropyPartition_eq_zero} identifies with \(h_\Phi(\rho,X)\).
 \end{proof}
 
-\begin{theorem}[Finite-dimensional CNT dynamical entropy vanishes]\label{cntDynamicalEntropy_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropy_eq_zero}\leanok
-  \uses{cntEntropyPartition_eq_zero, cntDynamicalEntropy}
-  The full CNT/ALF dynamical entropy of any finite-dimensional dynamics vanishes,
+\begin{theorem}[Finite-dimensional ALF dynamical entropy vanishes]\label{alfDynamicalEntropy_eq_zero}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero}\leanok
+  \uses{alfEntropyPartition_eq_zero, alfDynamicalEntropy}
+  The full ALF dynamical entropy of any finite-dimensional dynamics vanishes,
   \(h_\Phi(\rho) = 0\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{cntEntropyPartition_eq_zero}
+  \uses{alfEntropyPartition_eq_zero}
   Every term of the defining supremum over operational partitions is \(0\)
-  (Theorem~\ref{cntEntropyPartition_eq_zero}); the trivial one-cell partition \(x = 1\) witnesses
+  (Theorem~\ref{alfEntropyPartition_eq_zero}); the trivial one-cell partition \(x = 1\) witnesses
   nonemptiness at \(k = 1\), so the supremum is \(0\). This is the Alicki--Fannes / Neshveyev--Størmer
   finite-dimensional degeneracy.
 \end{proof}
@@ -755,15 +755,15 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 
 On the abelian corner the per-resolution collapse
 \(S(\mathrm{corrMatrix}\,n) = H(\text{join}_n)\) (Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq})
-endows the CNT sequence with structure the general construction lacks: it inherits the classical
+endows the ALF sequence with structure the general construction lacks: it inherits the classical
 Fekete subadditivity, so its \(\inf\)-rate is a genuine limit; and the abelian supremum upgrades to a
 literal equality with the Kolmogorov--Sinai entropy, promoting the one-sided
-Theorem~\ref{ksEntropy_le_cntDynamicalEntropy} to a full identity. Both sides are again \(0\) --- a
+Theorem~\ref{ksEntropy_le_alfDynamicalEntropy} to a full identity. Both sides are again \(0\) --- a
 permutation of a finite set has zero KS entropy --- so the system-level equalities are degenerate;
 we state them as such, with the non-vacuous content residing in the per-resolution collapse.
 
 \begin{theorem}[Abelian-corner Fekete subadditivity]\label{subadditive_vonNeumannEntropy_corrMatrix_abelian}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.subadditive_vonNeumannEntropy_corrMatrix_abelian}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.subadditive_vonNeumannEntropy_corrMatrix_abelian}\leanok
   \uses{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}
   On the diagonal corner the correlation-entropy sequence
   \(n\mapsto S\bigl(\mathrm{corrMatrix}\,(\mathrm{adPerm}\,\sigma)\,\rho_\mu\,(\mathrm{projPartition}\,c)\,n\bigr)\)
@@ -779,10 +779,10 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
   see \S\ref{sec:cnt-counterexample}.
 \end{proof}
 
-\begin{theorem}[Abelian-corner Fekete convergence]\label{tendsto_cntEntropyPartition_abelian}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.tendsto_cntEntropyPartition_abelian}\leanok
-  \uses{subadditive_vonNeumannEntropy_corrMatrix_abelian, cntEntropyPartition_eq_ksEntropyPartition}
-  On the diagonal corner the averaged entropies converge to the per-partition CNT rate,
+\begin{theorem}[Abelian-corner Fekete convergence]\label{tendsto_alfEntropyPartition_abelian}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.tendsto_alfEntropyPartition_abelian}\leanok
+  \uses{subadditive_vonNeumannEntropy_corrMatrix_abelian, alfEntropyPartition_eq_ksEntropyPartition}
+  On the diagonal corner the averaged entropies converge to the per-partition ALF rate,
   \[
     \frac1n\,S\bigl(\mathrm{corrMatrix}\,(\mathrm{adPerm}\,\sigma)\,\rho_\mu\,(\mathrm{projPartition}\,c)\,n\bigr)
       \;\longrightarrow\; h_{\mathrm{adPerm}\,\sigma}(\rho_\mu,\mathrm{projPartition}\,c).
@@ -790,85 +790,85 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
   The a priori infimum is thus a true limit on the abelian corner.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{subadditive_vonNeumannEntropy_corrMatrix_abelian, cntEntropyPartition_eq_ksEntropyPartition}
+  \uses{subadditive_vonNeumannEntropy_corrMatrix_abelian, alfEntropyPartition_eq_ksEntropyPartition}
   Rewriting the rate through the partition-level equality
-  (Theorem~\ref{cntEntropyPartition_eq_ksEntropyPartition}) and the diagonal collapse turns the
+  (Theorem~\ref{alfEntropyPartition_eq_ksEntropyPartition}) and the diagonal collapse turns the
   averaged sequence into the classical \(\frac1n H(\text{join}_n)\), which converges by Fekete's
   lemma (Theorem~\ref{tendsto_ksEntropySeq}).
 \end{proof}
 
-\begin{definition}[Full abelian-corner CNT entropy]\label{cntDynamicalEntropyAbelianFull}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropyAbelianFull}\leanok
-  \uses{cntDynamicalEntropy, cntDynamicalEntropyAbelian}
-  The \emph{full abelian-corner CNT dynamical entropy} is the supremum of the partition rate over
+\begin{definition}[Full abelian-corner ALF entropy]\label{alfDynamicalEntropyAbelianFull}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelianFull}\leanok
+  \uses{alfDynamicalEntropy, alfDynamicalEntropyAbelian}
+  The \emph{full abelian-corner ALF dynamical entropy} is the supremum of the partition rate over
   \emph{all} operational partitions whose operators are diagonal (soft / POVM partitions of the
   diagonal subalgebra), a wider family than the sharp projection partitions of
-  \(\mathrm{cntDynamicalEntropyAbelian}\) (Definition~\ref{cntDynamicalEntropyAbelian}).
+  \(\mathrm{alfDynamicalEntropyAbelian}\) (Definition~\ref{alfDynamicalEntropyAbelian}).
 \end{definition}
 
-\begin{theorem}[The abelian sups vanish]\label{cntDynamicalEntropyAbelianFull_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropyAbelianFull_eq_zero}\leanok
-  \uses{cntDynamicalEntropyAbelianFull, cntEntropyPartition_eq_zero}
+\begin{theorem}[The abelian sups vanish]\label{alfDynamicalEntropyAbelianFull_eq_zero}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelianFull_eq_zero}\leanok
+  \uses{alfDynamicalEntropyAbelianFull, alfEntropyPartition_eq_zero}
   In finite dimension the full diagonal supremum vanishes,
   \(h^{\mathrm{ab,full}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\), as does the sharp projection
   supremum \(h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\)
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropyAbelian_eq_zero}.
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_eq_zero}.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{cntEntropyPartition_eq_zero}
+  \uses{alfEntropyPartition_eq_zero}
   Each diagonal (resp.\ projection) partition already has entropy rate \(0\)
-  (Theorem~\ref{cntEntropyPartition_eq_zero}); the diagonal projection partition of the constant cell
+  (Theorem~\ref{alfEntropyPartition_eq_zero}); the diagonal projection partition of the constant cell
   map \(\Fin d\to\Fin 1\) witnesses nonemptiness, so each supremum is \(0\).
 \end{proof}
 
-\begin{lemma}[Free monotonicity]\label{cntDynamicalEntropyAbelian_le_full}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropyAbelian_le_full}\leanok
-  \uses{cntDynamicalEntropyAbelianFull}
+\begin{lemma}[Free monotonicity]\label{alfDynamicalEntropyAbelian_le_full}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_le_full}\leanok
+  \uses{alfDynamicalEntropyAbelianFull}
   The sharp abelian-corner entropy is dominated by the full diagonal version,
   \(h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu)
     \le h^{\mathrm{ab,full}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu)\), since every projection partition
   \(\mathrm{projPartition}\,c\) is diagonal.
 \end{lemma}
 \begin{proof}\leanok
-  \uses{cntDynamicalEntropyAbelianFull}
+  \uses{alfDynamicalEntropyAbelianFull}
   Each term of the projection supremum is a term of the wider diagonal supremum
   (\(\mathrm{projPartition}\,c\) has diagonal operators, \(\texttt{Matrix.isDiag\_diagonal}\)), so the
   smaller sup is \(\le\) the larger.
 \end{proof}
 
-\begin{theorem}[Full abelian corner \(=\) KS entropy]\label{cntDynamicalEntropyAbelianFull_eq_ksEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntDynamicalEntropyAbelianFull_eq_ksEntropy}\leanok
-  \uses{cntDynamicalEntropyAbelianFull_eq_zero, cntDynamicalEntropyAbelian_eq_ksEntropy}
-  For a \(\sigma\)-invariant state with every mass positive, the full diagonal CNT dynamical entropy
+\begin{theorem}[Full abelian corner \(=\) KS entropy]\label{alfDynamicalEntropyAbelianFull_eq_ksEntropy}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelianFull_eq_ksEntropy}\leanok
+  \uses{alfDynamicalEntropyAbelianFull_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy}
+  For a \(\sigma\)-invariant state with every mass positive, the full diagonal ALF dynamical entropy
   equals the classical Kolmogorov--Sinai entropy of the permutation system,
   \(h^{\mathrm{ab,full}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = h_\mu(\sigma)\). Both sides are \(0\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{cntDynamicalEntropyAbelianFull_eq_zero, cntDynamicalEntropyAbelian_eq_ksEntropy}
-  The full diagonal sup is \(0\) (Theorem~\ref{cntDynamicalEntropyAbelianFull_eq_zero}); the sharp
+  \uses{alfDynamicalEntropyAbelianFull_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy}
+  The full diagonal sup is \(0\) (Theorem~\ref{alfDynamicalEntropyAbelianFull_eq_zero}); the sharp
   abelian sup is both \(0\) and equal to \(h_\mu(\sigma)\) by the corner equality
-  (Theorem~\ref{cntDynamicalEntropyAbelian_eq_ksEntropy}), so \(h_\mu(\sigma) = 0\) and the two match.
+  (Theorem~\ref{alfDynamicalEntropyAbelian_eq_ksEntropy}), so \(h_\mu(\sigma) = 0\) and the two match.
 \end{proof}
 
-\begin{theorem}[KS entropy \(=\) full CNT dynamical entropy]\label{ksEntropy_eq_cntDynamicalEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.ksEntropy_eq_cntDynamicalEntropy}\leanok
-  \uses{cntDynamicalEntropy_eq_zero, cntDynamicalEntropyAbelian_eq_ksEntropy, ksEntropy_le_cntDynamicalEntropy}
+\begin{theorem}[KS entropy \(=\) full ALF dynamical entropy]\label{ksEntropy_eq_alfDynamicalEntropy}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_eq_alfDynamicalEntropy}\leanok
+  \uses{alfDynamicalEntropy_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy, ksEntropy_le_alfDynamicalEntropy}
   Under the same positivity hypothesis, the classical Kolmogorov--Sinai entropy of \(\sigma\) equals
-  the \emph{full} CNT dynamical entropy --- the supremum over \emph{all} operational partitions, not
+  the \emph{full} ALF dynamical entropy --- the supremum over \emph{all} operational partitions, not
   merely the diagonal ones:
   \[
     h_\mu(\sigma) \;=\; h_{\mathrm{adPerm}\,\sigma}(\rho_\mu).
   \]
-  This upgrades the one-sided bound Theorem~\ref{ksEntropy_le_cntDynamicalEntropy} to an equality.
+  This upgrades the one-sided bound Theorem~\ref{ksEntropy_le_alfDynamicalEntropy} to an equality.
   Both sides are \(0\): the KS entropy of a finite-set permutation, and (by
-  Theorem~\ref{cntDynamicalEntropy_eq_zero}) the finite-dimensional CNT dynamical entropy --- so the
+  Theorem~\ref{alfDynamicalEntropy_eq_zero}) the finite-dimensional ALF dynamical entropy --- so the
   equality, while honest, is degenerate.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{cntDynamicalEntropy_eq_zero, cntDynamicalEntropyAbelian_eq_ksEntropy}
-  The corner equality (Theorem~\ref{cntDynamicalEntropyAbelian_eq_ksEntropy}) with the abelian
+  \uses{alfDynamicalEntropy_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy}
+  The corner equality (Theorem~\ref{alfDynamicalEntropyAbelian_eq_ksEntropy}) with the abelian
   vanishing shows \(h_\mu(\sigma) = 0\), and the finite-dimensional vanishing
-  (Theorem~\ref{cntDynamicalEntropy_eq_zero}) shows \(h_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\);
+  (Theorem~\ref{alfDynamicalEntropy_eq_zero}) shows \(h_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\);
   the two zeroes coincide.
 \end{proof}
 
@@ -876,9 +876,9 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
 \label{sec:cnt-counterexample}
 
 The Fekete subadditivity of \S\ref{sec:cnt-abelian-full} is a special feature of the abelian corner,
-not a general property of the CNT construction. For a genuinely non-commutative operational partition
+not a general property of the ALF construction. For a genuinely non-commutative operational partition
 the sequence \(n\mapsto S(\rho[X^{(n)}]) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) need \emph{not}
-be subadditive --- which is exactly why the CNT/ALF entropy of a partition is defined as an infimum
+be subadditive --- which is exactly why the ALF entropy of a partition is defined as an infimum
 rate rather than a Fekete limit of a subadditive sequence (Alicki--Fannes use a \(\limsup\) for the
 same reason). We exhibit an explicit witness in the simplest possible dynamical setting: the identity
 dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure state
@@ -890,7 +890,7 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
 \]
 
 \begin{lemma}[Resolution \(1\): zero entropy]\label{entropy_corrMatrix_one_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.entropy_corrMatrix_one_eq_zero}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.entropy_corrMatrix_one_eq_zero}\leanok
   For the pure state \(\rho\), the length-\(1\) correlation matrix is the classical pure state
   \(\operatorname{diag}(1,0)\), so \(S(\rho[X^{(1)}]) = 0\).
 \end{lemma}
@@ -902,7 +902,7 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
 \end{proof}
 
 \begin{lemma}[Resolution \(2\): positive entropy]\label{entropy_corrMatrix_two_pos}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.entropy_corrMatrix_two_pos}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.entropy_corrMatrix_two_pos}\leanok
   \uses{vonNeumannEntropy_pos_of_sq_ne}
   For the same pure state, the length-\(2\) correlation matrix is \emph{not} idempotent (its
   diagonal \(w_{00}\)-entry violates \(M^{2} = M\): the computation yields \(3/8\ne 1/2\)), hence
@@ -916,16 +916,16 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
   yields \(S(\rho[X^{(2)}]) > 0\).
 \end{proof}
 
-\begin{theorem}[The CNT entropy sequence is not subadditive]\label{not_subadditive_cnt_entropySeq}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.not_subadditive_cnt_entropySeq}\leanok
+\begin{theorem}[The ALF entropy sequence is not subadditive]\label{not_subadditive_alf_entropySeq}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq}\leanok
   \uses{entropy_corrMatrix_one_eq_zero, entropy_corrMatrix_two_pos}
-  The CNT/ALF entropy sequence \(n\mapsto S(\rho[X^{(n)}])\) of the partition above, under the
+  The ALF entropy sequence \(n\mapsto S(\rho[X^{(n)}])\) of the partition above, under the
   identity dynamics and the invariant pure state, is \emph{not} subadditive: it violates
   \(u_2\le u_1 + u_1\), since
   \[
     S(\rho[X^{(2)}]) \;>\; 0 \;=\; 2\,S(\rho[X^{(1)}]).
   \]
-  This is a feature, not a defect: it is precisely why the CNT rate is an infimum (an \(\texttt{sInf}\)),
+  This is a feature, not a defect: it is precisely why the ALF rate is an infimum (an \(\texttt{sInf}\)),
   not a Fekete limit of a subadditive sequence.
 \end{theorem}
 \begin{proof}\leanok
@@ -937,7 +937,7 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
 
 \section{Genuinely non-commutative sealed dynamics (issue \#59)}\label{sec:quantum-seal}
 
-The finite-dimensional CNT rate vanishes identically (\Cref{cntDynamicalEntropy_eq_zero}), so the
+The finite-dimensional ALF rate vanishes identically (\Cref{alfDynamicalEntropy_eq_zero}), so the
 issue's literal tier-1 goal --- a \emph{system-level} strictly positive quantum dynamical entropy in
 finite dimension --- is \emph{provably impossible}. What survives, and is genuinely non-commutative,
 is a pair of honest certificates: a per-resolution correlation-entropy dichotomy that strictly
@@ -1011,16 +1011,16 @@ on \(\Matrix_2(\C)\) and invariant pure state \(|0\rangle\langle 0|\) --- the co
 non-commutativity at fixed resolution, even though the system-level rate vanishes.
 
 \begin{theorem}[Strictly above every abelian restriction]\label{cex_strictly_above_abelian}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cex_strictly_above_abelian}\leanok
-  \uses{corrMatrix, vonNeumannEntropy_eq_zero_of_sq_eq, entropy_corrMatrix_two_pos, cntDynamicalEntropy_eq_zero}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.cex_strictly_above_abelian}\leanok
+  \uses{corrMatrix, vonNeumannEntropy_eq_zero_of_sq_eq, entropy_corrMatrix_two_pos, alfDynamicalEntropy_eq_zero}
   For \emph{every} abelian (diagonal) operational partition the correlation density matrix is a
   rank-one idempotent at every resolution \(n\) --- a Gram collapse onto the column-\(0\) diagonal
   entry --- so its von Neumann entropy is \(0\)
-  (\lean{ErgodicTheory.OperatorEntropy.CNT.cex_abelian_restriction_entropy_zero}); while for the
+  (\lean{ErgodicTheory.OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero}); while for the
   non-commuting partition \(\operatorname{cexPartition}\) the length-\(2\) correlation matrix is not
   idempotent, so its entropy is strictly positive. This is issue \#59's ``entropy strictly above every
-  abelian restriction'', stated honestly at the per-resolution level: the system-level CNT/ALF rate
-  is the disclosed \(0 = 0\) of \Cref{cntDynamicalEntropy_eq_zero}, so the non-commutativity lives in
+  abelian restriction'', stated honestly at the per-resolution level: the system-level ALF rate
+  is the disclosed \(0 = 0\) of \Cref{alfDynamicalEntropy_eq_zero}, so the non-commutativity lives in
   the per-resolution correlation matrices.
 \end{theorem}
 
@@ -1034,13 +1034,13 @@ Pythagorean \((3,4,5)\) rotation of the eigenbasis composed with the phase \(\op
 so every entry lies in \(\mathbb{Q}(i)\) and each claim reduces to \(\operatorname{norm\_num}\).
 
 \begin{theorem}[No common canonical MASA]\label{qDynamics_seal_no_common_canonical_masa}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.qDynamics_seal_no_common_canonical_masa}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa}\leanok
   The seal's diagonal MASA is not dynamics-invariant --- \(U\cdot\operatorname{diag}(1,0)\cdot U^\dagger\)
-  has a nonzero \((1,0)\) entry (\lean{ErgodicTheory.OperatorEntropy.CNT.not_preservesDiag_qDynamics})
+  has a nonzero \((1,0)\) entry (\lean{ErgodicTheory.OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics})
   --- and the dynamics' MASA (the eigenbasis, \(=\) commutant of the eigenprojection
   \(\operatorname{eigProj}\)) is not seal-invariant: the dephasing map moves \(\operatorname{eigProj}\)
   out of that MASA, \(E(\operatorname{eigProj})\) failing to commute with \(\operatorname{eigProj}\)
-  (\lean{ErgodicTheory.OperatorEntropy.CNT.dephase_eigProj_not_commute}).
+  (\lean{ErgodicTheory.OperatorEntropy.AlickiFannes.dephase_eigProj_not_commute}).
 \end{theorem}
 
 \emph{A documented landmine and a disclosed frontier.} The natural Hadamard/rotation choices
@@ -1055,7 +1055,7 @@ operational core of the obstruction.
 \section{The finite reservoir: cap, generic rate engine, and Pauli saturation (issue \#69)}
 \label{sec:reservoir-saturation}
 
-The finite-dimensional vanishing \(h_\Phi(\rho) = 0\) (\Cref{cntDynamicalEntropy_eq_zero}) is driven
+The finite-dimensional vanishing \(h_\Phi(\rho) = 0\) (\Cref{alfDynamicalEntropy_eq_zero}) is driven
 by a single uniform cap on the correlation entropy --- the correlation matrix lives on a
 \(d^{2}\)-dimensional Gram factorization, so its von Neumann entropy never exceeds \(\log(d^{2})\)
 regardless of the resolution \(n\). This section records three complementary refinements. First, the
@@ -1065,14 +1065,14 @@ domain-neutral lemma: any nonnegative sequence under a fixed ceiling has vanishi
 Third, and the substantive point of issue \#69, the cap is a genuine \emph{saturation} rather than an
 identically-zero degeneracy: at \(d = 2\) the Pauli operational partition fills the reservoir
 completely at a single step, so the per-step rate dies only because the finite reservoir is uniform
-in \(n\), not because individual steps carry no information. Weyl/Pauli-operator saturation of the CNT
+in \(n\), not because individual steps carry no information. Weyl/Pauli-operator saturation of the ALF
 reservoir is folklore in this framework (Connes--Narnhofer--Thirring, \emph{Comm.\ Math.\ Phys.}\
 \textbf{112} (1987) 691--719; Ohya--Petz, \emph{Quantum Entropy and Its Use}, Springer).
 
 \subsection{The reservoir cap and the boundedness of the entropy sequence}
 
-\begin{theorem}[Reservoir cap in \(2\log d\) form]\label{cntCumulativeEntropy_le_reservoir}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntCumulativeEntropy_le_reservoir}\leanok
+\begin{theorem}[Reservoir cap in \(2\log d\) form]\label{alfCumulativeEntropy_le_reservoir}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir}\leanok
   \uses{vonNeumannEntropy_corrMatrix_le_log, corrMatrix}
   For every unital \(*\)-endomorphism \(\Phi\), state \(\rho\), operational partition \(X\), and
   resolution \(n\), the correlation entropy obeys the uniform-in-\(n\) reservoir ceiling
@@ -1090,9 +1090,9 @@ reservoir is folklore in this framework (Connes--Narnhofer--Thirring, \emph{Comm
   (\(\texttt{Real.log\_pow}\), valid also at \(d = 0\) since \(\log 0 = 0\)).
 \end{proof}
 
-\begin{theorem}[The correlation-entropy sequence is bounded]\label{cntEntropySeq_bddAbove}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.cntEntropySeq_bddAbove}\leanok
-  \uses{cntCumulativeEntropy_le_reservoir, corrMatrix}
+\begin{theorem}[The correlation-entropy sequence is bounded]\label{alfEntropySeq_bddAbove}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove}\leanok
+  \uses{alfCumulativeEntropy_le_reservoir, corrMatrix}
   For every partition the sequence
   \(n\mapsto S\bigl(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n\bigr)\) is bounded above by the fixed
   reservoir \(\log(d^{2})\), uniformly in the step count \(n\). Monotonicity in \(n\) is deliberately
@@ -1120,18 +1120,18 @@ reservoir is folklore in this framework (Connes--Narnhofer--Thirring, \emph{Comm
 \end{proof}
 
 This tiny lemma is the pigeonhole face of the whole finiteness doctrine, kept domain-neutral
-(namespace \(\texttt{ErgodicTheory}\), not \(\texttt{CNT}\)) so classical instantiations can reuse it.
+(namespace \(\texttt{ErgodicTheory}\), not \(\texttt{ALF}\)) so classical instantiations can reuse it.
 Instantiated at \(a(n) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) and \(C = \log(d^{2})\) it
-re-derives the finite-dimensional CNT collapse: the correlation rate is squeezed to \(0\), which is
-exactly \(h_\Phi(\rho,X) = 0\) (Theorem~\ref{cntEntropyPartition_eq_zero}) and hence
-\(h_\Phi(\rho) = 0\) (Theorem~\ref{cntDynamicalEntropy_eq_zero}). The reservoir cap
-(Theorem~\ref{cntCumulativeEntropy_le_reservoir}) supplies the hypothesis; the engine supplies the
+re-derives the finite-dimensional ALF collapse: the correlation rate is squeezed to \(0\), which is
+exactly \(h_\Phi(\rho,X) = 0\) (Theorem~\ref{alfEntropyPartition_eq_zero}) and hence
+\(h_\Phi(\rho) = 0\) (Theorem~\ref{alfDynamicalEntropy_eq_zero}). The reservoir cap
+(Theorem~\ref{alfCumulativeEntropy_le_reservoir}) supplies the hypothesis; the engine supplies the
 squeeze.
 
 \subsection{Pauli saturation at \(d = 2\): the cap is attained}
 
 \begin{definition}[Pauli operational partition]\label{pauliPartition}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.pauliPartition}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.pauliPartition}\leanok
   \uses{OperationalPartition}
   The \emph{Pauli operational partition} of \(\Matrix_2(\C)\) is the family of four operators
   \((\tfrac12 P_i)_{i<4}\), where \(P_0 = 1\), \(P_1 = X\), \(P_2 = Y\), \(P_3 = Z\) are the Pauli
@@ -1141,7 +1141,7 @@ squeeze.
 \end{definition}
 
 \begin{theorem}[Pauli saturation of the correlation matrix at one step]\label{corrMatrix_pauliPartition_one}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.corrMatrix_pauliPartition_one}\leanok
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_one}\leanok
   \uses{pauliPartition, corrMatrix}
   For \emph{every} unital \(*\)-endomorphism \(\Phi\) of \(\Matrix_2(\C)\), the depth-\(1\)
   correlation matrix of the Pauli partition in the maximally mixed state \(I/2\) is itself the
@@ -1160,8 +1160,8 @@ squeeze.
 \end{proof}
 
 \begin{theorem}[The reservoir cap is tight at \(d = 2\)]\label{vonNeumannEntropy_corrMatrix_pauliPartition_eq}
-  \lean{ErgodicTheory.OperatorEntropy.CNT.vonNeumannEntropy_corrMatrix_pauliPartition_eq}\leanok
-  \uses{corrMatrix_pauliPartition_one, cntCumulativeEntropy_le_reservoir}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq}\leanok
+  \uses{corrMatrix_pauliPartition_one, alfCumulativeEntropy_le_reservoir}
   For every unital \(*\)-endomorphism \(\Phi\) of \(\Matrix_2(\C)\), the Pauli partition in the
   maximally mixed state attains the uniform cap at a single step:
   \[
@@ -1187,8 +1187,8 @@ correct reservoir.
 \section{The growing-finite quantum world (issue \#70)}
 \label{sec:growing-tower}
 
-The finite-dimensional CNT rate vanishes identically at a \emph{fixed} algebra
-(\Cref{cntDynamicalEntropy_eq_zero}), so any strictly positive entropy production must come from a
+The finite-dimensional ALF rate vanishes identically at a \emph{fixed} algebra
+(\Cref{alfDynamicalEntropy_eq_zero}), so any strictly positive entropy production must come from a
 system whose algebra \emph{grows}. This section documents the growing-finite qubit tower
 \(\Matrix_2 \hookrightarrow \Matrix_4 \hookrightarrow \Matrix_8 \hookrightarrow \cdots\): at step
 \(n\) the carrier is the \(n\)-fold qubit block of dimension \(2^{n}\), the distinguished state is the
@@ -1411,10 +1411,10 @@ obstruction, survives the tensoring uniformly in the block --- in particular at 
 thermodynamic-limit spin chain \(\bigotimes_{\mathbb{Z}}\Matrix_2(\C)\); that idealisation is the
 subject of issue \#71 and is not formalised here.
 
-\emph{Spatial versus temporal rate --- no tension with \Cref{cntDynamicalEntropy_eq_zero}.} The rate
+\emph{Spatial versus temporal rate --- no tension with \Cref{alfDynamicalEntropy_eq_zero}.} The rate
 \(S(\rho)\) above is a \emph{spatial} (per-step capacity-growth) rate: the algebra grows by one fresh
 qubit per step. It does not contradict the \emph{temporal} fixed-dimension vanishing
-\(h_\Phi(\rho) = 0\) (\Cref{cntDynamicalEntropy_eq_zero}), which concerns a \emph{fixed} algebra under
+\(h_\Phi(\rho) = 0\) (\Cref{alfDynamicalEntropy_eq_zero}), which concerns a \emph{fixed} algebra under
 iteration of a fixed dynamics. Fixed algebra with trivial dynamics gives zero temporal rate; growing
 algebra gives positive spatial rate --- two different rates of two different systems.
 
@@ -1640,14 +1640,14 @@ finite modular clock with its dichotomy, and the bundled witness.
   is the constant \(\log 2\); a constant sequence converges to its value.
 \end{proof}
 
-\begin{remark}[Numerically block entropy; a bespoke rate, not the CNT supremum]\label{qbs-scope-rate}
+\begin{remark}[Numerically block entropy; a bespoke rate, not the ALF supremum]\label{qbs-scope-rate}
   \(\mathrm{windowEntropy}\) is numerically the block entropy of issue \#70
   (Definition~\ref{windowEntropy}); the temporal content is the fixed state hierarchy, its
   shift-invariance (Theorem~\ref{shiftIter_pairing}), and the shift-window filtration --- not the
   numerical value. Correspondingly the rate of Theorem~\ref{tendsto_windowEntropy_div_tracial} is the
-  \emph{site-window filtration rate}, a bespoke CNT-style definition, and \emph{not} the full CNT
+  \emph{site-window filtration rate}, a bespoke ALF-style definition, and \emph{not} the full ALF
   dynamical entropy (a supremum over \emph{all} finite operational partitions,
-  Definition~\ref{cntDynamicalEntropy}).
+  Definition~\ref{alfDynamicalEntropy}).
 \end{remark}
 
 \subsection{The per-level dephasing seal at the tracial blocks}

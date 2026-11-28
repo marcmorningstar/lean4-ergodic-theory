@@ -1,4 +1,4 @@
-import ErgodicTheory.OperatorEntropy.CNT.Construction
+import ErgodicTheory.OperatorEntropy.AlickiFannes.Construction
 import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
 import ErgodicTheory.Entropy.KSEntropySystem
 import Mathlib.LinearAlgebra.Matrix.Permutation
@@ -6,10 +6,10 @@ import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
-# The abelian corner: CNT dynamical entropy = Kolmogorov–Sinai entropy
+# The abelian corner: ALF dynamical entropy = Kolmogorov–Sinai entropy
 
 This module discharges issue #24: on the abelian (diagonal-subalgebra) corner the
-Connes–Narnhofer–Thirring / Alicki–Fannes quantum dynamical entropy collapses to the classical
+Alicki–Fannes (ALF) quantum dynamical entropy collapses to the classical
 Kolmogorov–Sinai entropy.
 
 Concretely, fix a finite probability vector `μ : Fin d → ℝ≥0∞` and a permutation `σ` of `Fin d`
@@ -22,14 +22,14 @@ partition** `projPartition c` (diagonal indicator projections) on the quantum si
 
 The two key results are:
 
-* `cntEntropyPartition_eq_ksEntropyPartition`: per partition, the CNT correlation matrix is
+* `alfEntropyPartition_eq_ksEntropyPartition`: per partition, the ALF correlation matrix is
   diagonal with the join-cell masses on the diagonal, so its von Neumann entropy equals the
   classical Shannon entropy of the corresponding join — hence the entropy rates coincide.
-* `cntDynamicalEntropyAbelian_eq_ksEntropy`: taking the supremum over all projection partitions
+* `alfDynamicalEntropyAbelian_eq_ksEntropy`: taking the supremum over all projection partitions
   recovers the full Kolmogorov–Sinai entropy `h(⇑σ)` of the classical system (using that, when
   every state has positive mass, an arbitrary measurable partition is realized by a cell map).
 
-A consolation lower bound `ksEntropy_le_cntDynamicalEntropy` records that the *full* CNT dynamical
+A consolation lower bound `ksEntropy_le_alfDynamicalEntropy` records that the *full* ALF dynamical
 entropy (supremum over all operational partitions) dominates the classical entropy.
 -/
 
@@ -38,7 +38,7 @@ open scoped ComplexOrder ENNReal
 
 noncomputable section
 
-namespace ErgodicTheory.OperatorEntropy.CNT
+namespace ErgodicTheory.OperatorEntropy.AlickiFannes
 
 variable {d k : ℕ}
 
@@ -81,28 +81,16 @@ theorem measurePreserving_perm (μ : Fin d → ℝ≥0∞) (σ : Equiv.Perm (Fin
 
 /-! ## 2. The dynamics `Ad P_σ` and the diagonal state `ρ_μ` -/
 
-/-- Conjugation by `P_σ = σ.permMatrix ℂ`, as a unital `*`-endomorphism. -/
-def adPerm (σ : Equiv.Perm (Fin d)) : UnitalStarEndo d where
-  toFun x := σ.permMatrix ℂ * x * (σ.permMatrix ℂ)ᴴ
-  map_zero := by rw [mul_zero, zero_mul]
-  map_add x y := by rw [mul_add, add_mul]
-  map_one := by
-    rw [mul_one, Matrix.conjTranspose_permMatrix, ← Matrix.permMatrix_mul, inv_mul_cancel,
-      Matrix.permMatrix_one]
-  map_mul x y := by
-    have hPP : (σ.permMatrix ℂ)ᴴ * σ.permMatrix ℂ = 1 := by
-      rw [Matrix.conjTranspose_permMatrix, ← Matrix.permMatrix_mul, mul_inv_cancel,
-        Matrix.permMatrix_one]
-    change σ.permMatrix ℂ * (x * y) * (σ.permMatrix ℂ)ᴴ =
-      σ.permMatrix ℂ * x * (σ.permMatrix ℂ)ᴴ * (σ.permMatrix ℂ * y * (σ.permMatrix ℂ)ᴴ)
-    simp only [mul_assoc]
-    rw [← mul_assoc (σ.permMatrix ℂ)ᴴ (σ.permMatrix ℂ), hPP, one_mul]
-  map_star x := by
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      mul_assoc]
+/-- Conjugation by `P_σ = σ.permMatrix ℂ`, as a unital `⋆`-algebra endomorphism. -/
+def adPerm (σ : Equiv.Perm (Fin d)) : MatStarEndo d :=
+  adUnitary (σ.permMatrix ℂ)
+    (by rw [Matrix.conjTranspose_permMatrix, ← Matrix.permMatrix_mul, mul_inv_cancel,
+      Matrix.permMatrix_one])
+    (by rw [Matrix.conjTranspose_permMatrix, ← Matrix.permMatrix_mul, inv_mul_cancel,
+      Matrix.permMatrix_one])
 
 theorem adPerm_diagonal (σ : Equiv.Perm (Fin d)) (v : Fin d → ℂ) :
-    (adPerm σ).toFun (Matrix.diagonal v) = Matrix.diagonal (v ∘ σ) := by
+    adPerm σ (Matrix.diagonal v) = Matrix.diagonal (v ∘ σ) := by
   change σ.permMatrix ℂ * Matrix.diagonal v * (σ.permMatrix ℂ)ᴴ = Matrix.diagonal (v ∘ σ)
   rw [Matrix.conjTranspose_permMatrix, Equiv.Perm.permMatrix, Equiv.Perm.permMatrix,
     PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv, Matrix.submatrix_submatrix]
@@ -214,11 +202,11 @@ theorem adPerm_refine (σ : Equiv.Perm (Fin d)) (c : Fin d → Fin k) :
         Matrix.diagonal_mul_diagonal, hfun]
 
 /-- **The per-resolution diagonal collapse (the substantive content).** On the abelian corner the
-CNT correlation matrix `corrMatrix (adPerm σ) ρ_μ (projPartition c) n` is diagonal with the
+ALF correlation matrix `corrMatrix (adPerm σ) ρ_μ (projPartition c) n` is diagonal with the
 classical join-cell masses on the diagonal, so its von Neumann entropy equals the `n`-fold
 iterated-join Shannon entropy `ksEntropySeq n` of the classical system. (On a finite state space
 the classical entropy `h(⇑σ)` of a permutation is `0`, so the system-level equality
-`cntDynamicalEntropyAbelian = ksEntropy` holds only at value `0`; this per-resolution identity
+`alfDynamicalEntropyAbelian = ksEntropy` holds only at value `0`; this per-resolution identity
 `S(corrMatrix n) = ksEntropySeq n` is what carries the genuinely non-vacuous content.) -/
 theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1) (σ : Equiv.Perm (Fin d))
@@ -286,48 +274,46 @@ theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
     ErgodicTheory.Entropy.entropy_def]
 
 /-- **Per-partition collapse (the deliverable core).** -/
-theorem cntEntropyPartition_eq_ksEntropyPartition
+theorem alfEntropyPartition_eq_ksEntropyPartition
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i)
     (c : Fin d → Fin k) :
     haveI := probMeasure_isProb μ hμ
-    cntEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c)
+    alfEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c)
       = ErgodicTheory.Entropy.ksEntropyPartition (measurePreserving_perm μ σ hinv)
           (projMeasurePartition μ c) := by
   have := probMeasure_isProb μ hμ
-  rw [cntEntropyPartition_eq]
-  unfold ErgodicTheory.Entropy.ksEntropyPartition
-  rw [Subadditive.lim]
-  congr 1
-  refine Set.image_congr fun nn _ => ?_
-  rw [vonNeumannEntropy_corrMatrix_eq_ksEntropySeq μ hμ σ hinv c nn]
+  rw [alfEntropyPartition_eq]
+  simp_rw [vonNeumannEntropy_corrMatrix_eq_ksEntropySeq μ hμ σ hinv c]
+  exact (ErgodicTheory.Entropy.tendsto_ksEntropySeq (measurePreserving_perm μ σ hinv)
+    (projMeasurePartition μ c)).limsup_eq
 
 /-! ## 5. System-level statement -/
 
-/-- The abelian-corner CNT dynamical entropy: sup of the partition entropy rate over PROJECTION
+/-- The abelian-corner ALF dynamical entropy: sup of the partition entropy rate over PROJECTION
 (diagonal-subalgebra) operational partitions. -/
-def cntDynamicalEntropyAbelian (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
+def alfDynamicalEntropyAbelian (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) : EReal :=
   ⨆ k : ℕ, ⨆ c : Fin d → Fin k,
-    ((cntEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c) : ℝ) : EReal)
+    ((alfEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c) : ℝ) : EReal)
 
-/-- **System-level abelian-corner equality.** Over projection operational partitions, the CNT
+/-- **System-level abelian-corner equality.** Over projection operational partitions, the ALF
 dynamical entropy of `adPerm σ` in the diagonal state `densityOfPMF μ` equals the classical
 Kolmogorov–Sinai entropy of `⇑σ`, provided every state has positive mass. On a finite state
 space the KS entropy of a permutation is always `0`, so both sides here are `0` and this
 system-level identity is the trivial `0 = 0`. The genuinely non-vacuous content lives one level
 down, in the per-resolution identity `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq`. -/
-theorem cntDynamicalEntropyAbelian_eq_ksEntropy
+theorem alfDynamicalEntropyAbelian_eq_ksEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
     haveI := probMeasure_isProb μ hμ
-    cntDynamicalEntropyAbelian μ hμ σ
+    alfDynamicalEntropyAbelian μ hμ σ
       = ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) := by
   have := probMeasure_isProb μ hμ
   refine le_antisymm ?_ ?_
-  · unfold cntDynamicalEntropyAbelian
+  · unfold alfDynamicalEntropyAbelian
     refine iSup_le fun k => iSup_le fun c => ?_
-    rw [cntEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
+    rw [alfEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
     exact ErgodicTheory.Entropy.le_ksEntropy (measurePreserving_perm μ σ hinv)
       (projMeasurePartition μ c)
   · unfold ErgodicTheory.Entropy.ksEntropy
@@ -363,25 +349,25 @@ theorem cntDynamicalEntropyAbelian_eq_ksEntropy
         = ErgodicTheory.Entropy.ksEntropyPartition (measurePreserving_perm μ σ hinv) P := by
       unfold ErgodicTheory.Entropy.ksEntropyPartition
       rw [Subadditive.lim, Subadditive.lim, hseqfun]
-    rw [← hkspart, ← cntEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
-    unfold cntDynamicalEntropyAbelian
+    rw [← hkspart, ← alfEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
+    unfold alfDynamicalEntropyAbelian
     exact le_iSup_of_le nP (le_iSup_of_le c le_rfl)
 
-/-- **System-level lower bound (consolation).** The full CNT dynamical entropy (supremum over ALL
+/-- **System-level lower bound (consolation).** The full ALF dynamical entropy (supremum over ALL
 operational partitions) dominates the classical Kolmogorov–Sinai entropy of `⇑σ`. -/
-theorem ksEntropy_le_cntDynamicalEntropy
+theorem ksEntropy_le_alfDynamicalEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
     haveI := probMeasure_isProb μ hμ
     ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv)
-      ≤ cntDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
+      ≤ alfDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
   have := probMeasure_isProb μ hμ
-  have hle : cntDynamicalEntropyAbelian μ hμ σ
-      ≤ cntDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
-    unfold cntDynamicalEntropyAbelian cntDynamicalEntropy
+  have hle : alfDynamicalEntropyAbelian μ hμ σ
+      ≤ alfDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
+    unfold alfDynamicalEntropyAbelian alfDynamicalEntropy
     refine iSup_le fun k => iSup_le fun c => ?_
     exact le_iSup_of_le k (le_iSup_of_le (projPartition c) le_rfl)
-  rw [← cntDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos]
+  rw [← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos]
   exact hle
 
 /-! ## 6. Non-vacuity of the per-resolution collapse -/
@@ -391,7 +377,7 @@ private theorem half_sum_eq_one : ∑ _i : Fin 2, (1 / 2 : ℝ≥0∞) = 1 := by
   rw [Fin.sum_univ_two]; exact ENNReal.add_halves 1
 
 /-- **Non-vacuity certificate for the per-resolution collapse.** On the two-level uniform diagonal
-state, with the identity dynamics and the identity cell map, the von Neumann entropy of the CNT
+state, with the identity dynamics and the identity cell map, the von Neumann entropy of the ALF
 correlation matrix at resolution `1` is strictly positive (it equals `log 2 > 0`). Hence the
 identity `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` is genuinely non-vacuous: it relates a
 positive quantum entropy to a positive classical join entropy, not the trivial `0 = 0`. -/
@@ -418,4 +404,4 @@ example : 0 < vonNeumannEntropy (corrMatrix (adPerm (1 : Equiv.Perm (Fin 2)))
     nlinarith [hlog]
   · exact ⟨fun _ => 0, Finset.mem_univ _⟩
 
-end ErgodicTheory.OperatorEntropy.CNT
+end ErgodicTheory.OperatorEntropy.AlickiFannes

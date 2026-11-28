@@ -63,7 +63,7 @@ the temporal content is the fixed state hierarchy, its shift-invariance, and the
 not the numerical value.
 
 (c) The rate `tendsto_windowEntropy_div_tracial` is the **site-window filtration rate**, a bespoke
-CNT-style definition, **not** the full CNT entropy (a supremum over *all* finite subalgebras).
+ALF-style definition, **not** the full ALF entropy (a supremum over *all* finite subalgebras).
 
 (d) Tomita–Takesaki uniqueness and the genuine type-III structure of the completed chain are not
 formalized; the modular data here is the finite matrix-algebra shadow (`ModularClock.lean`).
@@ -173,8 +173,8 @@ theorem windowEntropy_tracial (k : ℕ) :
 
 /-- **The temporal entropy rate is `log 2`.** The per-window rate `windowEntropy k / k` is the
 constant `log 2` for every `k ≥ 1`, hence converges to `log 2`.  This is the site-window rate of
-the quantum Bernoulli shift at the tracial state (disclosure (c): a bespoke CNT-style window rate,
-not the full CNT supremum). -/
+the quantum Bernoulli shift at the tracial state (disclosure (c): a bespoke ALF-style window rate,
+not the full ALF supremum). -/
 theorem tendsto_windowEntropy_div_tracial :
     Filter.Tendsto (fun k => windowEntropy DensityMatrix.maximallyMixed k / k)
       Filter.atTop (nhds (Real.log 2)) := by
@@ -248,7 +248,7 @@ structure QuantumBernoulliShift where
         * shiftAdjoinQubit x).trace
       = ((DensityMatrix.maximallyMixed : DensityMatrix (Qbits n)).val * x).trace
   /-- **Temporal entropy rate.** The per-window entropy rate along the shift-window filtration
-  converges to `log 2` (the CNT-style site-window rate at the tracial state). -/
+  converges to `log 2` (the ALF-style site-window rate at the tracial state). -/
   temporal_rate : Filter.Tendsto (fun k => windowEntropy DensityMatrix.maximallyMixed k / k)
     Filter.atTop (nhds (Real.log 2))
   /-- **Per-stage seal at the tracial blocks.** For some faithful reference parameters `r, s`, the

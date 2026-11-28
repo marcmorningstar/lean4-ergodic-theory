@@ -44,7 +44,7 @@ an immediate consequence of additivity of the von Neumann entropy under the tens
 This is deliberately **not** the completed (thermodynamic-limit) spin chain `⊗_{ℤ} M₂`; it is the
 *growing-finite* tower, and the rate above is a **spatial / per-step** growth rate (one fresh
 qubit per step).  It is complementary to — and consistent with — the *temporal* fixed-dimension
-statement `cntDynamicalEntropy_eq_zero` elsewhere in this cluster: there the algebra is fixed and
+statement `alfDynamicalEntropy_eq_zero` elsewhere in this cluster: there the algebra is fixed and
 the dynamics trivial, so the temporal rate vanishes; here the algebra grows and the spatial rate
 is `S(ρ)`.
 

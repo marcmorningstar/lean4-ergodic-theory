@@ -1,12 +1,12 @@
-import ErgodicTheory.OperatorEntropy.CNT.SubadditivityCounterexample
+import ErgodicTheory.OperatorEntropy.AlickiFannes.SubadditivityCounterexample
 import ErgodicTheory.OperatorEntropy.EntropyPure
 import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
-# The per-resolution non-commutativity certificate for CNT/ALF entropy
+# The per-resolution non-commutativity certificate for ALF entropy
 
 This module records, in per-resolution form, the sense in which the correlation entropy of the
-Connes–Narnhofer–Thirring / Alicki–Fannes construction "sees" non-commutativity of the operational
+Alicki–Fannes (ALF) construction "sees" non-commutativity of the operational
 partition.  We work with the same finite-dimensional witness as `SubadditivityCounterexample`: the
 identity dynamics `cexEndo` on `Matrix (Fin 2) (Fin 2) ℂ` and the invariant pure state
 `cexState = |0⟩⟨0|`.
@@ -27,12 +27,12 @@ non-commuting partition `cexPartition`:
 `cex_strictly_above_abelian` packages the two facts: correlation entropy is strictly positive at
 resolution `2` on the non-commuting partition, while it vanishes at every resolution on every
 abelian partition.  This is issue #59's "entropy strictly above every abelian restriction", stated
-honestly at the per-resolution level: the *system-level* CNT/ALF rate vanishes identically in
-finite dimension (`cntDynamicalEntropy_eq_zero`, `FiniteDimZero`), a `0 = 0` degeneracy, so the
+honestly at the per-resolution level: the *system-level* ALF rate vanishes identically in
+finite dimension (`alfDynamicalEntropy_eq_zero`, `FiniteDimZero`), a `0 = 0` degeneracy, so the
 per-resolution correlation matrices are where the non-commutativity actually lives.
 
-References: Connes–Narnhofer–Thirring, *Dynamical entropy of C\*-algebras and von Neumann algebras*,
-Comm. Math. Phys. **112** (1987); Alicki–Fannes, *Quantum Dynamical Systems*, OUP (2001).
+References: Alicki–Fannes, *Defining quantum dynamical entropy*, Lett. Math. Phys. **32** (1994);
+Alicki–Fannes, *Quantum Dynamical Systems*, OUP (2001).
 -/
 
 open Matrix Real
@@ -40,7 +40,7 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace ErgodicTheory.OperatorEntropy.CNT
+namespace ErgodicTheory.OperatorEntropy.AlickiFannes
 
 /-- The product of two diagonal matrices is diagonal. -/
 private theorem isDiag_mul {ι : Type*} [Fintype ι]
@@ -60,7 +60,7 @@ theorem refine_cex_isDiag {k : ℕ} (X : OperationalPartition 2 k)
     (refine cexEndo X n f).IsDiag
   | 0, _ => by rw [refine_zero]; exact isDiag_one
   | n + 1, f => by
-      rw [refine_succ, cexEndo_toFun]
+      rw [refine_succ, cexEndo_apply]
       exact isDiag_mul (hX (f 0)) (refine_cex_isDiag X hX n (Fin.tail f))
 
 /-- The rank-one vector of the diagonal counterexample: the column-`0` diagonal entry of the
@@ -117,7 +117,7 @@ theorem cex_abelian_restriction_entropy_zero {k : ℕ} (X : OperationalPartition
 strictly positive at resolution `2` on the non-commuting partition `cexPartition`, while it vanishes
 at *every* resolution on *every* abelian (diagonal) operational partition.  This is issue #59's
 "entropy strictly above every abelian restriction" in its honest, per-resolution form: the
-system-level CNT/ALF rate collapses to `0` in finite dimension (`cntDynamicalEntropy_eq_zero`), so
+system-level ALF rate collapses to `0` in finite dimension (`alfDynamicalEntropy_eq_zero`), so
 the non-commutativity is visible only at the level of the correlation matrices themselves. -/
 theorem cex_strictly_above_abelian :
     (∀ {k : ℕ} (X : OperationalPartition 2 k), (∀ i, (X.op i).IsDiag) →
@@ -125,4 +125,4 @@ theorem cex_strictly_above_abelian :
       ∧ 0 < vonNeumannEntropy (corrMatrix cexEndo cexState cexPartition 2) :=
   ⟨fun {_} X hX n => cex_abelian_restriction_entropy_zero X hX n, entropy_corrMatrix_two_pos⟩
 
-end ErgodicTheory.OperatorEntropy.CNT
+end ErgodicTheory.OperatorEntropy.AlickiFannes

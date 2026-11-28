@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.GrowingTower.Tower
 import ErgodicTheory.OperatorEntropy.GrowingTower.SealLift
-import ErgodicTheory.OperatorEntropy.CNT.NonCommutativeCertificate
+import ErgodicTheory.OperatorEntropy.AlickiFannes.NonCommutativeCertificate
 
 /-!
 # Issue #70 (tier Q2) — the alive-and-sealed growing quantum world
@@ -37,7 +37,7 @@ The world combines:
 
 * **A non-commutativity certificate on the base factor.**  The single-qubit dynamics `qDynamics`
   does not preserve the canonical MASA, and the seal's eigenprojection `eigProj` is off-diagonal —
-  `qDynamics_seal_no_common_canonical_masa` (CNT 1987).  This certifies the **base qubit factor**;
+  `qDynamics_seal_no_common_canonical_masa` (ALF 1987).  This certifies the **base qubit factor**;
   via `shiftAdjoinQubit` (`A ↦ 1 ⊗ A`) it embeds into every level, but it is **not** a re-proved
   per-level MASA statement — it is the base-factor certificate transported by the tower embedding.
 
@@ -46,7 +46,7 @@ The world combines:
 This is the **growing-finite** tower — one fresh qubit adjoined per step — *not* the completed
 thermodynamic-limit chain `⊗_{ℤ} M₂` (that idealization is the subject of issue #71).  The rate is
 a **spatial / per-step** growth rate; there is no tension with the *temporal* fixed-dimension
-vanishing `cntDynamicalEntropy_eq_zero` elsewhere in this cluster (fixed algebra, trivial dynamics
+vanishing `alfDynamicalEntropy_eq_zero` elsewhere in this cluster (fixed algebra, trivial dynamics
 ⇒ zero temporal rate; growing algebra ⇒ positive spatial rate).
 
 The **bundling** is the new content of this module.  Its three ingredients are standard:
@@ -102,12 +102,12 @@ def WorldAlive (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) : Prop :=
   Filter.Tendsto (fun n => blockEntropy (rhoR r hr0 hr1) n / n) Filter.atTop
     (nhds (vonNeumannEntropy (rhoR r hr0 hr1)))
 
-/-- **The base-factor non-commutativity certificate (CNT 1987).**  The single-qubit dynamics does
+/-- **The base-factor non-commutativity certificate (ALF 1987).**  The single-qubit dynamics does
 not preserve the canonical MASA, and the seal's eigenprojection is off-diagonal. -/
 def BaseNonCommutative : Prop :=
-  ¬ CNT.PreservesDiag CNT.qDynamics ∧
-    ¬ (Matrix.diagonal (Matrix.diag CNT.eigProj) * CNT.eigProj
-        = CNT.eigProj * Matrix.diagonal (Matrix.diag CNT.eigProj))
+  ¬ AlickiFannes.PreservesDiag AlickiFannes.qDynamics ∧
+    ¬ (Matrix.diagonal (Matrix.diag AlickiFannes.eigProj) * AlickiFannes.eigProj
+        = AlickiFannes.eigProj * Matrix.diagonal (Matrix.diag AlickiFannes.eigProj))
 
 /-! ## The bundled world -/
 
@@ -142,7 +142,7 @@ structure GrowingQuantumWorld where
   length-`n` block `ρ_r^{⊗n}` — the honest "seal at every level of the tower" reading (see
   `WorldSealed`). -/
   perStageSeal : WorldSealed r hr0 hr1 s hs0 hs1
-  /-- **Base-factor non-commutativity certificate (CNT 1987).** The single-qubit dynamics does not
+  /-- **Base-factor non-commutativity certificate (ALF 1987).** The single-qubit dynamics does not
   preserve the canonical MASA and the seal's eigenprojection is off-diagonal. This certifies the
   *base qubit factor*; it embeds into every level via `shiftAdjoinQubit`, but is not a re-proved
   per-level MASA statement (see `BaseNonCommutative`). -/
@@ -155,7 +155,7 @@ state `ρ_{1/2}` and the balanced diagonal reference `diagState (1/2)`: alivenes
 single-qubit binary entropy `h₂(3/4) > 0` is positive, the per-stage seal is
 `quantum_seal_dephase_kron_faithful` instantiated at the world's own block state `ρ_{1/2}^{⊗n}`
 (positive definite by `rhoPow_posDef`), and the base-factor non-commutativity certificate is
-`CNT.qDynamics_seal_no_common_canonical_masa`. -/
+`AlickiFannes.qDynamics_seal_no_common_canonical_masa`. -/
 theorem growingQuantumWorld_exists : Nonempty GrowingQuantumWorld := by
   have hr0 : (0 : ℝ) < 1 / 2 := by norm_num
   have hr1 : (1 : ℝ) / 2 < 1 := by norm_num
@@ -171,7 +171,7 @@ theorem growingQuantumWorld_exists : Nonempty GrowingQuantumWorld := by
     rate_pos := ?_
     rate := tendsto_blockEntropy_div (rhoR (1 / 2) hr0 hr1)
     perStageSeal := ?_
-    noncommutative := CNT.qDynamics_seal_no_common_canonical_masa }⟩
+    noncommutative := AlickiFannes.qDynamics_seal_no_common_canonical_masa }⟩
   · rw [vonNeumannEntropy_rhoR]
     exact Real.binEntropy_pos (by norm_num) (by norm_num)
   · intro n e _ _ α U hα hsecρ hsecσ

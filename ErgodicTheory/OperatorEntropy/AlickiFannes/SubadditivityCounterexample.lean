@@ -1,17 +1,17 @@
 import Mathlib.Analysis.Subadditive
-import ErgodicTheory.OperatorEntropy.CNT.Construction
+import ErgodicTheory.OperatorEntropy.AlickiFannes.Construction
 import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
 import ErgodicTheory.OperatorEntropy.EntropyStrictPos
 
 /-!
-# Failure of subadditivity of the CNT/ALF entropy sequence
+# Failure of subadditivity of the ALF entropy sequence
 
-The Connes–Narnhofer–Thirring / Alicki–Fannes construction attaches to an operational partition
+The Alicki–Fannes (ALF) construction attaches to an operational partition
 `X` the sequence `n ↦ S(ρ[X(n)]) = vonNeumannEntropy (corrMatrix Φ ρ X n)`.  Unlike the classical
 Kolmogorov–Sinai construction, this sequence is **not** subadditive in general: `S(ρ[X(2)])` can
-strictly exceed `2 · S(ρ[X(1)])`.  This is precisely why the CNT/ALF entropy of a partition is
-defined as an infimum rate (here `cntEntropyPartition`, an `sInf`; Alicki–Fannes use a `limsup`
-for the same reason) rather than a Fekete-style limit of a subadditive sequence.
+strictly exceed `2 · S(ρ[X(1)])`.  This is precisely why the ALF entropy of a partition is
+defined as a `limsup` rate (`alfEntropyPartition`, following Alicki–Fannes) rather than as a
+Fekete-style limit of a subadditive sequence.
 
 This module records an explicit witness of the failure, even in the simplest possible dynamical
 setting.  Take `Φ = id` on `Matrix (Fin 2) (Fin 2) ℂ`, the invariant pure state `ρ = |0⟩⟨0|`, and
@@ -20,7 +20,7 @@ the two-element operational partition
 `x₀ = (1/√2) · !![1,0;1,0]`,  `x₁ = !![0,1;0,0]`  (with `x₀ᴴx₀ + x₁ᴴx₁ = 1`).
 
 Then `S(ρ[X(1)]) = 0` while `S(ρ[X(2)]) > 0`, so `S(ρ[X(2)]) > 2 · S(ρ[X(1)])` and the sequence
-`n ↦ S(ρ[X(n)])` is not subadditive (`not_subadditive_cnt_entropySeq`).
+`n ↦ S(ρ[X(n)])` is not subadditive (`not_subadditive_alf_entropySeq`).
 
 Reference: Alicki–Fannes, *Quantum Dynamical Systems*, Oxford University Press (2001), the
 Alicki–Lindblad–Fannes (ALF) entropy chapter.
@@ -31,18 +31,12 @@ open scoped ComplexOrder
 
 noncomputable section
 
-namespace ErgodicTheory.OperatorEntropy.CNT
+namespace ErgodicTheory.OperatorEntropy.AlickiFannes
 
 /-- The counterexample dynamics: the identity `*`-endomorphism of `Matrix (Fin 2) (Fin 2) ℂ`. -/
-def cexEndo : UnitalStarEndo 2 where
-  toFun := id
-  map_zero := rfl
-  map_add := fun _ _ => rfl
-  map_one := rfl
-  map_mul := fun _ _ => rfl
-  map_star := fun _ => rfl
+def cexEndo : MatStarEndo 2 := StarAlgHom.id ℂ _
 
-@[simp] theorem cexEndo_toFun (x : Matrix (Fin 2) (Fin 2) ℂ) : cexEndo.toFun x = x := rfl
+@[simp] theorem cexEndo_apply (x : Matrix (Fin 2) (Fin 2) ℂ) : cexEndo x = x := rfl
 
 /-- The counterexample state: the pure state `|0⟩⟨0| = diagonal ![1,0]`. -/
 def cexState : DensityMatrix (Fin 2) where
@@ -72,13 +66,13 @@ def cexPartition : OperationalPartition 2 2 where
 (since `Φ = id`). -/
 theorem refine_cex_one (f : Fin 1 → Fin 2) :
     refine cexEndo cexPartition 1 f = cexPartition.op (f 0) := by
-  rw [refine_succ, refine_zero, cexEndo_toFun, mul_one]
+  rw [refine_succ, refine_zero, cexEndo_apply, mul_one]
 
 /-- The refinement of the counterexample partition at length `2` is `x_{f 0} · x_{f 1}`
 (since `Φ = id`). -/
 theorem refine_cex_two (f : Fin 2 → Fin 2) :
     refine cexEndo cexPartition 2 f = cexPartition.op (f 0) * cexPartition.op (f 1) := by
-  rw [refine_succ, refine_cex_one, cexEndo_toFun]
+  rw [refine_succ, refine_cex_one, cexEndo_apply]
   rfl
 
 /-- The `ρ`-weighted Hilbert–Schmidt pairing for the pure state `ρ = diagonal ![1,0]`:
@@ -151,12 +145,12 @@ theorem entropy_corrMatrix_two_pos :
   have h38 : (3 : ℂ) / 8 = 1 / 2 := by linear_combination hc - (1 / 4 : ℂ) * cex_s_sq
   norm_num at h38
 
-/-- **The counterexample.**  The CNT/ALF entropy sequence `n ↦ S(ρ[X(n)])` of the operational
+/-- **The counterexample.**  The ALF entropy sequence `n ↦ S(ρ[X(n)])` of the operational
 partition `cexPartition`, under the identity dynamics `cexEndo` and the invariant pure state
 `cexState`, is **not subadditive**: `S(ρ[X(2)]) > 0 = 2·S(ρ[X(1)])` violates `u 2 ≤ u 1 + u 1`.
-This is why the CNT/ALF entropy of a partition is defined as an infimum rate (`cntEntropyPartition`,
-an `sInf`) rather than a Fekete limit of a subadditive sequence. -/
-theorem not_subadditive_cnt_entropySeq :
+This is why the ALF entropy of a partition is defined as a `limsup` rate (`alfEntropyPartition`)
+rather than as a Fekete limit of a subadditive sequence. -/
+theorem not_subadditive_alf_entropySeq :
     ¬ Subadditive (fun n => vonNeumannEntropy (corrMatrix cexEndo cexState cexPartition n)) := by
   intro h
   have h2 : vonNeumannEntropy (corrMatrix cexEndo cexState cexPartition 2)
@@ -165,4 +159,4 @@ theorem not_subadditive_cnt_entropySeq :
   rw [entropy_corrMatrix_one_eq_zero] at h2
   linarith [entropy_corrMatrix_two_pos]
 
-end ErgodicTheory.OperatorEntropy.CNT
+end ErgodicTheory.OperatorEntropy.AlickiFannes

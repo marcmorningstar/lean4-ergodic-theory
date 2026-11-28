@@ -319,8 +319,8 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityRecovery28
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityGeneral
 import ErgodicTheory.Entropy.RateEngine
-import ErgodicTheory.OperatorEntropy.CNT.ReservoirSaturation
-import ErgodicTheory.OperatorEntropy.CNT.FiniteDimZero
+import ErgodicTheory.OperatorEntropy.AlickiFannes.ReservoirSaturation
+import ErgodicTheory.OperatorEntropy.AlickiFannes.FiniteDimZero
 import ErgodicTheory.OperatorEntropy.GrowingTower.Tower
 import ErgodicTheory.OperatorEntropy.GrowingTower.SealLift
 import ErgodicTheory.OperatorEntropy.GrowingTower.World
