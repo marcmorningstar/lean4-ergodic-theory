@@ -7,6 +7,7 @@ import ErgodicTheory.Continuous.Flow
 import ErgodicTheory.Continuous.Reduction
 import ErgodicTheory.Continuous.BetweenTimes
 import ErgodicTheory.Continuous.Equivariance
+import ErgodicTheory.Continuous.StrictEquivariance
 import ErgodicTheory.Lyapunov.Extensions.Corollaries
 
 /-!
@@ -242,5 +243,57 @@ theorem oseledets_flow_of_ergodic_time [IsProbabilityMeasure μ]
     simp only [Function.comp_apply, id, FlowCocycle.rescale_apply, hcancel]
     rw [inv_div]
     field_simp
+
+/-! ## Equivariance at every point and every time -/
+
+/-- **The continuous-flow Oseledets multiplicative ergodic theorem, with equivariance at every
+point and every time.**
+
+The hypotheses of `ErgodicTheory.oseledets_flow_of_ergodic_time` (some time-`t₀` map, `t₀ > 0`,
+ergodic; integrable `[0,1]`-dominations of `log⁺ ‖A s‖` and `log⁺ ‖(A s)⁻¹‖`), together with the
+standard **joint measurability** of the flow `(t, x) ↦ φ t x` and of the cocycle
+`(t, x) ↦ A t x`, give a measurable Oseledets filtration that is equivariant under the flow at
+**every** point and **every** time, `A t x · V i x = V i (φ t x)` for all `x` and `t` (in
+particular `∀ᵐ x, ∀ t`), with the continuous-time growth rates `t⁻¹ log ‖A t x v‖ → lam i` as
+`t → ∞` on the strata.
+
+The filtration is the strict regularisation (`ErgodicTheory.FlowCocycle.regularize`) of the
+filtration of `oseledets_flow_of_ergodic_time`: at a point `x` of the (strictly flow-invariant,
+measurable, conull) coherence set it is the subspace of vectors carried into the old filtration
+at Lebesgue-almost every time, `⊥` elsewhere. It agrees almost everywhere with the old filtration
+(Fubini, `ae_regularize_eq`), so it inherits the flag and the growth rates. -/
+theorem oseledets_flow_of_ergodic_time_everywhere [IsProbabilityMeasure μ]
+    (φ : MeasurePreservingFlow μ) (hφ : Measurable fun p : ℝ × X => φ p.1 p.2)
+    {t₀ : ℝ} (ht₀ : 0 < t₀) (herg : Ergodic (φ t₀) μ)
+    (A : FlowCocycle φ d) (hA : Measurable fun p : ℝ × X => A p.1 p.2)
+    (g g' : X → ℝ) (hg : Integrable g μ) (hg' : Integrable g' μ)
+    (hgb : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x, Real.posLog ‖A s x‖ ≤ g x)
+    (hg'b : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x, Real.posLog ‖(A s x)⁻¹‖ ≤ g' x) :
+    ∃ (k : ℕ) (lam : Fin k → ℝ)
+      (V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin d))),
+      StrictAnti lam ∧
+      (∀ i, MeasurableSubspace fun x => V i x) ∧
+      (∀ x : X, ∀ t : ℝ, ∀ i : Fin (k + 1),
+        Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x)).toLinearMap (V i x) = V i (φ t x)) ∧
+      ∀ᵐ x ∂μ,
+        V 0 x = ⊤ ∧ V (Fin.last k) x = ⊥ ∧
+        (∀ i : Fin k, V i.succ x < V i.castSucc x) ∧
+        (∀ i : Fin k, ∀ v ∈ (V i.castSucc x : Set (EuclideanSpace ℝ (Fin d))),
+          v ∉ V i.succ x →
+          Tendsto (fun t : ℝ => t⁻¹ *
+            Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x) v‖) atTop (𝓝 (lam i))) := by
+  obtain ⟨k, lam, V, hlam, hV, heq, hae⟩ :=
+    oseledets_flow_of_ergodic_time φ ht₀ herg A g g' hg hg' hgb hg'b
+  have heqi : ∀ i : Fin (k + 1), ∀ t : ℝ, ∀ᵐ x ∂μ,
+      (V i x).map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x)).toLinearMap = V i (φ t x) :=
+    fun i t => (heq t).mono fun x hx => hx i
+  have hreg : ∀ᵐ x ∂μ, ∀ i : Fin (k + 1), A.regularize (V i) x = V i x :=
+    ae_all_iff.mpr fun i => FlowCocycle.ae_regularize_eq hφ hA (hV i) (heqi i)
+  refine ⟨k, lam, fun i => A.regularize (V i), hlam,
+    fun i => FlowCocycle.measurableSubspace_regularize hφ hA (hV i),
+    fun x t i => A.map_regularize (V i) x t, ?_⟩
+  filter_upwards [hae, hreg] with x hx hrx
+  simp only [hrx]
+  exact hx
 
 end ErgodicTheory

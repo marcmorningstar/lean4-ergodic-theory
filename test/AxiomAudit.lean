@@ -1024,6 +1024,28 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.oseledets_flow_of_ergodic_time
 
+-- Continuous-flow MET, strict equivariance (every point, every time) under joint measurability.
+
+/-- info: 'ErgodicTheory.orthProjMatrix_map' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.orthProjMatrix_map
+
+/-- info: 'ErgodicTheory.FlowCocycle.map_regularize' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.FlowCocycle.map_regularize
+
+/-- info: 'ErgodicTheory.FlowCocycle.measurableSubspace_regularize' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.FlowCocycle.measurableSubspace_regularize
+
+/-- info: 'ErgodicTheory.FlowCocycle.ae_regularize_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.FlowCocycle.ae_regularize_eq
+
+/-- info: 'ErgodicTheory.oseledets_flow_of_ergodic_time_everywhere' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.oseledets_flow_of_ergodic_time_everywhere
+
 -- Issue #1: constant-cocycle Lyapunov exponents (specialization to a constant generator `A ≡ M`).
 
 /-- info: 'ErgodicTheory.cocycle_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
