@@ -4377,6 +4377,31 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.renyiRate_strict_drop_uniformFin3
 
+/-- info: 'ErgodicTheory.Multifractal.renyiRateSup_bern_one' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Multifractal.renyiRateSup_bern_one
+
+/-- info: 'ErgodicTheory.Multifractal.continuousAt_renyiEntropy_one' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Multifractal.continuousAt_renyiEntropy_one
+
+/-- info: 'ErgodicTheory.Multifractal.renyiRateSup_mergeFin3_two' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Multifractal.renyiRateSup_mergeFin3_two
+
+/-- info: 'ErgodicTheory.Multifractal.measureDimH_eq_ksEntropy_div_log_two' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Multifractal.measureDimH_eq_ksEntropy_div_log_two
+
+/-- info: 'ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two
+
 /-! ### Issue #61 — analytic-section existence: Polish `P(X)`, continuous pushforward, and the
 Jankov–von Neumann / coanalytic seal -/
 

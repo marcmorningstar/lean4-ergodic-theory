@@ -37,18 +37,27 @@ assumed**:
   `0 ≤ H_q^{(n)}(μ) / n ≤ C_q` that make the normalized sequence order-bounded — yields the rate
   monotonicity (`renyiRateSup_map_blockCode_le`, `renyiRateInf_map_blockCode_le`).
 
-## Scope boundary (why one-block codes, and why `q ≠ 1`)
+## Scope: one-block codes and the presentation dependence of the cylinder rate
 
 The rate *limit* (existence of `lim_n H_q^{(n)} / n`, its hidden-Markov closed forms — Rached,
 Alajaji and Campbell, IEEE Trans. Inform. Theory 47 (2001); Breitner and Skorski
 (arXiv:1709.09699)) is a genuinely
 harder question and is **not** needed for, nor addressed by, the monotonicity here — the argument is
-purely per-`n`. Moreover the fully isomorphism-invariant *dynamical* Rényi entropy degenerates
-(Takens and Verbitskiy, Israel J. Math. 127 (2002): it collapses to `+∞` for `q < 1` and to the
-Kolmogorov–Sinai entropy for `q ≥ 1`), so monotonicity under *general* measurable factors is
-ill-posed for `q ≠ 1`. The honest, non-degenerate statement is exactly the **one-block (symbol)
-code** monotonicity proved here; `q = 1` is the unique order at which the rate is monotone under
-arbitrary factors (the Kolmogorov–Sinai case, handled elsewhere in this library).
+purely per-`n`.
+
+The cylinder rate depends on the presentation of the system as a shift over `A`, and it is *not*
+monotone under arbitrary measurable factor maps when `q ≠ 1`. The same per-`n` superadditivity
+argument shows monotonicity under every finite-window sliding block code (a length-`n` cylinder of
+the image is a union of length-`(n + m)` cylinders of the source), but for infinite-window codes
+it fails: the Bernoulli shift with law `(7/10, 1/10, 1/10, 1/10)` has Kolmogorov–Sinai entropy
+`≈ 0.940 > log 2`, so by Sinai's factor theorem it has the uniform Bernoulli `(1/2, 1/2)` shift as
+a factor, yet its order-`2` cylinder rate is `-log 0.52 ≈ 0.654 < log 2`, the order-`2` rate of
+that factor. (This counterexample is recorded here, not formalized: it rests on Sinai's theorem.)
+The presentation-free dynamical Rényi entropy — the supremum over finite partitions — is factor
+monotone but degenerate: for ergodic systems of positive entropy it is `+∞` for `q < 1` and the
+Kolmogorov–Sinai entropy for `q > 1` (Takens and Verbitskiy, Nonlinearity 11 (1998); Israel J.
+Math. 127 (2002)). The one-block code monotonicity proved here is the non-degenerate statement for
+the cylinder rate.
 
 ## Main definitions
 
@@ -68,8 +77,12 @@ arbitrary factors (the Kolmogorov–Sinai case, handled elsewhere in this librar
 * A. Rényi, *On measures of entropy and information*, Proc. 4th Berkeley Symp. (1961).
 * T. van Erven and P. Harremoës, *Rényi divergence and Kullback–Leibler divergence*, IEEE Trans.
   Inform. Theory 60 (2014), no. 7.
+* F. Takens and E. Verbitskiy, *Generalized entropies: Rényi and correlation integral approach*,
+  Nonlinearity 11 (1998), 771–782.
 * F. Takens and E. Verbitskiy, *Rényi entropies of aperiodic dynamical systems*,
   Israel J. Math. 127 (2002), 279–302.
+* Ya. G. Sinai, *On weak isomorphism of transformations with invariant measure*,
+  Mat. Sb. 63 (1964), 23–42.
 -/
 
 open MeasureTheory Filter Topology Function Set

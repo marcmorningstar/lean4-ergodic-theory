@@ -5,6 +5,9 @@ Authors: Marcel Morgenstern
 -/
 import Mathlib.Analysis.MeanInequalitiesPow
 import ErgodicTheory.Multifractal.Defs
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Rényi entropy of a finite weight family: the static data-processing inequality
@@ -36,9 +39,14 @@ glues two atoms of the support.
 
 * `ErgodicTheory.Multifractal.mergedWeights`: the pushforward `κ → ℝ` of `p : ι → ℝ` along a merge
   `f : ι → κ`, summing each fiber.
-* `ErgodicTheory.Multifractal.renyiEntropy`: the Rényi entropy `H_q(p) = (1-q)⁻¹ · log Z_q(p)`.
+* `ErgodicTheory.Multifractal.shannonEntropy`: the Shannon entropy `∑ i, -p i log p i`.
+* `ErgodicTheory.Multifractal.renyiEntropy`: the Rényi entropy `H_q(p) = (1-q)⁻¹ · log Z_q(p)` for
+  `q ≠ 1`, and the Shannon entropy at `q = 1`.
 
 ## Main results
+
+* `ErgodicTheory.Multifractal.continuousAt_renyiEntropy_one`: for a probability family,
+  `H_q(p) → H(p)` (Shannon) as `q → 1`, so the `q = 1` value is the continuous extension.
 
 * `ErgodicTheory.Multifractal.partitionFunction_merge_ge` / `partitionFunction_merge_le`: the
   power-sum super/subadditivity under merge, for `q ≥ 1` and `0 ≤ q ≤ 1` respectively.
@@ -346,13 +354,65 @@ theorem partitionFunction_merge_lt (f : ι → κ) {p : ι → ℝ} (hp : ∀ a,
 
 /-! ### The Rényi entropy and its data-processing inequality -/
 
+/-- The **Shannon entropy** `H(p) = ∑ i, -p i log p i` of a finite weight family. -/
+noncomputable def shannonEntropy (p : ι → ℝ) : ℝ := ∑ i, Real.negMulLog (p i)
+
 /-- The **Rényi entropy of order `q`** of a finite weight family `p : ι → ℝ`:
-`H_q(p) = (1 - q)⁻¹ · log Z_q(p)`, with `Z_q = partitionFunction p q` the generalized partition
-function. This is a total function; at `q = 1` it evaluates to the junk value `0` (division by
-zero returns `0` in Mathlib), the `q = 1` information-theoretic content being the
-Shannon entropy `∑ i, negMulLog (p i)` supplied separately. -/
+`H_q(p) = (1 - q)⁻¹ · log Z_q(p)` for `q ≠ 1`, with `Z_q = partitionFunction p q` the generalized
+partition function, and the Shannon entropy `H_1(p) = ∑ i, -p i log p i` at `q = 1`. The `q = 1`
+value is the continuous extension (`continuousAt_renyiEntropy_one`), matching the information
+dimension convention of `renyiDim`. -/
 noncomputable def renyiEntropy (p : ι → ℝ) (q : ℝ) : ℝ :=
-  (1 - q)⁻¹ * Real.log (partitionFunction p q)
+  if q = 1 then shannonEntropy p else (1 - q)⁻¹ * Real.log (partitionFunction p q)
+
+lemma renyiEntropy_of_ne_one (p : ι → ℝ) {q : ℝ} (hq : q ≠ 1) :
+    renyiEntropy p q = (1 - q)⁻¹ * Real.log (partitionFunction p q) := by
+  simp [renyiEntropy, hq]
+
+lemma renyiEntropy_one (p : ι → ℝ) : renyiEntropy p 1 = shannonEntropy p := by
+  simp [renyiEntropy]
+
+/-- The partition function `q ↦ Z_q(p) = ∑_{p i > 0} (p i)^q` is differentiable in the order `q`,
+with derivative `∑_{p i > 0} (p i)^q log (p i)`. -/
+theorem hasDerivAt_partitionFunction (p : ι → ℝ) (q : ℝ) :
+    HasDerivAt (fun q => partitionFunction p q)
+      (∑ i, if 0 < p i then p i ^ q * Real.log (p i) else 0) q := by
+  simp only [partitionFunction]
+  refine HasDerivAt.fun_sum fun i _ => ?_
+  by_cases h : 0 < p i
+  · simp only [h, ite_true]
+    exact (Real.hasStrictDerivAt_const_rpow h q).hasDerivAt
+  · simp only [h, ite_false]
+    exact hasDerivAt_const q (0 : ℝ)
+
+/-- **The Shannon limit of the Rényi entropies.** For a probability weight family, the Rényi
+entropy `H_q(p)` tends to the Shannon entropy as `q → 1`; i.e. `q ↦ H_q(p)` is continuous at
+`q = 1`. Indeed `H_q = -(log Z_q - log Z_1) / (q - 1)` (as `Z_1 = 1`), a difference quotient of
+`q ↦ log Z_q`, whose derivative at `1` is `∑ p i log p i = -H(p)`. -/
+theorem continuousAt_renyiEntropy_one {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1) :
+    ContinuousAt (renyiEntropy p) 1 := by
+  have hZ1 : partitionFunction p 1 = 1 := partitionFunction_one_eq_one hp hsum
+  have hder : HasDerivAt (fun q => Real.log (partitionFunction p q))
+      (∑ i, if 0 < p i then p i ^ (1 : ℝ) * Real.log (p i) else 0) 1 := by
+    have h := (hasDerivAt_partitionFunction p 1).log (by rw [hZ1]; exact one_ne_zero)
+    rwa [hZ1, div_one] at h
+  have hval : (∑ i, if 0 < p i then p i ^ (1 : ℝ) * Real.log (p i) else 0)
+      = -shannonEntropy p := by
+    rw [shannonEntropy, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases h : 0 < p i
+    · simp [h, Real.negMulLog]
+    · have h0 : p i = 0 := le_antisymm (not_lt.1 h) (hp i)
+      simp [h0]
+  rw [hval, hasDerivAt_iff_tendsto_slope] at hder
+  rw [← continuousWithinAt_compl_self, ContinuousWithinAt, renyiEntropy_one]
+  have hneg := hder.neg
+  rw [neg_neg] at hneg
+  refine hneg.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with q hq
+  rw [renyiEntropy_of_ne_one p hq, slope_def_field, hZ1, Real.log_one, sub_zero,
+    show (1 : ℝ) - q = -(q - 1) by ring, inv_neg]
+  ring
 
 /-- **Static data-processing inequality for Rényi entropy.** For every order `0 ≤ q`, `q ≠ 1`, a
 merge `f : ι → κ` does not increase the Rényi entropy: `H_q(mergedWeights f p) ≤ H_q(p)`.
@@ -368,7 +428,7 @@ theorem renyiEntropy_merge_le (f : ι → κ) {p : ι → ℝ} (hp : ∀ a, 0 �
   have hZp : 0 < partitionFunction p q := partitionFunction_pos ⟨i₀, hi₀⟩ q
   have hZm : 0 < partitionFunction (mergedWeights f p) q :=
     partitionFunction_pos ⟨f i₀, mergedWeights_pos_of_pos f hp hi₀⟩ q
-  rw [renyiEntropy, renyiEntropy]
+  rw [renyiEntropy_of_ne_one _ hq1, renyiEntropy_of_ne_one _ hq1]
   rcases lt_or_gt_of_ne hq1 with hlt | hgt
   · have hZle : partitionFunction (mergedWeights f p) q ≤ partitionFunction p q :=
       partitionFunction_merge_le f hp hq0 (le_of_lt hlt)
@@ -393,7 +453,7 @@ theorem renyiEntropy_merge_lt (f : ι → κ) {p : ι → ℝ} (hp : ∀ a, 0 �
   have hZp : 0 < partitionFunction p q := partitionFunction_pos ⟨i, hfi⟩ q
   have hZm : 0 < partitionFunction (mergedWeights f p) q :=
     partitionFunction_pos ⟨f i, mergedWeights_pos_of_pos f hp hfi⟩ q
-  rw [renyiEntropy, renyiEntropy]
+  rw [renyiEntropy_of_ne_one _ hq1, renyiEntropy_of_ne_one _ hq1]
   rcases lt_or_gt_of_ne hq1 with hlt | hgt
   · have hZlt := partitionFunction_merge_lt f hp hq0 hlt hij hfi hfj hf
     have hlog := Real.log_lt_log hZm hZlt
@@ -423,7 +483,7 @@ the product is nonnegative either way. -/
 lemma renyiEntropy_nonneg {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hsum : ∑ i, p i = 1)
     (hpos : ∃ i, 0 < p i) {q : ℝ} (hq1 : q ≠ 1) : 0 ≤ renyiEntropy p q := by
   have hZpos : 0 < partitionFunction p q := partitionFunction_pos hpos q
-  rw [renyiEntropy]
+  rw [renyiEntropy_of_ne_one _ hq1]
   rcases lt_or_gt_of_ne hq1 with hlt | hgt
   · have hZ1 : 1 ≤ partitionFunction p q := by
       rw [partitionFunction]
@@ -470,7 +530,7 @@ lemma renyiEntropy_le_of_lt {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hsum : ∑
           · exact zero_le_one
       _ = (Fintype.card ι : ℝ) := by
           rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
-  rw [renyiEntropy]
+  rw [renyiEntropy_of_ne_one _ hq1.ne]
   exact mul_le_mul_of_nonneg_left (Real.log_le_log hZpos hZN)
     (le_of_lt (inv_pos.mpr (by linarith)))
 
@@ -501,7 +561,7 @@ lemma renyiEntropy_le_of_gt {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hsum : ∑
       Real.log_le_log (Real.rpow_pos_of_pos (inv_pos.mpr hNpos) q) hZge
     rw [Real.log_rpow (inv_pos.mpr hNpos), Real.log_inv] at h1
     linarith
-  rw [renyiEntropy]
+  rw [renyiEntropy_of_ne_one _ hq.ne']
   have hc : (1 - q)⁻¹ < 0 := inv_lt_zero.mpr (by linarith)
   have hstep : (1 - q)⁻¹ * Real.log (partitionFunction p q)
       ≤ (1 - q)⁻¹ * (-(q * Real.log (Fintype.card ι))) :=

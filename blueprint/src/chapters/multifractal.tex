@@ -368,6 +368,41 @@ dimension. The base \(\log 2\) is fixed by the ultrametric, never a free paramet
   generator theorem) rewrites the dimension.
 \end{proof}
 
+\begin{definition}[Hausdorff dimension of a measure]\label{measureDimH}
+  \lean{ErgodicTheory.Multifractal.measureDimH, ErgodicTheory.Multifractal.measureLowerDimH}\leanok
+  For a measure \(\mu\) on a metric space,
+  \(\dim_H \mu = \inf\{\dim_H s : \mu(s^{\mathsf c}) = 0\}\) and
+  \(\dim_* \mu = \inf\{\dim_H s : \mu(s) > 0\}\).
+\end{definition}
+
+\begin{theorem}[Exact dimensionality determines \(\dim_H\mu\)]\label{measureDimH_eq_of_ae_tendsto}
+  \lean{ErgodicTheory.Multifractal.measureDimH_eq_of_ae_tendsto,
+    ErgodicTheory.Multifractal.measureLowerDimH_eq_of_ae_tendsto,
+    ErgodicTheory.Multifractal.le_dimH_of_ae_tendsto_quotient_of_ne_zero}\leanok
+  \uses{measureDimH, dimH_eq_of_localDimension_eq}
+  If \(\log\mu(\bar B(x,r))/\log r \to \alpha > 0\) for \(\mu\)-a.e.\ \(x\), then every set of
+  positive measure has \(\dim_H \ge \alpha\), and \(\dim_* \mu = \dim_H \mu = \alpha\).
+\end{theorem}
+\begin{proof}\leanok
+  Frostman on a positive-measure piece of the given set (where a uniform ball bound holds) gives
+  the lower bound; the conull set where the limit holds has \(\dim_H = \alpha\) by
+  Theorem~\ref{dimH_eq_of_localDimension_eq}.
+\end{proof}
+
+\begin{theorem}[Hausdorff dimension of ergodic and Bernoulli measures]\label{measureDimH_bern_eq_Hnu_div_log_two}
+  \lean{ErgodicTheory.Multifractal.measureDimH_eq_ksEntropy_div_log_two,
+    ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two}\leanok
+  \uses{measureDimH_eq_of_ae_tendsto, dimH_eq_ksEntropy_div_log_two, dimH_bern_eq_Hnu_div_log_two}
+  For an ergodic shift-invariant \(\mu\) on the full shift with positive entropy,
+  \(\dim_H\mu = \dim_*\mu = h_\mu(\sigma)/\log 2\). In particular, for a Bernoulli measure
+  \(\operatorname{bern}\nu\) charging two symbols,
+  \(\dim_H \operatorname{bern}\nu = \dim_* \operatorname{bern}\nu = H(\nu)/\log 2\).
+\end{theorem}
+\begin{proof}\leanok
+  The continuum SMB limit of the preceding proof is exactly the hypothesis of
+  Theorem~\ref{measureDimH_eq_of_ae_tendsto}.
+\end{proof}
+
 \section{The Bernoulli-suspension flow: a genuinely multifractal witness}
 
 The remaining question is non-vacuity of the flow-level formalism: is there an ergodic

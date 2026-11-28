@@ -592,6 +592,19 @@ theorem ksEntropyPartition_coordPartitionFin_eq
   rw [hseq] at h1
   exact tendsto_nhds_unique h1 (tendsto_ksEntropySeq hσmp (coordPartition μ))
 
+omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
+/-- The system entropy of the shift is the entropy of the coordinate partition (it is a generator,
+so the Kolmogorov–Sinai generator theorem applies). -/
+theorem ksEntropy_toReal_eq_coordPartition
+    (hσmp : MeasurePreserving (shiftMap (α₀ := α₀)) μ μ) :
+    (ErgodicTheory.Entropy.ksEntropy hσmp).toReal = ksEntropyPartition hσmp (coordPartition μ) := by
+  have hgenFin : IsGenerating μ (shiftMap (α₀ := α₀)) (coordPartitionFin μ) := by
+    unfold IsGenerating
+    rw [generatedSigmaAlgebra_coordPartitionFin_eq]
+    exact coordPartition_isGenerating hσmp
+  rw [ksEntropy_eq_ksEntropyPartition_of_generating hσmp (coordPartitionFin μ) hgenFin,
+    EReal.toReal_coe, ksEntropyPartition_coordPartitionFin_eq hσmp]
+
 /-- **A6 headline — the entropy = Hausdorff-dimension identity.** For an ergodic shift-invariant
 probability measure `μ` on the full shift with *positive* Kolmogorov–Sinai entropy, there is a
 full-measure carrier set `s` whose Hausdorff dimension equals `h_μ(σ) / log 2`, with `h_μ(σ)` the
@@ -610,18 +623,31 @@ theorem dimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀))
       dimH s
         = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
           / Real.log 2) := by
-  -- The generator theorem on the `Fin`-reindexed coordinate partition: `ksEntropy = h(P, σ)`.
-  have hgenFin : IsGenerating μ (shiftMap (α₀ := α₀)) (coordPartitionFin μ) := by
-    unfold IsGenerating
-    rw [generatedSigmaAlgebra_coordPartitionFin_eq]
-    exact coordPartition_isGenerating hσ.toMeasurePreserving
-  have hred := ksEntropy_eq_ksEntropyPartition_of_generating hσ.toMeasurePreserving
-    (coordPartitionFin μ) hgenFin
-  -- `(ksEntropy).toReal = h(coordPartition, σ)` via the reindexing equality and `EReal.toReal_coe`.
-  have htoReal : (ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
-      = ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) := by
-    rw [hred, EReal.toReal_coe, ksEntropyPartition_coordPartitionFin_eq hσ.toMeasurePreserving]
-  rw [htoReal]
+  rw [ksEntropy_toReal_eq_coordPartition hσ.toMeasurePreserving]
   exact dimH_eq_ksEntropyPartition_div_log_two hσ hpos
+
+/-- **The Hausdorff dimension of an ergodic shift-invariant measure.** For an ergodic
+shift-invariant probability measure `μ` on the full shift with positive Kolmogorov–Sinai entropy,
+both the Hausdorff dimension of `μ` (the least `dimH` of a conull set, `measureDimH`) and its lower
+Hausdorff dimension (the least `dimH` of a set of positive measure, `measureLowerDimH`) equal
+`h_μ(σ) / log 2`. In particular every set of positive `μ`-measure has Hausdorff dimension at least
+`h_μ(σ) / log 2` (Frostman), and some conull set attains it (Billingsley). -/
+theorem measureDimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
+    (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :
+    measureDimH μ
+        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
+          / Real.log 2) ∧
+      measureLowerDimH μ
+        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
+          / Real.log 2) := by
+  rw [ksEntropy_toReal_eq_coordPartition hσ.toMeasurePreserving]
+  set L : ℝ := ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) / Real.log 2
+  have hLpos : 0 < L := div_pos hpos (Real.log_pos (by norm_num))
+  have hae : ∀ᵐ x ∂μ, Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
+      (𝓝[>] (0 : ℝ)) (𝓝 ((L.toNNReal : ℝ))) := by
+    rw [Real.coe_toNNReal L hLpos.le]
+    exact ae_tendsto_logMass_div_continuum hσ
+  have hα : 0 < L.toNNReal := Real.toNNReal_pos.mpr hLpos
+  exact ⟨measureDimH_eq_of_ae_tendsto hα hae, measureLowerDimH_eq_of_ae_tendsto hα hae⟩
 
 end ErgodicTheory.Multifractal

@@ -18,19 +18,20 @@ import ErgodicTheory.Entropy.KSEntropyConjugacy
 import ErgodicTheory.Krieger.GeneratingOfSeparating
 
 /-!
-# The depth-two symbolic tower on the Arnold cat lineage (issue #58, tier 3)
+# The depth-two symbolic tower on the Arnold cat lineage
 
 Two stacked symbolic codings of the Arnold cat map `catTorus`, one a **measure conjugacy**, the
-other a genuine non-injective **`1`-block factor** with a strict entropy drop, promoted to the two
-suspension (mapping-torus) flows.
+other a non-injective **`1`-block factor** onto a two-symbol shift, promoted to the two
+suspension (mapping-torus) flows. The entropy of the second stage is strictly below that of the
+cat map for the elementary reason that any shift-invariant measure on a two-symbol shift has
+entropy at most `log 2 < log((3 + √5)/2)`.
 
 ## Stage 1 — the Adler–Weiss coding (a conjugacy)
 
 `awSymbFull : T2 → BiShift (Fin 5)` is the two-sided golden Adler–Weiss itinerary
 (`ErgodicTheory.Examples.CatMapAdlerWeissFactor`): an *exact* factor map onto the golden subshift
 of finite type that is **injective on the nose** (`injective_awSymbFull`).  As a coding stage it
-*preserves* entropy — the issue's expectation of a strict drop at every step is impossible for a
-coding, and we disclose this: `ksEntropy` of the `SFT₅` image system equals `log((3 + √5)/2)`, the
+*preserves* entropy: `ksEntropy` of the `SFT₅` image system equals `log((3 + √5)/2)`, the
 cat-map entropy.
 
 ## Stage 2 — the `1`-block source merge (a genuine factor)
@@ -40,16 +41,18 @@ cat-map entropy.
 branches to the two golden
 rectangles they sit inside.  Composed with the coding this is the **coarse itinerary**
 `coarseSymb x = (k ↦ src (awSymb x k))`, a factor onto the two-symbol shift whose merged system has
-Kolmogorov–Sinai entropy `= h(catTorus, coarseAWPartition) ≤ log 2 < log((3 + √5)/2)`: the strict
-drop of a genuine lumping (Kemeny–Snell lumpability).
+Kolmogorov–Sinai entropy `= h(catTorus, coarseAWPartition) ≤ log 2 < log((3 + √5)/2)`. The strict
+inequality is only the alphabet-size bound `h ≤ log 2` for a two-symbol shift compared with
+`log((3 + √5)/2) ≈ 0.962 > log 2 ≈ 0.693`; no finer property of the lumping is used.
 
 ## The flow tower
 
 Instantiating the unit-roof suspension functor (`ErgodicTheory.suspensionFactorMap`) twice gives two
 suspension-flow factor maps at time `1`; the first is injective (the conjugacy stage), the second is
-the strict-drop lumping.  A general unit-roof time-`1` entropy descent
-(`ksEntropy_suspensionFlowMap_unitRoof_one`) transports the base pins to the flows, yielding the
-strict flow-entropy drop `h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)`.
+the lumping.  A general unit-roof time-`1` entropy descent
+(`ksEntropy_suspensionFlowMap_unitRoof_one`) transports the base values to the flows, yielding the
+flow-entropy inequality `h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)` (again just the
+two-symbol bound `log 2` against the cat-map entropy).
 
 Positivity of the merged level (`h ≥ log λ − log 2`) is delivered in a sibling module and wired at
 integration.  That lower bound is proved on the junk-absorbing partition `coarseAWPartitionJunk`,
@@ -535,7 +538,8 @@ theorem ksEntropy_twoSymbolSuspFlow_le :
   exact ksEntropy_mapCoarseSymb_le
 
 /-- **The strict flow-entropy drop of the lumping stage:**
-`h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)`. -/
+`h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)`. The strictness is only the bound `log 2` for
+a two-symbol shift against the cat-map entropy `log((3 + √5)/2)`. -/
 theorem ksEntropy_twoSymbolSuspFlow_lt_catSuspFlow :
     Entropy.ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
         (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
@@ -549,8 +553,9 @@ theorem ksEntropy_twoSymbolSuspFlow_lt_catSuspFlow :
 
 /-- **The depth-two symbolic flow tower on the cat lineage.**  Packaged: stages `1` and `2` are
 both `Entropy.IsFactorMap`s of the time-`1` flow maps; stage 1 is injective (the conjugacy
-stage); and the lumping stage `2` has a strict flow-entropy drop
-`h(ζ²_1) < h(ζ^{cat}_1) = log((3 + √5)/2)`. -/
+stage); and the lumping stage `2` has flow entropy `h(ζ²_1) < h(ζ^{cat}_1) = log((3 + √5)/2)`.
+The strict inequality says no more than that a flow over a two-symbol shift with unit roof has
+time-`1` entropy at most `log 2`, which is smaller than `log((3 + √5)/2)`. -/
 theorem catSymbolicFlowTower :
     Entropy.IsFactorMap flowFactor1 (suspensionFlowMap catTorusEquiv measurable_catRoof 1)
         (suspensionFlowMap biShiftEquiv measurable_oneRoof 1)

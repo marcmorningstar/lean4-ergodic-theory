@@ -30,11 +30,14 @@ pointed
 at, and it makes the symbolic entropy = Hausdorff-dimension identity a theorem with **no** standing
 conditional for the Bernoulli case.
 
-## Main result
+## Main results
 
 * `ErgodicTheory.Multifractal.dimH_bern_eq_Hnu_div_log_two`: for a biased Bernoulli measure `bern ν`
   (two distinct symbols of positive mass), a `bern ν`-conull set has Hausdorff dimension
-  `Hnu ν / log 2` — the unconditional symbolic entropy = dimension identity.
+  `Hnu ν / log 2`.
+* `ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two`: the Hausdorff dimension of the
+  measure `bern ν` (least `dimH` of a conull set) and its lower Hausdorff dimension (least `dimH`
+  of a set of positive measure) both equal `Hnu ν / log 2`.
 -/
 
 open MeasureTheory Filter Topology Function Set
@@ -83,5 +86,26 @@ theorem dimH_bern_eq_Hnu_div_log_two (ν : Measure α₀) [IsProbabilityMeasure 
   have hkse : (ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal = Hnu ν :=
     ksEntropy_bern_eq ν
   rw [hdim, hkse]
+
+/-- **The Hausdorff dimension of a Bernoulli measure.** For a biased Bernoulli measure `bern ν` on
+the one-sided full shift (two distinct symbols of positive mass), the Hausdorff dimension of the
+measure — the least Hausdorff dimension of a `bern ν`-conull set — equals `Hnu ν / log 2`, and so
+does its lower Hausdorff dimension (the least Hausdorff dimension of a set of positive
+`bern ν`-measure):
+`dim_H (bern ν) = dim_* (bern ν) = H(ν) / log 2`.
+In particular every set of positive `bern ν`-measure has Hausdorff dimension at least
+`H(ν) / log 2`. -/
+theorem measureDimH_bern_eq_Hnu_div_log_two (ν : Measure α₀) [IsProbabilityMeasure ν] {i j : α₀}
+    (hij : i ≠ j) (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
+    measureDimH (bern ν) = ENNReal.ofReal (Hnu ν / Real.log 2) ∧
+      measureLowerDimH (bern ν) = ENNReal.ofReal (Hnu ν / Real.log 2) := by
+  have hσ := ergodic_shiftMap_bern ν
+  have hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition (bern ν)) := by
+    rw [ksEntropyPartition_coordPartition_bern_eq ν]
+    exact Hnu_pos ν hij hi hj
+  have hkse : (ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal = Hnu ν :=
+    ksEntropy_bern_eq ν
+  rw [← hkse]
+  exact measureDimH_eq_ksEntropy_div_log_two hσ hpos
 
 end ErgodicTheory.Multifractal

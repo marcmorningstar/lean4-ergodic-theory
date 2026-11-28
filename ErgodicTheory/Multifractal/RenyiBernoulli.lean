@@ -13,10 +13,9 @@ import Mathlib.Probability.Distributions.Uniform
 For the i.i.d. (Bernoulli) measure `bern ν` on the one-sided full shift `Shift A` over a finite
 alphabet `A` with single-symbol law `ν`, this file computes the length-`n` Rényi entropy and its
 rate in **closed form**: everything factorizes over coordinates, so the rate is *exactly* the static
-single-symbol Rényi entropy of the law `ν`, realized as an honest `limsup = liminf` limit.
+single-symbol Rényi entropy of the law `ν`, realized as a genuine `limsup = liminf` limit.
 
-The chain of identities (each for an arbitrary order `q`, and — where the entropy is invoked — for
-`q ≠ 1`):
+The chain of identities (each for an arbitrary order `q`):
 
 * **Cylinder masses are products** (`cylinderMass_bern`): the length-`n` cylinder mass of a word
   `w` is `∏ k, (ν {w k}).toReal`, by the product-measure evaluation `Measure.infinitePi_pi` on the
@@ -36,28 +35,23 @@ The chain of identities (each for an arbitrary order `q`, and — where the entr
   (`Measure.eq_infinitePi`); the mapped marginals are the merged weights
   (`measureReal_map_singleton`).
 
-## The tier-3 strict witness
+## The strict witness
 
 Combining the exact rate with the strict static data-processing inequality
 (`renyiEntropy_merge_lt`), a one-block code that **glues two atoms of positive `ν`-mass** strictly
 lowers the Rényi entropy rate, for every order `q ∈ (0,1) ∪ (1,∞)`
 (`renyiRateSup_map_blockCode_bern_lt`, `renyiRateInf_map_blockCode_bern_lt`). A concrete
-instantiation over `A = Fin 3 → B = Fin 2` with the uniform law and an atom-gluing symbol map
-certifies the strict drop non-vacuously (`renyiRate_strict_drop_uniformFin3`).
+instantiation over `A = Fin 3 → B = Fin 2` with the uniform law and the merge `0 ↦ 0`, `1, 2 ↦ 1`
+computes the drop exactly at `q = 2`: from `log 3` to `H_2(1/3, 2/3) = -log (5/9)`
+(`renyiRate_strict_drop_uniformFin3`).
 
-## The `q = 1` anchor and the honest scope boundary
+## The order `q = 1`
 
-These Bernoulli rates realize the `q`-family of Rényi entropy rates as a **factor-monotone** family
-on the one-block-code category (`ErgodicTheory/Multifractal/RenyiRate.lean`) with strict drops on
-proper merges (this file). This is exactly the `c`-function picture. The boundary is sharp: the
-fully isomorphism-invariant *dynamical* Rényi entropy **degenerates** for `q ≠ 1` (Takens and
-Verbitskiy, Israel J. Math. 127 (2002): it collapses to `+∞` for `q < 1` and to the
-Kolmogorov–Sinai entropy for `q ≥ 1`), so monotonicity under *general* measurable factors is FALSE
-for `q ≠ 1` — a Markov chain that is Ornstein-isomorphic to a Bernoulli shift has a different
-order-`2` Rényi entropy. Thus `q = 1` (the Kolmogorov–Sinai case) is the unique order at which the
-rate is monotone under arbitrary factors, exactly the anticipated dichotomy; the honest
-non-degenerate statement for `q ≠ 1` is the one-block (symbol) code monotonicity, whose Bernoulli
-strict witnesses are supplied here.
+At `q = 1` the Rényi entropy is the Shannon entropy (the continuous extension), and the rate of
+`bern ν` is the single-symbol Shannon entropy `Hnu ν` (`renyiRateSup_bern_one`), i.e. the
+Kolmogorov–Sinai entropy of the Bernoulli shift. For the scope of the factor monotonicity of the
+cylinder rate (one-block and sliding block codes versus general factor maps) see
+`ErgodicTheory/Multifractal/RenyiRate.lean`.
 
 ## Main results
 
@@ -69,6 +63,7 @@ strict witnesses are supplied here.
 * `ErgodicTheory.Multifractal.measureReal_map_singleton`
 * `ErgodicTheory.Multifractal.renyiRateSup_map_blockCode_bern_lt`,
   `renyiRateInf_map_blockCode_bern_lt`
+* `ErgodicTheory.Multifractal.renyiRateSup_bern_one`, `renyiRateInf_bern_one`
 * `ErgodicTheory.Multifractal.renyiRate_strict_drop_uniformFin3`
 
 ## References
@@ -182,14 +177,51 @@ theorem partitionFunction_cylinderMass_bern (q : ℝ) (n : ℕ) :
 
 /-! ### The exact Rényi entropy rate of the Bernoulli measure -/
 
+/-- The product weights `w ↦ ∏ k, p (w k)` of a probability family sum to `1`. -/
+private lemma sum_prod_eq_one (p : A → ℝ) (hsum : ∑ a, p a = 1) (m : ℕ) :
+    ∑ w : Fin m → A, ∏ k, p (w k) = 1 := by
+  rw [← Fintype.piFinset_univ (α := Fin m) (β := fun _ => A),
+    Finset.sum_prod_piFinset Finset.univ (fun (_ : Fin m) (a : A) => p a), hsum,
+    Finset.prod_const_one]
+
+/-- **Additivity of the Shannon entropy over independent coordinates.** For a probability family
+`p`, the Shannon entropy of the product weights `w ↦ ∏ k, p (w k)` on words of length `m` is
+`m` times the Shannon entropy of `p`. Induction on `m`, splitting off the first letter
+(`Fin.consEquiv`) and using `negMulLog (x y) = y negMulLog x + x negMulLog y`. -/
+private lemma shannonEntropy_prod_eq (p : A → ℝ) (hsum : ∑ a, p a = 1) :
+    ∀ m : ℕ, shannonEntropy (fun w : Fin m → A => ∏ k, p (w k))
+      = (m : ℝ) * shannonEntropy p
+  | 0 => by simp [shannonEntropy]
+  | m + 1 => by
+    have ih := shannonEntropy_prod_eq p hsum m
+    simp only [shannonEntropy] at ih ⊢
+    rw [← (Fin.consEquiv fun _ : Fin (m + 1) => A).sum_comp, Fintype.sum_prod_type]
+    simp only [Fin.consEquiv_apply, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ,
+      Real.negMulLog_mul, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, ih,
+      sum_prod_eq_one p hsum m, hsum]
+    push_cast
+    ring
+
 /-- **Exact length-`n` entropy.** For the Bernoulli measure, the length-`n` Rényi entropy is
 `n · H_q(ν)`, where `H_q(ν) = renyiEntropy (fun a => (ν {a}).toReal) q` is the single-symbol Rényi
-entropy. (This is the logarithm of the `n`-th power of the single-symbol partition function.) -/
+entropy, for every order `q`. For `q ≠ 1` this is the logarithm of the `n`-th power of the
+single-symbol partition function; at `q = 1` it is the additivity of Shannon entropy over the
+independent coordinates. -/
 theorem renyiEntropySeq_bern (q : ℝ) (n : ℕ) :
     renyiEntropySeq (bern ν) q n = (n : ℝ) * renyiEntropy (fun a => (ν {a}).toReal) q := by
-  rw [renyiEntropySeq, renyiEntropy, partitionFunction_cylinderMass_bern, Real.log_pow,
-    renyiEntropy]
-  ring
+  rw [renyiEntropySeq]
+  by_cases hq : q = 1
+  · subst hq
+    have hcm : (cylinderMass (bern ν) n)
+        = (fun w : Fin n → A => ∏ k, (fun a => (ν {a}).toReal) (w k)) := by
+      funext w; rw [cylinderMass_bern]
+    have hsum : ∑ a, (ν {a}).toReal = 1 := by
+      rw [← ENNReal.toReal_sum (fun a _ => measure_ne_top ν _), sum_measure_singleton,
+        Finset.coe_univ, measure_univ, ENNReal.toReal_one]
+    rw [renyiEntropy_one, renyiEntropy_one, hcm, shannonEntropy_prod_eq _ hsum]
+  · rw [renyiEntropy_of_ne_one _ hq, renyiEntropy_of_ne_one _ hq,
+      partitionFunction_cylinderMass_bern, Real.log_pow]
+    ring
 
 /-- **Exact upper rate.** The upper Rényi entropy rate of the Bernoulli measure equals the
 single-symbol Rényi entropy `H_q(ν)`: the normalized sequence `n · H_q(ν) / n` is eventually the
@@ -206,8 +238,8 @@ theorem renyiRateSup_bern (q : ℝ) :
   rw [Filter.limsup_congr hev, Filter.limsup_const]
 
 /-- **Exact lower rate.** The lower Rényi entropy rate of the Bernoulli measure equals the
-single-symbol Rényi entropy `H_q(ν)`. Together with `renyiRateSup_bern` this shows the rate is an
-honest limit (`limsup = liminf`). -/
+single-symbol Rényi entropy `H_q(ν)`. Together with `renyiRateSup_bern` this shows the rate is a
+genuine limit (`limsup = liminf`). -/
 theorem renyiRateInf_bern (q : ℝ) :
     renyiRateInf (bern ν) q = renyiEntropy (fun a => (ν {a}).toReal) q := by
   rw [renyiRateInf]
@@ -218,6 +250,16 @@ theorem renyiRateInf_bern (q : ℝ) :
     have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     rw [mul_comm, mul_div_assoc, div_self hn0, mul_one]
   rw [Filter.liminf_congr hev, Filter.liminf_const]
+
+/-- **The `q = 1` (Shannon) rate of a Bernoulli measure.** The order-`1` Rényi entropy rate of
+`bern ν` is the single-symbol Shannon entropy `Hnu ν = ∑ a, -ν{a} log ν{a}`, i.e. the
+Kolmogorov–Sinai entropy of the Bernoulli shift. -/
+theorem renyiRateSup_bern_one : renyiRateSup (bern ν) 1 = Hnu ν := by
+  rw [renyiRateSup_bern, renyiEntropy_one, shannonEntropy, Hnu]
+
+/-- The lower order-`1` rate of a Bernoulli measure is likewise `Hnu ν`. -/
+theorem renyiRateInf_bern_one : renyiRateInf (bern ν) 1 = Hnu ν := by
+  rw [renyiRateInf_bern, renyiEntropy_one, shannonEntropy, Hnu]
 
 /-! ### The merged-Bernoulli pushforward identity -/
 
@@ -259,7 +301,7 @@ theorem map_blockCode_bern (φ : A → B) :
   refine Finset.prod_congr rfl (fun i _ => ?_)
   rw [Measure.map_apply (measurable_of_finite φ) (ht i)]
 
-/-! ### The tier-3 strict witness -/
+/-! ### The strict witness -/
 
 /-- **Strict upper-rate drop under a merge.** For every order `q ∈ (0,1) ∪ (1,∞)`, a one-block code
 `φ` that glues two distinct symbols `i ≠ j` of positive `ν`-mass strictly lowers the upper Rényi
@@ -298,23 +340,56 @@ local instance isProbabilityMeasure_uniformOfFinset_fin3 :
     IsProbabilityMeasure (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3))) :=
   ⟨by classical simp [Measure.uniformOfFinset_apply, ENNReal.div_self]⟩
 
+/-- The symbol map `Fin 3 → Fin 2` sending `0 ↦ 0` and gluing the two atoms `1, 2 ↦ 1`. -/
+def mergeFin3 : Fin 3 → Fin 2 := fun a => if a = 0 then 0 else 1
+
+/-- Each atom of the uniform law on `Fin 3` has mass `1/3`. -/
+private lemma uniformFin3_singleton (a : Fin 3) :
+    (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3)) {a}).toReal = 1 / 3 := by
+  rw [Measure.uniformOfFinset_apply_singleton_of_mem (Finset.mem_univ a), Finset.card_univ,
+    Fintype.card_fin]
+  simp
+
+/-- **Order-`2` rate of the uniform Bernoulli shift on three symbols:** `H_2 = log 3`. -/
+theorem renyiRateSup_uniformFin3_two :
+    renyiRateSup (bern (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3)))) 2
+      = Real.log 3 := by
+  rw [renyiRateSup_bern, funext uniformFin3_singleton, renyiEntropy_of_ne_one _ (by norm_num),
+    partitionFunction]
+  simp only [Fin.sum_univ_three, Real.rpow_two]
+  norm_num
+  rw [one_div, Real.log_inv, neg_neg]
+
+/-- **Order-`2` rate of the merged factor:** gluing the atoms `1, 2` of the uniform law on `Fin 3`
+gives the Bernoulli shift on `Fin 2` with law `(1/3, 2/3)`, whose order-`2` Rényi entropy is
+`H_2(1/3, 2/3) = -log (1/9 + 4/9) = -log (5/9)`. -/
+theorem renyiRateSup_mergeFin3_two :
+    renyiRateSup (Measure.map (blockCode mergeFin3)
+        (bern (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3))))) 2
+      = -Real.log (5 / 9) := by
+  rw [map_blockCode_bern, renyiRateSup_bern,
+    funext (measureReal_map_singleton (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3)))
+      mergeFin3), funext uniformFin3_singleton, renyiEntropy_of_ne_one _ (by norm_num),
+    partitionFunction]
+  have h0 : mergedWeights mergeFin3 (fun _ : Fin 3 => (1 / 3 : ℝ)) 0 = 1 / 3 := by
+    simp only [mergedWeights, Finset.sum_const]
+    rw [show (Finset.univ.filter fun a : Fin 3 => mergeFin3 a = 0) = {0} by decide]
+    simp
+  have h1 : mergedWeights mergeFin3 (fun _ : Fin 3 => (1 / 3 : ℝ)) 1 = 2 / 3 := by
+    simp only [mergedWeights, Finset.sum_const]
+    rw [show (Finset.univ.filter fun a : Fin 3 => mergeFin3 a = 1) = {1, 2} by decide]
+    norm_num
+  simp only [Fin.sum_univ_two, h0, h1, Real.rpow_two]
+  norm_num
+
 /-- **Concrete strict drop.** With the uniform law on `A = Fin 3`, the order-`2` upper Rényi entropy
-rate strictly drops under the one-block code `Fin 3 → Fin 2` that glues the two atoms `1, 2` (of
-positive mass `1/3`). This certifies the tier-3 strict witness with explicit finite spaces (so it is
-non-vacuous at compile time). -/
+rate strictly drops under the genuine merge `mergeFin3 : Fin 3 → Fin 2` (`0 ↦ 0`, `1, 2 ↦ 1`), from
+`log 3` to `H_2(1/3, 2/3) = -log (5/9)`. -/
 theorem renyiRate_strict_drop_uniformFin3 :
-    renyiRateSup (Measure.map (blockCode (fun _ : Fin 3 => (0 : Fin 2)))
+    renyiRateSup (Measure.map (blockCode mergeFin3)
         (bern (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3))))) 2
       < renyiRateSup (bern (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3)))) 2 := by
-  have hmass : ∀ a : Fin 3,
-      0 < (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3)) {a}).toReal := by
-    intro a
-    rw [Measure.uniformOfFinset_apply_singleton_of_mem (Finset.mem_univ a), Finset.card_univ,
-      Fintype.card_fin]
-    exact ENNReal.toReal_pos (ENNReal.inv_ne_zero.2 (by simp)) (ENNReal.inv_ne_top.2 (by simp))
-  exact renyiRateSup_map_blockCode_bern_lt
-    (Measure.uniformOfFinset (Finset.univ : Finset (Fin 3))) (fun _ : Fin 3 => (0 : Fin 2))
-    (q := 2) (i := 1) (j := 2) (by norm_num) (by norm_num) (by decide)
-    (hmass 1) (hmass 2) rfl
+  rw [renyiRateSup_mergeFin3_two, renyiRateSup_uniformFin3_two, ← Real.log_inv]
+  exact Real.log_lt_log (by norm_num) (by norm_num)
 
 end ErgodicTheory.Multifractal
