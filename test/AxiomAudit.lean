@@ -150,6 +150,7 @@ import ErgodicTheory.Krieger.RokhlinTower
 import ErgodicTheory.Krieger.Coding
 import ErgodicTheory.Krieger.Krieger
 import ErgodicTheory.Krieger.CodingStep
+import ErgodicTheory.Krieger.CodingStepProof
 import ErgodicTheory.Krieger.CountableEntropy
 import ErgodicTheory.Krieger.SMB
 import ErgodicTheory.Krieger.SMBSharp
@@ -2000,10 +2001,8 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.abramov_rokhlin_of_generator
 
--- Krieger's finite generator theorem: the inductive construction, its limit, the generation
--- criterion and the entropy bookkeeping are proved; the headline is stated relative to the
--- single coding lemma `KriegerCodingStep` (a hypothesis of the theorem, not an axiom).
--- Supporting infrastructure: Rokhlin towers, pointwise Shannon–McMillan–Breiman, name count.
+-- Krieger's finite generator theorem (unconditional), its coding step and stage lemma, and the
+-- supporting infrastructure: Rokhlin towers, pointwise Shannon–McMillan–Breiman, name count.
 
 /-- info: 'ErgodicTheory.Krieger.krieger_finite_generator' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2014,6 +2013,41 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.krieger_finite_generator_of_nullSingleton
+
+/-- info: 'ErgodicTheory.Krieger.krieger_coding_step' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.krieger_coding_step
+
+/-- info: 'ErgodicTheory.Krieger.krieger_stage_lemma' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.krieger_stage_lemma
+
+/-- info: 'ErgodicTheory.Krieger.exists_codingSetup' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.exists_codingSetup
+
+/-- info: 'ErgodicTheory.Krieger.exists_column_of_isMarker' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.exists_column_of_isMarker
+
+/-- info: 'ErgodicTheory.Krieger.columnWord_of_agree' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.columnWord_of_agree
+
+/-- info: 'ErgodicTheory.Krieger.exists_typical_tower' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.exists_typical_tower
+
+/-- info: 'ErgodicTheory.Krieger.tendsto_measure_compl_typicalSet' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.tendsto_measure_compl_typicalSet
 
 /-- info: 'ErgodicTheory.Krieger.krieger_finite_generator_of_stageLemma' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

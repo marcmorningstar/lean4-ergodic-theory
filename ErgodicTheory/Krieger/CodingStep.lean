@@ -31,8 +31,9 @@ import ErgodicTheory.Entropy.KSEntropyPow
 ## Main results
 
 * `ErgodicTheory.Krieger.kriegerStageLemma_of_codingStep`.
-* `ErgodicTheory.Krieger.krieger_finite_generator`: Krieger's finite generator theorem, from
-  `KriegerCodingStep`.
+
+The coding step itself is proved in `ErgodicTheory.Krieger.CodingStepProof`
+(`krieger_coding_step`).
 -/
 
 open MeasureTheory Function MeasurableSpace Filter Set Topology
@@ -125,7 +126,7 @@ code `m₀ = markedCode c₀ F₀` fits into the free positions:
 * every measurable code `c'` agreeing with `c` off `F` recovers `q` up to measure `ε` by a function
   measurable for its two-sided itinerary.
 
-Proof sketch (not yet formalized): take a Rokhlin tower of large height `N` whose base points have
+Proof (`krieger_coding_step`): take a Rokhlin tower of large height `N` whose base points have
 typical `N`-names for `q ∨ m₀` and `m₀` and typical visit frequency to `F₀` (shift the base of a
 `rokhlin_tower` by the best of its `N` levels). Along the free positions of each good column,
 read in their order of visit, write `0 1ʳ 0` as a marker, then the offset of the column base and
@@ -340,27 +341,5 @@ theorem kriegerStageLemma_of_codingStep (hcode : KriegerCodingStep.{u}) :
       rw [Set.mem_symmDiff] at hx
       simp only [Set.mem_ofPred_eq] at hx
       tauto
-
-/-- **Krieger's finite generator theorem**, from the coding step.
-
-Let `e : α ≃ᵐ α` be an ergodic, aperiodic, measure-preserving automorphism of a standard Borel
-probability space `(α, μ)` with Kolmogorov–Sinai entropy `h(e) < log k` (an inequality in `EReal`,
-so infinite entropy is excluded). Then `e` has a two-sided generator with `k` cells, mod 0. -/
-theorem krieger_finite_generator (hcode : KriegerCodingStep.{u}) {α : Type u}
-    [MeasurableSpace α] [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
-    {e : α ≃ᵐ α} (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ)
-    (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
-    ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P :=
-  krieger_finite_generator_of_stageLemma (kriegerStageLemma_of_codingStep hcode) he herg hap hk
-
-/-- **Krieger's finite generator theorem on a non-atomic space**, from the coding step: on a
-non-atomic standard Borel probability space, aperiodicity follows from ergodicity
-(`aperiodic_of_ergodic`). -/
-theorem krieger_finite_generator_of_nullSingleton (hcode : KriegerCodingStep.{u}) {α : Type u}
-    [MeasurableSpace α] [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
-    [NullSingletonClass μ] {e : α ≃ᵐ α} (he : MeasurePreserving (e : α → α) μ μ)
-    (herg : Ergodic (e : α → α) μ) {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
-    ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P :=
-  krieger_finite_generator hcode he herg (aperiodic_of_ergodic he herg) hk
 
 end ErgodicTheory.Krieger

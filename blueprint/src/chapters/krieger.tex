@@ -17,8 +17,7 @@ equivalence \(\alpha \simeq \alpha\)) of a standard Borel probability space and 
 over \(\Z\). We write
 \(\bigvee_{k=0}^{n-1} T^{-k}P\) for the \(n\)-fold iterated join, \(H(\cdot)\) for Shannon entropy,
 and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair. Every result below is formalized
-sorry-free; Krieger's theorem is stated relative to one explicitly named coding lemma
-(\Cref{KriegerCodingStep}), which is not yet formalized.
+sorry-free, including Krieger's finite generator theorem.
 
 \section{The information function and its chain rules}
 
@@ -343,7 +342,8 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
 \end{proof}
 
 \begin{definition}[Krieger's stage lemma]\label{KriegerStageLemma}
-  \lean{ErgodicTheory.Krieger.KriegerStageLemma}
+  \lean{ErgodicTheory.Krieger.KriegerStageLemma, ErgodicTheory.Krieger.krieger_stage_lemma}
+  \leanok
   \uses{rokhlin_tower, exists_cover_names_card_le, IsGeneratingTwoSidedMod0, ksEntropy}
   The statement: for every ergodic aperiodic measure-preserving automorphism \(e\) of a standard
   Borel probability space, every stage state \((c_0, F_0)\), every measurable set \(A\) and every
@@ -355,24 +355,44 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
   Krieger's construction: inside the free positions of the columns of a tall Rokhlin tower, write
   markers (made robust against arbitrary content of the new free positions) and the index of the
   column's name of a fine partition among the typical names conditioned on the marked code; the
-  capacity hypothesis is exactly what makes these indices fit. It is derived from the coding step
-  (\Cref{kriegerStageLemma_of_codingStep}).
+  capacity hypothesis is exactly what makes these indices fit. It follows from the coding step
+  (\Cref{kriegerStageLemma_of_codingStep}) and is proved as
+  \lean{ErgodicTheory.Krieger.krieger_stage_lemma}.
 \end{definition}
 
-\begin{definition}[Krieger's coding step]\label{KriegerCodingStep}
-  \lean{ErgodicTheory.Krieger.KriegerCodingStep}
-  \uses{rokhlin_tower, exists_cover_names_card_le}
+\begin{theorem}[Krieger's coding step]\label{KriegerCodingStep}
+  \lean{ErgodicTheory.Krieger.KriegerCodingStep, ErgodicTheory.Krieger.krieger_coding_step}
+  \leanok
+  \uses{rokhlin_tower, exists_cover_names_card_le, ae_tendsto_div_infoFun_self}
   For every ergodic aperiodic automorphism of a standard Borel probability space, every robustly
   decodable stage \((c_0, F_0)\), every measurable code \(q\) with
   \(h(q \vee \hat c_0) < h(\hat c_0) + \mu(F_0)\log k\), and every \(\varepsilon > 0\), there is a
   new code \(c = c_0\) off \(F_0\) with a robustly decodable free set \(F \subseteq F_0\), using at
   most \(h(q\vee\hat c_0) - h(\hat c_0) + \varepsilon\) of the capacity, such that every code
   agreeing with \(c\) off \(F\) recovers \(q\) up to measure \(\varepsilon\) through its two-sided
-  itinerary. This purely coding statement (Rokhlin tower with typical base, robust markers
-  \(0\,1^r\,0\) along the free positions with forced zeros every \(r\) free positions, conditional
-  name index) is not yet formalized and enters \Cref{krieger_finite_generator} as an explicit
-  hypothesis.
-\end{definition}
+  itinerary.
+\end{theorem}
+\begin{proof}\leanok
+  Take a Rokhlin tower of height \(N\) whose base points are typical
+  (\lean{ErgodicTheory.Krieger.exists_typical_tower}): their \(q\vee\hat c_0\)-cylinders have
+  measure at least \(e^{-N(h(q\vee\hat c_0)+\eta)}\), their \(\hat c_0\)-cylinders measure at
+  most \(e^{-N(h(\hat c_0)-\eta)}\), and they visit \(F_0\) at least \(N(\mu(F_0)-\eta)\) times
+  (\lean{ErgodicTheory.Krieger.tendsto_measure_compl_typicalSet}, from the pointwise
+  Shannon--McMillan--Breiman and Birkhoff theorems). Then at most
+  \(e^{N(h(q\vee\hat c_0)-h(\hat c_0)+2\eta)}\) typical names share an \(\hat c_0\)-name
+  (\lean{ErgodicTheory.Krieger.card_filter_mul_le}). Along the positions of \(F_0\) in each column,
+  in their order of visit, write \(0\,1^r\,0\), then the offset of the column base and the index
+  of the column's name, in groups of \(r-1\) digits separated by \(0\); the remaining positions of
+  the column are free, again in groups of \(r-1\) separated by \(0\); every other position of
+  \(F_0\) carries \(0\). Whatever is later written into the free positions, \(r\) consecutive
+  active positions carrying \(1\) form a real marker
+  (\lean{ErgodicTheory.Krieger.exists_column_of_isMarker}), so the columns, the free set and the
+  names are decoded by functions of a finite window
+  (\lean{ErgodicTheory.Krieger.freeDec_iff}, \lean{ErgodicTheory.Krieger.payloadDec_eq_some}).
+  The free set has measure at least \((J - D)\mu(B)\)
+  (\lean{ErgodicTheory.Krieger.measure_stageFree_ge}), which yields the capacity bound for
+  suitable \(r, \eta, N\) (\lean{ErgodicTheory.Krieger.exists_codingSetup}).
+\end{proof}
 
 \begin{lemma}[Fano-type inequality]\label{condEntropyGivenPartition_codePartition_le}
   \lean{ErgodicTheory.Krieger.condEntropyGivenPartition_codePartition_le}\leanok
@@ -437,7 +457,7 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
   \lean{ErgodicTheory.Krieger.krieger_finite_generator}\leanok
   \uses{KriegerCodingStep, kriegerStageLemma_of_codingStep, exists_measurable_limit_code,
     isGeneratingTwoSidedMod0_of_approx, ksEntropy}
-  Assume the coding step (\Cref{KriegerCodingStep}). Let \(e\) be an ergodic, aperiodic,
+  Let \(e\) be an ergodic, aperiodic,
   measure-preserving automorphism of a standard Borel probability space, and let \(k \in \N\)
   satisfy
   \[

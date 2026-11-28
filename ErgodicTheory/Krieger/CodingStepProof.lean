@@ -7,7 +7,7 @@ import ErgodicTheory.Krieger.CodingEstimates
 import ErgodicTheory.Krieger.CodingStep
 
 /-!
-# The coding step: the construction
+# The coding step and Krieger's finite generator theorem
 
 Fix a stage `(c₀, F₀)`, a code `q : α → Fin n`, the pair code `p = (q, m₀)` with the marked code
 `m₀ = markedCode c₀ F₀`, and a **coding setup** (`CodingSetup`): a tower base `B` of height `N`
@@ -23,6 +23,18 @@ The column data of a base `b` is the encoding of the offset of its marker and of
 * `μ(F) ≥ (J - D) μ(B)`;
 * for every code agreeing with `c` off `F`, a function measurable for its two-sided itinerary that
   equals `q` on the tower over `B`, up to a null set.
+
+`exists_codingSetup` chooses the parameters (marker length `r`, tolerance `η`, height `N`, name
+bound `K`, digit count `D`, slot bound `J`) so that the capacity used and the error are as small as
+required. This proves `krieger_coding_step`, hence `krieger_stage_lemma`, and Krieger's finite
+generator theorem `krieger_finite_generator`.
+
+## Main results
+
+* `ErgodicTheory.Krieger.krieger_coding_step`, `ErgodicTheory.Krieger.krieger_stage_lemma`.
+* `ErgodicTheory.Krieger.krieger_finite_generator`: an ergodic aperiodic measure-preserving
+  automorphism of a standard Borel probability space with `h(e) < log k` has a two-sided
+  generator with `k` cells, mod 0.
 -/
 
 open MeasureTheory Function Set Filter MeasurableSpace
@@ -692,5 +704,51 @@ theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
     exact (ENNReal.ofReal_lt_ofReal_iff hε).mpr (by linarith)
 
 end Main
+
+universe u
+
+/-- **Krieger's coding step**, proved. -/
+theorem krieger_coding_step : KriegerCodingStep.{u} := by
+  intro α _ _ μ _ e he herg hap k c₀ hc₀ F₀ hF₀ hdec n q hq hcap ε hε
+  obtain ⟨S, hcapS, herr⟩ := exists_codingSetup he herg hap hc₀ hF₀ hq hcap hε
+  obtain ⟨hcode, hfree, hdecS, happ⟩ := S.spec he hF₀ hc₀ hq hdec
+  refine ⟨S.code, hcode, S.free, hfree, S.free_subset, fun x hx => S.code_of_not_mem hx, hdecS,
+    ?_, fun c' hc' hag => ?_⟩
+  · have hF : ((S.J - S.D : ℕ) : ℝ≥0∞) * μ S.B ≤ μ S.free :=
+      measure_stageFree_ge he S.htower S.hB hF₀ S.hr S.hJ
+    have hF' : ((S.J - S.D : ℕ) : ℝ) * (μ S.B).toReal ≤ (μ S.free).toReal := by
+      have := ENNReal.toReal_mono (measure_ne_top μ _) hF
+      rwa [ENNReal.toReal_mul, ENNReal.toReal_natCast] at this
+    have hL : 0 ≤ Real.log k := Real.log_natCast_nonneg k
+    have := mul_le_mul_of_nonneg_right hF' hL
+    linarith
+  · obtain ⟨q', hq', hle⟩ := happ c' hc' hag
+    exact ⟨q', hq', lt_of_le_of_lt hle herr⟩
+
+/-- **Krieger's stage lemma**, proved. -/
+theorem krieger_stage_lemma : KriegerStageLemma.{u} :=
+  kriegerStageLemma_of_codingStep krieger_coding_step
+
+/-- **Krieger's finite generator theorem.**
+
+Let `e : α ≃ᵐ α` be an ergodic, aperiodic, measure-preserving automorphism of a standard Borel
+probability space `(α, μ)` whose Kolmogorov–Sinai entropy satisfies `h(e) < log k` (an inequality
+in `EReal`, so infinite entropy is excluded). Then `e` has a two-sided generator with `k` cells,
+mod 0. -/
+theorem krieger_finite_generator {α : Type u} [MeasurableSpace α] [StandardBorelSpace α]
+    {μ : Measure α} [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
+    (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ)
+    (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
+    ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P :=
+  krieger_finite_generator_of_stageLemma krieger_stage_lemma he herg hap hk
+
+/-- **Krieger's finite generator theorem on a non-atomic space**: aperiodicity follows from
+ergodicity (`aperiodic_of_ergodic`). -/
+theorem krieger_finite_generator_of_nullSingleton {α : Type u} [MeasurableSpace α]
+    [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ] [NullSingletonClass μ]
+    {e : α ≃ᵐ α} (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ)
+    {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
+    ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P :=
+  krieger_finite_generator he herg (aperiodic_of_ergodic he herg) hk
 
 end ErgodicTheory.Krieger

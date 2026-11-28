@@ -17,10 +17,12 @@ Let `e : α ≃ᵐ α` be an ergodic, aperiodic, measure-preserving automorphism
 probability space `(α, μ)` whose Kolmogorov–Sinai entropy satisfies `h(e) < log k`. Krieger's
 theorem asserts that `e` has a two-sided generator with `k` cells (mod 0).
 
-This file proves the theorem from **one** precisely stated stage lemma, `KriegerStageLemma`, which
-is the combinatorial core of every classical proof (Rokhlin towers, Shannon–McMillan–Breiman name
-counting and marker coding). Everything else — the inductive construction, its limit, the closure
-argument and the reduction to a countable generating family — is proved here unconditionally.
+This file reduces the theorem to the stage lemma `KriegerStageLemma`, the combinatorial core of
+every classical proof (Rokhlin towers, Shannon–McMillan–Breiman name counting and marker coding):
+the inductive construction, its limit, the closure argument and the reduction to a countable
+generating family are proved here. The stage lemma itself is proved in
+`ErgodicTheory.Krieger.CodingStepProof` (`krieger_stage_lemma`), where the unconditional theorem
+`krieger_finite_generator` is stated.
 
 ## The proof route
 
@@ -50,7 +52,7 @@ argument a one-liner: perturbing a code on a small set may destroy a finite-wind
 window is long, so a construction that only controls the measure of the perturbation runs into a
 circular choice of parameters. Reserving positions removes this difficulty.
 
-## The remaining stage lemma
+## The stage lemma
 
 `KriegerStageLemma` is the classical single coding step. Inside the free positions of the columns
 of a Rokhlin tower (`rokhlin_tower`) of large height `n`, write a marker pattern that stays
@@ -58,9 +60,7 @@ recognisable whatever is later written into the new free positions, and the inde
 name of a fine partition among the `≈ exp(n · (h(e) - h(markedCode c₀ F₀)))` typical names
 conditioned on the marked code (`exists_cover_names_card_le`, `upperSMBInMeasure_of_ergodic`); the
 capacity `μ(F₀) · log k` per unit time is what makes these indices fit. Coding a partition of
-entropy close to `h(e)` with small error restores the capacity inequality for the new state. The
-lemma is stated universally (for every standard Borel ergodic aperiodic system); it is not
-derivable from the conclusion of the theorem.
+entropy close to `h(e)` with small error restores the capacity inequality for the new state.
 
 ## Main results
 
@@ -69,10 +69,8 @@ derivable from the conclusion of the theorem.
 * `ErgodicTheory.Krieger.exists_measurable_limit_code`: limits of stabilising codes.
 * `ErgodicTheory.Krieger.isGeneratingTwoSidedMod0_of_approx`: generation from approximation of a
   countable generating family.
-* `ErgodicTheory.Krieger.krieger_finite_generator_of_stageLemma`: Krieger's finite generator
-  theorem, from `KriegerStageLemma`. The stage lemma is in turn reduced to the coding step
-  `KriegerCodingStep` in `ErgodicTheory.Krieger.CodingStep`, which states the headline
-  `krieger_finite_generator`.
+* `ErgodicTheory.Krieger.krieger_finite_generator_of_stageLemma`: the reduction of Krieger's
+  finite generator theorem to `KriegerStageLemma`.
 
 ## References
 
