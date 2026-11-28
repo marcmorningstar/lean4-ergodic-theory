@@ -361,3 +361,21 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
   \uses{ae_tendsto_bandProjector_of_exponents, entry_reverse_bound_of_orthogonal, perStratumEnvelope_step}
   Replace the exponents $-\infty$ by a real floor $L$ below all finite exponents; the localization windows are needed only above $L$. The per-stratum band-mass envelope gives the forward overlaps $|\langle u_e(m), u_a(n)\rangle| \lesssim e^{-n(\lambda_e - \lambda_a - \delta)}$ for $m \ge n$; Ruelle's cofactor bound for the orthogonal change of basis gives the reverse overlaps $|\langle u_j(m), u_i(n)\rangle| \lesssim e^{-n(\lambda_i - \lambda_j - d\delta)}$. Expanding the slow part $(1-P_m)v \to v$ in the time-$m$ basis bounds $|\langle u_i(n), v\rangle|$ by $e^{-n(\lambda_i - \tau - d\delta)}$, and summing $\sigma_i(n)^2\langle u_i(n),v\rangle^2$ bounds $\norm{A^{(n)}v}$ by $e^{n(\tau + \varepsilon)}$.
 \end{proof}
+
+\begin{theorem}[Identification of the limit slow spaces]\label{singularLimitProjector_identification}
+  \lean{ErgodicTheory.singularLimitProjector, ErgodicTheory.IsSingularRegular.mem_range_one_sub_iff, ErgodicTheory.IsSingularRegular.exists_le_liminf, ErgodicTheory.IsSingularRegular.trace_singularLimitProjector, ErgodicTheory.lambdaBarE_apply_le}\leanok
+  At a point where all singular exponents converge and the one-step norms are subexponential, for every cut $c>0$ with $\log c \ne \lambda_j$: the kernel of the limit band projector $P(c)$ is the sublevel set $\{v : \limsup_n \tfrac1n\log\norm{A^{(n)}v} \le \log c\}$; a vector with $P(c)v \ne 0$ grows at least at the smallest exponent above $\log c$; and $\operatorname{tr} P(c)$ is the number of exponents above $\log c$. The growth function does not increase along the cocycle: $\bar\lambda_{Tx}(A(x)v) \le \bar\lambda_x(v)$.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{lambdaBarE_le_of_limit_slow, ae_tendsto_bandProjector_of_exponents}
+  The inclusion of the kernel in the sublevel set is $\ref{lambdaBarE_le_of_limit_slow}$. Conversely, on the fast band $\{j < k\}$ one has $\norm{A^{(n)}v} \ge \sigma_{k-1}(A^{(n)})\norm{P_n(c)v}$, and $\norm{P_n(c)v} \to \norm{P(c)v} > 0$, so the growth is at least $\lambda_{k-1} > \log c$. The trace is continuous and equals the size of the fast band eventually.
+\end{proof}
+
+\begin{theorem}[Oseledets filtration for singular cocycles]\label{oseledets_filtration_singular}
+  \lean{ErgodicTheory.oseledets_filtration_singular}\leanok
+  Let $T$ be ergodic for the probability $\mu$ and $A$ measurable with $\log^+\norm{A} \in L^1$, with no invertibility assumption. There are exponents $\lambda_0 > \cdots > \lambda_{k-1}$ in $[-\infty, \infty)$ and measurable subspaces $V_i(x)$ such that, $\mu$-a.e., $\mathbb R^d = V_0(x) \supsetneq \cdots \supsetneq V_k(x) = 0$, $A(x)V_i(x) \subseteq V_i(Tx)$, and $\tfrac1n\log\norm{A^{(n)}(x)v} \to \lambda_i$ in $\mathrm{EReal}$ for $v \in V_i(x)\setminus V_{i+1}(x)$.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{exists_tendsto_logSingularTermE, ae_tendsto_bandProjector_of_exponents, lambdaBarE_le_of_limit_slow, singularLimitProjector_identification}
+  Let $\lambda_i$ be the distinct per-index exponents and choose real cuts $t_i$ with $\lambda_i < t_i < \lambda_{i-1}$. Put $V_i(x) = \ker P(e^{t_i})(x)$ for $i < k$ (the limit band projector, measurable as a limit) and $V_k = 0$. At a.e.\ $x$, $V_i(x) = \{v : \bar\lambda_x(v) \le t_i\}$, which gives the equivariance; the projectors are nested with strictly increasing ranks, so the flag is strict, and $V_0 = \mathbb R^d$ since $P(e^{t_0})$ has trace $0$. For $v \in V_i \setminus V_{i+1}$ the upper bound is $\ref{lambdaBarE_le_of_limit_slow}$ and the lower bound is the fast-band estimate at $t_{i+1}$ (or the smallest singular value for $i = k-1$).
+\end{proof}

@@ -74,6 +74,8 @@ import ErgodicTheory.Lyapunov.Extensions.SingularSlowSpace
 import ErgodicTheory.Lyapunov.Extensions.SingularIndexExponent
 import ErgodicTheory.Lyapunov.Extensions.SingularBandLimit
 import ErgodicTheory.Lyapunov.Extensions.SingularGraded
+import ErgodicTheory.Lyapunov.Extensions.SingularFiltration
+import ErgodicTheory.Lyapunov.Extensions.SingularOseledets
 import ErgodicTheory.Lyapunov.Extensions.SingularLambdaBarFiltration
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 import ErgodicTheory.TwoSided.Invertible

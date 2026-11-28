@@ -39,6 +39,8 @@ import ErgodicTheory.Lyapunov.Extensions.SingularSlowSpace
 import ErgodicTheory.Lyapunov.Extensions.SingularIndexExponent
 import ErgodicTheory.Lyapunov.Extensions.SingularBandLimit
 import ErgodicTheory.Lyapunov.Extensions.SingularGraded
+import ErgodicTheory.Lyapunov.Extensions.SingularFiltration
+import ErgodicTheory.Lyapunov.Extensions.SingularOseledets
 import ErgodicTheory.Lyapunov.Extensions.SingularLambdaBarFiltration
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 import ErgodicTheory.TwoSided.Invertible
@@ -1697,6 +1699,10 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 /-- info: 'ErgodicTheory.lambdaBarE_le_of_limit_slow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.lambdaBarE_le_of_limit_slow
+
+/-- info: 'ErgodicTheory.oseledets_filtration_singular' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.oseledets_filtration_singular
 
 -- Issue #6 (algebraic forward filtration): the lambdaBar sublevel as a submodule, antitone + equivariant
 -- (floored growth + the det-free HasFiniteTopGrowth finiteness hypothesis).
