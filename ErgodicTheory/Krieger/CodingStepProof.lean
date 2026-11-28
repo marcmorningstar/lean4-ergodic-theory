@@ -56,7 +56,8 @@ structure CodingSetup (μ : Measure α) (e : α ≃ᵐ α) (k : ℕ) (c₀ : α 
   hB : MeasurableSet B
   htower : TowerDisjoint e B N
   enc : Fin N × Fin K ↪ (Fin D → Fin k)
-  htyp : ∀ b ∈ B, a ≤ (μ {y | blockName e (pairCode q (markedCode c₀ F₀)) N y =
+  htyp : ∀ b ∈ B,
+    a ≤ (μ {y | blockName e (pairCode q (markedCode c₀ F₀)) N y =
     blockName e (pairCode q (markedCode c₀ F₀)) N b}).toReal
   hcard : ∀ b ∈ B, ((Finset.univ.filter fun w : Fin N → Fin (n * (k + 1)) =>
     a ≤ (μ {y | blockName e (pairCode q (markedCode c₀ F₀)) N y = w}).toReal ∧
@@ -70,7 +71,8 @@ variable {e : α ≃ᵐ α} {c₀ : α → Fin k} {F₀ : Set α} {q : α → Fi
   (S : CodingSetup μ e k c₀ F₀ q)
 
 /-- The pair code. -/
-noncomputable def p (_S : CodingSetup μ e k c₀ F₀ q) : α → Fin (n * (k + 1)) := pairCode q (markedCode c₀ F₀)
+noncomputable def p (_S : CodingSetup μ e k c₀ F₀ q) : α → Fin (n * (k + 1)) :=
+  pairCode q (markedCode c₀ F₀)
 
 /-- The symbol `0`. -/
 def z : Fin k := ⟨0, by have := S.hk; omega⟩
@@ -265,6 +267,71 @@ lemma qWordDec_eq {c' : α → Fin k} (hc' : ∀ y ∉ S.free, c' y = S.code y) 
   congr 2
   rw [← ziter_natCast, hβ, ziter_ziter]
   simp
+
+lemma measurable_p (hF₀ : MeasurableSet F₀) (hc₀ : Measurable c₀) (hq : Measurable q) :
+    Measurable S.p :=
+  measurable_pairCode hq (measurable_markedCode hc₀ hF₀)
+
+lemma measurable_offsetOf (hF₀ : MeasurableSet F₀) : Measurable S.offsetOf := by
+  have hw : Measurable fun s : ℤ → Bool => (vpos S.N s 0 1).toNat :=
+    measurable_of_window S.N fun s s' h => by
+      rw [vpos_congr (N := S.N) 1 fun j hj1 hj2 => h j (by omega) (by omega)]
+  exact hw.comp (measurable_actWord e hF₀)
+
+open Classical in
+lemma measurable_dataOf (hF₀ : MeasurableSet F₀) (hc₀ : Measurable c₀) (hq : Measurable q) :
+    Measurable S.dataOf := by
+  let idx' : (Fin S.N → Fin (n * (k + 1))) → ℕ := fun w =>
+    if h : w ∈ S.W (mOf w) then ((S.W (mOf w)).equivFin ⟨w, h⟩ : ℕ) else 0
+  let ψ : ℕ × (Fin S.N → Fin (n * (k + 1))) → (Fin S.D → Fin k) := fun pr =>
+    if h : pr.1 < S.N ∧ idx' pr.2 < S.K then S.enc (⟨pr.1, h.1⟩, ⟨idx' pr.2, h.2⟩)
+    else fun _ => S.z
+  have : S.dataOf = ψ ∘ fun b => (S.offsetOf b, S.pName b) := rfl
+  rw [this]
+  exact (measurable_of_countable ψ).comp ((S.measurable_offsetOf hF₀).prodMk
+    (measurable_blockName e (S.measurable_p hF₀ hc₀ hq) S.N))
+
+lemma agree_off_F₀ {c' : α → Fin k} (hc' : ∀ y ∉ S.free, c' y = S.code y) :
+    ∀ y ∉ F₀, c' y = c₀ y := fun y hy =>
+  (hc' y fun h => hy (S.free_subset h)).trans (S.code_of_not_mem hy)
+
+/-- **The coding setup does its job.** -/
+theorem spec (he : MeasurePreserving (e : α → α) μ μ) (hF₀ : MeasurableSet F₀)
+    (hc₀ : Measurable c₀) (hq : Measurable q) (hdec : RobustlyDecodes e μ c₀ F₀) :
+    Measurable S.code ∧ MeasurableSet S.free ∧ RobustlyDecodes e μ S.code S.free ∧
+    ∀ (c' : α → Fin k) (hc' : Measurable c'), (∀ x ∉ S.free, c' x = S.code x) →
+      ∃ q' : α → Fin n, Measurable[twoSidedSat e (codePartition (μ := μ) c' hc')] q' ∧
+        μ {x | q' x ≠ q x} ≤ μ {x | ∃ i : ℕ, i < S.N ∧ ziter e (-(i : ℤ)) x ∈ S.B}ᶜ := by
+  classical
+  have : NeZero k := ⟨by have := S.hk; omega⟩
+  have hwin : ∀ ω ω' : ℤ → Bool × Fin k,
+      (∀ j, -((2 * S.N : ℕ) : ℤ) ≤ j → j < ((2 * S.N : ℕ) : ℤ) → ω j = ω' j) →
+      AgreeOn (fun j => (ω j).1) (fun j => (ω' j).1) (fun j => (ω j).2) (fun j => (ω' j).2)
+        (-(2 * S.N : ℤ)) (2 * S.N) := by
+    intro ω ω' h j hj1 hj2
+    have := h j (by push_cast; omega) (by push_cast; omega)
+    exact ⟨congrArg Prod.fst this, congrArg Prod.snd this⟩
+  refine ⟨measurable_stageCode hF₀ S.hB hc₀ (S.measurable_dataOf hF₀ hc₀ hq),
+    measurableSet_stageFree hF₀ S.hB, ?_, ?_⟩
+  · intro c' hc' hag
+    have hmeas := measurable_completion_of_window (μ := μ) he hdec hc' (S.agree_off_F₀ hag)
+      (2 * S.N) (f := fun ω => decide (freeDec S.N S.r S.D S.o S.decPair (fun j => (ω j).1)
+        (fun j => (ω j).2)))
+      (fun ω ω' h => by rw [freeDec_congr S.hN (hwin ω ω' h)])
+    convert hmeas (measurableSet_singleton true) using 1
+    ext x
+    simp only [Set.mem_preimage, Set.mem_singleton_iff, decide_eq_true_eq]
+    exact S.mem_free_iff hag x
+  · intro c' hc' hag
+    have hmeas := measurable_completion_of_window (μ := μ) he hdec hc' (S.agree_off_F₀ hag)
+      (2 * S.N) (f := fun ω => S.qWordDec (fun j => (ω j).1) (fun j => (ω j).2))
+      (fun ω ω' h => S.qWordDec_congr (hwin ω ω' h))
+    obtain ⟨q', hq', hae⟩ := exists_measurable_ae_eq_of_completion ⟨0, S.hn⟩ hmeas
+    refine ⟨q', hq', measure_mono_ae ?_⟩
+    filter_upwards [hae] with x hx hxq
+    simp only [Set.mem_compl_iff, Set.mem_ofPred_eq]
+    rintro ⟨i, hi, hxi⟩
+    exact hxq (hx.trans (S.qWordDec_eq hag hi hxi))
 
 end CodingSetup
 
