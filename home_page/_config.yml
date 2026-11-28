@@ -1,7 +1,7 @@
 # Site settings for the project home page (Jekyll, served from GitHub Pages).
 
 title: Ergodic Theory in Lean 4
-description: A Lean 4 + Mathlib formalization of the Oseledets multiplicative ergodic theorem
+description: A Lean 4 + Mathlib formalization of parts of ergodic theory (AI-generated)
 baseurl: "" # the subpath of your site, e.g. /blog
 url: "https://marcmorningstar.github.io/lean4-ergodic-theory" # the base hostname & protocol for your site
 twitter_username:

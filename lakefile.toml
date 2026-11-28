@@ -1,6 +1,6 @@
 name = "ErgodicTheory"
-version = "1.0.0"
-description = "A Lean 4 + Mathlib formalization of the Oseledets multiplicative ergodic theorem (MET), with a leanblueprint and doc-gen4 documentation."
+version = "2.0.0"
+description = "A Lean 4 + Mathlib formalization of parts of ergodic theory: the Oseledets multiplicative ergodic theorem, Kolmogorov-Sinai entropy and Krieger's generator theorem, the Margulis-Ruelle inequality, Livsic theory, and finite-dimensional quantum relative entropy. AI-generated; see README."
 keywords = ["ergodic-theory", "dynamical-systems", "lyapunov-exponents", "oseledets", "entropy", "quantum-information", "mathlib", "mathematics"]
 homepage = "https://marcmorningstar.github.io/lean4-ergodic-theory/"
 license = "Apache-2.0"
