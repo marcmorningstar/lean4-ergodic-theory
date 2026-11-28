@@ -41,7 +41,7 @@ The two inequalities are proved by structurally different geometric mechanisms, 
 ## Main results
 
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_le` — `h(catTorus) ≤ log((3 + √5)/2)`.
-* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_eq` — **the crown**:
+* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_eq` —
   `h(catTorus) = log((3 + √5)/2)`.
 -/
 
@@ -86,7 +86,7 @@ theorem catTorus_ksEntropy_le :
     _ ≤ ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal) :=
         EReal.coe_le_coe_iff.mpr catAW_ksEntropyPartition_le
 
-/-- **THE CROWN — the sharp Kolmogorov–Sinai entropy of the Arnold cat map** (unconditional):
+/-- **The Kolmogorov–Sinai entropy of the Arnold cat map**:
 `h(catTorus) = log((3 + √5)/2) = log λ₊`.
 
 `le_antisymm` of the Adler–Weiss generator upper bound `catTorus_ksEntropy_le` and the grid-slab
