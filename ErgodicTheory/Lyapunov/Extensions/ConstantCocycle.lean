@@ -52,7 +52,7 @@ variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## The constant cocycle is the matrix power -/
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] in
 /-- **The constant cocycle is the matrix power.** For a constant generator `A ≡ M`, the iterated
 cocycle is `cocycle (fun _ => M) T n x = Mⁿ`, independent of the base point and the dynamics. -/
 theorem cocycle_const (M : Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) :
@@ -63,6 +63,7 @@ theorem cocycle_const (M : Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (
 
 /-! ## The Gram matrix and `qpow` of a symmetric constant cocycle -/
 
+omit [MeasurableSpace X] in
 /-- For a **symmetric** constant generator `M` (`hM : Mᵀ = M`), the Gram matrix of the constant
 cocycle is the even power `gram (fun _ => M) T n x = M^{2n}`: indeed
 `(Mⁿ)ᵀ Mⁿ = (Mᵀ)ⁿ Mⁿ = Mⁿ Mⁿ = M^{n+n}`. -/
@@ -88,6 +89,7 @@ theorem absMatrix_isHermitian (M : Matrix (Fin d) (Fin d) ℝ) :
     (absMatrix M).IsHermitian :=
   (absMatrix_isSelfAdjoint M).isHermitian
 
+omit [MeasurableSpace X] in
 /-- For a **symmetric** generator `M` and every `n ≥ 1`, the Oseledets approximant of the constant
 cocycle is the absolute value `qpow (fun _ => M) T n x = |M|`.
 
@@ -125,6 +127,7 @@ theorem qpow_const {M : Matrix (Fin d) (Fin d) ℝ} (hM : Mᵀ = M) (T : X → X
 
 /-! ## The Oseledets limit of a symmetric constant cocycle is `|M|` -/
 
+omit [MeasurableSpace X] in
 /-- For a **symmetric** generator `M`, the Oseledets limit of the constant cocycle is, for every
 base point, the absolute value `oseledetsLimit (fun _ => M) T x = |M|`. The approximants
 `qpow (fun _ => M) T n x` are equal to `|M|` for every `n ≥ 1` (`qpow_const`), so each entry of the
@@ -150,7 +153,7 @@ section Spectrum
 
 variable {μ : Measure X}
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] in
 /-- The invertibility hypothesis `∀ x, (A x).det ≠ 0` for the constant cocycle, from `M.det ≠ 0`. -/
 theorem const_det_ne_zero {M : Matrix (Fin d) (Fin d) ℝ} (hdet : M.det ≠ 0) :
     ∀ x : X, ((fun _ : X => M) x).det ≠ 0 := fun _ => hdet

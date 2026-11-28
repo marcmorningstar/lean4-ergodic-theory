@@ -213,6 +213,7 @@ theorem sprod_nonneg (A : X → Matrix (Fin d) (Fin d) ℝ) (k n : ℕ) (x : X) 
   Finset.prod_nonneg fun _ _ =>
     (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg _
 
+omit [MeasurableSpace X] in
 /-- **`log⁺ sprod_k` is a subadditive cocycle with NO invertibility.** From `sprod_submul`
 (submultiplicativity of the top-`k` singular-value product, which needs no `det ≠ 0`) and
 `Real.posLog_mul`, with the symmetric Kingman split. -/

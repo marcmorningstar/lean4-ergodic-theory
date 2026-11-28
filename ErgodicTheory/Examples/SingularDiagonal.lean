@@ -34,6 +34,7 @@ variable {X : Type*} [MeasurableSpace X] {T : X → X}
 /-- The singular generator `diag(1/2, 0)`. -/
 noncomputable def halfProjection : Matrix (Fin 2) (Fin 2) ℝ := Matrix.diagonal ![1 / 2, 0]
 
+omit [MeasurableSpace X] in
 theorem norm_cocycle_halfProjection_apply {n : ℕ} (hn : 1 ≤ n) (x : X)
     (v : EuclideanSpace ℝ (Fin 2)) :
     ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (fun _ => halfProjection) T n x) v‖
@@ -48,6 +49,7 @@ theorem norm_cocycle_halfProjection_apply {n : ℕ} (hn : 1 ≤ n) (x : X)
     OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero]
   rw [Real.sqrt_sq_eq_abs, abs_mul, abs_of_pos (by positivity), abs_abs]
 
+omit [MeasurableSpace X] in
 /-- **Growth in the example.** `(1/n) log‖A⁽ⁿ⁾ v‖ → −log 2` if `v₀ ≠ 0`, and `→ −∞` otherwise. -/
 theorem tendsto_growth_halfProjection (x : X) (v : EuclideanSpace ℝ (Fin 2)) :
     Tendsto (fun n : ℕ => (((n : ℝ)⁻¹ : ℝ) : EReal) * ENNReal.log (ENNReal.ofReal

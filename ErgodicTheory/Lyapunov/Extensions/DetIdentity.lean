@@ -75,6 +75,7 @@ theorem det_toEuclideanLin (M : Matrix (Fin d) (Fin d) ℝ) :
     LinearMap.det (Matrix.toEuclideanLin M) = M.det := by
   rw [Matrix.toEuclideanLin_eq_toLin_orthonormal, LinearMap.det_toLin]
 
+omit [NeZero d] in
 omit [MeasurableSpace X] in
 /-- **Product of all singular values = `|det|`** (deterministic, every `n`, `x`).
 The product of *all* `d` singular values of the cocycle iterate equals the absolute value of

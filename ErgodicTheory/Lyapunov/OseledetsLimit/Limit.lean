@@ -147,6 +147,7 @@ theorem stepVal_exp_lam (lam : ℕ → ℝ) (D : ℕ)
     omega
   rw [hsum, sum_Ico_increment_telescope (fun m => Real.exp (lam m)) hj]
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- **The block approximant `cfc (stepVal) (qpow)` as a band-projector combination.** Expanding the
 step function `stepVal lam D` through the linearity of the continuous functional calculus (valid on
 the finite matrix spectrum): the CFC of the block-value step function on `qpow A T n x` is the
@@ -184,6 +185,7 @@ theorem cfc_stepVal_qpow_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
       cfc_smul (coef k) (ind k) M (hcont _)]
     rfl
 
+omit [NeZero d] in
 /-- **The spectral-deviation bound for `M − cfc g M`.** For a self-adjoint matrix `M`, the operator
 norm of `M − cfc g M` is at most the sum over the sorted eigenvalues of `|μⱼ − g μⱼ|`. (Writing
 `M = cfc id M` and `M − cfc g M = cfc (· − g ·) M`, this is
@@ -505,7 +507,7 @@ defined entrywise as the real `limUnder` of the (measurable) matrix entries of `
 the a.e.-full convergence set this entrywise limit equals the matrix limit, so `oseledetsLimit`
 discharges `oseledetsLimitExists` while being genuinely (not merely a.e.) measurable. -/
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
 /-- The Gram matrix `x ↦ gram A T n x = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾` is measurable. -/
 theorem measurable_gram {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (n : ℕ) :
@@ -517,6 +519,7 @@ theorem measurable_gram {A : X → Matrix (Fin d) (Fin d) ℝ}
     exact ((measurable_pi_apply i).comp ((measurable_pi_apply j).comp hcoc))
   exact htrans.mul hcoc
 
+omit [NeZero d] in
 /-- The matrix root `x ↦ qpow A T n x = (Qₙ)^{1/(2n)} = cfc (·^{1/(2n)}) (gram A T n x)` is
 measurable. The function `t ↦ t^{1/(2n)}` is continuous (nonnegative exponent), the Gram matrix is
 measurable (`measurable_gram`) and self-adjoint (`gram_isSelfAdjoint`), so the continuous-functional
@@ -536,6 +539,7 @@ noncomputable def oseledetsLimit (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j => limUnder atTop (fun n : ℕ => qpow A T n x i j)
 
+omit [NeZero d] in
 /-- The named Oseledets limit `oseledetsLimit A T` is measurable: each entry is a real
 `limUnder` of measurable functions (`measurable_qpow`), and a `limUnder` over `atTop` valued in the
 completely metrizable space `ℝ` of measurable functions is measurable
@@ -702,7 +706,8 @@ The fully general per-vector limit (with the top *active* Oseledets exponent dep
 the eigencomponent of `v` at the dominant exponent; that assembly is flagged in the module summary
 and left for a follow-up. -/
 
-set_option linter.unusedSectionVars false in
+omit [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Foundation.** The squared norm of the cocycle image is the Gram quadratic form:
 `‖A⁽ⁿ⁾(x) v‖² = ⟪gram_n v, v⟫`. (`‖f v‖² = ⟪f v, f v⟫ = ⟪(adjoint f ∘ f) v, v⟫`, and
 `adjoint(toEuclideanLin M) ∘ toEuclideanLin M = toEuclideanLin (Mᵀ M) = toEuclideanLin (gram)`.) -/
@@ -718,14 +723,14 @@ theorem norm_sq_cocycle_apply_eq_inner_gram (A : X → Matrix (Fin d) (Fin d) �
   rw [hadj, adjoint_comp_self_eq_gram]
   rw [gram]
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Upper bound.** `‖A⁽ⁿ⁾(x) v‖ ≤ ‖A⁽ⁿ⁾(x)‖ ‖v‖` — the per-vector L² operator-norm bound. -/
 theorem norm_cocycle_apply_le (A : X → Matrix (Fin d) (Fin d) ℝ)
     (n : ℕ) (x : X) (v : EuclideanSpace ℝ (Fin d)) :
     ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ ≤ ‖cocycle A T n x‖ * ‖v‖ :=
   ExteriorNorm.norm_toEuclideanLin_apply_le (cocycle A T n x) v
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Lower bound.** `‖v‖ ≤ ‖A⁽ⁿ⁾(x)⁻¹‖ · ‖A⁽ⁿ⁾(x) v‖` for an invertible cocycle, i.e.
 `‖A⁽ⁿ⁾⁻¹‖⁻¹ ‖v‖ ≤ ‖A⁽ⁿ⁾ v‖`. (`v = A⁽ⁿ⁾⁻¹ (A⁽ⁿ⁾ v)`, then the op-norm bound.) -/
 theorem norm_le_norm_inv_mul_norm_cocycle_apply {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -749,7 +754,7 @@ theorem norm_le_norm_inv_mul_norm_cocycle_apply {A : X → Matrix (Fin d) (Fin d
     _ ≤ ‖(cocycle A T n x)⁻¹‖ * ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ :=
         ExteriorNorm.norm_toEuclideanLin_apply_le _ _
 
-set_option linter.unusedSectionVars false in
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Nonvanishing.** `A⁽ⁿ⁾(x) v ≠ 0` for `v ≠ 0` (invertibility ⟹ injectivity). -/
 theorem cocycle_apply_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (n : ℕ) (x : X) {v : EuclideanSpace ℝ (Fin d)} (hv : v ≠ 0) :
@@ -757,6 +762,7 @@ theorem cocycle_apply_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
   intro h
   exact hv (injective_toEuclideanLin (det_cocycle_ne_zero hA n x) (by rw [h, map_zero]))
 
+omit [MeasurableSpace X] in
 /-- **Equal-exponents two-sided limit.** If the top and (negated) bottom Furstenberg–Kesten
 exponents coincide at `x` — i.e. `(1/n)log‖A⁽ⁿ⁾‖ → ℓ` and `(1/n)log‖(A⁽ⁿ⁾)⁻¹‖ → -ℓ` — then for
 **every** nonzero `v` the normalized log-growth of `A⁽ⁿ⁾ v` converges to `ℓ`. This is the genuine

@@ -122,12 +122,14 @@ theorem norm_sub_le_sqrt_mul_norm_mul_one_sub (P Q : Matrix (Fin d) (Fin d) ℝ)
 
 /-! ### Band projectors as orthogonal projectors of computable rank -/
 
+omit [MeasurableSpace X] in
 /-- The band projector is symmetric. -/
 theorem transpose_bandProjector [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (χ : ℝ → ℝ) (n : ℕ) (x : X) : (bandProjector A T χ n x)ᵀ = bandProjector A T χ n x := by
   have h := (bandProjector_isSelfAdjoint A T χ n x).star_eq
   rwa [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] at h
 
+omit [MeasurableSpace X] in
 /-- The trace (rank) of the band projector at cut `c` is the size of the fast band. -/
 theorem trace_bandProjector_eq_card_hiBand [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (c : ℝ) (n : ℕ) (x : X) :
@@ -137,6 +139,7 @@ theorem trace_bandProjector_eq_card_hiBand [NeZero d] (A : X → Matrix (Fin d) 
   rw [bandProjector, trace_cfc_indicator_eq_count _ (qpow_isSelfAdjoint A T n x).isHermitian,
     card_eigenvalues_gt_eq_card_eigenvalues₀_gt, Fintype.card_subtype, hiBand]
 
+omit [MeasurableSpace X] in
 /-- **Band localization.** If at time `n ≥ 1` the singular values of index `< k` exceed `cⁿ` and
 those of index `≥ k` are at most `cⁿ`, the fast band at cut `c` is exactly `{j < k}`. -/
 theorem hiBand_eq_of_windows [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) {c : ℝ} (hc : 0 < c)
@@ -161,6 +164,7 @@ theorem hiBand_eq_of_windows [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) {
 
 /-! ### One-step leakage, inverse-free -/
 
+omit [MeasurableSpace X] in
 /-- **One-step leakage.** If every slow singular value of `A⁽ᵗ⁾x` (index outside the fast band at
 cut `c`) is at most `s`, then the part of the time-`t` slow space seen by the time-`(t+1)` fast
 band is controlled by the forward step alone:
@@ -205,6 +209,7 @@ theorem norm_bandProjector_succ_mul_one_sub_le [NeZero d] (A : X → Matrix (Fin
 
 /-! ### Geometric decay of the increments under the windows -/
 
+omit [MeasurableSpace X] in
 /-- **Geometric increment bound.** Suppose that eventually the singular values of `A⁽ⁿ⁾x` of index
 `< k` exceed `cⁿ`, those of index `≥ k` are at most `ρⁿ`, and `‖A(Tⁿx)‖ ≤ θⁿ`, where `θ ≥ 1` and
 `ρθ < c`. Then eventually `‖Pₙ₊₁(c) − Pₙ(c)‖ ≤ (√(2d)/c)·(ρθ/c)ⁿ`. No invertibility. -/
@@ -249,6 +254,7 @@ theorem eventually_norm_bandProjector_succ_sub_le [NeZero d]
         rw [div_pow, mul_pow, pow_succ]
         field_simp
 
+omit [MeasurableSpace X] in
 /-- **Summable increments under the windows.** Under the hypotheses of
 `eventually_norm_bandProjector_succ_sub_le`, the band-projector increments are summable. -/
 theorem summable_norm_bandProjector_succ_sub_of_windows [NeZero d]
@@ -353,6 +359,7 @@ theorem exists_windows_of_exponents [NeZero d] (A : X → Matrix (Fin d) (Fin d)
       rwa [Real.exp_nat_mul] at hn
     · exact Eventually.of_forall fun n h => absurd h hj
 
+omit [MeasurableSpace X] in
 /-- **Band-projector convergence at a gap, pointwise.** Under the hypotheses of
 `exists_windows_of_exponents`, the band projectors `Pₙ(c)` converge. -/
 theorem tendsto_bandProjector_of_exponents [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X)

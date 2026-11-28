@@ -207,6 +207,7 @@ acts on the
 sorted Gram eigenbasis `u_j(m) = sortedGramEigenbasis A T m x j` diagonally, with eigenvalue
 `χ (σ_j(m)^{1/m})` (the indicator of the exp-scale band). -/
 
+omit [MeasurableSpace X] in
 /-- The band projector acts diagonally on the sorted Gram eigenbasis with eigenvalue
 `χ (qpow-eigenvalue)`. -/
 theorem toEuclideanLin_bandProjector_sortedGramEigenbasis [NeZero d]
@@ -263,14 +264,17 @@ def chainSVD [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x 
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [real_inner_comm (sortedGramEigenbasis A T t x j) u]
 
+omit [MeasurableSpace X] in
 @[simp] lemma chainSVD_apply [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (t : ℕ) (u : EuclideanSpace ℝ (Fin d)) :
     (chainSVD A T x).apply t u = Matrix.toEuclideanLin (cocycle A T t x) u := rfl
 
+omit [MeasurableSpace X] in
 @[simp] lemma chainSVD_e [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (t : ℕ) :
     (chainSVD A T x).e t = sortedGramEigenbasis A T t x := rfl
 
+omit [MeasurableSpace X] in
 @[simp] lemma chainSVD_σ [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (t : ℕ) (j : Fin (Fintype.card (Fin d))) :
     (chainSVD A T x).σ t j = (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j := rfl
@@ -281,6 +285,7 @@ def hiBand [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (m : 
     Finset (Fin (Fintype.card (Fin d))) :=
   Finset.univ.filter (fun j => c₀ < (qpow_isSelfAdjoint A T m x).isHermitian.eigenvalues₀ j)
 
+omit [MeasurableSpace X] in
 /-- The band projector applied to `u` equals the explicit fast projection
 `S.fastProj m (hiBand …) u` onto the time-`m` Gram eigenvectors above the cut. -/
 theorem toEuclideanLin_bandProjector_eq_fastProj [NeZero d]

@@ -55,12 +55,9 @@ same-past pair, `|u y − u x| ≤ C·θ/(1−θ)`.
 open MeasureTheory Filter Set Function
 open scoped Topology ENNReal NNReal Real
 
--- This staging module duplicates a small generic measure/metric substrate under one uniform
--- instance context (`[Fintype] [TopologicalSpace] [DiscreteTopology] [MeasurableSpace]
--- [MeasurableSingletonClass]`); most declarations use only a subset, and none carry `Fintype` in
--- their statement type. The two purely stylistic linters below are disabled file-wide rather than
--- threading a bespoke `omit` list through every duplicated lemma (the integration worker dedups).
-set_option linter.unusedSectionVars false
+-- The declarations of this module share one instance context (`[Fintype] [TopologicalSpace]
+-- [DiscreteTopology] [MeasurableSpace] [MeasurableSingletonClass]`); `[Fintype α₀]` is used in
+-- the proofs but never in a statement type, so the type-level `Fintype` linter is disabled here.
 set_option linter.unusedFintypeInType false
 
 namespace ErgodicTheory
@@ -83,10 +80,13 @@ variable {α₀ : Type*} [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopol
 same-past pairs exactly as the forward shift contracts same-future pairs. -/
 def biShiftMapInv (x : BiShift α₀) : BiShift α₀ := fun n => x (n - 1)
 
+omit [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] [MeasurableSingletonClass α₀] in
 theorem biShiftMapInv_eq :
     (biShiftMapInv (α₀ := α₀)) = ⇑(biShiftEquiv (α₀ := α₀)).symm := by
   funext x n; rfl
 
+omit [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] [MeasurableSpace α₀]
+    [MeasurableSingletonClass α₀] in
 /-- **Reflected iterate.** `(σ̃⁻¹)^[k] x` reads coordinate `n` from `x (n − k)`. -/
 theorem biShiftMapInv_iterate_apply (k : ℕ) (x : BiShift α₀) (n : ℤ) :
     biShiftMapInv^[k] x n = x (n - (k : ℤ)) := by
@@ -100,12 +100,15 @@ theorem biShiftMapInv_iterate_apply (k : ℕ) (x : BiShift α₀) (n : ℤ) :
     push_cast
     ring
 
+omit [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] [MeasurableSingletonClass α₀] in
 /-- The inverse shift preserves the two-sided Bernoulli measure. -/
 theorem measurePreserving_biShiftMapInv (ν : Measure α₀) [IsProbabilityMeasure ν] :
     MeasurePreserving (biShiftMapInv (α₀ := α₀)) (bernZ ν) (bernZ ν) := by
   rw [biShiftMapInv_eq]
   exact MeasurePreserving.symm biShiftEquiv (measurePreserving_biShiftEquiv_bernZ ν)
 
+omit [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] [MeasurableSpace α₀]
+    [MeasurableSingletonClass α₀] in
 /-- `σ̃ ∘ σ̃⁻¹ = id`: the forward shift of the inverse shift recovers the point. -/
 theorem biShiftMap_biShiftMapInv (z : BiShift α₀) : biShiftMap (biShiftMapInv z) = z := by
   funext n
@@ -123,6 +126,7 @@ section Geometry
 
 attribute [local instance] biShiftMetricSpace
 
+omit [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
 /-- Two sequences with the same past contract under inverse iteration:
 `dist ((σ̃⁻¹)^N x) ((σ̃⁻¹)^N y) ≤ (1/2)^N`. -/
 theorem dist_iterate_le_of_eqOn_past {x y : BiShift α₀}
@@ -135,6 +139,7 @@ theorem dist_iterate_le_of_eqOn_past {x y : BiShift α₀}
   rw [dist_eq_distZ]
   exact (mem_symCyl_iff_distZ_le _ _ N).1 hmem
 
+omit [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
 /-- **Same-past Birkhoff shadowing bound**, uniform in `N`. For a Hölder `φ`, its reversed cocycle
 `ψ = −φ∘σ̃⁻¹` and two points with a common past, the reversed Birkhoff differences are bounded by
 `C·θ/(1−θ)`, `θ = (1/2)^r` — the `σ̃⁻¹` mirror of the stable shadowing bound (the same constant,
@@ -229,6 +234,7 @@ theorem measurePreserving_unstableFst (ν : Measure α₀) [IsProbabilityMeasure
     Measure.measurePreserving_swap
   exact (measurePreserving_joinPF ν).comp (h2.comp h1)
 
+omit [MeasurableSingletonClass α₀] in
 theorem measurePreserving_unstableSnd (ν : Measure α₀) [IsProbabilityMeasure ν] :
     MeasurePreserving (unstableSnd (α₀ := α₀)) (unstablePairMeasure ν) (bernZ ν) := by
   have h1 : MeasurePreserving
@@ -238,6 +244,7 @@ theorem measurePreserving_unstableSnd (ν : Measure α₀) [IsProbabilityMeasure
     measurePreserving_snd (μ := bernFuture ν) (ν := (bernPast ν).prod (bernFuture ν))
   exact (measurePreserving_joinPF ν).comp h1
 
+omit [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] [MeasurableSingletonClass α₀] in
 /-- The two marginals of an unstable pair share their negative (past) coordinates (the mirror of
 `stableFst_stableSnd_eq_on_nonneg`). -/
 theorem unstableFst_unstableSnd_eq_on_neg (w : UnstablePairs α₀) (j : ℤ) (hj : j < 0) :

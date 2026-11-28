@@ -92,7 +92,6 @@ open scoped ENNReal NNReal
 -- different subset (some need `Fintype`/`DecidableEq` only in a proof, some only for a measure).
 -- The purely type-level "unused-in-type" style linters would otherwise fire spuriously, so they are
 -- disabled for this file; every instance below is genuinely used somewhere.
-set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
 set_option linter.unusedDecidableInType false
 
@@ -108,6 +107,7 @@ variable {B : Type*} [Fintype B] [Nonempty B] [DecidableEq B] [MeasurableSpace B
 the first `n` coordinates. -/
 def cylinder (n : ℕ) (w : Fin n → A) : Set (Shift A) := {x | ∀ k : Fin n, x (k : ℕ) = w k}
 
+omit [Fintype A] [Nonempty A] in
 /-- The length-`n` cylinder is measurable: it is the finite intersection of the coordinate
 constraints `{x | x k = w k}`. -/
 theorem measurableSet_cylinder (n : ℕ) (w : Fin n → A) : MeasurableSet (cylinder n w) := by
@@ -117,6 +117,7 @@ theorem measurableSet_cylinder (n : ℕ) (w : Fin n → A) : MeasurableSet (cyli
   rw [hrw]
   exact MeasurableSet.iInter fun k => (measurable_pi_apply (k : ℕ)) (measurableSet_singleton (w k))
 
+omit [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A] in
 /-- Distinct length-`n` words give disjoint cylinders. -/
 theorem cylinder_disjoint {n : ℕ} {w w' : Fin n → A} (h : w ≠ w') :
     Disjoint (cylinder n w) (cylinder n w') := by
@@ -124,6 +125,7 @@ theorem cylinder_disjoint {n : ℕ} {w w' : Fin n → A} (h : w ≠ w') :
   rintro x hx hx'
   exact h (funext fun k => (hx k).symm.trans (hx' k))
 
+omit [Fintype A] [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A] in
 /-- The length-`n` cylinders cover the whole shift space. -/
 theorem iUnion_cylinder (n : ℕ) : (⋃ w : Fin n → A, cylinder n w) = Set.univ := by
   ext x
@@ -134,10 +136,12 @@ theorem iUnion_cylinder (n : ℕ) : (⋃ w : Fin n → A, cylinder n w) = Set.un
 noncomputable def cylinderMass (μ : Measure (Shift A)) (n : ℕ) (w : Fin n → A) : ℝ :=
   (μ (cylinder n w)).toReal
 
+omit [Fintype A] [Nonempty A] [MeasurableSingletonClass A] in
 /-- Cylinder masses are nonnegative. -/
 theorem cylinderMass_nonneg (μ : Measure (Shift A)) (n : ℕ) (w : Fin n → A) :
     0 ≤ cylinderMass μ n w := ENNReal.toReal_nonneg
 
+omit [Nonempty A] in
 /-- For a probability measure the length-`n` cylinder masses sum to `1` (the cylinders partition the
 space). -/
 theorem sum_cylinderMass (μ : Measure (Shift A)) [IsProbabilityMeasure μ] (n : ℕ) :
@@ -151,6 +155,7 @@ theorem sum_cylinderMass (μ : Measure (Shift A)) [IsProbabilityMeasure μ] (n :
   simp only [cylinderMass]
   rw [← ENNReal.toReal_sum (fun w _ => measure_ne_top μ _), hsum, ENNReal.toReal_one]
 
+omit [Nonempty A] in
 /-- For a probability measure some length-`n` cylinder has positive mass. -/
 theorem exists_pos_cylinderMass (μ : Measure (Shift A)) [IsProbabilityMeasure μ] (n : ℕ) :
     ∃ w : Fin n → A, 0 < cylinderMass μ n w := by
@@ -181,6 +186,7 @@ noncomputable def renyiRateInf (μ : Measure (Shift A)) (q : ℝ) : ℝ :=
 /-- The **one-block code** induced by a symbol map `φ : A → B`: relabel every coordinate by `φ`. -/
 def blockCode (φ : A → B) : Shift A → Shift B := fun x k => φ (x k)
 
+omit [Nonempty A] [Fintype B] [Nonempty B] [DecidableEq B] [MeasurableSingletonClass B] in
 /-- The one-block code is measurable. -/
 theorem measurable_blockCode (φ : A → B) : Measurable (blockCode φ) :=
   Measurable.of_eval fun k => (measurable_of_finite φ).comp (measurable_pi_apply k)
@@ -190,6 +196,8 @@ def wordMap (φ : A → B) (n : ℕ) : (Fin n → A) → (Fin n → B) := fun v 
 
 /-! ### The one-block pushforward identity -/
 
+omit [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A] [Fintype B] [Nonempty B]
+    [MeasurableSpace B] [MeasurableSingletonClass B] in
 /-- The `blockCode φ`-preimage of a length-`n` `B`-cylinder is the disjoint union of the length-`n`
 `A`-cylinders over the fiber of the word map `wordMap φ n`. -/
 theorem preimage_blockCode_cylinder (φ : A → B) (n : ℕ) (w' : Fin n → B) :
@@ -205,6 +213,7 @@ theorem preimage_blockCode_cylinder (φ : A → B) (n : ℕ) (w' : Fin n → B) 
     rw [hxv k]
     exact congrFun hv k
 
+omit [Nonempty A] [Fintype B] [Nonempty B] [MeasurableSpace B] [MeasurableSingletonClass B] in
 /-- Measure additivity over the fiber: the mass of the preimage of a `B`-cylinder is the sum of the
 `A`-cylinder masses over the word-map fiber. -/
 theorem measure_preimage_blockCode_cylinder (μ : Measure (Shift A)) (φ : A → B) (n : ℕ)
@@ -215,6 +224,7 @@ theorem measure_preimage_blockCode_cylinder (μ : Measure (Shift A)) (φ : A →
     measure_biUnion_finset (fun v _ v' _ hne => cylinder_disjoint hne)
       (fun v _ => measurableSet_cylinder n v)]
 
+omit [Nonempty A] [Fintype B] [Nonempty B] in
 /-- **One-block pushforward identity.** The length-`n` cylinder masses of the pushforward
 `Measure.map (blockCode φ) μ` are the *merged* cylinder masses of `μ` along the word map
 `wordMap φ n`. -/
@@ -228,6 +238,7 @@ theorem cylinderMass_map_blockCode (μ : Measure (Shift A)) [IsFiniteMeasure μ]
 
 /-! ### The per-length data-processing inequality -/
 
+omit [Nonempty A] [Nonempty B] in
 /-- **Per-length data-processing inequality.** For every length `n` and order `0 ≤ q`, `q ≠ 1`, the
 one-block pushforward does not increase the length-`n` Rényi entropy. -/
 theorem renyiEntropySeq_map_blockCode_le (μ : Measure (Shift A)) [IsProbabilityMeasure μ]
@@ -241,12 +252,14 @@ theorem renyiEntropySeq_map_blockCode_le (μ : Measure (Shift A)) [IsProbability
 
 /-! ### Order-boundedness of the normalized sequence -/
 
+omit [Nonempty A] in
 /-- The normalized length-`n` Rényi entropy is nonnegative. -/
 theorem renyiEntropySeq_div_nonneg (μ : Measure (Shift A)) [IsProbabilityMeasure μ] {q : ℝ}
     (hq1 : q ≠ 1) (n : ℕ) : 0 ≤ renyiEntropySeq μ q n / n :=
   div_nonneg (renyiEntropy_nonneg (fun v => cylinderMass_nonneg μ n v) (sum_cylinderMass μ n)
     (exists_pos_cylinderMass μ n) hq1) (Nat.cast_nonneg n)
 
+omit [Nonempty A] [MeasurableSpace A] [MeasurableSingletonClass A] in
 /-- The logarithm of the number of length-`n` words is `n log (card A)`. -/
 private lemma log_card_word (n : ℕ) :
     Real.log (Fintype.card (Fin n → A)) = n * Real.log (Fintype.card A) := by
@@ -283,6 +296,7 @@ theorem exists_upper_bound (μ : Measure (Shift A)) [IsProbabilityMeasure μ] {q
 
 /-! ### The Rényi entropy rate is monotone under one-block codes -/
 
+omit [Nonempty B] in
 /-- **Upper Rényi entropy rate monotonicity under one-block codes.** For every order `0 ≤ q`,
 `q ≠ 1`, the pushforward along a one-block code does not increase the upper Rényi entropy rate. No
 stationarity of `μ` is assumed — the bound is per length `n`. -/
@@ -302,6 +316,7 @@ theorem renyiRateSup_map_blockCode_le (μ : Measure (Shift A)) [IsProbabilityMea
       (fun n => renyiEntropySeq_div_nonneg (Measure.map (blockCode φ) μ) hq1 n))
     (isBoundedUnder_of ⟨C, hC⟩)
 
+omit [Nonempty B] in
 /-- **Lower Rényi entropy rate monotonicity under one-block codes.** -/
 theorem renyiRateInf_map_blockCode_le (μ : Measure (Shift A)) [IsProbabilityMeasure μ] (φ : A → B)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≠ 1) :

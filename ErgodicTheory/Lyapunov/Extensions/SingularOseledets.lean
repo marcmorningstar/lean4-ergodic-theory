@@ -221,6 +221,7 @@ theorem measurableSubspace_singularFiltration [NeZero d] {A : X → Matrix (Fin 
 variable {A : X → Matrix (Fin d) (Fin d) ℝ} {lam : ℕ → EReal} {k : ℕ} {lam' : Fin k → EReal}
   {t : Fin k → ℝ} {x : X}
 
+omit [MeasurableSpace X] in
 /-- At a regular point, `Vᵢ(x)` is the sublevel `{v | λ̄(v) ≤ tᵢ}` of the growth function. -/
 theorem mem_singularFiltration_iff [NeZero d] (hx : IsSingularRegular A T lam x)
     (hanti : Antitone lam) (htop : ∀ j, lam j < ⊤) (h : IsExponentCuts d lam lam' t) (i : Fin k)
@@ -235,6 +236,7 @@ theorem exists_toEuclideanLin_apply_ne_zero {M : Matrix (Fin d) (Fin d) ℝ} (hM
   push Not at hcon
   exact hM (Matrix.toEuclideanLin.map_eq_zero_iff.1 (LinearMap.ext hcon))
 
+omit [MeasurableSpace X] in
 /-- At a regular point the top space is everything. -/
 theorem singularFiltration_zero [NeZero d] (hx : IsSingularRegular A T lam x)
     (hanti : Antitone lam) (h : IsExponentCuts d lam lam' t) :
@@ -252,6 +254,7 @@ theorem singularFiltration_zero [NeZero d] (hx : IsSingularRegular A T lam x)
   change Matrix.toEuclideanLin P v = 0
   rw [hP0, map_zero, LinearMap.zero_apply]
 
+omit [MeasurableSpace X] in
 /-- At a regular point the filtration is strictly decreasing. -/
 theorem singularFiltration_succ_lt [NeZero d] (hx : IsSingularRegular A T lam x)
     (hanti : Antitone lam) (h : IsExponentCuts d lam lam' t) (i : Fin k) :
@@ -304,6 +307,7 @@ theorem singularFiltration_succ_lt [NeZero d] (hx : IsSingularRegular A T lam x)
     rw [hbot, Submodule.mem_bot] at hmem
     exact hw hmem
 
+omit [MeasurableSpace X] in
 /-- **Equivariance.** At a point `x` with `x` and `Tx` regular, `A(x) Vᵢ(x) ⊆ Vᵢ(Tx)`. -/
 theorem map_singularFiltration_le [NeZero d] (hx : IsSingularRegular A T lam x)
     (hTx : IsSingularRegular A T lam (T x)) (hanti : Antitone lam) (htop : ∀ j, lam j < ⊤)
@@ -321,6 +325,7 @@ theorem map_singularFiltration_le [NeZero d] (hx : IsSingularRegular A T lam x)
     rw [hlast, singularFiltration_last, Submodule.map_bot]
     exact bot_le
 
+omit [MeasurableSpace X] in
 /-- **The exact growth rate.** At a regular point, a vector of `Vᵢ(x) \ Vᵢ₊₁(x)` grows exactly at
 the exponent `λ'ᵢ`. -/
 theorem tendsto_growthTermE_of_mem_singularFiltration [NeZero d]

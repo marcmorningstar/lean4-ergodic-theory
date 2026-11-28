@@ -81,7 +81,6 @@ open scoped NNReal
 
 namespace ErgodicTheory
 
-set_option linter.unusedSectionVars false
 
 noncomputable section
 
@@ -101,6 +100,7 @@ def IsHolderFlowCoboundaryVar (hdiam : ∀ a b : X, dist a b ≤ 1)
     (∀ p q, |u p - u q| ≤ (C : ℝ) * embDistVar T hτ hρpos hρ0 hdiam p q ^ (rr : ℝ)) ∧
     (∀ (q : SuspensionSpace T hτ) (t : ℝ), u (Φ t q) - u q = ∫ s in (0 : ℝ)..t, F (Φ s q))
 
+omit [BorelSpace X] in
 /-- **A variable-roof Hölder flow coboundary is a flow coboundary** (forget the modulus). -/
 theorem IsHolderFlowCoboundaryVar.isFlowCoboundary {hdiam : ∀ a b : X, dist a b ≤ 1}
     {Φ : ℝ → SuspensionSpace T hτ → SuspensionSpace T hτ} {F : SuspensionSpace T hτ → ℝ}
@@ -110,6 +110,7 @@ theorem IsHolderFlowCoboundaryVar.isFlowCoboundary {hdiam : ∀ a b : X, dist a 
 
 /-! ### The general-roof seam identity and generator descent -/
 
+omit [MetricSpace X] [BorelSpace X] in
 /-- **General-roof seam identity.** In the variable-roof suspension quotient the seam sits at height
 `τ x`: `[T x, σ] = [x, σ + τ x]`, since the generator `G (x, σ + τ x) = (T x, σ)`. -/
 theorem suspensionMk_Tvar (x : X) (σ : ℝ) :
@@ -118,6 +119,7 @@ theorem suspensionMk_Tvar (x : X) (σ : ℝ) :
     rw [suspensionGen_apply]; simp
   rw [← hgen, ← suspensionAct_one T hτ (x, σ + τ x), suspensionMk_act' T hτ 1 (x, σ + τ x)]
 
+omit [MetricSpace X] [BorelSpace X] in
 /-- **General-roof generator descent.** For a base transfer `u₀` cobounding the induced base
 observable, the fundamental-domain candidate is invariant under the suspension generator:
 `uCover (T x, s − τ x) = uCover (x, s)`. The base jump `u₀ (T x) − u₀ x` is exactly the one-lap
@@ -149,6 +151,7 @@ theorem uCover_gen_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
       = ∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)) := hadd
   linarith [this]
 
+omit [MetricSpace X] [BorelSpace X] in
 /-- The generator-invariance hypothesis `hg` for the variable roof, from the base cohomology. -/
 theorem uCover_gen_hg_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
     (hu₀ : ∀ x, inducedBaseCocycle T hτ F x = u₀ (T x) - u₀ x)
@@ -160,6 +163,7 @@ theorem uCover_gen_hg_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
 
 /-! ### The Lipschitz roof in absolute-value form -/
 
+omit [MeasurableSpace X] [BorelSpace X] in
 /-- The Lipschitz roof bound in absolute-value form. -/
 theorem roof_lip_abs (hρLip : LipschitzWith Cρ τ) (x y : X) :
     |τ x - τ y| ≤ (Cρ : ℝ) * dist x y := by
@@ -171,6 +175,7 @@ theorem roof_lip_abs (hρLip : LipschitzWith Cρ τ) (x y : X) :
 The fibre integrals are in *raw* height, whereas `embDistVar` compares points at *normalized*
 height; the bridge is `σ = τ x · w`. -/
 
+omit [MetricSpace X] [BorelSpace X] in
 /-- **Fibre change of variables.** `∫ σ in (τ x · a)..(τ x · b), F [x, σ] = τ x · ∫ w in a..b,
 F [x, τ x · w]`. -/
 theorem fibre_scaled_eq (F : SuspensionSpace T hτ → ℝ) (x : X) (a b : ℝ) :
@@ -179,6 +184,7 @@ theorem fibre_scaled_eq (F : SuspensionSpace T hτ → ℝ) (x : X) (a b : ℝ) 
   (intervalIntegral.mul_integral_comp_mul_left
     (f := fun σ => F (suspensionMk T hτ (x, σ))) (a := a) (b := b) (τ x)).symm
 
+omit [MetricSpace X] [BorelSpace X] in
 include hρpos hρ0 in
 /-- Interval integrability of the scaled fibre integrand `w ↦ F [x, τ x · w]`. -/
 theorem intervalIntegrable_scaled (F : SuspensionSpace T hτ → ℝ)
@@ -191,6 +197,7 @@ theorem intervalIntegrable_scaled (F : SuspensionSpace T hτ → ℝ)
 
 /-! ### The matched-height fibre-difference modulus -/
 
+omit [BorelSpace X] in
 /-- **Matched-height fibre difference.** At a *common normalized height* `w ∈ [0, 1]`, the
 `embDistVar`-Hölder modulus of `F` controls the difference of the two fibre integrand values by the
 horizontal length: `|F [x, τ x · w] − F [y, τ y · w]| ≤ CF · (3 · hlen w x y) ^ r`. The interior
@@ -229,6 +236,7 @@ theorem absF_matched_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpa
 
 /-! ### The master matched-range fibre-difference bound -/
 
+omit [BorelSpace X] in
 /-- **Master matched-range fibre-difference bound.** For a normalized range `[a, b] ⊆ [0, 1]` on
 which the horizontal length is bounded by `H`, the difference of the two raw fibre integrals over
 `[τ x · a, τ x · b]` and `[τ y · a, τ y · b]` splits into a Hölder part (matched normalized heights)
@@ -307,6 +315,7 @@ theorem absJ_matched_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpa
 
 /-! ### Lemma A: the induced base observable is Hölder -/
 
+omit [BorelSpace X] in
 /-- **Lemma A-var: the induced base observable is Hölder.** If `F` is `embDistVar`-`r`-Hölder,
 bounded by `M`, `T` is `L`-Lipschitz and the roof is bounded (`ρmax`) and `Cρ`-Lipschitz, the base
 observable `inducedBaseCocycle T hτ F` is `r`-Hölder with constant
@@ -381,6 +390,7 @@ theorem holderWith_inducedBaseCocycle_var (hdiam : ∀ a b : X, dist a b ≤ 1)
 
 /-! ### Common-height Kuratowski reductions for the variable roof -/
 
+omit [BorelSpace X] in
 /-- The `muFun` bundle distance at the two normalized heights `s/τx`, `t/τy` is bounded by the
 embedding distance between the box classes. -/
 theorem dist_muFun_le_embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X}
@@ -400,6 +410,7 @@ theorem dist_muFun_le_embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : 
     apply hgt_nonneg; rw [abs_le]; exact ⟨by linarith [hu.1, hu'.2], by linarith [hu.2, hu'.1]⟩
   linarith
 
+omit [BorelSpace X] in
 /-- The `nuFun` bundle distance at the two normalized heights is bounded by the embedding
 distance. -/
 theorem dist_nuFun_le_embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X}
@@ -419,6 +430,7 @@ theorem dist_nuFun_le_embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : 
     apply hgt_nonneg; rw [abs_le]; exact ⟨by linarith [hu.1, hu'.2], by linarith [hu.2, hu'.1]⟩
   linarith
 
+omit [BorelSpace X] in
 /-- **Common-height `muFun` bound (Var).** At the common normalized height `v = t/τy`, the two
 `muFun` bundles are within `ε + |u − v|` (`u = s/τx`), by pushing `x`'s bundle from `u` to `v`. -/
 theorem dist_muFun_common_le_var (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X} {t : ℝ}
@@ -434,6 +446,7 @@ theorem dist_muFun_common_le_var (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {
     (muFun T hdiam (y, t / τ y))
   linarith
 
+omit [BorelSpace X] in
 /-- **Common-height `nuFun` bound (Var).** At the common normalized height `v = t/τy`, the two
 `nuFun` bundles are within `ε + 2·|u − v|`. -/
 theorem dist_nuFun_common_le_var (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X} {t : ℝ}
@@ -458,6 +471,7 @@ theorem dist_nuFun_common_le_var (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {
 
 /-! ### The from-above representation of the transfer candidate (variable roof) -/
 
+omit [MetricSpace X] [BorelSpace X] in
 /-- **From-above representation (Var).** Using `inducedBaseCocycle F x = u₀ (T x) − u₀ x`, the
 fundamental-strip candidate is `uCover (x, s) = u₀ (T x) − ∫_s^{τ x} F [x, σ] dσ`. -/
 theorem uCover_fromAbove_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
@@ -475,6 +489,7 @@ theorem uCover_fromAbove_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → �
 /-! ### The keystone: the ordered seam-gluing estimate (variable roof) -/
 
 set_option maxHeartbeats 3200000 in -- long four-way case analysis with change-of-variables
+omit [BorelSpace X] in
 /-- **Ordered seam-gluing estimate (variable roof).** For canonical box representatives `(x, s)`,
 `(y, t)` ordered by normalized height `s/τx ≤ t/τy`, the transfer candidate `uCover` is
 `embDistVar`-Hölder. The proof splits on `ε = embDistVar [x,s] [y,t]`: large `ε` uses a crude
@@ -820,6 +835,7 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
         (∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)))
       linarith [hAle, hBle, hCle, htri]
 
+omit [BorelSpace X] in
 /-- **Unordered seam-gluing estimate (variable roof).** The ordered core symmetrised over the two
 normalized-height orderings. -/
 theorem holder_uCover_symm_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
@@ -845,6 +861,7 @@ theorem holder_uCover_symm_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
         (suspensionMk T hτ (x, s))] at h
     exact h
 
+omit [BorelSpace X] in
 /-- **The keystone: the cross-seam Hölder gluing (variable roof).** The descended transfer function
 `suspTransfer` is `embDistVar`-Hölder. Reducing `p, q` to their canonical representatives
 (`suspensionRepVar`) reduces to the unordered gluing bound. -/
@@ -878,6 +895,7 @@ theorem holderWith_suspTransfer_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : S
 
 /-! ### Boundedness and fibre continuity of an `embDistVar`-Hölder observable -/
 
+omit [BorelSpace X] in
 /-- An `embDistVar`-Hölder flow observable is bounded: `embDistVar ≤ 5`. -/
 theorem abs_le_of_embDistVar_holder (hdiam : ∀ a b : X, dist a b ≤ 1)
     (F : SuspensionSpace T hτ → ℝ) {CF rr : ℝ≥0}
@@ -892,6 +910,7 @@ theorem abs_le_of_embDistVar_holder (hdiam : ∀ a b : X, dist a b ≤ 1)
     rwa [add_sub_cancel] at this
   linarith
 
+omit [BorelSpace X] in
 /-- An `embDistVar`-Hölder flow observable is continuous, hence interval-integrable, along every
 fibre: flowing for time `a` and `b` from `[x, 0]` costs `embDistVar ≤ 5 |a - b| / ρmin`. -/
 theorem intervalIntegrable_fibre_of_embDistVar_holder (hdiam : ∀ a b : X, dist a b ≤ 1)
@@ -914,6 +933,7 @@ theorem intervalIntegrable_fibre_of_embDistVar_holder (hdiam : ∀ a b : X, dist
 
 /-! ### Theorem C: the variable-roof Hölder flow-Livšic equivalence -/
 
+omit [BorelSpace X] in
 /-- **Hölder flow-Livšic equivalence for variable-roof suspension flows.** For a base map `T` that
 is a compact-system Hölder-Livšic map (`L`-Lipschitz, a dense orbit, the summed exponential closing
 property) and a roof `τ ≥ ρmin > 0` that is `Cρ`-Lipschitz (hence bounded, `X` being compact), an
@@ -967,6 +987,7 @@ theorem livsic_holderFlow_varRoof [CompactSpace X] (hdiam : ∀ a b : X, dist a 
     exact holderWith_suspTransfer_var T hτ hρpos hρ0 hdiam F hrr1 hF hM hρub hρLip u₀
       Cu.coe_nonneg hu₀hol hu₀eq hint hg p q
 
+omit [BorelSpace X] in
 /-- **Flow-native form of the variable-roof Hölder flow-Livšic equivalence.** Same hypotheses as
 `livsic_holderFlow_varRoof`, with the obstruction phrased as the vanishing of every closed-orbit
 integral of `F`, via the general-roof lap-decomposition bridge

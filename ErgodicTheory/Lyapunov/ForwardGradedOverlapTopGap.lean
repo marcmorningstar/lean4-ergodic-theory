@@ -68,6 +68,7 @@ variable {X : Type*} [MeasurableSpace X] {μ : MeasureTheory.Measure X} {d : ℕ
 
 /-! ## σ-cap helpers: converting qpow-eigenvalue (= σ^{1/m}) comparisons to σ comparisons -/
 
+omit [MeasurableSpace X] in
 /-- The `j`-th qpow eigenvalue at time `m` equals `σ_j(m)^{1/m}`. -/
 theorem qpow_eigenvalue_eq_rpow [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X)
     (j : Fin (Fintype.card (Fin d))) :
@@ -101,6 +102,7 @@ theorem lt_rpow_inv_iff_pow_lt {σ c₀ : ℝ} (hσ : 0 ≤ σ) (hc₀ : 0 < c�
 
 /-! ## σ-localization: the qpow eigenvalue σ_j(t)^{1/t} converges to exp(λ_j) -/
 
+omit [MeasurableSpace X] in
 /-- `σ_j(t)^{1/t} = exp((1/t)·log σ_j(t))` for `t ≥ 1` (the singular value is positive). -/
 theorem rpow_inv_eq_exp_log [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0)
@@ -113,6 +115,7 @@ theorem rpow_inv_eq_exp_log [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
   rw [Real.rpow_def_of_pos hpos]
   ring_nf
 
+omit [MeasurableSpace X] in
 /-- **σ-localization.**  If at `x` the normalized log of `σ_j(·)` converges to `λ_j` for every
 `j < d`, then for any `η > 0` there is `N` such that for all `t ≥ N` and all `j < d`,
 `exp(λ_j − η) < σ_j(t)^{1/t} < exp(λ_j + η)`. -/
@@ -364,6 +367,7 @@ fast band at time `t` is `hiBand A T t x c₀`; its complement is the slow band.
 * step factor `b = ‖A(T^[t] x)‖` (from `chain_oneStep_opNorm`).
 The band projector mass is `fastProj` via `toEuclideanLin_bandProjector_eq_fastProj`. -/
 
+omit [MeasurableSpace X] in
 /-- Fast indices at time `t+1` have `σ ≥ c₀^{t+1}`. -/
 theorem fast_sigma_floor [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) {c₀ : ℝ} (hc₀ : 0 < c₀)
     {t : ℕ} (x : X)
@@ -375,6 +379,7 @@ theorem fast_sigma_floor [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) {c₀
     (Matrix.toEuclideanLin (cocycle A T (t + 1) x)).singularValues_nonneg j
   exact le_of_lt ((lt_rpow_inv_iff_pow_lt hσnn hc₀ (by omega)).mp hj)
 
+omit [MeasurableSpace X] in
 /-- The per-step band-mass recursion (one application of `oneStep_recursion`).  With slow cap `s`,
 fast floor `c₀^{t+1}`, step factor `b = ‖A(T^[t]x)‖`:
 `‖P^{>c₀}_{t+1} u‖ ≤ ‖P^{>c₀}_t u‖ + (b·s/c₀^{t+1})·‖slowProj_t u‖`. -/
@@ -403,6 +408,7 @@ theorem bandMass_oneStep_recursion [NeZero d] (A : X → Matrix (Fin d) (Fin d) 
 /-! ## Initialization (`a_0 = 0`): the time-`n` slow eigenvector has no fast-band mass at
 time `n` -/
 
+omit [MeasurableSpace X] in
 /-- If the index `⟨a⟩` is NOT in the fast band at time `n` (i.e. `σ_a(n)^{1/n} ≤ c₀`), then the
 band projector at cut `c₀`, time `n`, annihilates the basis vector `u_a(n)`. -/
 theorem bandMass_init_zero [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)

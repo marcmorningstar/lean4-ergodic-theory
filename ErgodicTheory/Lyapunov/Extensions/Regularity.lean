@@ -766,6 +766,7 @@ private theorem ae_tendsto_cocycle_of_ae_tendsto_generator
   filter_upwards [horb] with x hx
   exact tendsto_cocycle_of_tendsto_orbit hx n
 
+omit [NeZero d] in
 /-- **A.e. convergence of `log sprod` from a.e. generator convergence.** If the
 generators converge `μ`-a.e. `B m → A`, then for each fixed iterate count `n` and `k ≤ d`,
 `μ`-a.e. the integrand converges `log sprod_k(B m, n, x) → log sprod_k(A, n, x)`.
@@ -864,6 +865,7 @@ theorem tendsto_integral_logSprod_of_unifIntegrable [IsFiniteMeasure μ] {k n : 
   -- Integral convergence from `L¹`-convergence.
   exact MeasureTheory.tendsto_integral_of_L1' g hFi hL1
 
+omit [NeZero d] in
 /-- **Per-`n` integral continuity from a.e. generator convergence and uniform integrability.**
 Combines `ae_tendsto_logSprod_of_ae_tendsto_generator` (a.e. generator convergence `B m → A` ⟹
 a.e. integrand convergence) with the Vitali theorem `tendsto_integral_logSprod_of_unifIntegrable`.

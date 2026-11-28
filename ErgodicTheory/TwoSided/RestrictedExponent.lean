@@ -213,6 +213,7 @@ section PerPoint
 
 variable [MeasurableSpace X] [NeZero d]
 
+omit [MeasurableSpace X] [NeZero d] in
 /-- **Per-point lower bound.** With the floor-absorbed restricted-growth limit `hw` and a
 unit stratum witness `v ∈ Vᵢ(x)` whose unrestricted growth is `lam`, the restricted
 constant `c` is at least `lam`: `‖A⁽ⁿ⁾ v‖ ≤ ‖A⁽ⁿ⁾ · P‖` since `P v = v` and `v` is a unit

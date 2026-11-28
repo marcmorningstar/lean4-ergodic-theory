@@ -220,6 +220,7 @@ def Localized [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x
 def Tempered (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) (η : ℝ) (N : ℕ) : Prop :=
   ∀ t : ℕ, N ≤ t → ‖A (T^[t] x)‖ ≤ Real.exp ((t : ℝ) * η)
 
+omit [MeasurableSpace X] in
 /-- **localization is producible.**  From the σ-convergence at `x` we get, for each `η > 0`,
 a localization threshold `N`.  (Thin wrapper around `eventually_qpow_eigenvalue_localized`.) -/
 theorem exists_localized [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
@@ -288,6 +289,7 @@ def stratumBand [NeZero d] (lam0 : ℕ → ℝ) (v : ℝ) :
 `m`.  When `B ⊆ hiBand A T m x c` the sub-band sits inside the fast band of cut `c`, so its mass is
 dominated by the full band mass (Pythagoras over an index subset). -/
 
+omit [MeasurableSpace X] in
 /-- **sub-band mass ≤ band mass (Pythagoras over index subsets).**  If `B ⊆ hiBand A T m x c`
 then the projection of `u` onto `B` is dominated by the cut-`c` band projector mass. -/
 theorem subband_mass_le_bandMass [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X)
@@ -318,6 +320,7 @@ Under localization with `η` small relative to the distinct-stratum gap `G`, and
 `stratumBand`s of distinct stratum values `w` with `w < log c`.  We package the per-step
 slow-cap-and-floor data this needs into one combinatorial lemma. -/
 
+omit [MeasurableSpace X] in
 /-- **slow-band stratum decomposition.**  Under localization at time `t` with `η`, if `log c`
 avoids every stratum then the complement of `hiBand A T t x c` is `{j : lam0 j < log c}` (membership
 characterization).  Stated as the membership equivalence at a single time `t` past the localization
@@ -494,6 +497,7 @@ private lemma htgmulti_oneStep_recursion_multiSource {E : Type*} [NormedAddCommG
         = tt * ‖S.fastProj (t + 1) hiT1 (S.fastProj t (Bw w) u)‖ := by ring
       _ ≤ b * sval w * ‖S.fastProj t (Bw w) u‖ := hsand
 
+omit [MeasurableSpace X] in
 /-- **multi-source one-step band-mass recursion.**  Fix a cut `c = exp γ > 0` and a finite set
 of distinct stratum values `Wf` whose sub-bands `{stratumBand lam0 w : w ∈ Wf}` partition the slow
 band `(hiBand A T t x c)ᶜ` at time `t` (hypothesis `hpart`).  With per-stratum slow caps
@@ -621,6 +625,7 @@ At time `n` past localization with `η` small, `σ_a(n)^{1/n} < exp(lam0 a + η)
 (because `log(canonCut) = v − δ* > lam0 a + η` for `η` small), so `a ∉ hiBand(n, canonCut)` and
 `bandMass_init_zero` gives `a_0 = 0`. -/
 
+omit [MeasurableSpace X] in
 /-- **initialization.**  Under localization with `η` small relative to `v − lam0 a − δ*`, the
 index `a` is below the canonical cut at time `n`, so the band projector annihilates `u_a(n)`. -/
 theorem canonCut_init_zero [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -720,6 +725,7 @@ private lemma htgstep_rho_lt_one (η w v δstar : ℝ) (h : w + 2 * η - (v - δ
   rw [← Real.exp_zero]
   exact Real.exp_lt_exp.2 h
 
+omit [MeasurableSpace X] in
 /-- **the inductive step.**  All windows + IH ⟹ the per-stratum envelope for `v`.  The IH is
 phrased over the finite set of distinct stratum values strictly between `lam0 a` and `v`. -/
 theorem perStratumEnvelope_step [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -1101,6 +1107,7 @@ private lemma htgind_mem_S [NeZero d] (lam0 : ℕ → ℝ) (a : Fin d) (v w : �
   · rintro ⟨⟨j, hj⟩, hbnds⟩
     exact ⟨⟨j, Finset.mem_univ j, hj⟩, hbnds⟩
 
+omit [MeasurableSpace X] in
 /-- Generalized form proved by induction on a cardinality budget `M`: the per-stratum envelope holds
 for every distinct stratum value `v > lam0 a` whose number of intermediate strata `N(v) ≤ M`. -/
 private lemma htgind_aux [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -1142,6 +1149,7 @@ private lemma htgind_aux [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
       Finset.card_lt_card hssub
     exact ih w (Nat.le_of_lt_succ (lt_of_lt_of_le hcardlt hcard)) hlt hex
 
+omit [MeasurableSpace X] in
 /-- **the strong induction.**  For every index `a` and every distinct stratum value `v` with
 `lam0 a < v`, the per-stratum envelope holds.  Strong induction on the number of distinct stratum
 values in `(lam0 a, v)` (equivalently `Finset` well-founded recursion), discharging each level by
@@ -1166,6 +1174,7 @@ every stratum stabilizes: `j ∈ hiBand A T m x c ↔ log c < lam0 j`, for all `
 threshold.  Hence two gap-interior cuts to the same top gap below `lam0 e` give equal bands, so
 equal band-projector masses. -/
 
+omit [MeasurableSpace X] in
 /-- **band mass equality for two gap-interior cuts** (band stabilization).  If `log c₀` and
 `log c₁` are both strictly gap-separated from every stratum by more than `η` (`hsep0`, `hsep1`) and
 they have the same membership pattern (`hsame : ∀ j, log c₀ < lam0 j ↔ log c₁ < lam0 j`), then for
@@ -1206,6 +1215,7 @@ predecessor stratum is `≤ lam0 e − G`).  Both cuts have membership `lam0 j >
 so by C1 their band masses agree past localization, and the per-stratum envelope at `v = lam0 e`
 transfers.  The constant `C` is uniform over the finitely many pairs via a `Finset` max. -/
 
+omit [MeasurableSpace X] in
 /-- **transfer to a single gap-interior cut.**  From `PerStratumEnvelope … a (lam0 e)` and
 localization, the TopGap-style bound holds at the arbitrary gap-interior cut `c₀`. -/
 theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
@@ -1350,6 +1360,7 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
   rw [heq]
   exact hn m hm
 
+omit [MeasurableSpace X] in
 /-- **uniform-`C` transfer (the per-`x` deterministic TopGapMassEnvelope).**  Assembling C2
 across the finitely many gap pairs `(a, e)` with a single constant `C` via a `Finset` max over
 `Fin d × Fin d` gives `TopGapMassEnvelope A T lam0 x`, given the per-stratum envelopes for all

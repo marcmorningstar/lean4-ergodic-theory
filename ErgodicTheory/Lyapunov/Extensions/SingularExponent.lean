@@ -107,6 +107,7 @@ lemma truncLogSprod_le_posLog (A : X → Matrix (Fin d) (Fin d) ℝ) (k M n : �
   · rw [max_eq_left h, Real.posLog_def]
     exact le_max_right _ _
 
+omit [MeasurableSpace X] in
 /-- The truncated log-volume cocycle is subadditive (no invertibility needed). -/
 theorem isSubadditiveCocycle_truncLogSprod (A : X → Matrix (Fin d) (Fin d) ℝ) (k M : ℕ) :
     IsSubadditiveCocycle T (truncLogSprod A T k M) := by

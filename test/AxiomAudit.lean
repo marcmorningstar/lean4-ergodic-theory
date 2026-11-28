@@ -4736,6 +4736,11 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two
 
+/-- info: 'ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two_of_ne' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two_of_ne
+
 /-! ### Issue #61 — analytic-section existence: Polish `P(X)`, continuous pushforward, and the
 Jankov–von Neumann / coanalytic seal -/
 

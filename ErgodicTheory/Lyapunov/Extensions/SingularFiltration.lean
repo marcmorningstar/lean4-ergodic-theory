@@ -56,6 +56,7 @@ theorem tendsto_singularLimitProjector {A : X → Matrix (Fin d) (Fin d) ℝ} {c
   simp only [singularLimitProjector, h, ↓reduceIte]
   exact tendsto_nhds_limUnder h
 
+omit [MeasurableSpace X] in
 /-- The limit band projector is symmetric. -/
 theorem transpose_singularLimitProjector [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (c : ℝ) (x : X) :
@@ -68,6 +69,7 @@ theorem transpose_singularLimitProjector [NeZero d] (A : X → Matrix (Fin d) (F
     exact tendsto_nhds_unique htt ht
   · simp only [singularLimitProjector, h, ↓reduceIte, Matrix.transpose_zero]
 
+omit [MeasurableSpace X] in
 /-- The limit band projector is idempotent. -/
 theorem singularLimitProjector_mul_self [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (c : ℝ) (x : X) :
@@ -81,6 +83,7 @@ theorem singularLimitProjector_mul_self [NeZero d] (A : X → Matrix (Fin d) (Fi
     exact tendsto_nhds_unique htt ht
   · simp only [singularLimitProjector, h, ↓reduceIte, Matrix.zero_mul]
 
+omit [MeasurableSpace X] in
 theorem isSelfAdjoint_singularLimitProjector [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (c : ℝ) (x : X) : IsSelfAdjoint (singularLimitProjector A T c x) := by
   rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial,
@@ -175,6 +178,7 @@ structure IsSingularRegular (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
   tendsto : ∀ j, Tendsto (fun n => logSingularTermE A T j n x) atTop (𝓝 (lam j))
   temp : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.posLog ‖A (T^[n] x)‖) atTop (𝓝 0)
 
+omit [MeasurableSpace X] in
 /-- On the fast band `{j < k}`, `σₖ₋₁(A⁽ⁿ⁾x)·‖Pₙ(c) v‖ ≤ ‖A⁽ⁿ⁾x v‖`. -/
 theorem singularValue_mul_norm_bandProjector_apply_le [NeZero d]
     (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) (c : ℝ) {k : ℕ} (hk : 1 ≤ k)
@@ -202,6 +206,7 @@ theorem singularValue_mul_norm_bandProjector_apply_le [NeZero d]
 
 variable {A : X → Matrix (Fin d) (Fin d) ℝ} {lam : ℕ → EReal} {x : X}
 
+omit [MeasurableSpace X] in
 /-- At a regular point the band projectors converge, at every cut off the exponents, to the limit
 band projector. -/
 theorem IsSingularRegular.tendsto_bandProjector [NeZero d] (hx : IsSingularRegular A T lam x)
@@ -211,6 +216,7 @@ theorem IsSingularRegular.tendsto_bandProjector [NeZero d] (hx : IsSingularRegul
   tendsto_singularLimitProjector
     (tendsto_bandProjector_of_exponents A x hanti hx.tendsto hx.temp hc hgap)
 
+omit [MeasurableSpace X] in
 /-- **Growth of a vector seen by the limit fast band.** At a regular point, if `P(c) v ≠ 0`, some
 exponent `λⱼ > log c` satisfies `λⱼ ≤ liminf (1/n) log‖A⁽ⁿ⁾x v‖`. -/
 theorem IsSingularRegular.exists_le_liminf [NeZero d] (hx : IsSingularRegular A T lam x)
@@ -251,6 +257,7 @@ theorem IsSingularRegular.exists_le_liminf [NeZero d] (hx : IsSingularRegular A 
   exact mul_le_mul_of_nonneg_left hn.le
     ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg _)
 
+omit [MeasurableSpace X] in
 /-- **Identification of the slow space.** At a regular point and a cut `c` off the exponents, the
 slow space of the limit band projector is the sublevel `{v | λ̄(v) ≤ log c}`. -/
 theorem IsSingularRegular.mem_range_one_sub_iff [NeZero d] (hx : IsSingularRegular A T lam x)
@@ -271,6 +278,7 @@ theorem IsSingularRegular.mem_range_one_sub_iff [NeZero d] (hx : IsSingularRegul
       (by isBoundedDefault)).trans hle)
     exact lt_irrefl _ this
 
+omit [MeasurableSpace X] in
 /-- At a regular point, the rank (trace) of the limit band projector at a cut off the exponents is
 the number of exponents above the cut. -/
 theorem IsSingularRegular.trace_singularLimitProjector [NeZero d]
@@ -324,6 +332,7 @@ theorem bandProjector_mul_bandProjector_of_le (A : X → Matrix (Fin d) (Fin d) 
   simp only [bandProjector]
   exact ⟨by rw [← cfc_mul _ _ _ h1 h2, hf], by rw [← cfc_mul _ _ _ h2 h1, hg]⟩
 
+omit [MeasurableSpace X] in
 /-- At a regular point the limit band projectors at two cuts off the exponents are nested. -/
 theorem IsSingularRegular.singularLimitProjector_mul [NeZero d]
     (hx : IsSingularRegular A T lam x) (hanti : Antitone lam) {c c' : ℝ} (hc' : 0 < c')
@@ -383,6 +392,7 @@ theorem lambdaBarE_apply_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     have : (n : ℝ) * ((n : ℝ)⁻¹ * r) = r := by field_simp
     nlinarith
 
+omit [MeasurableSpace X] in
 /-- The smallest singular value bounds the image from below:
 `σ_{d−1}(A⁽ⁿ⁾x)·‖v‖ ≤ ‖A⁽ⁿ⁾x v‖`. -/
 theorem singularValue_last_mul_norm_le [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ)

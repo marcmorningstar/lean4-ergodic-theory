@@ -37,7 +37,8 @@ conditional for the Bernoulli case.
   `Hnu ν / log 2`.
 * `ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two`: the Hausdorff dimension of the
   measure `bern ν` (least `dimH` of a conull set) and its lower Hausdorff dimension (least `dimH`
-  of a set of positive measure) both equal `Hnu ν / log 2`.
+  of a set of positive measure) both equal `Hnu ν / log 2`, for every probability measure `ν`
+  (the point-mass case, of entropy and dimension `0`, included).
 -/
 
 open MeasureTheory Filter Topology Function Set
@@ -95,7 +96,8 @@ does its lower Hausdorff dimension (the least Hausdorff dimension of a set of po
 `dim_H (bern ν) = dim_* (bern ν) = H(ν) / log 2`.
 In particular every set of positive `bern ν`-measure has Hausdorff dimension at least
 `H(ν) / log 2`. -/
-theorem measureDimH_bern_eq_Hnu_div_log_two (ν : Measure α₀) [IsProbabilityMeasure ν] {i j : α₀}
+theorem measureDimH_bern_eq_Hnu_div_log_two_of_ne (ν : Measure α₀) [IsProbabilityMeasure ν]
+    {i j : α₀}
     (hij : i ≠ j) (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
     measureDimH (bern ν) = ENNReal.ofReal (Hnu ν / Real.log 2) ∧
       measureLowerDimH (bern ν) = ENNReal.ofReal (Hnu ν / Real.log 2) := by
@@ -107,5 +109,77 @@ theorem measureDimH_bern_eq_Hnu_div_log_two (ν : Measure α₀) [IsProbabilityM
     ksEntropy_bern_eq ν
   rw [← hkse]
   exact measureDimH_eq_ksEntropy_div_log_two hσ hpos
+
+omit [Fintype α₀] [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀]
+    [MeasurableSingletonClass α₀] in
+/-- The Bernoulli measure of a point mass `δ_a` is the point mass at the constant sequence `a`. -/
+theorem bern_dirac (a : α₀) : bern (Measure.dirac a) = Measure.dirac (fun _ : ℕ => a) :=
+  Measure.infinitePi_dirac (fun _ : ℕ => a)
+
+omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
+/-- A point mass has zero single-symbol entropy. -/
+theorem Hnu_dirac (a : α₀) : Hnu (Measure.dirac a) = 0 := by
+  unfold Hnu
+  refine Finset.sum_eq_zero fun b _ => ?_
+  by_cases h : b = a
+  · subst h; simp
+  · simp [Measure.dirac_apply' _ (measurableSet_singleton b), Ne.symm h]
+
+omit [Fintype α₀] [Nonempty α₀] in
+/-- A point mass on the shift has Hausdorff dimension `0`: the singleton carrying it is conull. -/
+theorem measureDimH_dirac (c : Shift α₀) : measureDimH (Measure.dirac c) = 0 := by
+  refine le_antisymm ((iInf₂_le {c} ?_).trans (dimH_singleton c).le) bot_le
+  simp [Measure.dirac_apply' _ (measurableSet_singleton c).compl]
+
+omit [Fintype α₀] [Nonempty α₀] [MeasurableSingletonClass α₀] in
+/-- A point mass on the shift has lower Hausdorff dimension `0`: the singleton carrying it has
+positive mass. -/
+theorem measureLowerDimH_dirac (c : Shift α₀) : measureLowerDimH (Measure.dirac c) = 0 := by
+  refine le_antisymm ((iInf₂_le {c} ?_).trans (dimH_singleton c).le) bot_le
+  simp [Measure.dirac_apply_of_mem (Set.mem_singleton c)]
+
+omit [Fintype α₀] [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
+/-- A probability measure on a finite alphabet either charges two distinct symbols or is a point
+mass. -/
+theorem exists_ne_pos_or_eq_dirac [Finite α₀] (ν : Measure α₀) [IsProbabilityMeasure ν] :
+    (∃ i j : α₀, i ≠ j ∧ 0 < (ν {i}).toReal ∧ 0 < (ν {j}).toReal) ∨
+      ∃ a : α₀, ν = Measure.dirac a := by
+  have := Fintype.ofFinite α₀
+  by_cases h : ∃ i j : α₀, i ≠ j ∧ 0 < (ν {i}).toReal ∧ 0 < (ν {j}).toReal
+  · exact Or.inl h
+  refine Or.inr ?_
+  push Not at h
+  have hpos : ∀ b, ν {b} ≠ 0 → 0 < (ν {b}).toReal := fun b hb =>
+    ENNReal.toReal_pos hb (measure_ne_top _ _)
+  obtain ⟨a, ha⟩ : ∃ a : α₀, ν {a} ≠ 0 := by
+    by_contra! h0
+    have huniv : ∑ b : α₀, ν {b} = ν Set.univ := by
+      simp
+    simp [h0] at huniv
+  have hzero : ∀ b, b ≠ a → ν {b} = 0 := fun b hb => by
+    by_contra hb0
+    exact (h b a hb (hpos b hb0)).not_gt (hpos a ha)
+  have hone : ν {a} = 1 := by
+    have huniv : ∑ b : α₀, ν {b} = ν Set.univ := by
+      simp
+    rwa [Finset.sum_eq_single a (fun b _ hb => hzero b hb) (by simp), measure_univ] at huniv
+  refine ⟨a, Measure.ext_of_singleton fun b => ?_⟩
+  by_cases hb : b = a
+  · subst hb; simp [hone]
+  · rw [hzero b hb, Measure.dirac_apply' _ (measurableSet_singleton b)]
+    simp [Ne.symm hb]
+
+/-- **The Hausdorff dimension of a Bernoulli measure, unconditionally.** For every Bernoulli
+measure `bern ν` on the one-sided full shift, the Hausdorff dimension and the lower Hausdorff
+dimension of the measure both equal `Hnu ν / log 2`. If `ν` charges two distinct symbols this is
+`measureDimH_bern_eq_Hnu_div_log_two_of_ne`; otherwise `ν` is a point mass, `Hnu ν = 0`, and
+`bern ν` is a point mass, of dimension `0`. -/
+theorem measureDimH_bern_eq_Hnu_div_log_two (ν : Measure α₀) [IsProbabilityMeasure ν] :
+    measureDimH (bern ν) = ENNReal.ofReal (Hnu ν / Real.log 2) ∧
+      measureLowerDimH (bern ν) = ENNReal.ofReal (Hnu ν / Real.log 2) := by
+  rcases exists_ne_pos_or_eq_dirac ν with ⟨i, j, hij, hi, hj⟩ | ⟨a, rfl⟩
+  · exact measureDimH_bern_eq_Hnu_div_log_two_of_ne ν hij hi hj
+  · rw [bern_dirac, Hnu_dirac, zero_div, ENNReal.ofReal_zero]
+    exact ⟨measureDimH_dirac _, measureLowerDimH_dirac _⟩
 
 end ErgodicTheory.Multifractal

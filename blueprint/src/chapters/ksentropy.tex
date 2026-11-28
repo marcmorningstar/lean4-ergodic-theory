@@ -390,7 +390,7 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   (\lean{ErgodicTheory.Entropy.ksEntropy_le_of_isFactorMap}).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ksEntropyPartition_joinPartition_eq, condEntropy_tendsto_iSup, ksEntropyPartition}
+  \uses{ksEntropyPartition_joinPartition_eq, abramovRokhlin_partition, ksEntropyPartition}
   For finite partitions \(R\) of \(\beta\) and \(P\) of \(\alpha\), put \(Q=\pi^{-1}R\); then
   \(h(T,Q)=h(S,R)\) because \(\pi\) intertwines the dynamics and pushes \(\mu\) to \(\nu\), and
   \(\mathcal G_Q\le\pi^{-1}\mathcal B_\beta\). By \Cref{ksEntropyPartition_joinPartition_eq},

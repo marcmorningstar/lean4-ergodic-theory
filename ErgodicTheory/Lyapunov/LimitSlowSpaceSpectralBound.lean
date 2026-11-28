@@ -76,6 +76,7 @@ theorem isCoboundedUnder_le_of_boundedUnder_ge {f : ℕ → ℝ}
 
 /-! ## Positivity of the cocycle applied to a nonzero vector -/
 
+omit [MeasurableSpace X] in
 /-- **Eventual (in fact universal) positivity of `‖A⁽ⁿ⁾ v‖`.**  Since `det (A x) ≠ 0`, every
 cocycle matrix `A⁽ⁿ⁾` is invertible, hence `toEuclideanLin (A⁽ⁿ⁾)` is injective, so it sends the
 nonzero `v` to a nonzero (positive-norm) vector for *every* `n`. -/
@@ -88,6 +89,7 @@ theorem eventually_pos_norm_cocycle_apply [NeZero d]
 
 /-! ## The slow-index `specTerm` envelope -/
 
+omit [MeasurableSpace X] in
 /-- The squared overlap with the orthonormal Gram eigenbasis is bounded by `‖v‖²`
 (Cauchy–Schwarz, the basis vectors being unit). -/
 theorem inner_sq_sortedGramEigenbasis_le [NeZero d]
@@ -113,6 +115,7 @@ theorem eventually_const_le_exp (C : ℝ) (hC : 0 ≤ C) {δ : ℝ} (hδ : 0 < �
         (Filter.Tendsto.atTop_mul_const hδ tendsto_natCast_atTop_atTop)
     exact hgrow.eventually_ge_atTop C
 
+omit [MeasurableSpace X] in
 /-- **The slow-index `specTerm` envelope.**  If the `j`-th singular exponent converges to
 `lamj ≤ lami` (a *slow* index), then `specTermⱼ(n) ≤ exp(n(2 lami + ε))` eventually, for
 every `ε > 0`.  Pure SVD + Cauchy–Schwarz: `specTerm = σⱼ²·⟪v,uⱼ⟫² ≤ σⱼ²·‖v‖²`, with

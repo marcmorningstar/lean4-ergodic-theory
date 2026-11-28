@@ -40,6 +40,7 @@ expanding in the eigenbasis `{uᵢ}` of `A`, `⟪uᵢ, (cfc f A − cfc f B) v�
 and `⟪uᵢ, (A − B) vⱼ⟫ = (αᵢ − βⱼ)⟪uᵢ, vⱼ⟫`, so `|f αᵢ − f βⱼ| ≤ K |αᵢ − βⱼ|` gives it termwise.
 The convergence then follows by an injective-linear-map (antilipschitz) sandwich. -/
 
+omit [NeZero d] in
 /-- Per-eigenvector Frobenius bound: with `vⱼ` an eigenvector of `B`, the `cfc`-difference applied
 to `vⱼ` is controlled (squared norm) by `K²` times the matrix-difference applied to `vⱼ`. -/
 theorem norm_sq_toEuclideanLin_cfc_sub_eigenvectorBasis_le
@@ -106,6 +107,7 @@ theorem norm_sq_toEuclideanLin_cfc_sub_eigenvectorBasis_le
     _ = (K : ℝ) ^ 2 * (hA.eigenvalues i - hB.eigenvalues j) ^ 2 := by
         rw [mul_pow, sq_abs]
 
+omit [NeZero d] in
 /-- The continuous functional calculus of a Lipschitz (hence continuous) function
 is continuous under matrix limits of Hermitian matrices: if `M n → L` with all `M n` and `L`
 Hermitian, then `cfc f (M n) → cfc f L`. -/

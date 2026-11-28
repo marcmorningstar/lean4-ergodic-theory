@@ -56,6 +56,7 @@ section PerPoint
 
 variable [MeasurableSpace X] [NeZero d]
 
+omit [NeZero d] in
 /-- **The per-point transversality crux.**
 
 Let `A` be an everywhere-invertible generator over the invertible system `T : X ≃ᵐ X`, with

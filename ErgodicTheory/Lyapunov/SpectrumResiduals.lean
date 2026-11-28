@@ -289,6 +289,7 @@ theorem exists_gap_below_open
 
 /-! ## a.e. identification `lamSing = lam0` -/
 
+omit [NeZero d] in
 /-- A.e., the per-point exponents `lamSing A T x j` equal the deterministic `lam0 j` for every
 `j : Fin d`. -/
 theorem ae_lamSing_eq_lam0

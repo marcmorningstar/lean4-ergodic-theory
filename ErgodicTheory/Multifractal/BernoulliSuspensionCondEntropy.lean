@@ -83,8 +83,10 @@ theorem suspensionBaseProj_eq_fst_comp_unitEquiv (ν : Measure α₀) [IsProbabi
   rw [suspensionBaseProj_mk, suspensionUnitFwd_mk]
   rfl
 
+-- `[Fintype α₀]` is used in the proof (finiteness of the entropy), not in the statement type.
 set_option linter.unusedFintypeInType false in
-/-- **F (literal target).** The conditional-fibre Kolmogorov–Sinai entropy of the
+/-- **Vanishing of the conditional-fibre entropy.** The conditional-fibre Kolmogorov–Sinai entropy
+of the
 constant-roof Bernoulli suspension's time-`1` map, conditioned on the base factor
 `comap suspensionBaseProj mβ`, is `0`. Transport the conditional frozen-product vanishing
 `condKsEntropy_prod_id_eq_zero` across the fundamental-domain conjugacy via
