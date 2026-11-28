@@ -123,7 +123,7 @@ theorem dist_base_mul_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (hu0 : 
 
 /-- **Raw seam `muFun` bound.** At a height `u ∈ [0, 1]` the `muFun` bundle is within `1 − u` of its
 seam image `muFun (T x, 0) = kur (T x)`. -/
-theorem dist_muFun_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (_hu0 : 0 ≤ u) (hu1 : u ≤ 1)
+theorem dist_muFun_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (hu1 : u ≤ 1)
     (x : X) : dist (muFun T hdiam (x, u)) (muFun T hdiam (T x, 0)) ≤ 1 - u := by
   have hsub : muFun T hdiam (x, u) - muFun T hdiam (T x, 0)
       = (1 - u) • (kur hdiam x - kur hdiam (T x)) := by simp only [muFun]; module
@@ -525,7 +525,7 @@ theorem embDistVar_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) {s : �
   rw [embDistVar_box T hτ hρpos hρ0 hdiam hd hd', zero_div]
   have hu : s / τ x ∈ Set.Ico (0 : ℝ) 1 :=
     ⟨div_nonneg hs.1 hxpos.le, (div_lt_one hxpos).mpr hs.2⟩
-  have hmu := dist_muFun_seam_le T hdiam hu.1 hu.2.le x
+  have hmu := dist_muFun_seam_le T hdiam hu.2.le x
   have hnu := dist_nuFun_seam_le T hdiam hu.1 hu.2.le x
   have hh : hgt (s / τ x) 0 ≤ 1 - s / τ x := by
     calc hgt (s / τ x) 0 ≤ 1 - |s / τ x - 0| := hgt_le_one_sub _ _

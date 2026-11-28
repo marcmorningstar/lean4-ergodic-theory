@@ -136,7 +136,7 @@ the return gap: `∑_{i<n} dist (σ^i y) (σ^i p)^α ≤ (1/2)^α / (1 - (1/2)^�
 
 This is the ambient (bookkeeping-free) core of the closing property; the full-shift and SFT closing
 lemmas reuse it verbatim once they have checked that the periodization is admissible. -/
-theorem sum_shadow_le {α : ℝ} (hα : 0 < α) (n : ℕ) (_hn : 0 < n)
+theorem sum_shadow_le {α : ℝ} (hα : 0 < α) (n : ℕ) (hn : 0 < n)
     (y : Shift α₀) (hne : y ≠ shiftMap^[n] y) :
     ∑ i ∈ Finset.range n,
         dist (shiftMap^[i] y) (shiftMap^[i] (fun j => y (j % n))) ^ α
@@ -165,7 +165,7 @@ theorem sum_shadow_le {α : ℝ} (hα : 0 < α) (n : ℕ) (_hn : 0 < n)
       · simp only [hp, Nat.mod_eq_of_lt hlt]
       · simp only [hp]
         rw [Nat.mod_eq_sub_mod hge]
-        have hind : p (i - n) = y (i - n) := ih (i - n) (by omega) (by omega)
+        have hind : p (i - n) = y (i - n) := ih (i - n) (Nat.sub_lt (by omega) hn) (by omega)
         simp only [hp] at hind
         rw [hind, hper (i - n) (by omega)]
         congr 1

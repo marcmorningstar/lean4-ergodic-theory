@@ -62,7 +62,7 @@ theorem rokhlin_tower_aux [NullSingletonClass μ] (e : α ≃ᵐ α)
   -- STEP 2/3: the tower base `B := towerBase e A N`.
   refine ⟨towerBase e A N, measurableSet_towerBase e hA N, ?_, ?_⟩
   · -- Level disjointness.
-    exact pairwise_disjoint_levels e A hN
+    exact pairwise_disjoint_levels e A N
   · -- Measure bound on `C := ⋃ i, eⁱ '' B = coveredSet e A N`.
     set C : Set α := ⋃ i : Fin N, (e : α → α)^[i] '' towerBase e A N with hCdef
     have hCmeas : MeasurableSet C := by
@@ -79,7 +79,7 @@ theorem rokhlin_tower_aux [NullSingletonClass μ] (e : α ≃ᵐ α)
         compl_inter_skyscraper_subset_topFloors e A (N := N) hN
       have htopmeas : μ (topFloors e A N)
           ≤ ∑' k, ((k + 1) % N : ℕ) * μ (returnLevel e A (k + 1)) :=
-        measure_topFloors_le e he hA hN
+        measure_topFloors_le e he hA N
       have hsky0 : μ (skyscraper e A)ᶜ = 0 := by
         have : (skyscraper e A)ᶜ =ᵐ[μ] (∅ : Set α) := by
           rw [← compl_univ]; exact htile.compl

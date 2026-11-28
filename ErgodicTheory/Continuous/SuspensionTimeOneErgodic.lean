@@ -222,10 +222,8 @@ private theorem timeOne_measure_eq_zero_or_one
       (∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), (F (x, s)).re = 1) := by
     filter_upwards [hallzero] with x hx
     refine fibre_indicator_dichotomy (fun s => (F (x, s)).re)
-      (Complex.continuous_re.measurable.comp (hFmeas.comp measurable_prodMk_left)) ?_
+      (Complex.continuous_re.measurable.comp (hFmeas.comp measurable_prodMk_left))
       (fun s => hreval x s) ?_
-    · intro s
-      rw [hper x s]
     · intro n hn
       have key : (∫ s in (0 : ℝ)..1,
           Complex.exp (-(2 * ↑Real.pi * Complex.I * ↑n * ↑s)) * ((F (x, s)).re : ℂ))

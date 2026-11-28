@@ -135,7 +135,7 @@ period `1`) vanish.  Then `g = 0` a.e. on `Ioc 0 1`, or `g = 1` a.e. on `Ioc 0 1
 This is the STEP-D finale ingredient of the time-`1` ergodicity argument (issue #35):
 a `{0,1}`-valued fibre indicator with no genuine oscillation is a.e. constant. -/
 theorem fibre_indicator_dichotomy (g : ℝ → ℝ) (hg : Measurable g)
-    (_hper : ∀ s, g (s + 1) = g s) (hval : ∀ s, g s = 0 ∨ g s = 1)
+    (hval : ∀ s, g s = 0 ∨ g s = 1)
     (hmodes : ∀ n : ℤ, n ≠ 0 →
       (∫ s in (0 : ℝ)..1, Complex.exp (-(2 * ↑Real.pi * Complex.I * ↑n * ↑s)) * (g s : ℂ)) = 0) :
     (∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), g s = 0) ∨

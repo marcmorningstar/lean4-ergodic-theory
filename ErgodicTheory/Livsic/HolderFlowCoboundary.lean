@@ -388,7 +388,7 @@ gap `hgt s t ≤ ε` forces a no-wrap (`|s−t| ≤ ε`) or a wrap (`(1−t)+s �
 by the two Kuratowski recoveries (base distances `≤ Cε`) via a from-below (`t ≤ 7/8`) or from-above
 (`t > 7/8`) representation; wrap uses `dist_map_le_embDist_wrap` and two small fibre integrals. -/
 theorem holder_uCover_core (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
-    {CF rr : ℝ≥0} (_hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
+    {CF rr : ℝ≥0} (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ))
     {M : ℝ} (hM : ∀ p, |F p| ≤ M) (u₀ : X → ℝ) {Cu : ℝ} (hCu0 : 0 ≤ Cu)
     (hu₀hol : ∀ a b : X, |u₀ a - u₀ b| ≤ Cu * dist a b ^ (rr : ℝ))
@@ -636,7 +636,7 @@ include hτ1 in
 /-- **Unordered seam-gluing estimate.** The ordered core `holder_uCover_core` symmetrised: for any
 canonical representatives, `|uCover (x,s) − uCover (y,t)| ≤ K · embDist [x,s] [y,t] ^ r`. -/
 theorem holder_uCover_symm (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
-    {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
+    {CF rr : ℝ≥0} (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ))
     {M : ℝ} (hM : ∀ p, |F p| ≤ M) (u₀ : X → ℝ) {Cu : ℝ} (hCu0 : 0 ≤ Cu)
     (hu₀hol : ∀ a b : X, |u₀ a - u₀ b| ≤ Cu * dist a b ^ (rr : ℝ))
@@ -648,8 +648,8 @@ theorem holder_uCover_symm (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
         * embDist T hτ hτ1 hdiam (suspensionMk T hτ (x, s))
           (suspensionMk T hτ (y, t)) ^ (rr : ℝ) := by
   rcases le_total s t with hst | hts
-  · exact holder_uCover_core T hτ hτ1 hdiam F hrr0 hrr1 hF hM u₀ hCu0 hu₀hol hu₀ hint x y hs ht hst
-  · have h := holder_uCover_core T hτ hτ1 hdiam F hrr0 hrr1 hF hM u₀ hCu0 hu₀hol hu₀ hint
+  · exact holder_uCover_core T hτ hτ1 hdiam F hrr1 hF hM u₀ hCu0 hu₀hol hu₀ hint x y hs ht hst
+  · have h := holder_uCover_core T hτ hτ1 hdiam F hrr1 hF hM u₀ hCu0 hu₀hol hu₀ hint
       y x ht hs hts
     rw [abs_sub_comm,
       embDist_comm T hτ hτ1 hdiam (suspensionMk T hτ (y, t)) (suspensionMk T hτ (x, s))] at h
@@ -660,7 +660,7 @@ include hτ1 in
 is embedding-Hölder: `|suspTransfer p − suspTransfer q| ≤ K · embDist p q ^ r`. Reducing `p, q` to
 their canonical representatives (`suspTransfer_mk`) reduces this to the unordered gluing bound. -/
 theorem holderWith_suspTransfer (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
-    {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
+    {CF rr : ℝ≥0} (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ))
     {M : ℝ} (hM : ∀ p, |F p| ≤ M) (u₀ : X → ℝ) {Cu : ℝ} (hCu0 : 0 ≤ Cu)
     (hu₀hol : ∀ a b : X, |u₀ a - u₀ b| ≤ Cu * dist a b ^ (rr : ℝ))
@@ -680,7 +680,7 @@ theorem holderWith_suspTransfer (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspe
           (suspensionMk T hτ (suspensionRep T hτ hτ1 q)) := by
     rw [suspensionMk_suspensionRep, suspensionMk_suspensionRep]
   rw [hval p, hval q, hemb]
-  exact holder_uCover_symm T hτ hτ1 hdiam F hrr0 hrr1 hF hM u₀ hCu0 hu₀hol hu₀ hint
+  exact holder_uCover_symm T hτ hτ1 hdiam F hrr1 hF hM u₀ hCu0 hu₀hol hu₀ hint
     (suspensionRep T hτ hτ1 p).1 (suspensionRep T hτ hτ1 q).1
     (suspensionRep_mem_Ico T hτ hτ1 p) (suspensionRep_mem_Ico T hτ hτ1 q)
 
@@ -780,7 +780,7 @@ theorem livsic_holderFlow_constRoof [CompactSpace X] (hdiam : ∀ a b : X, dist 
       fun q t => suspTransfer_flow T hτ F u₀ hg hint q t⟩
     have hM0 : (0 : ℝ) ≤ M := (abs_nonneg _).trans (hM (suspensionMk T hτ (x₀, 0)))
     rw [Real.coe_toNNReal _ (by nlinarith [Cu.coe_nonneg, CF.coe_nonneg, hM0])]
-    exact holderWith_suspTransfer T hτ hτ1 hdiam F hrr0 hrr1 hF hM u₀ Cu.coe_nonneg
+    exact holderWith_suspTransfer T hτ hτ1 hdiam F hrr1 hF hM u₀ Cu.coe_nonneg
       hu₀hol hu₀eq hint hg p q
 
 include hτ1 in

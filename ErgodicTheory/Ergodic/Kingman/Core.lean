@@ -108,7 +108,6 @@ omit [MeasurableSpace X] in
 (at `x` and at `T x`), `limsup (cdiv g · x) ≤ limsup (cdiv g · (T x))`. Combines the
 subadditivity bound with the vanishing-perturbation lemma `limsup_eq_of_sub_tendsto_zero`. -/
 theorem limsup_cdiv_le_comp {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g) {x : X}
-    (_hax : BddAbove (Set.range fun n : ℕ => cdiv g n x))
     (hbx : BddBelow (Set.range fun n : ℕ => cdiv g n x))
     (haTx : BddAbove (Set.range fun n : ℕ => cdiv g n (T x)))
     (hbTx : BddBelow (Set.range fun n : ℕ => cdiv g n (T x))) :
@@ -218,8 +217,8 @@ theorem limsup_div_comp_ae [IsFiniteMeasure μ]
   have haTx := hT.quasiMeasurePreserving.tendsto_ae hax
   have hbTx := hT.quasiMeasurePreserving.tendsto_ae hbx
   refine ae_eq_comp_of_le_comp hT (aemeasurable_limsup_div hint) ?_
-  filter_upwards [hax, hbx, haTx, hbTx] with x hax hbx haTx hbTx
-  exact limsup_cdiv_le_comp hsub hax hbx haTx hbTx
+  filter_upwards [hbx, haTx, hbTx] with x hbx haTx hbTx
+  exact limsup_cdiv_le_comp hsub hbx haTx hbTx
 
 /-- **`liminf` vanishing-perturbation.** If two bounded real sequences differ by a sequence
 tending to `0`, their `liminf`s coincide. Mirrors `limsup_eq_of_sub_tendsto_zero` with the
@@ -279,7 +278,6 @@ omit [MeasurableSpace X] in
 for a fixed `x` at which the normalized cocycle is bounded (at `x` and at `T x`),
 `liminf (cdiv g · x) ≤ liminf (cdiv g · (T x))`. -/
 theorem liminf_cdiv_le_comp {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g) {x : X}
-    (_hax : BddAbove (Set.range fun n : ℕ => cdiv g n x))
     (hbx : BddBelow (Set.range fun n : ℕ => cdiv g n x))
     (haTx : BddAbove (Set.range fun n : ℕ => cdiv g n (T x)))
     (hbTx : BddBelow (Set.range fun n : ℕ => cdiv g n (T x))) :
@@ -379,8 +377,8 @@ theorem liminf_div_comp_ae [IsFiniteMeasure μ]
   have haTx := hT.quasiMeasurePreserving.tendsto_ae hax
   have hbTx := hT.quasiMeasurePreserving.tendsto_ae hbx
   refine ae_eq_comp_of_le_comp hT (aemeasurable_liminf_div hint) ?_
-  filter_upwards [hax, hbx, haTx, hbTx] with x hax hbx haTx hbTx
-  exact liminf_cdiv_le_comp hsub hax hbx haTx hbTx
+  filter_upwards [hbx, haTx, hbTx] with x hbx haTx hbTx
+  exact liminf_cdiv_le_comp hsub hbx haTx hbTx
 
 /-! ### Integrability of the limsup envelope -/
 

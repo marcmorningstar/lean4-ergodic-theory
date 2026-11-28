@@ -314,7 +314,7 @@ observable `inducedBaseCocycle T hτ F` is `r`-Hölder with constant
 `hlen w x y ≤ max 1 L · dist x y`, then fold the Lipschitz-roof first-power term into `dist ^ r`
 using `dist ≤ 1`. -/
 theorem holderWith_inducedBaseCocycle_var (hdiam : ∀ a b : X, dist a b ≤ 1)
-    (F : SuspensionSpace T hτ → ℝ) {CF rr : ℝ≥0} (_hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
+    (F : SuspensionSpace T hτ → ℝ) {CF rr : ℝ≥0} (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDistVar T hτ hρpos hρ0 hdiam p q ^ (rr : ℝ))
     {M : ℝ} (hM : ∀ p, |F p| ≤ M) (hρub : ∀ x, τ x ≤ ρmax) (hρLip : LipschitzWith Cρ τ)
     {L : ℝ≥0} (hTL : LipschitzWith L ⇑T)
@@ -483,7 +483,7 @@ oscillation bound; small `ε` uses the normalized-height gap `hgt u v ≤ ε` to
 matched normalized heights via `absJ_matched_le` (change of variables) and the roof-difference term
 kept `O(ε)` by the Lipschitz roof together with `(1−v)·dist x y ≤ 7ε`. -/
 theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
-    {CF rr : ℝ≥0} (_hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
+    {CF rr : ℝ≥0} (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDistVar T hτ hρpos hρ0 hdiam p q ^ (rr : ℝ))
     {M : ℝ} (hM : ∀ p, |F p| ≤ M) (hρub : ∀ x, τ x ≤ ρmax) (hρLip : LipschitzWith Cρ τ)
     (u₀ : X → ℝ) {Cu : ℝ} (hCu0 : 0 ≤ Cu)
@@ -823,7 +823,7 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
 /-- **Unordered seam-gluing estimate (variable roof).** The ordered core symmetrised over the two
 normalized-height orderings. -/
 theorem holder_uCover_symm_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
-    {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
+    {CF rr : ℝ≥0} (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDistVar T hτ hρpos hρ0 hdiam p q ^ (rr : ℝ))
     {M : ℝ} (hM : ∀ p, |F p| ≤ M) (hρub : ∀ x, τ x ≤ ρmax) (hρLip : LipschitzWith Cρ τ)
     (u₀ : X → ℝ) {Cu : ℝ} (hCu0 : 0 ≤ Cu)
@@ -836,9 +836,9 @@ theorem holder_uCover_symm_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
         * embDistVar T hτ hρpos hρ0 hdiam (suspensionMk T hτ (x, s))
           (suspensionMk T hτ (y, t)) ^ (rr : ℝ) := by
   rcases le_total (s / τ x) (t / τ y) with huv | hvu
-  · exact holder_uCover_core_var T hτ hρpos hρ0 hdiam F hrr0 hrr1 hF hM hρub hρLip u₀ hCu0
+  · exact holder_uCover_core_var T hτ hρpos hρ0 hdiam F hrr1 hF hM hρub hρLip u₀ hCu0
       hu₀hol hu₀ hint x y hd hd' huv
-  · have h := holder_uCover_core_var T hτ hρpos hρ0 hdiam F hrr0 hrr1 hF hM hρub hρLip u₀ hCu0
+  · have h := holder_uCover_core_var T hτ hρpos hρ0 hdiam F hrr1 hF hM hρub hρLip u₀ hCu0
       hu₀hol hu₀ hint y x hd' hd hvu
     rw [abs_sub_comm,
       embDistVar_comm T hτ hρpos hρ0 hdiam (suspensionMk T hτ (y, t))
@@ -849,7 +849,7 @@ theorem holder_uCover_symm_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
 `suspTransfer` is `embDistVar`-Hölder. Reducing `p, q` to their canonical representatives
 (`suspensionRepVar`) reduces to the unordered gluing bound. -/
 theorem holderWith_suspTransfer_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
-    {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
+    {CF rr : ℝ≥0} (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDistVar T hτ hρpos hρ0 hdiam p q ^ (rr : ℝ))
     {M : ℝ} (hM : ∀ p, |F p| ≤ M) (hρub : ∀ x, τ x ≤ ρmax) (hρLip : LipschitzWith Cρ τ)
     (u₀ : X → ℝ) {Cu : ℝ} (hCu0 : 0 ≤ Cu)
@@ -872,7 +872,7 @@ theorem holderWith_suspTransfer_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : S
           (suspensionMk T hτ (suspensionRepVar T hτ hρpos hρ0 q)) := by
     rw [suspensionMk_suspensionRepVar, suspensionMk_suspensionRepVar]
   rw [hval p, hval q, hemb]
-  exact holder_uCover_symm_var T hτ hρpos hρ0 hdiam F hrr0 hrr1 hF hM hρub hρLip u₀ hCu0
+  exact holder_uCover_symm_var T hτ hρpos hρ0 hdiam F hrr1 hF hM hρub hρLip u₀ hCu0
     hu₀hol hu₀ hint (suspensionRepVar T hτ hρpos hρ0 p).1 (suspensionRepVar T hτ hρpos hρ0 q).1
     (suspensionRepVar_mem_domain T hτ hρpos hρ0 p) (suspensionRepVar_mem_domain T hτ hρpos hρ0 q)
 
@@ -949,7 +949,7 @@ theorem livsic_holderFlow_varRoof [CompactSpace X] (hdiam : ∀ a b : X, dist a 
     exact (inducedBaseCocycle_isCoboundary T hτ F
       h.isFlowCoboundary).hasVanishingPeriodicSums
   · intro hvps
-    have hfhol := holderWith_inducedBaseCocycle_var T hτ hρpos hρ0 hdiam F hrr0 hrr1 hF hM hρub
+    have hfhol := holderWith_inducedBaseCocycle_var T hτ hρpos hρ0 hdiam F hrr1 hF hM hρub
       hρLip hTL hint
     obtain ⟨Cu, u₀, hu₀hol', hu₀eq⟩ :=
       exists_baseTransfer_holder hT hrr0 hrr1 hfhol hδ hKc hclosing hvps hdense
@@ -964,7 +964,7 @@ theorem livsic_holderFlow_varRoof [CompactSpace X] (hdiam : ∀ a b : X, dist a 
       suspTransfer T hτ F u₀ hg, hrr0, hrr1, fun p q => ?_,
       fun q t => suspTransfer_flow T hτ F u₀ hg hint q t⟩
     rw [Real.coe_toNNReal _ (by positivity)]
-    exact holderWith_suspTransfer_var T hτ hρpos hρ0 hdiam F hrr0 hrr1 hF hM hρub hρLip u₀
+    exact holderWith_suspTransfer_var T hτ hρpos hρ0 hdiam F hrr1 hF hM hρub hρLip u₀
       Cu.coe_nonneg hu₀hol hu₀eq hint hg p q
 
 /-- **Flow-native form of the variable-roof Hölder flow-Livšic equivalence.** Same hypotheses as
