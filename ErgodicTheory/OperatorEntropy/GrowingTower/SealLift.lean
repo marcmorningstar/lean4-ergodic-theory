@@ -184,8 +184,8 @@ block), so no faithful-ancilla Stinespring channel on the enlarged system `M₂ 
 partial dephasing on `ρ_r ⊗ β` and `diagState s ⊗ β` simultaneously.  The reference pair has
 distinct dephasing images (`(I/2) ⊗ β ≠ diagState s ⊗ β`), so the obstruction is genuine (Petz
 1986/2003; Ohya–Petz, *Quantum Entropy and Its Use*, Springer). -/
-theorem quantum_seal_dephase_kron_faithful {blk : Type} [Fintype blk] [DecidableEq blk]
-    {e : Type} [Fintype e] [DecidableEq e]
+theorem quantum_seal_dephase_kron_faithful {blk : Type*} [Fintype blk] [DecidableEq blk]
+    {e : Type*} [Fintype e] [DecidableEq e]
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
     (β : DensityMatrix blk) (hβ : β.val.PosDef)
     (α : DensityMatrix e) (U : Matrix.unitaryGroup ((Fin 2 × blk) × e) ℂ) (hα : α.val.PosDef)
@@ -212,8 +212,8 @@ Note (honesty): for a pure input the section hypothesis `hsecρ` is already unsa
 grounds alone — a faithful-ancilla Stinespring channel maps the faithful dephased input to a
 full-rank state, never the rank-deficient `plusState ⊗ β` — so the faithful variant
 `quantum_seal_dephase_kron_faithful` is the evidentially honest no-recovery headline. -/
-theorem quantum_seal_dephase_kron {blk : Type} [Fintype blk] [DecidableEq blk]
-    {e : Type} [Fintype e] [DecidableEq e]
+theorem quantum_seal_dephase_kron {blk : Type*} [Fintype blk] [DecidableEq blk]
+    {e : Type*} [Fintype e] [DecidableEq e]
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
     (β : DensityMatrix blk) (hβ : β.val.PosDef)
     (α : DensityMatrix e) (U : Matrix.unitaryGroup ((Fin 2 × blk) × e) ℂ) (hα : α.val.PosDef)
@@ -230,5 +230,30 @@ theorem quantum_seal_dephase_kron {blk : Type} [Fintype blk] [DecidableEq blk]
     rw [himg]
     exact Matrix.PosDef.kronecker (diagState_posDef s hs0 hs1) hβ
   · exact relEntropy_strict_drop_dephasing_kron_pure s hs0 hs1 β hβ
+
+/-- **The seal against every quantum channel, uniform in the block.**  For an arbitrary block `blk`
+with a faithful block state `β`, **no** CPTP map `R` on `M₂ ⊗ M_blk` (any Kraus channel — this
+contains every Stinespring recovery, faithful ancilla or not) inverts the partial dephasing
+`Δ ⊗ id` simultaneously on `ρ_r ⊗ β` and on `diagState s ⊗ β`.  This is the strict drop
+`relEntropy_strict_drop_dephasing_kron` combined with the general data-processing inequality
+`KrausChannel.relEntropy_le`. -/
+theorem quantum_seal_dephase_kron_channel {blk : Type*} [Fintype blk] [DecidableEq blk]
+    (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
+    (β : DensityMatrix blk) (hβ : β.val.PosDef)
+    (R : KrausChannel (Fin 2 × blk) (Fin 2 × blk))
+    (hsecρ : R.toDM ((dephaseKronId blk).toDM ((rhoR r hr0 hr1).kron β)) = (rhoR r hr0 hr1).kron β)
+    (hsecσ : R.toDM ((dephaseKronId blk).toDM ((diagState s hs0 hs1).kron β))
+      = (diagState s hs0 hs1).kron β) : False := by
+  have himg : (dephaseKronId blk).toDM ((diagState s hs0 hs1).kron β)
+      = (diagState s hs0 hs1).kron β := by
+    rw [dephaseKronId_toDM_kron, dephase_diagState]
+  have hpd : ((diagState s hs0 hs1).kron β).val.PosDef :=
+    Matrix.PosDef.kronecker (diagState_posDef s hs0 hs1) hβ
+  refine KrausChannel.no_recovery_of_strict_drop (dephaseKronId blk).toDM R
+    ((rhoR r hr0 hr1).kron β) ((diagState s hs0 hs1).kron β) ?_ hsecρ hsecσ
+  have h := relEntropy_strict_drop_dephasing_kron r hr0 hr1 s hs0 hs1 β hβ
+  rw [himg] at h ⊢
+  rw [relEntropy_of_posDef _ hpd, relEntropy_of_posDef _ hpd]
+  exact_mod_cast h
 
 end ErgodicTheory.OperatorEntropy

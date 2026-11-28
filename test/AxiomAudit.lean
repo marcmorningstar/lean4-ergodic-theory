@@ -4335,15 +4335,7 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.rhoPow_posDef
 
-/-- info: 'ErgodicTheory.OperatorEntropy.growingQuantumWorld_exists' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.growingQuantumWorld_exists
 
-/-- info: 'ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.blockEntropy_linear' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.blockEntropy_linear
 
 /-! ### Issue #71 — quantum Bernoulli shift and the finite modular clock -/
 
@@ -4412,25 +4404,74 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.shiftIter_pairing
 
-/-- info: 'ErgodicTheory.OperatorEntropy.windowEntropy_tracial' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.windowEntropy_tracial
 
-/-- info: 'ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div_tracial' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div_tracial
 
-/-- info: 'ErgodicTheory.OperatorEntropy.chain_seal_dephase_faithful' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.chain_seal_dephase_faithful
 
-/-- info: 'ErgodicTheory.OperatorEntropy.quantumBernoulliShift_exists' depends on axioms:
+
+/-- info: 'ErgodicTheory.OperatorEntropy.trace_windowState_mul' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.quantumBernoulliShift_exists
+#print axioms ErgodicTheory.OperatorEntropy.trace_windowState_mul
+
+/-- info: 'ErgodicTheory.OperatorEntropy.windowState_rhoPow' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.windowState_rhoPow
+
+/-- info: 'ErgodicTheory.OperatorEntropy.windowEntropy_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.windowEntropy_eq
+
+/-- info: 'ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div
+
+/-- info: 'ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.subadditive' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.subadditive
+
+/-- info: 'ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy
+
+/-- info: 'ErgodicTheory.OperatorEntropy.meanEntropy_quantumBernoulliShift' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.meanEntropy_quantumBernoulliShift
+
+/-- info: 'ErgodicTheory.OperatorEntropy.chain_seal_dephase_channel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.chain_seal_dephase_channel
+
+/-- info: 'ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_channel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_channel
+
+/-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_reindex' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.vonNeumannEntropy_reindex
+
+/-- info: 'ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos
+
+/-- info: 'ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.sealed' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.sealed
+
+/-- info: 'ErgodicTheory.OperatorEntropy.baseNonCommutative' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.baseNonCommutative
 
 /-- info: 'ErgodicTheory.OperatorEntropy.shiftIter_injective' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
