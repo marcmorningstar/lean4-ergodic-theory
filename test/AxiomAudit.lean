@@ -2214,20 +2214,25 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.makerTail
 
+/-- info: 'ErgodicTheory.Krieger.ae_tendsto_div_of_breiman_telescoping' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.ae_tendsto_div_of_breiman_telescoping
+
+/-- info: 'ErgodicTheory.Krieger.tendsto_measure_div_gt_of_breiman_telescoping' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.tendsto_measure_div_gt_of_breiman_telescoping
+
 /-- info: 'ErgodicTheory.Krieger.ae_tendsto_div_infoFun' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.ae_tendsto_div_infoFun
 
-/-- info: 'ErgodicTheory.Krieger.tendsto_measure_div_infoFun_gt' depends on axioms:
+/-- info: 'ErgodicTheory.Krieger.tendsto_integral_abs_div_infoFun_sub' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.tendsto_measure_div_infoFun_gt
-
-/-- info: 'ErgodicTheory.Krieger.ae_tendsto_div_infoFun_self' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.ae_tendsto_div_infoFun_self
+#print axioms ErgodicTheory.Krieger.tendsto_integral_abs_div_infoFun_sub
 
 /-- info: 'ErgodicTheory.Krieger.upperSMBInMeasure_of_ergodic' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

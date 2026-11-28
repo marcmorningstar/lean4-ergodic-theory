@@ -173,8 +173,8 @@ sorry-free, including Krieger's finite generator theorem.
   \(\int g^{*} \le H(P) + 1\).
 \end{proof}
 
-\begin{theorem}[Pointwise SMB, from the Breiman telescoping]\label{ae_tendsto_div_infoFun}
-  \lean{ErgodicTheory.Krieger.ae_tendsto_div_infoFun}\leanok
+\begin{theorem}[Pointwise SMB along a Breiman-telescoping sequence]\label{ae_tendsto_div_of_breiman_telescoping}
+  \lean{ErgodicTheory.Krieger.ae_tendsto_div_of_breiman_telescoping}\leanok
   \uses{condInfoFun, chungTail, ksEntropyPartition_eq_condEntropy_iSup}
   Let \(T\) be ergodic and let \((i_n)\) be any sequence of functions satisfying, for
   \(\mu\)-a.e.\ \(x\) and all \(n\), the Breiman telescoping identity
@@ -201,9 +201,9 @@ sorry-free, including Krieger's finite generator theorem.
   \(g_k \to g_\infty\) a.e.\ makes the dominated Birkhoff averages of the sup-tails vanish.
 \end{proof}
 
-\begin{theorem}[Pointwise Shannon--McMillan--Breiman theorem]\label{ae_tendsto_div_infoFun_self}
-  \lean{ErgodicTheory.Krieger.ae_tendsto_div_infoFun_self}\leanok
-  \uses{infoFun, ae_tendsto_div_infoFun, ksEntropyPartition}
+\begin{theorem}[Pointwise Shannon--McMillan--Breiman theorem]\label{ae_tendsto_div_infoFun}
+  \lean{ErgodicTheory.Krieger.ae_tendsto_div_infoFun}\leanok
+  \uses{infoFun, ae_tendsto_div_of_breiman_telescoping, ksEntropyPartition}
   Let \(T\) be an ergodic measure-preserving transformation of a standard Borel probability space
   and \(P\) a finite measurable partition (nonempty index). Then the concrete information
   functions of \Cref{infoFun} satisfy
@@ -215,17 +215,34 @@ sorry-free, including Krieger's finite generator theorem.
   (entropy equipartition, the AEP of ergodic theory).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{infoFun, ae_tendsto_div_infoFun}
+  \uses{infoFun, ae_tendsto_div_of_breiman_telescoping}
   The one-step factorization of the information weight (peeling the first symbol of the itinerary)
   telescopes, a.e., the concrete \(i_{n+1}(x)\) into the Breiman partial sum
   \(\sum_{j<n} g_{n-j}(T^jx)\) plus a single edge term \(g_0(T^n x)\). The partial sum converges
-  after division by \(n\) via \Cref{ae_tendsto_div_infoFun}; the edge term dies since
+  after division by \(n\) via \Cref{ae_tendsto_div_of_breiman_telescoping}; the edge term dies
+  since
   \(\tfrac1n g_0(T^n x) \to 0\) a.e.\ for the integrable \(g_0\); an index shift finishes.
+\end{proof}
+
+\begin{theorem}[\(L^1\) Shannon--McMillan theorem]\label{tendsto_integral_abs_div_infoFun_sub}
+  \lean{ErgodicTheory.Krieger.tendsto_integral_abs_div_infoFun_sub}\leanok
+  \uses{ae_tendsto_div_infoFun, infoFun}
+  For ergodic \(T\) and a finite measurable partition \(P\),
+  \[
+    \int \Bigl| \tfrac1n\, i_n - h(P,T) \Bigr| \, d\mu \;\longrightarrow\; 0 .
+  \]
+\end{theorem}
+\begin{proof}\leanok
+  \uses{ae_tendsto_div_infoFun}
+  Scheff\'e's argument: \(|f-h| = (f-h) + 2(h-f)^+\). Since \(\int i_n = H(\bigvee_{k<n}T^{-k}P)\),
+  \(\int(\tfrac1n i_n - h) \to 0\); and \((h - \tfrac1n i_n)^+\) is bounded by the constant \(h\)
+  and tends to \(0\) a.e.\ by \Cref{ae_tendsto_div_infoFun}, so its integral vanishes by dominated
+  convergence.
 \end{proof}
 
 \begin{theorem}[In-measure upper equipartition]\label{upperSMBInMeasure_of_ergodic}
   \lean{ErgodicTheory.Krieger.upperSMBInMeasure_of_ergodic}\leanok
-  \uses{ae_tendsto_div_infoFun_self}
+  \uses{ae_tendsto_div_infoFun}
   For ergodic \(T\), the in-measure SMB upper bound
   \lean{ErgodicTheory.Krieger.UpperSMBInMeasure} holds: for every \(\varepsilon > 0\),
   \[
@@ -235,8 +252,8 @@ sorry-free, including Krieger's finite generator theorem.
   This McMillan-type form is exactly what the name-count covering bound below consumes.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ae_tendsto_div_infoFun_self}
-  Almost-everywhere convergence (\Cref{ae_tendsto_div_infoFun_self}) makes the deviation sets
+  \uses{ae_tendsto_div_infoFun}
+  Almost-everywhere convergence (\Cref{ae_tendsto_div_infoFun}) makes the deviation sets
   eventually empty along a.e.\ orbit; convergence in measure of their indicators to the empty set
   follows on the finite measure space.
 \end{proof}
@@ -363,7 +380,7 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
 \begin{theorem}[Krieger's coding step]\label{KriegerCodingStep}
   \lean{ErgodicTheory.Krieger.KriegerCodingStep, ErgodicTheory.Krieger.krieger_coding_step}
   \leanok
-  \uses{rokhlin_tower, exists_cover_names_card_le, ae_tendsto_div_infoFun_self}
+  \uses{rokhlin_tower, exists_cover_names_card_le, ae_tendsto_div_infoFun}
   For every ergodic aperiodic automorphism of a standard Borel probability space, every robustly
   decodable stage \((c_0, F_0)\), every measurable code \(q\) with
   \(h(q \vee \hat c_0) < h(\hat c_0) + \mu(F_0)\log k\), and every \(\varepsilon > 0\), there is a

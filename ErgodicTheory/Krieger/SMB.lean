@@ -197,7 +197,7 @@ The sharp SMB theorem is reduced to the following sub-lemmas, in dependency orde
 in *this* file; each is the route a follow-up should fill — and all of them **have since been
 proved**, in `ErgodicTheory.Krieger.SMBSharp` (telescoping), `SMBLeaves` (the Chung/Maker
 leaves) and
-`UpperSMB` (the assembled pointwise SMB `ae_tendsto_div_infoFun_self`). The hardest was `R5`
+`UpperSMB` (the assembled pointwise SMB `ae_tendsto_div_infoFun`). The hardest was `R5`
 (Chung's `L¹` domination, now `SMBLeaves.chungTail` + `lintegral_condInfoMaxFun_lt_top`).
 
 `R1` (conditional information function).  Define, for a sub-σ-algebra `𝒜 ≤ mα`,

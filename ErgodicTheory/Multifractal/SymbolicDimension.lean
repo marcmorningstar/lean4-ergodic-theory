@@ -29,7 +29,7 @@ The construction proceeds in four nodes.
   the length-`n` `PiNat` cylinder, hence a closed ball of radius `(1/2) ^ n`. Consequently the
   mass of that ball equals the mass of the atom.
 * **A2 (SMB on dyadic radii).** Combining A1 with the unconditional pointwise
-  Shannon–McMillan–Breiman theorem (`ae_tendsto_div_infoFun_self`), the dyadic mass quotient
+  Shannon–McMillan–Breiman theorem (`ae_tendsto_div_infoFun`), the dyadic mass quotient
   `log μ.real(B(x,(1/2)^n)) / log ((1/2)^n)` converges `μ`-a.e. to `h / log 2`.
 * **A3 (dyadic → continuum).** In the ultrametric `PiNat`, the closed ball is *constant* on each
   dyadic gap `(1/2)^(n+1) ≤ r < (1/2)^n`, so the continuum quotient is squeezed between its two
@@ -197,7 +197,7 @@ theorem ae_tendsto_logMass_div_dyadic (hσ : Ergodic (shiftMap (α₀ := α₀))
       / Real.log ((1 / 2 : ℝ) ^ n)) atTop
       (𝓝 (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) / Real.log 2)) := by
   -- The unconditional pointwise SMB: `infoFunₙ x / n → h` a.e.
-  have hsmb := ae_tendsto_div_infoFun_self hσ (coordPartition μ)
+  have hsmb := ae_tendsto_div_infoFun hσ (coordPartition μ)
   filter_upwards [hsmb] with x hx
   -- `(infoFunₙ x / n) / log 2 → h / log 2`, and the dyadic quotient agrees eventually.
   have hlim : Tendsto (fun n => (infoFun hσ.toMeasurePreserving (coordPartition μ) n x / n)

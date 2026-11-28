@@ -41,7 +41,7 @@ Einsiedler–Lindenstrauss–Ward, *Entropy in Ergodic Theory*, §2–3; Downaro
    (rather than the crude `log (card ι)` of `ErgodicTheory.Krieger.SMB`) is now **proved** —
    `ErgodicTheory.Krieger.UpperSMB.upperSMBInMeasure_of_ergodic` discharges this hypothesis
    for every
-   ergodic `T`, from the full pointwise SMB `ae_tendsto_div_infoFun_self` (formerly the `R5`
+   ergodic `T`, from the full pointwise SMB `ae_tendsto_div_infoFun` (formerly the `R5`
    Chung `L¹`-domination residual of `ErgodicTheory.Krieger.SMBSharp`). See the module note
    below for
    the analytic content and the cheaper (martingale-free) block-product route that also fits.
@@ -330,7 +330,7 @@ Everything above is **unconditional** except the single hypothesis `UpperSMBInMe
 bound needs — strictly weaker than the pointwise a.e. SMB (`(1/N)·infoFunₙ → h`), being the upper
 half only and *in measure* (McMillan, not Breiman). This hypothesis is now **proved**:
 `upperSMBInMeasure_of_ergodic` (`ErgodicTheory.Krieger.UpperSMB`) supplies it for every ergodic `T`,
-from the full pointwise SMB `ae_tendsto_div_infoFun_self`. The two routes below record the
+from the full pointwise SMB `ae_tendsto_div_infoFun`. The two routes below record the
 analytic content; Route 2 is the one the repository took.
 
 **Why the crude bound and plain Markov are not enough.**

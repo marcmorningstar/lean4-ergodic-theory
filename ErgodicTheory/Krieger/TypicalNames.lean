@@ -21,7 +21,7 @@ names that the coding step of Krieger's theorem needs.
   `p`-cylinder has measure at least `exp(-N (h(p) + η))`, whose `m`-cylinder has measure at most
   `exp(-N (h(m) - η))`, and which visit `F₀` at least `N (μ F₀ - η)` times before time `N`, has
   complement of measure tending to `0`. This combines the pointwise Shannon–McMillan–Breiman
-  theorem (`ae_tendsto_div_infoFun_self`) for `p` and for `m` with Birkhoff's ergodic theorem.
+  theorem (`ae_tendsto_div_infoFun`) for `p` and for `m` with Birkhoff's ergodic theorem.
 -/
 
 open MeasureTheory Filter Set Function Topology
@@ -165,7 +165,7 @@ lemma tendsto_measure_infoFun_far {e : α ≃ᵐ α} (herg : Ergodic (e : α →
   have : Nonempty (Fin M) := ⟨p (Classical.arbitrary α)⟩
   have h := tendstoInMeasure_iff_dist.mp <| tendstoInMeasure_of_tendsto_ae
     (fun N => ((measurable_infoFun herg.toMeasurePreserving _ N).div_const _).aestronglyMeasurable)
-    (ae_tendsto_div_infoFun_self herg (codePartition (μ := μ) p hp))
+    (ae_tendsto_div_infoFun herg (codePartition (μ := μ) p hp))
   exact h η hη
 
 omit [StandardBorelSpace α] in

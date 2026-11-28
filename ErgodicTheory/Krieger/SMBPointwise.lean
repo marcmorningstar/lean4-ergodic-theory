@@ -533,11 +533,10 @@ variable [Nonempty ι]
 /-! ### The pointwise Shannon–McMillan–Breiman theorem: full structure
 
 This is the assembly of the pointwise SMB theorem `(1/n)·iₙ(x) → h(P,T)` from the proved pieces and
-the two precisely-isolated analytic leaves.  It records the dependency structure as an honest
-`theorem` taking the tail leaf as a hypothesis, so the reduction is machine-checked; that leaf is
-**discharged downstream** in `ErgodicTheory.Krieger.SMBLeaves`
-(`ae_tendsto_breiman_tail`/`makerTail`),
-making `ae_tendsto_div_infoFun` there — and `UpperSMB.ae_tendsto_div_infoFun_self` — unconditional.
+the Cesàro tail estimate, taken here as a hypothesis so the reduction is machine-checked; the tail
+estimate is proved in `ErgodicTheory.Krieger.SMBLeaves` (`ae_tendsto_breiman_tail`/`makerTail`),
+which yields `ae_tendsto_div_of_breiman_telescoping` there and the pointwise SMB theorem
+`ErgodicTheory.Krieger.ae_tendsto_div_infoFun` in `ErgodicTheory.Krieger.UpperSMB`.
 
 The Breiman telescoping (`SMBSharp.infoWeight_succ_eq`) gives `iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` a.e.,
 so `(1/n)·iₙ(x) = A_n(g∞)(x) + (1/n)∑_{j<n}(g_{n−j} − g∞)(Tʲx)`, where:
