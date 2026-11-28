@@ -36,10 +36,9 @@ import ErgodicTheory.Lyapunov.Extensions.SingularSubspaceDist
 import ErgodicTheory.Lyapunov.Extensions.SingularSpectralValues
 import ErgodicTheory.Lyapunov.Extensions.SingularSpectrumConstant
 import ErgodicTheory.Lyapunov.Extensions.SingularSlowSpace
-import ErgodicTheory.Lyapunov.Extensions.SingularBandConverge
-import ErgodicTheory.Lyapunov.Extensions.SingularSlowSpaceUnconditional
+import ErgodicTheory.Lyapunov.Extensions.SingularIndexExponent
+import ErgodicTheory.Lyapunov.Extensions.SingularBandLimit
 import ErgodicTheory.Lyapunov.Extensions.SingularLambdaBarFiltration
-import ErgodicTheory.Lyapunov.Extensions.SingularLambdaBarMeasurable
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 import ErgodicTheory.TwoSided.Invertible
 import ErgodicTheory.TwoSided.SpectralRank
@@ -1680,35 +1679,19 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.tendsto_orthProjMatrix_vSlowSingularStep_of_tendsto_bandProjector
 
--- Issue #6 (det-free band route): the V_j band-increment bound with the inverse isolated to a single
--- per-step coefficient hypothesis; the complement reduction band-convergence ⇒ slow-space convergence.
+-- Singular cocycles: per-index singular exponents and inverse-free band-projector convergence.
 
-/-- info: 'ErgodicTheory.numerator_div_gap_le_detfree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.numerator_div_gap_le_detfree
+/-- info: 'ErgodicTheory.exists_tendsto_logSingularTermE' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.exists_tendsto_logSingularTermE
 
-/-- info: 'ErgodicTheory.tendsto_vSlowSingularStep_of_bandProjector_detfree' depends on axioms: [propext,
- Classical.choice,
- Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.tendsto_vSlowSingularStep_of_bandProjector_detfree
+/-- info: 'ErgodicTheory.ae_tendsto_bandProjector_of_exponents' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_tendsto_bandProjector_of_exponents
 
--- Issue #6 (tempered-class V_j + the wall identity): unconditional soft-analysis core (any summable band
--- increment ⇒ V_j converges), the tempered-non-degeneracy V_j, and the proof the increment IS an aperture.
-
-/-- info: 'ErgodicTheory.tendsto_vSlowSingularStep_of_summable_increment' depends on axioms: [propext,
- Classical.choice,
- Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.tendsto_vSlowSingularStep_of_summable_increment
-
-/-- info: 'ErgodicTheory.tendsto_vSlowSingularStep_of_tempered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.tendsto_vSlowSingularStep_of_tempered
-
-/-- info: 'ErgodicTheory.bandProjector_increment_eq_aperture' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.bandProjector_increment_eq_aperture
+/-- info: 'ErgodicTheory.ae_tendsto_orthProjMatrix_vSlowSingularStep' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_tendsto_orthProjMatrix_vSlowSingularStep
 
 -- Issue #6 (algebraic forward filtration): the lambdaBar sublevel as a submodule, antitone + equivariant
 -- (floored growth + the det-free HasFiniteTopGrowth finiteness hypothesis).
@@ -1721,16 +1704,11 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.lambdaBarSublevel_equivariant
 
--- Issue #6 (measurability reduction): {v : lambdaBar ≤ c} is a MeasurableSubspace given the projector
--- convergence — which provably reduces to the same band/aperture convergence (the pinned inverse wall).
+-- Measurability of a subspace family whose projector is a pointwise limit of measurable ones.
 
 /-- info: 'ErgodicTheory.measurableSubspace_of_tendsto_orthProjMatrix' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.measurableSubspace_of_tendsto_orthProjMatrix
-
-/-- info: 'ErgodicTheory.measurableSubspace_lambdaSublevel_of_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.measurableSubspace_lambdaSublevel_of_tendsto
 
 -- Issue #6 (migrated headline): the a.e.-measurable forward Lyapunov projector of the singular
 -- MET, from the measurable graph via universal measurability of analytic sets (Lusin/Choquet).

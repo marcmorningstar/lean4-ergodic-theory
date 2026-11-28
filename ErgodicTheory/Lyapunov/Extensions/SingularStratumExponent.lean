@@ -22,7 +22,7 @@ normalized log-growth sequence converges *exactly* to the stratum exponent,
 
 `Tendsto (fun n => (1/n)·log‖A⁽ⁿ⁾(x)·v‖) atTop (𝓝 (λⱼ x))`.
 
-## The two halves of the squeeze (the upper half is det-free; the lower half is the wall)
+## The two halves of the squeeze
 
 The exact limit is a `liminf = limsup` squeeze:
 
@@ -42,14 +42,11 @@ The exact limit is a `liminf = limsup` squeeze:
   (`cocycle_apply_ne_zero`, to get `‖A⁽ⁿ⁾ v‖ > 0`) is replaced by the band bound itself, which
   forces `‖A⁽ⁿ⁾ v‖² ≥ cᵘⁿ‖Pᶜₙ v‖² > 0` eventually.
 
-The band-projector convergence datum `hP, hPv` is exactly the genuine residual of the singular
-forward filtration (the wall `(R)` pinned in `SingularBandConverge.lean` and
-`SingularSlowSpaceUnconditional.lean`): for a singular cocycle it is *not* unconditional, but is
-guaranteed on the tempered class (`ErgodicTheory.tendsto_vSlowSingularStep_of_tempered`). We
-therefore take it — together with the two-sided Furstenberg–Kesten boundedness `hbdd` — as the
-explicit hypotheses of the exact law, exactly as the invertible engine
-(`ErgodicTheory.tendsto_inv_mul_log_norm_cocycle_apply_of_bandProjector`) does. The headline is then
-a clean, sorry-free, det-free squeeze.
+The band-projector convergence `hP` holds almost surely at every cut `e^c` with `c` different from
+all singular exponents (`ErgodicTheory.ae_tendsto_bandProjector_of_exponents`,
+`SingularBandLimit.lean`, no invertibility). The statements below are pointwise and take the
+convergence, the non-vanishing `P v ≠ 0` and the two-sided boundedness of the growth sequence as
+hypotheses.
 
 ## Main results
 
@@ -201,19 +198,14 @@ per-direction exponent `lambdaBar A T x v` of `v` on that stratum (the user-faci
 
 **Scope of the statement.** This is **pointwise at the single `x`** and **conditional** on the
 band-projector datum (`hP`, `hPv`) and the two-sided boundedness hypotheses (`hbddabove`,
-`hbddbelow`): there is **no measure and no `∀ᵐ x`** in the statement. The customary "a.e."
-qualifier is not part of this lemma — it enters only because the conditional band datum is
-*guaranteed on the tempered class* by `ErgodicTheory.tendsto_vSlowSingularStep_of_tempered`, and the
-boundedness is supplied a.e. by Furstenberg–Kesten for an integrable generator.
+`hbddbelow`): there is **no measure and no `∀ᵐ x`** in the statement.
 
 The upper half `limsup ≤ c` is the membership `v ∈ lambdaBarSublevel A T c x` itself
 (`ErgodicTheory.mem_lambdaBarSublevel_iff`, det-free). The lower half `c ≤ liminf` is the det-free
 band bound `ErgodicTheory.log_le_liminf_log_cocycle_apply_detfree` at threshold `e^c`. The two-sided
 boundedness hypotheses squeeze the two into a genuine limit
 (`ErgodicTheory.tendsto_inv_mul_log_norm_cocycle_apply`). **No `det A ≠ 0`, no inverse
-integrability.** The band-projector convergence `hP, hPv` is the genuine residual of the singular
-forward filtration, guaranteed on the tempered class
-(`ErgodicTheory.tendsto_vSlowSingularStep_of_tempered`). -/
+integrability.** -/
 theorem singular_perDirection_exponent_eq_lambda_of_mem_stratum [NeZero d]
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     {c : ℝ} (hc : 0 ≤ c) {x : X} (hx : HasFiniteTopGrowth A T x)

@@ -71,10 +71,9 @@ import ErgodicTheory.Lyapunov.Extensions.SingularSubspaceDist
 import ErgodicTheory.Lyapunov.Extensions.SingularSpectralValues
 import ErgodicTheory.Lyapunov.Extensions.SingularSpectrumConstant
 import ErgodicTheory.Lyapunov.Extensions.SingularSlowSpace
-import ErgodicTheory.Lyapunov.Extensions.SingularBandConverge
-import ErgodicTheory.Lyapunov.Extensions.SingularSlowSpaceUnconditional
+import ErgodicTheory.Lyapunov.Extensions.SingularIndexExponent
+import ErgodicTheory.Lyapunov.Extensions.SingularBandLimit
 import ErgodicTheory.Lyapunov.Extensions.SingularLambdaBarFiltration
-import ErgodicTheory.Lyapunov.Extensions.SingularLambdaBarMeasurable
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 import ErgodicTheory.TwoSided.Invertible
 import ErgodicTheory.TwoSided.SpectralRank

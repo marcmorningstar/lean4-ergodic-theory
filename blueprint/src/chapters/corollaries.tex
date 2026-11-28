@@ -333,3 +333,22 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
   \uses{tendsto_top_posLogNorm}
   Since $\mathrm{sprod}_k \ge 0$ is submultiplicative with no invertibility, the same $\log^+$-of-a-nonnegative-subadditive-quantity Kingman construction gives the a.e.-constant value $\Gamma_k^+$ and the termwise $\log \le \log^+$ domination transfers to the $\mathrm{EReal}$ $\limsup$.
 \end{proof}
+
+\begin{theorem}[Per-index singular exponents]\label{exists_tendsto_logSingularTermE}
+  \lean{ErgodicTheory.exists_tendsto_logSingularTermE}\leanok
+  For ergodic $T$ on a probability space and a measurable, possibly singular generator with $\log^+\norm{A} \in L^1$, there are constants $\lambda_0 \ge \lambda_1 \ge \cdots$ in $[-\infty, \infty)$ such that, $\mu$-a.e., for every index $j$,
+  \[ \tfrac1n \log \sigma_j(A^{(n)}(x)) \longrightarrow \lambda_j \quad\text{in } \mathrm{EReal}, \]
+  with the convention $\log 0 = -\infty$.
+\end{theorem}
+\begin{proof}\leanok
+  Let $\Gamma_k$ be the a.e.\ limit of $\tfrac1n\log\mathrm{sprod}_k$ (Furstenberg--Kesten for the exterior powers in $\mathrm{EReal}$). If $\Gamma_j > -\infty$, the telescoping $\log\sigma_j = \log\mathrm{sprod}_{j+1} - \log\mathrm{sprod}_j$ and continuity of subtraction at a finite second argument give $\lambda_j = \Gamma_{j+1} - \Gamma_j$. If $\Gamma_j = -\infty$, then $\lambda_{j-1} = -\infty$ and $\sigma_j \le \sigma_{j-1}$ squeezes the $j$-th term to $-\infty$.
+\end{proof}
+
+\begin{theorem}[Band-projector convergence without invertibility]\label{ae_tendsto_bandProjector_of_exponents}
+  \lean{ErgodicTheory.ae_tendsto_bandProjector_of_exponents, ErgodicTheory.ae_tendsto_orthProjMatrix_vSlowSingularStep, ErgodicTheory.summable_norm_bandProjector_succ_sub_of_windows}\leanok
+  Let $T$ preserve the probability $\mu$, let $A$ be measurable with $\log^+\norm{A} \in L^1$, and let $\lambda$ be the exponents of $\ref{exists_tendsto_logSingularTermE}$. Then $\mu$-a.e., for every $c > 0$ with $\log c \ne \lambda_j$ ($j < d$), the spectral projectors $P_n(c) = \mathbf 1_{(c,\infty)}\big((A^{(n)\top}A^{(n)})^{1/2n}\big)$ converge, and so do the complementary slow spaces.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{exists_tendsto_logSingularTermE}
+  With $k$ the number of exponents above $\log c$: a vector $u$ of the time-$t$ slow space satisfies $\norm{A^{(t)}u} \le \sigma_k(A^{(t)})\norm u$, hence $\norm{A^{(t+1)}u} \le \norm{A(T^tx)}\sigma_k(A^{(t)})\norm u$, so its component in the time-$(t+1)$ fast space is at most $\norm{A(T^tx)}\sigma_k(A^{(t)})c^{-(t+1)}\norm u$. For orthogonal projectors $P,Q$ of equal trace, $\operatorname{tr}((Q-P)^\top(Q-P)) = 2\operatorname{tr}((Q(1-P))^\top Q(1-P))$, so $\norm{Q-P} \le \sqrt{2d}\,\norm{Q(1-P)}$. Eventually both projectors have rank $k$, $\sigma_k(A^{(t)}) \le \rho^t$ and $\norm{A(T^tx)} \le \theta^t$ (Birkhoff for $\log^+\norm A$) with $\rho\theta < c$, so the increments decay geometrically.
+\end{proof}

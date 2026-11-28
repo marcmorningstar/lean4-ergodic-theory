@@ -43,47 +43,22 @@ so the **slow** projector increments equal — *in operator norm* — the **fast
     (`norm_vSlowSingularStep_proj_succ_sub_eq_band`).
 
 Hence summability of the slow increments is **definitionally** the summability of the fast
-increments (`summable_vSlowSingularStep_increment_iff_band`), and feeding it through Wave-1's
+increments (`summable_vSlowSingularStep_increment_iff_band`), and feeding it through
 `exists_tendsto_orthProjMatrix_of_summable` produces the limit slow projector
 (`exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable`). No invertibility, no separate
 small-σ leakage bound: the det-free `norm_proj_sub_le_wedge` engine that bounds the *fast* band
 increments controls the *slow* projector increments verbatim.
 
-This is the genuine advance over the scratch: the cut is now the **moving** Lyapunov cut, at which
-the fast band increments are the very increments the existing engine
-(`norm_bandProjector_succ_sub_le` ⇒ `exists_tendsto_bandProjector`) makes summable — so the slow
-space converges along exactly the same a.e. set.
-
-## The wall (precisely pinned; the honest stopping point of Track 3B)
-
-The structural reduction above is **unconditional**. What it reduces *to* — the summable fast-band
-increments — is supplied by `exists_tendsto_bandProjector` (which takes the per-step bound as a
-hypothesis) only after the per-step bound is *discharged*, and the unconditional cocycle discharge
-`exists_tendsto_bandProjector_cocycle` (via `norm_bandProjector_succ_sub_le_cocycle`) **requires
-invertibility** `hA : ∀ x, (A x).det ≠ 0`.
-
-The invertibility is load-bearing in **exactly one** estimate, the *rank-1 lower bound on the
-perturbed top eigenvalue* `μ̃₀ ≥ cM²/cBi²`
-(`ErgodicTheory.ExteriorNorm.norm_sq_compound_mul_ge` / `…rayleigh_deficit_le`), whose only
-route uses
-the compound *inverse* `cBi = ‖compound k (A(Tⁿx))⁻¹‖` through the factorisation
-`compound k M = compound k B⁻¹ · compound k (B·M)` (`compoundMatrix_eq_inv_mul`). That bound is
-what makes the spectral-gap denominator `μ̃₀ − ν` of the Davis–Kahan sin-Θ step positive and large
-enough for the increment to decay. The det-free `RuelleCore` engine (`SVDData.oneStep_sandwich`,
-the leakage chain) only delivers a one-sided **upper** mass envelope (a `limsup` spectral bound on
-a *fixed* slow space, e.g. `ErgodicTheory.limsup_le_of_mem_vslow`); it does **not** lower-bound the
-perturbed top eigenvalue, hence cannot, by itself, bound the *projector increment* / aperture
-distance that the Cauchy construction of `Vⱼ` consumes. See the `cruxStatus` of the report.
-
-So this module lands the full unconditional structural reduction (definition, complement bridge,
-increment identity, summability transfer, conditional limit, measurability, antitone flag) and names
-the single remaining input — and its single invertibility-using estimate — precisely.
+The convergence of the fast band projectors at a cut between two consecutive singular exponents
+— hence, by the complement bridge, of the slow spaces — is proved almost surely, without
+invertibility, in `ErgodicTheory/Lyapunov/Extensions/SingularBandLimit.lean`
+(`ErgodicTheory.ae_tendsto_orthProjMatrix_vSlowSingularStep`).
 
 ## Main definitions
 
 * `ErgodicTheory.vSlowSingularStep` — the `n`-step slow approximant (range of `1 − bandProjector`).
 
-## Main results (all sorry-free, all det-free / unconditional)
+## Main results
 
 * `ErgodicTheory.orthProjMatrix_vSlowSingularStep` — the complement bridge
   `orthProjMatrix (vSlowSingularStep …) = 1 − bandProjector …`.
@@ -93,8 +68,7 @@ the single remaining input — and its single invertibility-using estimate — p
 * `ErgodicTheory.summable_vSlowSingularStep_increment_iff_band` — summability transfer
   (definitional).
 * `ErgodicTheory.exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable` — the limit
-  slow projector
-  from summable fast-band increments (the `Vⱼ` construction crux, *given* the fast summability).
+  slow projector from summable fast-band increments.
 * `ErgodicTheory.measurableSubspace_vSlowSingularStep` — measurability of each `n`-step slow space.
 * `ErgodicTheory.vSlowSingularStep_antitone` — the `n`-step slow spaces are **antitone** in
   the cut `c`
@@ -115,7 +89,7 @@ variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
 The fast band `bandProjector A T (𝟙_{(c,∞)}) n x = cfc (𝟙_{(c,∞)}) (qpow A T n x)` is a self-adjoint
 idempotent (unconditionally — `bandProjector_isSelfAdjoint`, `bandProjector_indicator_mul_self`). We
 record that its complement `1 − bandProjector` is one too; this is the `qpow`-scale analogue of the
-scratch's raw-Gram `cfc_indicator_Iic_eq_one_sub_Ioi`, but stated directly on the band projector so
+`Iic`/`Ioi` complement identity, but stated directly on the band projector so
 it composes with the existing convergence engine. -/
 
 /-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` of the fast band is **self-adjoint**: the
@@ -195,10 +169,10 @@ theorem norm_vSlowSingularStep_proj_succ_sub_eq_band (A : X → Matrix (Fin d) (
 /-! ## Summability transfer and the limit slow projector
 
 The norm identity makes summability of the slow increments **literally the same proposition** as
-summability of the fast band increments. Feeding it through Wave-1's
+summability of the fast band increments. Feeding it through
 `exists_tendsto_orthProjMatrix_of_summable` produces the limit slow projector — the analytic crux of
-the `Vⱼ` construction, *given* the summable fast-band increments (which the existing engine supplies
-under the named invertibility hypothesis; see the module docstring's wall). -/
+the `Vⱼ` construction, *given* the summable fast-band increments (supplied almost surely by
+`ErgodicTheory.summable_norm_bandProjector_succ_sub_of_windows`, `SingularBandLimit.lean`). -/
 
 /-- **Summability transfer.** The slow-projector increments are summable iff the fast band-projector
 increments are. Immediate from the per-step norm identity
@@ -221,11 +195,10 @@ projector (self-adjoint and idempotent, `P * P = P`) — the candidate limit slo
 `Vⱼ(ω) = limₙ vSlowSingularStep A T c n x`.
 
 This is the assembly of the det-free reduction: the summability transfer
-(`summable_vSlowSingularStep_increment_iff_band`) feeds Wave-1's
+(`summable_vSlowSingularStep_increment_iff_band`) feeds
 `exists_tendsto_orthProjMatrix_of_summable`. The only remaining input is the **fast-band increment
-summability** — supplied by the existing det-free leakage engine
-(`norm_bandProjector_succ_sub_le` ⇒ `exists_tendsto_bandProjector`), whose UNCONDITIONAL cocycle
-discharge requires invertibility in exactly one rank-1 lower bound; see the module docstring. -/
+summability**, supplied almost surely by
+`ErgodicTheory.summable_norm_bandProjector_succ_sub_of_windows` (`SingularBandLimit.lean`). -/
 theorem exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable
     (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (c : ℝ) (x : X)
     (hsum : Summable (fun n =>
@@ -268,7 +241,7 @@ fast band is the **slow** spectral projector `cfc (𝟙_{(-∞,c]}) (qpow)`, whi
 
 /-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` equals the slow spectral projector
 `cfc (𝟙_{(-∞,c]} 1) (qpow A T n x)` — the `qpow`-scale orthogonal-complement `cfc` identity (the
-`qpow` analogue of the scratch's raw-Gram `cfc_indicator_Iic_eq_one_sub_Ioi`). The `{0,1}`
+`qpow` analogue of the `Iic`/`Ioi` complement identity). The `{0,1}`
 indicators of `(-∞,c]` and `(c,∞)` sum to `1` and `cfc` is additive, so the slow projector is `1`
 minus the fast projector at the same `qpow` cut. -/
 theorem one_sub_bandProjector_eq_cfc_Iic (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (c : ℝ)
