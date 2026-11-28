@@ -239,6 +239,7 @@ import ErgodicTheory.Examples.CatMapSuspensionHolderLivsic
 import ErgodicTheory.Examples.CatMapVarRoofHolderLivsic
 import ErgodicTheory.Examples.CatMapMixing
 import ErgodicTheory.Examples.CatMapQuotientFlowCocycle
+import ErgodicTheory.Examples.CatMapSuspensionOseledets
 import ErgodicTheory.Examples.CatMapAdlerWeiss
 import ErgodicTheory.Examples.CatMapAdlerWeissMeasure
 import ErgodicTheory.Examples.CatMapAWContraction

@@ -885,6 +885,50 @@ measurable canonical representative there, so only the exponent, not the matrix 
   exponent-transport \Cref{flowExponentAt_quotientFlowCocycle}.
 \end{proof}
 
+\begin{theorem}[Irrational-time ergodicity of the unit-roof cat suspension]\label{ergodic_catSuspension_unitRoof_time}
+  \lean{ErgodicTheory.CatMapToral.ergodic_catSuspension_unitRoof_time}\leanok
+  \uses{thm:catSusp-timeOne}
+  For every positive irrational \(u\), the time-\(u\) map of the unit-roof cat suspension flow is
+  ergodic for \(\hat\mu\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{thm:catSusp-timeOne}
+  The fibre-rescaling equivalence \([x,s] \mapsto [x, s u]\) from the roof-\(u^{-1}\) suspension to
+  the unit-roof suspension preserves the invariant probability measures and conjugates the time-\(1\)
+  map of the roof-\(u^{-1}\) flow, which is ergodic by \Cref{thm:catSusp-timeOne}, to the time-\(u\)
+  map of the unit-roof flow.
+\end{proof}
+
+\begin{theorem}[Oseledets filtration of the cat suspension flow]\label{catQuotientFlowCocycle_oseledets}
+  \lean{ErgodicTheory.CatMapToral.catQuotientFlowCocycle_oseledets,
+    ErgodicTheory.CatMapToral.catRoofFlowCocycle_oseledets,
+    ErgodicTheory.CatMapToral.catRoofFlowCocycle,
+    ErgodicTheory.CatMapToral.cat_flag_two}\leanok
+  \uses{catQuotientFlowCocycle, oseledets_flow_of_ergodic_time, ergodic_catSuspension_unitRoof_time}
+  For the cat suspension flow under the constant roof \(r > 0\) (in particular \(r = 1\) with
+  \Cref{catQuotientFlowCocycle}) and the derivative cocycle \(\operatorname{cat}_{\R}\) carried along
+  the flow lines, the continuous-flow MET holds with exactly two exponents
+  \(\pm\log\big((3+\sqrt5)/2\big)/r\): there is a measurable, flow-equivariant flag
+  \(\top = V_0 \supsetneq V_1 \supsetneq V_2 = \bot\) whose slow level \(V_1\) is a.e.\ the stable
+  eigenline of \(\operatorname{cat}_{\R}\); vectors off \(V_1\) grow at rate
+  \(\log\big((3+\sqrt5)/2\big)/r\) and nonzero vectors of \(V_1\) at rate
+  \(-\log\big((3+\sqrt5)/2\big)/r\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{oseledets_flow_of_ergodic_time, ergodic_catSuspension_unitRoof_time}
+  The time-\(r\sqrt2\) map is ergodic (rescaling conjugacy and
+  \Cref{ergodic_catSuspension_unitRoof_time}), and the cocycle at times in \([0,1]\) is a power
+  \(\operatorname{cat}_{\R}^m\) with \(m \le 1 + 1/r\), giving constant dominations; so
+  \Cref{oseledets_flow_of_ergodic_time} applies. At the times \(rn\) the cocycle equals
+  \(\operatorname{cat}_{\R}^n\). In the eigen-coordinates
+  \(a_\pm(v) = v_0 + (\lambda_\pm - 2) v_1\) one has \(a_\pm(\operatorname{cat}_{\R}^n v) = \lambda_\pm^n a_\pm(v)\)
+  and \(\norm{v} \asymp |a_+(v)| + |a_-(v)|\), so a nonzero vector grows at rate \(\log\lambda_+\)
+  if \(a_+(v) \neq 0\) and at rate \(\log\lambda_- = -\log\lambda_+\) otherwise. Every exponent of the
+  flag is therefore \(\pm\log\lambda_+/r\), both values occur (on the two eigenvectors), and strict
+  monotonicity forces exactly two exponents in decreasing order; the slow level consists of the
+  vectors with \(a_+ = 0\), the stable eigenline.
+\end{proof}
+
 \section{The Bowen--Walters metric on the suspension}\label{sec:susp-bowenWalters}
 
 The measure theory above never needed a metric on the quotient $\Sigma$; a genuine

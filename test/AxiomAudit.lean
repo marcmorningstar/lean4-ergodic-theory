@@ -317,6 +317,7 @@ import ErgodicTheory.Examples.CatMapEntropyLower
 import ErgodicTheory.Examples.CatMapAdlerWeissGenerator
 import ErgodicTheory.Examples.CatMapAdlerWeissCount
 import ErgodicTheory.Examples.CatMapQuotientFlowCocycle
+import ErgodicTheory.Examples.CatMapSuspensionOseledets
 import ErgodicTheory.Examples.CatMapDecay
 import ErgodicTheory.Examples.CatMapNormForm
 import ErgodicTheory.Examples.CatMapExponentRate
@@ -3853,6 +3854,21 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.catQuotientFlowCocycle_exponent
+
+/-- info: 'ErgodicTheory.CatMapToral.ergodic_catSuspension_unitRoof_time' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.CatMapToral.ergodic_catSuspension_unitRoof_time
+
+/-- info: 'ErgodicTheory.CatMapToral.catQuotientFlowCocycle_oseledets' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.CatMapToral.catQuotientFlowCocycle_oseledets
+
+/-- info: 'ErgodicTheory.CatMapToral.catRoofFlowCocycle_oseledets' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.CatMapToral.catRoofFlowCocycle_oseledets
 
 /-! ### Issue #62 — statistical laws for the cat map (correlation decay + limit theorems) -/
 
