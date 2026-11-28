@@ -10,13 +10,13 @@ defaultTargets = ["ErgodicTheory", "AxiomAudit"]
 [leanOptions]
 autoImplicit = false
 
-# Pinned to the Mathlib release tag matching lean-toolchain (v4.36.0); the exact
-# commit is recorded in lake-manifest.json, keeping it coupled to the prebuilt Mathlib cache.
-# Bump this rev (and re-run `lake update`) deliberately when upgrading.
+# Tracks Mathlib's `stable` branch (the latest Mathlib release for a stable Lean version). The exact
+# commit is recorded in lake-manifest.json, so builds are reproducible; the scheduled workflow
+# `.github/workflows/update.yml` runs `lake update` and proposes the bump when a new release appears.
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4.git"
-rev = "v4.36.0"
+rev = "stable"
 
 # `checkdecls` provides the `lake exe checkdecls` executable used by the blueprint
 # CI (and `leanblueprint checkdecls` locally) to verify that every `\lean{...}`
