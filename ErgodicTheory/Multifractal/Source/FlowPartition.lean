@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Continuous.Flow
 import ErgodicTheory.Continuous.SuspensionSpaceExponent
 import ErgodicTheory.Entropy.KSEntropyJoin
-import ErgodicTheory.Entropy.Fekete
+import ErgodicTheory.Entropy.PullbackPartition
 import ErgodicTheory.Multifractal.Measure
 import ErgodicTheory.Multifractal.Degeneracy
 import ErgodicTheory.Multifractal.RefiningLimit

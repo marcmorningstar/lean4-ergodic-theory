@@ -3,8 +3,8 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Subadditive
-import ErgodicTheory.Entropy.Subadditive2
+import ErgodicTheory.Entropy.PreimageInvariance
+import ErgodicTheory.Entropy.JoinSubadditive
 
 /-!
 # Pullback partitions
@@ -16,8 +16,8 @@ the dynamical refinement `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` and the Fekete limit 
 
 It continues the measure-theoretic foundation for Kolmogorov–Sinai entropy started in
 `ErgodicTheory.Entropy.Partition`, `ErgodicTheory.Entropy.Join`,
-`ErgodicTheory.Entropy.Subadditive`, and
-`ErgodicTheory.Entropy.Subadditive2`.
+`ErgodicTheory.Entropy.PreimageInvariance`, and
+`ErgodicTheory.Entropy.JoinSubadditive`.
 
 ## Main definitions
 

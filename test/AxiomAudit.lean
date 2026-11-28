@@ -98,9 +98,9 @@ import ErgodicTheory.Smooth.Pesin.PesinFormula
 import ErgodicTheory.Examples.Elementary
 import ErgodicTheory.Entropy.Partition
 import ErgodicTheory.Entropy.Join
-import ErgodicTheory.Entropy.Subadditive
-import ErgodicTheory.Entropy.Subadditive2
-import ErgodicTheory.Entropy.Fekete
+import ErgodicTheory.Entropy.PreimageInvariance
+import ErgodicTheory.Entropy.JoinSubadditive
+import ErgodicTheory.Entropy.PullbackPartition
 import ErgodicTheory.Entropy.KSEntropy
 import ErgodicTheory.Entropy.KSEntropyBounds
 import ErgodicTheory.Entropy.KSEntropySystem

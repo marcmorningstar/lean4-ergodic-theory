@@ -3,7 +3,7 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Fekete
+import ErgodicTheory.Entropy.PullbackPartition
 import Mathlib.Analysis.Subadditive
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Data.Fin.Tuple.Basic
@@ -13,8 +13,8 @@ import Mathlib.Data.Fin.Tuple.Basic
 
 This file completes the measure-theoretic foundation for Kolmogorov–Sinai entropy started in
 `ErgodicTheory.Entropy.Partition`, `ErgodicTheory.Entropy.Join`,
-`ErgodicTheory.Entropy.Subadditive`,
-`ErgodicTheory.Entropy.Subadditive2`, and `ErgodicTheory.Entropy.Fekete`. It defines the entropy
+`ErgodicTheory.Entropy.PreimageInvariance`, `ErgodicTheory.Entropy.JoinSubadditive`, and
+`ErgodicTheory.Entropy.PullbackPartition`. It defines the entropy
 `h(α, T)` of a measure-preserving transformation `T` relative to a finite measurable partition
 `α` as the **Fekete limit** of the iterated-join entropy sequence.
 
