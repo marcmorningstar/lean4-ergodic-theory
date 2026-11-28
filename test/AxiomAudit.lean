@@ -141,7 +141,6 @@ import ErgodicTheory.Entropy.CondGivenPartitionBridge
 import ErgodicTheory.Entropy.AbramovRokhlin
 import ErgodicTheory.Entropy.AbramovRokhlinPartition
 import ErgodicTheory.Entropy.CondKSMovingLimit
-import ErgodicTheory.Entropy.AbramovRokhlinGenerator
 import ErgodicTheory.Entropy.GeneratorTheorem
 import ErgodicTheory.Krieger.ZIterate
 import ErgodicTheory.Krieger.InfoFunction
@@ -1959,10 +1958,6 @@ info: 'ErgodicTheory.Examples.Rokhlin.ksEntropyPartition_doublingMap_eq_log_two'
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.abramovRokhlin_partition_of_W3
 
-/-- info: 'ErgodicTheory.Entropy.abramov_rokhlin_of_W3' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.Entropy.abramov_rokhlin_of_W3
-
 /-- info: 'ErgodicTheory.Entropy.condEntropy_tendsto_iSup' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.condEntropy_tendsto_iSup
@@ -1997,10 +1992,15 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.abramovRokhlin_partition
 
-/-- info: 'ErgodicTheory.Entropy.abramov_rokhlin_of_generator' depends on axioms:
+/-- info: 'ErgodicTheory.Entropy.ksEntropyPartition_joinPartition_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.Entropy.abramov_rokhlin_of_generator
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.ksEntropyPartition_joinPartition_eq
+
+/-- info: 'ErgodicTheory.Entropy.ksEntropy_le_of_isFactorMap' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.ksEntropy_le_of_isFactorMap
 
 -- Krieger's finite generator theorem (unconditional), its coding step and stage lemma, and the
 -- supporting infrastructure: Rokhlin towers, pointwise Shannon–McMillan–Breiman, name count.

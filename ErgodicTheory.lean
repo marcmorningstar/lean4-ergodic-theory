@@ -184,7 +184,6 @@ import ErgodicTheory.Entropy.AbramovRokhlinDefect
 import ErgodicTheory.Entropy.CondBlockSubadditive
 import ErgodicTheory.Entropy.JoinSigmaAlgebra
 import ErgodicTheory.Entropy.CondKSMovingLimit
-import ErgodicTheory.Entropy.AbramovRokhlinGenerator
 import ErgodicTheory.Entropy.GeneratorTheorem
 import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
 import ErgodicTheory.Entropy.LowerBoundGlue
