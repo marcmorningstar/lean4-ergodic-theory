@@ -42,11 +42,10 @@ dephasing fixed point.  The `σ = I/2` strict-DPI drops are still recorded hones
 standalone lemmas `relEntropy_drop_plusState_mm` / `relEntropy_drop_rhoR_mm` — they are genuine
 strict data-processing instances, just not no-recovery *sections*.
 
-The Petz-map corollary (that the explicit Petz recovery map fails on `ρ_r`) would need the
-"recovery ⟹ DPI saturation" direction (`petz_recovery_implies_equality`), which requires the
-*monotonicity* of the dephasing channel itself — a general-`KrausChannel` data-processing
-inequality that is not available in repo (only the faithful-ancilla Stinespring family is).  It is
-therefore intentionally omitted; the Stinespring-seal headlines above are the complete deliverable.
+The seals against *every* quantum channel (not only faithful-ancilla Stinespring ones) and the
+Petz-map corollary (`petz_dephase_rhoR_ne`: the Petz recovery map fails on `ρ_r`) follow from the
+general data-processing inequality and are proved in `GrowingTower/SealLift.lean`
+(`quantum_seal_dephase_channel`, `quantum_seal_dephase_kron_channel`).
 -/
 
 open Matrix Real

@@ -4464,6 +4464,16 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_channel
 
+/-- info: 'ErgodicTheory.OperatorEntropy.quantum_seal_dephase_channel' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.quantum_seal_dephase_channel
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_dephase_rhoR_ne' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petz_dephase_rhoR_ne
+
 /-- info: 'ErgodicTheory.OperatorEntropy.vonNeumannEntropy_reindex' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

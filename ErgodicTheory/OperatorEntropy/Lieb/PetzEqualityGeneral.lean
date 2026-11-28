@@ -9,7 +9,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzKadison
 
 /-!
-# Petz equality — sufficiency for a general Kraus channel (issue #28, route b″)
+# Petz equality — sufficiency for a Kraus channel `M_n → M_m` (faithful states)
 
 This module clones the *mixed-ancilla sufficiency chain* of `PetzEqualitySufficiency` but with the
 **channel contraction** `W = petzWChanVec Λ ρ` (from `PetzChannelContraction`) in place of the
@@ -645,8 +645,8 @@ theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n m) (ρ σ : Dens
     _ = star (upow hσ t * upow hρ (-t)) := by rw [hcancel]
     _ = upow hρ t * upow hσ (-t) := by rw [star_mul, star_upow, star_upow, neg_neg]
 
-/-- **General Petz recovery from equality (issue #28, fully general).**  For a Kraus channel `Λ`
-with all four states faithful, saturation of data processing `D(ρ‖σ) = D(Λρ‖Λσ)` forces the
+/-- **Petz recovery from equality.**  For a Kraus channel `Λ : M_n → M_m` with all four states
+faithful, saturation of data processing `D(ρ‖σ) = D(Λρ‖Λσ)` forces the
 Petz recovery map to reconstruct the input state: `petz σ Λ (Λ ρ) = ρ`.  No injectivity of the
 vectorised Petz map is assumed — the theorem covers information-losing (e.g. depolarising)
 channels. -/

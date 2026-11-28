@@ -42,8 +42,9 @@ growing tower (take `blk` to be that level), which is the intended tier-Q0 paylo
 
 This is a **channel-level (single-step) seal per stage**, not a flow seal — exactly the caveat of
 `QuantumSeal.lean`.  "Uniform in `n`" means the system-side block `blk` is arbitrary (in particular
-every tower level `M_{2ⁿ}`); the recovery map is quantified over **all** faithful-ancilla
-Stinespring dilations on the *enlarged* system `M₂ ⊗ M_blk`.  The reference pair
+every tower level `M_{2ⁿ}`); `quantum_seal_dephase_kron_channel` quantifies the recovery over
+**every** quantum channel on `M₂ ⊗ M_blk` (the faithful-ancilla Stinespring versions are kept as
+special cases), and `petz_dephase_rhoR_ne` shows the Petz map itself fails.  The reference pair
 `(ρ_r, diagState s)` has *distinct* dephasing images, so the no-common-recovery statement carries
 genuine content and is not the degenerate `Λρ = Λσ` collapse (see the QA note in
 `QuantumSeal.lean`).
@@ -230,6 +231,40 @@ theorem quantum_seal_dephase_kron {blk : Type*} [Fintype blk] [DecidableEq blk]
     rw [himg]
     exact Matrix.PosDef.kronecker (diagState_posDef s hs0 hs1) hβ
   · exact relEntropy_strict_drop_dephasing_kron_pure s hs0 hs1 β hβ
+
+/-- The qubit-level strict drop, in `EReal` form. -/
+theorem relEntropy_lt_dephase_rhoR_diagState (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
+    (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
+    relEntropy (dephase.toDM (rhoR r hr0 hr1)) (dephase.toDM (diagState s hs0 hs1))
+      < relEntropy (rhoR r hr0 hr1) (diagState s hs0 hs1) := by
+  have h := relEntropy_drop_rhoR_diagState r hr0 hr1 s hs0 hs1
+  have hpd : (dephase.toDM (diagState s hs0 hs1)).val.PosDef := by
+    rw [dephase_diagState]; exact diagState_posDef s hs0 hs1
+  rw [relEntropy_of_posDef _ hpd, relEntropy_of_posDef _ (diagState_posDef s hs0 hs1)]
+  exact_mod_cast h
+
+/-- **No quantum channel undoes the dephasing of a faithful coherent qubit** against a faithful
+diagonal reference: for every Kraus channel `R` on `M₂`, `R (Δ ρ_r) = ρ_r` and
+`R (Δ (diagState s)) = diagState s` cannot both hold. -/
+theorem quantum_seal_dephase_channel (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
+    (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (R : KrausChannel (Fin 2) (Fin 2))
+    (hsecρ : R.toDM (dephase.toDM (rhoR r hr0 hr1)) = rhoR r hr0 hr1)
+    (hsecσ : R.toDM (dephase.toDM (diagState s hs0 hs1)) = diagState s hs0 hs1) : False :=
+  KrausChannel.no_recovery_of_strict_drop dephase.toDM R _ _
+    (relEntropy_lt_dephase_rhoR_diagState r hr0 hr1 s hs0 hs1) hsecρ hsecσ
+
+/-- **The Petz map does not recover the dephased coherent state:**
+`P_{diagState s, Δ}(Δ ρ_r) ≠ ρ_r`, since Petz recovery would force equality in the
+data-processing inequality, which is strict here. -/
+theorem petz_dephase_rhoR_ne (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
+    (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
+    petz (diagState s hs0 hs1) dephase (dephase.toDM (rhoR r hr0 hr1)).val
+      ≠ (rhoR r hr0 hr1).val := by
+  intro h
+  have hpd : (dephase.toDM (diagState s hs0 hs1)).val.PosDef := by
+    rw [dephase_diagState]; exact diagState_posDef s hs0 hs1
+  have heq := petz_recovery_imp_relEntropy_eq dephase hpd h
+  exact absurd heq (relEntropy_lt_dephase_rhoR_diagState r hr0 hr1 s hs0 hs1).ne
 
 /-- **The seal against every quantum channel, uniform in the block.**  For an arbitrary block `blk`
 with a faithful block state `β`, **no** CPTP map `R` on `M₂ ⊗ M_blk` (any Kraus channel — this

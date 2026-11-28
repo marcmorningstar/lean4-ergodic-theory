@@ -13,17 +13,18 @@ trace-preserving maps (quantum channels) between matrix algebras. The central qu
 (Lean: \texttt{relEntropy}); its defining feature is the \emph{data-processing inequality}
 \(S(\Lambda\rho\|\Lambda\sigma)\le S(\rho\|\sigma)\) for every channel \(\Lambda\), a consequence
 of Lieb's joint-convexity theorem. Two threads are developed here. The first is the
-\emph{Petz recovery theorem} and both directions of Petz's equality theorem: a channel saturates
-the data-processing inequality on a pair of faithful states \emph{if and only if} the input is
-exactly reconstructed by the Petz transpose recovery map. The general saturation \(\Rightarrow\)
+\emph{Petz recovery theorem} and both directions of Petz's equality theorem for channels
+\(\Lambda : M_n\to M_m\): if the Petz transpose recovery map reconstructs the input then the
+data-processing inequality is saturated (for all states with \(\Lambda\sigma\) faithful), and
+conversely saturation implies recovery when \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\) are all
+faithful; the non-faithful converse is not formalised. The general saturation \(\Rightarrow\)
 recovery direction (Petz, \emph{Monotonicity of quantum relative entropy revisited},
 Rev.\ Math.\ Phys.\ 15 (2003), Thm~2; via the operator-Jensen / \(-\log\) Loewner route of
 Carlen--Vershynina, \emph{Recovery map stability for the data processing inequality}, 2020) is
 proved with \textbf{no injectivity hypothesis} on the channel, so it covers information-losing
 channels such as the completely depolarising channel. The second thread is the
-Connes--Narnhofer--Thirring quantum dynamical entropy (Connes--Narnhofer--Thirring, \emph{Dynamical
-entropy of \(C^{*}\) algebras and von Neumann algebras}, Comm.\ Math.\ Phys.\ 112 (1987) 691--719,
-in the operational-partition formulation of Alicki--Fannes 1994), whose abelian corner collapses
+Alicki--Fannes quantum dynamical entropy (Alicki--Fannes, \emph{Defining quantum dynamical
+entropy}, Lett.\ Math.\ Phys.\ 32 (1994) 75--82), whose abelian corner collapses
 onto the classical Kolmogorov--Sinai entropy of the underlying measure-preserving system, tying the
 quantum layer back to the ergodic theory of the core. Every node below is formalized sorry-free and
 audited to depend on exactly \(\{\texttt{propext},\ \texttt{Classical.choice},\ \texttt{Quot.sound}\}\).
@@ -34,8 +35,8 @@ Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt ad
 
 \begin{definition}[Kraus channel]\label{KrausChannel}
   \lean{ErgodicTheory.OperatorEntropy.KrausChannel}\leanok
-  A \emph{Kraus channel} on \(\Matrix_n(\mathbb{C})\) is a finite family of Kraus operators
-  \(K : \iota\to\Matrix_n(\mathbb{C})\) satisfying the completeness relation
+  A \emph{Kraus channel} \(M_n\to M_m\) is a finite family of Kraus operators
+  \(K : \iota\to\Matrix_{m\times n}(\mathbb{C})\) satisfying the completeness relation
   \(\sum_i K_i^{\dagger}K_i = 1\). Its \emph{Schr\"odinger action} is
   \(\Lambda(X)=\sum_i K_i\,X\,K_i^{\dagger}\) (Lean: \texttt{toMat}, restricted to states as
   \texttt{toDM}), and its \emph{Heisenberg (Hilbert--Schmidt) adjoint} is
@@ -92,7 +93,31 @@ of the equality theorem is that it recovers the \emph{other} state \(\rho\) exac
 loses no relative entropy between \(\rho\) and \(\sigma\). One direction is elementary and rests only
 on monotonicity (the data-processing inequality); the other is the analytic heart of the chapter.
 
-\begin{theorem}[Recovery \(\Rightarrow\) saturation]\label{petz_recovery_implies_equality}
+\begin{theorem}[Petz recovery \(\Rightarrow\) saturation, general channels]\label{petz_recovery_imp_relEntropy_eq}
+  \lean{ErgodicTheory.OperatorEntropy.petz_recovery_imp_relEntropy_eq,
+    ErgodicTheory.OperatorEntropy.petzChannel_toMat}\leanok
+  \uses{KrausChannel.relEntropy_le}
+  For every channel \(\Lambda : M_n\to M_m\) and all states \(\rho,\sigma\) with \(\Lambda\sigma\)
+  faithful: the Petz map is itself a channel \(M_m\to M_n\) (Kraus operators
+  \(\sigma^{1/2}K_i^\dagger(\Lambda\sigma)^{-1/2}\)), and if \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\)
+  then \(S(\Lambda\rho\|\Lambda\sigma) = S(\rho\|\sigma)\) (in \([0,\infty]\)).
+\end{theorem}
+\begin{proof}\leanok
+  Two applications of \Cref{KrausChannel.relEntropy_le}, to \(\Lambda\) and to the Petz channel,
+  using \(P_{\sigma,\Lambda}(\Lambda\sigma) = \sigma\).
+\end{proof}
+
+\begin{theorem}[Petz's theorem, faithful case]\label{petz_recovery_iff}
+  \lean{ErgodicTheory.OperatorEntropy.petz_recovery_iff}\leanok
+  \uses{petz_recovery_imp_relEntropy_eq, petz_equality_recovery_general}
+  For \(\Lambda : M_n\to M_m\) and \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\) faithful:
+  \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\iff S(\Lambda\rho\|\Lambda\sigma)=S(\rho\|\sigma)\).
+\end{theorem}
+\begin{proof}\leanok
+  \Cref{petz_recovery_imp_relEntropy_eq} and \Cref{petz_equality_recovery_general}.
+\end{proof}
+
+\begin{theorem}[Recovery \(\Rightarrow\) saturation, abstract maps]\label{petz_recovery_implies_equality}
   \lean{ErgodicTheory.OperatorEntropy.petz_recovery_implies_equality}\leanok
   Let \(\Lambda\) and \(R\) be maps on states, each monotone under relative entropy (each satisfies
   the data-processing inequality against positive-definite second arguments). If \(R\) is a recovery
@@ -329,7 +354,7 @@ hypothesis.
 
 \begin{theorem}[General Petz recovery from equality --- issue \#28 headline]\label{petz_equality_recovery_general}
   \lean{ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery_general}\leanok
-  Let \(\Lambda\) be \emph{any} Kraus channel and \(\rho,\sigma\) states with all four of
+  Let \(\Lambda : M_n\to M_m\) be any Kraus channel and \(\rho,\sigma\) states with all four of
   \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\) positive definite. If data processing is saturated,
   \[
     S(\rho\|\sigma) \;=\; S(\Lambda\rho\|\Lambda\sigma),
@@ -345,9 +370,9 @@ hypothesis.
   \uses{channel_equality_imp_intertwinesIt, intertwinesIt_imp_recovery}
   Compose Theorem~\ref{channel_equality_imp_intertwinesIt} (entropy equality \(\Rightarrow\) modular
   \(it\)-intertwining) with Theorem~\ref{intertwinesIt_imp_recovery} (intertwining \(\Rightarrow\)
-  recovery). This is the full-generality form of Petz (2003, Thm~2). Together with
-  Theorem~\ref{petz_recovery_implies_equality} it closes the equivalence: for faithful states,
-  saturation of the data-processing inequality holds if and only if the Petz map recovers the input.
+  recovery). This is Petz (2003, Thm~2) for faithful \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\).
+  Together with Theorem~\ref{petz_recovery_imp_relEntropy_eq} it gives
+  Theorem~\ref{petz_recovery_iff}.
 \end{proof}
 
 \section{The modular-cocycle intertwining and the injectivity-free route}
@@ -411,12 +436,14 @@ Lemma~\ref{contraction_gap_decomp}.
   (Definition~\ref{IntertwinesIt}).
 \end{proof}
 
-\section{The Connes--Narnhofer--Thirring dynamical entropy and its abelian corner}
+\section{The Alicki--Fannes dynamical entropy and its abelian corner}
 \label{sec:cnt}
 
-This section documents the finite-dimensional quantum dynamical entropy of
-Connes--Narnhofer--Thirring, in the operational-partition formulation of Alicki--Fannes (see also
-Ohya--Petz, \emph{Quantum Entropy and Its Use}). The dynamics is a unital \(*\)-endomorphism
+This section documents the finite-dimensional Alicki--Fannes (ALF) quantum dynamical entropy
+(Alicki--Fannes, \emph{Defining quantum dynamical entropy}, Lett.\ Math.\ Phys.\ 32 (1994) 75--82;
+Alicki--Fannes, \emph{Quantum Dynamical Systems}, OUP 2001). It is \emph{not} the
+Connes--Narnhofer--Thirring entropy, which is not formalised here. The dynamics is a unital
+\(*\)-algebra endomorphism (Mathlib's \texttt{StarAlgHom})
 \(\Phi\) of the matrix algebra \(\Matrix_d(\mathbb{C})\), the observable is a finite operational
 partition of unity, and the entropy is read off from a family of correlation density matrices. The
 headline is that on the \emph{abelian corner} --- diagonal dynamics on a diagonal state --- the whole
@@ -426,11 +453,10 @@ to the ergodic theory of the MET core.
 
 \begin{definition}[Unital \(*\)-endomorphism]\label{MatStarEndo}
   \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo}\leanok
-  A \emph{finite quantum dynamics} is a map \(\Phi:\Matrix_d(\mathbb{C})\to\Matrix_d(\mathbb{C})\)
-  that is additive, multiplicative, unital (\(\Phi(1)=1\)) and \(*\)-preserving
-  (\(\Phi(x^{\dagger})=\Phi(x)^{\dagger}\)). Additivity is carried as part of the datum: it is
-  automatic for a \(*\)-homomorphism of matrix algebras, and it is exactly what lets \(\Phi\) commute
-  with the finite sums appearing in the telescoping identity below.
+  A \emph{finite quantum dynamics} is a unital \(*\)-algebra endomorphism
+  \(\Phi:\Matrix_d(\mathbb{C})\to\Matrix_d(\mathbb{C})\), i.e.\ Mathlib's bundled
+  \texttt{StarAlgHom} (\(\mathbb{C}\)-linear, multiplicative, unital, \(*\)-preserving);
+  \texttt{MatStarEndo d} is a reducible abbreviation of that type.
 \end{definition}
 
 \begin{definition}[Operational partition of unity]\label{OperationalPartition}
@@ -495,15 +521,17 @@ to the ergodic theory of the MET core.
 \begin{definition}[ALF dynamical entropy]\label{alfDynamicalEntropy}
   \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy}\leanok
   \uses{corrMatrix}
-  The \emph{entropy of a partition} is the infimum von Neumann entropy rate
+  The \emph{entropy of a partition} is the Alicki--Fannes rate
   \[
-    h_\Phi(\rho,X)\;=\;\inf_{n\ge 1}\ \frac{S\!\bigl(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n\bigr)}{n},
+    h_\Phi(\rho,X)\;=\;\limsup_{n\to\infty}\ \frac{S\!\bigl(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n\bigr)}{n},
     \qquad S(\tau)=-\tr(\tau\log\tau),
   \]
   and the \emph{ALF dynamical entropy} of \(\Phi\) in the state \(\rho\) is the supremum over all
   finite operational partitions, \(h_\Phi(\rho)=\sup_{k,X}h_\Phi(\rho,X)\) (valued in
-  \(\overline{\R}\)). The \(\inf_n\) form is the honest analogue of the subadditive limit
-  \(\lim_n S(\cdot)/n\) and sidesteps an operator-Fekete argument.
+  \(\overline{\R}\)). The sequence is bounded (\(0\le S/n\le 2\log d/n\)), so the real \(\limsup\)
+  is meaningful; the infimum rate \(\inf_{n\ge1}S/n\) (\texttt{alfEntropyRateInf}, whose defining set
+  is nonempty and bounded below by \(0\)) equals it in finite dimension
+  (\texttt{alfEntropyPartition\_eq\_rateInf}).
 \end{definition}
 
 \begin{definition}[Diagonal state]\label{densityOfPMF}
@@ -1000,9 +1028,9 @@ image differs from \(\Delta\rho\); \(\operatorname{diagState} s\) does this whil
 dephasing fixed point. The \(\sigma = I/2\) strict-DPI drops are still recorded honestly as
 standalone lemmas (\(\operatorname{relEntropy\_drop\_plusState\_mm}\),
 \(\operatorname{relEntropy\_drop\_rhoR\_mm}\)). The Petz-map corollary (that the explicit Petz
-recovery map fails on \(\rho_r\)) would need a general-\(\operatorname{KrausChannel}\) data-processing
-inequality --- absent from the repo, only the faithful-ancilla Stinespring family is available --- so
-it is intentionally omitted.
+recovery map fails on \(\rho_r\)) now follows from the general data-processing inequality
+(\Cref{KrausChannel.relEntropy_le}) via \Cref{chain_seal_dephase_channel}; the channel-level seals
+are recorded there.
 
 \subsection{The per-resolution non-commutativity certificate}\label{sec:cnt-noncommutative}
 
@@ -1064,10 +1092,10 @@ sequence it produces. Second, the \emph{generic} pigeonhole engine behind the co
 domain-neutral lemma: any nonnegative sequence under a fixed ceiling has vanishing per-step rate.
 Third, and the substantive point of issue \#69, the cap is a genuine \emph{saturation} rather than an
 identically-zero degeneracy: at \(d = 2\) the Pauli operational partition fills the reservoir
-completely at a single step, so the per-step rate dies only because the finite reservoir is uniform
+completely at every resolution, so the per-step rate dies only because the finite reservoir is uniform
 in \(n\), not because individual steps carry no information. Weyl/Pauli-operator saturation of the ALF
-reservoir is folklore in this framework (Connes--Narnhofer--Thirring, \emph{Comm.\ Math.\ Phys.}\
-\textbf{112} (1987) 691--719; Ohya--Petz, \emph{Quantum Entropy and Its Use}, Springer).
+reservoir is folklore in this framework (cf.\ Alicki--Fannes, \emph{Quantum Dynamical Systems},
+OUP 2001; Ohya--Petz, \emph{Quantum Entropy and Its Use}, Springer).
 
 \subsection{The reservoir cap and the boundedness of the entropy sequence}
 
@@ -1128,7 +1156,7 @@ exactly \(h_\Phi(\rho,X) = 0\) (Theorem~\ref{alfEntropyPartition_eq_zero}) and h
 (Theorem~\ref{alfCumulativeEntropy_le_reservoir}) supplies the hypothesis; the engine supplies the
 squeeze.
 
-\subsection{Pauli saturation at \(d = 2\): the cap is attained}
+\subsection{Pauli saturation at \(d = 2\): the cap is attained at every resolution}
 
 \begin{definition}[Pauli operational partition]\label{pauliPartition}
   \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.pauliPartition}\leanok
@@ -1159,20 +1187,34 @@ squeeze.
   reading this off on the classical index gives the diagonal \((\tfrac14)\cdot 1\) density matrix.
 \end{proof}
 
-\begin{theorem}[The reservoir cap is tight at \(d = 2\)]\label{vonNeumannEntropy_corrMatrix_pauliPartition_eq}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq}\leanok
-  \uses{corrMatrix_pauliPartition_one, alfCumulativeEntropy_le_reservoir}
-  For every unital \(*\)-endomorphism \(\Phi\) of \(\Matrix_2(\C)\), the Pauli partition in the
-  maximally mixed state attains the uniform cap at a single step:
+\begin{theorem}[Trace preservation of the dynamics]\label{MatStarEndo.trace_map}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo.trace_map,
+    ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo.surjective}\leanok
+  A unital \(*\)-endomorphism of \(\Matrix_d(\C)\) is trace preserving, hence a Hilbert--Schmidt
+  isometry and bijective.
+\end{theorem}
+\begin{proof}\leanok
+  Matrix units: \(\tr\Phi(e_{ij}) = 0\) for \(i\ne j\), \(\tr\Phi(e_{ii})\) is independent of \(i\),
+  and \(\sum_i\tr\Phi(e_{ii}) = d\).
+\end{proof}
+
+\begin{theorem}[The reservoir cap is attained at every resolution at \(d = 2\)]\label{vonNeumannEntropy_corrMatrix_pauliPartition_eq}
+  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq,
+    ErgodicTheory.OperatorEntropy.AlickiFannes.pauli_refine_frame,
+    ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_mul_self}\leanok
+  \uses{corrMatrix_pauliPartition_one, alfCumulativeEntropy_le_reservoir, MatStarEndo.trace_map}
+  For every unital \(*\)-endomorphism \(\Phi\) of \(\Matrix_2(\C)\) and every \(n\ge 1\),
   \[
-    S\bigl(\mathrm{corrMatrix}\,\Phi\,(I/2)\,\mathrm{pauliPartition}\,1\bigr)
+    S\bigl(\mathrm{corrMatrix}\,\Phi\,(I/2)\,\mathrm{pauliPartition}\,n\bigr)
       \;=\; \log(2^{2}) \;=\; 2\,\log 2 .
   \]
 \end{theorem}
 \begin{proof}\leanok
-  \uses{corrMatrix_pauliPartition_one}
-  By Theorem~\ref{corrMatrix_pauliPartition_one} the correlation matrix is maximally mixed on \(4\)
-  points, whose von Neumann entropy is \(\log 4 = \log(2^{2})\).
+  \uses{MatStarEndo.trace_map}
+  The refined Pauli family is a tight frame, \(\sum_f\tr(r_f^\dagger Y)\,r_f = Y/2\), by induction
+  (using surjectivity of \(\Phi\) and \(\sum_i x_ix_i^\dagger = 1\)). Hence the correlation (Gram)
+  matrix satisfies \(C^2 = C/4\), so its eigenvalues lie in \(\{0,1/4\}\) and its entropy is
+  \(-\log(1/4) = \log 4\).
 \end{proof}
 
 \emph{Saturation, not identically zero.} Theorem~\ref{vonNeumannEntropy_corrMatrix_pauliPartition_eq}
@@ -1195,15 +1237,13 @@ system whose algebra \emph{grows}. This section documents the growing-finite qub
 \(n\)-fold product \(\rho^{\otimes n}\) of a fixed single-qubit state \(\rho\), and each step enlarges
 the capacity by adjoining one fresh qubit. The tower carries a \emph{spatial} (per-step) entropy rate
 equal to the single-qubit entropy \(S(\rho)\), a Kronecker-lifted dephasing seal that survives
-uniformly in the block, and a base-factor non-commutativity certificate; these three faces are then
-bundled into a single witnessed object. The underlying additivity of the von Neumann entropy under
+uniformly in the block, and a base-factor non-commutativity certificate; the data-carrying
+\texttt{GrowingQuantumWorld} (\S\ref{sec:quantum-bernoulli}) derives all three as theorems. The underlying additivity of the von Neumann entropy under
 tensor products, \(S(\rho^{\otimes n}) = n\,S(\rho)\), is textbook (Nielsen--Chuang, \emph{Quantum
 Computation and Quantum Information}, \S11.3; Ohya--Petz, \emph{Quantum Entropy and Its Use}), as is
-the data-processing / Petz-recovery seal (Petz 1986, 2003; Ohya--Petz) and the Connes--Narnhofer--
-Thirring non-commutativity against a canonical MASA (Connes--Narnhofer--Thirring, \emph{Comm.\ Math.\
-Phys.}\ \textbf{112} (1987) 691--719). The new content is the growing carrier, the
-capacity-enlargement embedding, the marginal-consistency of the finite blocks, the packaged rate, and
-the bundling.
+the data-processing / Petz-recovery seal (Petz 1986, 2003; Ohya--Petz). The new content is the
+growing carrier, the capacity-enlargement embedding and the marginal-consistency of the finite
+blocks.
 
 \subsection{The growing carrier, the product state, and the linear entropy law}
 
@@ -1366,44 +1406,29 @@ obstruction, survives the tensoring uniformly in the block --- in particular at 
   \emph{all} faithful-ancilla Stinespring dilations on the enlarged system.
 \end{proof}
 
-\subsection{The bundled growing quantum world}
+\subsection{The growing quantum world}
 
 \begin{definition}[Growing quantum world]\label{GrowingQuantumWorld}
   \lean{ErgodicTheory.OperatorEntropy.GrowingQuantumWorld}\leanok
-  \uses{blockEntropy_rhoR_pos, tendsto_blockEntropy_div, quantum_seal_dephase_kron_faithful}
-  A \emph{growing quantum world} bundles, for one concrete faithful local state \(\rho_r\) and one
-  diagonal reference \(\operatorname{diagState} s\), the three faces of the growing-finite tower:
-  \begin{enumerate}
-    \item \emph{aliveness} --- the single-qubit entropy \(S(\rho_r) > 0\) is positive and the per-step
-      spatial rate \(\mathrm{blockEntropy}\,\rho_r\,n / n\) converges to it
-      (Theorem~\ref{tendsto_blockEntropy_div});
-    \item the \emph{per-stage dephasing seal at the world's own block states} --- at every level \(n\),
-      no faithful-ancilla Stinespring recovery inverts the partial dephasing on both
-      \(\rho_r\otimes\rho_r^{\otimes n}\) and \(\operatorname{diagState} s\otimes\rho_r^{\otimes n}\),
-      the block being the world's own length-\(n\) block \(\rho_r^{\otimes n}\)
-      (Theorem~\ref{quantum_seal_dephase_kron_faithful});
-    \item a \emph{base-factor non-commutativity certificate} --- the single-qubit dynamics does not
-      preserve the canonical MASA and the seal's eigenprojection is off-diagonal
-      (Theorem~\ref{qDynamics_seal_no_common_canonical_masa}).
-  \end{enumerate}
+  A \emph{growing quantum world} is a faithful single-qubit state \(\rho\) with \(S(\rho) > 0\).
+  Its dynamics is the quantum Bernoulli shift of \(\rho\) on the one-sided qubit chain
+  (Definition~\ref{quantumBernoulliShift}); its properties are theorems, not fields.
 \end{definition}
 
-\begin{theorem}[A growing quantum world exists]\label{growingQuantumWorld_exists}
-  \lean{ErgodicTheory.OperatorEntropy.growingQuantumWorld_exists}\leanok
-  \uses{GrowingQuantumWorld, blockEntropy_rhoR_pos, tendsto_blockEntropy_div, quantum_seal_dephase_kron_faithful, qDynamics_seal_no_common_canonical_masa}
-  A concrete alive-and-sealed growing quantum world exists. Take the balanced faithful local state
-  \(\rho_{1/2}\) and the balanced diagonal reference \(\operatorname{diagState}(1/2)\): aliveness holds
-  because \(h_2(3/4) > 0\), the per-stage seal is
-  Theorem~\ref{quantum_seal_dephase_kron_faithful} instantiated at the world's own block state
-  \(\rho_{1/2}^{\otimes n}\) (positive definite), and the base-factor certificate is
-  Theorem~\ref{qDynamics_seal_no_common_canonical_masa}.
+\begin{theorem}[The world is alive and sealed]\label{GrowingQuantumWorld.meanEntropy_pos}
+  \lean{ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos,
+    ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.sealed,
+    ErgodicTheory.OperatorEntropy.baseNonCommutative}\leanok
+  \uses{GrowingQuantumWorld, meanEntropy_quantumBernoulliShift, chain_seal_dephase_channel}
+  For every growing quantum world: the mean entropy of its chain state equals \(S(\rho) > 0\); at
+  every level \(n\) no quantum channel undoes the dephasing of site \(0\) on the probe
+  \(\rho_r\otimes\rho^{\otimes n}\) and the reference \(\operatorname{diagState}s\otimes\rho^{\otimes n}\);
+  and the base factor carries the non-commutativity certificate.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{GrowingQuantumWorld, tendsto_blockEntropy_div, quantum_seal_dephase_kron_faithful, qDynamics_seal_no_common_canonical_masa}
-  Assemble the three faces at \(r = s = 1/2\): positivity of the single-qubit entropy from
-  \(h_2(3/4) > 0\); the per-stage seal from Theorem~\ref{quantum_seal_dephase_kron_faithful} with the
-  block taken to be the world's own \(\rho_{1/2}^{\otimes n}\) (positive definite as a Kronecker
-  product of positive-definite factors); and the base-factor non-commutativity certificate directly.
+  \uses{meanEntropy_quantumBernoulliShift, chain_seal_dephase_channel}
+  Theorem~\ref{meanEntropy_quantumBernoulliShift}, Theorem~\ref{chain_seal_dephase_channel} at the
+  faithful block \(\rho^{\otimes n}\), and Theorem~\ref{qDynamics_seal_no_common_canonical_masa}.
 \end{proof}
 
 \emph{Growing-finite, not the completed chain (issue \#71).} This is deliberately the
@@ -1438,21 +1463,23 @@ levels \(\mathrm{Qbits}\,n\) (of cardinality \(2^{n}\), local algebra \(\Matrix_
 site at the far end, and the capacity-enlargement \emph{shift}
 \(\mathrm{shiftAdjoinQubit}:A_n\hookrightarrow A_{n+1}\), \(A\mapsto 1\otimes A\)
 (Definition~\ref{shiftAdjoinQubit}), adjoining one fresh qubit on the left. These commute, so the
-finite levels form a genuine directed system carrying the shift; the tracial (maximally mixed) state
-is compatible with both maps and shift-invariant; the site-window filtration along the shift has
-temporal rate \(\log 2\); the dephasing seal survives at every level; and the finite modular clock
+finite levels form a genuine directed system carrying the shift; restricting a chain state to the
+shifted windows \(\theta^a(A_b)\) gives the shift-invariance notion behind the \emph{mean entropy}
+\(\lim_N S(\omega_N)/N\), which exists by Fekete for every shift-invariant chain state and equals
+\(S(\rho)\) for the quantum Bernoulli shift \(\rho^{\otimes\bullet}\); the dephasing seal survives at
+every level against every channel; and the finite modular clock
 \(\sigma_t(a)=\rho^{it}\,a\,\rho^{-it}\) exhibits an intrinsic-clock dichotomy between the tracial and
-non-tracial states. All of this is assembled into one witnessed object. The shift entropy of the
-qubit chain equals the entropy density \(\log 2\) (Connes--Narnhofer--Thirring, \emph{Dynamical
-entropy of \(C^{*}\) algebras and von Neumann algebras}, Comm.\ Math.\ Phys.\ \textbf{112} (1987)
-691--719); the quasi-local (inclusion \(+\) shift) framework of the chain is standard
+non-tracial states. (For the quantum Bernoulli shift the mean entropy also equals the
+Connes--Narnhofer--Thirring dynamical entropy, Comm.\ Math.\ Phys.\ \textbf{112} (1987); that
+entropy is not formalised here.) The quasi-local (inclusion \(+\) shift) framework of the chain is standard
 (Bratteli--Robinson, \emph{Operator Algebras and Quantum Statistical Mechanics II}, \S5.3, Prop.\
 5.3.7; Ohya--Petz, \emph{Quantum Entropy and Its Use}, \S1.3), the hyperfinite II\(_1\) and the
 Powers-type type-III product-state factors going back to Powers (R.\ T.\ Powers, \emph{Representations
 of uniformly hyperfinite algebras and their associated von Neumann rings}, Ann.\ of Math.\
-\textbf{86} (1967)). The new content is the packaging on the finite growing tower: the commuting
-inclusion/shift, the shift-invariant tracial hierarchy, the site-window rate, the per-level seal, the
-finite modular clock with its dichotomy, and the bundled witness.
+\textbf{86} (1967)). The formalised content on the finite growing tower: the commuting inclusion/shift, shifted
+windows and the mean entropy of shift-invariant chain states, the entropy rate \(S(\rho)\) of the
+quantum Bernoulli shift, the per-level seal against every channel, and the finite modular clock
+with its dichotomy.
 
 \begin{remark}[Directed local, not the completed \(C^{*}\)-chain]\label{qbs-scope-directed}
   This is the directed \emph{system} of finite levels with compatible tracial marginals and the shift
@@ -1599,85 +1626,78 @@ finite modular clock with its dichotomy, and the bundled witness.
   inductive hypothesis carries the level-\(n+k\) pairing down to the level-\(n\) marginal.
 \end{proof}
 
-\subsection{The temporal site-window rate}
+\subsection{Shifted windows and the mean entropy}
 
-\begin{definition}[The temporal window entropy]\label{windowEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.windowEntropy}\leanok
-  \uses{blockEntropy}
-  The \emph{window entropy} \(\mathrm{windowEntropy}\,\rho\,k\) is the von Neumann entropy of the
-  length-\(k\) window of the chain, generated by the first \(k\) sites. Numerically it equals the
-  block entropy of \S\ref{sec:growing-tower} (\(\mathrm{windowEntropy}\,\rho\,k=\mathrm{blockEntropy}\,
-  \rho\,k\)); the temporal content is the \emph{reading} --- the window of the shift filtration on the
-  fixed, shift-invariant state hierarchy (Theorem~\ref{shiftIter_pairing}) --- not the value.
+\begin{definition}[Shifted window state]\label{windowState}
+  \lean{ErgodicTheory.OperatorEntropy.windowState, ErgodicTheory.OperatorEntropy.qbitsSplit}\leanok
+  Splitting the length-\((b+a)\) block into its first \(a\) and last \(b\) sites, the window state
+  \(\mathrm{windowState}\,\omega\,a\,b\) is the restriction of \(\omega_{b+a}\) to the last \(b\)
+  sites, i.e.\ to the shifted window \(\theta^a(A_b)\).
 \end{definition}
 
-\begin{theorem}[The tracial window entropy]\label{windowEntropy_tracial}
-  \lean{ErgodicTheory.OperatorEntropy.windowEntropy_tracial}\leanok
-  \uses{windowEntropy, blockEntropy_maximallyMixed}
-  At the tracial (maximally mixed) state the length-\(k\) window carries entropy
-  \(\mathrm{windowEntropy}\,\mathrm{mm}\,k = k\cdot\log 2\).
+\begin{theorem}[The window is the state composed with the shift]\label{trace_windowState_mul}
+  \lean{ErgodicTheory.OperatorEntropy.trace_windowState_mul}\leanok
+  \uses{windowState, shiftIter}
+  \(\Tr(\mathrm{windowState}\,\omega\,a\,b\cdot x) = \Tr(\omega_{b+a}\cdot\theta^a x)\) for every
+  level-\(b\) observable \(x\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{windowEntropy, blockEntropy_maximallyMixed}
-  The window entropy is definitionally the block entropy (Definition~\ref{windowEntropy}), which at the
-  maximally mixed single-qubit state equals \(k\cdot\log 2\) by the linear block-entropy law
-  (Theorem~\ref{blockEntropy_maximallyMixed}).
+  Read \(\theta^a x\) through the splitting: it is \(1\otimes x\); then expand the trace.
 \end{proof}
 
-\begin{theorem}[The temporal entropy rate is \(\log 2\)]\label{tendsto_windowEntropy_div_tracial}
-  \lean{ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div_tracial}\leanok
-  \uses{windowEntropy_tracial}
-  The per-window rate \(\mathrm{windowEntropy}\,\mathrm{mm}\,k / k\) is the constant \(\log 2\) for
-  every \(k\ge 1\), hence converges to \(\log 2\):
-  \[
-    \frac{\mathrm{windowEntropy}\,\mathrm{mm}\,k}{k} \;\longrightarrow\; \log 2.
-  \]
-  This is the site-window entropy rate of the quantum Bernoulli shift at the tracial state.
-\end{theorem}
-\begin{proof}\leanok
-  \uses{windowEntropy_tracial}
-  By Theorem~\ref{windowEntropy_tracial} the numerator is \(k\cdot\log 2\), so for \(k\ge 1\) the ratio
-  is the constant \(\log 2\); a constant sequence converges to its value.
-\end{proof}
-
-\begin{remark}[Numerically block entropy; a bespoke rate, not the ALF supremum]\label{qbs-scope-rate}
-  \(\mathrm{windowEntropy}\) is numerically the block entropy of issue \#70
-  (Definition~\ref{windowEntropy}); the temporal content is the fixed state hierarchy, its
-  shift-invariance (Theorem~\ref{shiftIter_pairing}), and the shift-window filtration --- not the
-  numerical value. Correspondingly the rate of Theorem~\ref{tendsto_windowEntropy_div_tracial} is the
-  \emph{site-window filtration rate}, a bespoke ALF-style definition, and \emph{not} the full ALF
-  dynamical entropy (a supremum over \emph{all} finite operational partitions,
-  Definition~\ref{alfDynamicalEntropy}).
-\end{remark}
-
-\subsection{The per-level dephasing seal at the tracial blocks}
-
-\begin{definition}[The chain-seal predicate at the tracial blocks]\label{ChainSealed}
-  \lean{ErgodicTheory.OperatorEntropy.ChainSealed}\leanok
-  \uses{dephaseKronId}
-  For the faithful local state \(\rho_r\) and diagonal reference \(\operatorname{diagState} s\)
-  (\(0<r,s<1\)), the predicate \(\mathrm{ChainSealed}\) asserts that at \emph{every} level \(n\) the
-  partial-dephasing channel on \(\Matrix_2(\C)\otimes\Matrix_{2^{n}}(\C)\) admits no faithful-ancilla
-  Stinespring recovery that simultaneously inverts it on the coherent state
-  \(\rho_r\otimes\mathrm{mm}_n\) and on the reference \(\operatorname{diagState} s\otimes\mathrm{mm}_n\),
-  where the block is the tracial (maximally mixed) block state \(\mathrm{mm}_n\). This is the
-  chain-level, per-stage (channel-level) seal: single-step per stage, not a flow seal, with the
-  recovery quantified over all faithful-ancilla Stinespring dilations.
+\begin{definition}[Shift-invariant chain state and mean entropy]\label{ShiftInvariantChainState}
+  \lean{ErgodicTheory.OperatorEntropy.ShiftInvariantChainState,
+    ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.meanEntropy}\leanok
+  \uses{windowState}
+  A shift-invariant chain state is a family \(\omega_N\) of local states, consistent under
+  restriction to the first \(a\) sites, whose restriction to every shifted window \(\theta^a(A_b)\)
+  is \(\omega_b\). Its mean entropy is \(\lim_N S(\omega_N)/N\).
 \end{definition}
 
-\begin{theorem}[The chain seal holds at every level]\label{chain_seal_dephase_faithful}
-  \lean{ErgodicTheory.OperatorEntropy.chain_seal_dephase_faithful}\leanok
-  \uses{ChainSealed, quantum_seal_dephase_kron_faithful}
-  For all faithful parameters \(0<r,s<1\), the chain-seal predicate holds:
-  \(\mathrm{ChainSealed}\,r\,s\). Dephasing site \(0\) of the chain at the tracial block admits no
-  faithful-ancilla Stinespring recovery, at every level \(n\).
+\begin{theorem}[Existence of the mean entropy]\label{ShiftInvariantChainState.tendsto_meanEntropy}
+  \lean{ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.subadditive,
+    ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy}\leanok
+  \uses{ShiftInvariantChainState, vonNeumannEntropy_subadditive}
+  \(N\mapsto S(\omega_N)\) is subadditive, hence \(S(\omega_N)/N\) converges (Fekete).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ChainSealed, quantum_seal_dephase_kron_faithful}
-  Instantiate the uniform-in-the-block seal
-  (Theorem~\ref{quantum_seal_dephase_kron_faithful}) at the tracial (maximally mixed) block state
-  \(\mathrm{mm}_n\) on \(\mathrm{Qbits}\,n\), which is positive definite; the strict relative-entropy
-  drop of the partial dephasing then obstructs any simultaneous Stinespring recovery at that level.
+  \(S(\omega_{b+a}) \le S(\text{first } a \text{ sites}) + S(\text{window } \theta^a(A_b))
+  = S(\omega_a) + S(\omega_b)\) by subadditivity, consistency and shift invariance.
+\end{proof}
+
+\begin{definition}[Quantum Bernoulli shift]\label{quantumBernoulliShift}
+  \lean{ErgodicTheory.OperatorEntropy.quantumBernoulliShift}\leanok
+  \uses{ShiftInvariantChainState, windowState}
+  The product state \(\rho^{\otimes N}\) as a shift-invariant chain state.
+\end{definition}
+
+\begin{theorem}[Entropy rate of the quantum Bernoulli shift]\label{meanEntropy_quantumBernoulliShift}
+  \lean{ErgodicTheory.OperatorEntropy.meanEntropy_quantumBernoulliShift,
+    ErgodicTheory.OperatorEntropy.windowState_rhoPow,
+    ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div}\leanok
+  \uses{quantumBernoulliShift, blockEntropy_eq}
+  Every shifted window of \(\rho^{\otimes\bullet}\) is \(\rho^{\otimes b}\); the window entropy at any
+  offset is \(k\,S(\rho)\); and the mean entropy of the quantum Bernoulli shift is \(S(\rho)\).
+\end{theorem}
+\begin{proof}\leanok
+  The split block is \(\rho^{\otimes a}\otimes\rho^{\otimes b}\); additivity of entropy.
+\end{proof}
+
+\begin{theorem}[Chain seal against every channel]\label{chain_seal_dephase_channel}
+  \lean{ErgodicTheory.OperatorEntropy.chain_seal_dephase_channel,
+    ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_channel,
+    ErgodicTheory.OperatorEntropy.quantum_seal_dephase_channel,
+    ErgodicTheory.OperatorEntropy.petz_dephase_rhoR_ne}\leanok
+  \uses{quantum_seal_dephase_kron_faithful}
+  For a faithful one-site state \(\rho\) and every level \(n\), no quantum channel (Kraus map) on
+  \(\Matrix_2\otimes\Matrix_{2^n}\) inverts the dephasing of site \(0\) on both
+  \(\rho_r\otimes\rho^{\otimes n}\) and \(\operatorname{diagState}s\otimes\rho^{\otimes n}\). At the
+  qubit level, no channel undoes the dephasing of \(\rho_r\) against \(\operatorname{diagState}s\),
+  and the Petz map \(P_{\operatorname{diagState}s,\Delta}\) does not recover \(\rho_r\).
+\end{theorem}
+\begin{proof}\leanok
+  The strict relative-entropy drop plus the general data-processing inequality
+  (Theorem~\ref{KrausChannel.relEntropy_le}).
 \end{proof}
 
 \subsection{The finite modular clock}
@@ -1787,43 +1807,3 @@ finite modular clock with its dichotomy, and the bundled witness.
   with Theorem~\ref{modAut_shiftAdjoinQubit}.
 \end{proof}
 
-\subsection{The bundled quantum Bernoulli shift}
-
-\begin{definition}[The quantum Bernoulli shift, directed-local representation]\label{QuantumBernoulliShift}
-  \lean{ErgodicTheory.OperatorEntropy.QuantumBernoulliShift}\leanok
-  \uses{shiftAdjoinQubit_appendQubit, appendQubit_maximallyMixed_pairing, rhoPow_shiftAdjoinQubit_pairing, tendsto_windowEntropy_div_tracial, chain_seal_dephase_faithful, modAut_maximallyMixed_eq_id}
-  A \emph{quantum Bernoulli shift} bundles the fixed hierarchy of finite marginals of the one-sided
-  qubit chain into one certificate:
-  \begin{enumerate}
-    \item the \emph{directed system} --- the inclusion \(\mathrm{appendQubit}\) and the shift
-      \(\mathrm{shiftAdjoinQubit}\) commute (Theorem~\ref{shiftAdjoinQubit_appendQubit});
-    \item the \emph{inclusion- and shift-compatibility of the tracial state}
-      (Theorems~\ref{appendQubit_maximallyMixed_pairing} and
-      \ref{rhoPow_shiftAdjoinQubit_pairing});
-    \item the \emph{temporal entropy rate} \(\log 2\) along the shift-window filtration
-      (Theorem~\ref{tendsto_windowEntropy_div_tracial});
-    \item the \emph{per-stage dephasing seal at the tracial blocks}, for some faithful parameters
-      \(r,s\) (Definition~\ref{ChainSealed}, Theorem~\ref{chain_seal_dephase_faithful});
-    \item the \emph{trivial tracial modular clock} at every level
-      (Theorem~\ref{modAut_maximallyMixed_eq_id}).
-  \end{enumerate}
-  The maps are definitionally the fixed \(\mathrm{appendQubit}\) / \(\mathrm{shiftAdjoinQubit}\), so
-  only their laws are recorded.
-\end{definition}
-
-\begin{theorem}[A quantum Bernoulli shift exists]\label{quantumBernoulliShift_exists}
-  \lean{ErgodicTheory.OperatorEntropy.quantumBernoulliShift_exists}\leanok
-  \uses{QuantumBernoulliShift, shiftAdjoinQubit_appendQubit, appendQubit_maximallyMixed_pairing, rhoPow_shiftAdjoinQubit_pairing, tendsto_windowEntropy_div_tracial, chain_seal_dephase_faithful, modAut_maximallyMixed_eq_id}
-  A concrete quantum Bernoulli shift exists. The witness assembles the already-proved theorems: the
-  inclusion/shift commutation, the tracial inclusion- and shift-compatibility, the temporal rate
-  \(\log 2\), the per-stage seal at the balanced parameters \(r=s=1/2\), and the trivial tracial
-  clock.
-\end{theorem}
-\begin{proof}\leanok
-  \uses{QuantumBernoulliShift, chain_seal_dephase_faithful, tendsto_windowEntropy_div_tracial, modAut_maximallyMixed_eq_id}
-  Populate the five fields of Definition~\ref{QuantumBernoulliShift} with
-  Theorems~\ref{shiftAdjoinQubit_appendQubit}, \ref{appendQubit_maximallyMixed_pairing},
-  \ref{rhoPow_shiftAdjoinQubit_pairing} (specialised to the tracial state),
-  \ref{tendsto_windowEntropy_div_tracial}, \ref{chain_seal_dephase_faithful} at \(r=s=1/2\), and
-  \ref{modAut_maximallyMixed_eq_id} at the carriers \(\mathrm{Qbits}\,n\).
-\end{proof}
