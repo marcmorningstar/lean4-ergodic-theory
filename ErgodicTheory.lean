@@ -298,6 +298,7 @@ import ErgodicTheory.Krieger.SMBPointwise
 import ErgodicTheory.Krieger.SMBLeaves
 import ErgodicTheory.Krieger.UpperSMB
 import ErgodicTheory.Krieger.GeneratingOfSeparating
+import ErgodicTheory.Krieger.GeneratorEntropy
 import ErgodicTheory.Multifractal
 import ErgodicTheory.Livsic
 import ErgodicTheory.OperatorEntropy

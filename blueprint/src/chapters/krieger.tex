@@ -497,3 +497,28 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
   every stage code off the corresponding free set; by robustness it inherits every
   approximation, so \Cref{isGeneratingTwoSidedMod0_of_approx} applies to its code partition.
 \end{proof}
+
+\begin{theorem}[Two-sided generator theorem, mod \(0\)]\label{ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0}
+  \lean{ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0}\leanok
+  \uses{ksEntropy, ksEntropyPartition, ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided}
+  Let \(e\) be a measure-preserving automorphism of a standard Borel probability space and \(P\)
+  a finite partition that two-sidedly generates mod \(0\). Then \(h(e)=h(e,P)\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided}
+  The windowed argument of \Cref{ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided} gives
+  \(h(e,Q)\le h(e,P)+H(Q\mid\bigvee_{n\in\Z}e^{-n}\sigma(P))\) for every finite partition \(Q\).
+  Every cell of \(Q\) agrees a.e.\ with a set measurable for the two-sided saturation, so the
+  conditional entropy vanishes.
+\end{proof}
+
+\begin{corollary}[Entropy of Krieger's generator]\label{krieger_finite_generator_entropy}
+  \lean{ErgodicTheory.Krieger.krieger_finite_generator_entropy}\leanok
+  \uses{krieger_finite_generator, ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0}
+  Under the hypotheses of \Cref{krieger_finite_generator}, the \(k\)-cell generator \(P\)
+  satisfies \(h(e)=h(e,P)\le\log k\).
+\end{corollary}
+\begin{proof}\leanok
+  \uses{krieger_finite_generator, ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0}
+  Combine the two theorems with \(h(e,P)\le H(P)\le\log k\).
+\end{proof}

@@ -226,9 +226,36 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   structure is recovered from the observable \(P\) and its forward time-translates.
 \end{definition}
 
+\begin{definition}[Generating partition mod \(0\)]\label{IsGeneratingMod0}
+  \lean{ErgodicTheory.Entropy.IsGeneratingMod0}\leanok
+  \uses{MeasurePartition, IsGenerating}
+  A finite partition \(P\) is \emph{generating mod \(0\)} for \((\alpha,T,\mu)\) if every
+  measurable set agrees \(\mu\)-a.e.\ with a set measurable for \(\bigvee_{n\ge0}T^{-n}\sigma(P)\),
+  i.e.\ \(m_\alpha\) is contained in the \(\mu\)-completion of the forward saturation. A literal
+  generator is a generator mod \(0\).
+\end{definition}
+
+\begin{theorem}[Kolmogorov--Sinai generator theorem, mod \(0\)]\label{ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
+  \lean{ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generatingMod0}\leanok
+  \uses{ksEntropy, ksEntropyPartition, IsGeneratingMod0}
+  Let \(T\) be a measure-preserving transformation of a standard Borel probability space and
+  \(P\) a finite partition generating mod \(0\). Then \(h(T) = h(T,P)\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{abramovRokhlin_partition, entropy_join_le}
+  It suffices to bound \(h(T,Q)\le h(T,P)\) for every finite partition \(Q\). Let
+  \(\mathcal G=\bigvee_n\sigma(\bigvee_{k<n}T^{-k}P)\), a forward-invariant \(\sigma\)-algebra
+  saturated by the \(P\)-joins. The Abramov--Rokhlin partition identity
+  (\Cref{abramovRokhlin_partition}) for \(R=Q\vee P\) over \(P\), conditioned on \(\mathcal G\),
+  gives \(h(T,R)=h(T,P)+h(T,R\mid\mathcal G)\le h(T,P)+H(R\mid\mathcal G)\). Every cell of \(R\)
+  agrees a.e.\ with a \(\mathcal G\)-measurable set, so its conditional probability given
+  \(\mathcal G\) is a.e.\ an indicator and \(H(R\mid\mathcal G)=0\). Hence
+  \(h(T,Q)\le h(T,R)\le h(T,P)\).
+\end{proof}
+
 \begin{theorem}[Kolmogorov--Sinai generator theorem]\label{ksEntropy_eq_ksEntropyPartition_of_generating}
   \lean{ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generating}\leanok
-  \uses{ksEntropy, ksEntropyPartition, IsGenerating}
+  \uses{ksEntropy, ksEntropyPartition, IsGenerating, ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
   Let \(T\) be a measure-preserving transformation of a standard Borel probability space and
   \(P\) a one-sided generating finite partition. Then the entropy of the system is attained on
   \(P\):
@@ -239,16 +266,9 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   disintegration, and the saturation supplied by the generating hypothesis is load-bearing.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ksEntropy, ksEntropyPartition, IsGenerating, condEntropyPartition, abramovRokhlin_partition, entropy_join_le}
-  By \(\le\)-antisymmetry; \(h(T,P)\le h(T)\) is free from the defining supremum. For the
-  converse it suffices to bound \(h(T,Q)\le h(T,P)\) for every finite partition \(Q\). Apply the
-  unconditional Abramov--Rokhlin partition identity (\Cref{abramovRokhlin_partition}) to the
-  refinement \(R=Q\vee P\) over the factor \(P\), conditioning on the \emph{full}
-  \(\sigma\)-algebra: the conditional entropy against \(m_\alpha\) vanishes (each kernel cell mass
-  is a.e.\ \(0\) or \(1\), and \(\eta\) kills both), the generating hypothesis supplies the
-  saturation \(\bigvee_n\sigma(P\text{-join})=m_\alpha\) that the moving-index limit needs, and
-  each \((Q\vee P)\)-join cell lies inside a single \(P\)-join cell. Hence
-  \(h(T,Q)\le h(T,Q\vee P)=h(T,P)+0\).
+  \uses{ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
+  A literal generator is a generator mod \(0\); apply
+  \Cref{ksEntropy_eq_ksEntropyPartition_of_generatingMod0}.
 \end{proof}
 
 \begin{definition}[Two-sided generating partition]\label{IsGeneratingTwoSided}

@@ -325,6 +325,7 @@ import ErgodicTheory.Examples.CatMapExponentRate
 import ErgodicTheory.Examples.CatMapStatistics
 import ErgodicTheory.Continuous.QuotientFlowCocycle
 import ErgodicTheory.Krieger.GeneratingOfSeparating
+import ErgodicTheory.Krieger.GeneratorEntropy
 -- Direct imports of the issue #63 Hölder suspension-flow Livšic tier (metric substrate, the
 -- constant- and variable-roof equivalences, and the cat-map landing) whose declarations are
 -- guarded below.
@@ -2008,6 +2009,21 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.Krieger.krieger_finite_generator
+
+/-- info: 'ErgodicTheory.Krieger.krieger_finite_generator_entropy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Krieger.krieger_finite_generator_entropy
+
+/-- info: 'ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0
+
+/-- info: 'ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generatingMod0' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generatingMod0
 
 /-- info: 'ErgodicTheory.Krieger.krieger_finite_generator_of_nullSingleton' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

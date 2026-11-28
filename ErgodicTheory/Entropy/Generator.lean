@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Entropy.KSEntropySystem
+import Mathlib.MeasureTheory.MeasurableSpace.EventuallyMeasurable
 
 /-!
 # Generating partitions and the supplied-generator entropy interface
@@ -99,5 +100,22 @@ lemma IsGenerating.le {μ : Measure α} {T : α → α}
     {P : MeasurePartition μ ι} (h : IsGenerating μ T P) :
     (⨆ n : ℕ, MeasurableSpace.comap (T^[n]) (generatedSigmaAlgebra μ P)) = mα :=
   h
+
+/-- `P` is a **generating partition mod 0** for `(α, T, μ)` when every measurable set is recovered,
+up to a `μ`-null set, from the forward `P`-itinerary: the ambient σ-algebra `mα` is contained in
+the `μ`-completion of the forward saturation `⨆ n, comap (T^[n]) σ(P)`.
+
+This is the generator condition of the measure algebra, the one relevant to entropy; it is implied
+by the literal condition `IsGenerating` (`IsGenerating.isGeneratingMod0`). The generator theorem
+`h(T) = h(P, T)` holds under it
+(`ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_generatingMod0`). -/
+def IsGeneratingMod0 (μ : Measure α) (T : α → α) (P : MeasurePartition μ ι) : Prop :=
+  mα ≤ eventuallyMeasurableSpace
+    (⨆ n : ℕ, MeasurableSpace.comap (T^[n]) (generatedSigmaAlgebra μ P)) (ae μ)
+
+/-- A literal generator is a generator mod 0. -/
+lemma IsGenerating.isGeneratingMod0 {μ : Measure α} {T : α → α}
+    {P : MeasurePartition μ ι} (h : IsGenerating μ T P) : IsGeneratingMod0 μ T P :=
+  le_trans (le_of_eq h.symm) le_eventuallyMeasurableSpace
 
 end ErgodicTheory.Entropy
