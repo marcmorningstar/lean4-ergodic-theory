@@ -231,6 +231,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingCPTP
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityRecovery28
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityGeneral
+import ErgodicTheory.OperatorEntropy.Lieb.PetzTheorem
 -- Direct imports of the issue #30 cat-map suspension-flow witness and the issue #29 Livšic modules
 -- whose declarations are guarded below (keeping each guarded declaration's defining module imported
 -- directly, so the axiom guards cannot silently narrow if an umbrella is ever pruned).
@@ -2928,6 +2929,16 @@ data-processing input is an explicit hypothesis, the Lieb-gated piece staying ou
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery_general
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff
+
+/-- info: 'ErgodicTheory.OperatorEntropy.Lieb.intertwinesIt_imp_recovery' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.Lieb.intertwinesIt_imp_recovery
 
 /-- info: 'ErgodicTheory.OperatorEntropy.Lieb.partialTrace_equality_imp_intertwinesIt' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

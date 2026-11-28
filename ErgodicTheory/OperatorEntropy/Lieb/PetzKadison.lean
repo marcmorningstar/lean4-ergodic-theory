@@ -45,24 +45,24 @@ noncomputable section
 
 namespace ErgodicTheory.OperatorEntropy
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
 /-! ## The Heisenberg adjoint is `*`-preserving -/
 
 /-- The Heisenberg adjoint commutes with the matrix adjoint: `Λ†(Xᴴ) = (Λ† X)ᴴ`. -/
-theorem KrausChannel.adj_conjTranspose (Λ : KrausChannel n n) (X : Matrix n n ℂ) :
+theorem KrausChannel.adj_conjTranspose (Λ : KrausChannel n m) (X : Matrix m m ℂ) :
     Λ.adj Xᴴ = (Λ.adj X)ᴴ := by
   unfold KrausChannel.adj
   rw [Matrix.conjTranspose_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, mul_assoc]
+  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
 
 /-! ## The concrete Kadison–Schwarz (Gram) identity -/
 
 /-- **Kadison–Schwarz Gram identity** for the Heisenberg adjoint. The Kadison–Schwarz defect is a
 manifest Gram matrix over the Kraus operators:
 `Λ†(Xᴴ X) - (Λ†X)ᴴ (Λ†X) = ∑ᵢ (X Kᵢ - Kᵢ Λ†X)ᴴ (X Kᵢ - Kᵢ Λ†X)`. -/
-theorem KrausChannel.kadison_schwarz_eq (Λ : KrausChannel n n) (X : Matrix n n ℂ) :
+theorem KrausChannel.kadison_schwarz_eq (Λ : KrausChannel n m) (X : Matrix m m ℂ) :
     Λ.adj (Xᴴ * X) - (Λ.adj X)ᴴ * Λ.adj X
       = ∑ i, (X * Λ.K i - Λ.K i * Λ.adj X)ᴴ * (X * Λ.K i - Λ.K i * Λ.adj X) := by
   set P := Λ.adj X with hP
@@ -70,8 +70,9 @@ theorem KrausChannel.kadison_schwarz_eq (Λ : KrausChannel n n) (X : Matrix n n 
       = (Λ.K i)ᴴ * (Xᴴ * X) * Λ.K i - ((Λ.K i)ᴴ * Xᴴ * Λ.K i) * P
         - Pᴴ * ((Λ.K i)ᴴ * X * Λ.K i) + Pᴴ * ((Λ.K i)ᴴ * Λ.K i) * P := by
     intro i
-    simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_mul]
-    noncomm_ring
+    simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_mul, Matrix.sub_mul,
+      Matrix.mul_sub, Matrix.mul_assoc]
+    abel
   rw [Finset.sum_congr rfl fun i _ => hexpand i,
     Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib]
   have hT1 : ∑ i, (Λ.K i)ᴴ * (Xᴴ * X) * Λ.K i = Λ.adj (Xᴴ * X) := rfl
@@ -88,9 +89,10 @@ theorem KrausChannel.kadison_schwarz_eq (Λ : KrausChannel n n) (X : Matrix n n 
   rw [hT1, hT2, hT3, hT4]
   abel
 
-omit [DecidableEq n] in
+set_option linter.unusedFintypeInType false in
+omit [DecidableEq n] [DecidableEq m] in
 /-- A finite sum of Gram matrices `∑ (Y i)ᴴ (Y i)` vanishes only if each `Y i` does. -/
-theorem sum_conjTranspose_mul_self_eq_zero {ι : Type*} [Fintype ι] {Y : ι → Matrix n n ℂ}
+theorem sum_conjTranspose_mul_self_eq_zero {ι : Type*} [Fintype ι] {Y : ι → Matrix m n ℂ}
     (h : ∑ i, (Y i)ᴴ * (Y i) = 0) (i : ι) : Y i = 0 := by
   have htr : ∑ j, ((Y j)ᴴ * Y j).trace = 0 := by
     rw [← Matrix.trace_sum, h, Matrix.trace_zero]
@@ -102,7 +104,7 @@ theorem sum_conjTranspose_mul_self_eq_zero {ι : Type*} [Fintype ι] {Y : ι →
 /-- **Multiplicative domain from a vanishing Kadison–Schwarz defect.** If the Kadison–Schwarz
 inequality is an equality at `X` (`Λ†(Xᴴ X) = (Λ†X)ᴴ Λ†X`), then each Kraus operator intertwines
 `X` with its image: `X Kᵢ = Kᵢ Λ†X`. -/
-theorem KrausChannel.intertwine_of_adj_eq (Λ : KrausChannel n n) {X : Matrix n n ℂ}
+theorem KrausChannel.intertwine_of_adj_eq (Λ : KrausChannel n m) {X : Matrix m m ℂ}
     (h : Λ.adj (Xᴴ * X) = (Λ.adj X)ᴴ * Λ.adj X) (i : Λ.ι) :
     X * Λ.K i = Λ.K i * Λ.adj X := by
   have hsum : ∑ i, (X * Λ.K i - Λ.K i * Λ.adj X)ᴴ * (X * Λ.K i - Λ.K i * Λ.adj X) = 0 := by
@@ -116,7 +118,7 @@ namespace ErgodicTheory.OperatorEntropy.Lieb
 
 open ErgodicTheory.OperatorEntropy
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
 /-! ## Spectral cocycle facts for `cpow` / `upow` -/
 
@@ -152,7 +154,7 @@ lemma upow_mem_unitary {A : Matrix n n ℂ} (hA : A.PosDef) (t : ℝ) :
 
 /-! ## The analytic continuation of the intertwining relation -/
 
-variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n n}
+variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n m}
 
 /-- **Kraus intertwining at the KMS point.** Analytic continuation of the imaginary-axis
 multiplicative-domain relations to `z = 1/2`: each Kraus operator intertwines the modular
@@ -162,8 +164,8 @@ theorem kraus_intertwine_rpow_half (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hInt : IntertwinesIt hρ hσ hΛρ hΛσ) (i : Λ.ι) :
     ((Λ.toDM ρ).val ^ (1 / 2 : ℝ) * (Λ.toDM σ).val ^ (-(1 / 2) : ℝ)) * Λ.K i
       = Λ.K i * Λ.adj ((Λ.toDM ρ).val ^ (1 / 2 : ℝ) * (Λ.toDM σ).val ^ (-(1 / 2) : ℝ)) := by
-  set C : ℂ → Matrix n n ℂ := fun z => cpow hΛρ z * cpow hΛσ (-z) with hC
-  set G : ℂ → Matrix n n ℂ := fun z => C z * Λ.K i - Λ.K i * Λ.adj (C z) with hG
+  set C : ℂ → Matrix m m ℂ := fun z => cpow hΛρ z * cpow hΛσ (-z) with hC
+  set G : ℂ → Matrix m n ℂ := fun z => C z * Λ.K i - Λ.K i * Λ.adj (C z) with hG
   have hCdiff : EntriesDifferentiable C :=
     (cpow_comp_entriesDifferentiable hΛρ differentiable_id).mul
       (cpow_comp_entriesDifferentiable hΛσ differentiable_id.neg)
@@ -179,7 +181,7 @@ theorem kraus_intertwine_rpow_half (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
       rw [e]; rfl
     rw [hCit, sub_eq_zero]
     set U := upow hΛρ t * upow hΛσ (-t) with hU
-    have hUmem : U ∈ unitary (Matrix n n ℂ) :=
+    have hUmem : U ∈ unitary (Matrix m m ℂ) :=
       mul_mem (upow_mem_unitary hΛρ t) (upow_mem_unitary hΛσ (-t))
     have hAdjU : Λ.adj U = upow hρ t * upow hσ (-t) := hInt t
     have hAdjUmem : Λ.adj U ∈ unitary (Matrix n n ℂ) := by
@@ -228,7 +230,7 @@ theorem adj_wStar_w_eq (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
 modular intertwining condition `IntertwinesIt`, then its Petz recovery map reconstructs the input
 state from its image: `petz σ Λ (Λ ρ) = ρ`. This is the sufficiency direction of the finite-
 dimensional Petz recovery theorem. -/
-theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel n n)
+theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel n m)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef)
     (hΛσ : (Λ.toDM σ).val.PosDef) (hInt : IntertwinesIt hρ hσ hΛρ hΛσ) :
     petz σ Λ (Λ.toDM ρ).val = ρ.val := by

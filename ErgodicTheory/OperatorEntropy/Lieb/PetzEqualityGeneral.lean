@@ -325,7 +325,7 @@ end FinSkeleton
 
 /-! ## The scalar `-log` modular gap for the channel contraction -/
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
 /-- **Channel `-log` modular gap (scalar).**  For a Kraus channel `Λ` with all four states faithful,
 if data processing is saturated (`D(ρ‖σ) = D(Λρ‖Λσ)`), then the two `-log` modular quadratic forms
@@ -336,7 +336,7 @@ agree at the output cyclic vector `ξ = vec((Λρ)^{1/2})`:
 with `W = petzWChanVec Λ ρ`, `Δ = σ ⊗ₖ (ρ⁻¹)ᵀ`, `Δout = (Λσ) ⊗ₖ ((Λρ)⁻¹)ᵀ`.  The left form is
 `D(ρ‖σ)` (via `qform_conj`, `petzWChan_cyclic`, `kronForm_re_eq_relEntropy`); the right is
 `D(Λρ‖Λσ)`. -/
-theorem channel_modular_gap (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
+theorem channel_modular_gap (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
     (hEq : relEntropyReal ρ σ = relEntropyReal (Λ.toDM ρ) (Λ.toDM σ)) :
@@ -356,11 +356,12 @@ theorem channel_modular_gap (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
 
 /-! ## The scalar-sourced contraction rigidity, at arbitrary finite index -/
 
-/-- **Contraction rigidity (general square index).**  The `Fin`-indexed scalar spine
-`contraction_resolvent_intertwine_of_re_eq` transported to an arbitrary finite square index type
-`p` via the `Fintype.equivFin` reindexing. -/
-lemma contraction_resolvent_intertwine_general {p : Type*} [Fintype p] [DecidableEq p]
-    (W Δ Δout : Matrix p p ℂ) (ξ : p → ℂ)
+/-- **Contraction rigidity (general finite index).**  The `Fin`-indexed scalar spine
+`contraction_resolvent_intertwine_of_re_eq` transported to arbitrary finite index types `p, q`
+(`W : p ← q`) via the `Fintype.equivFin` reindexings. -/
+lemma contraction_resolvent_intertwine_general {p q : Type*} [Fintype p] [DecidableEq p]
+    [Fintype q] [DecidableEq q]
+    (W : Matrix p q ℂ) (Δ : Matrix p p ℂ) (Δout : Matrix q q ℂ) (ξ : q → ℂ)
     (hWc : Wᴴ * W ≤ 1)
     (hΔ : Δ.PosDef) (hΔout : Δout.PosDef) (hcompLe : Wᴴ * Δ * W ≤ Δout)
     (hsat : star (W *ᵥ ξ) ⬝ᵥ (W *ᵥ ξ) = star ξ ⬝ᵥ ξ)
@@ -368,25 +369,26 @@ lemma contraction_resolvent_intertwine_general {p : Type*} [Fintype p] [Decidabl
               = (star ξ ⬝ᵥ cfc (fun x => -Real.log x) Δout *ᵥ ξ).re) :
     ∀ t : ℝ, 0 < t →
       (Δ + algebraMap ℝ (Matrix p p ℂ) t)⁻¹ *ᵥ (W *ᵥ ξ)
-        = W *ᵥ ((Δout + algebraMap ℝ (Matrix p p ℂ) t)⁻¹ *ᵥ ξ) := by
+        = W *ᵥ ((Δout + algebraMap ℝ (Matrix q q ℂ) t)⁻¹ *ᵥ ξ) := by
   classical
   intro t ht
   set e : p ≃ Fin (Fintype.card p) := Fintype.equivFin p with he
-  set W' : Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ :=
-    W.submatrix e.symm e.symm with hW'def
+  set f : q ≃ Fin (Fintype.card q) := Fintype.equivFin q with hf
+  set W' : Matrix (Fin (Fintype.card p)) (Fin (Fintype.card q)) ℂ :=
+    W.submatrix e.symm f.symm with hW'def
   set Δ' : Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ :=
     Δ.submatrix e.symm e.symm with hΔ'def
-  set Δout' : Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ :=
-    Δout.submatrix e.symm e.symm with hΔout'def
-  set ξ' : Fin (Fintype.card p) → ℂ := ξ ∘ e.symm with hξ'def
-  have hW'H : W'ᴴ = Wᴴ.submatrix e.symm e.symm := by rw [hW'def, conjTranspose_submatrix]
+  set Δout' : Matrix (Fin (Fintype.card q)) (Fin (Fintype.card q)) ℂ :=
+    Δout.submatrix f.symm f.symm with hΔout'def
+  set ξ' : Fin (Fintype.card q) → ℂ := ξ ∘ f.symm with hξ'def
+  have hW'H : W'ᴴ = Wᴴ.submatrix f.symm e.symm := by rw [hW'def, conjTranspose_submatrix]
   have hcompS : ∀ S : Matrix p p ℂ,
-      W'ᴴ * S.submatrix e.symm e.symm * W' = (Wᴴ * S * W).submatrix e.symm e.symm := by
+      W'ᴴ * S.submatrix e.symm e.symm * W' = (Wᴴ * S * W).submatrix f.symm f.symm := by
     intro S
     rw [hW'H, hW'def, submatrix_mul_equiv, submatrix_mul_equiv]
-  have hW'W' : W'ᴴ * W' = (Wᴴ * W).submatrix e.symm e.symm := by
+  have hW'W' : W'ᴴ * W' = (Wᴴ * W).submatrix f.symm f.symm := by
     rw [hW'H, hW'def, submatrix_mul_equiv]
-  have hmulVecQ : ∀ A : Matrix p p ℂ, A.submatrix e.symm e.symm *ᵥ ξ' = (A *ᵥ ξ) ∘ e.symm := by
+  have hmulVecQ : ∀ A : Matrix q q ℂ, A.submatrix f.symm f.symm *ᵥ ξ' = (A *ᵥ ξ) ∘ f.symm := by
     intro A
     rw [hξ'def, submatrix_mulVec_equiv]
     simp [Function.comp_def, Equiv.symm_symm, Equiv.symm_apply_apply]
@@ -395,35 +397,39 @@ lemma contraction_resolvent_intertwine_general {p : Type*} [Fintype p] [Decidabl
     intro A v
     rw [submatrix_mulVec_equiv]
     simp [Function.comp_def, Equiv.symm_symm, Equiv.symm_apply_apply]
-  have hmulVecWq : ∀ u : p → ℂ, W' *ᵥ (u ∘ e.symm) = (W *ᵥ u) ∘ e.symm := by
+  have hmulVecWq : ∀ u : q → ℂ, W' *ᵥ (u ∘ f.symm) = (W *ᵥ u) ∘ e.symm := by
     intro u
     rw [hW'def, submatrix_mulVec_equiv]
     simp [Function.comp_def, Equiv.symm_symm, Equiv.symm_apply_apply]
   have hWξ : W' *ᵥ ξ' = (W *ᵥ ξ) ∘ e.symm := by rw [hξ'def]; exact hmulVecWq ξ
-  have hdot : ∀ u v : p → ℂ, star (u ∘ e.symm) ⬝ᵥ (v ∘ e.symm) = star u ⬝ᵥ v := by
+  have hdotp : ∀ u v : p → ℂ, star (u ∘ e.symm) ⬝ᵥ (v ∘ e.symm) = star u ⬝ᵥ v := by
     intro u v
     simp only [dotProduct, Pi.star_apply, Function.comp_apply]
     exact Equiv.sum_comp e.symm (fun j => star (u j) * v j)
-  have hsubeq : ∀ A B : Matrix p p ℂ,
-      A.submatrix e.symm e.symm - B.submatrix e.symm e.symm = (A - B).submatrix e.symm e.symm := by
+  have hdotq : ∀ u v : q → ℂ, star (u ∘ f.symm) ⬝ᵥ (v ∘ f.symm) = star u ⬝ᵥ v := by
+    intro u v
+    simp only [dotProduct, Pi.star_apply, Function.comp_apply]
+    exact Equiv.sum_comp f.symm (fun j => star (u j) * v j)
+  have hsubeq : ∀ A B : Matrix q q ℂ,
+      A.submatrix f.symm f.symm - B.submatrix f.symm f.symm = (A - B).submatrix f.symm f.symm := by
     intro A B; ext i j; simp [Matrix.submatrix_apply, Matrix.sub_apply]
   have hΔ'pd : Δ'.PosDef := by rw [hΔ'def]; exact hΔ.submatrix e.symm.injective
-  have hΔout'pd : Δout'.PosDef := by rw [hΔout'def]; exact hΔout.submatrix e.symm.injective
+  have hΔout'pd : Δout'.PosDef := by rw [hΔout'def]; exact hΔout.submatrix f.symm.injective
   have hW'c : W'ᴴ * W' ≤ 1 := by
     rw [Matrix.le_iff]
-    have h := (Matrix.le_iff.mp hWc).submatrix e.symm
-    have heq : (1 : Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ) - W'ᴴ * W'
-        = (1 - Wᴴ * W).submatrix e.symm e.symm := by
+    have h := (Matrix.le_iff.mp hWc).submatrix f.symm
+    have heq : (1 : Matrix (Fin (Fintype.card q)) (Fin (Fintype.card q)) ℂ) - W'ᴴ * W'
+        = (1 - Wᴴ * W).submatrix f.symm f.symm := by
       rw [hW'W', ← hsubeq 1 (Wᴴ * W), Matrix.submatrix_one_equiv]
     rw [heq]; exact h
   have hcompLe' : W'ᴴ * Δ' * W' ≤ Δout' := by
     rw [Matrix.le_iff]
-    have h := (Matrix.le_iff.mp hcompLe).submatrix e.symm
-    have heq : Δout' - W'ᴴ * Δ' * W' = (Δout - Wᴴ * Δ * W).submatrix e.symm e.symm := by
+    have h := (Matrix.le_iff.mp hcompLe).submatrix f.symm
+    have heq : Δout' - W'ᴴ * Δ' * W' = (Δout - Wᴴ * Δ * W).submatrix f.symm f.symm := by
       rw [hΔout'def, hΔ'def, hcompS Δ, hsubeq]
     rw [heq]; exact h
   have hsat' : star (W' *ᵥ ξ') ⬝ᵥ (W' *ᵥ ξ') = star ξ' ⬝ᵥ ξ' := by
-    rw [hWξ, hξ'def, hdot (W *ᵥ ξ) (W *ᵥ ξ), hdot ξ ξ]; exact hsat
+    rw [hWξ, hξ'def, hdotp (W *ᵥ ξ) (W *ᵥ ξ), hdotq ξ ξ]; exact hsat
   have hcfcΔ : cfc (fun x => -Real.log x) Δ'
       = (cfc (fun x => -Real.log x) Δ).submatrix e.symm e.symm := by
     have hlog : ContinuousOn (fun x => -Real.log x) (spectrum ℝ Δ) :=
@@ -433,17 +439,17 @@ lemma contraction_resolvent_intertwine_general {p : Type*} [Fintype p] [Decidabl
     rw [hbridge, hbridge] at hE
     rw [hΔ'def]; exact hE.symm
   have hcfcΔout : cfc (fun x => -Real.log x) Δout'
-      = (cfc (fun x => -Real.log x) Δout).submatrix e.symm e.symm := by
+      = (cfc (fun x => -Real.log x) Δout).submatrix f.symm f.symm := by
     have hlog : ContinuousOn (fun x => -Real.log x) (spectrum ℝ Δout) :=
       (Matrix.finite_real_spectrum (A := Δout)).continuousOn _
-    have hbridge : ∀ X : Matrix p p ℂ, eqvFin p X = X.submatrix e.symm e.symm := fun _ => rfl
+    have hbridge : ∀ X : Matrix q q ℂ, eqvFin q X = X.submatrix f.symm f.symm := fun _ => rfl
     have hE := eqvFin_cfc (fun x => -Real.log x) hΔout.1 hlog
     rw [hbridge, hbridge] at hE
     rw [hΔout'def]; exact hE.symm
-  have hqform_reindex : ∀ A : Matrix p p ℂ,
-      star ξ' ⬝ᵥ A.submatrix e.symm e.symm *ᵥ ξ' = star ξ ⬝ᵥ A *ᵥ ξ := by
+  have hqform_reindex : ∀ A : Matrix q q ℂ,
+      star ξ' ⬝ᵥ A.submatrix f.symm f.symm *ᵥ ξ' = star ξ ⬝ᵥ A *ᵥ ξ := by
     intro A
-    rw [hmulVecQ A, hξ'def]; exact hdot ξ (A *ᵥ ξ)
+    rw [hmulVecQ A, hξ'def]; exact hdotq ξ (A *ᵥ ξ)
   have hReEq' : (star ξ' ⬝ᵥ (W'ᴴ * cfc (fun x => -Real.log x) Δ' * W') *ᵥ ξ').re
       = (star ξ' ⬝ᵥ cfc (fun x => -Real.log x) Δout' *ᵥ ξ').re := by
     rw [hcfcΔ, hcompS (cfc (fun x => -Real.log x) Δ), hcfcΔout,
@@ -458,8 +464,8 @@ lemma contraction_resolvent_intertwine_general {p : Type*} [Fintype p] [Decidabl
     ext i j
     simp [Matrix.submatrix_apply, Matrix.add_apply, Algebra.algebraMap_eq_smul_one,
       Matrix.one_apply, Matrix.smul_apply]
-  have hΔoutam : Δout' + algebraMap ℝ (Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ) t
-      = (Δout + algebraMap ℝ (Matrix p p ℂ) t).submatrix e.symm e.symm := by
+  have hΔoutam : Δout' + algebraMap ℝ (Matrix (Fin (Fintype.card q)) (Fin (Fintype.card q)) ℂ) t
+      = (Δout + algebraMap ℝ (Matrix q q ℂ) t).submatrix f.symm f.symm := by
     rw [hΔout'def]
     ext i j
     simp [Matrix.submatrix_apply, Matrix.add_apply, Algebra.algebraMap_eq_smul_one,
@@ -469,20 +475,21 @@ lemma contraction_resolvent_intertwine_general {p : Type*} [Fintype p] [Decidabl
       = ((Δ + algebraMap ℝ (Matrix p p ℂ) t)⁻¹ *ᵥ (W *ᵥ ξ)) ∘ e.symm := by
     rw [hΔam, inv_submatrix_equiv, hWξ, hmulVecP]
   have hRtrans : W' *ᵥ ((Δout'
-          + algebraMap ℝ (Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ) t)⁻¹ *ᵥ ξ')
-      = (W *ᵥ ((Δout + algebraMap ℝ (Matrix p p ℂ) t)⁻¹ *ᵥ ξ)) ∘ e.symm := by
+          + algebraMap ℝ (Matrix (Fin (Fintype.card q)) (Fin (Fintype.card q)) ℂ) t)⁻¹ *ᵥ ξ')
+      = (W *ᵥ ((Δout + algebraMap ℝ (Matrix q q ℂ) t)⁻¹ *ᵥ ξ)) ∘ e.symm := by
     rw [hΔoutam, inv_submatrix_equiv, hmulVecQ, hmulVecWq]
   rw [hLtrans, hRtrans] at hFin
   funext i
   have hi := congrFun hFin (e i)
   simpa [Function.comp_def, Equiv.symm_apply_apply] using hi
 
-/-- **Contraction cfc-intertwining (general square index).**  Under the scalar `-log` saturation
+/-- **Contraction cfc-intertwining (general finite index).**  Under the scalar `-log` saturation
 `hReEq`, the contraction `W` intertwines every continuous function of the modular operator:
 `W (cfc g Δout ξ) = cfc g Δ (W ξ)`.  The resolvent intertwining
 (`contraction_resolvent_intertwine_general`) is upgraded via `exists_resolvent_combo`. -/
-lemma contraction_cfc_intertwine {p : Type*} [Fintype p] [DecidableEq p]
-    (W Δ Δout : Matrix p p ℂ) (ξ : p → ℂ)
+lemma contraction_cfc_intertwine {p q : Type*} [Fintype p] [DecidableEq p]
+    [Fintype q] [DecidableEq q]
+    (W : Matrix p q ℂ) (Δ : Matrix p p ℂ) (Δout : Matrix q q ℂ) (ξ : q → ℂ)
     (hWc : Wᴴ * W ≤ 1)
     (hΔ : Δ.PosDef) (hΔout : Δout.PosDef) (hcompLe : Wᴴ * Δ * W ≤ Δout)
     (hsat : star (W *ᵥ ξ) ⬝ᵥ (W *ᵥ ξ) = star ξ ⬝ᵥ ξ)
@@ -522,7 +529,7 @@ lemma contraction_cfc_intertwine {p : Type*} [Fintype p] [DecidableEq p]
       mul_zero, sub_zero]
   have hL : W *ᵥ (cfc g Δout *ᵥ ξ)
       = ∑ t ∈ c.support, (c t).re •
-          (W *ᵥ ((Δout + algebraMap ℝ (Matrix p p ℂ) (t : ℝ))⁻¹ *ᵥ ξ)) := by
+          (W *ᵥ ((Δout + algebraMap ℝ (Matrix q q ℂ) (t : ℝ))⁻¹ *ᵥ ξ)) := by
     rw [cfc_eq_resolvent_combo g Δout hΔout c _ Set.subset_union_right hcombo,
       Matrix.sum_mulVec, Matrix.mulVec_sum]
     refine Finset.sum_congr rfl fun t _ => ?_
@@ -543,7 +550,7 @@ lemma contraction_cfc_intertwine {p : Type*} [Fintype p] [DecidableEq p]
 intertwines the unitary power of the modular operator on the output cyclic vector:
 `W (Δout^{it} ξ) = Δ^{it} (W ξ)`, with `W ξ = vec(ρ^{1/2})`.  No injectivity of the channel Petz
 map is assumed. -/
-theorem channel_upow_intertwine (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
+theorem channel_upow_intertwine (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
     (hEq : relEntropyReal ρ σ = relEntropyReal (Λ.toDM ρ) (Λ.toDM σ)) (t : ℝ)
@@ -572,7 +579,7 @@ theorem channel_upow_intertwine (Λ : KrausChannel n n) (ρ σ : DensityMatrix n
 `D(ρ‖σ) = D(Λρ‖Λσ)`, the channel adjoint intertwines the modular `it`-flows:
 `Λ†((Λρ)^{it}(Λσ)^{-it}) = ρ^{it} σ^{-it}` for all `t`.  Read off *directly* (the vectorised
 Petz map already contains `Λ†`, so no ampliation is needed). -/
-theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
+theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
     (hEq : relEntropyReal ρ σ = relEntropyReal (Λ.toDM ρ) (Λ.toDM σ)) :
@@ -643,7 +650,7 @@ with all four states faithful, saturation of data processing `D(ρ‖σ) = D(Λ�
 Petz recovery map to reconstruct the input state: `petz σ Λ (Λ ρ) = ρ`.  No injectivity of the
 vectorised Petz map is assumed — the theorem covers information-losing (e.g. depolarising)
 channels. -/
-theorem petz_equality_recovery_general (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
+theorem petz_equality_recovery_general (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
     (hEq : relEntropyReal ρ σ = relEntropyReal (Λ.toDM ρ) (Λ.toDM σ)) :

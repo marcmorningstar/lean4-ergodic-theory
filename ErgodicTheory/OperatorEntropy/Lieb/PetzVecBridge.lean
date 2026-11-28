@@ -88,7 +88,8 @@ lemma eq_of_mulVec_vec {m : Type*} [Fintype m]
   rw [← hv]; exact h v
 
 /-- **The vec / Kronecker trick.** `vec (A · X · C) = (A ⊗ₖ Cᵀ) *ᵥ vec X`. -/
-lemma vec_mul_mul {m : Type*} [Fintype m] (A X C : Matrix m m ℂ) :
+lemma vec_mul_mul {m p : Type*} [Fintype m] (A : Matrix p m ℂ) (X : Matrix m m ℂ)
+    (C : Matrix m p ℂ) :
     vec (A * X * C) = (A ⊗ₖ Cᵀ) *ᵥ vec X := by
   funext p
   obtain ⟨i, k⟩ := p

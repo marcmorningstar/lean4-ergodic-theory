@@ -50,7 +50,7 @@ namespace ErgodicTheory.OperatorEntropy.Lieb
 
 open ErgodicTheory.OperatorEntropy
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
 /- `cpow`, `upow` and `IntertwinesIt` are the (byte-identical) definitions from
 `PetzEqualityIntertwine`; they are imported from there so that the sufficiency and recovery
@@ -70,19 +70,20 @@ lemma cpow_apply {A : Matrix n n ℂ} (hA : A.PosDef) (z : ℂ) (i j : n) :
 /-! ## Entrywise differentiability machinery -/
 
 /-- A matrix-valued function of a complex variable has **entrywise `ℂ`-differentiable** entries. -/
-def EntriesDifferentiable (M : ℂ → Matrix n n ℂ) : Prop :=
+def EntriesDifferentiable {p q : Type*} (M : ℂ → Matrix p q ℂ) : Prop :=
   ∀ i j, Differentiable ℂ (fun z => M z i j)
 
 section
-omit [Fintype n] [DecidableEq n]
+
+variable {p q r : Type*}
 
 /-- Constant matrix functions are entrywise differentiable. -/
-lemma EntriesDifferentiable.const (C : Matrix n n ℂ) :
+lemma EntriesDifferentiable.const (C : Matrix p q ℂ) :
     EntriesDifferentiable (fun _ => C) :=
   fun _ _ => differentiable_const _
 
 /-- Entrywise differentiability is preserved by pointwise subtraction. -/
-lemma EntriesDifferentiable.sub {M N : ℂ → Matrix n n ℂ}
+lemma EntriesDifferentiable.sub {M N : ℂ → Matrix p q ℂ}
     (hM : EntriesDifferentiable M) (hN : EntriesDifferentiable N) :
     EntriesDifferentiable (fun z => M z - N z) := by
   intro i j
@@ -93,7 +94,7 @@ lemma EntriesDifferentiable.sub {M N : ℂ → Matrix n n ℂ}
 
 /-- Entrywise differentiability is preserved by finite sums. -/
 lemma EntriesDifferentiable.finsetSum {γ : Type*} (s : Finset γ)
-    (F : γ → ℂ → Matrix n n ℂ) (h : ∀ p ∈ s, EntriesDifferentiable (F p)) :
+    (F : γ → ℂ → Matrix p q ℂ) (h : ∀ p ∈ s, EntriesDifferentiable (F p)) :
     EntriesDifferentiable (fun z => ∑ p ∈ s, F p z) := by
   intro i j
   have hEq : (fun z => (∑ p ∈ s, F p z) i j) = fun z => ∑ p ∈ s, (F p z) i j := by
@@ -103,9 +104,9 @@ lemma EntriesDifferentiable.finsetSum {γ : Type*} (s : Finset γ)
 
 end
 
-omit [DecidableEq n] in
 /-- Entrywise differentiability is preserved by pointwise matrix multiplication. -/
-lemma EntriesDifferentiable.mul {M N : ℂ → Matrix n n ℂ}
+lemma EntriesDifferentiable.mul {p q r : Type*} [Fintype q] {M : ℂ → Matrix p q ℂ}
+    {N : ℂ → Matrix q r ℂ}
     (hM : EntriesDifferentiable M) (hN : EntriesDifferentiable N) :
     EntriesDifferentiable (fun z => M z * N z) := by
   intro i j
@@ -115,7 +116,7 @@ lemma EntriesDifferentiable.mul {M N : ℂ → Matrix n n ℂ}
   exact Differentiable.fun_sum (fun k _ => (hM i k).mul (hN k j))
 
 /-- Entrywise differentiability is preserved by the Heisenberg adjoint `Λ†`. -/
-lemma EntriesDifferentiable.adj (Λ : KrausChannel n n) {M : ℂ → Matrix n n ℂ}
+lemma EntriesDifferentiable.adj (Λ : KrausChannel n m) {M : ℂ → Matrix m m ℂ}
     (hM : EntriesDifferentiable M) : EntriesDifferentiable (fun z => Λ.adj (M z)) := by
   have hEq : (fun z => Λ.adj (M z))
       = fun z => ∑ p : Λ.ι, (Λ.K p)ᴴ * M z * Λ.K p := rfl
@@ -170,8 +171,8 @@ lemma frequently_zero_nhdsWithin_of_imagAxis {h : ℂ → ℂ}
 
 /-- **Matrix identity theorem.** A matrix-valued function whose entries are entire and which
 vanishes on the imaginary axis vanishes identically. -/
-theorem matrix_eq_zero_of_entriesDifferentiable_of_imagAxis
-    {g : ℂ → Matrix n n ℂ} (hg : EntriesDifferentiable g)
+theorem matrix_eq_zero_of_entriesDifferentiable_of_imagAxis {p q : Type*}
+    {g : ℂ → Matrix p q ℂ} (hg : EntriesDifferentiable g)
     (hvan : ∀ t : ℝ, g ((t : ℂ) * Complex.I) = 0) (z : ℂ) : g z = 0 := by
   refine Matrix.ext (fun i j => ?_)
   rw [Matrix.zero_apply]
@@ -187,7 +188,7 @@ end
 
 /-! ## Analytic continuation of the intertwining condition -/
 
-variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n n}
+variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n m}
 
 /-- **Entire continuation of the intertwining condition.** From the imaginary-axis intertwining
 `IntertwinesIt`, the identity `Λ†((Λρ)^{z}(Λσ)^{-z}) = ρ^{z}σ^{-z}` holds for *all* complex `z`. -/
