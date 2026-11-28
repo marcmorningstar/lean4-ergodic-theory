@@ -10,13 +10,13 @@ import ErgodicTheory.Entropy.Partition.Join
 
 This file continues the measure-theoretic foundation for Kolmogorov–Sinai entropy started in
 `ErgodicTheory.Entropy.Partition.Basic` and `ErgodicTheory.Entropy.Partition.Join`. It establishes
-the **subadditivity**
+the subadditivity
 of Shannon entropy under the join of two finite measurable partitions,
-`H(α ∨ β) ≤ H(α) + H(β)`, the analytic heart of the Fekete argument that turns the sequence
-`n ↦ H(⋁ₖ₌₀ⁿ⁻¹ Tᵏα)` into the well-defined Kolmogorov–Sinai entropy `h(T, α)`.
+`H(α ∨ β) ≤ H(α) + H(β)`, which makes the sequence `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ Tᵏα)` subadditive, so that
+the Kolmogorov–Sinai entropy `h(T, α)` is defined as a Fekete limit.
 
-Following the Le Maître notes on the Kolmogorov–Sinai theorem, the proof rests on the **discrete
-Gibbs inequality** (relative entropy is nonnegative): for a probability vector `p` and a
+Following the Le Maître notes on the Kolmogorov–Sinai theorem, the proof rests on the discrete
+Gibbs inequality (relative entropy is nonnegative): for a probability vector `p` and a
 sub-probability vector `q` with `q i ≠ 0` wherever `p i ≠ 0`,
 `∑ᵢ negMulLog (p i) ≤ - ∑ᵢ p i · log (q i)`. Applying this with `p (i,j) = μ(Aᵢ ∩ Bⱼ)` and the
 product `q (i,j) = μ(Aᵢ) · μ(Bⱼ)` and using the marginal identities `μ(Aᵢ) = ∑ⱼ μ(Aᵢ ∩ Bⱼ)` and

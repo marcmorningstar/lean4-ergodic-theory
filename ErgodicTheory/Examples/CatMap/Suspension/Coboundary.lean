@@ -8,18 +8,18 @@ import ErgodicTheory.Examples.CatMap.Suspension.Flow
 import ErgodicTheory.Examples.CatMap.Closing
 
 /-!
-# A non-vacuity witness for the flow-Livšic obstruction: the cat-map suspension flow
+# The constant `1` is not a flow coboundary of the cat-map suspension flow
 
-This module records a **non-vacuity witness** for the periodic-orbit obstruction of the
+This module gives an example for the periodic-orbit obstruction of the
 flow-Livšic theory (`ErgodicTheory.Continuous.Suspension.Livsic.PeriodicObstruction`): the constant
-observable `1` is *not* a flow coboundary of the suspension (special) flow over the genuine Arnold
+observable `1` is *not* a flow coboundary of the suspension (special) flow over the Arnold
 cat map `catTorus : 𝕋² → 𝕋²` under the unit roof `τ ≡ 1`.
 
-The witness is the fixed point `0` of the cat map (`catTorus_zero_fixed`): its base period is `1`,
-so the induced base observable summed around it is the single lap integral
-`∫₀^{τ 0} 1 ds = catRoof 0 = 1 ≠ 0`. By the packaged obstruction
-`ErgodicTheory.not_isFlowCoboundary_suspensionFlow_of_inducedPeriodicSum_ne_zero` this defeats every
-transfer function, so the obstruction of the flow-Livšic layer is genuinely non-vacuous.
+The relevant periodic orbit is the fixed point `0` of the cat map (`catTorus_zero_fixed`): its base
+period is `1`, so the induced base observable summed around it is the single lap integral
+`∫₀^{τ 0} 1 ds = catRoof 0 = 1 ≠ 0`. By the obstruction
+`ErgodicTheory.not_isFlowCoboundary_suspensionFlow_of_inducedPeriodicSum_ne_zero` there is no
+transfer function.
 
 ## Main results
 
@@ -33,7 +33,7 @@ open Function MeasureTheory
 `MeasureSpace UnitAddCircle` convention of `ErgodicTheory/Examples/CatMap/Toral.lean` so that the
 ambient `volume : Measure T2` here is *the same* product Haar probability measure for which
 `measurePreserving_catTorusEquiv` is stated. (Uniquely named to avoid colliding with the identical
-local instances of the sibling cat-map modules.) -/
+local instances of the other cat-map modules.) -/
 noncomputable local instance instMeasureSpaceUnitAddCircleFlowCob :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
@@ -47,13 +47,12 @@ local instance instIsProbabilityUnitAddCircleFlowCob :
 
 namespace ErgodicTheory.CatMapToral
 
-/-- **Non-vacuity of the flow-Livšic obstruction.** The constant observable `1` is *not* a flow
+/-- **The constant `1` is not a flow coboundary.** The constant observable `1` is *not* a flow
 coboundary of the suspension (special) flow over the Arnold cat map under the unit roof. Its induced
 base observable summed around the period-`1` fixed point `0` of `catTorus` is the single lap
-integral `∫₀^{catRoof 0} 1 ds = catRoof 0 = 1 ≠ 0`, so by the packaged obstruction
-`not_isFlowCoboundary_suspensionFlow_of_inducedPeriodicSum_ne_zero` no transfer function can cobound
-it. This exhibits a concrete `F` and a genuine nonzero closed-orbit integral, certifying that the
-obstruction of `ErgodicTheory.Continuous.Suspension.Livsic.PeriodicObstruction` is non-vacuous. -/
+integral `∫₀^{catRoof 0} 1 ds = catRoof 0 = 1 ≠ 0`, so by the obstruction
+`not_isFlowCoboundary_suspensionFlow_of_inducedPeriodicSum_ne_zero` there is no transfer
+function. -/
 theorem const_one_not_isFlowCoboundary_catSuspension :
     ¬ IsFlowCoboundary (⇑(suspensionFlow catTorusEquiv measurable_catRoof
         measurePreserving_catTorusEquiv catRoof_ge_one one_pos)) (fun _ => (1 : ℝ)) := by

@@ -21,14 +21,13 @@ same Kolmogorov–Sinai entropy as the base system:
 `h(T × id) = h(T)`  (`ErgodicTheory.Entropy.ksEntropy_prod_id_eq`).
 
 This is Walters' product-entropy theorem (Walters, *An Introduction to Ergodic Theory*,
-Theorem 4.23), the final assembly. It is proved by `le_antisymm` from the two
-inequalities, each supplied by an already-proved sub-lemma module:
+Theorem 4.23). It is proved by `le_antisymm` from two inequalities:
 
-* the free bound `h(T) ≤ h(T × id)` (`ksEntropy_le_prod`, the projection factor map);
-* the reverse bound `h(T × id) ≤ h(T)`, the genuine content, assembled here from Le Maître's
-  inequality (7) (`ksEntropyPartition_le_add_condEntropy`), the rectangle-entropy identity
-  (`ksEntropyPartition_rectangle_eq`), and the conditional-entropy refinement-to-zero glue
-  (`tendsto_condEntropy_genJoin_seq_zero`).
+* the bound `h(T) ≤ h(T × id)` (`ksEntropy_le_prod`, the projection factor map);
+* the reverse bound `h(T × id) ≤ h(T)`, proved here from Le Maître's inequality (7)
+  (`ksEntropyPartition_le_add_condEntropy`), the rectangle-entropy identity
+  (`ksEntropyPartition_rectangle_eq`), and the vanishing of conditional entropy along a saturating
+  partition sequence (`tendsto_condEntropy_genJoin_seq_zero`).
 
 ## The reverse bound
 
@@ -69,7 +68,7 @@ noncomputable instance instFintypeCountablePartition [MeasurableSpace α]
 
 /-- **The countably-generated atom partition of a standard-Borel space**, packaged as a
 `MeasurePartition` indexed by the (finite) set `countablePartition α n` itself. Its cells are the
-atoms (`Subtype.val`); they are measurable, genuinely disjoint and cover the space. -/
+atoms (`Subtype.val`); they are measurable, pairwise disjoint and cover the space. -/
 def cgPart (α : Type*) [MeasurableSpace α] [MeasurableSpace.CountablyGenerated α] (μ : Measure α)
     (n : ℕ) : MeasurePartition μ ↥(MeasurableSpace.countablePartition α n) where
   cells := Subtype.val
@@ -167,8 +166,8 @@ section Assembly
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] [StandardBorelSpace X]
   [StandardBorelSpace Y]
 
-/-- **The `Fin`-indexed rectangle sequence** feeding the conditional-entropy glue: the rectangle
-partition `ξₙ ⊠ ηₙ` (atom partitions of `X` and `Y`), reindexed to a `Fin`-indexed partition. -/
+/-- **The `Fin`-indexed rectangle sequence**: the rectangle partition `ξₙ ⊠ ηₙ` (atom partitions of
+`X` and `Y`), reindexed to a `Fin`-indexed partition. -/
 def prodBPart (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (n : ℕ) :=
   (joinPartition ((cgFin X μ n).pulledBack (measurePreserving_fst (μ := μ) (ν := ν)))
@@ -228,7 +227,7 @@ lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (F
   have hbot : ksEntropy hT ≠ ⊥ := (lt_of_lt_of_le EReal.bot_lt_zero hpos).ne'
   set hR : ℝ := (ksEntropy hT).toReal with hRdef
   have hRcoe : ((hR : ℝ) : EReal) = ksEntropy hT := EReal.coe_toReal htop hbot
-  -- The conditional entropies along the rectangle sequence tend to `0` (SL3 + σ-algebra rewrite).
+  -- The conditional entropies along the rectangle sequence tend to `0`.
   have hc : Tendsto (fun m => condEntropy (μ.prod ν)
       (generatedSigmaAlgebra (μ.prod ν) (prodBPart μ ν m)) P.cells) atTop (𝓝 0) :=
     tendsto_condEntropy_genJoin_seq_zero P (fun m => ⟨_, prodBPart μ ν m⟩)
@@ -274,7 +273,7 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] [StandardBorelSpa
 
 /-- **Walters' product-entropy theorem (frozen identity factor):** `h(T × id) = h(T)`.
 
-The free bound `h(T) ≤ h(T × id)` is `ksEntropy_le_prod` (the base is a factor of the product). The
+The bound `h(T) ≤ h(T × id)` is `ksEntropy_le_prod` (the base is a factor of the product). The
 reverse bound `h(T × id) ≤ h(T)` is `ksEntropyPartition_prod_le` for each finite partition `P`
 of `X × Y`: partitions over an empty index do not exist on the nonempty space `X × Y`, so the
 supremum reduces to the per-partition bounds. -/

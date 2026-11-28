@@ -8,44 +8,39 @@ import ErgodicTheory.Multifractal.Measure
 import ErgodicTheory.Multifractal.Flow.Partition
 
 /-!
-# Genuine `q`-dependence of the Rényi spectrum of a biased Bernoulli measure
+# `q`-dependence of the Rényi spectrum of a biased Bernoulli measure
 
-The downstream WITNESS needs the `q`-dependence of the Rényi (generalized) dimension
-spectrum to be *genuinely* non-vacuous — not a bare existential `∃ q₁ q₂, D q₁ ≠ D q₂` that could be
-satisfied trivially by a degenerate (uniform / monofractal) measure whose whole spectrum is a single
-point. This file supplies the pure measure-theoretic prerequisites that make the witness real, for
-the load-bearing **biased 2-symbol Bernoulli measure**.
+This file shows that the Rényi (generalized) dimension spectrum of a biased 2-symbol Bernoulli
+measure depends on `q`: unlike a uniform (monofractal) measure, whose spectrum is a single point,
+it takes different values at `q = 0` and `q = 1`.
 
-The chain is:
+The steps are:
 
-* **Item 1 — the strict entropy bound.** For a biased law on two symbols (masses `p`, `1 - p`,
-  `p ≠ 1/2`) the single-symbol Shannon entropy is *strictly below* the uniform maximum:
-  `Hnu ν < log 2`. This is the load-bearing strict inequality; it rests on the **strict concavity**
+* **The strict entropy bound.** For a biased law on two symbols (masses `p`, `1 - p`,
+  `p ≠ 1/2`) the single-symbol Shannon entropy is strictly below the uniform maximum:
+  `Hnu ν < log 2`. This rests on the strict concavity
   of `Real.negMulLog` (`Real.strictConcaveOn_negMulLog`), evaluated at the two-point pair
   `(p, 1 - p)` against its midpoint `1/2`, where `2 · negMulLog (1/2) = log 2`.
-* **Item 2 — base heterogeneity.** For a biased `ν` (`ν {i} ≠ ν {j}`) the coordinate-partition cell
+* **Heterogeneity.** For a biased `ν` (`ν {i} ≠ ν {j}`) the coordinate-partition cell
   masses of `bern ν` differ, `IsHeterogeneous (bern ν) (coordPartition (bern ν))`. Immediate from
   the marginal identity `(bern ν) {x | x 0 = i} = ν {i}` (the `0`-th coordinate of an i.i.d. product
   is distributed as `ν`).
-* **Item 3 — explicit `q`-dependence.** Combining the two, the Rényi dimension of `bern ν` for the
-  coordinate partition takes *different* values at `q = 0` and `q = 1`: `D₀ = log 2 / (-log ε)`
+* **Explicit `q`-dependence.** Combining the two, the Rényi dimension of `bern ν` for the
+  coordinate partition takes different values at `q = 0` and `q = 1`: `D₀ = log 2 / (-log ε)`
   (both atoms have positive mass, so `Z₀` counts the two occupied cells) while
-  `D₁ = -Hnu ν / log ε = Hnu ν / (-log ε)`; these differ exactly because `Hnu ν < log 2` (item 1).
-  Hence `renyiDimMeasure (bern ν) (coordPartition (bern ν)) ε 0 ≠ … ε 1`, a *non-vacuous*
-  witness of genuine multifractality.
+  `D₁ = -Hnu ν / log ε = Hnu ν / (-log ε)`; these differ because `Hnu ν < log 2`.
+  Hence `renyiDimMeasure (bern ν) (coordPartition (bern ν)) ε 0 ≠ … ε 1`.
 
 ## Main results
 
 * `ErgodicTheory.Multifractal.Hnu_lt_log_two`: the strict bound `Hnu ν < log 2` for a biased
-  2-symbol
-  law.
+  2-symbol law.
 * `ErgodicTheory.Multifractal.measure_coordPartition_cell_bern`: the marginal identity
   `(bern ν) ((coordPartition (bern ν)).cells i) = ν {i}`.
 * `ErgodicTheory.Multifractal.renyiDimMeasure_coordPartition_bern_zero` /
   `renyiDimMeasure_coordPartition_bern_one`: the explicit dimension values `log 2 / (-log ε)` and
   `Hnu ν / (-log ε)` at `q = 0, 1`.
-* `ErgodicTheory.Multifractal.renyiDimMeasure_zero_ne_one_bern`: the explicit non-vacuity witness
-  `D₀ ≠ D₁` at the exhibited exponents `q = 0, 1`.
+* `ErgodicTheory.Multifractal.renyiDimMeasure_zero_ne_one_bern`: `D₀ ≠ D₁`.
 -/
 
 open MeasureTheory Real Function Set
@@ -56,7 +51,7 @@ namespace ErgodicTheory.Multifractal
 variable {α₀ : Type*} [Fintype α₀] [DecidableEq α₀] [MeasurableSpace α₀]
   [MeasurableSingletonClass α₀]
 
-/-! ### Item 1 — the strict single-symbol entropy bound `Hnu ν < log 2` -/
+/-! ### The strict single-symbol entropy bound `Hnu ν < log 2` -/
 
 /-- **Two-point Shannon entropy is strictly below `log 2`.** For a probability split `p + p' = 1`
 with `p ≠ p'` and both `p, p' > 0`, the sum `negMulLog p + negMulLog p' < log 2`. This is the
@@ -85,8 +80,8 @@ theorem negMulLog_add_negMulLog_lt_log_two {p p' : ℝ} (hp : 0 < p) (hp' : 0 < 
   rw [hhalf] at hstrict
   linarith
 
-/-- **The load-bearing strict bound (2-symbol case): `Hnu ν < log 2`.** For a probability law `ν`
-on an alphabet with *exactly two* symbols `i ≠ j` (`Finset.univ = {i, j}`) that is **biased**
+/-- **The strict bound (2-symbol case): `Hnu ν < log 2`.** For a probability law `ν`
+on an alphabet with *exactly two* symbols `i ≠ j` (`Finset.univ = {i, j}`) that is biased
 (`(ν {i}).toReal ≠ (ν {j}).toReal`) with both masses positive, the single-symbol Shannon entropy is
 strictly below the uniform maximum `log 2 = log (Fintype.card α₀)`. The entropy unfolds (over the
 two-element universe) to `negMulLog (ν {i}).toReal + negMulLog (ν {j}).toReal` with the masses
@@ -119,7 +114,7 @@ theorem Hnu_lt_log_two {ν : Measure α₀} [IsProbabilityMeasure ν] {i j : α�
   rw [hHnu]
   exact negMulLog_add_negMulLog_lt_log_two hi hj hsum_one' hbias
 
-/-! ### Item 2 — base heterogeneity of the biased Bernoulli measure -/
+/-! ### Heterogeneity of the biased Bernoulli measure -/
 
 omit [DecidableEq α₀] in
 /-- **Marginal identity for the coordinate partition of a Bernoulli measure.** The mass that the
@@ -136,7 +131,7 @@ theorem measure_coordPartition_cell_bern (ν : Measure α₀) [IsProbabilityMeas
   exact (measurePreserving_eval_infinitePi (fun _ : ℕ => ν) 0).measure_preimage
     (measurableSet_singleton i).nullMeasurableSet
 
-/-! ### Item 3 — explicit `q`-dependence of the Rényi spectrum -/
+/-! ### Explicit `q`-dependence of the Rényi spectrum -/
 
 /-- The partition function of `bern ν` at `q = 0` (2-symbol case) counts the two occupied cells:
 `Z₀ = 2`. Both atoms have positive mass, so each occupied guard contributes `(mass)^0 = 1`, and
@@ -187,15 +182,14 @@ theorem renyiDimMeasure_coordPartition_bern_one {ν : Measure α₀} [IsProbabil
     rw [measure_coordPartition_cell_bern ν k]
   rw [renyiDimMeasure_one_eq, hentropy, neg_div, div_neg]
 
-/-- **The non-vacuity core (explicit witnesses `q = 0, 1`): the Rényi dimension of a biased
-Bernoulli measure differs at `q = 0` and `q = 1`.** For a scale `0 < ε < 1` and a biased 2-symbol
+/-- **The Rényi dimension of a biased Bernoulli measure differs at `q = 0` and `q = 1`.** For a
+scale `0 < ε < 1` and a biased 2-symbol
 law `ν` (two symbols `i ≠ j`, both of positive mass, with `(ν {i}).toReal ≠ (ν {j}).toReal`),
 the two *explicit* values `D₀ = log 2 / (-log ε)` (box counting,
 `renyiDimMeasure_coordPartition_bern_zero`) and `D₁ = Hnu ν / (-log ε)` (information dimension,
-`renyiDimMeasure_coordPartition_bern_one`) are **distinct**: they share the nonzero denominator
+`renyiDimMeasure_coordPartition_bern_one`) are distinct: they share the nonzero denominator
 `-log ε`, and their numerators differ because `Hnu ν < log 2` (the strict bias bound
-`Hnu_lt_log_two`, item 1). This is the honest, non-vacuous `q`-dependence — the exponents `q = 0, 1`
-and the inequality are exhibited, not merely existentially asserted. -/
+`Hnu_lt_log_two`). -/
 theorem renyiDimMeasure_zero_ne_one_bern {ν : Measure α₀} [IsProbabilityMeasure ν] {i j : α₀}
     (hij : i ≠ j) (huniv : (Finset.univ : Finset α₀) = {i, j})
     (hbias : (ν {i}).toReal ≠ (ν {j}).toReal)

@@ -13,17 +13,17 @@ import Mathlib.Analysis.Normed.Group.Int
 /-!
 # The classical (Hölder) Livšic theorem on the Arnold cat-map suspension flow
 
-This module upgrades the regularity-free demarcation of
-`ErgodicTheory/Examples/CatMap/Suspension/Livsic.lean` to the **classical-strength Livšic
-theorem** for the suspension (special) flow over the genuine Arnold cat map `catTorus : 𝕋² → 𝕋²`
+This module strengthens the regularity-free statements of
+`ErgodicTheory/Examples/CatMap/Suspension/Livsic.lean` to the classical Livšic
+theorem for the suspension (special) flow over the Arnold cat map `catTorus : 𝕋² → 𝕋²`
 with the unit roof `τ ≡ 1`: a *Hölder* flow observable admits a *Hölder* flow transfer function iff
 its induced base observable has vanishing periodic sums.  The equivalence is measured for the
 Bowen–Walters embedding metric `ErgodicTheory.embDist`, and it instantiates the abstract
-`ErgodicTheory.livsic_holderFlow_constRoof` by discharging its base-system hypotheses for the cat
+`ErgodicTheory.livsic_holderFlow_constRoof` by verifying its base-system hypotheses for the cat
 map (diameter bound, Lipschitz constant, continuity, the summed exponential closing property, and a
 dense forward orbit from ergodicity).
 
-## Hypothesis discharges
+## The base-system hypotheses
 
 * `ErgodicTheory.CatMapToral.catTorus_dist_le_one` — the sup metric on `𝕋²` has diameter `≤ 1`
   (each `UnitAddCircle` factor has norm `≤ 1/2`).
@@ -32,15 +32,14 @@ dense forward orbit from ergodicity).
 
 ## Main results
 
-* `ErgodicTheory.CatMapToral.livsic_catSuspensionHolderFlow` — **the headline**: the Hölder
+* `ErgodicTheory.CatMapToral.livsic_catSuspensionHolderFlow` — the Hölder
   flow-Livšic equivalence for the cat-map suspension flow.
 * `ErgodicTheory.CatMapToral.livsic_catSuspensionHolderFlow_orbitIntegral` — its flow-native
   (closed-orbit) form.
-* `ErgodicTheory.CatMapToral.isHolderFlowCoboundary_sinFibreObservable` — **non-vacuity, coboundary
-  side**: the `sin (2π·)` fibre observable is embedding-Hölder and *is* a Hölder flow coboundary.
-* `ErgodicTheory.CatMapToral.const_one_not_isHolderFlowCoboundary_catSuspension` — **non-vacuity,
-  obstruction side**: the constant observable `1` is embedding-Hölder yet *not* a Hölder flow
-  coboundary.
+* `ErgodicTheory.CatMapToral.isHolderFlowCoboundary_sinFibreObservable` — the `sin (2π·)` fibre
+  observable is embedding-Hölder and *is* a Hölder flow coboundary.
+* `ErgodicTheory.CatMapToral.const_one_not_isHolderFlowCoboundary_catSuspension` — the constant
+  observable `1` is embedding-Hölder but *not* a Hölder flow coboundary.
 
 ## References
 
@@ -58,7 +57,7 @@ noncomputable section
 `MeasureSpace UnitAddCircle` convention of `ErgodicTheory/Examples/CatMap/Toral.lean` so that the
 ambient `volume : Measure T2` here is *the same* product Haar probability measure for which
 `ergodic_catTorus` is stated. (Uniquely named to avoid colliding with the identical local instances
-of the sibling cat-map modules.) -/
+of the other cat-map modules.) -/
 noncomputable local instance instMeasureSpaceUnitAddCircleHolderLivsic :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
@@ -74,7 +73,7 @@ namespace ErgodicTheory.CatMapToral
 
 open ErgodicTheory
 
-/-! ### Hypothesis discharges for the abstract theorem -/
+/-! ### The base-system hypotheses of the abstract theorem -/
 
 /-- **Diameter bound for `𝕋²`.** The sup (`L∞`) metric on `𝕋² = Fin 2 → UnitAddCircle` has
 diameter `≤ 1`: each coordinate distance is a `UnitAddCircle` norm, bounded by `|1| / 2 = 1/2`. -/
@@ -114,13 +113,13 @@ theorem lipschitzWith_catTorus : LipschitzWith 3 (⇑catTorusEquiv) := by
         push_cast
         exact mul_le_mul_of_nonneg_right hrow dist_nonneg
 
-/-! ### The headline: the Hölder flow-Livšic equivalence for the cat-map suspension flow -/
+/-! ### The Hölder flow-Livšic equivalence for the cat-map suspension flow -/
 
-/-- **The classical-strength Livšic theorem for the cat-map suspension flow** (Livšic 1972;
-Katok–Hasselblatt §19.2).  For an embedding-`r`-Hölder flow observable `F`, `F` is a **Hölder**
-flow coboundary of the suspension flow over the Arnold cat map (unit roof) **iff** every periodic
+/-- **The Livšic theorem for the cat-map suspension flow** (Livšic 1972;
+Katok–Hasselblatt §19.2).  For an embedding-`r`-Hölder flow observable `F`, `F` is a Hölder
+flow coboundary of the suspension flow over the Arnold cat map (unit roof) iff every periodic
 Birkhoff sum of its induced base observable vanishes.  The base-system hypotheses of
-`livsic_holderFlow_constRoof` are discharged by `catTorus_dist_le_one`, `lipschitzWith_catTorus`,
+`livsic_holderFlow_constRoof` are given by `catTorus_dist_le_one`, `lipschitzWith_catTorus`,
 the summed exponential closing property `expClosing_catTorus`, and a dense forward orbit from
 `ergodic_catTorus`. -/
 theorem livsic_catSuspensionHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
@@ -210,7 +209,7 @@ theorem abs_sin_two_pi_sub_le_hgt {a b : ℝ} (hab : |a - b| ≤ 1) :
   rw [hgt, mul_min_of_nonneg _ _ (by positivity : (0 : ℝ) ≤ 2 * Real.pi)]
   exact le_min h1 h2
 
-/-! ### Non-vacuity, coboundary side: the `sin (2π·)` fibre observable -/
+/-! ### Example: the `sin (2π·)` fibre observable is a coboundary -/
 
 /-- The `sin (2π·)` fibre observable evaluated at a point equals `sin (2π · h)` where `h` is the
 canonical-representative fibre height. -/
@@ -239,12 +238,11 @@ theorem holder_sinFibreObservable (p q : SuspensionSpace catTorusEquiv measurabl
   gcongr
   exact hgt_le_embDist catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one p q
 
-/-- **Non-vacuity of the coboundary side.** The `sin (2π·)` fibre observable is embedding-Hölder and
-*is* a Hölder flow coboundary of the cat-map suspension flow: its induced base observable vanishes
-identically (the full-period integral `∫₀¹ sin (2π s) ds = 0`), so the headline equivalence supplies
-a *Hölder* flow transfer function.  This upgrades `isContinuousFlowCoboundary_sinFibreObservable`
-to the classical (Hölder) regularity class.  Contrast with
-`const_one_not_isHolderFlowCoboundary_catSuspension`, the obstruction-side witness. -/
+/-- **The `sin (2π·)` fibre observable is a Hölder flow coboundary.** It is embedding-Hölder and
+its induced base observable vanishes identically (the full-period integral
+`∫₀¹ sin (2π s) ds = 0`), so `livsic_catSuspensionHolderFlow` gives a *Hölder* flow transfer
+function.  This strengthens `isContinuousFlowCoboundary_sinFibreObservable`. Compare
+`const_one_not_isHolderFlowCoboundary_catSuspension`. -/
 theorem isHolderFlowCoboundary_sinFibreObservable :
     IsHolderFlowCoboundary catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one
       (suspensionFlowMap catTorusEquiv measurable_catRoof) sinFibreObservable := by
@@ -252,16 +250,15 @@ theorem isHolderFlowCoboundary_sinFibreObservable :
     one_pos le_rfl sinFibreObservable holder_sinFibreObservable).mpr
     hasVanishingPeriodicSums_sinFibreObservable
 
-/-! ### Non-vacuity, obstruction side: the constant observable `1` -/
+/-! ### Example: the constant observable `1` is not a coboundary -/
 
-/-- **Non-vacuity of the obstruction side.** The constant observable `1` is embedding-Hölder
+/-- **The constant `1` is not a Hölder flow coboundary.** The constant observable `1` is
+embedding-Hölder
 (trivially, being constant) yet *not* a Hölder flow coboundary of the cat-map suspension flow: a
 Hölder flow coboundary is in particular a flow coboundary
 (`IsHolderFlowCoboundary.isFlowCoboundary`), and `const_one_not_isFlowCoboundary_catSuspension`
 rules that out, since the induced base observable summed around the period-`1` fixed
-point `0` equals `1 ≠ 0`.  Together with
-`isHolderFlowCoboundary_sinFibreObservable` this certifies the classical Livšic equivalence has
-content on both sides. -/
+point `0` equals `1 ≠ 0`.  Compare `isHolderFlowCoboundary_sinFibreObservable`. -/
 theorem const_one_not_isHolderFlowCoboundary_catSuspension :
     ¬ IsHolderFlowCoboundary catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one
       (suspensionFlowMap catTorusEquiv measurable_catRoof) (fun _ => (1 : ℝ)) := by

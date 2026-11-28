@@ -11,7 +11,7 @@ import Mathlib.Analysis.Normed.Group.InfiniteSum
 /-!
 # The Fourier / character-pairing expansion of the cat-map correlation
 
-This module records the **Parseval / character-pairing expansion** of the correlation
+This module records the Parseval / character-pairing expansion of the correlation
 `∫ conj f · (g ∘ Tᵏ)` of two continuous observables `f g : 𝕋² → ℂ` under the `k`-fold iterate of
 the Arnold cat map `catTorus`.  It is the standard first step of the Fourier proof of *quantitative*
 mixing for hyperbolic toral automorphisms (Einsiedler–Ward, *Ergodic Theory with a View Towards
@@ -25,7 +25,7 @@ factor, so the growth of `‖ĉ_f(Mᵏ b)‖` for `b ≠ 0` (hyperbolicity) cont
   `mFourierCoeff (g ∘ Tᵏ) (Mᵏ ·ᵥ b) = mFourierCoeff g b` (the shifted index lands on the composed
   factor, equivalently on `f` after reindexing the sum).
 * `ErgodicTheory.CatMapToral.mFourierCoeff_zero_eq_integral` — `mFourierCoeff g 0 = ∫ g`.
-* `ErgodicTheory.CatMapToral.hasSum_correlation_fourier` — **the expansion**: for continuous
+* `ErgodicTheory.CatMapToral.hasSum_correlation_fourier` — the expansion: for continuous
   `f g`, `HasSum (fun b => conj (ĉ_f (Mᵏ ·ᵥ b)) * ĉ_g b) (∫ conj f · (g ∘ Tᵏ))`.
 * `ErgodicTheory.CatMapToral.hasSum_correlation_fourier_ne_zero` — the `b ≠ 0` restriction, whose
   sum is `∫ conj f · (g ∘ Tᵏ) − (∫ conj f) · (∫ g)` (correlation minus product of means).
@@ -152,7 +152,7 @@ theorem hasSum_correlation_fourier (f g : C(T2, ℂ)) (k : ℕ) :
     have hcoe : (gTk : T2 → ℂ) = fun t => g (catTorus^[k] t) := by
       funext t; simp only [hgTk, ContinuousMap.comp_apply, hTk, ContinuousMap.coe_mk]
     rw [hcoe, mFourierCoeff_comp_iterate]
-  -- The `L²` integral is the honest correlation integral.
+  -- The `L²` integral is the correlation integral.
   have hint : (∫ t : T2, (starRingEnd ℂ) ((f.toLp 2 volume ℂ) t) * (gTk.toLp 2 volume ℂ) t)
       = ∫ t : T2, (starRingEnd ℂ) (f t) * g (catTorus^[k] t) := by
     refine integral_congr_ae ?_
@@ -209,8 +209,8 @@ theorem hasSum_correlation_fourier_ne_zero (f g : C(T2, ℂ)) (k : ℕ) :
       {b : Fin 2 → ℤ // b ≠ 0} ≃ {x : Fin 2 → ℤ // x ∉ ({0} : Finset (Fin 2 → ℤ))})).mpr hcompl
 
 /-- **Tail norm bound for the centred correlation.**  Given summability of the `b ≠ 0` term-norms,
-`‖∫ conj f · (g ∘ Tᵏ) − (∫ conj f) · (∫ g)‖ ≤ ∑'_{b ≠ 0} ‖ĉ_f (Mᵏ ·ᵥ b)‖ · ‖ĉ_g b‖`.  This is the
-usable input to a quantitative decay estimate. -/
+`‖∫ conj f · (g ∘ Tᵏ) − (∫ conj f) · (∫ g)‖ ≤ ∑'_{b ≠ 0} ‖ĉ_f (Mᵏ ·ᵥ b)‖ · ‖ĉ_g b‖`.  This is
+used for the quantitative decay estimate. -/
 theorem norm_correlation_sub_le (f g : C(T2, ℂ)) (k : ℕ)
     (hsum : Summable (fun b : {b : Fin 2 → ℤ // b ≠ 0} =>
       ‖mFourierCoeff f (catℤ ^ k *ᵥ (b : Fin 2 → ℤ))‖ * ‖mFourierCoeff g (b : Fin 2 → ℤ)‖)) :

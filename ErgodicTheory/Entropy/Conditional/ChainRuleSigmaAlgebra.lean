@@ -10,7 +10,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 /-!
 # The σ-algebra-form conditional chain rule (conditional analog of the cell/σ-algebra bridge)
 
-This module proves the **conditional analog** of the absolute bridge lemma
+This module proves the conditional analog of the absolute bridge lemma
 `condEntropyGivenPartition_eq_condEntropy_generated` (`Entropy.Conditional.GivenPartition`): the
 additive-over-cells second summand of the *conditional* chain rule, conditioned on a fixed
 sub-σ-algebra `𝒜`, equals conditioning on the joined σ-algebra `σ(P) ⊔ 𝒜`:
@@ -23,8 +23,8 @@ together with the σ-algebra-form conditional chain rule
 
 ## Proof outline
 
-The crux is a disintegration/tower identity for the regular conditional kernel of the join.
-We introduce the **conditional candidate** `gⱼ(ω) = ∑ᵢ 𝟙_{Pᵢ}(ω) · r_{ij}(ω)`, where
+The main step is a disintegration identity for the regular conditional kernel of the join.
+We introduce the conditional candidate `gⱼ(ω) = ∑ᵢ 𝟙_{Pᵢ}(ω) · r_{ij}(ω)`, where
 `r_{ij}(ω) = condExpKernel μ 𝒜 ω (Pᵢ ∩ Qⱼ) / condExpKernel μ 𝒜 ω Pᵢ` is the cell-conditional
 ratio (`condCellRatio`). This candidate is `(σ(P) ⊔ 𝒜)`-strongly measurable and is shown to be a
 version of `μ⟦Qⱼ | σ(P) ⊔ 𝒜⟧` via `ae_eq_condExp_of_forall_setIntegral_eq`. Its set-integral
@@ -52,8 +52,8 @@ namespace ErgodicTheory.Entropy
 
 noncomputable section
 
--- The conditioning σ-algebra `𝒜` is declared BEFORE `[mα]` so the ambient `mα` keeps higher
--- instance priority (CLAUDE-trap); we use this section `𝒜` throughout rather than a fresh
+-- The conditioning σ-algebra `𝒜` is declared before `[mα]` so the ambient `mα` has higher
+-- instance priority; we use this section `𝒜` throughout rather than a fresh
 -- explicit `MeasurableSpace α` parameter (which would shadow `mα` as a local instance).
 variable {α : Type*} {ι κ : Type*} {𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]
   [StandardBorelSpace α]

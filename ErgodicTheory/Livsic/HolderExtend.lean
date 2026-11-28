@@ -23,11 +23,10 @@ triangle-inequality step.
 
 * `ErgodicTheory.holderOnWith_of_dist_le` / `ErgodicTheory.holderWith_of_dist_le`: the `ℝ`-valued
   repackaging of the `edist`-based Hölder predicates from a `dist`-based bound (on a set, resp.
-  everywhere); shared with `ErgodicTheory.Livsic.Abstract`.
+  everywhere); also used in `ErgodicTheory.Livsic.Abstract`.
 * `ErgodicTheory.exists_holderWith_extension`: the McShane extension theorem.
 
-This lemma is deliberately kept independent of the rest of the development (it imports only
-Mathlib); it is the extension step consumed by the abstract Livšic theorem.
+This file imports only Mathlib; the extension theorem is used in the abstract Livšic theorem.
 -/
 
 namespace ErgodicTheory
@@ -37,8 +36,8 @@ open scoped NNReal ENNReal
 
 /-- A real-valued map satisfying a metric (`dist`-based) Hölder bound *on a set `s`* is
 `HolderOnWith` on `s`. This is the `ℝ`-valued repackaging of the `edist`-based definition of
-`HolderOnWith`, shared with `ErgodicTheory.Livsic.Abstract` (which derives the on-orbit Hölder
-modulus from it). -/
+`HolderOnWith`, also used in `ErgodicTheory.Livsic.Abstract` (to derive the on-orbit Hölder
+modulus). -/
 theorem holderOnWith_of_dist_le {X : Type*} [PseudoMetricSpace X] {C r : ℝ≥0} {v : X → ℝ}
     {s : Set X}
     (h : ∀ x ∈ s, ∀ y ∈ s, dist (v x) (v y) ≤ (C : ℝ) * dist x y ^ (r : ℝ)) :

@@ -10,8 +10,8 @@ import ErgodicTheory.Livsic.Flow.HolderConstRoof
 # Hölder-regularity Livšic theorem for variable-roof suspension flows
 
 This module generalises the constant-roof Hölder-Livšic equivalence
-(`ErgodicTheory.livsic_holderFlow_constRoof`) to a **variable roof** `τ` bounded below by a positive
-constant and **Lipschitz**. Working on the variable-roof Bowen–Walters metric
+(`ErgodicTheory.livsic_holderFlow_constRoof`) to a variable roof `τ` bounded below by a positive
+constant and Lipschitz. Working on the variable-roof Bowen–Walters metric
 `ErgodicTheory.embDistVar` of `ErgodicTheory.Continuous.Suspension.Metric.BowenWaltersVarRoof`, we
 introduce `IsHolderFlowCoboundaryVar`: a flow observable `F` whose flow transfer function is Hölder
 for the variable-roof embedding metric. We then prove the equivalence
@@ -25,7 +25,7 @@ under the discrete Hölder-Livšic hypotheses on the base.
 
 The roof `τ` is assumed:
 
-* bounded below (`hρpos : 0 < ρmin`, `hρ0 : ∀ x, ρmin ≤ τ x`) — the metric substrate needs it;
+* bounded below (`hρpos : 0 < ρmin`, `hρ0 : ∀ x, ρmin ≤ τ x`) — the metric requires it;
 * bounded above — automatic: a Lipschitz roof on the compact base is bounded; this controls the
   fibre integrals;
 * **Lipschitz** (`hρLip : LipschitzWith Cρ τ`) — the *classical* Bowen–Walters hypothesis (roofs
@@ -39,7 +39,7 @@ The roof `τ` is assumed:
 
 As in the constant-roof case the transfer function is the descent `suspTransfer T hτ F u₀` of the
 fundamental-strip candidate `uCover (x, s) = u₀ x + ∫₀ˢ F [x, σ] dσ`, glued across the seam by the
-**general-roof** descent identity `uCover_gen_var` (seam at height `τ x`). The substantive content
+general-roof descent identity `uCover_gen_var` (seam at height `τ x`). The main step
 is the cross-seam Hölder gluing: the transfer function is Hölder for `embDistVar`. The metric
 compares points at their *normalized* heights `u = s / τ x ∈ [0, 1)`, while the transfer integrates
 raw heights; the bridge is the change of variables `σ = τ x · w`
@@ -47,7 +47,7 @@ raw heights; the bridge is the change of variables `σ = τ x · w`
 normalized height* `w` and lets `embDistVar_le_three_hlen` bound the fibre difference by the
 horizontal length `hlen`.
 
-## The rescale-to-constant trap
+## Why not rescale to a constant roof
 
 Rescaling a variable roof to a constant roof (a time change) is bi-Lipschitz only when `τ` is
 cohomologous to a constant, `τ = c + φ ∘ T − φ` — precisely the hypothesis one wants to avoid. So
@@ -63,9 +63,8 @@ the metric and this theory are built directly on the normalized fibre coordinate
   coboundary.
 * `ErgodicTheory.suspensionMk_Tvar`, `ErgodicTheory.uCover_gen_var` — the general-roof seam identity
   and generator descent (seam at height `τ x`).
-* `ErgodicTheory.holderWith_inducedBaseCocycle_var` — the induced base observable is Hölder
-  (Lemma A-var).
-* `ErgodicTheory.holderWith_suspTransfer_var` — the cross-seam Hölder gluing (the keystone).
+* `ErgodicTheory.holderWith_inducedBaseCocycle_var` — the induced base observable is Hölder.
+* `ErgodicTheory.holderWith_suspTransfer_var` — the cross-seam Hölder gluing.
 * `ErgodicTheory.livsic_holderFlow_varRoof` — the variable-roof Hölder flow-Livšic equivalence.
 
 ## References
@@ -91,7 +90,7 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-! ### The definition -/
 
-/-- `F` is a **variable-roof Hölder flow coboundary** for the flow `Φ` on the variable-roof
+/-- `F` is a variable-roof Hölder flow coboundary for the flow `Φ` on the variable-roof
 suspension space if it is a flow coboundary whose transfer function `u` is Hölder continuous for the
 variable-roof Bowen–Walters embedding metric `embDistVar`. -/
 def IsHolderFlowCoboundaryVar (hdiam : ∀ a b : X, dist a b ≤ 1)
@@ -313,10 +312,10 @@ theorem absJ_matched_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpa
     _ ≤ ρmax * ((CF : ℝ) * (3 * H) ^ (rr : ℝ)) * (b - a)
         + (Cρ : ℝ) * dist x y * (M * (b - a)) := by linarith [h1, h2]
 
-/-! ### Lemma A: the induced base observable is Hölder -/
+/-! ### The induced base observable is Hölder -/
 
 omit [BorelSpace X] in
-/-- **Lemma A-var: the induced base observable is Hölder.** If `F` is `embDistVar`-`r`-Hölder,
+/-- **The induced base observable is Hölder.** If `F` is `embDistVar`-`r`-Hölder,
 bounded by `M`, `T` is `L`-Lipschitz and the roof is bounded (`ρmax`) and `Cρ`-Lipschitz, the base
 observable `inducedBaseCocycle T hτ F` is `r`-Hölder with constant
 `ρmax · CF · (3 · max 1 L) ^ r + Cρ · M`. Route: the master matched-range bound at `[0, 1]`, with
@@ -486,7 +485,7 @@ theorem uCover_fromAbove_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → �
   simp only [uCover]
   rw [hval]; linarith [hadd]
 
-/-! ### The keystone: the ordered seam-gluing estimate (variable roof) -/
+/-! ### The ordered seam-gluing estimate (variable roof) -/
 
 set_option maxHeartbeats 3200000 in -- long four-way case analysis with change-of-variables
 omit [BorelSpace X] in
@@ -862,7 +861,7 @@ theorem holder_uCover_symm_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
     exact h
 
 omit [BorelSpace X] in
-/-- **The keystone: the cross-seam Hölder gluing (variable roof).** The descended transfer function
+/-- **The cross-seam Hölder gluing (variable roof).** The descended transfer function
 `suspTransfer` is `embDistVar`-Hölder. Reducing `p, q` to their canonical representatives
 (`suspensionRepVar`) reduces to the unordered gluing bound. -/
 theorem holderWith_suspTransfer_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
@@ -931,14 +930,15 @@ theorem intervalIntegrable_fibre_of_embDistVar_holder (hdiam : ∀ a b : X, dist
     ((embDistVar_flow_le T hτ hρpos hρ0 hdiam a b _).trans_eq ?_) rr.coe_nonneg) CF.coe_nonneg
   ring
 
-/-! ### Theorem C: the variable-roof Hölder flow-Livšic equivalence -/
+/-! ### The variable-roof Hölder flow-Livšic equivalence -/
+
 
 omit [BorelSpace X] in
 /-- **Hölder flow-Livšic equivalence for variable-roof suspension flows.** For a base map `T` that
 is a compact-system Hölder-Livšic map (`L`-Lipschitz, a dense orbit, the summed exponential closing
 property) and a roof `τ ≥ ρmin > 0` that is `Cρ`-Lipschitz (hence bounded, `X` being compact), an
 `embDistVar`-`r`-Hölder flow observable `F` (automatically bounded and continuous along fibres) is
-a **variable-roof Hölder flow coboundary iff** every periodic Birkhoff sum of the induced base
+a variable-roof Hölder flow coboundary iff every periodic Birkhoff sum of the induced base
 observable vanishes.
 
 The forward direction is the general obstruction (`inducedBaseCocycle_isCoboundary`). The converse

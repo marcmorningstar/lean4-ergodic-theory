@@ -9,13 +9,13 @@ import ErgodicTheory.Krieger.Tower.Skyscraper
 # The complete-block tower base and the residual estimate (Rokhlin tower)
 
 To build a Rokhlin tower of height `N`, one selects from the skyscraper over a small base set `A`
-only those floors that start a **complete block** of height `N`. This file constructs that
-**tower base** and proves the two facts the tower lemma needs from it:
+only those floors that start a complete block of height `N`. This file constructs that
+tower base and proves the two facts the tower lemma needs from it:
 
 * the `N` translates `eⁱ '' B`, `i : Fin N`, are pairwise disjoint
   (`pairwise_disjoint_levels`), and
 * the uncovered residual `(⋃ i, eⁱ '' B)ᶜ` is small — it is contained, up to the null skyscraper
-  complement, in the **top incomplete floors**, whose measure is bounded by
+  complement, in the top incomplete floors, whose measure is bounded by
   `∑ k, ((k+1) mod N) · μ (returnLevel e A (k+1))` (`measure_topFloors_le`).
 
 ## Main definitions
@@ -44,7 +44,7 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-! ## The complete-block tower base and level disjointness -/
 
-/-- The tower base `B`: floors at heights `m·N` that START a complete block of height `N` inside a
+/-- The tower base `B`: floors at heights `m·N` that start a complete block of height `N` inside a
 column of height `k+1` (guard `(m+1)·N ≤ k+1` ensures only complete blocks). -/
 def towerBase (e : α ≃ᵐ α) (A : Set α) (N : ℕ) : Set α :=
   ⋃ k : ℕ, ⋃ m : ℕ, ⋃ (_ : (m + 1) * N ≤ k + 1),
@@ -90,7 +90,7 @@ theorem pairwise_disjoint_levels (e : α ≃ᵐ α) (A : Set α) (N : ℕ) :
   intro m₂
   rw [Set.disjoint_iUnion_right]
   intro hguard₂
-  -- Apply the crux with floor heights `j₁ = m₁·N + i₁ ≤ k₁` and `j₂ = m₂·N + i₂ ≤ k₂`.
+  -- Apply `disjoint_skyscraper_floors` with heights `j₁ = m₁·N + i₁ ≤ k₁`, `j₂ = m₂·N + i₂ ≤ k₂`.
   have hi₁ : (i₁ : ℕ) < N := i₁.isLt
   have hi₂ : (i₂ : ℕ) < N := i₂.isLt
   have hj₁k₁ : m₁ * N + (i₁ : ℕ) ≤ k₁ := by
@@ -161,13 +161,13 @@ end ResidualArith
 def coveredSet (e : α ≃ᵐ α) (A : Set α) (N : ℕ) : Set α :=
   ⋃ i : Fin N, (e : α → α)^[i] '' towerBase e A N
 
-/-- The **top incomplete floors**: in column `k+1`, the floors at heights
+/-- The top incomplete floors: in column `k+1`, the floors at heights
 `⌊(k+1)/N⌋·N ≤ j ≤ k`. These are the `(k+1) mod N` uncovered floors. -/
 def topFloors (e : α ≃ᵐ α) (A : Set α) (N : ℕ) : Set α :=
   ⋃ k : ℕ, ⋃ j : ℕ, ⋃ (_ : ((k + 1) / N) * N ≤ j ∧ j ≤ k),
     (e : α → α)^[j] '' (returnLevel e A (k + 1))
 
-/-- Combinatorial heart (pure `ℕ`): if a floor height `j ≤ k` is NOT a top floor
+/-- If a floor height `j ≤ k` is not a top floor
 (i.e. `j < ⌊(k+1)/N⌋·N`), then it lies in a complete block: there is `m` with `(m+1)·N ≤ k+1`
 and `j = m·N + (j mod N)`, `j mod N < N`. -/
 theorem nonTop_covered {N : ℕ} (hN : 1 ≤ N) {j k : ℕ}

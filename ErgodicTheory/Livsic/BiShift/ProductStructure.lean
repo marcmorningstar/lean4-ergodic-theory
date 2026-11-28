@@ -10,9 +10,9 @@ import Mathlib.MeasureTheory.Measure.Prod
 # The past ⊗ future product structure of the two-sided Bernoulli measure
 
 The exact local product structure of the two-sided Bernoulli measure: `bernZ ν = past ⊗ future`.
-This is the reason the Katok–Hasselblatt 19.2.4 absolutely-continuous-holonomy hypothesis is
-*free* for the Bernoulli measure — its conditional measures on the local stable/unstable sets are
-literally product marginals, so the holonomy maps preserve the conditional class by construction.
+Because of it, the absolutely-continuous-holonomy hypothesis of Katok–Hasselblatt 19.2.4 holds for
+the Bernoulli measure: its conditional measures on the local stable/unstable sets are product
+marginals, so the holonomy maps preserve the conditional class.
 
 Concretely, splitting the index set `ℤ = {j < 0} ⊔ {0 ≤ j}` into the *past* and the *future*
 identifies the bi-infinite shift space with a product `BiShift α₀ ≃ᵐ Past α₀ × Future α₀`
@@ -23,14 +23,14 @@ i.i.d. measure factorizes:
   product `bernPast ν ⊗ bernFuture ν` forward to `bernZ ν`;
 * `measurePreserving_joinPF`: the corresponding `MeasurePreserving` package.
 
-For the stable-oscillation glue of the unbounded measurable Livšic tier we also record the
+For the stable-oscillation bound in the measurable Livšic theorem we also record the
 *pair-space* marginals: over `stablePairMeasure ν = (bernPast ν ⊗ bernPast ν) ⊗ bernFuture ν`,
 each of the two joined coordinate maps `stableFst`, `stableSnd` — pairing one of the two pasts
 with the shared future — is measure preserving onto `bernZ ν`
 (`measurePreserving_stableFst`, `measurePreserving_stableSnd`), and the two agree on the
 non-negative (future) coordinates (`stableFst_stableSnd_eq_on_nonneg`).
 
-Finally we transplant the *complement form of reverse Fatou* `measure_not_frequently_le`: in any
+Finally we prove the *complement form of reverse Fatou* `measure_not_frequently_le`: in any
 measure space, if each event `A n` misses at most mass `c`, then the set of points that visit the
 `A n` only finitely often has mass at most `c`. This is the finite-measure replacement for the
 Birkhoff density of returns in the stable-oscillation argument (no ENNReal subtraction needed).

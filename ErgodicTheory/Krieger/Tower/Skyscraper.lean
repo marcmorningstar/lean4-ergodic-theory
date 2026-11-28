@@ -10,7 +10,7 @@ import Mathlib.Dynamics.Ergodic.Ergodic
 # The skyscraper over a base set and the tiling-a.e. theorem (Rokhlin tower)
 
 For a measurable automorphism `e : α ≃ᵐ α` of a standard Borel probability space and a measurable
-base set `A`, the **skyscraper** over `A` is the disjoint union of the towers above the first-return
+base set `A`, the skyscraper over `A` is the disjoint union of the towers above the first-return
 level sets of `A`,
 
 `skyscraper e A = ⋃ k, ⋃ j ≤ k, eʲ '' (returnLevel e A (k+1))`.
@@ -18,8 +18,8 @@ level sets of `A`,
 This file establishes the two structural facts the Rokhlin (Kakutani) tower lemma needs from the
 skyscraper:
 
-* its floors are pairwise disjoint (the **crux** `disjoint_skyscraper_floors`), and
-* it covers almost every point when `0 < μ A` (the **tiling** theorem `skyscraper_ae_univ`).
+* its floors are pairwise disjoint (`disjoint_skyscraper_floors`), and
+* it covers almost every point when `0 < μ A` (the tiling theorem `skyscraper_ae_univ`).
 
 ## Main definitions
 
@@ -30,10 +30,10 @@ skyscraper:
 ## Main results
 
 * `disjoint_skyscraper_floors` — distinct skyscraper floors `eʲ '' (returnLevel e A (k+1))` are
-  disjoint; this is the combinatorial crux of the tower construction.
+  disjoint.
 * `skyscraper_ae_univ` — when `0 < μ A`, the skyscraper covers almost every point. Its proof
   factors through the ergodicity of the sweep-out (`sweepOut_ae_univ`) and a re-basing argument
-  (`sweepOut_diff_skyscraper_subset`) that consumes Poincaré recurrence.
+  (`sweepOut_diff_skyscraper_subset`) that uses Poincaré recurrence.
 
 ## Implementation notes
 
@@ -50,7 +50,7 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-! ## The skyscraper and its membership characterization -/
 
-/-- The **skyscraper** over `A`: the union of the towers above the first-return level sets,
+/-- The skyscraper over `A`: the union of the towers above the first-return level sets,
 `⋃ k, ⋃ j ≤ k, eʲ '' (returnLevel e A (k+1))`. -/
 def skyscraper (e : α ≃ᵐ α) (A : Set α) : Set α :=
   ⋃ k : ℕ, ⋃ j ∈ Finset.range (k + 1), (e : α → α)^[j] '' (returnLevel e A (k + 1))
@@ -108,7 +108,7 @@ theorem preimage_preimageSweep_subset (e : α ≃ᵐ α) (A : Set α) :
   refine ⟨n + 1, ?_⟩
   rwa [Function.iterate_succ_apply]
 
-/-- EASY HALF: every skyscraper floor `eʲ '' (returnLevel e A (k+1))` sits inside `eʲ '' A`,
+/-- Every skyscraper floor `eʲ '' (returnLevel e A (k+1))` sits inside `eʲ '' A`,
 hence inside `sweepOut`. -/
 theorem skyscraper_subset_sweepOut (e : α ≃ᵐ α) (A : Set α) :
     skyscraper e A ⊆ sweepOut e A := by
@@ -186,7 +186,7 @@ theorem measure_nonReturning_eq_zero (e : α ≃ᵐ α) (he : MeasurePreserving 
 
 For `y = eʲ x` with `x ∈ A`, let `j₀` be the least `m` with `(e.symm)ᵐ y ∈ A` and set
 `x₀ = (e.symm)^[j₀] y ∈ A`. By minimality `x₀` has no forward return in `(0, j₀]`. Either `x₀`
-first-returns at some `r > j₀` (then `y` is genuine floor `j₀` of column `r`, so `y ∈ skyscraper`,
+first-returns at some `r > j₀` (then `y` is floor `j₀` of column `r`, so `y ∈ skyscraper`,
 excluded), or `x₀` never returns and `x₀ ∈ D`, so `y = e^[j₀] x₀ ∈ e^[j₀] '' D`. -/
 theorem sweepOut_diff_skyscraper_subset (e : α ≃ᵐ α) (A : Set α) :
     sweepOut e A \ skyscraper e A
@@ -260,10 +260,10 @@ theorem skyscraper_ae_univ (e : α ≃ᵐ α) (he : MeasurePreserving (e : α �
     · exact hdiff0
   exact hskysweep.trans hsweep
 
-/-! ## The crux: skyscraper floors are pairwise disjoint -/
+/-! ## Skyscraper floors are pairwise disjoint -/
 
-/-- **The crux.** Skyscraper floors are pairwise disjoint across all `(j, k)`: for
-`(j₁, k₁) ≠ (j₂, k₂)` with `j₁ ≤ k₁` and `j₂ ≤ k₂`, the floors
+/-- **Disjointness of skyscraper floors.** Skyscraper floors are pairwise disjoint across all
+`(j, k)`: for `(j₁, k₁) ≠ (j₂, k₂)` with `j₁ ≤ k₁` and `j₂ ≤ k₂`, the floors
 `eʲ¹ '' (returnLevel e A (k₁+1))` and `eʲ² '' (returnLevel e A (k₂+1))` are disjoint. -/
 theorem disjoint_skyscraper_floors (e : α ≃ᵐ α) (A : Set α)
     {j₁ k₁ j₂ k₂ : ℕ} (hj₁ : j₁ ≤ k₁) (hj₂ : j₂ ≤ k₂) (hne : (j₁, k₁) ≠ (j₂, k₂)) :

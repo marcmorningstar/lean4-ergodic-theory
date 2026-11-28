@@ -9,27 +9,26 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 /-!
 # Coarse-grained multifractal analysis: core definitions
 
-This file lays the abstract, measure-free foundation for the coarse-grained multifractal analysis
-of a finite weight family `p : ι → ℝ` (think `p i = μ(cell i)` for the cells of a partition at
-scale `ε`). All quantities are defined on a bare family `p`; the hypotheses one needs for the
-theory (`0 ≤ p i`, `∑ i, p i = 1`, `0 < ε < 1`) are carried on the *lemmas*, never baked
-into the definitions, so the algebra stays clean and the same definitions specialize to any
-measure.
+This file contains the measure-free definitions of coarse-grained multifractal analysis
+for a finite weight family `p : ι → ℝ` (think `p i = μ(cell i)` for the cells of a partition at
+scale `ε`). All quantities are defined for an arbitrary family `p`; the hypotheses
+(`0 ≤ p i`, `∑ i, p i = 1`, `0 < ε < 1`) are assumed in the lemmas, not in the definitions, so
+that the same definitions apply to any measure.
 
-The exponent `^` throughout is `Real.rpow` (real-base, real-exponent power), which is the right
-notion for the continuous parameter `q : ℝ`.
+The exponent `^` throughout is `Real.rpow` (real-base, real-exponent power), since the parameter
+`q : ℝ` is continuous.
 
 ## Main definitions
 
 * `ErgodicTheory.Multifractal.partitionFunction`: the generalized partition function
-  `Z_q = ∑_{i : p i > 0} (p i) ^ q`. The guard `0 < p i` is load-bearing at `q = 0`: it forces
+  `Z_q = ∑_{i : p i > 0} (p i) ^ q`. The guard `0 < p i` matters at `q = 0`: it forces
   empty cells to contribute `0` (so `Z_0` counts occupied cells) instead of `Real.rpow 0 0 = 1`.
 * `ErgodicTheory.Multifractal.massExponent`: the mass exponent `τ(q) = log Z_q / log ε`.
 * `ErgodicTheory.Multifractal.renyiDim`: the Rényi / generalized dimension `D_q = τ(q) / (q - 1)`,
   with the `q = 1` information-dimension branch `(∑ i, p i log p i) / log ε` supplied directly
   (the `L'Hôpital` limit), since the general formula is `0 / 0` there.
 * `ErgodicTheory.Multifractal.singularitySpectrum`: the singularity spectrum
-  `f(α) = ⨅ q, q α - τ(q)`, the Legendre transform of `τ`. This is an **infimum**: because
+  `f(α) = ⨅ q, q α - τ(q)`, the Legendre transform of `τ`. This is an infimum: because
   `τ` is concave, the supremum would be `+∞`.
 
 ## Main results
@@ -46,36 +45,36 @@ open Real
 
 namespace ErgodicTheory.Multifractal
 
-/-- The **one-sided full shift space** over the alphabet `α₀`: sequences `ℕ → α₀`. This lightweight
-abbreviation is shared across the multifractal modules (the symbolic-dimension file additionally
+/-- The one-sided full shift space over the alphabet `α₀`: sequences `ℕ → α₀`. This
+abbreviation is used across the multifractal modules (the symbolic-dimension file additionally
 registers the `PiNat` ultrametric on it as a *local* instance). -/
 abbrev Shift (α₀ : Type*) : Type _ := ∀ _ : ℕ, α₀
 
 variable {ι : Type*} [Fintype ι]
 
-/-- The generalized **partition function** `Z_q = ∑_{i : p i > 0} (p i) ^ q` of a finite weight
-family `p : ι → ℝ`, with exponent `^` interpreted as `Real.rpow`. The guard `0 < p i` is
-load-bearing at `q = 0`: it ensures empty cells (`p i = 0`) contribute `0` rather than
+/-- The generalized partition function `Z_q = ∑_{i : p i > 0} (p i) ^ q` of a finite weight
+family `p : ι → ℝ`, with exponent `^` interpreted as `Real.rpow`. The guard `0 < p i`
+matters at `q = 0`: it ensures empty cells (`p i = 0`) contribute `0` rather than
 `Real.rpow 0 0 = 1`, so that `Z_0` counts the number of occupied cells. -/
 noncomputable def partitionFunction (p : ι → ℝ) (q : ℝ) : ℝ :=
   ∑ i, if 0 < p i then (p i) ^ q else 0
 
-/-- The **mass exponent** `τ(q) = log Z_q / log ε` of a finite weight family `p` at scale `ε`.
+/-- The mass exponent `τ(q) = log Z_q / log ε` of a finite weight family `p` at scale `ε`.
 This is defined for every `q` with no case split. -/
 noncomputable def massExponent (p : ι → ℝ) (ε q : ℝ) : ℝ :=
   Real.log (partitionFunction p q) / Real.log ε
 
-/-- The **Rényi (generalized) dimension** `D_q` of a finite weight family `p` at scale `ε`. For
+/-- The Rényi (generalized) dimension `D_q` of a finite weight family `p` at scale `ε`. For
 `q ≠ 1` it is `τ(q) / (q - 1)`. At `q = 1` the general formula is the indeterminate `0 / 0`,
-so the `L'Hôpital` value — the **information dimension** `(∑ i, p i log p i) / log ε` — is
+so the `L'Hôpital` value — the information dimension `(∑ i, p i log p i) / log ε` — is
 supplied directly. (By the Mathlib convention `Real.log 0 = 0`, the `q = 1` numerator needs
 no guard: empty cells contribute `0` automatically.) -/
 noncomputable def renyiDim (p : ι → ℝ) (ε q : ℝ) : ℝ :=
   if q = 1 then (∑ i, p i * Real.log (p i)) / Real.log ε
   else massExponent p ε q / (q - 1)
 
-/-- The **singularity spectrum** `f(α) = ⨅ q, q α - τ(q)` of a finite weight family `p` at
-scale `ε`, the Legendre transform of the mass exponent `τ`. This is an **infimum**: since `τ`
+/-- The singularity spectrum `f(α) = ⨅ q, q α - τ(q)` of a finite weight family `p` at
+scale `ε`, the Legendre transform of the mass exponent `τ`. This is an infimum: since `τ`
 is concave, the supremum of `q α - τ(q)` would be `+∞`. -/
 noncomputable def singularitySpectrum (p : ι → ℝ) (ε α : ℝ) : ℝ :=
   ⨅ q : ℝ, q * α - massExponent p ε q

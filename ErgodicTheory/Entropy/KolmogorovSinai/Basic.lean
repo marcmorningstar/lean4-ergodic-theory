@@ -11,16 +11,16 @@ import Mathlib.Data.Fin.Tuple.Basic
 /-!
 # Kolmogorov–Sinai entropy via the Fekete limit
 
-This file completes the measure-theoretic foundation for Kolmogorov–Sinai entropy started in
+This file builds on
 `ErgodicTheory.Entropy.Partition.Basic`, `ErgodicTheory.Entropy.Partition.Join`,
 `ErgodicTheory.Entropy.Partition.PreimageInvariance`,
 `ErgodicTheory.Entropy.Partition.JoinSubadditive`, and
-`ErgodicTheory.Entropy.Partition.Pullback`. It defines the entropy
+`ErgodicTheory.Entropy.Partition.Pullback` and defines the entropy
 `h(α, T)` of a measure-preserving transformation `T` relative to a finite measurable partition
-`α` as the **Fekete limit** of the iterated-join entropy sequence.
+`α` as the Fekete limit of the iterated-join entropy sequence.
 
 Following the Le Maître notes on the Kolmogorov–Sinai theorem, the iterated join
-`⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` is realized here with a **`Fin`-indexed** cell family, where the cell at an
+`⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` is realized here with a `Fin`-indexed cell family, where the cell at an
 index `f : Fin n → ι` is the intersection `⋂ₖ T⁻ᵏ (α_{f k})`. This flat `Fin`-indexing is what
 makes the `n + m` subadditivity close: splitting `Fin (n + m) ≃ Fin n ⊕ Fin m` exhibits the
 `(n + m)`-fold join, up to a reindexing of cells by `Fin.appendEquiv`, as the ordinary join of
@@ -68,7 +68,7 @@ omit [MeasurableSpace α] in
 lemma ksJoinCells_apply (cells : ι → Set α) (T : α → α) (n : ℕ) (f : Fin n → ι) :
     ksJoinCells cells T n f = ⋂ k : Fin n, (T^[(k : ℕ)]) ⁻¹' cells (f k) := rfl
 
-/-- The **flat iterated join** `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α`, indexed by `Fin n → ι`: the finite measurable
+/-- The flat iterated join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α`, indexed by `Fin n → ι`: the finite measurable
 partition whose cell at `f` is `⋂ₖ T⁻ᵏ (α_{f k})`. Each cell is a finite intersection of
 preimages of measurable sets under the measurable iterates `Tᵏ`; two distinct indices differ at
 some `k`, where the corresponding `α`-cells are almost-everywhere disjoint and `Tᵏ` preserves the
@@ -110,7 +110,7 @@ lemma ksJoin_cells [Fintype ι] {μ : Measure α} {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :
     (ksJoin hT P n).cells = ksJoinCells P.cells T n := rfl
 
-/-- The **iterated-join entropy sequence** `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` for the flat `Fin`-indexed
+/-- The iterated-join entropy sequence `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` for the flat `Fin`-indexed
 join. Its Fekete limit is the Kolmogorov–Sinai entropy `h(α, T)`. -/
 noncomputable def ksEntropySeq [Fintype ι] {μ : Measure α} {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ) : ℝ :=
@@ -202,7 +202,7 @@ lemma ksEntropySeq_subadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeas
     _ = entropy μ (ksJoin hT P n).cells + entropy μ (ksJoin hT P m).cells := by
         rw [hQ, entropy_pullback]
 
-/-- The iterated-join entropy sequence is a **`Subadditive` sequence** in the sense of Fekete's
+/-- The iterated-join entropy sequence is a `Subadditive` sequence in the sense of Fekete's
 lemma: `u (k + l) ≤ u k + u l`. This is `ksEntropySeq_subadditive` repackaged. -/
 lemma ksSubadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
@@ -215,7 +215,7 @@ lemma Subadditive.lim_eq_of_eq {u v : ℕ → ℝ} (hu : Subadditive u) (hv : Su
     (huv : u = v) : hu.lim = hv.lim := by
   subst huv; rfl
 
-/-- The **Kolmogorov–Sinai entropy** `h(α, T)` of a measure-preserving transformation `T` relative
+/-- The Kolmogorov–Sinai entropy `h(α, T)` of a measure-preserving transformation `T` relative
 to a finite measurable partition `α`, defined as the Fekete limit
 `limₙ (1 / n) · H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` of the subadditive iterated-join entropy sequence. -/
 noncomputable def ksEntropyPartition [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]

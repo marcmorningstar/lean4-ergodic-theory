@@ -12,18 +12,18 @@ import ErgodicTheory.Multifractal.Defs
 # The dynamical Rényi entropy rate and its factor-map monotonicity
 
 For a probability measure `μ` on the one-sided full shift `Shift A = ℕ → A` over a finite alphabet,
-the **length-`n` Rényi entropy** `H_q^{(n)}(μ)` is the Rényi entropy (of order `q`) of the family of
+the length-`n` Rényi entropy `H_q^{(n)}(μ)` is the Rényi entropy (of order `q`) of the family of
 length-`n` cylinder masses `w ↦ μ(cylinder w)`. Its normalized `limsup`/`liminf`,
 `renyiRateSup μ q = limsup_n H_q^{(n)}(μ) / n` and the corresponding `liminf`, are the upper/lower
-**Rényi entropy rates**.
+Rényi entropy rates.
 
-This file proves that a **one-block code** (a symbol map `φ : A → B` lifted coordinatewise to
+This file proves that a one-block code (a symbol map `φ : A → B` lifted coordinatewise to
 `blockCode φ : Shift A → Shift B`) does not increase the Rényi entropy rate: pushing `μ` forward
 along `blockCode φ` can only decrease `renyiRateSup` and `renyiRateInf`, for every order
 `0 ≤ q`, `q ≠ 1`.
 
-The mechanism is entirely **per length `n`**, so **no stationarity or shift-invariance of `μ` is
-assumed**:
+The mechanism is entirely per length `n`, so no stationarity or shift-invariance of `μ` is
+assumed:
 
 * the preimage of a length-`n` cylinder of `Shift B` under `blockCode φ` is the finite disjoint
   union of the length-`n` cylinders of `Shift A` over the fiber of the induced word map
@@ -41,9 +41,8 @@ assumed**:
 
 The rate *limit* (existence of `lim_n H_q^{(n)} / n`, its hidden-Markov closed forms — Rached,
 Alajaji and Campbell, IEEE Trans. Inform. Theory 47 (2001); Breitner and Skorski
-(arXiv:1709.09699)) is a genuinely
-harder question and is **not** needed for, nor addressed by, the monotonicity here — the argument is
-purely per-`n`.
+(arXiv:1709.09699)) is a harder question and is not needed for the monotonicity here — the argument
+is purely per-`n`.
 
 The cylinder rate depends on the presentation of the system as a shift over `A`, and it is *not*
 monotone under arbitrary measurable factor maps when `q ≠ 1`. The same per-`n` superadditivity
@@ -91,7 +90,7 @@ open scoped ENNReal NNReal
 -- The alphabets carry a shared instance block that is used across many lemmas, each of which uses a
 -- different subset (some need `Fintype`/`DecidableEq` only in a proof, some only for a measure).
 -- The purely type-level "unused-in-type" style linters would otherwise fire spuriously, so they are
--- disabled for this file; every instance below is genuinely used somewhere.
+-- disabled for this file; every instance below is used somewhere.
 set_option linter.unusedFintypeInType false
 set_option linter.unusedDecidableInType false
 
@@ -103,7 +102,7 @@ variable {B : Type*} [Fintype B] [Nonempty B] [DecidableEq B] [MeasurableSpace B
 
 /-! ### Cylinder sets and their masses -/
 
-/-- The length-`n` **cylinder set** of a word `w : Fin n → A`: the sequences agreeing with `w` on
+/-- The length-`n` cylinder set of a word `w : Fin n → A`: the sequences agreeing with `w` on
 the first `n` coordinates. -/
 def cylinder (n : ℕ) (w : Fin n → A) : Set (Shift A) := {x | ∀ k : Fin n, x (k : ℕ) = w k}
 
@@ -132,7 +131,7 @@ theorem iUnion_cylinder (n : ℕ) : (⋃ w : Fin n → A, cylinder n w) = Set.un
   simp only [Set.mem_iUnion, Set.mem_univ, iff_true, cylinder, Set.mem_ofPred_eq]
   exact ⟨fun k => x (k : ℕ), fun k => rfl⟩
 
-/-- The **length-`n` cylinder mass** of a word `w` under `μ`: the real number `μ(cylinder w)`. -/
+/-- The length-`n` cylinder mass of a word `w` under `μ`: the real number `μ(cylinder w)`. -/
 noncomputable def cylinderMass (μ : Measure (Shift A)) (n : ℕ) (w : Fin n → A) : ℝ :=
   (μ (cylinder n w)).toReal
 
@@ -168,22 +167,22 @@ theorem exists_pos_cylinderMass (μ : Measure (Shift A)) [IsProbabilityMeasure �
 
 /-! ### The Rényi entropy sequence and rates -/
 
-/-- The **length-`n` Rényi entropy** of `μ`: the Rényi entropy (order `q`) of the length-`n`
+/-- The length-`n` Rényi entropy of `μ`: the Rényi entropy (order `q`) of the length-`n`
 cylinder-mass family. -/
 noncomputable def renyiEntropySeq (μ : Measure (Shift A)) (q : ℝ) (n : ℕ) : ℝ :=
   renyiEntropy (cylinderMass μ n) q
 
-/-- The **upper Rényi entropy rate** `limsup_n H_q^{(n)}(μ) / n`. -/
+/-- The upper Rényi entropy rate `limsup_n H_q^{(n)}(μ) / n`. -/
 noncomputable def renyiRateSup (μ : Measure (Shift A)) (q : ℝ) : ℝ :=
   limsup (fun n => renyiEntropySeq μ q n / n) atTop
 
-/-- The **lower Rényi entropy rate** `liminf_n H_q^{(n)}(μ) / n`. -/
+/-- The lower Rényi entropy rate `liminf_n H_q^{(n)}(μ) / n`. -/
 noncomputable def renyiRateInf (μ : Measure (Shift A)) (q : ℝ) : ℝ :=
   liminf (fun n => renyiEntropySeq μ q n / n) atTop
 
 /-! ### One-block codes -/
 
-/-- The **one-block code** induced by a symbol map `φ : A → B`: relabel every coordinate by `φ`. -/
+/-- The one-block code induced by a symbol map `φ : A → B`: relabel every coordinate by `φ`. -/
 def blockCode (φ : A → B) : Shift A → Shift B := fun x k => φ (x k)
 
 omit [Nonempty A] [Fintype B] [Nonempty B] [DecidableEq B] [MeasurableSingletonClass B] in
@@ -191,7 +190,7 @@ omit [Nonempty A] [Fintype B] [Nonempty B] [DecidableEq B] [MeasurableSingletonC
 theorem measurable_blockCode (φ : A → B) : Measurable (blockCode φ) :=
   Measurable.of_eval fun k => (measurable_of_finite φ).comp (measurable_pi_apply k)
 
-/-- The **induced word map** `wordMap φ n : (Fin n → A) → (Fin n → B)`, post-composition by `φ`. -/
+/-- The induced word map `wordMap φ n : (Fin n → A) → (Fin n → B)`, post-composition by `φ`. -/
 def wordMap (φ : A → B) (n : ℕ) : (Fin n → A) → (Fin n → B) := fun v k => φ (v k)
 
 /-! ### The one-block pushforward identity -/

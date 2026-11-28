@@ -7,7 +7,7 @@ import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
-# The Bernoulli entropy identity (N4a)
+# The entropy of a Bernoulli shift
 
 For the i.i.d. (Bernoulli) measure `bern ν` on the one-sided full shift `Shift α₀` over a finite
 alphabet, the Kolmogorov–Sinai entropy of the coordinate partition equals the single-symbol
@@ -16,21 +16,19 @@ Shannon entropy `Hnu ν = ∑ i, negMulLog (ν {i}).toReal`.
 The argument is the classical computation that the entropy of an i.i.d. process is additive over
 coordinates:
 
-* **N4a.1 (cell mass).** The depth-`n` join cell of the coordinate partition at an index
+* **Cell mass.** The depth-`n` join cell of the coordinate partition at an index
   `f : Fin n → α₀` is the length-`n` cylinder `{x | ∀ k : Fin n, x k = f k}`, whose `bern ν`-mass
   is the product `∏ k, (ν {f k}).toReal` of single-symbol masses (`Measure.infinitePi_pi`).
-* **N4a.2 (per-`n` entropy).** Hence `ksEntropySeq n = ∑ f, negMulLog (∏ k, p (f k))` with
+* **Per-`n` entropy.** Hence `ksEntropySeq n = ∑ f, negMulLog (∏ k, p (f k))` with
   `p a := (ν {a}).toReal`. The per-coordinate factorization
   `negMulLog (∏ k, p (f k)) = ∑ k, (∏ j, p (f j)) * (-log (p (f k)))` followed by the
   sum/product swap `Finset.sum_prod_piFinset` (and `∑ a, p a = 1`) collapses this to `n * Hnu ν`.
-* **N4a.3 (Fekete limit).** Since `ksEntropySeq n = n * Hnu ν`, the averaged sequence
+* **Fekete limit.** Since `ksEntropySeq n = n * Hnu ν`, the averaged sequence
   `ksEntropySeq n / n` is eventually the constant `Hnu ν`; by uniqueness of the Fekete limit
   (`tendsto_ksEntropySeq`), the partition entropy is `Hnu ν`.
 
-The system entropy identity `(ksEntropy).toReal = Hnu ν` then follows from the generator reduction
-already proved on `main` (`ksEntropy_eq_ksEntropyPartition_of_generating` via
-`coordPartition_isGenerating`), taking the ergodicity of the shift as a hypothesis (it is a
-sibling node).
+The system entropy identity `(ksEntropy).toReal = Hnu ν` then follows from the generator theorem
+(`ksEntropy_eq_ksEntropyPartition_of_generating` via `coordPartition_isGenerating`).
 
 ## Main results
 
@@ -50,7 +48,7 @@ variable {α₀ : Type*} [Fintype α₀] [Nonempty α₀] [TopologicalSpace α�
 
 attribute [local instance] PiNat.metricSpace
 
-/-! ### N4a.0 — a real-analytic per-`f` factorization -/
+/-! ### A per-`f` factorization -/
 
 /-- **Per-coordinate factorization of `negMulLog` of a product.** For any finite family
 `p : Fin n → ℝ` of nonnegative reals,
@@ -78,8 +76,8 @@ theorem negMulLog_prod_eq_sum {n : ℕ} (p : Fin n → ℝ) :
 weight family `p : β → ℝ` with `∑ a, p a = 1`, a depth `n`, and a fixed coordinate `k : Fin n`,
 summing `(∏ j, p (f j)) * (-log (p (f k)))` over all index functions `f : Fin n → β` collapses to
 the single-symbol entropy `∑ a, negMulLog (p a)`: the `k`-th coordinate carries the `negMulLog`
-factor while every other coordinate marginalizes to `∑ a, p a = 1`. This is the combinatorial core
-shared verbatim by the one-sided (`ksEntropySeq_coordPartition_bern_eq`) and two-sided
+factor while every other coordinate marginalizes to `∑ a, p a = 1`. This is used for both the
+one-sided (`ksEntropySeq_coordPartition_bern_eq`) and two-sided
 (`ksEntropySeq_coordPartitionZ_bernZ_eq`) Bernoulli per-`n` entropy computations. -/
 theorem sum_prod_mul_neg_log_eq_sum_negMulLog {β : Type*} [Fintype β] (p : β → ℝ)
     (hp : ∑ a, p a = 1) (n : ℕ) (k : Fin n) :
@@ -120,7 +118,7 @@ theorem sum_prod_mul_neg_log_eq_sum_negMulLog {β : Type*} [Fintype β] (p : β 
   rw [Finset.prod_congr rfl (fun j _ => hsumg j), Finset.prod_ite_eq' Finset.univ k]
   simp
 
-/-! ### N4a.1 — the depth-`n` join cell mass -/
+/-! ### The depth-`n` join cell mass -/
 
 variable (ν : Measure α₀) [IsProbabilityMeasure ν]
 
@@ -158,7 +156,7 @@ theorem cylinder_eq_pi (n : ℕ) (f : Fin n → α₀) :
     simpa using this
 
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
-/-- **N4a.1 (cell mass).** The `bern ν`-mass of the depth-`n` join cell at `f : Fin n → α₀` is the
+/-- **Cell mass.** The `bern ν`-mass of the depth-`n` join cell at `f : Fin n → α₀` is the
 product `∏ k, ν {f k}` of single-symbol masses (`Measure.infinitePi_pi` on the cylinder box). -/
 theorem bern_ksJoinCells_eq (n : ℕ) (f : Fin n → α₀) :
     bern ν (ksJoinCells (coordPartition (bern ν)).cells (shiftMap (α₀ := α₀)) n f)
@@ -175,7 +173,7 @@ theorem bern_ksJoinCells_eq (n : ℕ) (f : Fin n → α₀) :
     · rw [dite_eq_left hi]; exact measurableSet_singleton _
     · rw [dite_eq_right hi]; exact MeasurableSet.univ
 
-/-! ### N4a.2 — the per-`n` entropy is `n * Hnu ν` -/
+/-! ### The per-`n` entropy is `n * Hnu ν` -/
 
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
 /-- The single-symbol masses sum to `1`: `∑ a, (ν {a}).toReal = 1`. -/
@@ -186,7 +184,7 @@ theorem sum_measureReal_singleton_eq_one :
   simp
 
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
-/-- **N4a.2 (per-`n` entropy).** The iterated-join entropy of the coordinate partition at depth `n`
+/-- **Per-`n` entropy.** The iterated-join entropy of the coordinate partition at depth `n`
 is `n * Hnu ν`. -/
 theorem ksEntropySeq_coordPartition_bern_eq (n : ℕ) :
     ksEntropySeq (measurePreserving_shiftMap_bern ν) (coordPartition (bern ν)) n
@@ -212,11 +210,11 @@ theorem ksEntropySeq_coordPartition_bern_eq (n : ℕ) :
   simp_rw [hinner]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-/-! ### N4a — the headline partition identity -/
+/-! ### The partition entropy -/
 
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
-/-- **N4a (partition entropy).** The Kolmogorov–Sinai entropy of the coordinate partition for the
-Bernoulli measure `bern ν` equals the single-symbol Shannon entropy `Hnu ν`. -/
+/-- **Partition entropy of the Bernoulli shift.** The Kolmogorov–Sinai entropy of the coordinate
+partition for the Bernoulli measure `bern ν` equals the single-symbol Shannon entropy `Hnu ν`. -/
 theorem ksEntropyPartition_coordPartition_bern_eq :
     ksEntropyPartition (measurePreserving_shiftMap_bern ν) (coordPartition (bern ν)) = Hnu ν := by
   -- The averaged sequence is eventually constant `Hnu ν`; the Fekete limit is `Hnu ν`.
@@ -229,17 +227,17 @@ theorem ksEntropyPartition_coordPartition_bern_eq :
     rw [ksEntropySeq_coordPartition_bern_eq, mul_comm, mul_div_assoc, div_self hn0, mul_one]
   exact tendsto_nhds_unique (tendsto_ksEntropySeq _ _) hconst
 
-/-! ### N4a — the system entropy identity -/
+/-! ### The system entropy -/
 
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
-/-- **N4a (system entropy).** For the Bernoulli shift, the Kolmogorov–Sinai entropy of the system
-equals the single-symbol Shannon entropy `Hnu ν`.
+/-- **Entropy of the Bernoulli shift.** For the Bernoulli shift, the Kolmogorov–Sinai entropy of the
+system equals the single-symbol Shannon entropy `Hnu ν`.
 
 The coordinate partition is a generator (`coordPartition_isGenerating`), so the Kolmogorov–Sinai
 generator theorem (`ksEntropy_eq_ksEntropyPartition_of_generating`, on the `Fin`-reindexed
 partition) identifies `ksEntropy` with the coordinate-partition entropy, which the partition
-identity ties to `Hnu ν`. No ergodicity is needed: the generator reduction is unconditional (it
-consumes only the generating property and the standard-Borel structure). -/
+identity ties to `Hnu ν`. No ergodicity is needed: the generator theorem uses only the generating
+property and the standard-Borel structure. -/
 theorem ksEntropy_bern_eq :
     (ErgodicTheory.Entropy.ksEntropy (measurePreserving_shiftMap_bern ν)).toReal = Hnu ν := by
   -- The generator theorem on the `Fin`-reindexed coordinate partition.

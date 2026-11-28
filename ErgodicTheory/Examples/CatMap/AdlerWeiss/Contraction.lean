@@ -8,7 +8,7 @@ import ErgodicTheory.Examples.CatMap.AdlerWeiss.Geometry
 /-!
 # The Adler–Weiss two-sided contraction estimate for the Arnold cat map
 
-This module supplies the **partition-independent metric core** of the two-sided-generator argument
+This module proves the partition-independent metric estimate of the two-sided-generator argument
 for the Adler–Weiss Markov partition of the Arnold cat map `catTorus` on the sup-metric torus
 `T2 = Fin 2 → UnitAddCircle`.
 
@@ -21,9 +21,10 @@ comes from a backward lift `dq` with `catℝ^m *ᵥ dq = d` and `|qC dq| < φ`, 
 
 Together with the affine-step lemma `awRep_step` (which pins down the unique branch representative
 after one step of the dynamics, using injectivity of the covering projection on each golden
-rectangle, `catProj_injOn_awBox`), this is exactly the quantitative input a gluing step combines
-with the Adler–Weiss `MeasurePartition` and the separating-⇒-generating bridge to conclude that the
-Adler–Weiss partition is two-sided generating.
+rectangle, `catProj_injOn_awBox`), this is the quantitative input which, combined
+with the Adler–Weiss `MeasurePartition` and `isGeneratingTwoSided_of_separating`, shows that the
+Adler–Weiss partition is two-sided generating
+(`ErgodicTheory.Examples.CatMap.AdlerWeiss.Generator`).
 
 ## Main results
 
@@ -106,7 +107,7 @@ theorem catProj_injOn_awBox (b : Fin 2) : Set.InjOn catProj (awBox b) :=
 
 /-- **Affine step for branch representatives.**  Suppose `r` is a lift in the `e`-th branch of a
 toral point `catProj r`, and `r'` a lift in the `e'`-th branch of its image `catTorus (catProj r)`
-along an **admissible** transition `tgt e = src e'`.  Then `r'` is exactly the affine image
+along an admissible transition `tgt e = src e'`.  Then `r'` is exactly the affine image
 `catℝ *ᵥ r − off e`.  Both candidates lie in the single rectangle `awBox (tgt e)` and project to the
 same toral point, so injectivity of `catProj` there identifies them. -/
 theorem awRep_step {e e' : Fin 5} (hadm : tgt e = src e') {r r' : Fin 2 → ℝ}
@@ -127,7 +128,8 @@ unstable coordinate is controlled at the forward end of an `m`-step window
 (`|pC (catℝ^m *ᵥ d)| < φ`), and let `dq` be a backward lift with `catℝ^m *ᵥ dq = d` and controlled
 stable coordinate `|qC dq| < φ`.  Then `x` and `y` are `2·φ·μ^m`-close.
 
-This is the metric heart of the two-sided generator argument: matching Adler–Weiss itineraries over
+This is the main metric step of the two-sided generator argument: matching Adler–Weiss itineraries
+over
 `[−m, m]` produce exactly such lifts (the unstable coordinate contracts by `μ^m` forward, the stable
 coordinate by `μ^m` backward), so points with the same bi-infinite itinerary coincide. -/
 theorem dist_le_of_coordDiff (x y : T2) (m : ℕ) (d : Fin 2 → ℝ) (hxy : catProj d = x - y)

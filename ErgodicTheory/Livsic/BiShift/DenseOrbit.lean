@@ -9,10 +9,10 @@ import ErgodicTheory.Livsic.DenseOrbit
 /-!
 # A dense forward orbit on the two-sided full shift
 
-This file is the bilateral analogue of `ErgodicTheory.Livsic.DenseOrbit`. Over any **nonempty,
-encodable** alphabet `α₀` it exhibits a two-sided sequence whose forward `biShiftMap`-orbit is
-dense for the `ℤ`-indexed θ-ultrametric of `ErgodicTheory.Livsic.BiShift.Metric`. It supplies the
-two-sided dense-orbit ingredient for the Livšic instance.
+This file is the bilateral analogue of `ErgodicTheory.Livsic.DenseOrbit`. Over any nonempty,
+encodable alphabet `α₀` it exhibits a two-sided sequence whose forward `biShiftMap`-orbit is
+dense for the `ℤ`-indexed θ-ultrametric of `ErgodicTheory.Livsic.BiShift.Metric`. This is the
+dense-orbit hypothesis of the two-sided Livšic theorem.
 
 ## Construction
 
@@ -52,9 +52,8 @@ omit [Nonempty α₀] [Encodable α₀] in
 `biShiftMap^[k] x n = x (n + k)`. (Restated locally to avoid importing the measure-theoretic
 two-sided Bernoulli development.)
 
-Kept `private` here: the identical public statement is exported by
-`ErgodicTheory.Livsic.BiShift.Closing` (`ErgodicTheory.biShiftMap_iterate_apply`), and both modules
-feed the same downstream two-sided Livšic assembly, so exactly one public copy is retained. -/
+Kept `private` here: the same public statement is `ErgodicTheory.biShiftMap_iterate_apply` in
+`ErgodicTheory.Livsic.BiShift.Closing`. -/
 private theorem biShiftMap_iterate_apply (k : ℕ) (x : BiShift α₀) (n : ℤ) :
     (biShiftMap^[k] x) n = x (n + k) := by
   induction k generalizing n with

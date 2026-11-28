@@ -14,12 +14,12 @@ import Mathlib.Order.Lattice.Nat
 # The ℤ-indexed θ-ultrametric on the two-sided full shift
 
 This file builds the bi-infinite θ-ultrametric on the two-sided full shift
-`BiShift α₀ = ∀ _ : ℤ, α₀`, the two-sided analogue of the one-sided `PiNat` substrate recorded in
-`ErgodicTheory.Livsic.ShiftMetric`. It is the metric layer for the two-sided Livšic instance.
+`BiShift α₀ = ∀ _ : ℤ, α₀`, the two-sided analogue of the one-sided `PiNat` metric of
+`ErgodicTheory.Livsic.ShiftMetric`. It is used for the two-sided Livšic theorem.
 
 Rather than transport Mathlib's `PiNat` metric through a `ℤ ≃ ℕ` reindexing (which would scramble
 the cylinder/​ball dictionary) or use `PiCountable.metricSpace` (whose `tsum` distance is *not* an
-ultrametric), the metric is built **directly**. The first-difference index is measured by absolute
+ultrametric), the metric is built directly. The first-difference index is measured by absolute
 value of the (integer) coordinate:
 
 * `firstDiffZ x y = sInf {n : ℕ | ∃ j : ℤ, j.natAbs = n ∧ x j ≠ y j}` — the least `|j|` at which
@@ -32,8 +32,8 @@ value of the (integer) coordinate:
 * `distZ_triangle_nonarch` — the non-archimedean (ultrametric) triangle inequality.
 * `mem_symCyl_iff_distZ_le` — the cylinder ↔ ball dictionary `y ∈ symCyl x N ↔ distZ y x ≤ (1/2)^N`.
 * `biShiftMetricSpace` — the metric space, built with `MetricSpace.ofDistTopology` against the
-  **pre-existing product topology**, so `CompactSpace`/`BorelSpace` are inherited with no diamond
-  (certified by the `Sanity` examples over `Fin 2`).
+  product topology, so `CompactSpace`/`BorelSpace` are inherited with no diamond
+  (checked by the examples over `Fin 2` at the end of the file).
 * `instIsUltrametricDist_biShift` — the metric is an ultrametric (a `local` instance mirroring the
   `local` metric).
 * `lipschitzWith_two_biShiftMap` — the two-sided left shift is `2`-Lipschitz.
@@ -49,7 +49,7 @@ variable {α₀ : Type*}
 
 /-! ### The first-difference index -/
 
-/-- The **first-difference index** of two bi-infinite sequences: the least `|j|` (with `j : ℤ`) at
+/-- The first-difference index of two bi-infinite sequences: the least `|j|` (with `j : ℤ`) at
 which `x` and `y` disagree. When `x = y` the underlying set is empty and `sInf ∅ = 0`. -/
 noncomputable def firstDiffZ (x y : BiShift α₀) : ℕ :=
   sInf {n : ℕ | ∃ j : ℤ, j.natAbs = n ∧ x j ≠ y j}
@@ -83,7 +83,7 @@ theorem firstDiffZ_le_of_ne {x y : BiShift α₀} (h : x ≠ y) :
   exact Nat.sInf_mem hne
 
 /-- The ultrametric core for the first-difference index: `min (firstDiffZ x y) (firstDiffZ y z)`
-does not exceed `firstDiffZ x z` (whenever `x ≠ z`, so the right side is genuinely attained). -/
+does not exceed `firstDiffZ x z` (whenever `x ≠ z`, so the right side is attained). -/
 theorem min_firstDiffZ_le {x y z : BiShift α₀} (h : x ≠ z) :
     min (firstDiffZ x y) (firstDiffZ y z) ≤ firstDiffZ x z := by
   obtain ⟨j, hj, hne⟩ := firstDiffZ_le_of_ne h
@@ -102,7 +102,7 @@ theorem min_firstDiffZ_le {x y z : BiShift α₀} (h : x ≠ z) :
 /-! ### The θ-ultrametric distance -/
 
 open scoped Classical in
-/-- The **θ-ultrametric** on the two-sided full shift, with `θ = 1/2`: two distinct sequences are at
+/-- The θ-ultrametric on the two-sided full shift, with `θ = 1/2`: two distinct sequences are at
 distance `(1/2) ^ firstDiffZ x y`, and equal sequences at distance `0`. -/
 noncomputable def distZ (x y : BiShift α₀) : ℝ :=
   if x = y then 0 else (1 / 2 : ℝ) ^ firstDiffZ x y
@@ -182,7 +182,7 @@ theorem distZ_triangle (x y z : BiShift α₀) : distZ x z ≤ distZ x y + distZ
 
 /-! ### Symmetric cylinders and the cylinder ↔ ball dictionary -/
 
-/-- The **symmetric cylinder** of radius `N` around `x`: the sequences agreeing with `x` on every
+/-- The symmetric cylinder of radius `N` around `x`: the sequences agreeing with `x` on every
 coordinate `j` with `|j| < N`. -/
 def symCyl (x : BiShift α₀) (N : ℕ) : Set (BiShift α₀) :=
   {y | ∀ j : ℤ, j.natAbs < N → y j = x j}
@@ -322,9 +322,9 @@ theorem lipschitzWith_two_biShiftMap : LipschitzWith 2 (biShiftMap (α₀ := α�
     rw [h2]
     exact hfin
 
-/-! ### No-diamond certificates over `Fin 2`
+/-! ### Instance checks over `Fin 2`
 
-The pre-existing product-topology structure is inherited through the metric instance with no
+The product-topology structure is inherited through the metric instance with no
 diamond: compactness (Tychonoff) and the Borel structure are found by `inferInstance`. -/
 
 example : CompactSpace (BiShift (Fin 2)) := inferInstance

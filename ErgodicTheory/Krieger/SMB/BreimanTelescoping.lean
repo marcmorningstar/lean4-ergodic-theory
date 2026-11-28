@@ -10,35 +10,33 @@ import ErgodicTheory.Entropy.Conditional.GivenPartition
 /-!
 # The Breiman telescoping for the information function and the in-measure SMB upper bound
 
-This file proves the **pointwise Shannon–McMillan–Breiman theorem** for the concrete information
+This file proves the pointwise Shannon–McMillan–Breiman theorem for the concrete information
 function `infoFun` of `Krieger/SMB/InfoFunction.lean`: for ergodic `T` and a finite partition `P`,
 `(1/n)·infoFunₙ(x) → h(P,T)` a.e. (`ae_tendsto_div_infoFun`), together with its `L¹` form
 (`tendsto_integral_abs_div_infoFun_sub`, the Shannon–McMillan theorem) and the in-measure upper
-bound `UpperSMBInMeasure` (`Krieger/SMB/NameCovering.lean`) consumed by Krieger's theorem. It does
-so by verifying the Breiman telescoping hypothesis of
+bound `UpperSMBInMeasure` (`Krieger/SMB/NameCovering.lean`). It does so by verifying the Breiman
+telescoping hypothesis of
 `ErgodicTheory.Krieger.ae_tendsto_div_of_breiman_telescoping` up to an edge term.
 
-## The Breiman telescoping identity (and a sharp off-by-one)
+## Indexing of the Breiman telescoping identity
 
 The pointwise SMB machinery in `Krieger.SMB.ChungMaker` is parameterized by an abstract sequence
-`infoFun_n` together with the **Breiman telescoping** hypothesis `hbreiman : iₙ(x) = ∑_{j<n}
+`infoFun_n` together with the Breiman telescoping hypothesis `hbreiman : iₙ(x) = ∑_{j<n}
 g_{n−j}(Tʲx)` (with `g_k = condInfoFun 𝒞ₖ P` and `𝒞ₖ = condLevelSigma`).  The convention used there
 indexes the summands by `n − j`, i.e. it conditions on the σ-algebras `𝒞₁, …, 𝒞ₙ`.
 
 For the *concrete* information function `infoFun` (the `-log μ(atom)` of
-`Krieger/SMB/InfoFunction.lean`) the
-**true** telescoping conditions on `𝒞₀, …, 𝒞ₙ₋₁` instead:
+`Krieger/SMB/InfoFunction.lean`) the telescoping conditions on `𝒞₀, …, 𝒞ₙ₋₁` instead:
 `infoFun_n(x) = ∑_{j<n} g_{n−1−j}(Tʲx)` (`infoFun_succ_ae` peels the first symbol: the first
 symbol of an `n`-name, given the remaining `n−1` future symbols, conditions on the `(n−1)`-step
 past `𝒞ₙ₋₁`; iterating gives the `n−1−j` index, with `𝒞₀ = ⊥` the trivial
 σ-algebra contributing the raw partition information `-log μ(P-cell)`).  In particular at
-`n = 1` the true identity is `infoFun₁(x) = -log μ(P-cell of x) = g₀(x)`, **not** `g₁(x)`.
+`n = 1` the identity is `infoFun₁(x) = -log μ(P-cell of x) = g₀(x)`, not `g₁(x)`.
 
-So `hbreiman` with the `Krieger.SMB.ChungMaker` index `n − j` is *false* for `infoFun`.  We
-therefore do **not** feed `infoFun` to `ae_tendsto_div_of_breiman_telescoping`
-directly.  Instead we feed it the
-`Krieger.SMB.ChungMaker`-convention sum `Aₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` (for which `hbreiman` holds
-by *reflexivity*), obtaining `(1/n)·Aₙ → h` a.e., and bridge to `infoFun` via the one-term edge
+So `hbreiman` with the `Krieger.SMB.ChungMaker` index `n − j` does not hold for `infoFun`, and we
+do not apply `ae_tendsto_div_of_breiman_telescoping` to `infoFun` directly.  Instead we apply it to
+the `Krieger.SMB.ChungMaker`-convention sum `Aₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` (for which `hbreiman`
+holds by reflexivity), obtaining `(1/n)·Aₙ → h` a.e., and bridge to `infoFun` via the one-term edge
 identity `infoFun_{n+1}(x) = Aₙ(x) + g₀(Tⁿx)` together with the orbital decay
 `(1/n)·g₀(Tⁿx) → 0` (`ae_tendsto_orbit_div_atTop_zero`, valid since `g₀ ∈ L¹`).
 This yields the pointwise SMB `(1/n)·infoFunₙ → h` for `infoFun`, hence the in-measure bound.
@@ -51,8 +49,8 @@ This yields the pointwise SMB `(1/n)·infoFunₙ → h` for `infoFun`, hence the
   theorem: `(1/n)·infoFunₙ(x) → h(P,T)` a.e. for ergodic `T`.
 * `ErgodicTheory.Krieger.tendsto_integral_abs_div_infoFun_sub` — the `L¹` Shannon–McMillan
   theorem: `∫ |(1/n)·infoFunₙ − h(P,T)| dμ → 0`.
-* `ErgodicTheory.Krieger.upperSMBInMeasure_of_ergodic` — `UpperSMBInMeasure hT P` for ergodic `T`:
-  discharges the in-measure SMB upper bound that `exists_cover_names_card_le` consumes.
+* `ErgodicTheory.Krieger.upperSMBInMeasure_of_ergodic` — `UpperSMBInMeasure hT P` for ergodic `T`,
+  the hypothesis of `exists_cover_names_card_le`.
 
 ## References
 
@@ -242,8 +240,7 @@ lemma infoFun_succ_ae (n : ℕ) :
   rw [hinfoeq, hsplit, hweqg, hbr, add_comm]
 
 /-- The `Krieger.SMB.ChungMaker`-convention Breiman partial sum `Aₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)`
-(`g_k = condInfoFun 𝒞ₖ P`), the exact object fed to
-`ae_tendsto_div_of_breiman_telescoping`. -/
+(`g_k = condInfoFun 𝒞ₖ P`), to which `ae_tendsto_div_of_breiman_telescoping` is applied. -/
 noncomputable def breimanSum (n : ℕ) (x : α) : ℝ :=
   ∑ j ∈ Finset.range n,
     condInfoFun (𝒜 := condLevelSigma hT P (n - j)) P (T^[j] x)
@@ -266,7 +263,7 @@ lemma breimanSum_succ (n : ℕ) (x : α) :
 /-- **The Breiman telescoping for `infoFun` (edge form).** For `μ`-a.e. `x`, for all `j, n`,
 `infoFun_{n+1}(Tʲx) = Aₙ(Tʲx) + g₀(T^{n+j}x)`, where `Aₙ` is the `Krieger.SMB.ChungMaker`-convention
 partial sum and `g₀ = condInfoFun 𝒞₀ P` is the raw partition information (`𝒞₀` trivial).  This is
-the true Breiman identity `infoFun_{n+1}(y) = ∑_{j≤n} g_{n−j}(Tʲy)`, one summand longer than `Aₙ`.
+the Breiman identity `infoFun_{n+1}(y) = ∑_{j≤n} g_{n−j}(Tʲy)`, one summand longer than `Aₙ`.
 
 Proved by induction on `n`, with `j` universally quantified so that the induction hypothesis
 applies at the shifted point `Tʲ⁺¹x = Tʲ(Tx)`: the one-step front-peel `infoFun_succ_ae` holds
@@ -444,8 +441,8 @@ section UpperBound
 
 variable [Nonempty ι]
 
-/-- **The in-measure SMB upper bound, unconditional for ergodic `T`.** This discharges the
-hypothesis `UpperSMBInMeasure` that `exists_cover_names_card_le` and the symbolic code carry:
+/-- **The in-measure SMB upper bound for ergodic `T`.** The hypothesis `UpperSMBInMeasure` of
+`exists_cover_names_card_le` holds:
 for every `ε > 0`, the measure of the deviation set `{x | h + ε < (1/N)·infoFunₙ(x)}` tends to `0`.
 
 Immediate from the pointwise a.e. SMB `ae_tendsto_div_infoFun` and the implication

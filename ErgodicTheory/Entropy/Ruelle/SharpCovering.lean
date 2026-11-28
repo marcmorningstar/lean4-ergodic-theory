@@ -11,13 +11,13 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 /-!
 # The sharp anisotropic one-step covering count
 
-This module proves the **sharp, anisotropic** covering-count estimate that the naive *isotropic*
-`‖L‖`-only volume bound leaves open (Liao–Qiu,
-*Margulis–Ruelle inequality for general manifolds*, §3, Lemmas 3.2–3.3).
+This module proves the anisotropic covering-count estimate of Liao–Qiu (*Margulis–Ruelle
+inequality for general manifolds*, §3, Lemmas 3.2–3.3), which improves on the isotropic volume
+bound in terms of `‖L‖` alone.
 
 For a linear map `L : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d)` (the derivative of
 one dynamical step) and `ε > 0`, the `ε`-covering number of the image `L '' closedBall x ε` of a
-small ball is bounded by a dimensional constant times the **positive-part singular-value product**:
+small ball is bounded by a dimensional constant times the positive-part singular-value product:
 
 $$N_\varepsilon\big(L(B(x,\varepsilon))\big)\;\le\; C_d \cdot \prod_i \max(1,\sigma_i),$$
 
@@ -25,12 +25,12 @@ where `σ₀ ≥ σ₁ ≥ ⋯` are the singular values of `L`.  This is *sharp*
 `σᵢ ≪ 1`) is covered by *few* balls along its thin directions, which the isotropic bound
 `(2‖L‖ + 1)^d` (seeing only `σ₀ = ‖L‖`) cannot detect.
 
-## The route taken here: SVD ellipsoid domination + determinant volume
+## Proof outline
 
-The lossy `‖L‖`-only volume bound is replaced by a genuine **singular-value decomposition**
+The proof uses a singular-value decomposition
 (`svd_exists`): orthonormal bases `b` (eigenbasis of `Lᵀ L` in the domain) and `c` (an extension of
 the normalised image frame `σᵢ⁻¹ • L bᵢ`) of `EuclideanSpace ℝ (Fin d)` such that `L bᵢ = σᵢ • cᵢ`
-for all `i`.  In these coordinates `L '' closedBall 0 ε` is the axis-aligned **ellipsoid** with
+for all `i`.  In these coordinates `L '' closedBall 0 ε` is the axis-aligned ellipsoid with
 semi-axes `ε σᵢ`.
 
 The `δ`-thickening of this ellipsoid is contained in the dilated ellipsoid
@@ -49,11 +49,11 @@ covering-number isometry invariance under the translation `y ↦ L x + y`.
 
 ## Main results
 
-* `ErgodicTheory.svd_exists` — the constructive **singular-value decomposition** `L bᵢ = σᵢ • cᵢ`
+* `ErgodicTheory.svd_exists` — the constructive singular-value decomposition `L bᵢ = σᵢ • cᵢ`
   with orthonormal bases `b, c`, identifying `σᵢ` with `LinearMap.singularValues`.
-* `ErgodicTheory.cthickening_image_closedBall_subset_ellipsoid` — the **ellipsoid domination** of
-  the thickened image (the geometric heart, the weighted-`L²` triangle inequality).
-* `ErgodicTheory.volume_cthickening_image_closedBall_le_volProd` — the **anisotropic volume**
+* `ErgodicTheory.cthickening_image_closedBall_subset_ellipsoid` — the ellipsoid domination of
+  the thickened image (a weighted-`L²` triangle inequality).
+* `ErgodicTheory.volume_cthickening_image_closedBall_le_volProd` — the anisotropic volume
   `volume(cthickening δ (L '' B(0,ε))) ≤ ∏ᵢ 2(ε σᵢ + δ) · volume(B 0 1)`.
 * `ErgodicTheory.coveringCount_image_ball_le_volProd` — the sharp anisotropic one-step covering
   count `coveringNumber ε (L '' B(x,ε)) ≤ 6^d · ∏ᵢ max(1, σᵢ(L))`.
@@ -80,8 +80,8 @@ private noncomputable abbrev gram : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] Eucli
 a nonnegative antitone sequence `σ` (the singular values) such that `L bᵢ = σᵢ • cᵢ` for every `i`,
 and `σᵢ² = ⟪L bᵢ, L bᵢ⟫` so that `σᵢ = ‖L bᵢ‖`.
 
-This is the constructive SVD that pinned Mathlib's `singularValues` API stops short of: it exposes
-the **factorisation** `L = c.repr.symm ∘ Diag σ ∘ b.repr` the sharp covering count needs.
+This gives the factorisation `L = c.repr.symm ∘ Diag σ ∘ b.repr`, which Mathlib's
+`singularValues` API does not provide.
 The left frame `c` is built by normalising the nonzero `L bᵢ` and extending to an orthonormal basis
 (`Orthonormal.exists_orthonormalBasis_extension_of_card_eq`). -/
 theorem svd_exists (hd : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d) :
@@ -190,7 +190,7 @@ open MeasureTheory
 
 variable (L : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
 
-/-- **The ellipsoid containment (geometric heart).**  With singular data `b, c, σ` of `L`
+/-- **The ellipsoid containment.**  With singular data `b, c, σ` of `L`
 (`svd_exists`) and `aᵢ := 2(ε σᵢ + δ)` (`ε, δ > 0`), the `δ`-thickening of the image of the unit
 `ε`-ball (centred at origin) is contained in the ellipsoid `c.repr.symm '' (diagMap a '' B(0,1))`.
 
@@ -314,9 +314,8 @@ theorem cthickening_image_closedBall_subset_ellipsoid {ε δ : ℝ} (hε : 0 < �
 `L` of `EuclideanSpace ℝ (Fin d)` is bounded by `∏ᵢ 2(ε σᵢ + δ) · volume(ball 0 1)`, where `σᵢ` are
 the singular values of `L` (via the SVD `svd_exists`).
 
-This is the **sharp anisotropic** replacement for the isotropic `‖L‖`-only thickened-ball volume
-bound (which sees only `‖L‖ = σ₀`): the thin
-directions (`σᵢ ≪ 1`) genuinely shrink the product.  The proof dominates the thickened ellipsoid
+This improves the isotropic thickened-ball volume bound (which sees only `‖L‖ = σ₀`): the thin
+directions (`σᵢ ≪ 1`) shrink the product.  The proof dominates the thickened ellipsoid
 `L '' closedBall 0 ε ⊕ ball δ` by the ellipsoid `c.repr.symm '' (diagMap (2(ε σ + δ)) '' ball 0 1)`
 (`cthickening_image_closedBall_subset_ellipsoid`), transports the volume through the measure-
 preserving frame isometry `c.repr.symm` (`measure_preimage` of the inverse isometry), and applies
@@ -375,9 +374,9 @@ variable [NeZero d]
 /-- **The sharp anisotropic one-step covering count.**  For a continuous linear self-map `L` of
 `EuclideanSpace ℝ (Fin d)` and `ε > 0`, the `ε`-covering number of the image `L '' closedBall x ε`
 of a small ball is bounded by `6^d · ∏ᵢ max(1, σᵢ(L))`, the dimensional constant times the
-**positive-part singular-value product** of `L`.
+positive-part singular-value product of `L`.
 
-This is the genuinely **sharp anisotropic** Liao–Qiu one-step count (§3, Lemmas 3.2–3.3): a thin
+This is the anisotropic one-step count of Liao–Qiu (§3, Lemmas 3.2–3.3): a thin
 pancake (`σᵢ ≪ 1`) needs *few* balls along its thin directions, in contrast to the isotropic
 `(2‖L‖ + 1)^d` count which sees only `σ₀ = ‖L‖`.
 

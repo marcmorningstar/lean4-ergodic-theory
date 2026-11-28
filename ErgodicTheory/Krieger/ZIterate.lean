@@ -8,40 +8,38 @@ import Mathlib.Algebra.Group.End
 import ErgodicTheory.Entropy.Generator
 
 /-!
-# Two-sided ℤ-iterate plumbing for Krieger's finite generator theorem
+# Two-sided iterates of an automorphism
 
-Krieger's finite generator theorem is a statement about an **invertible** measure-preserving
+Krieger's finite generator theorem is a statement about an invertible measure-preserving
 transformation (an automorphism of a Lebesgue space): a system of finite Kolmogorov–Sinai
 entropy `h(T) < log k` admits a generating partition into `k` cells. The classical generating
-condition for an automorphism saturates the σ-algebra over **both** time directions,
+condition for an automorphism saturates the σ-algebra over both time directions,
 `⨆_{n : ℤ} (T ^ n)⁻¹ σ(P) = full σ-algebra`, in contrast to the one-sided ℕ-version
-`ErgodicTheory.Entropy.IsGenerating` used by the (non-invertible-friendly)
-Kolmogorov–Sinai interface.
+`ErgodicTheory.Entropy.IsGenerating`, which also applies to non-invertible maps.
 
-This file supplies the ℤ-iterate plumbing needed to even *state* the two-sided condition, and the
-two-sided generating predicate `IsGeneratingTwoSided` itself.
+This file defines the two-sided iterates needed to state the two-sided condition, and the
+two-sided generating predicate `IsGeneratingTwoSided`.
 
-## Why a bespoke ℤ-iterate?
+## Implementation notes
 
 `Function.iterate` is `ℕ`-indexed, so `T^[n]` does not typecheck for `n : ℤ`; and `α ≃ᵐ α`
 (`MeasurableEquiv`) carries no `Group`/`zpow` instance. We therefore represent an automorphism as a
 `MeasurableEquiv e : α ≃ᵐ α` together with `MeasurePreserving (e : α → α) μ μ`, and define the
 two-sided iterate `ziter e n` explicitly by forward iteration of `e` for `n ≥ 0` and forward
 iteration of `e.symm` for `n < 0`. The group/cocycle law `ziter e (m + n) = ziter e m ∘ ziter e n`
-is then transported from the genuine group `Equiv.Perm α = (α ≃ α)` via the bridge
+is then transported from the group `Equiv.Perm α = (α ≃ α)` via
 `ziter_eq_perm_zpow`, identifying `ziter e n` with the `zpow` `(e.toEquiv) ^ n` of the underlying
 permutation.
 
-## Why two-sided (forward saturation provably fails)
+## Why two-sided
 
 For the canonical two-sided Bernoulli shift on `{0, 1}^ℤ` with the generating partition
 `P = {coordinate 0 is 0, coordinate 0 is 1}`, the *forward* saturation
-`⨆_{n : ℕ} (T ^ n)⁻¹ σ(P)` recovers only the σ-algebra of the **nonnegative** coordinates, which
+`⨆_{n : ℕ} (T ^ n)⁻¹ σ(P)` recovers only the σ-algebra of the nonnegative coordinates, which
 is a strict sub-σ-algebra of the product σ-algebra (it cannot resolve any event depending on a
-negative coordinate). The two-sided saturation `⨆_{n : ℤ}` is exactly what is required to recover
-the full structure, and is the correct hypothesis for Krieger's theorem. The cheap inclusion
-`forward one-sided ≤ two-sided` (`isGeneratingOneSided_le_twoSided`) records that the two-sided
-condition is the weaker, correct one.
+negative coordinate). The two-sided saturation `⨆_{n : ℤ}` recovers the full structure, and is the
+hypothesis of Krieger's theorem. The inclusion `forward one-sided ≤ two-sided`
+(`isGeneratingOneSided_le_twoSided`) shows that the two-sided condition is the weaker one.
 
 ## Main definitions
 
@@ -53,14 +51,13 @@ condition is the weaker, correct one.
 
 ## Main results
 
-* `ErgodicTheory.Krieger.ziter_eq_perm_zpow`: the bridge `ziter e n = ⇑(e.toEquiv ^ n)` to the group
+* `ErgodicTheory.Krieger.ziter_eq_perm_zpow`: `ziter e n = ⇑(e.toEquiv ^ n)`, the group
   `zpow` of the underlying permutation.
 * `ErgodicTheory.Krieger.ziter_add`: the cocycle law `ziter e (m + n) = ziter e m ∘ ziter e n`.
 * `ErgodicTheory.Krieger.measurePreserving_ziter`: each two-sided iterate is measure preserving.
 * `ErgodicTheory.Krieger.measurable_ziter`: each two-sided iterate is measurable.
 * `ErgodicTheory.Krieger.isGeneratingOneSided_le_twoSided`: the forward one-sided saturation is
-  `≤` the
-  two-sided one (forward generation is *stronger* than two-sided generation).
+  `≤` the two-sided one (forward generation is *stronger* than two-sided generation).
 
 ## References
 
@@ -75,7 +72,7 @@ namespace ErgodicTheory.Krieger
 
 variable {α : Type*} {ι : Type*} [mα : MeasurableSpace α] {μ : Measure α}
 
-/-- The **two-sided iterate** `ziter e n : α → α` of an automorphism `e : α ≃ᵐ α`. Since
+/-- The two-sided iterate `ziter e n : α → α` of an automorphism `e : α ≃ᵐ α`. Since
 `Function.iterate` is `ℕ`-indexed and `α ≃ᵐ α` has no `zpow`, the negative powers are spelled out
 explicitly: for `n = Int.ofNat k ≥ 0` it is the forward iterate `(e : α → α)^[k]`, and for
 `n = Int.negSucc k = -(k+1)` it is the forward iterate `(e.symm : α → α)^[k+1]` of the inverse. -/
@@ -109,9 +106,9 @@ lemma ziter_neg_one (e : α ≃ᵐ α) : ziter e (-1) = (e.symm : α → α) := 
   have : ziter e (Int.negSucc 0) = (e.symm : α → α)^[0 + 1] := ziter_negSucc e 0
   simpa using this
 
-/-- **Bridge to the group `zpow`.** The two-sided iterate `ziter e n` is the underlying function of
-the integer power `(e.toEquiv) ^ n` of the permutation `e.toEquiv : Equiv.Perm α`. Since
-`Equiv.Perm α` is a genuine group, this transports `zpow`-laws (associativity, the cocycle law) to
+/-- **Comparison with the group `zpow`.** The two-sided iterate `ziter e n` is the underlying
+function of the integer power `(e.toEquiv) ^ n` of the permutation `e.toEquiv : Equiv.Perm α`.
+Since `Equiv.Perm α` is a group, this transports `zpow`-laws (associativity, the cocycle law) to
 `ziter`. Both signs are checked by `zpow_natCast` / `zpow_negSucc`, using
 `Equiv.Perm.coe_pow`, `coe_toEquiv`, and `coe_toEquiv_symm`. -/
 lemma ziter_eq_perm_zpow (e : α ≃ᵐ α) (n : ℤ) :
@@ -128,7 +125,7 @@ lemma ziter_eq_perm_zpow (e : α ≃ᵐ α) (n : ℤ) :
     rw [Equiv.Perm.coe_inv, MeasurableEquiv.coe_toEquiv_symm]
 
 /-- **The cocycle / group law.** `ziter e (m + n) = ziter e m ∘ ziter e n`. Transported from
-`zpow_add` in the group `Equiv.Perm α` via the bridge `ziter_eq_perm_zpow`, with composition read
+`zpow_add` in the group `Equiv.Perm α` via `ziter_eq_perm_zpow`, with composition read
 off `Equiv.Perm.coe_mul`. -/
 lemma ziter_add (e : α ≃ᵐ α) (m n : ℤ) :
     ziter e (m + n) = ziter e m ∘ ziter e n := by
@@ -140,14 +137,14 @@ lemma ziter_add (e : α ≃ᵐ α) (m n : ℤ) :
 lemma ziter_neg_comp_ziter (e : α ≃ᵐ α) (n : ℤ) : ziter e (-n) ∘ ziter e n = id := by
   rw [← ziter_add, neg_add_cancel, ziter_zero]
 
-/-- Each two-sided iterate is **measurable**. For `n ≥ 0` it is a forward iterate of the measurable
+/-- Each two-sided iterate is measurable. For `n ≥ 0` it is a forward iterate of the measurable
 `e`; for `n < 0` a forward iterate of the measurable `e.symm`. -/
 lemma measurable_ziter (e : α ≃ᵐ α) (n : ℤ) : Measurable (ziter e n) := by
   cases n with
   | ofNat k => rw [ziter_ofNat]; exact e.measurable.iterate k
   | negSucc k => rw [ziter_negSucc]; exact e.symm.measurable.iterate (k + 1)
 
-/-- Each two-sided iterate is **measure preserving** when `e` is. For `n ≥ 0` this is
+/-- Each two-sided iterate is measure preserving when `e` is. For `n ≥ 0` this is
 `he.iterate`; for `n < 0` it is the iterate of the measure-preserving inverse `e.symm`, obtained
 from `he` via `MeasurePreserving.symm`. -/
 lemma measurePreserving_ziter (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ) (n : ℤ) :
@@ -159,16 +156,15 @@ lemma measurePreserving_ziter (e : α ≃ᵐ α) (he : MeasurePreserving (e : α
   | ofNat k => rw [ziter_ofNat]; exact he.iterate k
   | negSucc k => rw [ziter_negSucc]; exact hsymm.iterate (k + 1)
 
-/-- `P` is a **two-sided generating partition** for the automorphism `e : α ≃ᵐ α` when the smallest
+/-- `P` is a two-sided generating partition for the automorphism `e : α ≃ᵐ α` when the smallest
 two-sided-`e`-pullback-stable σ-algebra containing the generated σ-algebra `σ(P)` is the ambient
 measurable structure: `⨆ n : ℤ, comap (ziter e n) σ(P) = mα`.
 
-This is the correct generating condition for an **invertible** measure-preserving system, and the
-hypothesis of Krieger's finite generator theorem. It saturates over both time
-directions, in contrast to the one-sided ℕ-version `ErgodicTheory.Entropy.IsGenerating`
-(which suffices
-for non-invertible endomorphisms but provably fails to recover the full σ-algebra for an
-automorphism such as the two-sided Bernoulli shift). -/
+This is the generating condition for an invertible measure-preserving system, and the
+hypothesis of Krieger's finite generator theorem. It saturates over both time directions, in
+contrast to the one-sided ℕ-version `ErgodicTheory.Entropy.IsGenerating` (which applies to
+non-invertible endomorphisms but fails to recover the full σ-algebra for an automorphism such as
+the two-sided Bernoulli shift). -/
 def IsGeneratingTwoSided [Fintype ι] (e : α ≃ᵐ α)
     (P : ErgodicTheory.Entropy.MeasurePartition μ ι) : Prop :=
   (⨆ n : ℤ, MeasurableSpace.comap (ziter e n)
@@ -179,9 +175,8 @@ variable [Fintype ι]
 /-- **Forward one-sided ≤ two-sided saturation.** Every forward `ℕ`-pullback
 `comap ((e : α → α)^[n]) σ(P)` is the `n : ℤ≥0` term `comap (ziter e n) σ(P)` of the two-sided
 saturation (`ziter_natCast`), so the forward one-sided saturation is bounded above by the two-sided
-one. Consequently *forward* one-sided generation is strictly stronger than two-sided generation:
-the two-sided condition `IsGeneratingTwoSided` is the weaker, correct hypothesis for an invertible
-system (forward saturation provably fails for the two-sided Bernoulli shift). -/
+one. Consequently forward one-sided generation is stronger than two-sided generation (strictly so:
+forward saturation fails for the two-sided Bernoulli shift). -/
 lemma isGeneratingOneSided_le_twoSided (e : α ≃ᵐ α)
     (P : ErgodicTheory.Entropy.MeasurePartition μ ι) :
     (⨆ n : ℕ, MeasurableSpace.comap ((e : α → α)^[n])

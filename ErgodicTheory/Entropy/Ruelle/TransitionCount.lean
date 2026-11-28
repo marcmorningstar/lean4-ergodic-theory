@@ -11,7 +11,7 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 # Partition entropy bounded by the averaged one-step transition count
 
 For a measure-preserving map `T` of a probability space and a finite measurable partition `P`,
-let the **transition count** of the cell `Pᵢ` be the number of cells `Pⱼ` that `T` sends a
+let the transition count of the cell `Pᵢ` be the number of cells `Pⱼ` that `T` sends a
 positive-measure part of `Pᵢ` into:
 
 `Nᵢ = #{j | μ (Pᵢ ∩ T⁻¹ Pⱼ) ≠ 0}`.
@@ -115,7 +115,7 @@ lemma condEntropyOnCell_le_log [Fintype κ] {μ : Measure α} [IsFiniteMeasure �
   · exact Real.log_le_log (by exact_mod_cast hpos) (by exact_mod_cast hcount)
 
 open Classical in
-/-- The **one-step transition count** of the cell `Pᵢ`: the number of cells `Pⱼ` such that a
+/-- The one-step transition count of the cell `Pᵢ`: the number of cells `Pⱼ` such that a
 positive-measure part of `Pᵢ` is mapped by `T` into `Pⱼ`, i.e. `#{j | μ (Pᵢ ∩ T⁻¹ Pⱼ) ≠ 0}`. -/
 noncomputable def transitionCount [Fintype ι] {μ : Measure α} {T : α → α}
     (P : MeasurePartition μ ι) (i : ι) : ℕ :=

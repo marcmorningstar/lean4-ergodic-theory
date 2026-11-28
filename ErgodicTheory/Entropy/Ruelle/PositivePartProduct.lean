@@ -10,7 +10,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 # The positive-part singular-value product
 
 The right-hand side `∑ λᵢ⁺` of the Margulis–Ruelle inequality is, at finite time `n`, the
-logarithm of the **positive-part singular-value product** `∏ᵢ max(1, σᵢ)` of the cocycle iterate:
+logarithm of the positive-part singular-value product `∏ᵢ max(1, σᵢ)` of the cocycle iterate:
 the local volume-expansion factor counting only the expanding directions. This file proves the
 identity
 
@@ -19,7 +19,7 @@ identity
 ```
 
 for the singular values of a linear map, in the abstract `LinearMap` form and in the
-`Matrix.toEuclideanLin` form used by the cocycle layer. It is consumed by the orbit growth rate
+`Matrix.toEuclideanLin` form used for cocycles. It is used for the orbit growth rate
 `ErgodicTheory.tendsto_log_matVolProd_cocycle` in the proof of the Margulis–Ruelle inequality
 (`ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp`).
 
@@ -58,7 +58,7 @@ finite-dimensional real inner product spaces and any finite index set of singula
 the sum of the positive-part logarithms `∑ i, log⁺ σᵢ(f)` equals the logarithm of the
 *positive-part singular-value product* `∏ i, max 1 σᵢ(f)`.
 
-This is the finite-`n` incarnation of the right-hand side `Σ λᵢ⁺` of the Margulis–Ruelle
+This is the finite-`n` version of the right-hand side `Σ λᵢ⁺` of the Margulis–Ruelle
 inequality: `∏ᵢ max(1, σᵢ)` is the local volume-expansion factor counting only the expanding
 directions, and its log is the positive-part exponent sum. The proof rewrites each
 `log⁺ σᵢ = log (max 1 σᵢ)` (valid since `σᵢ ≥ 0`, `Real.posLog_eq_log_max_one`) and pulls the sum

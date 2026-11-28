@@ -10,7 +10,7 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Basic
 
 This file proves the two elementary bounds that pin down the Kolmogorov–Sinai entropy
 `h(α, T) = ksEntropyPartition hT P` between `0` and the Shannon entropy `H(α)` of the
-generating partition:
+partition:
 
 * `0 ≤ h(α, T)` (`ksEntropyPartition_nonneg`), and
 * `h(α, T) ≤ H(α)` (`ksEntropyPartition_le_entropy`).
@@ -27,8 +27,8 @@ limit yields `h(α, T) ≤ H(α)`.
 * `ErgodicTheory.Entropy.ksEntropySeq_one`: `ksEntropySeq hT P 1 = entropy μ P.cells`.
 * `ErgodicTheory.Entropy.ksEntropySeq_le_nsmul`: `ksEntropySeq hT P n ≤ n • entropy μ P.cells`.
 * `ErgodicTheory.Entropy.ksEntropyPartition_nonneg`: `0 ≤ ksEntropyPartition hT P`.
-* `ErgodicTheory.Entropy.ksEntropyPartition_le_entropy`: `ksEntropyPartition hT P ≤ entropy μ
-  P.cells`.
+* `ErgodicTheory.Entropy.ksEntropyPartition_le_entropy`:
+  `ksEntropyPartition hT P ≤ entropy μ P.cells`.
 
 ## References
 

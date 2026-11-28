@@ -10,20 +10,19 @@ import ErgodicTheory.Examples.CatMap.Suspension.HolderLivsic
 /-!
 # The classical (Hölder) Livšic theorem on a *variable-roof* Arnold cat-map suspension flow
 
-This module provides the **variable-roof witness** for the
-abstract `ErgodicTheory.livsic_holderFlow_varRoof`, which the constant-roof cat instantiation
-(`ErgodicTheory/Examples/CatMap/Suspension/HolderLivsic.lean`) left uninstantiated. Over the genuine
-Arnold cat base `catTorus : 𝕋² → 𝕋²` we equip the suspension with a **genuinely non-constant,
-Lipschitz roof**
+This module applies the abstract `ErgodicTheory.livsic_holderFlow_varRoof` to a variable roof over
+the cat map (the constant-roof case is
+`ErgodicTheory/Examples/CatMap/Suspension/HolderLivsic.lean`). Over the Arnold cat base
+`catTorus : 𝕋² → 𝕋²` we equip the suspension with the non-constant Lipschitz roof
 
 `catVarRoof x = 2 + 4⁻¹ · ‖x 0‖`
 
 (where `‖·‖` is the `UnitAddCircle` norm of the first coordinate, which ranges over `[0, 1/2]`): the
 roof is `(1/4)`-Lipschitz, measurable, and takes values in `[2, 2 + 1/8] ⊆ [7/4, 9/4]` — in
 particular value `2` at the origin (`x 0 = 0`) and `2 + 1/8` at a half-period coordinate, so it is
-*not* constant. This discharges the classical Bowen–Walters roof hypotheses (`ρmin = 7/4`,
-`ρmax = 9/4`, `Cρ = 1/4`) and, together with the cat base-system hypotheses (diameter, Lipschitz
-constant, continuity, the summed exponential closing property, a dense forward orbit), instantiates
+*not* constant. It satisfies the classical Bowen–Walters roof hypotheses (`ρmin = 7/4`,
+`ρmax = 9/4`, `Cρ = 1/4`); together with the cat base-system hypotheses (diameter, Lipschitz
+constant, continuity, the summed exponential closing property, a dense forward orbit), this gives
 the variable-roof Hölder flow-Livšic equivalence.
 
 ## Main results
@@ -31,11 +30,10 @@ the variable-roof Hölder flow-Livšic equivalence.
 * `ErgodicTheory.CatMapToral.catVarRoof` — the non-constant Lipschitz roof, with
   `measurable_catVarRoof`, `catVarRoof_lb`/`catVarRoof_ub` (the `[7/4, 9/4]` bounds) and
   `lipschitzWith_catVarRoof`.
-* `ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow` — **the headline**: the variable-roof
+* `ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow` — the variable-roof
   Hölder flow-Livšic equivalence for the cat-map suspension flow (general observable `F`).
-* `ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow_witness` — a concrete instantiation with
-  the zero observable, certifying that the full hypothesis bundle of `livsic_holderFlow_varRoof`
-  is simultaneously satisfiable together with the non-constant roof.
+* `ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow_witness` — the zero observable is a
+  variable-roof Hölder flow coboundary.
 
 ## References
 
@@ -51,9 +49,9 @@ open scoped NNReal
 noncomputable section
 
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching the
-`MeasureSpace UnitAddCircle` convention of the sibling cat-map modules so that the ambient `volume`
+`MeasureSpace UnitAddCircle` convention of the other cat-map modules so that the ambient `volume`
 here is *the same* product Haar probability measure for which `ergodic_catTorus` is stated.
-(Uniquely named to avoid colliding with the identical local instances of the sibling modules.) -/
+(Uniquely named to avoid colliding with the identical local instances of the other modules.) -/
 noncomputable local instance instMeasureSpaceUnitAddCircleVarRoofHolderLivsic :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
@@ -71,7 +69,7 @@ open ErgodicTheory
 
 /-! ### The non-constant Lipschitz roof -/
 
-/-- **A genuinely non-constant Lipschitz roof over `𝕋²`.** `catVarRoof x = 2 + 4⁻¹ · ‖x 0‖`, where
+/-- **A non-constant Lipschitz roof over `𝕋²`.** `catVarRoof x = 2 + 4⁻¹ · ‖x 0‖`, where
 `‖x 0‖ ∈ [0, 1/2]` is the `UnitAddCircle` norm of the first coordinate. Its range is
 `[2, 2 + 1/8] ⊆ [7/4, 9/4]`; it is `2` at the origin and `2 + 1/8` at a half-period coordinate. -/
 def catVarRoof : T2 → ℝ := fun x => 2 + 4⁻¹ * ‖x 0‖
@@ -121,15 +119,15 @@ theorem lipschitzWith_catVarRoof : LipschitzWith 4⁻¹ catVarRoof := by
   rw [hcoe]
   exact mul_le_mul_of_nonneg_left hb (by norm_num)
 
-/-! ### The headline: the variable-roof Hölder flow-Livšic equivalence -/
+/-! ### The variable-roof Hölder flow-Livšic equivalence -/
 
-/-- **The classical-strength Livšic theorem for the *variable-roof* cat-map suspension flow.**
-For an `embDistVar`-`r`-Hölder flow observable `F`, `F` is a **variable-roof Hölder flow
-coboundary** of the suspension flow over the Arnold cat map with the non-constant roof
-`catVarRoof` **iff** every periodic Birkhoff sum of its induced base observable vanishes. The
-base-system hypotheses of `livsic_holderFlow_varRoof` are discharged exactly as in the
+/-- **The Livšic theorem for the *variable-roof* cat-map suspension flow.**
+For an `embDistVar`-`r`-Hölder flow observable `F`, `F` is a variable-roof Hölder flow
+coboundary of the suspension flow over the Arnold cat map with the non-constant roof
+`catVarRoof` iff every periodic Birkhoff sum of its induced base observable vanishes. The
+base-system hypotheses of `livsic_holderFlow_varRoof` are verified as in the
 constant-roof case (`catTorus_dist_le_one`, `lipschitzWith_catTorus`, `expClosing_catTorus`, a
-dense orbit from `ergodic_catTorus`); the roof hypotheses are discharged by `catVarRoof_pos`,
+dense orbit from `ergodic_catTorus`); the roof hypotheses are `catVarRoof_pos`,
 `catVarRoof_lb`, `lipschitzWith_catVarRoof`. -/
 theorem livsic_catVarRoofHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
     (F : SuspensionSpace catTorusEquiv measurable_catVarRoof → ℝ)
@@ -154,15 +152,12 @@ theorem livsic_catVarRoofHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr
   · rw [hcoe]; exact hcl
   · rw [hcoe]; exact hdense
 
-/-! ### The witness: the full hypothesis bundle is satisfiable -/
+/-! ### Example: the zero observable -/
 
-/-- **Variable-roof witness.** The zero observable is a variable-roof Hölder flow coboundary of the
-cat-map suspension flow with the non-constant roof `catVarRoof`.  This certifies that the entire
-hypothesis bundle of `livsic_holderFlow_varRoof` — the `embDistVar`-Hölder condition on `F` *and*
-the classical Bowen–Walters roof conditions (`ρmin ≤ catVarRoof` with a Lipschitz, genuinely
-non-constant roof) — is simultaneously satisfiable, so `livsic_catVarRoofHolderFlow` is
-non-vacuous.  The zero observable has vanishing induced base observable (`∫ 0 = 0`), so the
-equivalence yields a Hölder flow transfer function. -/
+/-- **The zero observable.** The zero observable is a variable-roof Hölder flow coboundary of the
+cat-map suspension flow with the non-constant roof `catVarRoof`: it has vanishing induced base
+observable (`∫ 0 = 0`), so `livsic_catVarRoofHolderFlow` yields a Hölder flow transfer
+function. -/
 theorem livsic_catVarRoofHolderFlow_witness :
     IsHolderFlowCoboundaryVar catTorusEquiv measurable_catVarRoof catVarRoof_pos catVarRoof_lb
       catTorus_dist_le_one (suspensionFlowMap catTorusEquiv measurable_catVarRoof)

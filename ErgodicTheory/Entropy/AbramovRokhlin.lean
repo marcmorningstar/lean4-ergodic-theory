@@ -13,8 +13,8 @@ import ErgodicTheory.Entropy.FactorGeneratorSaturate
 /-!
 # The Abramov–Rokhlin addition formula
 
-For a factor map `π : (α, T, μ) → (β, S, ν)` of measure-preserving systems, the **Abramov–Rokhlin
-addition formula** decomposes the Kolmogorov–Sinai entropy of the total system as the entropy of
+For a factor map `π : (α, T, μ) → (β, S, ν)` of measure-preserving systems, the Abramov–Rokhlin
+addition formula decomposes the Kolmogorov–Sinai entropy of the total system as the entropy of
 the factor plus the *relative* (fibrewise) entropy conditioned on the factor σ-algebra:
 
 `h(T) = h(S) + h(T | π⁻¹ 𝓑_β)`,
@@ -68,7 +68,7 @@ variable {α : Type*} {ι κ : Type*} {𝒜 ℬ : MeasurableSpace α} [mα : Mea
   [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
   [Fintype ι] [Fintype κ]
 
-/-- The **forward saturation** `⨆ₙ σ(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ Q)` of a finite partition `Q`: the smallest
+/-- The forward saturation `⨆ₙ σ(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ Q)` of a finite partition `Q`: the smallest
 σ-algebra containing all the iterated joins of `Q`. It is forward-`T`-invariant
 (`comap_fwdSat_le`) and, by construction, saturated by the `Q`-joins. -/
 @[reducible]
@@ -141,7 +141,7 @@ lemma ksEntropyPartition_le_joinPartition_right (hT : MeasurePreserving T μ μ)
     (fun f k => (f k).2)
     fun f => LE.le.eventuallySubset (ksJoin_joinPartition_subset hT Q P n f)
 
-/-- The relative Kolmogorov–Sinai entropy is **antitone in the conditioning σ-algebra**: for
+/-- The relative Kolmogorov–Sinai entropy is antitone in the conditioning σ-algebra: for
 forward-invariant `𝒜 ≤ ℬ ≤ mα`, `h(P, T | ℬ) ≤ h(P, T | 𝒜)`. Termwise from
 `condEntropy_mono_of_le`, passed to the Fekete limits. -/
 lemma condKsEntropyPartition_anti (h𝒜ℬ : 𝒜 ≤ ℬ) (h𝒜 : 𝒜 ≤ mα) (hℬ : ℬ ≤ mα)

@@ -10,8 +10,8 @@ import ErgodicTheory.Entropy.KolmogorovSinai.System
 # Relative Kolmogorov–Sinai entropy of a measure-preserving system
 
 Building on the partition-relative entropy `condKsEntropyPartition hm hT hinv P =
-h(α, T | 𝒜)` from `ErgodicTheory.Entropy.Relative.Basic`, this file defines the **relative
-Kolmogorov–Sinai entropy of the system itself**,
+h(α, T | 𝒜)` from `ErgodicTheory.Entropy.Relative.Basic`, this file defines the relative
+Kolmogorov–Sinai entropy of the system itself,
 `h(T | 𝒜) = sup_α h(α, T | 𝒜)`,
 the supremum of the partition-relative conditional entropies over all finite measurable
 partitions `α`. This is the conditional mirror of `ErgodicTheory.Entropy.KolmogorovSinai.System`.
@@ -46,7 +46,7 @@ namespace ErgodicTheory.Entropy
 
 variable {α : Type*} {𝒜 : MeasurableSpace α} [mα : MeasurableSpace α] [StandardBorelSpace α]
 
-/-- The **relative Kolmogorov–Sinai entropy of the system** `h(T | 𝒜)`: the supremum, taken in
+/-- The relative Kolmogorov–Sinai entropy of the system `h(T | 𝒜)`: the supremum, taken in
 `EReal`, of the partition-relative conditional entropies `h(α, T | 𝒜) =
 condKsEntropyPartition hm hT hinv P` over all finite measurable partitions `α`. The one-sided
 forward-invariance hypothesis `comap T 𝒜 ≤ 𝒜` on `T` is a fixed parameter; the supremum ranges over

@@ -9,7 +9,7 @@ import Mathlib.NumberTheory.Real.Irrational
 /-!
 # The invariant norm form of the cat map and the Diophantine growth bound
 
-For the Arnold cat-map matrix `A = !![2,1;1,1]` this module records the **integer norm form**
+For the Arnold cat-map matrix `A = !![2,1;1,1]` this module records the integer norm form
 `Q(p,q) = p² - p q - q²`, the norm form of the ring `ℤ[φ]` (discriminant `5`).  It is `A`-invariant
 (`Qform_pow_mulVec`) and — being the norm of a nonzero element of `ℤ[φ]` — never vanishes on a
 nonzero lattice vector (`Qform_ne_zero`), hence has absolute value `≥ 1`.
@@ -17,7 +17,7 @@ nonzero lattice vector (`Qform_ne_zero`), hence has absolute value `≥ 1`.
 Factoring `Q` over the eigen-line coordinates `a₊ = ⟨![1, λ-2], ·⟩` and `a₋ = ⟨![1, μ-2], ·⟩`
 gives `a₊(v) · a₋(v) = Q(v)`, with `a₊` scaling by `λᵏ` under `Aᵏ`.  Combining the lower bound
 `|Q| ≥ 1` with the elementary sup-norm bounds `|a₋| ≤ λ · ‖·‖`, `|a₊| ≤ (λ-1) · ‖·‖` yields the
-quantitative **expansion estimate**
+quantitative expansion estimate
 
 `(√5 - 2) · λᵏ / ‖n‖ ≤ ‖Aᵏ n‖`   (`lemma_beta`),
 
@@ -207,7 +207,7 @@ lemma nr_toR_pos {n : Fin 2 → ℤ} (hn : n ≠ 0) : 0 < nr (toR n) := by
   · exact h
 
 /-- **Diophantine growth bound.**  For a nonzero lattice vector `n`, the forward orbit sup-norm
-grows at least like `λᵏ`: `(√5 - 2) · λᵏ / ‖n‖ ≤ ‖Aᵏ n‖`.  The engine is the never-vanishing
+grows at least like `λᵏ`: `(√5 - 2) · λᵏ / ‖n‖ ≤ ‖Aᵏ n‖`.  The proof uses the never-vanishing
 invariant norm form `|Q| ≥ 1` factored through the expanding eigen-coordinate. -/
 lemma lemma_beta {n : Fin 2 → ℤ} (hn : n ≠ 0) (k : ℕ) :
     (Real.sqrt 5 - 2) * lam ^ k / nr (toR n) ≤ nr (toR (catℤ ^ k *ᵥ n)) := by

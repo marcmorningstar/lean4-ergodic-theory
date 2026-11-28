@@ -9,7 +9,7 @@ import ErgodicTheory.Entropy.Ruelle.PosAtomCount
 /-!
 # Admissible-path count for the Adler–Weiss partition of the cat map
 
-This module carries out the **transfer-matrix count** of the positive-measure atoms of the flat
+This module carries out the transfer-matrix count of the positive-measure atoms of the flat
 iterated join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ catAWPartition` of the Arnold cat map `catTorus` and its Adler–Weiss
 Markov partition `catAWPartition` (six cells: a null junk cell plus the five projected golden
 branches).  The upshot is the crude Ruelle bound
@@ -18,7 +18,7 @@ branches).  The upshot is the crude Ruelle bound
 
 ## Strategy
 
-* **Transition forcing** (`awCell_succ_inter_preimage_empty`): the geometric keystone
+* **Transition forcing** (`awCell_succ_inter_preimage_empty`): the branch identity
   `branch_step`, pushed through the injectivity of `catProj` on the fundamental domain
   `awBox 0 ∪ awBox 1`, shows a point of branch cell `e` maps into branch cell `e'` only when the
   target rectangle of `e` equals the source rectangle of `e'`.
@@ -29,7 +29,7 @@ branches).  The upshot is the crude Ruelle bound
   `g : Fin (n+1) → Fin 5` (`Adm`), whose weighted count `W n = λ₊ⁿ·(3φ+2)` is controlled by the
   golden weight identity `∑_{src e' = b} w e' = λ₊·w(b)` (`weight_sum_src`).
 * **Assembly**: `catAW_posAtomCount_le` gives `posAtomCount ≤ (3φ+2)·λ₊ⁿ`, and the
-  positive-measure atom-count backbone `ksEntropyPartition_le_of_posAtomCount_growth` converts the
+  positive-measure atom-count bound `ksEntropyPartition_le_of_posAtomCount_growth` converts the
   growth rate into the entropy bound `catAW_ksEntropyPartition_le`.
 -/
 
@@ -72,7 +72,7 @@ lemma awBox_disjoint {b b' : Fin 2} (h : b ≠ b') : Disjoint (awBox b) (awBox b
 /-- **Transition forcing.**  A point of the branch cell `awCell e.succ` maps under `catTorus` into
 the branch cell `awCell e'.succ` only if the target rectangle of `e` coincides with the source
 rectangle of `e'`.  Contrapositive: if `tgt e ≠ src e'` the corresponding two-step cylinder is
-empty.  The keystone `branch_step` places the image in `awBox (tgt e)`; the projected branch places
+empty.  The identity `branch_step` places the image in `awBox (tgt e)`; the projected branch places
 it in `awBox (src e')`; injectivity of `catProj` on `awBox 0 ∪ awBox 1` identifies the two lifts, so
 the point lies in `awBox (tgt e) ∩ awBox (src e')`, which is empty when the rectangles differ. -/
 theorem awCell_succ_inter_preimage_empty {e e' : Fin 5} (h : tgt e ≠ src e') :
@@ -162,7 +162,7 @@ lemma weight_sum_src (b : Fin 2) :
       Matrix.cons_val_two, Matrix.tail_cons, Matrix.cons_val_three, Matrix.cons_val_four] <;>
     nlinarith [phiAW_sq]
 
-/-- A symbol sequence `g : Fin (n+1) → Fin 5` is **admissible** when every consecutive pair follows
+/-- A symbol sequence `g : Fin (n+1) → Fin 5` is admissible when every consecutive pair follows
 a legal Markov transition: the target rectangle of `g i` equals the source of `g (i+1)`. -/
 def Adm {n : ℕ} (g : Fin (n + 1) → Fin 5) : Prop :=
   ∀ i : Fin n, tgt (g i.castSucc) = src (g i.succ)
@@ -196,7 +196,7 @@ def snocEquiv (n : ℕ) : (Fin (n + 1) → Fin 5) × Fin 5 ≃ (Fin (n + 1 + 1) 
 @[simp] lemma snocEquiv_apply {n : ℕ} (g' : Fin (n + 1) → Fin 5) (e' : Fin 5) :
     snocEquiv n (g', e') = Fin.snoc g' e' := rfl
 
-/-- The **weighted admissible count** `W n = ∑_{g adm} w(last symbol)`, summed over admissible
+/-- The weighted admissible count `W n = ∑_{g adm} w(last symbol)`, summed over admissible
 sequences of length `n+1`, weighting each by the weight of its final symbol.  Cells of measure zero
 are excluded via the indicator. -/
 noncomputable def W (n : ℕ) : ℝ :=
@@ -319,8 +319,8 @@ theorem catAW_posAtomCount_le {n : ℕ} (hn : 1 ≤ n) :
 
 /-- **Crude Ruelle bound for the Adler–Weiss partition.**  The Kolmogorov–Sinai entropy of the
 Adler–Weiss partition under the cat map is at most `log λ₊ = log((3+√5)/2)`, the logarithm of the
-expanding eigenvalue.  This feeds the positive-measure atom-count backbone
-`ksEntropyPartition_le_of_posAtomCount_growth` with the growth rate `posAtomCount ≤ (3φ+2)·λ₊ⁿ`. -/
+expanding eigenvalue.  This is `ksEntropyPartition_le_of_posAtomCount_growth` applied to the growth
+rate `posAtomCount ≤ (3φ+2)·λ₊ⁿ`. -/
 theorem catAW_ksEntropyPartition_le :
     ksEntropyPartition measurePreserving_catTorus catAWPartition
       ≤ Real.log ((3 + Real.sqrt 5) / 2) := by

@@ -9,70 +9,54 @@ import ErgodicTheory.Lyapunov.Extensions.ConstantCocycleSpectralRadius
 import ErgodicTheory.Smooth.DerivativeCocycle
 
 /-!
-# The genuine Arnold cat-map derivative cocycle has a positive top exponent
+# The derivative cocycle of the Arnold cat map has a positive top exponent
 
-The companion module `ErgodicTheory/Examples/Elementary.lean` realizes the cat-map *matrix*
-`M = !![2,1;1,1]` as a **constant cocycle over the doubling map** and reads off its Lyapunov
-spectrum `log((3 ± √5)/2)` (`ErgodicTheory.catMapMatrix_exponents`).  That theorem carries
-an explicit
-*honesty caveat*: the base is the doubling map, not the genuine cat-map dynamics, and the cocycle is
-the bare constant matrix, **not** the derivative cocycle of the Arnold cat map.
+The module `ErgodicTheory/Examples/Elementary.lean` realizes the cat-map *matrix*
+`M = !![2,1;1,1]` as a constant cocycle over the doubling map and computes its Lyapunov
+spectrum `log((3 ± √5)/2)` (`ErgodicTheory.catMapMatrix_exponents`). This module does the same
+over the cat map itself, and identifies the constant cocycle with a derivative cocycle.
 
-This module removes that caveat on two fronts, banking each independently.
+## The constant cocycle over the cat map
 
-## Grade 1 — the genuine ergodic torus base
-
-`ErgodicTheory/Examples/CatMap/Toral.lean` proves the genuine Arnold cat map `catTorus : 𝕋² → 𝕋²` is
-**ergodic** for Haar (`ErgodicTheory.CatMapToral.ergodic_catTorus`).  We realize the cat-map matrix
-`catℝ` as a constant cocycle over *this* ergodic base and read off the spectrum
+`ErgodicTheory/Examples/CatMap/Toral.lean` proves that the Arnold cat map `catTorus : 𝕋² → 𝕋²` is
+ergodic for Haar measure (`ErgodicTheory.CatMapToral.ergodic_catTorus`). We realize the cat-map
+matrix `catℝ` as a constant cocycle over this base and compute the spectrum
 `log((3 ± √5)/2)`, with top exponent `log((3 + √5)/2) > 0`
-(`catTorus_constCocycle_topExponent_pos`).  This strictly improves the doubling-map version: the
-base is now the genuine hyperbolic toral automorphism.
+(`catTorus_constCocycle_topExponent_pos`).
 
-## Grade 2a — the genuine derivative of the cat map's linear lift
+## The derivative of the linear lift
 
-The Arnold cat map lifts to the universal cover `ℝ²` as the genuine `ℝ`-linear map `catLift` with
-matrix `catℝ` (acting through `Matrix.toEuclideanCLM`).  The Fréchet derivative of a continuous
-linear map is the map itself (`ContinuousLinearMap.fderiv`), so the library's derivative cocycle of
-`catLift` is the **constant** matrix `catℝ` at every point
-(`derivativeCocycle_catLift`).  Hence `derivativeCocycle catLift` *is* — in the library's exact
-`DerivativeCocycle` framework — the genuine tangent cocycle of the cat map's linear lift, and it
-equals the constant `catℝ`.  Combining with Grade 1, the top Lyapunov exponent of this **genuine
-derivative cocycle**, realized over the genuine ergodic base `catTorus`, is `log((3 + √5)/2) > 0`
-(`catLift_derivativeCocycle_topExponent_pos`).  This is fully honest: `catLift` is the genuine
-ℝ²-linear lift of the cat map to the universal cover, and `derivativeCocycle` is the library's
-genuine
-Fréchet-derivative cocycle.
+The Arnold cat map lifts to the universal cover `ℝ²` as the `ℝ`-linear map `catLift` with
+matrix `catℝ` (acting through `Matrix.toEuclideanCLM`). The Fréchet derivative of a continuous
+linear map is the map itself (`ContinuousLinearMap.fderiv`), so the derivative cocycle of
+`catLift` is the constant matrix `catℝ` at every point (`derivativeCocycle_catLift`). Hence the
+top Lyapunov exponent of the derivative cocycle `derivativeCocycle catLift`, over the ergodic base
+`catTorus`, is `log((3 + √5)/2) > 0` (`catLift_derivativeCocycle_topExponent_pos`). The covering
+projection intertwines `catLift` with `catTorus` (`coverProj_comp_catLift`).
 
-## Grade 2b — the manifold `mfderiv` reading (documented gap)
+## Implementation notes
 
-A third, strictly stronger route would read the derivative directly on the torus *manifold*: prove
-`mfderiv` of `catTorus`, in the standard `AddCircle` charts, equals `catℝ`.  Mathlib provides the
-charted/smooth-manifold structure on `AddCircle` but has **no `mfderiv` API for `AddCircle`
-endomorphisms** (no lemma computing the manifold derivative of `n • ·` or of an `AddMonoidHom` of a
-product of circles in terms of its matrix).  Supplying that API is a genuine Mathlib-scale task
-orthogonal to the Oseledets development, so we do **not** pursue 2b here; the universal-cover lift
-(Grade 2a) is the honest derivative-cocycle deliverable, since the cat map and its lift have the
-*same* derivative everywhere (the covering projection `ℝ² → 𝕋²` is a local diffeomorphism with
-identity derivative).
+One could instead compute the manifold derivative `mfderiv` of `catTorus` in the standard
+`AddCircle` charts. Mathlib has no `mfderiv` API for `AddCircle` endomorphisms (no lemma computing
+the manifold derivative of `n • ·` or of an `AddMonoidHom` of a product of circles in terms of its
+matrix), so we work with the lift to the universal cover; since the covering projection
+`ℝ² → 𝕋²` is a local diffeomorphism with identity derivative, the cat map and its lift have the
+same derivative everywhere.
 
 ## Main results
 
 * `ErgodicTheory.CatMapToral.catTorus_constCocycle_exponents` — the two Lyapunov exponents of the
-  constant cocycle `catℝ` over the genuine ergodic base `catTorus` are `log((3 ± √5)/2)`.
+  constant cocycle `catℝ` over the ergodic base `catTorus` are `log((3 ± √5)/2)`.
 * `ErgodicTheory.CatMapToral.catTorus_constCocycle_topExponent_pos` — its top exponent is
   `log((3 + √5)/2) > 0`.
-* `ErgodicTheory.CatMapToral.catLift` — the genuine ℝ²-linear lift of the cat map to the universal
+* `ErgodicTheory.CatMapToral.catLift` — the ℝ²-linear lift of the cat map to the universal
   cover, with matrix `catℝ`.
 * `ErgodicTheory.CatMapToral.coverProj_comp_catLift` — the covering projection `ℝ² → 𝕋²` intertwines
-  `catLift` with `catTorus` (`mk ∘ catLift = catTorus ∘ mk`): the formal proof that `catLift` is a
-  lift of the genuine cat map.
-* `ErgodicTheory.CatMapToral.derivativeCocycle_catLift` — the library's derivative cocycle of
-`catLift`
-  is the constant matrix `catℝ` at every point.
+  `catLift` with `catTorus` (`mk ∘ catLift = catTorus ∘ mk`).
+* `ErgodicTheory.CatMapToral.derivativeCocycle_catLift` — the derivative cocycle of `catLift` is the
+  constant matrix `catℝ` at every point.
 * `ErgodicTheory.CatMapToral.catLift_derivativeCocycle_topExponent_pos` — the top Lyapunov
-  exponent of
-  the **genuine derivative cocycle** of `catLift`, over the genuine ergodic base `catTorus`, is
+  exponent of the derivative cocycle of `catLift`, over the ergodic base `catTorus`, is
   `log((3 + √5)/2) > 0`.
 
 ## References
@@ -109,14 +93,14 @@ theorem catℝ_posSemidef : catℝ.PosSemidef := ErgodicTheory.catMapGen_posSemi
 /-- `det catℝ = 1 ≠ 0` (inherited from `catMapGen`). -/
 theorem catℝ_det_ne_zero : catℝ.det ≠ 0 := ErgodicTheory.catMapGen_det_ne_zero
 
-/-! ## Grade 1 — the constant cat-map cocycle over the genuine ergodic torus base -/
+/-! ## The constant cat-map cocycle over the cat map -/
 
-/-- **Grade 1.  The cat-map Lyapunov spectrum over the genuine ergodic base.**  Realized as a
-constant cocycle with generator `catℝ = !![2,1;1,1]` over the **genuine** ergodic Arnold cat map
+/-- **The cat-map Lyapunov spectrum over the cat map.**  Realized as a
+constant cocycle with generator `catℝ = !![2,1;1,1]` over the ergodic Arnold cat map
 `catTorus : 𝕋² → 𝕋²` (`ergodic_catTorus`), the two Lyapunov exponents are `log((3 + √5)/2)` and
 `log((3 - √5)/2)` — the logs of the eigenvalues of the cat-map matrix.
 
-Unlike `ErgodicTheory.catMapMatrix_exponents`, the base here is the genuine hyperbolic toral
+Unlike `ErgodicTheory.catMapMatrix_exponents`, the base here is the hyperbolic toral
 automorphism, not the doubling map. -/
 theorem catTorus_constCocycle_exponents :
     ErgodicTheory.exponents ergodic_catTorus (ErgodicTheory.const_det_ne_zero catℝ_det_ne_zero)
@@ -149,8 +133,8 @@ theorem catTorus_constCocycle_exponents :
     rw [hbridge 1, h1] at key
     exact key
 
-/-- **Grade 1 (headline).  The top Lyapunov exponent over the genuine ergodic base is positive.**
-The top Lyapunov exponent of the constant cat-map cocycle `catℝ` over the genuine ergodic Arnold cat
+/-- **The top Lyapunov exponent over the cat map is positive.**
+The top Lyapunov exponent of the constant cat-map cocycle `catℝ` over the ergodic Arnold cat
 map `catTorus` is `log((3 + √5)/2) > 0`.  Positivity is the hyperbolicity of the cat map:
 `(3 + √5)/2 > 1`. -/
 theorem catTorus_constCocycle_topExponent_pos :
@@ -158,17 +142,18 @@ theorem catTorus_constCocycle_topExponent_pos :
         (ErgodicTheory.const_det_ne_zero catℝ_det_ne_zero)
         (ErgodicTheory.const_measurable catℝ) (ErgodicTheory.const_integrableLogNorm catℝ)
         (ErgodicTheory.const_integrableLogNorm_inv catℝ) := by
-  -- The top exponent is `exponents … ⟨0, _⟩`, which Grade 1 evaluates to `log((3+√5)/2)`.
+  -- The top exponent is `exponents … ⟨0, _⟩`, which `catTorus_constCocycle_exponents` evaluates to
+  -- `log((3+√5)/2)`.
   rw [ErgodicTheory.topExponent, catTorus_constCocycle_exponents.1]
   -- `(3 + √5)/2 > 1`, so its log is positive.
   apply Real.log_pos
   have h5 : (0 : ℝ) ≤ Real.sqrt 5 := Real.sqrt_nonneg 5
   linarith
 
-/-! ## Grade 2a — the genuine derivative cocycle of the cat map's linear lift -/
+/-! ## The derivative cocycle of the cat map's linear lift -/
 
 /-- **The universal-cover lift of the Arnold cat map.**  The cat map `catTorus : 𝕋² → 𝕋²` lifts to
-the universal cover `ℝ² = EuclideanSpace ℝ (Fin 2)` as the genuine `ℝ`-linear map with matrix
+the universal cover `ℝ² = EuclideanSpace ℝ (Fin 2)` as the `ℝ`-linear map with matrix
 `catℝ`, acting through the star-algebra equivalence `Matrix.toEuclideanCLM`.  The covering
 projection `ℝ² → 𝕋²` intertwines `catLift` with `catTorus` (formally, `coverProj_comp_catLift`), and
 is a local diffeomorphism with identity derivative, so `catLift` and `catTorus` have the same
@@ -184,11 +169,11 @@ theorem fderiv_catLift (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-! ### The covering projection intertwines `catLift` with `catTorus`
 
-This formalizes the bridge asserted in `catLift`'s docstring: the universal-cover projection
-`ℝ² → 𝕋²` genuinely conjugates the ℝ²-linear lift `catLift` into the toral automorphism `catTorus`.
+The universal-cover projection `ℝ² → 𝕋²` intertwines the ℝ²-linear lift `catLift` with the toral
+automorphism `catTorus`.
 -/
 
-/-- The **covering projection** `ℝ² → 𝕋²` of the universal cover, sending a point of
+/-- The covering projection `ℝ² → 𝕋²` of the universal cover, sending a point of
 `EuclideanSpace ℝ (Fin 2)` to its class in `𝕋² = Fin 2 → UnitAddCircle` coordinatewise (each real
 coordinate modulo `1`). -/
 noncomputable def coverProj (x : EuclideanSpace ℝ (Fin 2)) : T2 :=
@@ -209,10 +194,8 @@ theorem coverProj_mulVec (v : Fin 2 → ℝ) (i : Fin 2) :
 
 /-- **The covering projection intertwines the lift with the cat map:
 `mk ∘ catLift = catTorus ∘ mk`.**
-The universal-cover projection `coverProj : ℝ² → 𝕋²` conjugates the genuine ℝ²-linear lift `catLift`
-into the genuine toral automorphism `catTorus`.  This is the formal content behind `catLift` being a
-*lift* of `catTorus` (asserted only in prose until now): the two maps share the same derivative
-everywhere because the covering projection is a local diffeomorphism with identity derivative. -/
+The universal-cover projection `coverProj : ℝ² → 𝕋²` intertwines the ℝ²-linear lift `catLift`
+with the toral automorphism `catTorus`, i.e. `catLift` is a lift of `catTorus`. -/
 theorem coverProj_comp_catLift (x : EuclideanSpace ℝ (Fin 2)) :
     coverProj (catLift x) = catTorus (coverProj x) := by
   funext i
@@ -223,12 +206,9 @@ theorem coverProj_comp_catLift (x : EuclideanSpace ℝ (Fin 2)) :
   rw [congrFun hlift i]
   exact coverProj_mulVec (WithLp.ofLp x) i
 
-/-- **Grade 2a.  The library's derivative cocycle of `catLift` is the constant matrix `catℝ`.** 
-Since
+/-- **The derivative cocycle of `catLift` is the constant matrix `catℝ`.**  Since
 `catLift` is a continuous linear map, its Fréchet derivative at every point is itself
-(`fderiv_catLift`); transporting back along `toEuclideanCLM.symm` recovers the matrix `catℝ`.  So
-the genuine tangent cocycle of the cat map's linear lift, in the library's exact
-`DerivativeCocycle` framework, is the constant generator `catℝ`. -/
+(`fderiv_catLift`); transporting back along `toEuclideanCLM.symm` recovers the matrix `catℝ`. -/
 @[simp] theorem derivativeCocycle_catLift (x : EuclideanSpace ℝ (Fin 2)) :
     ErgodicTheory.derivativeCocycle catLift x = catℝ := by
   rw [ErgodicTheory.derivativeCocycle, fderiv_catLift x]
@@ -240,19 +220,11 @@ theorem derivativeCocycle_catLift_det_ne_zero :
     (ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2))).det ≠ 0 := by
   rw [derivativeCocycle_catLift]; exact catℝ_det_ne_zero
 
-/-- **Grade 2a (headline).  The genuine derivative cocycle of the cat map's lift has positive top
-exponent over the genuine ergodic base.**  The derivative cocycle of `catLift` is the constant
-matrix `catℝ` (`derivativeCocycle_catLift`).  Realized as a constant cocycle over the genuine
-ergodic Arnold cat map `catTorus`, the top Lyapunov exponent of this **genuine derivative cocycle**
-is the same constant-cocycle top exponent as in Grade 1, namely `log((3 + √5)/2) > 0`.
-
-This closes the *EuclideanSpace ↔ torus adapter gap*: the generator is no longer a bare constant
-matrix — it is the genuine Fréchet derivative `derivativeCocycle catLift` of the cat map's ℝ²-linear
-lift to the universal cover (the library's `DerivativeCocycle.derivativeCocycle`), evaluated as a
-constant cocycle over the genuine hyperbolic toral automorphism, and its top Lyapunov exponent is
-positive.  That `catLift` genuinely lifts the cat map — rather than merely sharing the matrix
-`catℝ` — is the formal fact `coverProj_comp_catLift` (`mk ∘ catLift = catTorus ∘ mk`), so the
-derivative computed here is the derivative of an honest lift of `catTorus`. -/
+/-- **The derivative cocycle of the cat map's lift has positive top exponent.**  The derivative
+cocycle of `catLift` is the constant matrix `catℝ` (`derivativeCocycle_catLift`).  Realized as a
+constant cocycle over the ergodic Arnold cat map `catTorus`, its top Lyapunov exponent is that of
+`catTorus_constCocycle_topExponent_pos`, namely `log((3 + √5)/2) > 0`. That `catLift` is a lift of
+the cat map is `coverProj_comp_catLift` (`mk ∘ catLift = catTorus ∘ mk`). -/
 theorem catLift_derivativeCocycle_topExponent_pos :
     0 < ErgodicTheory.topExponent ergodic_catTorus
         (ErgodicTheory.const_det_ne_zero derivativeCocycle_catLift_det_ne_zero)
@@ -262,7 +234,7 @@ theorem catLift_derivativeCocycle_topExponent_pos :
           (ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2))))
         (ErgodicTheory.const_integrableLogNorm_inv
           (ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2)))) := by
-  -- The constant generator `derivativeCocycle catLift 0` equals `catℝ`; transport the Grade-1
+  -- The constant generator `derivativeCocycle catLift 0` equals `catℝ`; transport the
   -- positivity along this equality.  Generalizing the (proof-irrelevant) hypothesis bundles first
   -- lets the single `rw` retype the whole `topExponent` term.
   have hpos := catTorus_constCocycle_topExponent_pos

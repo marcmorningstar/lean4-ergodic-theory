@@ -10,13 +10,13 @@ import ErgodicTheory.Examples.CatMap.EigenShadow
 /-!
 # The Adler–Weiss golden two-box geometry for the Arnold cat map
 
-This module builds the **geometric skeleton** of the classical Adler–Weiss Markov partition of the
+This module defines the geometry of the classical Adler–Weiss Markov partition of the
 Arnold cat map `catTorus = torusMap !![2,1;1,1]` on the sup-metric torus
 `T2 = Fin 2 → UnitAddCircle` (the plain product torus).
-It is *pure geometry*: the two golden rectangles, the five affine branches of the induced map, the
-keystone "one step of the dynamics maps each branch onto a target rectangle" identities, and the
-injectivity of the covering projection on each branch.  No measure computations appear here; those
-are layered on top with the measure toolkit elsewhere.
+It contains only geometry: the two golden rectangles, the five affine branches of the induced map,
+the identities "one step of the dynamics maps each branch onto a target rectangle", and the
+injectivity of the covering projection on each branch.  Measures are computed in
+`ErgodicTheory.Examples.CatMap.AdlerWeiss.MeasurePartition`.
 
 The eigen-coordinates are the two linear functionals
 `pC v = φ·v₀ + v₁` (the unstable/expanding coordinate) and `qC v = v₀ − φ·v₁` (the stable
@@ -33,7 +33,7 @@ golden field `ℚ[φ]`.
 * `ErgodicTheory.CatMapToral.awBox` — the two golden rectangles `R₁, R₂`.
 * `ErgodicTheory.CatMapToral.branchBox` — the five affine branches, with
   `branchBox_subset_awBox_src` (each branch sits inside its source rectangle).
-* `ErgodicTheory.CatMapToral.branch_step` — the **keystone**: `catℝ *ᵥ v − offset` lands in the
+* `ErgodicTheory.CatMapToral.branch_step` — `catℝ *ᵥ v − offset` lands in the
   target rectangle for every point of a branch.
 * `ErgodicTheory.CatMapToral.catProj_injOn_branchBox` — the covering projection is injective on each
   branch (a golden-lattice exclusion argument).
@@ -80,10 +80,10 @@ lemma mu_eq : mu = 2 - phiAW := by unfold phiAW lam mu; ring
 
 (`lam_pos : 0 < lam` is proved once in `ErgodicTheory.Examples.CatMap.Orbit`.) -/
 
-/-- The **unstable (expanding) coordinate** `pC v = φ·v₀ + v₁`. -/
+/-- The unstable (expanding) coordinate `pC v = φ·v₀ + v₁`. -/
 def pC (v : Fin 2 → ℝ) : ℝ := phiAW * v 0 + v 1
 
-/-- The **stable (contracting) coordinate** `qC v = v₀ − φ·v₁`. -/
+/-- The stable (contracting) coordinate `qC v = v₀ − φ·v₁`. -/
 def qC (v : Fin 2 → ℝ) : ℝ := v 0 - phiAW * v 1
 
 /-- `pC` is additive on differences. -/
@@ -163,9 +163,9 @@ lemma branchBox_subset_awBox_src (e : Fin 5) : branchBox e ⊆ awBox (src e) := 
     nlinarith [hp0, hp1, hq0, hq1, phiAW_sq, phiAW_pos, phiAW_lt_two, one_lt_phiAW, phiAW_val,
       two_lt_sqrt5]
 
-/-! ## The keystone: one step maps each branch onto its target rectangle -/
+/-! ## One step maps each branch onto its target rectangle -/
 
-/-- **Keystone identity.**  For every point `v` of the `e`-th branch, one step of the real dynamics
+/-- **Branch step.**  For every point `v` of the `e`-th branch, one step of the real dynamics
 followed by the integer translation, `catℝ *ᵥ v − off e`, lands in the target rectangle
 `awBox (tgt e)`.  Each of the five branches is a short interval computation in the golden field:
 `pC` expands by `λ = φ²` and `qC` contracts by `μ = φ⁻²`, and the affine windows were chosen so the
@@ -325,7 +325,7 @@ lemma catProj_off (e : Fin 5) : catProj (off e) = 0 := by
     norm_num [catProj, off, Pi.zero_apply, AddCircle.coe_zero, h1, h2]
 
 /-- **Image-step.**  One step of the cat map carries the projected `e`-th branch into the projected
-target rectangle: `catTorus '' (awCell (e+1)) ⊆ catProj '' (awBox (tgt e))`.  This is the keystone
+target rectangle: `catTorus '' (awCell (e+1)) ⊆ catProj '' (awBox (tgt e))`.  This is
 `branch_step` pushed down through the covering projection, the integer translation being killed by
 `catProj`. -/
 theorem awCell_image_step (e : Fin 5) :

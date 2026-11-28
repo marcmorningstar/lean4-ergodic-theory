@@ -7,37 +7,36 @@ import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
 import ErgodicTheory.Multifractal.Bernoulli.Entropy
 
 /-!
-# The two-sided Bernoulli entropy identity (the base entropy for the flow descent)
+# The partition entropy of the two-sided Bernoulli shift
 
-This file lifts the one-sided Bernoulli entropy identity
-(`ErgodicTheory/Multifractal/Bernoulli/Entropy.lean`) to the **two-sided (invertible) full shift**
+This file extends the one-sided Bernoulli entropy identity
+(`ErgodicTheory/Multifractal/Bernoulli/Entropy.lean`) to the two-sided (invertible) full shift
 `BiShift α₀ := ℤ → α₀` equipped with the two-sided i.i.d. measure `bernZ ν`
-(`ErgodicTheory/Multifractal/Bernoulli/TwoSided/Basic.lean`). The result is the base entropy datum
-that the flow-entropy descent consumes.
+(`ErgodicTheory/Multifractal/Bernoulli/TwoSided/Basic.lean`). It is used for the entropy of
+suspension flows over this shift.
 
-The combinatorial core is **identical** to the one-sided case: the depth-`n` forward join of the
+The computation is as in the one-sided case: the depth-`n` forward join of the
 time-`0` coordinate partition `coordPartitionZ` reads the coordinates `0, 1, …, n-1` (because
 `biShiftMap^[k] x` reads coordinate `k`), so its `bernZ ν`-mass factorizes as a product of
 single-symbol masses (`bernZ_pi_eq_prod`); the real-analytic identity
-`negMulLog_prod_eq_sum` and the sum/product swap `Finset.sum_prod_piFinset` (both reused verbatim
-from the one-sided file) collapse the per-`n` join entropy to `n · Hnu ν`, and Fekete's limit
+`negMulLog_prod_eq_sum` and the sum/product swap `Finset.sum_prod_piFinset` (from the one-sided
+file) collapse the per-`n` join entropy to `n · Hnu ν`, and Fekete's limit
 uniqueness gives the partition entropy `Hnu ν`.
 
-The one and only structural difference is that the index type is `ℤ` rather than `ℕ`: the
+The only difference is that the index type is `ℤ` rather than `ℕ`: the
 coordinate-support of the join cell is `{0, 1, …, n-1} ⊆ ℤ`, packaged as
 `(Finset.range n).map intOfNatEmb`.
 
-There is deliberately **no generator-theorem step** here: `coordPartitionZ` is *not* one-sided
-generating for an invertible shift (it sees only the forward future), so the system-entropy
-reduction from the one-sided file does not port. Only the partition-relative identity is established
-(that is all the flow descent needs).
+The coordinate partition `coordPartitionZ` is not one-sided generating for the invertible shift (it
+sees only the forward future), so the one-sided generator theorem does not apply. The system
+entropy is computed in `ErgodicTheory.Multifractal.Bernoulli.TwoSided.SystemEntropy` with the
+two-sided generator theorem.
 
 ## Main results
 
 * `ErgodicTheory.Multifractal.coordPartitionZFin`
 * `ErgodicTheory.Multifractal.ksEntropyPartition_coordPartitionZ_bernZ_eq`
 * `ErgodicTheory.Multifractal.ksEntropyPartition_coordPartitionZFin_bernZ_eq`
-  — the headline `hbase`
 -/
 
 open MeasureTheory Filter Topology Function Set
@@ -122,9 +121,9 @@ theorem coordCylinderZ_eq_pi (n : ℕ) (f : Fin n → α₀) :
     rw [hk']
     exact congrArg f (Fin.ext htoNat)
 
-/-! ### N4a.1 — the depth-`n` forward join cell mass -/
+/-! ### The depth-`n` forward join cell mass -/
 
-/-- **N4a.1 (cell mass).** The `bernZ ν`-mass of the depth-`n` forward join cell at `f : Fin n → α₀`
+/-- **Cell mass.** The `bernZ ν`-mass of the depth-`n` forward join cell at `f : Fin n → α₀`
 is the product `∏ k, ν {f k}` of single-symbol masses (`bernZ_pi_eq_prod` on the cylinder box). -/
 theorem bernZ_ksJoinCells_eq (n : ℕ) (f : Fin n → α₀) :
     bernZ ν (ksJoinCells (coordPartitionZ (bernZ ν)).cells (biShiftMap (α₀ := α₀)) n f)
@@ -147,11 +146,11 @@ theorem bernZ_ksJoinCells_eq (n : ℕ) (f : Fin n → α₀) :
   have hkeq : (⟨(intOfNatEmb (k : ℕ)).toNat, hcond.1⟩ : Fin n) = k := Fin.ext htoNat
   rw [hkeq]
 
-/-! ### N4a.2 — the per-`n` entropy is `n * Hnu ν` -/
+/-! ### The per-`n` entropy is `n * Hnu ν` -/
 
-/-- **N4a.2 (per-`n` entropy).** The iterated-join entropy of the coordinate partition at depth `n`
-is `n * Hnu ν`. The combinatorial core is the shared, shift-agnostic marginalization lemma
-`sum_prod_mul_neg_log_eq_sum_negMulLog` (extracted in the one-sided file), applied per
+/-- **Per-`n` entropy.** The iterated-join entropy of the coordinate partition at depth `n`
+is `n * Hnu ν`. The main step is the marginalization lemma
+`sum_prod_mul_neg_log_eq_sum_negMulLog` from the one-sided file, applied per
 coordinate. -/
 theorem ksEntropySeq_coordPartitionZ_bernZ_eq (n : ℕ) :
     ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)) n
@@ -172,20 +171,21 @@ theorem ksEntropySeq_coordPartitionZ_bernZ_eq (n : ℕ) :
   simp_rw [negMulLog_prod_eq_sum]
   -- Swap the order: sum over `f` then `k`  →  sum over `k` then `f`.
   rw [Finset.sum_comm]
-  -- For each fixed `k`, the inner sum over `f` is `Hnu ν` (the shared marginalization lemma,
-  -- reused verbatim from the one-sided file).
+  -- For each fixed `k`, the inner sum over `f` is `Hnu ν` (the marginalization lemma
+  -- `sum_prod_mul_neg_log_eq_sum_negMulLog`).
   have hinner : ∀ k : Fin n,
       ∑ f : Fin n → α₀, (∏ j, p (f j)) * (-Real.log (p (f k))) = Hnu ν :=
     fun k => sum_prod_mul_neg_log_eq_sum_negMulLog p (sum_measureReal_singleton_eq_one ν) n k
   simp_rw [hinner]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
 
-/-! ### N4a — the headline partition identity -/
+/-! ### The partition entropy -/
 
-/-- **N4a (partition entropy, two-sided).** The Kolmogorov–Sinai entropy of the time-`0` coordinate
-partition `coordPartitionZ` for the two-sided Bernoulli measure `bernZ ν` equals the single-symbol
-Shannon entropy `Hnu ν`. Ported verbatim from the one-sided
-`ksEntropyPartition_coordPartition_bern_eq`: the averaged join-entropy sequence is eventually
+/-- **Partition entropy of the two-sided Bernoulli shift.** The Kolmogorov–Sinai entropy of the
+time-`0` coordinate partition `coordPartitionZ` for the two-sided Bernoulli measure `bernZ ν` equals
+the single-symbol
+Shannon entropy `Hnu ν`. As for the one-sided
+`ksEntropyPartition_coordPartition_bern_eq`, the averaged join-entropy sequence is eventually
 constant `Hnu ν`, so the Fekete limit is `Hnu ν`. -/
 theorem ksEntropyPartition_coordPartitionZ_bernZ_eq :
     ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν))
@@ -203,8 +203,7 @@ theorem ksEntropyPartition_coordPartitionZ_bernZ_eq :
 /-! ### The `Fin`-reindexed coordinate partition and its entropy -/
 
 /-- The two-sided coordinate partition reindexed onto `Fin (card α₀)` via
-`(Fintype.equivFin α₀).symm`, mirroring `coordPartitionFin` for the one-sided shift. This is the
-canonical `Fin`-indexed presentation consumed by the flow descent. -/
+`(Fintype.equivFin α₀).symm`, as `coordPartitionFin` for the one-sided shift. -/
 noncomputable def coordPartitionZFin (ν : Measure (BiShift α₀)) :
     MeasurePartition ν (Fin (Fintype.card α₀)) where
   cells := fun j => (coordPartitionZ ν).cells ((Fintype.equivFin α₀).symm j)
@@ -216,8 +215,8 @@ noncomputable def coordPartitionZFin (ν : Measure (BiShift α₀)) :
     exact (Fintype.equivFin α₀).symm.surjective.iUnion_comp (coordPartitionZ ν).cells
 
 /-- **Reindexing invariance of the two-sided partition-relative entropy.** The reindexed coordinate
-partition has the same Kolmogorov–Sinai entropy as the original. Ported from
-`ksEntropyPartition_coordPartitionFin_eq`: the iterated-join entropy sequences agree (the cells
+partition has the same Kolmogorov–Sinai entropy as the original. As in
+`ksEntropyPartition_coordPartitionFin_eq`, the iterated-join entropy sequences agree (the cells
 coincide up to the index reindexing `Equiv.piCongrRight`), and the Fekete limit is determined by
 that sequence. -/
 theorem ksEntropyPartition_coordPartitionZFin_eq :
@@ -248,10 +247,9 @@ theorem ksEntropyPartition_coordPartitionZFin_eq :
   exact tendsto_nhds_unique h1
     (tendsto_ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)))
 
-/-- **The headline `hbase`.** The Kolmogorov–Sinai entropy of the `Fin`-reindexed time-`0`
-coordinate partition `coordPartitionZFin` for the two-sided Bernoulli measure `bernZ ν` equals the
-single-symbol Shannon entropy `Hnu ν`. This is the base entropy datum consumed by the
-flow-entropy descent. -/
+/-- **Partition entropy of the two-sided Bernoulli shift (`Fin`-indexed).** The Kolmogorov–Sinai
+entropy of the `Fin`-reindexed time-`0` coordinate partition `coordPartitionZFin` for the two-sided
+Bernoulli measure `bernZ ν` equals the single-symbol Shannon entropy `Hnu ν`. -/
 theorem ksEntropyPartition_coordPartitionZFin_bernZ_eq :
     ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZFin (bernZ ν))
       = Hnu ν := by

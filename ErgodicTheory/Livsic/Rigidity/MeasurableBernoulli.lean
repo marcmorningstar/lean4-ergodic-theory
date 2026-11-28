@@ -12,35 +12,33 @@ import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
 /-!
 # The full measurable Livšic rigidity theorem (Katok–Hasselblatt 19.2.4)
 
-**Measurable** a.e. solutions of the cohomological equation with Hölder data have vanishing periodic
+Measurable a.e. solutions of the cohomological equation with Hölder data have vanishing periodic
 obstructions, and agree a.e. with Hölder solutions; this gives the full equivalence for both the
 two-sided and the one-sided Bernoulli full shift.
 
-The proof runs entirely through the **two-sided natural extension** over the Bernoulli product
+The proof runs entirely through the two-sided natural extension over the Bernoulli product
 structure: the one-sided shift `(Shift α₀, shiftMap, bern ν)` is a measure-theoretic factor of the
 invertible two-sided shift `(BiShift α₀, biShiftMap, bernZ ν)` via the restriction map
 `toShift : BiShift α₀ → Shift α₀` (`ErgodicTheory.Livsic.BiShift.Factor`). Hölder data,
 measurability, and the a.e. cohomological equation all transport *up* the factor, so the two-sided
-measurable-tier headline
-`hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift`
+result `hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift`
 (`ErgodicTheory.Livsic.BiShift.MeasurableRigidity`, via the stable/unstable essential-oscillation
-bounds and the clamp — no Hölder-version construction of the transfer function, no Birkhoff ergodic
-theorem, reverse Fatou throughout) applies to `φ ∘ toShift`. A **periodic lift** (a one-sided
+bounds and truncation; no Hölder-version construction of the transfer function and no Birkhoff
+ergodic theorem) applies to `φ ∘ toShift`. A periodic lift (a one-sided
 `n`-periodic point `p` lifts to the bi-infinite `n`-periodization `pZ j = p ((j % n).toNat)`, which
 is `biShiftMap`-`n`-periodic and whose Birkhoff sum of `φ ∘ toShift` equals that of `φ` along `p`)
 then descends vanishing periodic sums back to the one-sided shift.
 
 ## Main results
 
-* `hasVanishingPeriodicSums_of_measurable_aeCoboundary` — **the one-sided headline**: a Hölder
-  observable that is the `bern ν`-a.e. coboundary of a merely **measurable** transfer function has
-  vanishing periodic sums.
-* `livsic_measurable_rigidity` — **the full Katok–Hasselblatt 19.2.4 equivalence**: over a fully
+* `hasVanishingPeriodicSums_of_measurable_aeCoboundary` — a Hölder observable that is the
+  `bern ν`-a.e. coboundary of a measurable transfer function has vanishing periodic sums.
+* `livsic_measurable_rigidity` — the full Katok–Hasselblatt 19.2.4 equivalence: over a fully
   supported Bernoulli measure, a Hölder observable (`0 < r ≤ 1`) admits a measurable a.e. transfer
-  function **iff** all of its periodic Birkhoff sums vanish. The forward direction is the headline
-  above; the backward direction produces the genuine Hölder solution (`livsic_fullShift`), which is
+  function iff all of its periodic Birkhoff sums vanish. The forward direction is the result
+  above; the backward direction produces the Hölder solution (`livsic_fullShift`), which is
   continuous, hence measurable and an exact — so a.e. — coboundary.
-* `measurable_aeCoboundary_ae_eq_holder` — **Katok–Hasselblatt 19.2.4**: every measurable a.e.
+* `measurable_aeCoboundary_ae_eq_holder` — Katok–Hasselblatt 19.2.4: every measurable a.e.
   solution agrees `bern ν`-a.e. with a Hölder solution of the cohomological equation.
 * `livsic_measurable_rigidity_biShift`, `measurable_aeCoboundary_ae_eq_holder_biShift` — the same
   two statements for the two-sided full shift with a fully supported Bernoulli measure `bernZ ν`.
@@ -84,7 +82,7 @@ private theorem descend_vanishing {φ : Shift α₀ → ℝ}
   intro n p hp
   rcases Nat.eq_zero_or_pos n with hn0 | hnpos
   · subst hn0; simp [birkhoffSum]
-  · -- `p` is genuinely `n`-periodic on `ℕ`
+  · -- `p` is `n`-periodic on `ℕ`
     have hpper : ∀ m : ℕ, p (m + n) = p m := by
       intro m
       have h := congrFun hp m
@@ -129,21 +127,21 @@ private theorem descend_vanishing {φ : Shift α₀ → ℝ}
 
 end Descent
 
-/-! ### The one-sided measurable headline -/
+/-! ### Measurable rigidity for the one-sided shift -/
 
 section OneSided
 
 variable {α₀ : Type*} [Finite α₀] [TopologicalSpace α₀] [DiscreteTopology α₀]
   [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
 
-/-- **One-sided measurable-tier Livšic rigidity (headline).** Let `ν` be a fully supported
+/-- **One-sided measurable Livšic rigidity.** Let `ν` be a fully supported
 probability law on the finite discrete alphabet `α₀`. If a Hölder observable `φ` (`r > 0`) is the
-`bern ν`-a.e. coboundary of a merely **measurable** (possibly **unbounded**) transfer function `u`,
-then `φ` has **vanishing periodic sums** for the one-sided full shift.
+`bern ν`-a.e. coboundary of a merely measurable (possibly unbounded) transfer function `u`,
+then `φ` has vanishing periodic sums for the one-sided full shift.
 
 Route: transport `φ, u` up the natural-extension factor `toShift` (Hölder data by
 `holderWith_comp_toShift`, measurability by `measurable_comp_toShift`, the a.e. equation by
-`isAeCoboundaryOf_comp_toShift`); apply the two-sided measurable headline
+`isAeCoboundaryOf_comp_toShift`); apply the two-sided result
 `hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift`; descend by the periodic lift
 (`descend_vanishing`). -/
 theorem hasVanishingPeriodicSums_of_measurable_aeCoboundary
@@ -168,14 +166,14 @@ variable {α₀ : Type*} [Nonempty α₀] [Encodable α₀] [Finite α₀] [Topo
 
 /-- **Full measurable Livšic rigidity for the one-sided full shift (Katok–Hasselblatt 19.2.4).**
 Over a fully supported Bernoulli measure `bern ν` on a nonempty encodable finite discrete alphabet,
-a Hölder observable `φ` (`0 < r ≤ 1`) admits *some* **measurable** `bern ν`-a.e. transfer function
-solving `φ = u ∘ shiftMap − u` **iff** all of its periodic Birkhoff sums vanish.
+a Hölder observable `φ` (`0 < r ≤ 1`) admits *some* measurable `bern ν`-a.e. transfer function
+solving `φ = u ∘ shiftMap − u` iff all of its periodic Birkhoff sums vanish.
 
-* **(⇒)** the measurable one-sided headline `hasVanishingPeriodicSums_of_measurable_aeCoboundary`
-  (via the two-sided natural extension: stable/unstable essential oscillation + clamp, reverse
-  Fatou, no Hölder-version construction, no Birkhoff ergodic theorem).
-* **(⇐)** vanishing periodic sums feed the substantive backward direction of `livsic_fullShift` to
-  produce a genuine **Hölder** transfer function, which — being Hölder — is continuous, hence
+* **(⇒)** `hasVanishingPeriodicSums_of_measurable_aeCoboundary`
+  (via the two-sided natural extension: stable/unstable essential oscillation, truncation and
+  reverse Fatou).
+* **(⇐)** vanishing periodic sums feed the backward direction of `livsic_fullShift` to
+  produce a Hölder transfer function, which — being Hölder — is continuous, hence
   measurable, and is an exact (so a.e.) coboundary. -/
 theorem livsic_measurable_rigidity
     (ν : Measure α₀) [IsProbabilityMeasure ν] (hν : ∀ a : α₀, ν {a} ≠ 0)
@@ -193,7 +191,7 @@ theorem livsic_measurable_rigidity
 
 /-- **Measurable a.e. solutions are Hölder (Katok–Hasselblatt 19.2.4), one-sided.** If a Hölder `φ`
 (`0 < r ≤ 1`) admits a measurable `bern ν`-a.e. transfer function `u`, then `u` agrees
-`bern ν`-a.e. with a **Hölder** transfer function `u₀` solving `φ = u₀ ∘ shiftMap − u₀`
+`bern ν`-a.e. with a Hölder transfer function `u₀` solving `φ = u₀ ∘ shiftMap − u₀`
 everywhere. The full equivalence `livsic_measurable_rigidity` produces a Hölder solution, the a.e.
 solution differs from it by an a.e. constant (`measurable_solution_ae_eq_holder`, by ergodicity),
 and adding that constant gives a Hölder solution equal to `u` a.e. -/
@@ -216,12 +214,12 @@ theorem measurable_aeCoboundary_ae_eq_holder
 
 /-- **Full measurable Livšic rigidity for the two-sided full shift (Katok–Hasselblatt 19.2.4).**
 Over a fully supported two-sided Bernoulli measure `bernZ ν` on a nonempty encodable finite
-discrete alphabet, a Hölder observable `φ` (`0 < r ≤ 1`) admits a **measurable** `bernZ ν`-a.e.
-transfer function solving `φ = u ∘ biShiftMap − u` **iff** all of its periodic Birkhoff sums
+discrete alphabet, a Hölder observable `φ` (`0 < r ≤ 1`) admits a measurable `bernZ ν`-a.e.
+transfer function solving `φ = u ∘ biShiftMap − u` iff all of its periodic Birkhoff sums
 vanish.
 
 * **(⇒)** `hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift` (stable/unstable
-  essential oscillation over the local product structure, clamp, bounded tier).
+  essential oscillation over the local product structure, truncation, the bounded case).
 * **(⇐)** the two-sided Hölder Livšic theorem `livsic_biShift` produces a Hölder, hence
   measurable, exact solution. -/
 theorem livsic_measurable_rigidity_biShift
@@ -239,7 +237,7 @@ theorem livsic_measurable_rigidity_biShift
 
 /-- **Measurable a.e. solutions are Hölder (Katok–Hasselblatt 19.2.4), two-sided.** If a Hölder
 `φ` (`0 < r ≤ 1`) on the two-sided full shift admits a measurable `bernZ ν`-a.e. transfer function
-`u` (`ν` fully supported), then `u` agrees `bernZ ν`-a.e. with a **Hölder** transfer function `u₀`
+`u` (`ν` fully supported), then `u` agrees `bernZ ν`-a.e. with a Hölder transfer function `u₀`
 solving `φ = u₀ ∘ biShiftMap − u₀` everywhere. The difference of `u` and the Hölder solution of
 `livsic_biShift` is a.e. invariant, hence a.e. constant by ergodicity of `bernZ ν`
 (`ergodic_biShiftEquiv_bernZ`); absorb the constant. -/

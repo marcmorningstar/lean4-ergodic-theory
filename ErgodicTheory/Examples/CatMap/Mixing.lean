@@ -12,9 +12,9 @@ import Mathlib.Analysis.InnerProductSpace.Basic
 /-!
 # Strong mixing of the Arnold cat map
 
-This module proves that the genuine Arnold cat map `catTorus : 𝕋² → 𝕋²` (the hyperbolic toral
+This module proves that the Arnold cat map `catTorus : 𝕋² → 𝕋²` (the hyperbolic toral
 automorphism induced by `M = !![2,1;1,1]`, defined in `ErgodicTheory.Examples.CatMap.Toral`) is
-**strongly mixing** for the Haar (`volume`) measure: for arbitrary measurable sets `A B`,
+strongly mixing for the Haar (`volume`) measure: for arbitrary measurable sets `A B`,
 
 `volume.real (A ∩ catTorus^[k] ⁻¹' B) → volume.real A · volume.real B` as `k → ∞`.
 
@@ -38,7 +38,7 @@ mixing statement.
 ## Main results
 
 * `ErgodicTheory.CatMapToral.tendsto_catCorr` — `L²` correlation decay to the product of the means.
-* `ErgodicTheory.CatMapToral.catTorus_mixing` — **strong mixing** of the Arnold cat map.
+* `ErgodicTheory.CatMapToral.catTorus_mixing` — strong mixing of the Arnold cat map.
 * `ErgodicTheory.CatMapToral.catTorus_eigenfunction_ae_zero_of_mixing` — spectral rigidity as a
   corollary of mixing (mixing has no nontrivial unimodular eigenvalues).
 
@@ -251,7 +251,7 @@ theorem exists_span_approx (u : Lp ℂ 2 (volume : Measure T2)) {ε : ℝ} (hε 
   rw [dist_eq_norm, ← hcf] at hw_dist
   exact hw_dist
 
-/-! ## The correlation-decay keystone -/
+/-! ## Correlation decay -/
 
 /-- **`L²` correlation decay.**  For arbitrary `u v ∈ L²(𝕋²)`, the correlation `Φ k u v` converges
 to the product of the means `(∫ conj u) · (∫ v)` (the orthogonal projection onto the constants).
@@ -374,9 +374,9 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
 `A B`, the set correlation `volume.real (A ∩ catTorus^[k] ⁻¹' B)` converges to the product
 `volume.real A · volume.real B`.
 
-The indicator functions of `A` and `B` sit in `L²`; feeding them to the correlation-decay keystone
-`tendsto_catCorr` and identifying `Φ k` with the set correlation and the limit with the measure
-product gives the statement (Walters Thm 1.30; Einsiedler–Ward Thm 2.20). -/
+The indicator functions of `A` and `B` lie in `L²`; applying the correlation decay `tendsto_catCorr`
+to them and identifying `Φ k` with the set correlation and the limit with the measure product gives
+the statement (Walters Thm 1.30; Einsiedler–Ward Thm 2.20). -/
 theorem catTorus_mixing (A B : Set T2) (hA : MeasurableSet A) (hB : MeasurableSet B) :
     Filter.Tendsto (fun k => (volume : Measure T2).real (A ∩ catTorus^[k] ⁻¹' B))
       Filter.atTop (𝓝 ((volume : Measure T2).real A * (volume : Measure T2).real B)) := by

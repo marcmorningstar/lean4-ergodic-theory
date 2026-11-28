@@ -7,19 +7,17 @@ import ErgodicTheory.Entropy.AbramovRokhlinPartition
 import ErgodicTheory.Entropy.Conditional.GivenPartition
 
 /-!
-# Reducing the Abramov–Rokhlin residual to a single Cesàro entropy-defect
+# The Abramov–Rokhlin identity from a vanishing entropy defect
 
 The partition-level Abramov–Rokhlin identity `abramovRokhlin_partition_of_tendsto_condCellSeq`
-(`ErgodicTheory.Entropy.AbramovRokhlinPartition`) rests on a named hypothesis `hlim`, which
-identifies the Cesàro limit of the conditional *cell-form* sequence
+(`ErgodicTheory.Entropy.AbramovRokhlinPartition`) takes a hypothesis `hlim`, which identifies the
+Cesàro limit of the conditional *cell-form* sequence
 `condCellSeq hT Q P n = condEntropyGivenPartition μ B_n A_n` (with `A_n = ⋁_{k<n}T⁻ᵏP`,
 `B_n = ⋁_{k<n}T⁻ᵏQ`) with the relative Kolmogorov–Sinai entropy `condKsEntropyPartition` — the
 relative entropy of `P` against the *fixed* factor σ-algebra `𝒜`.
 
-This file reduces that `hlim` hypothesis to a single, sharper analytic residual `hdefect` — a
-"Cesàro defect vanishes" statement. The hard analytic core (that the defect's Cesàro average
-vanishes)
-is carried as the named hypothesis `hdefect` and is *not* proved here.
+This file derives `hlim` from a hypothesis `hdefect` stating that the Cesàro average of an entropy
+defect vanishes.
 
 ## The defect
 
@@ -27,19 +25,18 @@ Pass through the bridge `condEntropyGivenPartition_eq_condEntropy_generated`, wh
 cell-form conditional entropy as the σ-algebra conditional entropy against the *moving* generated
 σ-algebra `σ(B_n) = generatedSigmaAlgebra μ (ksJoin hT Q n)`:
 `condCellSeq hT Q P n = condEntropy μ (σ(B_n)) A_n`.
-The **entropy defect** at stage `n` is the gap between conditioning on this moving σ-algebra and on
+The entropy defect at stage `n` is the gap between conditioning on this moving σ-algebra and on
 the fixed factor σ-algebra `𝒜`:
 `condEntropy μ (σ(B_n)) A_n − condKsEntropySeq 𝒜 hT P n = H(A_n | σ(B_n)) − H(A_n | 𝒜)`.
-The single residual `hdefect` asserts that the Cesàro average `defect / n` of this gap vanishes.
+The hypothesis `hdefect` asserts that the Cesàro average `defect / n` of this gap vanishes.
 
 ## Main results
 
 * `ErgodicTheory.Entropy.tendsto_condCellSeq_of_defect`: under `hdefect`, the Cesàro average of the
   conditional cell-form sequence `condCellSeq hT Q P n / n` converges to `condKsEntropyPartition`
-  (i.e. `hdefect ⟹ hlim`). This is pure `Tendsto` algebra over that bridge.
+  (i.e. `hdefect ⟹ hlim`).
 * `ErgodicTheory.Entropy.abramovRokhlin_partition_of_defect`: the partition-level Abramov–Rokhlin
-  identity `h(P, T) = h(Q, T) + h(P, T | 𝒜)` holds under `hdefect` in place of `hlim` — the sharpest
-  reduction of the identity to the single Cesàro entropy-defect residual.
+  identity `h(P, T) = h(Q, T) + h(P, T | 𝒜)` under `hdefect`.
 
 ## References
 
@@ -54,22 +51,20 @@ open MeasureTheory Function Filter Topology
 
 namespace ErgodicTheory.Entropy
 
--- The variable ORDER `{𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]` (mirroring
--- `Entropy.Relative.Basic`/`AbramovRokhlinPartition`) is load-bearing: `mα` is declared AFTER `𝒜`,
--- so it
--- has higher instance priority and `Measure α` / `StandardBorelSpace α` resolve to the ambient
--- `mα`, not the conditioning sub-σ-algebra `𝒜`.
+-- The variable order `{𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]` (as in
+-- `Entropy.Relative.Basic`) matters: `mα` is declared after `𝒜`, so it has higher instance
+-- priority and `Measure α` / `StandardBorelSpace α` resolve to the ambient `mα`, not to the
+-- conditioning sub-σ-algebra `𝒜`.
 variable {α : Type*} {ι κ : Type*} {𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]
   [StandardBorelSpace α]
 variable {μ : Measure α} [IsProbabilityMeasure μ]
 variable {T : α → α}
 
-/-- **The conditional cell-form sequence converges, from the vanishing-defect residual** (i.e.
-`hdefect ⟹ hlim`). Suppose the Cesàro average of the **entropy defect**
+/-- If the Cesàro average of the entropy defect
 `H(A_n | σ(B_n)) − H(A_n | 𝒜) = condEntropy μ (σ(B_n)) A_n − condKsEntropySeq 𝒜 hT P n`
 — the gap between conditioning the `P`-join `A_n = ⋁_{k<n}T⁻ᵏP` on the *moving* generated σ-algebra
 `σ(B_n) = generatedSigmaAlgebra μ (ksJoin hT Q n)` versus the *fixed* factor σ-algebra `𝒜` —
-vanishes (`hdefect`). Then the Cesàro average of the conditional cell-form sequence converges to the
+vanishes (`hdefect`), then the Cesàro average of the conditional cell-form sequence converges to the
 relative Kolmogorov–Sinai entropy:
 `(1/n) condCellSeq hT Q P n → condKsEntropyPartition hm hT hinv P`.
 
@@ -108,16 +103,11 @@ theorem tendsto_condCellSeq_of_defect [Fintype ι] [Fintype κ]
     rwa [add_zero] at this
   rwa [hsplit]
 
-/-- **The Abramov–Rokhlin partition identity, modulo the single Cesàro entropy-defect residual.**
-This is the **sharpest reduction** of the partition-level Abramov–Rokhlin identity. Given the
-per-`n` refinement of `A_n = ⋁_{k<n}T⁻ᵏP` over `B_n = ⋁_{k<n}T⁻ᵏQ` (each `P`-join cell is `μ`-a.e.
-inside a single `Q`-join cell, witnessed by `g`), the whole identity
-`h(P, T) = h(Q, T) + h(P, T | 𝒜)`
-rests on the *single* analytic residual `hdefect`: that the Cesàro average of the **entropy
-defect** `H(A_n | σ(B_n)) − H(A_n | 𝒜)` vanishes — i.e. that the gap between conditioning on the
-*moving* generated σ-algebra
-`σ(B_n) = generatedSigmaAlgebra μ (ksJoin hT Q n)` (the σ-algebra catching up as `n → ∞`) and the
-*fixed* factor σ-algebra `𝒜` washes out in the Cesàro average. `tendsto_condCellSeq_of_defect`
+/-- **The Abramov–Rokhlin partition identity from a vanishing entropy defect.** Suppose each cell
+of `A_n = ⋁_{k<n}T⁻ᵏP` is `μ`-a.e. inside a single cell of `B_n = ⋁_{k<n}T⁻ᵏQ` (witnessed by `g`),
+and that the Cesàro average of the entropy defect `H(A_n | σ(B_n)) − H(A_n | 𝒜)` vanishes
+(`hdefect`), where `σ(B_n) = generatedSigmaAlgebra μ (ksJoin hT Q n)`. Then
+`h(P, T) = h(Q, T) + h(P, T | 𝒜)`. `tendsto_condCellSeq_of_defect`
 turns `hdefect` into the limit identity `hlim` through the bridge, and
 `abramovRokhlin_partition_of_tendsto_condCellSeq` then assembles the identity from the per-`n`
 refinement and the two Fekete convergences.

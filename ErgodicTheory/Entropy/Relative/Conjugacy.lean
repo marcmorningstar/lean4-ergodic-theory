@@ -9,15 +9,15 @@ import ErgodicTheory.Entropy.FactorEntropy
 /-!
 # Conditional Kolmogorov–Sinai entropy across a measure-preserving conjugacy
 
-This file transports the **relative** (conditional) Kolmogorov–Sinai entropy of a
+This file transports the relative (conditional) Kolmogorov–Sinai entropy of a
 measure-preserving system across a measurable conjugacy, with the two conditioning σ-algebras
 matched by pull-back. It is the conditional companion of `ErgodicTheory.Entropy.FactorEntropy`
 (`factor_relative_eq`) and `ErgodicTheory.Entropy.KolmogorovSinai.Conjugacy`
-(`ksEntropy_congr_of_conjugacy`), needed for the conditional-fibre vanishing.
+(`ksEntropy_congr_of_conjugacy`).
 
-The crux is the **cross-space joint pull-back** of conditional entropy: for a measure-preserving
-`e : α → β`, pulling back BOTH a finite partition `R` of `β` and a conditioning σ-algebra
-`𝒜β ≤ mβ` along `e` leaves the conditional entropy unchanged,
+The main step is the cross-space joint pull-back of conditional entropy: for a
+measure-preserving `e : α → β`, pulling back both a finite partition `R` of `β` and a conditioning
+σ-algebra `𝒜β ≤ mβ` along `e` leaves the conditional entropy unchanged,
 ```
 H(e⁻¹R | comap e 𝒜β) = H(R | 𝒜β).
 ```
@@ -30,8 +30,7 @@ for an `𝒜β`-set `A'`, so the kernel-level change of variables needs no extra
 * `ErgodicTheory.Entropy.condEntropy_comap_preimage_cross`: the cross-space joint pull-back of
   conditional Shannon entropy.
 * `ErgodicTheory.Entropy.condKsEntropyPartition_pulledBack_eq`: the conditional factor-relative
-  entropy
-  invariance, `h(e⁻¹R, T | comap e 𝒜β) = h(R, S | 𝒜β)`.
+  entropy invariance, `h(e⁻¹R, T | comap e 𝒜β) = h(R, S | 𝒜β)`.
 * `ErgodicTheory.Entropy.condKsEntropy_congr_of_conjugacy`: measurable conjugacy with matched
   conditioning σ-algebras ⇒ equal relative entropy, `h(T | comap e 𝒜β) = h(S | 𝒜β)`.
 
@@ -81,8 +80,8 @@ end CrossChangeOfVariables
 
 /-! ## Conditional conjugacy transport.
 
-The conditioning σ-algebra `𝒜β` on the target is declared BEFORE the ambient `[mα]`/`[mβ]`, so the
-ambient instances keep higher resolution priority (the CLAUDE Cond*-trap, here for two spaces). -/
+The conditioning σ-algebra `𝒜β` on the target is declared before the ambient `[mα]`/`[mβ]`, so the
+ambient instances have higher priority in instance resolution. -/
 
 section CondConjugacy
 
@@ -170,8 +169,8 @@ theorem condExpKernel_preimage_comap_toReal_ae_eq_cross {e : α → β}
     he.quasiMeasurePreserving.ae_eq_comp h3
   exact (h1.trans h2).trans h4.symm
 
-/-- **E0 — cross-space joint pull-back of conditional entropy.** For a measure-preserving
-`e : α → β` and a sub-σ-algebra `𝒜β ≤ mβ`, pulling back BOTH the finite partition `R` of `β` and
+/-- **Cross-space joint pull-back of conditional entropy.** For a measure-preserving
+`e : α → β` and a sub-σ-algebra `𝒜β ≤ mβ`, pulling back both the finite partition `R` of `β` and
 the conditioning σ-algebra `𝒜β` along `e` leaves the conditional entropy unchanged:
 ```
 H(e⁻¹R | comap e 𝒜β) = H(R | 𝒜β).
@@ -206,7 +205,7 @@ theorem condEntropy_comap_preimage_cross [Fintype ιE]
     integrable_condEntropy_integrand (μ := ν) hm R.cells (fun i => R.measurable i)
   exact integral_comp_cross he hint.aestronglyMeasurable
 
-/-- **E1 — conditional factor-relative entropy invariance.** A conjugacy `e : α → β`
+/-- **Conditional factor-relative entropy invariance.** A conjugacy `e : α → β`
 (measure-preserving, intertwining `e ∘ T = S ∘ e`) transports the partition-relative conditional
 entropy of the `e`-pulled-back partition with the `e`-pulled-back conditioning σ-algebra:
 ```
@@ -214,8 +213,8 @@ h(e⁻¹R, T | comap e 𝒜β) = h(R, S | 𝒜β).
 ```
 For each `n` the cells of the iterated join of `e⁻¹R` are the `e`-preimages of those of the
 iterated join of `R` (`ksJoinCells_pulledBack`), so the conditional iterated-join entropy sequences
-coincide via E0 (`condEntropy_comap_preimage_cross`); the subadditive sequences are equal, hence so
-are their Fekete limits. Conditional mirror of `factor_relative_eq`. -/
+coincide by `condEntropy_comap_preimage_cross`; the subadditive sequences are equal, hence so
+are their Fekete limits. Conditional analogue of `factor_relative_eq`. -/
 theorem condKsEntropyPartition_pulledBack_eq [Fintype ιE]
     {e : α → β} (he : MeasurePreserving e μ ν) (hconj : e ∘ T = S ∘ e)
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν)
@@ -236,15 +235,16 @@ theorem condKsEntropyPartition_pulledBack_eq [Fintype ιE]
   rw [hcells]
   exact condEntropy_comap_preimage_cross he hmβ (ksJoin hS R n)
 
-/-- **E2 — measurable-conjugacy invariance of the relative entropy.** If a measurable isomorphism
+/-- **Measurable-conjugacy invariance of the relative entropy.** If a measurable isomorphism
 `e : α ≃ᵐ β` is measure-preserving and intertwines the two dynamics (`e ∘ T = S ∘ e`), then the
 relative Kolmogorov–Sinai entropies of the systems with matched conditioning σ-algebras agree:
 ```
 h(T | comap e 𝒜β) = h(S | 𝒜β).
 ```
-For `h(S | 𝒜β) ≤ h(T | comap e 𝒜β)`, pull each `β`-partition `R` back through `e` and apply E1.
-For the reverse, every `α`-partition `P` is, up to its cells, the `e`-pullback of `e.symm⁻¹P`
-(`e.symm ∘ e = id`), so E1 transports it to the `β`-side. Conditional mirror of
+For `h(S | 𝒜β) ≤ h(T | comap e 𝒜β)`, pull each `β`-partition `R` back through `e` and apply
+`condKsEntropyPartition_pulledBack_eq`. For the reverse, every `α`-partition `P` is, up to its
+cells, the `e`-pullback of `e.symm⁻¹P` (`e.symm ∘ e = id`), so the same lemma transports it to the
+`β`-side. Conditional analogue of
 `ksEntropy_congr_of_conjugacy`. -/
 theorem condKsEntropy_congr_of_conjugacy
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν)
@@ -273,7 +273,7 @@ theorem condKsEntropy_congr_of_conjugacy
       rw [condKsEntropySeq, condKsEntropySeq, ksJoin_cells, ksJoin_cells, hcells0]
     rw [hPR]
     exact le_condKsEntropy hmβ hS hinvβ (P.pulledBack he')
-  · -- `h(S | 𝒜β) ≤ h(T | comap e 𝒜β)`: pull each `β`-partition `R` back through `e` (E1).
+  · -- `h(S | 𝒜β) ≤ h(T | comap e 𝒜β)`: pull each `β`-partition `R` back through `e`.
     refine iSup_le fun n => iSup_le fun R => ?_
     rw [← condKsEntropyPartition_pulledBack_eq he hconj hT hS hmβ hinvβ hmα hinvα R]
     exact le_condKsEntropy hmα hT hinvα (R.pulledBack he)

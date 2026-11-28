@@ -17,46 +17,45 @@ import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
 This is the two-sided (invertible) case of the abstract Livšic cohomological rigidity theorem:
 the main instance of `ErgodicTheory.isHolderCoboundary_iff`
 (Katok–Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, Theorem 19.2.1) for
-the **two-sided full shift** `biShiftMap` on `BiShift α₀ := ∀ _ : ℤ, α₀`, the bilateral analogue of
+the two-sided full shift `biShiftMap` on `BiShift α₀ := ∀ _ : ℤ, α₀`, the bilateral analogue of
 the one-sided `ErgodicTheory.Livsic.livsic_fullShift`.
 
-The two-sided full shift carries **no admissibility bookkeeping** — every bi-infinite word is legal
-— so all the geometric inputs of the abstract theorem are available unconditionally:
+For the two-sided full shift every bi-infinite word is admissible, so all the geometric hypotheses
+of the abstract theorem hold:
 
-* the metric substrate is the `ℤ`-indexed θ-ultrametric `ErgodicTheory.biShiftMetricSpace`, built
-  against the pre-existing product topology so `CompactSpace`/`BorelSpace` are inherited with no
-  diamond (the `Sanity` certificates of `ErgodicTheory.Livsic.BiShift.Metric`);
+* the metric is the `ℤ`-indexed θ-ultrametric `ErgodicTheory.biShiftMetricSpace`, built
+  against the product topology so `CompactSpace`/`BorelSpace` are inherited with no
+  diamond (see the instance checks at the end of `ErgodicTheory.Livsic.BiShift.Metric`);
 * continuity of the shift is `ErgodicTheory.lipschitzWith_two_biShiftMap`;
 * the summed exponential closing property is `ErgodicTheory.expClosing_biShiftMap`, whose per-step
-  shadowing cost follows the **two-sided profile** `θ^min(i, n-i)` (small near both ends of the
+  shadowing cost follows the two-sided profile `θ^min(i, n-i)` (small near both ends of the
   central block), giving the closing constant `K = 2/(1 - (1/2)^r)` — *twice* the one-sided one;
 * the dense forward orbit is `ErgodicTheory.exists_denseRange_biShiftMap_orbit`.
 
-The measure-theoretic rigidity tiers are stated for the **same** two-sided Bernoulli measure
-`ErgodicTheory.Multifractal.bernZ ν` that carries the shift's ergodicity
+The measure-theoretic rigidity results are stated for the two-sided Bernoulli measure
+`ErgodicTheory.Multifractal.bernZ ν`, which is ergodic
 (`ErgodicTheory.Multifractal.ergodic_biShiftEquiv_bernZ`); no metric/measure diamond arises because
-`biShiftMetricSpace` reuses the product topology whose Borel structure is `bernZ`'s domain (again
-the `Sanity` certificates).
+`biShiftMetricSpace` reuses the product topology whose Borel structure is `bernZ`'s domain.
 
 ## Main results
 
-* `livsic_biShift` — the headline equivalence
+* `livsic_biShift` — the Livšic equivalence
   `IsHolderCoboundary biShiftMap φ ↔ HasVanishingPeriodicSums biShiftMap φ`, for a general nonempty
   encodable finite discrete alphabet `α₀` under the local `ℤ`-indexed θ-ultrametric.
 * `livsic_biShift_fin` — its specialization to the `m`-symbol two-sided full shift
   `BiShift (Fin m)`.
 * `bernZ_symCyl_pos` — a fully supported two-sided Bernoulli measure charges every symmetric
-  cylinder with **positive** mass.
+  cylinder with positive mass.
 * `isOpenPosMeasure_bernZ` — hence `bernZ ν` charges every nonempty open set (`IsOpenPosMeasure`).
-* `isHolderCoboundary_of_continuous_aeCoboundary_biShift` — continuous-tier rigidity: a
-  **continuous** a.e. solution of the cohomological equation (w.r.t. a fully supported `bernZ ν`)
+* `isHolderCoboundary_of_continuous_aeCoboundary_biShift` — rigidity for continuous solutions: a
+  continuous a.e. solution of the cohomological equation (w.r.t. a fully supported `bernZ ν`)
   forces `φ` to be a Hölder coboundary.
 * `birkhoffSum_shadowing_bound_biShift` — depth-independent two-sided Hölder shadowing along a
-  symmetric cylinder (the right edge limits the radius, so the clean one-sided `(1/2)^(N-i)` decay
+  symmetric cylinder (the right edge limits the radius, so the one-sided `(1/2)^(N-i)` decay
   survives).
 * `hasVanishingPeriodicSums_of_bounded_aeCoboundary_biShift` /
-  `isHolderCoboundary_of_bounded_aeCoboundary_biShift` — bounded-tier rigidity: a **bounded**
-  measurable a.e. solution likewise forces `φ` to be a Hölder coboundary.
+  `isHolderCoboundary_of_bounded_aeCoboundary_biShift` — rigidity for bounded solutions: a
+  bounded measurable a.e. solution likewise forces `φ` to be a Hölder coboundary.
 
 ## References
 
@@ -74,12 +73,12 @@ open ErgodicTheory.Multifractal ErgodicTheory.Livsic
 
 attribute [local instance] biShiftMetricSpace
 
-/-! ### The headline two-sided full-shift Livšic equivalence -/
+/-! ### The Livšic theorem for the two-sided full shift -/
 
 /-- **Livšic for the two-sided full shift** (Katok–Hasselblatt 19.2.1). Over a nonempty encodable
 finite discrete alphabet `α₀`, with the `ℤ`-indexed θ-ultrametric on `BiShift α₀`, a Hölder
-observable `φ` (exponent `0 < r ≤ 1`) is a **Hölder coboundary** for the bilateral left shift
-**iff** all of its periodic Birkhoff sums vanish.
+observable `φ` (exponent `0 < r ≤ 1`) is a Hölder coboundary for the bilateral left shift
+iff all of its periodic Birkhoff sums vanish.
 
 This instantiates the abstract `isHolderCoboundary_iff`: continuity of the shift is
 `lipschitzWith_two_biShiftMap`, compactness is Tychonoff over the finite alphabet (inherited with no
@@ -112,7 +111,7 @@ theorem livsic_biShift_fin (m : ℕ) [NeZero m] {C r : ℝ≥0} {φ : BiShift (F
 /-! ### Positivity of the two-sided Bernoulli measure on symmetric cylinders -/
 
 /-- **Symmetric-cylinder positivity.** The symmetric cylinder `symCyl x N` (all sequences agreeing
-with `x` on `|j| < N`) has **positive** `bernZ ν`-mass whenever `ν` is fully supported
+with `x` on `|j| < N`) has positive `bernZ ν`-mass whenever `ν` is fully supported
 (`0 < ν {a}` for every symbol `a`). The cylinder is the finite box `Set.pi ↑(Finset.Ioo (-N) N)` of
 singletons; `bernZ_pi_eq_prod` evaluates its mass to the finite product `∏ ν {x j}` of nonzero
 single-symbol masses, which is nonzero since `ℝ≥0∞` has no zero divisors. -/
@@ -136,8 +135,7 @@ theorem bernZ_symCyl_pos {α₀ : Type*} [MeasurableSpace α₀]
 /-- **Full support ⇒ open-positive.** A fully supported (`ν {a} ≠ 0` for every symbol `a`) two-sided
 Bernoulli measure `bernZ ν` charges every nonempty open set, i.e. it is an `IsOpenPosMeasure`.
 Proof: a nonempty open `U` contains a metric ball `ball x ε ⊆ U`; choosing `n` with `(1/2)^n < ε`
-makes the
-symmetric cylinder `symCyl x n` a subset of that ball (the cylinder ↔ ball dictionary
+makes the symmetric cylinder `symCyl x n` a subset of that ball (the cylinder ↔ ball dictionary
 `mem_symCyl_iff_distZ_le`), and `bernZ_symCyl_pos` charges the cylinder — so `U` inherits positive
 mass. -/
 theorem isOpenPosMeasure_bernZ {α₀ : Type*} [TopologicalSpace α₀]
@@ -159,11 +157,12 @@ theorem isOpenPosMeasure_bernZ {α₀ : Type*} [TopologicalSpace α₀]
     bernZ_symCyl_pos (fun a => pos_iff_ne_zero.mpr (hν a)) x n
   exact fun hUzero => hpos.ne' (measure_mono_null hcyl_sub hUzero)
 
-/-! ### Continuous-tier two-sided rigidity -/
+/-! ### Rigidity for continuous solutions -/
 
-/-- **Continuous-tier two-sided rigidity.** Let `ν` be a fully supported probability law on the
-finite discrete alphabet. If a Hölder `φ` (`0 < r ≤ 1`) equals the coboundary of a **continuous**
-transfer function `u` only `bernZ ν`-almost-everywhere, then `φ` is a genuine Hölder coboundary.
+/-- **Two-sided rigidity for continuous solutions.** Let `ν` be a fully supported probability law on
+the finite discrete alphabet. If a Hölder `φ` (`0 < r ≤ 1`) equals the coboundary of a
+continuous transfer function `u` only `bernZ ν`-almost-everywhere, then `φ` is a Hölder
+coboundary.
 Chain: full support makes `bernZ ν` open-positive (`isOpenPosMeasure_bernZ`), so the a.e. equation
 upgrades to vanishing periodic sums (`hasVanishingPeriodicSums_of_continuous_coboundary`), and
 `livsic_biShift` promotes that to a Hölder coboundary. -/
@@ -184,11 +183,11 @@ theorem isHolderCoboundary_of_continuous_aeCoboundary_biShift
 /-- **Depth-independent two-sided Hölder shadowing.** If `φ` is `r`-Hölder (`HolderWith C r φ`,
 `r > 0`) for the `ℤ`-indexed θ-ultrametric, and `x` lies in the symmetric cylinder `symCyl p N`
 (agrees with `p` on `|j| < N`), then the Birkhoff sums of `φ` at `x` and `p` differ by at most
-`C · θ / (1 − θ)` with `θ = (1/2)^r < 1` — a constant **independent of the window `N`**.
+`C · θ / (1 − θ)` with `θ = (1/2)^r < 1` — a constant independent of the window `N`.
 
 Mechanism: for `0 ≤ i < N`, the shifted points `biShiftMap^[i] x` and `biShiftMap^[i] p` agree on
-the symmetric window `|j| < N − i` — the **right edge** `i + (N − i) = N` limits the radius, so the
-two-sided shadow keeps the clean one-sided `(1/2)^(N−i)` decay. Hölder turns this into
+the symmetric window `|j| < N − i` — the right edge `i + (N − i) = N` limits the radius, so the
+two-sided shadow keeps the one-sided `(1/2)^(N−i)` decay. Hölder turns this into
 `|φ(σ^i x) − φ(σ^i p)| ≤ C · θ^(N−i)`; summing over `i < N`, reindexing, and bounding the finite
 geometric partial sum by `∑ θ^i ≤ (1−θ)⁻¹` gives the constant. -/
 theorem birkhoffSum_shadowing_bound_biShift {α₀ : Type*} [TopologicalSpace α₀]
@@ -246,15 +245,15 @@ theorem birkhoffSum_shadowing_bound_biShift {α₀ : Type*} [TopologicalSpace α
           (mul_le_mul_of_nonneg_left hgeom hθpos.le) (by positivity)
     _ = (C : ℝ) * θ / (1 - θ) := by ring
 
-/-! ### Bounded-tier two-sided rigidity -/
+/-! ### Rigidity for bounded solutions -/
 
-/-- **Bounded-tier two-sided rigidity (periodic-sum form).** Let `ν` be a fully supported
+/-- **Two-sided rigidity for bounded solutions (periodic-sum form).** Let `ν` be a fully supported
 probability law on the (discrete) alphabet `α₀`, and give the two-sided full shift its i.i.d.
 Bernoulli measure `bernZ ν`. If `φ` is an `r`-Hölder observable (`r > 0`) that is `bernZ ν`-a.e. the
-coboundary of a **bounded** measurable transfer function `u` (`|u| ≤ M`), then `φ` has **vanishing
-periodic sums**.
+coboundary of a bounded measurable transfer function `u` (`|u| ≤ M`), then `φ` has vanishing
+periodic sums.
 
-This instantiates the abstract core `vanishingPeriodicSum_of_bounded_shadowing` with
+This instantiates `vanishingPeriodicSum_of_bounded_shadowing` with
 `D m := symCyl p (n*m)`, using `bernZ_symCyl_pos` for positivity of each symmetric cylinder and
 `birkhoffSum_shadowing_bound_biShift` for the depth-independent shadowing constant. Measure
 preservation of the shift is `measurePreserving_biShiftEquiv_bernZ` (via `coe_biShiftEquiv`). No
@@ -277,9 +276,9 @@ theorem hasVanishingPeriodicSums_of_bounded_aeCoboundary_biShift
     (fun m => (bernZ_symCyl_pos (fun a => pos_iff_ne_zero.mpr (hν a)) p (n * m)).ne')
     (fun m x hx => birkhoffSum_shadowing_bound_biShift hφ hr p (n * m) hx)
 
-/-- **Bounded-tier two-sided rigidity.** With `ν` fully supported as above, if a Hölder `φ`
-(`0 < r ≤ 1`) equals the coboundary of a **bounded** measurable transfer function `u` (`|u| ≤ M`)
-only `bernZ ν`-almost-everywhere, then `φ` is a genuine Hölder coboundary. Chain: the bounded a.e.
+/-- **Two-sided rigidity for bounded solutions.** With `ν` fully supported as above, if a Hölder `φ`
+(`0 < r ≤ 1`) equals the coboundary of a bounded measurable transfer function `u` (`|u| ≤ M`)
+only `bernZ ν`-almost-everywhere, then `φ` is a Hölder coboundary. Chain: the bounded a.e.
 equation forces vanishing periodic sums via the periodic-orbit shadowing argument
 (`hasVanishingPeriodicSums_of_bounded_aeCoboundary_biShift`), and `livsic_biShift` promotes it. -/
 theorem isHolderCoboundary_of_bounded_aeCoboundary_biShift

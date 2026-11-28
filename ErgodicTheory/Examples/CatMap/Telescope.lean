@@ -10,8 +10,8 @@ import ErgodicTheory.Examples.CatMap.EigenShadow
 # Telescoping: same-orbit closeness forces eigencoordinate decay
 
 Working on the plain sup-metric universal cover `Fin 2 → ℝ` of the cat-map torus `T2` (see
-`ErgodicTheory.Examples.CatMap.Cover`), this module turns a **finite orbit-closeness** hypothesis
-into a **quantitative eigencoordinate bound** on the difference of two toral points.
+`ErgodicTheory.Examples.CatMap.Cover`), this module turns a finite orbit-closeness hypothesis
+into a quantitative eigencoordinate bound on the difference of two toral points.
 
 If two points `x, y : T2` stay within `1/5` (in the sup metric) along the first `n` steps of the cat
 map `catTorus`, then the nearest-integer lifts `e_k` of the differences
@@ -29,7 +29,7 @@ eigenbasis multiplicativity `eigCoordU (catℝ ·ᵥ v) = λ · eigCoordU v` (an
   `|eigCoordS (e 0)| ≤ 3/10`.
 * `ErgodicTheory.CatMapToral.exists_lift_family_of_orbit_close` — orbit closeness produces such a
   lift family.
-* `ErgodicTheory.CatMapToral.exists_lift_slab_of_orbit_close` — the packaged export: an atom pair
+* `ErgodicTheory.CatMapToral.exists_lift_slab_of_orbit_close` — an atom pair
   `1/5`-close for `n` steps yields a lift `e₀` of `x − y` in the eigencoordinate slab.
 -/
 
@@ -175,7 +175,7 @@ theorem eigCoord_bound_of_telescope (x y : T2) (n : ℕ) (hn : 1 ≤ n) (e : ℕ
     rw [show Ccoord = 3 / 2 from rfl] at this
     nlinarith [norm_nonneg (e 0), this, hnorm]
 
-/-! ## Existence of the lift family and the packaged slab export -/
+/-! ## Existence of the lift family and the slab bound -/
 
 /-- **Orbit closeness yields a lift family.**  If `x, y` stay `1/5`-close for `n` steps, choose the
 nearest-integer lift of each orbit difference (via `exists_lift_norm_eq`); its norm equals the toral
@@ -188,7 +188,7 @@ theorem exists_lift_family_of_orbit_close (x y : T2) (n : ℕ)
   refine ⟨e, fun k hk => ⟨(he k).1, ?_⟩⟩
   rw [(he k).2]; exact hclose k hk
 
-/-- **Packaged slab export** (the interface consumed by the wall lemma).  An atom pair `1/5`-close
+/-- **Slab bound for close orbits** (used for the wall lemma).  An atom pair `1/5`-close
 for `n ≥ 1` steps produces a lift `e₀` of `x − y` lying in the eigencoordinate slab
 `|eigCoordU e₀| ≤ (3/10)·μ^(n-1)`, `|eigCoordS e₀| ≤ 3/10`. -/
 theorem exists_lift_slab_of_orbit_close (x y : T2) (n : ℕ) (hn : 1 ≤ n)

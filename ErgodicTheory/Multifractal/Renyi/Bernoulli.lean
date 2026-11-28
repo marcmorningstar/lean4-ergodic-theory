@@ -12,8 +12,8 @@ import Mathlib.Probability.Distributions.Uniform
 
 For the i.i.d. (Bernoulli) measure `bern ν` on the one-sided full shift `Shift A` over a finite
 alphabet `A` with single-symbol law `ν`, this file computes the length-`n` Rényi entropy and its
-rate in **closed form**: everything factorizes over coordinates, so the rate is *exactly* the static
-single-symbol Rényi entropy of the law `ν`, realized as a genuine `limsup = liminf` limit.
+rate in closed form: everything factorizes over coordinates, so the rate is *exactly* the static
+single-symbol Rényi entropy of the law `ν`, and `limsup = liminf`.
 
 The chain of identities (each for an arbitrary order `q`):
 
@@ -35,10 +35,10 @@ The chain of identities (each for an arbitrary order `q`):
   (`Measure.eq_infinitePi`); the mapped marginals are the merged weights
   (`measureReal_map_singleton`).
 
-## The strict witness
+## Strict decrease under merges
 
 Combining the exact rate with the strict static data-processing inequality
-(`renyiEntropy_merge_lt`), a one-block code that **glues two atoms of positive `ν`-mass** strictly
+(`renyiEntropy_merge_lt`), a one-block code that glues two atoms of positive `ν`-mass strictly
 lowers the Rényi entropy rate, for every order `q ∈ (0,1) ∪ (1,∞)`
 (`renyiRateSup_map_blockCode_bern_lt`, `renyiRateInf_map_blockCode_bern_lt`). A concrete
 instantiation over `A = Fin 3 → B = Fin 2` with the uniform law and the merge `0 ↦ 0`, `1, 2 ↦ 1`
@@ -78,7 +78,7 @@ open scoped ENNReal NNReal
 
 -- The alphabets share an instance block used across many lemmas, each of which needs a different
 -- subset; the purely type-level "unused-in-type" linters would fire spuriously (every instance is
--- genuinely used somewhere), so they are disabled for this file — matching
+-- used somewhere), so they are disabled for this file, as in
 -- `Multifractal/Renyi/Rate.lean`.
 set_option linter.unusedFintypeInType false
 set_option linter.unusedDecidableInType false
@@ -91,7 +91,7 @@ variable {B : Type*} [Fintype B] [Nonempty B] [DecidableEq B] [MeasurableSpace B
 
 /-! ### Coordinate factorization of the guarded power -/
 
-/-- The guarded power `if 0 < x then x^q else 0` is **multiplicative** over a finite product of
+/-- The guarded power `if 0 < x then x^q else 0` is multiplicative over a finite product of
 nonnegative reals: `(if 0 < ∏ k, x k then (∏ k, x k)^q else 0) = ∏ k, (if 0 < x k then (x k)^q
 else 0)`. When every factor is positive the product is positive and `rpow` distributes over the
 product (`Real.finsetProd_rpow`); when some factor vanishes both sides are `0`. -/
@@ -248,7 +248,7 @@ theorem renyiRateSup_bern (q : ℝ) :
 omit [Nonempty A] in
 /-- **Exact lower rate.** The lower Rényi entropy rate of the Bernoulli measure equals the
 single-symbol Rényi entropy `H_q(ν)`. Together with `renyiRateSup_bern` this shows the rate is a
-genuine limit (`limsup = liminf`). -/
+limit (`limsup = liminf`). -/
 theorem renyiRateInf_bern (q : ℝ) :
     renyiRateInf (bern ν) q = renyiEntropy (fun a => (ν {a}).toReal) q := by
   rw [renyiRateInf]
@@ -314,7 +314,7 @@ theorem map_blockCode_bern (φ : A → B) :
   refine Finset.prod_congr rfl (fun i _ => ?_)
   rw [Measure.map_apply (measurable_of_finite φ) (ht i)]
 
-/-! ### The strict witness -/
+/-! ### Strict decrease under merges -/
 
 omit [Nonempty A] [Nonempty B] in
 /-- **Strict upper-rate drop under a merge.** For every order `q ∈ (0,1) ∪ (1,∞)`, a one-block code
@@ -348,7 +348,7 @@ theorem renyiRateInf_map_blockCode_bern_lt (φ : A → B) {q : ℝ} (hq0 : 0 < q
   rw [hfun]
   exact renyiEntropy_merge_lt φ (fun _ => ENNReal.toReal_nonneg) hq0 hq1 hij hfi hfj hf
 
-/-! ### A concrete non-vacuous witness -/
+/-! ### An example -/
 
 /-- The uniform law on `Fin 3` is a probability measure. -/
 local instance isProbabilityMeasure_uniformOfFinset_fin3 :
@@ -398,7 +398,7 @@ theorem renyiRateSup_mergeFin3_two :
   norm_num
 
 /-- **Concrete strict drop.** With the uniform law on `A = Fin 3`, the order-`2` upper Rényi entropy
-rate strictly drops under the genuine merge `mergeFin3 : Fin 3 → Fin 2` (`0 ↦ 0`, `1, 2 ↦ 1`), from
+rate strictly drops under the merge `mergeFin3 : Fin 3 → Fin 2` (`0 ↦ 0`, `1, 2 ↦ 1`), from
 `log 3` to `H_2(1/3, 2/3) = -log (5/9)`. -/
 theorem renyiRate_strict_drop_uniformFin3 :
     renyiRateSup (Measure.map (blockCode mergeFin3)

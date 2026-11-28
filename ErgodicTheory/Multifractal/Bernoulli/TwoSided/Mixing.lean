@@ -9,9 +9,8 @@ import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
 # Strong mixing of the two-sided Bernoulli shift
 
 This file upgrades the *ergodicity* of the invertible two-sided Bernoulli shift `biShiftEquiv`
-(proved in `ErgodicTheory/Multifractal/Bernoulli/TwoSided/Ergodic.lean` by the
-cylinder-approximation
-mixing squeeze) to full **strong mixing** (2-mixing): for arbitrary measurable sets `A B`,
+(proved in `ErgodicTheory/Multifractal/Bernoulli/TwoSided/Ergodic.lean` by cylinder approximation)
+to strong mixing (2-mixing): for arbitrary measurable sets `A B`,
 
 `bernZ ν (A ∩ biShiftMap^[k] ⁻¹' B) → bernZ ν A · bernZ ν B` as `k → ∞`.
 
@@ -20,16 +19,16 @@ Walters, *An Introduction to Ergodic Theory*, Thm 1.30 and §4).
 
 ## The route
 
-The `#19`-extension asymptotic-independence machinery already delivers *exact* decorrelation of
-finite-block cylinders beyond a finite shift: if `A B` are block cylinders, then the blocks of `A`
-and of the shifted set `biShiftMap^[k] ⁻¹' B` become disjoint for large `k`, and disjoint blocks are
-independent under the i.i.d. product measure, so
+The independence results of `ErgodicTheory/Multifractal/Bernoulli/TwoSided/Ergodic.lean` give exact
+decorrelation of finite-block cylinders beyond a finite shift: if `A B` are block cylinders, then
+the blocks of `A` and of the shifted set `biShiftMap^[k] ⁻¹' B` become disjoint for large `k`, and
+disjoint blocks are independent under the i.i.d. product measure, so
 
 `bernZ ν (A ∩ biShiftMap^[k] ⁻¹' B) = bernZ ν A · bernZ ν B` for all large `k`
 
 (`measure_inter_preimage_iterate_eventually`). An `ε/3`-style approximation of arbitrary measurable
 sets by block cylinders (`exists_blockAlg_symmDiff_lt`) then transports this to the limit statement:
-the symmetric-difference bookkeeping bounds
+the symmetric-difference estimate bounds
 
 `|real (A ∩ σ⁻ᵏB) − real (A' ∩ σ⁻ᵏB')| ≤ real (A ∆ A') + real (B ∆ B')`,
 
@@ -39,10 +38,10 @@ and the products differ by at most `real (A ∆ A') + real (B ∆ B')`.
 ## Main results
 
 * `measure_inter_preimage_iterate_eventually` — exact block decorrelation beyond a finite shift.
-* `tendsto_measureReal_inter_preimage_iterate` — **strong mixing** of the two-sided Bernoulli shift.
+* `tendsto_measureReal_inter_preimage_iterate` — strong mixing of the two-sided Bernoulli shift.
 
-The strong-mixing statement is consumed by the eigenvalue-killing
-argument for the ergodicity of the time-`1` map of the constant-roof Bernoulli suspension flow.
+Strong mixing is used to rule out nontrivial eigenvalues in the proof of ergodicity of the time-`1`
+map of the constant-roof Bernoulli suspension flow.
 -/
 
 open MeasureTheory Filter Topology Function Set MeasurableSpace ProbabilityTheory
@@ -98,11 +97,9 @@ omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 
 The finite-block cylinders decorrelate *exactly* beyond a finite shift
 (`measure_inter_preimage_iterate_eventually`); approximating `A` and `B` by block cylinders `A' B'`
-in symmetric difference (`exists_blockAlg_symmDiff_lt`) and running the `ε/3`-bookkeeping — the
+in symmetric difference (`exists_blockAlg_symmDiff_lt`) and an `ε/3`-argument — the
 preimage of a symmetric difference under the measure-preserving iterate keeps its mass — pushes the
-exact identity to the limit. Classical (Cornfeld–Fomin–Sinai §10; Walters Thm 1.30): Bernoulli
-shifts are strong mixing, feeding the eigenvalue-killing argument for
-time-`1` suspension ergodicity. -/
+exact identity to the limit (Cornfeld–Fomin–Sinai §10; Walters Thm 1.30). -/
 theorem tendsto_measureReal_inter_preimage_iterate (ν : Measure α₀) [IsProbabilityMeasure ν]
     (hA : MeasurableSet A) (hB : MeasurableSet B) :
     Filter.Tendsto (fun k => (bernZ ν).real (A ∩ biShiftMap^[k] ⁻¹' B))

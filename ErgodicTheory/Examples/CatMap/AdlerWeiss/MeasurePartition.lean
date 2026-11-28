@@ -11,14 +11,14 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Determinant
 
 /-!
-# The Adler–Weiss golden two-box geometry as a genuine measure partition
+# The Adler–Weiss partition as a measure partition
 
-This module turns the *pure geometry* of `ErgodicTheory.Examples.CatMap.AdlerWeiss.Geometry` (the
+This module turns the geometry of `ErgodicTheory.Examples.CatMap.AdlerWeiss.Geometry` (the
 two golden rectangles, the five affine branches, the covering-projection injectivity on each branch)
-into a genuine finite **`MeasurePartition`** of the torus `T2` under `volume`, with explicitly
+into a finite `MeasurePartition` of the torus `T2` under `volume`, with explicitly
 computed cell measures.
 
-The engine is the **tiling extension** of the per-tile measure identity of
+The main tool is the tiling extension of the per-tile measure identity of
 `ErgodicTheory.Examples.CatMap.CoverMeasure`:
 
 * `volume_catProj_image_of_injOn` — for a measurable `K` on which the covering projection `catProj`
@@ -62,11 +62,10 @@ namespace ErgodicTheory.CatMapToral
 /-! ## The tiling extension of the per-tile measure identity -/
 
 /-- **The tiling extension.**  If `catProj` is injective on a measurable set `K`, then the
-projection preserves the measure: `volume (catProj '' K) = volume K`.  We decompose `K` along the
-integer
-tiling `⋃ₘ boxIoc m`; injectivity forces the tile-images `catProj '' (K ∩ boxIoc m)` to be pairwise
-disjoint (a shared torus point would give two `K`-points with equal projection, hence equal by
-`InjOn`, yet lying in two disjoint boxes).  Summing the exact per-tile identity over the tiling on
+projection preserves the measure: `volume (catProj '' K) = volume K`. We decompose `K` along the
+integer tiling `⋃ₘ boxIoc m`; injectivity forces the tile-images `catProj '' (K ∩ boxIoc m)` to be
+pairwise disjoint (a shared torus point would give two `K`-points with equal projection, hence equal
+by `InjOn`, yet lying in two disjoint boxes). Summing the exact per-tile identity over the tiling on
 both sides yields equal `tsum`s. -/
 theorem volume_catProj_image_of_injOn {K : Set (Fin 2 → ℝ)} (hK : MeasurableSet K)
     (hinj : Set.InjOn catProj K) :
@@ -316,7 +315,7 @@ theorem volume_awCell_zero : (volume : Measure T2) (awCell 0) = 0 := by
     volume_iUnion_catProj_image_branchBox, tsub_self]
 
 /-- **The Adler–Weiss measure partition.**  The six cells `awCell` (the null junk complement plus
-the five projected branches) form a genuine finite `MeasurePartition` of `(T2, volume)`. -/
+the five projected branches) form a finite `MeasurePartition` of `(T2, volume)`. -/
 def catAWPartition : Entropy.MeasurePartition (volume : Measure T2) (Fin 6) where
   cells := awCell
   measurable := by

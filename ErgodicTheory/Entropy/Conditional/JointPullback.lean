@@ -10,9 +10,9 @@ import ErgodicTheory.Entropy.Conditional.Pullback
 /-!
 # Joint pull-back of conditional entropy
 
-This file proves the **joint change of variables** for conditional entropy: for a
-measure-preserving map `S` (in the application `S = T^[n]`), pulling back BOTH the partition
-`P` AND the conditioning σ-algebra `𝒜` by the *same* map leaves the conditional entropy
+This file proves the joint change of variables for conditional entropy: for a
+measure-preserving map `S` (in the application `S = T^[n]`), pulling back both the partition
+`P` and the conditioning σ-algebra `𝒜` by the same map leaves the conditional entropy
 unchanged:
 ```
 H(S⁻¹P | S⁻¹𝒜) = H(P | 𝒜),
@@ -29,8 +29,8 @@ back* σ-algebra `comap S 𝒜` makes every hypothesis automatic: a `comap S �
 ## Main results
 
 * `ErgodicTheory.Entropy.condExp_indicator_preimage_comap`: conditional-expectation equivariance
-  for the
-  comap σ-algebra, `μ⟦S⁻¹B | comap S 𝒜⟧ =ᵐ[μ] (μ⟦B | 𝒜⟧) ∘ S`, with NO two-sided hypothesis.
+  for the comap σ-algebra, `μ⟦S⁻¹B | comap S 𝒜⟧ =ᵐ[μ] (μ⟦B | 𝒜⟧) ∘ S`, with no two-sided
+  hypothesis.
 * `ErgodicTheory.Entropy.condExpKernel_preimage_comap_toReal_ae_eq`: the kernel-level form
   `(κ_{comap S 𝒜}(ω, S⁻¹B)).toReal =ᵐ[μ] (κ_𝒜(S ω, B)).toReal`.
 * `ErgodicTheory.Entropy.condEntropy_comap_preimage`: the single-map joint pull-back
@@ -55,13 +55,13 @@ section JointPullback
 variable {T : α → α}
 
 omit [StandardBorelSpace α] in
-/-- **(★) Conditional-expectation equivariance for the comap σ-algebra.** For a measure-preserving
+/-- **Conditional-expectation equivariance for the comap σ-algebra.** For a measure-preserving
 `S : α → α`, a sub-σ-algebra `𝒜 ≤ mα`, and a measurable set `B`,
 ```
 μ⟦S ⁻¹' B | comap S 𝒜⟧  =ᵐ[μ]  (μ⟦B | 𝒜⟧) ∘ S.
 ```
 
-Unlike a fixed-`𝒜` equivariance, this needs NO two-sided invariance hypothesis: a
+Unlike a fixed-`𝒜` equivariance, this needs no two-sided invariance hypothesis: a
 `comap S 𝒜`-set is *literally* `S ⁻¹' A'` for an `𝒜`-set `A'`
 (`MeasurableSpace.measurableSet_comap`), so the set-integral identity that characterises the
 conditional expectation holds by the measure-preserving change of variables alone. The candidate
@@ -153,8 +153,8 @@ theorem condExpKernel_preimage_comap_toReal_ae_eq {μ : Measure α} [IsProbabili
   exact (h1.trans h2).trans h4.symm
 
 /-- **Joint pull-back of conditional entropy (single map).** For a measure-preserving `S : α → α`
-and a sub-σ-algebra `𝒜 ≤ mα`, pulling back BOTH the finite partition `P` and the conditioning
-σ-algebra `𝒜` by the *same* map `S` leaves the conditional entropy unchanged:
+and a sub-σ-algebra `𝒜 ≤ mα`, pulling back both the finite partition `P` and the conditioning
+σ-algebra `𝒜` by the same map `S` leaves the conditional entropy unchanged:
 ```
 H(S⁻¹P | comap S 𝒜) = H(P | 𝒜).
 ```
@@ -189,7 +189,7 @@ theorem condEntropy_comap_preimage [Fintype ι] {μ : Measure α} [IsProbability
     (integrable_condEntropy_integrand hm P.cells (fun i => P.measurable i)).aestronglyMeasurable
 
 /-- **Joint pull-back of conditional entropy (iterated form).** For a measure-preserving
-`T : α → α`, a sub-σ-algebra `𝒜 ≤ mα`, and `n : ℕ`, pulling back BOTH the finite partition `P`
+`T : α → α`, a sub-σ-algebra `𝒜 ≤ mα`, and `n : ℕ`, pulling back both the finite partition `P`
 and the conditioning σ-algebra `𝒜` by `T^[n]` leaves the conditional entropy unchanged:
 ```
 H(T⁻ⁿP | comap (T^[n]) 𝒜) = H(P | 𝒜).

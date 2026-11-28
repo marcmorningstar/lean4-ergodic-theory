@@ -10,16 +10,16 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 /-!
 # The `5 × 5` grid partition of the 2-torus and the cat-map entropy lower bound
 
-This module builds the explicit **`5 × 5` grid partition** of the 2-torus
+This module builds the explicit `5 × 5` grid partition of the 2-torus
 `𝕋² = Fin 2 → UnitAddCircle`, whose cells are products of the half-open coordinate subintervals
 `[i/5, (i+1)/5) × [j/5, (j+1)/5)` (read off through the `[0,1)`-representative
-`AddCircle.equivIco 1 0`). It is a genuine finite measurable partition (measurable cells, pairwise
+`AddCircle.equivIco 1 0`). It is a finite measurable partition (measurable cells, pairwise
 disjoint, covering the torus), each cell having diameter at most `1/5` in the sup metric.
 
-Combining the abstract lower-bound glue `ErgodicTheory.Entropy.ksEntropy_ge_of_atom_measure_le`
-with a geometric atom-measure bound (supplied as a hypothesis) yields the conditional lower bound
+Combining the abstract lower bound `ErgodicTheory.Entropy.ksEntropy_ge_of_atom_measure_le`
+with a geometric atom-measure bound (taken as a hypothesis) gives the lower bound
 `log((3+√5)/2) ≤ h(catTorus)` on the Kolmogorov–Sinai entropy of the Arnold cat map, and hence its
-strict positivity.
+strict positivity. The hypothesis is proved in `ErgodicTheory.Examples.CatMap.Entropy.LowerBound`.
 
 ## Main definitions
 
@@ -29,10 +29,10 @@ strict positivity.
 ## Main results
 
 * `ErgodicTheory.CatMapToral.dist_le_of_mem_gridCell` — a grid cell has sup-diameter `≤ 1/5`.
-* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_ge_of_gridAtom_bound` — conditional entropy lower
-  bound `log((3+√5)/2) ≤ h(catTorus)`.
-* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos_of_gridAtom_bound` — conditional strict
-  positivity `0 < h(catTorus)`.
+* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_ge_of_gridAtom_bound` — the entropy lower
+  bound `log((3+√5)/2) ≤ h(catTorus)`, given the atom bound.
+* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos_of_gridAtom_bound` — strict
+  positivity `0 < h(catTorus)`, given the atom bound.
 -/
 
 open MeasureTheory Function Filter Topology Set
@@ -116,7 +116,7 @@ lemma gridRep_mem_Ico (k : Fin 2) (y : T2) :
   simp only [Set.mem_Ico] at h
   exact ⟨h.1, by linarith [h.2]⟩
 
-/-- The **`5 × 5` grid partition** of the 2-torus. -/
+/-- The `5 × 5` grid partition of the 2-torus. -/
 def catGridPartition : Entropy.MeasurePartition (volume : Measure T2) (Fin 5 × Fin 5) where
   cells := fun ij => gridCell ij.1 ij.2
   measurable := by
@@ -185,12 +185,11 @@ lemma dist_le_of_mem_gridCell {i j : Fin 5} {x y : T2}
   · exact dist_coord_le hd0
   · exact dist_coord_le hd1
 
-/-! ## The conditional entropy lower bound -/
+/-! ## The entropy lower bound from the atom bound -/
 
-/-- **Conditional Kolmogorov–Sinai lower bound for the Arnold cat map.** If every atom of the
+/-- **Kolmogorov–Sinai lower bound for the Arnold cat map from an atom bound.** If every atom of the
 `n`-fold iterated join of the grid partition under `catTorus` has volume at most
-`(9√5/25) · λ · μⁿ` (with `λ = (3+√5)/2`, `μ = (3-√5)/2`), then `log λ ≤ h(catTorus)`. This feeds
-the geometric atom-measure bound into the abstract glue
+`(9√5/25) · λ · μⁿ` (with `λ = (3+√5)/2`, `μ = (3-√5)/2`), then `log λ ≤ h(catTorus)`. This applies
 `ErgodicTheory.Entropy.ksEntropy_ge_of_atom_measure_le` with `θ = μ` and `C = (9√5/25)·λ`, using
 `-log μ = log λ` (since `λμ = 1`). -/
 theorem catTorus_ksEntropy_ge_of_gridAtom_bound
@@ -221,7 +220,7 @@ theorem catTorus_ksEntropy_ge_of_gridAtom_bound
     (fun n f => hwall n f)
   rwa [hlog] at key
 
-/-- **Conditional strict positivity of the cat-map Kolmogorov–Sinai entropy.** Under the same
+/-- **Strict positivity of the cat-map Kolmogorov–Sinai entropy from an atom bound.** Under the same
 geometric atom-measure bound, `0 < h(catTorus)`, because `log((3+√5)/2) > 0`. -/
 theorem catTorus_ksEntropy_pos_of_gridAtom_bound
     (hwall : ∀ (n : ℕ) (f : Fin n → Fin 5 × Fin 5),

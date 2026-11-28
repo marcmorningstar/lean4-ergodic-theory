@@ -9,39 +9,34 @@ import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Livšic rigidity for continuous transfer functions
 
-This file is the **continuous-solution tier** of the measurable-Livšic rigidity theory.
-Building on the shared vocabulary of `ErgodicTheory.Livsic.Defs`
-(`IsCoboundary`, `HasVanishingPeriodicSums`, the telescoping identity
-`birkhoffSum_eq_of_coboundary` and the trivial direction
-`IsCoboundary.hasVanishingPeriodicSums`), it proves the *easy but genuinely useful* half of the
-measurable rigidity statement outright:
+This file treats continuous transfer functions in measurable Livšic rigidity. Using the
+definitions of `ErgodicTheory.Livsic.Defs` (`IsCoboundary`, `HasVanishingPeriodicSums`, the
+telescoping identity `birkhoffSum_eq_of_coboundary` and the easy direction
+`IsCoboundary.hasVanishingPeriodicSums`), it proves:
 
-> If a **continuous** transfer function `u` solves the cohomological equation `φ = u ∘ T − u`
-> only `μ`-almost-everywhere, for a **fully supported** measure `μ` (`μ.IsOpenPosMeasure`) and a
-> continuous `φ`, then `φ` has **vanishing periodic sums**: `birkhoffSum T φ n p = 0` for every
+> If a continuous transfer function `u` solves the cohomological equation `φ = u ∘ T − u`
+> only `μ`-almost-everywhere, for a fully supported measure `μ` (`μ.IsOpenPosMeasure`) and a
+> continuous `φ`, then `φ` has vanishing periodic sums: `birkhoffSum T φ n p = 0` for every
 > `n`-periodic point `p`.
 
-## The three-tier structure of measurable Livšic rigidity
+## Three cases of measurable Livšic rigidity
 
 The Livšic regularity theory splits by the regularity one assumes of the a.e. transfer function
 `u` solving `φ = u ∘ T − u`:
 
-1. **Continuous tier (this file).** If `u` is already *continuous* and `μ` is fully supported, then
+1. **Continuous `u` (this file).** If `u` is *continuous* and `μ` is fully supported, then
    the a.e. equation upgrades to an *everywhere* equation (`Continuous.ae_eq_iff_eq`), so `φ` is a
-   genuine coboundary and `IsCoboundary.hasVanishingPeriodicSums` finishes. Needs **no** ergodicity,
-   hyperbolicity, or Lusin/recurrence machinery.
-2. **Bounded-measurable tier** (`ErgodicTheory.Livsic.Rigidity.Bounded`). `u` merely measurable but
-   **bounded**; the everywhere upgrade is unavailable, and one instead runs a periodic-orbit
+   coboundary and `IsCoboundary.hasVanishingPeriodicSums` finishes. No ergodicity,
+   hyperbolicity, or recurrence is needed.
+2. **Bounded measurable `u`** (`ErgodicTheory.Livsic.Rigidity.Bounded`). `u` measurable but
+   bounded; the everywhere upgrade is unavailable, and one instead runs a periodic-orbit
    shadowing argument on cylinders of the full shift, using that the endpoint difference
-   `u (T^[N] x) − u x` is controlled *uniformly in `N`* precisely because `u` is bounded.
-3. **Unbounded-measurable tier** (`ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`). For a
-   genuinely unbounded measurable `u` the uniform endpoint control breaks, and the theorem is the
-   classical Livšic *regularity* theorem (Katok–Hasselblatt, Theorem 19.2.4). It is discharged by a
-   Lusin-continuity argument on the two-sided natural extension (stable/unstable
-   essential-oscillation bounds + reverse Fatou + clamp): `livsic_measurable_rigidity`.
-
-The substantive content of the harder tiers is precisely the *promotion of a merely measurable `u`
-to a controllable one*; once that promotion is available, the present lemma finishes.
+   `u (T^[N] x) − u x` is controlled uniformly in `N` because `u` is bounded.
+3. **Unbounded measurable `u`** (`ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`). The
+   uniform endpoint control fails, and the theorem is the classical Livšic *regularity* theorem
+   (Katok–Hasselblatt, Theorem 19.2.4). It is proved by a Lusin-continuity argument on the
+   two-sided natural extension (stable/unstable essential-oscillation bounds, reverse Fatou and
+   truncation): `livsic_measurable_rigidity`.
 
 ## Main definitions
 
@@ -49,13 +44,12 @@ to a controllable one*; once that promotion is available, the present lemma fini
   parallel to `IsCoboundary`).
 * `ErgodicTheory.IsAeCoboundary μ T φ` — `φ` is an a.e. coboundary of a *measurable* `u`.
 
-(The obstruction class `HasVanishingPeriodicSums` and the coboundary vocabulary `IsCoboundary`
-live in `ErgodicTheory.Livsic.Defs` and are reused here unchanged.)
+(`HasVanishingPeriodicSums` and `IsCoboundary` are defined in `ErgodicTheory.Livsic.Defs`.)
 
 ## Main results
 
-* `ErgodicTheory.Livsic.hasVanishingPeriodicSums_of_continuous_coboundary` — the continuous-tier
-  Livšic rigidity theorem.
+* `ErgodicTheory.Livsic.hasVanishingPeriodicSums_of_continuous_coboundary` — Livšic rigidity for
+  continuous solutions.
 
 ## References
 
@@ -85,23 +79,19 @@ def IsAeCoboundary (μ : Measure X) (T : X → X) (φ : X → ℝ) : Prop :=
 
 namespace Livsic
 
-/-! ### Continuous-tier Livšic rigidity -/
+/-! ### Livšic rigidity for continuous solutions -/
 
 variable [TopologicalSpace X] {μ : Measure X} [μ.IsOpenPosMeasure]
 
-/-- **Continuous-tier Livšic rigidity.** If `φ` is continuous and equals the coboundary of a
-**continuous** `u` only `μ`-a.e., then — because `μ` is fully supported, so a.e.-equal continuous
-functions are equal — `φ` is an *everywhere* coboundary, hence (via the trivial telescoping
-direction `IsCoboundary.hasVanishingPeriodicSums`) has vanishing periodic sums.
-
-This is the rigidity theorem in the regularity class in which it is elementary. The substantive
-content of measurable Livšic is precisely the *promotion of a merely measurable `u` to a continuous
-one*; once that promotion is available, this lemma finishes. -/
+/-- **Livšic rigidity for continuous solutions.** If `φ` is continuous and equals the coboundary of
+a continuous `u` only `μ`-a.e., then — because `μ` is fully supported, so a.e.-equal continuous
+functions are equal — `φ` is an *everywhere* coboundary, hence (via the telescoping
+direction `IsCoboundary.hasVanishingPeriodicSums`) has vanishing periodic sums. -/
 theorem hasVanishingPeriodicSums_of_continuous_coboundary {T : X → X} {φ u : X → ℝ}
     (hT : Continuous T) (hu : Continuous u) (hφ : Continuous φ)
     (hcob : IsAeCoboundaryOf μ T φ u) :
     HasVanishingPeriodicSums T φ := by
-  -- Upgrade the a.e. equation to a pointwise (everywhere) equation, then use the trivial direction.
+  -- Upgrade the a.e. equation to a pointwise (everywhere) equation, then use the easy direction.
   have hpt : ∀ x, φ x = u (T x) - u x :=
     fun x => congrFun ((Continuous.ae_eq_iff_eq μ hφ ((hu.comp hT).sub hu)).1 hcob) x
   exact IsCoboundary.hasVanishingPeriodicSums ⟨u, hpt⟩

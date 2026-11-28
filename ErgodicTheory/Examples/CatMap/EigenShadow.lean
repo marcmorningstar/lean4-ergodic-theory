@@ -11,15 +11,15 @@ import Mathlib.Analysis.SpecificLimits.Basic
 /-!
 # Eigenbasis shadowing estimates for the Arnold cat map
 
-Working entirely on the plain type `Fin 2 → ℝ` with the sup (`L∞`) `Pi` norm, this file assembles
-the linear-algebra core of the Anosov **closing property** for the cat-map matrix
+Working on the plain type `Fin 2 → ℝ` with the sup (`L∞`) `Pi` norm, this file proves the
+linear-algebra estimates of the Anosov closing property for the cat-map matrix
 `catℝ = !![2,1;1,1]` (see `ErgodicTheory.Examples.CatMap.Orbit` for the eigen-data:
 `lam = (3+√5)/2 > 1`, `mu = (3-√5)/2 ∈ (0,1)`, and the eigenvectors `![1, lam-2]`, `![1, mu-2]`).
 
 The hyperbolic splitting lets one solve the *cohomological* equation `(catℝⁿ - 1) w = e` explicitly
 in the eigenbasis, and bound the whole forward orbit of the solution by a two-sided geometric decay
 `θ^(n-i) + θ^i` with `θ = mu`.  Summing the `α`-th powers of those bounds produces exactly the
-`ExpClosing`-shaped estimate consumed by the Livšic closing machinery.
+`ExpClosing`-shaped estimate used for the Livšic theorem.
 
 ## Main results
 
@@ -95,7 +95,7 @@ lemma norm_vS_le : ‖vS‖ ≤ 2 := by
   · simp only [vS, Matrix.cons_val_one, Matrix.cons_val_zero, Real.norm_eq_abs, Fin.mk_one]
     rw [abs_le]; unfold mu; constructor <;> nlinarith [sqrt5_lt_three, two_lt_sqrt5]
 
-/-! ## Eigenbasis coordinates (L4) -/
+/-! ## Eigenbasis coordinates -/
 
 /-- The `λ`-coordinate of `e` in the eigenbasis `{vU, vS}`. -/
 def eigCoordU (e : Fin 2 → ℝ) : ℝ := (e 1 - (mu - 2) * e 0) / (lam - mu)
@@ -187,7 +187,7 @@ lemma mu_ratio_le {n : ℕ} (hn : 1 ≤ n) (i : ℕ) :
   have hle : 1 - mu ≤ 1 - mu ^ n := by linarith
   exact div_le_div_of_nonneg_left (pow_nonneg mu_pos.le i) h1mu hle
 
-/-! ## The explicit shadow solution (L5) -/
+/-! ## The explicit shadow solution -/
 
 /-- The explicit solution `w` of `(catℝⁿ - 1) w = e`, obtained by dividing each eigenbasis
 coordinate of `e` by the corresponding eigenvalue gap `λⁿ-1`, `μⁿ-1`. -/
@@ -223,7 +223,7 @@ theorem sub_mulVec_catShadowSol (n : ℕ) (hn : 1 ≤ n) (e : Fin 2 → ℝ) :
       field_simp [hmuden]]
   exact (eig_decomp e).symm
 
-/-! ## The two-sided shadowing bound (L6) -/
+/-! ## The two-sided shadowing bound -/
 
 /-- **Two-sided shadowing bound.** For `1 ≤ n` and `i ≤ n`, the forward image of the shadow
 solution decays like a two-sided geometric series:
@@ -275,11 +275,11 @@ theorem norm_catPow_catShadowSol_le (n : ℕ) (hn : 1 ≤ n) (i : ℕ) (hi : i �
   rw [hsplit]
   exact add_le_add hUterm hSterm
 
-/-! ## The summed `ExpClosing`-shape bound (L7) -/
+/-! ## The summed `ExpClosing`-shape bound -/
 
-/-- The geometric partial-sum bound `∑_{i<n} t^i ≤ (1-t)⁻¹` for `0 ≤ t < 1`. (A local copy of
-`ErgodicTheory.Livsic.geomSum_range_le_inv_one_sub`, kept to leave the Examples layer free of Livsic
-imports.) -/
+/-- The geometric partial-sum bound `∑_{i<n} t^i ≤ (1-t)⁻¹` for `0 ≤ t < 1`. (The same statement
+as `ErgodicTheory.Livsic.geomSum_range_le_inv_one_sub`, restated to avoid importing Livšic files.)
+-/
 theorem geomSum_le {t : ℝ} (h0 : 0 ≤ t) (h1 : t < 1) (n : ℕ) :
     ∑ i ∈ Finset.range n, t ^ i ≤ (1 - t)⁻¹ := by
   have hsum := summable_geometric_of_lt_one h0 h1

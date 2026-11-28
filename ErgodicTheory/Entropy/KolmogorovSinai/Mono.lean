@@ -11,16 +11,16 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
 
 For a measure-preserving transformation `T` and two finite measurable partitions `α` and `β`, the
 join `α ∨ β` *refines* `α` (every `α`-cell is a union of `(α ∨ β)`-cells). This file proves that
-the partition-relative Kolmogorov–Sinai entropy is **monotone under this refinement**:
+the partition-relative Kolmogorov–Sinai entropy is monotone under this refinement:
 `h(α, T) ≤ h(α ∨ β, T)`.
 
-This is the entropy-increases-under-refinement half of the variational picture, complementing the
-subadditivity `h(α ∨ β, T) ≤ h(α, T) + h(β, T)` (`ksEntropyPartition_join_le`): together they
+This complements the subadditivity `h(α ∨ β, T) ≤ h(α, T) + h(β, T)`
+(`ksEntropyPartition_join_le`): together they
 sandwich the join entropy between `max (h(α, T), h(β, T))` and `h(α, T) + h(β, T)`.
 
 The dynamical statement reduces, cell by cell, to a *static* refinement bound
-`H(α) ≤ H(α ∨ β)` (`entropy_le_entropy_join`). At the scalar level this is the **superadditivity
-of `negMulLog` over a finite sum**: for nonnegative reals `x` with sum `s`,
+`H(α) ≤ H(α ∨ β)` (`entropy_le_entropy_join`). At the scalar level this is the superadditivity
+of `negMulLog` over a finite sum: for nonnegative reals `x` with sum `s`,
 `negMulLog s ≤ ∑ⱼ negMulLog (x j)` (`negMulLog_sum_le_sum_negMulLog`), because each term obeys
 `x j · log (x j) ≤ x j · log s` by monotonicity of `log` on `0 < x j ≤ s` (the `x j = 0` terms
 contribute `0`), so `∑ⱼ x j · log (x j) ≤ s · log s`; negating gives the claim. Applying it to

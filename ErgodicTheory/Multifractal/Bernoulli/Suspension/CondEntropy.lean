@@ -11,7 +11,7 @@ import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
 /-!
 # The conditional-fibre entropy of the constant-roof Bernoulli suspension vanishes
 
-This file proves that the **literal conditional-fibre Kolmogorov–Sinai entropy**
+This file proves that the conditional-fibre Kolmogorov–Sinai entropy
 of the constant-roof (`τ ≡ 1`) Bernoulli suspension's time-`1` map, conditioned on the base factor
 `comap suspensionBaseProj mβ`, is `0`:
 
@@ -28,9 +28,9 @@ factors as `suspensionBaseProj = fst ∘ e` (the equivalence sends `[x, s] ↦ (
 ## Main results
 
 * `ErgodicTheory.Multifractal.suspensionBaseProj_eq_fst_comp_unitEquiv`: the base projection is the
-  first coordinate of the fundamental-domain equivalence (F-prep).
+  first coordinate of the fundamental-domain equivalence.
 * `ErgodicTheory.Multifractal.condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero`: the
-  conditional fibre entropy vanishes (the literal target).
+  conditional fibre entropy vanishes.
 
 ## References
 
@@ -42,14 +42,14 @@ open MeasureTheory Set Function
 
 namespace ErgodicTheory.Entropy
 
--- The two conditioning σ-algebras `𝒜₁`/`𝒜₂` are declared BEFORE the ambient `[mα]`, so the ambient
--- instance keeps higher resolution priority (the CLAUDE Cond*-trap).
+-- The two conditioning σ-algebras `𝒜₁`/`𝒜₂` are declared before the ambient `[mα]`, so the ambient
+-- instance has higher priority in instance resolution.
 variable {α : Type*} {𝒜₁ 𝒜₂ : MeasurableSpace α} [mα : MeasurableSpace α] [StandardBorelSpace α]
   {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
 
 /-- **Congruence of the relative Kolmogorov–Sinai entropy under equality of the conditioning
 σ-algebra.** If two sub-σ-algebras `𝒜₁ = 𝒜₂` coincide, the relative entropies agree for any choice
-of the (proof-irrelevant) measurability and forward-invariance witnesses. -/
+of the (proof-irrelevant) measurability and forward-invariance proofs. -/
 theorem condKsEntropy_congr_sigma (hσ : 𝒜₁ = 𝒜₂)
     (hT : MeasurePreserving T μ μ) (hm₁ : 𝒜₁ ≤ mα) (hinv₁ : MeasurableSpace.comap T 𝒜₁ ≤ 𝒜₁)
     (hm₂ : 𝒜₂ ≤ mα) (hinv₂ : MeasurableSpace.comap T 𝒜₂ ≤ 𝒜₂) :
@@ -68,7 +68,7 @@ noncomputable section
 variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
 
 omit [Fintype α₀] [MeasurableSingletonClass α₀] in
-/-- **F-prep.** The base projection of the constant-roof Bernoulli suspension is the first
+/-- The base projection of the constant-roof Bernoulli suspension is the first
 coordinate of the fundamental-domain equivalence: `suspensionBaseProj = fst ∘ suspensionUnitEquiv`.
 On a representative `[x, s]` both sides send it to `baseIter ⌊s⌋ x`. -/
 theorem suspensionBaseProj_eq_fst_comp_unitEquiv :
@@ -86,8 +86,7 @@ theorem suspensionBaseProj_eq_fst_comp_unitEquiv :
 -- `[Fintype α₀]` is used in the proof (finiteness of the entropy), not in the statement type.
 set_option linter.unusedFintypeInType false in
 /-- **Vanishing of the conditional-fibre entropy.** The conditional-fibre Kolmogorov–Sinai entropy
-of the
-constant-roof Bernoulli suspension's time-`1` map, conditioned on the base factor
+of the constant-roof Bernoulli suspension's time-`1` map, conditioned on the base factor
 `comap suspensionBaseProj mβ`, is `0`. Transport the conditional frozen-product vanishing
 `condKsEntropy_prod_id_eq_zero` across the fundamental-domain conjugacy via
 `condKsEntropy_congr_of_conjugacy`; the conditioning σ-algebras match because
@@ -116,7 +115,7 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
     have hbf : (baseFactor (X := BiShift α₀) (Y := ↥(Set.Ico (0 : ℝ) 1)))
         = MeasurableSpace.comap Prod.fst (inferInstance : MeasurableSpace (BiShift α₀)) := rfl
     rw [hsb, hbf, MeasurableSpace.comap_comp]
-  -- The product-side conditioning witnesses (over `comap e baseFactor`).
+  -- The product-side conditioning hypotheses (over `comap e baseFactor`).
   have hm_e : MeasurableSpace.comap (⇑e)
         (baseFactor (X := BiShift α₀) (Y := ↥(Set.Ico (0 : ℝ) 1)))
       ≤ (inferInstance : MeasurableSpace (SuspensionSpace biShiftEquiv measurable_oneRoof)) := by
@@ -127,7 +126,7 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
       ≤ MeasurableSpace.comap (⇑e)
           (baseFactor (X := BiShift α₀) (Y := ↥(Set.Ico (0 : ℝ) 1))) := by
     rw [← key]; exact hinv
-  -- The D-side conditioning witnesses (over `baseFactor` on the product).
+  -- The conditioning hypotheses over `baseFactor` on the product.
   have hm_D : (baseFactor (X := BiShift α₀) (Y := ↥(Set.Ico (0 : ℝ) 1)))
       ≤ (inferInstance : MeasurableSpace (BiShift α₀ × ↥(Set.Ico (0 : ℝ) 1))) :=
     measurable_iff_comap_le.mp measurable_fst
@@ -146,8 +145,8 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
     rw [hfun, ← MeasurableSpace.comap_comp]
     exact MeasurableSpace.comap_mono
       (measurable_iff_comap_le.mp (biShiftEquiv (α₀ := α₀)).measurable)
-  -- Transport the conditioning σ-algebra, then apply the conjugacy invariance and the D-side
-  -- frozen-product vanishing.
+  -- Transport the conditioning σ-algebra, then apply the conjugacy invariance and the
+  -- frozen-product vanishing `condKsEntropy_prod_id_eq_zero`.
   rw [condKsEntropy_congr_sigma key ((bernSuspensionFlow ν).measurePreserving 1)
         hm hinv hm_e hinv_e,
     condKsEntropy_congr_of_conjugacy ((bernSuspensionFlow ν).measurePreserving 1)

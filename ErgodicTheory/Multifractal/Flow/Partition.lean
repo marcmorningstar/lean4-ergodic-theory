@@ -12,55 +12,49 @@ import ErgodicTheory.Multifractal.Degeneracy
 import ErgodicTheory.Multifractal.RefiningLimit
 
 /-!
-# Flow-refined partition and finite-resolution multifractal observables
+# Flow-refined partitions and finite-resolution multifractal observables
 
-This file builds the **flow-transported coarse-grained partition** and the
-**finite-resolution (pre-limit) observable layer**, abstractly over a supplied
-measure-preserving flow `φ : ErgodicTheory.MeasurePreservingFlow μ`. It is a definitions + interface
-layer on top of the existing entropy partition machinery (`ErgodicTheory.Entropy`) and the
-coarse-grained multifractal measure layer (`ErgodicTheory.Multifractal.Measure`); the
-heavy multifractal theorems are already proved there and are *consumed*, not re-derived, here.
+This file defines the flow-transported coarse-grained partition and finite-resolution (pre-limit)
+observables for a measure-preserving flow `φ : ErgodicTheory.MeasurePreservingFlow μ`. It builds on
+the entropy partitions of `ErgodicTheory.Entropy` and the coarse-grained multifractal quantities of
+`ErgodicTheory.Multifractal.Measure`.
 
-The bridge is deliberately minimal: the entire #16 ↔ #18 interface is the cell-mass family
-`cellMassFamily P : ι → ℝ`, `i ↦ (μ (P.cells i)).toReal`. This is *exactly* the weight family
-consumed by `ErgodicTheory.Multifractal.partitionFunctionMeasure` / `renyiDimMeasure` /
-`renyiDimFlow`,
-so none of `Z_q`, `τ(q)`, `D_q`, `f(α)` is redefined here.
+The connection to the multifractal quantities is the cell-mass family
+`cellMassFamily P : ι → ℝ`, `i ↦ (μ (P.cells i)).toReal`. This is the weight family used by
+`ErgodicTheory.Multifractal.partitionFunctionMeasure` / `renyiDimMeasure` / `renyiDimFlow`, so
+none of `Z_q`, `τ(q)`, `D_q`, `f(α)` is redefined here.
 
 ## Main definitions
 
 * `ErgodicTheory.Multifractal.dynamicalRefine`: the depth-`n` flow-refined partition, the join over
-  `k = 0, …, n-1` of the pullbacks `(φ (k • Δ))⁻¹ P` of a supplied seed partition `P`, realized
-  with the flat `Fin n → ι` index discipline of `ErgodicTheory.Entropy.ksJoin`.
-* `ErgodicTheory.Multifractal.cellMassFamily`: the cell-mass family `i ↦ (μ (P.cells i)).toReal`,
-  the whole #16 ↔ #18 interface.
-* `ErgodicTheory.Multifractal.IsHeterogeneous`: the honest non-uniformity hypothesis on `P` — two
-  cells of distinct mass. Its failure is *exactly* the equal-measure monofractal degeneracy of #16.
+  `k = 0, …, n-1` of the pullbacks `(φ (k • Δ))⁻¹ P` of a given seed partition `P`, realized
+  with the flat `Fin n → ι` indexing of `ErgodicTheory.Entropy.ksJoin`.
+* `ErgodicTheory.Multifractal.cellMassFamily`: the cell-mass family `i ↦ (μ (P.cells i)).toReal`.
+* `ErgodicTheory.Multifractal.IsHeterogeneous`: the non-uniformity hypothesis on `P` — two
+  cells of distinct mass. Its failure is the equal-measure (monofractal) case of
+  `ErgodicTheory.Multifractal.Degeneracy`.
 * `ErgodicTheory.Multifractal.finiteTimePartitionEntropy`: the depth-`n` (pre-limit) Shannon entropy
   of `dynamicalRefine`, distinct from its Kolmogorov–Sinai (Fekete) limit.
 * `ErgodicTheory.Multifractal.finiteTimeFlowExponent`: the finite-time (pre-limit) Lyapunov
-  estimator
-  `log ‖coverCocycle (x, s) t‖ / t`, the function inside the `Tendsto` of `HasFlowExponent`.
+  estimator `log ‖coverCocycle (x, s) t‖ / t`, the function inside the `Tendsto` of
+  `HasFlowExponent`.
 
 ## Main results
 
-* `ErgodicTheory.Multifractal.cellMassFamily_sum_eq_one`: the cell masses sum to `1` (genuine
-  probabilities) — the non-vacuity of the interface.
+* `ErgodicTheory.Multifractal.cellMassFamily_sum_eq_one`: the cell masses sum to `1`.
 * `ErgodicTheory.Multifractal.not_isHeterogeneous_iff_equalMeasure`: `¬ IsHeterogeneous μ P` iff all
   cell masses are equal — i.e. the equal-measure hypothesis of `partitionFunction_equalMeasure` /
-  `renyiDim_equalMeasure`, the monofractal single-point spectrum that #16 characterizes.
+  `renyiDim_equalMeasure`, whose Rényi spectrum is a single point.
 * `ErgodicTheory.Multifractal.hasFlowExponent_of_tendsto_finiteTimeFlowExponent`: a converging
-  finite-time estimator at a representative certifies the class's `HasFlowExponent`.
-* `ErgodicTheory.Multifractal.RefiningLimitConvergesProp`: the continuum `ε → 0` mesh-refinement
-  convergence of the cell-mass family, stated (signature only) as the research-grade predicate; the
-  general non-uniform refining limit stays #16's deferred content, so #18 does not re-request it.
+  finite-time estimator at a representative gives the class's `HasFlowExponent`.
+* `ErgodicTheory.Multifractal.RefiningLimitConvergesProp`: the `ε → 0` mesh-refinement
+  convergence of the Rényi dimension along a refining family of partitions, as a predicate.
 * `ErgodicTheory.Multifractal.RefiningLimitConvergesSeqProp` /
-  `refiningLimitConvergesSeqProp_of_uniform`: the honest **dyadic-sequence** analogue
-  (`εₙ = 2 ^ (-n)`) of that convergence, discharged in the degenerate uniform case via the sequence
-  limit
+  `refiningLimitConvergesSeqProp_of_uniform`: the dyadic-sequence analogue
+  (`εₙ = 2 ^ (-n)`) of that convergence, proved in the uniform case via
   `renyiDim_uniform_seq_tendsto_dim` (transported to `renyiDimMeasure`). The continuum-`ε` uniform
-  discharge is *not* stated: its count hypothesis `(Fintype.card (ι ε) : ℝ) = ε ^ (-d)` is
-  unsatisfiable for `d ≠ 0`, so it would be vacuous — see `RefiningLimit`'s module docstring.
+  case is not stated: its count hypothesis `(Fintype.card (ι ε) : ℝ) = ε ^ (-d)` is
+  unsatisfiable for `d ≠ 0` — see `RefiningLimit`'s module docstring.
 -/
 
 open MeasureTheory Filter Topology
@@ -72,7 +66,7 @@ open ErgodicTheory.Entropy
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 
-/-! ### N1 — flow-transported coarse-grained partition + cell-mass family -/
+/-! ### The flow-transported coarse-grained partition and the cell-mass family -/
 
 /-- The cell family of the depth-`n` flow-refined join: at an index `f : Fin n → ι` it is the
 intersection `⋂ₖ (φ (k • Δ))⁻¹ (P_{f k})` of the pullbacks of the chosen seed-cells `P` along the
@@ -83,12 +77,11 @@ def dynamicalRefineCells {ι : Type*} [Fintype ι] (φ : MeasurePreservingFlow �
     (P : MeasurePartition μ ι) (Δ : ℝ) (n : ℕ) (f : Fin n → ι) : Set X :=
   ⋂ k : Fin n, (φ ((k : ℕ) • Δ)) ⁻¹' P.cells (f k)
 
-/-- The **depth-`n` flow-refined partition** `⋁ₖ (φ (k • Δ))⁻¹ P`, the join over the equally spaced
+/-- The depth-`n` flow-refined partition `⋁ₖ (φ (k • Δ))⁻¹ P`, the join over the equally spaced
 flow times `k • Δ` (`k = 0, …, n-1`) of the pullbacks of a supplied seed partition `P`, indexed by
-`Fin n → ι` (the flat index discipline of `ErgodicTheory.Entropy.ksJoin`). This is the
-flow-transported
-coarse-grained partition; the seed `P` is supplied (not hardcoded), so the
-construction is abstract in the measurable space `X`. Each cell is a finite intersection of
+`Fin n → ι` (the flat indexing of `ErgodicTheory.Entropy.ksJoin`). This is the
+flow-transported coarse-grained partition; the seed `P` is a parameter, so the
+construction works for any measurable space `X`. Each cell is a finite intersection of
 preimages of measurable cells under the measurable, measure-preserving flow maps `φ (k • Δ)`; two
 distinct indices differ at some `k`, where the seed cells are almost-everywhere disjoint and the
 measure-preserving `φ (k • Δ)` keeps them a.e. disjoint after pullback; and the cells cover the
@@ -128,10 +121,9 @@ lemma dynamicalRefine_cells {ι : Type*} [Fintype ι] (φ : MeasurePreservingFlo
     (P : MeasurePartition μ ι) (Δ : ℝ) (n : ℕ) :
     (dynamicalRefine φ P Δ n).cells = dynamicalRefineCells φ P Δ n := rfl
 
-/-- The **cell-mass family** `i ↦ (μ (P.cells i)).toReal` of a finite measurable partition `P`.
-This `ι → ℝ` family is the *entire* #16 ↔ #18 interface: it is exactly the weight family consumed
-by `ErgodicTheory.Multifractal.partitionFunctionMeasure` / `renyiDimMeasure` / `renyiDimFlow`. (So
-`Z_q`, `τ(q)`, `D_q`, `f(α)` are not redefined here — they are the #16 functions on this family.) -/
+/-- The cell-mass family `i ↦ (μ (P.cells i)).toReal` of a finite measurable partition `P`.
+This `ι → ℝ` family is the weight family used by
+`ErgodicTheory.Multifractal.partitionFunctionMeasure` / `renyiDimMeasure` / `renyiDimFlow`. -/
 noncomputable def cellMassFamily {ι : Type*} [Fintype ι] (P : MeasurePartition μ ι) :
     ι → ℝ :=
   fun i => (μ (P.cells i)).toReal
@@ -140,33 +132,30 @@ noncomputable def cellMassFamily {ι : Type*} [Fintype ι] (P : MeasurePartition
 lemma cellMassFamily_apply {ι : Type*} [Fintype ι] (P : MeasurePartition μ ι) (i : ι) :
     cellMassFamily P i = (μ (P.cells i)).toReal := rfl
 
-/-- **Non-vacuity of the interface.** The cell masses of a partition of a probability space are
-genuine probabilities summing to `1`. A thin wrapper over
+/-- The cell masses of a partition of a probability space sum to `1`. A restatement of
 `ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one`. -/
 theorem cellMassFamily_sum_eq_one {ι : Type*} [Fintype ι] [IsProbabilityMeasure μ]
     (P : MeasurePartition μ ι) :
     ∑ i, cellMassFamily P i = 1 :=
   P.sum_toReal_measure_eq_one
 
-/-! ### N4 — honest heterogeneity (non-uniform target) -/
+/-! ### Heterogeneity -/
 
 /-- **Heterogeneity (non-uniformity) of a partition.** `IsHeterogeneous μ P` holds when two cells
-carry distinct mass: `∃ i j, (μ (P.cells i)).toReal ≠ (μ (P.cells j)).toReal`. This is a *supplied*
-hypothesis for the genuinely multifractal downstream of #18; it is **false** for a uniform
-(Haar / Lebesgue) measure, where all cells carry the same mass, so it is never asserted for an
-arbitrary `μ`. By `not_isHeterogeneous_iff_equalMeasure`, its failure is exactly the equal-measure
-hypothesis of the #16 monofractal degeneracy `renyiDim_equalMeasure`. -/
+carry distinct mass: `∃ i j, (μ (P.cells i)).toReal ≠ (μ (P.cells j)).toReal`. It is false for a
+uniform (Haar / Lebesgue) measure, where all cells carry the same mass. By
+`not_isHeterogeneous_iff_equalMeasure`, its failure is exactly the equal-measure hypothesis of the
+monofractal case `renyiDim_equalMeasure`. -/
 def IsHeterogeneous {ι : Type*} [Fintype ι] (μ : Measure X) (P : MeasurePartition μ ι) :
     Prop :=
   ∃ i j, (μ (P.cells i)).toReal ≠ (μ (P.cells j)).toReal
 
 /-- **Failure of heterogeneity is exactly the equal-measure hypothesis.** `¬ IsHeterogeneous μ P`
 holds iff all cell masses are equal, `∀ i j, (μ (P.cells i)).toReal = (μ (P.cells j)).toReal`.
-This equal-mass condition is precisely the hypothesis of the #16 monofractal-degeneracy results
+This equal-mass condition is precisely the hypothesis of the monofractal results
 `ErgodicTheory.Multifractal.partitionFunction_equalMeasure` and `renyiDim_equalMeasure`
 (`ErgodicTheory/Multifractal/Degeneracy.lean`): when it holds, the whole Rényi spectrum collapses to
-the single box-counting point `log N / (-log ε)`. So the heterogeneity hypothesis is genuinely
-non-trivial — its negation is the single-point-spectrum monofractal case #16 characterizes. -/
+the single box-counting point `log N / (-log ε)`. -/
 theorem not_isHeterogeneous_iff_equalMeasure {ι : Type*} [Fintype ι]
     (P : MeasurePartition μ ι) :
     ¬ IsHeterogeneous μ P ↔
@@ -175,9 +164,9 @@ theorem not_isHeterogeneous_iff_equalMeasure {ι : Type*} [Fintype ι]
   push Not
   rfl
 
-/-! ### N2b — finite-time observables (pre-limits, distinct from their asymptotic limits) -/
+/-! ### Finite-time observables (pre-limits, distinct from their asymptotic limits) -/
 
-/-- The **depth-`n` (finite-time) partition entropy** of the flow-refined partition: the Shannon
+/-- The depth-`n` (finite-time) partition entropy of the flow-refined partition: the Shannon
 entropy `H(⋁ₖ (φ (k • Δ))⁻¹ P)` of the depth-`n` truncation `dynamicalRefine φ P Δ n`. This is the
 *pre-limit* observable, distinct from the Kolmogorov–Sinai (Fekete) limit `ksEntropyPartition`; the
 latter is the `(1/n)`-average limit of these as `n → ∞`. -/
@@ -196,27 +185,25 @@ section FlowExponent
 variable {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X ≃ᵐ X) {τ : X → ℝ}
   (hτ : Measurable τ) {c : ℝ}
 
-/-- The **finite-time (pre-limit) flow Lyapunov estimator (FTLE)** at a fixed finite flow time `t`:
+/-- The finite-time (pre-limit) flow Lyapunov estimator (FTLE) at a fixed finite flow time `t`:
 `log ‖coverCocycle (x, s) t‖ / t`, the function whose `atTop` limit defines
 `ErgodicTheory.HasFlowExponent`. For each fixed `t` this is the finite-time exponent estimate; the
 asymptotic exponent `L` is its `t → ∞` limit, related by
-`hasFlowExponent_of_tendsto_finiteTimeFlowExponent`. This estimator is suspension-flow-specific
-(it reads the cover cocycle), the finite-time Lyapunov estimator the issue asks for. -/
+`hasFlowExponent_of_tendsto_finiteTimeFlowExponent`. This estimator is specific to suspension flows
+(it uses the cover cocycle). -/
 noncomputable def finiteTimeFlowExponent (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (x : X) (s : ℝ)
     (t : ℝ) : ℝ :=
   Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖ / t
 
-/-- **The FTLE limit at a representative certifies the flow exponent.** If the finite-time flow
+/-- **The FTLE limit at a representative gives the flow exponent.** If the finite-time flow
 estimator `finiteTimeFlowExponent (x, s) ·` at a representative `(x, s)` of the orbit class
 `q : SuspensionSpace T hτ` (so `suspensionMk (x, s) = q`) converges to `L` as the flow time
 `t → ∞`, then the class `q` carries the flow exponent `L`, witnessed by `(x, s)` — that is,
-`HasFlowExponent A T hτ hc hcpos q L` holds. This is the honest content of "the FTLE limit is the
-flow exponent": `finiteTimeFlowExponent` is *defined* to be the function inside the `Tendsto` of
-`HasFlowExponent`, so a converging estimator at a single representative directly produces a
-`HasFlowExponent` witness. The converse — that *every* representative's estimator converges to the
-same `L` — is the representative-invariance proved, under base-cocycle invertibility, by
-`ErgodicTheory.hasFlowExponent_of_suspensionAct`; it is not a definitional consequence, so this is
-an implication, not an `↔`. -/
+`HasFlowExponent A T hτ hc hcpos q L` holds. Indeed `finiteTimeFlowExponent` is *defined* to be the
+function inside the `Tendsto` of `HasFlowExponent`. The converse — that *every* representative's
+estimator converges to the same `L` — is the representative-invariance proved, under base-cocycle
+invertibility, by `ErgodicTheory.hasFlowExponent_of_suspensionAct`; it is not a definitional
+consequence, so this is an implication, not an `↔`. -/
 theorem hasFlowExponent_of_tendsto_finiteTimeFlowExponent (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     (q : SuspensionSpace T hτ) (x : X) (s : ℝ) (hmk : suspensionMk T hτ (x, s) = q) (L : ℝ)
     (hconv : Tendsto (fun t : ℝ => finiteTimeFlowExponent A T hτ hc hcpos x s t) atTop (𝓝 L)) :
@@ -225,28 +212,24 @@ theorem hasFlowExponent_of_tendsto_finiteTimeFlowExponent (hc : ∀ x, c ≤ τ 
 
 end FlowExponent
 
-/-! ### N3c — mesh-refinement convergence: continuum statement + honest dyadic-sequence discharge
+/-! ### Mesh-refinement convergence
 
-The general `ε → 0` mesh-refinement convergence of the cell-mass family (and hence of the Rényi
-dimension built on it) to the local-dimension spectrum is, for a *genuinely multifractal*
-(non-uniform) measure, the deferred research-grade content of  — it needs the
-Ledrappier–Young absolute continuity of conditional measures, the same Mathlib-absent ingredient
-blocking the Pesin–SRB work; see the module docstring of
-`ErgodicTheory.Multifractal.RefiningLimit`. So #18 does **not** re-request it: it records the
-continuum convergence as a `Prop`-valued predicate `RefiningLimitConvergesProp` (stated only, the
-honest research-grade target over the filter `𝓝[Ioo 0 1] 0`).
+The `ε → 0` mesh-refinement convergence of the cell-mass family (and hence of the Rényi
+dimension built on it) to the local-dimension spectrum is, for a non-uniform measure, an open
+problem in this setting: it needs the Ledrappier–Young absolute continuity of conditional
+measures, which is not available in Mathlib; see the module docstring of
+`ErgodicTheory.Multifractal.RefiningLimit`. The convergence over the filter `𝓝[Ioo 0 1] 0` is
+recorded as the predicate `RefiningLimitConvergesProp`.
 
-The one case that *is* provable — the degenerate uniform / monofractal case — is discharged not on
-that continuum predicate but on its **dyadic-sequence** analogue `RefiningLimitConvergesSeqProp`
-(convergence along `εₙ = 2 ^ (-n)`, `n → ∞`). The reason is a genuine satisfiability obstruction: a
-uniform continuum discharge would need the count hypothesis `(Fintype.card (ι ε) : ℝ) = ε ^ (-d)`
+The uniform (monofractal) case is proved not for that predicate but for its dyadic-sequence
+analogue `RefiningLimitConvergesSeqProp` (convergence along `εₙ = 2 ^ (-n)`, `n → ∞`). The reason:
+the continuum version would need the count hypothesis `(Fintype.card (ι ε) : ℝ) = ε ^ (-d)`
 at every `ε ∈ (0, 1)`, which is unsatisfiable for `d ≠ 0` (a cardinality is an integer, while
-`ε ↦ ε ^ (-d)` is injective on the continuum), so any such discharge would be vacuous. Along the
-discrete sequence the count constraint becomes the *satisfiable* natural-number equation
-`Fintype.card (κ n) = 2 ^ (n * d)`, and `refiningLimitConvergesSeqProp_of_uniform` discharges the
-sequential predicate unconditionally via
-`ErgodicTheory.Multifractal.renyiDim_uniform_seq_tendsto_dim` transported to `renyiDimMeasure`
-(mirror `renyiDimMeasure_uniform_eq_dim`). -/
+`ε ↦ ε ^ (-d)` is injective on the continuum). Along the
+discrete sequence the count constraint becomes the satisfiable natural-number equation
+`Fintype.card (κ n) = 2 ^ (n * d)`, and `refiningLimitConvergesSeqProp_of_uniform` proves the
+sequential predicate via `ErgodicTheory.Multifractal.renyiDim_uniform_seq_tendsto_dim` transported
+to `renyiDimMeasure` (as in `renyiDimMeasure_uniform_eq_dim`). -/
 
 variable {ι : ℝ → Type*} [∀ ε, Fintype (ι ε)]
 
@@ -256,11 +239,9 @@ dimension `renyiDimMeasure μ (P ε) ε q` built on the cell-mass families `cell
 converges, as `ε → 0`, to a limit dimension `D q`:
 `Tendsto (fun ε => renyiDimMeasure μ (P ε) ε q) (𝓝[Set.Ioo 0 1] 0) (𝓝 (D q))`.
 
-This is *stated only* (as the `Prop` it asserts), with no proof, by design: the general non-uniform
-refining limit is the deferred content of  (the Ledrappier–Young / exact-
-dimensionality frontier; see `ErgodicTheory.Multifractal.RefiningLimit`), so #18 does not re-request
-it. The provable degenerate case is discharged on the sequential predicate below (a uniform
-discharge of *this* continuum predicate would be vacuous — see the section comment). -/
+This is a predicate; for non-uniform measures the limit is related to exact dimensionality
+(Ledrappier–Young; see `ErgodicTheory.Multifractal.RefiningLimit`). The uniform case is proved for
+the sequential predicate below (see the section comment). -/
 def RefiningLimitConvergesProp (μ : Measure X) (P : ∀ ε, MeasurePartition μ (ι ε))
     (D : ℝ → ℝ) (q : ℝ) : Prop :=
   Tendsto (fun ε => renyiDimMeasure μ (P ε) ε q) (𝓝[Set.Ioo (0 : ℝ) 1] 0) (𝓝 (D q))
@@ -273,22 +254,21 @@ refining family of partitions `P n : MeasurePartition μ (κ n)` at the *discret
 to a limit dimension `D q`:
 `Tendsto (fun n => renyiDimMeasure μ (P n) (2 ^ (-n)) q) atTop (𝓝 (D q))`.
 
-This is the honest sequential analogue of `RefiningLimitConvergesProp`: taking the refining limit
-along a discrete scale sequence (rather than the whole continuum `(0, 1)`) is what makes the uniform
-count constraint `Fintype.card (κ n) = 2 ^ (n * d)` a *satisfiable* natural-number equation, so its
-uniform case `refiningLimitConvergesSeqProp_of_uniform` is a genuine (non-vacuous) discharge. -/
+This is the sequential analogue of `RefiningLimitConvergesProp`: taking the refining limit
+along a discrete scale sequence (rather than the whole continuum `(0, 1)`) makes the uniform
+count constraint `Fintype.card (κ n) = 2 ^ (n * d)` a satisfiable natural-number equation (see
+`refiningLimitConvergesSeqProp_of_uniform`). -/
 def RefiningLimitConvergesSeqProp (μ : Measure X) (P : ∀ n, MeasurePartition μ (κ n))
     (D : ℝ → ℝ) (q : ℝ) : Prop :=
   Tendsto (fun n => renyiDimMeasure μ (P n) ((2 : ℝ) ^ (-(n : ℝ))) q) atTop (𝓝 (D q))
 
-/-- **Discharge of the sequential mesh-refinement convergence in the degenerate uniform case.**
+/-- **Sequential mesh-refinement convergence in the uniform case.**
 When the refining family is uniform — each `P n` has all cells of equal mass
 `(Fintype.card (κ n))⁻¹` with the satisfiable dyadic count `Fintype.card (κ n) = 2 ^ (n * d)` — the
 mesh-refinement convergence predicate `RefiningLimitConvergesSeqProp` holds with the constant limit
 `D q ≡ d`. This is exactly `ErgodicTheory.Multifractal.renyiDim_uniform_seq_tendsto_dim` transported
-to `renyiDimMeasure` via the cell-mass family — the *only* case of the general (deferred) refining
-limit provable unconditionally, and non-vacuous because the count hypothesis is a natural-number
-equation instantiable at every `d : ℕ` (unlike the continuum count `ε ^ (-d)`). -/
+to `renyiDimMeasure` via the cell-mass family. The count hypothesis is a natural-number
+equation satisfiable for every `d : ℕ` (unlike the continuum count `ε ^ (-d)`). -/
 theorem refiningLimitConvergesSeqProp_of_uniform [∀ n, Nonempty (κ n)]
     (P : ∀ n, MeasurePartition μ (κ n)) {d : ℕ}
     (huniform : ∀ n i, (μ ((P n).cells i)).toReal = (Fintype.card (κ n) : ℝ)⁻¹)

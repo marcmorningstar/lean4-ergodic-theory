@@ -8,29 +8,26 @@ import Mathlib.Probability.ProductMeasure
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
-# The Bernoulli witness for the symbolic entropy–dimension identity
+# Bernoulli measures on the one-sided full shift
 
-The conditional headline `dimH_eq_ksEntropy_div_log_two`
-(`ErgodicTheory/Multifractal/SymbolicDimension.lean`) is stated for an *abstract* ergodic
+The theorem `dimH_eq_ksEntropy_div_log_two`
+(`ErgodicTheory/Multifractal/SymbolicDimension.lean`) is stated for an ergodic
 shift-invariant probability measure on the one-sided full shift with positive coordinate-partition
-entropy. This file lays the **foundation** of the concrete Bernoulli witness that discharges those
-two conditionals: it equips the full shift `Shift α₀` over a finite alphabet with the i.i.d.
-(Bernoulli) product measure of a single-symbol law `ν`, and supplies the easy structural facts.
+entropy. This file defines the i.i.d. (Bernoulli) product measure of a single-symbol law `ν` on
+the full shift `Shift α₀` over a finite alphabet, and proves its basic properties:
 
-The construction proceeds in (currently three) foundation nodes.
-
-* **N1 (probability).** The Bernoulli measure `bern ν := Measure.infinitePi (fun _ => ν)` is a
+* **Probability.** The Bernoulli measure `bern ν := Measure.infinitePi (fun _ => ν)` is a
   probability measure when `ν` is.
-* **N2 (measure preservation).** The left shift `shiftMap` preserves `bern ν`: the preimage of a
+* **Measure preservation.** The left shift `shiftMap` preserves `bern ν`: the preimage of a
   measurable box `Set.pi ↑s t` is the box re-indexed by `n ↦ n + 1`, and both sides evaluate by
   `infinitePi_pi` to the *same* finite product of `ν`-masses (every marginal is the same `ν`, and
   `Finset.prod_map` absorbs the injective reindex).
-* **N4b (positive entropy).** The single-symbol Shannon entropy
+* **Positive entropy.** The single-symbol Shannon entropy
   `Hnu ν := ∑ i, negMulLog (ν {i}).toReal` is strictly positive once `ν` charges two distinct
   symbols, because every summand is nonnegative and the two charged ones are strictly positive.
 
-The ergodicity (N3) and the entropy identification (N4a, `Hnu ν = ksEntropy`) are separate later
-nodes; they are not attempted here.
+Ergodicity is proved in `ErgodicTheory.Multifractal.Bernoulli.Ergodic` and the entropy
+identification `Hnu ν = ksEntropy` in `ErgodicTheory.Multifractal.Bernoulli.Entropy`.
 -/
 
 open MeasureTheory Filter Topology Function Set
@@ -42,32 +39,32 @@ variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSing
 
 /-! ### Definitions -/
 
-/-- The **Bernoulli (i.i.d.) measure** on the one-sided full shift `Shift α₀`: the infinite product
+/-- The Bernoulli (i.i.d.) measure on the one-sided full shift `Shift α₀`: the infinite product
 of the single-symbol law `ν` over all coordinates. -/
 noncomputable def bern (ν : Measure α₀) : Measure (Shift α₀) :=
   Measure.infinitePi (fun _ : ℕ => ν)
 
-/-- The **single-symbol Shannon entropy** of the law `ν`:
+/-- The single-symbol Shannon entropy of the law `ν`:
 `Hnu ν = ∑ i, negMulLog (ν {i}).toReal`. For a Bernoulli measure this is the Kolmogorov–Sinai
-entropy of the coordinate partition (proved in a later node). -/
+entropy of the coordinate partition (`ksEntropyPartition_coordPartition_bern_eq`). -/
 noncomputable def Hnu (ν : Measure α₀) : ℝ := ∑ i : α₀, Real.negMulLog (ν {i}).toReal
 
-/-! ### N1 — the Bernoulli measure is a probability measure -/
+/-! ### The Bernoulli measure is a probability measure -/
 
-/-- **N1.** The Bernoulli measure is a probability measure. (The global instance on `infinitePi`
+/-- The Bernoulli measure is a probability measure. (The global instance on `infinitePi`
 does not fire through the `bern` definition, so it is provided explicitly.) -/
 instance instIsProbabilityMeasureBern (ν : Measure α₀) [IsProbabilityMeasure ν] :
     IsProbabilityMeasure (bern ν) := by
   unfold bern; infer_instance
 
-/-! ### N2 — the shift preserves the Bernoulli measure -/
+/-! ### The shift preserves the Bernoulli measure -/
 
 /-- The coordinate-shift embedding `n ↦ n + 1` of `ℕ` into itself. Used to re-index a measurable
 box under the shift preimage. -/
 def shiftEmb : ℕ ↪ ℕ := ⟨fun n => n + 1, add_left_injective 1⟩
 
 omit [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
-/-- **N2 box preimage.** The `shiftMap`-preimage of a measurable box `Set.pi ↑s t` is the box over
+/-- **Box preimage.** The `shiftMap`-preimage of a measurable box `Set.pi ↑s t` is the box over
 the re-indexed support `s.map shiftEmb` with the symbol sets shifted by one:
 `shiftMap ⁻¹' (Set.pi ↑s t) = Set.pi ↑(s.map shiftEmb) (fun n => t (n - 1))`. -/
 theorem preimage_shiftMap_pi (s : Finset ℕ) (t : ℕ → Set α₀) :
@@ -85,7 +82,7 @@ theorem preimage_shiftMap_pi (s : Finset ℕ) (t : ℕ → Set α₀) :
     rwa [Nat.add_sub_cancel] at h
 
 omit [Fintype α₀] [MeasurableSingletonClass α₀] in
-/-- **N2.** The left shift map preserves the Bernoulli measure `bern ν`. The preimage of a box
+/-- The left shift map preserves the Bernoulli measure `bern ν`. The preimage of a box
 re-indexes by `n ↦ n + 1` (`preimage_shiftMap_pi`); both sides evaluate by `infinitePi_pi` to the
 same finite product of `ν`-masses, since every marginal is the same `ν` and `Finset.prod_map`
 absorbs the injective reindex. -/
@@ -104,7 +101,7 @@ theorem measurePreserving_shiftMap_bern (ν : Measure α₀) [IsProbabilityMeasu
     refine Finset.prod_congr rfl (fun i _ => ?_)
     simp [shiftEmb]
 
-/-! ### N4b — the single-symbol entropy is positive -/
+/-! ### The single-symbol entropy is positive -/
 
 /-- `negMulLog x > 0` for `x ∈ (0, 1)`: writing `negMulLog x = -x * log x`, the factor `log x` is
 negative on `(0, 1)` and `x > 0`, so the product is positive. -/
@@ -122,7 +119,7 @@ theorem measureReal_singleton_le_one (ν : Measure α₀) [IsProbabilityMeasure 
   have h := ENNReal.toReal_mono ENNReal.one_ne_top (prob_le_one (μ := ν) (s := {a}))
   rwa [ENNReal.toReal_one] at h
 
-/-- **N4b.** The single-symbol Shannon entropy `Hnu ν` is strictly positive once `ν` charges two
+/-- The single-symbol Shannon entropy `Hnu ν` is strictly positive once `ν` charges two
 distinct symbols `i ≠ j` with positive `toReal`-mass. Every summand `negMulLog (ν {a}).toReal` is
 nonnegative (the mass lies in `[0, 1]`), and the `i`-summand is strictly positive because
 `(ν {i}).toReal ∈ (0, 1)`: the upper bound `(ν {i}).toReal < 1` follows from

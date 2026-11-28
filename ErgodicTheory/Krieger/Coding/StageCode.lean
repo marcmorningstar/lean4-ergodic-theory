@@ -11,7 +11,7 @@ import ErgodicTheory.Krieger.StageLemma
 # The stage code of Krieger's coding step
 
 Given a measurable set `F₀` of free positions, a code `c₀`, a tower base `B` of height `N` (whose
-first `N` iterates are disjoint) and column data `data`, the **stage code** `stageCode` keeps `c₀`
+first `N` iterates are disjoint) and column data `data`, the stage code `stageCode` keeps `c₀`
 off `F₀` and, at the `v`-th position of `F₀` in a column, writes the symbol prescribed by
 `role r v`: `z`, the marker symbol `o`, or a data digit. Positions of `F₀` outside the tower carry
 `z`. The new free set `stageFree` consists of the free slots (`role = slot j` with `j ≥ D`).

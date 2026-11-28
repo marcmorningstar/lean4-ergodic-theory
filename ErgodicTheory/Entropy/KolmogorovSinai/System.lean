@@ -10,14 +10,14 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 Building on the partition-relative entropy `ksEntropyPartition hT P = h(α, T)` from
 `ErgodicTheory.Entropy.KolmogorovSinai.Basic` and `ErgodicTheory.Entropy.KolmogorovSinai.Bounds`,
-this file defines the **Kolmogorov–Sinai entropy of the system itself**,
+this file defines the Kolmogorov–Sinai entropy of the system itself,
 `h(T) = sup_α h(α, T)`,
 the supremum of the partition-relative entropies over all finite measurable partitions `α`.
 
 Following the Le Maître notes on the Kolmogorov–Sinai theorem (and the standard
 Kolmogorov–Sinai definition as recorded in Contractor's *The Pesin Entropy Formula*, §2,
 Definition 2.10: "The entropy over all partitions `h(T)` is the supremum over the entropies
-for each partition"), the supremum is genuinely over *all* finite partitions and may be
+for each partition"), the supremum is over *all* finite partitions and may be
 infinite. We therefore value it in `EReal`, taking the supremum in that complete lattice so the
 definition is total even when the entropy is `+∞`.
 
@@ -48,7 +48,7 @@ namespace ErgodicTheory.Entropy
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- The **Kolmogorov–Sinai entropy of the system** `h(T)`: the supremum, taken in `EReal`, of the
+/-- The Kolmogorov–Sinai entropy of the system `h(T)`: the supremum, taken in `EReal`, of the
 partition-relative entropies `h(α, T) = ksEntropyPartition hT P` over all finite measurable
 partitions `α`. The supremum ranges over `Fin n`-indexed partitions for every `n : ℕ`; valuing it
 in the complete lattice `EReal` makes it total even when the entropy is unbounded (`+∞`). -/
@@ -67,7 +67,7 @@ lemma le_ksEntropy {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (le_iSup (fun n : ℕ =>
       ⨆ P : MeasurePartition μ (Fin n), ((ksEntropyPartition hT P : ℝ) : EReal)) n)
 
-/-- The **trivial one-cell partition** of a probability space: the single cell is the whole space.
+/-- The trivial one-cell partition of a probability space: the single cell is the whole space.
 It is measurable (`MeasurableSet.univ`), pairwise almost-everywhere disjoint (vacuously, since the
 index type `Fin 1` is a subsingleton), and covers the space (a constant `⋃` over a nonempty index
 is that constant). It witnesses that the supremum defining `ksEntropy` ranges over a nonempty

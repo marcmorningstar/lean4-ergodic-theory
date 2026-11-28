@@ -9,15 +9,15 @@ import Mathlib.Dynamics.Ergodic.Function
 /-!
 # Eigenfunctions of the Arnold cat map are trivial
 
-This module proves the **spectral rigidity** of the genuine Arnold cat map
+This module proves the spectral rigidity of the Arnold cat map
 `catTorus : 𝕋² → 𝕋²` (the hyperbolic toral automorphism induced by `M = !![2,1;1,1]`, defined in
-`ErgodicTheory.Examples.CatMap.Toral`): the map has **no nontrivial unimodular eigenfunctions**.
+`ErgodicTheory.Examples.CatMap.Toral`): the map has no nontrivial unimodular eigenfunctions.
 Concretely, an a.e.-measurable `g : 𝕋² → ℂ` satisfying the eigen-equation `g ∘ catTorus = l · g`
 almost everywhere, with a unimodular eigenvalue `l ≠ 1`, must vanish almost everywhere.
 
-It supplies exactly the spectral input (`hspec`) that the abstract
-time-`1` ergodicity theorem `ErgodicTheory.ergodic_suspensionFlowMap_one_const_roof` requires,
-mirroring the Bernoulli-shift case handled by `eigenfunction_ae_zero_of_mixing`.
+This is the spectral hypothesis (`hspec`) of the abstract
+time-`1` ergodicity theorem `ErgodicTheory.ergodic_suspensionFlowMap_one_const_roof`,
+as `eigenfunction_ae_zero_of_mixing` is for the Bernoulli shift.
 
 ## Strategy (Fourier collapse)
 
@@ -41,7 +41,7 @@ Unlike the Bernoulli case there is no case split on a surviving constant: the Fo
 
 ## Main results
 
-* `ErgodicTheory.CatMapToral.catTorus_eigenfunction_ae_zero` — the headline: an a.e.-measurable
+* `ErgodicTheory.CatMapToral.catTorus_eigenfunction_ae_zero` — an a.e.-measurable
   function satisfying the eigen-equation a.e., with a unimodular eigenvalue `≠ 1`, vanishes a.e.
 -/
 
@@ -99,7 +99,7 @@ theorem mFourierCoeff_vecMul_of_eigen {F : T2 → ℂ} {l : ℂ} (hl0 : l ≠ 0)
         refine congrArg (l⁻¹ • ·) ?_
         exact measurePreserving_catTorusEquiv.integral_comp' (fun s => (mFourier (-n)) s • F s)
 
-/-- A complex sequence with **constant norm on an infinite set** and **square-summable** vanishes on
+/-- A complex sequence with constant norm on an infinite set and square-summable vanishes on
 that set.  (Square-summability forces `‖·‖² → 0` cofinitely, but a nonzero constant norm on an
 infinite set never does.)  Norm variant of `eq_zero_of_constant_on_infinite_of_summable`. -/
 theorem eq_zero_of_constNorm_on_infinite_of_summable {ι : Type*} {c : ι → ℂ} {S : Set ι} {v : ℂ}

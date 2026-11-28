@@ -8,10 +8,10 @@ import ErgodicTheory.Multifractal.Defs
 /-!
 # Coarse-grained multifractal analysis: equal-measure degeneracy
 
-This file records the **equal-measure (uniform) degeneracy** of the multifractal formalism: when
+This file records the equal-measure (uniform) degeneracy of the multifractal formalism: when
 every cell carries the same weight `p i = N⁻¹` (with `N = Fintype.card ι`), the generalized
 dimension `D_q` collapses to a single, `q`-independent value, namely `log N / (-log ε)`. This is
-the standard sanity check: a uniform measure is *monofractal*, so its whole
+the standard example: a uniform measure is *monofractal*, so its whole
 Rényi spectrum is a single point, equal to the box-counting dimension `log N / log (1/ε)`.
 
 ## Main results
@@ -29,7 +29,7 @@ namespace ErgodicTheory.Multifractal
 
 variable {ι : Type*} [Fintype ι]
 
-/-- For the **uniform (equal-measure)** family `p i = (Fintype.card ι)⁻¹`, the generalized
+/-- For the uniform (equal-measure) family `p i = (Fintype.card ι)⁻¹`, the generalized
 partition function is `Z_q = N ^ (1 - q)` with `N = Fintype.card ι`. Each of the `N` cells is
 occupied (`N⁻¹ > 0`), contributing `(N⁻¹) ^ q`, so `Z_q = N • (N⁻¹) ^ q = N ^ (1 - q)`. -/
 lemma partitionFunction_equalMeasure [Nonempty ι] {p : ι → ℝ}
@@ -47,7 +47,7 @@ lemma partitionFunction_equalMeasure [Nonempty ι] {p : ι → ℝ}
   -- now: N * (N⁻¹) ^ q = N ^ (1 - q)
   rw [Real.rpow_sub hNpos, Real.rpow_one, Real.inv_rpow hNpos.le, div_eq_mul_inv]
 
-/-- For the **uniform (equal-measure)** family `p i = (Fintype.card ι)⁻¹` and `0 < ε < 1`, the
+/-- For the uniform (equal-measure) family `p i = (Fintype.card ι)⁻¹` and `0 < ε < 1`, the
 Rényi (generalized) dimension is `q`-independent: `D_q = log N / (-log ε)` for every `q`. This is
 the monofractal degeneracy of a uniform measure: the entire Rényi spectrum is the single point
 `log N / log (1/ε)`. Both branches of `renyiDim` (the `q = 1` information dimension and the general

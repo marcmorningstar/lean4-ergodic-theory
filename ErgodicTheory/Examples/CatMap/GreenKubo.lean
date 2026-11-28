@@ -16,16 +16,15 @@ import Mathlib.Data.Nat.Dist
 
 For the Arnold cat map `catTorus : 𝕋² → 𝕋²` (a measure-preserving, ergodic hyperbolic toral
 automorphism, see `ErgodicTheory.Examples.CatMap.Toral`) and a bounded measurable real observable
-`f`, this file develops the **quantitative** consequences of exponential decay of correlations for
+`f`, this file develops the quantitative consequences of exponential decay of correlations for
 the fluctuations of the Birkhoff sums `Sₙ = ∑_{k<n} f ∘ Tᵏ`.
 
-The full dynamical central limit theorem is out of reach in current Mathlib (there is no martingale
-CLT), so we formalize the two honest quantitative deliverables that *do* follow from summable
-correlations:
+The dynamical central limit theorem is not available (Mathlib has no martingale CLT); we prove the
+two quantitative consequences of summable correlations:
 
 * **(A) Green–Kubo variance asymptotics.**  With `ρ(k) = cov[f, f∘Tᵏ]` (the autocovariance) and the
   hypothesis of geometric decay `|ρ(k)| ≤ C·θᵏ` (`0 ≤ θ < 1`), the normalized variance converges to
-  the **Green–Kubo variance**
+  the Green–Kubo variance
   `σ² = ρ(0) + 2·∑' k, ρ(k+1)`
   (`catGreenKubo_tendsto`), `σ² ≥ 0` (`catSigmaSq_nonneg`), and one has a linear variance bound
   `Var(Sₙ) ≤ B·n` (`catVariance_le`).
@@ -33,8 +32,9 @@ correlations:
   `Sₙ/n` concentrates around the space mean `∫ f` at the rate `B / (n·ε²)`
   (`catChebyshev`, `catChebyshev_real`).
 
-The exponential decay `|ρ(k)| ≤ C·θᵏ` is taken as a **hypothesis**; a companion development supplies
-it for Fourier-decaying observables.  See e.g. Y. Coudène, *Ergodic Theory and Dynamical Systems*,
+The exponential decay `|ρ(k)| ≤ C·θᵏ` is taken as a hypothesis; `catCorr_decay_real`
+(`ErgodicTheory.Examples.CatMap.CorrelationDecay`) gives it for Fourier-decaying observables.
+See e.g. Y. Coudène, *Ergodic Theory and Dynamical Systems*,
 or N. Chernov's averaging notes, for the classical Green–Kubo / summable-correlations statements.
 
 ## Main results
@@ -72,11 +72,11 @@ variable (f : T2 → ℝ) {M : ℝ}
 
 /-! ## The autocovariance -/
 
-/-- The **autocovariance** `ρ(k) = cov[f, f∘Tᵏ]` of the observable `f` under the cat map. -/
+/-- The autocovariance `ρ(k) = cov[f, f∘Tᵏ]` of the observable `f` under the cat map. -/
 def catAutoCorr (f : T2 → ℝ) (k : ℕ) : ℝ :=
   covariance f (fun x => f (catTorus^[k] x)) volume
 
-/-! ## `L²`-membership and stationarity bookkeeping -/
+/-! ## `L²`-membership and stationarity -/
 
 /-- Each shifted observable `f∘Tⁱ` lies in `L²` (bounded on a probability space). -/
 lemma catMemLp_comp (hfm : Measurable f) (hfb : ∀ x, |f x| ≤ M) (i : ℕ) :
@@ -261,7 +261,7 @@ lemma catVariance_le (hfm : Measurable f) (hfb : ∀ x, |f x| ≤ M) {C θ : ℝ
 
 /-! ## The Green–Kubo limit -/
 
-/-- The **Green–Kubo variance** `σ² = ρ(0) + 2·∑' k, ρ(k+1)`. -/
+/-- The Green–Kubo variance `σ² = ρ(0) + 2·∑' k, ρ(k+1)`. -/
 def catSigmaSq (f : T2 → ℝ) : ℝ :=
   catAutoCorr f 0 + 2 * ∑' k, catAutoCorr f (k + 1)
 

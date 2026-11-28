@@ -10,9 +10,9 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 /-!
 # First-return level sets and tower primitives (Rokhlin tower)
 
-This file develops the *first-return level-set* machinery underlying the Rokhlin (Kakutani)
-tower lemma. For a measurable automorphism `e : α ≃ᵐ α` of a standard Borel probability space
-and a measurable set `A`, the **first-return level set** `returnLevel e A k` collects the points
+This file defines the first-return level sets used for the Rokhlin (Kakutani) tower lemma. For a
+measurable automorphism `e : α ≃ᵐ α` of a standard Borel probability space and a measurable set
+`A`, the first-return level set `returnLevel e A k` collects the points
 of `A` whose orbit first returns to `A` at time exactly `k`.
 
 ## Main definitions
@@ -33,7 +33,7 @@ of `A` whose orbit first returns to `A` at time exactly `k`.
 ## Index convention
 
 `returnLevel e A 0 = A` is degenerate (the "first return before time `0`" conditions are vacuous),
-so genuine first-return decompositions are indexed by `returnLevel e A (k+1)` for `k : ℕ`, i.e. by
+so first-return decompositions are indexed by `returnLevel e A (k+1)` for `k : ℕ`, i.e. by
 return times `≥ 1`. Downstream tower constructions should index floors by `k : ℕ` via
 `returnLevel e A (k+1)` (return time `k + 1`).
 
@@ -52,10 +52,10 @@ namespace ErgodicTheory.Krieger
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- The **first-return level set**: points `x ∈ A` whose orbit under `e` returns to `A` for the
+/-- The first-return level set: points `x ∈ A` whose orbit under `e` returns to `A` for the
 first time at time exactly `k`, i.e. `eᵏ x ∈ A` while `eⁱ x ∉ A` for every `1 ≤ i < k`.
 
-Note `returnLevel e A 0 = A` is degenerate (the intermediate conditions are vacuous); the genuine
+Note `returnLevel e A 0 = A` is degenerate (the intermediate conditions are vacuous); the
 first-return decomposition is indexed by `returnLevel e A (k+1)`, return times `≥ 1`. -/
 def returnLevel (e : α ≃ᵐ α) (A : Set α) (k : ℕ) : Set α :=
   A ∩ (e : α → α)^[k] ⁻¹' A ∩
@@ -70,7 +70,7 @@ theorem noEarlierReturn_eq (e : α ≃ᵐ α) (A : Set α) (k : ℕ) :
   simp only [mem_ofPred_eq, mem_iInter, Finset.mem_Ico, mem_compl_iff, mem_preimage,
     and_imp]
 
-/-- **F3a.** The first-return level set is measurable whenever `A` is. -/
+/-- The first-return level set is measurable whenever `A` is. -/
 theorem measurableSet_returnLevel (e : α ≃ᵐ α) {A : Set α} (hA : MeasurableSet A) (k : ℕ) :
     MeasurableSet (returnLevel e A k) := by
   refine (hA.inter ?_).inter ?_
@@ -82,7 +82,7 @@ theorem measurableSet_returnLevel (e : α ≃ᵐ α) {A : Set α} (hA : Measurab
 
 variable {μ : Measure α}
 
-/-- **T1.** Iterating a measure-preserving automorphism preserves the measure of images:
+/-- Iterating a measure-preserving automorphism preserves the measure of images:
 `μ (eⁱ '' B) = μ B`. (The "tower floor" measure primitive.) -/
 theorem measure_iterate_image (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
     (i : ℕ) {B : Set α} (hB : MeasurableSet B) : μ ((e : α → α)^[i] '' B) = μ B := by
@@ -97,7 +97,7 @@ theorem measure_iterate_image (e : α ≃ᵐ α) (he : MeasurePreserving (e : α
   have hsymm : MeasurePreserving (e.symm : α → α) μ μ := MeasurePreserving.symm e he
   exact (hsymm.iterate i).measure_preimage hB.nullMeasurableSet
 
-/-- **T2.** Iterating an injection preserves disjointness of images. -/
+/-- Iterating an injection preserves disjointness of images. -/
 theorem disjoint_iterate_image (e : α ≃ᵐ α) (i : ℕ) {s t : Set α} (h : Disjoint s t) :
     Disjoint ((e : α → α)^[i] '' s) ((e : α → α)^[i] '' t) :=
   h.image (u := Set.univ) (Set.injOn_of_injective (e.injective.iterate i))
@@ -125,7 +125,7 @@ theorem pairwise_disjoint_returnLevel (e : α ≃ᵐ α) (A : Set α) :
 
 variable [IsProbabilityMeasure μ]
 
-/-- **F3b.** First-return cover (Poincaré recurrence): a.e. point of `A` returns to `A`, hence `A`
+/-- **First-return cover** (Poincaré recurrence): a.e. point of `A` returns to `A`, hence `A`
 agrees, up to a null set, with the union of its first-return level sets
 `⋃ k, returnLevel e A (k+1)` over return times `≥ 1`. -/
 theorem returnLevels_cover (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
@@ -164,11 +164,11 @@ theorem returnLevels_cover (e : α ≃ᵐ α) (he : MeasurePreserving (e : α �
     · -- No earlier return: minimality of `Nat.find`.
       intro i hi1 hilt hiA
       exact Nat.find_min hP (by omega) ⟨hi1, hiA⟩
-  · -- `(⋃ ...) \ A` is empty (genuine subset), hence null.
+  · -- `(⋃ ...) \ A` is empty (the union is a subset of `A`), hence null.
     rw [Set.sdiff_eq_empty.2 hsub]
     exact measure_empty
 
-/-- **F3c.** Weak partition identity: the first-return level sets partition `A` up to a null set,
+/-- **Weak partition identity**: the first-return level sets partition `A` up to a null set,
 so their measures sum to `μ A`. (This is all the Rokhlin tower needs; Kac's full theorem is
 not.) -/
 theorem tsum_returnLevel_eq (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
@@ -182,7 +182,7 @@ theorem tsum_returnLevel_eq (e : α ≃ᵐ α) (he : MeasurePreserving (e : α �
   have hunion : μ (⋃ k : ℕ, returnLevel e A (k + 1))
       = ∑' k : ℕ, μ (returnLevel e A (k + 1)) :=
     measure_iUnion hdisj hmeas
-  -- the union has the measure of `A` by F3b
+  -- the union has the measure of `A` by `returnLevels_cover`
   have hcover : μ (⋃ k : ℕ, returnLevel e A (k + 1)) = μ A :=
     (measure_congr (returnLevels_cover e he hA)).symm
   rw [← hunion, hcover]

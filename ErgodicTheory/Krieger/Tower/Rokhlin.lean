@@ -11,7 +11,7 @@ import ErgodicTheory.Krieger.Tower.FirstReturn
 /-!
 # The Rokhlin (Kakutani) tower lemma
 
-This file assembles the **Rokhlin tower lemma**: for an ergodic, measure-preserving automorphism
+This file assembles the Rokhlin tower lemma: for an ergodic, measure-preserving automorphism
 `e` of a standard Borel probability space with a non-atomic measure, and for any height `N ≥ 1` and
 any `ε > 0`, there is a measurable base set `B` whose first `N` iterates `eⁱ '' B` are pairwise
 disjoint and whose union covers all but `ε` of the space:
@@ -23,7 +23,7 @@ This is the key input to Krieger's generator theorem.
 ## Proof outline
 
 Fix a small positive base set `A` with `μ A < ε / N` (`exists_small_pos_measurableSet`). The base
-is the **tower base** `B := towerBase e A N`, the complete-block starts of the skyscraper over `A`.
+is the tower base `B := towerBase e A N`, the complete-block starts of the skyscraper over `A`.
 
 * The `N` levels `eⁱ '' B` are pairwise disjoint (`pairwise_disjoint_levels`).
 * Their union `C := coveredSet e A N` covers all but `ε`: the skyscraper covers a.e. point
@@ -34,8 +34,8 @@ is the **tower base** `B := towerBase e A N`, the complete-block starts of the s
 
 ## Main results
 
-* `rokhlin_tower_aux` — the inner statement, carrying the benign working hypothesis `ε ≤ 1`.
-* `rokhlin_tower` — the headline lemma; a WLOG wrapper reducing `ε` to `min ε 1`.
+* `rokhlin_tower_aux` — the statement under the additional hypothesis `ε ≤ 1`.
+* `rokhlin_tower` — the Rokhlin tower lemma, reducing `ε` to `min ε 1`.
 -/
 
 open MeasureTheory Filter Set Function
@@ -46,7 +46,7 @@ namespace ErgodicTheory.Krieger
 variable {α : Type*} [MeasurableSpace α] [StandardBorelSpace α]
   {μ : Measure α} [IsProbabilityMeasure μ]
 
-/-- Inner form of the Rokhlin tower lemma, carrying the benign working hypothesis `ε ≤ 1`: there is
+/-- The Rokhlin tower lemma under the additional hypothesis `ε ≤ 1`: there is
 a measurable base whose first `N` iterates are pairwise disjoint and cover all but `ε`. -/
 theorem rokhlin_tower_aux [NullSingletonClass μ] (e : α ≃ᵐ α)
     (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ) (N : ℕ) (hN : 1 ≤ N)

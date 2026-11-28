@@ -10,17 +10,15 @@ import ErgodicTheory.Entropy.Conditional.GivenPartition
 /-!
 # Conditional entropy along a σ-saturating partition sequence tends to zero
 
-This file proves the abstract glue lemma `SL3` for the product-entropy upper bound
-`h(T × id) ≤ h(T)` (Walters, *An Introduction to Ergodic Theory*, Theorem 4.23) of GitHub
-for a *fixed* finite measurable partition `P` of a standard-Borel probability space and
-an increasing sequence of finite partitions `B n` whose generated σ-algebras *saturate* the ambient
-σ-algebra (`⨆ n σ(B n) = mα`), the conditional Shannon entropies `H(P | σ(B n))` converge to `0`.
+This file proves a lemma used for the product-entropy upper bound `h(T × id) ≤ h(T)` (Walters,
+*An Introduction to Ergodic Theory*, Theorem 4.23): for a fixed finite measurable partition `P` of
+a standard-Borel probability space and an increasing sequence of finite partitions `B n` whose
+generated σ-algebras saturate the ambient σ-algebra (`⨆ n σ(B n) = mα`), the conditional Shannon
+entropies `H(P | σ(B n))` converge to `0`.
 
-The lemma is purely an analytic glue step: the actual "rectangle saturation" content
-(`⨆ n σ(B n) = mα`) is supplied at assembly, where `B n` is a sequence of product rectangles on
-`X × Y` built from coordinate cylinders on a two-sided shift and dyadic partitions of `[0, 1)`.
-Crucially, that saturation is *static* (it is the standard generation of the product σ-algebra), so
-this route side-steps the two-sided forward-generator wall entirely.
+In the application, `B n` is a sequence of product rectangles on `X × Y` built from coordinate
+cylinders on a two-sided shift and dyadic partitions of `[0, 1)`, and the saturation hypothesis is
+the standard generation of the product σ-algebra.
 
 ## Proof outline
 
@@ -49,16 +47,13 @@ open MeasureTheory Filter Topology
 
 namespace ErgodicTheory.Entropy
 
-/-- **SL3 — conditional entropy along a σ-saturating partition sequence tends to zero.**
-
-For a fixed finite measurable partition `P` of a standard-Borel probability space and a sequence
+/-- For a fixed finite measurable partition `P` of a standard-Borel probability space and a sequence
 `B : ℕ → Σ k, MeasurePartition μ' (Fin k)` of finite partitions whose generated σ-algebras form an
 increasing chain (`hmono`) saturating the ambient σ-algebra (`hsat : ⨆ n, σ(B n) = mα'`), the
 conditional Shannon entropies `H(P | σ(B n))` converge to `0`.
 
-This is the analytic glue step of the product-entropy upper bound `h(T × id) ≤ h(T)`
-(Walters, Theorem 4.23): the rectangle-saturation content `⨆ n σ(B n) = mα'` is supplied at
-assembly. The proof combines Lévy-upward continuity of conditional entropy
+This is used for the product-entropy upper bound `h(T × id) ≤ h(T)` (Walters, Theorem 4.23).
+The proof combines Lévy-upward continuity of conditional entropy
 (`condEntropy_tendsto_iSup`, giving the limit `H(P | ⨆ n σ(B n))`) with the vanishing of
 conditional entropy against the full σ-algebra (`condEntropy_full_eq_zero`), the saturation
 hypothesis rewriting `⨆ n σ(B n)` to `mα'`. -/

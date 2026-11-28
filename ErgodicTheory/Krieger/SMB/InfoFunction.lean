@@ -9,21 +9,21 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 /-!
 # The information function of the iterated join
 
-This file builds the **information-function foundation** for the Shannon–McMillan–Breiman
-upper bound (Algoet–Cover) that feeds Krieger's name-count argument.
+This file defines the information function of an iterated join, the object of the
+Shannon–McMillan–Breiman theorem.
 
 For a measure-preserving transformation `T` of a probability space `(α, μ)` and a finite
-measurable partition `P`, every point `x` has an `n`-step **itinerary** `f : Fin n → ι` recording,
-for each `0 ≤ k < n`, which cell of `P` the iterate `Tᵏ x` lies in. The **atom of `x`** is the
+measurable partition `P`, every point `x` has an `n`-step itinerary `f : Fin n → ι` recording,
+for each `0 ≤ k < n`, which cell of `P` the iterate `Tᵏ x` lies in. The atom of `x` is the
 cell `⋂ₖ T⁻ᵏ (P_{f k})` of the iterated join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` that contains `x`, and the
-**information function** is `iₙ(x) = -log μ(atom of x)`, the surprise of learning the `n`-name of
+information function is `iₙ(x) = -log μ(atom of x)`, the surprise of learning the `n`-name of
 `x`.
 
 Because the cells of `P` may overlap on a `μ`-null set, a naive `Classical.choose`-itinerary is
 not pointwise measurable. We therefore build the itinerary as a *least-index selector*: among the
 (non-empty, since the cells cover) set of admissible codes we pick the smallest in a fixed
-enumeration. This selector is genuinely measurable, so the atom map and the information function
-are measurable on the nose; the least-index cell agrees `μ`-almost everywhere with the chosen cell
+enumeration. This selector is measurable, so the atom map and the information function
+are measurable; the least-index cell agrees `μ`-almost everywhere with the chosen cell
 (the discarded part lies in a pairwise a.e.-disjoint union), so the information function integrates
 to the join entropy `H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P)`.
 
@@ -62,7 +62,7 @@ section Itinerary
 
 variable (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
 
-/-- The set of **admissible `n`-codes** of a point `x`: those `f : Fin n → ι` such that
+/-- The set of admissible `n`-codes of a point `x`: those `f : Fin n → ι` such that
 `x` lies in the iterated-join cell at `f`, i.e. `Tᵏ x ∈ P_{f k}` for every `k`. This set is
 non-empty for every `x` because the cells of `P` cover the whole space. -/
 def admissibleCodes (x : α) : Set (Fin n → ι) :=
@@ -96,7 +96,7 @@ section Selector
 variable (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
 
 open Classical in
-/-- The **`n`-step itinerary** of a point `x`: the least admissible code, i.e. the smallest
+/-- The `n`-step itinerary of a point `x`: the least admissible code, i.e. the smallest
 `f : Fin n → ι` (in the fixed enumeration) for which `Tᵏ x ∈ P_{f k}` for all `k`. Using the least
 admissible code rather than an arbitrary `Classical.choose` makes the selector measurable: its
 fibers are differences of the (measurable) iterated-join cells. -/
@@ -132,7 +132,7 @@ lemma itinerary_le {x : α} {f : Fin n → ι} (hf : x ∈ (ksJoin hT P n).cells
 
 omit [IsProbabilityMeasure μ] in
 /-- The fiber of the itinerary over a code `g` is the cell at `g` with the strictly smaller cells
-removed. This explicit description is the engine of the measurability of `itinerary`. -/
+removed. This description gives the measurability of `itinerary`. -/
 lemma itinerary_eq_iff (x : α) (g : Fin n → ι) :
     itinerary hT P n x = g ↔
       x ∈ (ksJoin hT P n).cells g ∧ ∀ g' < g, x ∉ (ksJoin hT P n).cells g' := by
@@ -152,7 +152,7 @@ section Atom
 
 variable (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
 
-/-- The **atom of `x`** (with respect to the `n`-fold iterated join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`): the cell
+/-- The atom of `x` (with respect to the `n`-fold iterated join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`): the cell
 `⋂ₖ T⁻ᵏ (P_{itinerary x k})` of the join that contains `x`. -/
 noncomputable def atomOf (x : α) : Set α := (ksJoin hT P n).cells (itinerary hT P n x)
 
@@ -202,7 +202,7 @@ section InfoFunction
 
 variable (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
 
-/-- The **information function** `iₙ(x) = -log μ(atom of x)` of the iterated join
+/-- The information function `iₙ(x) = -log μ(atom of x)` of the iterated join
 `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`: the surprise of learning the `n`-name of `x`. Its integral is the join entropy
 `H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P)`. -/
 noncomputable def infoFun (x : α) : ℝ := -Real.log (μ (atomOf hT P n x)).toReal

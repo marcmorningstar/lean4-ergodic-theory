@@ -7,14 +7,14 @@ import ErgodicTheory.Examples.Elementary
 import ErgodicTheory.Entropy.KolmogorovSinai.Basic
 
 /-!
-# The doubling map's binary join cells (dynamical crux)
+# The doubling map's binary join cells
 
-This module isolates the *dynamical* facts behind Rokhlin's entropy equality for the doubling map
-`T : y ↦ 2 • y` on `UnitAddCircle = AddCircle (1 : ℝ)`. Let `α` be the **binary partition**
+This module proves the dynamical facts behind Rokhlin's entropy equality for the doubling map
+`T : y ↦ 2 • y` on `UnitAddCircle = AddCircle (1 : ℝ)`. Let `α` be the binary partition
 `{[0,1/2), [1/2,1)}` (the `mk`-images of those half-open real intervals). Its `n`-fold join
 `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` is the partition of the circle into the `2ⁿ` dyadic arcs of length `2⁻ⁿ`.
 
-The crux `volume_binJoinCell` states that **every** cell of that `n`-fold join has volume exactly
+The main result `volume_binJoinCell` states that every cell of that `n`-fold join has volume exactly
 `2⁻ⁿ`. Feeding it into the abstract reduction `ksEntropyPartition_of_uniform`
 (file `Examples/Rokhlin/UniformJoin.lean`) yields `h(α, T) = log 2`.
 
@@ -23,15 +23,15 @@ The crux `volume_binJoinCell` states that **every** cell of that `n`-fold join h
 * `ksJoinCells_succ_head_tail`: the head/tail recursion `Cₙ₊₁,f = α_{f 0} ∩ T⁻¹(Cₙ, tail f)`.
 * `mem_binCell_iff`: a circle point lies in `α_i` iff its `[0,1)`-representative lies in
   `binLift i = [i/2,(i+1)/2)`; this turns the `mk`-image cell into a measurable *preimage*.
-* `volume_binCell_inter_preimage`: the dynamical heart, `volume (α_i ∩ T⁻¹ B) = volume B / 2`. The
-  doubling map restricted to the half-arc `α_i` is the affine `2×`-magnification `x ↦ 2x - i` onto
-  the whole circle, so it halves measures. The proof reduces — via the fundamental-domain measure
-  formula `volume_eq_preimage_inter_Ico` and `Real.volume_preimage_mul_left` (factor `1/2`) — to
-  the `ℤ`-translation invariance of `mk⁻¹' B` (`preimage_mk_add_int_eq`).
+* `volume_binCell_inter_preimage`: the main dynamical step, `volume (α_i ∩ T⁻¹ B) = volume B / 2`.
+  The doubling map restricted to the half-arc `α_i` is the affine `2×`-magnification `x ↦ 2x - i`
+  onto the whole circle, so it halves measures. The proof reduces — via the fundamental-domain
+  measure formula `volume_eq_preimage_inter_Ico` and `Real.volume_preimage_mul_left` (factor `1/2`)
+  — to the `ℤ`-translation invariance of `mk⁻¹' B` (`preimage_mk_add_int_eq`).
 * `volume_binJoinCell`: induction on `n` via the head/tail recursion, halving the measure at each
   step from `volume univ = 1`.
 
-For the integral side `∫ log|det D(2x)| dμ = ∫ log 2 = log 2` and the headline equality, see
+For the integral side `∫ log|det D(2x)| dμ = ∫ log 2 = log 2` and the equality, see
 `ErgodicTheory.Examples.Rokhlin.DoublingEquality`.
 -/
 
@@ -78,7 +78,7 @@ lemma binLift_subset_Ico (i : Fin 2) : binLift i ⊆ Ico (0 : ℝ) 1 := by
 /-- **Characterization of a binary cell via the canonical representative.** A circle point lies in
 `binCell i` iff its `[0,1)`-representative lies in the lifted interval `binLift i = [i/2,(i+1)/2)`.
 This turns the `mk`-image cell into a *preimage* of a measurable real set under the measurable map
-`rep`, and is the workhorse for measurability, disjointness, and cover. -/
+`rep`, and is used for measurability, disjointness, and cover. -/
 lemma mem_binCell_iff (i : Fin 2) (y : UnitAddCircle) : y ∈ binCell i ↔ rep y ∈ binLift i := by
   constructor
   · rintro ⟨x, hx, rfl⟩
@@ -122,7 +122,7 @@ lemma measurableSet_binCell (i : Fin 2) : MeasurableSet (binCell i) := by
 
 /-! ### The dynamical half-scaling lemma
 
-The single genuinely-dynamical input: the two doubling-map branches each magnify by `2`, so each
+The dynamical input: the two doubling-map branches each magnify by `2`, so each
 halves measures. -/
 
 /-- The doubling map in `mk`-coordinates: `T (mk x) = mk (2 x)`. -/
@@ -145,7 +145,7 @@ lemma preimage_mk_add_int_eq {B : Set UnitAddCircle} (k : ℤ) :
     rw [hk, add_zero]
   rw [this]
 
-/-- Fundamental-domain measure formula with the **half-open `[0,1)`** domain (the `Ico` analogue of
+/-- Fundamental-domain measure formula with the half-open `[0,1)` domain (the `Ico` analogue of
 `AddCircle.add_projection_respects_measure`): for measurable `U`, `volume U = volume (mk⁻¹' U ∩
 [0,1))`. Obtained from the `Ioc 0 1` version by `measure_congr`, since `Ioc 0 1 =ᵐ Ico 0 1`. -/
 lemma volume_eq_preimage_inter_Ico {U : Set UnitAddCircle} (hU : MeasurableSet U) :

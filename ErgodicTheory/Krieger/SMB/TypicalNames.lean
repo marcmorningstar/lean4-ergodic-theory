@@ -33,7 +33,7 @@ open ErgodicTheory.Entropy
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
-/-- The **block name** of length `N` of `x` under the code `p`. -/
+/-- The block name of length `N` of `x` under the code `p`. -/
 def blockName (e : α ≃ᵐ α) {β : Type*} (p : α → β) (N : ℕ) (x : α) : Fin N → β :=
   fun i => p ((e : α → α)^[i] x)
 
@@ -108,7 +108,7 @@ noncomputable def visitCount (e : α ≃ᵐ α) (F₀ : Set α) (N : ℕ) (x : �
   classical
   exact (Finset.univ.filter fun i : Fin N => (e : α → α)^[i] x ∈ F₀).card
 
-/-- The **typical set**: the `p`-cylinder is large, the `m`-cylinder is small, and `F₀` is visited
+/-- The typical set: the `p`-cylinder is large, the `m`-cylinder is small, and `F₀` is visited
 often. -/
 def typicalSet (e : α ≃ᵐ α) (μ : Measure α) {β γ : Type*} (p : α → β) (m : α → γ) (F₀ : Set α)
     (N : ℕ) (H₁ H₂ η : ℝ) : Set α :=

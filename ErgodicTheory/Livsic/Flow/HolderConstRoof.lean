@@ -12,7 +12,7 @@ import ErgodicTheory.Livsic.HolderExtend
 # Hölder-regularity Livšic theorem for constant-roof suspension flows
 
 This module upgrades the continuous Livšic equivalence for constant-roof suspension flows
-(`ErgodicTheory.livsic_suspensionFlow_constRoof`) to a **Hölder-regularity** statement.
+(`ErgodicTheory.livsic_suspensionFlow_constRoof`) to a Hölder-regularity statement.
 Working on the Bowen–Walters metric space `SuspensionSpace T hτ` (constant roof `1`,
 `ErgodicTheory.embDist`), we introduce `IsHolderFlowCoboundary`: a flow observable `F` is a
 *Hölder* flow coboundary if its flow transfer function `u` is Hölder continuous for the embedding
@@ -28,9 +28,9 @@ the base (compactness, a dense orbit, and the summed exponential closing propert
 
 The transfer function is the descent `suspTransfer T hτ F u₀` of the fundamental-domain candidate
 `uCover (x, s) = u₀ x + ∫₀ˢ F [x, σ] dσ` (`ErgodicTheory.Continuous.Suspension.Livsic.ConstRoof`).
-The **substantive content** here is the cross-seam Hölder gluing (`holderWith_suspTransfer`): the
-transfer function is Hölder for the embedding metric. Its proof follows the exact-seam-identity
-philosophy of `uCover_gen`: on the fundamental strip the fibre integral is controlled by the
+The main result here is the cross-seam Hölder gluing (`holderWith_suspTransfer`): the
+transfer function is Hölder for the embedding metric. As for `uCover_gen`, the proof uses the
+exact seam identity: on the fundamental strip the fibre integral is controlled by the
 embedding-Hölder modulus of `F`, the base value by the discrete Hölder transfer `u₀`, and the seam
 is bridged by two algebraically equivalent representations of `uCover` (from-below and from-above),
 matched by the base cohomological identity `inducedBaseCocycle F x = u₀ (T x) − u₀ x`. The
@@ -45,8 +45,8 @@ elimination), and the seam-wrap regime uses `dist_map_le_embDist_wrap`.
 
 * `ErgodicTheory.IsHolderFlowCoboundary.isFlowCoboundary` — a Hölder flow coboundary is a flow
   coboundary (forgets the modulus).
-* `ErgodicTheory.holderWith_inducedBaseCocycle` — the induced base observable is Hölder (Lemma A).
-* `ErgodicTheory.holderWith_suspTransfer` — the cross-seam Hölder gluing (the keystone).
+* `ErgodicTheory.holderWith_inducedBaseCocycle` — the induced base observable is Hölder.
+* `ErgodicTheory.holderWith_suspTransfer` — the cross-seam Hölder gluing.
 * `ErgodicTheory.livsic_holderFlow_constRoof` — the Hölder flow-Livšic equivalence.
 * `ErgodicTheory.livsic_holderFlow_constRoof_orbitIntegral` — its flow-native (closed-orbit) form.
 
@@ -70,10 +70,10 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 
 /-! ### The definition -/
 
-/-- `F` is a **Hölder flow coboundary** for the flow `Φ` on the constant-roof suspension space if it
+/-- `F` is a Hölder flow coboundary for the flow `Φ` on the constant-roof suspension space if it
 is a flow coboundary (`u (Φ t q) − u q = ∫₀ᵗ F (Φ s q) ds`) whose transfer function `u` is Hölder
 continuous for the Bowen–Walters embedding metric `embDist`. This is the regularity upgrade of
-`IsFlowCoboundary`, phrased `dist`-free through `embDist` to avoid metric-instance plumbing; under
+`IsFlowCoboundary`, phrased through `embDist` rather than `dist` to avoid metric instances; under
 `suspensionMetricSpace` (where `dist = embDist`) this is exactly `HolderWith`. -/
 def IsHolderFlowCoboundary (hdiam : ∀ a b : X, dist a b ≤ 1)
     (Φ : ℝ → SuspensionSpace T hτ → SuspensionSpace T hτ) (F : SuspensionSpace T hτ → ℝ) : Prop :=
@@ -167,10 +167,10 @@ theorem absF_fibre_diff_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
         mul_le_mul_of_nonneg_left
           (Real.rpow_le_rpow (embDist_nonneg T hτ hτ1 hdiam _ _) hkey rr.coe_nonneg) hcf
 
-/-! ### Lemma A: the induced base observable is Hölder -/
+/-! ### The induced base observable is Hölder -/
 
 omit [BorelSpace X] in
-/-- **Lemma A: the induced base observable is Hölder.** If `F` is embedding-`r`-Hölder and `T` is
+/-- **The induced base observable is Hölder.** If `F` is embedding-`r`-Hölder and `T` is
 `L`-Lipschitz, the induced base observable `inducedBaseCocycle T hτ F` (the roof-`1` lap integral)
 is `r`-Hölder with constant `CF · (3 · max 1 L) ^ r`: the fibre integrand is `r`-Hölder in the base
 distance with modulus `CF · (3 · hlen σ) ^ r ≤ CF · (3 · max 1 L · dist x y) ^ r`, integrated over
@@ -386,12 +386,12 @@ theorem rpow_le_mul_rpow {rr : ℝ≥0} (hrr1 : rr ≤ 1) {A ε v : ℝ} (hA : 1
         mul_le_mul_of_nonneg_right (Real.rpow_le_self_of_one_le hA (by exact_mod_cast hrr1))
           (Real.rpow_nonneg hε0 _)
 
-/-! ### The keystone: the ordered seam-gluing estimate -/
+/-! ### The ordered seam-gluing estimate -/
 
 set_option maxHeartbeats 1600000 in -- long four-way case analysis
 omit [BorelSpace X] in
 include hτ1 in
-/-- **Ordered seam-gluing estimate (core of Lemma B).** For canonical representatives `(x, s)`,
+/-- **Ordered seam-gluing estimate.** For canonical representatives `(x, s)`,
 `(y, t)` with `s ≤ t`, the transfer candidate `uCover` is embedding-Hölder:
 `|uCover (x,s) − uCover (y,t)| ≤ 300 · (Cu + M + CF + 1) · ε ^ r`, where `ε = embDist [x,s] [y,t]`.
 The proof splits on `ε`: for `ε ≥ 1/8` a crude oscillation bound suffices; for `ε < 1/8` the height
@@ -669,7 +669,7 @@ theorem holder_uCover_symm (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
 
 omit [BorelSpace X] in
 include hτ1 in
-/-- **The keystone: the cross-seam Hölder gluing.** The descended transfer function `suspTransfer`
+/-- **The cross-seam Hölder gluing.** The descended transfer function `suspTransfer`
 is embedding-Hölder: `|suspTransfer p − suspTransfer q| ≤ K · embDist p q ^ r`. Reducing `p, q` to
 their canonical representatives (`suspTransfer_mk`) reduces this to the unordered gluing bound. -/
 theorem holderWith_suspTransfer (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
@@ -745,14 +745,14 @@ theorem intervalIntegrable_fibre_of_embDist_holder (hdiam : ∀ a b : X, dist a 
   exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (embDist_nonneg T hτ hτ1 hdiam _ _)
     (embDist_flow_le T hτ hτ1 hdiam a b _) rr.coe_nonneg) CF.coe_nonneg
 
-/-! ### Theorem C: the abstract Hölder flow-Livšic equivalence (constant roof `1`) -/
+/-! ### The Hölder flow-Livšic equivalence (constant roof `1`) -/
 
 omit [BorelSpace X] in
 include hτ1 in
 /-- **Hölder flow-Livšic equivalence for constant-roof suspension flows.** For a base map `T` that
 is a compact-system Hölder-Livšic map (`L`-Lipschitz, with a dense orbit and the summed exponential
 closing property), and an embedding-`r`-Hölder flow observable `F` (automatically bounded and
-continuous along fibres), `F` is a **Hölder flow coboundary iff** every periodic Birkhoff sum of
+continuous along fibres), `F` is a Hölder flow coboundary iff every periodic Birkhoff sum of
 the induced base observable `inducedBaseCocycle F` vanishes.
 
 The forward direction is the general obstruction (`inducedBaseCocycle_isCoboundary`). The converse

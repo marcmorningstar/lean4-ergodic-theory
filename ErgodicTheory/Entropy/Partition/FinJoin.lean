@@ -14,9 +14,9 @@ Kolmogorov–Sinai entropy is built from the two-family join `joinCells` and its
 single partition pulled back at an *arbitrary finite set of times* — a non-arithmetic subsequence —
 so neither `joinCells` (only two families) nor `ksJoin` (an arithmetic orbit) suffices.
 
-This file promotes the join of a finite family `P : Fin N → MeasurePartition μ ι` to a first-class
-`MeasurePartition μ (Fin N → ι)`, with cells `f ↦ ⋂ k, (P k).cells (f k)`, and records the API the
-downstream Abramov chain needs: a cell-description simp lemma, the subfamily-refinement inequality
+This file defines the join of a finite family `P : Fin N → MeasurePartition μ ι` as a
+`MeasurePartition μ (Fin N → ι)`, with cells `f ↦ ⋂ k, (P k).cells (f k)`, and proves
+a cell-description simp lemma, the subfamily-refinement inequality
 `H(⋁_{j} P (e j)) ≤ H(⋁_{k} P k)` for an index embedding `e`, and compatibility with pulling back
 along a measure-preserving map.
 
@@ -53,7 +53,7 @@ lemma finJoinCells_apply {N : ℕ} (β : Fin N → ι → Set α) (f : Fin N →
 
 variable [Fintype ι]
 
-/-- The **join of a finite family** `P : Fin N → MeasurePartition μ ι` of finite measurable
+/-- The join of a finite family `P : Fin N → MeasurePartition μ ι` of finite measurable
 partitions: the partition of `α` indexed by the choice functions `f : Fin N → ι` whose cell at `f`
 is the intersection `⋂ k, (P k).cells (f k)`. Each cell is measurable (a countable intersection of
 measurable cells); the cells are pairwise a.e. disjoint (two distinct choice functions `f ≠ f'`

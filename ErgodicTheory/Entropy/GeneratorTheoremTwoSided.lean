@@ -12,39 +12,50 @@ import ErgodicTheory.Krieger.ZIterate
 /-!
 # The two-sided Kolmogorov–Sinai generator theorem `h(e) = h(e, P)`
 
-This file builds the **two-sided** (invertible) Kolmogorov–Sinai generator theorem: for a
+This file proves the two-sided (invertible) Kolmogorov–Sinai generator theorem: for a
 measure-preserving *automorphism* `e : α ≃ᵐ α` of a standard Borel probability space and a
 *two-sided generating* finite partition `P` (`ErgodicTheory.Krieger.IsGeneratingTwoSided e P`,
-i.e. the
-σ-algebra saturated under *both* time directions `⨆_{j : ℤ} eʲ σ(P)` is the ambient σ-algebra), the
-entropy of the system is already attained on `P`: `h(e) = h(e, P)`.
+i.e. the σ-algebra saturated under both time directions `⨆_{j : ℤ} eʲ σ(P)` is the ambient
+σ-algebra), the entropy of the system is already attained on `P`: `h(e) = h(e, P)`.
 
-The classical one-sided generator theorem (`ErgodicTheory.Entropy.GeneratorTheorem`) requires
-forward
-saturation `⨆_{n : ℕ} (eⁿ)⁻¹ σ(P) = mα`, which provably fails for genuine automorphisms such as the
-two-sided Bernoulli shift; the correct hypothesis is the two-sided one. This module supplies the
-*first half* of the reduction:
+The one-sided generator theorem (`ErgodicTheory.Entropy.GeneratorTheorem`) requires forward
+saturation `⨆_{n : ℕ} (eⁿ)⁻¹ σ(P) = mα`, which fails for automorphisms such as the two-sided
+Bernoulli shift. The proof has two parts.
 
-* the **symmetric window partition** `symWindow e he P N` representing `⋁_{j=-N}^{N} eʲ P`, realized
-  cleanly as the `eᴺ`-pullback of the forward `(2N+1)`-fold join of `P`;
-* the **saturation** identity `⨆_N σ(symWindow N) = ⨆_{j : ℤ} comap (eʲ) σ(P)`, so under
+The first part concerns symmetric windows:
+
+* the symmetric window partition `symWindow e he P N` representing `⋁_{j=-N}^{N} eʲ P`, realized
+  as the `eᴺ`-pullback of the forward `(2N+1)`-fold join of `P`;
+* the saturation identity `⨆_N σ(symWindow N) = ⨆_{j : ℤ} comap (eʲ) σ(P)`, so under
   `IsGeneratingTwoSided` the windows saturate the full σ-algebra;
-* the **window invariance** `h(e, symWindow N) = h(e, P)` — the genuine *invertibility crux*, where
-  `e` being an automorphism (`MeasurePreserving ⇑e.symm`) is used to relabel atoms of a doubly
-  infinite window by the measure-preserving shift `eᴺ` without changing entropy.
+* the window invariance `h(e, symWindow N) = h(e, P)`, where `e` being an automorphism
+  (`MeasurePreserving ⇑e.symm`) is used to relabel atoms of a doubly infinite window by the
+  measure-preserving shift `eᴺ` without changing entropy.
 
-The window invariance is assembled from two reusable identities (cf. Le Maître, *Notes on the
+The window invariance is assembled from two identities (cf. Le Maître, *Notes on the
 Kolmogorov–Sinai theorem* (2017), Thm 5; Walkden, Manchester, Lecture 25):
 
 * **Iterate invariance** `h(e, R.pullback (ziter e c)) = h(e, R)` for any `c : ℤ` and any
-  partition `R` — clean, holding at the level of each entropy-sequence term, no over-counting; this
-  is the one place the negative iterates of the inverse `e.symm` enter.
+  partition `R`, holding termwise for the entropy sequences; this is the one place the negative
+  iterates of the inverse `e.symm` enter.
 * **Block identity** `h(e, ksJoin he P k) = h(e, P)` — the standard `h(e, ⋁₀^{k-1} e⁻ⁱP) =
   h(e, P)`, proved through the exact sequence-level telescoping
   `H(⋁₀^{m-1} e⁻ʲ(⋁₀^{k-1} e⁻ⁱP)) = H(⋁₀^{m+k-2} e⁻ˡP)` and a Cesàro shift.
 
 Composing, with `symWindow e he P N = (ksJoin he P (2N+1)).pullback (ziter e (-N))`:
 `h(e, symWindow N) = h(e, ksJoin he P (2N+1)) = h(e, P)`.
+
+The second part conditions the Abramov–Rokhlin identity on the forward saturations `winSat N` of
+the windows, which increase to `mα`; by Lévy-upward continuity the relative term vanishes in the
+limit, giving `h(e, Q) ≤ h(e, P)` for every finite partition `Q`.
+
+## Main results
+
+* `ErgodicTheory.Entropy.iSup_generatedSigmaAlgebra_symWindow`: the windows saturate the two-sided
+  σ-algebra of `P`.
+* `ErgodicTheory.Entropy.ksEntropyPartition_symWindow_eq`: window invariance.
+* `ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided`: the two-sided
+  generator theorem.
 
 ## References
 
@@ -73,11 +84,9 @@ lemma generatedSigmaAlgebra_pullback [Fintype ι] {T : α → α} (hT : MeasureP
 
 variable [Fintype ι]
 
-/-- The **symmetric window partition** `symWindow e he P N`, representing the doubly-infinite window
+/-- The symmetric window partition `symWindow e he P N`, representing the doubly-infinite window
 join `⋁_{j=-N}^{N} eʲ P`, realized as the `eᴺ`-pullback of the forward `(2N+1)`-fold join of `P`:
-its cell at `g : Fin (2N+1) → ι` is `⋂_{i=0}^{2N} (e^{i-N})⁻¹(P_{g i})`. This single clean
-`pullback`-of-`ksJoin` definition is what makes both the saturation identity and the window-entropy
-invariance close (the latter via the iterate-invariance lemma and the block identity). -/
+its cell at `g : Fin (2N+1) → ι` is `⋂_{i=0}^{2N} (e^{i-N})⁻¹(P_{g i})`. -/
 noncomputable def symWindow (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
     (P : MeasurePartition μ ι) (N : ℕ) : MeasurePartition μ (Fin (2 * N + 1) → ι) :=
   (ksJoin he P (2 * N + 1)).pullback (measurePreserving_ziter e he (-(N : ℤ)))
@@ -91,9 +100,7 @@ lemma symWindow_cells (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
 
 /-- **Coordinate shift identity.** Pulling the forward `k`-coordinate cylinder `(eᵏ)⁻¹A` back along
 `e⁻ᴺ` (`= ziter e (-N)`) shifts it to the two-sided `(k-N)`-coordinate cylinder
-`(e^{k-N})⁻¹A`. This is the cocycle law `ziter_add` packaged for set preimages, and is the engine of
-both the cell formula `symWindow_cell_eq` and the coordinate measurability
-`measurableSet_symWindow_coord`. -/
+`(e^{k-N})⁻¹A`. This is the cocycle law `ziter_add` for set preimages. -/
 lemma ziter_neg_preimage_iterate (e : α ≃ᵐ α) (N k : ℕ) (A : Set α) :
     (ziter e (-(N : ℤ))) ⁻¹' ((⇑e)^[k] ⁻¹' A) = (ziter e ((k : ℤ) - (N : ℤ))) ⁻¹' A := by
   have hcomp : ziter e ((k : ℤ) - (N : ℤ)) = (⇑e)^[k] ∘ ziter e (-(N : ℤ)) := by
@@ -188,9 +195,9 @@ lemma entropy_eq_of_injective_of_ae_null {I J : Type*} [Fintype I] [Fintype J]
   rw [key, Finset.sum_image (fun x _ y _ h => hψ h)]
   exact Finset.sum_congr rfl fun j _ => by rw [hmeas j]
 
-/-- **Iterate invariance of the iterated-join entropy sequence.** For any two-
-sided iterate `ziter e c`, the entropy sequence of the pullback partition `(ziter e c)⁻¹ P` equals
-that of `P` at *every* `n` — no over-counting: the `n`-fold dynamical join of `(ziter e c)⁻¹ P` is
+/-- **Iterate invariance of the iterated-join entropy sequence.** For any two-sided iterate
+`ziter e c`, the entropy sequence of the pullback partition `(ziter e c)⁻¹ P` equals
+that of `P` at every `n`: the `n`-fold dynamical join of `(ziter e c)⁻¹ P` is
 exactly the `(ziter e c)`-pullback of the `n`-fold join of `P` (the iterate commutes with `e^[k]`),
 and `entropy_pullback` then identifies the entropies. This is the one place the negative iterates of
 the inverse `e.symm` enter. -/
@@ -357,10 +364,9 @@ lemma ksEntropyPartition_ksJoin (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e
   rw [ksEntropySeq_ksJoin_succ e he P K hm]
   field_simp
 
-/-- **Window invariance (the invertibility crux).** `h(e, symWindow N) = h(e, P)`: the Kolmogorov–
-Sinai entropy of the system relative to the symmetric window `⋁_{j=-N}^{N} eʲ P` equals that
-relative to `P`. The window is the `eᴺ`-pullback of the forward `(2N+1)`-block, so iterate
-invariance
+/-- **Window invariance.** `h(e, symWindow N) = h(e, P)`: the Kolmogorov–Sinai entropy of the
+system relative to the symmetric window `⋁_{j=-N}^{N} eʲ P` equals that relative to `P`. The window
+is the `eᴺ`-pullback of the forward `(2N+1)`-block, so iterate invariance
 (`ksEntropyPartition_pullback_ziter`) strips the shift — this is the only step needing `e` to be an
 automorphism — and the block identity (`ksEntropyPartition_ksJoin`) collapses the block. -/
 lemma ksEntropyPartition_symWindow_eq (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
@@ -370,7 +376,7 @@ lemma ksEntropyPartition_symWindow_eq (e : α ≃ᵐ α) (he : MeasurePreserving
   rw [ksEntropyPartition_pullback_ziter e he (ksJoin he P (2 * N + 1)) (-(N : ℤ))]
   exact ksEntropyPartition_ksJoin e he P (2 * N)
 
-/-! ## The continuity half (L2): conditioning on the growing windowed σ-algebra -/
+/-! ## Conditioning on the growing windowed σ-algebras -/
 
 /-- **Conditional entropy of a partition measured by the conditioning σ-algebra vanishes.** If every
 cell of `R` is `𝒜`-measurable (`𝒜 ≤ mα`), then `condEntropy μ 𝒜 R.cells = 0`: each `𝒜`-measurable
@@ -402,7 +408,7 @@ lemma condEntropy_eq_zero_of_measurable [StandardBorelSpace α] [IsProbabilityMe
   · rw [Set.indicator_of_mem hmem, Real.negMulLog_one]
   · rw [Set.indicator_of_notMem hmem, Real.negMulLog_zero]
 
-/-- The **windowed forward-saturated σ-algebra** `winSat e he P N`: the forward-`e`-saturation of
+/-- The windowed forward-saturated σ-algebra `winSat e he P N`: the forward-`e`-saturation of
 the symmetric window `symWindow e he P N`, i.e. `⨆ n, σ(⋁₀^{n-1} e⁻ᵏ (symWindow N))`. It is
 forward-`e`-invariant (`comap_winSat_le`), increasing in `N` (`winSat_mono`), and saturates `mα` as
 `N → ∞` under two-sided generation (`iSup_winSat_eq`); conditioning the Abramov–Rokhlin identity on
@@ -412,7 +418,7 @@ noncomputable def winSat (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ
     (P : MeasurePartition μ ι) (N : ℕ) : MeasurableSpace α :=
   ⨆ n : ℕ, generatedSigmaAlgebra μ (ksJoin he (symWindow e he P N) n)
 
-/-- The windowed σ-algebra is **forward-`e`-invariant**: `comap (⇑e) (winSat N) ≤ winSat N`. Through
+/-- The windowed σ-algebra is forward-`e`-invariant: `comap (⇑e) (winSat N) ≤ winSat N`. Through
 `iSup_generatedSigmaAlgebra_ksJoin_eq`, `winSat N = ⨆ k, comap (e^[k]) σ(symWindow N)`, and pulling
 back by `e` shifts the index `k ↦ k+1`, staying inside the supremum. -/
 lemma comap_winSat_le (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ)
@@ -449,7 +455,7 @@ lemma generatedSigmaAlgebra_symWindow_mono (e : α ≃ᵐ α) (he : MeasurePrese
     have := k.isLt; omega
   rwa [heq] at hms
 
-/-- The windowed σ-algebra is **monotone in the radius `N`**. Reduces to monotonicity of
+/-- The windowed σ-algebra is monotone in the radius `N`. Reduces to monotonicity of
 `σ(symWindow N)` (`generatedSigmaAlgebra_symWindow_mono`), pushed through the forward saturation
 `iSup_generatedSigmaAlgebra_ksJoin_eq` (each `comap (e^[k]) ·` and the supremum are monotone). -/
 lemma winSat_mono (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ) (P : MeasurePartition μ ι) :
@@ -462,7 +468,7 @@ lemma winSat_mono (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ) (P : 
     MeasurableSpace.comap_mono (generatedSigmaAlgebra_symWindow_mono e he P hN)
 
 /-- **The windows saturate the full σ-algebra.** Under two-sided generation, `⨆ N, winSat N = mα`.
-Each `winSat N ≤ mα`; conversely `mα = ⨆ j comap (eʲ) σ(P) = ⨆ N σ(symWindow N)` (`hgen` and the L1
+Each `winSat N ≤ mα`; conversely `mα = ⨆ j comap (eʲ) σ(P) = ⨆ N σ(symWindow N)` (`hgen` and the
 saturation `iSup_generatedSigmaAlgebra_symWindow`), and `σ(symWindow N) = σ(⋁₀ symWindow N) ≤
 winSat N` (`generatedSigmaAlgebra_ksJoin_one` at `n = 1`). -/
 lemma iSup_winSat_eq (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ) (P : MeasurePartition μ ι)
@@ -481,7 +487,7 @@ lemma iSup_winSat_eq (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e) μ μ) (P
   rwa [hgen'] at hsub
 
 /-- **Per-radius conditional bound.** For finite partitions `P` and `Q` and every radius `N`,
-`h(e, Q) ≤ h(e, P) + H(Q | winSat N)`. Conditioning the unconditional Abramov–Rokhlin identity on
+`h(e, Q) ≤ h(e, P) + H(Q | winSat N)`. Conditioning the Abramov–Rokhlin identity on
 the *forward-invariant* windowed σ-algebra `winSat N` splits `h(e, Q ∨ symWindow N)` into
 `h(e, symWindow N) + h(e, Q ∨ symWindow N | winSat N)`; window invariance collapses the first to
 `h(e, P)`, while the relative term is `≤ condEntropy μ (winSat N) Q.cells` (the `symWindow N`
@@ -571,8 +577,8 @@ theorem ksEntropyPartition_le_add_condEntropy_twoSided [StandardBorelSpace α]
       (ksEntropyPartition_le_add_condEntropy_winSat e he P Q)
   linarith
 
-/-- **L2 crux — the continuity bound.** For a two-sided generating `P` and any finite partition `Q`,
-`h(e, Q) ≤ h(e, P)`. Conditioning the unconditional Abramov–Rokhlin identity on the *forward-
+/-- **The two-sided generator inequality.** For a two-sided generating `P` and any finite partition
+`Q`, `h(e, Q) ≤ h(e, P)`. Conditioning the Abramov–Rokhlin identity on the *forward-
 invariant* windowed σ-algebra `winSat N` (not `mα`) splits `h(e, Q ∨ symWindow N)` into `h(e,
 symWindow N) + h(e, Q ∨ symWindow N | winSat N)`; window invariance collapses the first to
 `h(e, P)`, while the relative term is `≤ condEntropy μ (winSat N) Q.cells` (the `symWindow N` part
@@ -603,8 +609,8 @@ lemma ksEntropyPartition_le_of_isGeneratingTwoSided [StandardBorelSpace α] [IsP
 (`IsGeneratingTwoSided e P`), the Kolmogorov–Sinai entropy of the system equals the
 partition-relative entropy of `P`: `h(e) = h(e, P)`.
 
-`le_antisymm` of the free bound `h(e, P) ≤ h(e)` (`le_ksEntropy`) and the reverse, which unfolds the
-supremum defining `ksEntropy` and reduces by `iSup_le` to the continuity crux
+`le_antisymm` of the bound `h(e, P) ≤ h(e)` (`le_ksEntropy`) and the reverse, which unfolds the
+supremum defining `ksEntropy` and reduces by `iSup_le` to
 `ksEntropyPartition_le_of_isGeneratingTwoSided`. Unlike the one-sided generator theorem this needs
 no forward saturation; the two-sided saturation `hgen` is what makes the windowed Abramov–Rokhlin
 limit valid, and invertibility enters only through the window-entropy invariance. -/

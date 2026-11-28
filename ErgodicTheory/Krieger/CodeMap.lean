@@ -8,8 +8,8 @@ import ErgodicTheory.Krieger.GeneratingMod0
 /-!
 # Code partitions and itineraries
 
-A measurable code `c : α → Fin k` determines the `Fin k`-valued **code partition**
-`codePartition c hc` with cells `c ⁻¹' {j}`, and the two-sided **itinerary map**
+A measurable code `c : α → Fin k` determines the `Fin k`-valued code partition
+`codePartition c hc` with cells `c ⁻¹' {j}`, and the two-sided itinerary map
 `itin e c : α → (ℤ → Fin k)`, `x ↦ (n ↦ c (eⁿ x))`. In Krieger's finite generator theorem
 (`ErgodicTheory.Krieger.StageLemma`) the generator is the code partition of a limit code, and the
 coding steps are phrased through the two-sided saturation `twoSidedSat e (codePartition c hc)`.

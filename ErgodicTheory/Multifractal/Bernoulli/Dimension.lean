@@ -7,14 +7,13 @@ import ErgodicTheory.Multifractal.Bernoulli.Entropy
 import ErgodicTheory.Multifractal.Bernoulli.Ergodic
 
 /-!
-# The unconditional Bernoulli witness of the symbolic entropy–dimension identity
+# Hausdorff dimension of Bernoulli measures on the full shift
 
-The headline `dimH_eq_ksEntropy_div_log_two` (`ErgodicTheory/Multifractal/SymbolicDimension.lean`)
-states, for an *abstract* ergodic shift-invariant probability measure `μ` on the one-sided
-full shift `Shift α₀` with **positive** coordinate-partition Kolmogorov–Sinai entropy, that some
-full-measure set has Hausdorff dimension `h_μ(σ) / log 2`. Its two standing conditionals —
-ergodicity and positive entropy — are exactly what the concrete **biased Bernoulli** measure
-supplies:
+The theorem `dimH_eq_ksEntropy_div_log_two` (`ErgodicTheory/Multifractal/SymbolicDimension.lean`)
+states, for an ergodic shift-invariant probability measure `μ` on the one-sided
+full shift `Shift α₀` with positive coordinate-partition Kolmogorov–Sinai entropy, that some
+full-measure set has Hausdorff dimension `h_μ(σ) / log 2`. For a Bernoulli measure both hypotheses
+hold:
 
 * ergodicity is `ergodic_shiftMap_bern` (Kolmogorov's 0–1 law,
   `Multifractal/Bernoulli/Ergodic.lean`);
@@ -23,14 +22,8 @@ supplies:
   `Multifractal/Bernoulli/Entropy.lean`),
   which is strictly positive once `ν` charges two distinct symbols (`Hnu_pos`).
 
-Discharging both, this file assembles the **unconditional** Bernoulli witness: for any
-biased Bernoulli measure `bern ν` there is a `bern ν`-conull set whose Hausdorff dimension is
-exactly `Hnu ν / log 2`. No ergodicity or positive-entropy hypothesis is assumed — only that the
-single-symbol law `ν` charges two distinct symbols `i ≠ j` with positive mass, which is what makes
-the shift genuinely chaotic. This is the concrete, non-vacuous instance the abstract results of
-`SymbolicDimension` point at, and it makes the symbolic entropy = Hausdorff-dimension identity a
-theorem with **no** standing
-conditional for the Bernoulli case.
+Hence, for any Bernoulli measure `bern ν` whose single-symbol law `ν` charges two distinct symbols,
+there is a `bern ν`-conull set whose Hausdorff dimension is `Hnu ν / log 2`.
 
 ## Main results
 
@@ -53,36 +46,33 @@ open ErgodicTheory.Entropy
 variable {α₀ : Type*} [Fintype α₀] [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀]
   [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
 
--- The `PiNat` ultrametric on the shift (needed to speak of `dimH`) is a *local* instance, exactly
--- as registered in `SymbolicDimension.lean`.
+-- The `PiNat` ultrametric on the shift (needed to speak of `dimH`) is a *local* instance, as in
+-- `SymbolicDimension.lean`.
 attribute [local instance] PiNat.metricSpace
 
-/-- **The unconditional Bernoulli entropy = Hausdorff-dimension identity.** For a biased
+/-- **Entropy and Hausdorff dimension of a Bernoulli measure.** For a biased
 Bernoulli measure `bern ν` on the one-sided full shift — the i.i.d. product of a single-symbol law
 `ν` that charges two *distinct* symbols `i ≠ j` with positive mass — there is a `bern ν`-conull set
 `s` whose Hausdorff dimension equals `Hnu ν / log 2`, with `Hnu ν = ∑ a, negMulLog (ν {a}).toReal`
 the single-symbol Shannon entropy (which is the system's Kolmogorov–Sinai entropy).
 
-This is the headline `dimH_eq_ksEntropy_div_log_two` with **both** of its standing
-conditionals discharged for the Bernoulli case: ergodicity of the shift is `ergodic_shiftMap_bern`
-(Kolmogorov's 0–1 law) and positivity of the entropy is `Hnu_pos` (the two charged symbols force
-`0 < Hnu ν`). The system entropy `ksEntropy` is identified with `Hnu ν` by `ksEntropy_bern_eq`. The
-base `log 2` is fixed by the `PiNat` ultrametric. Hence the symbolic entropy = dimension identity
-holds for the Bernoulli witness with **no** remaining hypothesis beyond the honest genuine-bias
-condition. -/
+This is `dimH_eq_ksEntropy_div_log_two` applied to the Bernoulli measure: ergodicity of the shift
+is `ergodic_shiftMap_bern` (Kolmogorov's 0–1 law) and positivity of the entropy is `Hnu_pos` (the
+two charged symbols force `0 < Hnu ν`). The system entropy `ksEntropy` is identified with `Hnu ν`
+by `ksEntropy_bern_eq`. The base `log 2` is fixed by the `PiNat` ultrametric. -/
 theorem dimH_bern_eq_Hnu_div_log_two (ν : Measure α₀) [IsProbabilityMeasure ν] {i j : α₀}
     (hij : i ≠ j) (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
     ∃ s : Set (Shift α₀), bern ν sᶜ = 0 ∧
       dimH s = ENNReal.ofReal (Hnu ν / Real.log 2) := by
-  -- Ergodicity (Kolmogorov 0–1) discharges the first conditional.
+  -- Ergodicity (Kolmogorov 0–1).
   have hσ := ergodic_shiftMap_bern ν
-  -- Positive entropy discharges the second: `ksEntropyPartition (coordPartition) = Hnu ν > 0`.
+  -- Positive entropy: `ksEntropyPartition (coordPartition) = Hnu ν > 0`.
   have hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition (bern ν)) := by
     have hE : ksEntropyPartition hσ.toMeasurePreserving (coordPartition (bern ν)) = Hnu ν :=
       ksEntropyPartition_coordPartition_bern_eq ν
     rw [hE]
     exact Hnu_pos ν hij hi hj
-  -- The abstract identity now applies unconditionally.
+  -- Apply the abstract identity.
   obtain ⟨s, hconull, hdim⟩ := dimH_eq_ksEntropy_div_log_two hσ hpos
   refine ⟨s, hconull, ?_⟩
   -- The system entropy `ksEntropy` is the single-symbol Shannon entropy `Hnu ν`.
@@ -171,7 +161,7 @@ theorem exists_ne_pos_or_eq_dirac [Finite α₀] (ν : Measure α₀) [IsProbabi
   · rw [hzero b hb, Measure.dirac_apply' _ (measurableSet_singleton b)]
     simp [Ne.symm hb]
 
-/-- **The Hausdorff dimension of a Bernoulli measure, unconditionally.** For every Bernoulli
+/-- **The Hausdorff dimension of a Bernoulli measure.** For every Bernoulli
 measure `bern ν` on the one-sided full shift, the Hausdorff dimension and the lower Hausdorff
 dimension of the measure both equal `Hnu ν / log 2`. If `ν` charges two distinct symbols this is
 `measureDimH_bern_eq_Hnu_div_log_two_of_ne`; otherwise `ν` is a point mass, `Hnu ν = 0`, and

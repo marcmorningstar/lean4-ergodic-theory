@@ -11,16 +11,16 @@ import ErgodicTheory.Entropy.Partition.Basic
 # Conditional Shannon entropy of a finite measurable partition
 
 This file extends the measure-theoretic foundation for Kolmogorov–Sinai entropy started in
-`ErgodicTheory.Entropy.Partition.Basic` to the **conditional** setting. Given a probability space
+`ErgodicTheory.Entropy.Partition.Basic` to the conditional setting. Given a probability space
 `(α, μ)` that is standard Borel, a sub-σ-algebra `𝒜 ≤ mα`, and a finite family of cells `s : ι → Set
 α`, the conditional Shannon entropy is the `μ`-average of the pointwise entropy computed with
 respect to the regular conditional probability `κ = condExpKernel μ 𝒜`:
 `H(s | 𝒜) = ∫ ω, ∑ᵢ negMulLog (κ(ω) (s i)).toReal ∂μ`.
 
 This is the information about the partition that remains after conditioning on the information in
-`𝒜`. We record its three basic properties — nonnegativity, the `log k` upper bound for a genuine
+`𝒜`. We record its three basic properties — nonnegativity, the `log k` upper bound for a
 partition, and the reduction to ordinary entropy when `𝒜 = ⊥` — together with the fundamental
-fact that **conditioning does not increase entropy** (`condEntropy_le`), which is Jensen's
+fact that conditioning does not increase entropy (`condEntropy_le`), which is Jensen's
 inequality for the concave function `negMulLog` applied to the disintegration of `μ`.
 
 ## Main definitions
@@ -32,8 +32,7 @@ inequality for the concave function `negMulLog` applied to the disintegration of
 
 * `ErgodicTheory.Entropy.condEntropy_nonneg`: conditional entropy is nonnegative.
 * `ErgodicTheory.Entropy.condEntropy_le_log_card`: a partition into `k` cells has conditional
-  entropy
-  at most `log k`.
+  entropy at most `log k`.
 * `ErgodicTheory.Entropy.condEntropy_bot`: conditioning on the trivial σ-algebra `⊥` recovers the
   ordinary entropy.
 * `ErgodicTheory.Entropy.condEntropy_le`: conditioning does not increase entropy.
@@ -170,7 +169,7 @@ lemma condExpKernel_sum_toReal_measure_eq_one [Fintype ι] {μ : Measure α} [Is
 probability space into `k` cells has conditional Shannon entropy at most `log k`.
 
 For `μ`-almost every `ω` the cell probabilities under `condExpKernel μ 𝒜 ω` sum to `1`, so the
-pointwise entropy is bounded by `log k` via the existing Jensen bound `entropy_le_log_card`;
+pointwise entropy is bounded by `log k` via the Jensen bound `entropy_le_log_card`;
 integrating this constant bound over the probability measure `μ` yields the claim. -/
 lemma condEntropy_le_log_card [Fintype ι] [Nonempty ι] {μ : Measure α} [IsProbabilityMeasure μ]
     (h𝒜 : 𝒜 ≤ mα) (P : MeasurePartition μ ι) :

@@ -11,13 +11,13 @@ import Mathlib.Dynamics.Ergodic.MeasurePreserving
 
 This file continues the measure-theoretic foundation for Kolmogorov–Sinai entropy started in
 `ErgodicTheory.Entropy.Partition.Basic` and `ErgodicTheory.Entropy.Partition.Join`. It records the
-**`T`-invariance** of
+`T`-invariance of
 the Shannon entropy of a finite family of cells: pulling each cell back along a measure-preserving
 transformation `T` leaves the entropy unchanged.
 
-Following the Le Maître notes on the Kolmogorov–Sinai theorem, this is the elementary but
-indispensable ingredient making the sequence `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ Tᵏα)` *subadditive*, which is what
-licenses the Fekete limit defining the entropy `h(T, α)` of `T` relative to a partition `α`. The
+Following the Le Maître notes on the Kolmogorov–Sinai theorem, this is used to show that the
+sequence `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ Tᵏα)` is subadditive, so that the entropy `h(T, α)` of `T` relative to a
+partition `α` is defined as a Fekete limit. The
 entropy of the pulled-back partition `T⁻¹α = (T⁻¹Aᵢ)` equals that of `α` simply because `T`
 preserves the measure of each cell, `μ (T⁻¹ Aᵢ) = μ Aᵢ`, so the corresponding `negMulLog` terms
 agree.

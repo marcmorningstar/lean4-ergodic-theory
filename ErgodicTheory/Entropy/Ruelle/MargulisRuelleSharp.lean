@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 # The Margulis–Ruelle inequality `h_μ(T) ≤ ∑ λᵢ⁺`
 
 Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)` and `μ` an ergodic `T`-invariant
-probability measure **supported on a compact set** `K` (`μ Kᶜ = 0`). Then the Kolmogorov–Sinai
+probability measure supported on a compact set `K` (`μ Kᶜ = 0`). Then the Kolmogorov–Sinai
 entropy is bounded by the sum of the positive Lyapunov exponents of the derivative cocycle:
 
 `h_μ(T) ≤ ∑_{λᵢ > 0} λᵢ`.
@@ -34,7 +34,7 @@ points on a `μ`-null set; when `det DT ≠ 0` everywhere one takes `A = derivat
 ## Proof
 
 This is the classical argument (Ruelle 1978; Mañé, *Ergodic theory and differentiable dynamics*,
-§IV.12; Katok–Hasselblatt, Thm. S.2.13), with every step proved:
+§IV.12; Katok–Hasselblatt, Thm. S.2.13):
 
 1. `h(T) = h(Tⁿ) / n` (`ErgodicTheory.Entropy.ksEntropy_iterate`).
 2. `h(Tⁿ)` is bounded by `h(Tⁿ, P)` for fine dyadic grid partitions `P`

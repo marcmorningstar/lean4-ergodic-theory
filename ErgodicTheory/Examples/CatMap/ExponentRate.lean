@@ -10,13 +10,12 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # A finite-sample rate for the cat-map top-Lyapunov-exponent estimator
 
-The derivative cocycle of the Arnold cat map is the **constant** hyperbolic matrix
+The derivative cocycle of the Arnold cat map is the constant hyperbolic matrix
 `catℝ = !![2,1;1,1]` (`ErgodicTheory.Examples.CatMap.Suspension.Flow`), so the top-Lyapunov
-estimator read off from a length-`n` orbit segment is the **deterministic** number
+estimator read off from a length-`n` orbit segment is the deterministic number
 `(1/n) log ‖catℝ ⁿ‖`.  The companion file `Examples.CatMap.Suspension.Flow` records the *limit*
-`tendsto_catℝ_pow_log : (1/n) log ‖catℝ ⁿ‖ → log((3 + √5)/2)`.  This module supplies the
-**finite-sample strengthening**: a fully explicit *rate* for how
-fast that estimator converges.
+`tendsto_catℝ_pow_log : (1/n) log ‖catℝ ⁿ‖ → log((3 + √5)/2)`.  This module gives an explicit
+*rate* for this convergence.
 
 Because `catℝ` is a fixed hyperbolic matrix, the Gelfand growth `‖catℝ ⁿ‖` is squeezed between
 two explicit constant multiples of `λⁿ`, `λ = (3 + √5)/2`:
@@ -28,15 +27,15 @@ two explicit constant multiples of `λⁿ`, `λ = (3 + √5)/2`:
   (`μ = (3 - √5)/2 ∈ (0,1)`), whose coefficients are bounded by explicit multiples of `λⁿ`
   (`μⁿ ≤ 1 ≤ λⁿ`), then the norm triangle inequality.
 
-Taking logarithms (`Real.log_pow`, monotonicity) turns the two-sided norm bound into the headline
+Taking logarithms (`Real.log_pow`, monotonicity) turns the two-sided norm bound into
 
 `|log ‖catℝ ⁿ‖ / n - log λ| ≤ C₀ / n`,  with `C₀ = |log C|`  (`catExponent_rate`),
 
 the deterministic finite-sample guarantee for estimating the top Lyapunov exponent
-`log((3 + √5)/2)` of the cat map from an orbit segment.  Letting `n → ∞` re-derives the limit as a
-sanity corollary (`tendsto_catExponent_rate`), matching `tendsto_catℝ_pow_log`.
+`log((3 + √5)/2)` of the cat map from an orbit segment.  Letting `n → ∞` gives the limit again
+(`tendsto_catExponent_rate`), as in `tendsto_catℝ_pow_log`.
 
-The matrix norm is the scoped **L2 operator norm** `Matrix.Norms.L2Operator`, the norm used
+The matrix norm is the scoped L2 operator norm `Matrix.Norms.L2Operator`, the norm used
 throughout the cocycle library and in `tendsto_catℝ_pow_log`.
 
 ## Main results
@@ -205,7 +204,7 @@ theorem catℝ_pow_norm_lower (n : ℕ) : lam ^ n ≤ ‖catℝ ^ n‖ := by
     rw [← hnorm]; exact hle
   exact le_of_mul_le_mul_right hcomb hxpos
 
-/-! ## The finite-sample rate (the headline) -/
+/-! ## The finite-sample rate -/
 
 /-- The explicit rate constant `C₀ = |log C| = |log catNormBound|`. -/
 noncomputable def catRateConst : ℝ := |Real.log catNormBound|
@@ -242,7 +241,7 @@ theorem catExponent_rate (n : ℕ) (hn : 1 ≤ n) :
       ≤ Real.log catNormBound := by linarith
     _ ≤ |Real.log catNormBound| := le_abs_self _
 
-/-- **Sanity corollary: the limit, re-derived from the rate.** `log ‖catℝ ⁿ‖ / n → log λ`.  This
+/-- **The limit, from the rate.** `log ‖catℝ ⁿ‖ / n → log λ`.  This
 matches `tendsto_catℝ_pow_log` (there stated as `(1/n) log ‖catℝ ⁿ‖ → log((3 + √5)/2)`) and follows
 by squeezing the `catExponent_rate` bound `catRateConst / n → 0`. -/
 theorem tendsto_catExponent_rate :

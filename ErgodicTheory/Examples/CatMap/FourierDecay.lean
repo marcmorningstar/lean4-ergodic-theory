@@ -25,16 +25,16 @@ exponential mixing for hyperbolic toral automorphisms (the Arnold cat map, see
 * `CatMapToral.bracket` — the Japanese bracket `⟨n⟩ = max 1 (max |n₀| |n₁|)`.
 * `CatMapToral.FourierDecay` — the coefficient-decay class.
 * `CatMapToral.fourierDecay_mFourier` — every character `mFourier m` is in every class
-  `FourierDecay s` (non-vacuity); its coefficients are a Kronecker delta.
+  `FourierDecay s`; its coefficients are a Kronecker delta.
 * `CatMapToral.FourierDecay.add`, `CatMapToral.FourierDecay.smul`,
   `CatMapToral.fourierDecay_finsetSum` — closure under (integrable) sums and scalar multiples, hence
   every trigonometric polynomial lies in the class.
-* `CatMapToral.summable_bracket_rpow` — **the key lattice-sum estimate**: for `2 < s`, the family
+* `CatMapToral.summable_bracket_rpow` — the key lattice-sum estimate: for `2 < s`, the family
   `n ↦ ⟨n⟩^(-s)` is summable over `ℤ²`.
-* `CatMapToral.tsum_bracket_rpow_tail_le` — a clean tail bound: the sum of `⟨n⟩^(-s)` over any
+* `CatMapToral.tsum_bracket_rpow_tail_le` — a tail bound: the sum of `⟨n⟩^(-s)` over any
   set of frequencies with `⟨n⟩ ≥ R` is `≤ C_s · R^(-(s-2)/2)`, with `C_s` the total sum of the
-  faster-decaying family `⟨n⟩^(-(s+2)/2)`.  This is exactly the shape a downstream
-  exponential-mixing argument consumes to bound a geometric tail
+  faster-decaying family `⟨n⟩^(-(s+2)/2)`.  This is used in the exponential-mixing argument
+  (`ErgodicTheory.Examples.CatMap.CorrelationDecay`) to bound a geometric tail
   `∑_{⟨b⟩ > λ^{k/2}} K·L·⟨b⟩^(-s) ≤ C·θ^k`.
 
 ## References
@@ -52,7 +52,7 @@ noncomputable section
 
 /-- Normalise the circle measure to total mass `1` (matching `Examples/CatMap/Toral.lean` and the
 Fourier API in `Mathlib.Analysis.Fourier.AddCircleMulti`).  Local instances do not cross files, so
-the trio is repeated here. -/
+they are repeated here. -/
 noncomputable local instance instMeasureSpaceUnitAddCircleCatFourierDecay :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
@@ -101,9 +101,10 @@ lemma mFourierCoeff_mFourier (m n : Fin 2 → ℤ) :
     HilbertBasis.repr_apply_apply, coe_mFourierBasis]
   exact orthonormal_iff_ite.mp orthonormal_mFourier n m
 
-/-! ## Non-vacuity: characters lie in every class -/
+/-! ## Characters lie in every class -/
 
-/-- **Non-vacuity.**  Every character `mFourier m` lies in every class `FourierDecay s`: its
+/-- **Characters lie in every class.**  Every character `mFourier m` lies in every class
+`FourierDecay s`: its
 coefficients are a Kronecker delta, so a constant `⟨m⟩^s` dominates. -/
 theorem fourierDecay_mFourier (s : ℝ) (m : Fin 2 → ℤ) :
     FourierDecay s (mFourier m : T2 → ℂ) := by
@@ -119,7 +120,7 @@ theorem fourierDecay_mFourier (s : ℝ) (m : Fin 2 → ℤ) :
 /-! ## Closure of the class -/
 
 /-- The Fourier coefficient is homogeneous of degree one in the function (no integrability needed:
-`integral_smul` is unconditional). -/
+`integral_smul` needs no hypotheses). -/
 lemma mFourierCoeff_smul (c : ℂ) (f : T2 → ℂ) (n : Fin 2 → ℤ) :
     mFourierCoeff (c • f) n = c • mFourierCoeff f n := by
   unfold mFourierCoeff
@@ -279,7 +280,7 @@ factor by `R^(-(s-2)/2)` on the tail set, the sum of `⟨n⟩^(-s)` over *any* s
 `⟨n⟩ ≥ R` (for `R ≥ 1`) is at most `C_s · R^(-(s-2)/2)`, where `C_s := ∑' n, ⟨n⟩^(-(s+2)/2)` is the
 total sum of the faster-decaying family (summable since `(s+2)/2 > 2`).
 
-Downstream use: a Fourier exponential-mixing argument bounds a sum
+This is used in the exponential-mixing argument, which bounds a sum
 `∑_{⟨b⟩ > λ^{k/2}} K·L·⟨b⟩^(-s)` by factoring out `K·L`, applying this with `R = λ^{k/2}`, and
 reading off the geometric decay `R^(-(s-2)/2) = θ^k` with `θ = λ^(-(s-2)/4)`. -/
 theorem tsum_bracket_rpow_tail_le {s R : ℝ} (hs : 2 < s) (hR : 1 ≤ R)

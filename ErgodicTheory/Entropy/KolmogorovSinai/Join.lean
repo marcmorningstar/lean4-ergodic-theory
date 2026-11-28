@@ -10,7 +10,7 @@ import Mathlib.Logic.Equiv.Prod
 # Dynamical subadditivity of the Kolmogorov–Sinai entropy under joins
 
 For a measure-preserving transformation `T` and two finite measurable partitions `α` and `β`, the
-partition-relative Kolmogorov–Sinai entropy is **subadditive under the join**:
+partition-relative Kolmogorov–Sinai entropy is subadditive under the join:
 `h(α ∨ β, T) ≤ h(α, T) + h(β, T)`.
 
 This is the dynamical refinement of the static join subadditivity `H(α ∨ β) ≤ H(α) + H(β)`
@@ -30,16 +30,14 @@ Dividing by `n` and passing both sides to the Fekete limit (`tendsto_ksEntropySe
 ## Main definitions
 
 * `ErgodicTheory.Entropy.joinPartition`: the join (common refinement) `α ∨ β` of two finite
-  measurable
-  partitions, as a `MeasurePartition μ (ι × κ)` with cells `joinCells α.cells β.cells`.
+  measurable partitions, as a `MeasurePartition μ (ι × κ)` with cells `joinCells α.cells β.cells`.
 
 ## Main results
 
 * `ErgodicTheory.Entropy.ksEntropySeq_join_le`: `ksEntropySeq (α ∨ β) n ≤ ksEntropySeq α n +
   ksEntropySeq β n`, the per-`n` cell-level subadditivity.
 * `ErgodicTheory.Entropy.ksEntropyPartition_join_le`: `h(α ∨ β, T) ≤ h(α, T) + h(β, T)`, the
-  dynamical
-  subadditivity of the Kolmogorov–Sinai entropy under joins.
+  dynamical subadditivity of the Kolmogorov–Sinai entropy under joins.
 
 ## References
 
@@ -52,7 +50,7 @@ namespace ErgodicTheory.Entropy
 
 variable {α : Type*} {ι κ : Type*} [MeasurableSpace α]
 
-/-- The **join partition** `α ∨ β`, the common refinement of two finite measurable partitions `P`
+/-- The join partition `α ∨ β`, the common refinement of two finite measurable partitions `P`
 (`= α`) and `Q` (`= β`) of a probability space, as a `MeasurePartition μ (ι × κ)` with cell at
 `(i, j)` the intersection `Aᵢ ∩ Bⱼ` (`joinCells P.cells Q.cells`). Each cell is measurable as the
 intersection of two measurable cells; the cells are pairwise almost-everywhere disjoint because two

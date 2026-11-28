@@ -11,8 +11,8 @@ import Mathlib.Topology.MetricSpace.Pseudo.Pi
 /-!
 # The universal-cover bridge for the cat map on the plain sup-metric torus
 
-This module builds the **universal-cover bridge** for the Arnold cat map `catTorus` on the plain
-function type `Fin 2 → ℝ` equipped with the **sup metric** (`Pi.norm_def` / `dist_pi_def`), matching
+This module builds the universal-cover bridge for the Arnold cat map `catTorus` on the plain
+function type `Fin 2 → ℝ` equipped with the sup metric (`Pi.norm_def` / `dist_pi_def`), matching
 the product sup metric of the torus `T2 = Fin 2 → UnitAddCircle`.  It is the geometric input for the
 Anosov closing lemma of `catTorus`.
 
@@ -23,10 +23,10 @@ the sup metrics (`dist_catProj_le`).  The nearest-integer reduction `roundReduce
 of a toral point, the representative whose sup norm equals the toral distance
 (`norm_roundReduce_eq_dist`, `exists_lift_norm_eq`).
 
-This is **deliberately distinct** from `ErgodicTheory.CatMapToral.coverProj`
+This is deliberately distinct from `ErgodicTheory.CatMapToral.coverProj`
 (`ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`), which lives on `EuclideanSpace ℝ (Fin 2)`
-with the **L2** metric and serves the derivative-cocycle layer.  Here everything is on the plain
-`Fin 2 → ℝ` with the **sup (L∞)** metric, the metric compatible with the torus's product metric —
+with the L2 metric and serves the derivative-cocycle layer.  Here everything is on the plain
+`Fin 2 → ℝ` with the sup (L∞) metric, the metric compatible with the torus's product metric —
 these two universal covers carry different metrics and must not be conflated.
 
 ## Main results
@@ -47,9 +47,9 @@ noncomputable section
 
 namespace ErgodicTheory.CatMapToral
 
-/-! ## L1 — the covering projection and the intertwining identity -/
+/-! ## The covering projection and the intertwining identity -/
 
-/-- The **universal-cover projection** on the plain sup-metric function type: send a point of
+/-- The universal-cover projection on the plain sup-metric function type: send a point of
 `Fin 2 → ℝ` to its class in `T2 = Fin 2 → UnitAddCircle`, reducing each coordinate modulo `1`.
 
 This is the sup-metric analogue of `coverProj` (which lives on `EuclideanSpace ℝ (Fin 2)` with the
@@ -81,7 +81,7 @@ theorem catProj_sub (u v : Fin 2 → ℝ) : catProj (u - v) = catProj u - catPro
   funext i
   simp only [catProj, Pi.sub_apply, AddCircle.coe_sub]
 
-/-! ## L2 — lifts and iterates -/
+/-! ## Lifts and iterates -/
 
 /-- **Every toral point lifts.**  `catProj` is surjective, because the quotient map
 `ℝ → UnitAddCircle` is surjective in each coordinate. -/
@@ -99,7 +99,7 @@ theorem catTorus_iterate_catProj (n : ℕ) (v : Fin 2 → ℝ) :
   | succ k ih =>
     rw [Function.iterate_succ_apply', ih, ← catProj_mulVec, mulVec_mulVec, pow_succ']
 
-/-! ## L3 — the sup-metric bridge
+/-! ## The sup metric
 
 Both the torus `T2` and the plain lift `Fin 2 → ℝ` carry the sup (L∞) metric, so distances reduce to
 suprema over the two coordinates of the per-coordinate `UnitAddCircle` norm `‖↑x‖ = |x - round x|`.
@@ -129,7 +129,7 @@ theorem dist_catProj_le (u v : Fin 2 → ℝ) : dist (catProj u) (catProj v) ≤
     _ = ‖(u - v) i‖ := by rw [Pi.sub_apply, Real.norm_eq_abs]
     _ ≤ ‖u - v‖ := norm_le_pi_norm _ i
 
-/-- The **nearest-integer reduction** of a real vector: subtract the nearest integer in each
+/-- The nearest-integer reduction of a real vector: subtract the nearest integer in each
 coordinate, `roundReduce d i = d i - round (d i)`.  It picks the representative of `catProj d` of
 smallest sup norm. -/
 def roundReduce (d : Fin 2 → ℝ) : Fin 2 → ℝ := fun i => d i - round (d i)

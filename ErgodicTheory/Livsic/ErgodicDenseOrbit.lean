@@ -10,25 +10,24 @@ import Mathlib.Topology.Bases
 /-!
 # A dense forward orbit from ergodicity
 
-This file records a small, general topological-dynamics fact used by the concrete instances of the
-Livšic cohomological rigidity theorem (issues #29, #33): an **ergodic** measure-preserving map on a
+This file proves a general topological-dynamics fact used for examples of the Livšic theorem: an
+ergodic measure-preserving map on a
 second-countable space carrying a fully supported (open-positive) probability measure has a point
-whose forward orbit is **dense**.
+whose forward orbit is dense.
 
 The proof is the classical one. For each set `o` of a countable topological basis put
 `U o := ⋃ n, T^[n] ⁻¹' o` — the points whose orbit visits `o`. This set is (almost) forward
 invariant (`T ⁻¹' (U o) ⊆ U o`), so ergodicity forces it to be either null or conull; since
 `o ⊆ U o` and `o` is a nonempty open set of positive measure, the null alternative is impossible and
 `U o` is conull. Intersecting over the countable basis gives a conull set of points whose orbit
-visits **every** basic open set, i.e. a dense orbit; probability of the measure makes that set
+visits every basic open set, i.e. a dense orbit; probability of the measure makes that set
 nonempty.
 
 ## Main results
 
 * `ErgodicTheory.ergodic_exists_denseRange_iterate` — a generic ergodic map on a second-countable
-  open-positive probability space has a point with dense forward orbit. Used to discharge the
-  dense-orbit hypothesis of the abstract Livšic theorem for the doubling map and the
-  cat map.
+  open-positive probability space has a point with dense forward orbit. This gives the
+  dense-orbit hypothesis of the abstract Livšic theorem for the doubling map and the cat map.
 
 ## References
 
@@ -44,9 +43,8 @@ namespace ErgodicTheory
 topological space `X` equipped with an open-positive probability measure `μ`, if `T` is ergodic for
 `μ`, then some `x₀ : X` has a dense forward orbit `n ↦ T^[n] x₀`.
 
-This is the dense-orbit input feeding the concrete Livšic instances (the doubling map, the cat map):
-the abstract theorem `ErgodicTheory.isHolderCoboundary_iff` requires exactly a dense forward orbit
-under a continuous map. It is stated for a general such space and is Mathlib-upstreamable. -/
+This gives the dense-orbit hypothesis of the abstract theorem `ErgodicTheory.isHolderCoboundary_iff`
+for the doubling map and the cat map. -/
 theorem ergodic_exists_denseRange_iterate
     {X : Type*} [TopologicalSpace X] [SecondCountableTopology X]
     [MeasurableSpace X] [OpensMeasurableSpace X]

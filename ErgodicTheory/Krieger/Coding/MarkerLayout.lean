@@ -16,8 +16,8 @@ of the free set of the previous stage) and symbols `w : ℤ → Fin k`. Active p
 into *columns* `[b, b + N)` with pairwise separated bases `b ∈ Bs`; inside a column the `v`-th
 active position (`v = cnt s b t`) has the role `role r v`:
 
-* `0` at `v = 0`, the **marker** `1` at `1 ≤ v ≤ r`, `0` at `v = r + 1`;
-* afterwards, groups of `r - 1` **slots** separated by a forced `0`.
+* `0` at `v = 0`, the marker `1` at `1 ≤ v ≤ r`, `0` at `v = r + 1`;
+* afterwards, groups of `r - 1` slots separated by a forced `0`.
 
 Slots `j < D` carry data, the remaining slots are free and may hold *anything*. Active positions
 outside the columns carry `0`.
@@ -182,7 +182,7 @@ lemma exists_cnt_eq {s : ℤ → Bool} {a : ℤ} :
 
 variable {k : ℕ} (N r D : ℕ) (z o : Fin k)
 
-/-- A word `(s, w)` is **column-structured** with bases `Bs` and column data `data`. -/
+/-- A word `(s, w)` is column-structured with bases `Bs` and column data `data`. -/
 structure ColumnWord (s : ℤ → Bool) (w : ℤ → Fin k) (Bs : Set ℤ) (data : ℤ → Fin D → Fin k) :
     Prop where
   sep : ∀ b ∈ Bs, ∀ b' ∈ Bs, b < b' → b + N ≤ b'

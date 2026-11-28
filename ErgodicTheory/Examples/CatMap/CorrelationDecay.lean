@@ -12,15 +12,14 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 /-!
 # Exponential decay of correlations for the Arnold cat map
 
-This module proves the **repository's first quantitative-rate mixing statement** for the Arnold
-cat map `catTorus` on the `2`-torus `𝕋²`, upgrading the qualitative `tendsto_catCorr` to an
-explicit geometric rate.  For observables in the Fourier-decay class `FourierDecay s` (`s > 2`)
-the centred correlation decays exponentially:
+This module proves exponential mixing for the Arnold cat map `catTorus` on the `2`-torus `𝕋²`, a
+quantitative version of `tendsto_catCorr` with an explicit geometric rate. For observables in the
+Fourier-decay class `FourierDecay s` (`s > 2`) the centred correlation decays exponentially:
 
 `‖∫ conj f · (g ∘ Tᵏ) − (∫ conj f)(∫ g)‖ ≤ C · θᵏ`,  with  `θ = λ^(-(s-2)/4) < 1`,
 
-`λ = (3 + √5)/2` the expanding eigenvalue.  A real-observable corollary (feeding Green–Kubo
-sums downstream) records `|∫ f · (f ∘ Tᵏ) − (∫ f)²| ≤ C θᵏ`.
+`λ = (3 + √5)/2` the expanding eigenvalue.  A real-observable corollary (used for Green–Kubo
+sums) records `|∫ f · (f ∘ Tᵏ) − (∫ f)²| ≤ C θᵏ`.
 
 ## Mechanism
 
@@ -39,8 +38,7 @@ the decay `λ^(-k(s-2)/4)`.
 * `ErgodicTheory.CatMapToral.lam_rpow_lt_one` — `θ = λ^(-(s-2)/4) < 1` for `s > 2`.
 * `ErgodicTheory.CatMapToral.catCorr_tsum_norm_le` — the geometric tail estimate on the centred
   character sum, with an explicit constant.
-* `ErgodicTheory.CatMapToral.catCorr_decay` — **the headline**: exponential decay of the complex
-  correlation.
+* `ErgodicTheory.CatMapToral.catCorr_decay` — exponential decay of the complex correlation.
 * `ErgodicTheory.CatMapToral.catCorr_decay_real₂`,
   `ErgodicTheory.CatMapToral.catCorr_decay_real` — real-observable corollaries.
 -/
@@ -51,8 +49,8 @@ open scoped ComplexConjugate ENNReal
 noncomputable section
 
 /-- Normalise the circle measure to total mass `1` (`AddCircle.haarAddCircle`), matching the
-sibling cat-map Fourier modules: with this instance `volume` on `𝕋²` is the product Haar
-probability measure used by the Fourier API.  Local instances do not cross files, so the trio is
+other cat-map Fourier modules: with this instance `volume` on `𝕋²` is the product Haar
+probability measure used by the Fourier API.  Local instances do not cross files, so they are
 repeated here. -/
 noncomputable local instance instMeasureSpaceUnitAddCircleCatDecay :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
@@ -67,7 +65,7 @@ local instance instIsProbabilityMeasureVolume_catDecay :
 
 namespace ErgodicTheory.CatMapToral
 
-/-! ## Glue between the Japanese bracket and the sup-norm form -/
+/-! ## The Japanese bracket and the sup norm -/
 
 /-- The Japanese bracket is the `max 1` of the sup-norm of the real cast. -/
 lemma bracket_eq_max_one_nr (n : Fin 2 → ℤ) : bracket n = max 1 (nr (toR n)) := rfl
@@ -87,7 +85,7 @@ lemma lam_rpow_lt_one {s : ℝ} (hs : 2 < s) : lam ^ (-(s - 2) / 4 : ℝ) < 1 :=
 
 /-- **Geometric tail estimate.**  For `f g` in the Fourier-decay class `FourierDecay s` (`s > 2`),
 the centred character sum over `{b ≠ 0}` is summable and bounded by `C · θᵏ` with the explicit
-decay base `θ = λ^(-(s-2)/4)` and an explicit constant `C`.  This is the analytic heart of the
+decay base `θ = λ^(-(s-2)/4)` and an explicit constant `C`.  This is the main estimate of the
 exponential-mixing statement; the near/far split of the frequency lattice at radius `λ^(k/2)` is
 carried out in the proof. -/
 theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
@@ -269,13 +267,13 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
     _ = (K * L * (Real.sqrt 5 - 2) ^ (-s) * (∑' n, bracket n ^ (-s))
           + K * L * (∑' n, bracket n ^ (-((s + 2) / 2)))) * θ ^ k := by ring
 
-/-! ## The headline: exponential decay of the complex correlation -/
+/-! ## Exponential decay of the complex correlation -/
 
 /-- **Exponential decay of correlations (complex observables).**  For `f g : C(𝕋², ℂ)` in the
 Fourier-decay class `FourierDecay s` with `s > 2`, the centred correlation under the `k`-fold cat
 map decays geometrically with explicit base `θ = λ^(-(s-2)/4) < 1`:
-`‖∫ conj f · (g ∘ Tᵏ) − (∫ conj f)(∫ g)‖ ≤ C · θᵏ`.  This is the repository's first
-quantitative-rate mixing statement for the cat map (an upgrade of `tendsto_catCorr`). -/
+`‖∫ conj f · (g ∘ Tᵏ) − (∫ conj f)(∫ g)‖ ≤ C · θᵏ`.  This is a quantitative version of
+`tendsto_catCorr`. -/
 theorem catCorr_decay {s : ℝ} (hs : 2 < s) (f g : C(T2, ℂ))
     (hf : FourierDecay s (f : T2 → ℂ)) (hg : FourierDecay s (g : T2 → ℂ)) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ,
@@ -325,8 +323,8 @@ theorem catCorr_decay_real₂ {s : ℝ} (hs : 2 < s) (f g : C(T2, ℝ))
 
 /-- **Exponential decay of the auto-correlation (single real observable).**  For `f : C(𝕋², ℝ)`
 whose complexification lies in `FourierDecay s` (`s > 2`), the variance-centred auto-correlation
-decays geometrically:  `|∫ f · (f ∘ Tᵏ) − (∫ f)²| ≤ C · θᵏ`.  This is the input to a downstream
-Green–Kubo sum. -/
+decays geometrically:  `|∫ f · (f ∘ Tᵏ) − (∫ f)²| ≤ C · θᵏ`.  This is used for the Green–Kubo
+sum. -/
 theorem catCorr_decay_real {s : ℝ} (hs : 2 < s) (f : C(T2, ℝ))
     (hf : FourierDecay s (fun t => (f t : ℂ))) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ,
@@ -335,10 +333,10 @@ theorem catCorr_decay_real {s : ℝ} (hs : 2 < s) (f : C(T2, ℝ))
   obtain ⟨C, hC, hbound⟩ := catCorr_decay_real₂ hs f f hf hf
   exact ⟨C, hC, fun k => by rw [sq]; exact hbound k⟩
 
-/-! ## Non-vacuity: characters and trigonometric polynomials -/
+/-! ## Examples: characters -/
 
-/-- The exponential-decay estimate is non-vacuous: every character `mFourier m` lies in every
-Fourier-decay class, so `catCorr_decay` applies to it (compile-time inhabitation check). -/
+/-- Every character `mFourier m` lies in every Fourier-decay class, so `catCorr_decay` applies to
+it. -/
 example {s : ℝ} (hs : 2 < s) (m : Fin 2 → ℤ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ k : ℕ,
       ‖(∫ t : T2, (starRingEnd ℂ) (mFourier m t) * mFourier m (catTorus^[k] t))

@@ -8,10 +8,10 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Pow
 import ErgodicTheory.Entropy.Partition.Join
 
 /-!
-# A lower-bound glue for Kolmogorov–Sinai entropy from atom-measure decay
+# Lower bounds for Kolmogorov–Sinai entropy from atom-measure decay
 
-This module packages the elementary lower-bound machinery for the Kolmogorov–Sinai entropy of a
-measure-preserving system, tailored to the situation where every atom (cell of the iterated join)
+This module proves elementary lower bounds for the Kolmogorov–Sinai entropy of a
+measure-preserving system, for the situation where every atom (cell of the iterated join)
 of a fixed generating-style partition has measure decaying geometrically, `μ(atom) ≤ C · θⁿ` with
 `0 < θ`. The three ingredients are:
 

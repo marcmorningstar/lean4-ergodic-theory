@@ -9,57 +9,42 @@ import ErgodicTheory.Ergodic.Birkhoff
 import ErgodicTheory.Entropy.Conditional.Continuity
 
 /-!
-# The Shannon–McMillan–Breiman theorem (entropy equipartition)
+# The Shannon–McMillan–Breiman theorem: the crude upper bound
 
-This file builds towards the **pointwise Shannon–McMillan–Breiman (SMB) theorem** — the
-entropy-equipartition property that underlies Krieger's finite-generator theorem.
 For a measure-preserving `T` on a probability space `(α, μ)` and a finite measurable partition `P`,
-the information functions `iₙ(x) = -log μ(atomₙ(x))` (built in
-`ErgodicTheory.Krieger.SMB.InfoFunction`)
-satisfy
-`(1/n)·iₙ(x) → h(P,T) = ksEntropyPartition`  for `μ`-a.e. `x`.
+the pointwise Shannon–McMillan–Breiman (SMB) theorem states that the information functions
+`iₙ(x) = -log μ(atomₙ(x))` (defined in `ErgodicTheory.Krieger.SMB.InfoFunction`) satisfy
+`(1/n)·iₙ(x) → h(P,T) = ksEntropyPartition` for `μ`-a.e. `x`, when `T` is ergodic. It is proved as
+`ErgodicTheory.Krieger.ae_tendsto_div_infoFun` in `ErgodicTheory.Krieger.SMB.BreimanTelescoping`.
 
-## What is proved here
+This file proves the crude upper bound `limsup (1/n)·iₙ(x) ≤ log (card ι)` a.e., which needs
+neither ergodicity nor the ergodic theorem.
 
-* `ErgodicTheory.Krieger.ae_limsup_div_infoFun_le_log_card` — the **crude name-count upper bound**:
-  `limsup (1/n)·iₙ(x) ≤ log (card ι)` a.e.  This is the Algoet–Cover engine
-  (`ae_forall_eventually_div_infoFun_le`) fed the *uniform* competing measure
-  `qₙ ≡ (card ι)⁻ⁿ`, whose partition-function bound `∫⁻ exp(iₙ − n·log N) ≤ 1`
-  (`lintegral_exp_infoFun_sub_log_card_le_one`) is the Markov–Borel–Cantelli core.  No ergodic
-  theorem, no martingale.
+## Main results
 
-The crude bound is the honest Birkhoff-free part of the SMB upper half.  Sharpening the rate from
-`log (card ι)` to the Kolmogorov–Sinai entropy `h(P,T)` — and proving the matching lower bound —
-requires the conditional-information martingale and the Birkhoff ergodic theorem; that is the
-content of the blueprint below.
+* `ErgodicTheory.Krieger.ae_limsup_div_infoFun_le_log_card`: the crude name-count upper bound
+  `limsup (1/n)·iₙ(x) ≤ log (card ι)` a.e. This is the Algoet–Cover lemma
+  (`ae_forall_eventually_div_infoFun_le`) applied to the uniform competing measure
+  `qₙ ≡ (card ι)⁻ⁿ`, whose partition-function bound `∫⁻ exp(iₙ − n·log N) ≤ 1` is
+  `lintegral_exp_infoFun_sub_log_card_le_one`.
 
-## Blueprint for the sharp theorem (the Breiman/ELW route)
+## The sharp theorem
 
-The cleanest route (Einsiedler–Lindenstrauss–Ward, *Entropy in Ergodic Theory*, Ch. 2; Bruin,
-*Ergodic Theory I*, Lecture 15; Breiman 1957/Chung 1961) is a single telescoping identity rather
-than a two-sided sandwich.  Write the **conditional information function**
-`I_{P|𝒜}(x) = -log (μ⟦P(x) | 𝒜⟧)(x)` and `gₖ(x) = I_{P | ⋁_{j=1}^{k-1} T⁻ʲP}(x)` (with `g₁ = I_P`).
-The chain rule `I_{P∨Q} = I_Q + I_{P|Q}` telescopes to the **exact** identity
+The proof of the sharp theorem follows Breiman (Einsiedler–Lindenstrauss–Ward, *Entropy in Ergodic
+Theory*, Ch. 2; Bruin, *Ergodic Theory I*, Lecture 15; Breiman 1957/Chung 1961). Write the
+conditional information function `I_{P|𝒜}(x) = -log (μ⟦P(x) | 𝒜⟧)(x)` and
+`gₖ(x) = I_{P | ⋁_{j=1}^{k-1} T⁻ʲP}(x)` (with `g₁ = I_P`). The chain rule
+`I_{P∨Q} = I_Q + I_{P|Q}` telescopes to the identity
 
 > `iₙ(x) = ∑_{j=0}^{n-1} g_{n-j}(Tʲ x)`.     [Bruin Lec. 15; ELW Ch. 2]
 
-Let `g = lim_k gₖ` (a.e. and in `L¹`, by Lévy downward martingale convergence).  Then
+Let `g = lim_k gₖ` (a.e. and in `L¹`, by Lévy's upward theorem). Then
 `(1/n)·iₙ(x) = (1/n)∑_{j<n} g(Tʲx) + (1/n)∑_{j<n} (g_{n-j} − g)(Tʲx)`.
-* The first term `→ ∫ g dμ = H(P | ⋁_{j≥1} T⁻ʲP) = h(P,T)` by **Birkhoff** (library:
-  `tendsto_birkhoffAverage_ae_integral`) and the conditional-entropy formula for `h`.
-* The second (Cesàro tail) `→ 0` via the **Chung domination** `g* := supₙ gₙ ∈ L¹`, a maximal
-  dominator `G_N = sup_{k≥N}|gₖ − g| → 0`, and dominated convergence + the ergodic theorem.
-
-The convergence `gₖ → g` together with `∫ gₖ = H(P | ⋁₁^{k-1} T⁻ʲP) → h` is exactly the library's
-`condEntropy_tendsto_iSup` (the fixed-partition Lévy theorem) once `I_{P|𝒜}` is in place.
-
-### Dependency-ordered residual sub-lemmas (NOT proved here)
-
-The single genuinely missing piece of *infrastructure* is the pointwise conditional information
-function `I_{P|𝒜}` and its chain rule / telescoping identity; everything else is assembled from
-existing results of this library.  See the module note at the bottom of this file for the precise
-Lean
-signatures and the honest assessment of the hardest residual (Chung's `L¹` domination).
+* The first term tends to `∫ g dμ = H(P | ⋁_{j≥1} T⁻ʲP) = h(P,T)` by the Birkhoff ergodic theorem
+  (`tendsto_birkhoffAverage_ae_integral`) and the conditional-entropy formula for `h`
+  (`ErgodicTheory.Krieger.SMB.Sharp`, `ErgodicTheory.Krieger.SMB.Pointwise`).
+* The second (Cesàro tail) tends to `0` by Chung's bound `g* := supₙ gₙ ∈ L¹` and Maker's
+  dominated-Cesàro lemma (`ErgodicTheory.Krieger.SMB.ChungMaker`).
 
 ## References
 
@@ -88,7 +73,7 @@ section CrudeUpperBound
 
 variable (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
 
-/-- **The uniform partition-function bound.** Feeding the Algoet–Cover engine the *uniform*
+/-- **The uniform partition-function bound.** Applying the Algoet–Cover lemma to the uniform
 competing measure `qₙ ≡ (card ι)⁻ⁿ` amounts to checking
 `∫⁻ x, ofReal (exp (iₙ x − n·log N)) ∂μ ≤ 1`, where `N = card ι`.
 
@@ -99,7 +84,7 @@ The integrand is constant on each itinerary fiber `Fₘ = {itinerary = g}`
 theorem lintegral_exp_infoFun_sub_log_card_le_one [Nonempty ι] :
     ∫⁻ x, ENNReal.ofReal (Real.exp (infoFun hT P n x - n * Real.log (Fintype.card ι))) ∂μ ≤ 1 := by
   classical
-  -- **Per-fiber bound.** On the fiber `Fₘ = {itinerary = g}` the integrand is the constant
+  -- Per-fiber bound. On the fiber `Fₘ = {itinerary = g}` the integrand is the constant
   -- `ofReal (exp (infoWeight g − n·log N))`; multiplied by `μ(Fₘ) = μ(cell g)` it is `≤ N⁻ⁿ`.
   have perfiber : ∀ g : Fin n → ι,
       ENNReal.ofReal (Real.exp (infoWeight hT P n g - n * Real.log (Fintype.card ι)))
@@ -128,7 +113,7 @@ theorem lintegral_exp_infoFun_sub_log_card_le_one [Nonempty ι] :
       apply le_of_eq
       congr 1
       rw [mul_right_comm, inv_mul_cancel₀ (ne_of_gt hppos), one_mul]
-  -- **Integrand as a fiber-indexed sum of constant indicators** (one summand survives per `x`).
+  -- Integrand as a fiber-indexed sum of constant indicators (one summand survives per `x`).
   have hint_eq : (fun x => ENNReal.ofReal
         (Real.exp (infoFun hT P n x - n * Real.log (Fintype.card ι))))
       = fun x => ∑ g : Fin n → ι, Set.indicator {x | itinerary hT P n x = g}
@@ -142,7 +127,7 @@ theorem lintegral_exp_infoFun_sub_log_card_le_one [Nonempty ι] :
     · intro h; exact absurd (Finset.mem_univ _) h
   rw [hint_eq, lintegral_finsetSum _
     (fun g _ => (measurable_const).indicator (measurableSet_itinerary_eq hT P n g))]
-  -- **Sum the per-fiber bounds**, then `Nⁿ · N⁻ⁿ = 1`.
+  -- Sum the per-fiber bounds, then `Nⁿ · N⁻ⁿ = 1`.
   have hbd : ∀ g : Fin n → ι, (∫⁻ a, Set.indicator {x | itinerary hT P n x = g}
         (fun _ => ENNReal.ofReal
           (Real.exp (infoWeight hT P n g - n * Real.log (Fintype.card ι)))) a ∂μ)
@@ -164,18 +149,16 @@ theorem lintegral_exp_infoFun_sub_log_card_le_one [Nonempty ι] :
     · exact pow_ne_zero n (Nat.cast_ne_zero.mpr (Fintype.card_pos).ne')
     · exact ENNReal.pow_ne_top (ENNReal.natCast_ne_top _)
 
-/-- **Crude name-count upper bound (Algoet–Cover engine, uniform competing measure).**
+/-- **Crude name-count upper bound.**
 For `μ`-almost every `x`, `limsup_{n} (1/n)·iₙ(x) ≤ log (card ι)`.
 
-This is the Markov–Borel–Cantelli core of the SMB upper half: instantiate the abstract engine
-`ae_forall_eventually_div_infoFun_le` at the partition's information functions and rate
-`R = log (card ι)`, with the uniform partition-function bound
-`lintegral_exp_infoFun_sub_log_card_le_one`.  It is *Birkhoff-free*; sharpening
-`log (card ι) ⤳ h(P,T)` is the blueprint above. -/
+This is `ae_forall_eventually_div_infoFun_le` applied to the partition's information functions at
+rate `R = log (card ι)`, with the uniform partition-function bound
+`lintegral_exp_infoFun_sub_log_card_le_one`.  It does not use the ergodic theorem. -/
 theorem ae_limsup_div_infoFun_le_log_card [Nonempty ι] :
     ∀ᵐ x ∂μ, Filter.limsup (fun n : ℕ => (1 / (n : ℝ)) * infoFun hT P n x) atTop
       ≤ Real.log (Fintype.card ι) := by
-  -- The engine, at rate `R = log (card ι)`, in the `eventually` form.
+  -- The Algoet–Cover lemma, at rate `R = log (card ι)`, in the `eventually` form.
   have hengine := ae_forall_eventually_div_infoFun_le
     (f := fun n => infoFun hT P n) (μ := μ)
     (fun n => measurable_infoFun hT P n)
@@ -193,75 +176,12 @@ theorem ae_limsup_div_infoFun_le_log_card [Nonempty ι] :
 
 end CrudeUpperBound
 
-/-! ### Blueprint residuals — precise Lean signatures for the sharp theorem
+/-! ### Ergodicity
 
-The sharp SMB theorem is reduced to the following sub-lemmas, in dependency order.  None is proved
-in *this* file; each is the route a follow-up should fill — and all of them **have since been
-proved**, in `ErgodicTheory.Krieger.SMB.Sharp` (telescoping), `Krieger.SMB.ChungMaker` (the
-Chung/Maker leaves) and `Krieger.SMB.BreimanTelescoping` (the assembled pointwise SMB
-`ae_tendsto_div_infoFun`). The hardest was `R5` (Chung's `L¹` domination, now
-`Krieger.SMB.ChungMaker.chungTail` +
-`lintegral_condInfoMaxFun_lt_top`).
-
-`R1` (conditional information function).  Define, for a sub-σ-algebra `𝒜 ≤ mα`,
-`condInfoFun 𝒜 P x := -Real.log ((condExpKernel μ 𝒜 x) (P.cells (P-index of x))).toReal`
-(equivalently `-log (μ⟦P(x) | 𝒜⟧ x)`).  Prove measurability and
-`∫ condInfoFun 𝒜 P = condEntropy μ 𝒜 P.cells` (mirrors `integral_infoFun_eq`).
-
-`R2` (chain rule / telescoping).  `infoFun hT P n x = ∑ j in Finset.range n,
-  condInfoFun (σ of the (n-1-j)-step *future* join) P (T^[j] x)` — the Bruin/ELW identity
-`iₙ(x) = ∑_{j<n} g_{n-j}(Tʲx)`.  Pure measure algebra from `I_{P∨Q} = I_Q + I_{P|Q}`.
-
-`R3` (Lévy limit).  `gₖ := condInfoFun (⋁_{1}^{k-1} T⁻ʲP) P → g` a.e. and in `L¹`, where
-`g := condInfoFun (⋁_{j≥1} T⁻ʲP) P`.  This is `MeasureTheory.tendsto_ae_condExp` composed with
-`-log`, plus `condEntropy_tendsto_iSup` for the `L¹`/integral statement.
-
-`R4` (Birkhoff term).  `(1/n)∑_{j<n} g(Tʲx) → ∫ g dμ = H(P | ⋁_{j≥1}T⁻ʲP) = h(P,T)` a.e., from
-`tendsto_birkhoffAverage_ae_integral` and the KS conditional-entropy formula
-`ksEntropyPartition hT P = condEntropy μ (⋁_{j≥1} comap (T^[j]) σP) P.cells`
-(itself `condEntropy_tendsto_iSup` + the chain-rule telescoping of `ksEntropySeq`).
-
-`R5` (Chung domination — HARDEST).  `g* := ⨆ₙ gₙ ∈ L¹(μ)`, hence by dominated convergence the
-Cesàro tail `(1/n)∑_{j<n}(g_{n-j} − g)(Tʲx) → 0` a.e.  This was the one genuinely analytic gap:
-Mathlib has Doob's maximal inequality (`maximal_ineq`) but not the `L log L`/`L¹` integrability of
-the conditional-information maximal function for a finite partition (Chung 1961).  Route taken:
-the explicit Chung estimate `μ{g* > λ} ≤ e^{-λ}` per cell (`Krieger.SMB.ChungMaker.chungTail`),
-giving `g* ∈ L¹` (`lintegral_condInfoMaxFun_lt_top`) and hence the Maker tail (`makerTail`).
-
-`SMB` (assembly).  `∀ᵐ x, Tendsto (fun n => iₙ x / n) atTop (𝓝 (ksEntropyPartition hT P))`,
-by `R2 ▸ R3 ▸ R4 ▸ R5` and a Cesàro/squeeze.
-
-### Why this is far more tractable here than general SMB (key infrastructure finding)
-
-In the Breiman route the conditioning σ-algebra is *always* `σ(ksJoin hT P k)` — a **partition**
-σ-algebra, never a general sub-σ-algebra (except in the single `k → ∞` Lévy limit).  For a partition
-σ-algebra the library already has an **explicit, computable** representative of the conditional
-expectation: `ErgodicTheory.Entropy.condCandidate B tⱼ` (`Entropy/Conditional/GivenPartition.lean`)
-is the piecewise-constant function `ω ↦ μ(Bᵢ ∩ tⱼ)/μ(Bᵢ)` on cell `Bᵢ ∋ ω`, with
-`condCandidate_ae_eq_condExp` proving it is `μ⟦tⱼ | σ(B)⟧`.  Consequently:
-
-* `R1` `condInfoFun (σ(ksJoin Q k)) P` is just `-log` of the finite indicator sum `condCandidate` —
-  measurable on the nose, no general `condExp` machinery; `∫ = condEntropy` is
-  `condEntropyGivenPartition_eq_condEntropy_generated` (already proved).
-* `R2` the chain-rule telescoping uses `entropy_join_eq_add_condEntropyGivenPartition` /
-  `condEntropy_join_eq` (already proved, `Entropy/Conditional/ChainRule.lean`) lifted to the
-  pointwise information functions — finite measure algebra on the explicit `condCandidate`.
-* `R4` the KS conditional-entropy identity is essentially `tendsto_condEntropy_genJoin_div`
-  (`Entropy/Relative/MovingLimit.lean`, proved), which already shows
-  `H(A_n | σ(B_n))/n → condKsEntropyPartition`; with `Q = P` and the saturation
-  `⨆ₙ σ(ksJoin P n) = mα` (a generator hypothesis) this *is*
-  `ksEntropyPartition hT P = condEntropy μ (⋁_{j≥1}…) P.cells`.
-
-So the *only* genuinely missing analysis is `R5` (Chung's `L¹` domination of the conditional-
-information maximal function) plus the mechanical pointwise telescoping bookkeeping — a sharply
-delimited gap, NOT a from-scratch SMB.
-
-### Ergodicity (precise hypothesis for the constant limit)
-
-The a.e. limit `= h = ksEntropyPartition` (a *constant*) requires `Ergodic T μ`; the crude bound
-above (`ae_limsup_div_infoFun_le_log_card`) needs *neither* ergodicity *nor* Birkhoff.  Without
-ergodicity the Birkhoff term `R4` converges to the invariant conditional expectation
-`(μ[g | invariants T])` (the *relative* entropy rate), giving Algoet–Cover's non-ergodic
-Theorem 3 form `∀ᵐ x, iₙ x / n → (μ[g | invariants T]) x`. -/
+The crude bound above uses neither ergodicity nor the ergodic theorem. The pointwise theorem
+`(1/n)·iₙ → h(P,T)` (`ErgodicTheory.Krieger.ae_tendsto_div_infoFun`) assumes `Ergodic T μ`; without
+ergodicity the Birkhoff term converges to the conditional expectation `μ[g | invariants T]` (the
+relative entropy rate), which gives the non-ergodic form of Algoet–Cover, Theorem 3:
+`∀ᵐ x, iₙ x / n → (μ[g | invariants T]) x`. -/
 
 end ErgodicTheory.Krieger

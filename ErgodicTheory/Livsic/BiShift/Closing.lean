@@ -11,21 +11,20 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # The exponential closing property for the two-sided full shift
 
-This file establishes the concrete instance of the abstracted `ExpClosing` property
-(`ErgodicTheory.Livsic.Defs`) for the **two-sided full shift** `biShiftMap` on `BiShift α₀`, the
-bi-infinite analogue of the one-sided closing recorded in `ErgodicTheory.Livsic.FullShiftClosing`.
-It is the geometric input feeding the two-sided Livšic instance.
+This file proves the `ExpClosing` property (`ErgodicTheory.Livsic.Defs`) for the two-sided full
+shift `biShiftMap` on `BiShift α₀`, the bi-infinite analogue of
+`ErgodicTheory.Livsic.FullShiftClosing`. It is the geometric input for the two-sided Livšic theorem.
 
 ## The two-sided closing construction (Katok–Hasselblatt, *Introduction to the Modern Theory of
 Dynamical Systems*, §6.4 Anosov closing / §19.2 Livšic)
 
-Because the full shift has **no admissibility bookkeeping** — every bi-infinite word is legal — the
-periodic shadow of a point `x` that almost `n`-returns is the **central-block periodization**
+Because every bi-infinite word is admissible for the full shift, the
+periodic shadow of a point `x` that almost `n`-returns is the central-block periodization
 `p j := x (j % n)` (with `Int.emod`, so `j % n ∈ [0, n)`): the `n`-periodic sequence repeating the
 central block `x 0, …, x (n-1)`. If `x` and `σ^n x` first differ at `|·| = N` (so
-`dist x (σ^n x) = (1/2)^N`), then `x` is genuinely `n`-periodic on the whole window `-N < j < n+N`,
+`dist x (σ^n x) = (1/2)^N`), then `x` is `n`-periodic on the whole window `-N < j < n+N`,
 hence `p` agrees with `x` there. The two-sided geometry makes the per-step shadowing distance decay
-like the **two-sided profile** `θ^min(i, n-i)` (small near both ends of the block, `θ = (1/2)^α`),
+like the two-sided profile `θ^min(i, n-i)` (small near both ends of the block, `θ = (1/2)^α`),
 whose reflected geometric sum is bounded by `2·(1-θ)⁻¹` — *twice* the one-sided constant.
 
 ## Main results
@@ -33,11 +32,10 @@ whose reflected geometric sum is bounded by `2·(1-θ)⁻¹` — *twice* the one
 * `min_regime_sum_le` — the two-sided geometric bound
   `∑_{i<n} θ^min(i,n-i) ≤ 2·(1-θ)⁻¹` for `0 ≤ θ < 1`.
 * `periodize_agree` — the central periodization agrees with `x` throughout the periodicity window.
-* `biShiftMap_iterate_periodize` — the periodization is genuinely `n`-periodic.
+* `biShiftMap_iterate_periodize` — the periodization is `n`-periodic.
 * `expClosing_biShiftMap` — the two-sided full shift satisfies `ExpClosing biShiftMap α 1 K` with
-  explicit constant `K = 2/(1 - (1/2)^α)`, for every Hölder exponent `α > 0`. As on the one-sided
-  side, `α` is a *free variable*, so the instance transports against a Hölder observable of any
-  exponent with no further work.
+  explicit constant `K = 2/(1 - (1/2)^α)`, for every Hölder exponent `α > 0`. As in the one-sided
+  case, `α` is arbitrary, so the result applies to Hölder observables of any exponent.
 -/
 
 open Function
@@ -85,8 +83,8 @@ theorem min_regime_sum_le {θ : ℝ} (h0 : 0 ≤ θ) (h1 : θ < 1) (n : ℕ) :
 /-! ### The shift iterate on integer coordinates -/
 
 /-- The `k`-th iterate of the two-sided shift advances every (integer) index by `k`:
-`biShiftMap^[k] x m = x (m + k)`. (A local copy of the identity, to keep this module's imports to
-the metric layer.) -/
+`biShiftMap^[k] x m = x (m + k)`. (Stated here to keep this module's imports to the metric
+file.) -/
 theorem biShiftMap_iterate_apply (k : ℕ) (x : BiShift α₀) (m : ℤ) :
     (biShiftMap^[k] x) m = x (m + k) := by
   induction k generalizing m with
@@ -104,7 +102,7 @@ theorem biShiftMap_iterate_apply (k : ℕ) (x : BiShift α₀) (m : ℤ) :
 
 The proof is a walk along the `n`-periods, organized by strong induction on the quotient magnitude
 `|j / n|`: from an index `j ≥ n` step down by `n` (its predecessor `j - n` still lies in the window,
-one period closer to `[0, n)`), from `j < 0` step up by `n`, each single step licensed by `hagree`
+one period closer to `[0, n)`), from `j < 0` step up by `n`, each single step justified by `hagree`
 because the base index stays within reach. -/
 theorem periodize_agree {x : BiShift α₀} {n : ℕ} (hn : 0 < n) {N : ℕ}
     (hagree : ∀ j : ℤ, j.natAbs < N → x j = x (j + n)) (j : ℤ)
@@ -166,7 +164,7 @@ theorem periodize_agree {x : BiShift α₀} {n : ℕ} (hn : 0 < n) {N : ℕ}
         have hklt : k < (n : ℤ) := not_le.mp hkge
         rw [Int.emod_eq_of_lt (le_of_lt hkpos) hklt]
 
-/-- The central periodization `j ↦ x (j % n)` is genuinely `n`-periodic: applying the `n`-th shift
+/-- The central periodization `j ↦ x (j % n)` is `n`-periodic: applying the `n`-th shift
 returns it unchanged. -/
 theorem biShiftMap_iterate_periodize (x : BiShift α₀) (n : ℕ) :
     biShiftMap^[n] (fun j => x (j % (n : ℤ))) = (fun j => x (j % (n : ℤ))) := by
@@ -191,9 +189,9 @@ summed-cost closing property `ExpClosing biShiftMap α 1 K` with the explicit co
 `K = 2/(1 - (1/2)^α) ≥ 0` — *twice* the one-sided constant of `expClosing_shiftMap`, reflecting the
 bilateral shadowing profile `θ^min(i, n-i)`.
 
-The closing radius `δ = 1` is vacuous (all distances `≤ 1`); the shadow of a point `x` that almost
-`n`-returns is the central periodization `p j := x (j % n)`, which needs no admissibility
-bookkeeping because the full shift is the simplest mixing SFT. -/
+The closing radius `δ = 1` imposes no restriction (all distances are `≤ 1`); the shadow of a point
+`x` that almost `n`-returns is the central periodization `p j := x (j % n)`, which is admissible
+because every word is admissible for the full shift. -/
 theorem expClosing_biShiftMap {α : ℝ} (hα : 0 < α) :
     ExpClosing (biShiftMap (α₀ := α₀)) α 1 (2 / (1 - (1 / 2) ^ α)) := by
   intro n x _hx

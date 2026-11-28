@@ -13,12 +13,12 @@ import ErgodicTheory.Livsic.Rigidity.Bounded
 /-!
 # The Livšic theorem for the one-sided full shift
 
-This is the headline instance of the abstract Livšic cohomological rigidity theorem for
-the **one-sided full shift** `shiftMap` on `Shift α₀ := ∀ _ : ℕ, α₀`, the simplest mixing subshift
-of finite type. The full shift carries **no admissibility bookkeeping** — every finite word is legal
-— so the geometric hypothesis of the abstract theorem (the summed exponential closing property) is
-available unconditionally (`ErgodicTheory.Livsic.expClosing_shiftMap`), and the metric substrate,
-the dense forward orbit, and the closing constant assemble into the clean equivalence
+This file applies the abstract Livšic cohomological rigidity theorem to
+the one-sided full shift `shiftMap` on `Shift α₀ := ∀ _ : ℕ, α₀`, the simplest mixing subshift
+of finite type. Every finite word is admissible for the full shift, so the geometric hypothesis of
+the abstract theorem (the summed exponential closing property) holds
+(`ErgodicTheory.Livsic.expClosing_shiftMap`); together with the metric and the dense forward orbit
+this gives the equivalence
 
 `IsHolderCoboundary shiftMap φ ↔ HasVanishingPeriodicSums shiftMap φ`
 
@@ -26,37 +26,33 @@ for every Hölder observable `φ` (exponent `0 < r ≤ 1`).
 
 ## Main results
 
-* `livsic_fullShift` — the headline equivalence, for a general nonempty encodable finite discrete
+* `livsic_fullShift` — the Livšic equivalence, for a general nonempty encodable finite discrete
   alphabet `α₀` under the local `PiNat` ultrametric.
 * `livsic_fullShift_fin` — its specialization to the `m`-symbol full shift `Shift (Fin m)`.
-* `not_isCoboundary_of_periodicSum_ne_zero` (in `ErgodicTheory.Livsic.Defs`) — the bare obstruction
-  certificate: one non-vanishing periodic sum defeats every coboundary.
-* `phi_not_isCoboundary` / `phi_not_isHolderCoboundary` / `psi_isHolderCoboundary` — the non-vacuity
-  witnesses on `Shift (Fin 2)`: the locally constant `φ` is **not** a coboundary (nonzero sum at the
-  fixed point `fun _ => 1`), while `ψ = φ ∘ shiftMap − φ` **is** a Hölder coboundary.
-* `psi_hasVanishingPeriodicSums` / `psi_isHolderCoboundary_via_livsic` — a round-trip re-deriving
-  `ψ`'s Hölder-coboundary property **through** the substantive backward direction of
-  `livsic_fullShift` (`.mpr`), exercising the hard direction end-to-end on a concrete witness.
+* `phi_not_isCoboundary` / `phi_not_isHolderCoboundary` / `psi_isHolderCoboundary` — examples on
+  `Shift (Fin 2)`: the locally constant `φ` is not a coboundary (nonzero sum at the
+  fixed point `fun _ => 1`), while `ψ = φ ∘ shiftMap − φ` is a Hölder coboundary.
+* `psi_hasVanishingPeriodicSums` / `psi_isHolderCoboundary_via_livsic` — `ψ` is a Hölder
+  coboundary, derived again from the backward direction of `livsic_fullShift`.
 * `isOpenPosMeasure_bern` — a fully supported Bernoulli measure charges every nonempty open set.
-* `isHolderCoboundary_of_continuous_aeCoboundary` — continuous-tier rigidity: a **continuous** a.e.
-  solution of the cohomological equation (w.r.t. a fully supported `bern ν`) forces `φ` to be a
+* `isHolderCoboundary_of_continuous_aeCoboundary` — rigidity for continuous solutions: a continuous
+  a.e. solution of the cohomological equation (w.r.t. a fully supported `bern ν`) forces `φ` to be a
   Hölder coboundary.
-* `isHolderCoboundary_of_bounded_aeCoboundary` — bounded-tier rigidity: a **bounded** measurable
-  a.e. solution likewise forces `φ` to be a Hölder coboundary.
+* `isHolderCoboundary_of_bounded_aeCoboundary` — rigidity for bounded solutions: a bounded
+  measurable a.e. solution likewise forces `φ` to be a Hölder coboundary.
 
-## Companion tiers (formerly deferred, since discharged)
+## Related results
 
 * general subshifts of finite type — `ErgodicTheory.Livsic.SubshiftFiniteType`;
 * the two-sided (invertible) shift — `ErgodicTheory.Livsic.BiShift.FullShift`;
-* the unbounded measurable regularity tier (the classical Livšic *regularity* theorem, via a
-  Lusin-continuity argument on the two-sided natural extension) —
-  `ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`.
+* measurable solutions (the classical Livšic *regularity* theorem, via a Lusin-continuity argument
+  on the two-sided natural extension) — `ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`.
 
 ## References
 
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
-  Theorem 19.2.1 (existence) and Theorem 19.2.4 (regularity tiers).
+  Theorem 19.2.1 (existence) and Theorem 19.2.4 (regularity).
 * W. Parry, M. Pollicott, *Zeta functions and the periodic orbit structure of hyperbolic dynamics*,
   Astérisque **187–188** (1990), Ch. 3, Prop. 3.7 (one-sided/expanding closing).
 -/
@@ -70,7 +66,7 @@ namespace ErgodicTheory.Livsic
 
 open ErgodicTheory.Multifractal
 
-/-! ### The headline full-shift Livšic equivalence -/
+/-! ### The Livšic theorem for the full shift -/
 
 section FullShift
 
@@ -79,7 +75,7 @@ variable {α₀ : Type*} [Nonempty α₀] [Encodable α₀] [TopologicalSpace α
 
 /-- **Livšic for the one-sided full shift.** Over a nonempty encodable finite discrete alphabet
 `α₀`, with the `PiNat` ultrametric on `Shift α₀`, a Hölder observable `φ` (exponent `0 < r ≤ 1`) is
-a **Hölder coboundary** for the left shift **iff** all of its periodic Birkhoff sums vanish.
+a Hölder coboundary for the left shift iff all of its periodic Birkhoff sums vanish.
 
 This instantiates the abstract `isHolderCoboundary_iff` (Katok–Hasselblatt 19.2.1): continuity of
 the shift is `lipschitzWith_two_shiftMap`, compactness is Tychonoff over the finite alphabet, the
@@ -108,42 +104,41 @@ theorem livsic_fullShift_fin (m : ℕ) [NeZero m] {C r : ℝ≥0} {φ : Shift (F
     IsHolderCoboundary shiftMap φ ↔ HasVanishingPeriodicSums shiftMap φ :=
   livsic_fullShift hφ hr0 hr1
 
-/-! ### Non-vacuity witnesses on the binary full shift `Shift (Fin 2)` -/
+/-! ### Examples on the binary full shift `Shift (Fin 2)` -/
 
-/-- **Obstruction witness.** The locally constant potential `phi x = if x 0 = 0 then 0 else 1` on
-the binary full shift is **not** a coboundary: its period-`1` Birkhoff sum at the fixed point
-`fun _ => 1` is `phi (fun _ => 1) = 1 ≠ 0`, so the bare obstruction certificate
+/-- The locally constant potential `phi x = if x 0 = 0 then 0 else 1` on
+the binary full shift is not a coboundary: its period-`1` Birkhoff sum at the fixed point
+`fun _ => 1` is `phi (fun _ => 1) = 1 ≠ 0`, so
 `not_isCoboundary_of_periodicSum_ne_zero` applies. -/
 theorem phi_not_isCoboundary : ¬ IsCoboundary shiftMap phi := by
   refine not_isCoboundary_of_periodicSum_ne_zero (n := 1) (p := fun _ : ℕ => (1 : Fin 2)) ?_ ?_
   · rw [Function.iterate_one]; exact shift_const_fixed
   · rw [birkhoffSum_one, phi_apply_const_one]; exact one_ne_zero
 
-/-- Consequently `phi` is not a **Hölder** coboundary either (a Hölder coboundary is a coboundary).
-This is the genuine obstruction: `phi` is `HolderWith 1 1` (`holder_phi`) yet, having a nonzero
+/-- Consequently `phi` is not a Hölder coboundary either (a Hölder coboundary is a coboundary).
+Note that `phi` is `HolderWith 1 1` (`holder_phi`) yet, having a nonzero
 periodic sum, cannot be written `u ∘ shiftMap − u` for any Hölder `u`. -/
 theorem phi_not_isHolderCoboundary : ¬ IsHolderCoboundary shiftMap phi :=
   fun h => phi_not_isCoboundary h.isCoboundary
 
-/-- **Positive witness.** `ψ = φ ∘ shiftMap − φ` is, by construction, a Hölder coboundary of the
+/-- `ψ = φ ∘ shiftMap − φ` is, by construction, a Hölder coboundary of the
 binary full shift, with the `HolderWith 1 1` transfer function `phi` (`holder_phi`). -/
 theorem psi_isHolderCoboundary : IsHolderCoboundary shiftMap psi :=
   ⟨1, 1, phi, one_pos, holder_phi, fun x => psi_eq_coboundary x⟩
 
-/-- The positive witness `ψ` has **vanishing periodic sums** — the trivial-direction obligation any
-coboundary must meet. Immediate from its explicit coboundary structure `ψ = φ ∘ shiftMap − φ` via
+/-- `ψ` has vanishing periodic sums, as every coboundary does. Immediate from
+`ψ = φ ∘ shiftMap − φ` via
 `IsCoboundary.hasVanishingPeriodicSums`. -/
 theorem psi_hasVanishingPeriodicSums : HasVanishingPeriodicSums shiftMap psi :=
   IsCoboundary.hasVanishingPeriodicSums ⟨phi, fun x => psi_eq_coboundary x⟩
 
-/-- **End-to-end exercise of the substantive Livšic direction.** `ψ` is Hölder — `φ` is
+/-- **`ψ` is a Hölder coboundary, via the Livšic theorem.** `ψ` is Hölder — `φ` is
 `1`-Lipschitz (`holder_phi`) and `shiftMap` is `2`-Lipschitz (`lipschitzWith_two_shiftMap`), so the
 difference `ψ = φ ∘ shiftMap − φ` is `3`-Lipschitz, hence `HolderWith 3 1` — and it has vanishing
-periodic sums (`psi_hasVanishingPeriodicSums`). Feeding those through the **hard** backward
-direction of `livsic_fullShift` (`.mpr`, the dense-orbit reconstruction of a transfer function from
-the periodic data) re-derives that `ψ` is a Hölder coboundary. Unlike `psi_isHolderCoboundary`
-(which just exhibits the by-construction transfer function `φ`), this routes the conclusion through
-the reconstruction, exercising the substantive half of the equivalence on a concrete witness. -/
+periodic sums (`psi_hasVanishingPeriodicSums`). The backward direction of `livsic_fullShift`
+(`.mpr`, the dense-orbit reconstruction of a transfer function from the periodic data) then shows
+that `ψ` is a Hölder coboundary. Unlike `psi_isHolderCoboundary`, which exhibits the transfer
+function `φ`, this uses the reconstruction. -/
 theorem psi_isHolderCoboundary_via_livsic : IsHolderCoboundary shiftMap psi := by
   have hp : LipschitzWith 1 phi := holderWith_one.mp holder_phi
   have hsub : LipschitzWith (1 * 2 + 1) psi :=
@@ -183,9 +178,9 @@ section Rigidity
 variable {α₀ : Type*} [Nonempty α₀] [Encodable α₀] [TopologicalSpace α₀] [DiscreteTopology α₀]
   [Finite α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
 
-/-- **Continuous-tier full-shift rigidity.** Let `ν` be a fully supported probability law on the
-finite discrete alphabet. If a Hölder `φ` (`0 < r ≤ 1`) equals the coboundary of a **continuous**
-transfer function `u` only `bern ν`-almost-everywhere, then `φ` is a genuine Hölder coboundary.
+/-- **Full-shift rigidity for continuous solutions.** Let `ν` be a fully supported probability law
+on the finite discrete alphabet. If a Hölder `φ` (`0 < r ≤ 1`) equals the coboundary of a continuous
+transfer function `u` only `bern ν`-almost-everywhere, then `φ` is a Hölder coboundary.
 Chain: full support makes `bern ν` open-positive (`isOpenPosMeasure_bern`), so the a.e. equation
 upgrades to vanishing periodic sums (`hasVanishingPeriodicSums_of_continuous_coboundary`), and
 `livsic_fullShift` promotes that to a Hölder coboundary. -/
@@ -199,9 +194,9 @@ theorem isHolderCoboundary_of_continuous_aeCoboundary
     lipschitzWith_two_shiftMap.continuous hu (hφ.continuous hr0) hcob
   exact (livsic_fullShift hφ hr0 hr1).2 hvps
 
-/-- **Bounded-tier full-shift rigidity.** With `ν` fully supported as above, if a Hölder `φ`
-(`0 < r ≤ 1`) equals the coboundary of a **bounded** measurable transfer function `u` (`|u| ≤ M`)
-only `bern ν`-almost-everywhere, then `φ` is a genuine Hölder coboundary. Chain: the bounded a.e.
+/-- **Full-shift rigidity for bounded solutions.** With `ν` fully supported as above, if a Hölder
+`φ` (`0 < r ≤ 1`) equals the coboundary of a bounded measurable transfer function `u` (`|u| ≤ M`)
+only `bern ν`-almost-everywhere, then `φ` is a Hölder coboundary. Chain: the bounded a.e.
 equation forces vanishing periodic sums via the periodic-orbit shadowing argument
 (`hasVanishingPeriodicSums_of_bounded_aeCoboundary`), and `livsic_fullShift` promotes it. -/
 theorem isHolderCoboundary_of_bounded_aeCoboundary

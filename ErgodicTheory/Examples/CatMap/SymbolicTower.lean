@@ -20,8 +20,8 @@ import ErgodicTheory.Krieger.GeneratingOfSeparating
 /-!
 # The depth-two symbolic tower on the Arnold cat lineage
 
-Two stacked symbolic codings of the Arnold cat map `catTorus`, one a **measure conjugacy**, the
-other a non-injective **`1`-block factor** onto a two-symbol shift, promoted to the two
+Two stacked symbolic codings of the Arnold cat map `catTorus`, one a measure conjugacy, the
+other a non-injective `1`-block factor onto a two-symbol shift, promoted to the two
 suspension (mapping-torus) flows. The entropy of the second stage is strictly below that of the
 cat map for the elementary reason that any shift-invariant measure on a two-symbol shift has
 entropy at most `log 2 < log((3 + √5)/2)`.
@@ -30,16 +30,16 @@ entropy at most `log 2 < log((3 + √5)/2)`.
 
 `awSymbFull : T2 → BiShift (Fin 5)` is the two-sided golden Adler–Weiss itinerary
 (`ErgodicTheory.Examples.CatMap.AdlerWeiss.Factor`): an *exact* factor map onto the golden subshift
-of finite type that is **injective on the nose** (`injective_awSymbFull`).  As a coding stage it
+of finite type that is injective (`injective_awSymbFull`).  As a coding stage it
 *preserves* entropy: `ksEntropy` of the `SFT₅` image system equals `log((3 + √5)/2)`, the
 cat-map entropy.
 
-## Stage 2 — the `1`-block source merge (a genuine factor)
+## Stage 2 — the `1`-block source merge (a non-injective factor)
 
-`mergeSrc : BiShift (Fin 5) → BiShift (Fin 2)`, `y ↦ (k ↦ src (y k))`, is a **`1`-block code**
+`mergeSrc : BiShift (Fin 5) → BiShift (Fin 2)`, `y ↦ (k ↦ src (y k))`, is a `1`-block code
 (Lind–Marcus, *Symbolic Dynamics*, Ch. 1, §1.5 (sliding block codes)): it lumps the five golden
 branches to the two golden
-rectangles they sit inside.  Composed with the coding this is the **coarse itinerary**
+rectangles they sit inside.  Composed with the coding this is the coarse itinerary
 `coarseSymb x = (k ↦ src (awSymb x k))`, a factor onto the two-symbol shift whose merged system has
 Kolmogorov–Sinai entropy `= h(catTorus, coarseAWPartition) ≤ log 2 < log((3 + √5)/2)`. The strict
 inequality is only the alphabet-size bound `h ≤ log 2` for a two-symbol shift compared with
@@ -54,11 +54,11 @@ the lumping.  A general unit-roof time-`1` entropy descent
 flow-entropy inequality `h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)` (again just the
 two-symbol bound `log 2` against the cat-map entropy).
 
-Positivity of the merged level (`h ≥ log λ − log 2`) is delivered in a sibling module and wired at
-integration.  That lower bound is proved on the junk-absorbing partition `coarseAWPartitionJunk`,
-which is provably cell-equal to `coarseAWPartition` (empty-junk exact tiling); the bridge and the
-single-object bracket live in `Examples.CatMap.TowerPositivity` (`coarseAWPartitionJunk_cells_eq`,
-`ksEntropy_mapCoarseSymb_bracket`, `ksEntropy_twoSymbolSuspFlow_bracket`).
+Positivity of the merged level (`h ≥ log λ − log 2`) is proved in
+`Examples.CatMap.TowerPositivity` (`ksEntropy_mapCoarseSymb_bracket`,
+`ksEntropy_twoSymbolSuspFlow_bracket`), from the lower bound for the junk-absorbing partition
+`coarseAWPartitionJunk`, which has the same cells as `coarseAWPartition`
+(`coarseAWPartitionJunk_cells_eq`).
 
 ## References
 
@@ -120,7 +120,7 @@ theorem measurePreserving_map_of_semiconj {A B : Type*} [MeasurableSpace A] [Mea
 open ErgodicTheory.Multifractal ErgodicTheory.Krieger in
 /-- **The time-`0` coordinate partition two-sidedly generates for any measure.**  The generating
 property `⨆ n, comap (ziter biShiftEquiv n) σ(coordPartitionZ) = mα` is measure-independent: it is a
-statement about the coordinate σ-algebras of the two-sided full shift, discharged by the same three
+statement about the coordinate σ-algebras of the two-sided full shift, proved by the same three
 identities used for the Bernoulli measure. -/
 theorem coordPartitionZ_isGeneratingTwoSided_any {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀]
     [MeasurableSingletonClass α₀] (μ : Measure (BiShift α₀)) :
@@ -236,7 +236,7 @@ namespace ErgodicTheory.CatMapToral
 
 open ErgodicTheory.Multifractal ErgodicTheory.Entropy ErgodicTheory.Krieger
 
-/-- The **`1`-block source-merge code** `mergeSrc : BiShift (Fin 5) → BiShift (Fin 2)`,
+/-- The `1`-block source-merge code `mergeSrc : BiShift (Fin 5) → BiShift (Fin 2)`,
 `y ↦ (k ↦ src (y k))`: relabel each golden branch symbol by the golden rectangle it sits in. -/
 def mergeSrc : BiShift (Fin 5) → BiShift (Fin 2) := fun y k => src (y k)
 
@@ -250,7 +250,7 @@ biShiftMap ∘ mergeSrc` (both send `y` to `k ↦ src (y (k+1))`). -/
 theorem mergeSrc_equivariant (y : BiShift (Fin 5)) :
     mergeSrc (biShiftMap y) = biShiftMap (mergeSrc y) := rfl
 
-/-- The **coarse (merged) itinerary** `coarseSymb x = (k ↦ src (awSymb x k))`: the two-symbol
+/-- The coarse (merged) itinerary `coarseSymb x = (k ↦ src (awSymb x k))`: the two-symbol
 Adler–Weiss coding, the `1`-block merge of the golden branch itinerary. -/
 def coarseSymb : T2 → BiShift (Fin 2) := fun x k => src (awSymb x k)
 
@@ -292,12 +292,12 @@ theorem isFactorMap_coarseSymb :
 
 /-! ### Base measures and their shift-invariance -/
 
-/-- The **golden `SFT₅` image measure** `awSymbFull_* volume` is a probability measure. -/
+/-- The golden `SFT₅` image measure `awSymbFull_* volume` is a probability measure. -/
 instance instIsProbabilityMeasure_mapAwSymbFull :
     IsProbabilityMeasure (Measure.map awSymbFull (volume : Measure T2)) :=
   inferInstance
 
-/-- The **two-symbol image measure** `coarseSymb_* volume` is a probability measure. -/
+/-- The two-symbol image measure `coarseSymb_* volume` is a probability measure. -/
 instance instIsProbabilityMeasure_mapCoarseSymb :
     IsProbabilityMeasure (Measure.map coarseSymb (volume : Measure T2)) :=
   inferInstance
@@ -379,7 +379,8 @@ theorem coordPartitionZ_pulledBack_awSymbFull_cells (e : Fin 5) (x : T2) :
 
 /-- **The fine golden itinerary partition two-sidedly generates for the cat map.**  Two points with
 matching golden itineraries along the whole two-sided orbit are equal (`injective_awSymbFull`), so
-the fine branch cells separate points; Blackwell's bridge upgrades this to two-sided generation. -/
+the fine branch cells separate points; by Blackwell's theorem (`isGeneratingTwoSided_of_separating`)
+this gives two-sided generation. -/
 theorem isGeneratingTwoSided_pulledBack_awSymbFull :
     IsGeneratingTwoSided catTorusEquiv
       ((coordPartitionZ (Measure.map awSymbFull (volume : Measure T2))).pulledBack
@@ -504,7 +505,7 @@ theorem isFactorMap_flowFactor2 :
     (μ := Measure.map awSymbFull (volume : Measure T2))
   rwa [map_mergeSrc_mapAwSymbFull] at h
 
-/-! ### The flow-entropy pins -/
+/-! ### The flow entropies -/
 
 /-- **Cat-suspension flow entropy** (`h(ζ^{cat}_1) = log((3 + √5)/2)`).  The unit-roof time-`1`
 descent carries the cat-map base entropy to the flow. -/
@@ -553,8 +554,8 @@ theorem ksEntropy_twoSymbolSuspFlow_lt_catSuspFlow :
 
 /-- **The depth-two symbolic flow tower on the cat lineage.**  Packaged: stages `1` and `2` are
 both `Entropy.IsFactorMap`s of the time-`1` flow maps; the first factor map is injective (the
-conjugacy
-stage); and the lumping stage `2` has flow entropy `h(ζ²_1) < h(ζ^{cat}_1) = log((3 + √5)/2)`.
+conjugacy stage); and the lumping stage `2` has flow entropy `h(ζ²_1) < h(ζ^{cat}_1) =
+log((3 + √5)/2)`.
 The strict inequality says no more than that a flow over a two-symbol shift with unit roof has
 time-`1` entropy at most `log 2`, which is smaller than `log((3 + √5)/2)`. -/
 theorem catSymbolicFlowTower :

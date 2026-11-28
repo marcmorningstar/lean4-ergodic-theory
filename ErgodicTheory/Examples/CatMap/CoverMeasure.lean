@@ -12,7 +12,7 @@ import Mathlib.Algebra.Order.ToIntervalMod
 /-!
 # Measure toolkit for the cat-map cover projection
 
-This module supplies the **measure-theoretic toolkit** for the universal-cover projection
+This module proves measure-theoretic properties of the universal-cover projection
 `catProj : (Fin 2 → ℝ) → T2` of the Arnold cat map (see
 `ErgodicTheory.Examples.CatMap.Cover`), where `T2 = UnitAddTorus (Fin 2) = Fin 2 → UnitAddCircle`
 carries the product Haar probability measure `volume` (with `UnitAddCircle` normalised to
@@ -29,10 +29,10 @@ The projection reduces each real coordinate modulo `1`; restricted to a unit box
 * `volume_catProj_image_of_subset_box` — the per-tile measure identity
   `volume (catProj '' D) = volume D` for measurable `D ⊆ boxIoc 0`;
 * `volume_catProj_image_inter_box` — the translated per-tile identity for `K ∩ boxIoc m`;
-* `catProj_image_volume_le` — **the export**: `volume (catProj '' K) ≤ volume K` for compact `K`,
+* `catProj_image_volume_le` — `volume (catProj '' K) ≤ volume K` for compact `K`,
   by covering `K` with the integer tiling `⋃ₘ boxIoc m`.
 
-The interval convention is uniformly **`Ioc`** (half-open on the right), matching
+The interval convention is uniformly `Ioc` (half-open on the right), matching
 `AddCircle.measurePreserving_mk`, `UnitAddTorus.measurableEquivPiIoc`, and `iUnion_Ioc_intCast`.
 -/
 
@@ -62,7 +62,7 @@ namespace ErgodicTheory.CatMapToral
 instance search. -/
 example : IsProbabilityMeasure (volume : Measure T2) := inferInstance
 
-/-- **Translation invariance workhorse** on `Fin 2 → ℝ`: translating a set by a constant vector
+/-- **Translation invariance** on `Fin 2 → ℝ`: translating a set by a constant vector
 preserves its Lebesgue measure. -/
 theorem volume_addLeft_image (t : Fin 2 → ℝ) (S : Set (Fin 2 → ℝ)) :
     volume ((fun x => t + x) '' S) = volume S := by
@@ -177,9 +177,8 @@ theorem volume_catProj_image_of_subset_box {D : Set (Fin 2 → ℝ)}
 
 /-- **Shift a tile into `boxIoc 0`.**  For measurable `K` and any integer box `boxIoc m`,
 translating `K ∩ boxIoc m` by the integer vector `-m` yields a measurable set `D ⊆ boxIoc 0` with
-the *same*
-projection (the shift is invisible to `catProj`) and the *same* volume (translation invariance).
-This is the shared construction behind both the measurability and the volume per-tile identities. -/
+the *same* projection (the shift is invisible to `catProj`) and the *same* volume (translation
+invariance). This is used for both the measurability and the volume per-tile identities. -/
 theorem exists_shift_into_boxIoc_zero {K : Set (Fin 2 → ℝ)} (hK : MeasurableSet K)
     (m : Fin 2 → ℤ) :
     ∃ D : Set (Fin 2 → ℝ), MeasurableSet D ∧ D ⊆ boxIoc 0 ∧
@@ -230,9 +229,9 @@ theorem volume_catProj_image_inter_box {K : Set (Fin 2 → ℝ)} (hK : Measurabl
   rw [← himg, volume_catProj_image_of_subset_box hDsub]
   exact hvol
 
-/-! ## The export -/
+/-! ## The projection does not increase measure -/
 
-/-- **The export.**  The projection cannot increase measure: for any compact `K ⊆ Fin 2 → ℝ`,
+/-- **The projection does not increase measure.**  For any compact `K ⊆ Fin 2 → ℝ`,
 `volume (catProj '' K) ≤ volume K`.  Cover `K` by the integer tiling `⋃ₘ boxIoc m`, project each
 tile with the exact per-tile identity, and sum over the (pairwise disjoint) tiles. -/
 theorem catProj_image_volume_le (K : Set (Fin 2 → ℝ)) (hK : IsCompact K) :

@@ -12,25 +12,23 @@ import Mathlib.MeasureTheory.Measure.Prod
 /-!
 # Unstable (same-past) essential-oscillation bound for the two-sided Bernoulli shift
 
-This is the `σ̃⁻¹` mirror of the stable oscillation core (Katok–Hasselblatt 19.2.4), the second
-symmetric half of the unbounded measurable Livšic tier. Where the
-stable side controls the oscillation of a measurable transfer function `u` between two sequences
-with the **same future** (contracting under the forward shift `σ̃`), this module controls the
-oscillation between two sequences with the **same past** (contracting under the *inverse* shift
+This is the `σ̃⁻¹` analogue of the stable oscillation bound (Katok–Hasselblatt 19.2.4), the second
+ingredient of the measurable Livšic rigidity theorem. Where the
+stable bound controls the oscillation of a measurable transfer function `u` between two sequences
+with the same future (contracting under the forward shift `σ̃`), this module controls the
+oscillation between two sequences with the same past (contracting under the *inverse* shift
 `σ̃⁻¹ = ⇑biShiftEquiv.symm`).
 
-The design is scout-validated. It reuses — by import, not duplication — the *deterministic*
-common-returns lemma (`abs_sub_le_of_common_returns`, generic in the map `T`, from
-`Livsic.BiShift.StableOscillation`) and the reverse-Fatou complement helper
-(`measure_not_frequently_le`,
-from `Livsic.BiShift.ProductStructure`), and mirrors the geometry through the index reflection
-`(σ̃⁻¹)^[N] x n = x (n − N)`.
+It uses the deterministic common-returns lemma (`abs_sub_le_of_common_returns` from
+`Livsic.BiShift.StableOscillation`) and the reverse-Fatou complement lemma
+(`measure_not_frequently_le` from `Livsic.BiShift.ProductStructure`), and reflects the geometry
+through the index reflection `(σ̃⁻¹)^[N] x n = x (n − N)`.
 
 ## Strategy
 
 Let `hae` witness that `u` is an a.e. transfer function for the *forward* cocycle `φ` over `bernZ ν`
 (`φ = u∘σ̃ − u` a.e.). Composing this identity with `σ̃⁻¹` turns it into
-`ψ = u∘σ̃⁻¹ − u` a.e. for the **reversed cocycle** `ψ := −φ∘σ̃⁻¹`, so `u` is an a.e. transfer for
+`ψ = u∘σ̃⁻¹ − u` a.e. for the reversed cocycle `ψ := −φ∘σ̃⁻¹`, so `u` is an a.e. transfer for
 `(σ̃⁻¹, ψ)`. Two sequences with a common past contract under `σ̃⁻¹`, and — expanding `ψ` back into
 `φ` — the reversed Birkhoff differences inherit the same geometric Hölder bound as the stable core.
 Reverse Fatou on the common-return events (no pointwise ergodic theorem) then forces, for a.e.
@@ -39,8 +37,8 @@ same-past pair, `|u y − u x| ≤ C·θ/(1−θ)`.
 ## Main results
 
 * `birkhoffSum_unstable_bound` — the same-past Birkhoff shadowing bound for the reversed cocycle
-  `ψ`, uniform in `N` (the `σ̃⁻¹` analogue of the stable core's shadowing bound).
-* `unstable_pair_osc` — **the deliverable**: for a.e. unstable pair (two futures, one shared past)
+  `ψ`, uniform in `N` (the `σ̃⁻¹` analogue of `birkhoffSum_stable_bound`).
+* `unstable_pair_osc` — for a.e. unstable pair (two futures, one shared past)
   in the `Future × (Past × Future)` organization, `u (J (a, b₂))` and `u (J (a, b₁))` differ by at
   most `C·θ/(1−θ)`, with `θ = (1/2)^r`.
 
@@ -67,17 +65,16 @@ open ErgodicTheory.Multifractal ErgodicTheory.Livsic
 
 /-! ### Instance context
 
-The product-splitting substrate — `NegZ`/`NonnegZ`/`Past`/`Future`/`bernPast`/`bernFuture`/`joinPF`/
-`joinPF_apply`/`map_joinPF_bernZ`/`measurePreserving_joinPF` and the reverse-Fatou complement helper
-`measure_not_frequently_le` — is the single public substrate in
-`ErgodicTheory.Livsic.BiShift.ProductStructure`, imported above and reused here. -/
+The product splitting (`NegZ`/`NonnegZ`/`Past`/`Future`/`bernPast`/`bernFuture`/`joinPF`/
+`joinPF_apply`/`map_joinPF_bernZ`/`measurePreserving_joinPF`) and the reverse-Fatou complement lemma
+`measure_not_frequently_le` are those of `ErgodicTheory.Livsic.BiShift.ProductStructure`. -/
 
 variable {α₀ : Type*} [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopology α₀]
   [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
 
 /-! ### The inverse shift and its reflected iterate -/
 
-/-- The **inverse two-sided shift** `n ↦ x (n − 1)`, i.e. `⇑biShiftEquiv.symm`. It contracts
+/-- The inverse two-sided shift `n ↦ x (n − 1)`, i.e. `⇑biShiftEquiv.symm`. It contracts
 same-past pairs exactly as the forward shift contracts same-future pairs. -/
 def biShiftMapInv (x : BiShift α₀) : BiShift α₀ := fun n => x (n - 1)
 
@@ -119,8 +116,8 @@ theorem biShiftMap_biShiftMapInv (z : BiShift α₀) : biShiftMap (biShiftMapInv
 
 /-! ### Same-past geometry: the shadowing bound
 
-The deterministic common-returns core `abs_sub_le_of_common_returns` (generic in the map `T`) is
-imported from `Livsic.BiShift.StableOscillation` and reused verbatim; only the same-past geometry
+The deterministic common-returns lemma `abs_sub_le_of_common_returns` (for an arbitrary map `T`) is
+taken from `Livsic.BiShift.StableOscillation`; only the same-past geometry
 (`dist_iterate_le_of_eqOn_past`, `birkhoffSum_unstable_bound`) is `σ̃⁻¹`-specific. -/
 
 section Geometry
@@ -143,7 +140,7 @@ theorem dist_iterate_le_of_eqOn_past {x y : BiShift α₀}
 omit [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
 /-- **Same-past Birkhoff shadowing bound**, uniform in `N`. For a Hölder `φ`, its reversed cocycle
 `ψ = −φ∘σ̃⁻¹` and two points with a common past, the reversed Birkhoff differences are bounded by
-`C·θ/(1−θ)`, `θ = (1/2)^r` — the `σ̃⁻¹` mirror of the stable shadowing bound (the same constant,
+`C·θ/(1−θ)`, `θ = (1/2)^r` — the `σ̃⁻¹` analogue of the stable shadowing bound (the same constant,
 obtained by expanding `ψ` back into `φ`, whose `(k+1)`-th inverse iterates still contract). -/
 theorem birkhoffSum_unstable_bound {C r : ℝ≥0} {φ ψ : BiShift α₀ → ℝ}
     (hφ : HolderWith C r φ) (hr : 0 < r)
@@ -246,7 +243,7 @@ theorem measurePreserving_unstableSnd (ν : Measure α₀) [IsProbabilityMeasure
   exact (measurePreserving_joinPF ν).comp h1
 
 omit [Fintype α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] [MeasurableSingletonClass α₀] in
-/-- The two marginals of an unstable pair share their negative (past) coordinates (the mirror of
+/-- The two marginals of an unstable pair share their negative (past) coordinates (the analogue of
 `stableFst_stableSnd_eq_on_nonneg`). -/
 theorem unstableFst_unstableSnd_eq_on_neg (w : UnstablePairs α₀) (j : ℤ) (hj : j < 0) :
     unstableFst w j = unstableSnd w j := by
@@ -265,7 +262,8 @@ and `u` is a measurable a.e. transfer function for the forward cocycle `φ` over
 a.e. unstable pair (two futures, one shared past) the values of `u` differ by at most `C·θ/(1−θ)`.
 Reversing the cocycle to `ψ = −φ∘σ̃⁻¹` makes `u` a transfer function for `(σ̃⁻¹, ψ)`; Lusin plus
 reverse Fatou plus the deterministic common-returns lemma then finish, using no ergodic theorem and
-no boundedness of `u`. This is the `σ̃⁻¹` mirror of the stable core (Katok–Hasselblatt 19.2.4). -/
+no boundedness of `u`. This is the `σ̃⁻¹` analogue of `stable_pair_osc` (Katok–Hasselblatt 19.2.4).
+-/
 theorem unstable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
     (hφ : HolderWith C r φ) (hr : 0 < r) (hu : Measurable u)
     (hae : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :

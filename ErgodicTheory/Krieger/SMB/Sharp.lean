@@ -11,66 +11,62 @@ import ErgodicTheory.Entropy.FactorGeneratorSaturate
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
-# The sharp Shannon–McMillan–Breiman theorem (Breiman/Bruin telescoping)
+# The Shannon–McMillan–Breiman rate as a conditional entropy (Breiman/Bruin telescoping)
 
-This file develops the **sharp** Shannon–McMillan–Breiman (SMB) theorem, sharpening the crude
-name-count upper bound `limsup (1/n)·iₙ ≤ log (card ι)` of `ErgodicTheory.Krieger.SMB.Basic` to the
-Kolmogorov–Sinai entropy rate `h(P,T)`, for an **ergodic** measure-preserving transformation `T`
-and a finite measurable partition `P`.
+This file proves the integral-level form of the sharp Shannon–McMillan–Breiman (SMB) theorem: the
+Kolmogorov–Sinai entropy `h(P,T)` of a finite measurable partition `P` is the conditional entropy
+of `P` given its strict future. This identifies the limit in the pointwise SMB theorem, which
+improves the crude bound `limsup (1/n)·iₙ ≤ log (card ι)` of `ErgodicTheory.Krieger.SMB.Basic` to
+`(1/n)·iₙ → h(P,T)` a.e. for ergodic `T`.
 
-The route is the **Breiman/Bruin telescoping identity** (Einsiedler–Lindenstrauss–Ward,
+The proof uses the Breiman/Bruin telescoping identity (Einsiedler–Lindenstrauss–Ward,
 *Entropy in Ergodic Theory*, Ch. 2; Bruin, *Ergodic Theory I*, Lecture 15). The
-**conditional information weight** of the `P`-cell `i₀` given the past coding `g`,
+conditional information weight of the `P`-cell `i₀` given the past coding `g`,
 `condInfoWeight`, is the surprise `-log (μ(B-cell ∩ Pᵢ₀)/μ(B-cell))` of learning a point's `P`-cell
 is `i₀` once its `B`-coding (the future itinerary) is known. The chain rule
 `I_{P∨Q} = I_Q + I_{P|Q}`
-becomes, at the level of these weights, the **one-step factorization**
+becomes, at the level of these weights, the one-step factorization
 `infoWeight_{n+1}(cons i₀ g) = infoWeight_n(g) + condInfoWeight i₀ g`,
 which telescopes to `iₙ(x) = ∑_{j<n} g_{n-j}(Tʲx)`.
 
-## Results proved here
+## Main results
 
 * `condInfoWeight` — the conditional information weight `-log (μ(Bᵦ ∩ Pᵢ)/μ(Bᵦ))` and its
   nonnegativity (`condInfoWeight_nonneg`).
 * `ksJoinCells_cons` — the cell cons-factorization `cell_{n+1}(cons i₀ g) = Pᵢ₀ ∩ T⁻¹ cell_n(g)`.
-* `infoWeight_succ_eq` — the **one-step telescoping factorization** of the iterated-join
+* `infoWeight_succ_eq` — the one-step telescoping factorization of the iterated-join
   information weight: peeling the first coordinate splits `infoWeight_{n+1}` into the `n`-step
   weight (shifted by `T`) plus the conditional weight of the first symbol given the `T`-shifted
-  `n`-step past. **The positivity hypothesis on the `(n+1)`-cell is load-bearing** — the pointwise
-  identity *fails* at codes whose join cell is null (where `-log 0 = 0` is a junk value), which is
-  precisely why the Breiman identity for the *information functions* holds only `μ`-a.e.
+  `n`-step past. The positivity hypothesis on the `(n+1)`-cell is needed: the pointwise
+  identity fails at codes whose join cell is null (where `-log 0 = 0` is a junk value), which is
+  why the Breiman identity for the information functions holds only `μ`-a.e.
 * `ksEntropySeq_succ_eq_add_condEntropyGivenPartition` / `ksEntropySeq_succ_eq_add_condEntropy` —
-  the **integrated (entropy-level) chain rule** `H(⋁₀ⁿ) = H(⋁₀ⁿ⁻¹) + H(P | σ(T⁻¹⋁₀ⁿ⁻¹))`, the
+  the integrated (entropy-level) chain rule `H(⋁₀ⁿ) = H(⋁₀ⁿ⁻¹) + H(P | σ(T⁻¹⋁₀ⁿ⁻¹))`, the
   `μ`-mean of `infoWeight_succ_eq`, with the conditioning in σ-algebra form.
-* `ksEntropySeq_eq_sum_condEntropy` — the **telescoped Breiman sum**
+* `ksEntropySeq_eq_sum_condEntropy` — the telescoped Breiman sum
   `H(⋁₀ⁿ⁻¹) = ∑_{k<n} H(P | σ(T⁻¹⋁₀ᵏ⁻¹))`.
-* `ksEntropyPartition_eq_condEntropy_iSup` — the **sharp Kolmogorov–Sinai rate as a conditional
-  entropy**: `h(P,T) = H(P | ⋁_{j≥1} T⁻ʲP)`, the integral-level SMB rate (the `∫ g = h` that the
-  pointwise a.e. theorem converges to), proved *unconditionally* via the telescoped sum + the
-  fixed-partition Lévy theorem `condEntropy_tendsto_iSup` + the Cesàro mean `Filter.Tendsto.cesaro`.
+* `ksEntropyPartition_eq_condEntropy_iSup` — the Kolmogorov–Sinai rate as a conditional
+  entropy: `h(P,T) = H(P | ⋁_{j≥1} T⁻ʲP)`, proved without ergodicity from the telescoped sum,
+  the fixed-partition Lévy theorem `condEntropy_tendsto_iSup` and the Cesàro mean
+  `Filter.Tendsto.cesaro`.
 
-## The pointwise a.e. SMB (now proved downstream)
+## The pointwise theorem
 
-The **pointwise a.e.** convergence `(1/n)·iₙ(x) → h(P,T)` for `μ`-a.e. `x` under `Ergodic T μ`
-is **proved**: as `ErgodicTheory.Krieger.ae_tendsto_div_infoFun` for the concrete
-information function, and — parameterized by the Breiman telescoping — as
-`ErgodicTheory.Krieger.ae_tendsto_div_of_breiman_telescoping`. By the integral-level identity above
-the
-*target* `h` is `ksEntropyPartition_eq_condEntropy_iSup`; the a.e. statement decomposes into
-(with `gₖ` the conditional information *function*):
+The pointwise convergence `(1/n)·iₙ(x) → h(P,T)` for `μ`-a.e. `x` under `Ergodic T μ` is
+`ErgodicTheory.Krieger.ae_tendsto_div_infoFun` for the concrete information function and, for any
+sequence satisfying the Breiman telescoping,
+`ErgodicTheory.Krieger.ae_tendsto_div_of_breiman_telescoping`.
+With `gₖ` the conditional information functions, the a.e. statement splits into:
 
-* **R3/R4 (a.e. main term).** `(1/n)∑_{j<n} g_∞(Tʲx) → ∫ g_∞ = h` a.e., from
-  `tendsto_birkhoffAverage_ae_integral` and `ksEntropyPartition_eq_condEntropy_iSup` (`∫ g_∞ = h`).
-  The a.e. Lévy limit `gₖ → g_∞` is `MeasureTheory.tendsto_ae_condExp` (used inside
-  `condEntropy_tendsto_iSup`).
-* **R5 (Chung `L¹` maximal domination — now proved).** The Cesàro tail
-  `(1/n)∑_{j<n}(g_{n-j} − g_∞)(Tʲx) → 0` a.e. needs `g* := ⨆ₖ gₖ ∈ L¹(μ)`. The per-cell maximal
-  estimate `μ{x ∈ Pᵢ : g* > λ} ≤ e^{−λ}` (a Doob stopping-time bound on the conditional-probability
-  martingale `pₖ = E(𝟙_{Pᵢ}|Cₖ)`: on `{τ = first k with pₖ < e^{−λ}} ∈ Cₖ`,
-  `μ(Pᵢ ∩ {τ=k}) = ∫_{τ=k} pₖ ≤ e^{−λ}μ(τ=k)`) gives, by the layer-cake formula, `g* ∈ L¹`.
-  This is discharged in `ErgodicTheory.Krieger.SMB.ChungMaker` as `chungTail` +
-  `lintegral_condInfoMaxFun_lt_top`, whence the Maker/Breiman tail `makerTail` and, downstream, the
-  in-measure bound `ErgodicTheory.Krieger.upperSMBInMeasure_of_ergodic`.
+* **The main term.** `(1/n)∑_{j<n} g_∞(Tʲx) → ∫ g_∞ = h` a.e., from
+  `tendsto_birkhoffAverage_ae_integral` and `ksEntropyPartition_eq_condEntropy_iSup`.
+  The a.e. Lévy limit `gₖ → g_∞` is `MeasureTheory.tendsto_ae_condExp`.
+* **The Cesàro tail.** `(1/n)∑_{j<n}(g_{n-j} − g_∞)(Tʲx) → 0` a.e. needs Chung's bound
+  `g* := ⨆ₖ gₖ ∈ L¹(μ)`. The per-cell maximal estimate `μ{x ∈ Pᵢ : g* > λ} ≤ e^{−λ}` (a Doob
+  stopping-time bound on the conditional-probability martingale `pₖ = E(𝟙_{Pᵢ}|Cₖ)`: on
+  `{τ = first k with pₖ < e^{−λ}} ∈ Cₖ`, `μ(Pᵢ ∩ {τ=k}) = ∫_{τ=k} pₖ ≤ e^{−λ}μ(τ=k)`) gives, by the
+  layer-cake formula, `g* ∈ L¹`. This is `chungTail` and `lintegral_condInfoMaxFun_lt_top` in
+  `ErgodicTheory.Krieger.SMB.ChungMaker`, which also proves the tail statement `makerTail`.
 
 ## References
 
@@ -97,7 +93,7 @@ section CondInfoWeight
 
 variable {β : Type*} [Fintype β]
 
-/-- The **conditional information weight** of the `P`-cell index `i` given the `B`-cell index `b`:
+/-- The conditional information weight of the `P`-cell index `i` given the `B`-cell index `b`:
 the surprise `-log (μ(Bᵦ ∩ Pᵢ)/μ(Bᵦ))` of learning that a point of `Bᵦ` also lies in `Pᵢ`, i.e. the
 value of the conditional information function `I_{P | σ(B)}` on the cell `Bᵦ` for a point whose
 `P`-cell is `Pᵢ`. Here `B` may have a different (finite) index type than `P`. -/
@@ -162,9 +158,9 @@ on the cell factorization `ksJoinCells_cons`, the measure-preservation of `T` (s
 the same measure before and after pulling back along `T`), and the additivity of `-log` on the
 product `μ(Pᵢ₀ ∩ T⁻¹C) = (μ(T⁻¹C ∩ Pᵢ₀)/μ(T⁻¹C)) · μ(T⁻¹C)`.
 
-**The positivity hypothesis `hpos : μ(Pᵢ₀ ∩ T⁻¹C) ≠ 0` is load-bearing**: at a code whose
+The positivity hypothesis `hpos : μ(Pᵢ₀ ∩ T⁻¹C) ≠ 0` is needed: at a code whose
 `(n+1)`-cell is null but whose `n`-past cell is not, the `-log`s do not split additively
-(`-log 0 = 0` is a junk value), so the identity is *false* there. This is exactly why the
+(`-log 0 = 0` is a junk value), so the identity fails there. This is why the
 telescoping identity for the *information functions* holds only `μ`-a.e.: the codes realised by
 points all have positive-measure cells off a null set. -/
 lemma infoWeight_succ_eq (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
@@ -220,7 +216,7 @@ the `n`-step join entropy of the *future* plus the conditional entropy of `P` gi
 `H(⋁₀ⁿ T⁻ᵏP) = H(⋁₀ⁿ⁻¹ T⁻ᵏP) + Hₐdd(P | T⁻¹(⋁₀ⁿ⁻¹ T⁻ᵏP))`.
 
 This is the `μ`-integral of the pointwise one-step factorization `infoWeight_succ_eq`, obtained
-cleanly from the absolute chain rule `entropy_join_eq_add_condEntropyGivenPartition` applied to the
+from the absolute chain rule `entropy_join_eq_add_condEntropyGivenPartition` applied to the
 join `B ∨ P` (which, reindexed by `g' ↦ (tail g', head g')`, is the `(n+1)`-fold join) together
 with the `T`-invariance of join entropy (`entropy_pullback`). -/
 theorem ksEntropySeq_succ_eq_add_condEntropyGivenPartition (hT : MeasurePreserving T μ μ)
@@ -258,7 +254,7 @@ entropy splits as
 `H(⋁₀ⁿ T⁻ᵏP) = H(⋁₀ⁿ⁻¹ T⁻ᵏP) + H(P | σ(T⁻¹(⋁₀ⁿ⁻¹ T⁻ᵏP)))`,
 where the conditioning σ-algebra is the one generated by the cells of the `T`-pullback of the
 `n`-step past join. This is the entropy-level Breiman telescoping with the conditioning expressed in
-the form consumed by the fixed-partition Lévy theorem `condEntropy_tendsto_iSup`. -/
+the form used by the fixed-partition Lévy theorem `condEntropy_tendsto_iSup`. -/
 theorem ksEntropySeq_succ_eq_add_condEntropy (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) (n : ℕ) :
     ksEntropySeq hT P (n + 1)
@@ -324,12 +320,12 @@ lemma generatedSigmaAlgebra_pullback_ksJoin_mono (hT : MeasurePreserving T μ μ
 
 /-- **The sharp Kolmogorov–Sinai rate as a conditional entropy (integral-level SMB rate).**
 The Kolmogorov–Sinai entropy `h(P,T)` equals the conditional Shannon entropy of `P` given the
-σ-algebra of the **strict future** `⨆ₖ σ(T⁻¹(⋁₀ᵏ⁻¹ T⁻ʲP)) = σ(⋁_{j≥1} T⁻ʲP)`:
+σ-algebra of the strict future `⨆ₖ σ(T⁻¹(⋁₀ᵏ⁻¹ T⁻ʲP)) = σ(⋁_{j≥1} T⁻ʲP)`:
 `h(P,T) = H(P | ⋁_{j≥1} T⁻ʲP)`.
 
 This is the integral-level statement of the sharp SMB rate (the `μ`-mean of the pointwise Breiman
 identity `iₙ/n → h`), and the precise identity `∫ g = h` that the pointwise a.e. theorem
-converges to. It is assembled, *unconditionally* (no ergodicity, no maximal-function domination),
+converges to. It is proved without ergodicity or maximal-function bounds,
 from the telescoped Breiman sum `ksEntropySeq_eq_sum_condEntropy`, the fixed-partition Lévy theorem
 `condEntropy_tendsto_iSup` applied to the increasing conditioning family
 (`generatedSigmaAlgebra_pullback_ksJoin_mono`), and the Cesàro convergence

@@ -12,14 +12,13 @@ import ErgodicTheory.Livsic.ErgodicDenseOrbit
 /-!
 # The Anosov closing property and the Livšic theorem for the Arnold cat map
 
-This module discharges the
-`ExpClosing` hypothesis of the abstract Livšic theorem (`ErgodicTheory.isHolderCoboundary_iff`) for
-the genuine hyperbolic toral automorphism `catTorus : 𝕋² → 𝕋²`, and assembles the resulting
-concrete **cohomological rigidity** statement.
+This module proves the `ExpClosing` hypothesis of the abstract Livšic theorem
+(`ErgodicTheory.isHolderCoboundary_iff`) for the hyperbolic toral automorphism
+`catTorus : 𝕋² → 𝕋²`, and deduces the Livšic theorem for the cat map.
 
 ## The exact-solve closing
 
-For a *hyperbolic* toral automorphism the Anosov closing lemma admits an **exact** (non-iterative)
+For a *hyperbolic* toral automorphism the Anosov closing lemma admits an exact (non-iterative)
 solution: because `catℝⁿ - 1` is invertible on `ℝ²` (`1` is not an eigenvalue of any power of the
 hyperbolic matrix `catℝ = !![2,1;1,1]`), the shadowing periodic point is produced by *solving* the
 cohomological equation `(catℝⁿ - 1) w = e` in closed form in the hyperbolic eigenbasis
@@ -36,8 +35,8 @@ the `α`-th powers of the shadow norms gives precisely the summed `ExpClosing` b
   `ExpClosing catTorus α 1 (2·Cshadow^α/(1-θ^α))` for every Hölder exponent `0 < α ≤ 1`.
 * `ErgodicTheory.CatMapToral.catTorus_zero_fixed` — `0` is a fixed point of `catTorus`.
 * `ErgodicTheory.CatMapToral.const_one_not_isCoboundary_catTorus` — the constant observable `1` is
-  not a coboundary (a non-vacuity witness: its period-`1` Birkhoff sum at `0` is `1 ≠ 0`).
-* `ErgodicTheory.CatMapToral.livsic_catTorus` — the **Livšic cohomological rigidity theorem** for
+  not a coboundary (its period-`1` Birkhoff sum at `0` is `1 ≠ 0`).
+* `ErgodicTheory.CatMapToral.livsic_catTorus` — the Livšic cohomological rigidity theorem for
   the cat map: a Hölder observable is a Hölder coboundary iff all its periodic Birkhoff sums vanish.
 
 ## References
@@ -85,8 +84,9 @@ in the summed-cost form of `ErgodicTheory.Livsic.Defs`).  For every Hölder expo
 `catTorus` satisfies the summed exponential closing property with closing radius `1` and the
 explicit constant `K = 2·Cshadow^α/(1-θ^α)`.
 
-The closing radius `δ = 1` is vacuous (the hypothesis is unused).  The shadowing periodic point is
-obtained by the **exact solve** of the cohomological equation `(catℝⁿ - 1) w = e` (rather than a
+The closing radius `δ = 1` imposes no restriction (the hypothesis is unused).  The shadowing
+periodic point is
+obtained by the exact solve of the cohomological equation `(catℝⁿ - 1) w = e` (rather than a
 shadowing iteration): lift the almost-return to `d = catℝⁿ v - v`, reduce it to its nearest-integer
 representative `e = roundReduce d`, solve `w = catShadowSol n e`, and project `p = catProj (v - w)`.
 The point `p` is *exactly* `n`-periodic because `d - e` is an integer vector, and the summed
@@ -161,14 +161,14 @@ theorem expClosing_catTorus {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) :
           rw [hw_def]; exact sum_rpow_norm_catShadow_le hα0 hα1 n e
       _ = 2 * Cshadow ^ α / (1 - θ ^ α) * dist x (catTorus^[n] x) ^ α := by rw [hnorm_e]
 
-/-! ## Non-vacuity witnesses -/
+/-! ## An example -/
 
 /-- `0` is a fixed point of the cat map (`catTorus` is a linear toral automorphism, so it fixes the
 identity element). -/
 theorem catTorus_zero_fixed : catTorus (0 : T2) = 0 := by
   funext i; simp [catTorus, torusMap]
 
-/-- **A non-vacuity witness for the obstruction direction.**  The constant observable `1` is *not* a
+/-- **The constant `1` is not a coboundary.**  The constant observable `1` is *not* a
 coboundary of `catTorus`: its Birkhoff sum around the fixed point `0` (period `1`) equals `1 ≠ 0`,
 so by `not_isCoboundary_of_periodicSum_ne_zero` no transfer function can cobound it. -/
 theorem const_one_not_isCoboundary_catTorus :
@@ -181,11 +181,11 @@ theorem const_one_not_isCoboundary_catTorus :
 
 /-- **The Livšic theorem for the Arnold cat map** (Katok–Hasselblatt Thm 19.2.1).  For any Hölder
 observable `φ` (exponent `0 < r ≤ 1`), `φ` is a Hölder coboundary of the hyperbolic toral
-automorphism `catTorus` **iff** all of its periodic Birkhoff sums vanish.
+automorphism `catTorus` iff all of its periodic Birkhoff sums vanish.
 
 This instantiates the abstract equivalence `ErgodicTheory.isHolderCoboundary_iff`: `catTorus` is
 continuous, the exponential closing property is `expClosing_catTorus`, and a dense forward orbit is
-furnished by `ergodic_exists_denseRange_iterate` applied to the genuine ergodicity
+given by `ergodic_exists_denseRange_iterate` applied to the ergodicity
 `ergodic_catTorus` of the cat map for the Haar (`volume`) measure. -/
 theorem livsic_catTorus {C r : ℝ≥0} {φ : T2 → ℝ} (hφ : HolderWith C r φ)
     (hr0 : 0 < r) (hr1 : r ≤ 1) :

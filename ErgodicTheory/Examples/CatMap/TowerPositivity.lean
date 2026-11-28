@@ -9,24 +9,24 @@ import ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePositivity
 /-!
 # Reconciling the two coarse Adler–Weiss partitions and the merged-tower positivity
 
-Two sibling modules describe the *same* two-cell coarse Adler–Weiss factor of the Arnold cat map
-`catTorus` through different — but provably identical — partitions:
+Two modules describe the *same* two-cell coarse Adler–Weiss factor of the Arnold cat map
+`catTorus` through two partitions with the same cells:
 
-* `ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePartition` records the **exact-cover** partition
+* `ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePartition` records the exact-cover partition
   `coarseAWPartition` whose cells are the two projected golden rectangles
   `i ↦ catProj '' awBox i`.  The cover is exact because the fine branch tiling has an empty junk
   cell; this is the partition the flow tower (`Examples.CatMap.SymbolicTower`) identifies with the
   merged two-symbol subshift.
 * `ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePositivity` proves a *positive*
-  Kolmogorov–Sinai lower bound `log λ − log 2 ≤ h(catTorus, ·)` for a **junk-absorbing** partition
+  Kolmogorov–Sinai lower bound `log λ − log 2 ≤ h(catTorus, ·)` for a junk-absorbing partition
   `coarseAWPartitionJunk` (cell `1 = catProj '' awBox 1`, cell `0 = (catProj '' awBox 1)ᶜ`), whose
   complement cell swallows the null junk.
 
 Because the two projected rectangles are disjoint (`disjoint_catProj_image_awBox`) and cover the
 torus (`coarseAWPartition.cover`), `catProj '' awBox 0 = (catProj '' awBox 1)ᶜ`, so the two
-partitions have **identical cells**.  `Entropy.ksEntropyPartition_congr_cells` transports the
+partitions have identical cells.  `Entropy.ksEntropyPartition_congr_cells` transports the
 positive lower bound from the junk partition to the exact-cover one, and the tower's identifications
-carry it up to the merged two-symbol base system and its suspension flow, closing the bracket
+carry it up to the merged two-symbol base system and its suspension flow, giving the bracket
 
 `log λ − log 2 ≤ h(merged) ≤ log 2`
 
@@ -137,8 +137,8 @@ theorem ksEntropy_mapCoarseSymb_bracket :
 
 /-! ## The two-symbol suspension flow -/
 
-/-- The two-symbol unit-roof suspension is a probability space (mirrors the tower's local
-instance). -/
+/-- The two-symbol unit-roof suspension is a probability space (as the local instance of
+`Examples.CatMap.SymbolicTower`). -/
 local instance instProbSuspZ_towerPos : IsProbabilityMeasure
     (suspensionMeasure biShiftEquiv (measurable_oneRoof (α₀ := Fin 2))
       (Measure.map coarseSymb (volume : Measure T2))) :=
@@ -165,7 +165,7 @@ theorem ksEntropy_twoSymbolSuspFlow_ge :
   exact ksEntropy_mapCoarseSymb_ge
 
 /-- **The two-symbol suspension-flow entropy bracket** `log λ − log 2 ≤ h(ζ²_1) ≤ log 2`: the merged
-flow is genuinely chaotic yet strictly below the golden cat-suspension flow. -/
+flow has positive entropy, strictly below that of the cat-suspension flow. -/
 theorem ksEntropy_twoSymbolSuspFlow_bracket :
     ((Real.log lam - Real.log 2 : ℝ) : EReal)
         ≤ ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv

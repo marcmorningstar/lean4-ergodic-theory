@@ -10,15 +10,15 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 This file bounds the dynamical (Kolmogorov–Sinai) partition entropy `h(α, T)` of a
 measure-preserving transformation `T` relative to a finite measurable partition `α = P` by the
-**exponential growth rate of the number of non-empty atoms** of the refined partition
+exponential growth rate of the number of non-empty atoms of the refined partition
 `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`. Concretely,
 
 `h(α, T) ≤ limsupₙ (1 / n) · log (#{non-empty atoms of ⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P}).`
 
-This is the *entropy-bookkeeping half* of the Margulis–Ruelle inequality (Le Maître's notes, the
+This is the entropy-theoretic part of the Margulis–Ruelle inequality (Le Maître's notes, the
 Mañé proof in Contractor's REU notes): the geometric content of that inequality is to count how
-many atoms of a small partition survive under `T^[n]`, and this file packages the abstract step
-that turns such an atom count into a bound on `h(α, T)`. It uses only the present entropy API:
+many atoms of a small partition survive under `T^[n]`, and this file proves the step that turns
+such an atom count into a bound on `h(α, T)`. It uses:
 
 * the Jensen bound `entropy_le_log_card` (`ErgodicTheory.Entropy.Partition.Basic`), which gives
   `H(α) ≤ log #α`, here strengthened to count only the non-empty cells (the empty ones, of measure
@@ -102,7 +102,7 @@ lemma entropy_le_log_card_filter [Fintype ι] (μ : Measure α) (s : ι → Set 
   rwa [hk] at hcancel
 
 open Classical in
-/-- The **non-empty atom count** of the flat `n`-fold join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`: the number of indices
+/-- The non-empty atom count of the flat `n`-fold join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`: the number of indices
 `f : Fin n → ι` whose atom `⋂ₖ T⁻ᵏ (P_{f k})` is non-empty, as a natural number. This is the
 combinatorial quantity whose exponential growth rate bounds the dynamical partition entropy. -/
 noncomputable def atomCount [Fintype ι] {μ : Measure α} {T : α → α}
@@ -175,7 +175,7 @@ theorem ksEntropyPartition_le_limsup_log_atomCount [Fintype ι] [Nonempty ι] {�
     have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
     simp only [hu, hv, div_eq_inv_mul]
     exact mul_le_mul_of_nonneg_left (entropy_le_log_atomCount hT P n) (le_of_lt (inv_pos.mpr hn0))
-  -- `v` is bounded above by `log #ι`, uniformly in `n` (so its `limsup` is genuine).
+  -- `v` is bounded above by `log #ι`, uniformly in `n` (needed for the `limsup` comparison).
   have hv_bdd : IsBoundedUnder (· ≤ ·) atTop v := by
     refine isBoundedUnder_of_eventually_le (a := Real.log (Fintype.card ι)) ?_
     filter_upwards [eventually_ge_atTop 1] with n hn

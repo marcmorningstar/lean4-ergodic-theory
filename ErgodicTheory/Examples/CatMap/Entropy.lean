@@ -11,20 +11,19 @@ import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
 /-!
 # The sharp Kolmogorov–Sinai entropy of the Arnold cat map
 
-This is the **assembly module** for the entropy half.  It closes the two-sided
-computation of the Kolmogorov–Sinai entropy of the Arnold cat map `catTorus` (the hyperbolic toral
-automorphism induced by `[[2,1],[1,1]]`), pinning it to the logarithm of the expanding eigenvalue:
+This module computes the Kolmogorov–Sinai entropy of the Arnold cat map `catTorus` (the hyperbolic
+toral automorphism induced by `[[2,1],[1,1]]`): it is the logarithm of the expanding eigenvalue,
 
 `h(catTorus) = log λ₊ = log((3 + √5)/2)`,   `λ₊ = φ² = (3 + √5)/2`.
 
-This is the entropy statement of the **Adler–Weiss** classification of ergodic toral automorphisms
+This is the entropy statement of the Adler–Weiss classification of ergodic toral automorphisms
 (R. L. Adler and B. Weiss, *Entropy, a complete metric invariant for automorphisms of the torus*,
 Proc. Nat. Acad. Sci. USA **57** (1967) 1573–1576) together with Sinai's identification of the
 metric entropy of a hyperbolic automorphism with the sum of its positive Lyapunov exponents.
 
 ## Route
 
-The two inequalities are proved by structurally different geometric mechanisms, then glued by
+The two inequalities are proved by different geometric arguments, then combined by
 `le_antisymm`:
 
 * **Lower bound** `log λ₊ ≤ h(catTorus)` (`catTorus_ksEntropy_ge`, in
@@ -32,7 +31,7 @@ The two inequalities are proved by structurally different geometric mechanisms, 
   eigencoordinate telescoping slab, and the wall lemma bound every atom of the forward grid join by
   `(9√5/25)·λ·μⁿ`, forcing the atom count — and hence the entropy — to grow at least like `λ₊ⁿ`.
 * **Upper bound** `h(catTorus) ≤ log λ₊` (`catTorus_ksEntropy_le`, here): the explicit golden
-  **two-box Markov partition** `catAWPartition` is a *two-sided generator*
+  two-box Markov partition `catAWPartition` is a *two-sided generator*
   (`isGeneratingTwoSided_catAWPartition`), so the two-sided Kolmogorov–Sinai generator theorem
   `Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided` reduces `h(catTorus)` to the
   partition-relative entropy `h(catTorus, catAWPartition)`, which the transfer-matrix count of
@@ -64,7 +63,7 @@ local instance instIsProbabilityMeasureVolume_catEnt :
 
 namespace ErgodicTheory.CatMapToral
 
-/-- **Upper bound on the cat-map Kolmogorov–Sinai entropy** (unconditional):
+/-- **Upper bound on the cat-map Kolmogorov–Sinai entropy**:
 `h(catTorus) ≤ log((3 + √5)/2)`.
 
 The Adler–Weiss golden partition `catAWPartition` is a two-sided generator

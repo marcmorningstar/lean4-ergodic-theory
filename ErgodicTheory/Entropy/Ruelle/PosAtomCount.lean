@@ -9,18 +9,17 @@ import ErgodicTheory.Entropy.Ruelle.Crude
 /-!
 # Partition entropy bounded by the growth rate of the positive-measure atom count
 
-This file is the **positive-measure twin** of `ErgodicTheory.Entropy.Ruelle.AtomCount` /
+This file is the positive-measure version of `ErgodicTheory.Entropy.Ruelle.AtomCount` /
 `ErgodicTheory.Entropy.Ruelle.Crude`. It replaces the *set-nonempty* atom count of the refined
-partition `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` by the **positive-measure atom count** — the number of index families
+partition `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` by the positive-measure atom count — the number of index families
 `f : Fin n → ι` whose cell has `μ`-mass `≠ 0`. Since the entropy-side Jensen bound
 `entropy_le_log_card_filter` already discards cells on which `μ` vanishes (they contribute
-`negMulLog 0 = 0`), the entire backbone goes through verbatim with the sharper filter predicate:
-`μ (cell) ≠ 0` in place of `(cell).Nonempty`.
+`negMulLog 0 = 0`), the arguments go through with the filter predicate `μ (cell) ≠ 0` in place of
+`(cell).Nonempty`.
 
-The point of this refinement is robustness under measure-zero junk: a partition may carry a null
-"junk" cell, and every itinerary that visits it has a null atom, so it is *not* counted here. The
-positive-measure count is therefore `≤` the nonempty count (`posAtomCount_le_atomCount`), yet still
-bounds the entropy, giving a strictly sharper crude Ruelle backbone.
+This makes the bound insensitive to null sets: a partition may have a null cell, and every
+itinerary that visits it has a null atom, so it is not counted here. The positive-measure count is
+at most the nonempty count (`posAtomCount_le_atomCount`) and still bounds the entropy.
 
 ## Main definitions
 
@@ -34,7 +33,7 @@ bounds the entropy, giving a strictly sharper crude Ruelle backbone.
   `H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P) ≤ log (posAtomCount …)`.
 * `ErgodicTheory.Entropy.ksEntropyPartition_le_limsup_log_posAtomCount`: the dynamical bound
   `h(α, T) ≤ limsupₙ (1 / n) · log (posAtomCount …)`.
-* `ErgodicTheory.Entropy.ksEntropyPartition_le_of_posAtomCount_growth`: the arithmetic backbone,
+* `ErgodicTheory.Entropy.ksEntropyPartition_le_of_posAtomCount_growth`:
   `posAtomCount ≤ C · exp(n R)` ⇒ `h(P, T) ≤ R`.
 * `ErgodicTheory.Entropy.ksEntropyPartition_le_of_posAtomCount_growth_poly`: the `ε`-rate form,
   absorbing polynomial factors, `∀ ε>0, posAtomCount ≤ exp(n(R+ε))` ⇒ `h(P, T) ≤ R`.
@@ -52,9 +51,9 @@ namespace ErgodicTheory.Entropy
 variable {α : Type*} [MeasurableSpace α]
 
 open Classical in
-/-- The **positive-measure atom count** of the flat `n`-fold join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`: the number of
+/-- The positive-measure atom count of the flat `n`-fold join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`: the number of
 index families `f : Fin n → ι` whose atom `⋂ₖ T⁻ᵏ (P_{f k})` has `μ`-mass `≠ 0`, as a natural
-number. Cells of measure zero (including a possible junk cell) are not counted; this sharpens
+number. Cells of measure zero are not counted; this sharpens
 `atomCount`, which counts merely non-empty cells. -/
 noncomputable def posAtomCount {ι : Type*} [Fintype ι] {μ : Measure α} {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ) : ℕ :=
@@ -153,7 +152,7 @@ theorem ksEntropyPartition_le_limsup_log_posAtomCount {ι : Type*} [Fintype ι] 
   calc ksEntropyPartition hT P = limsup u atTop := htends.limsup_eq.symm
     _ ≤ limsup v atTop := limsup_le_limsup hle htends.isCoboundedUnder_le hv_bdd
 
-/-- **Arithmetic backbone of the crude Ruelle bound (positive-measure twin).**
+/-- **Entropy bound from positive-measure atom-count growth.**
 
 If the number of positive-measure atoms of the refined partition `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` is eventually
 bounded by `C · exp(n · R)` for some `C ≥ 1` and rate `R`, then the Kolmogorov–Sinai partition
@@ -211,7 +210,7 @@ If for every `ε > 0` the positive-measure atom count of `⋁ₖ₌₀ⁿ⁻¹ T
 `h(P, T) ≤ R`.
 
 Since `exp(n·(R+ε))` absorbs any polynomial factor `poly(n) · exp(nR)` eventually, this is the form
-that consumes a bare sub-exponential growth rate. It applies the backbone
+that applies to a sub-exponential growth rate. It applies
 `ksEntropyPartition_le_of_posAtomCount_growth` at rate `R + ε` (with `C = 1`) to get
 `h ≤ R + ε` for all `ε > 0`, then lets `ε → 0`. -/
 theorem ksEntropyPartition_le_of_posAtomCount_growth_poly {ι : Type*} [Fintype ι] [Nonempty ι]

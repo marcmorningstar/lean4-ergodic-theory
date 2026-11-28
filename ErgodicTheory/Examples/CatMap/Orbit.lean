@@ -16,8 +16,8 @@ import Mathlib.Tactic.LinearCombination
 # The cat-map index orbit is infinite
 
 For the Arnold cat-map matrix `M = !![2,1;1,1] : Matrix (Fin 2) (Fin 2) ℤ`, this file proves
-that the forward orbit `p ↦ Mᵖ ·ᵥ v` of any nonzero integer vector `v` is **injective in `p`**,
-hence the orbit is an infinite set.  This is the number-theoretic heart of the ergodicity proof
+that the forward orbit `p ↦ Mᵖ ·ᵥ v` of any nonzero integer vector `v` is injective in `p`,
+hence the orbit is an infinite set.  This is the number-theoretic input of the ergodicity proof
 for the hyperbolic toral automorphism: a Fourier coefficient that is constant along such an orbit
 and `ℓ²`-summable must vanish.
 
@@ -92,11 +92,10 @@ lemma mu_sq : mu ^ 2 = 3 * mu - 1 := by
 lemma lam_sub_mu : lam - mu = Real.sqrt 5 := by
   unfold lam mu; ring
 
-/-! ## Shared scalar facts about the two eigenvalues `λ`, `μ`
+/-! ## Scalar facts about the two eigenvalues `λ`, `μ`
 
 These elementary identities and bounds (`λ + μ = 3`, `λ · μ = 1`, positivity/size of `λ`, `μ`,
-`√5`) are consumed by every downstream cat-map module, so they are proved **once** here rather than
-duplicated per file. -/
+`√5`) are used throughout the cat-map files. -/
 
 /-- `λ + μ = 3` (the trace of `catℝ`). -/
 lemma lam_add_mu : lam + mu = 3 := by unfold lam mu; ring

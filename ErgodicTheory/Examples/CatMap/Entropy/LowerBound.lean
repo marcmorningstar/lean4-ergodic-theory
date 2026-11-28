@@ -14,18 +14,17 @@ import Mathlib.LinearAlgebra.Determinant
 /-!
 # The wall lemma and the sharp entropy lower bound for the Arnold cat map
 
-This module proves **the wall lemma** — every atom of the `n`-fold forward join of the `5 × 5` grid
-partition under `catTorus` has `volume` at most `(9√5/25) · λ · μⁿ` — and chains it through the two
-conditional statements of `ErgodicTheory.Examples.CatMap.Entropy.GridPartition` into the
-*unconditional* sharp lower bound `log((3+√5)/2) ≤ h(catTorus)` and its strict positivity `0 <
-h(catTorus)`.
+This module proves the wall lemma — every atom of the `n`-fold forward join of the `5 × 5` grid
+partition under `catTorus` has `volume` at most `(9√5/25) · λ · μⁿ` — and combines it with the
+results of `ErgodicTheory.Examples.CatMap.Entropy.GridPartition` to obtain the sharp lower bound
+`log((3+√5)/2) ≤ h(catTorus)` and its strict positivity `0 < h(catTorus)`.
 
 ## Strategy
 
 Fix an atom `A_f = ⋂_{k<n} catTorus⁻ᵏ (cell f_k)`.  If it is nonempty, pick `x₀ ∈ A_f`.  Any other
 `y ∈ A_f` shares the grid cell of `x₀` at every step `k < n`, so their orbits stay `1/5`-close for
 `n` steps; the telescoping export `exists_lift_slab_of_orbit_close` then produces a lift `e₀` of
-`y − x₀` lying in the **eigencoordinate slab** `|eigCoordU| ≤ (3/10)·μⁿ⁻¹`, `|eigCoordS| ≤ 3/10`.
+`y − x₀` lying in the eigencoordinate slab `|eigCoordU| ≤ (3/10)·μⁿ⁻¹`, `|eigCoordS| ≤ 3/10`.
 Hence `A_f ⊆ x₀ +ᵥ catProj '' eigSlab`.  Translation invariance on `𝕋²`, the projection
 contraction `catProj_image_volume_le`, and the explicit `volume_eigSlab = √5·(2a)·(2b)` (an affine
 image of a box, via `Measure.addHaar_image_linearMap`) give the geometric bound.
@@ -34,9 +33,9 @@ image of a box, via `Measure.addHaar_image_linearMap`) give the geometric bound.
 
 * `ErgodicTheory.CatMapToral.eigSlab` — the eigencoordinate slab.
 * `ErgodicTheory.CatMapToral.isCompact_eigSlab`, `volume_eigSlab` — its compactness and measure.
-* `ErgodicTheory.CatMapToral.catTorus_gridJoinAtom_volume_le` — **the wall lemma**.
+* `ErgodicTheory.CatMapToral.catTorus_gridJoinAtom_volume_le` — the wall lemma.
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_ge` — `log((3+√5)/2) ≤ h(catTorus)`.
-* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos` — `0 < h(catTorus)` (Tier 1).
+* `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos` — `0 < h(catTorus)`.
 -/
 
 open MeasureTheory Matrix
@@ -61,7 +60,7 @@ namespace ErgodicTheory.CatMapToral
 
 /-! ## The eigencoordinate slab -/
 
-/-- The **eigencoordinate slab**: vectors whose unstable coordinate is bounded by `a` and whose
+/-- The eigencoordinate slab: vectors whose unstable coordinate is bounded by `a` and whose
 stable coordinate is bounded by `b`. -/
 def eigSlab (a b : ℝ) : Set (Fin 2 → ℝ) := {v | |eigCoordU v| ≤ a ∧ |eigCoordS v| ≤ b}
 
@@ -151,7 +150,7 @@ lemma volume_eigSlab (a b : ℝ) (ha : 0 ≤ a) :
     ← ENNReal.ofReal_mul (Real.sqrt_nonneg 5)]
   congr 1; ring
 
-/-! ## The translation-invariance workhorse on the torus -/
+/-! ## Translation invariance on the torus -/
 
 /-- Translating a set of `𝕋²` by a constant preserves its `volume`. -/
 theorem volume_addLeft_image_T2 (t : T2) (S : Set T2) :
@@ -162,8 +161,7 @@ theorem volume_addLeft_image_T2 (t : T2) (S : Set T2) :
 
 /-- **The wall lemma.** Every atom of the `n`-fold forward join of the `5 × 5` grid partition under
 `catTorus` has `volume` at most `(9√5/25) · λ · μⁿ` (with `λ = (3+√5)/2`, `μ = (3-√5)/2`).  This is
-the geometric input consumed verbatim by the conditional statements of
-`Examples.CatMap.Entropy.GridPartition`. -/
+the hypothesis of the results of `Examples.CatMap.Entropy.GridPartition`. -/
 theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5) :
     (volume : Measure T2) (Entropy.ksJoinCells catGridPartition.cells catTorus n f)
       ≤ ENNReal.ofReal ((9 * Real.sqrt 5 / 25) * ((3 + Real.sqrt 5) / 2)
@@ -227,17 +225,17 @@ theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5)
             congr 1
             linear_combination (-(9 * Real.sqrt 5 / 25 * mu ^ (n - 1))) * lam_mul_mu
 
-/-! ## The unconditional statements -/
+/-! ## The entropy lower bound -/
 
-/-- **Sharp Kolmogorov–Sinai lower bound for the Arnold cat map** (unconditional):
+/-- **Sharp Kolmogorov–Sinai lower bound for the Arnold cat map**:
 `log((3+√5)/2) ≤ h(catTorus)`. -/
 theorem catTorus_ksEntropy_ge :
     ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal)
       ≤ Entropy.ksEntropy measurePreserving_catTorus :=
   catTorus_ksEntropy_ge_of_gridAtom_bound catTorus_gridJoinAtom_volume_le
 
-/-- **Strict positivity of the cat-map Kolmogorov–Sinai entropy** (unconditional):
-`0 < h(catTorus)`.  This is Tier 1. -/
+/-- **Strict positivity of the cat-map Kolmogorov–Sinai entropy**:
+`0 < h(catTorus)`. -/
 theorem catTorus_ksEntropy_pos :
     (0 : EReal) < Entropy.ksEntropy measurePreserving_catTorus :=
   catTorus_ksEntropy_pos_of_gridAtom_bound catTorus_gridJoinAtom_volume_le

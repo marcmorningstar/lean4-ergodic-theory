@@ -6,16 +6,15 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
 
 /-!
-# The two-sided Bernoulli foundation: an invertible shift base
+# The two-sided Bernoulli shift
 
 The suspension/flow construction (`ErgodicTheory/Continuous/Suspension/`) requires an
-**invertible** base automorphism `T : X ≃ᵐ X`. The on-`main` one-sided Bernoulli shift
-(`ErgodicTheory/Multifractal/Bernoulli/SymbolicDimension.lean`) is *non*-invertible. This file
-builds the
-two-sided analogue: the full shift over the index type `ℤ`, equipped with the i.i.d. (Bernoulli)
-product measure, with the left shift packaged as a `MeasurableEquiv`.
+invertible base automorphism `T : X ≃ᵐ X`. The one-sided Bernoulli shift
+(`ErgodicTheory/Multifractal/Bernoulli/SymbolicDimension.lean`) is not invertible. This file
+defines the two-sided analogue: the full shift over the index type `ℤ`, equipped with the i.i.d.
+(Bernoulli) product measure, with the left shift packaged as a `MeasurableEquiv`.
 
-The construction mirrors the one-sided foundation node for node, over `ℤ` instead of `ℕ`.
+The construction follows the one-sided case, over `ℤ` instead of `ℕ`.
 
 * **The bi-infinite shift space** `BiShift α₀ := ∀ _ : ℤ, α₀` with its product `MeasurableSpace`.
 * **The shift map** `biShiftMap x n = x (n + 1)` and its measurability.
@@ -27,11 +26,11 @@ The construction mirrors the one-sided foundation node for node, over `ℤ` inst
   proved exactly as in the one-sided case (`preimage_biShiftMap_pi` re-indexes a box by `n ↦ n + 1`,
   then both sides evaluate by `infinitePi_pi` to the same finite product of `ν`-masses).
 * **Cylinder mass** `bernZ_pi_eq_prod`: the cylinder-mass factorization
-  `bernZ ν (Set.pi ↑s t) = ∏ i ∈ s, ν (t i)`, the key handle for the entropy identification.
+  `bernZ ν (Set.pi ↑s t) = ∏ i ∈ s, ν (t i)`, used for the entropy computation.
 * **The coordinate-`0` partition** `coordPartitionZ`.
 
-The single-symbol Shannon entropy `Hnu` (alphabet-only) is reused unchanged from the one-sided
-file; there is deliberately no two-sided `HnuZ`.
+The single-symbol Shannon entropy `Hnu` depends only on the alphabet and is the one of the
+one-sided file.
 -/
 
 open MeasureTheory Filter Topology Function Set
@@ -45,11 +44,11 @@ variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSing
 
 /-! ### The bi-infinite shift space and the shift map -/
 
-/-- The **two-sided full shift space** over the alphabet `α₀`: bi-infinite sequences `ℤ → α₀`. It
+/-- The two-sided full shift space over the alphabet `α₀`: bi-infinite sequences `ℤ → α₀`. It
 carries the product `MeasurableSpace`. -/
 abbrev BiShift (α₀ : Type*) : Type _ := ∀ _ : ℤ, α₀
 
-/-- The **left shift map** on the two-sided full shift: `(biShiftMap x) n = x (n + 1)`. -/
+/-- The left shift map on the two-sided full shift: `(biShiftMap x) n = x (n + 1)`. -/
 def biShiftMap : BiShift α₀ → BiShift α₀ := fun x n => x (n + 1)
 
 omit [Fintype α₀] [MeasurableSingletonClass α₀] in
@@ -60,7 +59,7 @@ theorem measurable_biShiftMap : Measurable (biShiftMap (α₀ := α₀)) :=
 
 /-! ### The invertible shift -/
 
-/-- The **invertible left shift** on the two-sided full shift, as a `MeasurableEquiv`. The forward
+/-- The invertible left shift on the two-sided full shift, as a `MeasurableEquiv`. The forward
 map is `n ↦ x (n + 1)` and the inverse is `n ↦ x (n - 1)`; on `ℤ` the round trips close by
 `(n + 1) - 1 = n` and `(n - 1) + 1 = n`. -/
 def biShiftEquiv : BiShift α₀ ≃ᵐ BiShift α₀ where
@@ -87,7 +86,7 @@ theorem biShiftEquiv_symm_apply (x : BiShift α₀) (n : ℤ) :
 
 /-! ### The two-sided Bernoulli measure -/
 
-/-- The **two-sided Bernoulli (i.i.d.) measure** on the full shift `BiShift α₀`: the infinite
+/-- The two-sided Bernoulli (i.i.d.) measure on the full shift `BiShift α₀`: the infinite
 product of the single-symbol law `ν` over all integer coordinates. -/
 noncomputable def bernZ (ν : Measure α₀) : Measure (BiShift α₀) :=
   Measure.infinitePi (fun _ : ℤ => ν)
@@ -149,8 +148,7 @@ theorem measurePreserving_biShiftEquiv_bernZ (ν : Measure α₀) [IsProbability
 
 omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **Cylinder-mass factorization.** The two-sided Bernoulli mass of a measurable box `Set.pi ↑s t`
-is the finite product of the single-symbol masses `ν (t i)` over the support `s`. This is the key
-handle the entropy identification consumes. -/
+is the finite product of the single-symbol masses `ν (t i)` over the support `s`. -/
 theorem bernZ_pi_eq_prod (ν : Measure α₀) [IsProbabilityMeasure ν] (s : Finset ℤ)
     (t : ℤ → Set α₀) (ht : ∀ i, MeasurableSet (t i)) :
     bernZ ν (Set.pi (↑s) t) = ∏ i ∈ s, ν (t i) := by
@@ -158,9 +156,9 @@ theorem bernZ_pi_eq_prod (ν : Measure α₀) [IsProbabilityMeasure ν] (s : Fin
 
 /-! ### The coordinate-`0` partition -/
 
-/-- The **time-`0` coordinate partition** of the two-sided full shift: the cell at `i` is the set
+/-- The time-`0` coordinate partition of the two-sided full shift: the cell at `i` is the set
 `{x | x 0 = i}` of bi-infinite sequences whose `0`-th symbol is `i`. The cells are pairwise disjoint
-and cover the whole space, so they form a genuine measurable partition. -/
+and cover the whole space, so they form a measurable partition. -/
 def coordPartitionZ (ν : Measure (BiShift α₀)) : MeasurePartition ν α₀ where
   cells := fun i => {x | x 0 = i}
   measurable := fun i => by

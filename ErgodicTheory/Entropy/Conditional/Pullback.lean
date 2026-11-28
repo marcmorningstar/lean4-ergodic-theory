@@ -13,18 +13,16 @@ This file is the next layer of the conditional-entropy development. It continues
 `ErgodicTheory.Entropy.Conditional.Basic` (which defines `condEntropy μ 𝒜 s`, the `μ`-average of the
 pointwise entropy against the regular conditional probability `condExpKernel μ 𝒜 ω`).
 
-The structural fact established here is **subadditivity under joins** (`condEntropy_join_le`): for
+The structural fact established here is subadditivity under joins (`condEntropy_join_le`): for
 partitions `P` and `Q`, `H(P ∨ Q | 𝒜) ≤ H(P | 𝒜) + H(Q | 𝒜)`. This is proved by running the
 absolute argument (`entropy_join_le`) *pointwise inside the integral* against the Markov-kernel
 measure `condExpKernel μ 𝒜 ω`, which for `μ`-a.e. `ω` is a probability measure for which `P` and `Q`
-are still genuine measurable partitions; the resulting pointwise bound integrates termwise.
+are still measurable partitions; the resulting pointwise bound integrates termwise.
 
-Invariance of conditional entropy under a factor is provided instead by
-`ErgodicTheory.Entropy.condEntropy_comap_pullback`
-(`ErgodicTheory.Entropy.Conditional.JointPullback`),
-which
-conditions on the *pulled-back* σ-algebra `comap S 𝒜` and so needs only the one-sided hypothesis; it
-superseded an earlier fixed-`𝒜` pull-back that required the two-sided invariance hypotheses.
+Invariance of conditional entropy under a measure-preserving map is
+`ErgodicTheory.Entropy.condEntropy_comap_pullback` (in
+`ErgodicTheory.Entropy.Conditional.JointPullback`), which conditions on the pulled-back σ-algebra
+`comap S 𝒜`.
 
 ## Main results
 
@@ -74,7 +72,7 @@ conditional entropies: `H(P ∨ Q | 𝒜) ≤ H(P | 𝒜) + H(Q | 𝒜)`.
 
 The bound is the absolute subadditivity `entropy_join_le` run *pointwise inside the integral*: for
 `μ`-almost every `ω` the conditional kernel `condExpKernel μ 𝒜 ω` is a probability measure for which
-both `P` and `Q` are still genuine measurable partitions (their cells are kernel-a.e. disjoint by
+both `P` and `Q` are still measurable partitions (their cells are kernel-a.e. disjoint by
 `condExpKernel_pairwise_aedisjoint` and still cover the space), so the discrete Gibbs argument
 bounds the pointwise integrand `entropy (κ ω) (P ∨ Q)` by `entropy (κ ω) P + entropy (κ ω) Q`.
 Integrating this a.e. inequality over `μ` (all three integrands are integrable by the `log card`

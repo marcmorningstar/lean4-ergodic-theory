@@ -12,7 +12,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Frozen-factor product entropy: the rectangle partition
 
 For a measure-preserving system `(X, T, μ)` and a probability space `(Y, ν)`, consider the
-**frozen** product transformation `T × id` on `(X × Y, μ ⊗ ν)`. Given finite measurable partitions
+frozen product transformation `T × id` on `(X × Y, μ ⊗ ν)`. Given finite measurable partitions
 `ξ` of `X` and `η` of `Y`, the *rectangle* partition `(fst⁻¹ ξ) ∨ (snd⁻¹ η)` of `X × Y` has cells
 `ξᵢ × ηⱼ`. This file proves that the Kolmogorov–Sinai entropy of this rectangle partition relative
 to `T × id` equals the base entropy of `ξ` relative to `T`:
@@ -32,13 +32,11 @@ identity map has zero partition entropy (`ksEntropyPartition_id_eq_zero`).  Refi
 ## Main results
 
 * `ErgodicTheory.Entropy.ksEntropySeq_id_of_pos`: for `n ≥ 1`, the `n`-fold iterated-join
-  entropy under
-  the identity map equals the static entropy `H(η)`.
+  entropy under the identity map equals the static entropy `H(η)`.
 * `ErgodicTheory.Entropy.ksEntropyPartition_id_eq_zero`: the identity map has zero
   partition entropy.
 * `ErgodicTheory.Entropy.ksEntropyPartition_rectangle_eq`: the frozen-factor rectangle
-  entropy equals
-  the base entropy.
+  entropy equals the base entropy.
 
 ## References
 

@@ -12,52 +12,40 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 import ErgodicTheory.Entropy.KolmogorovSinai.Basic
 
 /-!
-# The martingale-free Markov–Borel–Cantelli engine for the SMB upper bound
+# The Algoet–Cover lemma
 
-This file develops the **Algoet–Cover "Lemma 1"** — the elementary, *martingale-free* core of the
-upper half of the Shannon–McMillan–Breiman (SMB) theorem that Krieger's finite-generator theorem
-needs.  It is the one-line consequence of **Markov's inequality** and the **Borel–Cantelli lemma**:
+This file proves Lemma 1 of Algoet–Cover, a consequence of Markov's inequality and the
+Borel–Cantelli lemma used for upper bounds in the Shannon–McMillan–Breiman (SMB) theorem:
 
 > If `gₙ ≥ 0` are random variables with `∫ gₙ ≤ 1` for all `n`, then
 > `limsup_{n→∞} (1/n) · log gₙ ≤ 0` almost everywhere.
 
-This is exactly Lemma 1 of Algoet–Cover (1988); see the references.  The whole point of the
-sandwich proof is that the *upper bound* on the information function reduces to applying this
-engine to a likelihood ratio `gₙ = qₙ / pₙ` of an approximating sub-probability `qₙ` against the
-true atom measure `pₙ = μ(atomₙ)`, because such a ratio automatically integrates to `≤ 1`.
+In the sandwich proof of the SMB theorem the upper bound on the information function comes from
+applying this lemma to a likelihood ratio `gₙ = qₙ / pₙ` of an approximating sub-probability `qₙ`
+against the atom measure `pₙ = μ(atomₙ)`; such a ratio integrates to at most `1`.
 
-## Main definitions / results
+## Main results
 
-* `ErgodicTheory.Krieger.ae_forall_eventually_div_log_le` — **the engine (always-true form).** For a
-  sequence `g : ℕ → α → ℝ≥0∞` of a.e.-measurable functions with `∫⁻ gₙ ∂μ ≤ 1`, almost every `x`
-  satisfies: for every `ε > 0`, *eventually* `(1/n) · log (gₙ x).toReal ≤ ε`.  Pure Markov +
-  Borel–Cantelli, *no* ergodic theorem and *no* martingale convergence.
+* `ErgodicTheory.Krieger.ae_forall_eventually_div_log_le`: for a sequence `g : ℕ → α → ℝ≥0∞` of
+  a.e.-measurable functions with `∫⁻ gₙ ∂μ ≤ 1`, almost every `x` satisfies: for every `ε > 0`,
+  eventually `(1/n) · log (gₙ x).toReal ≤ ε`. The proof uses only Markov's inequality and
+  Borel–Cantelli.
+* `ErgodicTheory.Krieger.ae_limsup_div_log_toReal_le_zero`: the `limsup` form, under the extra
+  hypothesis `1 ≤ gₙ x` (which makes the sequence bounded below, so that its `limsup` is
+  meaningful): `limsup_n (1/n) · log (gₙ x).toReal ≤ 0` a.e.
+* `ErgodicTheory.Krieger.ae_forall_eventually_div_infoFun_le`: the information-function bound
+  at a rate `R`: given measurable `f : ℕ → α → ℝ` (the information functions) and the
+  partition-function bound `∫⁻ exp(fₙ − n·R) ∂μ ≤ 1`, almost every `x` satisfies, for every
+  `ε > 0`, eventually `(1/n) · fₙ x ≤ R + ε`. With `R = log #cells` this gives the bound
+  `limsup (1/n)·infoFunₙ ≤ log #cells`, which does not use the ergodic theorem.
 
-* `ErgodicTheory.Krieger.ae_limsup_div_log_toReal_le_zero` — the `limsup` repackaging, under the
-  extra hypothesis `1 ≤ gₙ x` (which makes the sequence bounded below, so its `limsup` is not a junk
-  value): `limsup_n (1/n) · log (gₙ x).toReal ≤ 0` a.e.
+## Implementation notes
 
-* `ErgodicTheory.Krieger.ae_forall_eventually_div_infoFun_le` — the **information-function
-  name-count bound** at an abstract rate `R`: given measurable `f : ℕ → α → ℝ` (the information
-  functions) and
-  the partition-function bound `∫⁻ exp(fₙ − n·R) ∂μ ≤ 1`, almost every `x` satisfies, for every
-  `ε > 0`, eventually `(1/n) · fₙ x ≤ R + ε`.  Instantiating `R = log #cells` gives the crude
-  Birkhoff-free name-count bound `limsup (1/n)·infoFunₙ ≤ log #cells`.
-
-The conversion of the rate to the Kolmogorov–Sinai entropy `h(P,T)` is the *second* half of the
-sandwich and requires the **Birkhoff ergodic theorem** to evaluate the per-symbol codelength of the
-approximating measure as a time average — see the module note below.  That half is intentionally
-NOT in this file.
-
-## Note on the rate (why this file stops at the engine)
-
-The pure Markov+Borel–Cantelli engine, applied to the *uniform* approximation
-`qₙ ≡ 1/#atoms`, gives only the crude bound `limsup (1/n) infoFunₙ ≤ log(card ι)` a.e.
-To reach the sharp rate `h(P,T) = ksEntropyPartition`, Algoet–Cover feed the engine a *non-uniform*
-likelihood ratio and then invoke the ergodic theorem (their eq. (33)); for the finite-partition
-(Krieger) case the `m`-block approximation closes the gap to `h` via `ksEntropySeq m / m → h`
-WITHOUT martingales.  This file proves the engine and the uniform corollary; the Birkhoff step is
-left to a companion file.
+Applied to the uniform approximation `qₙ ≡ 1/#atoms`, the lemma gives only the crude bound
+`limsup (1/n) infoFunₙ ≤ log(card ι)` a.e. Algoet–Cover reach the sharp rate `h(P,T)` by using a
+non-uniform likelihood ratio together with the ergodic theorem (their eq. (33)). In this library the
+sharp pointwise theorem is instead proved by Breiman's method
+(`ErgodicTheory.Krieger.ae_tendsto_div_infoFun`).
 
 ## References
 
@@ -79,7 +67,7 @@ private lemma meas_le_inv_of_mul_le_one {A : Set α} {c : ℝ≥0∞}
   have h : c⁻¹ * (c * μ A) ≤ c⁻¹ * 1 := by gcongr
   rwa [← mul_assoc, ENNReal.inv_mul_cancel hc.ne' hctop, one_mul, mul_one] at h
 
-/-- **Log–scaling glue.** If `0 ≤ v` and `v < exp (n·ε)` with `1 ≤ n` and `0 < ε`, then
+/-- **Log scaling.** If `0 ≤ v` and `v < exp (n·ε)` with `1 ≤ n` and `0 < ε`, then
 `(1/n) · log v ≤ ε`.  The boundary `v = 0` is handled by `log 0 = 0 ≤ ε`. -/
 private lemma div_log_le_of_lt_exp {v : ℝ} {n : ℕ} {ε : ℝ}
     (hv0 : 0 ≤ v) (hn : 1 ≤ n) (hε : 0 < ε) (hv : v < Real.exp (n * ε)) :
@@ -109,10 +97,10 @@ private lemma tsum_geometric_ne_top {r : ℝ≥0∞} (hr : r < 1) : ∑' n : ℕ
 bounded below (which yields the coboundedness `limsup_le_of_le` needs) and eventually `≤ b`,
 then `limsup a ≤ b`.
 
-The boundedness-below hypothesis is genuinely required: in the conditionally-complete order `ℝ`,
+The boundedness-below hypothesis is needed: in the conditionally complete order `ℝ`,
 the `limsup` of a sequence unbounded below (e.g. `a n = -n`) is a junk value, so
-`limsup a ≤ b` can *fail* without it.  In the Shannon–McMillan–Breiman application the relevant
-sequence is `(1/n) · infoFunₙ ≥ 0`, so boundedness below is free. -/
+`limsup a ≤ b` can fail without it.  In the Shannon–McMillan–Breiman application the relevant
+sequence is `(1/n) · infoFunₙ ≥ 0`, which is bounded below. -/
 private lemma limsup_le_of_eventually_le {a : ℕ → ℝ} {b c : ℝ}
     (hlb : ∀ n, c ≤ a n) (h : ∀ᶠ n in atTop, a n ≤ b) : Filter.limsup a atTop ≤ b := by
   have hbd : IsBoundedUnder (· ≥ ·) atTop a := by
@@ -121,7 +109,7 @@ private lemma limsup_le_of_eventually_le {a : ℕ → ℝ} {b c : ℝ}
     exact Eventually.of_forall hlb
   exact Filter.limsup_le_of_le hbd.isCoboundedUnder_le h
 
-/-- **The Algoet–Cover engine (Lemma 1), single-`ε` step.**
+/-- **Algoet–Cover Lemma 1, single-`ε` step.**
 
 For a sequence `g : ℕ → α → ℝ≥0∞` of a.e.-measurable functions with `∫⁻ gₙ ≤ 1` and a fixed
 `ε > 0`, the set `Aₙ = {x | ofReal (exp (n·ε)) ≤ gₙ x}` has measure `≤ ofReal (exp (-(n·ε)))`
@@ -172,15 +160,14 @@ private theorem ae_eventually_div_log_le {g : ℕ → α → ℝ≥0∞} (hg : �
     toReal_lt_of_lt_ofReal (Real.exp_pos _) hlt
   exact div_log_le_of_lt_exp ENNReal.toReal_nonneg hn hε hvlt
 
-/-- **Algoet–Cover Lemma 1, the always-true `eventually` form (the martingale-free engine).**
+/-- **Algoet–Cover Lemma 1, `eventually` form.**
 
 If `g : ℕ → α → ℝ≥0∞` are a.e.-measurable with `∫⁻ gₙ ∂μ ≤ 1` for all `n`, then for `μ`-almost
 every `x` and every `ε > 0`, *eventually* `(1/n) · log (gₙ x).toReal ≤ ε`.
 
-This is the *entire* probabilistic content of the SMB upper bound — Markov's inequality on the
-nonnegative `gₙ` plus the Borel–Cantelli lemma, with the threshold ranging over `ε = 1/(k+1)`.
-No ergodic theorem, no martingale convergence.  It is stated in the `eventually` form (rather than
-as a `limsup` bound) because it is unconditionally true; the `limsup` repackaging
+The proof is Markov's inequality on the nonnegative `gₙ` plus the Borel–Cantelli lemma, with the
+threshold ranging over `ε = 1/(k+1)`.  It is stated in the `eventually` form (rather than as a
+`limsup` bound) because that form needs no further hypothesis; the `limsup` form
 `ae_limsup_div_log_toReal_le_zero` additionally needs the sequence to be bounded below. -/
 theorem ae_forall_eventually_div_log_le {g : ℕ → α → ℝ≥0∞} (hg : ∀ n, AEMeasurable (g n) μ)
     (hint : ∀ n, ∫⁻ x, g n x ∂μ ≤ 1) :
@@ -207,7 +194,7 @@ If `g : ℕ → α → ℝ≥0∞` are a.e.-measurable with `∫⁻ gₙ ∂μ �
 `limsup_{n→∞} (1/n) · log (gₙ x).toReal ≤ 0`.
 
 The lower bound `1 ≤ gₙ x` is exactly what holds in the Shannon–McMillan–Breiman application,
-where `gₙ x = (μ atomₙ)⁻¹ ≥ 1` since atoms have measure `≤ 1`; it is genuinely needed because the
+where `gₙ x = (μ atomₙ)⁻¹ ≥ 1` since atoms have measure `≤ 1`; it is needed because the
 `limsup` of an `ℝ`-sequence unbounded below is a junk value. -/
 theorem ae_limsup_div_log_toReal_le_zero {g : ℕ → α → ℝ≥0∞} (hg : ∀ n, AEMeasurable (g n) μ)
     (hint : ∀ n, ∫⁻ x, g n x ∂μ ≤ 1) (hge : ∀ n x, 1 ≤ g n x) :
@@ -232,25 +219,21 @@ theorem ae_limsup_div_log_toReal_le_zero {g : ℕ → α → ℝ≥0∞} (hg : �
 
 /-! ### The information-function name-count bound
 
-The engine above is applied here to an *abstract* information function `infoFun : ℕ → α → ℝ`
-(the eventual concrete object is `infoFunₙ x = -log (μ atomₙ).toReal` from
-`ErgodicTheory.Krieger.SMB.InfoFunction`, built in a sibling file; we keep this result decoupled
-from it). The single hypothesis is the **partition-function bound at rate `R`**:
-`∫⁻ exp(infoFunₙ − n·R) ∂μ ≤ 1`.  Feeding `gₙ x = ofReal (exp (infoFunₙ x − n·R))` to the engine
-gives, for a.e. `x`, that eventually `(1/n)·infoFunₙ x ≤ R + ε`, for every `ε > 0`.
+The lemma above is applied here to an abstract information function `infoFun : ℕ → α → ℝ`
+(in the application, `infoFunₙ x = -log (μ atomₙ).toReal` from
+`ErgodicTheory.Krieger.SMB.InfoFunction`). The hypothesis is the partition-function bound at
+rate `R`: `∫⁻ exp(infoFunₙ − n·R) ∂μ ≤ 1`.  Applying the lemma to
+`gₙ x = ofReal (exp (infoFunₙ x − n·R))` gives, for a.e. `x`, that eventually
+`(1/n)·infoFunₙ x ≤ R + ε`, for every `ε > 0`.
 
-The two SMB instantiations:
-* **Uniform / crude (`R = log #cells`, Birkhoff-free).**  `∫⁻ exp(infoFunₙ − n·log N)
-  = N⁻ⁿ · #{atoms of positive measure} ≤ N⁻ⁿ · Nⁿ = 1`, giving the bound
-  `limsup (1/n)·infoFunₙ ≤ log N`.  No ergodic theorem.
-* **Sharp (`R = h(P,T)`).**  Requires a non-uniform competing measure and the Birkhoff ergodic
-  theorem to evaluate its codelength as a time average (Algoet–Cover eq. (33)); the diagonal
-  `ksEntropySeq m / m → h` then closes `R ↓ h`.  Not proved here. -/
+For `R = log #cells` the hypothesis holds since `∫⁻ exp(infoFunₙ − n·log N)
+= N⁻ⁿ · #{atoms of positive measure} ≤ N⁻ⁿ · Nⁿ = 1`, giving the bound
+`limsup (1/n)·infoFunₙ ≤ log N` (`ae_limsup_div_infoFun_le_log_card`). -/
 theorem ae_forall_eventually_div_infoFun_le {f : ℕ → α → ℝ} (hf : ∀ n, Measurable (f n))
     {R : ℝ} (hbound : ∀ n, ∫⁻ x, ENNReal.ofReal (Real.exp (f n x - n * R)) ∂μ ≤ 1) :
     ∀ᵐ x ∂μ, ∀ ε : ℝ, 0 < ε →
       ∀ᶠ n : ℕ in atTop, (1 / (n : ℝ)) * f n x ≤ R + ε := by
-  -- The likelihood ratio fed to the engine.
+  -- The likelihood ratio to which the lemma is applied.
   set g : ℕ → α → ℝ≥0∞ := fun n x => ENNReal.ofReal (Real.exp (f n x - n * R)) with hg_def
   have hg : ∀ n, AEMeasurable (g n) μ := fun n =>
     (ENNReal.measurable_ofReal.comp

@@ -10,7 +10,7 @@ import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
 # The two-sided generator theorem mod 0 and the entropy of Krieger's generator
 
 Kolmogorov–Sinai entropy only sees the measure algebra, so the generator theorem holds for
-generators **mod 0**. This file proves the two-sided version: if `P` two-sidedly generates
+generators mod 0. This file proves the two-sided version: if `P` two-sidedly generates
 `(α, e, μ)` mod 0 (`IsGeneratingTwoSidedMod0 e P`: every measurable set agrees `μ`-a.e. with a set
 determined by the two-sided `P`-itinerary), then `h(e) = h(e, P)`. Combined with Krieger's finite
 generator theorem this computes the entropy through the `k`-cell generator it produces:

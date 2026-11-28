@@ -11,26 +11,33 @@ import Mathlib.MeasureTheory.Integral.Layercake
 /-!
 # Pointwise Shannon–McMillan–Breiman: the main (Birkhoff) term
 
-This file carries the **pointwise** Shannon–McMillan–Breiman theorem past the integral-level
-rate identity `ksEntropyPartition_eq_condEntropy_iSup` (proved in `Krieger.SMB.Sharp`) towards the
-a.e. limit `(1/n)·iₙ(x) → h(P,T)` for an ergodic measure-preserving `T`.
+This file proves the main term of the pointwise Shannon–McMillan–Breiman theorem, the
+a.e. limit `(1/n)·iₙ(x) → h(P,T)` for an ergodic measure-preserving `T`, starting from the
+integral-level rate identity `ksEntropyPartition_eq_condEntropy_iSup` (`Krieger.SMB.Sharp`).
 
 The Breiman split of the information function `iₙ(x) = ∑_{j<n} g_{n-j}(Tʲx)` is compared with the
-Birkhoff sum of the **limit conditional information function**
+Birkhoff sum of the limit conditional information function
 `g∞(x) = ∑ᵢ 𝟙_{Pᵢ}(x) · (-log μ⟦Pᵢ | 𝒞∞⟧(x))`,
 where `𝒞∞ = ⨆ₖ σ(T⁻¹(⋁₀ᵏ⁻¹ T⁻ʲP))` is the strict-future σ-algebra (the conditioning σ-algebra of
-the sharp rate identity).  This file establishes the **R3/R4 a.e. main term**:
+the sharp rate identity).
+
+## Main results
 
 * `condInfoFun` — the conditional information function `g𝒜(x) = ∑ᵢ 𝟙_{Pᵢ}(x)·(-log μ⟦Pᵢ|𝒜⟧(x))`,
   with its measurability (`measurable_condInfoFun`), nonnegativity (`condInfoFun_nonneg`), and the
-  **keystone integral identity** `integral_condInfoFun_eq_condEntropy : ∫ g𝒜 = H(P | 𝒜)`.
+  integral identity `integral_condInfoFun_eq_condEntropy : ∫ g𝒜 = H(P | 𝒜)`.
 * `integrable_condInfoFun` — `g𝒜 ∈ L¹(μ)` (its integral is the finite `H(P|𝒜)`, and it is `≥ 0`).
-* `integral_condInfoFun_iSup_eq` — `∫ g∞ = h(P,T)`, identifying the Birkhoff target as the sharp KS
-  rate (via `ksEntropyPartition_eq_condEntropy_iSup`).
-* `ae_tendsto_birkhoffAverage_condInfoFun_iSup` — **R4**: for ergodic `T`, the Birkhoff averages of
+* `integral_condInfoFun_futureSigma_eq` — `∫ g∞ = h(P,T)`, identifying the Birkhoff target as the
+  sharp KS rate (via `ksEntropyPartition_eq_condEntropy_iSup`).
+* `ae_tendsto_birkhoffAverage_condInfoFun_futureSigma` — for ergodic `T`, the Birkhoff averages of
   `g∞` converge a.e. to `∫ g∞ = h(P,T)`.
+* `lintegral_condInfoMaxFun_le_of_layer` — Chung's bound `∫ g* ≤ H(P) + 1` from a layer-cake tail
+  hypothesis.
+* `ae_tendsto_div_infoFun_of_tail` — the pointwise theorem, given the vanishing of the Cesàro tail.
 
-The keystone integral identity is the per-cell **pull-out** `∫ 𝟙_{Pᵢ}·(-log pᵢ) = ∫ negMulLog pᵢ`
+## Implementation notes
+
+The integral identity is the per-cell pull-out `∫ 𝟙_{Pᵢ}·(-log pᵢ) = ∫ negMulLog pᵢ`
 where `pᵢ = μ⟦Pᵢ | 𝒜⟧`: since `-log pᵢ` is `𝒜`-measurable (a function of the conditional kernel),
 replacing `𝟙_{Pᵢ}` by its `𝒜`-conditional expectation `pᵢ` leaves the integral unchanged
 (`condExp_stronglyMeasurable_mul_of_bound`), and `negMulLog pᵢ = pᵢ·(-log pᵢ)`.  The unboundedness
@@ -58,7 +65,7 @@ open ErgodicTheory.Entropy
 variable {α : Type*} {ι : Type*} {𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]
   [StandardBorelSpace α] [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
 
-/-- The **conditional information function** of the finite partition `P` given the sub-σ-algebra
+/-- The conditional information function of the finite partition `P` given the sub-σ-algebra
 `𝒜`: `g𝒜(x) = ∑ᵢ 𝟙_{Pᵢ}(x)·(-log μ⟦Pᵢ | 𝒜⟧(x))`, the surprise of learning a point's `P`-cell once
 the information in `𝒜` is known.  Here `μ⟦Pᵢ | 𝒜⟧(x)` is realized by the regular conditional
 probability `(condExpKernel μ 𝒜 x) (Pᵢ)`.  Exactly one indicator survives at each `x` (the one for
@@ -96,7 +103,7 @@ private lemma condProb_ae_eq_condExp_indicator (h𝒜 : 𝒜 ≤ mα) {A : Set �
   simp only [measureReal_def] at h
   exact h
 
-/-- **The per-cell pull-out identity (keystone).** For a cell `A` and conditional kernel mass
+/-- **The per-cell pull-out identity.** For a cell `A` and conditional kernel mass
 `pᵢ = (condExpKernel μ 𝒜 · A).toReal`, the `𝟙_A`-weighted information `∫ 𝟙_A·(-log pᵢ)` equals the
 entropy integrand `∫ negMulLog pᵢ`.  Both equal `∫ pᵢ·(-log pᵢ)`: replacing `𝟙_A` by its
 `𝒜`-conditional expectation `pᵢ` leaves the integral fixed (pull-out, as `-log pᵢ` is
@@ -245,8 +252,8 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
   exact ⟨hLHS_val, hlint_fin⟩
 
 /-- The per-cell `𝟙_A`-weighted information `𝟙_A·(-log pᵢ)` is `μ`-integrable: nonnegative,
-measurable, and its `lintegral` is `ofReal (∫ negMulLog pᵢ) < ∞` (the `lintegral` half of the
-keystone). -/
+measurable, and its `lintegral` is `ofReal (∫ negMulLog pᵢ) < ∞` (the `lintegral` half of
+`indicator_neg_log_lintegral_eq`). -/
 private lemma integrable_indicator_condInfo (h𝒜 : 𝒜 ≤ mα) {A : Set α} (hA : MeasurableSet A) :
     Integrable (A.indicator (fun y => -Real.log (condProb (μ := μ) (𝒜 := 𝒜) A y))) μ := by
   have hmeas : Measurable (A.indicator (fun y => -Real.log (condProb (μ := μ) (𝒜 := 𝒜) A y))) :=
@@ -285,7 +292,8 @@ lemma condInfoFun_nonneg (P : MeasurePartition μ ι) (x : α) : 0 ≤ condInfoF
   refine Finset.sum_nonneg fun i _ => Set.indicator_nonneg (fun y _ => ?_) x
   exact neg_nonneg.mpr (Real.log_nonpos ENNReal.toReal_nonneg (condProb_le_one (P.cells i) y))
 
-/-- **The keystone integral identity.** The conditional information function of `P` given `𝒜`
+/-- **The integral of the conditional information function.** The conditional information function
+of `P` given `𝒜`
 integrates to the conditional Shannon entropy `H(P | 𝒜)`:
 `∫ condInfoFun 𝒜 P = condEntropy μ 𝒜 P.cells`.
 
@@ -336,14 +344,14 @@ lemma futureSigma_le (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ �
 /-- **The Birkhoff target equals the sharp KS rate.** The limit conditional information function
 `g∞ = condInfoFun 𝒞∞ P` integrates to the Kolmogorov–Sinai entropy `h(P,T)`:
 `∫ g∞ = condEntropy μ 𝒞∞ P.cells = ksEntropyPartition hT P`.
-Combines the keystone identity with `ksEntropyPartition_eq_condEntropy_iSup`. -/
+Combines `integral_condInfoFun_eq_condEntropy` with `ksEntropyPartition_eq_condEntropy_iSup`. -/
 theorem integral_condInfoFun_futureSigma_eq (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
     ∫ x, condInfoFun (𝒜 := futureSigma hT P) P x ∂μ = ksEntropyPartition hT P := by
   rw [integral_condInfoFun_eq_condEntropy (futureSigma_le hT P) P, futureSigma,
     ← ksEntropyPartition_eq_condEntropy_iSup hT P]
 
-/-- **R4: the Birkhoff main term converges a.e. to `h(P,T)`.** For an *ergodic* measure-preserving
+/-- **The Birkhoff main term converges a.e. to `h(P,T)`.** For an *ergodic* measure-preserving
 `T`, the Birkhoff averages of the limit conditional information function `g∞ = condInfoFun 𝒞∞ P`
 converge `μ`-a.e. to `∫ g∞ = ksEntropyPartition hT P`.  This is the pointwise ergodic theorem
 (`tendsto_birkhoffAverage_ae_integral`) applied to the integrable `g∞`
@@ -366,29 +374,29 @@ end BirkhoffMainTerm
 
 section ChungDomination
 
-/-! ### R5: Chung's `L¹` maximal domination
+/-! ### Chung's `L¹` maximal domination
 
-The Cesàro tail `(1/n)∑_{j<n}(g_{n-j} − g∞)(Tʲx) → 0` of the Breiman split is killed by the **Chung
-maximal function** `g* = ⨆ₖ gₖ`, where `gₖ = condInfoFun (𝒞ₖ) P` and
-`𝒞ₖ = σ(T⁻¹(⋁₀ᵏ⁻¹ T⁻ʲP))` is the increasing conditioning family.  The genuinely analytic content
-is `g* ∈ L¹(μ)`, which follows from the **per-cell stopping-time tail estimate**
+The Cesàro tail `(1/n)∑_{j<n}(g_{n-j} − g∞)(Tʲx) → 0` of the Breiman split is killed by the Chung
+maximal function `g* = ⨆ₖ gₖ`, where `gₖ = condInfoFun (𝒞ₖ) P` and
+`𝒞ₖ = σ(T⁻¹(⋁₀ᵏ⁻¹ T⁻ʲP))` is the increasing conditioning family.  The main point
+is `g* ∈ L¹(μ)`, which follows from the per-cell stopping-time tail estimate
 `μ{x ∈ Pᵢ : g* x > λ} ≤ e^{−λ}` (Chung 1961) and the layer-cake formula, giving
 `∫ g* ≤ H(P) + 1`.
 
-This section delivers:
+This section contains:
 * `condLevelSigma`, `condInfoMaxFun` — the conditioning family and the (`ℝ≥0∞`-valued) maximal
   function, with measurability (`measurable_condInfoMaxFun`).
 * `lintegral_min_meas_exp_le` — the per-cell layer-cake estimate
   `∫⁻_{(0,∞)} min(μ Pᵢ, e^{−t}) dt ≤ ofReal(negMulLog (μ Pᵢ).toReal) + μ Pᵢ`.
-* `lintegral_condInfoMaxFun_le_of_layer` — **the `L¹` bound**, *given* the per-cell
+* `lintegral_condInfoMaxFun_le_of_layer` — the `L¹` bound, *given* the per-cell
   tail hypothesis `chungTail`: `∫⁻ g* ≤ ofReal (entropy μ P.cells) + 1`.
 
-The two named residual leaves (the precise missing Mathlib pieces) are:
+The remaining two steps are proved in `ErgodicTheory.Krieger.SMB.ChungMaker`:
 * `chungTail` — the Doob stopping-time tail `μ{x ∈ Pᵢ : λ < g* x} ≤ ofReal e^{−λ}` (a Markov bound
   on the conditional-probability martingale `pₖ = μ⟦Pᵢ | 𝒞ₖ⟧`, on the stopping time
   `τ = inf{k : pₖ < e^{−λ}}`); and
-* the **Maker/Breiman dominated-Cesàro** step `(1/n)∑_{j<n}(g_{n-j} − g∞)(Tʲ·) → 0` a.e. from
-  `g* ∈ L¹` and `gₖ → g∞` a.e. (not in Mathlib).
+* `makerTail` — the Maker/Breiman dominated-Cesàro step
+  `(1/n)∑_{j<n}(g_{n-j} − g∞)(Tʲ·) → 0` a.e. from `g* ∈ L¹` and `gₖ → g∞` a.e.
 -/
 
 /-- The `k`-th conditioning σ-algebra `𝒞ₖ = σ(T⁻¹(⋁₀ᵏ⁻¹ T⁻ʲP))` of the Breiman telescoping. -/
@@ -503,20 +511,20 @@ lemma lintegral_tail_sum_le (P : MeasurePartition μ ι) :
     rw [heq]; exact Finset.sum_congr rfl fun i _ => by rw [Set.univ_inter]
   rw [hentropy, hsum]
 
-/-- **R5: the Chung `L¹` maximal bound `∫ g* ≤ H(P) + 1`, reduced to the layer-cake tail leaf.**
+/-- **The Chung `L¹` maximal bound `∫ g* ≤ H(P) + 1`, given the layer-cake tail bound.**
 
-Given the **layer-cake tail hypothesis** `hlayer`
+Given the layer-cake tail hypothesis `hlayer`
 `∫⁻ g* ≤ ∫⁻_{(0,∞)} ∑ᵢ min(μ Pᵢ, e^{−t}) dt`,
 the maximal information function `g* = condInfoMaxFun hT P` has `∫⁻ g* ≤ ofReal(H(P)) + 1 < ∞`,
 hence is in `L¹`.  The bound is closed by `lintegral_tail_sum_le`.
 
-The hypothesis `hlayer` is exactly what the **per-cell Chung stopping-time tail**
+The hypothesis `hlayer` is exactly what the per-cell Chung stopping-time tail
 `μ{x ∈ Pᵢ : λ < g* x} ≤ e^{−λ}` delivers through the layer-cake formula
 (`MeasureTheory.lintegral_eq_lintegral_meas_le`) and the union bound over the finitely many cells:
 `μ{t ≤ g*} = ∑ᵢ μ{x ∈ Pᵢ : t ≤ g*} ≤ ∑ᵢ min(μ Pᵢ, e^{−t})` (each cell-tail is `≤ μ Pᵢ` trivially and
-`≤ e^{−t}` by Chung).  Proving `hlayer` from the partition structure is the one genuinely missing
-Mathlib piece (the Doob/Markov bound on the conditional-probability martingale `pₖ = μ⟦Pᵢ | 𝒞ₖ⟧`
-along the stopping time `τ = inf{k : pₖ < e^{−λ}}`). -/
+`≤ e^{−t}` by Chung).  The hypothesis `hlayer` is proved in `ErgodicTheory.Krieger.SMB.ChungMaker`
+from the Doob/Markov bound on the conditional-probability martingale `pₖ = μ⟦Pᵢ | 𝒞ₖ⟧` along the
+stopping time `τ = inf{k : pₖ < e^{−λ}}`. -/
 theorem lintegral_condInfoMaxFun_le_of_layer (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι)
     (hlayer : ∫⁻ x, condInfoMaxFun hT P x ∂μ
@@ -530,36 +538,34 @@ section SMBHeadline
 
 variable [Nonempty ι]
 
-/-! ### The pointwise Shannon–McMillan–Breiman theorem: full structure
+/-! ### The pointwise Shannon–McMillan–Breiman theorem from the Cesàro tail
 
-This is the assembly of the pointwise SMB theorem `(1/n)·iₙ(x) → h(P,T)` from the proved pieces and
-the Cesàro tail estimate, taken here as a hypothesis so the reduction is machine-checked; the tail
-estimate is proved in `ErgodicTheory.Krieger.SMB.ChungMaker`
-(`ae_tendsto_breiman_tail`/`makerTail`),
+The pointwise SMB theorem `(1/n)·iₙ(x) → h(P,T)` follows from the results above and the Cesàro
+tail estimate, which is taken here as a hypothesis; the tail estimate is proved in
+`ErgodicTheory.Krieger.SMB.ChungMaker` (`ae_tendsto_breiman_tail`/`makerTail`),
 which yields `ae_tendsto_div_of_breiman_telescoping` there and the pointwise SMB theorem
 `ErgodicTheory.Krieger.ae_tendsto_div_infoFun` in `ErgodicTheory.Krieger.SMB.BreimanTelescoping`.
 
 The Breiman telescoping (`Krieger.SMB.Sharp.infoWeight_succ_eq`) gives `iₙ(x) = ∑_{j<n}
 g_{n−j}(Tʲx)` a.e., so `(1/n)·iₙ(x) = A_n(g∞)(x) + (1/n)∑_{j<n}(g_{n−j} − g∞)(Tʲx)`, where:
-* the **main term** `A_n(g∞)(x) → h(P,T)` a.e. is **R4**, proved:
+* the main term `A_n(g∞)(x) → h(P,T)` a.e. is
   `ae_tendsto_birkhoffAverage_condInfoFun_futureSigma`;
-* the **Cesàro tail** `→ 0` a.e. is the content of the two leaves below.
+* the Cesàro tail `→ 0` a.e. is the hypothesis `hTail` below.
 -/
 
-/-- **Pointwise SMB, assembled from the single (Maker/Chung) tail leaf.**  For ergodic `T`,
+/-- **Pointwise SMB from the Cesàro tail.**  For ergodic `T`,
 the information-function averages `(1/n)·iₙ(x)` converge `μ`-a.e. to
-`h(P,T) = ksEntropyPartition hT P`, *given* the one tail leaf
+`h(P,T) = ksEntropyPartition hT P`, *given*
 
-* `hTail` — the **Maker/Breiman dominated-Cesàro** vanishing of the Cesàro tail
+* `hTail` — the Maker/Breiman dominated-Cesàro vanishing of the Cesàro tail
   `iₙ(x)/n − A_n(g∞)(x) → 0` a.e., whose `L¹` domination is the Chung bound
   `lintegral_condInfoMaxFun_le_of_layer`.
 
-The proof adds the R4 main-term limit (`ae_tendsto_birkhoffAverage_condInfoFun_futureSigma`,
+The proof adds the main-term limit (`ae_tendsto_birkhoffAverage_condInfoFun_futureSigma`,
 `A_n(g∞)(x) → ∫ g∞ = h(P,T)`) to the vanishing tail and rewrites `iₙ/n = A_n(g∞) + tail`.  Here
 `infoFun_n n` plays the role of the information function `iₙ` (Breiman's `iₙ(x) = ∑_{j<n}
 g_{n−j}(Tʲx)`, `Krieger.SMB.Sharp.infoWeight_succ_eq`); the statement is `iₙ`-agnostic since the
-only property used is the tail decomposition.  Everything but `hTail` (`condInfoFun`, its integral
-`= h`, R4, the Chung `L¹` bound reduced to its tail leaf) is proved above. -/
+only property used is the tail decomposition. -/
 theorem ae_tendsto_div_infoFun_of_tail (hT : Ergodic T μ) (P : MeasurePartition μ ι)
     (infoFun_n : ℕ → α → ℝ)
     (hTail : ∀ᵐ x ∂μ, Tendsto

@@ -11,7 +11,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Finite-time empirical cell-mass observables of a measure-preserving flow
 
-This file builds the **finite-resolution empirical-mass observable** layer for a
+This file defines finite-time empirical cell masses for a
 measure-preserving one-parameter flow `φ : ErgodicTheory.MeasurePreservingFlow μ` on a probability
 space `(X, μ)`. The central object is the *finite-time empirical cell mass*
 
@@ -28,15 +28,15 @@ mass `μ(C)` — the input to coarse-grained multifractal analysis.
   continuous-time Birkhoff average. The companion `unitWindow φ C x = ∫_0^1 𝟙_C (φ s x) ds`
   is the single-step (unit-window) observable.
 
-* `ErgodicTheory.Multifractal.integral_empiricalCellMass_eq` (**the non-vacuity anchor**): for
+* `ErgodicTheory.Multifractal.integral_empiricalCellMass_eq`: for
   every finite `T > 0`, the *space average* of the finite-time empirical mass equals the true
-  mass, `∫_x empiricalCellMass φ C T x ∂μ = (μ C).toReal`. This proves the scaffolding genuinely
-  computes `μ(C)`; the proof is a Fubini swap plus measure-preservation of each time-`t` map.
+  mass, `∫_x empiricalCellMass φ C T x ∂μ = (μ C).toReal`. The proof is a Fubini swap plus
+  measure-preservation of each time-`t` map.
 
 * `ErgodicTheory.Multifractal.empiricalCellMass_natCast_eq`: at *integer* times the empirical mass
   is the discrete Birkhoff average of the unit-window observable under the time-`1` map,
   `empiricalCellMass φ C N x = birkhoffAverage ℝ (φ 1) (unitWindow φ C) N x`. This reduces the
-  continuous-time convergence to the repository's discrete pointwise ergodic theorem.
+  continuous-time convergence to the discrete pointwise ergodic theorem.
 
 * `ErgodicTheory.Multifractal.integral_unitWindow_eq`: the unit-window space average equals the true
   mass, `∫_x unitWindow φ C x ∂μ = (μ C).toReal` (same Fubini computation, `T = 1`).
@@ -45,16 +45,15 @@ mass `μ(C)` — the input to coarse-grained multifractal analysis.
   time-`1` map and integrability of the unit window, the integer-time empirical masses converge
   `μ`-a.e. to the true mass `μ.real C`.
 
-## Honest hypotheses
+## Implementation notes
 
-`MeasurePreservingFlow` supplies only *per-time* measurability of `φ t`, **not** joint
+`MeasurePreservingFlow` supplies only *per-time* measurability of `φ t`, not joint
 `(t, x)`-measurability, so `t ↦ 𝟙_C (φ t x)` is not known integrable. Every statement that
 integrates over time therefore carries the precise joint-integrability / interval-integrability
-hypothesis it needs (`hjoint`, `hii`, `hint`); none is fabricated from the structure.
+hypothesis it needs (`hjoint`, `hii`, `hint`).
 
-`Ergodic (φ 1) μ` is likewise **never derived**: ergodicity of the time-`1` map of a flow can
-genuinely fail (e.g. without roof aperiodicity for a suspension), so it is carried as a
-hypothesis in the convergence statement.
+Ergodicity of the time-`1` map of a flow can fail (e.g. for a suspension under a constant roof),
+so `Ergodic (φ 1) μ` is a hypothesis of the convergence statement.
 -/
 
 open MeasureTheory Filter Topology
@@ -66,9 +65,9 @@ open ErgodicTheory
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ]
 
-/-! ### N2a — the finite-time empirical cell mass -/
+/-! ### The finite-time empirical cell mass -/
 
-/-- The **finite-time empirical cell mass** of the flow `φ` for the cell `C`, horizon `T`, and
+/-- The finite-time empirical cell mass of the flow `φ` for the cell `C`, horizon `T`, and
 base point `x`: a continuous-time Birkhoff average
 
 `empiricalCellMass φ C T x = T⁻¹ · ∫_0^T 𝟙_C (φ t x) dt`,
@@ -80,13 +79,13 @@ noncomputable def empiricalCellMass (φ : MeasurePreservingFlow μ) (C : Set X) 
     (x : X) : ℝ :=
   T⁻¹ * ∫ t in (0 : ℝ)..T, Set.indicator C (fun _ => (1 : ℝ)) (φ t x)
 
-/-- The **unit-window observable** `unitWindow φ C x = ∫_0^1 𝟙_C (φ s x) ds`: the mass
+/-- The unit-window observable `unitWindow φ C x = ∫_0^1 𝟙_C (φ s x) ds`: the mass
 accumulated by the length-`1` orbit segment through `x`. It is the single-step generator whose
 discrete Birkhoff average reproduces the integer-time empirical masses. -/
 noncomputable def unitWindow (φ : MeasurePreservingFlow μ) (C : Set X) (x : X) : ℝ :=
   ∫ s in (0 : ℝ)..1, Set.indicator C (fun _ => (1 : ℝ)) (φ s x)
 
-/-! ### A shared Fubini computation: the time-`t` inner integral is constant -/
+/-! ### A Fubini computation: the time-`t` inner integral is constant -/
 
 omit [IsProbabilityMeasure μ] in
 /-- The cell indicator pulled back along a flow map is the indicator of the preimage:
@@ -111,24 +110,21 @@ theorem integral_indicator_flow_eq (φ : MeasurePreservingFlow μ) {C : Set X}
       _ = μ.real (φ t ⁻¹' C) := integral_indicator_one hpre
       _ = μ.real C := (φ.measurePreserving t).measureReal_preimage hC.nullMeasurableSet
 
-/-! ### N3a — THE NON-VACUITY ANCHOR -/
+/-! ### Space averages of empirical masses -/
 
-/-- **The non-vacuity anchor.** For every finite horizon `T > 0`, the *space average* of the
-finite-time empirical cell mass equals the true mass of the cell:
+/-- **Space average of the empirical cell mass.** For every finite horizon `T > 0`, the *space
+average* of the finite-time empirical cell mass equals the true mass of the cell:
 
 `∫_x empiricalCellMass φ C T x ∂μ = (μ C).toReal`.
-
-This is a non-vacuity check: it certifies that the empirical-mass scaffolding genuinely
-computes `μ(C)`, for **every** finite `T`, not merely in a limit.
 
 The proof pulls out `T⁻¹`, swaps the order of integration by Fubini
 (`intervalIntegral_integral_swap`, which needs the joint integrability hypothesis `hjoint`),
 evaluates the now-inner space integral `∫_x 𝟙_C (φ t x) ∂μ = μ.real C` (constant in `t`, via
 measure-preservation), and finishes with `T⁻¹ · (T · μ.real C) = μ.real C`.
 
-The hypothesis `hjoint` is the honest joint-integrability requirement Fubini needs: the
+The hypothesis `hjoint` is the joint-integrability requirement of Fubini: the
 structure `MeasurePreservingFlow` supplies only per-time measurability, so `(t, x) ↦ 𝟙_C(φ t x)`
-is **not** known integrable from the structure and must be supplied. -/
+is not known integrable from the structure and must be supplied. -/
 theorem integral_empiricalCellMass_eq (φ : MeasurePreservingFlow μ) {C : Set X}
     (hC : MeasurableSet C) {T : ℝ} (hT : 0 < T)
     (hjoint : Integrable
@@ -153,7 +149,7 @@ theorem integral_empiricalCellMass_eq (φ : MeasurePreservingFlow μ) {C : Set X
       _ = (μ C).toReal := measureReal_def μ C
 
 /-- The unit-window space average equals the true mass: `∫_x unitWindow φ C x ∂μ = (μ C).toReal`.
-Same Fubini computation as the non-vacuity anchor, specialized to `T = 1`. -/
+Same Fubini computation as `integral_empiricalCellMass_eq`, specialized to `T = 1`. -/
 theorem integral_unitWindow_eq (φ : MeasurePreservingFlow μ) {C : Set X}
     (hC : MeasurableSet C)
     (hjoint : Integrable
@@ -166,7 +162,7 @@ theorem integral_unitWindow_eq (φ : MeasurePreservingFlow μ) {C : Set X}
   refine integral_congr_ae (Filter.Eventually.of_forall (fun x => ?_))
   simp only [empiricalCellMass, unitWindow, inv_one, one_mul]
 
-/-! ### N3b — reduction to the repository's discrete Birkhoff theorem -/
+/-! ### Reduction to the discrete Birkhoff theorem -/
 
 omit [IsProbabilityMeasure μ] in
 /-- **The unit-window slice.** For a natural index `k`, the time integral of the cell indicator
@@ -205,7 +201,7 @@ The time integral over `[0, N]` is split into adjacent unit windows
 the corresponding iterate (`integral_unit_slice_eq`); the resulting sum is the Birkhoff sum, and
 the leading `N⁻¹` makes it the Birkhoff average.
 
-The hypothesis `hii` is the honest per-window interval-integrability requirement (each
+The hypothesis `hii` is the per-window interval-integrability requirement (each
 `∫_k^{k+1}` must be well-defined for the splitting lemma); it cannot be derived from
 `MeasurePreservingFlow`, which gives only per-time measurability. -/
 theorem empiricalCellMass_natCast_eq (φ : MeasurePreservingFlow μ) (C : Set X) (N : ℕ) (x : X)
@@ -236,15 +232,15 @@ integrability of the unit-window observable, the integer-time empirical cell mas
 
 `∀ᵐ x, (fun N : ℕ => empiricalCellMass φ C N x) → μ.real C`.
 
-The proof feeds `unitWindow φ C` into the repository's pointwise ergodic theorem
-`ErgodicTheory.tendsto_birkhoffAverage_ae_integral`, whose limit `∫ unitWindow φ C ∂μ` equals
+The proof applies the pointwise ergodic theorem
+`ErgodicTheory.tendsto_birkhoffAverage_ae_integral` to `unitWindow φ C`; the limit
+`∫ unitWindow φ C ∂μ` equals
 `μ.real C` by `integral_unitWindow_eq`, then transports the limit across the integer-time
 identity `empiricalCellMass_natCast_eq`.
 
-`Ergodic (φ 1) μ` is a **hypothesis**: it is never derived (it can genuinely fail for a flow
-without further structure). The interval-integrability data `hii` is the honest per-window
-requirement of the integer-time identity, and `hjoint` is the joint-integrability requirement of
-the unit-window average. -/
+`Ergodic (φ 1) μ` is a hypothesis, since it can fail for a flow. The interval-integrability data
+`hii` is the per-window requirement of the integer-time identity, and `hjoint` is the
+joint-integrability requirement of the unit-window average. -/
 theorem tendsto_empiricalCellMass_ae (φ : MeasurePreservingFlow μ) {C : Set X}
     (hC : MeasurableSet C) (herg : Ergodic (φ 1) μ)
     (hint : Integrable (unitWindow φ C) μ)

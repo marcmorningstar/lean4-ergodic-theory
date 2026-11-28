@@ -21,13 +21,13 @@ This file reduces the theorem to the stage lemma `KriegerStageLemma`, the combin
 every classical proof (Rokhlin towers, Shannon–McMillan–Breiman name counting and marker coding):
 the inductive construction, its limit, the closure argument and the reduction to a countable
 generating family are proved here. The stage lemma itself is proved in
-`ErgodicTheory.Krieger.FiniteGenerator` (`krieger_stage_lemma`), where the unconditional theorem
+`ErgodicTheory.Krieger.FiniteGenerator` (`krieger_stage_lemma`), where the theorem
 `krieger_finite_generator` is stated.
 
 ## The proof route
 
 The construction is the classical *inductive coding with reserved positions*. A stage state is a
-measurable code `c : α → Fin k` together with a measurable set `F` of **free positions**:
+measurable code `c : α → Fin k` together with a measurable set `F` of free positions:
 
 * `RobustlyDecodes e μ c F` — `F` itself is recovered (mod 0) from the two-sided itinerary of
   *every* code `c'` that agrees with `c` off `F`; later stages may rewrite `F` arbitrarily;
@@ -47,8 +47,8 @@ stage-`n` code off the stage-`n` free set and therefore inherits every approxima
 mod 0 (`measurableSet_eventuallyMeasurableSpace_of_approx`, a Borel–Cantelli argument), which gives
 mod-0 two-sided generation (`isGeneratingTwoSidedMod0_of_approx`).
 
-Requiring robustness against *arbitrary* rewrites of the free positions is what makes the limit
-argument a one-liner: perturbing a code on a small set may destroy a finite-window decoder whose
+Requiring robustness against *arbitrary* rewrites of the free positions makes the limit
+argument short: perturbing a code on a small set may destroy a finite-window decoder whose
 window is long, so a construction that only controls the measure of the perturbation runs into a
 circular choice of parameters. Reserving positions removes this difficulty.
 
@@ -236,7 +236,7 @@ def StageCapacity [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
       (codePartition (μ := μ) (markedCode c F) (measurable_markedCode hc hF)) +
     (μ F).toReal * Real.log k : ℝ) : EReal)
 
-/-- A **stage state** of the inductive construction: a measurable code with a measurable,
+/-- A stage state of the inductive construction: a measurable code with a measurable,
 robustly decodable free set and remaining capacity. -/
 structure StageState [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
     (he : MeasurePreserving (e : α → α) μ μ) (k : ℕ) where

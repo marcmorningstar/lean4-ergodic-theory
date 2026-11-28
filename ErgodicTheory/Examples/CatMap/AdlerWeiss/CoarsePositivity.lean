@@ -13,10 +13,10 @@ import Mathlib.LinearAlgebra.Determinant
 /-!
 # Strict positivity of the coarse Adler–Weiss partition entropy for the cat map
 
-This module proves a **positive** Kolmogorov–Sinai lower bound for a *coarse*
+This module proves a positive Kolmogorov–Sinai lower bound for a *coarse*
 (non-generating) two-cell partition of the Arnold cat map `catTorus`.  The coarse partition merges
 the five Adler–Weiss branch cells by the source rectangle `src`, leaving only the two golden
-rectangles `R₁, R₂` (index `Fin 2`), so it is a genuine *factor* of the Adler–Weiss Markov
+rectangles `R₁, R₂` (index `Fin 2`), so it is a *factor* of the Adler–Weiss Markov
 partition.  Its symbolic factor is the merged golden subshift whose topological entropy lies in
 `[log λ − log 2, log 2]`; here we pin down the lower bound.
 
@@ -27,7 +27,7 @@ bracket live in `Examples.CatMap.TowerPositivity` (`coarseAWPartitionJunk_cells_
 
 ## Strategy
 
-The substantive new estimate is the **fine forward-cylinder volume bound**: for an admissible word
+The main estimate is the fine forward-cylinder volume bound: for an admissible word
 `g : Fin (n+1) → Fin 5`, the forward cylinder
 `⋂ₖ catTorus⁻ᵏ (catProj '' branchBox (g k))` has `volume ≤ 2(φ−1)φ/(φ+2) · (1/λ)ⁿ`.  In
 eigencoordinates a fine cylinder lifts to an affine sub-box of `branchBox (g 0)` whose *unstable*
@@ -37,10 +37,11 @@ such a box is `width · height / (φ+2)` (the `bbInv` affine toolkit of
 `Examples.CatMap.AdlerWeiss.MeasurePartition`).
 
 A coarse `n`-join atom is the union of the fine cylinders over compatible admissible words, and the
-**transfer-matrix fibre count** of such words is `≤ 5 · 2ⁿ` (admissibility forces each interior
+transfer-matrix fibre count of such words is `≤ 5 · 2ⁿ` (admissibility forces each interior
 symbol into `≤ 2` choices; the `(src, tgt, bit)` triple is injective on `Fin 5`).  Multiplying the
 per-cylinder bound by the count gives a coarse-atom bound `≤ C · (2/λ)ⁿ`, which the entropy
-lower-bound glue converts into `log λ − log 2 ≤ ksEntropyPartition`, strictly positive because
+lower bound `ksEntropyPartition_ge_of_atom_measure_le` converts into
+`log λ − log 2 ≤ ksEntropyPartition`, strictly positive because
 `λ = (3+√5)/2 > 2`.
 
 ## Main results
@@ -76,7 +77,7 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-- **Partition-level entropy lower bound from geometric atom-measure decay.** If every atom of the
 `n`-fold iterated join of a finite measurable partition `P` has measure at most `C · θⁿ`
-(`0 < θ`, `0 < C`), then `-log θ ≤ ksEntropyPartition hT P`. This is the partition-relative core of
+(`0 < θ`, `0 < C`), then `-log θ ≤ ksEntropyPartition hT P`. This is the partition-relative form of
 `ksEntropy_ge_of_atom_measure_le` (which lifts it further to the system entropy). -/
 theorem ksEntropyPartition_ge_of_atom_measure_le {ι : Type*} [Fintype ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
@@ -219,7 +220,7 @@ lemma measurableSet_catProj_image_awBox_junk (i : Fin 2) :
 
 /-! ## The coarse two-cell partition -/
 
-/-- The **coarse Adler–Weiss partition** on `T2`, merging the five branch cells by source rectangle
+/-- The coarse Adler–Weiss partition on `T2`, merging the five branch cells by source rectangle
 into the two golden rectangles.  Cell `1` is the projected rectangle `R₂ = catProj '' awBox 1`; cell
 `0` is its complement (`= catProj '' awBox 0` together with the null junk cell). -/
 def coarseCell : Fin 2 → Set T2
@@ -253,7 +254,7 @@ def coarseAWPartitionJunk : Entropy.MeasurePartition (volume : Measure T2) (Fin 
 
 /-! ## Fine forward cylinders -/
 
-/-- The **fine forward cylinder** of a symbol word `g : Fin (n+1) → Fin 5`:
+/-- The fine forward cylinder of a symbol word `g : Fin (n+1) → Fin 5`:
 `⋂ₖ catTorus⁻ᵏ (catProj '' branchBox (g k))`. -/
 def fineCyl {n : ℕ} (g : Fin (n + 1) → Fin 5) : Set T2 :=
   ⋂ k : Fin (n + 1), catTorus^[(k : ℕ)] ⁻¹' (catProj '' branchBox (g k))
@@ -456,12 +457,12 @@ lemma coarseCell_sub (i : Fin 2) : coarseCell i ⊆ catProj '' awBox i ∪ awCel
     · exact Or.inr (by rw [awCell_zero]; exact hu)
   · exact fun x hx => Or.inl hx
 
-/-! ## The clean atom measure bound -/
+/-! ## The atom measure bound for the projected rectangles -/
 
-/-- **The clean-atom measure bound.** The clean coarse `n`-join atom (using the exact projected
-rectangles) has measure at most `5 · 2(φ−1)φ/(φ+2) · (2/λ)ⁿ`: it is the union of the fine cylinders
-over compatible words, whose admissible count is `≤ 2ⁿ·5` and whose individual measures are
-`≤ 2(φ−1)φ/(φ+2)·(1/λ)ⁿ`. -/
+/-- **Measure bound for atoms of the projected rectangles.** The coarse `n`-join atom (using the
+exact projected rectangles) has measure at most `5 · 2(φ−1)φ/(φ+2) · (2/λ)ⁿ`: it is the union of the
+fine cylinders over compatible words, whose admissible count is `≤ 2ⁿ·5` and whose individual
+measures are `≤ 2(φ−1)φ/(φ+2)·(1/λ)ⁿ`. -/
 lemma volume_cleanAtom_le {n : ℕ} (t : Fin (n + 1) → Fin 2) :
     (volume : Measure T2) (⋂ k : Fin (n + 1), catTorus^[(k : ℕ)] ⁻¹' (catProj '' awBox (t k)))
       ≤ ENNReal.ofReal

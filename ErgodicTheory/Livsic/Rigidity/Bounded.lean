@@ -14,53 +14,52 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Measurable-Livšic rigidity: the bounded-transfer-function tier
+# Livšic rigidity for bounded transfer functions
 
-This file is the **bounded-measurable tier** of the Livšic rigidity theory, the
-middle rung of the three-tier structure recorded in `ErgodicTheory.Livsic.Rigidity.Continuous`:
+This file treats bounded transfer functions, the second of the three cases of Livšic rigidity
+described in `ErgodicTheory.Livsic.Rigidity.Continuous`:
 
-1. **Continuous tier** (`ErgodicTheory.Livsic.Rigidity.Continuous`). `u` continuous, `μ` fully
-   supported ⇒ the a.e. cohomological equation upgrades to an *everywhere* equation and the trivial
-   telescoping direction finishes.
-2. **Bounded-measurable tier (this file).** `u` merely *measurable* but **bounded**. The everywhere
-   upgrade is unavailable, so we run a periodic-orbit shadowing argument on the cylinders of the
-   full shift. The endpoint difference `u (T^[N] x) − u x` of the a.e. telescoped Birkhoff sum is
-   controlled *uniformly in `N`* precisely because `u` is bounded — this is what makes the tier work
-   and is exactly where unboundedness would break it.
-3. **Unbounded-measurable tier** (`ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`). For
-   genuinely unbounded measurable `u` the uniform endpoint control fails; the theorem becomes the
-   classical Livšic *regularity* theorem (Katok–Hasselblatt, Theorem 19.2.4), discharged there by a
-   Lusin-continuity argument on the two-sided natural extension (`livsic_measurable_rigidity`).
+1. **Continuous `u`** (`ErgodicTheory.Livsic.Rigidity.Continuous`). `u` continuous, `μ` fully
+   supported ⇒ the a.e. cohomological equation upgrades to an *everywhere* equation and the
+   telescoping identity finishes.
+2. **Bounded measurable `u` (this file).** The everywhere upgrade is unavailable, so we run a
+   periodic-orbit shadowing argument on the cylinders of the full shift. The endpoint difference
+   `u (T^[N] x) − u x` of the a.e. telescoped Birkhoff sum is controlled uniformly in `N` because
+   `u` is bounded.
+3. **Unbounded measurable `u`** (`ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`). The uniform
+   endpoint control fails; this is the classical Livšic *regularity* theorem (Katok–Hasselblatt,
+   Theorem 19.2.4), proved there by a Lusin-continuity argument on the two-sided natural extension
+   (`livsic_measurable_rigidity`).
 
 ## The argument (bounded `u`)
 
 Let `T` preserve a probability measure `μ`, let `p` be `n`-periodic (`T^[n] p = p`) and set
 `c := birkhoffSum T φ n p`. Suppose `φ = u ∘ T − u` `μ`-a.e. with `|u| ≤ M`. For each `m`, the
-depth-`n*m` cylinder `D m` around `p` has **positive** measure (full-support alphabet), and on it
-the Birkhoff sum shadows that of `p` up to a **uniform** additive constant `B`:
+depth-`n*m` cylinder `D m` around `p` has positive measure (full-support alphabet), and on it
+the Birkhoff sum shadows that of `p` up to a uniform additive constant `B`:
 `|birkhoffSum T φ (n*m) x − birkhoffSum T φ (n*m) p| ≤ B` for `x ∈ D m`. Then:
 
 1. **Periodicity:** `birkhoffSum T φ (n*m) p = m • c` (`birkhoffSum_periodic_eq_nsmul`).
 2. **Telescoping a.e.:** for a.e. `x`, `birkhoffSum T φ N x = u (T^[N] x) − u x` for all `N`
    (`ae_birkhoffSum_eq_endpoint`); with `|u| ≤ M` this is bounded by `2M` uniformly in `N`.
-3. **Pick a witness:** `D m` has positive measure, so it meets the full-measure telescoping set;
-   pick `x ∈ D m` there. Then `|m • c| ≤ B + 2M`, a bound **independent of `m`**. As `c ≠ 0` forces
+3. **Pick a point:** `D m` has positive measure, so it meets the full-measure telescoping set;
+   pick `x ∈ D m` there. Then `|m • c| ≤ B + 2M`, a bound independent of `m`. As `c ≠ 0` forces
    `m·|c| → ∞`, we conclude `c = 0`.
 
-The abstract core `vanishingPeriodicSum_of_bounded_shadowing` is proved for a general
+The abstract statement `vanishingPeriodicSum_of_bounded_shadowing` is proved for a general
 measure-preserving `T` on any probability space; the shift-specific inputs are the two lemmas
 `bern_cylinder_pos` (Bernoulli cylinders are charged) and `birkhoffSum_shadowing_bound` (a Hölder
-observable shadows along a cylinder with a constant independent of the depth), assembled into the
-headline `hasVanishingPeriodicSums_of_bounded_aeCoboundary` for the full shift.
+observable shadows along a cylinder with a constant independent of the depth), combined in
+`hasVanishingPeriodicSums_of_bounded_aeCoboundary` for the full shift.
 
 ## Main results
 
 * `birkhoffSum_periodic_eq_nsmul` — the periodic Birkhoff sum is `m` copies of one period.
 * `ae_birkhoffSum_eq_endpoint` — a.e. telescoping of the coboundary to the endpoint difference.
-* `vanishingPeriodicSum_of_bounded_shadowing` — the abstract bounded-`u` rigidity core.
+* `vanishingPeriodicSum_of_bounded_shadowing` — abstract rigidity for bounded `u`.
 * `bern_cylinder_pos` — full-support Bernoulli measure charges every cylinder.
 * `birkhoffSum_shadowing_bound` — depth-independent Hölder shadowing along a cylinder.
-* `hasVanishingPeriodicSums_of_bounded_aeCoboundary` — the bounded-tier Livšic rigidity theorem for
+* `hasVanishingPeriodicSums_of_bounded_aeCoboundary` — Livšic rigidity for bounded solutions on
   the full shift with a fully supported Bernoulli measure.
 
 ## References
@@ -125,24 +124,22 @@ theorem ae_birkhoffSum_eq_endpoint {T : X → X} {μ : Measure X} {φ u : X → 
   rw [this, Finset.sum_range_sub (fun k => u (T^[k] x)) N]
   simp
 
-/-! ### Step 3 — the abstract bounded-`u` rigidity core -/
+/-! ### Step 3 — abstract rigidity for bounded `u` -/
 
-/-- **Bounded-`u` measurable Livšic rigidity (abstract core).**
+/-- **Measurable Livšic rigidity for bounded `u` (abstract form).**
 
 Hypotheses:
 * `hmp : MeasurePreserving T μ μ` with `μ` a probability measure;
 * `hp : IsPeriodicPt T n p`;
 * `hcob : φ =ᵐ[μ] (u ∘ T − u)` — a measurable a.e. coboundary;
-* `hbdd : ∀ x, |u x| ≤ M` — the transfer function is **bounded**;
+* `hbdd : ∀ x, |u x| ≤ M` — the transfer function is bounded;
 * `hDpos : ∀ m, μ (D m) ≠ 0` and
   `hshadow : ∀ m, ∀ x ∈ D m, |birkhoffSum T φ (n*m) x − birkhoffSum T φ (n*m) p| ≤ B`
-  — a per-`m` positive-measure shadowing set with a **uniform** additive constant `B`.
+  — a per-`m` positive-measure shadowing set with a uniform additive constant `B`.
 
 Conclusion: `birkhoffSum T φ n p = 0`.
 
-This is the whole logical content of the measurable rigidity theorem in the bounded regime. The
-uniformity of `B` and `2M` in `m` is exactly the place where unboundedness of `u` would break the
-argument. -/
+The argument uses that `B` and `2M` are uniform in `m`; this fails for unbounded `u`. -/
 theorem vanishingPeriodicSum_of_bounded_shadowing
     {T : X → X} {μ : Measure X} {φ u : X → ℝ}
     {n : ℕ} {p : X} {M B : ℝ} {D : ℕ → Set X}
@@ -234,7 +231,7 @@ attribute [local instance] PiNat.metricSpace
 /-- **Depth-independent Hölder shadowing.** If `φ` is `r`-Hölder (`HolderWith C r φ`, `r > 0`) for
 the `PiNat` ultrametric on the full shift, and `x` agrees with `p` on the first `N` coordinates,
 then the Birkhoff sums of `φ` at `x` and `p` differ by at most `C · θ / (1 − θ)` with
-`θ = (1/2)^r < 1` — a constant **independent of the depth `N`**.
+`θ = (1/2)^r < 1` — a constant independent of the depth `N`.
 
 Mechanism: for `i < N`, the shifted points `σ^i x` and `σ^i p` agree on their first `N − i`
 coordinates, so `dist (σ^i x) (σ^i p) ≤ (1/2)^(N−i)` (`agree_iff_dist_le`); Hölder turns this into
@@ -298,7 +295,7 @@ theorem birkhoffSum_shadowing_bound {C r : ℝ≥0} {φ : Shift α₀ → ℝ}
 
 end Shadowing
 
-/-! ### Shift instantiation, part 3 — the assembled bounded-tier theorem -/
+/-! ### Shift instantiation, part 3 — rigidity for bounded solutions -/
 
 section Assembly
 
@@ -307,21 +304,19 @@ variable {α₀ : Type*} [TopologicalSpace α₀] [DiscreteTopology α₀]
 
 attribute [local instance] PiNat.metricSpace
 
-/-- **Bounded-tier Livšic rigidity for the full shift.** Let `ν` be a fully supported probability
+/-- **Livšic rigidity for bounded solutions on the full shift.** Let `ν` be a fully supported
+probability
 law on the (discrete) alphabet `α₀` (`ν {a} ≠ 0` for every symbol `a`), and give the one-sided full
 shift its i.i.d. Bernoulli measure `bern ν`. If `φ` is an `r`-Hölder observable (`r > 0`) that is
-`bern ν`-a.e. the coboundary of a **bounded** measurable transfer function `u` (`|u| ≤ M`), then `φ`
-has **vanishing periodic sums**: `birkhoffSum shiftMap φ n p = 0` for every `n`-periodic point `p`.
+`bern ν`-a.e. the coboundary of a bounded measurable transfer function `u` (`|u| ≤ M`), then `φ`
+has vanishing periodic sums: `birkhoffSum shiftMap φ n p = 0` for every `n`-periodic point `p`.
 
-This instantiates the abstract core `vanishingPeriodicSum_of_bounded_shadowing` with
+This instantiates `vanishingPeriodicSum_of_bounded_shadowing` with
 `D m := {x | ∀ i < n*m, x i = p i}`, using `bern_cylinder_pos` for positivity of each cylinder and
 `birkhoffSum_shadowing_bound` for the depth-independent shadowing constant. No boundedness on `u`
 beyond `|u| ≤ M` and no ergodicity are used; measure preservation of the shift is
-`measurePreserving_shiftMap_bern`.
-
-Deviation from the mission's proposed hypotheses: measurability of `u` is *not* required by this
-tier (the abstract core never differentiates or integrates `u`, it only uses the pointwise bound and
-the a.e. coboundary equation), so that hypothesis is dropped. -/
+`measurePreserving_shiftMap_bern`. Measurability of `u` is not needed: the argument only uses the
+pointwise bound and the a.e. coboundary equation. -/
 theorem hasVanishingPeriodicSums_of_bounded_aeCoboundary
     (ν : Measure α₀) [IsProbabilityMeasure ν] (hν : ∀ a : α₀, ν {a} ≠ 0)
     {C r : ℝ≥0} {φ u : Shift α₀ → ℝ} (hφ : HolderWith C r φ) (hr : 0 < r)

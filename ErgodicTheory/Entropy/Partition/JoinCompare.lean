@@ -13,13 +13,13 @@ import ErgodicTheory.Entropy.Partition.FinJoin
 /-!
 # A two-family join-entropy comparison (Ito's Lemma)
 
-This file proves the **static (dynamics-free) Shannon comparison** underlying the Abramov
+This file proves the static (dynamics-free) Shannon comparison used in the Abramov
 flow-homogeneity argument (Ito, *Nagoya Math. J.* **41** (1971)): for two finite families
 `β = (β_k)` and `γ = (γ_k)` of finite measurable partitions indexed by `Fin N` over a common
 cell-index type `ι`,
 `H(⋁_k γ_k) ≤ H(⋁_k β_k) + ∑_k H(γ_k | β_k)`.
 
-The proof is pure Shannon entropy in four steps:
+The proof has four steps:
 `H(⋁γ) ≤ H(⋁β ∨ ⋁γ)` (refinement monotonicity) `= H(⋁β) + H(⋁γ | ⋁β)` (chain rule)
 `≤ H(⋁β) + ∑_k H(γ_k | ⋁β)` (conditional subadditivity over the family)
 `≤ H(⋁β) + ∑_k H(γ_k | β_k)` (conditioning on a refinement decreases conditional entropy).
@@ -27,8 +27,8 @@ The proof is pure Shannon entropy in four steps:
 The join of a `Fin N`-indexed family of cell families with a common cell-index type `ι` is the
 cell family `finJoinCells`, whose cell at `f : Fin N → ι` is the intersection `⋂_k (β_k)_{f k}`.
 This is the finite-family generalization of the iterated dynamical join `ksJoin` (the special case
-`β_k = T^{-k} P`), and it is exactly the primitive the Abramov argument consumes, where a single
-partition is pulled back at an arbitrary finite set of flow times (all sharing the cell-index type).
+`β_k = T^{-k} P`); in the Abramov argument a single partition is pulled back at an arbitrary finite
+set of flow times (all sharing the cell-index type).
 
 ## Main definitions
 
@@ -40,7 +40,7 @@ partition is pulled back at an arbitrary finite set of flow times (all sharing t
 
 * `ErgodicTheory.Entropy.condEntropy_famJoin_le`: conditional subadditivity of the family join,
   `H(⋁_k G_k | 𝒜) ≤ ∑_k H(G_k | 𝒜)`.
-* `ErgodicTheory.Entropy.entropy_finJoin_le_add_sum_condEntropy`: the headline comparison
+* `ErgodicTheory.Entropy.entropy_finJoin_le_add_sum_condEntropy`: the comparison
   `H(⋁γ) ≤ H(⋁β) + ∑_k H(γ_k | β_k)` (Ito's Lemma).
 * `ErgodicTheory.Entropy.entropy_finJoin_sub_le_sum_condEntropy`: the difference form
   `H(⋁γ) - H(⋁β) ≤ ∑_k H(γ_k | β_k)`.
@@ -60,14 +60,14 @@ namespace ErgodicTheory.Entropy
 variable {X : Type*} {𝒜 : MeasurableSpace X} [mX : MeasurableSpace X]
   {ι : Type*} [Fintype ι] {μ : Measure X} {N : ℕ}
 
-/-! ## The finite-family join primitive
+/-! ## The finite-family join
 
 The cell family `finJoinCells` and its `@[simp]` cell-description lemma `finJoinCells_apply` are
 provided by `ErgodicTheory.Entropy.Partition.FinJoin` (imported above); here we package the same
 join as a `MeasurePartition`. -/
 
-/-- The **join** `⋁_{k < N} B_k` of a `Fin N`-family of finite measurable partitions all indexed by
-the same cell type `ι`, packaged as a `MeasurePartition μ (Fin N → ι)`. A thin alias of
+/-- The join `⋁_{k < N} B_k` of a `Fin N`-family of finite measurable partitions all indexed by
+the same cell type `ι`, packaged as a `MeasurePartition μ (Fin N → ι)`. An alias of
 `ErgodicTheory.Entropy.finJoin` (`Entropy.Partition.FinJoin`); its cell family is
 `finJoinCells (fun k => (B k).cells)`. -/
 noncomputable abbrev famJoin (B : Fin N → MeasurePartition μ ι) : MeasurePartition μ (Fin N → ι) :=
@@ -174,13 +174,13 @@ lemma generatedSigmaAlgebra_le_famJoin (B : Fin N → MeasurePartition μ ι) (i
   refine MeasurableSet.iUnion fun f => ?_
   exact MeasurableSpace.measurableSet_generateFrom (Set.mem_range_self _)
 
-/-! ## The headline comparison (Ito's Lemma) -/
+/-! ## Ito's Lemma -/
 
 /-- **Ito's Lemma (two-family join-entropy comparison).** For two `Fin N`-families `β = (β_k)` and
 `γ = (γ_k)` of finite measurable partitions of a probability space over a common cell-index type,
 `H(⋁_k γ_k) ≤ H(⋁_k β_k) + ∑_k H(γ_k | β_k)`.
 
-The proof is pure Shannon entropy: refinement monotonicity bounds `H(⋁γ)` by `H(⋁β ∨ ⋁γ)`; the
+Refinement monotonicity bounds `H(⋁γ)` by `H(⋁β ∨ ⋁γ)`; the
 chain rule splits this as `H(⋁β) + H(⋁γ | ⋁β)`; conditional subadditivity over the family bounds
 `H(⋁γ | ⋁β)` by `∑_k H(γ_k | ⋁β)`; and anti-monotonicity of conditioning (`⋁β` refines each `β_k`)
 bounds each term by `H(γ_k | β_k)`. -/

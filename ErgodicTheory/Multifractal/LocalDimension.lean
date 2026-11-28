@@ -12,24 +12,23 @@ import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 /-!
 # Pointwise local dimension: the absolutely-continuous case
 
-This file delivers the **absolutely-continuous (a.c.) special case** of the local
-dimension theorem: for a
+This file proves the absolutely-continuous (a.c.) special case of the local dimension theorem: for a
 probability measure `μ` on a finite-dimensional real normed space that is absolutely continuous with
 respect to the Haar (= Lebesgue) measure, the pointwise *local dimension*
-`d_μ(x) = lim_{r→0⁺} log μ(B(x,r)) / log r` exists and equals the **ambient dimension**
+`d_μ(x) = lim_{r→0⁺} log μ(B(x,r)) / log r` exists and equals the ambient dimension
 `finrank ℝ E`, for `μ`-almost every `x`.
 
-This is the standard **Lebesgue-density / measure-differentiation** result and uses no dynamics:
+This is the standard Lebesgue-density / measure-differentiation result and uses no dynamics:
 the proof assembles
 
-* the **Besicovitch differentiation theorem**
+* the Besicovitch differentiation theorem
   `Besicovitch.ae_tendsto_rnDeriv` — `μ(closedBall x r) / ν(closedBall x r) → (dμ/dν)(x)` as
   `r → 0⁺`, `ν`-a.e.;
-* the **Radon–Nikodym density is finite and positive** `μ`-a.e.
+* the Radon–Nikodym density is finite and positive `μ`-a.e.
   (`Measure.rnDeriv_lt_top`, `Measure.rnDeriv_pos`) when `μ ≪ ν`;
-* the **Haar ball-volume scaling** `Measure.addHaar_real_closedBall'` —
+* the Haar ball-volume scaling `Measure.addHaar_real_closedBall'` —
   `ν(closedBall x r) = r ^ (finrank ℝ E) · ν(closedBall 0 1)`;
-* a real-analytic **logarithm limit** (proved here as `logBall_div_log_tendsto`): if
+* a real-analytic logarithm limit (proved here as `logBall_div_log_tendsto`): if
   `μ.real(B(x,r)) = ratio(r) · r^d · C` with `ratio(r) → L > 0` and `C > 0`, then
   `log μ.real(B(x,r)) / log r = (log ratio(r) + log C) / log r + d → d`, because
   `log r → -∞` kills the bounded numerator `log ratio(r) + log C` while `d · log r / log r = d`.
@@ -38,19 +37,18 @@ the proof assembles
 
 * `ErgodicTheory.Multifractal.localDimension` — the upper local/pointwise dimension `d̄_μ(x)`,
   defined as the `limsup` of `log μ.real(B(x,r)) / log r` as `r → 0⁺`. In the a.c. case below the
-  genuine limit exists, so this `limsup` is the honest local dimension.
-* `ErgodicTheory.Multifractal.ae_tendsto_localDimension_of_absolutelyContinuous` — the headline
+  limit exists, so this `limsup` is the local dimension.
+* `ErgodicTheory.Multifractal.ae_tendsto_localDimension_of_absolutelyContinuous` — the
   a.e.-convergence of the local-dimension quotient to `finrank ℝ E`.
 * `ErgodicTheory.Multifractal.ae_localDimension_eq_finrank` — the corollary
   `localDimension μ x = finrank ℝ E` for `μ`-a.e. `x`.
 
-## Scope (what is, and is NOT, formalized here)
+## Implementation notes
 
-This is **only the absolutely-continuous case**, a pure measure-differentiation statement with no
-dynamics. The general **singular / SRB exact-dimensionality** theory — the
+This is only the absolutely-continuous case, a measure-differentiation statement with no
+dynamics. The exact-dimensionality theory for singular (e.g. SRB) measures — the
 Ledrappier–Young formula and the absolute continuity of the conditional measures on unstable
-manifolds — is the deep research frontier shared with Pesin's SRB measures and is
-deliberately *not* formalized here.
+manifolds — is not treated here.
 -/
 
 open MeasureTheory Filter Topology Metric Set Module
@@ -58,10 +56,10 @@ open scoped ENNReal NNReal
 
 namespace ErgodicTheory.Multifractal
 
-/-- The **upper local (pointwise) dimension** `d̄_μ(x)` of a measure `μ` at a point `x`: the
+/-- The upper local (pointwise) dimension `d̄_μ(x)` of a measure `μ` at a point `x`: the
 `limsup` as `r → 0⁺` of `log μ.real(closedBall x r) / log r` (where `μ.real s = (μ s).toReal`). For
-the absolutely-continuous case treated in this file the genuine limit exists, so this `limsup`
-coincides with the honest local dimension `lim_{r→0⁺} log μ(B(x,r)) / log r`. -/
+the absolutely-continuous case treated in this file the limit exists, so this `limsup`
+coincides with the local dimension `lim_{r→0⁺} log μ(B(x,r)) / log r`. -/
 noncomputable def localDimension {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
     (μ : Measure E) (x : E) : ℝ :=
   Filter.limsup (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r) (𝓝[>] (0 : ℝ))
@@ -177,7 +175,7 @@ theorem ae_tendsto_localDimension_of_absolutelyContinuous
 /-- **Local dimension of an absolutely-continuous probability measure (value).** For `μ`-almost
 every `x`, the upper local dimension `localDimension μ x` equals the ambient dimension
 `finrank ℝ E`. This is the corollary of
-`ae_tendsto_localDimension_of_absolutelyContinuous`: where the genuine limit exists, the `limsup`
+`ae_tendsto_localDimension_of_absolutelyContinuous`: where the limit exists, the `limsup`
 defining `localDimension` returns that limit. -/
 theorem ae_localDimension_eq_finrank
     {μ ν : Measure E} [IsProbabilityMeasure μ] [ν.IsAddHaarMeasure] (hμν : μ ≪ ν) :

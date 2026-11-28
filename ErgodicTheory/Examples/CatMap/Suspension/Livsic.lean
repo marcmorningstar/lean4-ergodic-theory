@@ -10,35 +10,33 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
-# The flow-Livšic demarcation on the Arnold cat-map suspension flow
+# The flow-Livšic theorem on the Arnold cat-map suspension flow
 
 This module instantiates the Livšic equivalence for constant-roof suspension
 flows (`ErgodicTheory.livsic_suspensionFlow_constRoof`) on the special (suspension) flow over the
-genuine Arnold cat map `catTorus : 𝕋² → 𝕋²` with the unit roof `τ ≡ 1`, plugging the Hölder Livšic
-converse `livsic_catTorus` for the base direction.
+Arnold cat map `catTorus : 𝕋² → 𝕋²` with the unit roof `τ ≡ 1`, using the Hölder Livšic
+theorem `livsic_catTorus` for the base.
 
 ## Main results
 
 * `ErgodicTheory.CatMapToral.livsic_catSuspensionFlow` — the flow-Livšic equivalence: a continuous
   flow observable `F` with Hölder induced base observable is a flow coboundary of the cat-map
-  suspension flow with continuous transfer function **iff** every periodic Birkhoff sum of its
+  suspension flow with continuous transfer function iff every periodic Birkhoff sum of its
   induced base observable vanishes.
 * `ErgodicTheory.CatMapToral.livsic_catSuspensionFlow_orbitIntegral` — the flow-native form of the
   equivalence, phrasing the obstruction as the vanishing of every closed-orbit integral of `F`.
 * `ErgodicTheory.CatMapToral.fibreObservable` — a `1`-periodic fibre profile `h` descends to a flow
-  observable `F [x, s] = h s` on the suspension space (its full `ℤ`-invariance discharged).
+  observable `F [x, s] = h s` on the suspension space.
 * `ErgodicTheory.CatMapToral.sinFibreObservable` — the concrete profile `h s = sin (2π s)`.
-* `ErgodicTheory.CatMapToral.isContinuousFlowCoboundary_sinFibreObservable` — **non-vacuity of the
-  coboundary side**: since `∫₀¹ sin (2π s) ds = 0`, the induced base observable vanishes
+* `ErgodicTheory.CatMapToral.isContinuousFlowCoboundary_sinFibreObservable` — since
+  `∫₀¹ sin (2π s) ds = 0`, the induced base observable vanishes
   identically, so `sinFibreObservable` *is* a flow coboundary of the cat-map suspension flow with a
   continuous transfer function.
 
-The obstruction-side contrast is
-`ErgodicTheory.CatMapToral.const_one_not_isFlowCoboundary_catSuspension`
-(`ErgodicTheory/Examples/CatMap/Suspension/Coboundary.lean`): the constant observable `1` is
+In contrast, by `ErgodicTheory.CatMapToral.const_one_not_isFlowCoboundary_catSuspension`
+(`ErgodicTheory/Examples/CatMap/Suspension/Coboundary.lean`) the constant observable `1` is
 *not* a flow coboundary, because its induced base observable summed around the period-`1` fixed
-point `0` equals `1 ≠ 0`. Together these two witnesses certify the equivalence has content
-on both sides — some observables cobound, others do not.
+point `0` equals `1 ≠ 0`.
 
 ## References
 
@@ -58,9 +56,9 @@ open ErgodicTheory
 
 /-- **Flow-Livšic equivalence for the cat-map suspension flow** (constant unit roof). A continuous
 flow observable `F` whose induced base observable is Hölder is a flow coboundary of the cat-map
-suspension flow with a **continuous** transfer function **iff** every periodic Birkhoff sum of
-`inducedBaseCocycle F` vanishes. The base direction is discharged by the Hölder Livšic rigidity
-theorem `livsic_catTorus`. -/
+suspension flow with a continuous transfer function iff every periodic Birkhoff sum of
+`inducedBaseCocycle F` vanishes. The base direction is the Hölder Livšic theorem
+`livsic_catTorus`. -/
 theorem livsic_catSuspensionFlow {C r : ℝ≥0} (hr0 : 0 < r) (hr1 : r ≤ 1)
     {F : SuspensionSpace catTorusEquiv measurable_catRoof → ℝ} (hF : Continuous F)
     (hFhol : HolderWith C r (inducedBaseCocycle catTorusEquiv measurable_catRoof F)) :
@@ -76,7 +74,7 @@ theorem livsic_catSuspensionFlow {C r : ℝ≥0} (hr0 : 0 < r) (hr1 : r ≤ 1)
 /-- **Flow-native flow-Livšic equivalence for the cat-map suspension flow** (constant unit roof).
 Same hypotheses as `livsic_catSuspensionFlow`, with the coboundary obstruction phrased directly as
 the vanishing of every closed-orbit integral of `F`: `F` is a flow coboundary of the cat-map
-suspension flow with continuous transfer function **iff** for every `catTorus`-periodic point `p`
+suspension flow with continuous transfer function iff for every `catTorus`-periodic point `p`
 the integral of `F` around the corresponding closed flow orbit (of period
 `birkhoffSum catTorus catRoof n p`, which is `n` for the unit roof) vanishes. -/
 theorem livsic_catSuspensionFlow_orbitIntegral {C r : ℝ≥0} (hr0 : 0 < r) (hr1 : r ≤ 1)
@@ -107,7 +105,7 @@ theorem fibreProfile_sub_intCast {h : ℝ → ℝ} (hper : ∀ s, h (s - 1) = h 
   intro n s
   simpa using hp.sub_int_mul_eq n
 
-/-- **Non-vacuity witness (descent).** A `1`-periodic fibre profile `h` (well-definedness =
+/-- **Fibre observables.** A `1`-periodic fibre profile `h` (well-definedness =
 periodicity) descends through the suspension quotient to a flow observable `F [x, s] = h s` on the
 cat-map suspension space. The full `ℤ`-invariance follows from `fibreProfile_sub_intCast` since the
 suspension action shifts the fibre coordinate by the integer roof sum `roofSum n x = n`
@@ -131,7 +129,7 @@ noncomputable def fibreObservable (h : ℝ → ℝ) (hper : ∀ s, h (s - 1) = h
 @[simp] theorem fibreObservable_mk (h : ℝ → ℝ) (hper : ∀ s, h (s - 1) = h s) (p : T2 × ℝ) :
     fibreObservable h hper (suspensionMk catTorusEquiv measurable_catRoof p) = h p.2 := rfl
 
-/-- The concrete `sin (2π·)` fibre profile: `1`-periodic, so a valid witness input. -/
+/-- The `sin (2π·)` fibre profile, which is `1`-periodic. -/
 noncomputable def sinFibreObservable :
     SuspensionSpace catTorusEquiv measurable_catRoof → ℝ :=
   fibreObservable (fun s => Real.sin (2 * Real.pi * s)) (by
@@ -166,11 +164,12 @@ theorem continuous_sinFibreObservable : Continuous sinFibreObservable :=
     change Continuous fun p : T2 × ℝ => Real.sin (2 * Real.pi * p.2)
     fun_prop)
 
-/-- **Non-vacuity of the coboundary side.** The `sin (2π·)` fibre observable *is* a flow coboundary
+/-- **The `sin (2π·)` fibre observable is a flow coboundary.** The `sin (2π·)` fibre observable *is*
+a flow coboundary
 of the cat-map suspension flow, with a continuous transfer function: its induced base observable
 vanishes identically (the full-period integral `∫₀¹ sin (2π s) ds = 0`), so all periodic Birkhoff
-sums vanish and `livsic_catSuspensionFlow` supplies a continuous flow transfer function. Contrast
-with `const_one_not_isFlowCoboundary_catSuspension`, the obstruction-side witness. -/
+sums vanish and `livsic_catSuspensionFlow` gives a continuous flow transfer function. Compare
+`const_one_not_isFlowCoboundary_catSuspension`. -/
 theorem isContinuousFlowCoboundary_sinFibreObservable :
     IsContinuousFlowCoboundary (suspensionFlowMap catTorusEquiv measurable_catRoof)
       sinFibreObservable := by

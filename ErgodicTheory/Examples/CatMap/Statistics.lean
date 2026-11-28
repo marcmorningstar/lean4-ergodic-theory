@@ -11,40 +11,37 @@ import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
 /-!
 # Statistical laws for Arnold's cat map
 
-This module assembles the quantitative-statistics package for the cat map
-`catTorus : 𝕋² → 𝕋²` on the Fourier-decay class `𝒞_s = FourierDecay s` (`s > 2`), by composing the
-five sibling modules into a small number of self-contained headline theorems.
+This module collects statistical consequences of exponential mixing for the cat map
+`catTorus : 𝕋² → 𝕋²` on the Fourier-decay class `𝒞_s = FourierDecay s` (`s > 2`).
 
 ## Main results (namespace `ErgodicTheory.CatMapToral`)
 
-* `catAutoCorr_decay` — **exponential decay of the autocovariance**.  For `f : C(𝕋², ℝ)` whose
+* `catAutoCorr_decay` — exponential decay of the autocovariance.  For `f : C(𝕋², ℝ)` whose
   complexification lies in `FourierDecay s`, `|ρ(k)| = |cov[f, f∘Tᵏ]| ≤ C·θᵏ` with explicit rate
-  `θ = λ^(-(s-2)/4) < 1`.  This is the *bridge* lemma: it identifies the probabilistic
+  `θ = λ^(-(s-2)/4) < 1`.  It identifies the probabilistic
   autocovariance `catAutoCorr` with the centred correlation bounded in `catCorr_decay_real`.
-* `catGreenKubo_fourierDecay` — **Green–Kubo**: `Var(Sₙ)/n → σ²` for the Fourier-decay class.
-* `catVariance_linear_fourierDecay` — the **linear variance bound** `Var(Sₙ) ≤ B·n`.
-* `catConcentration_fourierDecay` — the **finite-sample Chebyshev concentration** law with explicit
+* `catGreenKubo_fourierDecay` — Green–Kubo: `Var(Sₙ)/n → σ²` for the Fourier-decay class.
+* `catVariance_linear_fourierDecay` — the linear variance bound `Var(Sₙ) ≤ B·n`.
+* `catConcentration_fourierDecay` — the finite-sample Chebyshev concentration law with explicit
   `1/(n·ε²)` rate.
-* `catSuspensionDecay_fourierDecay` — **suspension-flow transport**: correlation
+* `catSuspensionDecay_fourierDecay` — suspension-flow transport: correlation
   decay `θ^⌊t⌋` of fibre-product observables on the constant-roof cat suspension, with the base
-  decay discharged from the Fourier-decay estimate.
+  decay obtained from the Fourier-decay estimate.
 
-## Scope notes (honest deferrals)
+## Implementation notes
 
-* A full **central limit theorem** is *not* proved: Mathlib currently has no martingale/Gordin CLT,
+* A central limit theorem is not proved: Mathlib has no martingale/Gordin CLT,
   so only the second-moment laws (Green–Kubo variance and Chebyshev concentration) are available at
   this rate.
-* **Entropy-from-orbit estimation** is *not* covered: that would need a Shannon–McMillan–Breiman
-  theorem *with rates*, which is out of scope here.
-* The suspension-flow decay requires **base-centred** observables (`∫g = 0`): the fibre-rotation
+* Estimating the entropy from an orbit is not covered: that would need a Shannon–McMillan–Breiman
+  theorem with rates.
+* The suspension-flow decay requires base-centred observables (`∫g = 0`): the fibre-rotation
   obstruction of the constant roof precludes an uncentred statement (see
   `Examples.CatMap.Suspension.CorrelationDecay`).
-* **Witness quality.** Every observable given a *compile-time* `FourierDecay s` certificate in this
-  file (the `catReCharObs` family) is a trigonometric polynomial, whose cat-map autocorrelations
-  vanish *exactly* for large `k` (the dual index orbit escapes any finite frequency support). The
-  geometric rate `θᵏ` is proved for the full class `FourierDecay s` — which does contain
-  infinite-frequency members with genuinely `θᵏ`-tight decay — but is not *witnessed as binding* by
-  these finitely-supported certificates.
+* The explicit examples in this file (the `catReCharObs` family) are trigonometric polynomials,
+  whose cat-map autocorrelations vanish *exactly* for large `k` (the dual index orbit escapes any
+  finite frequency support). The geometric rate `θᵏ` is proved for the full class
+  `FourierDecay s`, which also contains observables with infinitely many frequencies.
 -/
 
 open MeasureTheory ProbabilityTheory Filter UnitAddTorus
@@ -54,7 +51,7 @@ noncomputable section
 
 /-- The circle carries its Haar probability measure, so `volume` on `𝕋² = UnitAddTorus (Fin 2)` is
 the product Haar probability measure used by the Fourier API.  Local instances do not cross files,
-so the trio is repeated here with names unique to this module. -/
+so they are repeated here with names unique to this module. -/
 noncomputable local instance instMeasureSpaceUnitAddCircleCatStatistics :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
 
@@ -68,15 +65,15 @@ local instance instIsProbabilityMeasureVolume_catStatistics :
 
 namespace ErgodicTheory.CatMapToral
 
-/-! ## Boundedness and measurability bookkeeping for continuous observables -/
+/-! ## Boundedness and measurability of continuous observables -/
 
 /-- A continuous observable on the compact torus is bounded by its sup-norm. -/
 theorem abs_le_norm (f : C(T2, ℝ)) (x : T2) : |f x| ≤ ‖f‖ := by
   rw [← Real.norm_eq_abs]; exact f.norm_coe_le_norm x
 
-/-! ## The autocovariance bridge -/
+/-! ## The autocovariance as a correlation -/
 
-/-- **Bridge identity.**  The probabilistic autocovariance `cov[f, f∘Tᵏ]` equals the
+/-- **Autocovariance as a correlation.**  The probabilistic autocovariance `cov[f, f∘Tᵏ]` equals the
 variance-centred correlation `∫ f·(f∘Tᵏ) − (∫f)²`.  Measure preservation (`integral_comp_iterate`)
 gives `∫ f∘Tᵏ = ∫ f`, collapsing the two mean terms to `(∫f)²`. -/
 theorem catAutoCorr_eq (f : C(T2, ℝ)) (k : ℕ) :
@@ -169,8 +166,8 @@ theorem catConcentration_fourierDecay {s : ℝ} (hs : 2 < s) (f : C(T2, ℝ))
 observables `f, g : C(𝕋², ℝ)` with `FourierDecay s` complexifications (`s > 2`) and `g` centred
 (`∫g = 0`), and bounded measurable fibre profiles `ψ, χ`, the centred flow correlation of the
 fibre-product observables on the constant-roof cat suspension decays as `θ^⌊t⌋` with
-`θ = λ^(-(s-2)/4)`.  The base-decay hypothesis of `catSuspension_fibreProduct_decay` is discharged
-from `catCorr_decay_real₂` via the `baseIter ↔ catTorus^[k]` bridge. -/
+`θ = λ^(-(s-2)/4)`.  The base-decay hypothesis of `catSuspension_fibreProduct_decay` follows
+from `catCorr_decay_real₂` via the identification of `baseIter` with `catTorus^[k]`. -/
 theorem catSuspensionDecay_fourierDecay {s : ℝ} (hs : 2 < s) (f g : C(T2, ℝ))
     (hf : FourierDecay s (fun t => (f t : ℂ)))
     (hg : FourierDecay s (fun t => (g t : ℂ)))
@@ -201,9 +198,9 @@ theorem catSuspensionDecay_fourierDecay {s : ℝ} (hs : 2 < s) (f g : C(T2, ℝ)
   rw [key]
   exact hbound k
 
-/-! ## A concrete non-vacuity certificate -/
+/-! ## Examples -/
 
-/-- The real character observable `x ↦ Re(mFourier m x) = cos(2π m·x)`, a genuine non-constant
+/-- The real character observable `x ↦ Re(mFourier m x) = cos(2π m·x)`, a non-constant
 element of the Fourier-decay class. -/
 def catReCharObs (m : Fin 2 → ℤ) : C(T2, ℝ) :=
   ⟨fun t => (mFourier m t).re, Complex.continuous_re.comp (mFourier m).continuous⟩
@@ -248,9 +245,8 @@ theorem integral_catReCharObs (m : Fin 2 → ℤ) (hm : m ≠ 0) :
   rw [integral_complex_ofReal] at hbridge
   exact_mod_cast hbridge
 
-/-- **Compile-time non-vacuity.**  The Green–Kubo and concentration headlines apply to the concrete
-non-constant observable `catReCharObs m`, certifying that the Fourier-decay hypotheses are
-inhabited. -/
+/-- **Example.**  The Green–Kubo and concentration results apply to the
+non-constant observable `catReCharObs m`. -/
 example (m : Fin 2 → ℤ) :
     Tendsto (fun n => variance (birkhoffSum catTorus (⇑(catReCharObs m)) n) volume / (n : ℝ))
         atTop (𝓝 (catSigmaSq (⇑(catReCharObs m))))
@@ -262,10 +258,10 @@ example (m : Fin 2 → ℤ) :
   ⟨catGreenKubo_fourierDecay (by norm_num) (catReCharObs m) (fourierDecay_catReCharObs m),
     catConcentration_fourierDecay (by norm_num) (catReCharObs m) (fourierDecay_catReCharObs m)⟩
 
-/-- **Compile-time non-vacuity for the suspension-flow decay law.**  The decay law applies to
-the concrete fibre-product observable built from `catReCharObs m₁` (base) and the centred
+/-- **Example for the suspension-flow decay law.**  The decay law applies to
+the fibre-product observable built from `catReCharObs m₁` (base) and the centred
 `catReCharObs m₂` (`m₂ ≠ 0`, whose zero mean is `integral_catReCharObs`) with constant fibre
-profiles `ψ = χ = 1`, certifying that its hypotheses are inhabited. -/
+profiles `ψ = χ = 1`. -/
 example (m₁ m₂ : Fin 2 → ℤ) (hm₂ : m₂ ≠ 0) :
     ∃ C : ℝ, 0 ≤ C ∧
       |∫ q, fibreProduct catTorusEquiv measurable_catRoof (⇑(catReCharObs m₁)) (fun _ => 1) rfl q

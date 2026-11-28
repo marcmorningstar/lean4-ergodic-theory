@@ -10,35 +10,32 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 /-!
 # Relative Kolmogorov–Sinai entropy via the Fekete limit
 
-This file builds the **conditional** (relative) Kolmogorov–Sinai entropy ladder, a faithful mirror
-of the absolute ladder of `ErgodicTheory.Entropy.KolmogorovSinai.Basic` and
+This file develops the conditional (relative) Kolmogorov–Sinai entropy, following the absolute
+case in `ErgodicTheory.Entropy.KolmogorovSinai.Basic` and
 `ErgodicTheory.Entropy.KolmogorovSinai.Bounds`.
 Given a sub-σ-algebra `𝒜 ≤ mα` and the conditional Shannon entropy `condEntropy μ 𝒜 s` of
 `ErgodicTheory.Entropy.Conditional.Basic`, the relative entropy `h(α, T | 𝒜)` of a
-measure-preserving transformation `T` relative to a finite measurable partition `α` is the **Fekete
-limit** of the conditional iterated-join entropy sequence.
+measure-preserving transformation `T` relative to a finite measurable partition `α` is the Fekete
+limit of the conditional iterated-join entropy sequence.
 
-The construction reuses the flat `Fin n`-indexed iterated join `ksJoin` verbatim; only the entropy
-functional changes from `entropy` to `condEntropy μ 𝒜`. Subadditivity is the conditional mirror of
+The construction uses the flat `Fin n`-indexed iterated join `ksJoin`; only the entropy
+functional changes from `entropy` to `condEntropy μ 𝒜`. Subadditivity is the conditional analogue of
 `ksEntropySeq_subadditive`: the `(n + m)`-join reindexes (via `ksJoinCells_append`) to the join of
 the `n`-fold join with the `Tⁿ`-pullback of the `m`-fold join, and the conditional join
 subadditivity `condEntropy_join_le` bounds it by the sum of the two conditional entropies. The
 second summand `H(T⁻ⁿ(m-join) | 𝒜)` is identified with `H(m-join | 𝒜)` by conditioning monotonicity
 (`condEntropy_mono_of_le`, conditioning on the finer `𝒜 ≥ comap (Tⁿ) 𝒜` only decreases entropy)
 followed by the joint pull-back `condEntropy_comap_pullback`, which evaluates
-`H(T⁻ⁿ(m-join) | comap (Tⁿ) 𝒜) = H(m-join | 𝒜)`. This route needs only the **one-sided
-forward-invariance** hypothesis `comap T 𝒜 ≤ 𝒜` (iterated to `comap (Tⁿ) 𝒜 ≤ 𝒜` via
-`comap_iterate_le`), which is therefore the single invariance hypothesis threaded through everything
-from subadditivity onward — strictly weaker than the two-sided hypotheses that a fixed-`𝒜` iterated
-pull-back would require.
+`H(T⁻ⁿ(m-join) | comap (Tⁿ) 𝒜) = H(m-join | 𝒜)`. This route needs only the one-sided
+forward-invariance hypothesis `comap T 𝒜 ≤ 𝒜` (iterated to `comap (Tⁿ) 𝒜 ≤ 𝒜` via
+`comap_iterate_le`), which is the only invariance hypothesis used.
 
 ## Main definitions
 
 * `ErgodicTheory.Entropy.condKsEntropySeq`: the conditional iterated-join entropy sequence
   `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α | 𝒜)`.
 * `ErgodicTheory.Entropy.condKsEntropyPartition`: the relative Kolmogorov–Sinai entropy
-  `h(α, T | 𝒜)`,
-  the Fekete limit.
+  `h(α, T | 𝒜)`, the Fekete limit.
 
 ## Main results
 
@@ -64,7 +61,7 @@ variable {α : Type*} {ι : Type*} {𝒜 : MeasurableSpace α} [mα : Measurable
 
 variable (𝒜)
 
-/-- The **conditional iterated-join entropy sequence** `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α | 𝒜)`: the conditional
+/-- The conditional iterated-join entropy sequence `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α | 𝒜)`: the conditional
 Shannon entropy `condEntropy μ 𝒜` of the flat `Fin`-indexed join `ksJoin hT P n`. Its Fekete limit
 is the relative Kolmogorov–Sinai entropy `h(α, T | 𝒜)`. -/
 noncomputable def condKsEntropySeq [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
@@ -183,7 +180,7 @@ lemma condKsEntropySeq_subadditive [Fintype ι] {μ : Measure α} [IsProbability
         rw [hQ, MeasurePartition.pullback_cells,
           condEntropy_comap_pullback hm hT n (ksJoin hT P m)]
 
-/-- The conditional iterated-join entropy sequence is a **`Subadditive` sequence** in the sense of
+/-- The conditional iterated-join entropy sequence is a `Subadditive` sequence in the sense of
 Fekete's lemma: `u (k + l) ≤ u k + u l`. This is `condKsEntropySeq_subadditive` repackaged. -/
 lemma condKsSubadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
@@ -192,7 +189,7 @@ lemma condKsSubadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
     Subadditive (condKsEntropySeq 𝒜 hT P) :=
   fun k l => condKsEntropySeq_subadditive hm hT hinv P k l
 
-/-- The **relative Kolmogorov–Sinai entropy** `h(α, T | 𝒜)` of a measure-preserving transformation
+/-- The relative Kolmogorov–Sinai entropy `h(α, T | 𝒜)` of a measure-preserving transformation
 `T` relative to a finite measurable partition `α` and a sub-σ-algebra `𝒜`, defined as the Fekete
 limit `limₙ (1 / n) · H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α | 𝒜)` of the subadditive conditional iterated-join entropy
 sequence. -/

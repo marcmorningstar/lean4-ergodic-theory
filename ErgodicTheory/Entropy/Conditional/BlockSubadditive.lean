@@ -6,25 +6,23 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Entropy.Relative.Basic
 
 /-!
-# Block-subadditivity atoms for the conditional iterated join
+# Block-subadditivity for the conditional iterated join
 
-This file isolates two reusable *atoms* about the conditional Shannon entropy
-`condEntropy μ ℱ (ksJoin hT P n).cells` of the flat `Fin n`-indexed iterated join, for an
-**arbitrary** fixed sub-σ-algebra `ℱ ≤ mα` — crucially **not** assumed `T`-invariant. They feed a
-blocking argument for the Abramov–Rokhlin *moving-index* conditional Kolmogorov–Sinai limit
-where the conditioning σ-algebra varies with the block and so cannot be assumed
-forward-invariant.
+This file proves two bounds on the conditional Shannon entropy
+`condEntropy μ ℱ (ksJoin hT P n).cells` of the `Fin n`-indexed iterated join, for an arbitrary
+sub-σ-algebra `ℱ ≤ mα` that is not assumed `T`-invariant. They are used in a blocking argument for
+the moving-σ-algebra conditional Kolmogorov–Sinai limit, where the conditioning σ-algebra varies
+with the block and so cannot be assumed forward-invariant.
 
-The two atoms split off exactly the invariance-free portion of the subadditivity argument in
+Both are the invariance-free part of the subadditivity argument in
 `ErgodicTheory.Entropy.Relative.Basic`:
 
 * **Append block-subadditivity** (`condEntropy_ksJoin_append_le`): reindexing the `(a + b)`-fold
   join by `Fin.appendEquiv` exhibits it (via `ksJoinCells_append`) as the join of the `a`-fold join
   with the `Tᵃ`-pullback of the `b`-fold join, and the conditional join subadditivity
-  `condEntropy_join_le` bounds it by the sum of the two conditional entropies. This is the
-  `hcell`/`hreindex` reindexing step plus `condEntropy_join_le` of `condKsEntropySeq_subadditive`,
-  *stopping before* the pullback-invariance fold; hence it holds for arbitrary `ℱ`, with the pulled
-  back `Tᵃ`-block kept explicit on the right-hand side.
+  `condEntropy_join_le` bounds it by the sum of the two conditional entropies. Compared with
+  `condKsEntropySeq_subadditive`, the pulled-back `Tᵃ`-block is kept explicit on the right-hand
+  side, so no invariance of `ℱ` is needed.
 
 * **Uniform linear bound** (`condEntropy_ksJoin_le_nsmul_log_card`): since the `n`-fold join is a
   finite measurable partition indexed by `Fin n → ι`, the conditional `log card` bound
@@ -63,8 +61,7 @@ as the join cell of the `a`-fold join with the `Tᵃ`-pullback of the `b`-fold j
 (`Equiv.sum_comp`); the conditional join subadditivity `condEntropy_join_le` then bounds it by the
 sum. This is the invariance-free half of `condKsEntropySeq_subadditive`: the second summand is kept
 as the explicit `Tᵃ`-pullback `(ksJoin hT P b).pullback (hT.iterate a)`, *not* folded back to the
-`b`-fold join (which would require a forward-invariance hypothesis on `ℱ`). This is the
-block-subadditivity atom for the Abramov–Rokhlin moving-index conditional KS limit. -/
+`b`-fold join (which would require a forward-invariance hypothesis on `ℱ`). -/
 lemma condEntropy_ksJoin_append_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hℱ : ℱ ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) (a b : ℕ) :
     condEntropy μ ℱ (ksJoin hT P (a + b)).cells
@@ -99,8 +96,7 @@ The `n`-fold join `ksJoin hT P n` is a finite measurable partition indexed by `F
 conditional `log card` ceiling `condEntropy_le_log_card` bounds its conditional entropy by
 `log (card (Fin n → ι))`. Since `card (Fin n → ι) = (card ι)ⁿ` (`Fintype.card_fun`,
 `Fintype.card_fin`), `Real.log_pow` evaluates this as `n · log (card ι)`. The constant
-`log (card ι)` is independent of `ℱ`, the uniform ceiling needed to control the moving-index
-blocks in the Abramov–Rokhlin conditional KS limit. -/
+`log (card ι)` is independent of `ℱ`. -/
 lemma condEntropy_ksJoin_le_nsmul_log_card [Fintype ι] [Nonempty ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hℱ : ℱ ≤ mα)
     (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :

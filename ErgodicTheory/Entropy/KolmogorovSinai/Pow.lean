@@ -20,16 +20,15 @@ Kolmogorov–Sinai entropy of the `n`-th iterate is `n` times the entropy of `T`
 
 This is Walters, *An Introduction to Ergodic Theory*, Theorem 4.13 (in its `EReal`-valued,
 non-invertible form; the statement holds for every `n`, including `n = 0`, where both sides are `0`,
-and the `⊤` case where both sides are `+∞`). It is consumed by the suspension-flow entropy descent
-(#38).
+and the `⊤` case where both sides are `+∞`). It is used for the entropy of suspension flows.
 
 ## Proof
 
-The dynamical heart is the **partition-level identity** (for `n ≥ 1`)
+The main step is the partition-level identity (for `n ≥ 1`)
 
 `h(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏα, Tⁿ) = n · h(α, T)`  (`ksEntropyPartition_iterate_ksJoin`),
 
-proved from the **sequence-level reindexing identity**
+proved from the sequence-level reindexing identity
 `H(⋁ⱼ₌₀ᵐ⁻¹ (Tⁿ)⁻ʲ(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏα)) = H(⋁ₗ₌₀ⁿᵐ⁻¹ T⁻ˡα)`
 (`ksEntropySeq_iterate_ksJoin`): the double join `⋂ⱼ⋂ᵢ T⁻⁽ⁱ⁺ⁿʲ⁾α` is a reindexing, by the product
 equivalence `Fin m × Fin n ≃ Fin (n·m)`, of the flat `nm`-fold join; entropy is invariant under this

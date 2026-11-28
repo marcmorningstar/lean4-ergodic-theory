@@ -8,25 +8,24 @@ import ErgodicTheory.Examples.CatMap.Suspension.FlowExponentFunction
 import ErgodicTheory.Examples.CatMap.DerivativeCocycle
 
 /-!
-# The Arnold cat map's genuine quotient flow cocycle and its Lyapunov exponent
+# The quotient flow cocycle of the Arnold cat map and its Lyapunov exponent
 
 This module instantiates `ErgodicTheory.quotientFlowCocycle`
-(`ErgodicTheory.Continuous.Suspension.Cocycle.Quotient`) for the **Arnold cat map**: over the
-genuine ergodic toral automorphism `catTorus` under the constant unit roof `catRoof ≡ 1`, with base
+(`ErgodicTheory.Continuous.Suspension.Cocycle.Quotient`) for the Arnold cat map: over the
+ergodic toral automorphism `catTorus` under the constant unit roof `catRoof ≡ 1`, with base
 generator the cat map's own derivative cocycle `derivativeCocycle catLift` (the constant hyperbolic
-matrix `catℝ`, `derivativeCocycle_catLift`), it produces a genuine `FlowCocycle` on the suspension
+matrix `catℝ`, `derivativeCocycle_catLift`), it gives a `FlowCocycle` on the suspension
 whose growth rate is the flow Lyapunov exponent `log((3 + √5)/2)` for `μ̂`-a.e. orbit class.
 
-This is the measurable-trivialization route in action: `catRoof = fun _ => 1` is literally the unit
-roof of the general module, so `catQuotientFlowCocycle` is the general `quotientFlowCocycle`
-specialised to the cat map, and the descended-exponent chain of
+Since `catRoof = fun _ => 1` is the unit roof of the general construction, `catQuotientFlowCocycle`
+is the general `quotientFlowCocycle` specialised to the cat map, and the descended-exponent chain of
 `ErgodicTheory.Examples.CatMap.Suspension.FlowExponentFunction`
-(`catSuspension_flowExponentAt_eq_log`)
-transports through `flowExponentAt_quotientFlowCocycle` to the flow-cocycle growth rate.
+(`catSuspension_flowExponentAt_eq_log`) transports through `flowExponentAt_quotientFlowCocycle` to
+the flow-cocycle growth rate.
 
 ## Main definitions
 
-* `ErgodicTheory.CatMapToral.catQuotientFlowCocycle`: the cat map's genuine quotient `FlowCocycle`.
+* `ErgodicTheory.CatMapToral.catQuotientFlowCocycle`: the cat map's quotient `FlowCocycle`.
 
 ## Main results
 
@@ -59,12 +58,12 @@ local instance instIsProbabilityMeasure_catQFC :
 
 namespace ErgodicTheory.CatMapToral
 
-/-- **The Arnold cat map's genuine quotient flow cocycle.** The general `quotientFlowCocycle`
+/-- **The quotient flow cocycle of the Arnold cat map.** The general `quotientFlowCocycle`
 (`ErgodicTheory.Continuous.Suspension.Cocycle.Quotient`) specialised to the cat map: base map the
-genuine ergodic toral automorphism `catTorusEquiv` under the unit roof `catRoof ≡ 1`, base generator
+ergodic toral automorphism `catTorusEquiv` under the unit roof `catRoof ≡ 1`, base generator
 the cat map's own derivative cocycle `derivativeCocycle catLift` (the constant hyperbolic matrix
 `catℝ`, everywhere invertible by `catSuspension_det_ne_zero`, measurable as a constant). Since
-`catRoof = fun _ => 1` is the unit roof, this is a genuine `FlowCocycle` on the cat suspension
+`catRoof = fun _ => 1` is the unit roof, this is a `FlowCocycle` on the cat suspension
 quotient. -/
 noncomputable def catQuotientFlowCocycle :
     FlowCocycle (suspensionFlow catTorusEquiv measurable_catRoof
@@ -73,7 +72,7 @@ noncomputable def catQuotientFlowCocycle :
     catSuspension_det_ne_zero measurable_const measurePreserving_catTorusEquiv
 
 /-- **The cat map's quotient flow-cocycle Lyapunov exponent.** For `μ̂ = suspensionMeasure`-a.e.
-orbit class `q`, the growth rate of the genuine quotient flow cocycle `catQuotientFlowCocycle`
+orbit class `q`, the growth rate of the quotient flow cocycle `catQuotientFlowCocycle`
 converges to the flow Lyapunov exponent `log((3 + √5)/2)` — the log of the top eigenvalue of the cat
 matrix. Chains the descended cat-suspension exponent `catSuspension_ae_hasFlowExponent` through the
 exponent-transport lemma `flowExponentAt_quotientFlowCocycle`. -/

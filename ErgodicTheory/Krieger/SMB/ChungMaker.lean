@@ -7,7 +7,7 @@ import ErgodicTheory.Krieger.SMB.Pointwise
 import Mathlib.MeasureTheory.Integral.Indicator
 
 /-!
-# The analytic core of the pointwise Shannon–McMillan–Breiman theorem
+# Chung's maximal inequality and Maker's lemma for the Shannon–McMillan–Breiman theorem
 
 This file proves the two analytic estimates behind the pointwise SMB theorem set up in
 `ErgodicTheory.Krieger.SMB.Pointwise`: Chung's maximal inequality and Maker's dominated-Cesàro
@@ -22,7 +22,7 @@ function, with no extra hypothesis, is `ErgodicTheory.Krieger.ae_tendsto_div_inf
   function and `gₖ = condInfoFun 𝒞ₖ P` along the increasing past filtration `𝒞ₖ = condLevelSigma`.
   The argument is a Doob/Markov bound on the conditional-probability martingale
   `pₖ = μ⟦Pᵢ | 𝒞ₖ⟧` along the first-passage time `τ = inf{k : pₖ < e^{−λ}}`
-  (`MeasureTheory.setIntegral_condExp` on each `{τ = k} ∈ 𝒞ₖ`).  This delivers, via the
+  (`MeasureTheory.setIntegral_condExp` on each `{τ = k} ∈ 𝒞ₖ`).  This gives, via the
   layer-cake formula, the hypothesis `hlayer` of `lintegral_condInfoMaxFun_le_of_layer`, hence
   `g* ∈ L¹` (`lintegral_condInfoMaxFun_lt_top`).
 
@@ -59,7 +59,7 @@ variable {α : Type*} {ι : Type*} {𝒜 : MeasurableSpace α} [mα : Measurable
 
 section Leaf1
 
-/-! ### Leaf 1: the Chung stopping-time tail estimate
+/-! ### The Chung stopping-time tail estimate
 
 For a fixed cell `A = P.cells i₀` and `λ > 0`, the maximal information function `g*` exceeds `λ`
 only on a set of measure `≤ e^{−λ}` inside `A`.  The proof tracks the conditional-probability
@@ -83,7 +83,7 @@ lemma condInfoFun_eq_neg_log_of_mem_unique (P : MeasurePartition μ ι) {i₀ : 
   · intro hi₀; exact absurd (Finset.mem_univ i₀) hi₀
 
 omit [StandardBorelSpace α] [IsProbabilityMeasure μ] in
-/-- The a.e. set on which each point lies in **exactly one** cell of `P`: it is in its own cell and
+/-- The a.e. set on which each point lies in exactly one cell of `P`: it is in its own cell and
 no other.  Off a null set (the pairwise a.e.-overlaps), every point lies in a unique cell. -/
 lemma ae_mem_unique_cell (P : MeasurePartition μ ι) :
     ∀ᵐ x ∂μ, ∀ i, x ∈ P.cells i → ∀ j, j ≠ i → x ∉ P.cells j := by
@@ -236,7 +236,7 @@ private lemma measure_inter_firstPass_iUnion_le {A : Set α} (hA : MeasurableSet
         exact (tsum_measure_le_measure_univ hnm haed).trans_eq (by rw [measure_univ])
     _ = ENNReal.ofReal (Real.exp (-lam)) := mul_one _
 
-/-- **Leaf 1 (Chung's stopping-time tail).** For each cell `Pᵢ₀` and `λ > 0`, the Chung maximal
+/-- **Chung's stopping-time tail estimate.** For each cell `Pᵢ₀` and `λ > 0`, the Chung maximal
 information function `g* = condInfoMaxFun` exceeds `λ` only on a subset of `Pᵢ₀` of measure
 `≤ e^{−λ}`:
 `μ {x ∈ Pᵢ₀ | ofReal λ < g* x} ≤ ofReal e^{−λ}`.
@@ -391,7 +391,7 @@ theorem condInfoMaxFun_layer_le :
         rw [← ofReal_Gpart_tendsto_condInfoMaxFun hT P x]
         exact le_iSup (fun n => ENNReal.ofReal (Gpart hT P n x)) n
 
-/-- **`g* ∈ L¹`.** Combining the layer-cake bridge with the proved tail-integral bound
+/-- **`g* ∈ L¹`.** Combining the layer-cake bridge with the tail-integral bound
 `lintegral_tail_sum_le` (≤ `H(P) + 1`), the Chung maximal information function is integrable. -/
 theorem lintegral_condInfoMaxFun_lt_top :
     ∫⁻ x, condInfoMaxFun hT P x ∂μ < ∞ := by
@@ -403,9 +403,10 @@ end Leaf1
 
 section Leaf2
 
-/-! ### Leaf 2: the Maker/Breiman dominated-Cesàro vanishing
+/-! ### The Maker/Breiman dominated-Cesàro vanishing
 
-From `g* ∈ L¹` (Leaf 1) and the a.e. Lévy limit `gₖ → g∞`, the Cesàro tail
+From `g* ∈ L¹` (`lintegral_condInfoMaxFun_lt_top`) and the a.e. Lévy limit `gₖ → g∞`, the
+Cesàro tail
 `(1/n)∑_{j<n}(g_{n−j} − g∞)(Tʲx) → 0` a.e.  This is Maker's ergodic lemma.
 
 The argument: with `Fk k = gk k − g∞` (so `Fk k → 0` a.e., dominated by `D = g*ℝ + g∞ ∈ L¹`), set
@@ -475,7 +476,7 @@ private lemma ae_condExpKernel_futureSigma_pos :
   filter_upwards [hae] with x hx hxi hzero
   exact hx ⟨hxi, hzero⟩
 
-/-- **R3 (Lévy a.e. limit).** The level information functions converge a.e. to the limit:
+/-- **Lévy a.e. limit.** The level information functions converge a.e. to the limit:
 `gₖ(x) → g∞(x)`.  Per cell, the kernel masses `μ⟦Pᵢ|𝒞ₖ⟧ → μ⟦Pᵢ|𝒞∞⟧` (Lévy upward); the surviving
 own-cell `-log` is continuous since the limit mass is a.e. positive
 (`ae_condExpKernel_futureSigma_pos`). -/
@@ -777,7 +778,7 @@ private lemma tendsto_birkhoffSum_shift_div {f : α → ℝ} (L : ℝ) (N : ℕ)
     rw [hsubcast]
     field_simp]
 
-/-- **Leaf 2 (Maker/Breiman dominated-Cesàro).** For ergodic `T`, the Cesàro tail of the Breiman
+/-- **Maker/Breiman dominated-Cesàro lemma.** For ergodic `T`, the Cesàro tail of the Breiman
 telescoping vanishes a.e.:
 `(1/n)·∑_{j<n}(g_{n−j} − g∞)(Tʲx) → 0`. -/
 theorem makerTail (herg : Ergodic T μ) :
@@ -871,8 +872,8 @@ section Assembly
 /-! ### Assembling the pointwise SMB along a Breiman-telescoping sequence
 
 Chung's estimate gives `g* ∈ L¹` (`lintegral_condInfoMaxFun_lt_top`) and Maker's lemma gives the
-dominated-Cesàro vanishing (`makerTail`), so the Cesàro tail hypothesis of
-`ae_tendsto_div_infoFun_of_tail` is proved. For any sequence `iₙ` satisfying the Breiman
+dominated-Cesàro vanishing (`makerTail`), which give the Cesàro tail hypothesis of
+`ae_tendsto_div_infoFun_of_tail`. For any sequence `iₙ` satisfying the Breiman
 telescoping `iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` a.e. (the hypothesis `hbreiman`), the tail
 decomposition `(1/n)·iₙ(x) − A_n(g∞)(x) = (1/n)∑_{j<n}(g_{n−j} − g∞)(Tʲx)` then yields
 `(1/n)·iₙ(x) → h(P,T)`. The concrete information function is handled in
@@ -881,8 +882,7 @@ decomposition `(1/n)·iₙ(x) − A_n(g∞)(x) = (1/n)∑_{j<n}(g_{n−j} − g�
 variable [Nonempty ι]
 
 omit [Nonempty ι] in
-/-- **Maker's tail in the form consumed by `ae_tendsto_div_infoFun_of_tail`.** The Cesàro tail of
-the
+/-- **Maker's tail in the form used by `ae_tendsto_div_infoFun_of_tail`.** The Cesàro tail of the
 Breiman split — the difference between the information average `(1/n)∑_{j<n} g_{n−j}(Tʲx)` and the
 limit Birkhoff average `A_n(g∞)` — vanishes a.e. -/
 theorem ae_tendsto_breiman_tail (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
@@ -903,8 +903,8 @@ For ergodic `T` and any sequence `iₙ` satisfying the a.e. Breiman telescoping
 `iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` (`hbreiman`), the averages `(1/n)·iₙ(x)` converge
 `μ`-a.e. to the Kolmogorov–Sinai entropy `h(P,T) = ksEntropyPartition hT P`.
 
-This is the analytic engine of the Shannon–McMillan–Breiman theorem (Chung's estimate
-`lintegral_condInfoMaxFun_lt_top` and Maker's tail `ae_tendsto_breiman_tail`). The theorem for the
+The proof combines Chung's estimate `lintegral_condInfoMaxFun_lt_top` and Maker's tail
+`ae_tendsto_breiman_tail`. The theorem for the
 concrete information function, with no telescoping hypothesis, is
 `ErgodicTheory.Krieger.ae_tendsto_div_infoFun`. -/
 theorem ae_tendsto_div_of_breiman_telescoping (herg : Ergodic T μ) (P : MeasurePartition μ ι)
@@ -920,9 +920,9 @@ theorem ae_tendsto_div_of_breiman_telescoping (herg : Ergodic T μ) (P : Measure
   rw [hbx n, div_eq_inv_mul]
 
 /-- **In-measure corollary along a Breiman-telescoping sequence.** For ergodic `T` and the Breiman
-telescoping,
-for every `δ > 0` the measure of `{x : (1/n)·iₙ(x) > h(P,T) + δ}` tends to `0`: a.e. convergence
-(`ae_tendsto_div_of_breiman_telescoping`) implies convergence in measure of the deviation set. -/
+telescoping, for every `δ > 0` the measure of `{x : (1/n)·iₙ(x) > h(P,T) + δ}` tends to `0`: a.e.
+convergence (`ae_tendsto_div_of_breiman_telescoping`) implies convergence in measure of the
+deviation set. -/
 theorem tendsto_measure_div_gt_of_breiman_telescoping (herg : Ergodic T μ)
     (P : MeasurePartition μ ι)
     (infoFun_n : ℕ → α → ℝ)

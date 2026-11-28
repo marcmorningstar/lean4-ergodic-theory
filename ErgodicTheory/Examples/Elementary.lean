@@ -23,17 +23,16 @@ small matrix.
 
 The three systems are:
 
-* the **doubling map** `y ↦ 2 • y` on the circle, with generator `M = !![2]` (top exponent
+* the doubling map `y ↦ 2 • y` on the circle, with generator `M = !![2]` (top exponent
   `log 2`);
-* an **irrational rotation** `y ↦ √2 + y` on the circle, with generator `M = !![1]` (zero
+* an irrational rotation `y ↦ √2 + y` on the circle, with generator `M = !![1]` (zero
   exponent: rotations are isometries);
-* the **Arnold cat-map matrix** `M = !![2,1;1,1]`, whose exponents are `log((3 ± √5)/2)`.
+* the Arnold cat-map matrix `M = !![2,1;1,1]`, whose exponents are `log((3 ± √5)/2)`.
 
-A key linear-algebra helper, `ErgodicTheory.absMatrix_eq_self_of_posSemidef`, shows that
-for a positive
+A linear-algebra lemma, `ErgodicTheory.absMatrix_eq_self_of_posSemidef`, shows that for a positive
 semidefinite generator the absolute value `|M| = cfc |·| M` is `M` itself, so its sorted
 eigenvalues are the eigenvalues of `M`. All three generators above are positive semidefinite, so
-the headline spectra are stated directly in terms of the eigenvalues of `M`.
+the spectra are stated directly in terms of the eigenvalues of `M`.
 
 ## Main results
 
@@ -47,18 +46,14 @@ the headline spectra are stated directly in terms of the eigenvalues of `M`.
 
 ## Implementation notes
 
-The genuine Arnold cat map is the toral automorphism of `𝕋²` induced by `!![2,1;1,1]`, and its
-ergodicity **is** formalized in this repository: see `ErgodicTheory.CatMapToral.ergodic_catTorus`
+The Arnold cat map is the toral automorphism of `𝕋²` induced by `!![2,1;1,1]`; its
+ergodicity is `ErgodicTheory.CatMapToral.ergodic_catTorus`
 (`ErgodicTheory/Examples/CatMap/Toral.lean`), built on Mathlib's `UnitAddTorus (Fin 2)` and the
 multivariate Fourier basis `mFourier`/`mFourierBasis` of `Mathlib.Analysis.Fourier.AddCircleMulti`.
-The examples in *this* file are deliberately elementary: we realize the cat-map *matrix* as a
-constant cocycle over the (simpler) doubling-map base, since the Lyapunov exponents depend only on
-`M` and so coincide with the cat-map exponents regardless of the base dynamics. The upgrade to the
-genuine ergodic toral base — and to the genuine Fréchet-derivative cocycle of the cat map's
-ℝ²-linear lift — is carried out in `ErgodicTheory/Examples/CatMap/Toral.lean` and
-`ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`. See the docstring of
-`catMapMatrix_exponents`
-for the precise caveat attached to the constant-cocycle realization used here.
+In this file we realize the cat-map *matrix* as a constant cocycle over the doubling map, since the
+Lyapunov exponents of a constant cocycle depend only on `M`. The constant cocycle over the cat map
+itself, and the derivative cocycle of the cat map's ℝ²-linear lift, are treated in
+`ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`.
 
 ## References
 
@@ -140,7 +135,7 @@ two instances needed by the constant-cocycle machinery. -/
 /-- The `volume` on `UnitAddCircle` is a probability measure (total mass `1`,
 `UnitAddCircle.measure_univ`).
 
-**Measure convention.**  This uses Mathlib's *default* `AddCircle.measureSpace (1 : ℝ)`, whose
+Measure convention.  This uses Mathlib's *default* `AddCircle.measureSpace (1 : ℝ)`, whose
 `volume` is `ENNReal.ofReal 1 • addHaarMeasure ⊤` — the convention the circle-ergodicity API
 (`AddCircle.ergodic_nsmul`, `AddCircle.ergodic_add_left`) is stated for, hence the one used by the
 doubling-map and rotation examples below. The `Fact ((0 : ℝ) < 1)` that this measure space needs is
@@ -150,9 +145,8 @@ is declared here. The companion cat-map modules (`ErgodicTheory/Examples/CatMap/
 *local* mass-`1` `MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩`, the convention the
 multivariate Fourier API (`Mathlib.Analysis.Fourier.AddCircleMulti`) is stated for. Both are
 probability measures of total mass `1` and agree (`volume = 1 • haarAddCircle`); they are
-distinct instance *terms*, but no
-instance diamond arises because each module works under exactly one of them — the cat-map files'
-local instance shadows this default within their own file scope. -/
+distinct instance terms, but no instance diamond arises because each module works under exactly
+one of them. -/
 -- candidate for Mathlib
 instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   ⟨UnitAddCircle.measure_univ⟩
@@ -205,7 +199,7 @@ theorem doublingGen_eigenvalue (i : Fin (Fintype.card (Fin 1))) :
 
 /-- **Doubling map: the top Lyapunov exponent is `log 2`.** The constant cocycle with generator
 `M = !![2]` over the (ergodic) doubling map has top Lyapunov exponent `Real.log 2`: the unique
-exponent is `log` of the unique eigenvalue `2` of `M`. This is the priority worked example. -/
+exponent is `log` of the unique eigenvalue `2` of `M`. -/
 theorem doublingMap_topExponent_eq_log_two :
     topExponent ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
         (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
@@ -305,10 +299,9 @@ theorem irrationalRotation_exponents_eq_zero (i : Fin (Fintype.card (Fin 1))) :
 
 The Arnold cat map is the toral automorphism of `𝕋²` induced by the matrix `!![2,1;1,1]`. Its
 ergodicity is formalized separately as `ErgodicTheory.CatMapToral.ergodic_catTorus`
-(`ErgodicTheory/Examples/CatMap/Toral.lean`); here we keep the example elementary and realize
-the cat-map
-*matrix* as a constant cocycle over the simpler doubling-map base. The Lyapunov exponents depend
-only on the generator, so they are the genuine cat-map exponents.
+(`ErgodicTheory/Examples/CatMap/Toral.lean`); here we realize the cat-map *matrix* as a constant
+cocycle over the doubling map. The Lyapunov exponents depend only on the generator, so they are
+the cat-map exponents.
 
 The matrix is symmetric and positive definite with trace `3` and determinant `1`. If `a ≥ b` are
 its (sorted) eigenvalues, then `a + b = 3` and `a b = 1`, hence `(a - b)² = (a+b)² - 4ab = 5`, so
@@ -404,19 +397,14 @@ generator `M = !![2,1;1,1]` over the (ergodic) doubling map, the two Lyapunov ex
 `Real.log ((3 + √5)/2)` and `Real.log ((3 - √5)/2)` — the logs of the eigenvalues of the cat-map
 matrix.
 
-**Honesty caveat.** The cocycle here is the *constant* matrix `M = !![2,1;1,1]`, **not** the
-derivative cocycle of the genuine Arnold cat map (the hyperbolic toral automorphism of `𝕋²`). The
-exponents nonetheless coincide with the cat-map exponents, because they are determined by `M`. The
-genuine toral-automorphism dynamics — ergodicity of the hyperbolic toral automorphism, and its
-genuine Fréchet-derivative cocycle — *is* formalized elsewhere in this repository, on Mathlib's
-`UnitAddTorus (Fin 2)` and multivariate `ℤ²` Fourier basis: see
-`ErgodicTheory.CatMapToral.ergodic_catTorus`,
-`ErgodicTheory.CatMapToral.catTorus_constCocycle_exponents`,
-and `ErgodicTheory.CatMapToral.catLift_derivativeCocycle_topExponent_pos`
+The cocycle here is the constant matrix `M = !![2,1;1,1]` over the doubling map, not the
+derivative cocycle of the Arnold cat map (the hyperbolic toral automorphism of `𝕋²`); the
+exponents coincide with the cat-map exponents because they are determined by `M`. For the cat map
+itself see `ErgodicTheory.CatMapToral.ergodic_catTorus`,
+`ErgodicTheory.CatMapToral.catTorus_constCocycle_exponents` and
+`ErgodicTheory.CatMapToral.catLift_derivativeCocycle_topExponent_pos`
 (`ErgodicTheory/Examples/CatMap/Toral.lean`,
-`ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`).
-This
-elementary constant-cocycle version is retained as the simplest illustration. -/
+`ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`). -/
 theorem catMapMatrix_exponents :
     exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
         (const_measurable catMapGen) (const_integrableLogNorm catMapGen)

@@ -11,20 +11,19 @@ import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
 /-!
 # The conditional Le Maître inequality (7): the relative static-conditional-entropy correction
 
-This module is the **conditional analog** of `ErgodicTheory.Entropy.KolmogorovSinai.CondBound`
+This module is the conditional analogue of `ErgodicTheory.Entropy.KolmogorovSinai.CondBound`
 (`ksEntropyPartition_le_add_condEntropy`), threading a fixed forward-invariant conditioning
 σ-algebra `𝒜 ≤ mα` (with `comap T 𝒜 ≤ 𝒜`) through the whole argument. For a measure-preserving
-transformation `T` and two finite measurable partitions `α = P` and `β = P'`, the **relative**
-Kolmogorov–Sinai entropies obey the **conditional Le Maître inequality**
+transformation `T` and two finite measurable partitions `α = P` and `β = P'`, the relative
+Kolmogorov–Sinai entropies obey the conditional Le Maître inequality
 `h(α, T | 𝒜) ≤ h(β, T | 𝒜) + H(α | σ(β) ⊔ 𝒜)`,
 where `H(α | σ(β) ⊔ 𝒜)` is the *static* conditional Shannon entropy of `α` given the σ-algebra
 `σ(β) ⊔ 𝒜` (the join of the cells of `β` with the conditioning σ-algebra `𝒜`). This is the
-relativized first half of the Kolmogorov–Sinai theorem, and the building block for the
-*conditional* product-entropy upper bound used.
+relative version of the first half of the Kolmogorov–Sinai theorem, and is used for the
+conditional product-entropy bound in `ErgodicTheory.Entropy.Product.RelativeIdentity`.
 
-The defect σ-algebra is `σ(β) ⊔ 𝒜` — not `σ(β)` — which is precisely why the σ-algebra-form
-conditional chain rule `condEntropy_join_eq_sup` (`Entropy.Conditional.ChainRuleSigmaAlgebra`) is
-needed in place of the absolute bridge.
+Since the defect σ-algebra is `σ(β) ⊔ 𝒜` rather than `σ(β)`, the proof uses the σ-algebra-form
+conditional chain rule `condEntropy_join_eq_sup` (`Entropy.Conditional.ChainRuleSigmaAlgebra`).
 
 The dynamical statement reduces to a per-`n` bound. Writing `A_n = ⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` and
 `B_n = ⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ β` for the flat `Fin n`-indexed iterated joins:
@@ -74,7 +73,7 @@ variable {α : Type*} {ι κ : Type*} {𝒜 : MeasurableSpace α} [mα : Measura
 /-- **Symmetry of the static conditional join entropy:** `H(α ∨ β | 𝒜) = H(β ∨ α | 𝒜)`. The join
 cell families `(i, j) ↦ sᵢ ∩ tⱼ` and `(j, i) ↦ tⱼ ∩ sᵢ` agree after swapping the product index and
 using commutativity of intersection, so for every `ω` the pointwise conditional-entropy integrands
-coincide; integrating gives equal conditional Shannon entropies. The conditional mirror of
+coincide; integrating gives equal conditional Shannon entropies. The conditional analogue of
 `entropy_joinCells_comm`. -/
 lemma condEntropy_joinCells_comm {β γ : Type*} [Fintype β] [Fintype γ] {μ : Measure α}
     [IsFiniteMeasure μ] (s : β → Set α) (t : γ → Set α) :

@@ -8,9 +8,9 @@ import ErgodicTheory.Entropy.Conditional.Basic
 import ErgodicTheory.Entropy.Conditional.Pullback
 
 /-!
-# The conditional chain rule (analytic heart of Abramov–Rokhlin)
+# The chain rule for conditional entropy
 
-This module proves the entropy chain rule `H(P ∨ Q) = H(P) + H(Q | P)`, the EQUALITY refining
+This module proves the entropy chain rule `H(P ∨ Q) = H(P) + H(Q | P)`, the equality case of
 `entropy_join_le`, both in its absolute form and in the kernel-level conditional form
 `H(P ∨ Q | 𝒜) = H(P | 𝒜) + H(Q | 𝒜 ⊔ σ(P))`.
 -/
@@ -80,7 +80,7 @@ probability space, the entropy of the join equals the entropy of `P` plus the co
 of `Q` given `P`:
 `H(P ∨ Q) = H(P) + H(Q | P)`.
 
-This is the EQUALITY refining `entropy_join_le`. It is the pure finite identity obtained by
+This refines `entropy_join_le` to an equality. It is the finite identity obtained by
 applying the single-row scalar chain rule `sum_negMulLog_row` to each row
 `r j = μ(Pᵢ ∩ Qⱼ)` with marginal `a = μ(Pᵢ)`, then summing over `i`. The `a = 0` rows
 contribute `0` on both sides (every `μ(Pᵢ ∩ Qⱼ) ≤ μ(Pᵢ) = 0`). -/
@@ -131,7 +131,7 @@ theorem entropy_join_eq_add_condEntropyGivenPartition [Fintype ι] [Fintype κ] 
 
 The absolute identity, applied *pointwise* against the Markov kernel `condExpKernel μ 𝒜 ω`
 (which is a.e. a probability measure for which `P`, `Q` are still partitions) and integrated
-over `μ`. This is the EQUALITY refining `condEntropy_join_le`. The refined-conditioning term
+over `μ`. This refines `condEntropy_join_le` to an equality. The refined-conditioning term
 `H(Q | 𝒜 ⊔ σ(P))` is expressed in the additive-over-cells form, *avoiding* the refined kernel
 `condExpKernel μ (𝒜 ⊔ σ(P))` entirely. -/
 
@@ -139,11 +139,10 @@ section Conditional
 
 variable [StandardBorelSpace α]
 
--- NOTE: the variable ORDER `{𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]` (top of file,
--- mirroring `Entropy.Conditional.Pullback`) is load-bearing: `mα` is declared AFTER `𝒜`, so it has
--- higher
--- instance priority and `Measure α` / `StandardBorelSpace α` resolve to the ambient `mα`, not
--- the sub-σ-algebra `𝒜`.
+-- The variable order `{𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]` (top of file, as in
+-- `Entropy.Conditional.Pullback`) matters: `mα` is declared after `𝒜`, so it has higher instance
+-- priority and `Measure α` / `StandardBorelSpace α` resolve to the ambient `mα`, not the
+-- sub-σ-algebra `𝒜`.
 
 /-- **Conditional version of `condEntropyGivenPartition`**, evaluated against the regular
 conditional probability `condExpKernel μ 𝒜 ω` and averaged over `μ`. This is `H(Q | 𝒜 ⊔ σ(P))`
@@ -158,7 +157,7 @@ noncomputable def condEntropyGivenPartitionCond [Fintype ι] [Fintype κ]
 
 /-- **The conditional chain rule (kernel-level form).**
 `H(P ∨ Q | 𝒜) = H(P | 𝒜) + H(Q | 𝒜 ⊔ σ(P))`, with the last term in additive-over-cells form
-`∫ ω, ∑ᵢ κ(ω)(Pᵢ) · H_{κ(ω)|Pᵢ}(Q) ∂μ`. The EQUALITY refining `condEntropy_join_le`. -/
+`∫ ω, ∑ᵢ κ(ω)(Pᵢ) · H_{κ(ω)|Pᵢ}(Q) ∂μ`. This refines `condEntropy_join_le` to an equality. -/
 theorem condEntropy_join_eq [Fintype ι] [Fintype κ]
     {μ : Measure α} [IsProbabilityMeasure μ] (h𝒜 : 𝒜 ≤ mα)
     (P : MeasurePartition μ ι) (Q : MeasurePartition μ κ) :
@@ -167,7 +166,7 @@ theorem condEntropy_join_eq [Fintype ι] [Fintype κ]
   -- Abbreviation for the conditional kernel measure at `ω`.
   set κω : α → Measure α := fun ω => @condExpKernel α mα _ μ _ 𝒜 ω with hκω
   -- The pointwise absolute chain rule: for a.e. `ω`, `κ ω` is a probability measure with `P`, `Q`
-  -- genuine partitions, so the absolute equality holds against `κ ω`.
+  -- partitions, so the absolute equality holds against `κ ω`.
   have hpt : ∀ᵐ ω ∂μ,
       entropy (κω ω) (joinCells P.cells Q.cells)
         = entropy (κω ω) P.cells + condEntropyGivenPartition (κω ω) P.cells Q.cells := by

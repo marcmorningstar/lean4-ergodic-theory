@@ -10,7 +10,7 @@ import ErgodicTheory.Entropy.Conditional.Basic
 /-!
 # Lévy-upward continuity of conditional Shannon entropy
 
-This file adds the **upward continuity** of conditional Shannon entropy to the conditional-entropy
+This file adds the upward continuity of conditional Shannon entropy to the conditional-entropy
 development, continuing `ErgodicTheory.Entropy.Conditional.Basic` (which defines
 `condEntropy μ 𝒜 s` as the `μ`-average of the pointwise entropy against the regular conditional
 probability `condExpKernel μ 𝒜 ω`).
@@ -19,8 +19,8 @@ The single result `condEntropy_tendsto_iSup` says: for an increasing sequence of
 sub-σ-algebras `𝒜seq 0 ≤ 𝒜seq 1 ≤ ⋯ ≤ mα` and a *fixed* finite measurable partition `P`, the
 conditional entropies `H(P | 𝒜seq n)` converge to the conditional entropy `H(P | ⨆ n, 𝒜seq n)` with
 respect to the limiting (generated) σ-algebra. This is the specialization of Mathlib's almost-sure
-**Lévy upward theorem** for conditional expectations (`MeasureTheory.tendsto_ae_condExp`) to the
-nonlinear entropy functional; it is a load-bearing analytic sub-ingredient §5b.
+Lévy upward theorem for conditional expectations (`MeasureTheory.tendsto_ae_condExp`) to the
+nonlinear entropy functional.
 
 The proof has three steps, run per cell `Pᵢ` of the partition:
 
@@ -60,7 +60,7 @@ conditioning sub-σ-algebras `𝒜seq 0 ≤ 𝒜seq 1 ≤ ⋯ ≤ mα` and a *fi
 `P` of the probability space, the conditional Shannon entropies `H(P | 𝒜seq n)` converge to the
 conditional entropy `H(P | ⨆ n, 𝒜seq n)` with respect to the generated limiting σ-algebra.
 
-This is the specialization of Mathlib's almost-sure **Lévy upward theorem**
+This is the specialization of Mathlib's almost-sure Lévy upward theorem
 (`MeasureTheory.tendsto_ae_condExp`) to the nonlinear conditional-entropy functional. Per cell
 `Pᵢ`, the indicator's conditional expectations `μ⟦Pᵢ | 𝒜seq n⟧` converge a.e. to `μ⟦Pᵢ | ⨆ n⟧`;
 via `condExpKernel_ae_eq_condExp` these are the kernel masses entering `condEntropy`, so composing

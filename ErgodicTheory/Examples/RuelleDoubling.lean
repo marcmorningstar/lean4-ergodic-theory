@@ -8,77 +8,48 @@ import ErgodicTheory.Lyapunov.Extensions.ExponentSums
 import ErgodicTheory.Entropy.Ruelle.Crude
 
 /-!
-# A non-vacuous instance of the per-partition Ruelle bound: the doubling map
+# The per-partition Ruelle bound for the doubling map
 
-The abstract per-partition Ruelle inequality `h(α, T) ≤ ∑ λᵢ⁺` — entropy relative to **one**
-partition `α` — has as its unconditional arithmetic backbone
-`ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth`, which isolates the genuinely
-geometric content as an explicit atom-counting hypothesis and proves everything around it. This
-module **instantiates that content concretely** on the classical worked example: the **doubling
-map** `T : y ↦ 2 • y` on the unit circle (`ErgodicTheory.doublingMap`,
+The per-partition Ruelle inequality `h(α, T) ≤ ∑ λᵢ⁺` — entropy relative to one
+partition `α` — follows from `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth`
+given an atom-counting hypothesis. This module applies it to the doubling map
+`T : y ↦ 2 • y` on the unit circle (`ErgodicTheory.doublingMap`,
 `ErgodicTheory/Examples/Elementary.lean`).
 
-The headline `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp` proves the
-**per-partition**
-bound `ksEntropyPartition hT P ≤ sumPosExp`, i.e. `h(α, T) ≤ ∑ λᵢ⁺`, for a *single* partition `α` —
-it is **not** the system Margulis–Ruelle inequality `h(T) ≤ ∑ λᵢ⁺`. The bridge from the
-per-partition bound to the system entropy is the Kolmogorov–Sinai identity `h(T) = h(α, T)` for a
-**generating** partition `α`, which is an un-formalized named input (see below).
+The main result `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp` proves the
+per-partition bound `ksEntropyPartition hT P ≤ sumPosExp`, i.e. `h(α, T) ≤ ∑ λᵢ⁺`, for a *single*
+partition `α`. For the doubling map the right-hand side is `log 2`: the derivative cocycle is
+constant with generator `M = !![2]`, whose single exponent is `log 2 > 0`.
 
-For the doubling map the right-hand side equals `log 2`:
+For the binary generating partition the left-hand side is also `log 2`
+(`ErgodicTheory.Examples.Rokhlin.ksEntropyPartition_doublingMap_eq_log_two`), so the bound is
+attained, and the system entropy is `h(T) = log 2`
+(`ErgodicTheory.Examples.Rokhlin.ksEntropy_doublingMap_eq_log_two`).
 
-* the **right-hand side** — the sum of the strictly positive Lyapunov exponents of the (constant)
-  derivative cocycle, generator `M = !![2]` — is `log 2` (the single exponent is `log 2 > 0`).
+## Main steps
 
-For the binary generating partition the left-hand side is also `log 2`, so the per-partition bound
-`h(α, T) ≤ log 2` is *attained* — but that equality is **not** proved in this file; it is the
-sibling theorem `ErgodicTheory.Examples.Rokhlin.ksEntropyPartition_doublingMap_eq_log_two`
-(`h(α, T) = log 2`). Cross-referencing that lemma is what backs the "attained" claim with a real
-proof rather than prose.
+* `ErgodicTheory.doublingMap_sumPosExp_eq_log_two` proves `sumPosExp = log 2` for the doubling-map
+  constant cocycle; the spectrum hypotheses (invertibility, measurability, the two
+  log-integrability conditions) follow from the constant-cocycle API (`const_det_ne_zero`,
+  `const_measurable`, `const_integrableLogNorm`, `const_integrableLogNorm_inv`), and the single
+  exponent is `ErgodicTheory.doublingMap_topExponent_eq_log_two`.
+* `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp` applies
+  `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth` at the exponential rate
+  `R = log 2` and identifies that rate with the positive-exponent sum: from the atom-count growth
+  `atomCount ≤ C · 2ⁿ` of a partition's `n`-refinement, the partition entropy `h(α, T)` is bounded
+  by `sumPosExp = log 2`.
 
-## What is discharged here, and what stays an honest input
-
-* **The right-hand side is computed unconditionally.**
-  `ErgodicTheory.doublingMap_sumPosExp_eq_log_two`
-  proves `sumPosExp = log 2` for the doubling-map constant cocycle, with *every* spectrum hypothesis
-  (invertibility, measurability, the two log-integrability conditions) discharged from the
-  constant-cocycle API (`const_det_ne_zero`, `const_measurable`, `const_integrableLogNorm`,
-  `const_integrableLogNorm_inv`). It reuses the proven single exponent
-  `ErgodicTheory.doublingMap_topExponent_eq_log_two` (`= log 2`). This is the genuine
-  positive-exponent
-  *sum* side.
-
-* **The per-partition Ruelle inequality is instantiated at the rate `log 2`.**
-  `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp` specializes the unconditional
-  arithmetic
-  backbone `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth` to the doubling
-  map at the
-  exponential rate `R = log 2`, and then *identifies that rate with the computed positive-exponent
-  sum*: from the atom-count growth `atomCount ≤ C · 2ⁿ` of a partition's `n`-refinement, the
-  partition entropy `h(α, T)` is bounded by `sumPosExp = log 2`. The rate here is not an assumed
-  abstract constant — it is the actual Lyapunov datum `log 2`.
-
-The atom-count hypothesis `hgrow` (`atomCount ≤ C · 2ⁿ`) is **automatic for the binary partition**:
-the `n`-fold refinement of a 2-element partition has at most `card(ι)ⁿ = 2ⁿ` atoms by the generic
-bound `atomCount ≤ card(ι)ⁿ` (the count of formal `n`-tuples of cells), with no use of any
-doubling-map-specific geometry. So the natural binary instance exercises **no** sharp geometric
-input. The geometric content of `hgrow` only *bites* for partitions of cardinality `> 2`, where
-`card(ι)ⁿ` exceeds `2ⁿ` and the exact `2`-to-`1` structure of the doubling map (a partition into
-intervals refines under `T^[n]` into `≈ 2ⁿ` atoms, not `card(ι)ⁿ`) is what pins the rate down. The
-hypothesis has exactly the status the Mañé/Katok count carries in
-`ErgodicTheory.Entropy.Ruelle.Crude`,
-here with the rate `log 2` matching the true exponent.
-
-The remaining bridge to a fully unconditional `h(T) ≤ log 2` over the **system** entropy is the
-Kolmogorov–Sinai theorem `h(T) = h(α, T)` for a generating partition `α` (Le Maître's notes, §1),
-multi-month-scale ergodic infrastructure not present in Mathlib, hence deliberately left as the
-named input.
+The atom-count hypothesis `hgrow` (`atomCount ≤ C · 2ⁿ`) holds trivially for the binary partition:
+the `n`-fold refinement of a 2-element partition has at most `card(ι)ⁿ = 2ⁿ` atoms. For partitions
+of cardinality `> 2` it uses the `2`-to-`1` structure of the doubling map (a partition into
+intervals refines under `T^[n]` into `≈ 2ⁿ` atoms, not `card(ι)ⁿ`), and it is a hypothesis here,
+as in `ErgodicTheory.Entropy.Ruelle.Crude`.
 
 ## Main results
 
 * `ErgodicTheory.doublingMap_sumPosExp_eq_log_two` — the positive-exponent sum of the doubling-map
-  constant cocycle is `log 2` (unconditional, all hypotheses discharged).
-* `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp` — the **per-partition** Ruelle bound
+  constant cocycle is `log 2`.
+* `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp` — the per-partition Ruelle bound
   `h(α, T) ≤ ∑ λᵢ⁺ = log 2` for the doubling map, from the atom-count growth at rate `log 2`.
 
 ## References
@@ -118,9 +89,8 @@ theorem doublingMap_exponents_eq_log_two
 
 The right-hand side of the Margulis–Ruelle inequality for the doubling-map constant cocycle
 (generator `M = !![2]`) is `log 2`: the spectrum has a single exponent `log 2 > 0`, so the
-positive-exponent sum is that one term. **Every** hypothesis (invertibility, measurability, and the
-two log-integrability conditions) is discharged from the constant-cocycle API, so this
-computation is unconditional. -/
+positive-exponent sum is that one term. Every hypothesis (invertibility, measurability, and the
+two log-integrability conditions) follows from the constant-cocycle API. -/
 theorem doublingMap_sumPosExp_eq_log_two :
     sumPosExp ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
         (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
@@ -145,7 +115,7 @@ theorem doublingMap_sumPosExp_eq_log_two :
   rw [hfilter, Finset.sum_congr rfl (fun i _ => hval i), Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, one_smul]
 
-/-! ## The non-vacuous per-partition Ruelle inequality for the doubling map -/
+/-! ## The per-partition Ruelle inequality for the doubling map -/
 
 /-- **The per-partition Ruelle bound for the doubling map.**
 
@@ -156,21 +126,15 @@ by the sum of the strictly positive Lyapunov exponents of the (constant) derivat
 
 `h(α, T) ≤ ∑ λᵢ⁺ = log 2`.
 
-This is the **per-partition** Ruelle bound `h(α, T) ≤ ∑ λᵢ⁺`, **not** the system inequality
-`h(T) ≤ ∑ λᵢ⁺` (which additionally needs the Kolmogorov–Sinai identity `h(T) = h(α, T)` for a
-generating partition — an un-formalized named input; see the module docstring). The right-hand side
-is the *computed* exponent sum `log 2` (`doublingMap_sumPosExp_eq_log_two`), not an abstract
-constant.
+This is the per-partition Ruelle bound `h(α, T) ≤ ∑ λᵢ⁺`, not the system inequality. The
+right-hand side is the exponent sum `log 2` (`doublingMap_sumPosExp_eq_log_two`). The bound is
+attained for the binary generating partition
+(`ErgodicTheory.Examples.Rokhlin.ksEntropyPartition_doublingMap_eq_log_two`).
 
-The bound is **attained** for the binary generating partition, where `h(α, T) = log 2` — but that
-equality is proved in the sibling theorem
-`ErgodicTheory.Examples.Rokhlin.ksEntropyPartition_doublingMap_eq_log_two`, not here.
-
-The atom-count growth `hgrow` is **automatic for the binary partition** (its `n`-refinement has at
-most `card(ι)ⁿ = 2ⁿ` atoms by the generic tuple bound, no doubling-map geometry); the geometric
-content of `hgrow` only bites for partitions of cardinality `> 2`, where the exact `2`-to-`1`
-structure of the doubling map (`≈ 2ⁿ` interval atoms, not `card(ι)ⁿ`) is what pins the rate `log 2`
-down (note `2ⁿ = exp(n · log 2)`). The reduction itself is the unconditional arithmetic backbone
+The atom-count growth `hgrow` holds trivially for the binary partition (its `n`-refinement has at
+most `card(ι)ⁿ = 2ⁿ` atoms); for partitions of cardinality `> 2` it uses the `2`-to-`1`
+structure of the doubling map (`≈ 2ⁿ` interval atoms, not `card(ι)ⁿ`; note
+`2ⁿ = exp(n · log 2)`). The proof is
 `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth`. -/
 theorem doublingMap_ksEntropyPartition_le_sumPosExp {ι : Type*} [Fintype ι] [Nonempty ι]
     (P : Entropy.MeasurePartition (volume : Measure UnitAddCircle) ι) {C : ℝ} (hC : 1 ≤ C)

@@ -49,7 +49,7 @@ section Codes
 
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {k n : ℕ}
 
-/-- The **pair code** `x ↦ (q x, m x)`, packed into `Fin (n * k)`. -/
+/-- The pair code `x ↦ (q x, m x)`, packed into `Fin (n * k)`. -/
 def pairCode (q : α → Fin n) (m : α → Fin k) (x : α) : Fin (n * k) :=
   finProdFinEquiv (q x, m x)
 

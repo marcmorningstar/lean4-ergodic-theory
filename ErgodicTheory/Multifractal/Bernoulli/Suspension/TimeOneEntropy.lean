@@ -12,8 +12,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # The constant-roof Bernoulli suspension's time-`1` map has entropy `Hnu ν`
 
-This is the fibre-entropy theorem: the **time-`1` map of the constant-roof (`τ ≡ 1`)
-Bernoulli suspension flow** has Kolmogorov–Sinai entropy exactly the per-symbol Shannon entropy
+The time-`1` map of the constant-roof (`τ ≡ 1`)
+Bernoulli suspension flow has Kolmogorov–Sinai entropy exactly the per-symbol Shannon entropy
 `Hnu ν`:
 
 `ksEntropy ((bernSuspensionFlow ν).measurePreserving 1) = Hnu ν`
@@ -21,7 +21,7 @@ Bernoulli suspension flow** has Kolmogorov–Sinai entropy exactly the per-symbo
 
 This is the Abramov-type identity for the constant roof, where the time-`1` map of the suspension is
 *measurably conjugate* to the product of the base shift with the identity on the unit fibre. It
-upgrades the positivity result `suspensionFlow_bernZ_ksEntropy_pos` to the exact value.
+gives the exact value in the positivity result `suspensionFlow_bernZ_ksEntropy_pos`.
 
 ## Construction
 
@@ -29,17 +29,17 @@ For the constant roof the suspension space is measurably equivalent to the funda
 `BiShift α₀ × ↥(Set.Ico (0 : ℝ) 1)` via `suspensionUnitMeasurableEquiv`, with forward coordinate
 `[x, s] ↦ (T^{⌊s⌋} x, Int.fract s)`. Under this equivalence:
 
-* the **time-`1` map** `ζ_1 [x, s] = [x, s + 1]` becomes the *frozen product* `T × id`
+* the time-`1` map `ζ_1 [x, s] = [x, s + 1]` becomes the *frozen product* `T × id`
   (`suspensionUnitEquiv_comp_flow`), because `⌊s + 1⌋ = ⌊s⌋ + 1`, `Int.fract (s + 1) = Int.fract s`
   and `baseIter (⌊s⌋ + 1) x = T (baseIter ⌊s⌋ x)`;
-* the **suspension probability measure** becomes the product `bernZ ν × fibreMeasure`, where
+* the suspension probability measure becomes the product `bernZ ν × fibreMeasure`, where
   `fibreMeasure` is Lebesgue measure on the unit fibre (a probability measure)
   (`measurePreserving_suspensionUnitEquiv`). This is proved through the inverse embedding
   `(x, t) ↦ [x, t]` of the box `BiShift α₀ × [0, 1)`: pushing `bernZ ν × fibreMeasure` through it
   lands on `(bernZ ν × volume)|_box`, which is exactly the raw suspension measure (for `τ ≡ 1` the
   normalisation is `1`).
 
-The entropy is then a clean three-step chain:
+The entropy is then computed in three steps:
 
 1. **conjugacy invariance** (`ksEntropy_congr_of_conjugacy`): `h(ζ_1) = h(T × id)`;
 2. **frozen-factor product entropy** (`ksEntropy_prod_id_eq`): `h(T × id) = h(T)`;
@@ -52,9 +52,8 @@ The entropy is then a clean three-step chain:
 * `ErgodicTheory.Multifractal.measurePreserving_suspensionUnitEquiv`: the fundamental-domain
   equivalence sends the suspension measure to `bernZ ν × fibreMeasure`.
 * `ErgodicTheory.Multifractal.suspensionUnitEquiv_comp_flow`: the equivalence conjugates
-  the time-`1`
-  map to the frozen product `T × id`.
-* `ErgodicTheory.Multifractal.ksEntropy_bernSuspensionFlow_one_eq_Hnu`: the headline identity.
+  the time-`1` map to the frozen product `T × id`.
+* `ErgodicTheory.Multifractal.ksEntropy_bernSuspensionFlow_one_eq_Hnu`: the entropy identity.
 * `ErgodicTheory.Multifractal.bernSuspensionFlow_ksEntropy_eq_Hnu`:
   the flow-metric-entropy restatement.
 
@@ -174,7 +173,7 @@ theorem suspensionUnitEquiv_comp_flow (ν : Measure α₀) [IsProbabilityMeasure
     change Int.fract ((x, s).2 + 1) = Int.fract (x, s).2
     rw [Int.fract_add_one]
 
-/-! ### The headline entropy identity -/
+/-! ### The entropy identity -/
 
 /-- **The constant-roof Bernoulli suspension's time-`1` map has Kolmogorov–Sinai entropy `Hnu ν`.**
 

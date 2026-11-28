@@ -9,7 +9,7 @@ import ErgodicTheory.Entropy.Partition.JoinSubadditive
 /-!
 # Pullback partitions
 
-This file provides the **pullback partition** `T⁻¹ β` of a finite measurable partition `β` along a
+This file provides the pullback partition `T⁻¹ β` of a finite measurable partition `β` along a
 measure-preserving transformation `T`, and the `T`-invariance of its Shannon entropy. These feed
 the dynamical refinement `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` and the Fekete limit `h(α, T)`, which are built in
 `ErgodicTheory.Entropy.KolmogorovSinai.Basic` (using the flat `Fin n`-indexed iterated join
@@ -41,7 +41,7 @@ namespace ErgodicTheory.Entropy
 
 variable {α : Type*} {ι : Type*} [MeasurableSpace α]
 
-/-- The **pullback partition** `T⁻¹ β` of a finite measurable partition `β = P` along a
+/-- The pullback partition `T⁻¹ β` of a finite measurable partition `β = P` along a
 measure-preserving transformation `T : α → α`: the partition whose cell at index `i` is the
 preimage `T⁻¹ (P.cells i)`. Each cell is measurable (preimage of a measurable set under the
 measurable `T`); the family is pairwise almost-everywhere disjoint (the preimage of an

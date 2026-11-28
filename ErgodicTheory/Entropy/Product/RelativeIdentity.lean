@@ -15,7 +15,7 @@ import ErgodicTheory.Entropy.Conditional.GivenPartition
 /-!
 # Conditional frozen-factor product entropy: `h(T × id | base) = 0`
 
-This module is the **conditional analog** of `ErgodicTheory.Entropy.Product.Identity`
+This module proves the conditional analogue of `ErgodicTheory.Entropy.Product.Identity`
 (`ksEntropy_prod_id_eq : h(T × id) = h(T)`). Conditioning on the base factor
 `baseFactor = comap Prod.fst mX`, the relative Kolmogorov–Sinai entropy of the frozen product
 `T × id` on `(X × Y, μ ⊗ ν)` vanishes:
@@ -25,31 +25,28 @@ This module is the **conditional analog** of `ErgodicTheory.Entropy.Product.Iden
 The argument mirrors the absolute upper bound but with the conditional Le Maître inequality
 (`condKsEntropyPartition_le_add_condEntropy`) in place of the absolute one:
 
-* **B** (`condKsEntropyPartition_prodBPart_eq_zero`): for the rectangle partition
+* `condKsEntropyPartition_prodBPart_eq_zero`: for the rectangle partition
   `rectₘ = ξₘ ⊠ ηₘ`, `h(rectₘ, T × id | baseFactor) = 0`. The conditional Le Maître inequality with
   the *frozen* partition `snd⁻¹ ηₘ` as comparison splits `h(rectₘ, · | baseFactor)` into the frozen
   factor's relative entropy (zero, since `snd` is a factor onto the identity system and conditioning
   only decreases entropy) plus the defect `H(rectₘ | σ(snd⁻¹ ηₘ) ⊔ baseFactor)`, which vanishes
   because every cell of `rectₘ` is `σ(snd⁻¹ ηₘ) ⊔ baseFactor`-measurable.
-* **C** (`tendsto_condEntropy_prodBPart_sup_zero`): the static conditional entropy of any finite
+* `tendsto_condEntropy_prodBPart_sup_zero`: the static conditional entropy of any finite
   partition `P` given the growing σ-algebra `σ(rectₘ) ⊔ baseFactor` tends to `0`, by Lévy-upward
   continuity (`condEntropy_tendsto_iSup`), since `σ(rectₘ)` saturates the product σ-algebra.
-* **D** (`condKsEntropy_prod_id_eq_zero`): assembling B and C through the conditional Le Maître
-  inequality squeezes each partition-relative conditional entropy to `0`; the `EReal` supremum over
-  partitions is then `0`.
+* `condKsEntropy_prod_id_eq_zero`: combining the two previous steps through the conditional
+  Le Maître inequality squeezes each partition-relative conditional entropy to `0`; the `EReal`
+  supremum over partitions is then `0`.
 
 ## Main results
 
 * `ErgodicTheory.Entropy.condKsEntropyPartition_le_ksEntropyPartition`: conditioning does not
-  increase
-  the relative Kolmogorov–Sinai entropy.
+  increase the relative Kolmogorov–Sinai entropy.
 * `ErgodicTheory.Entropy.condKsEntropyPartition_prodBPart_eq_zero`: the conditional rectangle
-  entropy
-  vanishes (B).
+  entropy vanishes.
 * `ErgodicTheory.Entropy.tendsto_condEntropy_prodBPart_sup_zero`: the conditional defect tends
-  to `0`
-  (C).
-* `ErgodicTheory.Entropy.condKsEntropy_prod_id_eq_zero`: `h(T × id | comap fst mX) = 0` (D).
+  to `0`.
+* `ErgodicTheory.Entropy.condKsEntropy_prod_id_eq_zero`: `h(T × id | comap fst mX) = 0`.
 
 ## References
 
@@ -93,7 +90,8 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] [StandardBorelSpa
 abbrev baseFactor : MeasurableSpace (X × Y) :=
   MeasurableSpace.comap Prod.fst (inferInstance : MeasurableSpace X)
 
-/-- **B (frozen-rectangle vanishing).** For the `Fin`-indexed rectangle `prodBPart μ ν m`,
+/-- **Vanishing of the conditional rectangle entropy.** For the `Fin`-indexed rectangle
+`prodBPart μ ν m`,
 `h(rectₘ, T × id | comap fst mX) = 0`. The conditional Le Maître inequality with the frozen
 partition `snd⁻¹ ηₘ` as comparison gives `h(rectₘ | baseFactor) ≤ h(snd⁻¹ ηₘ | baseFactor) +
 H(rectₘ | σ(snd⁻¹ ηₘ) ⊔ baseFactor)`; the first summand is `0` (the frozen factor is a factor onto
@@ -150,7 +148,7 @@ theorem condKsEntropyPartition_prodBPart_eq_zero
     (prodBPart μ ν m) P'
   rwa [hfrozen, hdefect, zero_add] at hA2
 
-/-- **C (defect → 0).** The static conditional Shannon entropy of any finite partition `P` given the
+/-- The static conditional Shannon entropy of any finite partition `P` given the
 joined σ-algebra `σ(rectₘ) ⊔ comap fst mX` tends to `0`: `σ(rectₘ)` saturates the product σ-algebra
 (`generatedSigmaAlgebra_prodBPart_iSup`), so the join saturates the full σ-algebra; Lévy-upward
 continuity (`condEntropy_tendsto_iSup`) and `condEntropy_full_eq_zero` finish. -/
@@ -176,9 +174,11 @@ theorem tendsto_condEntropy_prodBPart_sup_zero {n : ℕ}
   rw [hsup, condEntropy_full_eq_zero] at hlim
   exact hlim
 
-/-- **D (assembly).** `h(T × id | comap fst mX) = 0`. Each partition-relative conditional entropy is
-squeezed to `0` by the conditional Le Maître inequality (`≤ h(rectₘ, · | baseFactor) + defectₘ`), B
-(first term `= 0`) and C (defect → 0); the `EReal` supremum over partitions is then `0`. -/
+/-- **Conditional frozen-factor product entropy.** `h(T × id | comap fst mX) = 0`. Each
+partition-relative conditional entropy is squeezed to `0` by the conditional Le Maître inequality
+(`≤ h(rectₘ, · | baseFactor) + defectₘ`), `condKsEntropyPartition_prodBPart_eq_zero` (first term
+`= 0`) and `tendsto_condEntropy_prodBPart_sup_zero` (defect → 0); the `EReal` supremum over
+partitions is then `0`. -/
 theorem condKsEntropy_prod_id_eq_zero (hT : MeasurePreserving T μ μ)
     (hm : (baseFactor (X := X) (Y := Y)) ≤ (inferInstance : MeasurableSpace (X × Y)))
     (hinv : MeasurableSpace.comap (Prod.map T (id : Y → Y)) (baseFactor (X := X) (Y := Y))

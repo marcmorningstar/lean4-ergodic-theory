@@ -10,14 +10,14 @@ import ErgodicTheory.Entropy.Partition.Join
 /-!
 # The coarse two-rectangle Adler–Weiss partition and the `log 2` entropy ceiling
 
-This module records the **original Adler–Weiss Markov partition** of the Arnold cat map
+This module records the original Adler–Weiss Markov partition of the Arnold cat map
 `catTorus` — the two golden rectangles `R₁ = catProj '' awBox 0` and `R₂ = catProj '' awBox 1`,
 *before* the branch subdivision into the five affine pieces of
 `ErgodicTheory.Examples.CatMap.AdlerWeiss.Geometry`.  Because the branch tiling is exact (the junk
 cell is empty, `awCell_zero_eq_empty`), the two projected rectangles partition the torus exactly,
-giving a genuine two-cell `MeasurePartition` `coarseAWPartition`.
+giving a two-cell `MeasurePartition` `coarseAWPartition`.
 
-Its partition-relative Kolmogorov–Sinai entropy is the entropy of the **merged symbolic factor**
+Its partition-relative Kolmogorov–Sinai entropy is the entropy of the merged symbolic factor
 `src ∘ awSymb` (the coarse itinerary letter of `x` at time `k` is `src (awSymb x k)`,
 `mem_coarse_iff`).  A two-cell partition has entropy at most `log 2`
 (`coarseAWPartition_ksEntropy_le`), which is *strictly* below the system entropy
@@ -26,8 +26,7 @@ generator `catAWPartition`, is far from being a generator.
 
 The `src`/`tgt` bookkeeping is interchangeable via the one-step shift: admissibility gives
 `tgt (awSymb x k) = src (awSymb x (k+1))`, so a `tgt`-merged factor is the `src`-merged factor
-shifted by one time step.  We deliver the `src`-based statements, which are the natural
-partition-side ones.
+shifted by one time step.  We state the `src`-based versions.
 
 ## Main definitions
 
@@ -139,7 +138,7 @@ theorem disjoint_catProj_image_awBox {b b' : Fin 2} (h : b ≠ b') :
   exact Set.disjoint_left.mp (awBox_disjoint h) hx hy
 
 /-- **The coarse Adler–Weiss partition.**  The two projected golden rectangles
-`R₁ = catProj '' awBox 0` and `R₂ = catProj '' awBox 1` form a genuine two-cell `MeasurePartition`
+`R₁ = catProj '' awBox 0` and `R₂ = catProj '' awBox 1` form a two-cell `MeasurePartition`
 of `(T2, volume)`.  This is the classical Adler–Weiss Markov partition before the branch
 subdivision; the cover is *exact* because the fine branch tiling has an empty junk cell
 (`awUnion_eq_univ`). -/

@@ -12,17 +12,16 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 /-!
 # Rényi entropy of a finite weight family: the static data-processing inequality
 
-For a finite weight family `p : ι → ℝ` (`0 ≤ p i`), the **Rényi entropy of order `q`** is
+For a finite weight family `p : ι → ℝ` (`0 ≤ p i`), the Rényi entropy of order `q` is
 `H_q(p) = (1 - q)⁻¹ · log Z_q(p)`, where `Z_q(p) = ∑_{p i > 0} (p i) ^ q` is the generalized
 partition function already introduced in `ErgodicTheory/Multifractal/Defs.lean`
-(`partitionFunction`; the guard `0 < p i` is load-bearing at `q = 0`, where `Z_0` counts the
-occupied cells). We reuse `partitionFunction` verbatim — it *is* the power sum `∑ p_i^q` — rather
-than redefine it.
+(`partitionFunction`; the guard `0 < p i` matters at `q = 0`, where `Z_0` counts the
+occupied cells).
 
-This file proves the **static data-processing inequality (DPI)** for Rényi entropy: coarse-graining
+This file proves the static data-processing inequality (DPI) for Rényi entropy: coarse-graining
 a weight family by a merge map `f : ι → κ` — pushing the family forward to the sums over the fibers
-of `f` — can only *decrease* the Rényi entropy, for every order `q ∈ [0, 1) ∪ (1, ∞)`. The engine is
-the per-fiber super/subadditivity of `x ↦ x^q`:
+of `f` — can only *decrease* the Rényi entropy, for every order `q ∈ [0, 1) ∪ (1, ∞)`. The main
+step is the per-fiber super/subadditivity of `x ↦ x^q`:
 
 * for `q ≥ 1`: `∑_{a ∈ fiber} (p a)^q ≤ (∑_{a ∈ fiber} p a)^q` (superadditivity), so `Z_q` *grows*
   under merge, and the negative prefactor `(1-q)⁻¹ < 0` flips this to a *drop* in `H_q`;
@@ -50,7 +49,7 @@ glues two atoms of the support.
 
 * `ErgodicTheory.Multifractal.partitionFunction_merge_ge` / `partitionFunction_merge_le`: the
   power-sum super/subadditivity under merge, for `q ≥ 1` and `0 ≤ q ≤ 1` respectively.
-* `ErgodicTheory.Multifractal.renyiEntropy_merge_le`: the **static DPI** — `H_q` is non-increasing
+* `ErgodicTheory.Multifractal.renyiEntropy_merge_le`: the static DPI — `H_q` is non-increasing
   under a merge, for every `0 ≤ q`, `q ≠ 1`.
 * `ErgodicTheory.Multifractal.renyiEntropy_merge_lt`: the strict version — a merge that glues two
   support atoms strictly decreases `H_q`, for `q ∈ (0,1) ∪ (1,∞)`.
@@ -202,7 +201,7 @@ private lemma rpow_sum_lt_sum_rpow {ι' : Type*} (s : Finset ι') {f : ι' → �
 
 /-! ### The merged weight family -/
 
-/-- The **merged weight family** `mergedWeights f p : κ → ℝ` obtained by pushing `p : ι → ℝ` forward
+/-- The merged weight family `mergedWeights f p : κ → ℝ` obtained by pushing `p : ι → ℝ` forward
 along a merge map `f : ι → κ`: each `b : κ` receives the total mass of its fiber,
 `mergedWeights f p b = ∑_{a : f a = b} p a`. -/
 noncomputable def mergedWeights (f : ι → κ) (p : ι → ℝ) : κ → ℝ :=
@@ -354,10 +353,10 @@ theorem partitionFunction_merge_lt (f : ι → κ) {p : ι → ℝ} (hp : ∀ a,
 
 /-! ### The Rényi entropy and its data-processing inequality -/
 
-/-- The **Shannon entropy** `H(p) = ∑ i, -p i log p i` of a finite weight family. -/
+/-- The Shannon entropy `H(p) = ∑ i, -p i log p i` of a finite weight family. -/
 noncomputable def shannonEntropy (p : ι → ℝ) : ℝ := ∑ i, Real.negMulLog (p i)
 
-/-- The **Rényi entropy of order `q`** of a finite weight family `p : ι → ℝ`:
+/-- The Rényi entropy of order `q` of a finite weight family `p : ι → ℝ`:
 `H_q(p) = (1 - q)⁻¹ · log Z_q(p)` for `q ≠ 1`, with `Z_q = partitionFunction p q` the generalized
 partition function, and the Shannon entropy `H_1(p) = ∑ i, -p i log p i` at `q = 1`. The `q = 1`
 value is the continuous extension (`continuousAt_renyiEntropy_one`), matching the information
@@ -417,7 +416,7 @@ theorem continuousAt_renyiEntropy_one {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (
 /-- **Static data-processing inequality for Rényi entropy.** For every order `0 ≤ q`, `q ≠ 1`, a
 merge `f : ι → κ` does not increase the Rényi entropy: `H_q(mergedWeights f p) ≤ H_q(p)`.
 
-The sign dance: for `q > 1` the prefactor `(1-q)⁻¹ < 0` and `Z_q` increases under merge, so `H_q`
+For `q > 1` the prefactor `(1-q)⁻¹ < 0` and `Z_q` increases under merge, so `H_q`
 decreases; for `0 ≤ q < 1` the prefactor `(1-q)⁻¹ > 0` and `Z_q` decreases, so `H_q` again
 decreases. The nondegeneracy `∃ i, 0 < p i` guarantees both partition functions are positive, so
 `log` is monotone. -/

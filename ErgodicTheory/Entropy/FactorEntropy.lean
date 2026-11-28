@@ -13,11 +13,11 @@ Given a factor map `π : α → β` from a measure-preserving system `(α, T, μ
 (`ErgodicTheory.Entropy.IsFactorMap`), every finite measurable partition `R` of the *target* `β`
 pulls back to a finite measurable partition of the *source* `α`, whose cells are the preimages
 `π⁻¹(R.cells)`. This file constructs that pulled-back partition `MeasurePartition.pulledBack` and
-proves the **factor-relative entropy invariance**
+proves the factor-relative entropy invariance
 
 `h(π⁻¹R, T) = h(R, S)`  (`ErgodicTheory.Entropy.factor_relative_eq`),
 
-the first reduction of the Abramov–Rokhlin addition formula. It is a clean change of
+used in the Abramov–Rokhlin addition formula. The proof is a change of
 variables: the intertwining `π ∘ T = S ∘ π` gives `T⁻ᵏ(π⁻¹Rⱼ) = π⁻¹(S⁻ᵏRⱼ)`, so the cells of the
 iterated join of `π⁻¹R` are the `π`-preimages of the cells of the iterated join of `R`; and
 `MeasurePreserving π` gives `μ(π⁻¹E) = ν(E)`, so the two iterated-join entropy *sequences*
@@ -44,7 +44,7 @@ namespace ErgodicTheory.Entropy
 
 variable {α β : Type*} {ι : Type*} [MeasurableSpace α] [MeasurableSpace β]
 
-/-- The **pulled-back partition** `π⁻¹ R` of a finite measurable partition `R` of the target `β`
+/-- The pulled-back partition `π⁻¹ R` of a finite measurable partition `R` of the target `β`
 along a measure-preserving map `π : α → β`: the partition of the source `α` whose cell at index
 `i` is the preimage `π⁻¹ (R.cells i)`. Each cell is measurable (preimage of a measurable set under
 the measurable `π`); the family is pairwise almost-everywhere disjoint (the preimage of an
@@ -92,7 +92,7 @@ partition of the target. Then the Kolmogorov–Sinai entropy of the pulled-back 
 relative to `T` equals that of `R` relative to `S`:
 `h(π⁻¹R, T) = h(R, S)`.
 
-This is the first reduction of the Abramov–Rokhlin addition formula. The proof is a change of
+This is used in the Abramov–Rokhlin addition formula. The proof is a change of
 variables: for each `n` the cells of the iterated join of `π⁻¹R` are the `π`-preimages of those of
 the iterated join of `R` (`ksJoinCells_pulledBack`), and `μ(π⁻¹E) = ν(E)` by measure-preservation,
 so the two iterated-join entropy *sequences* `ksEntropySeq` agree as functions of `n`; the

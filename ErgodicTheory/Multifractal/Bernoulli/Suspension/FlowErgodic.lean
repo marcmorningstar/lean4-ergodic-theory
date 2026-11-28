@@ -10,9 +10,9 @@ import Mathlib.Dynamics.Ergodic.Ergodic
 /-!
 # Ergodicity of the constant-roof Bernoulli suspension flow (and the time-`1` failure)
 
-This module completes the dynamical picture of the constant-roof (`τ ≡ 1`) suspension flow
-`bernSuspensionFlow ν` built in `ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy`. It
-establishes the sharp contrast between the *full* `ℝ`-flow and its *time-`1` map*:
+This module studies ergodicity of the constant-roof (`τ ≡ 1`) suspension flow
+`bernSuspensionFlow ν` of `ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy`, contrasting
+the full `ℝ`-flow with its time-`1` map:
 
 * **The full `ℝ`-flow is ergodic iff the base shift is ergodic.** A measurable set invariant under
   *all* time-`t` maps `ζ_t` (`t ∈ ℝ`) is null or conull, provided the two-sided Bernoulli base shift
@@ -21,7 +21,7 @@ establishes the sharp contrast between the *full* `ℝ`-flow and its *time-`1` m
 * **The time-`1` map is *not* ergodic.** For the constant roof `τ ≡ 1` the time-`1` map of the flow
   is, on the fundamental box `BiShift α₀ × [0, 1)`, the skew map `(x, s) ↦ (T x, s)`: it leaves the
   *section coordinate* `s` untouched. Hence the saturated section set `{[x, s] | s < 1/2}` is a
-  nontrivial time-`1`-invariant set, witnessing the failure of ergodicity
+  nontrivial time-`1`-invariant set, so ergodicity fails
   (`not_ergodic_bernSuspensionFlow_one`).
 
 ## Why the time-`1` map fails but the full flow succeeds
@@ -30,15 +30,15 @@ The eigenfunction `g(x, s) = e^{2π i s}` on the suspension is a (non-constant) 
 time-`1` map with eigenvalue `1`: `g ∘ ζ_1 = g`, because `ζ_1 [x, s] = [x, s + 1] = [T x, s]` only
 *re-bases* the height, leaving `e^{2π i s}` fixed. A non-constant time-`1`-invariant function blocks
 ergodicity of `ζ_1`. The *full* flow, by contrast, moves the section coordinate continuously, so
-`g ∘ ζ_t = e^{2π i t} g` is a genuine (non-trivial) eigenfunction of the flow's generator — there is
+`g ∘ ζ_t = e^{2π i t} g` is an eigenfunction of the flow with a non-trivial eigenvalue — there is
 no non-constant function invariant under *all* `ζ_t`. This is the constant-roof special-flow
 dichotomy of Cornfeld–Fomin–Sinai (*Ergodic Theory*, Springer 1982, Ch. 11): a special flow under a
-constant roof is ergodic **iff** its base map is ergodic, even though no power (in particular the
+constant roof is ergodic iff its base map is ergodic, even though no power (in particular the
 time-`1` map) of such a flow is ever ergodic.
 
 ## Proof of the flow ergodicity
 
-The crux is purely the *all-translation invariance*, requiring no circle ergodicity. Let
+The proof uses only invariance under all translations, not ergodicity of a circle rotation. Let
 `A ⊆ SuspensionSpace` be invariant under every `ζ_t`. Lifting to the box `BiShift α₀ × ℝ` through
 the quotient map `π = suspensionMk`:
 
@@ -61,10 +61,10 @@ the quotient map `π = suspensionMk`:
 * `ErgodicTheory.Multifractal.suspensionMeasure_eq_bernZ_base_of_flowInvariant`: for a
   flow-invariant measurable `A`, `μ̂ A = bernZ ν B` with `B = {x | π (x, 0) ∈ A}` the
   (shift-invariant) base set.
-* `ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow`: **the conditional flow ergodicity** —
-  every all-`t`-invariant measurable set is null or conull, given base ergodicity.
-* `ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one`: **the time-`1` map is not
-  ergodic** (the saturated section set `{[x, s] | s < 1/2}` is a nontrivial invariant set).
+* `ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow`: flow ergodicity given base ergodicity —
+  every all-`t`-invariant measurable set is null or conull.
+* `ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one`: the time-`1` map is not
+  ergodic (the saturated section set `{[x, s] | s < 1/2}` is a nontrivial invariant set).
 -/
 
 open MeasureTheory Set Function
@@ -93,7 +93,7 @@ theorem suspensionMk_suspensionGen (p : BiShift α₀ × ℝ) :
 
 /-! ### The base set of a flow-invariant set and its shift-invariance -/
 
-/-- The **base set** of a measurable set `A` on the suspension: the points `x` whose height-`0`
+/-- The base set of a measurable set `A` on the suspension: the points `x` whose height-`0`
 representative `[x, 0]` lies in `A`. For a flow-invariant `A` this is the cylinder base
 (`mem_suspensionMk_iff_mem_base`) and is shift-invariant (`base_set_shift_invariant`). -/
 def flowInvariantBase (A : Set (SuspensionSpace 𝕋 𝕞)) : Set (BiShift α₀) :=
@@ -195,7 +195,7 @@ theorem suspensionMeasure_eq_bernZ_base_of_flowInvariant {A : Set (SuspensionSpa
   rw [lintegral_indicator hBmeas, lintegral_const, Measure.restrict_apply MeasurableSet.univ,
     Set.univ_inter, one_mul]
 
-/-! ### The conditional flow ergodicity (T2) -/
+/-! ### Flow ergodicity from base ergodicity -/
 
 /-- **Ergodicity of the constant-roof Bernoulli suspension flow (conditional on base ergodicity).**
 
@@ -216,9 +216,9 @@ theorem ergodic_bernSuspensionFlow (hbase : Ergodic 𝕋 (bernZ ν))
     (measurableSet_flowInvariantBase hA).nullMeasurableSet
     (base_set_shift_invariant ν hinv).eventuallyEqSet
 
-/-! ### The time-`1` map is NOT ergodic (P1) -/
+/-! ### The time-`1` map is not ergodic -/
 
-/-- The **constant roof has integer roof sums**: `roofSum n x = n` for `τ ≡ 1`. Each lap step adds
+/-- The constant roof has integer roof sums: `roofSum n x = n` for `τ ≡ 1`. Each lap step adds
 `τ (·) = 1`, so the integer roof sum telescopes to `n`. -/
 theorem roofSum_oneRoof (n : ℤ) (x : BiShift α₀) :
     roofSum 𝕋 𝕞 n x = (n : ℝ) := by
@@ -236,7 +236,7 @@ theorem roofSum_oneRoof (n : ℤ) (x : BiShift α₀) :
       linarith
     rw [hstep, ih]; push_cast; ring
 
-/-- The **fractional height** descends to the suspension quotient: the orbit-invariant value
+/-- The fractional height descends to the suspension quotient: the orbit-invariant value
 `Int.fract s` of a representative's height. Well-defined because the orbit generator subtracts the
 *integer* roof `1` from the height (and a general orbit element subtracts the integer `n`), leaving
 `Int.fract` unchanged. -/
@@ -263,9 +263,9 @@ theorem measurable_fractHeight : Measurable (fractHeight (α₀ := α₀)) := by
   refine measurable_from_quotient.2 ?_
   exact measurable_fract.comp measurable_snd
 
-/-- The **saturated section set** `{q | fractHeight q < 1/2}` on the suspension: the orbit-invariant
+/-- The saturated section set `{q | fractHeight q < 1/2}` on the suspension: the orbit-invariant
 descent of the half-open height slab `{[x, s] | Int.fract s < 1/2}`. For the constant roof it is a
-nontrivial time-`1`-invariant set, the witness to the failure of time-`1` ergodicity. -/
+nontrivial time-`1`-invariant set, so the time-`1` map is not ergodic. -/
 noncomputable def sectionHalf : Set (SuspensionSpace 𝕋 𝕞) :=
   fractHeight ⁻¹' Set.Iio (1 / 2)
 
@@ -329,11 +329,11 @@ For `τ ≡ 1` the time-`1` map is `ζ_1 [x, s] = [x, s + 1] = [T x, s]`: it fix
 of the height. Hence the saturated section set `sectionHalf = {q | fractHeight q < 1/2}` is
 `ζ_1`-invariant (`sectionHalf_flow_one_invariant`), measurable (`measurableSet_sectionHalf`), and
 has mass `1/2` (`suspensionMeasure_sectionHalf`) — strictly between `0` and `1`. So the zero-one law
-fails: `ζ_1` is **not** ergodic.
+fails: `ζ_1` is not ergodic.
 
-This is the honest obstruction documented in the module header: the eigenfunction `e^{2π i s}` of
+This is the obstruction described in the module docstring: the eigenfunction `e^{2π i s}` of
 the flow generator descends to a non-constant `ζ_1`-invariant function (eigenvalue `e^{2π i · 1} =
-1`), so no constant-roof special flow's time-`1` map is ever ergodic. -/
+1`), so the time-`1` map of a special flow under the roof `1` is never ergodic. -/
 theorem not_ergodic_bernSuspensionFlow_one :
     ¬ Ergodic ((bernSuspensionFlow ν) 1) (suspensionMeasure 𝕋 𝕞 (bernZ ν)) := by
   intro herg
@@ -344,13 +344,12 @@ theorem not_ergodic_bernSuspensionFlow_one :
   · exact (by norm_num : (1 / 2 : ℝ≥0∞) ≠ 0) h
   · exact (by norm_num : (1 / 2 : ℝ≥0∞) ≠ 1) h
 
-/-! ### Unconditional flow ergodicity (the base hypothesis discharged) -/
+/-! ### Ergodicity of the flow -/
 
-/-- **The constant-roof Bernoulli suspension flow is ergodic, unconditionally.** Discharges the
-base-ergodicity hypothesis of `ergodic_bernSuspensionFlow` with the proved two-sided Bernoulli
-ergodicity (`ergodic_biShiftEquiv_bernZ`, the mixing/cylinder-approximation keystone): every
+/-- **The constant-roof Bernoulli suspension flow is ergodic.** This is `ergodic_bernSuspensionFlow`
+combined with the ergodicity of the two-sided Bernoulli shift (`ergodic_biShiftEquiv_bernZ`): every
 measurable set invariant under *all* time-`t` maps of the flow is null or conull. The time-`1`
-map stays non-ergodic (`not_ergodic_bernSuspensionFlow_one`) — only the full flow is ergodic. -/
+map is not ergodic (`not_ergodic_bernSuspensionFlow_one`). -/
 theorem ergodic_bernSuspensionFlow_uncond
     {A : Set (SuspensionSpace 𝕋 𝕞)} (hA : MeasurableSet A)
     (hinv : ∀ t : ℝ, (bernSuspensionFlow ν) t ⁻¹' A = A) :

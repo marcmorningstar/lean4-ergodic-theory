@@ -11,32 +11,31 @@ import Mathlib.MeasureTheory.Constructions.Polish.Basic
 /-!
 # The Adler–Weiss coding as a measure-theoretic factor and a conjugacy onto its range
 
-This module upgrades the *geometry* of the Adler–Weiss Markov partition (Adler–Weiss,
+This module turns the geometry of the Adler–Weiss Markov partition (Adler–Weiss,
 *Similarity of automorphisms of the torus*, Memoirs AMS **98**, 1970; see also Adler,
 *Symbolic dynamics and Markov partitions*, Bull. AMS **35** (1998), 1–56) into two structural
 results about the Arnold cat map `catTorus` on the sup-metric torus `T2`:
 
-* **Tier 1 — a genuine factor map.**  The two-sided Adler–Weiss itinerary
+* **A factor map.**  The two-sided Adler–Weiss itinerary
   `awSymbFull : T2 → BiShift (Fin 5)`, `awSymbFull x k = awSymb x k`, is a
   `Entropy.IsFactorMap` from `(T2, catTorus, volume)` onto the two-sided full shift
   `(BiShift (Fin 5), biShiftMap, Measure.map awSymbFull volume)`.  The intertwining is an
-  **exact** (everywhere, not merely a.e.) equality `awSymbFull ∘ catTorus = biShiftMap ∘ awSymbFull`
+  exact (everywhere, not merely a.e.) equality `awSymbFull ∘ catTorus = biShiftMap ∘ awSymbFull`
   — this is possible only because the library's *half-open* golden tiling has an empty (not merely
   null) junk cell, so every point has a well-defined symbol at every time.  The pushforward
   concentrates on the golden subshift of finite type: `map_awSymbFull_biSFTCarrier` shows the
   admissible-sequence carrier `biSFTCarrier awM` has full measure `1`.
 
-* **Tier 2 — full injectivity and a conjugacy onto the range.**  Because matching two-sided
+* **Injectivity and a conjugacy onto the range.**  Because matching two-sided
   itineraries force equality of points (`eq_of_matching_awCells`, the contraction estimate), the
-  coding `awSymbFull` is **injective** on the nose — again no boundary null set is discarded.  It is
+  coding `awSymbFull` is injective everywhere — again no boundary null set is discarded.  It is
   therefore a `MeasurableEmbedding` (`Measurable.measurableEmbedding`, `T2` standard Borel), and the
   induced measurable equivalence onto its range `awSymbEquivRange : T2 ≃ᵐ Set.range awSymbFull` is
-  **measure preserving** from `volume` to the pushforward measure comapped to the range,
+  measure preserving from `volume` to the pushforward measure comapped to the range,
   `(Measure.map awSymbFull volume).comap Subtype.val` (`measurePreserving_awSymbEquivRange`).
 
 The pushforward `Measure.map awSymbFull volume` is the Markov measure of the golden Adler–Weiss
-data; identifying its cylinder values with the explicit golden transition probabilities is a
-follow-up (the factor map and the conjugacy onto the range are complete without it).
+data; its cylinder values are not computed here.
 
 `awM` is the `5×5` golden admissibility matrix (`awM e e' = decide (tgt e = src e')`), and
 `biSFTCarrier M` is the carrier of the two-sided subshift of finite type it defines.
@@ -64,7 +63,7 @@ namespace ErgodicTheory
 
 open ErgodicTheory.Multifractal
 
-/-- The **carrier of the two-sided subshift of finite type** defined by a `k × k` Boolean
+/-- The carrier of the two-sided subshift of finite type defined by a `k × k` Boolean
 transition matrix `M`: the bi-infinite sequences all of whose consecutive coordinate pairs are
 `M`-admissible. -/
 def biSFTCarrier {k : ℕ} (M : Fin k → Fin k → Bool) : Set (BiShift (Fin k)) :=
@@ -89,13 +88,13 @@ open ErgodicTheory.Multifractal
 
 /-! ## The golden admissibility matrix -/
 
-/-- The `5 × 5` **golden Adler–Weiss transition matrix**: branch `e` may be followed by branch `e'`
+/-- The `5 × 5` golden Adler–Weiss transition matrix: branch `e` may be followed by branch `e'`
 exactly when the target rectangle of `e` is the source rectangle of `e'`. -/
 def awM : Fin 5 → Fin 5 → Bool := fun e e' => decide (tgt e = src e')
 
 /-! ## Uniqueness of the Adler–Weiss symbol -/
 
-/-- The Adler–Weiss symbol is the **unique** branch whose projected cell contains the orbit point:
+/-- The Adler–Weiss symbol is the unique branch whose projected cell contains the orbit point:
 if `ziter catTorusEquiv k x` lies in `awCell e.succ`, then `awSymb x k = e`.  Two distinct branch
 cells are disjoint, so the symbol's own cell (`awSymb_mem`) forces `e`. -/
 lemma awSymb_eq_of_mem (x : T2) (k : ℤ) {e : Fin 5}
@@ -114,7 +113,7 @@ lemma awSymb_eq_iff (x : T2) (k : ℤ) (e : Fin 5) :
 
 /-! ## The full two-sided itinerary and its measurability -/
 
-/-- The **full two-sided Adler–Weiss itinerary** of `x`: the bi-infinite sequence of branch symbols
+/-- The full two-sided Adler–Weiss itinerary of `x`: the bi-infinite sequence of branch symbols
 `k ↦ awSymb x k`. -/
 noncomputable def awSymbFull : T2 → BiShift (Fin 5) := fun x k => awSymb x k
 
@@ -158,7 +157,7 @@ theorem awSymbFull_equivariant (x : T2) :
 
 /-! ## The itinerary lands in the golden subshift of finite type -/
 
-/-- Every itinerary is **admissible**: `awSymbFull x` lies in the golden SFT carrier. -/
+/-- Every itinerary is admissible: `awSymbFull x` lies in the golden SFT carrier. -/
 theorem awSymbFull_mem_biSFTCarrier (x : T2) : awSymbFull x ∈ biSFTCarrier awM := fun i => by
   simp only [awM, decide_eq_true_eq]
   exact awSymb_admissible x i
@@ -169,9 +168,10 @@ theorem preimage_biSFTCarrier_eq_univ : awSymbFull ⁻¹' biSFTCarrier awM = Set
   simp only [Set.mem_preimage, Set.mem_univ, iff_true]
   exact awSymbFull_mem_biSFTCarrier x
 
-/-! ## Tier 1: the factor map -/
+/-! ## The factor map -/
 
-/-- **Tier-1 headline.**  The Adler–Weiss itinerary is a *factor map* from the cat-map system
+/-- **The Adler–Weiss coding is a factor map.**  The Adler–Weiss itinerary is a *factor map* from
+the cat-map system
 `(T2, catTorus, volume)` onto the two-sided full shift `(BiShift (Fin 5), biShiftMap)` equipped
 with the pushforward measure.  The intertwining is exact everywhere. -/
 theorem isFactorMap_awSymbFull :
@@ -187,9 +187,9 @@ theorem map_awSymbFull_biSFTCarrier :
   rw [Measure.map_apply measurable_awSymbFull (measurableSet_biSFTCarrier awM),
     preimage_biSFTCarrier_eq_univ, measure_univ]
 
-/-! ## Tier 2: injectivity and the conjugacy onto the range -/
+/-! ## Injectivity and the conjugacy onto the range -/
 
-/-- **The coding is injective on the nose.**  Two points with the same full itinerary share every
+/-- **The coding is injective.**  Two points with the same full itinerary share every
 Adler–Weiss cell along the two-sided orbit, so `eq_of_matching_awCells` (the contraction estimate)
 forces them equal.  No boundary null set is discarded — the injectivity is exact. -/
 theorem injective_awSymbFull : Function.Injective awSymbFull := by
@@ -199,12 +199,13 @@ theorem injective_awSymbFull : Function.Injective awSymbFull := by
   have hx : awSymb x k = e := awSymb_eq_of_mem x k hxe
   exact (awSymb_eq_iff y k e).mp ((hfun k).symm.trans hx)
 
-/-- **Tier-2 headline.**  The exactly-injective, measurable itinerary from the standard Borel torus
+/-- **The coding is a measurable embedding.**  The injective, measurable itinerary from the
+standard Borel torus
 into the countably separated shift space is a `MeasurableEmbedding`. -/
 theorem measurableEmbedding_awSymbFull : MeasurableEmbedding awSymbFull :=
   measurable_awSymbFull.measurableEmbedding injective_awSymbFull
 
-/-- The induced **measurable equivalence onto the range** of the Adler–Weiss coding. -/
+/-- The induced measurable equivalence onto the range of the Adler–Weiss coding. -/
 noncomputable def awSymbEquivRange : T2 ≃ᵐ Set.range awSymbFull :=
   measurableEmbedding_awSymbFull.equivRange
 

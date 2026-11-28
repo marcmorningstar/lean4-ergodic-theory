@@ -10,18 +10,18 @@ import Mathlib.Analysis.Real.Sqrt
 /-!
 # Ergodicity of the time-`1` map of the constant-irrational-roof cat-map suspension flow
 
-This module contains the main dynamical consequence: the time-`1` map of the constant-roof
-suspension flow over the **genuine Arnold cat map** `catTorus : 𝕋² → 𝕋²` is **ergodic**, provided
-the roof height `r` is a positive **irrational**.
+This module proves that the time-`1` map of the constant-roof
+suspension flow over the Arnold cat map `catTorus : 𝕋² → 𝕋²` is ergodic, provided
+the roof height `r` is a positive irrational.
 
-It is the cat-map analogue of the Bernoulli-shift headline
-`ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_const_irrational`, discharging the same
-abstract base-generic theorem `ErgodicTheory.ergodic_suspensionFlowMap_one_const_roof` with:
+It is the cat-map analogue of the Bernoulli-shift result
+`ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_const_irrational`, applying the same
+abstract theorem `ErgodicTheory.ergodic_suspensionFlowMap_one_const_roof` with:
 
-* **base ergodicity** — `ergodic_catTorus` (the Fourier/character keystone for the hyperbolic toral
-  automorphism), bridged to `⇑catTorusEquiv` through `catTorusEquiv_apply`;
+* **base ergodicity** — `ergodic_catTorus` (proved with Fourier analysis for the hyperbolic toral
+  automorphism), transferred to `⇑catTorusEquiv` through `catTorusEquiv_apply`;
 * **spectral rigidity** — the cat map has *no nontrivial unimodular eigenfunctions*
-  (`catTorus_eigenfunction_ae_zero`), which supplies `hspec` directly.
+  (`catTorus_eigenfunction_ae_zero`), which is the hypothesis `hspec`.
 
 The transform window in the fibre-Fourier proof is the invariance period `1`, not the roof `r`
 (Cornfeld–Fomin–Sinai, Ch. 11): the irrational roof advances the fibre by `r`, so the fibre Fourier
@@ -30,11 +30,11 @@ rigidity annihilate.
 
 ## Main results
 
-* `ergodic_catSuspension_timeOne_const_irrational` — the headline, against the raw
+* `ergodic_catSuspension_timeOne_const_irrational` — the main result, for the raw
   `suspensionFlowMap`.
 * `ergodic_catSuspension_packaged_timeOne_const_irrational` — the same against the packaged
   `MeasurePreservingFlow` `suspensionFlow`, applied at time `1`.
-* `ergodic_catSuspension_timeOne_sqrtTwo` — the concrete non-vacuity witness `r := √2`.
+* `ergodic_catSuspension_timeOne_sqrtTwo` — the example `r := √2`.
 -/
 
 open MeasureTheory
@@ -58,20 +58,20 @@ local instance instIsProbabilityMeasureVolume_catSuspT1 :
 
 namespace ErgodicTheory.CatMapToral
 
-/-- **The time-`1` map of the constant-irrational-roof cat-map suspension flow is ergodic**
+/-- **The time-`1` map of the constant-irrational-roof cat-map suspension flow is ergodic.**
 For the hyperbolic toral automorphism `catTorusEquiv` with Haar `volume` on
-`𝕋²`, and any positive **irrational** roof height `r`, the time-`1` map
+`𝕋²`, and any positive irrational roof height `r`, the time-`1` map
 `suspensionFlowMap catTorusEquiv (τ ≡ r) 1` is ergodic for the invariant suspension probability
 measure.
 
-The abstract base-generic theorem `ergodic_suspensionFlowMap_one_const_roof` is discharged by base
+The abstract theorem `ergodic_suspensionFlowMap_one_const_roof` applies by base
 ergodicity (`ergodic_catTorus`) and the eigenfunction rigidity `catTorus_eigenfunction_ae_zero`. -/
 theorem ergodic_catSuspension_timeOne_const_irrational {r : ℝ} (hr0 : 0 < r) (hr : Irrational r) :
     Ergodic (suspensionFlowMap catTorusEquiv (measurable_const : Measurable fun _ : T2 => r) 1)
       (suspensionMeasure catTorusEquiv (measurable_const : Measurable fun _ : T2 => r) volume) := by
   refine ergodic_suspensionFlowMap_one_const_roof catTorusEquiv hr0 hr
     measurePreserving_catTorusEquiv ?_ ?_
-  · -- base ergodicity, bridged `⇑catTorusEquiv = catTorus`
+  · -- base ergodicity, via `⇑catTorusEquiv = catTorus`
     have hcoe : (⇑catTorusEquiv : T2 → T2) = catTorus := funext catTorusEquiv_apply
     rw [hcoe]; exact ergodic_catTorus
   · -- spectral rigidity: no nontrivial unimodular eigenfunctions
@@ -91,9 +91,8 @@ theorem ergodic_catSuspension_packaged_timeOne_const_irrational {r : ℝ} (hr0 :
       (suspensionMeasure catTorusEquiv (τ := fun _ => r) measurable_const volume) :=
   ergodic_catSuspension_timeOne_const_irrational hr0 hr
 
-/-- **Concrete non-vacuity witness** for `ergodic_catSuspension_timeOne_const_irrational`: the
-irrational roof `r := √2` (via `irrational_sqrt_two`) yields an ergodic time-`1` map, confirming the
-hypothesis `Irrational r` is satisfiable. -/
+/-- **Example** for `ergodic_catSuspension_timeOne_const_irrational`: the
+irrational roof `r := √2` (via `irrational_sqrt_two`) yields an ergodic time-`1` map. -/
 theorem ergodic_catSuspension_timeOne_sqrtTwo :
     Ergodic (suspensionFlowMap catTorusEquiv
         (measurable_const : Measurable fun _ : T2 => Real.sqrt 2) 1)

@@ -8,33 +8,33 @@ import ErgodicTheory.Livsic.BiShift.UnstableOscillation
 import ErgodicTheory.Livsic.BiShift.FullShift
 
 /-!
-# Measurable Livšic rigidity on the two-sided Bernoulli shift (the Fubini glue)
+# Measurable Livšic rigidity on the two-sided Bernoulli shift
 
-This is the final step of the unbounded measurable Livšic rigidity theorem (Katok–Hasselblatt
-§19.2.4): the *glue* that turns the two symmetric essential-oscillation bounds —
-the **stable** bound (`stable_pair_osc`, same-future pairs, `Livsic.BiShift.StableOscillation`) and
-the **unstable** bound (`unstable_pair_osc`, same-past pairs, `Livsic.BiShift.UnstableOscillation`)
-— into the **two-sided measurable-tier rigidity theorem** for the invertible Bernoulli full shift.
+This file proves the measurable Livšic rigidity theorem (Katok–Hasselblatt §19.2.4) for the
+two-sided Bernoulli full shift, by combining the two essential-oscillation bounds:
+the stable bound (`stable_pair_osc`, same-future pairs, `Livsic.BiShift.StableOscillation`) and
+the unstable bound (`unstable_pair_osc`, same-past pairs, `Livsic.BiShift.UnstableOscillation`).
 
 The classical Hölder-version construction of the transfer function `u` and its Birkhoff density of
-returns are *not* used. Instead:
+returns are not used. Instead:
 
-* **Fubini glue** (`essBounded_of_measurable_aeCoboundary_biShift`): splitting the bilateral shift
-  space into `past ⊗ future` (`joinPF`), a merely **measurable** a.e. solution `u` of the
-  cohomological equation `φ = u ∘ σ̃ − u` over `bernZ ν` is `bernZ ν`-**essentially bounded**. One
+* **Essential boundedness** (`essBounded_of_measurable_aeCoboundary_biShift`): splitting the
+  bilateral shift
+  space into `past ⊗ future` (`joinPF`), a merely measurable a.e. solution `u` of the
+  cohomological equation `φ = u ∘ σ̃ − u` over `bernZ ν` is `bernZ ν`-essentially bounded. One
   typical base point `(a₀, b₀)` connects to a.e. `(a, b)` in two holonomy moves —
   `(a, b) →unstable (a, b₀) →stable (a₀, b₀)` — so `|u|` is a.e. bounded by
   `|u (a₀, b₀)| + Cs + Cu` (iterated `Measure.ae_ae_of_ae_prod`, `Prod.swap`-transport, an a.e.
   base-point pick via `Filter.Eventually.exists`, and a `fst`-section lift, all abstract in the
   joining data).
 
-* **Clamp + two-sided headline**
-  (`hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift`): with the essential bound `M`, the
-  clamp `v := max (−M) (min M u)` is a **bounded-everywhere** measurable function agreeing with `u`
-  on a co-null set, hence itself an a.e. transfer function (the shift being measure preserving), so
-  the already-shipped bounded tier `hasVanishingPeriodicSums_of_bounded_aeCoboundary_biShift`
-  discharges vanishing periodic sums — with `u` allowed to be genuinely **unbounded**, and using no
-  ergodic theorem (the oscillation bounds are proved by reverse Fatou).
+* **Truncation** (`hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift`): with the
+  essential bound `M`, the truncation `v := max (−M) (min M u)` is a bounded measurable function
+  agreeing with `u` on a co-null set, hence itself an a.e. transfer function (the shift being
+  measure preserving), so the result for bounded solutions
+  `hasVanishingPeriodicSums_of_bounded_aeCoboundary_biShift` gives vanishing periodic sums. Here `u`
+  may be unbounded, and the ergodic theorem is not used (the oscillation bounds are proved by
+  reverse Fatou).
 
 The descent to the one-sided full shift and the full Katok–Hasselblatt 19.2.4 iff are assembled in
 `ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`.
@@ -43,17 +43,14 @@ The descent to the one-sided full shift and the full Katok–Hasselblatt 19.2.4 
 
 * `essBounded_of_measurable_aeCoboundary_biShift` — a measurable a.e. solution of the cohomological
   equation over `bernZ ν` is `bernZ ν`-essentially bounded.
-* `hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift` — **the two-sided headline**: a
-  Hölder observable that is the a.e. coboundary of a merely measurable transfer function over
-  `bernZ ν` has vanishing periodic sums.
+* `hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift` — a Hölder observable that is the
+  a.e. coboundary of a measurable transfer function over `bernZ ν` has vanishing periodic sums.
 
 ## References
 
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   Theorem 19.2.4.
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
-
-Issue #34.
 -/
 
 open MeasureTheory Filter Set Function
@@ -63,7 +60,7 @@ namespace ErgodicTheory
 
 open ErgodicTheory.Multifractal ErgodicTheory.Livsic
 
-/-! ### The abstract Fubini glue
+/-! ### Essential boundedness via Fubini
 
 Stated abstractly in the joining data `(P = past, F = future, Ω = the shift space, J = the joining
 map)`: from the stable oscillation bound (same future, two pasts) and the unstable oscillation bound
@@ -77,7 +74,8 @@ variable {P F Ω : Type*} [MeasurableSpace P] [MeasurableSpace F] [MeasurableSpa
   [IsProbabilityMeasure mP] [IsProbabilityMeasure mF] [IsProbabilityMeasure μ]
 
 omit [IsProbabilityMeasure μ] in
-/-- **The Fubini glue.** Given the joining map `J : P × F → Ω` (measure preserving onto `μ`), a
+/-- **Essential boundedness via Fubini.** Given the joining map `J : P × F → Ω` (measure preserving
+onto `μ`), a
 measurable `u`, and the two a.e. oscillation bounds — stable (same future, two pasts) and unstable
 (same past, two futures) — the function `u` is `μ`-essentially bounded. One typical base point
 `(a₀, b₀)` connects to a.e. `(a, b)` in two moves: `(a, b) →unstable (a, b₀) →stable (a₀, b₀)`. -/
@@ -146,7 +144,7 @@ private theorem essBounded_of_stable_unstable_osc
 
 end Glue
 
-/-! ### Essential boundedness and the two-sided headline -/
+/-! ### Essential boundedness and vanishing periodic sums -/
 
 section BiShift
 
@@ -157,11 +155,11 @@ variable {α₀ : Type*} [Finite α₀] [TopologicalSpace α₀] [DiscreteTopolo
 variable (ν : Measure α₀) [IsProbabilityMeasure ν]
 
 /-- **Essential boundedness of the measurable Livšic transfer.** If `φ` is `r`-Hölder and `u` is a
-merely **measurable** (possibly unbounded) a.e. solution of the cohomological equation
+merely measurable (possibly unbounded) a.e. solution of the cohomological equation
 `φ = u ∘ σ̃ − u` over the two-sided Bernoulli measure `bernZ ν`, then `u` is `bernZ ν`-essentially
 bounded. The two symmetric essential-oscillation bounds (`stable_pair_osc` over the same-future pair
-space, `unstable_pair_osc` over the same-past pair space) feed the abstract Fubini glue applied to
-the past ⊗ future product structure `joinPF`. -/
+space, `unstable_pair_osc` over the same-past pair space) are combined by
+`essBounded_of_stable_unstable_osc` along the past ⊗ future product structure `joinPF`. -/
 theorem essBounded_of_measurable_aeCoboundary_biShift
     {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ} (hφ : HolderWith C r φ) (hr : 0 < r)
     (hu : Measurable u) (hae : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :
@@ -169,8 +167,8 @@ theorem essBounded_of_measurable_aeCoboundary_biShift
   have : Fintype α₀ := Fintype.ofFinite α₀
   -- the stable bound, in the named public stable-pair marginals of
   -- `Livsic.BiShift.ProductStructure`
-  -- (`stablePairMeasure`/`stableFst`/`stableSnd`); the abstract Fubini glue below unfolds these
-  -- defs to the `joinPF` rectangle vocabulary it is stated in
+  -- (`stablePairMeasure`/`stableFst`/`stableSnd`); the abstract lemma below unfolds these
+  -- defs to the `joinPF` rectangles in which it is stated
   have hst : ∀ᵐ w ∂(stablePairMeasure ν),
       |u (stableSnd w) - u (stableFst w)|
         ≤ (C : ℝ) * (1 / 2 : ℝ) ^ (r : ℝ) / (1 - (1 / 2 : ℝ) ^ (r : ℝ)) :=
@@ -183,25 +181,25 @@ theorem essBounded_of_measurable_aeCoboundary_biShift
     unstable_pair_osc ν hφ hr hu hae
   exact essBounded_of_stable_unstable_osc (measurePreserving_joinPF ν) hu hst hun
 
-/-- **Two-sided measurable-tier Livšic rigidity (headline).** Let `ν` be a fully supported
+/-- **Two-sided measurable Livšic rigidity.** Let `ν` be a fully supported
 probability law on the finite discrete alphabet `α₀` (`hν : ∀ a, ν {a} ≠ 0`). If `φ` is an
-`r`-Hölder observable (`r > 0`) that is `bernZ ν`-a.e. the coboundary of a merely **measurable**
-(possibly **unbounded**) transfer function `u`, then `φ` has **vanishing periodic sums** for the
+`r`-Hölder observable (`r > 0`) that is `bernZ ν`-a.e. the coboundary of a merely measurable
+(possibly unbounded) transfer function `u`, then `φ` has vanishing periodic sums for the
 two-sided full shift.
 
-Route: the Fubini glue makes `u` `bernZ ν`-essentially bounded (bound `M`); the clamp
+Proof: `u` is `bernZ ν`-essentially bounded (bound `M`); the truncation
 `v := max (−M') (min M' u)` (`M' = max M 0 ≥ 0`) is bounded everywhere by `M'` and agrees with `u`
 on the co-null set `{|u| ≤ M'}`; since the shift is measure preserving, `v` is itself an a.e.
-transfer function; the already-shipped bounded tier
-`hasVanishingPeriodicSums_of_bounded_aeCoboundary_biShift` finishes. No Hölder-version construction
-of `u`, no Birkhoff ergodic theorem. -/
+transfer function; the result for bounded solutions
+`hasVanishingPeriodicSums_of_bounded_aeCoboundary_biShift` finishes. The ergodic theorem is not
+used. -/
 theorem hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift
     (hν : ∀ a : α₀, ν {a} ≠ 0)
     {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ} (hφ : HolderWith C r φ) (hr : 0 < r)
     (hu : Measurable u) (hae : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :
     HasVanishingPeriodicSums biShiftMap φ := by
   obtain ⟨M, hM⟩ := essBounded_of_measurable_aeCoboundary_biShift ν hφ hr hu hae
-  -- clamp to a bounded-everywhere transfer function `v` agreeing with `u` a.e.
+  -- truncate to a bounded transfer function `v` agreeing with `u` a.e.
   set M' : ℝ := max M 0 with hM'def
   have hM'0 : 0 ≤ M' := le_max_right _ _
   set v : BiShift α₀ → ℝ := fun x => max (-M') (min M' (u x)) with hvdef

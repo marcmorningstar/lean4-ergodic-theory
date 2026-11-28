@@ -9,20 +9,20 @@ import ErgodicTheory.Entropy.Conditional.Basic
 /-!
 # Monotonicity of conditional entropy under refinement of the σ-algebra
 
-This file adds the **monotonicity of conditional entropy** to the conditional-entropy development,
+This file adds the monotonicity of conditional entropy to the conditional-entropy development,
 continuing `ErgodicTheory.Entropy.Conditional.Basic`
 (which defines `condEntropy μ 𝒜 s`
 as the `μ`-average of the pointwise entropy against the regular conditional probability
 `condExpKernel μ 𝒜 ω`).
 
 The single result is the conditional generalization of `condEntropy_le` ("conditioning does not
-increase entropy"): conditioning on a **finer** sub-σ-algebra reduces conditional entropy.
+increase entropy"): conditioning on a finer sub-σ-algebra reduces conditional entropy.
 
 * `condEntropy_mono_of_le`: if `𝒜 ≤ ℬ ≤ mα` then `H(P | ℬ) ≤ H(P | 𝒜)`.
 
 The proof runs the same Jensen argument as `condEntropy_le`, but with the *conditional* Jensen
 inequality (`ConcaveOn.condExp_map_le`) against the coarser σ-algebra `𝒜` in place of the
-unconditional one, combined with the **tower property** of conditional expectation
+unconditional one, combined with the tower property of conditional expectation
 (`condExp_condExp_of_le`). Term by term over the cells `Pᵢ`, writing
 `f_i ω = (condExpKernel μ ℬ ω Pᵢ).toReal` and `g_i ω = (condExpKernel μ 𝒜 ω Pᵢ).toReal`:
 

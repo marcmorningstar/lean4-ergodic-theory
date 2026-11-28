@@ -14,8 +14,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 /-!
 # Pesin's entropy formula for the Chebyshev map
 
-The **Chebyshev map** `T(x) = 2x² - 1` on `EuclideanSpace ℝ (Fin 1)`, with the **arcsine law**
-`μ = dx / (π √(1 - x²))` on `[-1, 1]`, is a genuine instance of the abstract Pesin entropy formula
+The Chebyshev map `T(x) = 2x² - 1` on `EuclideanSpace ℝ (Fin 1)`, with the arcsine law
+`μ = dx / (π √(1 - x²))` on `[-1, 1]`, is an instance of the abstract Pesin entropy formula
 `ErgodicTheory.pesin_entropy_formula_of_ae_eq` (and hence of the Margulis–Ruelle inequality): we
 verify all of its hypotheses and conclude
 
@@ -348,7 +348,7 @@ lemma continuous_emb : Continuous emb := by
   rw [← coe_embEquiv]
   exact (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ => continuous_id)
 
-/-- The **arcsine measure** on `EuclideanSpace ℝ (Fin 1)`: the image of Lebesgue measure on
+/-- The arcsine measure on `EuclideanSpace ℝ (Fin 1)`: the image of Lebesgue measure on
 `(0, 1]` under `r ↦ cos (2πr)`. -/
 noncomputable def arcsineMeasure : Measure (EuclideanSpace ℝ (Fin 1)) :=
   Measure.map (fun r => emb (cosParam r)) (volume.restrict (Ioc (0 : ℝ) 1))
@@ -406,7 +406,7 @@ lemma integral_arcsineMeasure {F : EuclideanSpace ℝ (Fin 1) → ℝ} (hF : Mea
 
 /-! ## The Chebyshev map -/
 
-/-- The **Chebyshev map** `x ↦ 2x² - 1` on `EuclideanSpace ℝ (Fin 1)`. -/
+/-- The Chebyshev map `x ↦ 2x² - 1` on `EuclideanSpace ℝ (Fin 1)`. -/
 noncomputable def cheb (v : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   emb (2 * v 0 ^ 2 - 1)
 

@@ -10,7 +10,7 @@ import ErgodicTheory.Krieger.Coding.EntropyBookkeeping
 # The coding step and Krieger's finite generator theorem
 
 Fix a stage `(c₀, F₀)`, a code `q : α → Fin n`, the pair code `p = (q, m₀)` with the marked code
-`m₀ = markedCode c₀ F₀`, and a **coding setup** (`CodingSetup`): a tower base `B` of height `N`
+`m₀ = markedCode c₀ F₀`, and a coding setup (`CodingSetup`): a tower base `B` of height `N`
 whose points have `p`-cylinders of measure at least `a`, a bound `K` on the number of such names
 with a given `m₀`-name, an injective encoding `enc` of (offset, name index) pairs into `D` digits,
 and a slot bound `J > D` with every slot `j < J` inside every column.
@@ -50,7 +50,7 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α} {k n : ℕ}
 def mOf {N : ℕ} (w : Fin N → Fin (n * (k + 1))) : Fin N → Fin (k + 1) :=
   fun i => (finProdFinEquiv.symm (w i)).2
 
-/-- A **coding setup** for the stage `(c₀, F₀)` and the code `q`. -/
+/-- A coding setup for the stage `(c₀, F₀)` and the code `q`. -/
 structure CodingSetup (μ : Measure α) (e : α ≃ᵐ α) (k : ℕ) (c₀ : α → Fin k) (F₀ : Set α)
     (q : α → Fin n) where
   /-- The block length (height of the Rokhlin tower). -/
@@ -315,7 +315,7 @@ lemma agree_off_F₀ {c' : α → Fin k} (hc' : ∀ y ∉ S.free, c' y = S.code 
     ∀ y ∉ F₀, c' y = c₀ y := fun y hy =>
   (hc' y fun h => hy (S.free_subset h)).trans (S.code_of_not_mem hy)
 
-/-- **The coding setup does its job.** -/
+/-- **Properties of the stage code of a coding setup.** -/
 theorem spec (he : MeasurePreserving (e : α → α) μ μ) (hF₀ : MeasurableSet F₀)
     (hc₀ : Measurable c₀) (hq : Measurable q) (hdec : RobustlyDecodes e μ c₀ F₀) :
     Measurable S.code ∧ MeasurableSet S.free ∧ RobustlyDecodes e μ S.code S.free ∧
@@ -715,7 +715,7 @@ end Main
 
 universe u
 
-/-- **Krieger's coding step**, proved. -/
+/-- **Krieger's coding step.** -/
 theorem krieger_coding_step : KriegerCodingStep.{u} := by
   intro α _ _ μ _ e he herg hap k c₀ hc₀ F₀ hF₀ hdec n q hq hcap ε hε
   obtain ⟨S, hcapS, herr⟩ := exists_codingSetup he herg hap hc₀ hF₀ hq hcap hε
@@ -733,7 +733,7 @@ theorem krieger_coding_step : KriegerCodingStep.{u} := by
   · obtain ⟨q', hq', hle⟩ := happ c' hc' hag
     exact ⟨q', hq', lt_of_le_of_lt hle herr⟩
 
-/-- **Krieger's stage lemma**, proved. -/
+/-- **Krieger's stage lemma.** -/
 theorem krieger_stage_lemma : KriegerStageLemma.{u} :=
   kriegerStageLemma_of_codingStep krieger_coding_step
 

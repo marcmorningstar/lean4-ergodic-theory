@@ -24,7 +24,7 @@ lines (`catQuotientFlowCocycle` for the unit roof, and its transport `catRoofFlo
 constant roof `τ ≡ r` through the fibre-rescaling equivalence `suspensionRescale`). It acts on
 the two base directions only; the flow direction (with exponent `0`) is not part of it.
 
-The hypotheses of `oseledets_flow` are discharged as follows. The suspension space is standard
+The hypotheses of `oseledets_flow` are verified as follows. The suspension space is standard
 Borel (`standardBorelSpace_suspensionSpace_const_roof`, transported through `suspensionRescale`
 for the roof `r`), hence countably generated. The flow and the cocycle are jointly measurable in
 `(t, q)` (`measurable_suspensionFlow_unitRoof_uncurry`, `measurable_quotientFlowCocycle_uncurry`

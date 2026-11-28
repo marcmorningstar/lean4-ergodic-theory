@@ -12,10 +12,10 @@ import Mathlib.MeasureTheory.Function.Floor
 /-!
 # Positive metric entropy of the constant-roof suspension flow over a Bernoulli base
 
-This module defines the **metric (Kolmogorov–Sinai) entropy of a measure-preserving flow** as the
-entropy of its time-`1` map (the canonical Sinai definition), and proves that the **constant-roof
+This module defines the metric (Kolmogorov–Sinai) entropy of a measure-preserving flow as the
+entropy of its time-`1` map (the canonical Sinai definition), and proves that the constant-roof
 (`τ ≡ 1`) suspension flow of the two-sided asymmetric Bernoulli
-shift has positive metric entropy**.
+shift has positive metric entropy.
 
 ## Construction
 
@@ -30,7 +30,7 @@ projection to the *fundamental-domain representative's first coordinate*
 realised concretely as the orbit-invariant descent of `(x, s) ↦ baseIter T hτ ⌊s⌋ x`. This `π` is
 measurable, measure-preserving (`π_* μ̂ = bernZ ν`, since for `τ ≡ 1` the box is
 `BiShift α₀ × [0, 1)` and `π ∘ suspensionMk = fst` on it), and intertwines the time-`1` flow with
-the base shift (`π ∘ ζ_1 = biShiftEquiv ∘ π`). It is therefore a **factor map**, so the factor-
+the base shift (`π ∘ ζ_1 = biShiftEquiv ∘ π`). It is therefore a factor map, so the factor-
 relative entropy invariance `factor_relative_eq` transports the positive base partition entropy
 `Hnu ν` to a lower bound on the flow's entropy.
 
@@ -58,7 +58,7 @@ namespace ErgodicTheory
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- The **metric (Kolmogorov–Sinai) entropy of a measure-preserving flow** `φ`, defined as the
+/-- The metric (Kolmogorov–Sinai) entropy of a measure-preserving flow `φ`, defined as the
 Kolmogorov–Sinai entropy of its time-`1` map `φ 1` (the canonical Sinai definition: the entropy of
 a flow is the entropy of any one of its non-trivial time-`t` maps, normalised; we take `t = 1`). -/
 noncomputable def MeasurePreservingFlow.ksEntropy {μ : Measure X} [IsProbabilityMeasure μ]
@@ -162,7 +162,7 @@ local notation "𝕋" => biShiftEquiv (α₀ := α₀)
 /-- Local shorthand for the measurability proof `measurable_oneRoof` of the constant roof. -/
 local notation "𝕞" => measurable_oneRoof (α₀ := α₀)
 
-/-- The constant-roof Bernoulli **suspension flow**: the time-translation flow on the suspension of
+/-- The constant-roof Bernoulli suspension flow: the time-translation flow on the suspension of
 the two-sided shift `biShiftEquiv` over `bernZ ν`, with roof `τ ≡ 1`. -/
 noncomputable def bernSuspensionFlow :
     MeasurePreservingFlow
@@ -194,7 +194,7 @@ instance instIsProbabilityMeasureSuspensionMeasureBernZ : IsProbabilityMeasure
 
 /-! ### The base projection as a factor map -/
 
-/-- The **base projection** `π : SuspensionSpace → BiShift α₀` of the constant-roof Bernoulli
+/-- The base projection `π : SuspensionSpace → BiShift α₀` of the constant-roof Bernoulli
 suspension: the orbit-invariant descent of `(x, s) ↦ baseIter ⌊s⌋ x`. On the fundamental domain
 `BiShift α₀ × [0, 1)` it is the first coordinate; it intertwines the time-`1` flow with the base
 shift. -/
@@ -323,13 +323,12 @@ theorem suspensionBaseProj_comp_flow :
 variable [Fintype α₀] [MeasurableSingletonClass α₀]
 
 -- The `Fin`-reindexed base coordinate partition `coordPartitionZFin (bernZ ν)` and its entropy
--- identification `ksEntropyPartition_coordPartitionZFin_bernZ_eq : … = Hnu ν` are provided by the
--- companion module `ErgodicTheory.Multifractal.Bernoulli.TwoSided.Entropy` (imported above), so the
--- headline below is unconditional (no `hbase` hypothesis).
+-- identification `ksEntropyPartition_coordPartitionZFin_bernZ_eq : … = Hnu ν` are in
+-- `ErgodicTheory.Multifractal.Bernoulli.TwoSided.Entropy`.
 
 /-! ### Positive metric entropy of the suspension flow -/
 
--- `[Fintype α₀]` is used in the proof (via `Hnu_pos`), not in the bare type.
+-- `[Fintype α₀]` is used in the proof (via `Hnu_pos`), not in the statement.
 set_option linter.unusedFintypeInType false in
 /-- **The constant-roof Bernoulli suspension flow has positive metric entropy.**
 
@@ -337,18 +336,13 @@ For the two-sided asymmetric Bernoulli shift charging two distinct symbols `i �
 mass, the single-symbol Shannon entropy `Hnu ν` is strictly positive (`Hnu_pos`). The base
 projection `π` is a factor map from the time-`1` flow map onto the base shift, so the
 factor-relative entropy invariance `factor_relative_eq` carries the partition entropy of the base
-coordinate partition (equal to `Hnu ν`, established in the proof as the local `have hbase` from the
-companion identity `ksEntropyPartition_coordPartitionZFin_bernZ_eq` — not a theorem hypothesis) onto
+coordinate partition (equal to `Hnu ν` by `ksEntropyPartition_coordPartitionZFin_bernZ_eq`) onto
 the pulled-back partition for the flow, which is bounded above by the flow's metric entropy via
-`le_ksEntropy`.
-
-The base partition-entropy identification `= Hnu ν` is supplied by the companion two-sided-Bernoulli
-entropy module (`ksEntropyPartition_coordPartitionZFin_bernZ_eq`), so this statement is
-unconditional. -/
+`le_ksEntropy`. -/
 theorem suspensionFlow_bernZ_ksEntropy_pos {i j : α₀} (hij : i ≠ j)
     (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
     0 < (bernSuspensionFlow ν).ksEntropy := by
-  -- The base coordinate-partition entropy equals `Hnu ν` (companion two-sided-Bernoulli module).
+  -- The base coordinate-partition entropy equals `Hnu ν`.
   have hbase : ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν)
       (coordPartitionZFin (bernZ ν)) = Hnu ν :=
     ksEntropyPartition_coordPartitionZFin_bernZ_eq ν

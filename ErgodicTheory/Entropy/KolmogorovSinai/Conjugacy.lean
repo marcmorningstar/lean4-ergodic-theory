@@ -8,7 +8,7 @@ import ErgodicTheory.Entropy.FactorEntropy
 /-!
 # Measurable-conjugacy invariance of the Kolmogorov–Sinai entropy of a system
 
-Two measure-preserving systems `(α, T, μ)` and `(β, S, ν)` that are **measurably conjugate** — i.e.
+Two measure-preserving systems `(α, T, μ)` and `(β, S, ν)` that are measurably conjugate — i.e.
 there is a measurable isomorphism `e : α ≃ᵐ β` that is measure-preserving (`e_* μ = ν`) and
 intertwines the dynamics (`e ∘ T = S ∘ e`) — have equal Kolmogorov–Sinai entropies:
 

@@ -9,27 +9,27 @@ import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
 /-!
 # The Kolmogorov–Sinai entropy of the two-sided Bernoulli shift equals `Hnu ν`
 
-This is the headline "unlock" of the two-sided Bernoulli development: the **system**
+The system
 (Kolmogorov–Sinai) entropy of the invertible left shift `biShiftEquiv` on the two-sided full shift
 `BiShift α₀ := ℤ → α₀`, equipped with the two-sided i.i.d. measure `bernZ ν`, equals the
 per-symbol Shannon entropy `Hnu ν`:
 `ksEntropy (measurePreserving_biShiftEquiv_bernZ ν) = Hnu ν` (as an `EReal`).
 
-It is a clean three-step composition of finished results:
+The proof has three steps:
 
 1. **Two-sided generator theorem** (`ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided`,
    `ErgodicTheory.Entropy`): for a measure-preserving automorphism of a standard Borel probability
    space and a *two-sided generating* finite partition `P`, the system entropy is already attained
    on `P`, `h(e) = h(e, P)`. Applied with `e := biShiftEquiv`, `P := coordPartitionZFin (bernZ ν)`,
-   and the two-sided generating discharge `coordPartitionZFin_isGeneratingTwoSided`, this gives
+   and the two-sided generating property `coordPartitionZFin_isGeneratingTwoSided`, this gives
    `ksEntropy … = (ksEntropyPartition … (coordPartitionZFin (bernZ ν)) : EReal)`.
-2. **The base entropy datum** (`ksEntropyPartition_coordPartitionZFin_bernZ_eq`): the
+2. **The partition entropy** (`ksEntropyPartition_coordPartitionZFin_bernZ_eq`): the
    partition-relative entropy of the time-`0` coordinate partition is the single-symbol entropy
    `Hnu ν`.
 3. **Combine** by rewriting.
 
-The only typeclass friction is the `StandardBorelSpace (BiShift α₀)` requirement of the generator
-theorem. It is supplied entirely by instance resolution from the ambient `[Fintype α₀]
+The instance `StandardBorelSpace (BiShift α₀)` required by the generator
+theorem is found by instance resolution from the ambient `[Fintype α₀]
 [MeasurableSpace α₀] [MeasurableSingletonClass α₀]`: a finite type is `Countable`, a countable
 `MeasurableSingletonClass` is a `DiscreteMeasurableSpace`, a countable discrete measurable space is
 standard Borel (`StandardBorelSpace.standardBorelSpace_of_discreteMeasurableSpace`), and a countable
@@ -53,9 +53,9 @@ invertible left shift `biShiftEquiv` on the two-sided full shift `BiShift α₀ 
 two-sided i.i.d. measure `bernZ ν` equals the per-symbol Shannon entropy `Hnu ν`.
 
 This composes the two-sided Kolmogorov–Sinai generator theorem
-(`ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided`) — discharged with the two-sided
+(`ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided`), applied with the two-sided
 generating property of the time-`0` coordinate partition
-(`coordPartitionZFin_isGeneratingTwoSided`) — with the base entropy datum
+(`coordPartitionZFin_isGeneratingTwoSided`), with the partition entropy
 `ksEntropyPartition_coordPartitionZFin_bernZ_eq`. The required `StandardBorelSpace (BiShift α₀)`
 is inferred from the finite-alphabet typeclass context (countable discrete product). -/
 theorem ksEntropy_biShiftEquiv_bernZ_eq (ν : Measure α₀) [IsProbabilityMeasure ν] :

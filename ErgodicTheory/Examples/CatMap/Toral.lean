@@ -13,14 +13,13 @@ import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
-# The genuine Arnold cat map as a hyperbolic toral automorphism
+# The Arnold cat map as a hyperbolic toral automorphism
 
-This module formalizes the **genuine** Arnold cat map: the automorphism of the 2-torus
+This module defines the Arnold cat map, the automorphism of the 2-torus
 `𝕋² = UnitAddTorus (Fin 2) = Fin 2 → UnitAddCircle` induced by the unimodular hyperbolic matrix
-`M = !![2,1;1,1] ∈ SL₂(ℤ)`, and proves it is **measure-preserving** and **ergodic** for the Haar
-(`volume`) measure.  This replaces the constant-cocycle realization in
-`ErgodicTheory/Examples/Elementary.lean` (where the cat-map matrix is merely a constant cocycle over
-the doubling map) with real toral dynamics.
+`M = !![2,1;1,1] ∈ SL₂(ℤ)`, and proves it is measure-preserving and ergodic for the Haar
+(`volume`) measure.  (In `ErgodicTheory/Examples/Elementary.lean` the cat-map matrix appears only
+as a constant cocycle over the doubling map.)
 
 ## Strategy
 
@@ -32,7 +31,7 @@ the doubling map) with real toral dynamics.
 * **Ergodicity (Fourier / character argument).**  The Koopman operator sends the character
   `mFourier n` to `mFourier (catℤ ·ᵥ n)` (the matrix is symmetric, so the index action by `Mᵀ` is
   the action by `M`).  For a measurable invariant set `s`, the indicator `1_s ∈ L²` has Fourier
-  coefficients constant along the orbit `p ↦ catℤᵖ ·ᵥ n`.  For `n ≠ 0` that orbit is **infinite**
+  coefficients constant along the orbit `p ↦ catℤᵖ ·ᵥ n`.  For `n ≠ 0` that orbit is infinite
   (`ErgodicTheory.CatMapToral.orbit_infinite`, the hyperbolicity input), and `ℓ²`-summability forces
   the coefficient to `0`. Hence only the `n = 0` coefficient survives, so `1_s` is a.e. constant and
   `s` is a.e. empty or full.
@@ -214,7 +213,7 @@ lemma fourier_sum_zsmul {k : ℤ} (a : Fin 2 → ℤ) (z : Fin 2 → UnitAddCirc
   | insert j s hj ih =>
     rw [Finset.sum_insert hj, fourier_add_point, fourier_zsmul_point, Finset.prod_insert hj, ih]
 
-/-- Additivity of `fourier` in the **index** over a finite sum:
+/-- Additivity of `fourier` in the index over a finite sum:
 `fourier (∑ i, c i) x = ∏ i, fourier (c i) x`. -/
 lemma fourier_sum_index (c : Fin 2 → ℤ) (x : UnitAddCircle) :
     fourier (∑ i, c i) x = ∏ i, fourier (c i) x := by
@@ -274,7 +273,7 @@ theorem mFourierCoeff_vecMul_of_invariant {f : T2 → ℂ}
         measurePreserving_catTorusEquiv.integral_comp'
           (fun s => (mFourier (-n)) s • f s)
 
-/-- A complex sequence that is **constant on an infinite set** and **square-summable** vanishes on
+/-- A complex sequence that is constant on an infinite set and square-summable vanishes on
 that set.  (Square-summability forces `‖·‖² → 0` along the cofinite filter, but a nonzero constant
 on an infinite set never tends to `0`.) -/
 theorem eq_zero_of_constant_on_infinite_of_summable {ι : Type*} {c : ι → ℂ} {S : Set ι} {v : ℂ}
@@ -309,7 +308,7 @@ lemma iterate_vecMul (p : ℕ) (n : Fin 2 → ℤ) :
   | succ k ih =>
     rw [Function.iterate_succ_apply', ih, vecMul_catℤ, mulVec_mulVec, ← pow_succ']
 
-/-- The index orbit `{(vecMul · catℤ)ᵖ n}` is the `mulVec`-orbit, hence **infinite** for `n ≠ 0`. -/
+/-- The index orbit `{(vecMul · catℤ)ᵖ n}` is the `mulVec`-orbit, hence infinite for `n ≠ 0`. -/
 theorem index_orbit_infinite {n : Fin 2 → ℤ} (hn : n ≠ 0) :
     (Set.range (fun p : ℕ => (fun m => Matrix.vecMul m catℤ)^[p] n)).Infinite := by
   have : (fun p : ℕ => (fun m => Matrix.vecMul m catℤ)^[p] n) = fun p => catℤ ^ p *ᵥ n := by

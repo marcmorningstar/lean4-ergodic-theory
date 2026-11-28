@@ -13,13 +13,12 @@ import Mathlib.MeasureTheory.Measure.Map
 /-!
 # The one-sided factor of the two-sided full shift
 
-This file records the **canonical factor map** `π : BiShift α₀ → Shift α₀` (the restriction of a
-bi-infinite sequence to its `ℕ`-coordinates) and the transport properties that let the two-sided
-Bernoulli shift serve as a *natural extension* of the one-sided Bernoulli shift. It is the
-foundation of the unbounded-measurable Livšic rigidity theorem (Katok–Hasselblatt §19.2.4
-route).
+This file defines the canonical factor map `π : BiShift α₀ → Shift α₀` (the restriction of a
+bi-infinite sequence to its `ℕ`-coordinates) and proves the transport properties that make the
+two-sided Bernoulli shift a *natural extension* of the one-sided Bernoulli shift. It is used for
+the measurable Livšic rigidity theorem (Katok–Hasselblatt §19.2.4).
 
-The one-sided shift `(Shift α₀, shiftMap, bern ν)` is a **measure-theoretic factor** of the
+The one-sided shift `(Shift α₀, shiftMap, bern ν)` is a measure-theoretic factor of the
 invertible two-sided shift `(BiShift α₀, biShiftMap, bernZ ν)`:
 
 * **`toShift`** — the factor map `x ↦ (n ↦ x n)`, restriction to the non-negative coordinates.
@@ -53,7 +52,7 @@ open ErgodicTheory.Multifractal ErgodicTheory.Livsic
 /-- The canonical embedding `ℕ ↪ ℤ`. -/
 def natEmbZ : ℕ ↪ ℤ := ⟨fun n => (n : ℤ), Nat.cast_injective⟩
 
-/-- The **factor map** `π : BiShift α₀ → Shift α₀`: the restriction of a bi-infinite sequence to its
+/-- The factor map `π : BiShift α₀ → Shift α₀`: the restriction of a bi-infinite sequence to its
 non-negative coordinates, `π x n = x n`. -/
 def toShift {α₀ : Type*} : BiShift α₀ → Shift α₀ := fun x n => x (n : ℤ)
 

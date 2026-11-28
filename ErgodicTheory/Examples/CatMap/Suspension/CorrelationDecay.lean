@@ -10,14 +10,14 @@ import ErgodicTheory.Examples.CatMap.Suspension.Flow
 /-!
 # Correlation decay for the constant-roof cat suspension flow
 
-This module transports a *base* correlation-decay estimate to the **suspension (special) flow**
-of a measure-preserving base map `T : X ≃ᵐ X` under the **constant unit roof** `τ ≡ 1`, and
+This module transports a *base* correlation-decay estimate to the suspension (special) flow
+of a measure-preserving base map `T : X ≃ᵐ X` under the constant unit roof `τ ≡ 1`, and
 specialises the result to the Arnold cat map `catTorus`.
 
 ## The observables
 
-For a base observable `f : X → ℝ` and a fibre profile `ψ : ℝ → ℝ` we form the **fibre-product
-observable** on the suspension space,
+For a base observable `f : X → ℝ` and a fibre profile `ψ : ℝ → ℝ` we form the fibre-product
+observable on the suspension space,
 
 `fibreProduct T hτ f ψ [x, s] = f (baseIter ⌊s⌋ x) · ψ (Int.fract s)`,
 
@@ -37,16 +37,16 @@ The suspension flow acts by `Φ_t [x, s] = [x, s + t]`, hence on a fibre product
 (`fibreProduct_suspensionFlowMap_mk`). Splitting the height integral over `[0, 1)` at the fractional
 boundary of `t`, the floor `⌊s + t⌋` takes only the two values `⌊t⌋` and `⌊t⌋ + 1`, so the inner
 base integral is a base correlation at time `⌊t⌋` or `⌊t⌋ + 1`. Feeding a *base* decay hypothesis
-`hdecay : |∫ f · (g ∘ Tᵏ) − ∫f ∫g| ≤ C · θᵏ` together with a **centred** base part `∫g = 0`
-(the honest obstruction, see below), we obtain
+`hdecay : |∫ f · (g ∘ Tᵏ) − ∫f ∫g| ≤ C · θᵏ` together with a centred base part `∫g = 0`
+(see below for why centring is needed), we obtain
 
 `|∫ (fibreProduct f ψ) · (fibreProduct g χ ∘ Φ_t)| ≤ ‖ψ‖∞ · ‖χ‖∞ · C · θ^⌊t⌋`
 
 (`suspension_fibreProduct_decay`, and `catSuspension_fibreProduct_decay` for `T = catTorus`).
 
-## The fibre-rotation non-mixing obstruction (disclosed)
+## The fibre-rotation obstruction to mixing
 
-A constant-roof suspension is **never mixing as a flow**: on the trivial fibre-product `f = g = 1`
+A constant-roof suspension is never mixing as a flow: on the trivial fibre-product `f = g = 1`
 the correlation is the *circle-rotation* correlation `∫₀¹ ψ(s) χ(fract (t + s)) ds`, which does not
 decay in `t` (e.g. for `ψ = χ = cos (2π·)` it equals `½ cos (2πt)`, of modulus `½` at every integer
 time). The height rotation carries no mixing. Decay therefore requires killing the fibre factor's
@@ -64,7 +64,7 @@ open scoped ENNReal
 
 /-- The circle carries its Haar probability measure, so `volume` on `𝕋² = UnitAddTorus (Fin 2)` is
 the product Haar probability measure used by the Fourier API (matching `CatMapToral` and the base
-decay input `catCorr_decay_real₂`).  Local instances do not cross files, so the trio is repeated
+decay input `catCorr_decay_real₂`).  Local instances do not cross files, so they are repeated
 here with names unique to this module. -/
 noncomputable local instance instMeasureSpaceUnitAddCircleCatSuspensionDecay :
     MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
@@ -87,7 +87,7 @@ theorem baseIter_zero' (x : X) : baseIter T hτ 0 x = x := by
 
 /-! ## The fibre-product observable -/
 
-/-- The **fibre-product observable** `[x, s] ↦ f (baseIter ⌊s⌋ x) · ψ (Int.fract s)` on the
+/-- The fibre-product observable `[x, s] ↦ f (baseIter ⌊s⌋ x) · ψ (Int.fract s)` on the
 suspension space, built from a base observable `f` and a fibre profile `ψ` through the canonical
 fundamental-domain coordinate `suspensionUnitFwd` (constant unit roof `τ ≡ 1`). -/
 noncomputable def fibreProduct (f : X → ℝ) (ψ : ℝ → ℝ) (hτ1 : τ = fun _ => (1 : ℝ)) :
@@ -182,7 +182,7 @@ variable (μ : Measure X) [IsProbabilityMeasure μ]
 
 /-- **Correlation-decay transport to the constant-roof suspension flow.**
 
-Let `f, g : X → ℝ` be bounded measurable base observables with `g` **centred** (`∫g = 0`), and let
+Let `f, g : X → ℝ` be bounded measurable base observables with `g` centred (`∫g = 0`), and let
 `ψ, χ : ℝ → ℝ` be bounded measurable fibre profiles with sup-bounds `Mψ, Mχ`. Suppose the base map
 satisfies the correlation-decay estimate
 `hdecay : |∫ f·(g∘Tᵏ) − ∫f·∫g| ≤ C · θᵏ` for all `k`, with `0 ≤ θ ≤ 1`. Then for every `t ≥ 0`,
@@ -307,9 +307,9 @@ suspension decays as `θ^⌊t⌋`:
 
 `|∫ (fibreProduct f ψ)·(fibreProduct g χ ∘ Φ_t) dμ̂| ≤ Mψ · Mχ · C · θ^⌊t⌋`.
 
-The base decay is taken as a hypothesis so that this module builds independently of the base-decay
-proof; the two compose at assembly time. See the module docstring for the fibre-rotation obstruction
-that forces centring. -/
+The base decay is taken as a hypothesis; it is supplied in `catSuspensionDecay_fourierDecay`
+(`ErgodicTheory.Examples.CatMap.Statistics`). See the module docstring for the fibre-rotation
+obstruction that forces centring. -/
 theorem catSuspension_fibreProduct_decay
     (f g : T2 → ℝ) (ψ χ : ℝ → ℝ)
     (hf : Measurable f) (hg : Measurable g) (hψ : Measurable ψ) (hχ : Measurable χ)

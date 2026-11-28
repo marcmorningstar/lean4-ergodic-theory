@@ -9,16 +9,15 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
 /-!
 # Partition-relative entropy of a uniform-join system
 
-This is the **abstract, system-independent** half of the Rokhlin-equality computation for the
-doubling map. It isolates the only fact about the dynamics that is needed: if, for a
+This is the abstract, system-independent part of the Rokhlin-equality computation for the
+doubling map. It uses only the following fact about the dynamics: if, for a
 measure-preserving transformation `T` and a finite partition `α` indexed by a type `ι` of
 cardinality `b`, *every* cell of the `n`-fold join `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α` has the same measure `b⁻ⁿ`,
 then the iterated-join entropy is exactly `n · log b` and the partition-relative
 Kolmogorov–Sinai entropy is `h(α, T) = log b`.
 
-For the doubling map with the binary partition (`b = 2`) this gives `h(α, T) = log 2`, the
-concrete realization of Pesin's equality on a real expanding system; the dynamical input — that the
-`n`-fold join cells are the `2ⁿ` dyadic arcs of length `2⁻ⁿ` — is supplied in
+For the doubling map with the binary partition (`b = 2`) this gives `h(α, T) = log 2`; the
+dynamical input — that the `n`-fold join cells are the `2ⁿ` dyadic arcs of length `2⁻ⁿ` — is in
 `ErgodicTheory.Examples.Rokhlin.DoublingJoinCells`.
 
 ## Main results

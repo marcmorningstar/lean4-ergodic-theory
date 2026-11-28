@@ -13,7 +13,7 @@ import Mathlib.Analysis.Calculus.MeanValue
 # The local counting estimate of Ruelle's inequality
 
 Let `S` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)` and `K` a compact set. This file proves
-the geometric heart of Ruelle's inequality: for every sufficiently fine dyadic grid partition
+the geometric estimate in Ruelle's inequality: for every sufficiently fine dyadic grid partition
 `gridPartition μ k` and every grid cube `Q` meeting `K`, the number of grid cells that `S` maps a
 positive-measure part of `Q ∩ K` into is bounded by
 

@@ -11,14 +11,14 @@ import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 # Shannon entropy of a finite measurable partition
 
 This file lays the measure-theoretic foundation for Kolmogorov–Sinai entropy by defining the
-**Shannon entropy** of a finite family of measurable cells with respect to a probability measure
+Shannon entropy of a finite family of measurable cells with respect to a probability measure
 `μ`, and proving its two elementary bounds. Following the Le Maître notes on the
 Kolmogorov–Sinai theorem, the entropy of a partition `α = (Aᵢ)` is
 `H(α) = - ∑ᵢ μ(Aᵢ) log μ(Aᵢ) = ∑ᵢ negMulLog (μ Aᵢ).toReal`, the average information gained by
 learning which cell a `μ`-random point lies in.
 
 The entropy is defined on *loose data* — a `Fintype`-indexed family of sets — so that it can be
-reused both for a genuine partition and for intermediate non-partition families. The
+used both for partitions and for intermediate non-partition families. The
 companion `MeasurePartition` structure bundles the partition hypotheses (almost-everywhere
 disjoint cells covering the space) for later use.
 
@@ -48,7 +48,7 @@ namespace ErgodicTheory.Entropy
 variable {α : Type*} {ι : Type*} [MeasurableSpace α]
 
 /-- The Shannon entropy `∑ i, negMulLog (μ (s i)).toReal` of a finite family of cells
-`s : ι → Set α` with respect to a measure `μ`. For a genuine partition this is
+`s : ι → Set α` with respect to a measure `μ`. For a partition this is
 `- ∑ᵢ μ(sᵢ) log μ(sᵢ)`, the average information gained by learning which cell a random point
 lies in. -/
 noncomputable def entropy [Fintype ι] (μ : Measure α) (s : ι → Set α) : ℝ :=

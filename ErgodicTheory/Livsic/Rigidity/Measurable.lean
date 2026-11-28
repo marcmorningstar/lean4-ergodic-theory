@@ -9,43 +9,38 @@ import ErgodicTheory.Multifractal.Bernoulli.Ergodic
 import Mathlib.Dynamics.Ergodic.Function
 
 /-!
-# Livšic rigidity: the measurable tier (uniqueness and conditional regularity)
+# Livšic rigidity for measurable solutions: uniqueness and conditional regularity
 
-This is the **measurable-solution tier** of the full-shift Livšic rigidity theory,
-building on the continuous tier (`ErgodicTheory.Livsic.Rigidity.Continuous`) and the assembled
-full-shift theorem (`ErgodicTheory.Livsic.FullShift`).  Two results are proved, both over a fully
+This file proves two results on measurable solutions of the cohomological equation for the full
+shift, using `ErgodicTheory.Livsic.Rigidity.Continuous` and the full-shift Livšic theorem
+(`ErgodicTheory.Livsic.FullShift`).  Both are over a fully
 supported i.i.d. Bernoulli measure `bern ν` on the one-sided full shift.
 
 ## Main results
 
-* `ErgodicTheory.Livsic.aeCoboundary_unique_mod_const` — **uniqueness modulo constants.** Any two
+* `ErgodicTheory.Livsic.aeCoboundary_unique_mod_const` — uniqueness modulo constants. Any two
   *measurable* transfer functions solving the same cohomological equation `φ = u ∘ shiftMap − u`
   only `bern ν`-almost-everywhere differ by a `bern ν`-a.e. constant.  This is a direct consequence
-  of **ergodicity** of the Bernoulli shift (`ergodic_shiftMap_bern`): the a.e. difference is a.e.
+  of ergodicity of the Bernoulli shift (`ergodic_shiftMap_bern`): the a.e. difference is a.e.
   `shiftMap`-invariant, hence a.e. constant (`Ergodic.ae_eq_const_of_ae_eq_comp₀`).
 
-* `ErgodicTheory.Livsic.measurable_solution_ae_eq_holder` — **conditional regularity.** If a Hölder
+* `ErgodicTheory.Livsic.measurable_solution_ae_eq_holder` — conditional regularity. If a Hölder
   observable `φ` has vanishing periodic sums *and* admits some measurable a.e. transfer function
-  `u`, then `u` differs by a `bern ν`-a.e. constant from a genuine **Hölder** transfer function `u₀`
-  (the one produced by the substantive backward direction of `livsic_fullShift`).  In other words,
+  `u`, then `u` differs by a `bern ν`-a.e. constant from a Hölder transfer function `u₀`
+  (the one produced by the backward direction of `livsic_fullShift`).  In other words,
   once vanishing periodic sums are known, every measurable a.e. solution is a.e. the Hölder solution
   up to an additive constant.
 
-## What is *not* proved here (and where it lives instead)
+## Related results
 
-The genuinely hard, **unconditional** measurable Livšic regularity theorem — *"a measurable a.e.
-solution of the cohomological equation, with no boundedness or periodic-sum hypothesis, forces the
-potential to have vanishing periodic sums (equivalently, to be a Hölder coboundary)"* — is **not**
-established in *this file* for unbounded `u`.  For a bounded measurable `u` the periodic-orbit
-shadowing argument of `ErgodicTheory.Livsic.Rigidity.Bounded` discharges it; the unbounded case is
-the classical Livšic *regularity* theorem (Katok–Hasselblatt, Theorem 19.2.4), whose proof runs a
-Lusin-continuity argument on the **two-sided natural extension** and is genuinely two-sided.  That
-tier is **discharged** in `ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`
-(`hasVanishingPeriodicSums_of_measurable_aeCoboundary` / `livsic_measurable_rigidity`, via the
-stable/unstable essential-oscillation bounds, reverse Fatou, and the clamp onto the bounded tier —
-no Hölder-version construction).  The `aeCoboundary_unique_mod_const` uniqueness statement here is
-one of its two ingredients (the other being the existence/regularity statement for the a.e.
-solution), and `measurable_solution_ae_eq_holder` feeds the final a.e. identification
+The measurable Livšic regularity theorem — a measurable a.e. solution of the cohomological
+equation, with no boundedness or periodic-sum hypothesis, forces the potential to have vanishing
+periodic sums (equivalently, to be a Hölder coboundary) — is proved in
+`ErgodicTheory.Livsic.Rigidity.Bounded` for bounded `u` and in
+`ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli` in general
+(`hasVanishingPeriodicSums_of_measurable_aeCoboundary` / `livsic_measurable_rigidity`, via a
+Lusin-continuity argument on the two-sided natural extension). The result
+`measurable_solution_ae_eq_holder` of this file is used there for
 `measurable_aeCoboundary_ae_eq_holder`.
 
 ## References
@@ -105,11 +100,11 @@ variable {α₀ : Type*} [Nonempty α₀] [Encodable α₀] [TopologicalSpace α
 
 /-- **Conditional measurable regularity for the full shift.** Suppose the Hölder observable `φ`
 (exponent `0 < r ≤ 1`) has vanishing periodic sums and admits *some* measurable transfer function
-`u` solving `φ = u ∘ shiftMap − u` only `bern ν`-a.e.  Then there is a genuine **Hölder** transfer
+`u` solving `φ = u ∘ shiftMap − u` only `bern ν`-a.e.  Then there is a Hölder transfer
 function `u₀` (with `φ = u₀ ∘ shiftMap − u₀` *everywhere*) such that `u − u₀` is `bern ν`-a.e.
 constant.
 
-Route: vanishing periodic sums feed the substantive backward direction of `livsic_fullShift` to
+Proof: vanishing periodic sums feed the backward direction of `livsic_fullShift` to
 produce the Hölder solution `u₀`; being Hölder, `u₀` is continuous hence measurable, and it is an
 exact (so a.e.) coboundary of `φ`; the two measurable a.e. solutions `u` and `u₀` then differ by an
 a.e. constant by `aeCoboundary_unique_mod_const`. -/

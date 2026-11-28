@@ -13,21 +13,19 @@ import Mathlib.Dynamics.Ergodic.MeasurePreserving
 For a measure-preserving system `(X, T, μ)` and a probability space `(Y, ν)`, the product
 transformation `T × id` on `(X × Y, μ ⊗ ν)` has the base system `(X, T, μ)` as a *factor*, via the
 first projection `fst : X × Y → X`. Since a factor's Kolmogorov–Sinai entropy never exceeds that of
-the total system, this gives the free inequality
+the total system, this gives the inequality
 
 `h(T) ≤ h(T × id)`  (`ErgodicTheory.Entropy.ksEntropy_le_prod`).
 
-This is the easy half of Walters' product-entropy theorem (Walters, *An Introduction to Ergodic
+This is one half of Walters' product-entropy theorem (Walters, *An Introduction to Ergodic
 Theory*, Theorem 4.23). Combined with the reverse bound `h(T × id) ≤ h(T)` it yields the equality
 `h(T × id) = h(T)`.
 
 The proof pulls each finite partition `R` of the base back along the factor map `fst`. By the
-factor-relative entropy invariance (`ErgodicTheory.Entropy.factor_relative_eq`)
-the partition-relative
-entropy `h(R, T)` equals `h(fst⁻¹ R, T × id)`, and the latter is bounded above by the entropy of the
-product system (`ErgodicTheory.Entropy.le_ksEntropy`). Taking the supremum over all
-base partitions `R`
-gives `h(T) ≤ h(T × id)`.
+factor-relative entropy invariance (`ErgodicTheory.Entropy.factor_relative_eq`) the
+partition-relative entropy `h(R, T)` equals `h(fst⁻¹ R, T × id)`, and the latter is bounded above
+by the entropy of the product system (`ErgodicTheory.Entropy.le_ksEntropy`). Taking the supremum
+over all base partitions `R` gives `h(T) ≤ h(T × id)`.
 
 ## Main results
 
@@ -55,7 +53,7 @@ For a measure-preserving system `(X, T, μ)` and a probability space `(Y, ν)`, 
 invariance `factor_relative_eq`; that pulled-back relative entropy is in turn `≤ h(T × id)` by
 `le_ksEntropy`. Taking the supremum over all base partitions gives the claim.
 
-This is the free `≥`-direction of Walters' product-entropy theorem (Theorem 4.23). -/
+This is the `≥`-direction of Walters' product-entropy theorem (Theorem 4.23). -/
 theorem ksEntropy_le_prod {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] {T : X → X} (hT : MeasurePreserving T μ μ) :
     ksEntropy hT ≤ ksEntropy (hT.prod (MeasurePreserving.id ν)) := by

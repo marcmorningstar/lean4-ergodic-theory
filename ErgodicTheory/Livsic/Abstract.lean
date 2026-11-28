@@ -9,15 +9,15 @@ import Mathlib.Topology.Separation.Hausdorff
 import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
-# The Livšic theorem: the substantive (cohomological rigidity) direction
+# The Livšic theorem
 
-This file proves the hard direction of the **Livšic theorem**: over a
+This file proves the nontrivial direction of the Livšic theorem: over a
 hyperbolic-type map `T : X → X` on a compact metric space carrying a dense forward orbit, a Hölder
 observable `φ` whose periodic Birkhoff sums all vanish is a Hölder coboundary `φ = v ∘ T - v`.
-Together with the trivial direction from `ErgodicTheory.Livsic.Defs` this yields the headline
+Together with the easy direction from `ErgodicTheory.Livsic.Defs` this gives the
 equivalence `isHolderCoboundary_iff`.
 
-The argument follows the classical **dense-orbit construction** (Katok–Hasselblatt, *Introduction
+The argument follows the classical dense-orbit construction (Katok–Hasselblatt, *Introduction
 to the Modern Theory of Dynamical Systems*, Thm 19.2.1): define the transfer function on the dense
 orbit by the running Birkhoff sums, show it is Hölder there via the exponential-closing/geometric
 control estimate, extend it to all of `X` by the McShane–Whitney Hölder extension
@@ -34,11 +34,11 @@ identity to the whole space by density and continuity.
 
 The `ExpClosing` hypothesis is stated in *summed-bound* form (see `ErgodicTheory.Livsic.Defs`):
 this single abstraction covers both the two-sided Anosov `θ ^ min(i, n-i)` regime and the
-one-sided/expanding front-anchored `θ ^ (n-i)` regime, so the same crux estimate serves both.
+one-sided/expanding front-anchored `θ ^ (n-i)` regime, so the same estimate serves both.
 
 ## Main results
 
-* `abs_birkhoffSum_le` — the crux estimate: an almost-`n`-return has Birkhoff sum bounded by the
+* `abs_birkhoffSum_le` — the main estimate: an almost-`n`-return has Birkhoff sum bounded by the
   return gap.
 * `birkhoffSum_eq_of_orbit_eq` / `birkhoffSum_eq_of_orbit_eq'` — well-definedness of the transfer
   values along the orbit.
@@ -46,9 +46,9 @@ one-sided/expanding front-anchored `θ ^ (n-i)` regime, so the same crux estimat
 * `exists_bound_of_closePairHolder` — a function with a uniform close-pair Hölder modulus on a
   dense subset of a compact metric space is bounded on it.
 * `holderOnWith_of_closePairHolder_bounded` — a bounded function with a close-pair Hölder modulus
-  is genuinely `HolderOnWith` (the far-pair case is absorbed into a larger constant).
+  is `HolderOnWith` (the far-pair case is absorbed into a larger constant).
 * `exists_holderCoboundary_of_denseOrbit` — the existence theorem (Katok–Hasselblatt 19.2.1).
-* `isHolderCoboundary_iff` — the headline Livšic equivalence.
+* `isHolderCoboundary_iff` — the Livšic equivalence.
 -/
 
 open Function
@@ -60,7 +60,7 @@ section Crux
 
 variable {X : Type*} [MetricSpace X]
 
-/-- **The crux Livšic estimate.** Subtract the (vanishing) periodic Birkhoff sum of the
+/-- **The Livšic estimate.** Subtract the (vanishing) periodic Birkhoff sum of the
 shadowing point `p` from that of `x`, bound each term by Hölder continuity, and collapse the
 per-step shadowing costs through the *summed* exponential closing bound. No hypothesis on the
 Hölder exponent `r` is needed: the closing exponent and the Hölder exponent are the same `r`, so
@@ -99,7 +99,7 @@ variable {X : Type*}
 
 /-- **Well-definedness (ordered form).** If two orbit indices `n ≤ m` land on the same point,
 their Birkhoff sums agree. The difference is a Birkhoff sum around the periodic orbit of
-`T^[n] x₀` (period `m - n`), which vanishes. Pure algebra — no metric, no closing. -/
+`T^[n] x₀` (period `m - n`), which vanishes. No metric or closing property is used. -/
 theorem birkhoffSum_eq_of_orbit_eq {T : X → X} {φ : X → ℝ}
     (hvps : HasVanishingPeriodicSums T φ) {x₀ : X} {n m : ℕ}
     (hnm : n ≤ m) (h : T^[n] x₀ = T^[m] x₀) :
@@ -111,7 +111,7 @@ theorem birkhoffSum_eq_of_orbit_eq {T : X → X} {φ : X → ℝ}
   rw [birkhoffSum_add_right_apply, hzero, add_zero]
 
 /-- **Well-definedness (symmetric form).** Equal orbit points give equal Birkhoff sums,
-irrespective of the order of the two indices. This is the exact statement needed to define the
+irrespective of the order of the two indices. This is the statement needed to define the
 transfer function on the orbit from its values along `ℕ`. -/
 theorem birkhoffSum_eq_of_orbit_eq' {T : X → X} {φ : X → ℝ}
     (hvps : HasVanishingPeriodicSums T φ) {x₀ : X} {n m : ℕ}
@@ -131,8 +131,8 @@ variable {X : Type*} [MetricSpace X]
 (`a ≤ b`) within `δ`, the transfer-function increment `w b - w a` (a difference of Birkhoff sums)
 is `r`-Hölder in their distance. Proof: `birkhoffSum_add` rewrites the increment as the Birkhoff
 sum of length `b - a` started at `T^[a] x₀`, whose almost-return gap is exactly the distance
-between the two orbit points; then apply the crux `abs_birkhoffSum_le`. This is the modulus of
-continuity that feeds the Hölder extension. -/
+between the two orbit points; then apply `abs_birkhoffSum_le`. This is the modulus of
+continuity used for the Hölder extension. -/
 theorem abs_birkhoffSum_orbit_sub_le {T : X → X} {φ : X → ℝ} {Cφ r : ℝ≥0}
     (hφ : HolderWith Cφ r φ) {δ K : ℝ} (hclosing : ExpClosing T (r : ℝ) δ K)
     (hvps : HasVanishingPeriodicSums T φ) {x₀ : X} {a b : ℕ} (hab : a ≤ b)
@@ -197,7 +197,7 @@ theorem exists_bound_of_closePairHolder [CompactSpace X] {s : Set X} (hs : Dense
     simpa using h
   linarith
 
-/-- **From a close-pair Hölder modulus plus a bound to a genuine Hölder bound.** If `u` obeys a
+/-- **From a close-pair Hölder modulus plus a bound to a Hölder bound.** If `u` obeys a
 uniform Hölder bound `|u x - u y| ≤ C · dist x y ^ r` for *close* pairs (`dist ≤ δ`) of `s` and is
 bounded by `M` on `s`, then `u` is `HolderOnWith` on `s` for a (larger) constant. For close pairs
 the given bound applies directly; for far pairs (`dist > δ`) the gap `|u x - u y| ≤ 2M` is absorbed
@@ -252,7 +252,7 @@ Construction:
   `u₀ y := w (Function.invFun e y)`;
 * `hu₀` — `u₀ (e m) = w m` (well-definedness `birkhoffSum_eq_of_orbit_eq'` through `invFun`);
 * the close-pair increment `abs_birkhoffSum_orbit_sub_le` gives a Hölder modulus on the orbit;
-  boundedness (`exists_bound_of_closePairHolder`, using compactness) upgrades it to a genuine
+  boundedness (`exists_bound_of_closePairHolder`, using compactness) upgrades it to
   `HolderOnWith` (`holderOnWith_of_closePairHolder_bounded`);
 * apply `exists_holderWith_extension` to get a global Hölder `v` agreeing with `u₀` on the orbit;
 * the on-orbit cohomology identity `φ (e m) = v (e (m+1)) - v (e m)` with `e (m+1) = T (e m)`,
@@ -294,7 +294,7 @@ theorem exists_holderCoboundary_of_denseOrbit {T : X → X} (hT : Continuous T)
     · have hd' : dist (e b) (e a) ≤ δ := by rw [dist_comm]; exact hd
       rw [dist_comm (e a) (e b)]
       exact abs_birkhoffSum_orbit_sub_le hφ hclosing hvps hba hd'
-  -- Boundedness of `u₀` on the orbit (compactness), then a genuine `HolderOnWith`.
+  -- Boundedness of `u₀` on the orbit (compactness), then `HolderOnWith`.
   obtain ⟨M, hM⟩ := exists_bound_of_closePairHolder hdense hδ hCK hclose_orbit
   have hM'0 : (0 : ℝ) ≤ max M 0 := le_max_right _ _
   have hM' : ∀ x ∈ Set.range e, |u₀ x| ≤ max M 0 :=
@@ -320,9 +320,9 @@ theorem exists_holderCoboundary_of_denseOrbit {T : X → X} (hT : Continuous T)
     exact hcohom_orbit m
   exact ⟨C', r, v, hr0, hv_holder, fun x => congrFun hEq x⟩
 
-/-- **The headline Livšic iff.** A Hölder observable over a compact system with a dense
-orbit and the summed exponential closing property is a Hölder coboundary **iff** all of its
-periodic Birkhoff sums vanish. The forward direction is the pure telescoping obstruction (`Defs`);
+/-- **The Livšic theorem.** A Hölder observable over a compact system with a dense
+orbit and the summed exponential closing property is a Hölder coboundary iff all of its
+periodic Birkhoff sums vanish. The forward direction is the telescoping obstruction (`Defs`);
 the backward direction is `exists_holderCoboundary_of_denseOrbit`. -/
 theorem isHolderCoboundary_iff {T : X → X} (hT : Continuous T)
     {φ : X → ℝ} {Cφ r : ℝ≥0} (hr0 : 0 < r) (hr1 : r ≤ 1) (hφ : HolderWith Cφ r φ)

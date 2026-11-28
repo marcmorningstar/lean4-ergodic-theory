@@ -11,12 +11,12 @@ import ErgodicTheory.MeasureTheory.LusinContinuousOn
 /-!
 # The stable-pair oscillation bound for the measurable Livšic transfer
 
-This module supplies the analytic core of the **unbounded** measurable tier of the two-sided Livšic
-rigidity theorem: the **stable-pair essential-oscillation bound** for
-the measurable Livšic transfer function on the two-sided Bernoulli shift.
+This module proves the stable-pair essential-oscillation bound for a measurable Livšic transfer
+function on the two-sided Bernoulli shift, one of the two ingredients of the measurable Livšic
+rigidity theorem.
 
 Let `φ` be an `r`-Hölder observable on the bilateral full shift `BiShift α₀` over a finite discrete
-alphabet, and let `u` be a merely **measurable** (unbounded) a.e. solution of the cohomological
+alphabet, and let `u` be a merely measurable (unbounded) a.e. solution of the cohomological
 equation `φ = u ∘ σ̃ − u` for the two-sided Bernoulli measure `bernZ ν`. Splitting the shift space
 into `past ⊗ future`, we show that for `bernZ ν`-almost-every pair of points sharing a common future
 (two pasts `a₁, a₂` and one future `b`), the transfer function `u` oscillates by at most the
@@ -24,20 +24,20 @@ depth-independent Hölder constant
 
 > `|u (a₂, b) − u (a₁, b)| ≤ C · θ / (1 − θ)`,  `θ = (1/2)^r`.
 
-This is the measure-theoretic version of the **stable-holonomy identity** of Katok–Hasselblatt,
+This is the measure-theoretic version of the stable-holonomy identity of Katok–Hasselblatt,
 *Introduction to the Modern Theory of Dynamical Systems* (CUP 1995), Theorem 19.2.4 (see also
 A. Wilkinson, *The cohomological equation for partially hyperbolic diffeomorphisms*, §2): points
 on a common stable leaf must carry transfer values differing only by the summed forward shadowing
 cost. The classical Hölder-version construction of `u` and its Birkhoff return-density input are
 replaced here by
 
-* a **clamp-ready** depth-independent oscillation bound coming purely from the Hölder modulus and
+* a depth-independent oscillation bound coming purely from the Hölder modulus and
   the geometric contraction of same-future pairs (`birkhoffSum_stable_bound`), and
-* a **reverse-Fatou** common-returns argument (`measure_not_frequently_le`) that avoids the Birkhoff
+* a reverse-Fatou common-returns argument (`measure_not_frequently_le`) that avoids the Birkhoff
   ergodic theorem entirely: Lusin's theorem (`lusin_continuousOn`) carves a compact set `K` of
   almost full measure on which `u` is continuous, marginal preservation forces the forward orbit of
   an a.e. pair to return to `K` at a common unbounded set of times, and the deterministic
-  common-returns lemma (`abs_sub_le_of_common_returns`) then clamps the oscillation.
+  common-returns lemma (`abs_sub_le_of_common_returns`) then bounds the oscillation.
 
 The `ε → 0` sharpening runs the argument along `ε = 1/(k+1)`; the resulting bound `C·θ/(1−θ)` is
 `ε`-independent, so the exceptional set has measure zero.
@@ -45,15 +45,12 @@ The `ε → 0` sharpening runs the argument along `ε = 1/(k+1)`; the resulting 
 ## Main results
 
 * `birkhoffSum_stable_bound` — same-future Birkhoff shadowing bound, uniform in `N`.
-* `stable_pair_osc` — the headline stable-pair oscillation bound (Lusin + reverse Fatou + the two
+* `stable_pair_osc` — the stable-pair oscillation bound (Lusin + reverse Fatou + the two
   deterministic lemmas; no ergodic theorem and no boundedness of `u`).
-
-(The deterministic clamp `abs_sub_le_of_common_returns` — telescoping along orbits + a common
-return subsequence to a set of uniform continuity of `u` + geometric contraction forces
-`|u y − u x| ≤ Cs`, no measure theory, generic in the map `T` — lives here as the shared public
-home; the unstable mirror `ErgodicTheory.Livsic.BiShift.UnstableOscillation` imports and reuses it.
-The past ⊗ future product substrate and the reverse-Fatou complement helper
-`measure_not_frequently_le` are the public ones of `ErgodicTheory.Livsic.BiShift.ProductStructure`.)
+* `abs_sub_le_of_common_returns` — the deterministic lemma: telescoping along orbits, a common
+  return subsequence to a set of uniform continuity of `u` and geometric contraction force
+  `|u y − u x| ≤ Cs`, for any map `T`. It is also used in
+  `ErgodicTheory.Livsic.BiShift.UnstableOscillation`.
 
 ## References
 
@@ -62,8 +59,6 @@ The past ⊗ future product substrate and the reverse-Fatou complement helper
 * A. Wilkinson, *The cohomological equation for partially hyperbolic diffeomorphisms*, Astérisque
   (2013), §2.
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
-
-Issue #34.
 -/
 
 open MeasureTheory Filter Set Function
@@ -156,15 +151,11 @@ theorem birkhoffSum_stable_bound {C r : ℝ≥0} {φ : BiShift α₀ → ℝ}
           (mul_le_mul_of_nonneg_left hgeom hθpos.le) (by positivity)
     _ = (C : ℝ) * θ / (1 - θ) := by ring
 
-/-- **Deterministic core.** If the cohomological telescoping holds at `x` and `y`, the Birkhoff
+/-- **Common returns bound the oscillation.** If the cohomological telescoping holds at `x` and
+`y`, the Birkhoff
 differences are uniformly bounded by `Cs`, the forward orbits contract together, and the pair
 returns to a compact `K` (on which `u` is continuous) at a common unbounded set of times, then
-`|u y − u x| ≤ Cs`. No measure theory, no boundedness of `u`. Generic in the map `T`.
-
-(This is the single shared public copy of the deterministic core: the unstable mirror
-`Livsic.BiShift.UnstableOscillation` imports this module and reuses it, so both symmetric halves and
-the glue module `Livsic.BiShift.MeasurableRigidity` reference one definition, with no duplication or
-collision.)
+`|u y − u x| ≤ Cs`. No measure theory and no boundedness of `u` is used; the map `T` is arbitrary.
 -/
 theorem abs_sub_le_of_common_returns
     {T : BiShift α₀ → BiShift α₀} {ψ u : BiShift α₀ → ℝ} {K : Set (BiShift α₀)} {Cs : ℝ}

@@ -10,11 +10,11 @@ import ErgodicTheory.Krieger.GeneratingOfSeparating
 /-!
 # The Adler–Weiss partition is a two-sided generator for the cat map
 
-This module closes the generator argument for the Adler–Weiss Markov partition
+This module proves that the Adler–Weiss Markov partition
 `catAWPartition` of the Arnold cat map `catTorus` on the sup-metric torus
-`T2 = Fin 2 → UnitAddCircle`.  It has three layers.
+`T2 = Fin 2 → UnitAddCircle` is a two-sided generator.  The proof has three parts.
 
-**Exact cover.**  The two golden rectangles `R₁ = [0,φ)×[0,φ)` and `R₂ = [φ,φ²)×[0,1)` (in the
+Exact cover.  The two golden rectangles `R₁ = [0,φ)×[0,φ)` and `R₂ = [φ,φ²)×[0,1)` (in the
 eigen-coordinates `pC, qC`) tile the plane under the golden image `{(φm+n, m−φn)}` of the integer
 lattice: every point of the torus lies in *some* projected branch, so the junk cell of
 `catAWPartition` is empty — not merely null (`exists_awCell_succ`, `awUnion_eq_univ`,
@@ -23,18 +23,18 @@ unit square, the eigen-coordinates satisfy `p ∈ [0, φ+1)` and `q ∈ (−φ, 
 of the four lattice vectors `(0,0), (0,1), (−1,0), (−1,1)` (chosen by the signs of `q`, `q+1` and
 the position of `p` relative to `1`) lands the point in `R₁ ∪ R₂`.
 
-**Unique admissible itinerary.**  Each toral point `x` has, at every time `k : ℤ`, a branch cell
+Unique admissible itinerary.  Each toral point `x` has, at every time `k : ℤ`, a branch cell
 containing `ziter catTorusEquiv k x` (`awSymb`), and consecutive symbols are admissible:
 `tgt (awSymb x k) = src (awSymb x (k+1))` (`awSymb_admissible`), because one dynamical step maps a
 branch representative into the target rectangle (`branch_step`) while the covering projection is
 injective on `R₁ ∪ R₂`.
 
-**Separation and the generator.**  Two points sharing every cell along the two-sided itinerary
+Separation and the generator.  Two points sharing every cell along the two-sided itinerary
 carry branch representatives whose difference propagates *linearly* (`awRep_step`, offsets cancel),
 so the two-sided contraction estimate `dist_le_of_coordDiff` gives `dist x y ≤ 2·φ·μ^m` for every
 window half-length `m`; letting `m → ∞` forces `x = y` (`eq_of_matching_awCells`).  Hence the
 two-sided cell itinerary separates points (`separating_catAWPartition`), and the Blackwell bridge
-`isGeneratingTwoSided_of_separating` yields the prize:
+`isGeneratingTwoSided_of_separating` gives:
 
 * `ErgodicTheory.CatMapToral.isGeneratingTwoSided_catAWPartition` —
   `IsGeneratingTwoSided catTorusEquiv catAWPartition`.
@@ -189,8 +189,7 @@ theorem awCell_zero_eq_empty : awCell 0 = (∅ : Set T2) := by
 /-- The two golden rectangles are disjoint in the plane (their unstable windows
 `[0,φ)` and `[φ,φ²)` are).  Kept `private` to avoid a name clash with the general
 `awBox_disjoint` proved (for arbitrary distinct box indices) in
-`Examples.CatMap.AdlerWeiss.PathCount`;
-both files are imported together by the entropy-assembly module. -/
+`Examples.CatMap.AdlerWeiss.PathCount` (both files are imported by `Examples.CatMap.Entropy`). -/
 private lemma awBox_disjoint : Disjoint (awBox 0) (awBox 1) := by
   rw [Set.disjoint_left]
   intro v h0 h1
@@ -375,9 +374,10 @@ theorem separating_catAWPartition (x y : T2) (hxy : x ≠ y) :
   rw [catAWPartition_cells] at this
   exact this hke
 
-/-- **THE PRIZE: the Adler–Weiss partition is a two-sided generator for the cat map.**
-The exact golden tiling separates points along the two-sided orbit, and the Blackwell bridge
-converts pointwise separation into σ-algebra saturation. -/
+/-- **The Adler–Weiss partition is a two-sided generator for the cat map.**
+The exact golden tiling separates points along the two-sided orbit, and
+`isGeneratingTwoSided_of_separating` (Blackwell's theorem) converts pointwise separation into
+σ-algebra saturation. -/
 theorem isGeneratingTwoSided_catAWPartition :
     Krieger.IsGeneratingTwoSided catTorusEquiv catAWPartition :=
   Krieger.isGeneratingTwoSided_of_separating catTorusEquiv catAWPartition
