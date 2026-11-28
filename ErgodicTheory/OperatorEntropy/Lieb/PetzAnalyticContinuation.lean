@@ -115,7 +115,7 @@ lemma EntriesDifferentiable.mul {M N : ℂ → Matrix n n ℂ}
   exact Differentiable.fun_sum (fun k _ => (hM i k).mul (hN k j))
 
 /-- Entrywise differentiability is preserved by the Heisenberg adjoint `Λ†`. -/
-lemma EntriesDifferentiable.adj (Λ : KrausChannel n) {M : ℂ → Matrix n n ℂ}
+lemma EntriesDifferentiable.adj (Λ : KrausChannel n n) {M : ℂ → Matrix n n ℂ}
     (hM : EntriesDifferentiable M) : EntriesDifferentiable (fun z => Λ.adj (M z)) := by
   have hEq : (fun z => Λ.adj (M z))
       = fun z => ∑ p : Λ.ι, (Λ.K p)ᴴ * M z * Λ.K p := rfl
@@ -187,7 +187,7 @@ end
 
 /-! ## Analytic continuation of the intertwining condition -/
 
-variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n}
+variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n n}
 
 /-- **Entire continuation of the intertwining condition.** From the imaginary-axis intertwining
 `IntertwinesIt`, the identity `Λ†((Λρ)^{z}(Λσ)^{-z}) = ρ^{z}σ^{-z}` holds for *all* complex `z`. -/

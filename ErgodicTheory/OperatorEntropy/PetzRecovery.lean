@@ -47,27 +47,29 @@ noncomputable section
 
 namespace ErgodicTheory.OperatorEntropy
 
-variable {n : Type*} [Fintype n] [DecidableEq n]
+variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
-/-- A finite-dimensional completely positive map in **Kraus form**: a finite family of Kraus
-operators `K : ι → Matrix n n ℂ` satisfying the trace-preservation condition
-`∑ᵢ Kᵢ† Kᵢ = 1`. -/
-structure KrausChannel (n : Type*) [Fintype n] [DecidableEq n] where
+/-- A finite-dimensional **completely positive trace-preserving map** `M_n → M_m` in **Kraus
+form**: a finite family of (rectangular) Kraus operators `K : ι → Matrix m n ℂ` satisfying the
+trace-preservation condition `∑ᵢ Kᵢ† Kᵢ = 1`.  Every CPTP map between finite matrix algebras has
+such a presentation (Choi–Kraus), so this is the general finite-dimensional quantum channel; input
+and output dimensions may differ. -/
+structure KrausChannel (n m : Type*) [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m] where
   /-- The (finite) index set of Kraus operators. -/
   ι : Type*
   /-- The index set is finite. -/
   [fι : Fintype ι]
   /-- The Kraus operators. -/
-  K : ι → Matrix n n ℂ
+  K : ι → Matrix m n ℂ
   /-- Trace-preservation / completeness relation. -/
   htp : ∑ i, (K i)ᴴ * (K i) = 1
 
 attribute [instance] KrausChannel.fι
 
-variable (Λ : KrausChannel n)
+variable (Λ : KrausChannel n m)
 
 /-- The **Schrödinger action** of a Kraus channel on matrices: `Λ X = ∑ᵢ Kᵢ X Kᵢ†`. -/
-def KrausChannel.toMat (X : Matrix n n ℂ) : Matrix n n ℂ :=
+def KrausChannel.toMat (X : Matrix n n ℂ) : Matrix m m ℂ :=
   ∑ i, Λ.K i * X * (Λ.K i)ᴴ
 
 /-- The Schrödinger action is **trace preserving**: `tr (Λ X) = tr X`. -/
@@ -76,14 +78,14 @@ theorem KrausChannel.toMat_trace (X : Matrix n n ℂ) :
   unfold KrausChannel.toMat
   rw [Matrix.trace_sum]
   have h : ∀ i, (Λ.K i * X * (Λ.K i)ᴴ).trace = ((Λ.K i)ᴴ * Λ.K i * X).trace := fun i => by
-    rw [Matrix.trace_mul_comm (Λ.K i * X) ((Λ.K i)ᴴ), ← mul_assoc]
+    rw [Matrix.trace_mul_comm (Λ.K i * X) ((Λ.K i)ᴴ), ← Matrix.mul_assoc]
   simp_rw [h]
   rw [← Matrix.trace_sum, ← Finset.sum_mul, Λ.htp, Matrix.one_mul]
 
 /-- The Schrödinger action bundled as a map on **density matrices** (states). Positive
 semidefiniteness follows from `PosSemidef.mul_mul_conjTranspose_same`; unit trace from
 trace preservation. -/
-def KrausChannel.toDM (ρ : DensityMatrix n) : DensityMatrix n where
+def KrausChannel.toDM (ρ : DensityMatrix n) : DensityMatrix m where
   val := Λ.toMat ρ.val
   posSemidef := by
     unfold KrausChannel.toMat
@@ -91,36 +93,36 @@ def KrausChannel.toDM (ρ : DensityMatrix n) : DensityMatrix n where
   trace_one := by rw [Λ.toMat_trace, ρ.trace_one]
 
 /-- The **Hilbert–Schmidt (Heisenberg) adjoint** of a Kraus channel: `Λ† X = ∑ᵢ Kᵢ† X Kᵢ`. -/
-def KrausChannel.adj (X : Matrix n n ℂ) : Matrix n n ℂ :=
+def KrausChannel.adj (X : Matrix m m ℂ) : Matrix n n ℂ :=
   ∑ i, (Λ.K i)ᴴ * X * Λ.K i
 
 /-- The Heisenberg adjoint is **unital**: `Λ† 1 = 1`. This is exactly the Kraus
 completeness relation. -/
 theorem KrausChannel.adj_unital : Λ.adj 1 = 1 := by
   unfold KrausChannel.adj
-  simp only [mul_one]
+  simp only [Matrix.mul_one]
   exact Λ.htp
 
 /-- `KrausChannel.adj` is the **Hilbert–Schmidt adjoint** of `KrausChannel.toMat`: for all `A B`,
 `⟪A, Λ B⟫ = ⟪Λ† A, B⟫` in the Hilbert–Schmidt inner product `⟪X, Y⟫ = tr (Xᴴ Y)`. -/
-theorem KrausChannel.adj_hsAdjoint (A B : Matrix n n ℂ) :
+theorem KrausChannel.adj_hsAdjoint (A : Matrix m m ℂ) (B : Matrix n n ℂ) :
     (Aᴴ * Λ.toMat B).trace = ((Λ.adj A)ᴴ * B).trace := by
   unfold KrausChannel.toMat KrausChannel.adj
   rw [Matrix.mul_sum, Matrix.conjTranspose_sum, Matrix.sum_mul, Matrix.trace_sum,
     Matrix.trace_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, ← mul_assoc]
+  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, ← Matrix.mul_assoc]
   rw [Matrix.trace_mul_comm (Aᴴ * Λ.K i * B) ((Λ.K i)ᴴ)]
-  simp only [← mul_assoc]
+  simp only [← Matrix.mul_assoc]
 
 /-- The **Petz recovery map** of a state `σ` through a channel `Λ`:
 `P_{σ,Λ}(X) = √σ · Λ†( (Λ σ)^{-1/2} · X · (Λ σ)^{-1/2} ) · √σ`, expressed via `CFC.conjSqrt`. -/
-def petz (σ : DensityMatrix n) (Λ : KrausChannel n) (X : Matrix n n ℂ) : Matrix n n ℂ :=
+def petz (σ : DensityMatrix n) (Λ : KrausChannel n m) (X : Matrix m m ℂ) : Matrix n n ℂ :=
   CFC.conjSqrt σ.val (Λ.adj (CFC.conjSqrt (Ring.inverse (Λ.toDM σ).val) X))
 
 /-- **Petz recovery identity.** If the channel output `Λ σ` is positive definite (invertible),
 then the Petz map recovers the input state: `petz σ Λ (Λ σ) = σ`. -/
-theorem petz_recovery (σ : DensityMatrix n) (Λ : KrausChannel n)
+theorem petz_recovery (σ : DensityMatrix n) (Λ : KrausChannel n m)
     (hpd : (Λ.toDM σ).val.PosDef) :
     petz σ Λ (Λ.toDM σ).val = σ.val := by
   unfold petz
@@ -130,7 +132,7 @@ theorem petz_recovery (σ : DensityMatrix n) (Λ : KrausChannel n)
 /-! ## Non-vacuity: the identity channel -/
 
 /-- The **identity channel** `X ↦ X`, with a single Kraus operator `K = 1`. -/
-def KrausChannel.id (n : Type*) [Fintype n] [DecidableEq n] : KrausChannel n where
+def KrausChannel.id (n : Type*) [Fintype n] [DecidableEq n] : KrausChannel n n where
   ι := Unit
   K := fun _ => 1
   htp := by simp

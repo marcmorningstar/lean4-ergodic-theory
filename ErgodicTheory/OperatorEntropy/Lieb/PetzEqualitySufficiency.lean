@@ -114,7 +114,7 @@ lemma kronForm_re_eq_relEntropy {m : Type*} [Fintype m] [DecidableEq m] (ρ σ :
     (star (vec (ρ.val ^ (1 / 2 : ℝ)))
         ⬝ᵥ cfc (fun x => -Real.log x) (σ.val ⊗ₖ (ρ.val ^ (-1 : ℝ))ᵀ)
           *ᵥ vec (ρ.val ^ (1 / 2 : ℝ))).re
-      = relEntropy ρ σ := by
+      = relEntropyReal ρ σ := by
   rw [kronForm_trace hρ hσ, ← relEntropyMat_eq_relEntropy ρ σ hσ, relEntropyMat]
 
 /-! ## The modular `−log` gap-vanishing at the output cyclic vector -/
@@ -134,7 +134,7 @@ This is the exact saturation hypothesis fed to
 theorem partialTrace_modular_gap (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
-    (hEq : relEntropy ω.partialTraceRight τ.partialTraceRight = relEntropy ω τ) :
+    (hEq : relEntropyReal ω.partialTraceRight τ.partialTraceRight = relEntropyReal ω τ) :
     ((petzWvec ω.val)ᴴ * cfc (fun x => -Real.log x) (modArgVec τ.val ω.val) * petzWvec ω.val)
         *ᵥ vec ((partialTraceRight ω.val) ^ (1 / 2 : ℝ))
       = cfc (fun x => -Real.log x)
@@ -158,10 +158,10 @@ theorem partialTrace_modular_gap (ω τ : DensityMatrix (nA × nB))
   set B := Wᴴ * cfc (fun x => -Real.log x) Δd * W with hB
   have hps : (B - A).PosSemidef := Matrix.le_iff.mp hle
   have hAexp : (star ξo ⬝ᵥ A *ᵥ ξo).re
-      = relEntropy ω.partialTraceRight τ.partialTraceRight := by
+      = relEntropyReal ω.partialTraceRight τ.partialTraceRight := by
     rw [hA, hcomp, hξo]
     exact kronForm_re_eq_relEntropy ω.partialTraceRight τ.partialTraceRight hωA hτA
-  have hBexp : (star ξo ⬝ᵥ B *ᵥ ξo).re = relEntropy ω τ := by
+  have hBexp : (star ξo ⬝ᵥ B *ᵥ ξo).re = relEntropyReal ω τ := by
     rw [hB, qform_conj W (cfc (fun x => -Real.log x) Δd) ξo, hcyc, hΔd]
     exact kronForm_re_eq_relEntropy ω τ hω hτ
   have hre : (star ξo ⬝ᵥ (B - A) *ᵥ ξo).re = 0 := by
@@ -412,7 +412,7 @@ This is `cfc_intertwine_of_neg_log_gap` fed with the linchpin `partialTrace_modu
 theorem partialTrace_cfc_intertwine (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
-    (hEq : relEntropy ω.partialTraceRight τ.partialTraceRight = relEntropy ω τ)
+    (hEq : relEntropyReal ω.partialTraceRight τ.partialTraceRight = relEntropyReal ω τ)
     (g : ℝ → ℝ) :
     (petzWvec ω.val)
         *ᵥ (cfc g ((petzWvec ω.val)ᴴ * modArgVec τ.val ω.val * petzWvec ω.val)
@@ -693,7 +693,7 @@ intertwines the unitary power (`it`-flow) of the modular operator on the output 
 theorem partialTrace_upow_intertwine (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
-    (hEq : relEntropy ω.partialTraceRight τ.partialTraceRight = relEntropy ω τ) (t : ℝ)
+    (hEq : relEntropyReal ω.partialTraceRight τ.partialTraceRight = relEntropyReal ω τ) (t : ℝ)
     (hΔApd : ((partialTraceRight τ.val) ⊗ₖ ((partialTraceRight ω.val) ^ (-1 : ℝ))ᵀ).PosDef)
     (hΔpd : (τ.val ⊗ₖ (ω.val ^ (-1 : ℝ))ᵀ).PosDef) :
     petzWvec ω.val *ᵥ (upow hΔApd t *ᵥ vec ((partialTraceRight ω.val) ^ (1 / 2 : ℝ)))
@@ -714,7 +714,7 @@ ampliation (`Tr_B`-adjoint) of the *output* modular `it`-cocycle equals the *inp
 theorem partialTrace_equality_imp_intertwinesIt (ω τ : DensityMatrix (nA × nB))
     (hω : ω.val.PosDef) (hτ : τ.val.PosDef)
     (hωA : (partialTraceRight ω.val).PosDef) (hτA : (partialTraceRight τ.val).PosDef)
-    (hEq : relEntropy ω.partialTraceRight τ.partialTraceRight = relEntropy ω τ) :
+    (hEq : relEntropyReal ω.partialTraceRight τ.partialTraceRight = relEntropyReal ω τ) :
     ∀ t : ℝ, (upow hωA t * upow hτA (-t)) ⊗ₖ (1 : Matrix nB nB ℂ)
       = upow hω t * upow hτ (-t) := by
   intro t

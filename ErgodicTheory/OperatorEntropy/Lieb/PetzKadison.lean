@@ -50,7 +50,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-! ## The Heisenberg adjoint is `*`-preserving -/
 
 /-- The Heisenberg adjoint commutes with the matrix adjoint: `Λ†(Xᴴ) = (Λ† X)ᴴ`. -/
-theorem KrausChannel.adj_conjTranspose (Λ : KrausChannel n) (X : Matrix n n ℂ) :
+theorem KrausChannel.adj_conjTranspose (Λ : KrausChannel n n) (X : Matrix n n ℂ) :
     Λ.adj Xᴴ = (Λ.adj X)ᴴ := by
   unfold KrausChannel.adj
   rw [Matrix.conjTranspose_sum]
@@ -62,7 +62,7 @@ theorem KrausChannel.adj_conjTranspose (Λ : KrausChannel n) (X : Matrix n n ℂ
 /-- **Kadison–Schwarz Gram identity** for the Heisenberg adjoint. The Kadison–Schwarz defect is a
 manifest Gram matrix over the Kraus operators:
 `Λ†(Xᴴ X) - (Λ†X)ᴴ (Λ†X) = ∑ᵢ (X Kᵢ - Kᵢ Λ†X)ᴴ (X Kᵢ - Kᵢ Λ†X)`. -/
-theorem KrausChannel.kadison_schwarz_eq (Λ : KrausChannel n) (X : Matrix n n ℂ) :
+theorem KrausChannel.kadison_schwarz_eq (Λ : KrausChannel n n) (X : Matrix n n ℂ) :
     Λ.adj (Xᴴ * X) - (Λ.adj X)ᴴ * Λ.adj X
       = ∑ i, (X * Λ.K i - Λ.K i * Λ.adj X)ᴴ * (X * Λ.K i - Λ.K i * Λ.adj X) := by
   set P := Λ.adj X with hP
@@ -102,7 +102,7 @@ theorem sum_conjTranspose_mul_self_eq_zero {ι : Type*} [Fintype ι] {Y : ι →
 /-- **Multiplicative domain from a vanishing Kadison–Schwarz defect.** If the Kadison–Schwarz
 inequality is an equality at `X` (`Λ†(Xᴴ X) = (Λ†X)ᴴ Λ†X`), then each Kraus operator intertwines
 `X` with its image: `X Kᵢ = Kᵢ Λ†X`. -/
-theorem KrausChannel.intertwine_of_adj_eq (Λ : KrausChannel n) {X : Matrix n n ℂ}
+theorem KrausChannel.intertwine_of_adj_eq (Λ : KrausChannel n n) {X : Matrix n n ℂ}
     (h : Λ.adj (Xᴴ * X) = (Λ.adj X)ᴴ * Λ.adj X) (i : Λ.ι) :
     X * Λ.K i = Λ.K i * Λ.adj X := by
   have hsum : ∑ i, (X * Λ.K i - Λ.K i * Λ.adj X)ᴴ * (X * Λ.K i - Λ.K i * Λ.adj X) = 0 := by
@@ -152,7 +152,7 @@ lemma upow_mem_unitary {A : Matrix n n ℂ} (hA : A.PosDef) (t : ℝ) :
 
 /-! ## The analytic continuation of the intertwining relation -/
 
-variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n}
+variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n n}
 
 /-- **Kraus intertwining at the KMS point.** Analytic continuation of the imaginary-axis
 multiplicative-domain relations to `z = 1/2`: each Kraus operator intertwines the modular
@@ -228,7 +228,7 @@ theorem adj_wStar_w_eq (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
 modular intertwining condition `IntertwinesIt`, then its Petz recovery map reconstructs the input
 state from its image: `petz σ Λ (Λ ρ) = ρ`. This is the sufficiency direction of the finite-
 dimensional Petz recovery theorem. -/
-theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel n)
+theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel n n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef)
     (hΛσ : (Λ.toDM σ).val.PosDef) (hInt : IntertwinesIt hρ hσ hΛρ hΛσ) :
     petz σ Λ (Λ.toDM ρ).val = ρ.val := by

@@ -21,7 +21,7 @@ vectorised identity `vec 1` and the positive functional `relForm M = ⟪vec 1, M
 `S(ρ‖σ) = ⟪vec 1, P_{-log}(1 ⊗ σᵀ, ρ ⊗ 1) · vec 1⟫.re`,
 
 where `P_{-log}` is the operator perspective of `-log`, i.e. `-log Δ_{σ|ρ}` sandwiched by `R^{1/2}`.
-This is the concrete bridge realising `relEntropy` through the relative modular operator,
+This is the concrete bridge realising `relEntropyReal` through the relative modular operator,
 feeding the Petz-equality analysis.
 
 ## Main results
@@ -56,11 +56,11 @@ theorem relModularArg_eq_perspArg {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (σ : 
   perspArg_kron hρ σ
 
 /-- **Modular / perspective form of the relative entropy.** For faithful density matrices,
-`S(ρ‖σ) = ⟪vec 1, P_{-log}(1 ⊗ σᵀ, ρ ⊗ 1) · vec 1⟫.re`, i.e. `relEntropy` is the positive
+`S(ρ‖σ) = ⟪vec 1, P_{-log}(1 ⊗ σᵀ, ρ ⊗ 1) · vec 1⟫.re`, i.e. `relEntropyReal` is the positive
 functional `relForm` applied to the operator perspective of `-log` at the Effros pair whose
 perspective argument is the relative modular operator `Δ_{σ|ρ} = ρ⁻¹ ⊗ σᵀ`. -/
 theorem relEntropy_eq_relForm (ρ σ : DensityMatrix n) (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) :
-    relEntropy ρ σ = (relForm (opPersp (fun x => -Real.log x)
+    relEntropyReal ρ σ = (relForm (opPersp (fun x => -Real.log x)
         ((1 : Matrix n n ℂ) ⊗ₖ σ.valᵀ) (ρ.val ⊗ₖ 1))).re := by
   rw [← relEntropyMat_eq_relEntropy ρ σ hσ, relEntropyMat, ← relForm_opPersp_neg_log hρ hσ]
 

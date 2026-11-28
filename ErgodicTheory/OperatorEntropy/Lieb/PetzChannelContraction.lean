@@ -63,7 +63,7 @@ family `a : ι → Matrix n n ℂ`, the Hilbert–Schmidt norm contracts under t
 `‖∑ᵢ aᵢ Kᵢ‖²_HS ≤ ∑ᵢ ‖aᵢ‖²_HS`.
 This is the Gram-identity core from which both the Petz contraction and the weighted modular
 inequality are read off. -/
-theorem KrausChannel.column_contraction (Λ : KrausChannel n) (a : Λ.ι → Matrix n n ℂ) :
+theorem KrausChannel.column_contraction (Λ : KrausChannel n n) (a : Λ.ι → Matrix n n ℂ) :
     ((∑ i, a i * Λ.K i)ᴴ * ∑ i, a i * Λ.K i).trace ≤ (∑ i, (a i)ᴴ * a i).trace := by
   set P := ∑ i, a i * Λ.K i with hP
   have hPadj : Pᴴ = ∑ i, (Λ.K i)ᴴ * (a i)ᴴ := by
@@ -111,7 +111,7 @@ theorem KrausChannel.column_contraction (Λ : KrausChannel n) (a : Λ.ι → Mat
 /-! ## The Heisenberg-adjoint trace pairing -/
 
 /-- The trace pairing `tr(Λ† Z · ρ) = tr(Λρ · Z)`, i.e. `Λ†` is the HS adjoint of `Λ`. -/
-theorem KrausChannel.trace_adj_mul (Λ : KrausChannel n) (Z W : Matrix n n ℂ) :
+theorem KrausChannel.trace_adj_mul (Λ : KrausChannel n n) (Z W : Matrix n n ℂ) :
     (Λ.adj Z * W).trace = (Λ.toMat W * Z).trace := by
   unfold KrausChannel.adj KrausChannel.toMat
   rw [Matrix.sum_mul, Matrix.trace_sum, Matrix.sum_mul, Matrix.trace_sum]
@@ -125,18 +125,18 @@ theorem KrausChannel.trace_adj_mul (Λ : KrausChannel n) (Z W : Matrix n n ℂ) 
 
 /-- The **channel Petz map** on the Hilbert–Schmidt space:
 `W_Λ(X) = Λ†(X · (Λρ)^{-1/2}) · ρ^{1/2}`. -/
-def petzWChan (Λ : KrausChannel n) (ρ : DensityMatrix n) (X : Matrix n n ℂ) : Matrix n n ℂ :=
+def petzWChan (Λ : KrausChannel n n) (ρ : DensityMatrix n) (X : Matrix n n ℂ) : Matrix n n ℂ :=
   Λ.adj (X * (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ)) * ρ.val ^ (1 / 2 : ℝ)
 
 /-- The **vectorised channel Petz map**: the matrix on the vec space `(n × n)` with
 `vec (petzWChan Λ ρ X) = petzWChanVec Λ ρ *ᵥ vec X`.  It is the Kraus sum of Kronecker blocks
 `Kᵢᴴ ⊗ₖ ((Λρ)^{-1/2} Kᵢ ρ^{1/2})ᵀ`. -/
-def petzWChanVec (Λ : KrausChannel n) (ρ : DensityMatrix n) : Matrix (n × n) (n × n) ℂ :=
+def petzWChanVec (Λ : KrausChannel n n) (ρ : DensityMatrix n) : Matrix (n × n) (n × n) ℂ :=
   ∑ i, (Λ.K i)ᴴ ⊗ₖ ((Λ.toDM ρ).val ^ (-(1 / 2) : ℝ) * Λ.K i * ρ.val ^ (1 / 2 : ℝ))ᵀ
 
 /-- **Matricisation of the channel Petz map.**
 `vec (petzWChan Λ ρ X) = petzWChanVec Λ ρ *ᵥ vec X`. -/
-lemma vec_petzWChan (Λ : KrausChannel n) (ρ : DensityMatrix n) (X : Matrix n n ℂ) :
+lemma vec_petzWChan (Λ : KrausChannel n n) (ρ : DensityMatrix n) (X : Matrix n n ℂ) :
     vec (petzWChan Λ ρ X) = petzWChanVec Λ ρ *ᵥ vec X := by
   have key : petzWChan Λ ρ X
       = ∑ i, (Λ.K i)ᴴ * X
@@ -151,7 +151,7 @@ lemma vec_petzWChan (Λ : KrausChannel n) (ρ : DensityMatrix n) (X : Matrix n n
 
 /-- The Hilbert–Schmidt trace contraction of the channel Petz map:
 `tr((W X)ᴴ (W X)) ≤ tr(Xᴴ X)`.  This is the Kadison–Schwarz contraction with the KMS weight `ρ`. -/
-theorem petzWChan_trace_contraction (Λ : KrausChannel n) (ρ : DensityMatrix n)
+theorem petzWChan_trace_contraction (Λ : KrausChannel n n) (ρ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef) (X : Matrix n n ℂ) :
     ((petzWChan Λ ρ X)ᴴ * petzWChan Λ ρ X).trace ≤ (Xᴴ * X).trace := by
   set Y := X * (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ) with hY
@@ -230,7 +230,7 @@ theorem petzWChan_trace_contraction (Λ : KrausChannel n) (ρ : DensityMatrix n)
 
 /-- **Contraction (i): `Wᵥᴴ Wᵥ ≤ 1`.**  The vectorised channel Petz map is a contraction of the
 Hilbert–Schmidt space (Kadison–Schwarz), replacing the isometry `petzWvec_isometry`. -/
-theorem petzWChanVec_contraction (Λ : KrausChannel n) (ρ : DensityMatrix n)
+theorem petzWChanVec_contraction (Λ : KrausChannel n n) (ρ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef) :
     (petzWChanVec Λ ρ)ᴴ * petzWChanVec Λ ρ ≤ 1 := by
   rw [Matrix.le_iff]
@@ -247,7 +247,7 @@ theorem petzWChanVec_contraction (Λ : KrausChannel n) (ρ : DensityMatrix n)
 
 /-- **Cyclic vector (ii): `Wᵥ (vec (Λρ)^{1/2}) = vec ρ^{1/2}`.**  The contraction carries the output
 cyclic vector to the input cyclic vector, using unitality of `Λ†` on the faithful `Λρ`. -/
-theorem petzWChan_cyclic (Λ : KrausChannel n) (ρ : DensityMatrix n)
+theorem petzWChan_cyclic (Λ : KrausChannel n n) (ρ : DensityMatrix n)
     (hΛρ : (Λ.toDM ρ).val.PosDef) :
     petzWChanVec Λ ρ *ᵥ vec ((Λ.toDM ρ).val ^ (1 / 2 : ℝ)) = vec (ρ.val ^ (1 / 2 : ℝ)) := by
   rw [← vec_petzWChan]
@@ -260,7 +260,7 @@ theorem petzWChan_cyclic (Λ : KrausChannel n) (ρ : DensityMatrix n)
 `Wᵥᴴ Wᵥ ≤ 1` is saturated at the output cyclic vector `vec (Λρ)^{1/2}`:
 `‖Wᵥ (vec (Λρ)^{1/2})‖² = ‖vec (Λρ)^{1/2}‖²` (both `= tr ρ = tr Λρ = 1`).  This is the
 rigidity input: the cyclic vector is a fixed vector of `Wᵥᴴ Wᵥ`. -/
-theorem petzWChan_cyclic_norm (Λ : KrausChannel n) (ρ : DensityMatrix n)
+theorem petzWChan_cyclic_norm (Λ : KrausChannel n n) (ρ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef) :
     star (petzWChanVec Λ ρ *ᵥ vec ((Λ.toDM ρ).val ^ (1 / 2 : ℝ)))
         ⬝ᵥ (petzWChanVec Λ ρ *ᵥ vec ((Λ.toDM ρ).val ^ (1 / 2 : ℝ)))
@@ -283,7 +283,7 @@ private lemma rpow_negOne_split {a : Matrix n n ℂ} (ha : a.PosDef) :
 `tr((W X)ᴴ σ (W X) ρ⁻¹) ≤ tr(Xᴴ (Λσ) X (Λρ)⁻¹)`.  This is the trace shadow of the modular Löwner
 inequality, obtained from `KrausChannel.column_contraction` with `aᵢ = σ^{1/2} Kᵢᴴ Y`,
 `Y = X (Λρ)^{-1/2}`. -/
-theorem petzWChan_trace_modular (Λ : KrausChannel n) (ρ σ : DensityMatrix n)
+theorem petzWChan_trace_modular (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef) (X : Matrix n n ℂ) :
     ((petzWChan Λ ρ X)ᴴ * (σ.val * petzWChan Λ ρ X * ρ.val ^ (-1 : ℝ))).trace
       ≤ (Xᴴ * ((Λ.toDM σ).val * X * (Λ.toDM ρ).val ^ (-1 : ℝ))).trace := by
@@ -355,7 +355,7 @@ dominated, in the Löwner order, by the output relative modular operator
 `Δ_out = (Λσ) ⊗ₖ ((Λρ)⁻¹)ᵀ` (acting `X ↦ (Λσ) X (Λρ)⁻¹`).  This is the contraction analog of the
 isometric compression `petzWvec_modular_compression`, and is the third input to the rigidity
 spine. -/
-theorem petzWChanVec_modular_le (Λ : KrausChannel n) (ρ σ : DensityMatrix n)
+theorem petzWChanVec_modular_le (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef)
     (hΛσ : (Λ.toDM σ).val.PosDef) :
     (petzWChanVec Λ ρ)ᴴ * (σ.val ⊗ₖ (ρ.val ^ (-1 : ℝ))ᵀ) * petzWChanVec Λ ρ

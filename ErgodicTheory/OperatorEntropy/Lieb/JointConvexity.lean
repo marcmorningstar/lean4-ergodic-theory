@@ -31,7 +31,7 @@ Effros' joint convexity descends to the scalar joint convexity of `relEntropyMat
 * `ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat`: the trace-form relative entropy.
 * `ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat_jointly_convex`: Lieb's joint convexity.
 * `ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat_eq_relEntropy`: the bridge to the spectral
-  `relEntropy` on `DensityMatrix`.
+  `relEntropyReal` on `DensityMatrix`.
 -/
 
 open Matrix Real
@@ -50,11 +50,11 @@ logarithms supplied by the (generic) continuous functional calculus. -/
 def relEntropyMat (ρ σ : Matrix n n ℂ) : ℝ :=
   (ρ * (cfc Real.log ρ - cfc Real.log σ)).trace.re
 
-/-- Bridge: the trace-form relative entropy agrees with the spectral `relEntropy` on density
-matrices (faithful `σ`), via `relEntropy_eq_traceLog` and `Matrix.IsHermitian.cfc_eq`. -/
+/-- Bridge: the trace-form relative entropy agrees with the spectral `relEntropyReal` on density
+matrices (faithful `σ`), via `relEntropyReal_eq_traceLog` and `Matrix.IsHermitian.cfc_eq`. -/
 theorem relEntropyMat_eq_relEntropy (ρ σ : DensityMatrix n) (_hσ : σ.val.PosDef) :
-    relEntropyMat ρ.val σ.val = relEntropy ρ σ := by
-  rw [relEntropy_eq_traceLog ρ σ, relEntropyMat,
+    relEntropyMat ρ.val σ.val = relEntropyReal ρ σ := by
+  rw [relEntropyReal_eq_traceLog ρ σ, relEntropyMat,
     Matrix.IsHermitian.cfc_eq ρ.posSemidef.1, Matrix.IsHermitian.cfc_eq σ.posSemidef.1]
 
 /-! ## The Effros realization functional -/

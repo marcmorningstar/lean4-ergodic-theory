@@ -21,7 +21,7 @@ Three reusable facts about the von Neumann and Umegaki relative entropies, feedi
   the spectral entropy sum) is preserved.  Proved via `Matrix.charpoly_mul_comm`.
 * `relEntropy_maximallyMixed` — `D(ρ ‖ I/d) = log d − S(ρ)`.  The maximally mixed state has all
   eigenvalues `1/d`, so the cross term collapses through the doubly-stochastic row sum
-  (`crossOverlap` row-sum-`1`, as in `relEntropy_nonneg`) to `−log d · Tr ρ = −log d`.
+  (`crossOverlap` row-sum-`1`, as in `relEntropyReal_nonneg`) to `−log d · Tr ρ = −log d`.
 -/
 
 open Matrix Real Polynomial
@@ -136,7 +136,7 @@ theorem DensityMatrix.maximallyMixed_eig [Nonempty n] (m : n) :
 term collapses via the doubly-stochastic row sum to `−log d · Tr ρ = −log d`; the diagonal term is
 `−S(ρ)`. -/
 theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
-    relEntropy ρ DensityMatrix.maximallyMixed
+    relEntropyReal ρ DensityMatrix.maximallyMixed
       = Real.log (Fintype.card n) - vonNeumannEntropy ρ := by
   set mm := (DensityMatrix.maximallyMixed : DensityMatrix n) with hmm
   -- row sums of the overlap matrix are 1 (doubly stochastic)
@@ -191,7 +191,7 @@ theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
     intro k _
     rw [Real.negMulLog_eq_neg]
     ring
-  simp only [relEntropy]
+  simp only [relEntropyReal]
   rw [hcross]
   linarith [hdiag]
 
@@ -201,7 +201,7 @@ theorem vonNeumannEntropy_maximallyMixed [Nonempty n] :
     vonNeumannEntropy (DensityMatrix.maximallyMixed : DensityMatrix n)
       = Real.log (Fintype.card n) := by
   have h := relEntropy_maximallyMixed (DensityMatrix.maximallyMixed : DensityMatrix n)
-  rw [relEntropy_self_eq_zero] at h
+  rw [relEntropyReal_self_eq_zero] at h
   linarith
 
 end ErgodicTheory.OperatorEntropy

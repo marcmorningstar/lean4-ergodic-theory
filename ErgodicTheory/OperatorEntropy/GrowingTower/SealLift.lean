@@ -71,7 +71,7 @@ lemma sum_kronecker_right {ι' κ μ : Type*} [Fintype ι']
 first qubit (killing its coherences) and leaves the block algebra `M_blk` untouched.  Its Kraus
 operators are `Kᵢ ⊗ 1` for the qubit-dephasing Kraus operators `Kᵢ` (the diagonal projections). -/
 def dephaseKronId (blk : Type*) [Fintype blk] [DecidableEq blk] :
-    KrausChannel (Fin 2 × blk) where
+    KrausChannel (Fin 2 × blk) (Fin 2 × blk) where
   ι := Fin 2
   K := fun i => dephase.K i ⊗ₖ (1 : Matrix blk blk ℂ)
   htp := by
@@ -117,8 +117,8 @@ dephasing images are distinct (`Δρ_r = I/2 ≠ diagState s = Δ(diagState s)`)
 non-degenerate. -/
 theorem relEntropy_drop_rhoR_diagState (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
-    relEntropy (dephase.toDM (rhoR r hr0 hr1)) (dephase.toDM (diagState s hs0 hs1))
-      < relEntropy (rhoR r hr0 hr1) (diagState s hs0 hs1) := by
+    relEntropyReal (dephase.toDM (rhoR r hr0 hr1)) (dephase.toDM (diagState s hs0 hs1))
+      < relEntropyReal (rhoR r hr0 hr1) (diagState s hs0 hs1) := by
   rw [dephase_rhoR, dephase_diagState, relEntropy_diagState, relEntropy_diagState,
     rhoR_val_re, rhoR_val_re, maximallyMixed_val_re, maximallyMixed_val_re,
     vonNeumannEntropy_maximallyMixed, Fintype.card_fin]
@@ -131,8 +131,8 @@ theorem relEntropy_drop_rhoR_diagState (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
 The qubit-level pure-input strict drop feeding `quantum_seal_dephase`.  The drop is
 `S(I/2) − S(|+⟩⟨+|) = log 2 > 0`. -/
 theorem relEntropy_drop_plusState_diagState (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
-    relEntropy (dephase.toDM plusState) (dephase.toDM (diagState s hs0 hs1))
-      < relEntropy plusState (diagState s hs0 hs1) := by
+    relEntropyReal (dephase.toDM plusState) (dephase.toDM (diagState s hs0 hs1))
+      < relEntropyReal plusState (diagState s hs0 hs1) := by
   rw [dephase_plusState, dephase_diagState, relEntropy_diagState, relEntropy_diagState,
     plusState_val_re, plusState_val_re, maximallyMixed_val_re, maximallyMixed_val_re,
     vonNeumannEntropy_plusState, vonNeumannEntropy_maximallyMixed, Fintype.card_fin]
@@ -144,14 +144,14 @@ theorem relEntropy_drop_plusState_diagState (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1
 
 /-- **The strict drop survives `⊗ β`** (faithful family).  Partial dephasing of `ρ_r ⊗ β` against
 `diagState s ⊗ β` strictly lowers the relative entropy: the block `β` is a common faithful ancilla,
-so `relEntropy` is unchanged by it (ancilla invariance), and the qubit-level strict drop
+so `relEntropyReal` is unchanged by it (ancilla invariance), and the qubit-level strict drop
 `relEntropy_drop_rhoR_diagState` carries through. -/
 theorem relEntropy_strict_drop_dephasing_kron {blk : Type*} [Fintype blk] [DecidableEq blk]
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
     (β : DensityMatrix blk) (hβ : β.val.PosDef) :
-    relEntropy ((dephaseKronId blk).toDM ((rhoR r hr0 hr1).kron β))
+    relEntropyReal ((dephaseKronId blk).toDM ((rhoR r hr0 hr1).kron β))
         ((dephaseKronId blk).toDM ((diagState s hs0 hs1).kron β))
-      < relEntropy ((rhoR r hr0 hr1).kron β) ((diagState s hs0 hs1).kron β) := by
+      < relEntropyReal ((rhoR r hr0 hr1).kron β) ((diagState s hs0 hs1).kron β) := by
   have hσ1 : (dephase.toDM (diagState s hs0 hs1)).val.PosDef := by
     rw [dephase_diagState]; exact diagState_posDef s hs0 hs1
   rw [dephaseKronId_toDM_kron, dephaseKronId_toDM_kron,
@@ -163,9 +163,9 @@ theorem relEntropy_strict_drop_dephasing_kron {blk : Type*} [Fintype blk] [Decid
 `diagState s ⊗ β` strictly lowers the relative entropy. -/
 theorem relEntropy_strict_drop_dephasing_kron_pure {blk : Type*} [Fintype blk] [DecidableEq blk]
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (β : DensityMatrix blk) (hβ : β.val.PosDef) :
-    relEntropy ((dephaseKronId blk).toDM (plusState.kron β))
+    relEntropyReal ((dephaseKronId blk).toDM (plusState.kron β))
         ((dephaseKronId blk).toDM ((diagState s hs0 hs1).kron β))
-      < relEntropy (plusState.kron β) ((diagState s hs0 hs1).kron β) := by
+      < relEntropyReal (plusState.kron β) ((diagState s hs0 hs1).kron β) := by
   have hσ1 : (dephase.toDM (diagState s hs0 hs1)).val.PosDef := by
     rw [dephase_diagState]; exact diagState_posDef s hs0 hs1
   rw [dephaseKronId_toDM_kron, dephaseKronId_toDM_kron,

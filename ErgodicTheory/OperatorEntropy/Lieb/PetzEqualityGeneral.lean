@@ -336,10 +336,10 @@ agree at the output cyclic vector `ξ = vec((Λρ)^{1/2})`:
 with `W = petzWChanVec Λ ρ`, `Δ = σ ⊗ₖ (ρ⁻¹)ᵀ`, `Δout = (Λσ) ⊗ₖ ((Λρ)⁻¹)ᵀ`.  The left form is
 `D(ρ‖σ)` (via `qform_conj`, `petzWChan_cyclic`, `kronForm_re_eq_relEntropy`); the right is
 `D(Λρ‖Λσ)`. -/
-theorem channel_modular_gap (Λ : KrausChannel n) (ρ σ : DensityMatrix n)
+theorem channel_modular_gap (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
-    (hEq : relEntropy ρ σ = relEntropy (Λ.toDM ρ) (Λ.toDM σ)) :
+    (hEq : relEntropyReal ρ σ = relEntropyReal (Λ.toDM ρ) (Λ.toDM σ)) :
     (star (vec ((Λ.toDM ρ).val ^ (1 / 2 : ℝ)))
         ⬝ᵥ ((petzWChanVec Λ ρ)ᴴ * cfc (fun x => -Real.log x) (σ.val ⊗ₖ (ρ.val ^ (-1 : ℝ))ᵀ)
               * petzWChanVec Λ ρ) *ᵥ vec ((Λ.toDM ρ).val ^ (1 / 2 : ℝ))).re
@@ -543,10 +543,10 @@ lemma contraction_cfc_intertwine {p : Type*} [Fintype p] [DecidableEq p]
 intertwines the unitary power of the modular operator on the output cyclic vector:
 `W (Δout^{it} ξ) = Δ^{it} (W ξ)`, with `W ξ = vec(ρ^{1/2})`.  No injectivity of the channel Petz
 map is assumed. -/
-theorem channel_upow_intertwine (Λ : KrausChannel n) (ρ σ : DensityMatrix n)
+theorem channel_upow_intertwine (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
-    (hEq : relEntropy ρ σ = relEntropy (Λ.toDM ρ) (Λ.toDM σ)) (t : ℝ)
+    (hEq : relEntropyReal ρ σ = relEntropyReal (Λ.toDM ρ) (Λ.toDM σ)) (t : ℝ)
     (hΔoutpd : ((Λ.toDM σ).val ⊗ₖ ((Λ.toDM ρ).val ^ (-1 : ℝ))ᵀ).PosDef)
     (hΔpd : (σ.val ⊗ₖ (ρ.val ^ (-1 : ℝ))ᵀ).PosDef) :
     petzWChanVec Λ ρ *ᵥ (upow hΔoutpd t *ᵥ vec ((Λ.toDM ρ).val ^ (1 / 2 : ℝ)))
@@ -572,10 +572,10 @@ theorem channel_upow_intertwine (Λ : KrausChannel n) (ρ σ : DensityMatrix n)
 `D(ρ‖σ) = D(Λρ‖Λσ)`, the channel adjoint intertwines the modular `it`-flows:
 `Λ†((Λρ)^{it}(Λσ)^{-it}) = ρ^{it} σ^{-it}` for all `t`.  Read off *directly* (the vectorised
 Petz map already contains `Λ†`, so no ampliation is needed). -/
-theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n) (ρ σ : DensityMatrix n)
+theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
-    (hEq : relEntropy ρ σ = relEntropy (Λ.toDM ρ) (Λ.toDM σ)) :
+    (hEq : relEntropyReal ρ σ = relEntropyReal (Λ.toDM ρ) (Λ.toDM σ)) :
     IntertwinesIt hρ hσ hΛρ hΛσ := by
   intro t
   have hρinv : (ρ.val ^ (-1 : ℝ)).PosDef :=
@@ -643,10 +643,10 @@ with all four states faithful, saturation of data processing `D(ρ‖σ) = D(Λ�
 Petz recovery map to reconstruct the input state: `petz σ Λ (Λ ρ) = ρ`.  No injectivity of the
 vectorised Petz map is assumed — the theorem covers information-losing (e.g. depolarising)
 channels. -/
-theorem petz_equality_recovery_general (Λ : KrausChannel n) (ρ σ : DensityMatrix n)
+theorem petz_equality_recovery_general (Λ : KrausChannel n n) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
-    (hEq : relEntropy ρ σ = relEntropy (Λ.toDM ρ) (Λ.toDM σ)) :
+    (hEq : relEntropyReal ρ σ = relEntropyReal (Λ.toDM ρ) (Λ.toDM σ)) :
     petz σ Λ (Λ.toDM ρ).val = ρ.val :=
   intertwinesIt_imp_recovery ρ σ Λ hρ hσ hΛρ hΛσ
     (channel_equality_imp_intertwinesIt Λ ρ σ hρ hσ hΛρ hΛσ hEq)

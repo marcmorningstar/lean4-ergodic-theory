@@ -226,6 +226,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.Perspective
 import ErgodicTheory.OperatorEntropy.Lieb.JointConvexity
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessing
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingGeneral
+import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingKraus
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingCPTP
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityRecovery28
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
@@ -2728,6 +2729,31 @@ data-processing input is an explicit hypothesis, the Lieb-gated piece staying ou
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.relEntropy_conj_invariant
 
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropy
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropyReal_nonneg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropyReal_nonneg
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_eq_top_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropy_eq_top_iff
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropy_eq_traceLog
+
+/-- info: 'ErgodicTheory.OperatorEntropy.DensityMatrix.SupportLE.kraus' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.DensityMatrix.SupportLE.kraus
+
 /-- info: 'ErgodicTheory.OperatorEntropy.no_monotone_section_of_strict_drop' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2812,6 +2838,66 @@ data-processing input is an explicit hypothesis, the Lieb-gated piece staying ou
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.Lieb.relEntropyMonotone_partialTrace
+
+/-- info: 'ErgodicTheory.OperatorEntropy.cfc_isometry_conj' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.cfc_isometry_conj
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_isometryConj' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropy_isometryConj
+
+/-- info: 'ErgodicTheory.OperatorEntropy.tendsto_trace_mul_cfc_log_regularize' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.tendsto_trace_mul_cfc_log_regularize
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_partialTraceRight_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropy_partialTraceRight_le
+
+/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_le
+
+/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.isRelEntropyMonotone' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.isRelEntropyMonotone
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_kron_ancilla' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropy_kron_ancilla
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_stinespring_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropy_stinespring_le
+
+/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.no_recovery_of_strict_drop' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.no_recovery_of_strict_drop
+
+/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.relEntropy_eq_of_recovery
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petzChannel_toMat' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petzChannel_toMat
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_imp_relEntropy_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_imp_relEntropy_eq
 
 /-- info: 'ErgodicTheory.OperatorEntropy.monotonicity_relEntropy_under_stinespring' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

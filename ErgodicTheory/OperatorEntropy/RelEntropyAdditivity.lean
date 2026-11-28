@@ -147,7 +147,7 @@ lemma traceBridge (ρ τ : DensityMatrix n) (f : ℝ → ℝ) :
 `S` the von Neumann entropy and `log σ` the Hermitian functional calculus.  This holds
 unconditionally (no faithfulness needed). -/
 lemma relEntropy_eq_negS_sub (ρ σ : DensityMatrix n) :
-    relEntropy ρ σ
+    relEntropyReal ρ σ
       = -vonNeumannEntropy ρ - (ρ.val * σ.posSemidef.1.cfc Real.log).trace.re := by
   have hself : (∑ k, ρ.eig k * Real.log (ρ.eig k)) = -vonNeumannEntropy ρ := by
     rw [vonNeumannEntropy, eq_neg_iff_add_eq_zero, ← Finset.sum_add_distrib]
@@ -155,7 +155,7 @@ lemma relEntropy_eq_negS_sub (ρ σ : DensityMatrix n) :
     simp only [Real.negMulLog_eq_neg, DensityMatrix.eig]
     ring
   rw [traceBridge ρ σ Real.log]
-  simp only [relEntropy, crossOverlap]
+  simp only [relEntropyReal, crossOverlap]
   rw [hself]
   congr 1
   refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun m _ => ?_
@@ -307,7 +307,7 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
 `D(ρ₁ ⊗ ρ₂ ‖ σ₁ ⊗ σ₂) = D(ρ₁ ‖ σ₁) + D(ρ₂ ‖ σ₂)` for faithful `σ₁, σ₂`. -/
 theorem relEntropy_additive_kronecker (ρ₁ : DensityMatrix nA) (ρ₂ : DensityMatrix nB)
     (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB) (h₁ : σ₁.val.PosDef) (h₂ : σ₂.val.PosDef) :
-    relEntropy (ρ₁.kron ρ₂) (σ₁.kron σ₂) = relEntropy ρ₁ σ₁ + relEntropy ρ₂ σ₂ := by
+    relEntropyReal (ρ₁.kron ρ₂) (σ₁.kron σ₂) = relEntropyReal ρ₁ σ₁ + relEntropyReal ρ₂ σ₂ := by
   rw [relEntropy_eq_negS_sub (ρ₁.kron ρ₂) (σ₁.kron σ₂), relEntropy_eq_negS_sub ρ₁ σ₁,
     relEntropy_eq_negS_sub ρ₂ σ₂, vonNeumannEntropy_additive_kronecker,
     op_log_tensor σ₁ σ₂ h₁ h₂]
@@ -339,8 +339,8 @@ variable {ε : Type*} [Fintype ε] [DecidableEq ε]
 common faithful ancilla `α`: `D(ρ ⊗ α ‖ σ ⊗ α) = D(ρ ‖ σ)`. -/
 theorem relEntropy_ancilla_invariant (ρ σ : DensityMatrix n) (α : DensityMatrix ε)
     (hα : α.val.PosDef) (hσ : σ.val.PosDef) :
-    relEntropy (ρ.kron α) (σ.kron α) = relEntropy ρ σ := by
-  rw [relEntropy_additive_kronecker ρ α σ α hσ hα, relEntropy_self_eq_zero α, add_zero]
+    relEntropyReal (ρ.kron α) (σ.kron α) = relEntropyReal ρ σ := by
+  rw [relEntropy_additive_kronecker ρ α σ α hσ hα, relEntropyReal_self_eq_zero α, add_zero]
 
 end Ancilla
 

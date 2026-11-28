@@ -174,7 +174,7 @@ lemma continuousOn_relEntropyMat_left (σ : DensityMatrix n) :
 set_option maxHeartbeats 800000 in -- heavy defeq elaboration; regularization limit argument
 /-- **Data-processing inequality (general case).**  Discharges the target `Prop`: the partial trace
 never increases Umegaki relative entropy, for an *arbitrary* first state `ρ` (faithful `σ`). -/
-theorem relEntropyMonotone_partialTrace : RelEntropyMonotoneUnderPartialTrace := by
+theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialTrace.{u, v} := by
   intro nA nE _ _ _ _ ρ σ hσ
   have hne : Nonempty (nA × nE) := by
     by_contra hcon
@@ -267,7 +267,7 @@ theorem relEntropyMonotone_partialTrace : RelEntropyMonotoneUnderPartialTrace :=
       (mix_posDef hτpd ha hb.le) hσ
     rw [← relEntropyMat_eq_relEntropy _ _ hσ, ← relEntropyMat_eq_relEntropy _ _ hptrσ] at hfaith
     exact hfaith
-  -- Pass to the limit and translate back to `relEntropy`.
+  -- Pass to the limit and translate back to `relEntropyReal`.
   rw [← relEntropyMat_eq_relEntropy (DensityMatrix.partialTraceRight ρ)
       (DensityMatrix.partialTraceRight σ) hptrσ, ← relEntropyMat_eq_relEntropy ρ σ hσ]
   exact le_of_tendsto_of_tendsto htLHS htRHS hdpi

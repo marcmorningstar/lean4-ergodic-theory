@@ -358,14 +358,14 @@ end PartialTrace
 
 section Faithful
 
-variable {nA nE : Type} [Fintype nA] [DecidableEq nA] [Fintype nE] [DecidableEq nE]
+variable {nA nE : Type*} [Fintype nA] [DecidableEq nA] [Fintype nE] [DecidableEq nE]
 
 /-- **Data-processing inequality (faithful case).**  For positive-definite states `ρ, σ`, the
 partial trace never increases the Umegaki relative entropy. -/
 theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × nE))
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) :
-    relEntropy (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ)
-      ≤ relEntropy ρ σ := by
+    relEntropyReal (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ)
+      ≤ relEntropyReal ρ σ := by
   have hNE : Nonempty nE := by
     by_contra h
     rw [not_nonempty_iff] at h
@@ -455,22 +455,22 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     simp only [hw, ← Finset.smul_sum, h1, hscal]
     change (d : ℝ)⁻¹ • _ = partialTraceRight σ.val ⊗ₖ τ.val
     rw [hτval, Matrix.kronecker_smul]
-  -- LHS equals the relEntropy of the twirled density matrices
+  -- LHS equals the relEntropyReal of the twirled density matrices
   have hσkron : ((DensityMatrix.partialTraceRight σ).kron τ).val.PosDef :=
     Matrix.PosDef.kronecker hptrσ hτpd
   have hLHS : relEntropyMat (∑ ab, w ab • R ab) (∑ ab, w ab • S ab)
-      = relEntropy (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ) := by
+      = relEntropyReal (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ) := by
     rw [hRsum, hSsum,
       relEntropyMat_eq_relEntropy ((DensityMatrix.partialTraceRight ρ).kron τ)
         ((DensityMatrix.partialTraceRight σ).kron τ) hσkron,
       relEntropy_ancilla_invariant _ _ τ hτpd hptrσ]
   -- each twirled term has the same relative entropy as the original
-  have hterm : ∀ ab, relEntropyMat (R ab) (S ab) = relEntropy ρ σ := by
+  have hterm : ∀ ab, relEntropyMat (R ab) (S ab) = relEntropyReal ρ σ := by
     intro ab
     rw [hR, hS,
       relEntropyMat_eq_relEntropy (ρ.conj (Wg ab)) (σ.conj (Wg ab))
         ((Matrix.IsUnit.posDef_star_right_conjugate_iff (hIsUnit ab)).mpr hσ),
-      relEntropy_conj_invariant]
+      relEntropyReal_conj_invariant]
   -- weights sum to one
   have hwsum : (∑ ab : ZMod d × ZMod d, w ab) = 1 := by
     simp only [hw, Finset.sum_const, Finset.card_univ, Fintype.card_prod, ZMod.card,
@@ -483,9 +483,9 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     (fun _ _ => by rw [hw]; positivity) hwsum (fun ab _ => hRpd ab) (fun ab _ => hSpd ab)
   calc relEntropyMat (∑ ab, w ab • R ab) (∑ ab, w ab • S ab)
       ≤ ∑ ab, w ab * relEntropyMat (R ab) (S ab) := hconv
-    _ = ∑ ab, w ab * relEntropy ρ σ := by simp_rw [hterm]
-    _ = (∑ ab, w ab) * relEntropy ρ σ := by rw [Finset.sum_mul]
-    _ = relEntropy ρ σ := by rw [hwsum, one_mul]
+    _ = ∑ ab, w ab * relEntropyReal ρ σ := by simp_rw [hterm]
+    _ = (∑ ab, w ab) * relEntropyReal ρ σ := by rw [Finset.sum_mul]
+    _ = relEntropyReal ρ σ := by rw [hwsum, one_mul]
 
 end Faithful
 

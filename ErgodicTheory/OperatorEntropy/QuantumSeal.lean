@@ -63,7 +63,7 @@ namespace ErgodicTheory.OperatorEntropy
 set_option linter.unusedSimpArgs false in
 /-- The **dephasing / pinching channel** on a qubit: `Δ ρ = P₀ ρ P₀ + P₁ ρ P₁`, killing the
 off-diagonal (coherence) entries.  Kraus operators are the two rank-one diagonal projections. -/
-def dephase : KrausChannel (Fin 2) where
+def dephase : KrausChannel (Fin 2) (Fin 2) where
   ι := Fin 2
   K := ![Matrix.diagonal ![1, 0], Matrix.diagonal ![0, 1]]
   htp := by
@@ -191,7 +191,7 @@ set_option linter.unusedSimpArgs false in
 classical `Tr(ρ · log σ)` with `σ = diagState s` diagonal in the computational basis, so it reads
 off the computational-basis diagonal of `ρ` against the eigenvalues `(1±s)/2`. -/
 theorem relEntropy_diagState (ρ : DensityMatrix (Fin 2)) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
-    relEntropy ρ (diagState s hs0 hs1)
+    relEntropyReal ρ (diagState s hs0 hs1)
       = -vonNeumannEntropy ρ
         - ((ρ.val 0 0).re * Real.log ((1 + s) / 2)
           + (ρ.val 1 1).re * Real.log ((1 - s) / 2)) := by
@@ -392,20 +392,20 @@ note).  The honest no-recovery headlines below therefore use `σ = diagState s` 
 /-- Strict data-processing drop for `|+⟩⟨+|` against `I/2`:
 `D(dephase|+⟩⟨+| ‖ dephase(I/2)) = 0 < log 2 = D(|+⟩⟨+| ‖ I/2)`. -/
 theorem relEntropy_drop_plusState_mm :
-    relEntropy (dephase.toDM plusState)
+    relEntropyReal (dephase.toDM plusState)
         (dephase.toDM (DensityMatrix.maximallyMixed : DensityMatrix (Fin 2)))
-      < relEntropy plusState DensityMatrix.maximallyMixed := by
-  rw [dephase_plusState, dephase_maximallyMixed, relEntropy_self_eq_zero,
+      < relEntropyReal plusState DensityMatrix.maximallyMixed := by
+  rw [dephase_plusState, dephase_maximallyMixed, relEntropyReal_self_eq_zero,
     relEntropy_maximallyMixed, vonNeumannEntropy_plusState, sub_zero, Fintype.card_fin]
   exact Real.log_pos (by norm_num)
 
 /-- Strict data-processing drop for the faithful `ρ_r` against `I/2`:
 `0 < log 2 − h₂((1+r)/2) = D(ρ_r ‖ I/2)`. -/
 theorem relEntropy_drop_rhoR_mm (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
-    relEntropy (dephase.toDM (rhoR r hr0 hr1))
+    relEntropyReal (dephase.toDM (rhoR r hr0 hr1))
         (dephase.toDM (DensityMatrix.maximallyMixed : DensityMatrix (Fin 2)))
-      < relEntropy (rhoR r hr0 hr1) DensityMatrix.maximallyMixed := by
-  rw [dephase_rhoR, dephase_maximallyMixed, relEntropy_self_eq_zero, relEntropy_maximallyMixed,
+      < relEntropyReal (rhoR r hr0 hr1) DensityMatrix.maximallyMixed := by
+  rw [dephase_rhoR, dephase_maximallyMixed, relEntropyReal_self_eq_zero, relEntropy_maximallyMixed,
     Fintype.card_fin]
   have hlt := vonNeumannEntropy_rhoR_lt r hr0 hr1
   have h2 : Real.log ((2 : ℕ) : ℝ) = Real.log 2 := by norm_num

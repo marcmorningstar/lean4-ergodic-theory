@@ -39,6 +39,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.Perspective
 import ErgodicTheory.OperatorEntropy.Lieb.JointConvexity
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessing
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingGeneral
+import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingKraus
 import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingCPTP
 import ErgodicTheory.OperatorEntropy.Lieb.ModularOperator
 import ErgodicTheory.OperatorEntropy.Lieb.ChoiLoewner
@@ -124,7 +125,7 @@ dilation, and both directions of Petz's equality theorem.
   exhibits an explicit two-element operational partition (identity dynamics, pure state) for which
   subadditivity **fails**, explaining why the CNT rate must be defined as an infimum, not a Fekete
   limit (issue #26).
-* `ErgodicTheory.OperatorEntropy.relEntropy_nonneg` — nonnegativity of the Umegaki relative
+* `ErgodicTheory.OperatorEntropy.relEntropyReal_nonneg` — nonnegativity of the Umegaki relative
   entropy `D(ρ‖σ) ≥ 0` (Klein's inequality).
 * `ErgodicTheory.OperatorEntropy.Lieb.relEntropyMat_jointly_convex` — Lieb's joint convexity of
   the matrix relative entropy.

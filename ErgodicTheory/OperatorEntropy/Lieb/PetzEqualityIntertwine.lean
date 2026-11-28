@@ -119,7 +119,7 @@ lemma star_upow {A : Matrix n n ℂ} (hA : A.PosDef) (t : ℝ) :
 
 /-- **The modular `it`-intertwining property.** The channel adjoint carries the output relative
 modular flow to the input one: `Λ†( (Λρ)^{it} (Λσ)^{-it} ) = ρ^{it} σ^{-it}` for all `t`. -/
-def IntertwinesIt {ρ σ : DensityMatrix n} {Λ : KrausChannel n}
+def IntertwinesIt {ρ σ : DensityMatrix n} {Λ : KrausChannel n n}
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef) : Prop :=
   ∀ t : ℝ, Λ.adj (upow hΛρ t * upow hΛσ (-t)) = upow hρ t * upow hσ (-t)

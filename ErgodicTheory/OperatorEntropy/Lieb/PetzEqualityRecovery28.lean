@@ -233,7 +233,7 @@ lemma sum_braket_htp (α : DensityMatrix e) (hα : α.val.PosDef)
 
 /-- The **mixed-ancilla Stinespring channel** `Λ_{α,Um} ρ = Tr_e(Um(ρ⊗α)Umᴴ)` as a Kraus channel. -/
 def mixedAncillaChannel (α : DensityMatrix e) (hα : α.val.PosDef)
-    (Um : Matrix (n × e) (n × e) ℂ) (hUm1 : star Um * Um = 1) : KrausChannel n where
+    (Um : Matrix (n × e) (n × e) ℂ) (hUm1 : star Um * Um = 1) : KrausChannel n n where
   ι := e × e
   K := fun p => mixedKraus α Um p.1 p.2
   htp := sum_braket_htp α hα Um hUm1
@@ -459,8 +459,8 @@ theorem stinespring_intertwinesIt (α : DensityMatrix e) (hα : α.val.PosDef)
         (Unitary.coe_star_mul_self U)).toDM ρ).val.PosDef)
     (hΛσ : ((mixedAncillaChannel α hα (U : Matrix (n × e) (n × e) ℂ)
         (Unitary.coe_star_mul_self U)).toDM σ).val.PosDef)
-    (hEq : relEntropy ρ σ
-      = relEntropy ((mixedAncillaChannel α hα (U : Matrix (n × e) (n × e) ℂ)
+    (hEq : relEntropyReal ρ σ
+      = relEntropyReal ((mixedAncillaChannel α hα (U : Matrix (n × e) (n × e) ℂ)
           (Unitary.coe_star_mul_self U)).toDM ρ)
         ((mixedAncillaChannel α hα (U : Matrix (n × e) (n × e) ℂ)
           (Unitary.coe_star_mul_self U)).toDM σ)) :
@@ -483,8 +483,8 @@ theorem stinespring_intertwinesIt (α : DensityMatrix e) (hα : α.val.PosDef)
     rw [hΛ, mixedAncilla_toDM]; rfl
   have hmatρ : (Λ.toDM ρ).val = partialTraceRight (dilatedState α U ρ).val := by rw [htoρ]; rfl
   have hmatσ : (Λ.toDM σ).val = partialTraceRight (dilatedState α U σ).val := by rw [htoσ]; rfl
-  have hEq' : relEntropy (dilatedState α U ρ).partialTraceRight
-      (dilatedState α U σ).partialTraceRight = relEntropy (dilatedState α U ρ)
+  have hEq' : relEntropyReal (dilatedState α U ρ).partialTraceRight
+      (dilatedState α U σ).partialTraceRight = relEntropyReal (dilatedState α U ρ)
         (dilatedState α U σ) := by
     rw [relEntropy_dilatedState ρ σ α U hα hσ, ← htoρ, ← htoσ, ← hEq]
   have hsuff := partialTrace_equality_imp_intertwinesIt (dilatedState α U ρ) (dilatedState α U σ)
@@ -539,8 +539,8 @@ theorem petz_equality_recovery (α : DensityMatrix e) (hα : α.val.PosDef)
         (Unitary.coe_star_mul_self U)).toDM ρ).val.PosDef)
     (hΛσ : ((mixedAncillaChannel α hα (U : Matrix (n × e) (n × e) ℂ)
         (Unitary.coe_star_mul_self U)).toDM σ).val.PosDef)
-    (hEq : relEntropy ρ σ
-      = relEntropy ((mixedAncillaChannel α hα (U : Matrix (n × e) (n × e) ℂ)
+    (hEq : relEntropyReal ρ σ
+      = relEntropyReal ((mixedAncillaChannel α hα (U : Matrix (n × e) (n × e) ℂ)
           (Unitary.coe_star_mul_self U)).toDM ρ)
         ((mixedAncillaChannel α hα (U : Matrix (n × e) (n × e) ℂ)
           (Unitary.coe_star_mul_self U)).toDM σ)) :

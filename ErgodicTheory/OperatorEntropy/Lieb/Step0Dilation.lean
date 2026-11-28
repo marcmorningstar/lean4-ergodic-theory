@@ -81,7 +81,7 @@ Umegaki relative entropy unchanged: `D(ω ρ ‖ ω σ) = D(ρ ‖ σ)` (faithfu
 `σ`).  Immediate from `relEntropy_embed_invariant`. -/
 theorem relEntropy_dilatedState (ρ σ : DensityMatrix n) (α : DensityMatrix e)
     (U : Matrix.unitaryGroup (n × e) ℂ) (hα : α.val.PosDef) (hσ : σ.val.PosDef) :
-    relEntropy (dilatedState α U ρ) (dilatedState α U σ) = relEntropy ρ σ :=
+    relEntropyReal (dilatedState α U ρ) (dilatedState α U σ) = relEntropyReal ρ σ :=
   relEntropy_embed_invariant ρ σ α U hα hσ
 
 /-- **(iii) Faithfulness is transported.**  If `ρ` and the ancilla `α` are faithful (`PosDef`) then
@@ -127,7 +127,7 @@ def kronRightOne (W : Matrix.unitaryGroup n ℂ) : Matrix.unitaryGroup (n × e) 
     Matrix.kronecker_mem_unitary W.2 (one_mem _)⟩
 
 /-- The **unitary channel** `ρ ↦ W ρ Wᴴ` as a single-Kraus-operator channel. -/
-def KrausChannel.unitaryConj (W : Matrix.unitaryGroup n ℂ) : KrausChannel n where
+def KrausChannel.unitaryConj (W : Matrix.unitaryGroup n ℂ) : KrausChannel n n where
   ι := Unit
   K := fun _ => (W : Matrix n n ℂ)
   htp := by
@@ -175,8 +175,8 @@ theorem step0_unitary (W : Matrix.unitaryGroup n ℂ) (α : DensityMatrix e) (h�
     (ρ σ : DensityMatrix n) (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) :
     dilationChannel α (kronRightOne W) ρ = (KrausChannel.unitaryConj W).toDM ρ
       ∧ dilationChannel α (kronRightOne W) σ = (KrausChannel.unitaryConj W).toDM σ
-      ∧ relEntropy (dilatedState α (kronRightOne W) ρ) (dilatedState α (kronRightOne W) σ)
-          = relEntropy ρ σ
+      ∧ relEntropyReal (dilatedState α (kronRightOne W) ρ) (dilatedState α (kronRightOne W) σ)
+          = relEntropyReal ρ σ
       ∧ (dilatedState α (kronRightOne W) ρ).val.PosDef
       ∧ (dilatedState α (kronRightOne W) σ).val.PosDef :=
   ⟨dilationChannel_unitaryConj W α ρ, dilationChannel_unitaryConj W α σ,
@@ -197,7 +197,7 @@ ancilla Stinespring channel never increases relative entropy, `D(Λ_{α,U} ρ �
 This is `monotonicity_relEntropy_under_stinespring` in the `dilationChannel` naming. -/
 theorem relEntropy_dilationChannel_le (α : DensityMatrix e) (U : Matrix.unitaryGroup (n × e) ℂ)
     (hα : α.val.PosDef) (ρ σ : DensityMatrix n) (hσ : σ.val.PosDef) :
-    relEntropy (dilationChannel α U ρ) (dilationChannel α U σ) ≤ relEntropy ρ σ :=
+    relEntropyReal (dilationChannel α U ρ) (dilationChannel α U σ) ≤ relEntropyReal ρ σ :=
   monotonicity_relEntropy_under_stinespring α U hα ρ σ hσ
 
 end Mono
