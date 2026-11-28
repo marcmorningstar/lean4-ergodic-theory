@@ -23,18 +23,18 @@ the eigenvector basis of `adjoint f ∘ₗ f` and `e` its descending eigenvalues
 
 With `σ₀ = ‖M‖` in hand, the `k = 1` singular-value product collapses to the operator norm
 (`sprod A T 1 n x = ‖A⁽ⁿ⁾(x)‖`), so the cumulative forward singular exponent `γ₁` is *exactly* the
-forward `log⁺`-operator-norm `limsup` (`forwardPosLogNormLimsup`); this is the identity that
-`SingularExponentBounds.lean` could only state as a one-sided ceiling. Under ergodicity it pins
-`γ₁` to the a.e.-constant forward top value `λ₁⁺`.
+top forward growth rate `limsup (1/n) log ‖A⁽ⁿ⁾‖ ∈ [-∞, ∞]` (`forwardLogNormLimsup`). Under
+ergodicity and `log⁺‖A‖ ∈ L¹` it is a.e. the Furstenberg–Kesten top exponent of the (possibly
+singular) cocycle, `λ₁ ∈ [-∞, ∞)` (`furstenbergKesten_top_ereal`).
 
 ## Main results
 
 * `ErgodicTheory.top_singularValue_eq_opNorm` — `σ₀(toEuclideanLin M) = ‖M‖` (the crux infra lemma).
 * `ErgodicTheory.sprod_one_eq_opNorm` — `sprod A T 1 n x = ‖A⁽ⁿ⁾(x)‖`.
-* `ErgodicTheory.forwardSingularExponent_one_eq` — `γ₁(x) = forwardPosLogNormLimsup A T x`
+* `ErgodicTheory.forwardSingularExponent_one_eq` — `γ₁(x) = forwardLogNormLimsup A T x`
   (deterministic, every `x`).
-* `ErgodicTheory.ae_forwardSingularExponent_one_eq_topExponent` — under ergodicity, `γ₁ = (λ₁⁺ :
-  EReal)` `μ`-a.e. for a real constant `λ₁⁺` (the headline tie-in).
+* `ErgodicTheory.ae_forwardSingularExponent_one_eq_topExponent` — under ergodicity, `γ₁` is a.e.
+  the `EReal` Furstenberg–Kesten top exponent.
 
 ## References
 
@@ -137,35 +137,24 @@ theorem sprod_one_eq_opNorm [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (n
   rw [sprod, Finset.prod_range_one, top_singularValue_eq_opNorm]
 
 omit [MeasurableSpace X] in
-/-- **`γ₁` is exactly the forward `log⁺`-operator-norm `limsup`** (deterministic, every `x`).
-Rewriting the defining `limsup` of `γ₁` through `sprod_one_eq_opNorm` (`sprod_1 = ‖A⁽ⁿ⁾‖`) turns
-it into the `limsup` of `(1/n) log⁺‖A⁽ⁿ⁾‖`, i.e. `forwardPosLogNormLimsup A T x`. This sharpens
-the one-sided ceiling `forwardSingularExponent_le_natCast_mul` (at `k = 1`) to an equality. -/
+/-- **`γ₁` is the top forward growth rate** (deterministic, every `x`). -/
 theorem forwardSingularExponent_one_eq [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
-    (x : X) : forwardSingularExponent A T 1 x = forwardPosLogNormLimsup A T x := by
-  rw [forwardSingularExponent, forwardPosLogNormLimsup]
+    (x : X) : forwardSingularExponent A T 1 x = forwardLogNormLimsup A T x := by
+  rw [forwardSingularExponent, forwardLogNormLimsup]
   refine Filter.limsup_congr (Filter.Eventually.of_forall fun n => ?_)
-  rw [sprod_one_eq_opNorm]
+  rw [logSprodTermE, sprod_one_eq_opNorm]
 
-/-- **The `k = 1` singular exponent tie-in (headline).** For an ergodic measure-preserving `T` and
-a possibly-singular measurable generator with `log⁺‖A‖ ∈ L¹`, there is a real constant `λ₁⁺` (the
-forward top value of `tendsto_top_posLogNorm`) such that the cumulative forward singular exponent
-`γ₁` equals `(λ₁⁺ : EReal)` for `μ`-a.e. `x`. Via `forwardSingularExponent_one_eq`, `γ₁` is the
-`limsup` of the `EReal`-coerced `(1/n) log⁺‖A⁽ⁿ⁾‖`; on the a.e. convergence set this sequence
-tends to `(λ₁⁺ : EReal)` (`continuous_coe_real_ereal`), so its `limsup` is `(λ₁⁺ : EReal)`
-(`Tendsto.limsup_eq`). -/
+/-- **The `k = 1` singular exponent is the top Furstenberg–Kesten exponent.** For ergodic `T` and
+a possibly singular measurable generator with `log⁺‖A‖ ∈ L¹`, `γ₁(x)` equals, for `μ`-a.e. `x`, the
+constant `λ₁ ∈ [-∞, ∞)` of `furstenbergKesten_top_ereal`. -/
 theorem ae_forwardSingularExponent_one_eq_topExponent {μ : Measure X} [IsProbabilityMeasure μ]
     [NeZero d] (hT : Ergodic T μ) {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) :
-    ∃ lam : ℝ, ∀ᵐ x ∂μ, forwardSingularExponent A T 1 x = (lam : EReal) := by
-  obtain ⟨lam, hlam⟩ := tendsto_top_posLogNorm hT hAmeas hint
-  refine ⟨lam, ?_⟩
-  filter_upwards [hlam] with x hx
-  rw [forwardSingularExponent_one_eq, forwardPosLogNormLimsup]
-  have hxE : Tendsto
-      (fun n : ℕ => (((n : ℝ)⁻¹ * Real.posLog ‖cocycle A T n x‖ : ℝ) : EReal)) atTop
-      (𝓝 (lam : EReal)) := (continuous_coe_real_ereal.tendsto _).comp hx
-  exact hxE.limsup_eq
+    ∀ᵐ x ∂μ, forwardSingularExponent A T 1 x
+      = ⨅ n : ℕ, ⨅ M : ℕ, (((∫ x, truncLogNorm A T M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal) := by
+  filter_upwards [furstenbergKesten_top_ereal hT hAmeas hint] with x hx
+  rw [forwardSingularExponent_one_eq, forwardLogNormLimsup]
+  exact hx.limsup_eq
 
 end ErgodicTheory
 

@@ -18,8 +18,6 @@ import ErgodicTheory.Lyapunov.Extensions.SingularExponent
 import ErgodicTheory.Lyapunov.Extensions.SingularExponentBounds
 import ErgodicTheory.Lyapunov.Extensions.SingularExponentTop
 import ErgodicTheory.Lyapunov.Extensions.SingularDet
-import ErgodicTheory.Lyapunov.Extensions.SingularDetGrowth
-import ErgodicTheory.Lyapunov.Extensions.SingularExponentGenLog
 import ErgodicTheory.Lyapunov.Extensions.SingularKernelStratum
 import ErgodicTheory.Lyapunov.Extensions.SingularRank
 import ErgodicTheory.Lyapunov.Extensions.SingularKernelSubmodule
@@ -35,7 +33,6 @@ import ErgodicTheory.Lyapunov.Extensions.SingularEventualKernelProjector
 import ErgodicTheory.Lyapunov.Extensions.SingularSublevelProjector
 import ErgodicTheory.Lyapunov.Extensions.SingularSublevelEventual
 import ErgodicTheory.Lyapunov.Extensions.SingularSubspaceDist
-import ErgodicTheory.Lyapunov.Extensions.SingularPerDirectionExponent
 import ErgodicTheory.Lyapunov.Extensions.SingularSpectralValues
 import ErgodicTheory.Lyapunov.Extensions.SingularSpectrumConstant
 import ErgodicTheory.Lyapunov.Extensions.SingularSlowSpace
@@ -649,31 +646,11 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.measurable_forwardSingularExponent
 
-/-- info: 'ErgodicTheory.forwardSingularExponent_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.forwardSingularExponent_nonneg
-
 /-- info: 'ErgodicTheory.forwardSingularExponent_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.forwardSingularExponent_zero
 
-/-- info: 'ErgodicTheory.ae_forwardSingularExponent_eq_coe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.ae_forwardSingularExponent_eq_coe
-
-/-- info: 'ErgodicTheory.ae_forwardSingularExponent_lt_top' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.ae_forwardSingularExponent_lt_top
-
-/-- info: 'ErgodicTheory.ae_forwardSingularExponent_ne_bot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.ae_forwardSingularExponent_ne_bot
-
 -- Issue #6 (EReal exponent tie-in): the cumulative exponent γ_k is bounded by k · γ_1.
-
-/-- info: 'ErgodicTheory.forwardPosLogNormLimsup' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.forwardPosLogNormLimsup
 
 /-- info: 'ErgodicTheory.forwardSingularExponent_le_natCast_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -705,27 +682,7 @@ sites).
 
 -- Issue #6 (γ_d det-growth tie): a.e. γ_d = ↑Γ_d⁺, and the genuine log⁺|det| growth when positive.
 
-/-- info: 'ErgodicTheory.ae_forwardSingularExponent_full_eq_coe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.ae_forwardSingularExponent_full_eq_coe
-
-/-- info: 'ErgodicTheory.ae_forwardSingularExponent_full_eq_det_growth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.ae_forwardSingularExponent_full_eq_det_growth
-
 -- Issue #6 (genuine-log EReal exponent): the kernel/volume-collapse −∞ stratum hook (Quas/Raghunathan).
-
-/-- info: 'ErgodicTheory.measurable_forwardSingularExponentLog' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.measurable_forwardSingularExponentLog
-
-/-- info: 'ErgodicTheory.forwardSingularExponentLog_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.forwardSingularExponentLog_le
-
-/-- info: 'ErgodicTheory.forwardSingularExponentLog_eq_bot_of_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.forwardSingularExponentLog_eq_bot_of_tendsto
 
 -- Issue #6 (kernel stratum): the measurable −∞ volume-collapse set {x | γ_d^log = ⊥}.
 
@@ -740,10 +697,6 @@ sites).
 /-- info: 'ErgodicTheory.measurableSet_finiteSingularExponent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.measurableSet_finiteSingularExponent
-
-/-- info: 'ErgodicTheory.sprod_zero_imp_logTerm_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.sprod_zero_imp_logTerm_zero
 
 /-- info: 'ErgodicTheory.singularKernelSet_compl_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1643,14 +1596,6 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 /-- info: 'ErgodicTheory.exists_tendsto_orthProjMatrix_of_summable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.exists_tendsto_orthProjMatrix_of_summable
-
-/-- info: 'ErgodicTheory.measurable_singularDirExponent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.measurable_singularDirExponent
-
-/-- info: 'ErgodicTheory.ae_singularDirExponent_eq_coe' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.ae_singularDirExponent_eq_coe
 
 -- Issue #4 (honest sharpening): positive-part singular-value product identity + minimal atom-count
 -- restatement of the Margulis–Ruelle reduction. The geometric `hgeo`/`hcount` input stays an explicit
@@ -3717,6 +3662,21 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.measurable_orthProjMatrix_of_measurableGraph
+
+/-- info: 'ErgodicTheory.tendsto_forwardSingularExponent' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.tendsto_forwardSingularExponent
+
+/-- info: 'ErgodicTheory.tendsto_log_abs_det_cocycle_ereal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.tendsto_log_abs_det_cocycle_ereal
+
+/-- info: 'ErgodicTheory.forwardSingularExponent_const_half' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.forwardSingularExponent_const_half
 
 /-- info: 'ErgodicTheory.isUltrametricGrowth_lambdaBarE' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

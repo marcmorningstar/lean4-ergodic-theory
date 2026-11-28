@@ -285,3 +285,24 @@ theorem topExponent_constantCocycle_eq_log_spectralRadius
 end TopExponent
 
 end ErgodicTheory
+
+namespace ErgodicTheory
+
+/-- **A contracting one-dimensional example.** For the constant cocycle `A ≡ 1/2` on `ℝ¹` (over any
+map `T`), the forward singular exponent is the genuine, negative value
+`γ₁ = log (1/2) = -log 2` at every point. -/
+theorem forwardSingularExponent_const_half {X : Type*} [MeasurableSpace X] (T : X → X) (x : X) :
+    forwardSingularExponent (fun _ => ((1 / 2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))) T 1 x
+      = ((-Real.log 2 : ℝ) : EReal) := by
+  rw [forwardSingularExponent_one_eq, forwardLogNormLimsup]
+  have h : ∀ n : ℕ, 1 ≤ n → (((n : ℝ)⁻¹ : ℝ) : EReal) * ENNReal.log (ENNReal.ofReal
+      ‖cocycle (fun _ => ((1 / 2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))) T n x‖)
+      = ((-Real.log 2 : ℝ) : EReal) := fun n hn => by
+    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
+    rw [cocycle_const, smul_pow, one_pow, norm_smul, norm_one, mul_one, Real.norm_eq_abs,
+      abs_of_pos (by positivity), ENNReal.log_ofReal_of_pos (by positivity), ← EReal.coe_mul,
+      Real.log_pow, one_div, Real.log_inv, EReal.coe_eq_coe_iff]
+    field_simp
+  rw [limsup_congr (Filter.eventually_atTop.2 ⟨1, h⟩), limsup_const]
+
+end ErgodicTheory

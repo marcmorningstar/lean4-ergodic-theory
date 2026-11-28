@@ -53,8 +53,6 @@ import ErgodicTheory.Lyapunov.Extensions.SingularExponent
 import ErgodicTheory.Lyapunov.Extensions.SingularExponentBounds
 import ErgodicTheory.Lyapunov.Extensions.SingularExponentTop
 import ErgodicTheory.Lyapunov.Extensions.SingularDet
-import ErgodicTheory.Lyapunov.Extensions.SingularDetGrowth
-import ErgodicTheory.Lyapunov.Extensions.SingularExponentGenLog
 import ErgodicTheory.Lyapunov.Extensions.SingularKernelStratum
 import ErgodicTheory.Lyapunov.Extensions.SingularRank
 import ErgodicTheory.Lyapunov.Extensions.SingularKernelSubmodule
@@ -70,7 +68,6 @@ import ErgodicTheory.Lyapunov.Extensions.SingularEventualKernelProjector
 import ErgodicTheory.Lyapunov.Extensions.SingularSublevelProjector
 import ErgodicTheory.Lyapunov.Extensions.SingularSublevelEventual
 import ErgodicTheory.Lyapunov.Extensions.SingularSubspaceDist
-import ErgodicTheory.Lyapunov.Extensions.SingularPerDirectionExponent
 import ErgodicTheory.Lyapunov.Extensions.SingularSpectralValues
 import ErgodicTheory.Lyapunov.Extensions.SingularSpectrumConstant
 import ErgodicTheory.Lyapunov.Extensions.SingularSlowSpace
