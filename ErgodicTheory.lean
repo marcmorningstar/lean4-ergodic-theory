@@ -216,7 +216,7 @@ import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
 import ErgodicTheory.Entropy.Ruelle.PosAtomCount
 import ErgodicTheory.Singular.StarProjectionPolar
 import ErgodicTheory.Singular.JointMeasurableLambdaBar
-import ErgodicTheory.Singular.GraphAndDim
+import ErgodicTheory.Singular.LambdaBarEReal
 import ErgodicTheory.Singular.MeasurableProjection
 import ErgodicTheory.Singular.SingularFiltrationMeasurable
 import ErgodicTheory.Singular.SingularFiltrationBorel

@@ -4,65 +4,26 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Singular.MeasurableProjection
-import ErgodicTheory.Singular.GraphAndDim
+import ErgodicTheory.Singular.LambdaBarEReal
 import ErgodicTheory.Singular.StarProjectionPolar
 
 /-!
-# The singular (issue #6) measurable forward Lyapunov filtration
+# A.e.-measurable projectors from measurable graphs
 
-This module assembles the **a.e.-measurable orthogonal projector** of the singular ("issue #6")
-multiplicative ergodic theorem from the two pieces built upstream:
-
-* the **measurable graph** of the Lyapunov sublevel filtration
-  `ErgodicTheory.measurableSet_graph_lambdaSublevel` (under the everywhere `IsUltrametricGrowth`
-  gate);
-* the projection of the graph being **universally measurable**, hence the distance maps
-  `x ↦ infDist c (V x)` being `AEMeasurable`
-  (`ErgodicTheory.aemeasurable_infDist_of_measurableGraph`),
-  using the now-proved universal measurability `MeasureTheory.AnalyticSet.nullMeasurableSet`
-  (`ErgodicTheory.MeasureTheory.AnalyticUniversallyMeasurable`).
-
-## From a.e. weak measurability to an a.e. projector via polarisation
-
-Each entry of the orthogonal-projection matrix is a coordinate of a projected standard basis
-vector:
-`ErgodicTheory.orthProjMatrix K a b = (K.starProjection (EuclideanSpace.single b 1)) a`
-(`ErgodicTheory.orthProjMatrix_apply`). The polarisation identity
-`ErgodicTheory.starProjection_apply_coord` expands that coordinate as a fixed real-arithmetic
-combination of the three scalar distance maps `x ↦ infDist c (V x)` (for
-`c ∈ {single b, single a (the projected vector), single b − single a}` after specialisation —
-concretely `c ∈ {single b, single a 1, single a 1 − single b}` with the projected vector `single
-a 1`). Each of those is `AEMeasurable` by the weak-measurability deliverable, and `AEMeasurable`
-is closed under the finite arithmetic, so every matrix entry — hence the matrix
-(`aemeasurable_pi_iff`) — is `AEMeasurable`.
-
-This is the natural **a.e.** analogue of `ErgodicTheory.MeasurableSubspace`
-(`= Measurable fun x => orthProjMatrix (V x)`): the singular MET only ever needs the projector a.e.
+For a subspace-valued family `V` over a standard Borel base with a measurable graph
+`{(x, v) | v ∈ V x}`, this module shows that the orthogonal projector `x ↦ orthProjMatrix (V x)` is
+`AEMeasurable` for every s-finite measure, via the universal measurability of analytic sets
+(`MeasureTheory.AnalyticSet.nullMeasurableSet`, proved in
+`ErgodicTheory.MeasureTheory.AnalyticUniversallyMeasurable`): the distance maps
+`x ↦ infDist c (V x)` are `AEMeasurable`, and the polarisation identity
+`ErgodicTheory.starProjection_apply_coord` writes each entry of the projector as a fixed real
+combination of them. The everywhere-measurable strengthening (compact sections, Novikov) is in
+`ErgodicTheory.Singular.SingularFiltrationBorel`.
 
 ## Main results
 
-* `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`: **the general a.e. converter** — a
-  measurable graph at a standard Borel base yields `AEMeasurable (fun x => orthProjMatrix (V x)) μ`
-  for every s-finite `μ` (using the now-proved `AnalyticSet.nullMeasurableSet`).
-* `ErgodicTheory.aemeasurable_orthProjMatrix_lambdaSublevel`: **the #6 headline** — for the Lyapunov
-  sublevel filtration over a standard Borel base with measurable `A`, `T` and any s-finite `μ`
-  (everywhere `IsUltrametricGrowth` gate), the orthogonal projector
-  `x ↦ orthProjMatrix (lambdaSublevel A T x c)` is `AEMeasurable`.
-
-## Hypotheses and the residual
-
-The forward filtration's measurable graph requires the everywhere `IsUltrametricGrowth` gate
-`hUM : ∀ x, IsUltrametricGrowth (lambdaBar A T x)` — the pointwise form of the a.e.
-`ErgodicTheory.isUltrametricGrowth_lambdaBar`, automatic e.g. for a bounded generator (everywhere-
-convergent Furstenberg–Kesten). With it, and for any s-finite `μ` (in particular the probability
-measure of the MET), the headline is `sorry`-free: the universal measurability
-`MeasureTheory.AnalyticSet.nullMeasurableSet` (analytic sets are universally measurable —
-Lusin/Choquet) is now proved in `ErgodicTheory.MeasureTheory.AnalyticUniversallyMeasurable` and
-threaded through `ErgodicTheory.Singular.MeasurableProjection`.
-
-Literature: C. González-Tokman, A. Quas, *A semi-invertible operator Oseledets theorem*
-(ETDS 2014), Appendix B; D. Ruelle, *Ergodic theory of differentiable dynamical systems*,
-Publ. Math. IHÉS **50** (1979).
+* `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`: a measurable graph at a standard
+  Borel base yields `AEMeasurable (fun x => orthProjMatrix (V x)) μ` for every s-finite `μ`.
 -/
 
 open Metric MeasureTheory Submodule Set
@@ -118,39 +79,5 @@ theorem aemeasurable_orthProjMatrix_of_measurableGraph (μ : Measure X) [SFinite
       (aemeasurable_const.sub (hab.pow_const 2))).div_const 2)
 
 end AEMeasurableProjector
-
-/-! ### The issue #6 headline: a.e.-measurable projector of the Lyapunov sublevel filtration -/
-
-section Headline
-
-variable {μ : Measure X} [SFinite μ] {T : X → X}
-
-/-- **The singular issue #6 headline: an a.e.-measurable forward Lyapunov projector.** For a
-measurable generator `A` (`hA`) and a measurable `T` (`hT`) over a standard Borel base `X`, an
-arbitrary s-finite measure `μ`, and the everywhere `IsUltrametricGrowth` gate `hUM` (the pointwise
-form of the a.e. `ErgodicTheory.isUltrametricGrowth_lambdaBar`, which itself needs invertibility,
-ergodicity, and integrable log-norms; the everywhere form is satisfiable — e.g. `A ≡ 1` gives
-`lambdaBar ≡ 0` — but it is *not* automatic for a merely bounded singular generator: boundedness
-yields only the floored `ErgodicTheory.isUltrametricGrowth_max_lambdaBar` for
-`max (lambdaBar A T x ·) 0`), the orthogonal-projection matrix
-`x ↦ orthProjMatrix (lambdaSublevel A T x c)` of the forward Lyapunov sublevel filtration is
-`AEMeasurable`. **No invertibility (`det ≠ 0`), ergodicity, measure-preservation, or log-norm
-integrability is assumed** — `A`, `T`, and `μ` are unrelated, the invertible-MET hypotheses being
-traded for the everywhere gate `hUM`.
-
-The sublevel filtration has a measurable graph (`ErgodicTheory.measurableSet_graph_lambdaSublevel`),
-which the general a.e. converter `aemeasurable_orthProjMatrix_of_measurableGraph` turns into the
-a.e.-measurable projector (for any s-finite `μ`). The classical universal measurability of analytic
-sets `MeasureTheory.AnalyticSet.nullMeasurableSet` it relies on is proved in
-`ErgodicTheory.MeasureTheory.AnalyticUniversallyMeasurable` and threaded through the converter. -/
-theorem aemeasurable_orthProjMatrix_lambdaSublevel
-    [TopologicalSpace X] [PolishSpace X] [BorelSpace X]
-    {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) (hT : Measurable T)
-    (hUM : ∀ x, IsUltrametricGrowth (lambdaBar A T x)) (c : ℝ) :
-    AEMeasurable (fun x => orthProjMatrix (lambdaSublevel A T x c)) μ :=
-  aemeasurable_orthProjMatrix_of_measurableGraph μ
-    (measurableSet_graph_lambdaSublevel hA hT hUM c)
-
-end Headline
 
 end ErgodicTheory

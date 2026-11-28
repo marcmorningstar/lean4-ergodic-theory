@@ -257,8 +257,7 @@ theorem singular_perDirection_exponent_eq_lambda_of_mem_stratum [NeZero d]
 
 /-- **User-facing corollary: the measurable filtration carries the exact per-stratum exponent.**
 Under the hypotheses of `ErgodicTheory.singular_perDirection_exponent_eq_lambda_of_mem_stratum`, a
-vector exactly on the `c`-stratum of the singular sublevel filtration (a.e.-measurable, by
-`ErgodicTheory.aemeasurable_orthProjMatrix_lambdaSublevel`) has its **full**
+vector exactly on the `c`-stratum of the singular sublevel filtration has its **full**
 normalized log-growth sequence — not just its `limsup` — converging to `c`, and consequently its
 upper Lyapunov exponent equals the stratum cut exactly: `lambdaBar A T x v = c`. This is the
 det-free singular analogue of the invertible MET's per-stratum growth law

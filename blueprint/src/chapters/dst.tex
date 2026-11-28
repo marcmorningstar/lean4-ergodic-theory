@@ -397,40 +397,25 @@ For contrast we record the a.e.\ tier, which the everywhere converter strictly s
   theorem.
 \end{proof}
 
-\begin{theorem}[Issue \#11 headline: everywhere-Borel forward Lyapunov projector]\label{thm:dst-headline}
-  \lean{ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel}\leanok
-  \uses{thm:dst-projmatrix-converter, lambdaSublevel, lambdaBar, IsUltrametricGrowth}
+\begin{theorem}[Everywhere-Borel forward Lyapunov projector of any measurable cocycle]\label{thm:dst-headline}
+  \lean{ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel,
+    ErgodicTheory.isUltrametricGrowth_lambdaBarE, ErgodicTheory.measurableSet_graph_lambdaSublevelE}\leanok
+  \uses{thm:dst-projmatrix-converter, IsUltrametricGrowth}
   Let \(A:X\to\Matrix_d(\R)\) be a measurable generator and \(T:X\to X\) measurable over a standard
-  Borel base \(X\), and assume the \emph{everywhere} ultrametric-growth gate
-  \(\forall x,\ \mathrm{IsUltrametricGrowth}(\mathrm{lambdaBar}\,A\,T\,x)\). Then for every
-  threshold \(c\) the sublevel projector \(x\mapsto\mathrm{orthProjMatrix}(\mathrm{lambdaSublevel}\,
-  A\,T\,x\,c)\) is \emph{everywhere} \texttt{Measurable}. No invertibility (\(\det\neq 0\)),
-  ergodicity, measure-preservation, or log-norm integrability is assumed --- \(A\) and \(T\) are
-  unrelated, the invertible-MET hypotheses traded for the everywhere gate.
+  Borel base \(X\). Let
+  \(\bar\lambda(x,v) = \limsup_n \frac1n\log\|A^{(n)}(x)v\| \in [-\infty,\infty]\), with
+  \(\log 0 = -\infty\). For every \(x\), \(v\mapsto\bar\lambda(x,v)\) is an ultrametric growth
+  function, so its sublevel sets \(\{v : \bar\lambda(x,v)\le t\}\) are subspaces; and for every
+  \(t\in[-\infty,\infty]\) the projector onto them is \emph{everywhere} \texttt{Measurable} in
+  \(x\). No invertibility, integrability, ergodicity or invariance of a measure is assumed.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:dst-projmatrix-converter}
-  The sublevel filtration has a measurable graph
-  \lean{ErgodicTheory.measurableSet_graph_lambdaSublevel}
-  built from the measurable data \(A,T\) and the everywhere gate, and the general converter
-  (\Cref{thm:dst-projmatrix-converter}) turns that graph into the everywhere-measurable projector
-  via the Novikov compact-section projection theorem.
-\end{proof}
-
-\begin{theorem}[The a.e.\ sublevel projector, issue \#6]\label{thm:dst-aemeasurable}
-  \lean{ErgodicTheory.aemeasurable_orthProjMatrix_lambdaSublevel}\leanok
-  \uses{thm:dst-aeconverter, lambdaSublevel, isUltrametricGrowth_lambdaBar}
-  For the invertible-MET data (ergodic, measure-preserving \(T\), integrable log-norms), the
-  sublevel projector \(x\mapsto\mathrm{orthProjMatrix}(\mathrm{lambdaSublevel}\,A\,T\,x\,c)\) is
-  \texttt{AEMeasurable}.
-\end{theorem}
-\begin{proof}\leanok
-  \uses{thm:dst-aeconverter, isUltrametricGrowth_lambdaBar}
-  Here the ultrametric-growth gate holds only a.e.\ (\texttt{isUltrametricGrowth\_lambdaBar},
-  itself needing invertibility, ergodicity, and integrable log-norms), so the a.e.\ converter
-  (\Cref{thm:dst-aeconverter}) applies. The everywhere headline
-  (\Cref{thm:dst-headline}) is strictly stronger: it drops every dynamical hypothesis in exchange
-  for the pointwise gate.
+  Scaling invariance and the non-Archimedean inequality hold term by term up to the real
+  perturbations \(\frac1n\log|c|\), \(\frac1n\log 2\to0\), which do not change an extended-real
+  limsup. The graph \(\{(x,v):\bar\lambda(x,v)\le t\}\) is measurable since \(\bar\lambda\) is a
+  limsup of jointly measurable functions; the general converter
+  (\Cref{thm:dst-projmatrix-converter}) concludes.
 \end{proof}
 
 \section{Descriptive complexity of the continuous-section seal (issue \#61)}

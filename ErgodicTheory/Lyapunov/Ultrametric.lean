@@ -17,7 +17,7 @@ Pure finite-dimensional linear algebra underlying the Lyapunov→Oseledets arc: 
 **ultrametric growth function** abstraction that forces the Lyapunov spectrum to be finite
 (at most `d = finrank ℝ E` values) and its sublevel sets to be subspaces.
 
-A real-valued function `g` on the *nonzero* vectors of a real vector space `E` is an
+A function `g` (valued in a linear order) on the *nonzero* vectors of a real vector space `E` is an
 **ultrametric growth function** (`IsUltrametricGrowth`) when it is scaling-invariant
 (`g (c • v) = g v` for `c ≠ 0`) and non-Archimedean (`g (v + w) ≤ max (g v) (g w)`).
 `g 0` is never referenced; the `v ≠ 0` side conditions are carried explicitly to avoid
@@ -38,12 +38,12 @@ Reference: Oseledets multiplicative ergodic theorem, ultrametric growth function
 
 namespace ErgodicTheory
 
-variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+variable {E : Type*} [AddCommGroup E] [Module ℝ E] {β : Type*} [LinearOrder β]
 
-/-- A real-valued function on the nonzero vectors of `E` is an **ultrametric growth
-function** if it is scaling-invariant and non-Archimedean. (`g 0` is never referenced;
-`v ≠ 0` side conditions are carried.) -/
-structure IsUltrametricGrowth (g : E → ℝ) : Prop where
+/-- A function on the nonzero vectors of `E` with values in a linear order (typically `ℝ` or
+`EReal`) is an **ultrametric growth function** if it is scaling-invariant and non-Archimedean.
+(`g 0` is never referenced; `v ≠ 0` side conditions are carried.) -/
+structure IsUltrametricGrowth (g : E → β) : Prop where
   /-- `g` is invariant under nonzero scaling. -/
   scaling : ∀ (c : ℝ) (v : E), c ≠ 0 → g (c • v) = g v
   /-- `g` satisfies the strong (non-Archimedean) triangle inequality. -/
@@ -51,7 +51,7 @@ structure IsUltrametricGrowth (g : E → ℝ) : Prop where
 
 namespace IsUltrametricGrowth
 
-variable {g : E → ℝ}
+variable {g : E → β}
 
 /-- The value at `-v` equals the value at `v` (scaling by `c = -1`). -/
 theorem neg (h : IsUltrametricGrowth g) (v : E) : g (-v) = g v := by
@@ -215,7 +215,7 @@ theorem finite_range [FiniteDimensional ℝ E] (h : IsUltrametricGrowth g) :
 /-- The **sublevel set** `{v | v = 0 ∨ g v ≤ t}` is a submodule of `E`. Closure under
 addition is the non-Archimedean inequality, closure under scaling is scaling-invariance,
 and `0` lies in it via the left disjunct. -/
-def sublevel (h : IsUltrametricGrowth g) (t : ℝ) : Submodule ℝ E where
+def sublevel (h : IsUltrametricGrowth g) (t : β) : Submodule ℝ E where
   carrier := {v | v = 0 ∨ g v ≤ t}
   zero_mem' := Or.inl rfl
   add_mem' := by
@@ -244,7 +244,7 @@ def sublevel (h : IsUltrametricGrowth g) (t : ℝ) : Submodule ℝ E where
       · right; rw [h.scaling c v hc]; exact hv
 
 @[simp]
-theorem mem_sublevel (h : IsUltrametricGrowth g) (t : ℝ) (v : E) :
+theorem mem_sublevel (h : IsUltrametricGrowth g) (t : β) (v : E) :
     v ∈ h.sublevel t ↔ v = 0 ∨ g v ≤ t := Iff.rfl
 
 /-- `sublevel` is **monotone** in the threshold `t`. -/

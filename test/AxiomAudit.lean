@@ -1767,10 +1767,6 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 -- Issue #6 (migrated headline): the a.e.-measurable forward Lyapunov projector of the singular
 -- MET, from the measurable graph via universal measurability of analytic sets (Lusin/Choquet).
 
-/-- info: 'ErgodicTheory.aemeasurable_orthProjMatrix_lambdaSublevel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.aemeasurable_orthProjMatrix_lambdaSublevel
-
 -- Issue #6 upstream candidate: every analytic set in a standard Borel space is universally
 -- measurable (NullMeasurableSet for every s-finite measure), via Choquet capacitability.
 
@@ -3721,6 +3717,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.measurable_orthProjMatrix_of_measurableGraph
+
+/-- info: 'ErgodicTheory.isUltrametricGrowth_lambdaBarE' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.isUltrametricGrowth_lambdaBarE
 
 /-- info: 'ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
