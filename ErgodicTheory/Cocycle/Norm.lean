@@ -14,7 +14,7 @@ import ErgodicTheory.Cocycle.Basic
 The Oseledets / Furstenberg–Kesten development needs that the (scoped) L2 operator
 norm `‖·‖` and the matrix inverse `M ↦ M⁻¹` are measurable as functions on
 `Matrix (Fin d) (Fin d) ℝ` equipped with the entrywise (Pi) measurable structure
-`ErgodicTheory.instMeasurableSpaceMatrix`.
+`Matrix.instMeasurableSpace`.
 
 The subtlety is that Mathlib's `Measurable.norm` is stated for a `BorelSpace`,
 whereas the matrix σ-algebra here is the Pi structure. The L2 operator-norm topology

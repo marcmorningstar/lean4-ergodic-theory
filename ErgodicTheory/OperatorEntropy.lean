@@ -59,6 +59,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityGeneral
 import ErgodicTheory.OperatorEntropy.Lieb.PetzTheorem
 import ErgodicTheory.OperatorEntropy.Lieb.PetzSupport
+import ErgodicTheory.OperatorEntropy.Lieb.PetzCompression
 import ErgodicTheory.OperatorEntropy.GrowingTower.Tower
 import ErgodicTheory.OperatorEntropy.GrowingTower.SealLift
 import ErgodicTheory.OperatorEntropy.GrowingTower.World
@@ -86,10 +87,11 @@ the Alicki–Fannes quantum dynamical entropy, and the quantum Bernoulli shift o
 * `KrausChannel.relEntropy_le` — **the data-processing inequality** `D(Λρ‖Λσ) ≤ D(ρ‖σ)` for every
   completely positive trace-preserving map `Λ : M_n → M_m` in Kraus form and all states (Stinespring
   isometry + partial trace; `relEntropy_isometryConj`, `relEntropy_partialTraceRight_le`).
-* `petz_recovery_imp_relEntropy_eq` — Petz recovery ⟹ saturation, for every channel `M_n → M_m`
-  and all states with `Λσ` faithful; `Lieb.petz_equality_recovery_general` — saturation ⟹ Petz
-  recovery for channels `M_n → M_m` when `ρ, σ, Λρ, Λσ` are faithful; `petz_recovery_iff` combines
-  them.  The non-faithful saturation ⟹ recovery direction is not formalised.
+* `petz_recovery_iff` — **Petz's theorem**: for every channel `Λ : M_n → M_m` and states with
+  `ρ.SupportLE σ`, the Petz map (with the generalised inverse square root of `Λσ`) recovers `ρ`
+  iff `D(Λρ‖Λσ) = D(ρ‖σ)` (`petz_equality_recovery`, `relEntropy_eq_of_petz_recovery`); proved by
+  compression to supports (`KrausChannel.compress`, `KrausChannel.petz_compress`) and a mixing
+  argument (`relEntropyReal_mix_eq_of_eq`) on top of the faithful case.
 * `AlickiFannes.alfEntropyPartition` / `alfDynamicalEntropy` — the Alicki–Fannes
   (operational-partition) quantum dynamical entropy, with dynamics a Mathlib `StarAlgHom`
   (`AlickiFannes.MatStarEndo`) and the Alicki–Fannes `limsup` rate; it vanishes in finite

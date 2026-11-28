@@ -25,11 +25,13 @@ module proves:
   data-processing inequality is saturated.
 * `petzChannel`, `petzChannel_toMat` — for a channel `Λ : M_n → M_m` with `Λ σ` faithful, the Petz
   map `petz σ Λ` is itself a CPTP map `M_m → M_n` in Kraus form;
-  `petz_recovery_imp_relEntropy_eq` — **the `⟸` direction of Petz's theorem in full generality**:
+  `petz_recovery_imp_relEntropy_eq` — **the `⟸` direction of Petz's theorem** for faithful `Λσ`
+  (the support-condition-only version is `relEntropy_eq_of_petz_recovery`):
   `petz σ Λ (Λ ρ) = ρ` implies `D(Λ ρ ‖ Λ σ) = D(ρ ‖ σ)` for every Kraus channel `n → m` and all
   states `ρ, σ` with `Λ σ` faithful.
 
-The converse `⟹` (equality ⟹ Petz recovery) is `Lieb.petz_equality_recovery_general`
+The converse `⟹` (equality ⟹ Petz recovery) is `petz_equality_recovery`
+(`Lieb/PetzCompression.lean`), built on `Lieb.petz_equality_recovery_general`
 (`Lieb/PetzEqualityGeneral.lean`); see that module for its exact hypotheses.
 -/
 
@@ -284,7 +286,8 @@ theorem petzChannel_toMat (σ : DensityMatrix n) (Λ : KrausChannel n m)
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Matrix.mul_assoc]
 
-/-- **Petz's theorem, `⟸` direction, in full generality.**  For every quantum channel
+/-- **Petz's theorem, `⟸` direction, faithful `Λσ`** (see `relEntropy_eq_of_petz_recovery` for the
+support-condition-only version).  For every quantum channel
 `Λ : M_n → M_m` in Kraus form and all states `ρ, σ` with `Λ σ` faithful: if the Petz recovery map
 reconstructs `ρ` (`petz σ Λ (Λ ρ) = ρ`), then the data-processing inequality is saturated,
 `D(Λ ρ ‖ Λ σ) = D(ρ ‖ σ)` (as `EReal`; in particular both sides are finite or both are `⊤`). -/

@@ -233,6 +233,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityGeneral
 import ErgodicTheory.OperatorEntropy.Lieb.PetzTheorem
 import ErgodicTheory.OperatorEntropy.Lieb.PetzSupport
+import ErgodicTheory.OperatorEntropy.Lieb.PetzCompression
 -- Direct imports of the issue #30 cat-map suspension-flow witness and the issue #29 Livšic modules
 -- whose declarations are guarded below (keeping each guarded declaration's defining module imported
 -- directly, so the axiom guards cannot silently narrow if an umbrella is ever pruned).
@@ -3003,10 +3004,10 @@ data-processing input is an explicit hypothesis, the Lieb-gated piece staying ou
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery_general
 
-/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_iff' depends on axioms:
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff
+#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful
 
 /-- info: 'ErgodicTheory.OperatorEntropy.relEntropyReal_mix_eq_of_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3022,6 +3023,41 @@ data-processing input is an explicit hypothesis, the Lieb-gated piece staying ou
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful_ref
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_equality_recovery' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petz_equality_recovery
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropy_eq_of_petz_recovery' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropy_eq_of_petz_recovery
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff
+
+/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.petz_compress' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.petz_compress
+
+/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.suppProj_mul_K_suppIso' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.suppProj_mul_K_suppIso
+
+/-- info: 'ErgodicTheory.OperatorEntropy.KrausChannel.compress_toDM_posDef' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.KrausChannel.compress_toDM_posDef
+
+/-- info: 'ErgodicTheory.OperatorEntropy.DensityMatrix.eq_compress_of_ker' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.DensityMatrix.eq_compress_of_ker
 
 /-- info: 'ErgodicTheory.OperatorEntropy.cfc_blk' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

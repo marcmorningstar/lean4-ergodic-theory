@@ -15,7 +15,7 @@ introduce a notion of a measurably-varying subspace.
 A subspace `K ≤ EuclideanSpace ℝ (Fin d)` is encoded by the **matrix of its orthogonal
 projection** `orthProjMatrix K`, and a subspace-valued map `V : X → Submodule …` is
 declared `MeasurableSubspace` when `x ↦ orthProjMatrix (V x)` is measurable (matrices
-carry the Pi/Borel measurable structure, `ErgodicTheory.instMeasurableSpaceMatrix`).
+carry the Pi/Borel measurable structure, `Matrix.instMeasurableSpace`).
 
 The lemmas relating this notion to spans, sums, and selections are developed in
 `ErgodicTheory.Lyapunov.Measurable`.
