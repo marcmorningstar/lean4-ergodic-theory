@@ -4,10 +4,15 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
-# Don't cancel CI on main so every commit stays green. PR runs are
-# cancellable; see push_pr.yml.
+# Pull-request runs are cancelled when a newer commit arrives; runs on main are not.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -15,11 +20,11 @@ permissions:
 jobs:
   build_project:
     runs-on: ubuntu-latest
-    name: Build
+    name: Build, axiom audit, blueprint declarations
     timeout-minutes: 120
     steps:
-      - name: Cleanup to free disk space
-        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.0
         with:
           tool-cache: false
           android: true
@@ -30,15 +35,24 @@ jobs:
           swap-storage: false
 
       - name: Checkout project
-        uses: actions/checkout@v6
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
         with:
           fetch-depth: 0
 
-      - name: Build project
-        uses: leanprover/lean-action@v1
+      # `lake build` builds the default targets `ErgodicTheory` and `AxiomAudit`
+      # (lakefile.toml). The library is compiled with Mathlib's standard linter set and
+      # warnings as errors; `test/AxiomAudit.lean` fails the build if a guarded declaration
+      # depends on an axiom other than propext, Classical.choice, Quot.sound.
+      - name: Build library and axiom audit
+        uses: leanprover/lean-action@434f25c2f80ded67bba02502ad3a86f25db50709 # 2025-07-02
         with:
           build: true
-          # Style linting (Mathlib's `linter.mathlibStandardSet`) is enforced by the build itself:
-          # lakefile.toml sets `warningAsError` on the `ErgodicTheory` lib, so any lint regression fails
-          # this `lake build`. (`lint:` here is lean-action's separate environment linter / `#lint`.)
           lint: false
+
+      - name: 'Check that every blueprint \lean{...} declaration exists'
+        run: |
+          grep -ohE '\\lean\{[^}]*\}' blueprint/src/chapters/*.tex \
+            | sed -E 's/\\lean\{//; s/\}$//' | tr ',' '\n' \
+            | sed 's/^ *//; s/ *$//' | grep -v '^$' | sort -u > blueprint/lean_decls
+          wc -l blueprint/lean_decls
+          lake exe checkdecls blueprint/lean_decls
