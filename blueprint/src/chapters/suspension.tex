@@ -904,22 +904,27 @@ measurable canonical representative there, so only the exponent, not the matrix 
     ErgodicTheory.CatMapToral.catRoofFlowCocycle_oseledets,
     ErgodicTheory.CatMapToral.catRoofFlowCocycle,
     ErgodicTheory.CatMapToral.cat_flag_two}\leanok
-  \uses{catQuotientFlowCocycle, oseledets_flow_of_ergodic_time, ergodic_catSuspension_unitRoof_time}
+  \uses{catQuotientFlowCocycle, oseledets_flow, ergodic_catSuspension_unitRoof_time}
   For the cat suspension flow under the constant roof \(r > 0\) (in particular \(r = 1\) with
   \Cref{catQuotientFlowCocycle}) and the derivative cocycle \(\operatorname{cat}_{\R}\) carried along
   the flow lines, the continuous-flow MET holds with exactly two exponents
-  \(\pm\log\big((3+\sqrt5)/2\big)/r\): there is a measurable, flow-equivariant flag
+  \(\pm\log\big((3+\sqrt5)/2\big)/r\): there is a measurable flag, equivariant under the flow at
+  every point and every time,
   \(\top = V_0 \supsetneq V_1 \supsetneq V_2 = \bot\) whose slow level \(V_1\) is a.e.\ the stable
   eigenline of \(\operatorname{cat}_{\R}\); vectors off \(V_1\) grow at rate
   \(\log\big((3+\sqrt5)/2\big)/r\) and nonzero vectors of \(V_1\) at rate
   \(-\log\big((3+\sqrt5)/2\big)/r\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{oseledets_flow_of_ergodic_time, ergodic_catSuspension_unitRoof_time}
+  \uses{oseledets_flow, ergodic_catSuspension_unitRoof_time}
   The time-\(r\sqrt2\) map is ergodic (rescaling conjugacy and
-  \Cref{ergodic_catSuspension_unitRoof_time}), and the cocycle at times in \([0,1]\) is a power
-  \(\operatorname{cat}_{\R}^m\) with \(m \le 1 + 1/r\), giving constant dominations; so
-  \Cref{oseledets_flow_of_ergodic_time} applies. At the times \(rn\) the cocycle equals
+  \Cref{ergodic_catSuspension_unitRoof_time}), so the flow is ergodic; the suspension space is
+  standard Borel (fundamental-domain equivalence with \(\mathbb T^2 \times [0,1)\), transported
+  through the rescaling), hence countably generated; the flow and the cocycle are jointly
+  measurable in \((t,q)\) (in the fundamental-domain coordinate the flow is a vertical translation
+  and the cocycle is \(\operatorname{cat}_{\R}^{\lfloor h + t\rfloor}\)); and the cocycle at times in
+  \([0,1]\) is a power \(\operatorname{cat}_{\R}^m\) with \(m \le 1 + 1/r\), giving constant
+  dominations. So \Cref{oseledets_flow} applies. At the times \(rn\) the cocycle equals
   \(\operatorname{cat}_{\R}^n\). In the eigen-coordinates
   \(a_\pm(v) = v_0 + (\lambda_\pm - 2) v_1\) one has \(a_\pm(\operatorname{cat}_{\R}^n v) = \lambda_\pm^n a_\pm(v)\)
   and \(\norm{v} \asymp |a_+(v)| + |a_-(v)|\), so a nonzero vector grows at rate \(\log\lambda_+\)
