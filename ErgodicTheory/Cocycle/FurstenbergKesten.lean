@@ -24,6 +24,9 @@ to be invertible (`det ≠ 0`) and both `log⁺‖A‖` and `log⁺‖A⁻¹‖`
 integrable; the second integrability hypothesis is what keeps the bounded-below proviso
 (hence the limit) finite in `ℝ` for the *top* exponent.
 
+The constants are identified, and the hypotheses for the top exponent reduced to
+`log⁺‖A‖ ∈ L¹`, in `ErgodicTheory.Cocycle.FurstenbergKestenLimit`.
+
 ## Main results
 
 * `ErgodicTheory.furstenbergKesten_norm`: for an ergodic measure-preserving `T` and an
@@ -316,9 +319,10 @@ everywhere-invertible measurable cocycle generator with `log⁺‖A‖, log⁺�
 normalized log operator norm of the cocycle converges `μ`-a.e. to a constant `λ₁` (the
 top Lyapunov exponent).
 
-Only *existence* of the `μ`-a.e.-constant limit is proved; the constant is not characterized —
-neither the classical infimum formula `λ₁ = ⨅ n, (1/n) ∫ log‖A⁽ⁿ⁾‖` nor `L¹` convergence is
-included. -/
+The constant is identified as `λ₁ = ⨅ n, (1/(n+1)) ∫ log‖A⁽ⁿ⁺¹⁾‖ = lim (1/n) ∫ log‖A⁽ⁿ⁾‖` in
+`ErgodicTheory.furstenbergKesten_norm_eq_iInf`, and the invertibility and `log⁺‖A⁻¹‖`
+hypotheses are removed (limit in `EReal`) in `ErgodicTheory.furstenbergKesten_top_ereal`, both in
+`ErgodicTheory.Cocycle.FurstenbergKestenLimit`. -/
 theorem furstenbergKesten_norm
     [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
@@ -359,8 +363,8 @@ theorem furstenbergKesten_norm
 converges `μ`-a.e. to a constant; equivalently the bottom Lyapunov exponent
 `λ_k = -lim (1/n) log‖A⁽ⁿ⁾(x)⁻¹‖` exists and is finite.
 
-As with the top exponent, only *existence* of the `μ`-a.e.-constant limit is proved — the
-constant is not characterized (no infimum formula, no `L¹` convergence). -/
+The constant is identified as `⨅ n, (1/(n+1)) ∫ log‖(A⁽ⁿ⁺¹⁾)⁻¹‖` in
+`ErgodicTheory.furstenbergKesten_norm_inv_eq_iInf`. -/
 theorem furstenbergKesten_norm_inv
     [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)

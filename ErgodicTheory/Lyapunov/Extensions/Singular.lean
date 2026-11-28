@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Cocycle.FurstenbergKesten
+import ErgodicTheory.Cocycle.FurstenbergKestenLimit
 import ErgodicTheory.Ergodic.Kingman.Core
 
 /-!
@@ -126,31 +126,6 @@ theorem isSubadditiveCocycle_posLogNorm (A : X → Matrix (Fin d) (Fin d) ℝ) :
     _ = Real.posLog ‖cocycle A T m x‖ + Real.posLog ‖cocycle A T n (T^[m] x)‖ := by ring
 
 variable {μ : Measure X}
-
-omit [MeasurableSpace X] in
-/-- Upper bound by a Birkhoff sum: `log⁺‖A⁽ⁿ⁾(x)‖ ≤ birkhoffSum T (log⁺‖A‖) n x`. This is the
-subadditive-cocycle bound `g (n) ≤ birkhoffSum (g 1) n` specialised to `gₙ = log⁺‖A⁽ⁿ⁾‖`. -/
-theorem posLogNorm_cocycle_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) :
-    Real.posLog ‖cocycle A T n x‖ ≤ birkhoffSum T (fun y => Real.posLog ‖A y‖) n x := by
-  induction n generalizing x with
-  | zero =>
-    simp only [cocycle_zero, birkhoffSum_zero]
-    -- `posLog ‖1‖ = 0` since `‖(1 : Matrix)‖ ≤ 1`.
-    rw [Real.posLog_def]
-    refine max_le_iff.2 ⟨le_refl 0, ?_⟩
-    refine Real.log_nonpos (norm_nonneg _) ?_
-    rw [← Matrix.l2_opNorm_toEuclideanCLM, map_one]
-    exact ContinuousLinearMap.norm_id_le
-  | succ n ih =>
-    rw [cocycle_succ, birkhoffSum_succ']
-    calc Real.posLog ‖cocycle A T n (T x) * A x‖
-        ≤ Real.posLog (‖cocycle A T n (T x)‖ * ‖A x‖) :=
-          Real.posLog_le_posLog (neg_one_lt_zero.le.trans (norm_nonneg _))
-            (Matrix.l2_opNorm_mul _ _)
-      _ ≤ Real.posLog ‖cocycle A T n (T x)‖ + Real.posLog ‖A x‖ := Real.posLog_mul
-      _ ≤ birkhoffSum T (fun y => Real.posLog ‖A y‖) n (T x) + Real.posLog ‖A x‖ := by
-          gcongr; exact ih (T x)
-      _ = Real.posLog ‖A x‖ + birkhoffSum T (fun y => Real.posLog ‖A y‖) n (T x) := by ring
 
 /-- **Integrability of each level `gₙ = log⁺‖A⁽ⁿ⁾‖`** from the forward hypothesis alone:
 `0 ≤ gₙ ≤ birkhoffSum (log⁺‖A‖) n`, the upper bound integrable since `log⁺‖A‖ ∈ L¹`. No

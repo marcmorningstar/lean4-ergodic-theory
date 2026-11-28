@@ -458,7 +458,41 @@ priori, in \texttt{EReal}) to avoid junk values.
   \uses{tendsto_kingman}
   Kingman's theorem \cref{tendsto_kingman} gives a \(T\)-invariant integrable
   limit \(G\); ergodicity forces an a.e.\ \(T\)-invariant integrable function to
-  be a.e.\ constant, so \(G =^{\text{a.e.}} c\) and the limit is \(c\). (That
-  constant is the Fekete infimum \(\gamma\); only a.e.-constancy is asserted, as
-  this is what the multiplicative ergodic theorem consumes.)
+  be a.e.\ constant, so \(G =^{\text{a.e.}} c\) and the limit is \(c\). The
+  constant is identified in \cref{tendsto_kingman_ergodic_iInf}.
+\end{proof}
+
+\begin{theorem}[Kingman, ergodic case: the limit]\label{tendsto_kingman_ergodic_iInf}
+  \lean{ErgodicTheory.tendsto_kingman_ergodic_iInf}\leanok
+  \uses{tendsto_kingman_ergodic, tendsto_kingman_ergodic_means}
+  Under the hypotheses of \cref{tendsto_kingman_ergodic}, the a.e.\ limit is
+  \[
+    \gamma \;=\; \inf_{n\ge1}\frac1n\int g_n\,d\mu \;=\; \lim_{n\to\infty}\frac1n\int g_n\,d\mu .
+  \]
+\end{theorem}
+\begin{proof}\leanok
+  \uses{tendsto_kingman_ergodic_means}
+  By \cref{tendsto_kingman_ergodic_means} the a.e.\ constant \(c\) is the limit of the means.
+  Block subadditivity gives \(g_{mn}\le\sum_{j<m}g_n\circ T^{jn}\); dividing by \(mn\), letting
+  \(m\to\infty\) (Birkhoff for \(T^n\)) and integrating gives \(c\le\frac1n\int g_n\) for every
+  \(n\), so \(c\le\gamma\); and \(\gamma\) is at most every mean, hence at most their limit \(c\).
+\end{proof}
+
+\begin{theorem}[Kingman, ergodic case, in \(\overline{\R}\)]\label{tendsto_kingman_ergodic_ereal}
+  \lean{ErgodicTheory.tendsto_kingman_ergodic_ereal}\leanok
+  \uses{tendsto_kingman_ergodic_iInf}
+  Let \(T\) be ergodic on a probability space and \(g\) an integrable subadditive cocycle, with no
+  lower bound on its normalized integrals. Then
+  \(\frac1n g_n \to \gamma=\inf_{n\ge1}\frac1n\int g_n\in[-\infty,\infty)\) \(\mu\)-a.e.\ in
+  \(\overline\R\), and \(\frac1n\int g_n\to\gamma\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{tendsto_kingman_ergodic_iInf}
+  The truncations \(h^M_n=\max(g_n,-nM)\) are integrable subadditive cocycles with means
+  \(\ge -M\), so \(\max(\frac1n g_n,-M)\to c_M\) a.e.\ by \cref{tendsto_kingman_ergodic_iInf}
+  (\lean{ErgodicTheory.ae_tendsto_ereal_of_truncations}). On the intersection over \(M\in\N\) of
+  these full-measure sets, \(\frac1n g_n\) is eventually below any \(a>\inf_M c_M\) and eventually
+  above any real \(b<\inf_M c_M\) (choose \(M>-b\)). Finally \(\inf_M c_M=\gamma\): each \(c_M\ge\gamma\)
+  since \(h^M_n\ge g_n\), and \(c_M\le\frac1n\int h^M_n\to\frac1n\int g_n\) as \(M\to\infty\) by
+  dominated convergence.
 \end{proof}

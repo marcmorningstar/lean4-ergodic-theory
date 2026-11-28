@@ -1,6 +1,7 @@
 import ErgodicTheory.Cocycle.Basic
 import ErgodicTheory.Cocycle.Norm
 import ErgodicTheory.Cocycle.FurstenbergKesten
+import ErgodicTheory.Cocycle.FurstenbergKestenLimit
 import ErgodicTheory.Ergodic.MaximalErgodic
 import ErgodicTheory.Ergodic.Birkhoff
 import ErgodicTheory.Ergodic.Kingman.Core
@@ -82,7 +83,7 @@ import ErgodicTheory.TwoSided.Invertible
 import ErgodicTheory.TwoSided.SpectralRank
 import ErgodicTheory.TwoSided.MeasurableInf
 import ErgodicTheory.TwoSided.StrongExport
-import ErgodicTheory.TwoSided.KingmanMeans
+import ErgodicTheory.Ergodic.Kingman.Limit
 import ErgodicTheory.TwoSided.Reflection
 import ErgodicTheory.TwoSided.RestrictedCocycle
 import ErgodicTheory.TwoSided.RestrictedExponent

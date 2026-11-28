@@ -48,7 +48,8 @@ import ErgodicTheory.TwoSided.Invertible
 import ErgodicTheory.TwoSided.SpectralRank
 import ErgodicTheory.TwoSided.MeasurableInf
 import ErgodicTheory.TwoSided.StrongExport
-import ErgodicTheory.TwoSided.KingmanMeans
+import ErgodicTheory.Ergodic.Kingman.Limit
+import ErgodicTheory.Cocycle.FurstenbergKestenLimit
 import ErgodicTheory.TwoSided.Reflection
 import ErgodicTheory.TwoSided.RestrictedCocycle
 import ErgodicTheory.TwoSided.RestrictedExponent
@@ -4413,3 +4414,35 @@ Jankov–von Neumann / coanalytic seal -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.sectionExists_nonempty
+
+-- The limits in Kingman's and Furstenberg–Kesten's theorems, identified.
+
+/-- info: 'ErgodicTheory.tendsto_kingman_ergodic_iInf' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.tendsto_kingman_ergodic_iInf
+
+/-- info: 'ErgodicTheory.tendsto_kingman_ergodic_ereal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.tendsto_kingman_ergodic_ereal
+
+/-- info: 'ErgodicTheory.ae_tendsto_ereal_of_truncations' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_tendsto_ereal_of_truncations
+
+/-- info: 'ErgodicTheory.furstenbergKesten_norm_eq_iInf' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.furstenbergKesten_norm_eq_iInf
+
+/-- info: 'ErgodicTheory.furstenbergKesten_norm_inv_eq_iInf' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.furstenbergKesten_norm_inv_eq_iInf
+
+/-- info: 'ErgodicTheory.furstenbergKesten_top_ereal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.furstenbergKesten_top_ereal

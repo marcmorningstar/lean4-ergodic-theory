@@ -341,3 +341,37 @@ integrability hypothesis keeps the limit finite in \(\R\) rather than \(-\infty\
   identity \ref{integral_birkhoffSum}. Ergodic Kingman \ref{tendsto_kingman_ergodic}
   delivers the a.e. constant limit.
 \end{proof}
+
+\begin{theorem}[Furstenberg--Kesten, the constants]\label{furstenbergKesten_norm_eq_iInf}
+  \lean{ErgodicTheory.furstenbergKesten_norm_eq_iInf, ErgodicTheory.furstenbergKesten_norm_inv_eq_iInf}\leanok
+  \uses{furstenbergKesten_norm, tendsto_kingman_ergodic_iInf}
+  Under the hypotheses of \ref{furstenbergKesten_norm},
+  \[
+    \lambda_1 \;=\; \inf_{n\ge1}\frac1n\int\log\norm{A^{(n)}}\,d\mu
+      \;=\; \lim_{n\to\infty}\frac1n\int\log\norm{A^{(n)}}\,d\mu,
+  \]
+  and likewise for the inverse cocycle.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{tendsto_kingman_ergodic_iInf}
+  Apply \ref{tendsto_kingman_ergodic_iInf} in place of \ref{tendsto_kingman_ergodic}.
+\end{proof}
+
+\begin{theorem}[Furstenberg--Kesten, top exponent of an arbitrary cocycle]\label{furstenbergKesten_top_ereal}
+  \lean{ErgodicTheory.furstenbergKesten_top_ereal}\leanok
+  \uses{tendsto_kingman_ergodic_ereal}
+  Let \(T\) be ergodic for a probability measure \(\mu\) and \(A\) measurable, possibly singular,
+  with only \(\log^{+}\norm{A}\in L^1(\mu)\). Then, with \(\log 0=-\infty\),
+  \(\frac1n\log\norm{A^{(n)}(x)}\to\lambda_1\in[-\infty,\infty)\) for \(\mu\)-a.e.\ \(x\), where
+  \[
+    \lambda_1 \;=\; \inf_{n\ge1}\inf_{M\in\N}\frac1n\int\log\max\bigl(\norm{A^{(n)}},e^{-nM}\bigr)\,d\mu
+      \;=\; \inf_{n\ge1}\frac1n\,\mathbb E\log\norm{A^{(n)}} .
+  \]
+\end{theorem}
+\begin{proof}\leanok
+  \uses{tendsto_kingman_ergodic_ereal}
+  The truncations \(\log\max(\norm{A^{(n)}},e^{-nM})\) are integrable subadditive cocycles
+  bounded below by \(-nM\) (submultiplicativity of the norm, no invertibility needed), whose
+  normalizations are \(\max(\frac1n\log\norm{A^{(n)}},-M)\). The truncation principle behind
+  \ref{tendsto_kingman_ergodic_ereal} gives the \(\overline\R\)-valued a.e.\ limit.
+\end{proof}

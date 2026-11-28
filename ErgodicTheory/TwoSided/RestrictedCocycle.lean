@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.TwoSided.Invertible
-import ErgodicTheory.TwoSided.KingmanMeans
+import ErgodicTheory.Ergodic.Kingman.Limit
 import ErgodicTheory.Lyapunov.MeasurableSubspace
 import ErgodicTheory.Cocycle.FurstenbergKesten
 import ErgodicTheory.Lyapunov.OseledetsLimit.Limit

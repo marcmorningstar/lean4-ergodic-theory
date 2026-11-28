@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.TwoSided.Invertible
 import ErgodicTheory.TwoSided.SpectralRank
 import ErgodicTheory.TwoSided.StrongExport
-import ErgodicTheory.TwoSided.KingmanMeans
+import ErgodicTheory.Ergodic.Kingman.Limit
 import ErgodicTheory.TwoSided.RestrictedCocycle
 import ErgodicTheory.TwoSided.RestrictedExponent
 import ErgodicTheory.TwoSided.Transversality

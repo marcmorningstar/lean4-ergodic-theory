@@ -22,6 +22,9 @@ The supporting constructions live in the `ErgodicTheory.Kingman` namespace acros
 * `ErgodicTheory.tendsto_kingman` — a.e. convergence to a `T`-invariant integrable limit.
 * `ErgodicTheory.tendsto_kingman_ergodic` — the ergodic case: an a.e.-constant limit.
 
+The limit is identified (`⨅ n, (∫ g (n+1))/(n+1)`) and the lower-bound hypothesis on the means is
+removed (limits in `EReal`, possibly `-∞`) in `ErgodicTheory.Ergodic.Kingman.Limit`.
+
 ## References
 
 * J. F. C. Kingman, *The ergodic theory of subadditive stochastic processes*,
@@ -457,9 +460,11 @@ theorem tendsto_kingman [IsFiniteMeasure μ]
     rw [tendsto_kingman_reindex]
     exact htend
 
-/-- **Kingman, ergodic case**: under ergodicity the a.e. limit is a single constant.
-(That constant is the Fekete infimum `⨅ n, (∫ g_{n+1})/(n+1)`; the statement here asserts
-only a.e.-constancy, which is what the multiplicative ergodic theorem consumes.) -/
+/-- **Kingman, ergodic case**: under ergodicity the a.e. limit is a single constant. The constant
+is identified as the Fekete infimum `⨅ n, (∫ g_{n+1})/(n+1)` in
+`ErgodicTheory.tendsto_kingman_ergodic_iInf` (`ErgodicTheory.Ergodic.Kingman.Limit`), and the
+lower-bound hypothesis `hbdd` is removed there, in `EReal`, by
+`ErgodicTheory.tendsto_kingman_ergodic_ereal`. -/
 theorem tendsto_kingman_ergodic
     [IsProbabilityMeasure μ] (hT : Ergodic T μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
