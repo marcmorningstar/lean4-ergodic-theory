@@ -302,3 +302,23 @@ With the aligned reflection, the crux disjointness, and the dimension formulas i
   \uses{esplitAt,oseledets_filtration_dims,backwardData_of,ae_crux,ae_counting,sum_mu0_eq_neg_sum_lam0,reflect_of_counting_and_sum,sidx_exp,inf,cocycle_backwardGen}
   For \(d = 0\) take \(k = 0\) (the empty internal sum of the zero module). For \(d > 0\), apply \cref{oseledets_filtration_dims} forward to obtain \(\mathrm{lam0}, V\) and, via \cref{backwardData_of}, to the backward system \((T^{-1}, B)\) to obtain \(\mathrm{mu0}, W\), each with its dimension formula. Run the crux \cref{ae_crux} and counting bound \cref{ae_counting}; combine with \cref{sum_mu0_eq_neg_sum_lam0} through \cref{reflect_of_counting_and_sum} to get the reflection \(\mathrm{mu0}\,j = -\mathrm{lam0}\,(d-1-j)\), hence \(l = k\) and the index alignment \cref{sidx_exp}. Set \(\lambda = \mathrm{expEnum}\,\mathrm{lam0}\,d\) and \(E_i(x) = V_i x \sqcap W_{\mathrm{sidx}\,i}\,x\); measurability is \cref{inf}. On a conull set, \cref{esplitAt} provides the internal direct sum and nonzeroness. Equivariance is \(\mathrm{Submodule.map}\) over \(\sqcap\) (injective \(A(x)\)): the forward factor is the one-sided equivariance, and the backward factor is transported through \(\mathrm{backwardGen}\,A\,T\,(Tx) = (A(x))^{-1}\) by \cref{cocycle_backwardGen}. For growth, a nonzero \(v \in E_i(x)\) lies in the \(i\)-th forward stratum and the \(\mathrm{rev}\,i\)-th backward stratum (two crux instances exclude deeper levels), so the two one-sided growth limits apply; the backward limit is rewritten as \(-\lambda_i\) through \cref{cocycle_backwardGen} and \cref{sidx_exp}.
 \end{proof}
+
+\begin{lemma}[Tempering lemma]\label{tendsto_inv_mul_comp_iterate_of_abs_sub_le}
+  \lean{ErgodicTheory.tendsto_inv_mul_comp_iterate_of_abs_sub_le}\leanok
+  Let \(T\) be ergodic for a probability measure \(\mu\), \(\varphi : X \to \R\) measurable, and \(\lvert \varphi \circ T - \varphi \rvert \le g\) a.e.\ for some \(g \in L^1(\mu)\). Then \(\tfrac{1}{n}\varphi(T^n x) \to 0\) for \(\mu\)-a.e.\ \(x\).
+\end{lemma}
+\begin{proof}\leanok
+  Birkhoff's theorem for the integrable coboundary \(\psi = \varphi \circ T - \varphi\) telescopes to \(\tfrac{1}{n}\varphi(T^n x) \to c := \int \psi\,d\mu\) a.e. If \(c \neq 0\), then \(\lvert\varphi(T^n x)\rvert \to \infty\) a.e., so for a level \(M\) with \(\mu\{\lvert\varphi\rvert \le M\} > 0\) the sets \(B_N = \{x : \lvert\varphi(T^n x)\rvert > M \ \forall n \ge N\}\) exhaust \(X\) up to a null set; but \(T^{-N}\{\lvert\varphi\rvert \le M\} \subseteq B_N^c\) has measure \(\mu\{\lvert\varphi\rvert \le M\}\) by invariance, a contradiction as \(\mu(B_N^c) \to 0\).
+\end{proof}
+
+\begin{theorem}[Sub-exponential angles in the splitting]\label{oseledets_splitting_angle}
+  \lean{ErgodicTheory.oseledets_splitting_angle, ErgodicTheory.tendsto_log_sinMinAngle_of_splitting, ErgodicTheory.sinMinAngle}\leanok
+  For subspaces \(U, W \le \R^d\) let \(s(U, W) = \inf\{\operatorname{dist}(u, W) : u \in U,\ \norm{u} = 1\}\) be the sine of their minimal angle. Under the hypotheses of \cref{oseledets_splitting}, the splitting can be chosen so that, in addition, for every \(I \subseteq \{0, \dots, k-1\}\) and \(\mu\)-a.e.\ \(x\), \(s\bigl(\bigoplus_{i \in I} E_i(x), \bigoplus_{j \notin I} E_j(x)\bigr) > 0\) when \(I \neq \emptyset\), and
+  \[
+    \tfrac{1}{n}\log s\Bigl(\textstyle\bigoplus_{i \in I} E_i(T^n x), \bigoplus_{j \notin I} E_j(T^n x)\Bigr) \to 0.
+  \]
+\end{theorem}
+\begin{proof}\leanok
+  \uses{oseledets_splitting,tendsto_inv_mul_comp_iterate_of_abs_sub_le,inf}
+  Apply \cref{tendsto_inv_mul_comp_iterate_of_abs_sub_le} to \(\varphi(x) = \log s(U(x), W(x))\) with \(U = \bigoplus_{i \in I} E_i\), \(W = \bigoplus_{j \notin I} E_j\). Equivariance gives \(U(Tx) = A(x)U(x)\), \(W(Tx) = A(x)W(x)\), and an invertible \(L\) distorts \(s\) by at most the factor \(\norm{L}\norm{L^{-1}}\); since \(U(x) \cap W(x) = 0\) makes \(s\) positive (an infimum over a compact sphere), \(\lvert \varphi(Tx) - \varphi(x)\rvert \le \log^+\norm{A(x)} + \log^+\norm{A(x)^{-1}} \in L^1\). Measurability of \(\varphi\): \(\log s(U, W)\) is a continuous function of the orthogonal projection matrices of \(U\) and \(W\) (an infimum over the unit sphere of a jointly continuous function), and \(U, W\) are measurable since \(K \sqcup L = (K^\perp \sqcap L^\perp)^\perp\) with \cref{inf}.
+\end{proof}

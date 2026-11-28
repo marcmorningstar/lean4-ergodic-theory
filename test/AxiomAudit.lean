@@ -52,6 +52,7 @@ import ErgodicTheory.TwoSided.RestrictedCocycle
 import ErgodicTheory.TwoSided.RestrictedExponent
 import ErgodicTheory.TwoSided.Transversality
 import ErgodicTheory.TwoSided.SplittingAssembly
+import ErgodicTheory.TwoSided.SplittingAngle
 import ErgodicTheory.Continuous.Flow
 import ErgodicTheory.Continuous.Reduction
 import ErgodicTheory.Continuous.BetweenTimes
@@ -950,6 +951,23 @@ sites).
 /-- info: 'ErgodicTheory.oseledets_splitting' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.oseledets_splitting
+
+-- Two-sided splitting: sub-exponential angles between complementary partial sums.
+
+/-- info: 'ErgodicTheory.tendsto_inv_mul_comp_iterate_of_abs_sub_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.tendsto_inv_mul_comp_iterate_of_abs_sub_le
+
+/-- info: 'ErgodicTheory.tendsto_log_sinMinAngle_of_splitting' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.tendsto_log_sinMinAngle_of_splitting
+
+/-- info: 'ErgodicTheory.oseledets_splitting_angle' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.oseledets_splitting_angle
 
 -- Continuous-flow MET, P0 (flow + cocycle reduction identity).
 

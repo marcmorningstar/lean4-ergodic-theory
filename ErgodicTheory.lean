@@ -86,6 +86,7 @@ import ErgodicTheory.TwoSided.RestrictedCocycle
 import ErgodicTheory.TwoSided.RestrictedExponent
 import ErgodicTheory.TwoSided.Transversality
 import ErgodicTheory.TwoSided.SplittingAssembly
+import ErgodicTheory.TwoSided.SplittingAngle
 import ErgodicTheory.TwoSided.CocycleZ
 import ErgodicTheory.Continuous.Flow
 import ErgodicTheory.Continuous.FlowCondEntropyShift
