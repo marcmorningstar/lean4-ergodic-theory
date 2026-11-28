@@ -295,6 +295,7 @@ import ErgodicTheory.Quantum.AbelianFekete
 import ErgodicTheory.Quantum.ClassicalIndicator
 import ErgodicTheory.Quantum.ClassicalPartition
 import ErgodicTheory.Quantum.ClassicalSimple
+import ErgodicTheory.Quantum.ClassicalUpperBound
 import ErgodicTheory.Smooth.DerivativeCocycle
 import ErgodicTheory.Smooth.Expanding
 import ErgodicTheory.Smooth.Pesin.ManeLowerBound

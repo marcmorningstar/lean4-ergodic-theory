@@ -20,13 +20,13 @@ Let `T` be a measure-preserving map of a probability space `(X, μ)`.
   `x ↦ (f i x)ᵢ`, a finite measurable partition `Q`, and its `n`-th refinement is constant on the
   cells of `⋁_{t < n} T^{-t} Q`. Hence `S(ρ[f⁽ⁿ⁾]) ≤ H(⋁_{t < n} T^{-t} Q)` and
   `H[f, T] ≤ h(T, Q) ≤ h_KS(T)` (`alfEntropyRate_le_ksEntropy`).
-* `ksEntropy_eq_alfDynamicalEntropy`: together with the indicator partitions of
+* `ksEntropy_eq_alfDynamicalEntropySimple`: together with the indicator partitions of
   `ErgodicTheory.Quantum.ClassicalIndicator`, the Kolmogorov–Sinai entropy equals the
   Alicki–Fannes entropy `alfDynamicalEntropySimple` taken over simple partitions of unity.
 
-The inequality `alfDynamicalEntropyClassical μ hT ≤ ksEntropy hT` for arbitrary (not necessarily
-simple) bounded partitions of unity is not proved here; only `ksEntropy hT ≤
-alfDynamicalEntropyClassical μ hT` (`ksEntropy_le_alfDynamicalEntropyClassical`) is.
+The inequality `alfDynamicalEntropyClassical μ hT ≤ ksEntropy hT` for arbitrary bounded
+partitions of unity, and with it the equality `ksEntropy_eq_alfDynamicalEntropy`, is proved in
+`ErgodicTheory.Quantum.ClassicalUpperBound`.
 
 ## References
 
@@ -186,16 +186,16 @@ open ClassicalOperationalPartition
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}
 
-/-- **Kolmogorov–Sinai entropy as an Alicki–Fannes entropy.** For a measure-preserving map `T`
-of a probability space `(X, μ)`, the Kolmogorov–Sinai entropy `h_KS(T)` equals the Alicki–Fannes
-dynamical entropy of the abelian system `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)` computed with the
-operational partitions of unity whose functions take finitely many values
+/-- **Kolmogorov–Sinai entropy as an Alicki–Fannes entropy over simple partitions.** For a
+measure-preserving map `T` of a probability space `(X, μ)`, the Kolmogorov–Sinai entropy `h_KS(T)`
+equals the Alicki–Fannes dynamical entropy of the abelian system `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)`
+computed with the operational partitions of unity whose functions take finitely many values
 (`alfDynamicalEntropySimple`). The inequality `≥` holds because such a partition of unity is
 constant on the cells of a finite measurable partition `Q`, which bounds the entropy of its
 `n`-th correlation matrix by `H(⋁_{t < n} T^{-t} Q)`; the inequality `≤` uses the indicator
-partitions of unity. For arbitrary bounded partitions of unity only `h_KS(T) ≤ h_AF(T)` is
-proved (`ksEntropy_le_alfDynamicalEntropyClassical`). -/
-theorem ksEntropy_eq_alfDynamicalEntropy (hT : MeasurePreserving T μ μ) :
+partitions of unity. The equality over all bounded partitions of unity is
+`ksEntropy_eq_alfDynamicalEntropy`. -/
+theorem ksEntropy_eq_alfDynamicalEntropySimple (hT : MeasurePreserving T μ μ) :
     ksEntropy hT = alfDynamicalEntropySimple μ hT :=
   le_antisymm (ksEntropy_le_alfDynamicalEntropySimple hT)
     (iSup_le fun _ => iSup_le fun P => alfEntropyRate_le_ksEntropy P.2 hT)

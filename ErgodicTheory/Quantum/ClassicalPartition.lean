@@ -116,7 +116,7 @@ def IsSimple (P : ClassicalOperationalPartition μ ι) : Prop :=
   ∀ i, (Set.range (P.toFun i)).Finite
 
 /-- The quadratic form of the correlation matrix is `∫ ‖∑ⱼ vⱼ fⱼ‖² dμ`. -/
-private theorem star_dotProduct_corr_eq [IsFiniteMeasure μ] (P : ClassicalOperationalPartition μ ι)
+theorem star_dotProduct_corr_eq [IsFiniteMeasure μ] (P : ClassicalOperationalPartition μ ι)
     (v : ι → ℂ) :
     star v ⬝ᵥ ((fun i j => ∫ x, star (P.toFun i x) * P.toFun j x ∂μ : Matrix ι ι ℂ) *ᵥ v)
       = ∫ x, ((‖∑ j, v j * P.toFun j x‖ ^ 2 : ℝ) : ℂ) ∂μ := by

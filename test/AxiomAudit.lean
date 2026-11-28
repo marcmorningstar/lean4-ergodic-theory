@@ -214,7 +214,9 @@ import ErgodicTheory.Quantum.AbelianFekete
 import ErgodicTheory.Quantum.ClassicalPartition
 import ErgodicTheory.Quantum.ClassicalIndicator
 import ErgodicTheory.Quantum.ClassicalSimple
+import ErgodicTheory.Quantum.ClassicalUpperBound
 import OperatorEntropy.GramEntropy
+import OperatorEntropy.MixtureEntropy
 import OperatorEntropy.AlickiFannes.SubadditivityCounterexample
 import OperatorEntropy.RelativeEntropy
 import OperatorEntropy.Petz.RecoveryMap
@@ -3202,6 +3204,56 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropy
+
+/-- info: 'ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropySimple' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropySimple
+
+/-- info: 'ErgodicTheory.Quantum.alfDynamicalEntropyClassical_le_ksEntropy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.alfDynamicalEntropyClassical_le_ksEntropy
+
+/-- info: 'ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropyClassical' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropyClassical
+
+/-- info: 'ErgodicTheory.Quantum.alfDynamicalEntropySimple_eq_alfDynamicalEntropyClassical' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.alfDynamicalEntropySimple_eq_alfDynamicalEntropyClassical
+
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_coe_le_ksEntropy' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_coe_le_ksEntropy
+
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_orbit_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_orbit_le
+
+/-- info: 'ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_orbit_le_ksEntropySeq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_orbit_le_ksEntropySeq
+
+/-- info: 'OperatorEntropy.vonNeumannEntropy_le_mixture' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.vonNeumannEntropy_le_mixture
+
+/-- info: 'OperatorEntropy.vonNeumannEntropy_le_mixture_of_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.vonNeumannEntropy_le_mixture_of_le
+
+/-- info: 'OperatorEntropy.vonNeumannEntropy_le_of_re_quadForm' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.vonNeumannEntropy_le_of_re_quadForm
 
 /-- info: 'OperatorEntropy.vonNeumannEntropy_le_sum_negMulLog_diag' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

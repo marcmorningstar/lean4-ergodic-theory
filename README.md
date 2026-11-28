@@ -51,7 +51,7 @@ respect to the invariant measure; `log⁺‖A‖ ∈ L¹` abbreviates `Integrabl
 | Data-processing inequality; Lieb | [`OperatorEntropy.KrausChannel.relEntropy_le`](OperatorEntropy/DataProcessing/Kraus.lean), [`OperatorEntropy.Lieb.relEntropyMat_jointly_convex`](OperatorEntropy/Lieb/JointConvexity.lean) | DPI: every channel `M_n → M_m` in Kraus form, all density matrices, `EReal`-valued Umegaki relative entropy (`⊤` when `supp ρ ⊄ supp σ`). Joint convexity: positive definite arguments |
 | Petz's theorem | [`OperatorEntropy.petz_recovery_iff`](OperatorEntropy/Petz/Compression.lean) | channel `M_n → M_m` in Kraus form, `supp ρ ⊆ supp σ`. The Petz map (generalised-inverse form) recovers `ρ` from `Λρ` iff `D(Λρ‖Λσ) = D(ρ‖σ)` |
 | Alicki–Fannes entropy, finite dimension | [`OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero`](OperatorEntropy/AlickiFannes/FiniteDimZero.lean) | any unital `⋆`-endomorphism of `M_d(ℂ)` and any state: the Alicki–Fannes dynamical entropy is `0` (the correlation matrices have rank `≤ d²`) |
-| Alicki–Fannes entropy of classical systems | [`Quantum.ksEntropy_eq_alfDynamicalEntropy`](ErgodicTheory/Quantum/ClassicalSimple.lean), [`Quantum.ksEntropy_le_alfDynamicalEntropyClassical`](ErgodicTheory/Quantum/ClassicalIndicator.lean) | `T` measure-preserving on a probability space, viewed as `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)`; partitions of unity are finite families of measurable `f i : X → ℂ` with `‖f i‖ ≤ 1` and `∑ ‖f i‖² = 1` a.e. `h_KS(T)` equals the Alicki–Fannes entropy over partitions of unity whose functions take finitely many values, and `h_KS(T) ≤` the Alicki–Fannes entropy over all of them. The reverse inequality for arbitrary partitions of unity is not proved |
+| Alicki–Fannes entropy of classical systems | [`Quantum.ksEntropy_eq_alfDynamicalEntropy`](ErgodicTheory/Quantum/ClassicalUpperBound.lean), [`Quantum.ksEntropy_eq_alfDynamicalEntropySimple`](ErgodicTheory/Quantum/ClassicalSimple.lean) | `T` measure-preserving on a probability space, viewed as `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)`; partitions of unity are finite families of measurable `f i : X → ℂ` with `‖f i‖ ≤ 1` and `∑ ‖f i‖² = 1` a.e. `h_KS(T)` equals the Alicki–Fannes entropy over all such partitions of unity, and also over those whose functions take finitely many values |
 
 Every declaration in this table is guarded in the axiom audit described below.
 
@@ -79,13 +79,10 @@ Every declaration in this table is guarded in the axiom audit described below.
   Connes–Narnhofer–Thirring entropy is **not** formalized; the Alicki–Fannes entropy is, and on
   `M_d(ℂ)` it is `0` for every dynamics (`alfDynamicalEntropy_eq_zero`). For a classical
   measure-preserving system, `ErgodicTheory.Quantum` defines the Alicki–Fannes entropy of
-  `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)` and proves that it equals the Kolmogorov–Sinai entropy when the
-  supremum is taken over partitions of unity consisting of functions with finitely many values
-  (`ksEntropy_eq_alfDynamicalEntropy`), and that the Kolmogorov–Sinai entropy is at most the
-  supremum over all bounded measurable partitions of unity. The inequality in the other direction
-  for arbitrary partitions of unity (Alicki–Fannes 1994), which needs an approximation argument,
-  is not formalized. The "quantum Bernoulli shift" is a growing family of finite matrix algebras,
-  not the C\*-inductive limit `⊗_ℤ M₂`.
+  `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)` over finite bounded measurable partitions of unity and proves that
+  it equals the Kolmogorov–Sinai entropy (`ksEntropy_eq_alfDynamicalEntropy`, Alicki–Fannes 1994).
+  The "quantum Bernoulli shift" is a growing family of finite matrix algebras, not the
+  C\*-inductive limit `⊗_ℤ M₂`.
 - **Prose-only remarks.** The Takens–Verbitskiy remark that dynamical Rényi entropies of order
   `q ≠ 1` are not monotone under general factor maps is stated in docstrings and the blueprint
   only; it is not a Lean theorem. Some module docstrings mention other standard facts that are not

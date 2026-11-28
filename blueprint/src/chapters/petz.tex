@@ -937,12 +937,10 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
 
 Let \(T\) be a measure-preserving map of a probability space \((X,\mu)\), regarded as the abelian
 system \((L^\infty(\mu),\, f\mapsto f\circ T,\, \int\cdot\,d\mu)\). Alicki and Fannes (1994) show that
-the AF entropy of this system is the Kolmogorov--Sinai entropy. The formalization proves
-\(h_{\mathrm{KS}}(T)\le h_{\mathrm{AF}}(T)\) for the supremum over all bounded partitions of unity, and
-the equality \(h_{\mathrm{KS}}(T) = h_{\mathrm{AF}}(T)\) when the supremum is taken over partitions of
-unity whose functions take finitely many values. The inequality
-\(h_{\mathrm{AF}}(T)\le h_{\mathrm{KS}}(T)\) for arbitrary bounded partitions of unity (which needs an
-approximation argument) is not formalized.
+the AF entropy of this system is the Kolmogorov--Sinai entropy. The formalization proves this
+equality, \(h_{\mathrm{KS}}(T) = h_{\mathrm{AF}}(T)\), for the supremum over all bounded partitions of
+unity (Theorem~\ref{ksEntropy_eq_alfDynamicalEntropy}), and also for the supremum over partitions of
+unity whose functions take finitely many values (Theorem~\ref{ksEntropy_eq_alfDynamicalEntropySimple}).
 
 \begin{definition}[Classical operational partition of unity]\label{ClassicalOperationalPartition}
   \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition,
@@ -1041,8 +1039,8 @@ approximation argument) is not formalized.
   Theorem~\ref{tendsto_ksEntropySeq}.
 \end{proof}
 
-\begin{theorem}[KS entropy as an AF entropy]\label{ksEntropy_eq_alfDynamicalEntropy}
-  \lean{ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropy}\leanok
+\begin{theorem}[KS entropy as an AF entropy over simple partitions]\label{ksEntropy_eq_alfDynamicalEntropySimple}
+  \lean{ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropySimple}\leanok
   \uses{ksEntropy_le_alfDynamicalEntropyClassical, alfEntropyRate_le_ksEntropy}
   For a measure-preserving map \(T\) of a probability space,
   \(h_{\mathrm{KS}}(T) = h^{\mathrm{simple}}_{\mathrm{AF}}(T)\): the Kolmogorov--Sinai entropy equals the
@@ -1053,6 +1051,87 @@ approximation argument) is not formalized.
   \uses{ksEntropy_le_alfDynamicalEntropyClassical, alfEntropyRate_le_ksEntropy}
   \(\le\) by Theorem~\ref{ksEntropy_le_alfDynamicalEntropyClassical}; \(\ge\) by
   Theorem~\ref{alfEntropyRate_le_ksEntropy} applied to each term of the supremum.
+\end{proof}
+
+\begin{lemma}[Entropy of mixtures and of nearly pure states]\label{vonNeumannEntropy_le_mixture}
+  \lean{OperatorEntropy.vonNeumannEntropy_le_mixture,
+    OperatorEntropy.vonNeumannEntropy_le_mixture_of_le,
+    OperatorEntropy.vonNeumannEntropy_le_of_re_quadForm}\leanok
+  \uses{vonNeumannEntropy_le_sum_negMulLog_diag}
+  If \(\rho = \sum_a p_a\sigma_a\) with \(p_a\ge 0\) and density matrices \(\sigma_a\), then
+  \(S(\rho)\le\sum_a\eta(p_a) + \sum_a p_a S(\sigma_a)\); in particular
+  \(S(\rho)\le\sum_a\eta(p_a) + C\) if \(S(\sigma_a)\le C\) whenever \(p_a\neq 0\). If
+  \(\langle v,\rho v\rangle\ge 1-\varepsilon\) for a vector with \(\|v\|\le 1\), then
+  \(S(\rho)\le\varepsilon + 2\,d\sqrt{\varepsilon}\), \(d\) the dimension.
+\end{lemma}
+\begin{proof}\leanok
+  Write \(\sigma_a = V_a\operatorname{diag}(\lambda_a)V_a^*\) and set
+  \(B_{(a,k),j} = \sqrt{p_a\lambda_{a,k}}\,\overline{(V_a)_{jk}}\). Then \(\rho = B^*B\) and \(BB^*\) has
+  diagonal \((p_a\lambda_{a,k})\), so by Lemma~\ref{vonNeumannEntropy_le_sum_negMulLog_diag}
+  \(S(\rho) = S(BB^*)\le\sum_{a,k}\eta(p_a\lambda_{a,k}) = \sum_a\eta(p_a) + \sum_a p_aS(\sigma_a)\).
+  The weights sum to \(1 = \operatorname{Tr}\rho\). For the second bound,
+  \(\langle v,\rho v\rangle = \sum_k\lambda_k|(U^*v)_k|^2\le\lambda_{\max}\), so
+  \(\lambda_{\max}\ge 1-\varepsilon\); then \(\eta(\lambda_{\max})\le 1-\lambda_{\max}\le\varepsilon\) and
+  every other eigenvalue satisfies \(\lambda\le\varepsilon\), \(\eta(\lambda)\le 2\sqrt\lambda\).
+\end{proof}
+
+\begin{lemma}[Orbit correlation matrices along a fixed itinerary]\label{vonNeumannEntropy_corrMatrix_orbit_le}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_orbit_le}\leanok
+  \uses{ClassicalOperationalPartition.corrMatrix, vonNeumannEntropy_subadditive, vonNeumannEntropy_le_mixture}
+  Let \(f\) be a partition of unity with \(\sum_i|f_i|^2 = 1\) everywhere, \(\nu\) a probability
+  measure, and \(v_t\) (\(t<n\)) vectors with \(\|v_t\|\le 1\) and
+  \(|\sum_i v_{t,i}f_i(T^tx)|^2\ge 1-\varepsilon\) for \(\nu\)-a.e.\ \(x\). Then the correlation matrix of
+  \(f^{(n)}\) with respect to \(\nu\) has entropy at most \(n(\varepsilon + 2|\iota|\sqrt\varepsilon)\).
+\end{lemma}
+\begin{proof}\leanok
+  \uses{vonNeumannEntropy_subadditive}
+  Induction on \(n\). Identify words of length \(n+1\) with pairs (first letter, rest). The reduced
+  state on the first letter is \(\rho_\nu[f]\), which is nearly pure by
+  Lemma~\ref{vonNeumannEntropy_le_mixture}; the reduced state on the rest is the correlation matrix of
+  \(f^{(n)}\) with respect to \(T_*\nu\), which satisfies the hypothesis with \(v_{t+1}\). Conclude by
+  subadditivity (Theorem~\ref{vonNeumannEntropy_subadditive}).
+\end{proof}
+
+\begin{theorem}[AF entropy is at most KS entropy]\label{alfDynamicalEntropyClassical_le_ksEntropy}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition.exists_measurePartition_near,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_orbit_le_ksEntropySeq,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_coe_le_ksEntropy,
+    ErgodicTheory.Quantum.alfDynamicalEntropyClassical_le_ksEntropy}\leanok
+  \uses{vonNeumannEntropy_corrMatrix_orbit_le, vonNeumannEntropy_le_mixture, ksEntropySeq, ksEntropy, tendsto_ksEntropySeq}
+  For every finite partition of unity \(f\), \(H[f,T]\le h_{\mathrm{KS}}(T)\); hence
+  \(h_{\mathrm{AF}}(T)\le h_{\mathrm{KS}}(T)\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{vonNeumannEntropy_corrMatrix_orbit_le, vonNeumannEntropy_le_mixture, tendsto_ksEntropySeq}
+  Changing \(f\) on a null set does not change \(H[f,T]\), so assume \(\sum_i|f_i|^2 = 1\) everywhere.
+  Fix \(\varepsilon>0\) and \(N\ge 4|\iota|/\varepsilon\). The level sets of
+  \(x\mapsto(\lfloor N\operatorname{Re}f_i(x)\rfloor, \lfloor N\operatorname{Im}f_i(x)\rfloor)_i\) form a
+  finite measurable partition \(Q\); on a cell \(Q_q\) all values \(f_i(x)\) lie within \(2/N\) of
+  \(f_i(y_q)\) for a point \(y_q\) of the cell, so \(|\sum_i\overline{f_i(y_q)}f_i(x)|^2\ge 1-\varepsilon\).
+  Let \(C_a\) be the cells of \(\bigvee_{t<n}T^{-t}Q\). The correlation matrix of \(f^{(n)}\) is
+  \(\sum_a\mu(C_a)\,\sigma_a\), with \(\sigma_a\) the correlation matrix for \(\mu(\cdot\mid C_a)\),
+  and on \(C_a\) the point \(T^tx\) lies in \(Q_{a_t}\). By
+  Lemma~\ref{vonNeumannEntropy_corrMatrix_orbit_le} and Lemma~\ref{vonNeumannEntropy_le_mixture},
+  \(S(\rho[f^{(n)}])\le H(\bigvee_{t<n}T^{-t}Q) + n(\varepsilon + 2|\iota|\sqrt\varepsilon)\). Dividing
+  by \(n\) and using Theorem~\ref{tendsto_ksEntropySeq},
+  \(H[f,T]\le h(T,Q) + \varepsilon + 2|\iota|\sqrt\varepsilon\le h_{\mathrm{KS}}(T) +
+  \varepsilon + 2|\iota|\sqrt\varepsilon\); let \(\varepsilon\to 0\).
+\end{proof}
+
+\begin{theorem}[KS entropy as an AF entropy]\label{ksEntropy_eq_alfDynamicalEntropy}
+  \lean{ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropy,
+    ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropyClassical,
+    ErgodicTheory.Quantum.alfDynamicalEntropySimple_eq_alfDynamicalEntropyClassical}\leanok
+  \uses{ksEntropy_le_alfDynamicalEntropyClassical, alfDynamicalEntropyClassical_le_ksEntropy}
+  For a measure-preserving map \(T\) of a probability space, \(h_{\mathrm{KS}}(T) = h_{\mathrm{AF}}(T)\):
+  the Kolmogorov--Sinai entropy equals the Alicki--Fannes entropy of
+  \((L^\infty(\mu), f\mapsto f\circ T, \int\cdot\,d\mu)\) over all finite bounded measurable
+  partitions of unity. In particular \(h^{\mathrm{simple}}_{\mathrm{AF}}(T) = h_{\mathrm{AF}}(T)\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{ksEntropy_le_alfDynamicalEntropyClassical, alfDynamicalEntropyClassical_le_ksEntropy}
+  Theorems~\ref{ksEntropy_le_alfDynamicalEntropyClassical}
+  and~\ref{alfDynamicalEntropyClassical_le_ksEntropy}.
 \end{proof}
 
 \subsection{Failure of subadditivity: an explicit counterexample}

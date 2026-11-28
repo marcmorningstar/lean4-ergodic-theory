@@ -15,6 +15,7 @@ import OperatorEntropy.DiagonalSpectrum
 import OperatorEntropy.EntropyRank
 import OperatorEntropy.EntropyStrictPos
 import OperatorEntropy.GramEntropy
+import OperatorEntropy.MixtureEntropy
 import OperatorEntropy.PartialTraceKraus
 import OperatorEntropy.AlickiFannes.Refinement
 import OperatorEntropy.AlickiFannes.Construction

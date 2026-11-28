@@ -27,13 +27,24 @@ semantic version.
   `alfDynamicalEntropyClassical` (all partitions of unity) and `alfDynamicalEntropySimple`
   (partitions of unity whose functions take finitely many values). New theorems:
   `ksEntropy_le_alfDynamicalEntropyClassical` (`h_KS ≤ h_AF`) and
-  `ksEntropy_eq_alfDynamicalEntropy` (`h_KS = h_AF` over simple partitions of unity), with
+  `ksEntropy_eq_alfDynamicalEntropySimple` (`h_KS = h_AF` over simple partitions of unity), with
   `OperatorEntropy.vonNeumannEntropy_le_sum_negMulLog_diag` and
   `OperatorEntropy.vonNeumannEntropy_eq_of_gram` in the new module `OperatorEntropy.GramEntropy`.
-  The inequality `h_AF ≤ h_KS` over arbitrary bounded partitions of unity is not proved.
-- **Breaking:** `ksEntropy_eq_alfDynamicalEntropy` now denotes the theorem above. The former
-  statement of that name (Kolmogorov–Sinai entropy of a permutation of `Fin d` equals the
-  Alicki–Fannes entropy of `Ad P_σ`, both sides `0`) is kept as
+- The Alicki–Fannes theorem for classical systems
+  (`ErgodicTheory/Quantum/ClassicalUpperBound.lean`): `alfDynamicalEntropyClassical_le_ksEntropy`
+  (`h_AF ≤ h_KS` over all bounded measurable partitions of unity), hence `ksEntropy_eq_alfDynamicalEntropyClassical` (`h_KS = h_AF`) and
+  `alfDynamicalEntropySimple_eq_alfDynamicalEntropyClassical`. The proof approximates the partition
+  of unity by a finite measurable partition on whose cells it is nearly constant, writes the
+  correlation matrix as a mixture over the cells of the join, and bounds each cell by induction on
+  `n` with subadditivity. New matrix lemmas in `OperatorEntropy.MixtureEntropy`:
+  `vonNeumannEntropy_le_mixture` (`S(∑ pₐ σₐ) ≤ H(p) + ∑ pₐ S(σₐ)`),
+  `vonNeumannEntropy_le_mixture_of_le` and `vonNeumannEntropy_le_of_re_quadForm` (entropy of a
+  nearly pure state). `ClassicalOperationalPartition.star_dotProduct_corr_eq` is now public.
+- **Breaking:** `ksEntropy_eq_alfDynamicalEntropy` now states `ksEntropy hT =
+  alfDynamicalEntropyClassical μ hT` (all bounded partitions of unity); the equality over simple
+  partitions of unity is `ksEntropy_eq_alfDynamicalEntropySimple`. The former statement of that
+  name (Kolmogorov–Sinai entropy of a permutation of `Fin d` equals the Alicki–Fannes entropy of
+  `Ad P_σ`, both sides `0`) is kept as
   `ErgodicTheory.Quantum.ksEntropy_perm_eq_alfDynamicalEntropy_adPerm`.
 - Removed every `unusedArguments` finding of Mathlib's environment linter (79 before, plus the
   findings they uncovered): unused instance arguments such as `[NeZero d]`,
