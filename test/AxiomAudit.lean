@@ -1046,6 +1046,56 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.oseledets_flow_of_ergodic_time_everywhere
 
+-- Continuous-flow MET for an ergodic flow: Pugh–Shub (ergodic flows have ergodic times).
+
+/-- info: 'ErgodicTheory.oseledets_flow_timeOne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.oseledets_flow_timeOne
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.isErgodic_of_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.isErgodic_of_ergodic
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.IsErgodic.ae_eq_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.IsErgodic.ae_eq_const
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.integral_mul_conj_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.integral_mul_conj_eq_zero
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.countable_setOf_isEigenvalue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.countable_setOf_isEigenvalue
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.orbitCoeff_flow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.orbitCoeff_flow
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.tsum_sq_orbitCoeff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.tsum_sq_orbitCoeff
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.exists_isEigenvalue_of_not_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.exists_isEigenvalue_of_not_ergodic
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.countable_setOf_not_ergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.countable_setOf_not_ergodic
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.IsErgodic.exists_ergodic_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.IsErgodic.exists_ergodic_time
+
+/-- info: 'ErgodicTheory.measurable_suspensionFlow_unitRoof_uncurry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.measurable_suspensionFlow_unitRoof_uncurry
+
+/-- info: 'ErgodicTheory.measurable_quotientFlowCocycle_uncurry' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.measurable_quotientFlowCocycle_uncurry
+
 -- Issue #1: constant-cocycle Lyapunov exponents (specialization to a constant generator `A ≡ M`).
 
 /-- info: 'ErgodicTheory.cocycle_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/

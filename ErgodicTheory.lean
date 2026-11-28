@@ -97,6 +97,7 @@ import ErgodicTheory.Continuous.Reduction
 import ErgodicTheory.Continuous.BetweenTimes
 import ErgodicTheory.Continuous.Equivariance
 import ErgodicTheory.Continuous.StrictEquivariance
+import ErgodicTheory.Continuous.ErgodicFlow
 import ErgodicTheory.Continuous.MultiplicativeErgodicFlow
 import ErgodicTheory.Continuous.Suspension
 import ErgodicTheory.Continuous.SuspensionMeasure

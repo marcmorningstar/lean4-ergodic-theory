@@ -8,6 +8,7 @@ import ErgodicTheory.Continuous.Reduction
 import ErgodicTheory.Continuous.BetweenTimes
 import ErgodicTheory.Continuous.Equivariance
 import ErgodicTheory.Continuous.StrictEquivariance
+import ErgodicTheory.Continuous.ErgodicFlow
 import ErgodicTheory.Lyapunov.Extensions.Corollaries
 
 /-!
@@ -19,43 +20,49 @@ This file contains the continuous-flow Oseledets multiplicative ergodic theorem 
 (`ErgodicTheory.MeasurePreservingFlow`) and a continuous-time linear cocycle `A`
 (`ErgodicTheory.FlowCocycle`).
 
-The proof combines four continuous-flow ingredients:
+The proof combines the following continuous-flow ingredients:
 
 * **Reduction** (`ErgodicTheory.exists_isOseledetsFiltration_timeOne`): the discrete MET applied to
   the generator `A 1` over the ergodic time-`1` dynamics `φ 1` produces an Oseledets filtration
   for the time-`1` cocycle map. This yields the dimension `k`, the exponents `lam`, the
   measurable subspace family `V`, the strictly decreasing flag, and the integer-time growth
   rates.
-* **Equivariance** (`ErgodicTheory.ae_flow_equivariant`): for every fixed time `t₀`, the time-`t₀`
-  cocycle map sends each level of the filtration at `x` onto the corresponding level at
-  `φ t₀ x`, almost everywhere. This upgrades the discrete (time-`1`) equivariance to the full
-  continuous flow.
-* **Error sublinearity** (`ErgodicTheory.ae_tendsto_flowError_zero`): the integrable controls
-  fluctuate sublinearly along the integer orbit of the flow, almost everywhere.
-* **Between-times limit** (`ErgodicTheory.tendsto_log_norm_atTop_of_discrete`): the integer-time
-  growth rate of a vector forces the *continuous-time* growth rate `t⁻¹ log ‖A t x v‖` to the
-  same limit as `t → ∞`.
+* **Per-time equivariance** (`ErgodicTheory.ae_flow_equivariant`): for every fixed time `t₀`, the
+  time-`t₀` cocycle map sends each level of the filtration at `x` onto the corresponding level at
+  `φ t₀ x`, almost everywhere.
+* **Error sublinearity** (`ErgodicTheory.ae_tendsto_flowError_zero`) and the **between-times
+  limit** (`ErgodicTheory.tendsto_log_norm_atTop_of_discrete`): the integer-time growth rate of a
+  vector forces the *continuous-time* growth rate `t⁻¹ log ‖A t x v‖` to the same limit as
+  `t → ∞`.
+* **Rescaling** (`ErgodicTheory.oseledets_flow_of_ergodic_time`): any ergodic positive time `t₀`
+  can replace the time `1`.
+* **Strict regularisation** (`ErgodicTheory.FlowCocycle.regularize`, in
+  `ErgodicTheory.Continuous.StrictEquivariance`): under joint measurability, the filtration is
+  modified on a null set so that it becomes equivariant at **every** point and **every** time.
+* **Pugh–Shub** (`ErgodicTheory.MeasurePreservingFlow.IsErgodic.exists_ergodic_time`, in
+  `ErgodicTheory.Continuous.ErgodicFlow`): an ergodic jointly measurable flow on a countably
+  generated probability space has an ergodic positive time.
 
 ## Main statements
 
-* `ErgodicTheory.oseledets_flow`: the continuous-flow Oseledets MET. For a measure-preserving flow
-  `φ`
-  on a probability space whose **time-`1`** map `φ 1` is ergodic (ergodicity is assumed only of the
-  time-`1` map, not of the flow), and a continuous-time linear cocycle `A` whose one-step log-norms
-  are dominated uniformly on `[0,1]` by integrable functions, almost every point carries a strictly
-  decreasing Oseledets flag whose strata realise the exponents `lam i` as continuous-time growth
-  rates. Flow-equivariance is delivered in the quantifier order `∀ t, ∀ᵐ x` (for each fixed
-  time `t`, the level identity `A t x · V i x = V i (φ t x)` holds off a `t`-dependent null set),
-  not the stronger `∀ᵐ x, ∀ t`.
-* `ErgodicTheory.oseledets_flow_of_ergodic_time`: the same conclusion when the time-`t₀` map is
-  ergodic for some `t₀ > 0`. This applies, e.g., to unit-roof suspension flows, whose time-`1`
-  map is never ergodic but whose irrational-time maps can be.
+* `ErgodicTheory.oseledets_flow`: the continuous-flow Oseledets MET for an **ergodic flow**
+  (`MeasurePreservingFlow.IsErgodic`) on a countably generated probability space, with the flow and
+  the cocycle jointly measurable and integrable `[0,1]`-dominations of `log⁺ ‖A s‖`,
+  `log⁺ ‖(A s)⁻¹‖`. The filtration is measurable, equivariant at every point and every time, and
+  realises the exponents as continuous-time growth rates (`t → ∞`) almost everywhere.
+* `ErgodicTheory.oseledets_flow_of_ergodic_time_everywhere`: the same conclusion assuming instead
+  that some time-`t₀` map, `t₀ > 0`, is ergodic (countable generation not needed).
+* `ErgodicTheory.oseledets_flow_of_ergodic_time` and `ErgodicTheory.oseledets_flow_timeOne`: the
+  versions without joint measurability, assuming an ergodic positive time (resp. an ergodic time
+  `1`); there flow-equivariance is delivered in the weaker quantifier order `∀ t, ∀ᵐ x`.
 
 ## References
 
 * V. I. Oseledets, *A multiplicative ergodic theorem. Lyapunov characteristic numbers for
   dynamical systems*, Trans. Moscow Math. Soc. **19** (1968), 197–231.
 * L. Arnold, *Random Dynamical Systems*, Springer Monographs in Mathematics, 1998.
+* C. Pugh, M. Shub, *Ergodic elements of ergodic actions*, Compositio Math. **23** (1971),
+  115–122.
 -/
 
 open MeasureTheory Filter Topology
@@ -65,7 +72,7 @@ namespace ErgodicTheory
 
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} {μ : Measure X}
 
-/-- **The continuous-flow Oseledets multiplicative ergodic theorem.**
+/-- **The continuous-flow Oseledets multiplicative ergodic theorem, ergodic at time `1`.**
 
 Let `μ` be a probability measure on `X`, let `φ` be a measure-preserving one-parameter flow
 whose time-`1` map is `μ`-ergodic, and let `A` be a continuous-time linear cocycle over `φ`
@@ -79,12 +86,13 @@ Then there is a finite Oseledets spectrum: a number `k` of distinct Lyapunov exp
 
 * the exponents are strictly decreasing;
 * each level `V i` is a measurable family of subspaces;
-* **(full flow equivariance)** for every time `t`, almost every `x` has each level mapped by
-  the time-`t` cocycle onto the level at the flowed point: `A t x · V i x = V i (φ t x)`;
+* **(per-time flow equivariance)** for every time `t`, almost every `x` has each level mapped by
+  the time-`t` cocycle onto the level at the flowed point: `A t x · V i x = V i (φ t x)` (the
+  null set may depend on `t`; see `oseledets_flow` for equivariance at every point and time);
 * almost every `x` carries the strictly decreasing flag `⊤ = V 0 x ⊋ ⋯ ⊋ V k x = ⊥`, and on
   each stratum `V i \ V (i+1)` the **continuous-time** growth rate is exactly `lam i`:
   `t⁻¹ log ‖A t x v‖ → lam i` as `t → ∞`. -/
-theorem oseledets_flow [IsProbabilityMeasure μ]
+theorem oseledets_flow_timeOne [IsProbabilityMeasure μ]
     (φ : MeasurePreservingFlow μ) (herg : Ergodic (φ 1) μ)
     (A : FlowCocycle φ d)
     (g g' : X → ℝ) (hg : Integrable g μ) (hg' : Integrable g' μ)
@@ -162,14 +170,15 @@ private theorem le_orbitSum_of_step {μ : Measure X} (φ : MeasurePreservingFlow
 
 /-- **The continuous-flow Oseledets multiplicative ergodic theorem, ergodic at a positive time.**
 
-The same conclusion as `ErgodicTheory.oseledets_flow`, assuming only that the time-`t₀` map
-`φ t₀` is ergodic for **some** `t₀ > 0` (rather than the time-`1` map). The integrability
+The same conclusion as `ErgodicTheory.oseledets_flow_timeOne`, assuming only that the time-`t₀`
+map `φ t₀` is ergodic for **some** `t₀ > 0` (rather than the time-`1` map). The integrability
 hypotheses are unchanged: integrable dominations of the one-step log-norms on `[0,1]`.
 
-The proof runs `ErgodicTheory.oseledets_flow` for the time-rescaled flow `t ↦ φ (t₀ * t)` and
-cocycle `t ↦ A (t₀ * t)` (whose time-`1` map is `φ t₀`); the `[0,1]` dominations of the rescaled
-cocycle are the orbit sums `∑_{j ≤ ⌈t₀⌉₊} g (φ j x)`, obtained from the cocycle identity. The
-exponents of the rescaled cocycle are `t₀` times the exponents of `A`. -/
+The proof runs `ErgodicTheory.oseledets_flow_timeOne` for the time-rescaled flow
+`t ↦ φ (t₀ * t)` and cocycle `t ↦ A (t₀ * t)` (whose time-`1` map is `φ t₀`); the `[0,1]`
+dominations of the rescaled cocycle are the orbit sums `∑_{j ≤ ⌈t₀⌉₊} g (φ j x)`, obtained
+from the cocycle identity. The exponents of the rescaled cocycle are `t₀` times the exponents of
+`A`. -/
 theorem oseledets_flow_of_ergodic_time [IsProbabilityMeasure μ]
     (φ : MeasurePreservingFlow μ) {t₀ : ℝ} (ht₀ : 0 < t₀) (herg : Ergodic (φ t₀) μ)
     (A : FlowCocycle φ d)
@@ -227,7 +236,7 @@ theorem oseledets_flow_of_ergodic_time [IsProbabilityMeasure μ]
   have herg' : Ergodic (φ.rescale t₀ 1) μ := by
     rw [MeasurePreservingFlow.rescale_apply, mul_one]; exact herg
   obtain ⟨k, lam, V, hlam, hV, heq, hae⟩ :=
-    oseledets_flow (φ.rescale t₀) herg' (A.rescale t₀) G G' hGi hG'i hGb hG'b
+    oseledets_flow_timeOne (φ.rescale t₀) herg' (A.rescale t₀) G G' hGi hG'i hGb hG'b
   have hcancel : ∀ t : ℝ, t₀ * (t / t₀) = t := fun t => mul_div_cancel₀ t ht₀.ne'
   refine ⟨k, fun i => lam i / t₀, V, fun i j hij => div_lt_div_of_pos_right (hlam hij) ht₀,
     hV, fun t => ?_, ?_⟩
@@ -295,5 +304,54 @@ theorem oseledets_flow_of_ergodic_time_everywhere [IsProbabilityMeasure μ]
   filter_upwards [hae, hreg] with x hx hrx
   simp only [hrx]
   exact hx
+
+/-! ## Ergodicity of the flow -/
+
+/-- **The continuous-flow Oseledets multiplicative ergodic theorem.**
+
+Let `μ` be a probability measure on a countably generated measurable space `X`, let `φ` be a
+measure-preserving flow that is **ergodic** (`MeasurePreservingFlow.IsErgodic`: every measurable
+set invariant under all time-`t` maps is null or conull) and **jointly measurable** in `(t, x)`,
+and let `A` be a jointly measurable continuous-time linear cocycle over `φ` valued in invertible
+`d × d` real matrices whose log-norms are dominated on `[0, 1]` by integrable functions:
+`log⁺ ‖A s x‖ ≤ g x` and `log⁺ ‖(A s x)⁻¹‖ ≤ g' x` for `s ∈ [0, 1]`, `g, g' ∈ L¹(μ)`.
+
+Then there are `k` strictly decreasing Lyapunov exponents `lam : Fin k → ℝ` and a measurable
+filtration `V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin d))` such that
+
+* `A t x · V i x = V i (φ t x)` for **every** `x` and **every** `t` (in particular
+  `∀ᵐ x, ∀ t`);
+* almost every `x` carries the strictly decreasing flag `⊤ = V 0 x ⊋ ⋯ ⊋ V k x = ⊥`, and every
+  `v ∈ V i x \ V (i+1) x` has continuous-time growth rate `t⁻¹ log ‖A t x v‖ → lam i` as
+  `t → ∞`.
+
+No ergodicity of any individual time-`t` map is assumed: by the Pugh–Shub argument
+(`MeasurePreservingFlow.IsErgodic.exists_ergodic_time`), all but countably many time-`t` maps of an
+ergodic jointly measurable flow on a countably generated space are ergodic, and the theorem
+follows from `oseledets_flow_of_ergodic_time_everywhere`. The countable generation cannot simply be
+dropped from that step: the translation flow on the Bohr compactification of `ℝ` is ergodic while
+no time-`t` map is. -/
+theorem oseledets_flow [IsProbabilityMeasure μ] [MeasurableSpace.CountablyGenerated X]
+    (φ : MeasurePreservingFlow μ) (hφ : Measurable fun p : ℝ × X => φ p.1 p.2)
+    (herg : φ.IsErgodic)
+    (A : FlowCocycle φ d) (hA : Measurable fun p : ℝ × X => A p.1 p.2)
+    (g g' : X → ℝ) (hg : Integrable g μ) (hg' : Integrable g' μ)
+    (hgb : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x, Real.posLog ‖A s x‖ ≤ g x)
+    (hg'b : ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ x, Real.posLog ‖(A s x)⁻¹‖ ≤ g' x) :
+    ∃ (k : ℕ) (lam : Fin k → ℝ)
+      (V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin d))),
+      StrictAnti lam ∧
+      (∀ i, MeasurableSubspace fun x => V i x) ∧
+      (∀ x : X, ∀ t : ℝ, ∀ i : Fin (k + 1),
+        Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x)).toLinearMap (V i x) = V i (φ t x)) ∧
+      ∀ᵐ x ∂μ,
+        V 0 x = ⊤ ∧ V (Fin.last k) x = ⊥ ∧
+        (∀ i : Fin k, V i.succ x < V i.castSucc x) ∧
+        (∀ i : Fin k, ∀ v ∈ (V i.castSucc x : Set (EuclideanSpace ℝ (Fin d))),
+          v ∉ V i.succ x →
+          Tendsto (fun t : ℝ => t⁻¹ *
+            Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x) v‖) atTop (𝓝 (lam i))) := by
+  obtain ⟨t₀, ht₀, herg₀⟩ := herg.exists_ergodic_time hφ
+  exact oseledets_flow_of_ergodic_time_everywhere φ hφ ht₀ herg₀ A hA g g' hg hg' hgb hg'b
 
 end ErgodicTheory

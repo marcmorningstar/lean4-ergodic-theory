@@ -15,19 +15,25 @@ import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 # The Oseledets filtration of the cat-map suspension flow
 
 This module applies the continuous-flow multiplicative ergodic theorem
-(`ErgodicTheory.oseledets_flow_of_ergodic_time`) to the suspension flow of the Arnold cat map and
-identifies the resulting Oseledets data explicitly.
+(`ErgodicTheory.oseledets_flow`, for ergodic jointly measurable flows on countably generated
+spaces) to the suspension flow of the Arnold cat map and identifies the resulting Oseledets data
+explicitly.
 
 The cocycle is the derivative cocycle `catℝ = !![2,1;1,1]` of the cat map carried along the flow
 lines (`catQuotientFlowCocycle` for the unit roof, and its transport `catRoofFlowCocycle` to the
 constant roof `τ ≡ r` through the fibre-rescaling equivalence `suspensionRescale`). It acts on
 the two base directions only; the flow direction (with exponent `0`) is not part of it.
 
-For the unit roof the time-`1` map is not ergodic (the base section is invariant), so the
-time-`1` theorem `ErgodicTheory.oseledets_flow` does not apply. The time-`u` maps for irrational
-`u > 0` are ergodic (`ergodic_catSuspension_unitRoof_time`): the rescaling conjugates them to the
-time-`1` map of the roof-`u⁻¹` suspension, which is ergodic by
-`ergodic_catSuspension_timeOne_const_irrational`.
+The hypotheses of `oseledets_flow` are discharged as follows. The suspension space is standard
+Borel (`standardBorelSpace_suspensionSpace_const_roof`, transported through `suspensionRescale`
+for the roof `r`), hence countably generated. The flow and the cocycle are jointly measurable in
+`(t, q)` (`measurable_suspensionFlow_unitRoof_uncurry`, `measurable_quotientFlowCocycle_uncurry`
+and their roof-`r` transports). The flow is ergodic because one of its time maps is: for the unit
+roof the time-`1` map is not ergodic (the base section is invariant), but the time-`u` maps for
+irrational `u > 0` are (`ergodic_catSuspension_unitRoof_time`): the rescaling conjugates them to
+the time-`1` map of the roof-`u⁻¹` suspension, which is ergodic by
+`ergodic_catSuspension_timeOne_const_irrational`. The integrability hypotheses hold with constant
+dominating functions, since on `[0, 1]` the cocycle is a bounded power of `catℝ`.
 
 The exponents are identified by a deterministic argument (`cat_flag_length`, `cat_flag_two`): at
 integer times the cocycle is the matrix power `catℝ ^ n`, under which every nonzero vector grows
@@ -42,6 +48,9 @@ level is the stable eigenline.
 * `ErgodicTheory.CatMapToral.cat_flag_two`: identification of any Oseledets flag of `catℝ`.
 * `ErgodicTheory.CatMapToral.ergodic_catSuspension_unitRoof_time`: the irrational-time maps of
   the unit-roof cat suspension flow are ergodic.
+* `ErgodicTheory.CatMapToral.measurable_catRoofFlow_uncurry`,
+  `measurable_catQuotientFlowCocycle_uncurry`, `measurable_catRoofFlowCocycle_uncurry`: joint
+  measurability in `(t, q)`.
 * `ErgodicTheory.CatMapToral.catQuotientFlowCocycle_oseledets`: the Oseledets filtration of the
   unit-roof cat suspension flow, with exponents `± log((3 + √5)/2)` and slow level the stable
   eigenline.
@@ -507,6 +516,13 @@ lemma posLog_inv_catQuotientFlowCocycle_le {s S : ℝ} (hs : s ∈ Set.Icc (0 : 
 
 /-! ## The Oseledets filtration of the unit-roof cat suspension flow -/
 
+/-- Joint measurability of the cat quotient flow cocycle in `(t, q)`. -/
+lemma measurable_catQuotientFlowCocycle_uncurry :
+    Measurable fun p : ℝ × SuspensionSpace catTorusEquiv measurable_catRoof =>
+      catQuotientFlowCocycle p.1 p.2 :=
+  measurable_quotientFlowCocycle_uncurry _ catTorusEquiv catSuspension_det_ne_zero
+    measurable_const measurePreserving_catTorusEquiv
+
 /-- Integer-time growth along the cat quotient flow cocycle is growth under `catℝ ^ n`. -/
 lemma tendsto_catPow_of_flow {q : SuspensionSpace catTorusEquiv measurable_catRoof}
     {v : EuclideanSpace ℝ (Fin 2)} {L : ℝ}
@@ -528,21 +544,22 @@ continuous-flow multiplicative ergodic theorem holds with the explicit Lyapunov 
 `log((3 + √5)/2) > -log((3 + √5)/2)`:
 there is a measurable flag `V 0 ⊇ V 1 ⊇ V 2` with
 
-* flow equivariance: for every `t`, for `μ̂`-a.e. `q`, `A t q · V i q = V i (φ t q)`;
+* flow equivariance at every point and every time: `A t q · V i q = V i (φ t q)` for all `q`
+  and `t`;
 * for `μ̂`-a.e. `q`: `V 0 q = ⊤`, `V 2 q = ⊥`, and the slow level `V 1 q` is the stable
   eigenline of `catℝ` (spanned by `catStableVec = ![1, (3 - √5)/2 - 2]`);
 * every `v ∉ V 1 q` grows at the continuous-time rate `log((3 + √5)/2)`, and every nonzero
   `v ∈ V 1 q` at the rate `-log((3 + √5)/2)`.
 
-The time-`1` map of this flow is not ergodic; the theorem is obtained from
-`oseledets_flow_of_ergodic_time` at the time `√2`, whose map is ergodic
-(`ergodic_catSuspension_unitRoof_time`). The cocycle is the `2 × 2` derivative cocycle in the base
-directions; the flow direction (exponent `0`) is not part of it. -/
+The theorem is an instance of `oseledets_flow`: the flow is ergodic since its time-`√2` map is
+(`ergodic_catSuspension_unitRoof_time`; the time-`1` map is not), the suspension space is standard
+Borel, and the flow and the cocycle are jointly measurable. The cocycle is the `2 × 2` derivative
+cocycle in the base directions; the flow direction (exponent `0`) is not part of it. -/
 theorem catQuotientFlowCocycle_oseledets :
     ∃ V : Fin 3 → SuspensionSpace catTorusEquiv measurable_catRoof →
         Submodule ℝ (EuclideanSpace ℝ (Fin 2)),
       (∀ i, MeasurableSubspace fun q => V i q) ∧
-      (∀ t : ℝ, ∀ᵐ q ∂catMeasure, ∀ i : Fin 3,
+      (∀ q t, ∀ i : Fin 3,
         Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (catQuotientFlowCocycle t q)).toLinearMap
           (V i q) = V i (catFlow t q)) ∧
       ∀ᵐ q ∂catMeasure,
@@ -554,8 +571,14 @@ theorem catQuotientFlowCocycle_oseledets :
           Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (catQuotientFlowCocycle t q) v‖) atTop
             (𝓝 (-Real.log ((3 + Real.sqrt 5) / 2)))) := by
   have hs2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  obtain ⟨k, ν, V, hν, hV, heq, hae⟩ := oseledets_flow_of_ergodic_time catFlow hs2
-    (ergodic_catSuspension_unitRoof_time hs2 irrational_sqrt_two) catQuotientFlowCocycle
+  have : StandardBorelSpace (SuspensionSpace catTorusEquiv measurable_catRoof) :=
+    standardBorelSpace_suspensionSpace_const_roof catTorusEquiv measurable_catRoof rfl
+  obtain ⟨k, ν, V, hν, hV, heq, hae⟩ := oseledets_flow catFlow
+    (measurable_suspensionFlow_unitRoof_uncurry catTorusEquiv measurePreserving_catTorusEquiv)
+    (MeasurePreservingFlow.isErgodic_of_ergodic catFlow
+      (ergodic_catSuspension_unitRoof_time hs2 irrational_sqrt_two))
+    catQuotientFlowCocycle
+    measurable_catQuotientFlowCocycle_uncurry
     (fun _ => (1 + 1) * Real.posLog ‖catℝ‖) (fun _ => (1 + 1) * Real.posLog ‖catℝ⁻¹‖)
     (integrable_const _) (integrable_const _)
     (fun s hs q => posLog_catQuotientFlowCocycle_le hs q)
@@ -634,6 +657,39 @@ theorem ergodic_catRoofFlow_time {r : ℝ} (hr : 0 < r) :
   convert hconj using 1
   exact hcomp.symm
 
+/-- Joint measurability of the roof-`r` cat suspension flow in `(t, q)`: it is conjugate by the
+rescaling equivalence to the unit-roof flow at time `t / r`. -/
+lemma measurable_catRoofFlow_uncurry {r : ℝ} (hr : 0 < r) :
+    Measurable fun p : ℝ × SuspensionSpace catTorusEquiv (measurable_constFun r) =>
+      catRoofFlow hr p.1 p.2 := by
+  set ρ := suspensionRescale catTorusEquiv hr with hρ
+  have h : (fun p : ℝ × SuspensionSpace catTorusEquiv (measurable_constFun r) =>
+      catRoofFlow hr p.1 p.2) = fun p => ρ.symm (catFlow (p.1 / r) (ρ p.2)) := by
+    funext p
+    have hint := congrFun (suspensionRescale_comp_suspensionFlowMap catTorusEquiv hr p.1) p.2
+    simp only [Function.comp_apply] at hint
+    change suspensionFlowMap catTorusEquiv (measurable_constFun r) p.1 p.2 = _
+    rw [← ρ.symm_apply_apply (suspensionFlowMap catTorusEquiv (measurable_constFun r) p.1 p.2),
+      hρ, hint]
+    rfl
+  rw [h]
+  exact ρ.symm.measurable.comp
+    ((measurable_suspensionFlow_unitRoof_uncurry catTorusEquiv measurePreserving_catTorusEquiv).comp
+      ((measurable_fst.div_const r).prodMk (ρ.measurable.comp measurable_snd)))
+
+/-- Joint measurability of the roof-`r` cat flow cocycle in `(t, q)`. -/
+lemma measurable_catRoofFlowCocycle_uncurry {r : ℝ} (hr : 0 < r) :
+    Measurable fun p : ℝ × SuspensionSpace catTorusEquiv (measurable_constFun r) =>
+      catRoofFlowCocycle hr p.1 p.2 := by
+  have h : (fun p : ℝ × SuspensionSpace catTorusEquiv (measurable_constFun r) =>
+      catRoofFlowCocycle hr p.1 p.2) = (fun p : ℝ × SuspensionSpace catTorusEquiv
+        measurable_catRoof => catQuotientFlowCocycle p.1 p.2) ∘
+      (fun p => (p.1 / r, suspensionRescale catTorusEquiv hr p.2)) := rfl
+  rw [h]
+  exact measurable_catQuotientFlowCocycle_uncurry.comp
+    ((measurable_fst.div_const r).prodMk
+      ((suspensionRescale catTorusEquiv hr).measurable.comp measurable_snd))
+
 /-- Growth along `catRoofFlowCocycle` at the times `r n` is growth under `catℝ ^ n`, at `r` times
 the rate. -/
 lemma tendsto_catPow_of_roofFlow {r : ℝ} (hr : 0 < r)
@@ -658,17 +714,16 @@ For the suspension flow of the Arnold cat map under the constant roof `τ ≡ r`
 derivative cocycle `catRoofFlowCocycle`, the continuous-flow multiplicative ergodic theorem holds
 with the explicit Lyapunov spectrum `log((3 + √5)/2) / r > -log((3 + √5)/2) / r`: the base
 exponents `± log((3 + √5)/2)` of the cat map divided by the return time `r`. The flag
-`V 0 ⊇ V 1 ⊇ V 2` is measurable and flow-equivariant, and for a.e. `q` the slow level `V 1 q` is
-the stable eigenline of `catℝ`.
+`V 0 ⊇ V 1 ⊇ V 2` is measurable and flow-equivariant at every point and every time, and for a.e.
+`q` the slow level `V 1 q` is the stable eigenline of `catℝ`.
 
-The time-`r√2` map is ergodic (`ergodic_catRoofFlow_time`), so the theorem is an instance of
-`oseledets_flow_of_ergodic_time`; the exponents are identified by `cat_flag_two`. -/
+The time-`r√2` map is ergodic (`ergodic_catRoofFlow_time`), so the flow is ergodic and the theorem
+is an instance of `oseledets_flow`; the exponents are identified by `cat_flag_two`. -/
 theorem catRoofFlowCocycle_oseledets {r : ℝ} (hr : 0 < r) :
     ∃ V : Fin 3 → SuspensionSpace catTorusEquiv (measurable_constFun r) →
         Submodule ℝ (EuclideanSpace ℝ (Fin 2)),
       (∀ i, MeasurableSubspace fun q => V i q) ∧
-      (∀ t : ℝ, ∀ᵐ q ∂suspensionMeasure catTorusEquiv (measurable_constFun r) volume,
-        ∀ i : Fin 3,
+      (∀ q t, ∀ i : Fin 3,
         Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (catRoofFlowCocycle hr t q)).toLinearMap
           (V i q) = V i (catRoofFlow hr t q)) ∧
       ∀ᵐ q ∂suspensionMeasure catTorusEquiv (measurable_constFun r) volume,
@@ -683,8 +738,14 @@ theorem catRoofFlowCocycle_oseledets {r : ℝ} (hr : 0 < r) :
   have hs2 : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
   have hbd : ∀ s ∈ Set.Icc (0 : ℝ) 1, s / r ∈ Set.Icc (0 : ℝ) r⁻¹ := fun s hs =>
     ⟨div_nonneg hs.1 hr.le, by rw [div_eq_mul_inv]; nlinarith [hs.2, inv_pos.mpr hr]⟩
-  obtain ⟨k, ν, V, hν, hV, heq, hae⟩ := oseledets_flow_of_ergodic_time (catRoofFlow hr)
-    (mul_pos hr hs2) (ergodic_catRoofFlow_time hr) (catRoofFlowCocycle hr)
+  have : StandardBorelSpace (SuspensionSpace catTorusEquiv (measurable_constFun (1 : ℝ))) :=
+    standardBorelSpace_suspensionSpace_const_roof catTorusEquiv (measurable_constFun (1 : ℝ)) rfl
+  have : StandardBorelSpace (SuspensionSpace catTorusEquiv (measurable_constFun r)) :=
+    standardBorelSpace_of_measurableEquiv (suspensionRescale catTorusEquiv hr)
+  obtain ⟨k, ν, V, hν, hV, heq, hae⟩ := oseledets_flow (catRoofFlow hr)
+    (measurable_catRoofFlow_uncurry hr)
+    ((catRoofFlow hr).isErgodic_of_ergodic (ergodic_catRoofFlow_time hr)) (catRoofFlowCocycle hr)
+    (measurable_catRoofFlowCocycle_uncurry hr)
     (fun _ => (r⁻¹ + 1) * Real.posLog ‖catℝ‖) (fun _ => (r⁻¹ + 1) * Real.posLog ‖catℝ⁻¹‖)
     (integrable_const _) (integrable_const _)
     (fun s hs q => posLog_catQuotientFlowCocycle_le (hbd s hs) _)
