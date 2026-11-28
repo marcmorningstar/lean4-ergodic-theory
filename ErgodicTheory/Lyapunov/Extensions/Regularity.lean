@@ -323,11 +323,11 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
   have hbaQ : ∀ n, Integrable (fun x => birkhoffAverage ℝ T (fun y => Real.posLog ‖A y‖)
       (n + 1) x) μ := fun n => by
     simp only [birkhoffAverage, smul_eq_mul]
-    exact (integrable_birkhoffSum hmp hQint (n + 1)).const_mul _
+    exact (integrable_birkhoffSum (n := n + 1) hmp hQint).const_mul _
   have hbaP : ∀ n, Integrable (fun x => birkhoffAverage ℝ T (fun y => Real.posLog ‖(A y)⁻¹‖)
       (n + 1) x) μ := fun n => by
     simp only [birkhoffAverage, smul_eq_mul]
-    exact (integrable_birkhoffSum hmp hPint (n + 1)).const_mul _
+    exact (integrable_birkhoffSum (n := n + 1) hmp hPint).const_mul _
   -- integrability of envelopes.
   have hUint : ∀ n, Integrable (U n) μ := fun n => (hbaQ n).const_mul _
   have hLint : ∀ n, Integrable (L n) μ := fun n => ((hbaP n).const_mul _).neg

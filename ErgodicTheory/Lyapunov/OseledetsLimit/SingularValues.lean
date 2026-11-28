@@ -396,7 +396,7 @@ theorem bddBelow_logSprod (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
   have hmono : - ((k : ℝ) * ∫ x, birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) (n + 1) x ∂μ)
       ≤ ∫ x, Real.log (sprod A T k (n + 1) x) ∂μ := by
     rw [← integral_const_mul, ← integral_neg]
-    exact integral_mono (((integrable_birkhoffSum hT hint' (n + 1)).const_mul _).neg)
+    exact integral_mono (((integrable_birkhoffSum (n := n + 1) hT hint').const_mul _).neg)
       (integrable_logSprod hT hA hAmeas hTmeas hint hint' hk (n + 1)) hlb
   rw [integral_birkhoffSum hT hint' (n + 1), nsmul_eq_mul] at hmono
   push_cast at hmono ⊢

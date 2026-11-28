@@ -249,7 +249,7 @@ private theorem km_integrable_birkhoffAverage (hT : MeasurePreserving T μ μ) {
   have : (fun x => birkhoffAverage ℝ T (g 1) (n + 1) x)
       = fun x => ((n + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum T (g 1) (n + 1) x := rfl
   rw [this]
-  exact (integrable_birkhoffSum hT (hint 1) (n + 1)).const_mul _
+  exact (integrable_birkhoffSum (n := n + 1) hT (hint 1)).const_mul _
 
 /-- `kmDefect g n` is integrable. -/
 private theorem km_integrable_defect (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
@@ -311,14 +311,14 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
     refine ENNReal.measurable_ofReal.comp ?_
     refine Measurable.sub ?_ ((hg₀m (n + 1)).div_const _)
     change Measurable (fun x ↦ ((n + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum T (g₀ 1) (n + 1) x)
-    exact (measurable_birkhoffSum hTm (hg₀m 1) (n + 1)).const_mul _
+    exact (measurable_birkhoffSum (n := n + 1) hTm (hg₀m 1)).const_mul _
   -- `F n =ᵐ kmDefect g n` for all `n` simultaneously.
   have hFeq : ∀ᵐ x ∂μ, ∀ n, ENNReal.ofReal (F n x)
       = ENNReal.ofReal (kmDefect (T := T) g n x) := by
     have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, g n x = g₀ n x := ae_all_iff.2 hgg₀
     have hbs : ∀ᵐ x ∂μ, ∀ n : ℕ,
         birkhoffSum T (g 1) (n + 1) x = birkhoffSum T (g₀ 1) (n + 1) x :=
-      ae_all_iff.2 (fun n => birkhoffSum_congr_ae hT (hgg₀ 1) (n + 1))
+      ae_all_iff.2 (fun n => hT.quasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq (hgg₀ 1) (n + 1))
     filter_upwards [hall, hbs] with x hx hxbs
     intro n
     congr 1

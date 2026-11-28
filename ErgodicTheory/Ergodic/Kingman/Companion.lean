@@ -64,7 +64,7 @@ theorem vcoc_integrable (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     Integrable (vcoc (T := T) g n) μ := by
   have heq : vcoc (T := T) g n = fun x => g n x - birkhoffSum T (g 1) n x := rfl
   rw [heq]
-  exact (hint n).sub (integrable_birkhoffSum hT (hint 1) n)
+  exact (hint n).sub (integrable_birkhoffSum (n := n) hT (hint 1))
 
 /-- The integral of `vcoc g (n+1)` is `(∫ g (n+1)) − (n+1)·(∫ g 1)`: the additive cocycle
 `birkhoffSum (g 1)` integrates to `(n+1)·∫ g 1` by measure preservation. -/
@@ -73,7 +73,7 @@ theorem integral_vcoc (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     ∫ x, vcoc (T := T) g (n + 1) x ∂μ
       = (∫ x, g (n + 1) x ∂μ) - ((n : ℝ) + 1) * ∫ x, g 1 x ∂μ := by
   simp only [vcoc]
-  rw [integral_sub (hint (n + 1)) (integrable_birkhoffSum hT (hint 1) (n + 1))]
+  rw [integral_sub (hint (n + 1)) (integrable_birkhoffSum (n := n + 1) hT (hint 1))]
   congr 1
   -- `∫ birkhoffSum T (g 1) (n+1) = (n+1) * ∫ g 1`.
   simp only [birkhoffSum]

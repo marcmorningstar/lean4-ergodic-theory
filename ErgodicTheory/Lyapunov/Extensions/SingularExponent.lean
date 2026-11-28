@@ -145,7 +145,7 @@ theorem integrable_truncLogSprod [NeZero d] (hT : MeasurePreserving T μ μ) [Is
     (k M n : ℕ) : Integrable (truncLogSprod A T k M n) μ := by
   have hmeas : Measurable (truncLogSprod A T k M n) :=
     Real.measurable_log.comp ((measurable_sprod hAmeas hT.measurable k n).max measurable_const)
-  refine Integrable.mono' (((integrable_birkhoffSum hT hint n).const_mul (k : ℝ)).add
+  refine Integrable.mono' (((integrable_birkhoffSum (n := n) hT hint).const_mul (k : ℝ)).add
       (integrable_const ((n : ℝ) * M))) hmeas.aestronglyMeasurable
     (Eventually.of_forall fun x => ?_)
   have h1 := neg_le_truncLogSprod (T := T) A k M n x

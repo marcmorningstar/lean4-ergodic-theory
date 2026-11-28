@@ -100,7 +100,7 @@ theorem furstenbergKesten_norm_eq_iInf
   have hmono : - ∫ x, birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) (n + 1) x ∂μ ≤
       ∫ x, Real.log ‖cocycle A T (n + 1) x‖ ∂μ := by
     rw [← integral_neg]
-    exact integral_mono ((integrable_birkhoffSum hmp hint' (n + 1)).neg)
+    exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint').neg)
       (integrable_logNorm_cocycle hmp hA hAmeas hmp.measurable hint hint' (n + 1))
       fun x => neg_birkhoffSum_le_logNorm_cocycle hA (n + 1) x
   rw [integral_birkhoffSum hmp hint' (n + 1), nsmul_eq_mul] at hmono
@@ -153,7 +153,7 @@ theorem furstenbergKesten_norm_inv_eq_iInf
   have hmono : - ∫ x, birkhoffSum T (fun y => Real.posLog ‖A y‖) (n + 1) x ∂μ ≤
       ∫ x, Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ ∂μ := by
     rw [← integral_neg]
-    exact integral_mono ((integrable_birkhoffSum hmp hint (n + 1)).neg)
+    exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint).neg)
       (integrable_logNorm_inv_cocycle hmp hA hAmeas hmp.measurable hint hint' (n + 1)) hlb
   rw [integral_birkhoffSum hmp hint (n + 1), nsmul_eq_mul] at hmono
   push_cast at hmono ⊢
@@ -225,7 +225,7 @@ theorem integrable_truncLogNorm (hT : MeasurePreserving T μ μ) [IsFiniteMeasur
     Real.measurable_log.comp
       ((measurable_l2_opNorm.comp (measurable_cocycle hAmeas hT.measurable n)).max
         measurable_const)
-  refine Integrable.mono' ((integrable_birkhoffSum hT hint n).add
+  refine Integrable.mono' ((integrable_birkhoffSum (n := n) hT hint).add
       (integrable_const ((n : ℝ) * M))) hmeas.aestronglyMeasurable
     (Eventually.of_forall fun x => ?_)
   have h1 := neg_le_truncLogNorm (T := T) A M n x

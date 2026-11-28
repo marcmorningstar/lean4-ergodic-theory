@@ -253,10 +253,10 @@ theorem integrable_logNorm_cocycle (hT : MeasurePreserving T μ μ) [IsFiniteMea
     (n : ℕ) : Integrable (fun x => Real.log ‖cocycle A T n x‖) μ := by
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
-    integrable_birkhoffSum hT hint n
+    integrable_birkhoffSum (n := n) hT hint
   have hBm_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) n x) μ :=
-    integrable_birkhoffSum hT hint' n
+    integrable_birkhoffSum (n := n) hT hint'
   refine Integrable.mono' (hBp_int.add hBm_int)
     (measurable_logNorm_cocycle hAmeas hTmeas n).aestronglyMeasurable
     (Filter.Eventually.of_forall fun x => ?_)
@@ -283,10 +283,10 @@ theorem integrable_logNorm_inv_cocycle (hT : MeasurePreserving T μ μ) [IsFinit
     (n : ℕ) : Integrable (fun x => Real.log ‖(cocycle A T n x)⁻¹‖) μ := by
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
-    integrable_birkhoffSum hT hint n
+    integrable_birkhoffSum (n := n) hT hint
   have hBm_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) n x) μ :=
-    integrable_birkhoffSum hT hint' n
+    integrable_birkhoffSum (n := n) hT hint'
   refine Integrable.mono' (hBp_int.add hBm_int)
     (measurable_logNorm_inv_cocycle hAmeas hTmeas n).aestronglyMeasurable
     (Filter.Eventually.of_forall fun x => ?_)
@@ -352,7 +352,7 @@ theorem furstenbergKesten_norm
     have hmono : - ∫ x, birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) (n + 1) x ∂μ ≤
         ∫ x, Real.log ‖cocycle A T (n + 1) x‖ ∂μ := by
       rw [← integral_neg]
-      exact integral_mono ((integrable_birkhoffSum hmp hint' (n + 1)).neg)
+      exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint').neg)
         (integrable_logNorm_cocycle hmp hA hAmeas hTmeas hint hint' (n + 1)) hlb
     rw [integral_birkhoffSum hmp hint' (n + 1), nsmul_eq_mul] at hmono
     push_cast at hmono ⊢
@@ -406,7 +406,7 @@ theorem furstenbergKesten_norm_inv
     have hmono : - ∫ x, birkhoffSum T (fun y => Real.posLog ‖A y‖) (n + 1) x ∂μ ≤
         ∫ x, Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ ∂μ := by
       rw [← integral_neg]
-      exact integral_mono ((integrable_birkhoffSum hmp hint (n + 1)).neg)
+      exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint).neg)
         (integrable_logNorm_inv_cocycle hmp hA hAmeas hTmeas hint hint' (n + 1)) hlb
     rw [integral_birkhoffSum hmp hint (n + 1), nsmul_eq_mul] at hmono
     push_cast at hmono ⊢

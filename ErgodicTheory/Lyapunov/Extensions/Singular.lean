@@ -135,7 +135,7 @@ theorem integrable_posLogNorm_cocycle (hT : MeasurePreserving T μ μ)
     (hint : IntegrableLogNorm A μ) (n : ℕ) :
     Integrable (fun x => Real.posLog ‖cocycle A T n x‖) μ := by
   have hB_int : Integrable (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
-    integrable_birkhoffSum hT hint n
+    integrable_birkhoffSum (n := n) hT hint
   have hmeas : AEStronglyMeasurable (fun x => Real.posLog ‖cocycle A T n x‖) μ :=
     ((measurable_posLog.comp
       (measurable_l2_opNorm.comp (measurable_cocycle hAmeas hTmeas n)))).aestronglyMeasurable
@@ -264,7 +264,7 @@ theorem integrable_posLogSprod [NeZero d] (hT : MeasurePreserving T μ μ)
     Integrable (fun x => Real.posLog (sprod A T k n x)) μ := by
   have hB_int : Integrable
       (fun x => (k : ℝ) * birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
-    (integrable_birkhoffSum hT hint n).const_mul _
+    (integrable_birkhoffSum (n := n) hT hint).const_mul _
   have hmeas : AEStronglyMeasurable (fun x => Real.posLog (sprod A T k n x)) μ :=
     (measurable_posLog.comp (measurable_sprod hAmeas hTmeas k n)).aestronglyMeasurable
   refine Integrable.mono' hB_int hmeas (Filter.Eventually.of_forall fun x => ?_)

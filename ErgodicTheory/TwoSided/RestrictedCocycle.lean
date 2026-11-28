@@ -308,10 +308,10 @@ theorem integrable_restLog {T : X → X} (hT : MeasurePreserving T μ μ) [IsFin
     (n : ℕ) : Integrable (fun x => restLog A V T n x) μ := by
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
-    integrable_birkhoffSum hT hint n
+    integrable_birkhoffSum (n := n) hT hint
   have hBm_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) n x) μ :=
-    integrable_birkhoffSum hT hint' n
+    integrable_birkhoffSum (n := n) hT hint'
   refine Integrable.mono' (hBp_int.add hBm_int)
     (measurable_restLog hAmeas hV hTmeas n).aestronglyMeasurable
     (Filter.Eventually.of_forall fun x => ?_)
@@ -529,7 +529,7 @@ theorem bddBelow_restLog_means {T : X → X} (hT : MeasurePreserving T μ μ)
   have hmono : - ∫ x, birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) (n + 1) x ∂μ ≤
       ∫ x, restLog A V T (n + 1) x ∂μ := by
     rw [← integral_neg]
-    exact integral_mono ((integrable_birkhoffSum hT hint' (n + 1)).neg)
+    exact integral_mono ((integrable_birkhoffSum (n := n + 1) hT hint').neg)
       (integrable_restLog hT hA hAmeas hV hTmeas hint hint' (n + 1)) hlb
   rw [integral_birkhoffSum hT hint' (n + 1), nsmul_eq_mul] at hmono
   push_cast at hmono ⊢
