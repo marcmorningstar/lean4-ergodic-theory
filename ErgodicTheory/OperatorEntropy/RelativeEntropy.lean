@@ -522,6 +522,20 @@ theorem relEntropy_eq_traceLog {ρ σ : DensityMatrix n} (h : ρ.SupportLE σ) :
           : EReal) := by
   rw [relEntropy_of_supportLE h, relEntropyReal_eq_traceLog]
 
+/-- Non-vacuity of the support condition: for the pure state `σ₀ = |0⟩⟨0|`, the maximally mixed
+qubit is not dominated, so `D(I/2 ‖ σ₀) = ⊤` (the real formula would return the junk value
+`-log 2`). -/
+example :
+    relEntropy (DensityMatrix.maximallyMixed : DensityMatrix (Fin 2))
+      ⟨Matrix.diagonal ![1, 0], by
+        rw [Matrix.posSemidef_diagonal_iff]; intro i; fin_cases i <;> simp,
+       by simp [Matrix.trace, Fin.sum_univ_two]⟩ = ⊤ := by
+  rw [relEntropy_eq_top_iff]
+  intro h
+  have := h ![0, 1] (by ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two])
+  have h1 := congrFun this 1
+  simp [DensityMatrix.maximallyMixed, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at h1
+
 /-! ## Monotone maps and the no-section corollary -/
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
