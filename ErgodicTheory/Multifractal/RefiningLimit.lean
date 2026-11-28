@@ -11,7 +11,7 @@ import Mathlib.Topology.Order.Real
 # Coarse-grained multifractal analysis: the refining-partition limit (degenerate case)
 
 This file discharges the **degenerate (uniform / monofractal) case** of the refining-partition
-limit of : *for the uniform (Haar / Lebesgue) measure the multifractal Rényi
+limit of coarse-grained multifractal analysis: *for the uniform (Haar / Lebesgue) measure the multifractal Rényi
 spectrum degenerates to a single point, recovered exactly in the refining limit as the mesh scale
 tends to `0`.*
 
