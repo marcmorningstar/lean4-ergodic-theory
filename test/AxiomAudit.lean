@@ -3606,6 +3606,31 @@ counterexample to subadditivity of the CNT entropy sequence (#26). -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Livsic.hasVanishingPeriodicSums_of_measurable_aeCoboundary
 
+/-- info: 'ErgodicTheory.Livsic.livsic_measurable_rigidity_biShift' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Livsic.livsic_measurable_rigidity_biShift
+
+/-- info: 'ErgodicTheory.Livsic.measurable_aeCoboundary_ae_eq_holder_biShift' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Livsic.measurable_aeCoboundary_ae_eq_holder_biShift
+
+/-- info: 'ErgodicTheory.isMeasurableFlowCoboundary_iff_constRoof' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.isMeasurableFlowCoboundary_iff_constRoof
+
+/-- info: 'ErgodicTheory.isContinuousFlowCoboundary_iff_constRoof' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.isContinuousFlowCoboundary_iff_constRoof
+
+/-- info: 'ErgodicTheory.livsic_suspensionFlow_constRoof_measurable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.livsic_suspensionFlow_constRoof_measurable
+
 /-- info: 'ErgodicTheory.Livsic.livsic_measurable_rigidity' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3765,10 +3790,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.livsic_catSuspensionFlow_orbitIntegral
 
-/-- info: 'ErgodicTheory.CatMapToral.isFlowCoboundary_sinFibreObservable' depends on axioms:
+/-- info: 'ErgodicTheory.CatMapToral.isContinuousFlowCoboundary_sinFibreObservable' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.CatMapToral.isFlowCoboundary_sinFibreObservable
+#print axioms ErgodicTheory.CatMapToral.isContinuousFlowCoboundary_sinFibreObservable
 
 -- The cat-map toral strong-mixing keystone and its eigenfunction-rigidity corollary (a measurable
 -- eigenfunction of the cat map with a unimodular-`≠1` eigenvalue vanishes almost everywhere).

@@ -5,6 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import Mathlib.Dynamics.BirkhoffSum.Basic
 import Mathlib.Topology.MetricSpace.Holder
+import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 
 /-!
 # The Livšic theorem: basic definitions
@@ -48,6 +49,26 @@ variable {X : Type*}
 (no regularity assumed on `u`). -/
 def IsCoboundary (T : X → X) (φ : X → ℝ) : Prop :=
   ∃ u : X → ℝ, ∀ x, φ x = u (T x) - u x
+
+/-- `φ` is a **measurable coboundary** for `T` if `φ = u ∘ T - u` with a measurable transfer
+function `u`. -/
+def IsMeasurableCoboundary [MeasurableSpace X] (T : X → X) (φ : X → ℝ) : Prop :=
+  ∃ u : X → ℝ, Measurable u ∧ ∀ x, φ x = u (T x) - u x
+
+/-- `φ` is a **continuous coboundary** for `T` if `φ = u ∘ T - u` with a continuous transfer
+function `u`. -/
+def IsContinuousCoboundary [TopologicalSpace X] (T : X → X) (φ : X → ℝ) : Prop :=
+  ∃ u : X → ℝ, Continuous u ∧ ∀ x, φ x = u (T x) - u x
+
+/-- A measurable coboundary is a coboundary. -/
+theorem IsMeasurableCoboundary.isCoboundary [MeasurableSpace X] {T : X → X} {φ : X → ℝ}
+    (h : IsMeasurableCoboundary T φ) : IsCoboundary T φ :=
+  let ⟨u, _, hu⟩ := h; ⟨u, hu⟩
+
+/-- A continuous coboundary is a coboundary. -/
+theorem IsContinuousCoboundary.isCoboundary [TopologicalSpace X] {T : X → X} {φ : X → ℝ}
+    (h : IsContinuousCoboundary T φ) : IsCoboundary T φ :=
+  let ⟨u, _, hu⟩ := h; ⟨u, hu⟩
 
 /-- `φ` has **vanishing periodic sums** for `T` if every Birkhoff sum around a periodic orbit
 vanishes: whenever `T^[n] p = p`, the sum `∑_{i<n} φ (T^[i] p) = 0`. -/
@@ -105,6 +126,11 @@ geometric series bounded by a constant multiple of the endpoint gap. Abstracting
 def ExpClosing (T : X → X) (α δ K : ℝ) : Prop :=
   ∀ n x, dist x (T^[n] x) ≤ δ → ∃ p, T^[n] p = p ∧
     ∑ i ∈ Finset.range n, dist (T^[i] x) (T^[i] p) ^ α ≤ K * dist x (T^[n] x) ^ α
+
+/-- A Hölder coboundary is a continuous coboundary. -/
+theorem IsHolderCoboundary.isContinuousCoboundary {T : X → X} {φ : X → ℝ}
+    (h : IsHolderCoboundary T φ) : IsContinuousCoboundary T φ :=
+  let ⟨_, _, u, hr, hu, hφ⟩ := h; ⟨u, hu.continuous hr, hφ⟩
 
 /-- A Hölder coboundary is a coboundary (forget the regularity of the transfer function). -/
 theorem IsHolderCoboundary.isCoboundary {T : X → X} {φ : X → ℝ}

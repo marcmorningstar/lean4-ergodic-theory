@@ -7,13 +7,14 @@ import ErgodicTheory.Livsic.BiShiftMeasurableRigidity
 import ErgodicTheory.Livsic.BiShiftFactor
 import ErgodicTheory.Livsic.FullShift
 import ErgodicTheory.Livsic.MeasurableRigidity
+import ErgodicTheory.Multifractal.BernoulliTwoSidedErgodic
 
 /-!
 # The full measurable Livšic rigidity theorem (Katok–Hasselblatt 19.2.4)
 
-This is the finale (step **W6**) of the unbounded measurable Livšic rigidity programme (GitHub issue
-#34): **measurable** a.e. solutions of the cohomological equation with Hölder data have vanishing
-periodic obstructions, and the resulting full equivalence for the one-sided Bernoulli full shift.
+**Measurable** a.e. solutions of the cohomological equation with Hölder data have vanishing periodic
+obstructions, and agree a.e. with Hölder solutions; this gives the full equivalence for both the
+two-sided and the one-sided Bernoulli full shift.
 
 The proof runs entirely through the **two-sided natural extension** over the Bernoulli product
 structure: the one-sided shift `(Shift α₀, shiftMap, bern ν)` is a measure-theoretic factor of the
@@ -39,8 +40,13 @@ then descends vanishing periodic sums back to the one-sided shift.
   function **iff** all of its periodic Birkhoff sums vanish. The forward direction is the headline
   above; the backward direction produces the genuine Hölder solution (`livsic_fullShift`), which is
   continuous, hence measurable and an exact — so a.e. — coboundary.
-* `measurable_aeCoboundary_ae_eq_holder` — the a.e. solution is `bern ν`-a.e. the Hölder solution up
-  to a constant (uniqueness composition; from `measurable_solution_ae_eq_holder`).
+* `measurable_aeCoboundary_ae_eq_holder` — **Katok–Hasselblatt 19.2.4**: every measurable a.e.
+  solution agrees `bern ν`-a.e. with a Hölder solution of the cohomological equation.
+* `livsic_measurable_rigidity_biShift`, `measurable_aeCoboundary_ae_eq_holder_biShift` — the same
+  two statements for the two-sided full shift with a fully supported Bernoulli measure `bernZ ν`.
+
+The measures treated are Bernoulli measures with full support; the argument uses their product
+structure (`ErgodicTheory.Livsic.BiShiftProductStructure`).
 
 ## References
 
@@ -48,7 +54,6 @@ then descends vanishing periodic sums back to the one-sided shift.
   Theorem 19.2.4.
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
 
-Issue #34.
 -/
 
 open MeasureTheory Function Filter
@@ -186,20 +191,86 @@ theorem livsic_measurable_rigidity
     have hu₀meas : Measurable u₀ := (hu₀.continuous hr₀).measurable
     exact ⟨u₀, hu₀meas, ae_of_all _ hsol⟩
 
-/-- **Uniqueness composition.** If a Hölder `φ` (`0 < r ≤ 1`) admits a measurable `bern ν`-a.e.
-transfer function `u`, then — since the resulting vanishing periodic sums produce the genuine Hölder
-solution `u₀` — `u` differs from `u₀` by a `bern ν`-a.e. constant. Directly composes the full
-equivalence `livsic_measurable_rigidity` with the conditional regularity
-`measurable_solution_ae_eq_holder`. -/
+/-- **Measurable a.e. solutions are Hölder (Katok–Hasselblatt 19.2.4), one-sided.** If a Hölder `φ`
+(`0 < r ≤ 1`) admits a measurable `bern ν`-a.e. transfer function `u`, then `u` agrees
+`bern ν`-a.e. with a **Hölder** transfer function `u₀` solving `φ = u₀ ∘ shiftMap − u₀`
+everywhere. The full equivalence `livsic_measurable_rigidity` produces a Hölder solution, the a.e.
+solution differs from it by an a.e. constant (`measurable_solution_ae_eq_holder`, by ergodicity),
+and adding that constant gives a Hölder solution equal to `u` a.e. -/
 theorem measurable_aeCoboundary_ae_eq_holder
     (ν : Measure α₀) [IsProbabilityMeasure ν] (hν : ∀ a : α₀, ν {a} ≠ 0)
     {C r : ℝ≥0} {φ : Shift α₀ → ℝ} (hφ : HolderWith C r φ) (hr0 : 0 < r) (hr1 : r ≤ 1)
     {u : Shift α₀ → ℝ} (hu : Measurable u) (hcob : IsAeCoboundaryOf (bern ν) shiftMap φ u) :
-    ∃ (u₀ : Shift α₀ → ℝ) (C₀ r₀ : ℝ≥0) (c : ℝ), 0 < r₀ ∧ HolderWith C₀ r₀ u₀ ∧
-      (∀ x, φ x = u₀ (shiftMap x) - u₀ x) ∧ (fun x => u x - u₀ x) =ᵐ[bern ν] fun _ => c := by
+    ∃ (u₀ : Shift α₀ → ℝ) (C₀ r₀ : ℝ≥0), 0 < r₀ ∧ HolderWith C₀ r₀ u₀ ∧
+      (∀ x, φ x = u₀ (shiftMap x) - u₀ x) ∧ u =ᵐ[bern ν] u₀ := by
   have hvan : HasVanishingPeriodicSums shiftMap φ :=
     (livsic_measurable_rigidity ν hν hφ hr0 hr1).mp ⟨u, hu, hcob⟩
-  exact measurable_solution_ae_eq_holder hφ hr0 hr1 hvan hu hcob
+  obtain ⟨u₀, C₀, r₀, c, hr₀, hu₀, hsol, hc⟩ :=
+    measurable_solution_ae_eq_holder hφ hr0 hr1 hvan hu hcob
+  refine ⟨fun x => u₀ x + c, C₀, r₀, hr₀, ?_, fun x => by rw [hsol x]; ring, ?_⟩
+  · intro x y
+    rw [edist_add_right]
+    exact hu₀ x y
+  · filter_upwards [hc] with x hx
+    linarith
+
+/-- **Full measurable Livšic rigidity for the two-sided full shift (Katok–Hasselblatt 19.2.4).**
+Over a fully supported two-sided Bernoulli measure `bernZ ν` on a nonempty encodable finite
+discrete alphabet, a Hölder observable `φ` (`0 < r ≤ 1`) admits a **measurable** `bernZ ν`-a.e.
+transfer function solving `φ = u ∘ biShiftMap − u` **iff** all of its periodic Birkhoff sums
+vanish.
+
+* **(⇒)** `hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift` (stable/unstable
+  essential oscillation over the local product structure, clamp, bounded tier).
+* **(⇐)** the two-sided Hölder Livšic theorem `livsic_biShift` produces a Hölder, hence
+  measurable, exact solution. -/
+theorem livsic_measurable_rigidity_biShift
+    (ν : Measure α₀) [IsProbabilityMeasure ν] (hν : ∀ a : α₀, ν {a} ≠ 0)
+    {C r : ℝ≥0} {φ : BiShift α₀ → ℝ} (hφ : HolderWith C r φ) (hr0 : 0 < r) (hr1 : r ≤ 1) :
+    (∃ u, Measurable u ∧ IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) ↔
+      HasVanishingPeriodicSums biShiftMap φ := by
+  constructor
+  · rintro ⟨u, hu, hcob⟩
+    exact hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift ν hν hφ hr0 hu hcob
+  · intro hvan
+    obtain ⟨C₀, r₀, u₀, hr₀, hu₀, hsol⟩ := (livsic_biShift hφ hr0 hr1).mpr hvan
+    let : BorelSpace (BiShift α₀) := Pi.borelSpace
+    exact ⟨u₀, (hu₀.continuous hr₀).measurable, ae_of_all _ hsol⟩
+
+/-- **Measurable a.e. solutions are Hölder (Katok–Hasselblatt 19.2.4), two-sided.** If a Hölder
+`φ` (`0 < r ≤ 1`) on the two-sided full shift admits a measurable `bernZ ν`-a.e. transfer function
+`u` (`ν` fully supported), then `u` agrees `bernZ ν`-a.e. with a **Hölder** transfer function `u₀`
+solving `φ = u₀ ∘ biShiftMap − u₀` everywhere. The difference of `u` and the Hölder solution of
+`livsic_biShift` is a.e. invariant, hence a.e. constant by ergodicity of `bernZ ν`
+(`ergodic_biShiftEquiv_bernZ`); absorb the constant. -/
+theorem measurable_aeCoboundary_ae_eq_holder_biShift
+    (ν : Measure α₀) [IsProbabilityMeasure ν] (hν : ∀ a : α₀, ν {a} ≠ 0)
+    {C r : ℝ≥0} {φ : BiShift α₀ → ℝ} (hφ : HolderWith C r φ) (hr0 : 0 < r) (hr1 : r ≤ 1)
+    {u : BiShift α₀ → ℝ} (hu : Measurable u) (hcob : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :
+    ∃ (u₀ : BiShift α₀ → ℝ) (C₀ r₀ : ℝ≥0), 0 < r₀ ∧ HolderWith C₀ r₀ u₀ ∧
+      (∀ x, φ x = u₀ (biShiftMap x) - u₀ x) ∧ u =ᵐ[bernZ ν] u₀ := by
+  have hvan : HasVanishingPeriodicSums biShiftMap φ :=
+    (livsic_measurable_rigidity_biShift ν hν hφ hr0 hr1).mp ⟨u, hu, hcob⟩
+  obtain ⟨C₀, r₀, u₀, hr₀, hu₀, hsol⟩ := (livsic_biShift hφ hr0 hr1).mpr hvan
+  let : BorelSpace (BiShift α₀) := Pi.borelSpace
+  have hu₀m : Measurable u₀ := (hu₀.continuous hr₀).measurable
+  have hinv : (fun x => u x - u₀ x) ∘ biShiftMap =ᵐ[bernZ ν] fun x => u x - u₀ x := by
+    filter_upwards [hcob] with x hx
+    have e1 : φ x = u (biShiftMap x) - u x := hx
+    have e2 := hsol x
+    change u (biShiftMap x) - u₀ (biShiftMap x) = u x - u₀ x
+    linarith
+  have herg : Ergodic biShiftMap (bernZ ν) := by
+    have h := ergodic_biShiftEquiv_bernZ ν
+    rwa [coe_biShiftEquiv] at h
+  obtain ⟨c, hc⟩ := herg.ae_eq_const_of_ae_eq_comp₀ (hu.sub hu₀m).nullMeasurable hinv
+  refine ⟨fun x => u₀ x + c, C₀, r₀, hr₀, ?_, fun x => by rw [hsol x]; ring, ?_⟩
+  · intro x y
+    rw [edist_add_right]
+    exact hu₀ x y
+  · filter_upwards [hc] with x hx
+    simp only [Pi.sub_apply, Function.const_apply] at hx
+    linarith
 
 end Full
 

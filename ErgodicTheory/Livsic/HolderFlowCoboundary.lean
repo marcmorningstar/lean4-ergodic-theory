@@ -11,16 +11,17 @@ import ErgodicTheory.Livsic.HolderExtend
 /-!
 # Hölder-regularity Livšic theorem for constant-roof suspension flows
 
-This module upgrades the regularity-free tier-III Livšic equivalence
-(`ErgodicTheory.livsic_suspensionFlow_constRoof`) to a **Hölder-regularity** statement, tiers 2 + 4
-of issue #63. Working on the Bowen–Walters metric space `SuspensionSpace T hτ` (constant roof `1`,
+This module upgrades the continuous Livšic equivalence for constant-roof suspension flows
+(`ErgodicTheory.livsic_suspensionFlow_constRoof`) to a **Hölder-regularity** statement.
+Working on the Bowen–Walters metric space `SuspensionSpace T hτ` (constant roof `1`,
 `ErgodicTheory.embDist`), we introduce `IsHolderFlowCoboundary`: a flow observable `F` is a
 *Hölder* flow coboundary if its flow transfer function `u` is Hölder continuous for the embedding
 metric. We then prove the constant-roof equivalence
 
 `IsHolderFlowCoboundary Φ F ↔ HasVanishingPeriodicSums T (inducedBaseCocycle T hτ F)`
 
-for an embedding-`α`-Hölder, bounded observable `F`, under the discrete Hölder-Livšic hypotheses on
+for an embedding-`α`-Hölder observable `F` (such an `F` is automatically bounded, `embDist ≤ 5`, and
+continuous along fibres), under the discrete Hölder-Livšic hypotheses on
 the base (compactness, a dense orbit, and the summed exponential closing property).
 
 ## The seam-gluing estimate
@@ -46,7 +47,7 @@ regime uses `dist_map_le_embDist_wrap`.
   coboundary (forgets the modulus).
 * `ErgodicTheory.holderWith_inducedBaseCocycle` — the induced base observable is Hölder (Lemma A).
 * `ErgodicTheory.holderWith_suspTransfer` — the cross-seam Hölder gluing (the keystone).
-* `ErgodicTheory.livsic_holderFlow_constRoof` — the tier 2 + 4 equivalence.
+* `ErgodicTheory.livsic_holderFlow_constRoof` — the Hölder flow-Livšic equivalence.
 * `ErgodicTheory.livsic_holderFlow_constRoof_orbitIntegral` — its flow-native (closed-orbit) form.
 
 ## References
@@ -683,32 +684,79 @@ theorem holderWith_suspTransfer (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspe
     (suspensionRep T hτ hτ1 p).1 (suspensionRep T hτ hτ1 q).1
     (suspensionRep_mem_Ico T hτ hτ1 p) (suspensionRep_mem_Ico T hτ hτ1 q)
 
+/-! ### Boundedness and fibre continuity of an embedding-Hölder observable -/
+
+/-- A real function of a real variable with a Hölder-type modulus `|g a - g b| ≤ K |a - b| ^ r`,
+`r > 0`, is continuous. -/
+theorem continuous_of_abs_sub_le_mul_rpow {g : ℝ → ℝ} {K r : ℝ} (hr : 0 < r)
+    (h : ∀ a b, |g a - g b| ≤ K * |a - b| ^ r) : Continuous g := by
+  refine continuous_iff_continuousAt.2 fun a => ?_
+  rw [ContinuousAt, tendsto_iff_norm_sub_tendsto_zero]
+  have hc : Filter.Tendsto (fun b => K * |b - a| ^ r) (nhds a) (nhds (K * |a - a| ^ r)) :=
+    ((continuous_const.mul ((continuous_id.sub continuous_const).abs.rpow_const
+      fun _ => Or.inr hr.le))).tendsto a
+  rw [sub_self, abs_zero, Real.zero_rpow hr.ne', mul_zero] at hc
+  exact squeeze_zero (fun _ => norm_nonneg _) (fun b => by rw [Real.norm_eq_abs]; exact h b a) hc
+
+/-- An `embDist`-Hölder flow observable is bounded: `embDist ≤ 5`. -/
+theorem abs_le_of_embDist_holder (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
+    {CF rr : ℝ≥0} (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ))
+    (p₀ p : SuspensionSpace T hτ) : |F p| ≤ |F p₀| + (CF : ℝ) * 5 ^ (rr : ℝ) := by
+  have h1 : |F p - F p₀| ≤ (CF : ℝ) * 5 ^ (rr : ℝ) :=
+    (hF p p₀).trans (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow
+      (embDist_nonneg T hτ hτ1 hdiam p p₀) (embDist_le_five T hτ hτ1 hdiam p p₀) rr.coe_nonneg)
+      CF.coe_nonneg)
+  have h2 : |F p| ≤ |F p₀| + |F p - F p₀| := by
+    have := abs_add_le (F p₀) (F p - F p₀)
+    rwa [add_sub_cancel] at this
+  linarith
+
+/-- An `embDist`-Hölder flow observable is continuous, hence interval-integrable, along every
+fibre: flowing for time `a` and `b` from `[x, 0]` costs `embDist ≤ 5 |a - b|`. -/
+theorem intervalIntegrable_fibre_of_embDist_holder (hdiam : ∀ a b : X, dist a b ≤ 1)
+    (F : SuspensionSpace T hτ → ℝ) {CF rr : ℝ≥0} (hrr0 : 0 < rr)
+    (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ))
+    (x : X) (a b : ℝ) :
+    IntervalIntegrable (fun s => F (suspensionMk T hτ (x, s))) volume a b := by
+  refine (continuous_of_abs_sub_le_mul_rpow (K := (CF : ℝ) * 5 ^ (rr : ℝ))
+    (by exact_mod_cast hrr0) fun a b => ?_).intervalIntegrable a b
+  have hmk : ∀ s, suspensionMk T hτ (x, s)
+      = suspensionFlowMap T hτ s (suspensionMk T hτ (x, 0)) := fun s => by
+    rw [suspensionFlowMap_mk, suspensionTranslate_apply, zero_add]
+  rw [hmk a, hmk b]
+  refine (hF _ _).trans ?_
+  change _ ≤ (CF : ℝ) * 5 ^ (rr : ℝ) * |a - b| ^ (rr : ℝ)
+  rw [mul_assoc, ← Real.mul_rpow (by norm_num) (abs_nonneg _)]
+  exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow (embDist_nonneg T hτ hτ1 hdiam _ _)
+    (embDist_flow_le T hτ hτ1 hdiam a b _) rr.coe_nonneg) CF.coe_nonneg
+
 /-! ### Theorem C: the abstract Hölder flow-Livšic equivalence (constant roof `1`) -/
 
 include hτ1 in
-/-- **Hölder flow-Livšic equivalence for constant-roof suspension flows (issue #63, tiers 2 + 4).**
-For a base map `T` that is a compact-system Hölder-Livšic map (continuous with continuous inverse,
-`L`-Lipschitz, a dense orbit, and the summed exponential closing property), and an embedding-`r`-
-Hölder, bounded flow observable `F`, the suspension flow observable `F` is a **Hölder flow
-coboundary iff** every periodic Birkhoff sum of the induced base observable `inducedBaseCocycle F`
-vanishes.
+/-- **Hölder flow-Livšic equivalence for constant-roof suspension flows.** For a base map `T` that
+is a compact-system Hölder-Livšic map (`L`-Lipschitz, with a dense orbit and the summed exponential
+closing property), and an embedding-`r`-Hölder flow observable `F` (automatically bounded and
+continuous along fibres), `F` is a **Hölder flow coboundary iff** every periodic Birkhoff sum of
+the induced base observable `inducedBaseCocycle F` vanishes.
 
-The forward direction is the tier-I obstruction (`inducedBaseCocycle_isCoboundary`). The converse
-combines Lemma A (`holderWith_inducedBaseCocycle`: the induced observable is Hölder), the discrete
-Hölder-Livšic converse with an exposed exponent (`exists_baseTransfer_holder`), and the keystone
-cross-seam gluing (`holderWith_suspTransfer`), with the coboundary equation from
+The forward direction is the general obstruction (`inducedBaseCocycle_isCoboundary`). The converse
+combines the Hölder regularity of the induced observable (`holderWith_inducedBaseCocycle`), the
+discrete Hölder-Livšic converse with an exposed exponent (`exists_baseTransfer_holder`), and the
+cross-seam Hölder gluing (`holderWith_suspTransfer`), with the coboundary equation from
 `suspTransfer_flow`. The metric statement is for roof `1`; a constant roof `c` normalises to `1` by
 `suspensionRescale` at the measurable level. -/
 theorem livsic_holderFlow_constRoof [CompactSpace X] (hdiam : ∀ a b : X, dist a b ≤ 1)
-    (hT : Continuous ⇑T) {L : ℝ≥0} (hTL : LipschitzWith L ⇑T)
+    {L : ℝ≥0} (hTL : LipschitzWith L ⇑T)
     (F : SuspensionSpace T hτ → ℝ) {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ))
-    {M : ℝ} (hM : ∀ p, |F p| ≤ M)
-    (hint : ∀ x a b, IntervalIntegrable (fun s => F (suspensionMk T hτ (x, s))) volume a b)
     {δ Kc : ℝ} (hδ : 0 < δ) (hKc : 0 ≤ Kc) (hclosing : ExpClosing (⇑T) (rr : ℝ) δ Kc)
     {x₀ : X} (hdense : DenseRange fun n : ℕ => (⇑T)^[n] x₀) :
     IsHolderFlowCoboundary T hτ hτ1 hdiam (suspensionFlowMap T hτ) F ↔
       HasVanishingPeriodicSums (⇑T) (inducedBaseCocycle T hτ F) := by
+  have hT : Continuous ⇑T := hTL.continuous
+  set M : ℝ := |F (suspensionMk T hτ (x₀, 0))| + (CF : ℝ) * 5 ^ (rr : ℝ)
+  have hM : ∀ p, |F p| ≤ M := abs_le_of_embDist_holder T hτ hτ1 hdiam F hF _
+  have hint := intervalIntegrable_fibre_of_embDist_holder T hτ hτ1 hdiam F hrr0 hF
   constructor
   · intro h
     exact (inducedBaseCocycle_isCoboundary T hτ F
@@ -741,17 +789,16 @@ but with the obstruction phrased as the vanishing of every closed-orbit integral
 chaining through the lap-decomposition bridge `suspension_periodicOrbitIntegral_eq_birkhoffSum`. -/
 theorem livsic_holderFlow_constRoof_orbitIntegral [CompactSpace X]
     (hdiam : ∀ a b : X, dist a b ≤ 1)
-    (hT : Continuous ⇑T) {L : ℝ≥0} (hTL : LipschitzWith L ⇑T)
+    {L : ℝ≥0} (hTL : LipschitzWith L ⇑T)
     (F : SuspensionSpace T hτ → ℝ) {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ))
-    {M : ℝ} (hM : ∀ p, |F p| ≤ M)
-    (hint : ∀ x a b, IntervalIntegrable (fun s => F (suspensionMk T hτ (x, s))) volume a b)
     {δ Kc : ℝ} (hδ : 0 < δ) (hKc : 0 ≤ Kc) (hclosing : ExpClosing (⇑T) (rr : ℝ) δ Kc)
     {x₀ : X} (hdense : DenseRange fun n : ℕ => (⇑T)^[n] x₀) :
     IsHolderFlowCoboundary T hτ hτ1 hdiam (suspensionFlowMap T hτ) F ↔
       ∀ (n : ℕ) (p : X), (⇑T)^[n] p = p →
         ∫ s in (0 : ℝ)..(birkhoffSum (⇑T) τ n p),
           F (suspensionFlowMap T hτ s (suspensionSection' T hτ p)) = 0 := by
+  have hint := intervalIntegrable_fibre_of_embDist_holder T hτ hτ1 hdiam F hrr0 hF
   have hint' : ∀ (p : X) (a b : ℝ),
       IntervalIntegrable
         (fun s => F (suspensionFlowMap T hτ s (suspensionSection' T hτ p))) volume a b := by
@@ -772,7 +819,7 @@ theorem livsic_holderFlow_constRoof_orbitIntegral [CompactSpace X]
     · intro hflow n p hp
       rw [← suspension_periodicOrbitIntegral_eq_birkhoffSum T hτ F p n (fun k _ => hint' p _ _)]
       exact hflow n p hp
-  exact (livsic_holderFlow_constRoof T hτ hτ1 hdiam hT hTL F hrr0 hrr1 hF hM hint
+  exact (livsic_holderFlow_constRoof T hτ hτ1 hdiam hTL F hrr0 hrr1 hF
     hδ hKc hclosing hdense).trans hequiv
 
 end

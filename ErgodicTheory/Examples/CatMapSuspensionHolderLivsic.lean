@@ -117,19 +117,16 @@ theorem lipschitzWith_catTorus : LipschitzWith 3 (⇑catTorusEquiv) := by
 /-! ### The headline: the Hölder flow-Livšic equivalence for the cat-map suspension flow -/
 
 /-- **The classical-strength Livšic theorem for the cat-map suspension flow** (Livšic 1972;
-Katok–Hasselblatt §19.2).  For an embedding-`r`-Hölder, bounded flow observable `F` (with
-interval-integrable fibre restrictions), `F` is a **Hölder** flow coboundary of the suspension flow
-over the Arnold cat map (unit roof) **iff** every periodic Birkhoff sum of its induced base
-observable vanishes.  The base-system hypotheses of `livsic_holderFlow_constRoof` are discharged by
-`catTorus_dist_le_one`, `lipschitzWith_catTorus`, `continuous_catTorus`, the summed exponential
-closing property `expClosing_catTorus`, and a dense forward orbit from `ergodic_catTorus`. -/
+Katok–Hasselblatt §19.2).  For an embedding-`r`-Hölder flow observable `F`, `F` is a **Hölder**
+flow coboundary of the suspension flow over the Arnold cat map (unit roof) **iff** every periodic
+Birkhoff sum of its induced base observable vanishes.  The base-system hypotheses of
+`livsic_holderFlow_constRoof` are discharged by `catTorus_dist_le_one`, `lipschitzWith_catTorus`,
+the summed exponential closing property `expClosing_catTorus`, and a dense forward orbit from
+`ergodic_catTorus`. -/
 theorem livsic_catSuspensionHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
     (F : SuspensionSpace catTorusEquiv measurable_catRoof → ℝ)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) *
-      embDist catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one p q ^ (rr : ℝ))
-    {M : ℝ} (hM : ∀ p, |F p| ≤ M)
-    (hint : ∀ x a b, IntervalIntegrable
-      (fun s => F (suspensionMk catTorusEquiv measurable_catRoof (x, s))) volume a b) :
+      embDist catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one p q ^ (rr : ℝ)) :
     IsHolderFlowCoboundary catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one
         (suspensionFlowMap catTorusEquiv measurable_catRoof) F ↔
       HasVanishingPeriodicSums (⇑catTorusEquiv)
@@ -143,8 +140,7 @@ theorem livsic_catSuspensionHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 :
   have hcl : ExpClosing catTorus (rr : ℝ) 1 (2 * Cshadow ^ (rr : ℝ) / (1 - θ ^ (rr : ℝ))) :=
     expClosing_catTorus hr0' (by exact_mod_cast hrr1)
   refine livsic_holderFlow_constRoof catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one
-    ?_ lipschitzWith_catTorus F hrr0 hrr1 hF hM hint one_pos hK ?_ (x₀ := x₀) ?_
-  · rw [hcoe]; exact continuous_catTorus
+    lipschitzWith_catTorus F hrr0 hrr1 hF one_pos hK ?_ (x₀ := x₀) ?_
   · rw [hcoe]; exact hcl
   · rw [hcoe]; exact hdense
 
@@ -154,10 +150,7 @@ the unit roof).  Obtained from the abstract `livsic_holderFlow_constRoof_orbitIn
 theorem livsic_catSuspensionHolderFlow_orbitIntegral {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr ≤ 1)
     (F : SuspensionSpace catTorusEquiv measurable_catRoof → ℝ)
     (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) *
-      embDist catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one p q ^ (rr : ℝ))
-    {M : ℝ} (hM : ∀ p, |F p| ≤ M)
-    (hint : ∀ x a b, IntervalIntegrable
-      (fun s => F (suspensionMk catTorusEquiv measurable_catRoof (x, s))) volume a b) :
+      embDist catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one p q ^ (rr : ℝ)) :
     IsHolderFlowCoboundary catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one
         (suspensionFlowMap catTorusEquiv measurable_catRoof) F ↔
       ∀ (n : ℕ) (p : T2), (⇑catTorusEquiv)^[n] p = p →
@@ -173,9 +166,8 @@ theorem livsic_catSuspensionHolderFlow_orbitIntegral {CF rr : ℝ≥0} (hrr0 : 0
   have hcl : ExpClosing catTorus (rr : ℝ) 1 (2 * Cshadow ^ (rr : ℝ) / (1 - θ ^ (rr : ℝ))) :=
     expClosing_catTorus hr0' (by exact_mod_cast hrr1)
   refine livsic_holderFlow_constRoof_orbitIntegral catTorusEquiv measurable_catRoof rfl
-    catTorus_dist_le_one ?_ lipschitzWith_catTorus F hrr0 hrr1 hF hM hint one_pos hK ?_
+    catTorus_dist_le_one lipschitzWith_catTorus F hrr0 hrr1 hF one_pos hK ?_
     (x₀ := x₀) ?_
-  · rw [hcoe]; exact continuous_catTorus
   · rw [hcoe]; exact hcl
   · rw [hcoe]; exact hdense
 
@@ -250,22 +242,15 @@ theorem holder_sinFibreObservable (p q : SuspensionSpace catTorusEquiv measurabl
 /-- **Non-vacuity of the coboundary side.** The `sin (2π·)` fibre observable is embedding-Hölder and
 *is* a Hölder flow coboundary of the cat-map suspension flow: its induced base observable vanishes
 identically (the full-period integral `∫₀¹ sin (2π s) ds = 0`), so the headline equivalence supplies
-a *Hölder* flow transfer function.  This upgrades `isFlowCoboundary_sinFibreObservable` (issue #55)
+a *Hölder* flow transfer function.  This upgrades `isContinuousFlowCoboundary_sinFibreObservable`
 to the classical (Hölder) regularity class.  Contrast with
 `const_one_not_isHolderFlowCoboundary_catSuspension`, the obstruction-side witness. -/
 theorem isHolderFlowCoboundary_sinFibreObservable :
     IsHolderFlowCoboundary catTorusEquiv measurable_catRoof rfl catTorus_dist_le_one
       (suspensionFlowMap catTorusEquiv measurable_catRoof) sinFibreObservable := by
-  refine (livsic_catSuspensionHolderFlow (CF := Real.toNNReal (2 * Real.pi)) (rr := 1) (M := 1)
-    one_pos le_rfl sinFibreObservable holder_sinFibreObservable ?_ ?_).mpr
+  exact (livsic_catSuspensionHolderFlow (CF := Real.toNNReal (2 * Real.pi)) (rr := 1)
+    one_pos le_rfl sinFibreObservable holder_sinFibreObservable).mpr
     hasVanishingPeriodicSums_sinFibreObservable
-  · intro p
-    rw [sinFibreObservable_eq_sin_rep p]; exact Real.abs_sin_le_one _
-  · intro x a b
-    have hcont : Continuous (fun s : ℝ => sinFibreObservable
-        (suspensionMk catTorusEquiv measurable_catRoof (x, s))) := by
-      simp only [sinFibreObservable, fibreObservable_mk]; fun_prop
-    exact hcont.intervalIntegrable a b
 
 /-! ### Non-vacuity, obstruction side: the constant observable `1` -/
 
@@ -273,7 +258,7 @@ theorem isHolderFlowCoboundary_sinFibreObservable :
 (trivially, being constant) yet *not* a Hölder flow coboundary of the cat-map suspension flow: a
 Hölder flow coboundary is in particular a flow coboundary
 (`IsHolderFlowCoboundary.isFlowCoboundary`), and `const_one_not_isFlowCoboundary_catSuspension`
-(issue #36) rules that out, since the induced base observable summed around the period-`1` fixed
+rules that out, since the induced base observable summed around the period-`1` fixed
 point `0` equals `1 ≠ 0`.  Together with
 `isHolderFlowCoboundary_sinFibreObservable` this certifies the classical Livšic equivalence has
 content on both sides. -/

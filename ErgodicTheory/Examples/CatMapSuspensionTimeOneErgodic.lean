@@ -76,7 +76,8 @@ theorem ergodic_catSuspension_timeOne_const_irrational {r : ℝ} (hr0 : 0 < r) (
     rw [hcoe]; exact ergodic_catTorus
   · -- spectral rigidity: no nontrivial unimodular eigenfunctions
     intro g l hg heig hl hl1
-    exact catTorus_eigenfunction_ae_zero hg heig hl hl1
+    exact catTorus_eigenfunction_ae_zero hg.aestronglyMeasurable
+      (Filter.Eventually.of_forall heig) hl hl1
 
 /-- **Packaged form** of `ergodic_catSuspension_timeOne_const_irrational`: the same ergodicity of
 the time-`1` map, phrased against the bundled `MeasurePreservingFlow`

@@ -12,10 +12,10 @@ import Mathlib.Dynamics.Ergodic.Function
 This module proves the **spectral rigidity** of the genuine Arnold cat map
 `catTorus : 𝕋² → 𝕋²` (the hyperbolic toral automorphism induced by `M = !![2,1;1,1]`, defined in
 `ErgodicTheory.Examples.CatMapToral`): the map has **no nontrivial unimodular eigenfunctions**.
-Concretely, a measurable `g : 𝕋² → ℂ` satisfying the eigen-equation `g ∘ catTorus = l · g` with a
-unimodular eigenvalue `l ≠ 1` must vanish almost everywhere.
+Concretely, an a.e.-measurable `g : 𝕋² → ℂ` satisfying the eigen-equation `g ∘ catTorus = l · g`
+almost everywhere, with a unimodular eigenvalue `l ≠ 1`, must vanish almost everywhere.
 
-This is **GitHub issue #47**. It supplies exactly the spectral input (`hspec`) that the abstract
+It supplies exactly the spectral input (`hspec`) that the abstract
 time-`1` ergodicity theorem `ErgodicTheory.ergodic_suspensionFlowMap_one_const_roof` requires,
 mirroring the Bernoulli-shift case handled by `eigenfunction_ae_zero_of_mixing`.
 
@@ -41,8 +41,8 @@ Unlike the Bernoulli case there is no case split on a surviving constant: the Fo
 
 ## Main results
 
-* `ErgodicTheory.CatMapToral.catTorus_eigenfunction_ae_zero` — the headline: a measurable
-  eigenfunction with a unimodular eigenvalue `≠ 1` vanishes a.e.
+* `ErgodicTheory.CatMapToral.catTorus_eigenfunction_ae_zero` — the headline: an a.e.-measurable
+  function satisfying the eigen-equation a.e., with a unimodular eigenvalue `≠ 1`, vanishes a.e.
 -/
 
 open MeasureTheory UnitAddTorus Matrix
@@ -175,37 +175,37 @@ theorem coe_ae_zero_of_eigen {F : Lp ℂ 2 (volume : Measure T2)} {l : ℂ} (hl0
   have hF0 : F = 0 := hsum.unique hzero
   rw [hF0]; exact Lp.coeFn_zero ℂ 2 volume
 
-/-- **Spectral rigidity of the Arnold cat map (GitHub issue #47).**  A measurable eigenfunction
-`g : 𝕋² → ℂ` of `catTorus` with a unimodular eigenvalue `l ≠ 1` (i.e. `g (catTorus x) = l · g x` for
-all `x`, `‖l‖ = 1`, `l ≠ 1`) vanishes almost everywhere.
+/-- **Spectral rigidity of the Arnold cat map.**  An a.e.-strongly measurable `g : 𝕋² → ℂ`
+satisfying the eigen-equation `g (catTorus x) = l · g x` for almost every `x`, with a unimodular
+eigenvalue `l ≠ 1` (`‖l‖ = 1`), vanishes almost everywhere.
 
 Ergodicity makes `‖g‖` a.e. constant, so `g ∈ L²`; the eigen-twist of its Fourier coefficients then
 forces every mode — the constant mode included — to vanish. -/
 theorem catTorus_eigenfunction_ae_zero {g : T2 → ℂ} {l : ℂ}
-    (hg : Measurable g) (heig : ∀ x, g (catTorus x) = l * g x)
+    (hg : AEStronglyMeasurable g volume) (heig : ∀ᵐ x ∂volume, g (catTorus x) = l * g x)
     (hl : ‖l‖ = 1) (hl1 : l ≠ 1) : g =ᵐ[volume] 0 := by
   have hl0 : l ≠ 0 := by
     intro h; rw [h, norm_zero] at hl; exact zero_ne_one hl
-  -- `‖g‖` is `catTorus`-invariant (`‖l‖ = 1`), hence a.e. constant by ergodicity.
-  have hnorminv : (fun x => ‖g x‖) ∘ catTorus =ᵐ[volume] (fun x => ‖g x‖) :=
-    Filter.Eventually.of_forall (fun x => by
-      simp only [Function.comp_apply, heig, norm_mul, hl, one_mul])
-  obtain ⟨cst, hcst⟩ := ergodic_catTorus.ae_eq_const_of_ae_eq_comp_ae
-    hg.norm.aestronglyMeasurable hnorminv
+  -- `‖g‖` is a.e. `catTorus`-invariant (`‖l‖ = 1`), hence a.e. constant by ergodicity.
+  have hnorminv : (fun x => ‖g x‖) ∘ catTorus =ᵐ[volume] (fun x => ‖g x‖) := by
+    filter_upwards [heig] with x hx
+    simp only [Function.comp_apply, hx, norm_mul, hl, one_mul]
+  obtain ⟨cst, hcst⟩ := ergodic_catTorus.ae_eq_const_of_ae_eq_comp_ae hg.norm hnorminv
   have hbound : ∀ᵐ x ∂(volume : Measure T2), ‖g x‖ ≤ cst := by
     filter_upwards [hcst] with x hx; exact le_of_eq hx
   -- `g` is a.e. bounded, hence in `L²`; pass to its `L²` representative `F`.
-  have hmem : MemLp g 2 (volume : Measure T2) := MemLp.of_bound hg.aestronglyMeasurable cst hbound
+  have hmem : MemLp g 2 (volume : Measure T2) := MemLp.of_bound hg cst hbound
   set F : Lp ℂ 2 (volume : Measure T2) := hmem.toLp g with hFdef
   have hFg : (F : T2 → ℂ) =ᵐ[volume] g := by rw [hFdef]; exact hmem.coeFn_toLp
   -- Transport the eigen-equation to `F`.
   have hFeig : (F : T2 → ℂ) ∘ catTorus =ᵐ[volume] l • (F : T2 → ℂ) := by
-    have hgcomp : g ∘ catTorus = l • g := by
-      funext x; simp only [Function.comp_apply, Pi.smul_apply, heig, smul_eq_mul]
+    have hgcomp : g ∘ catTorus =ᵐ[volume] l • g := by
+      filter_upwards [heig] with x hx
+      simp only [Function.comp_apply, Pi.smul_apply, hx, smul_eq_mul]
     calc (F : T2 → ℂ) ∘ catTorus
         =ᵐ[volume] g ∘ catTorus :=
           hFg.comp_tendsto measurePreserving_catTorus.quasiMeasurePreserving.tendsto_ae
-      _ = l • g := hgcomp
+      _ =ᵐ[volume] l • g := hgcomp
       _ =ᵐ[volume] l • (F : T2 → ℂ) := by
           filter_upwards [hFg] with x hx; simp only [Pi.smul_apply, hx]
   -- `F =ᵐ 0`, hence `g =ᵐ 0`.
