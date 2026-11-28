@@ -278,7 +278,8 @@ theorem petzChannel_toMat (σ : DensityMatrix n) (Λ : KrausChannel n m)
     (hΛσ : (Λ.toDM σ).val.PosDef) (X : Matrix m m ℂ) :
     (petzChannel σ Λ hΛσ).toMat X = petz σ Λ X := by
   change ∑ i, petzKraus σ Λ i * X * (petzKraus σ Λ i)ᴴ = _
-  simp only [petz, CFC.conjSqrt_apply, KrausChannel.adj, petzKraus, Matrix.conjTranspose_mul,
+  simp only [petz_eq_conjSqrt σ Λ hΛσ, CFC.conjSqrt_apply, KrausChannel.adj, petzKraus,
+    Matrix.conjTranspose_mul,
     Matrix.conjTranspose_conjTranspose, conjTranspose_cfcSqrt, Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun i _ => ?_
   simp only [Matrix.mul_assoc]

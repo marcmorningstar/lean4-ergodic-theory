@@ -116,18 +116,45 @@ theorem KrausChannel.adj_hsAdjoint (A : Matrix m m ℂ) (B : Matrix n n ℂ) :
   simp only [← Matrix.mul_assoc]
 
 /-- The **Petz recovery map** of a state `σ` through a channel `Λ`:
-`P_{σ,Λ}(X) = √σ · Λ†( (Λ σ)^{-1/2} · X · (Λ σ)^{-1/2} ) · √σ`, expressed via `CFC.conjSqrt`. -/
+`P_{σ,Λ}(X) = σ^{1/2} · Λ†( (Λσ)^{-1/2} · X · (Λσ)^{-1/2} ) · σ^{1/2}`.
+The power `(Λσ)^{-1/2}` is the real-power functional calculus, which on the kernel of `Λσ` takes the
+value `0` (`0 ^ (-1/2) = 0`): it is the **generalised (Moore–Penrose) inverse square root**, so the
+map is total and meaningful for singular `Λσ`.  For faithful `Λσ` it is the usual Petz map
+`√σ Λ†((Λσ)⁻¹ᐟ² X (Λσ)⁻¹ᐟ²) √σ` written with `CFC.conjSqrt` and `Ring.inverse`
+(`petz_eq_conjSqrt`). -/
 def petz (σ : DensityMatrix n) (Λ : KrausChannel n m) (X : Matrix m m ℂ) : Matrix n n ℂ :=
-  CFC.conjSqrt σ.val (Λ.adj (CFC.conjSqrt (Ring.inverse (Λ.toDM σ).val) X))
+  CFC.sqrt σ.val * Λ.adj ((Λ.toDM σ).val ^ (-(1 / 2) : ℝ) * X * (Λ.toDM σ).val ^ (-(1 / 2) : ℝ))
+    * CFC.sqrt σ.val
+
+/-- For a positive-definite `A`, `√(A⁻¹) = A^{-1/2}`. -/
+theorem sqrt_ringInverse_eq_rpow {A : Matrix m m ℂ} (hA : A.PosDef) :
+    CFC.sqrt (Ring.inverse A) = A ^ (-(1 / 2) : ℝ) := by
+  rw [CFC.sqrt_eq_rpow, CFC.inverse_eq_rpow_neg_one hA.isStrictlyPositive,
+    CFC.rpow_rpow _ _ _ hA.isStrictlyPositive, show ((-1 : ℝ) * (1 / 2)) = -(1 / 2) by norm_num]
+
+/-- For faithful `Λσ` the Petz map is `√σ Λ†(√((Λσ)⁻¹) X √((Λσ)⁻¹)) √σ`. -/
+theorem petz_eq_conjSqrt (σ : DensityMatrix n) (Λ : KrausChannel n m)
+    (hpd : (Λ.toDM σ).val.PosDef) (X : Matrix m m ℂ) :
+    petz σ Λ X = CFC.conjSqrt σ.val (Λ.adj (CFC.conjSqrt (Ring.inverse (Λ.toDM σ).val) X)) := by
+  rw [petz, CFC.conjSqrt_apply, CFC.conjSqrt_apply, sqrt_ringInverse_eq_rpow hpd]
+
+/-- The Petz map is additive. -/
+theorem petz_add (σ : DensityMatrix n) (Λ : KrausChannel n m) (X Y : Matrix m m ℂ) :
+    petz σ Λ (X + Y) = petz σ Λ X + petz σ Λ Y := by
+  simp only [petz, KrausChannel.adj, Matrix.mul_add, Matrix.add_mul, Finset.sum_add_distrib]
+
+/-- The Petz map is homogeneous. -/
+theorem petz_smul (σ : DensityMatrix n) (Λ : KrausChannel n m) (c : ℂ) (X : Matrix m m ℂ) :
+    petz σ Λ (c • X) = c • petz σ Λ X := by
+  simp only [petz, KrausChannel.adj, Matrix.mul_smul, Matrix.smul_mul, ← Finset.smul_sum]
 
 /-- **Petz recovery identity.** If the channel output `Λ σ` is positive definite (invertible),
 then the Petz map recovers the input state: `petz σ Λ (Λ σ) = σ`. -/
 theorem petz_recovery (σ : DensityMatrix n) (Λ : KrausChannel n m)
     (hpd : (Λ.toDM σ).val.PosDef) :
     petz σ Λ (Λ.toDM σ).val = σ.val := by
-  unfold petz
-  rw [CFC.conjSqrt_ringInverse_self _ hpd.isStrictlyPositive, Λ.adj_unital,
-    CFC.conjSqrt_one σ.val σ.posSemidef.nonneg]
+  rw [petz_eq_conjSqrt σ Λ hpd, CFC.conjSqrt_ringInverse_self _ hpd.isStrictlyPositive,
+    Λ.adj_unital, CFC.conjSqrt_one σ.val σ.posSemidef.nonneg]
 
 /-! ## Non-vacuity: the identity channel -/
 

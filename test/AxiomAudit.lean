@@ -232,6 +232,7 @@ import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityRecovery28
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
 import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityGeneral
 import ErgodicTheory.OperatorEntropy.Lieb.PetzTheorem
+import ErgodicTheory.OperatorEntropy.Lieb.PetzSupport
 -- Direct imports of the issue #30 cat-map suspension-flow witness and the issue #29 Livšic modules
 -- whose declarations are guarded below (keeping each guarded declaration's defining module imported
 -- directly, so the axiom guards cannot silently narrow if an umbrella is ever pruned).
@@ -3006,6 +3007,36 @@ data-processing input is an explicit hypothesis, the Lieb-gated piece staying ou
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropyReal_mix_eq_of_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropyReal_mix_eq_of_eq
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_equality_recovery_of_faithful_ref' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petz_equality_recovery_of_faithful_ref
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful_ref' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful_ref
+
+/-- info: 'ErgodicTheory.OperatorEntropy.cfc_blk' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.cfc_blk
+
+/-- info: 'ErgodicTheory.OperatorEntropy.relEntropyMat_smul' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.relEntropyMat_smul
+
+/-- info: 'ErgodicTheory.OperatorEntropy.petz_eq_conjSqrt' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.OperatorEntropy.petz_eq_conjSqrt
 
 /-- info: 'ErgodicTheory.OperatorEntropy.Lieb.intertwinesIt_imp_recovery' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

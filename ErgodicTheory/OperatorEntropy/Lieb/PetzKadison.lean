@@ -271,7 +271,7 @@ theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel 
     CFC.rpow_mul_rpow_neg (1 / 2) hσsp
   have hcancelR : σ.val ^ (-(1 / 2) : ℝ) * σ.val ^ (1 / 2 : ℝ) = 1 :=
     CFC.rpow_neg_mul_rpow (1 / 2) hσsp
-  unfold petz
+  rw [petz_eq_conjSqrt σ Λ hΛσ]
   rw [hInner, adj_wStar_w_eq hρ hσ hΛρ hΛσ hInt, hAdjW, CFC.conjSqrt_apply, CFC.sqrt_eq_rpow,
     Matrix.conjTranspose_mul, hHermρ, hHermσ]
   calc σ.val ^ (1 / 2 : ℝ)
