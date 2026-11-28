@@ -98,6 +98,21 @@ cat $F | grep -cE '^\s*(@\[[^]]*\]\s*)?(private |protected )?(noncomputable )?(t
 cat $F | grep -cE '^\s*(@\[[^]]*\]\s*)?(private |protected )?(noncomputable )?(def|abbrev) '
 ```
 
+## Using it as a dependency
+
+Add to your `lakefile.toml`:
+
+```toml
+[[require]]
+name = "ErgodicTheory"
+git = "https://github.com/marcmorningstar/lean4-ergodic-theory.git"
+rev = "v4.36.0"
+```
+
+Release tags follow the Lean toolchain version, as in Mathlib and Batteries: the tag `v4.36.0` is
+the release for Lean 4.36.0 and Mathlib `v4.36.0`. Your project must use the same Lean and Mathlib
+versions.
+
 ## Building
 
 Lean `v4.36.0` (`lean-toolchain`) and Mathlib `v4.36.0` (exact commit in `lake-manifest.json`).
