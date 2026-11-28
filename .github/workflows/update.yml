@@ -1,0 +1,28 @@
+name: Update Lean and Mathlib
+
+# Once a week, try `lake update`. If a new stable Lean/Mathlib release is available and the
+# project still builds (including the axiom audit), open a pull request with the bump; if the
+# build fails, open an issue instead. Merging the bump to `main` triggers `create-release.yml`,
+# which tags the new toolchain version.
+
+on:
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+  workflow_dispatch: # Allow manual triggering from the GitHub Actions interface.
+
+jobs:
+  update_lean:
+    name: Update Lean project
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Update Lean project
+        uses: leanprover-community/lean-update@f1040b45c4f7023b2921b3ce6fa8f3ec52202003 # v0.13.0
+        with:
+          update_if_modified: lean-toolchain
