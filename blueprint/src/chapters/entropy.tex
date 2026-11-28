@@ -21,9 +21,8 @@ close with the easy half of Petz's equality theorem (Petz 1986, 2003) --- recove
 saturation --- whose hard converse (saturation implies the existence of a Petz recovery map) is
 treated separately.
 
-Everything in this chapter is formalized sorry-free, on the same matrix/CFC foundations as the
-multiplicative ergodic theorem, and is verified by the guarded axiom audit to rest only on
-\(\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}\). Throughout, \(n\) is a
+The chapter uses the same matrix and continuous-functional-calculus foundations as the
+multiplicative ergodic theorem. Throughout, \(n\) is a
 finite index type, matrices are complex \(n\times n\) acting on \(\C^n\), and \(\Tr\) is the
 matrix trace.
 
@@ -199,10 +198,10 @@ entropy layer of Chapter~\ref{chap:ksentropy}.
 
 The complete positivity of \Cref{PosSemidef.partialTraceRight} was read off a Kraus decomposition
 \(\Tr_B M = \sum_j E_j M E_j^{*}\) into block-inclusion isometries. We now record that
-decomposition as a literal theorem with the Kraus operators named as honest matrices --- the
+decomposition as a literal theorem with the Kraus operators named as matrices --- the
 Stinespring presentation of the partial trace --- together with the two structural identities the
 block operators satisfy. Naming the operators as concrete \(\Matrix\)-typed \(\texttt{def}\)s
-(rather than bare lambdas) is the load-bearing point of issue \#25: it resolves the
+(rather than bare lambdas) resolves the
 \(\texttt{CStarMatrix}/\Matrix\) multiplication-elaboration ambiguity that a bare lambda triggers
 against \(*\).
 
@@ -727,7 +726,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{theorem}
 \begin{proof}\leanok
   \uses{RelEntropyMonotoneUnderPartialTrace, relEntropy_embed_invariant}
-  Apply the wall (\Cref{RelEntropyMonotoneUnderPartialTrace}) to the dilated states
+  Apply the partial-trace DPI (\Cref{RelEntropyMonotoneUnderPartialTrace}) to the dilated states
   \(U(\rho\otimes\alpha)U^{*}\) and \(U(\sigma\otimes\alpha)U^{*}\) (the latter faithful, being a
   unitary conjugate of a Kronecker product of faithful states): tracing out the ancilla gives
   \(S(\Tr_E U(\rho\otimes\alpha)U^{*}\|\Tr_E U(\sigma\otimes\alpha)U^{*})\le
@@ -748,7 +747,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \end{theorem}
 \begin{proof}\leanok
   \uses{stinespring_relEntropy_monotone, relEntropyMonotone_partialTrace}
-  Feed the now-discharged partial-trace DPI (\Cref{relEntropyMonotone_partialTrace}) into the
+  Feed the partial-trace DPI (\Cref{relEntropyMonotone_partialTrace}) into the
   Stinespring reduction (\Cref{stinespring_relEntropy_monotone}), removing its hypothesis.
 \end{proof}
 

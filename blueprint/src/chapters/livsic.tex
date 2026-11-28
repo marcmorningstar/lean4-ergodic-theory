@@ -25,9 +25,7 @@ unbounded-measurable tier (Katok--Hasselblatt 19.2.4), the last routed through t
 extension with stable/unstable essential-oscillation bounds. Finally a \emph{flow} tier ports the
 obstruction direction to suspension flows, where it is exercised on the cat-map suspension.
 
-Everything here is formalized sorry-free on the same substrate as the multiplicative theory and is
-verified by the guarded axiom audit to rest only on
-\(\{\texttt{propext},\texttt{Classical.choice},\texttt{Quot.sound}\}\). Throughout, \(T:X\to X\) is
+Throughout, \(T:X\to X\) is
 a self-map of a metric space, \(\varphi:X\to\R\) an observable, and \(S_n\varphi\,x =
 \sum_{k<n}\varphi(T^k x)\) its Birkhoff sum (Mathlib's \(\texttt{birkhoffSum}\)). We have not located a prior
 formalization of the Livšic theorem in a proof assistant.
@@ -361,7 +359,7 @@ the difficulty.
 \end{proof}
 
 Irreducibility is used \emph{only} to build a dense orbit. The library isolates exactly the
-combinatorial input the dense-orbit construction needs, disclosed honestly as strictly stronger than
+combinatorial input the dense-orbit construction needs, disclosed as strictly stronger than
 irreducibility.
 
 \begin{definition}[Safe symbol]\label{def:livsic-safesymbol}
@@ -919,7 +917,7 @@ coboundary side is a concrete zero-mean fibre profile.
 
 The tier-III equivalence above is \emph{regularity-free}: \texttt{IsFlowCoboundary}
 (\Cref{def:livsic-flowcob}) asks nothing of the transfer function \(u\), so the seam is glued by a bare
-identity. Issue \#63 upgrades it to the \emph{classical-strength} Livšic theorem, where a
+identity. The following upgrades it to the \emph{classical-strength} Livšic theorem, where a
 \emph{Hölder} flow observable is required to admit a \emph{Hölder} flow transfer function. Regularity
 is now a genuine constraint, measured against the Bowen--Walters embedding metric
 \(\operatorname{embDist}\) (\Cref{embDist}, built in Chapter~\ref{ch:suspension}). This closes the
@@ -974,8 +972,9 @@ former Hölder-regularity front.
 \begin{theorem}[Hölder flow-Livšic, constant roof]\label{livsic_holderFlow_constRoof}
   \lean{ErgodicTheory.livsic_holderFlow_constRoof}\leanok
   \uses{IsHolderFlowCoboundary, holderWith_suspTransfer, thm:livsic-induced-cob, def:livsic-expclosing}
-  Let \(T\) be a Lipschitz homeomorphism of a compact metric base with \(\operatorname{diam} X\le 1\),
-  the summed exponential closing property and a dense forward orbit, and let \(F\) be an
+  Let \(T : X \simeq X\) be a measurable automorphism of a compact metric space with
+  \(\operatorname{diam} X\le 1\) which is Lipschitz, has the summed exponential closing property
+  and a dense forward orbit, let the roof be the constant \(1\), and let \(F\) be an
   \(\operatorname{embDist}\)-\(r\)-Hölder (\(0 < r\le 1\)) flow observable (such an \(F\) is
   automatically bounded and continuous along fibres). Then
   \[
@@ -1062,7 +1061,7 @@ orbit and Anosov closing (\Cref{thm:livsic-cat-closing}).
   \(1\ne 0\).
 \end{proof}
 
-\paragraph{The remaining wall.} The Hölder-regularity converse above is delivered for a
+\paragraph{Not formalized.} The Hölder-regularity converse above is delivered for a
 \emph{Lipschitz} roof; what is \emph{not} delivered is the flow-Livšic theorem for a roof that is only
 \(r\)-Hölder, where the fibre-comparison change of variables produces a roof-difference factor
 \(\abs{\tau x - \tau y}\) that a Hölder bound would degrade to exponent \(r^2\) --- a genuine

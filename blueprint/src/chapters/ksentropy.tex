@@ -476,7 +476,7 @@ Kolmogorov--Sinai entropy from above.
   \]
   More generally the exponents may be those of any measurable invertible cocycle that agrees
   with \(DT\) \(\mu\)-almost everywhere. Some compactness hypothesis is needed on \(\R^d\): the
-  inequality fails in general for non-compactly supported measures (Riquelme 2017).
+  inequality fails in general for non-compactly supported measures \cite{riquelme2017}.
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropy_le_of_gridPartition, ksEntropyPartition_le_transitionCount,
@@ -492,7 +492,7 @@ Kolmogorov--Sinai entropy from above.
   \lean{ErgodicTheory.ksEntropyPartition_eq_integral_log_abs_det}\leanok
   \uses{ksEntropyPartition, IsGenerating, condEntropyPartition, sumAllExp_eq_integral_log_abs_det}
   Let \(T\) be a measure-preserving, differentiable self-map of \(\R^d\) with
-  \(\mu\ll\mathrm{vol}\), everywhere-nonsingular derivative, a one-sided generating finite
+  \(\mu\ll\mathrm{vol}\), derivative nonsingular \(\mu\)-a.e., a one-sided generating finite
   partition \(\xi\) on whose cells \(T\) is injective, and \(\mu\)-integrable \(\log\rho\)
   (\(\rho\) the density \(d\mu/d\mathrm{vol}\)) and \(\log\abs{\det DT}\). Then the per-partition
   entropy is the integrated volume distortion:

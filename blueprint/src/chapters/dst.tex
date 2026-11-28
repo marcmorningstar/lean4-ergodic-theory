@@ -2,10 +2,10 @@
 \label{ch:dst}
 
 The measurable multiplicative theory of the preceding chapters produces the singular
-(``issue \#6'') forward Lyapunov filtration only \emph{almost everywhere}: the a.e.\ route
+forward Lyapunov filtration only \emph{almost everywhere}: the a.e.\ route
 (Chapter~\ref{chap:lyapunov}) proves the projector \(x\mapsto\mathrm{orthProjMatrix}(V x)\)
 \texttt{AEMeasurable} by pushing a measurable graph through the universal measurability of analytic
-sets. Upgrading that to \emph{everywhere} Borel measurability --- the payoff of issue \#11 --- is a
+sets. Upgrading that to \emph{everywhere} Borel measurability is a
 genuinely descriptive-set-theoretic problem: the sublevel set \(\{x\mid \mathrm{infDist}\,c\,(V
 x)\le r\}\) is the projection to the base of a Borel subset of a product of Polish spaces, and
 Borel sets are not closed under projection (their projections are exactly the analytic sets, which
@@ -23,14 +23,13 @@ pointclass need be developed}: the whole reduction ladder is run on analytic set
 separators. The chapter opens with the classical Lusin theorem in its continuous-on-a-compact form
 (a companion descriptive-set-theoretic result, consumed by the measurable Livšic tier), turns the
 same analytic / coanalytic vocabulary on a \emph{complexity} question --- the descriptive complexity
-of continuous-section existence over a Polish space of continuous-dynamics systems (issue \#61) ---
-and closes with an honest statement of the general \(\sigma\)-compact-section theorem
-(Arsenin--Kunugui) as a documented research frontier.
+of continuous-section existence over a Polish space of continuous-dynamics systems ---
+and closes by recording that the general \(\sigma\)-compact-section theorem
+(Arsenin--Kunugui) is not formalized.
 
 Throughout, spaces are Polish (separable completely metrizable) carrying their Borel
 \(\sigma\)-algebra, ``analytic'' means a continuous image of Baire space \(\N\to\N\) (Mathlib's
-\texttt{MeasureTheory.AnalyticSet}), and everything is formalized sorry-free and audited to the
-axiom set \(\{\texttt{propext},\ \texttt{Classical.choice},\ \texttt{Quot.sound}\}\).
+\texttt{MeasureTheory.AnalyticSet}).
 
 \section{Lusin's theorem}
 
@@ -341,7 +340,7 @@ compactifying the fibre through the Hilbert cube.
 
 \section{The everywhere-Borel singular Oseledets filtration}
 
-We now discharge the payoff of issue \#11: the singular forward Lyapunov projector, previously
+We now prove the main application: the singular forward Lyapunov projector, previously
 known only \texttt{AEMeasurable}, is \emph{everywhere} \texttt{Measurable}. The key geometric
 observation is that closed-ball slices of a subspace fibre are compact, so the compact-section
 projection theorem applies directly --- no \(\sigma\)-compact machinery is needed.
@@ -392,7 +391,7 @@ For contrast we record the a.e.\ tier, which the everywhere converter strictly s
   \uses{thm:dst-nullmeas, orthProjMatrix}
   The same polarisation reduction, but the distance sublevels are obtained only up to a null set,
   from the universal measurability of the analytic projection (\Cref{thm:dst-nullmeas}) rather than
-  its honest Borel-ness. This is the route of Chapter~\ref{chap:lyapunov}; the everywhere converter
+  its Borel-ness. This is the route of Chapter~\ref{chap:lyapunov}; the everywhere converter
   (\Cref{thm:dst-projmatrix-converter}) replaces \Cref{thm:dst-nullmeas} by the Novikov projection
   theorem.
 \end{proof}
@@ -418,7 +417,7 @@ For contrast we record the a.e.\ tier, which the everywhere converter strictly s
   (\Cref{thm:dst-projmatrix-converter}) concludes.
 \end{proof}
 
-\section{Descriptive complexity of the continuous-section seal (issue \#61)}
+\section{Descriptive complexity of the continuous-section seal}
 
 The projection machinery above answers a \emph{measurability} question; the same analytic /
 coanalytic pointclass vocabulary answers a \emph{complexity} question about ergodic-theoretic
@@ -507,20 +506,19 @@ hierarchy apply and are natural upstream candidates.
   identity tuple satisfies \(\mathrm{SectionRel}\) with \(s = \mathrm{id}\).
 \end{proof}
 
-\begin{remark}[Honest scope]\label{thm:dst-section-scope}
-  This is the issue's sanctioned ``restricted class first'' reading: \emph{continuous} sections over
+\begin{remark}[Scope]\label{thm:dst-section-scope}
+  This is a restricted reading: \emph{continuous} sections over
   \emph{compact-metric-parametrised} systems, for which \(C(X,X)\), \(P(X)\), and their products are
-  all Polish, so the descriptive hierarchy applies verbatim. Two frontiers are disclosed, not
+  all Polish, so the descriptive hierarchy applies verbatim. Two further statements are not
   delivered. The \emph{classical} Foreman--Rudolph--Weiss section-existence problem (Ann.\ of Math.\
   \textbf{173}, 2011) is stated for \emph{arbitrary measurable} sections over the \(L^0\)/MALG
   parametrisation, which needs \(L^0\) (measurable maps mod null sets) as a Polish space ---
-  infrastructure Mathlib lacks. The \emph{tier-3} hardness statement (that the sealed set is
+  infrastructure Mathlib lacks. The hardness statement (that the sealed set is
   \(\Sigma^1_1\)-complete, hence non-Borel) needs the Borel-reduction and \(\Sigma^1_1\)-completeness
-  machinery of Kechris \S14, \S27, also absent from Mathlib. A concrete sealed witness is left to its
-  own follow-up.
+  machinery of Kechris \S14, \S27, also absent from Mathlib.
 \end{remark}
 
-\section{An honest frontier: the general \texorpdfstring{\(\sigma\)}{sigma}-compact-section theorem}
+\section{Not formalized: the general \texorpdfstring{\(\sigma\)}{sigma}-compact-section theorem}
 
 The compact-section projection theorem (\Cref{thm:dst-proj}) suffices for the subspace-valued
 Oseledets filtration precisely because closed-ball slices of the subspace fibres are compact
@@ -528,8 +526,7 @@ Oseledets filtration precisely because closed-ball slices of the subspace fibres
 \(\sigma\)-\emph{compact} sections has Borel projection (the Arsenin--Kunugui theorem, Saint
 Raymond 5.12.2; Kechris \S28) --- is a strictly deeper result whose formalization would require the
 Effros Borel structure on the hyperspace of closed sets, \(\Pi^1_1\)-boundedness, and the
-transfinite rank analysis of coanalytic sets. It is \emph{not} formalized in this development, and
-is recorded here as a documented research frontier. The everywhere-Borel singular filtration of
+transfinite rank analysis of coanalytic sets. It is \emph{not} formalized in this development. The everywhere-Borel singular filtration of
 this chapter deliberately routes around it: the closed-ball compactification of the fibre keeps the
-whole issue \#11 payoff inside the compact-section case, so no \(\sigma\)-compact machinery is ever
+whole application inside the compact-section case, so no \(\sigma\)-compact machinery is ever
 invoked.

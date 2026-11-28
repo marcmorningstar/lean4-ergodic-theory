@@ -69,8 +69,8 @@ comap of \(T\).
   \[
     \int \log\,\abs{\det D_xT}\;d\mu(x) \;\le\; h_\mu(T) .
   \]
-  This is the generator-free lower bound on entropy (Rokhlin 1967, \S9; Parry 1969; Coud\`ene,
-  \emph{Ergodic Theory and Dynamical Systems}, Cor.~12.1): the integrated log volume distortion
+  This is the generator-free lower bound on entropy (\cite[\S9]{rokhlin1967}; \cite{parry1969};
+  \cite[Cor.~12.1]{coudene2016}): the integrated log volume distortion
   never exceeds the Kolmogorov--Sinai entropy. It needs no ergodicity and no expansion --- those
   enter only for Rokhlin's \emph{equality}. Here \(\mu\ll\operatorname{volume}\) enters solely
   through Coud\`ene's Remark \(\abs{T'_\mu}=\abs{\det DT}\) a.e., identifying the Radon--Nikodym
@@ -157,7 +157,7 @@ hypothesis of a nonnegative Lyapunov spectrum.
   \[
     \sum_{\lambda_i>0}\lambda_i \;\le\; h_\mu(T) ,
   \]
-  the reverse of the Margulis--Ruelle bound (Pesin 1977; Ma\~n\'e 1981; Ledrappier--Young 1985),
+  the reverse of the Margulis--Ruelle bound \cite{pesin1977,mane1981,ledrappierYoung1985},
   proved here via Rokhlin's inequality. The same holds for any measurable invertible cocycle with
   log-integrable norms that agrees with \(DT\) \(\mu\)-almost everywhere
   (\lean{ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq}); the integrability of
@@ -209,8 +209,8 @@ Pesin's formula in the absolutely continuous case.
   Let \(T\) be a \(C^1\) self-map of \(\R^d\) with nonsingular log-integrable derivative cocycle,
   and \(\mu\) an ergodic \(T\)-invariant probability measure with \(\mu(K^c)=0\) for a compact set
   \(K\), \(\mu\ll\mathrm{vol}\) (\Cref{SRBProperty}) with \(\mu\)-integrable \(\log\) density, and
-  a finite partition into injectivity domains of \(T\); assume \(\log\abs{\det DT}\) is
-  \(\mu\)-integrable and the Lyapunov spectrum is nonnegative (\texttt{hspec}). Then the
+  a finite partition into injectivity domains of \(T\); assume the Lyapunov spectrum is
+  nonnegative (\texttt{hspec}). Then the
   Kolmogorov--Sinai entropy equals the sum of the strictly positive Lyapunov exponents:
   \[
     h_\mu(T) \;=\; \sum_{\lambda_i>0}\lambda_i .

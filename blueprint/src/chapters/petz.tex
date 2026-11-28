@@ -2,7 +2,7 @@
 \label{chap:petz}
 
 This chapter documents a self-contained finite-dimensional quantum-information layer
-(issues \#22--\#28) that is built on the same matrix / continuous-functional-calculus
+that is built on the same matrix / continuous-functional-calculus
 infrastructure as the multiplicative ergodic theorem, but is logically independent of it.
 The objects are density matrices \(\rho,\sigma\) on \(\mathbb{C}^d\) and completely positive
 trace-preserving maps (quantum channels) between matrix algebras. The central quantity is the
@@ -17,16 +17,15 @@ of Lieb's joint-convexity theorem. Two threads are developed here. The first is 
 \(\Lambda : M_n\to M_m\): for states with \(\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma\),
 the (generalised-inverse) Petz map reconstructs \(\rho\) if and only if the data-processing inequality
 is saturated. The general saturation \(\Rightarrow\)
-recovery direction (Petz, \emph{Monotonicity of quantum relative entropy revisited},
-Rev.\ Math.\ Phys.\ 15 (2003), Thm~2; via the operator-Jensen / \(-\log\) Loewner route of
-Carlen--Vershynina, \emph{Recovery map stability for the data processing inequality}, 2020) is
+recovery direction (\cite[Thm~2]{petz2003}; via the operator-Jensen / \(-\log\) Loewner route of
+Carlen--Vershynina \cite{carlenVershynina2020}) is
 proved with \textbf{no injectivity hypothesis} on the channel, so it covers information-losing
 channels such as the completely depolarising channel. The second thread is the
-Alicki--Fannes quantum dynamical entropy (Alicki--Fannes, \emph{Defining quantum dynamical
-entropy}, Lett.\ Math.\ Phys.\ 32 (1994) 75--82), whose abelian corner collapses
-onto the classical Kolmogorov--Sinai entropy of the underlying measure-preserving system, tying the
-quantum layer back to the ergodic theory of the core. Every node below is formalized sorry-free and
-audited to depend on exactly \(\{\texttt{propext},\ \texttt{Classical.choice},\ \texttt{Quot.sound}\}\).
+Alicki--Fannes quantum dynamical entropy \cite{alickiFannes1994}. In finite dimension this
+entropy vanishes for every dynamics (the correlation matrices have rank at most \(d^2\)), so its
+identification with the classical Kolmogorov--Sinai entropy on the abelian corner is an identity
+\(0=0\); the substantive statements are the per-resolution bounds and examples. The
+Connes--Narnhofer--Thirring entropy \cite{connesNarnhoferThirring1987} is not formalized.
 Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt adjoint) of \(X\).
 
 \section{Kraus channels and the Petz recovery map}
@@ -64,8 +63,10 @@ Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt ad
       \sqrt{\sigma}\;\Lambda^{\dagger}\!\bigl((\Lambda\sigma)^{-1/2}\,X\,(\Lambda\sigma)^{-1/2}\bigr)\,
       \sqrt{\sigma},
   \]
-  realised through the continuous functional calculus (\texttt{CFC.conjSqrt} for the
-  \(\sqrt{\cdot}\)-conjugations and the ring inverse for \((\Lambda\sigma)^{-1/2}\)).
+  where \((\Lambda\sigma)^{-1/2}\) is the real-power functional calculus, which is \(0\) on the
+  kernel of \(\Lambda\sigma\): the generalised (Moore--Penrose) inverse square root, so the map is
+  defined for singular \(\Lambda\sigma\). For faithful \(\Lambda\sigma\) it is the usual Petz map
+  (\texttt{petz\_eq\_conjSqrt}).
 \end{definition}
 
 \begin{theorem}[Petz recovery identity]\label{petz_recovery}
@@ -231,7 +232,7 @@ inequality for a rectangular isometry and then specialised to the Kraus column.
   \(\tr(\rho(\log\rho-\log\sigma))=S(\rho\|\sigma)\).
 \end{proof}
 
-\subsection{The general channel: contraction rigidity (issue \#28, no injectivity)}
+\subsection{The general channel: contraction rigidity}
 
 For a \emph{general} Kraus channel the vectorised Petz map \(W=\texttt{petzWChanVec}\) is only a
 \emph{contraction} (\(W^{\dagger}W\le 1\)), and the output modular operator
@@ -388,7 +389,7 @@ hypothesis.
   which is exactly \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\).
 \end{proof}
 
-\begin{theorem}[General Petz recovery from equality --- issue \#28 headline]\label{petz_equality_recovery_general}
+\begin{theorem}[General Petz recovery from equality]\label{petz_equality_recovery_general}
   \lean{ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery_general}\leanok
   Let \(\Lambda : M_n\to M_m\) be any Kraus channel and \(\rho,\sigma\) states with all four of
   \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\) positive definite. If data processing is saturated,
@@ -481,11 +482,11 @@ Alicki--Fannes, \emph{Quantum Dynamical Systems}, OUP 2001). It is \emph{not} th
 Connes--Narnhofer--Thirring entropy, which is not formalised here. The dynamics is a unital
 \(*\)-algebra endomorphism (Mathlib's \texttt{StarAlgHom})
 \(\Phi\) of the matrix algebra \(\Matrix_d(\mathbb{C})\), the observable is a finite operational
-partition of unity, and the entropy is read off from a family of correlation density matrices. The
-headline is that on the \emph{abelian corner} --- diagonal dynamics on a diagonal state --- the whole
-construction collapses onto the classical Kolmogorov--Sinai entropy of the underlying
-measure-preserving system (Lean: \texttt{ErgodicTheory.Entropy.ksEntropy}), tying the quantum layer back
-to the ergodic theory of the MET core.
+partition of unity, and the entropy is read off from a family of correlation density matrices. On
+the \emph{abelian corner} --- diagonal dynamics on a diagonal state --- the correlation entropies at
+each resolution coincide with the Shannon entropies of the classical joins; at the level of the
+dynamical entropy both the ALF entropy and the classical Kolmogorov--Sinai entropy of the
+permutation are \(0\), so the system-level identification is an identity \(0=0\).
 
 \begin{definition}[Unital \(*\)-endomorphism]\label{MatStarEndo}
   \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo}\leanok
@@ -669,7 +670,7 @@ positive classical join entropy.)
   entropy (Theorem~\ref{alfEntropyPartition_eq_ksEntropyPartition}), which is dominated by the
   classical KS entropy (a supremum over all measurable partitions); take the supremum. For \(\ge\),
   positivity of every \(\mu_i\) forces the cells of any measurable partition \(P\) to be genuinely
-  disjoint (not merely a.e.), so \(P\) is realized by an honest cell map \(c\) with
+  disjoint (not merely a.e.), so \(P\) is realized by a cell map \(c\) with
   \(c^{-1}(\cdot)=P\); its projection partition then has the same rate as \(P\), and this rate is one
   of the terms of the abelian supremum. Antisymmetry gives the equality.
 \end{proof}
@@ -691,7 +692,7 @@ positive classical join entropy.)
   into the claimed bound.
 \end{proof}
 
-\subsection{Finite-dimensional vanishing of the ALF rate (issue \#26)}
+\subsection{Finite-dimensional vanishing of the ALF rate}
 \label{sec:cnt-finitedim}
 
 The one-sided bound above (Theorem~\ref{ksEntropy_le_alfDynamicalEntropy}) is completed in two
@@ -703,7 +704,7 @@ hence their entropy --- is bounded independently of the resolution \(n\), squeez
 (Alicki--Fannes, \emph{Quantum Dynamical Systems}, OUP 2001, where the AF entropy vanishes precisely
 because \(\operatorname{rank}(\rho[X^{(n)}])\le(\dim\mathcal H)^{2}\); Neshveyev--Størmer,
 \emph{Dynamical Entropy in Operator Algebras}, Springer 2006, that the ALF entropy of a
-finite-dimensional algebra is \(0\)). We disclose it honestly: the system-level equalities are
+finite-dimensional algebra is \(0\)). The system-level equalities are
 degenerate \(0 = 0\) collapses, and the substantive content is the \emph{per-resolution}
 rank/entropy bound below --- and, on the abelian corner, the collapse
 \(S(\mathrm{corrMatrix}\,n) = H(\text{join}_n)\) already recorded in
@@ -814,7 +815,7 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
   finite-dimensional degeneracy.
 \end{proof}
 
-\subsection{The abelian corner as a Fekete limit and the KS equality (issue \#26)}
+\subsection{The abelian corner as a Fekete limit and the KS equality}
 \label{sec:cnt-abelian-full}
 
 On the abelian corner the per-resolution collapse
@@ -926,7 +927,7 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
   This upgrades the one-sided bound Theorem~\ref{ksEntropy_le_alfDynamicalEntropy} to an equality.
   Both sides are \(0\): the KS entropy of a finite-set permutation, and (by
   Theorem~\ref{alfDynamicalEntropy_eq_zero}) the finite-dimensional ALF dynamical entropy --- so the
-  equality, while honest, is degenerate.
+  equality is degenerate.
 \end{theorem}
 \begin{proof}\leanok
   \uses{alfDynamicalEntropy_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy}
@@ -936,7 +937,7 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
   the two zeroes coincide.
 \end{proof}
 
-\subsection{Failure of subadditivity: an explicit counterexample (issue \#26)}
+\subsection{Failure of subadditivity: an explicit counterexample}
 \label{sec:cnt-counterexample}
 
 The Fekete subadditivity of \S\ref{sec:cnt-abelian-full} is a special feature of the abelian corner,
@@ -999,12 +1000,12 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
   contradicting \(S(\rho[X^{(2)}]) > 0\) (Lemma~\ref{entropy_corrMatrix_two_pos}).
 \end{proof}
 
-\section{Genuinely non-commutative sealed dynamics (issue \#59)}\label{sec:quantum-seal}
+\section{Genuinely non-commutative sealed dynamics}\label{sec:quantum-seal}
 
 The finite-dimensional ALF rate vanishes identically (\Cref{alfDynamicalEntropy_eq_zero}), so the
-issue's literal tier-1 goal --- a \emph{system-level} strictly positive quantum dynamical entropy in
+goal --- a \emph{system-level} strictly positive quantum dynamical entropy in
 finite dimension --- is \emph{provably impossible}. What survives, and is genuinely non-commutative,
-is a pair of honest certificates: a per-resolution correlation-entropy dichotomy that strictly
+is a pair of certificates: a per-resolution correlation-entropy dichotomy that strictly
 separates the non-commuting operational partition from every abelian one, and a relative-entropy
 \emph{seal} whose strict data-processing drop forecloses any Stinespring recovery. (Connes--Narnhofer
 --Thirring, \emph{Comm.\ Math.\ Phys.}\ \textbf{112} (1987) 691--719; Alicki--Fannes, \emph{Quantum
@@ -1055,13 +1056,13 @@ diagonal fixed point \(\sigma = \operatorname{diagState} s = \operatorname{diag}
   section recovers it.
 \end{theorem}
 
-\emph{QA note --- the reference state must be off the dephasing image.} Taking \(\sigma := I/2\) is
+\emph{Note --- the reference state must be off the dephasing image.} Taking \(\sigma := I/2\) is
 \emph{degenerate}: then \(\Delta\rho = I/2 = \Delta\sigma\), so the two Stinespring-section
 hypotheses \(R(\Delta\rho) = \rho\) and \(R(\Delta\sigma) = \sigma\) share an identical left-hand
 side and force \(\rho = \sigma\) set-theoretically --- \emph{False} with no entropy input, the
-no-recovery content vacuous. The honest packaging therefore uses a faithful reference whose dephasing
+no-recovery content vacuous. The packaging therefore uses a faithful reference whose dephasing
 image differs from \(\Delta\rho\); \(\operatorname{diagState} s\) does this while remaining a faithful
-dephasing fixed point. The \(\sigma = I/2\) strict-DPI drops are still recorded honestly as
+dephasing fixed point. The \(\sigma = I/2\) strict-DPI drops are still recorded as
 standalone lemmas (\(\operatorname{relEntropy\_drop\_plusState\_mm}\),
 \(\operatorname{relEntropy\_drop\_rhoR\_mm}\)). The Petz-map corollary (that the explicit Petz
 recovery map fails on \(\rho_r\)) now follows from the general data-processing inequality
@@ -1082,8 +1083,8 @@ non-commutativity at fixed resolution, even though the system-level rate vanishe
   entry --- so its von Neumann entropy is \(0\)
   (\lean{ErgodicTheory.OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero}); while for the
   non-commuting partition \(\operatorname{cexPartition}\) the length-\(2\) correlation matrix is not
-  idempotent, so its entropy is strictly positive. This is issue \#59's ``entropy strictly above every
-  abelian restriction'', stated honestly at the per-resolution level: the system-level ALF rate
+  idempotent, so its entropy is strictly positive. This is the statement ``entropy strictly above every
+  abelian restriction'', stated at the per-resolution level: the system-level ALF rate
   is the disclosed \(0 = 0\) of \Cref{alfDynamicalEntropy_eq_zero}, so the non-commutativity lives in
   the per-resolution correlation matrices.
 \end{theorem}
@@ -1107,16 +1108,16 @@ so every entry lies in \(\mathbb{Q}(i)\) and each claim reduces to \(\operatorna
   (\lean{ErgodicTheory.OperatorEntropy.AlickiFannes.dephase_eigProj_not_commute}).
 \end{theorem}
 
-\emph{A documented landmine and a disclosed frontier.} The natural Hadamard/rotation choices
+\emph{Remark.} The natural Hadamard/rotation choices
 \emph{fail} to witness this: the circular (mutually unbiased) basis is simultaneously
 dephasing-invariant and swap-invariant, hence a common MASA. The Pythagorean tilt is chosen precisely
 to dodge that degeneracy (\(|V_{00}|^2 = 16/25\ne 1/2\)). The genuinely strong statement --- that
 there is \emph{no} common invariant MASA over \emph{all} unitary conjugates of the diagonal --- is
 true for this \(U\) but its formalization over the full unitary group is deferred (it is large); what
-is formalized is the concrete pairwise failure on the two canonical candidate MASAs, the honest
+is formalized is the concrete pairwise failure on the two canonical candidate MASAs, the
 operational core of the obstruction.
 
-\section{The finite reservoir: cap, generic rate engine, and Pauli saturation (issue \#69)}
+\section{The finite reservoir: cap, generic rate engine, and Pauli saturation}
 \label{sec:reservoir-saturation}
 
 The finite-dimensional vanishing \(h_\Phi(\rho) = 0\) (\Cref{alfDynamicalEntropy_eq_zero}) is driven
@@ -1126,7 +1127,7 @@ regardless of the resolution \(n\). This section records three complementary ref
 cap read in the \(2\log d\) reservoir form, together with the boundedness of the correlation-entropy
 sequence it produces. Second, the \emph{generic} pigeonhole engine behind the collapse, isolated as a
 domain-neutral lemma: any nonnegative sequence under a fixed ceiling has vanishing per-step rate.
-Third, and the substantive point of issue \#69, the cap is a genuine \emph{saturation} rather than an
+Third, the cap is a genuine \emph{saturation} rather than an
 identically-zero degeneracy: at \(d = 2\) the Pauli operational partition fills the reservoir
 completely at every resolution, so the per-step rate dies only because the finite reservoir is uniform
 in \(n\), not because individual steps carry no information. Weyl/Pauli-operator saturation of the ALF
@@ -1144,7 +1145,7 @@ OUP 2001; Ohya--Petz, \emph{Quantum Entropy and Its Use}, Springer).
     S\bigl(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n\bigr) \;\le\; 2\,\log d .
   \]
   The reservoir is \(\log(d^{2}) = 2\log d\), \emph{not} the naive single-copy ceiling \(\log d\): the
-  correlation-matrix construction lives on a \(d^{2}\)-dimensional Gram factorization, so the honest
+  correlation-matrix construction lives on a \(d^{2}\)-dimensional Gram factorization, so the
   cap is \(\log(d^{2})\).
 \end{theorem}
 \begin{proof}\leanok
@@ -1254,15 +1255,15 @@ squeeze.
 \end{proof}
 
 \emph{Saturation, not identically zero.} Theorem~\ref{vonNeumannEntropy_corrMatrix_pauliPartition_eq}
-realises issue \#69's distinction: the mechanism behind \(h_\Phi(\rho) = 0\) is a \emph{finite
+realises the following distinction: the mechanism behind \(h_\Phi(\rho) = 0\) is a \emph{finite
 reservoir} \(\log(d^{2})\) that single steps can fill completely, not an absence of information at
 each step. The per-step \emph{rate} still dies (Theorem~\ref{rate_to_zero_of_cumulative_bounded})
-purely because the cap is uniform in \(n\). The witness also exhibits, honestly, that the naive
+purely because the cap is uniform in \(n\). The witness also exhibits that the naive
 single-copy ceiling \(\log d\) is \emph{false} for the correlation-matrix construction: a genuinely
 \(d^{2}\)-dimensional density matrix occurs, so \(\log(d^{2})\) --- and not \(\log d\) --- is the
 correct reservoir.
 
-\section{The growing-finite quantum world (issue \#70)}
+\section{The growing-finite quantum world}
 \label{sec:growing-tower}
 
 The finite-dimensional ALF rate vanishes identically at a \emph{fixed} algebra
@@ -1332,7 +1333,7 @@ blocks.
   determines \(A\) through the entry identity \((1\otimes A)_{(i,a),(i,b)} = A_{a,b}\).
 \end{definition}
 
-The finite blocks form an honest consistent family of marginals: tracing out the fresh qubit of the
+The finite blocks form a consistent family of marginals: tracing out the fresh qubit of the
 length-\((n+1)\) block recovers the length-\(n\) block,
 \(\operatorname{Tr}_A(\rho^{\otimes(n+1)}) = \rho^{\otimes n}\) (Lean:
 \(\texttt{rhoPow\_partialTraceLeft}\)), because \(\rho\) has unit trace. So \(\rho^{\otimes\bullet}\)
@@ -1344,9 +1345,9 @@ is a marginal-consistent product-state family along the capacity-enlargement emb
   \lean{ErgodicTheory.OperatorEntropy.blockEntropy_maximallyMixed}\leanok
   \uses{blockEntropy_eq}
   At the maximally mixed single-qubit state \(I/2\) the linear law reads
-  \(\mathrm{blockEntropy}\,(I/2)\,n = n\cdot\log 2\), recovering issue \#70's \(n\cdot\log 2\) claim as
+  \(\mathrm{blockEntropy}\,(I/2)\,n = n\cdot\log 2\), recovering the formula \(n\cdot\log 2\) as
   an equality --- the maximal case, where \(S(\rho) = \log 2\) is largest; for a general \(\rho\) the
-  honest law is \(n\cdot S(\rho)\le n\cdot\log 2\).
+  law is \(n\cdot S(\rho)\le n\cdot\log 2\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{blockEntropy_eq}
@@ -1467,10 +1468,10 @@ obstruction, survives the tensoring uniformly in the block --- in particular at 
   faithful block \(\rho^{\otimes n}\), and Theorem~\ref{qDynamics_seal_no_common_canonical_masa}.
 \end{proof}
 
-\emph{Growing-finite, not the completed chain (issue \#71).} This is deliberately the
+\emph{Growing-finite, not the completed chain.} This is deliberately the
 \emph{growing-finite} tower --- one fresh qubit adjoined per step --- and \emph{not} the completed
 thermodynamic-limit spin chain \(\bigotimes_{\mathbb{Z}}\Matrix_2(\C)\); that idealisation is the
-subject of issue \#71 and is not formalised here.
+not formalised here.
 
 \emph{Spatial versus temporal rate --- no tension with \Cref{alfDynamicalEntropy_eq_zero}.} The rate
 \(S(\rho)\) above is a \emph{spatial} (per-step capacity-growth) rate: the algebra grows by one fresh
@@ -1484,9 +1485,9 @@ certificate (Theorem~\ref{qDynamics_seal_no_common_canonical_masa}) certifies th
 factor}. Via the capacity-enlargement embedding \(\mathrm{shiftAdjoinQubit}\) (\(A\mapsto 1\otimes A\),
 Definition~\ref{shiftAdjoinQubit}) it embeds into every level of the tower, but it is \emph{not} a
 re-proved per-level MASA statement --- it is the base-factor certificate transported by the tower
-embedding, the honest reading of the bundled world's third face.
+embedding, the reading of the bundled world's third face.
 
-\section{The quantum Bernoulli shift and the finite modular clock (issue \#71)}
+\section{The quantum Bernoulli shift and the finite modular clock}
 \label{sec:quantum-bernoulli}
 
 The growing-finite tower of \S\ref{sec:growing-tower} enlarges the algebra one qubit per step; here

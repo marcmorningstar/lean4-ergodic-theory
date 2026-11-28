@@ -13,7 +13,7 @@ bridge we prove the expanding-map results: every Lyapunov exponent of a uniforml
 at least \(\log K > 0\), and consequently the sum of the \emph{positive} exponents
 \(\sum\lambda^{+}\) (the Pesin / Margulis--Ruelle right-hand side) collapses onto the full exponent
 sum and hence, by the trace--determinant identity, onto \(\int\log\abs{\det D_xT}\,d\mu\) (the
-Rokhlin right-hand side). This is the honest, \emph{foliation-free} expanding-case identity of the
+Rokhlin right-hand side). This is the \emph{foliation-free} expanding-case identity of the
 two right-hand sides --- no stable foliation, no SRB-density machinery, and \emph{not} a claim of
 the full Pesin entropy formula. The entropy-side companion, Rokhlin's formula
 \(h_\mu(T,\xi) = \int\log\abs{\det D_xT}\,d\mu\), is proved via a conditional-expectation /
@@ -34,7 +34,7 @@ is formalized as genuine toral dynamics: it
 is measure-preserving and ergodic for Haar measure (a Fourier-analytic proof on the multivariate
 character basis), its Lyapunov spectrum is \(\log\bigl((3\pm\sqrt5)/2\bigr)\), and the derivative
 cocycle of its linear lift to the universal cover has strictly positive top exponent --- the
-formalized hyperbolicity of the cat map. Everything in this chapter is sorry-free.
+formalized hyperbolicity of the cat map. 
 
 \section{The derivative cocycle of a smooth self-map}
 
@@ -111,7 +111,7 @@ A differentiable map \(T\) is \emph{uniformly expanding} with constant \(K > 1\)
 \(K\norm{v}\le\norm{D_xT\,v}\) for every base point \(x\) and tangent vector \(v\). The results of
 this section are stated exactly as the module discloses them: they establish the
 \emph{all-positive-spectrum collapse} of \(\sum\lambda^{+}\) onto \(\int\log\abs{\det D_xT}\,d\mu\)
---- the honest, foliation-free expanding-case identity of the Pesin and Rokhlin right-hand sides
+--- the foliation-free expanding-case identity of the Pesin and Rokhlin right-hand sides
 --- and no more.
 
 \begin{lemma}[Compounded expansion bound]\label{cocycle_expanding_bound}
@@ -193,7 +193,7 @@ this section are stated exactly as the module discloses them: they establish the
   \[
     \sum\lambda^{+} \;=\; \int \log\,\abs{\det\bigl(\operatorname{derivativeCocycle}\,T\,x\bigr)}\;d\mu(x).
   \]
-  This is the honest foliation-free instance of the identity between the two right-hand sides; it
+  This is the foliation-free instance of the identity between the two right-hand sides; it
   is \emph{not} a claim of the full Pesin entropy formula (no entropy appears in the statement).
 \end{theorem}
 \begin{proof}\leanok
@@ -265,7 +265,7 @@ it with the expanding-case right-hand-side identity into the Pesin formula.
   \[
     h_\mu(T) \;=\; \sum\lambda^{+}.
   \]
-  \emph{Honest disclosure:} this is a correct implication whose hypothesis bundle has \emph{no
+  \emph{Remark:} this is a correct implication whose hypothesis bundle has \emph{no
   model} on the non-compact space \(\R^d\) --- a globally uniformly expanding map of \(\R^d\)
   admits no ergodic absolutely continuous invariant probability measure (uniform expansion forces
   mass to escape to infinity; for \(T = c\cdot\operatorname{id}\) the nested preimages of a ball
@@ -386,7 +386,7 @@ is the constant \(1\times 1\) matrix \((2)\), realized as a constant cocycle.
     h(\alpha, T) \;=\; \int_{\mathbb{T}} \log\,\abs{\det DT}\;d\mu \;=\; \log 2 ,
   \]
   the genuinely \emph{instantiated} Pesin/Rokhlin equality on a real expanding system (in contrast
-  to the vacuous-on-\(\R^d\) assembly \Cref{pesin_formula_expanding}). The integrand is the honest
+  to the vacuous-on-\(\R^d\) assembly \Cref{pesin_formula_expanding}). The integrand is the
   log-Jacobian: the generator \((2)\) is proved to be the Fr\'echet derivative of the doubling
   map's linear lift \(x\mapsto 2x\) to the universal cover
   (\lean{ErgodicTheory.Examples.Rokhlin.derivativeCocycle_doublingLift}), and the covering
@@ -419,7 +419,7 @@ constant cocycle), then formalize the genuine toral dynamics, and finally combin
   \[
     \lambda_1 = \log\frac{3+\sqrt5}{2}, \qquad \lambda_2 = \log\frac{3-\sqrt5}{2}.
   \]
-  \emph{Honesty caveat (as in the Lean docstring):} the cocycle here is the constant matrix, not
+  \emph{Caveat:} the cocycle here is the constant matrix, not
   the derivative cocycle of the genuine toral automorphism; the genuine dynamics is treated below.
 \end{theorem}
 \begin{proof}\leanok
@@ -544,10 +544,9 @@ constant cocycle), then formalize the genuine toral dynamics, and finally combin
   \]
   As in the doubling-map case this is the \emph{per-partition} bound, not the system inequality;
   the rate \(\log\lambda_+\) is the genuine top Lyapunov exponent of the cat map
-  (\Cref{catLift_derivativeCocycle_topExponent_pos}), and the atom-count growth is the honest
-  named geometric input. The sharp system-level equality \(h_\mu = \log\lambda_+\) is a documented
-  wall (it needs an Adler--Weiss Markov generating partition for the upper bound and
-  Pesin/Ledrappier--Young machinery for the lower bound).
+  (\Cref{catLift_derivativeCocycle_topExponent_pos}), and the atom-count growth is the
+  named geometric input. The system-level equality \(h_\mu = \log\lambda_+\) is proved separately, by a
+  grid lower bound and an Adler--Weiss generating partition (\Cref{catTorus_ksEntropy_eq}).
 \end{theorem}
 \begin{proof}\leanok
   \uses{measurePreserving_catTorus}
@@ -690,7 +689,7 @@ the same way the Bernoulli shift does (\Cref{thm:susp-bernTimeOne}).
 \section{The sharp Kolmogorov--Sinai entropy of the cat map}\label{sec:catEntropy}
 
 The per-partition Ruelle bound \Cref{catTorus_ksEntropyPartition_le_logLambda} gave only
-\(h(\alpha, \operatorname{catTorus}) \le \log\lambda_+\) for one partition. Issue \#52 closes the
+\(h(\alpha, \operatorname{catTorus}) \le \log\lambda_+\) for one partition. The following closes the
 full \emph{system} entropy to the exact value
 \[
   h(\operatorname{catTorus}) = \log\lambda_+ = \log\!\frac{3+\sqrt5}{2},
@@ -714,7 +713,7 @@ inequalities are proved by structurally distinct geometric mechanisms and glued 
   counted), giving a sharper crude Ruelle backbone.
 \end{definition}
 
-\begin{theorem}[The wall lemma]\label{catTorus_gridJoinAtom_volume_le}
+\begin{theorem}[Atom volume bound]\label{catTorus_gridJoinAtom_volume_le}
   \lean{ErgodicTheory.CatMapToral.catTorus_gridJoinAtom_volume_le}\leanok
   \uses{catTorus, measurePreserving_catTorus}
   Every atom of the \(n\)-fold forward join of the \(5 \times 5\) grid partition under
@@ -732,13 +731,13 @@ inequalities are proved by structurally distinct geometric mechanisms and glued 
 \end{theorem}
 \begin{proof}\leanok
   \uses{catTorus_gridJoinAtom_volume_le, posAtomCount}
-  The wall lemma \Cref{catTorus_gridJoinAtom_volume_le} caps each atom's measure by
+  The atom volume bound \Cref{catTorus_gridJoinAtom_volume_le} caps each atom's measure by
   \(c\lambda\mu^n\), so the positive-measure atom count \Cref{posAtomCount} of the grid join is at
   least \(\lambda_+^{\,n}\) up to a constant; its exponential growth rate is a lower bound for the
   entropy.
 \end{proof}
 
-\begin{corollary}[Strict positivity of the cat-map entropy (Tier 1, \#52)]\label{catTorus_ksEntropy_pos}
+\begin{corollary}[Strict positivity of the cat-map entropy]\label{catTorus_ksEntropy_pos}
   \lean{ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos}\leanok
   \uses{catTorus_gridJoinAtom_volume_le}
   \(0 < h(\operatorname{catTorus})\).
@@ -809,7 +808,7 @@ inequalities are proved by structurally distinct geometric mechanisms and glued 
   \Cref{catAW_ksEntropyPartition_le}.
 \end{proof}
 
-\subsection{The crown equality}
+\subsection{The entropy of the cat map}
 
 \begin{theorem}[The sharp cat-map Kolmogorov--Sinai entropy]\label{catTorus_ksEntropy_eq}
   \lean{ErgodicTheory.CatMapToral.catTorus_ksEntropy_eq}\leanok
@@ -827,7 +826,7 @@ inequalities are proved by structurally distinct geometric mechanisms and glued 
 \section{Statistical laws for the cat map}\label{sec:catStatistics}
 
 The ergodicity (\Cref{ergodic_catTorus}) and strong mixing (\Cref{catTorus_mixing}) of the cat map
-are \emph{qualitative}. Issue \#62 upgrades them to the \emph{quantitative} statistical package of a
+are \emph{qualitative}. The following upgrades them to the \emph{quantitative} statistical package of a
 hyperbolic system: an explicit exponential \emph{rate} of decay of correlations, and the
 second-moment limit laws --- Green--Kubo variance asymptotics and finite-sample concentration --- that
 summable correlations entail. The observable regularity is measured not by a Hölder modulus (a
@@ -989,7 +988,7 @@ for \(f\in\mathcal C_s\).
     \mu\Bigl\{x : \Bigl\lvert \tfrac1n S_n f(x) - \int_{\mathbb{T}^2}\! f \Bigr\rvert \ge \varepsilon\Bigr\}
       \;\le\; \frac{B}{n\,\varepsilon^2},
   \]
-  the tier-3 headline law: the empirical average concentrates around the space mean at the Chebyshev
+  the concentration law: the empirical average concentrates around the space mean at the Chebyshev
   rate.
 \end{theorem}
 \begin{proof}\leanok
@@ -997,7 +996,7 @@ for \(f\in\mathcal C_s\).
   Chebyshev's inequality against the linear variance bound of \Cref{catGreenKubo_fourierDecay}.
 \end{proof}
 
-\emph{Honest scope.} A full dynamical \emph{central limit theorem} is \emph{not} claimed: Mathlib
+\emph{Scope.} A full dynamical \emph{central limit theorem} is \emph{not} claimed: Mathlib
 carries no martingale/Gordin CLT, so only these second-moment laws follow from summable correlations.
 Likewise entropy-from-orbit estimation is out of scope --- it would need a Shannon--McMillan--Breiman
 theorem \emph{with rates}. The \(\mathcal C_s\) certificates given at compile time (trigonometric
@@ -1066,7 +1065,7 @@ correlations to base correlations.)
 \section{The Adler--Weiss coding as a factor and the symbolic flow tower}\label{sec:catSymbolicTower}
 
 The sharp entropy computation of \Cref{sec:catEntropy} extracts a \emph{number} from the Adler--Weiss
-Markov partition; issue \#58 extracts the \emph{coding map} itself and stacks two of them into a
+Markov partition; the following extracts the \emph{coding map} itself and stacks two of them into a
 flow tower. The two-box generator \Cref{catAWPartition} is upgraded from a generating partition to a
 genuine measure-theoretic factor map onto the golden subshift of finite type, and --- because the
 half-open golden tiling has an \emph{empty} (not merely null) junk cell (\Cref{awCell_zero_eq_empty})
@@ -1113,7 +1112,7 @@ Introduction to Symbolic Dynamics and Coding}, CUP (1995), Ch.~6; J.~G.\ Kemeny 
   cat map onto the golden SFT.
 \end{theorem}
 
-\emph{A disclosed frontier.} The pushforward \(\operatorname{Measure.map}\,\operatorname{awSymbFull}
+\emph{Not formalized.} The pushforward \(\operatorname{Measure.map}\,\operatorname{awSymbFull}
 \,\mathrm{vol}\) is the Markov measure of the golden Adler--Weiss data; identifying its cylinder
 values with the explicit golden transition probabilities is a follow-up (the factor map and the
 conjugacy onto the range are complete without it).
@@ -1169,7 +1168,7 @@ original Adler--Weiss golden rectangles \(R_1, R_2\), a genuine two-cell partiti
   \uses{isFactorMap_awSymbFull, injective_awSymbFull, catTorus_ksEntropy_eq}
   The golden-SFT image system \(\operatorname{Measure.map}\,\operatorname{awSymbFull}\,\mathrm{vol}\)
   under the shift has Kolmogorov--Sinai entropy exactly \(\log\!\big((3+\sqrt5)/2\big)\): being an
-  injective factor, the Adler--Weiss coding is an \emph{entropy-preserving conjugacy}, so the issue's
+  injective factor, the Adler--Weiss coding is an \emph{entropy-preserving conjugacy}, so the
   expectation of a strict drop at \emph{every} step is impossible on this stage and is disclosed as
   such.
 \end{theorem}
@@ -1201,9 +1200,9 @@ original Adler--Weiss golden rectangles \(R_1, R_2\), a genuine two-cell partiti
   \Cref{coarseAW_ksEntropyPartition_pos}.
 \end{theorem}
 
-\emph{Honest disclosures.} Stage 1 is a conjugacy, so a strict drop at \emph{each} step is impossible
+\emph{Remarks.} Stage 1 is a conjugacy, so a strict drop at \emph{each} step is impossible
 on this lineage (the strict drop lives at stage 2); the pushforward
-\(=\) explicit-Markov-measure cylinder identification is deferred; and the issue's \(\sqrt2\)-roof
+\(=\) explicit-Markov-measure cylinder identification is deferred; and the \(\sqrt2\)-roof
 tower object does not exist --- the unit roof is used throughout.
 
 \section{A singular cocycle}\label{sec:singularDiagonal}

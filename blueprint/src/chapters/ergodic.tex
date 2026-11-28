@@ -13,131 +13,59 @@ Throughout, \(T : X \to X\) is a map on a measurable space carrying a measure
 \(\mu\), \texttt{birkhoffSum}\,\(T\,g\,n\,x = \sum_{k<n} g(T^{[k]}x)\) is the
 \(n\)-th Birkhoff partial sum, and \texttt{birkhoffAverage}\,\(\R\,T\,g\,n\,x =
 n^{-1}\,\texttt{birkhoffSum}\,T\,g\,n\,x\) is the Birkhoff average. The
-arguments are due to Garsia, Katznelson--Weiss, and Karlsson; the formalization
+maximal inequality is Mathlib's; the remaining arguments follow Garsia
+\cite{garsia1965}, Katznelson--Weiss \cite{katznelsonWeiss1982} and, for Kingman's theorem
+\cite{kingman1968}, Karlsson \cite{karlssonSubadditive}; the formalization
 keeps every quantity in \(\R\) (or, where \(-\infty\) cannot be excluded a
 priori, in \texttt{EReal}) to avoid junk values.
 
 \section{Maximal ergodic inequality}
 
-\begin{definition}[Garsia's maximal function]\label{maxBirkhoff}
-  \lean{birkhoffMax}\leanok
-  For a measurable \(T\), a function \(g : X \to \R\), \(N : \N\) and \(x\),
-  the \emph{maximal function} is
-  \[
-    \texttt{maxBirkhoff}\,T\,g\,N\,x
-      = \max_{0 \le k \le N} \texttt{birkhoffSum}\,T\,g\,k\,x,
-  \]
-  the nonempty \texttt{Finset.sup'} of the Birkhoff partial sums over
-  \(k \in \texttt{range}\,(N+1)\). Since the \(k = 0\) term equals
-  \(\texttt{birkhoffSum}\,T\,g\,0\,x = 0\), the maximal function is its own
-  positive part.
+The maximal ergodic inequality is taken from Mathlib (\texttt{Mathlib.Dynamics.BirkhoffSum.Maximal});
+the nodes below record the Mathlib statements the project uses.
+
+\begin{definition}[Maximal partial sums]\label{maxBirkhoff}
+  \lean{birkhoffMax}\mathlibok
+  For \(f : X \to X\), \(g : X \to \R\) and \(N : \N\), the function
+  \(\texttt{birkhoffMax}\,f\,g\,N = \max_{0 \le k \le N} \texttt{birkhoffSum}\,f\,g\,k\)
+  (the partial suprema of the Birkhoff sums). Since the \(k = 0\) term is \(0\), it is
+  nonnegative.
 \end{definition}
 
-\begin{lemma}[Nonnegativity of the maximal function]\label{maxBirkhoff_nonneg}
-  \lean{birkhoffMax_nonneg}\leanok
-  For all \(g, N, x\) one has \(0 \le \texttt{maxBirkhoff}\,T\,g\,N\,x\).
-\end{lemma}
-\begin{proof}\leanok
+\begin{lemma}[Nonnegativity and recursion]\label{maxBirkhoff_succ}
+  \lean{birkhoffMax_nonneg, birkhoffMax_succ}\mathlibok
   \uses{maxBirkhoff}
-  The index \(k = 0\) lies in \(\texttt{range}\,(N+1)\), and the corresponding
-  term is \(\texttt{birkhoffSum}\,T\,g\,0\,x = 0\). The supremum over a
-  nonempty finite set dominates each of its terms, so the maximal function is
-  at least \(0\).
-\end{proof}
-
-\begin{lemma}[Recursion for the maximal function]\label{maxBirkhoff_succ}
-  \lean{birkhoffMax_succ}\leanok
-  For all \(g, N, x\),
-  \[
-    \texttt{maxBirkhoff}\,T\,g\,(N+1)\,x
-      = \texttt{birkhoffSum}\,T\,g\,(N+1)\,x
-        \sqcup \texttt{maxBirkhoff}\,T\,g\,N\,x.
-  \]
+  \(0 \le \texttt{birkhoffMax}\,f\,g\,N\,x\), and
+  \(\texttt{birkhoffMax}\,f\,g\,(N+1)\,x = 0 \sqcup \bigl(g\,x + \texttt{birkhoffMax}\,f\,g\,N\,(f x)\bigr)\).
 \end{lemma}
-\begin{proof}\leanok
-  \uses{maxBirkhoff}
-  This is the identity \(\texttt{range}\,(N+2) = \texttt{insert}\,(N+1)\,
-  (\texttt{range}\,(N+1))\) applied to the supremum: splitting off the top
-  index gives the join of the new term with the previous maximum. Both
-  inequalities follow from the universal/existential characterizations of
-  \texttt{Finset.sup'}. The recursion is what makes integrability provable by
-  induction on \(N\).
-\end{proof}
 
 \begin{lemma}[Garsia's pointwise inequality]\label{maxBirkhoff_le_add}
-  \lean{birkhoffMax_le_self_add_comp}\leanok
-  On the set where the maximal function is positive, for every \(x\) with
-  \(0 < \texttt{maxBirkhoff}\,T\,g\,N\,x\),
-  \[
-    \texttt{maxBirkhoff}\,T\,g\,N\,x
-      \le g\,x + \texttt{maxBirkhoff}\,T\,g\,N\,(T x).
-  \]
+  \lean{birkhoffMax_le_self_add_comp}\mathlibok
+  \uses{maxBirkhoff_succ}
+  If \(0 < \texttt{birkhoffMax}\,f\,g\,N\,x\), then
+  \(\texttt{birkhoffMax}\,f\,g\,N\,x \le g\,x + \texttt{birkhoffMax}\,f\,g\,N\,(f x)\).
 \end{lemma}
-\begin{proof}\leanok
-  \uses{maxBirkhoff,maxBirkhoff_nonneg}
-  Pull the constant \(g\,x\) through the supremum: by the additive shift of a
-  nonempty \texttt{sup'} and the recursion
-  \(\texttt{birkhoffSum}\,T\,g\,(k+1)\,x = g\,x +
-  \texttt{birkhoffSum}\,T\,g\,k\,(Tx)\), the right-hand side equals
-  \(\max_{0 \le k \le N} \texttt{birkhoffSum}\,T\,g\,(k+1)\,x\), the maximum of
-  the \emph{shifted} partial sums. The maximum defining the left-hand side is
-  attained at some index \(k_0\); positivity forces \(k_0 \ge 1\) (the index
-  \(0\) gives the value \(0\)), so \(\texttt{birkhoffSum}\,T\,g\,k_0\,x\) is one
-  of the shifted sums and is therefore dominated by their maximum.
-\end{proof}
 
-\begin{lemma}[Measurability and integrability of the maximal function]\label{integrable_maxBirkhoff}
-  \lean{integrable_birkhoffMax}\leanok
-  If \(T\) is measure-preserving and \(g\) is integrable, then each Birkhoff
-  partial sum and the maximal function \(\texttt{maxBirkhoff}\,T\,g\,N\) are
-  integrable; if moreover \(g\) and \(T\) are measurable, then
-  \(\texttt{maxBirkhoff}\,T\,g\,N\) is measurable.
+\begin{lemma}[Integrability]\label{integrable_maxBirkhoff}
+  \lean{integrable_birkhoffMax}\mathlibok
+  \uses{maxBirkhoff}
+  If \(f\) is measure-preserving and \(g\) is integrable, then each
+  \(\texttt{birkhoffMax}\,f\,g\,N\) is integrable.
 \end{lemma}
-\begin{proof}\leanok
-  \uses{maxBirkhoff,maxBirkhoff_succ}
-  Each summand \(g \circ T^{[j]}\) is integrable because \(T^{[j]}\) is
-  measure-preserving, so the finite Birkhoff sum is integrable; measurability
-  is likewise a finite sum of measurable compositions. Integrability of the
-  maximal function follows by induction on \(N\) using the recursion
-  \cref{maxBirkhoff_succ} and the fact that a join of two integrable functions
-  is integrable; measurability is the measurability of a finite \texttt{sup'}.
-\end{proof}
 
 \begin{proposition}[Garsia's inequality at a fixed level]\label{setIntegral_maxBirkhoff_pos_nonneg}
-  \lean{setIntegral_support_birkhoffMax_nonneg}\leanok
-  For a measure-preserving \(T\) and a measurable integrable \(g\), and every
-  \(N : \N\),
-  \[
-    0 \le \int_{\{x \,:\, 0 < \texttt{maxBirkhoff}\,T\,g\,N\,x\}} g \, d\mu.
-  \]
+  \lean{setIntegral_support_birkhoffMax_nonneg}\mathlibok
+  \uses{maxBirkhoff_le_add,integrable_maxBirkhoff}
+  For measure-preserving \(f\), integrable \(g\) and every \(N\),
+  \(0 \le \int_{\operatorname{supp} \texttt{birkhoffMax}\,f\,g\,N} g \, d\mu\).
 \end{proposition}
-\begin{proof}\leanok
-  \uses{maxBirkhoff_le_add,maxBirkhoff_nonneg,integrable_maxBirkhoff}
-  Write \(E\) for the level set and \(M = \texttt{maxBirkhoff}\,T\,g\,N\).
-  Integrating the pointwise inequality \cref{maxBirkhoff_le_add} over \(E\)
-  gives \(\int_E (M - M \circ T) \le \int_E g\). Now \(\int_E M \circ T \le
-  \int_X M \circ T = \int_X M\) by nonnegativity and measure-preservation (via
-  \texttt{integral\_map} and \(\texttt{map}\,T\,\mu = \mu\), avoiding any
-  embedding hypothesis), and \(\int_X M = \int_E M\) since \(M\) vanishes off
-  \(E\). Chaining these cancels the two maximal-function integrals and leaves
-  \(0 \le \int_E (M - M\circ T) \le \int_E g\).
-\end{proof}
 
 \begin{lemma}[Level sets exhaust the target set]\label{iUnion_setOf_maxBirkhoff_pos}
-  \lean{setOf_birkhoffSumSup_pos_eq_iUnion_birkhoffMax_support}\leanok
-  The level sets \(\{x : 0 < \texttt{maxBirkhoff}\,T\,g\,N\,x\}\) are monotone
-  in \(N\), and their union over all \(N\) is exactly
-  \(\{x : \exists n,\ 0 < \texttt{birkhoffSum}\,T\,g\,(n+1)\,x\}\).
-\end{lemma}
-\begin{proof}\leanok
+  \lean{setOf_birkhoffSumSup_pos_eq_iUnion_birkhoffMax_support}\mathlibok
   \uses{maxBirkhoff}
-  Monotonicity is \texttt{Finset.sup'} monotonicity over the nested ranges.
-  For the union: \(0 < \texttt{maxBirkhoff}\,T\,g\,N\,x\) means some
-  \(\texttt{birkhoffSum}\,T\,g\,k\,x > 0\) with \(k \le N\); the index \(0\)
-  gives \(0\) and is excluded, so \(k = n+1\) for some \(n\). Conversely a
-  positive partial sum at index \(n+1\) makes the maximal function positive at
-  level \(N = n+1\).
-\end{proof}
+  \(\{x : 0 < \sup_n \texttt{birkhoffSum}\,f\,g\,n\,x\} = \bigcup_N \operatorname{supp}
+  \texttt{birkhoffMax}\,f\,g\,N\).
+\end{lemma}
 
 \begin{theorem}[Maximal ergodic inequality (Hopf--Garsia)]\label{setIntegral_birkhoffSum_pos_nonneg}
   \lean{ErgodicTheory.setIntegral_birkhoffSum_pos_nonneg}\leanok
@@ -149,15 +77,10 @@ priori, in \texttt{EReal}) to avoid junk values.
 \end{theorem}
 \begin{proof}\leanok
   \uses{setIntegral_maxBirkhoff_pos_nonneg,iUnion_setOf_maxBirkhoff_pos}
-  First treat a measurable integrable \(g\): by
-  \cref{setIntegral_maxBirkhoff_pos_nonneg} each level-set integral is
-  nonnegative, and these integrals converge to the integral over the union
-  \cref{iUnion_setOf_maxBirkhoff_pos} by monotone convergence of set integrals,
-  so the limit is nonnegative. For general integrable \(f\), pass to a
-  measurable representative \(g =^{\text{a.e.}} f\); the Birkhoff sums of \(f\)
-  and \(g\) agree a.e., so the two target sets agree a.e.\ (the one for \(g\)
-  being measurable, the one for \(f\) null-measurable), and the integrands
-  agree a.e., which transfers the inequality from \(g\) to \(f\).
+  This is Mathlib's \texttt{setIntegral\_birkhoffSumSup\_nonneg} (monotone convergence of the
+  level-set integrals of \cref{setIntegral_maxBirkhoff_pos_nonneg} along
+  \cref{iUnion_setOf_maxBirkhoff_pos}), with the set \(\{0 < \sup_n \texttt{birkhoffSum}\}\)
+  rewritten as \(\{\exists n,\ 0 < \texttt{birkhoffSum}\,T\,f\,(n+1)\}\).
 \end{proof}
 
 \section{Birkhoff}
