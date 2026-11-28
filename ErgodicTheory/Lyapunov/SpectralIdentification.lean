@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
 import ErgodicTheory.Lyapunov.SlowFiltrationMeasurable
-import ErgodicTheory.Lyapunov.SpectrumResiduals
+import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 
 /-!
 # Band-projector limit identification and the reverse slow-flag inclusion

@@ -14,20 +14,21 @@ Each has a comment at the use site.
 |---|---|---|
 | `Lyapunov/OseledetsLimit/ProjectorIncrement.lean` (3×) | 1.6M, 1.6M, 3.2M | elaboration of `⋀^k`-indexed compound / Plücker statements |
 | `Lyapunov/ExteriorNorm/Plucker.lean` | 1.6M | same |
-| `Livsic/HolderFlowCoboundary.lean` | 1.6M | long four-way case analysis |
-| `Livsic/HolderFlowCoboundaryVar.lean` | 3.2M | four-way case analysis with change of variables |
-| `Examples/CatMapAdlerWeiss.lean` | 1.6M | `nlinarith` over 4 regions × 9 lattice candidates |
+| `Livsic/Flow/HolderConstRoof.lean` | 1.6M | long four-way case analysis |
+| `Livsic/Flow/HolderVarRoof.lean` | 3.2M | four-way case analysis with change of variables |
+| `Examples/CatMap/AdlerWeiss/Geometry.lean` | 1.6M | `nlinarith` over 4 regions × 9 lattice candidates |
 
 ## Linter disables (28 `set_option linter.* false`)
 
-- `linter.unusedSimpArgs` (12, all in `OperatorEntropy/QuantumSeal.lean`): branchy
+- `linter.unusedSimpArgs` (12, all in `OperatorEntropy/DephasingNoRecovery.lean`): branchy
   `fin_cases`/`simp` matrix computations in which each branch uses a different subset of the simp
   set.
 - `linter.unusedFintypeInType` (9), `linter.unusedDecidableInType` (5),
-  `linter.unusedSectionVars` (2), in `OperatorEntropy/Lieb/` (`DataProcessing`,
-  `DataProcessingCPTP`, `PetzKadison`, `PetzSupport`), `Multifractal/` (`RenyiRate`,
-  `RenyiBernoulli`, `BernoulliSuspensionFlow`, `BernoulliSuspensionCondEntropy`) and
-  `Livsic/BiShiftUnstableOscillation.lean`: instances that the proofs need (for `cfc`,
+  `linter.unusedSectionVars` (2), in `OperatorEntropy/` (`DataProcessing/Twirl`,
+  `DataProcessing/Channels`, `Petz/KadisonSchwarz`, `Petz/Support`), `Multifractal/`
+  (`Renyi/Rate`, `Renyi/Bernoulli`, `Bernoulli/Suspension/FlowEntropy`,
+  `Bernoulli/Suspension/CondEntropy`) and
+  `Livsic/BiShift/UnstableOscillation.lean`: instances that the proofs need (for `cfc`,
   `Matrix.trace`, finite sums or entropy bounds) but that do not occur syntactically in the
   statements.
 

@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Cocycle.Basic
 import ErgodicTheory.Lyapunov.MeasurableSubspace
-import ErgodicTheory.Lyapunov.FiltrationFromTopGapEnvelope
+import ErgodicTheory.Lyapunov.Filtration.FromTopGapEnvelope
 import ErgodicTheory.Lyapunov.DimZero
 import ErgodicTheory.Lyapunov.TopGapEnvelope
 

@@ -14,7 +14,7 @@ import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 This module reaches the **Novikov projection theorem** (Srivastava 4.7.11): a Borel subset of a
 product of Polish spaces whose sections are compact has a Borel projection. It is the headline of
 the Kunugui–Novikov development and the last measure-theoretic input to the everywhere-Borel
-singular Lyapunov filtration (`ErgodicTheory.Singular.SingularFiltrationBorel`).
+singular Lyapunov filtration (`ErgodicTheory.Lyapunov.Singular.Borel.Filtration`).
 
 ## Main statements
 

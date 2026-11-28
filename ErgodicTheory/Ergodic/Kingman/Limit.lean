@@ -3,14 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.Kingman.Core
+import ErgodicTheory.Ergodic.Kingman.Convergence
 import ErgodicTheory.Ergodic.Birkhoff
 
 /-!
 # The limit in Kingman's theorem
 
 For an integrable subadditive cocycle `g` over an ergodic measure-preserving system, Kingman's
-theorem (`ErgodicTheory.tendsto_kingman_ergodic`, in `ErgodicTheory.Ergodic.Kingman.Core`)
+theorem (`ErgodicTheory.tendsto_kingman_ergodic`, in `ErgodicTheory.Ergodic.Kingman.Convergence`)
 provides a constant `c` to which `(n : ℝ)⁻¹ • gₙ` converges `μ`-a.e. This module identifies that
 constant with the Fekete limit of the normalized integral means,
 `c = limₙ (∫ gₙ)/n = ⨅ n, (∫ g (n+1))/(n+1)`, and removes the hypothesis that these means are

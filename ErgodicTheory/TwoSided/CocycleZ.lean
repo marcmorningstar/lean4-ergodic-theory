@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.TwoSided.Invertible
 import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Continuous.Suspension
+import ErgodicTheory.Continuous.Suspension.Basic
 
 /-!
 # The two-sided ℤ-indexed linear cocycle over an invertible base
@@ -22,9 +22,9 @@ been completed produces a signed integer count `⌊s + t⌋`, at which the matri
 flow is exactly `cocycleZ A T ⌊s + t⌋`. The uniform one-step recurrences `cocycleZ_add_one` /
 `cocycleZ_sub_one` and the **keystone** two-sided cocycle identity `cocycleZ_add`
 (`cocycleZ (m + n) x = cocycleZ m (baseIter n x) * cocycleZ n x`, with `baseIter` the ℤ-iterate of
-the base from `ErgodicTheory.Continuous.Suspension`) are what let this discrete object assemble into
-a continuous-time `FlowCocycle` on the constant-roof suspension
-(`ErgodicTheory.Continuous.QuotientFlowCocycle`).
+the base from `ErgodicTheory.Continuous.Suspension.Basic`) are what let this discrete object
+assemble into a continuous-time `FlowCocycle` on the constant-roof suspension
+(`ErgodicTheory.Continuous.Suspension.Cocycle.Quotient`).
 
 ## Main definitions
 

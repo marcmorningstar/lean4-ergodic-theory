@@ -38,7 +38,7 @@ This module provides
   Kraus map, and is invariant under isometric embeddings.
 
 The data-processing inequality for general CPTP maps (Kraus form, `n → m`) is
-`KrausChannel.relEntropy_le` in `Lieb/DataProcessingKraus.lean`.
+`KrausChannel.relEntropy_le` in `OperatorEntropy/DataProcessing/Kraus.lean`.
 -/
 
 open Matrix Real

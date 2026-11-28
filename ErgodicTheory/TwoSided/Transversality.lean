@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.TwoSided.Invertible
-import ErgodicTheory.TwoSided.StrongExport
+import ErgodicTheory.TwoSided.ForwardFiltration
 import ErgodicTheory.TwoSided.RestrictedExponent
 
 /-!

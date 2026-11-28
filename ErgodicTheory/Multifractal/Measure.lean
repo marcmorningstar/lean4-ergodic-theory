@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Multifractal.Monotone
 import ErgodicTheory.Multifractal.Degeneracy
-import ErgodicTheory.Entropy.Join
+import ErgodicTheory.Entropy.Partition.Join
 import ErgodicTheory.Continuous.Flow
 
 /-!

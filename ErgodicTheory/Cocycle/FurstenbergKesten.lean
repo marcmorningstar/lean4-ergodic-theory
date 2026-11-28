@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Cocycle.Basic
 import ErgodicTheory.Cocycle.Norm
-import ErgodicTheory.Ergodic.Kingman.Core
+import ErgodicTheory.Ergodic.Kingman.Convergence
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!

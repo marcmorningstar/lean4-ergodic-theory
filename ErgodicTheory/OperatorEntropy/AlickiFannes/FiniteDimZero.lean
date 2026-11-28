@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.AlickiFannes.Construction
 import ErgodicTheory.OperatorEntropy.AlickiFannes.GramFactorization
-import ErgodicTheory.Entropy.RateEngine
+import ErgodicTheory.Entropy.BoundedRate
 import ErgodicTheory.OperatorEntropy.EntropyRank
 import Mathlib.Analysis.SpecificLimits.Basic
 

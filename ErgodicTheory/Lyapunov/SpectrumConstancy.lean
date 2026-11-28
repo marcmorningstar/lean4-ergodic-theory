@@ -3,14 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.FiltrationInterfaceReduction
+import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
 
 /-!
 # Spectrum constancy: identifying the per-point spectrum with the deterministic exponent set
 
 `ErgodicTheory.specList_eq_expEnum_of_lyapunovSpectrum_const` (in
-`FiltrationInterfaceReduction.lean`) reduces the `hspec` interface of the final assembly to the
-single hypothesis
+`Lyapunov/Filtration/InterfaceReduction.lean`) reduces the `hspec` interface of the final assembly
+to the single hypothesis
 
 ```
 hspecconst : ∀ᵐ x ∂μ, lyapunovSpectrum A T x = distinctExp lam0 d.

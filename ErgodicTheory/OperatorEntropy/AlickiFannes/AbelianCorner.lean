@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.AlickiFannes.Construction
 import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
-import ErgodicTheory.Entropy.KSEntropySystem
+import ErgodicTheory.Entropy.KolmogorovSinai.System
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic

@@ -9,28 +9,28 @@ import ErgodicTheory.Livsic.Abstract
 import ErgodicTheory.Livsic.ShiftMetric
 import ErgodicTheory.Livsic.DenseOrbit
 import ErgodicTheory.Livsic.FullShiftClosing
-import ErgodicTheory.Livsic.ContinuousRigidity
-import ErgodicTheory.Livsic.BoundedRigidity
+import ErgodicTheory.Livsic.Rigidity.Continuous
+import ErgodicTheory.Livsic.Rigidity.Bounded
 import ErgodicTheory.Livsic.FullShift
 import ErgodicTheory.Livsic.ErgodicDenseOrbit
 import ErgodicTheory.Livsic.DoublingClosing
 import ErgodicTheory.Livsic.Doubling
 import ErgodicTheory.Livsic.SubshiftFiniteType
 import ErgodicTheory.Livsic.SubshiftDenseOrbit
-import ErgodicTheory.Livsic.BiShiftMetric
-import ErgodicTheory.Livsic.BiShiftClosing
-import ErgodicTheory.Livsic.BiShiftDenseOrbit
-import ErgodicTheory.Livsic.BiShiftFull
-import ErgodicTheory.Livsic.FlowCoboundary
-import ErgodicTheory.Livsic.HolderFlowCoboundary
-import ErgodicTheory.Livsic.HolderFlowCoboundaryVar
-import ErgodicTheory.Livsic.MeasurableRigidity
-import ErgodicTheory.Livsic.BiShiftFactor
-import ErgodicTheory.Livsic.BiShiftProductStructure
-import ErgodicTheory.Livsic.BiShiftStableOscillation
-import ErgodicTheory.Livsic.BiShiftUnstableOscillation
-import ErgodicTheory.Livsic.BiShiftMeasurableRigidity
-import ErgodicTheory.Livsic.MeasurableRigidityFull
+import ErgodicTheory.Livsic.BiShift.Metric
+import ErgodicTheory.Livsic.BiShift.Closing
+import ErgodicTheory.Livsic.BiShift.DenseOrbit
+import ErgodicTheory.Livsic.BiShift.FullShift
+import ErgodicTheory.Livsic.Flow.Coboundary
+import ErgodicTheory.Livsic.Flow.HolderConstRoof
+import ErgodicTheory.Livsic.Flow.HolderVarRoof
+import ErgodicTheory.Livsic.Rigidity.Measurable
+import ErgodicTheory.Livsic.BiShift.Factor
+import ErgodicTheory.Livsic.BiShift.ProductStructure
+import ErgodicTheory.Livsic.BiShift.StableOscillation
+import ErgodicTheory.Livsic.BiShift.UnstableOscillation
+import ErgodicTheory.Livsic.BiShift.MeasurableRigidity
+import ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli
 
 /-!
 # The Livšic cohomological rigidity theorem
@@ -58,8 +58,8 @@ tiers.
   alphabet, plus the concrete non-vacuity potentials on `Shift (Fin 2)`.
 * `ErgodicTheory.Livsic.FullShiftClosing` — the exponential closing property for the one-sided full
   shift (`expClosing_shiftMap`), by pure periodization.
-* `ErgodicTheory.Livsic.ContinuousRigidity` — the continuous-transfer-function rigidity tier.
-* `ErgodicTheory.Livsic.BoundedRigidity` — the bounded-measurable-transfer-function rigidity tier,
+* `ErgodicTheory.Livsic.Rigidity.Continuous` — the continuous-transfer-function rigidity tier.
+* `ErgodicTheory.Livsic.Rigidity.Bounded` — the bounded-measurable-transfer-function rigidity tier,
   via periodic-orbit shadowing on cylinders of a fully supported Bernoulli measure.
 * `ErgodicTheory.Livsic.FullShift` — the headline instance `livsic_fullShift` (and its `Fin m`
   specialization), the `Shift (Fin 2)` non-vacuity witnesses, and the two rigidity corollaries over
@@ -79,31 +79,32 @@ tiers.
   conditional equivalence `livsic_sft`, the dense-orbit construction
   `exists_denseRange_sftShiftMap_orbit` under a `SafeSymbol`, and the headline **golden-mean shift**
   instance `livsic_goldenMean` (with the properness certificate `goldenMean_proper`).
-* `ErgodicTheory.Livsic.BiShiftMetric` / `…BiShiftClosing` / `…BiShiftDenseOrbit` /
-  `…BiShiftFull` — the **two-sided (invertible) full-shift tier**: the `ℤ`-indexed
+* `ErgodicTheory.Livsic.BiShift.Metric` / `…BiShift.Closing` / `…BiShift.DenseOrbit` /
+  `…BiShift.FullShift` — the **two-sided (invertible) full-shift tier**: the `ℤ`-indexed
   θ-ultrametric substrate, the min-regime two-sided closing property `expClosing_biShiftMap`, the
   bilateral dense orbit `exists_denseRange_biShiftMap_orbit`, and the headline equivalence
   `livsic_biShift` with its rigidity corollaries
   `isHolderCoboundary_of_continuous_aeCoboundary_biShift` and
   `isHolderCoboundary_of_bounded_aeCoboundary_biShift` over a fully supported two-sided Bernoulli
   measure (`isOpenPosMeasure_bernZ`).
-* `ErgodicTheory.Livsic.FlowCoboundary` — the **flow-coboundary obstruction tier**: the
+* `ErgodicTheory.Livsic.Flow.Coboundary` — the **flow-coboundary obstruction tier**: the
   regularity-free flow coboundary `IsFlowCoboundary Φ F` (the flow analogue of `IsCoboundary`,
   `u (Φ t q) − u q = ∫₀ᵗ F (Φ s q) ds`) and its periodic-orbit obstruction
   `not_isFlowCoboundary_of_periodicOrbitIntegral_ne_zero` (a nonzero closed-orbit integral defeats
   every transfer function). The concrete suspension-flow landing of this tier — the induced base
   observable and both obstruction directions on the mapping-torus flow — lives in
-  `ErgodicTheory.Continuous.SuspensionCoboundary`.
-* `ErgodicTheory.Livsic.MeasurableRigidity` — the **measurable-solution tier** (uniqueness modulo
+  `ErgodicTheory.Continuous.Suspension.Livsic.PeriodicObstruction`.
+* `ErgodicTheory.Livsic.Rigidity.Measurable` — the **measurable-solution tier** (uniqueness modulo
   constants `aeCoboundary_unique_mod_const` via Bernoulli ergodicity, and conditional regularity
   `measurable_solution_ae_eq_holder`).
-* `ErgodicTheory.Livsic.BiShiftFactor` / `…BiShiftProductStructure` / `…BiShiftStableOscillation` /
-  `…BiShiftUnstableOscillation` / `…BiShiftMeasurableRigidity` / `…MeasurableRigidityFull` — the
-  **unbounded measurable rigidity tier** (the classical Livšic *regularity* theorem,
-  Katok–Hasselblatt 19.2.4). Working through the two-sided natural extension (`toShift` factor over
-  the past ⊗ future Bernoulli product structure `joinPF`), the two symmetric essential-oscillation
-  bounds (`stable_pair_osc`, same-future pairs; `unstable_pair_osc`, same-past pairs — the classical
-  **Lusin theorem** `ErgodicTheory.lusin_continuousOn` of
+* `ErgodicTheory.Livsic.BiShift.Factor` / `…BiShift.ProductStructure` /
+  `…BiShift.StableOscillation` / `…BiShift.UnstableOscillation` / `…BiShift.MeasurableRigidity` /
+  `ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli` — the **unbounded measurable rigidity tier**
+  (the classical Livšic *regularity* theorem, Katok–Hasselblatt 19.2.4). Working through the
+  two-sided natural extension (`toShift` factor over the past ⊗ future Bernoulli product structure
+  `joinPF`), the two symmetric essential-oscillation bounds (`stable_pair_osc`, same-future pairs;
+  `unstable_pair_osc`, same-past pairs — the classical **Lusin theorem**
+  `ErgodicTheory.lusin_continuousOn` of
   `ErgodicTheory.MeasureTheory.LusinContinuousOn` + reverse Fatou, no Birkhoff ergodic theorem, no
   boundedness of the transfer function) feed the Fubini glue to make a merely **measurable** a.e.
   transfer function essentially bounded; a clamp then discharges vanishing periodic sums. The
@@ -114,7 +115,7 @@ tiers.
 The full shift is the simplest mixing subshift of finite type (no admissibility bookkeeping), so its
 closing property is unconditional. The follow-up issues #32 and #33 close the two-sided full shift,
 the general one-sided SFT (with the golden-mean instance and the smooth doubling-map instance) and
-the cat-map instance (`ErgodicTheory.Examples.CatMapClosing`). Issue #34 closes the unbounded
+the cat-map instance (`ErgodicTheory.Examples.CatMap.Closing`). Issue #34 closes the unbounded
 measurable regularity tier (the classical Livšic *regularity* theorem, Katok–Hasselblatt 19.2.4),
 the last remaining tier of this file.
 

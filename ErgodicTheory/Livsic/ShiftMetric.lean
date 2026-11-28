@@ -52,8 +52,8 @@ open ErgodicTheory.Multifractal
 
 These two alphabet-independent real-analysis facts are consumed *identically* by both the
 closing-property module (`FullShiftClosing`) and the bounded-tier shadowing module
-(`BoundedRigidity`); they live here (the common metric substrate both already import) so neither
-copy is duplicated. -/
+(`Livsic.Rigidity.Bounded`); they live here (the common metric substrate both already import) so
+neither copy is duplicated. -/
 
 /-- The npow/rpow interchange `((1/2)^k)^s = ((1/2)^s)^k`: the `k`-fold `ℕ`-power commutes with the
 real exponent `s` through the common `rpow` `(1/2)^(k·s)`. Used to turn a per-step dyadic bound

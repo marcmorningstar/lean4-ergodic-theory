@@ -13,7 +13,7 @@ construction and Derriennic's maximal inequality (Karlsson, *A proof of the suba
 theorem*, Lemma 3.4 / Prop 3.5).
 
 Internal infrastructure for Kingman's theorem (the `ErgodicTheory.Kingman` namespace); the public
-statement is in `ErgodicTheory.Ergodic.Kingman.Core`.
+statement is in `ErgodicTheory.Ergodic.Kingman.Convergence`.
 -/
 
 open MeasureTheory Filter Topology

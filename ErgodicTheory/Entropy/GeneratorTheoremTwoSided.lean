@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.JoinSigmaAlgebra
-import ErgodicTheory.Entropy.CondEntropyContinuous
-import ErgodicTheory.Entropy.CondPullback
+import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
+import ErgodicTheory.Entropy.Conditional.Continuity
+import ErgodicTheory.Entropy.Conditional.Pullback
 import ErgodicTheory.Krieger.ZIterate
 
 /-!

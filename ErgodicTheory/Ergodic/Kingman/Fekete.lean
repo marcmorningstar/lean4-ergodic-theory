@@ -20,8 +20,9 @@ theorem: Fekete's lemma giving the limit `γ` of the normalized integrals, the `
 `limsup`/`liminf` envelopes of the normalized cocycle, their a.e. measurability and boundedness,
 and the Fatou step bounding the limsup envelope and the integrability of its positive part.
 
-The public statement of the theorem lives in `ErgodicTheory.Ergodic.Kingman.Core`; the intermediate
-constructions are internal infrastructure and live in the `ErgodicTheory.Kingman` namespace.
+The public statement of the theorem lives in `ErgodicTheory.Ergodic.Kingman.Convergence`; the
+intermediate constructions are internal infrastructure and live in the `ErgodicTheory.Kingman`
+namespace.
 
 ## Main definitions
 

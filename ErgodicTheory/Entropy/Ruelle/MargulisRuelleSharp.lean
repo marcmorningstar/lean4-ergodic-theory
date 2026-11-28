@@ -5,7 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Entropy.Ruelle.LocalCount
 import ErgodicTheory.Entropy.Ruelle.VolumeDistortion
-import ErgodicTheory.Entropy.MargulisRuelleSharpened
+import ErgodicTheory.Entropy.Ruelle.PositivePartProduct
 import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
 import ErgodicTheory.Lyapunov.OseledetsLimit.SingularValues
 import ErgodicTheory.Smooth.DerivativeCocycle

@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Lyapunov.ExteriorNorm.Weyl
 import ErgodicTheory.Lyapunov.Measurable
 import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Ergodic.Kingman.Core
+import ErgodicTheory.Ergodic.Kingman.Convergence
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Analysis.CStarAlgebra.Matrix

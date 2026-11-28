@@ -6,8 +6,8 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Smooth.Pesin.SRBData
 import ErgodicTheory.Smooth.RokhlinExpanding
 import ErgodicTheory.Smooth.Expanding
-import ErgodicTheory.Entropy.CondMono
-import ErgodicTheory.Krieger.SMBSharp
+import ErgodicTheory.Entropy.Conditional.Mono
+import ErgodicTheory.Krieger.SMB.Sharp
 import ErgodicTheory.Lyapunov.Extensions.DetIdentity
 
 /-!

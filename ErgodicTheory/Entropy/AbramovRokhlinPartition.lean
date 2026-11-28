@@ -3,8 +3,8 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.CondChainRule
-import ErgodicTheory.Entropy.CondKSEntropy
+import ErgodicTheory.Entropy.Conditional.ChainRule
+import ErgodicTheory.Entropy.Relative.Basic
 import ErgodicTheory.Entropy.FactorEntropy
 
 /-!
@@ -26,7 +26,7 @@ Write `A_n = ⋁_{k<n} T⁻ᵏ P` and `B_n = ⋁_{k<n} T⁻ᵏ(π⁻¹R)`. The f
    `t` is `μ`-a.e. contained in a single cell of the coarser *partition* `s`, the join entropy
    collapses, `H(s ∨ t) = H(t)`.
 2. The **absolute chain rule** `entropy_join_eq_add_condEntropyGivenPartition` (proved in
-   `CondChainRule`): `H(B_n ∨ A_n) = H(B_n) + condEntropyGivenPartition μ B_n A_n`.
+   `Entropy.Conditional.ChainRule`): `H(B_n ∨ A_n) = H(B_n) + condEntropyGivenPartition μ B_n A_n`.
 3. Combining (1) and (2) gives the **per-`n` identity** `H(A_n) = H(B_n) + cond(B_n, A_n)`.
 
 All three are proved here.
@@ -52,7 +52,8 @@ open scoped ENNReal
 namespace ErgodicTheory.Entropy
 
 -- NOTE: the variable ORDER `{𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]` (mirroring
--- `CondKSEntropy`/`CondChainRule`) is load-bearing: `mα` is declared AFTER `𝒜`, so it has higher
+-- `Entropy.Relative.Basic`/`Entropy.Conditional.ChainRule`) is load-bearing: `mα` is declared AFTER
+-- `𝒜`, so it has higher
 -- instance priority and `Measure α` / `StandardBorelSpace α` resolve to the ambient `mα`, not the
 -- conditioning sub-σ-algebra `𝒜`. The refinement-collapse and per-`n` lemmas do not reference `𝒜`
 -- (it is dropped from their signatures); only the limit assembly consumes it.
@@ -151,7 +152,7 @@ conditional cell-form term `(1/n) condEntropyGivenPartition μ B_n A_n` converge
 Assembling the limit identity is then pure `Tendsto` algebra and uniqueness of limits. The result is
 stated against a *named hypothesis* `hlim` identifying that limit with the relative entropy
 `condKsEntropyPartition` — the σ-convergence step (Lévy upward / Cesàro), which is the one analytic
-input not discharged here (see `ErgodicTheory.Entropy.CondKSMovingLimit`). -/
+input not discharged here (see `ErgodicTheory.Entropy.Relative.MovingLimit`). -/
 
 variable {μ : Measure α} [IsProbabilityMeasure μ] [StandardBorelSpace α]
 variable {T : α → α}

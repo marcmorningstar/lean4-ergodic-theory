@@ -49,14 +49,15 @@ the headline spectra are stated directly in terms of the eigenvalues of `M`.
 
 The genuine Arnold cat map is the toral automorphism of `𝕋²` induced by `!![2,1;1,1]`, and its
 ergodicity **is** formalized in this repository: see `ErgodicTheory.CatMapToral.ergodic_catTorus`
-(`ErgodicTheory/Examples/CatMapToral.lean`), built on Mathlib's `UnitAddTorus (Fin 2)` and the
+(`ErgodicTheory/Examples/CatMap/Toral.lean`), built on Mathlib's `UnitAddTorus (Fin 2)` and the
 multivariate Fourier basis `mFourier`/`mFourierBasis` of `Mathlib.Analysis.Fourier.AddCircleMulti`.
 The examples in *this* file are deliberately elementary: we realize the cat-map *matrix* as a
 constant cocycle over the (simpler) doubling-map base, since the Lyapunov exponents depend only on
 `M` and so coincide with the cat-map exponents regardless of the base dynamics. The upgrade to the
 genuine ergodic toral base — and to the genuine Fréchet-derivative cocycle of the cat map's
-ℝ²-linear lift — is carried out in `ErgodicTheory/Examples/CatMapToral.lean` and
-`ErgodicTheory/Examples/CatMapDerivativeCocycle.lean`. See the docstring of `catMapMatrix_exponents`
+ℝ²-linear lift — is carried out in `ErgodicTheory/Examples/CatMap/Toral.lean` and
+`ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`. See the docstring of
+`catMapMatrix_exponents`
 for the precise caveat attached to the constant-cocycle realization used here.
 
 ## References
@@ -144,11 +145,12 @@ two instances needed by the constant-cocycle machinery. -/
 (`AddCircle.ergodic_nsmul`, `AddCircle.ergodic_add_left`) is stated for, hence the one used by the
 doubling-map and rotation examples below. The `Fact ((0 : ℝ) < 1)` that this measure space needs is
 already supplied globally by Mathlib (`ZeroLEOneClass.factZeroLtOne`), so no local `Fact` instance
-is declared here. The companion cat-map modules (`ErgodicTheory/Examples/CatMapToral.lean`,
-`CatMapDerivativeCocycle.lean`, `CatMapPerPartition.lean`) instead install a *local* mass-`1`
-`MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩`, the convention the multivariate Fourier
-API (`Mathlib.Analysis.Fourier.AddCircleMulti`) is stated for. Both are probability measures of
-total mass `1` and agree (`volume = 1 • haarAddCircle`); they are distinct instance *terms*, but no
+is declared here. The companion cat-map modules (`ErgodicTheory/Examples/CatMap/Toral.lean`,
+`Examples/CatMap/DerivativeCocycle.lean`, `Examples/CatMap/RuelleBound.lean`) instead install a
+*local* mass-`1` `MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩`, the convention the
+multivariate Fourier API (`Mathlib.Analysis.Fourier.AddCircleMulti`) is stated for. Both are
+probability measures of total mass `1` and agree (`volume = 1 • haarAddCircle`); they are
+distinct instance *terms*, but no
 instance diamond arises because each module works under exactly one of them — the cat-map files'
 local instance shadows this default within their own file scope. -/
 -- candidate for Mathlib
@@ -303,7 +305,7 @@ theorem irrationalRotation_exponents_eq_zero (i : Fin (Fintype.card (Fin 1))) :
 
 The Arnold cat map is the toral automorphism of `𝕋²` induced by the matrix `!![2,1;1,1]`. Its
 ergodicity is formalized separately as `ErgodicTheory.CatMapToral.ergodic_catTorus`
-(`ErgodicTheory/Examples/CatMapToral.lean`); here we keep the example elementary and realize
+(`ErgodicTheory/Examples/CatMap/Toral.lean`); here we keep the example elementary and realize
 the cat-map
 *matrix* as a constant cocycle over the simpler doubling-map base. The Lyapunov exponents depend
 only on the generator, so they are the genuine cat-map exponents.
@@ -411,7 +413,8 @@ genuine Fréchet-derivative cocycle — *is* formalized elsewhere in this reposi
 `ErgodicTheory.CatMapToral.ergodic_catTorus`,
 `ErgodicTheory.CatMapToral.catTorus_constCocycle_exponents`,
 and `ErgodicTheory.CatMapToral.catLift_derivativeCocycle_topExponent_pos`
-(`ErgodicTheory/Examples/CatMapToral.lean`, `ErgodicTheory/Examples/CatMapDerivativeCocycle.lean`).
+(`ErgodicTheory/Examples/CatMap/Toral.lean`,
+`ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`).
 This
 elementary constant-cocycle version is retained as the simplest illustration. -/
 theorem catMapMatrix_exponents :

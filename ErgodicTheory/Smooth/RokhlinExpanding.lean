@@ -6,11 +6,11 @@ Authors: Marcel Morgenstern
 import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Function.Jacobian
-import ErgodicTheory.Entropy.Partition
-import ErgodicTheory.Entropy.CondPartition
+import ErgodicTheory.Entropy.Partition.Basic
+import ErgodicTheory.Entropy.Conditional.Basic
 import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.JoinSigmaAlgebra
-import ErgodicTheory.Krieger.SMBSharp
+import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
+import ErgodicTheory.Krieger.SMB.Sharp
 import ErgodicTheory.Smooth.Expanding
 
 /-!

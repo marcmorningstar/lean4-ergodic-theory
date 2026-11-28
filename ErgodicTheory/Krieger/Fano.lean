@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Krieger.CodeMap
-import ErgodicTheory.Entropy.CondChainRule
+import ErgodicTheory.Entropy.Conditional.ChainRule
 
 /-!
 # A Fano-type inequality for code partitions

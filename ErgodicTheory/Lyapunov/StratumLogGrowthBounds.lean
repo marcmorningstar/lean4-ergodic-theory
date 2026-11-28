@@ -3,9 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.FiltrationFromInterfaces
-import ErgodicTheory.Lyapunov.FiltrationInterfaceReduction
-import ErgodicTheory.Lyapunov.ForwardAngle
+import ErgodicTheory.Lyapunov.Filtration.FromInterfaces
+import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
+import ErgodicTheory.Lyapunov.Forward.Angle
 import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
@@ -17,7 +17,7 @@ lying on a stratum of the Oseledets flag (`v ∈ vflag A T x i.castSucc`,
 `v ∉ vflag A T x i.succ`).
 Together with the per-vector limsup upper bound, the results here are the inputs of
 `ErgodicTheory.tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower`
-(in `ErgodicTheory.Lyapunov.FiltrationInterfaceReduction`), which upgrades them to the exact growth
+(in `ErgodicTheory.Lyapunov.Filtration.InterfaceReduction`), which upgrades them to the exact growth
 limit `specList A T x i` on each stratum.
 
 ## Main results

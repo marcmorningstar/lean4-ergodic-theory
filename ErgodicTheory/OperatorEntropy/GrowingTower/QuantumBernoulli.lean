@@ -6,8 +6,8 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.OperatorEntropy.GrowingTower.ChainAlgebra
 import ErgodicTheory.OperatorEntropy.GrowingTower.ChainState
 import ErgodicTheory.OperatorEntropy.GrowingTower.ModularClock
-import ErgodicTheory.OperatorEntropy.GrowingTower.World
-import ErgodicTheory.OperatorEntropy.Lieb.DataProcessingKraus
+import ErgodicTheory.OperatorEntropy.GrowingTower.FaithfulBlocks
+import ErgodicTheory.OperatorEntropy.DataProcessing.Kraus
 import Mathlib.Analysis.Subadditive
 
 /-!

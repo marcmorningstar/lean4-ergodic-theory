@@ -3,11 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.RuelleCore
+import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
 import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 import ErgodicTheory.Lyapunov.Forward
-import ErgodicTheory.Lyapunov.ForwardAngle
-import ErgodicTheory.Lyapunov.SpectrumResiduals
+import ErgodicTheory.Lyapunov.Forward.Angle
+import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 
 /-!
 # Chain recursion for the fast-band-mass envelope
@@ -50,7 +50,7 @@ point `x` by:
 * `apply t u := toEuclideanLin (cocycle A T t x) u`.
 The Parseval field is `norm_sq_cocycle_apply_eq_sum_singularValues` (with
 `real_inner_comm` to flip the inner-product order to the `⟪e j, u⟫` convention of
-`ErgodicTheory.Lyapunov.RuelleCore`).
+`ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound`).
 
 For this `S`:
 * `S.fastProj m hi u = Σ_{j∈hi} ⟪e m j, u⟫ • e m j` and, when
@@ -86,8 +86,8 @@ the `exp(−kγ̄)` tail give a constant uniform in `k = m − n`.
 
 The `δ*`/stratum-gap and `c₀`-endpoint subtleties are handled where this engine is
 consumed.  The deterministic recursion engine itself (`oneStep_sandwich`,
-`geometric_recursion`) is proved in `ErgodicTheory.Lyapunov.RuelleCore`; this file builds the
-band / SVDData adapter on top of it.
+`geometric_recursion`) is proved in `ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound`; this file
+builds the band / SVDData adapter on top of it.
 
 ## References
 

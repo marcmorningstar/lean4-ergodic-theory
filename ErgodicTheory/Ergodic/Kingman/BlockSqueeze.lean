@@ -13,7 +13,7 @@ assembly via the `T^[M]`-Birkhoff average, combining the non-positive companion 
 a statement about the original cocycle.
 
 Internal infrastructure for Kingman's theorem (the `ErgodicTheory.Kingman` namespace); the public
-statement is in `ErgodicTheory.Ergodic.Kingman.Core`.
+statement is in `ErgodicTheory.Ergodic.Kingman.Convergence`.
 -/
 
 open MeasureTheory Filter Topology

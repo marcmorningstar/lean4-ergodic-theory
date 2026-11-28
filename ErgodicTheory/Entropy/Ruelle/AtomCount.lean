@@ -3,7 +3,7 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KSEntropyBounds
+import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 /-!
 # Partition entropy bounded by the growth rate of the non-empty atom count
@@ -20,11 +20,11 @@ Mañé proof in Contractor's REU notes): the geometric content of that inequalit
 many atoms of a small partition survive under `T^[n]`, and this file packages the abstract step
 that turns such an atom count into a bound on `h(α, T)`. It uses only the present entropy API:
 
-* the Jensen bound `entropy_le_log_card` (`ErgodicTheory.Entropy.Partition`), which gives
+* the Jensen bound `entropy_le_log_card` (`ErgodicTheory.Entropy.Partition.Basic`), which gives
   `H(α) ≤ log #α`, here strengthened to count only the non-empty cells (the empty ones, of measure
   zero, contribute `negMulLog 0 = 0` to the entropy), and
 * the Fekete limit `ksEntropyPartition = limₙ (1 / n) · H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P)`
-  (`ErgodicTheory.Entropy.KSEntropy`).
+  (`ErgodicTheory.Entropy.KolmogorovSinai.Basic`).
 
 Combining `H(⋁ₖ₌₀ⁿ⁻¹) ≤ log (#non-empty atoms)` with the convergence of the averaged sequence and
 passing to the `limsup` gives the displayed bound.

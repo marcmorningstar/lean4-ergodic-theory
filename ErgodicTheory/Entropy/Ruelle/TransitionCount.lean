@@ -3,9 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.CondChainRule
-import ErgodicTheory.Entropy.JoinSubadditive
-import ErgodicTheory.Entropy.KSEntropyBounds
+import ErgodicTheory.Entropy.Conditional.ChainRule
+import ErgodicTheory.Entropy.Partition.JoinSubadditive
+import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 /-!
 # Partition entropy bounded by the averaged one-step transition count

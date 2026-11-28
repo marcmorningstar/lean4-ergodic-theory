@@ -12,6 +12,27 @@ semantic version.
   so statements only become more general. `suspensionBaseProj_eq_fst_comp_unitEquiv` lost its
   unused explicit measure argument `ν`. `lake exe runLinter ErgodicTheory` now reports nothing.
 - `Makefile` targets `build`, `test`, `lint`, `blueprint`, `checkdecls`, `clean` and `help`.
+- Reorganised the file layout: modules are grouped into topic subdirectories
+  (`Continuous/Suspension/`, `Examples/CatMap/`, `Entropy/{Partition,Conditional,KolmogorovSinai,
+  Relative,Product}/`, `Krieger/{Tower,SMB,Coding}/`, `Livsic/{BiShift,Rigidity,Flow}/`,
+  `Lyapunov/Singular/` (absorbing the former top-level `Singular/`), `Multifractal/{Bernoulli,Renyi,
+  Flow}/`, `OperatorEntropy/{DataProcessing,Petz}/`, ...), prefixes repeated by the directory were
+  dropped, and 90 modules whose names recorded a stage of the work (`...Final`, `...2`, `...Glue`,
+  `...Seal`, `...Core`, `...StepProof`, `...Assembly`, ...) were renamed after their content. Three
+  pairs of small fragments were merged, so there are 442 modules instead of 445. No declaration or
+  namespace changed; downstream code only needs new `import` lines. Selected renames:
+
+  | Old module | New module |
+  |---|---|
+  | `Continuous.SuspensionFlowExponentValue` + `...Final` | `Continuous.Suspension.Exponent.Unconditional` |
+  | `Lyapunov.Extensions.SingularRankMeasurable2` + `SingularRankMinor` | `Lyapunov.Singular.Rank.Minor` |
+  | `Entropy.LowerBoundGlue` | `Entropy.KolmogorovSinai.AtomDecayLowerBound` |
+  | `OperatorEntropy.QuantumSeal` | `OperatorEntropy.DephasingNoRecovery` |
+  | `Krieger.CodingStepProof` | `Krieger.FiniteGenerator` |
+  | `TwoSided.SplittingAssembly` | `TwoSided.Splitting` |
+  | `Examples.CatMapMixing` | `Examples.CatMap.Mixing` |
+
+  The full old → new mapping (274 modules) is in [docs/module-renames.md](docs/module-renames.md).
 
 ## 2.0.0 — tag `v4.36.0`
 

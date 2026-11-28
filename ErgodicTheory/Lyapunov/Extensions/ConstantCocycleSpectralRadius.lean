@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
-import ErgodicTheory.Lyapunov.Extensions.SingularExponentTop
+import ErgodicTheory.Lyapunov.Singular.ExponentTop
 import Mathlib.Analysis.Normed.Algebra.GelfandFormula
 import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 

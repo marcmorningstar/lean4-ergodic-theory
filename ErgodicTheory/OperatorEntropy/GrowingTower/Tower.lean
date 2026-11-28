@@ -6,9 +6,9 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.OperatorEntropy.Additivity
 import ErgodicTheory.OperatorEntropy.EntropyPure
 import ErgodicTheory.OperatorEntropy.EntropyStrictPos
-import ErgodicTheory.OperatorEntropy.QuantumSeal
+import ErgodicTheory.OperatorEntropy.DephasingNoRecovery
 import ErgodicTheory.OperatorEntropy.Subadditivity
-import ErgodicTheory.OperatorEntropy.StinespringReduction
+import ErgodicTheory.OperatorEntropy.DataProcessing.StinespringReduction
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!

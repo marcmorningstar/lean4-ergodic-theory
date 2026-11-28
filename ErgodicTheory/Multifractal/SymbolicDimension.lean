@@ -3,7 +3,7 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.UpperSMB
+import ErgodicTheory.Krieger.SMB.BreimanTelescoping
 import ErgodicTheory.Multifractal.HausdorffDimension
 import ErgodicTheory.Multifractal.Defs
 import ErgodicTheory.Entropy.GeneratorTheorem
@@ -36,7 +36,7 @@ The construction proceeds in four steps.
   dyadic endpoint values. Since `log r → -∞` as `r → 0⁺`, the squeeze closes and the continuum
   limit equals the dyadic one. This is a pure ultrametric sandwich — no covering or doubling theory.
 
-The dimension assembly follows; the Bernoulli witness is in `BernoulliDimension`.
+The dimension assembly follows; the Bernoulli witness is in `Multifractal.Bernoulli.Dimension`.
 
 ## Main results
 
@@ -432,9 +432,9 @@ The hypotheses are honest **conditionals**: `hσ : Ergodic shiftMap μ` and `hpo
 genuinely satisfiable — any non-degenerate Bernoulli (i.i.d.) measure on the full shift is ergodic
 shift-invariant with strictly positive entropy — so the result is non-vacuous (the shift is a
 *compact* phase space, unlike the non-compact `EuclideanSpace` expanding case). No formalized
-Bernoulli instance is claimed here; that witness is in `BernoulliDimension`. The dimension base
-is `log 2`, fixed by the `PiNat` ultrametric (`dist x y = (1/2) ^ firstDiff x y`); it is never a
-free `log β`. -/
+Bernoulli instance is claimed here; that witness is in `Multifractal.Bernoulli.Dimension`. The
+dimension base is `log 2`, fixed by the `PiNat` ultrametric (`dist x y = (1/2) ^ firstDiff x y`); it
+is never a free `log β`. -/
 
 /-- **Per-partition entropy = Hausdorff dimension.** For an ergodic shift-invariant probability
 measure `μ` on the full shift with *positive* Kolmogorov–Sinai entropy `h` of the coordinate
@@ -618,7 +618,7 @@ coordinate partition's entropy, which the per-partition identity ties to the dim
 hypotheses (`Ergodic shiftMap`,
 positive entropy) are honest conditionals, satisfiable by any non-degenerate Bernoulli measure —
 the shift is compact, so the statement is non-vacuous (the Bernoulli witness is in
-`BernoulliDimension`);
+`Multifractal.Bernoulli.Dimension`);
 no instance is claimed here. The base `log 2` is fixed by the `PiNat` ultrametric. -/
 theorem dimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
     (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :

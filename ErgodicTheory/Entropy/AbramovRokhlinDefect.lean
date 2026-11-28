@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Entropy.AbramovRokhlinPartition
-import ErgodicTheory.Entropy.CondGivenPartitionBridge
+import ErgodicTheory.Entropy.Conditional.GivenPartition
 
 /-!
 # Reducing the Abramov–Rokhlin residual to a single Cesàro entropy-defect
@@ -55,7 +55,8 @@ open MeasureTheory Function Filter Topology
 namespace ErgodicTheory.Entropy
 
 -- The variable ORDER `{𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]` (mirroring
--- `CondKSEntropy`/`AbramovRokhlinPartition`) is load-bearing: `mα` is declared AFTER `𝒜`, so it
+-- `Entropy.Relative.Basic`/`AbramovRokhlinPartition`) is load-bearing: `mα` is declared AFTER `𝒜`,
+-- so it
 -- has higher instance priority and `Measure α` / `StandardBorelSpace α` resolve to the ambient
 -- `mα`, not the conditioning sub-σ-algebra `𝒜`.
 variable {α : Type*} {ι κ : Type*} {𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]

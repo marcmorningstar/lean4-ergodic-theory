@@ -10,7 +10,7 @@ import ErgodicTheory.OperatorEntropy.DiagonalSpectrum
 # Shared spectral lemmas for the quantum recovery seal
 
 Three reusable facts about the von Neumann and Umegaki relative entropies, feeding the
-`QuantumSeal` module:
+`OperatorEntropy.DephasingNoRecovery` module:
 
 * `vonNeumannEntropy_eq_zero_of_sq_eq` — the converse of `vonNeumannEntropy_pos_of_sq_ne`: an
   **idempotent** (pure / projection) state has zero von Neumann entropy.  Spectral argument:

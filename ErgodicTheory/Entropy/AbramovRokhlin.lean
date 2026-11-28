@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Entropy.FactorEntropy
-import ErgodicTheory.Entropy.CondKSEntropySystem
+import ErgodicTheory.Entropy.Relative.System
 import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.KSEntropyPow
-import ErgodicTheory.Entropy.ProductIdEntropy
+import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+import ErgodicTheory.Entropy.Product.Identity
 import ErgodicTheory.Entropy.FactorGeneratorSaturate
 
 /-!

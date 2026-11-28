@@ -3,7 +3,7 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Coding
+import ErgodicTheory.Krieger.GeneratingMod0
 
 /-!
 # Code partitions and itineraries
@@ -11,7 +11,7 @@ import ErgodicTheory.Krieger.Coding
 A measurable code `c : α → Fin k` determines the `Fin k`-valued **code partition**
 `codePartition c hc` with cells `c ⁻¹' {j}`, and the two-sided **itinerary map**
 `itin e c : α → (ℤ → Fin k)`, `x ↦ (n ↦ c (eⁿ x))`. In Krieger's finite generator theorem
-(`ErgodicTheory.Krieger.Krieger`) the generator is the code partition of a limit code, and the
+(`ErgodicTheory.Krieger.StageLemma`) the generator is the code partition of a limit code, and the
 coding steps are phrased through the two-sided saturation `twoSidedSat e (codePartition c hc)`.
 
 The one structural fact proved here, `measurable_itin`, is that the itinerary map is measurable

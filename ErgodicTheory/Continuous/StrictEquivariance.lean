@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Lyapunov.ForwardMeasurable
-import ErgodicTheory.Lyapunov.Extensions.SingularSubspaceDist
+import ErgodicTheory.Lyapunov.Forward.MeasurableProjector
+import ErgodicTheory.Lyapunov.Singular.SubspaceDist
 import ErgodicTheory.Cocycle.Norm
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis

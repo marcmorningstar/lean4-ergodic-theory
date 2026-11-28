@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.OperatorEntropy.GrowingTower.Tower
-import ErgodicTheory.OperatorEntropy.GrowingTower.World
-import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualityIntertwine
-import ErgodicTheory.OperatorEntropy.Lieb.PetzEqualitySufficiency
-import ErgodicTheory.OperatorEntropy.QuantumSeal
+import ErgodicTheory.OperatorEntropy.GrowingTower.FaithfulBlocks
+import ErgodicTheory.OperatorEntropy.Petz.ModularIntertwining
+import ErgodicTheory.OperatorEntropy.Petz.PartialTraceSufficiency
+import ErgodicTheory.OperatorEntropy.DephasingNoRecovery
 
 /-!
 # The finite modular clock of the qubit chain

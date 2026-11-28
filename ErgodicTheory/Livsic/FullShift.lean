@@ -7,8 +7,8 @@ import ErgodicTheory.Livsic.Abstract
 import ErgodicTheory.Livsic.FullShiftClosing
 import ErgodicTheory.Livsic.DenseOrbit
 import ErgodicTheory.Livsic.ShiftMetric
-import ErgodicTheory.Livsic.ContinuousRigidity
-import ErgodicTheory.Livsic.BoundedRigidity
+import ErgodicTheory.Livsic.Rigidity.Continuous
+import ErgodicTheory.Livsic.Rigidity.Bounded
 
 /-!
 # The Livšic theorem for the one-sided full shift
@@ -47,10 +47,10 @@ for every Hölder observable `φ` (exponent `0 < r ≤ 1`).
 ## Companion tiers (formerly deferred, since discharged)
 
 * general subshifts of finite type — `ErgodicTheory.Livsic.SubshiftFiniteType`;
-* the two-sided (invertible) shift — `ErgodicTheory.Livsic.BiShiftFull`;
+* the two-sided (invertible) shift — `ErgodicTheory.Livsic.BiShift.FullShift`;
 * the unbounded measurable regularity tier (the classical Livšic *regularity* theorem, via a
   Lusin-continuity argument on the two-sided natural extension) —
-  `ErgodicTheory.Livsic.MeasurableRigidityFull`.
+  `ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli`.
 
 ## References
 

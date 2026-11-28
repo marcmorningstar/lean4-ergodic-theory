@@ -13,7 +13,7 @@ Karlsson's §3.3 reduction running the argument on the *non-positive* companion 
 case.
 
 Internal infrastructure for Kingman's theorem (the `ErgodicTheory.Kingman` namespace); the public
-statement is in `ErgodicTheory.Ergodic.Kingman.Core`.
+statement is in `ErgodicTheory.Ergodic.Kingman.Convergence`.
 -/
 
 open MeasureTheory Filter Topology
