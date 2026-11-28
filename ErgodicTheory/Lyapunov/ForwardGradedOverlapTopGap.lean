@@ -104,7 +104,7 @@ theorem lt_rpow_inv_iff_pow_lt {σ c₀ : ℝ} (hσ : 0 ≤ σ) (hc₀ : 0 < c�
 /-- `σ_j(t)^{1/t} = exp((1/t)·log σ_j(t))` for `t ≥ 1` (the singular value is positive). -/
 theorem rpow_inv_eq_exp_log [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0)
-    (x : X) {j : ℕ} (hj : j < d) {t : ℕ} (_ht : 1 ≤ t) :
+    (x : X) {j : ℕ} (hj : j < d) (t : ℕ) :
     (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j ^ ((t : ℝ)⁻¹)
       = Real.exp ((t : ℝ)⁻¹ *
           Real.log ((Matrix.toEuclideanLin (cocycle A T t x)).singularValues j)) := by
@@ -155,8 +155,8 @@ theorem eventually_qpow_eigenvalue_localized [NeZero d] {A : X → Matrix (Fin d
       eventually_all.2 (fun j => hloc (j : ℕ) j.isLt)
     filter_upwards [this] with t ht j hj
     exact ht ⟨j, hj⟩
-  filter_upwards [hfin, Filter.eventually_ge_atTop 1] with t ht ht1 j hj
-  rw [rpow_inv_eq_exp_log hA x hj ht1]
+  filter_upwards [hfin] with t ht j hj
+  rw [rpow_inv_eq_exp_log hA x hj t]
   obtain ⟨h1, h2⟩ := ht j hj
   exact ⟨Real.exp_lt_exp.mpr h1, Real.exp_lt_exp.mpr h2⟩
 
@@ -268,9 +268,7 @@ selected by
 `exists_topgap_cut` (the top-gap selection). -/
 
 theorem forward_graded_overlap_of_topGapEnvelope [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]
-    (_hT : Ergodic T μ)
-    {A : X → Matrix (Fin d) (Fin d) ℝ} (_hA : ∀ x, (A x).det ≠ 0) (_hAmeas : Measurable A)
-    (_hint : IntegrableLogNorm A μ) (_hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
+    {A : X → Matrix (Fin d) (Fin d) ℝ}
     (lam0 : ℕ → ℝ)
     (hlam0 : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *

@@ -78,7 +78,7 @@ theorem oseledets_filtration
   rcases Nat.eq_zero_or_pos d with hd | hd
   · -- dimension zero: the trivial flag `⊤ = ⊥` with no exponents.
     subst hd
-    exact oseledets_filtration_dim_zero hT A hA hAmeas hint hint'
+    exact oseledets_filtration_dim_zero A
   · -- positive dimension: compose the top-gap assembly with the proved envelope.
     have : NeZero d := ⟨hd.ne'⟩
     exact oseledets_filtration_of_topgap hT A hA hAmeas hint hint'

@@ -111,7 +111,7 @@ theorem oseledets_filtration_dims
     ae_tendsto_bandProjector_cfc_indicator hT hA hAmeas hint hint'
   -- The forward graded overlap bound, consuming the top-gap envelope.
   have hfwdN :=
-    forward_graded_overlap_of_topGapEnvelope hT hA hAmeas hint hint' lam0 hlam0 b' hb' hident
+    forward_graded_overlap_of_topGapEnvelope lam0 hlam0 b' hb' hident
       htopgap
   -- The reverse cofactor bound for orthogonal matrices, after Ruelle.
   have hrev : ∀ (S : Matrix (Fin d) (Fin d) ℝ), S * Sᵀ = 1 →

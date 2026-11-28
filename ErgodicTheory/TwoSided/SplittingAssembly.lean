@@ -612,13 +612,7 @@ private theorem euclidean_zero_subsingleton : Subsingleton (EuclideanSpace ℝ (
 /-- **The two-sided Oseledets splitting, dimension-zero case.** Trivial: `k = 0`, the empty
 internal direct sum of the zero module. -/
 theorem oseledets_splitting_dim_zero
-    {μ : Measure X} [IsProbabilityMeasure μ] {T : X ≃ᵐ X}
-    (_hT : Ergodic T μ)
-    (A : X → Matrix (Fin 0) (Fin 0) ℝ)
-    (_hA : ∀ x, (A x).det ≠ 0)
-    (_hAmeas : Measurable A)
-    (_hint : IntegrableLogNorm A μ)
-    (_hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
+    {μ : Measure X} {T : X ≃ᵐ X} (A : X → Matrix (Fin 0) (Fin 0) ℝ) :
     ∃ (k : ℕ) (lam : Fin k → ℝ)
       (E : Fin k → X → Submodule ℝ (EuclideanSpace ℝ (Fin 0))),
       StrictAnti lam ∧
@@ -684,7 +678,7 @@ theorem oseledets_splitting
             atTop (𝓝 (-lam i))) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
   · subst hd
-    exact oseledets_splitting_dim_zero hT A hA hAmeas hint hint'
+    exact oseledets_splitting_dim_zero A
   · have : NeZero d := ⟨hd.ne'⟩
     exact oseledets_splitting_pos hT A hA hAmeas hint hint'
 

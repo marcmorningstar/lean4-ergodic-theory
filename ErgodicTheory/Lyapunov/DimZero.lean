@@ -44,13 +44,7 @@ private lemma submodule_zero_subsingleton :
 /-- **The Oseledets filtration theorem, dimension-zero case.**
 Trivial: `k = 0`, `V ≡ ⊤ = ⊥`. -/
 theorem oseledets_filtration_dim_zero
-    {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}
-    (_hT : Ergodic T μ)
-    (A : X → Matrix (Fin 0) (Fin 0) ℝ)
-    (_hA : ∀ x, (A x).det ≠ 0)
-    (_hAmeas : Measurable A)
-    (_hint : IntegrableLogNorm A μ)
-    (_hint' : IntegrableLogNorm (fun x ↦ (A x)⁻¹) μ) :
+    {μ : Measure X} {T : X → X} (A : X → Matrix (Fin 0) (Fin 0) ℝ) :
     ∃ (k : ℕ) (lam : Fin k → ℝ)
       (V : Fin (k + 1) → X → Submodule ℝ (EuclideanSpace ℝ (Fin 0))),
       StrictAnti lam ∧
