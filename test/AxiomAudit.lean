@@ -128,6 +128,7 @@ import ErgodicTheory.Examples.Rokhlin.UniformJoin
 import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
 import ErgodicTheory.Examples.Rokhlin.DoublingEquality
 import ErgodicTheory.Examples.Rokhlin.DoublingPesin
+import ErgodicTheory.Examples.Rokhlin.DoublingInterval
 import ErgodicTheory.Examples.ChebyshevPesin
 import ErgodicTheory.Examples.ChebyshevDegree
 import ErgodicTheory.Examples.ChebyshevProduct
@@ -2415,6 +2416,61 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.pesin_formula_expanding
+
+/-- info: 'ErgodicTheory.condEntropy_comap_eq_integral_log_abs_det_of_piecewise' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.condEntropy_comap_eq_integral_log_abs_det_of_piecewise
+
+/-- info: 'ErgodicTheory.condEntropy_eq_of_le_of_le_eventuallyMeasurableSpace' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.condEntropy_eq_of_le_of_le_eventuallyMeasurableSpace
+
+/-- info: 'ErgodicTheory.condEntropy_strictFuture_eq_comap_of_generatingMod0' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.condEntropy_strictFuture_eq_comap_of_generatingMod0
+
+/-- info: 'ErgodicTheory.ksEntropy_eq_integral_log_abs_det' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ksEntropy_eq_integral_log_abs_det
+
+/-- info: 'ErgodicTheory.log_le_exponents_of_expanding' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.log_le_exponents_of_expanding
+
+/-- info: 'ErgodicTheory.Examples.Rokhlin.isGeneratingMod0_of_semiconj' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Rokhlin.isGeneratingMod0_of_semiconj
+
+/-- info: 'ErgodicTheory.Examples.Rokhlin.ergodic_doublingInterval' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Rokhlin.ergodic_doublingInterval
+
+/-- info: 'ErgodicTheory.Examples.Rokhlin.isPiecewiseDiffPartition_doublingInterval' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Rokhlin.isPiecewiseDiffPartition_doublingInterval
+
+/-- info: 'ErgodicTheory.Examples.Rokhlin.isGeneratingMod0_doublingInterval' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Rokhlin.isGeneratingMod0_doublingInterval
+
+/-- info: 'ErgodicTheory.Examples.Rokhlin.pesin_formula_doublingInterval' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Rokhlin.pesin_formula_doublingInterval
+
+/-- info: 'ErgodicTheory.Examples.Rokhlin.ksEntropy_doublingInterval' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Rokhlin.ksEntropy_doublingInterval
 
 /-- info: 'ErgodicTheory.sumPosExp_eq_sumAllExp_of_nonneg' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

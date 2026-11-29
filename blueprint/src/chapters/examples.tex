@@ -16,9 +16,9 @@ sum and hence, by the trace--determinant identity, onto \(\int\log\abs{\det D_xT
 Rokhlin right-hand side). This identity of the two right-hand sides in the expanding case uses
 no stable foliation and no SRB densities; it is not the Pesin entropy formula itself. The entropy-side companion, Rokhlin's formula
 \(h_\mu(T,\xi) = \int\log\abs{\det D_xT}\,d\mu\), is proved via a conditional-expectation /
-change-of-variables argument (Coud\`ene), and the two are chained into an expanding-map Pesin
-formula. Its hypotheses cannot be satisfied on the non-compact space \(\R^d\); the equality is
-instantiated on the circle.
+change-of-variables argument (Coud\`ene) for maps that are only piecewise differentiable, and the
+two are chained into a Pesin formula for piecewise expanding maps, instantiated by the doubling
+map \(x\mapsto 2x \bmod 1\) of the unit interval.
 
 The \emph{doubling map} \(y\mapsto 2y\) on the unit circle has top exponent \(\log 2\),
 positive-exponent sum \(\log 2\), a per-partition Margulis--Ruelle bound at that rate, and the
@@ -103,16 +103,19 @@ cocycle of its linear lift to the universal cover has strictly positive top expo
 
 \section{Uniformly expanding maps: the identity of the right-hand sides}
 
-A differentiable map \(T\) is \emph{uniformly expanding} with constant \(K > 1\) when
-\(K\norm{v}\le\norm{D_xT\,v}\) for every base point \(x\) and tangent vector \(v\). The results of
-this section establish the reduction, when all exponents are positive, of \(\sum\lambda^{+}\) onto \(\int\log\abs{\det D_xT}\,d\mu\)
+A measurable matrix cocycle \(A\) over \((X,T,\mu)\) is \emph{uniformly expanding} with constant
+\(K > 1\) when \(K\norm{v}\le\norm{A(x)\,v}\) for \(\mu\)-almost every \(x\) and every vector
+\(v\). For a differentiable map, \(A = D T\) gives the classical notion; allowing an arbitrary
+cocycle and an almost-everywhere condition covers piecewise differentiable maps, whose derivative
+is only defined off a null set. The results of this section establish the reduction, when all
+exponents are positive, of \(\sum\lambda^{+}\) onto \(\int\log\abs{\det A}\,d\mu\)
 --- the foliation-free expanding-case identity of the Pesin and Rokhlin right-hand sides
 --- and no more.
 
 \begin{lemma}[Compounded expansion bound]\label{cocycle_expanding_bound}
   \lean{ErgodicTheory.cocycle_expanding_bound}\leanok
-  If \(T\) is differentiable and uniformly expanding with constant \(K > 1\), then the derivative
-  of the \(n\)-th iterate stretches every vector by at least \(K^n\):
+  If \(T\) is differentiable and \(K\norm{v}\le\norm{D_xT\,v}\) for all \(x, v\), with \(K > 1\),
+  then the derivative of the \(n\)-th iterate stretches every vector by at least \(K^n\):
   \[
     K^n\,\norm{v} \;\le\; \bignorm{D_x\bigl(T^{[n]}\bigr)v}
     \qquad\text{for all } x, v, n .
@@ -141,25 +144,39 @@ this section establish the reduction, when all exponents are positive, of \(\sum
   \(\sigma_i(f) = \norm{f u_i}\ge K^n\norm{u_i} = K^n\).
 \end{proof}
 
+\begin{lemma}[Compounded expansion along an orbit]\label{cocycle_expanding_bound_of_forall_iterate}
+  \lean{ErgodicTheory.cocycle_expanding_bound_of_forall_iterate}\leanok
+  If \(K\ge 0\) and \(K\norm{v}\le\norm{A(T^kx)\,v}\) for all \(k\) and \(v\), then
+  \(K^n\norm{v}\le\norm{A^{(n)}(x)\,v}\) for all \(n\) and \(v\), where
+  \(A^{(n)}(x) = A(T^{n-1}x)\cdots A(x)\).
+\end{lemma}
+\begin{proof}\leanok
+  Induction on \(n\), peeling off the innermost factor \(A(x)\) and applying the induction
+  hypothesis at \(Tx\).
+\end{proof}
+
 \begin{theorem}[Every exponent is at least \(\log K\)]\label{log_le_exponents_of_expanding}
   \lean{ErgodicTheory.log_le_exponents_of_expanding}\leanok
-  \uses{exponents, exponents_tendsto_log_singularValue, expanding_pow_le_singularValues}
-  For an ergodic, log-integrable, differentiable uniformly expanding map with constant \(K > 1\)
-  (and \(d\ge 1\)), each Lyapunov exponent of the tangent cocycle satisfies
+  \uses{exponents, exponents_tendsto_log_singularValue, cocycle_expanding_bound_of_forall_iterate}
+  Let \(A\) be a measurable invertible matrix cocycle with log-integrable norms over an ergodic
+  system, with \(d\ge 1\), and suppose \(K\norm{v}\le\norm{A(x)\,v}\) for \(\mu\)-a.e.\ \(x\) and
+  all \(v\), with \(K > 1\). Then each Lyapunov exponent of \(A\) satisfies
   \(\log K \le \lambda_i\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{exponents_tendsto_log_singularValue, expanding_pow_le_singularValues}
-  Pick a base point where the per-index singular-value limit
+  \uses{exponents_tendsto_log_singularValue, cocycle_expanding_bound_of_forall_iterate}
+  Since \(T\) preserves \(\mu\), \(\mu\)-a.e.\ point has its whole forward orbit in the expanding
+  set. Pick such a point where the per-index singular-value limit
   \(\frac1n\log\sigma_i(A^{(n)}(x))\to\lambda_i\) of \Cref{exponents_tendsto_log_singularValue}
-  holds. By \Cref{expanding_pow_le_singularValues} each pre-limit term is at least
-  \(\frac1n\log K^n = \log K\), and the limit inherits the lower bound.
+  holds. By \Cref{cocycle_expanding_bound_of_forall_iterate} the iterate stretches every vector by
+  \(K^n\), so every singular value is at least \(K^n\) (evaluate on a unit right singular vector),
+  each pre-limit term is at least \(\frac1n\log K^n = \log K\), and the limit inherits the bound.
 \end{proof}
 
 \begin{corollary}[Positivity of the whole spectrum]\label{exponents_pos_of_expanding}
   \lean{ErgodicTheory.exponents_pos_of_expanding}\leanok
   \uses{log_le_exponents_of_expanding}
-  Every Lyapunov exponent of a uniformly expanding map is strictly positive:
+  Every Lyapunov exponent of a uniformly expanding cocycle is strictly positive:
   \(0 < \log K \le \lambda_i\).
 \end{corollary}
 \begin{proof}\leanok
@@ -170,7 +187,7 @@ this section establish the reduction, when all exponents are positive, of \(\sum
 \begin{proposition}[All-positive-spectrum collapse]\label{sumPosExp_eq_sumAllExp_of_expanding}
   \lean{ErgodicTheory.sumPosExp_eq_sumAllExp_of_expanding}\leanok
   \uses{exponents_pos_of_expanding, exponents}
-  For a uniformly expanding map the positive-part exponent sum is the full exponent sum:
+  For a uniformly expanding cocycle the positive-part exponent sum is the full exponent sum:
   \(\sum\lambda^{+} = \sum_i\lambda_i\) (with multiplicity).
 \end{proposition}
 \begin{proof}\leanok
@@ -182,11 +199,12 @@ this section establish the reduction, when all exponents are positive, of \(\sum
 \begin{theorem}[The expanding-case right-hand-side identity]\label{sumPosExp_eq_integral_log_abs_det_of_expanding}
   \lean{ErgodicTheory.sumPosExp_eq_integral_log_abs_det_of_expanding}\leanok
   \uses{sumPosExp_eq_sumAllExp_of_expanding, sumAllExp_eq_integral_log_abs_det}
-  For an ergodic, log-integrable, differentiable uniformly expanding self-map \(T\), the sum of
-  the strictly positive Lyapunov exponents --- the Pesin / Margulis--Ruelle right-hand side ---
-  equals the integrated volume distortion --- the Rokhlin right-hand side:
+  For a measurable invertible log-integrable matrix cocycle \(A\) over an ergodic system that is
+  uniformly expanding \(\mu\)-a.e., the sum of the strictly positive Lyapunov exponents --- the
+  Pesin / Margulis--Ruelle right-hand side --- equals the integrated log-determinant --- the
+  Rokhlin right-hand side when \(A\) is the derivative:
   \[
-    \sum\lambda^{+} \;=\; \int \log\,\abs{\det\bigl(\operatorname{derivativeCocycle}\,T\,x\bigr)}\;d\mu(x).
+    \sum\lambda^{+} \;=\; \int \log\,\abs{\det A(x)}\;d\mu(x).
   \]
   This is the foliation-free instance of the identity between the two right-hand sides; it
   is \emph{not} a claim of the full Pesin entropy formula (no entropy appears in the statement).
@@ -199,83 +217,149 @@ this section establish the reduction, when all exponents are positive, of \(\sum
   \(\int\log\abs{\det A}\,d\mu\).
 \end{proof}
 
-\section{Rokhlin's entropy formula for an expanding map}
+\section{Rokhlin's entropy formula for a piecewise expanding map}
 
 The entropy-side companion identifies the Kolmogorov--Sinai entropy itself with the determinant
 integral, for an absolutely continuous invariant measure. The proof is Coud\`ene's
 conditional-expectation argument: the conditional entropy of a partition given the
-\(\sigma\)-algebra \(T^{-1}\mathcal{A}\) is computed by a per-branch change of variables.
+\(\sigma\)-algebra \(T^{-1}\mathcal{A}\) is computed by a per-branch change of variables. The map
+only needs to be injective and differentiable on the cells of the partition, off a null set.
 
 \begin{definition}[Injectivity partition]\label{IsInjectivityPartition}
   \lean{ErgodicTheory.IsInjectivityPartition}\leanok
   For a self-map \(T\) of \(\operatorname{EuclideanSpace}\,\R\,(\Fin d)\) and a finite measurable
   partition \(\xi\), the predicate \(\texttt{IsInjectivityPartition}\,\mu\,T\,\xi\) states that
-  \(T\) is injective on each cell of \(\xi\). Together with the measurability of the cells (part of
-  the partition structure) this is what the conditional-expectation proof needs: the hypotheses of
-  Mathlib's change-of-variables lemma. No Markov condition and no generating condition are baked
-  in.
+  \(T\) is injective on each cell of \(\xi\). No Markov condition and no generating condition are
+  baked in.
 \end{definition}
 
-\begin{theorem}[Conditional entropy equals the Jacobian integral]\label{condEntropy_comap_eq_integral_log_abs_det}
-  \lean{ErgodicTheory.condEntropy_comap_eq_integral_log_abs_det}\leanok
-  \uses{IsInjectivityPartition, condEntropyPartition}
-  Let \(\mu\) be an invariant probability measure with \(\mu\ll\operatorname{volume}\), let \(T\)
-  be differentiable with everywhere nonvanishing Jacobian, let \(\xi\) be an injectivity
-  partition, and assume \(\log\rho\in L^1(\mu)\) for the density \(\rho = d\mu/d\operatorname{vol}\)
-  and \(\log\abs{\det D T}\in L^1(\mu)\). Then the conditional Shannon entropy of \(\xi\) given
+\begin{definition}[Piecewise differentiable injectivity partition]\label{IsPiecewiseDiffPartition}
+  \lean{ErgodicTheory.IsPiecewiseDiffPartition}\leanok
+  \uses{IsInjectivityPartition}
+  For a self-map \(T\) of \(\operatorname{EuclideanSpace}\,\R\,(\Fin d)\), a field of linear maps
+  \(D\), a set \(U\) and a finite measurable partition \(\xi\), the predicate
+  \(\texttt{IsPiecewiseDiffPartition}\,\mu\,T\,D\,U\,\xi\) states that \(U\) is measurable with
+  \(\mu(U^c) = 0\), and that on each piece \(\xi_i\cap U\) the map \(T\) is injective and has
+  derivative \(D(x)\) within \(\xi_i\cap U\) at every point \(x\) of the piece. These are the
+  hypotheses of Mathlib's change-of-variables lemma on the pieces. A differentiable \(T\) with an
+  injectivity partition satisfies it with \(D = DT\) and \(U\) the whole space
+  (\lean{ErgodicTheory.IsInjectivityPartition.isPiecewiseDiffPartition}); a piecewise affine map of
+  an interval satisfies it with \(D\) the piecewise constant slope, although it is discontinuous at
+  the cell boundaries.
+\end{definition}
+
+\begin{theorem}[Conditional entropy equals the Jacobian integral]\label{condEntropy_comap_eq_integral_log_abs_det_of_piecewise}
+  \lean{ErgodicTheory.condEntropy_comap_eq_integral_log_abs_det_of_piecewise}\leanok
+  \uses{IsPiecewiseDiffPartition, condEntropyPartition}
+  Let \(\mu\) be an invariant probability measure of \(T\) with \(\mu\ll\operatorname{volume}\),
+  let \(\xi\) be a piecewise differentiable injectivity partition for \(T\) with derivative field
+  \(D\), where \(x\mapsto\det D(x)\) is measurable and \(\det D\ne 0\) \(\mu\)-a.e., and assume
+  \(\log\rho\in L^1(\mu)\) for the density \(\rho = d\mu/d\operatorname{vol}\) and
+  \(\log\abs{\det D}\in L^1(\mu)\). Then the conditional Shannon entropy of \(\xi\) given
   the pulled-back \(\sigma\)-algebra \(T^{-1}\mathcal{A}\) is
   \[
-    H\bigl(\xi \,\big|\, T^{-1}\mathcal{A}\bigr) \;=\; \int \log\,\abs{\det D_xT}\;d\mu(x),
+    H\bigl(\xi \,\big|\, T^{-1}\mathcal{A}\bigr) \;=\; \int \log\,\abs{\det D(x)}\;d\mu(x),
   \]
   \emph{independently of the partition} (no generating hypothesis).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{IsInjectivityPartition}
-  Per cell \(\xi_i\), the change of variables
+  \uses{IsPiecewiseDiffPartition}
+  Per cell \(\xi_i\), the change of variables on the piece \(\xi_i\cap U\)
   (\texttt{measure\_cell\_inter\_preimage\_eq\_setLIntegral\_transfer})
-  recovers \(\mu(\xi_i\cap T^{-1}B)\) as the integral over \(T(\xi_i)\cap B\) of the per-branch
-  transfer density \(\rho(g_i^{-1}y)/\abs{\det DT}_{g_i^{-1}y}\), where \(g_i^{-1}\) is the branch
-  inverse of \(T\) on \(\xi_i\). This identifies the regular-conditional kernel mass of each cell
-  with the branch-weight candidate; the entropy integrand
+  recovers \(\mu(\xi_i\cap T^{-1}B)\) as the integral over \(T(\xi_i\cap U)\cap B\) of the
+  per-branch transfer density \(\rho(g_i^{-1}y)/\abs{\det D}_{g_i^{-1}y}\), where \(g_i^{-1}\) is
+  the branch inverse of \(T\) on \(\xi_i\cap U\). This identifies the regular-conditional kernel
+  mass of each cell with the branch-weight candidate; the entropy integrand
   \(\sum_i\operatorname{negMulLog}\) of these masses pulls out, per cell, to
-  \(\int_{\xi_i}\bigl(\log\abs{\det DT} + \log\rho\circ T - \log\rho\bigr)d\mu\), the cells
+  \(\int_{\xi_i}\bigl(\log\abs{\det D} + \log\rho\circ T - \log\rho\bigr)d\mu\), the cells
   partition the space, and the density bracket \(\log\rho\circ T - \log\rho\) telescopes to \(0\)
   by \(T\)-invariance of \(\mu\), leaving the Jacobian integral.
 \end{proof}
 
-The assembly of \Cref{condEntropy_comap_eq_integral_log_abs_det} into the per-partition Rokhlin
-formula \(h_\mu(T,\xi) = \int\log\abs{\det D_xT}\,d\mu\) for a one-sided \emph{generating}
-injectivity partition --- via the sharp-rate identity expressing \(h_\mu(T,\xi)\) as the
-conditional entropy of \(\xi\) against its own strict future, and the \(\sigma\)-algebra glue
-identifying that future with \(T^{-1}\mathcal{A}\) --- is the node
+\begin{corollary}[Conditional entropy equals the Jacobian integral, differentiable case]\label{condEntropy_comap_eq_integral_log_abs_det}
+  \lean{ErgodicTheory.condEntropy_comap_eq_integral_log_abs_det}\leanok
+  \uses{condEntropy_comap_eq_integral_log_abs_det_of_piecewise, IsInjectivityPartition}
+  If \(T\) is differentiable, \(\xi\) is an injectivity partition, \(\det DT\ne 0\)
+  \(\mu\)-a.e.\ and \(\log\rho,\log\abs{\det DT}\in L^1(\mu)\), then
+  \(H(\xi\mid T^{-1}\mathcal{A}) = \int\log\abs{\det D_xT}\,d\mu\).
+\end{corollary}
+\begin{proof}\leanok
+  \uses{condEntropy_comap_eq_integral_log_abs_det_of_piecewise}
+  The case \(D = DT\), \(U\) the whole space of
+  \Cref{condEntropy_comap_eq_integral_log_abs_det_of_piecewise}.
+\end{proof}
+
+The assembly of \Cref{condEntropy_comap_eq_integral_log_abs_det_of_piecewise} into the
+per-partition Rokhlin formula \(h_\mu(T,\xi) = \int\log\abs{\det D}\,d\mu\) for a partition
+\emph{generating mod \(0\)} --- via the sharp-rate identity expressing \(h_\mu(T,\xi)\) as the
+conditional entropy of \(\xi\) against its own strict future, and the identification of that
+future with \(T^{-1}\mathcal{A}\) modulo null sets --- is the node
 \Cref{ksEntropyPartition_eq_integral_log_abs_det} of the classical-entropy chapter. Here we chain
 it with the expanding-case right-hand-side identity into the Pesin formula.
 
-\begin{theorem}[Expanding-map Pesin formula on \(\R^d\)]\label{pesin_formula_expanding}
+\begin{theorem}[Pesin formula for piecewise expanding maps]\label{pesin_formula_expanding}
   \lean{ErgodicTheory.pesin_formula_expanding}\leanok
-  \uses{ksEntropy, ksEntropyPartition_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
-  For an ergodic, absolutely continuous (\(\mu\ll\operatorname{volume}\)), differentiable,
-  uniformly expanding self-map of \(\operatorname{EuclideanSpace}\,\R\,(\Fin d)\) with
-  everywhere-nonsingular derivative, log-integrable derivative data, a one-sided generating
-  injectivity partition, and integrable \(\log\rho\) and \(\log\abs{\det DT}\):
+  \uses{ksEntropy, IsPiecewiseDiffPartition, IsGeneratingMod0, ksEntropy_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
+  Let \(T\) be a self-map of \(\operatorname{EuclideanSpace}\,\R\,(\Fin d)\), \(d\ge 1\), with an
+  ergodic invariant probability measure \(\mu\ll\operatorname{volume}\) and
+  \(\log\rho\in L^1(\mu)\). Let \(A\) be a measurable, invertible, log-integrable matrix field and
+  \(\xi\) a finite partition generating mod \(0\) which is a piecewise differentiable injectivity
+  partition for \(T\) with derivative field \(x\mapsto A(x)\) (as a linear map) and some
+  full-measure set \(U\). If \(K\norm{v}\le\norm{A(x)\,v}\) for \(\mu\)-a.e.\ \(x\) and all \(v\),
+  with \(K > 1\), then
   \[
-    h_\mu(T) \;=\; \sum\lambda^{+}.
+    h_\mu(T) \;=\; \sum\lambda^{+} \;=\; \int\log\abs{\det A(x)}\,d\mu(x),
   \]
-  \emph{Remark:} the hypotheses cannot be satisfied on the non-compact space \(\R^d\): a globally
-  uniformly expanding map of \(\R^d\) admits no ergodic absolutely continuous invariant probability
-  measure (uniform expansion forces mass to escape to infinity; for \(T = c\cdot\operatorname{id}\)
-  the nested preimages of a ball force an atom at the fixed point). So the theorem has no instances
-  on \(\R^d\). The general Pesin formula
-  \Cref{pesin_entropy_formula_of_ae_eq}, which needs no expansion, has the instance
-  \Cref{pesin_formula_cheb}.
+  the exponents being those of the cocycle \(A\). The map may be discontinuous and
+  non-differentiable on the cell boundaries; the doubling map of the unit interval is an instance
+  (\Cref{pesin_formula_doublingInterval}).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ksEntropy, ksEntropyPartition_eq_integral_log_abs_det, condEntropy_comap_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
-  Compose three theorems: the Kolmogorov--Sinai generator theorem \(h_\mu(T) = h_\mu(T,\xi)\) for
-  the generating \(\xi\), Rokhlin's per-partition formula
-  (\Cref{ksEntropyPartition_eq_integral_log_abs_det}), and the expanding-case right-hand-side
-  identity (\Cref{sumPosExp_eq_integral_log_abs_det_of_expanding}), aligning the two determinant
-  hypotheses along the \(\operatorname{fderiv}\)-to-matrix bridge.
+  \uses{ksEntropy_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
+  Rokhlin's formula (\Cref{ksEntropy_eq_integral_log_abs_det}) gives
+  \(h_\mu(T) = \int\log\abs{\det A}\,d\mu\), the determinant of \(A(x)\) as a linear map being its
+  matrix determinant; the expanding-case right-hand-side identity
+  (\Cref{sumPosExp_eq_integral_log_abs_det_of_expanding}) identifies the same integral with
+  \(\sum\lambda^{+}\).
+\end{proof}
+
+\begin{theorem}[Generation mod \(0\) along a semiconjugacy]\label{isGeneratingMod0_of_semiconj}
+  \lean{ErgodicTheory.Examples.Rokhlin.isGeneratingMod0_of_semiconj}\leanok
+  \uses{IsGenerating, IsGeneratingMod0}
+  Let \(\varphi : Y\to X\) carry \(\nu\) to \(\mu\) and satisfy \(\varphi\circ S = T\circ\varphi\)
+  with \(T\) measurable. If \(Q\) is a generating partition for \((Y,S,\nu)\) each of whose cells
+  is the \(\varphi\)-preimage of a cell of a partition \(P\) of \(X\), then \(P\) generates mod
+  \(0\) for \((X,T,\mu)\).
+\end{theorem}
+\begin{proof}\leanok
+  The forward \(Q\)-saturation is contained in the \(\varphi\)-pullback of the forward
+  \(P\)-saturation \(\mathcal{G}\), so for measurable \(B\subseteq X\) there is
+  \(G\in\mathcal{G}\) with \(\varphi^{-1}G = \varphi^{-1}B\); then
+  \(\mu(B\,\triangle\,G) = \nu(\varphi^{-1}(B\,\triangle\,G)) = 0\).
+\end{proof}
+
+\begin{theorem}[Pesin's formula for the doubling map of the interval]\label{pesin_formula_doublingInterval}
+  \lean{ErgodicTheory.Examples.Rokhlin.pesin_formula_doublingInterval,
+    ErgodicTheory.Examples.Rokhlin.ksEntropy_doublingInterval}\leanok
+  \uses{pesin_formula_expanding, isGeneratingMod0_of_semiconj, binPartition_isGenerating}
+  Let \(T(x) = 2x \bmod 1\) on \(\operatorname{EuclideanSpace}\,\R\,(\Fin 1)\) (formally
+  \(x\mapsto\operatorname{fract}(2x)\)), with Lebesgue measure \(\mu\) on \([0,1)\). Then \(T\) is
+  ergodic, and with the constant cocycle \((2)\),
+  \[
+    h_\mu(T) \;=\; \sum\lambda^{+} \;=\; \int\log\abs{\det(2)}\,d\mu \;=\; \log 2 .
+  \]
+\end{theorem}
+\begin{proof}\leanok
+  \uses{pesin_formula_expanding, isGeneratingMod0_of_semiconj, binPartition_isGenerating}
+  The section \(y\mapsto\operatorname{rep}(y)\in[0,1)\) of the circle carries Haar measure to
+  \(\mu\) and intertwines the circle doubling map with \(T\), which gives ergodicity, and the
+  binary generator of the circle pulls back from the partition
+  \(\{[0,\tfrac12),[\tfrac12,1),\text{rest}\}\), which therefore generates mod \(0\)
+  (\Cref{isGeneratingMod0_of_semiconj}, \Cref{binPartition_isGenerating}). On \([0,\tfrac12)\)
+  and \([\tfrac12,1)\) the map is \(x\mapsto 2x\) and \(x\mapsto 2x-1\), injective with derivative
+  \(2\) within the piece; the density of \(\mu\) is \(1\) a.e.\ on \([0,1)\), so \(\log\rho = 0\)
+  \(\mu\)-a.e. \Cref{pesin_formula_expanding} applies with \(K = 2\), and
+  \(\int\log 2\,d\mu = \log 2\).
 \end{proof}
 
 \section{The doubling map}
@@ -380,8 +464,9 @@ is the constant \(1\times 1\) matrix \((2)\), realized as a constant cocycle.
   \[
     h(\alpha, T) \;=\; \int_{\mathbb{T}} \log\,\abs{\det DT}\;d\mu \;=\; \log 2 ,
   \]
-  the Pesin/Rokhlin equality for an expanding map of the circle (compare
-  \Cref{pesin_formula_expanding}, which has no instances on \(\R^d\)). The integrand is the
+  the Pesin/Rokhlin equality for an expanding map of the circle (the interval version
+  \Cref{pesin_formula_doublingInterval} is derived from \Cref{pesin_formula_expanding}). The
+  integrand is the
   log-Jacobian: the generator \((2)\) is proved to be the Fr\'echet derivative of the doubling
   map's linear lift \(x\mapsto 2x\) to the universal cover
   (\lean{ErgodicTheory.Examples.Rokhlin.derivativeCocycle_doublingLift}), and the covering

@@ -167,6 +167,7 @@ import ErgodicTheory.Examples.ChebyshevPesin
 import ErgodicTheory.Examples.ChebyshevProduct
 import ErgodicTheory.Examples.Elementary
 import ErgodicTheory.Examples.Rokhlin.DoublingEquality
+import ErgodicTheory.Examples.Rokhlin.DoublingInterval
 import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
 import ErgodicTheory.Examples.Rokhlin.DoublingPesin
 import ErgodicTheory.Examples.Rokhlin.UniformJoin

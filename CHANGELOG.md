@@ -6,6 +6,35 @@ semantic version.
 
 ## Unreleased
 
+- Repair of the vacuous `pesin_formula_expanding` (its hypotheses, global differentiability and
+  uniform expansion on all of `ℝᵈ` together with an absolutely continuous ergodic invariant
+  probability, were jointly unsatisfiable):
+  - `pesin_formula_expanding` now assumes a measurable invertible log-integrable matrix field `A`
+    representing the derivative on the pieces `ξᵢ ∩ U` of a partition generating mod 0
+    (`IsPiecewiseDiffPartition`), expansion `K‖v‖ ≤ ‖A x v‖` only `μ`-a.e., and concludes
+    `h_μ(T) = ∑ λᵢ⁺ ∧ ∑ λᵢ⁺ = ∫ log|det A| dμ`; instance: the doubling map `x ↦ 2x mod 1` of
+    `[0, 1)` (new module `ErgodicTheory.Examples.Rokhlin.DoublingInterval`,
+    `pesin_formula_doublingInterval`, `ksEntropy_doublingInterval`, `h = log 2`);
+  - new predicate `IsPiecewiseDiffPartition` (injectivity and derivative within each piece
+    `ξᵢ ∩ U`, `U` of full measure) with `IsInjectivityPartition.isPiecewiseDiffPartition`;
+  - `ksEntropyPartition_eq_integral_log_abs_det` takes `IsGeneratingMod0` instead of
+    `IsGenerating`, an `IsPiecewiseDiffPartition` with derivative field `D` instead of global
+    differentiability, and concludes `h(T, ξ) = ∫ log|det D| dμ`; new
+    `ksEntropy_eq_integral_log_abs_det`, `condEntropy_comap_eq_integral_log_abs_det_of_piecewise`
+    (`condEntropy_comap_eq_integral_log_abs_det` is its differentiable case),
+    `condEntropy_strictFuture_eq_comap_of_generatingMod0`,
+    `condEntropy_eq_of_le_of_le_eventuallyMeasurableSpace`, `strictFuture_eq_comap_iSup`,
+    `det_toEuclideanCLM`; the internal objects `transferDensity`, `branchWeight`, `condProb`,
+    `jacLog` and the per-cell lemmas of `Smooth/RokhlinExpanding.lean` take the derivative field
+    `D` and the set `U`;
+  - `log_le_exponents_of_expanding`, `exponents_pos_of_expanding`,
+    `sumPosExp_eq_sumAllExp_of_expanding` and `sumPosExp_eq_integral_log_abs_det_of_expanding` are
+    stated for an arbitrary measurable matrix cocycle over an ergodic system, expanding `μ`-a.e.
+    (previously: the derivative cocycle of a globally differentiable map, expanding everywhere);
+    new `cocycle_expanding_bound_of_forall_iterate`, `ae_forall_iterate_of_ae`;
+  - new `Examples.Rokhlin.isGeneratingMod0_of_semiconj` (generation mod 0 along a
+    measure-preserving semiconjugacy).
+
 - Statement audit of `Entropy`, `Krieger`, `Smooth`, `MeasureTheory` (renames listed in
   [docs/declaration-renames.md](docs/declaration-renames.md), part 6b):
   - `lintegral_condInfoMaxFun_le_of_layer` took the proved layer-cake bound

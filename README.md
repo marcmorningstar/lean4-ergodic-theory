@@ -65,7 +65,10 @@ Every declaration in this table is guarded in the axiom audit described below.
   instances of the abstract Pesin theorem in the library are the Chebyshev polynomials `Tₙ`
   (`n ≥ 2`) on `ℝ¹` with the arcsine law on `[−1, 1]`, and the products `(x, y) ↦ (Tₘ(x), Tₙ(y))`
   on `ℝ²` with the product arcsine law; all are polynomial maps, factors of toral endomorphisms
-  through `θ ↦ cos 2πθ`.
+  through `θ ↦ cos 2πθ`. For piecewise differentiable, uniformly expanding maps with an absolutely
+  continuous ergodic measure and a partition generating mod 0, `pesin_formula_expanding` gives
+  `h_μ(T) = ∑ λᵢ⁺ = ∫ log|det A| dμ` without `C¹` or compact support; its instance is the doubling
+  map `x ↦ 2x mod 1` of `[0, 1)` (`Examples.Rokhlin.ksEntropy_doublingInterval`, `h = log 2`).
 - **The Pesin formula is not the general theorem.** Without a sign condition the library proves
   only the two bounds `∑ λᵢ ≤ h_μ(T) ≤ ∑ λᵢ⁺` (`sumAllExp_le_ksEntropy_le_sumPosExp`), which differ
   by `−∑ λᵢ⁻`. The equality `pesin_entropy_formula_of_ae_eq` assumes that every Lyapunov exponent
@@ -104,7 +107,7 @@ Every declaration in this table is guarded in the axiom audit described below.
 
 | Library | Modules | Lines | `theorem`/`lemma` | `def`/`abbrev` | structures and classes |
 |---|---|---|---|---|---|
-| `ErgodicTheory` | 385 | about 111,000 | 3,823 | 651 | 28 |
+| `ErgodicTheory` | 388 | about 112,000 | 3,875 | 657 | 29 |
 | `OperatorEntropy` | 65 | about 15,600 | 664 | 130 | 5 |
 
 Root files (`ErgodicTheory.lean`, `OperatorEntropy.lean`) are not counted. Module renames since
