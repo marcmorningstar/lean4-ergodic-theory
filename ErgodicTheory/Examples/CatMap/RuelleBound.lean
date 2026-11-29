@@ -105,7 +105,7 @@ exponent of the cat map (`ErgodicTheory.CatMapToral.catLift_derivativeCocycle_to
 The atom-count growth `hgrow` is a hypothesis, as in `ErgodicTheory.Entropy.Ruelle.Crude` and in
 the doubling-map theorem `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp`. The proof
 is `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth`. -/
-theorem catTorus_ksEntropyPartition_le_logLambda {ι : Type*} [Fintype ι] [Nonempty ι]
+theorem catTorus_ksEntropyPartition_le_logLambda {ι : Type*} [Fintype ι]
     (P : Entropy.MeasurePartition (volume : Measure T2) ι) {C : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop,
       (Entropy.atomCount measurePreserving_catTorus P n : ℝ)

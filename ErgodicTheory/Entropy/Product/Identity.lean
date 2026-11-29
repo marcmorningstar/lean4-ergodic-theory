@@ -161,7 +161,7 @@ lemma generatedSigmaAlgebra_rect {X Y : Type*} [MeasurableSpace X] [MeasurableSp
       rw [hU]
       exact MeasurableSet.iUnion fun i => MeasurableSpace.measurableSet_generateFrom ⟨(i, j), rfl⟩
 
-section Assembly
+section RectangleSequence
 
 variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] [StandardBorelSpace X]
   [StandardBorelSpace Y]
@@ -214,13 +214,13 @@ lemma generatedSigmaAlgebra_prodBPart_iSup :
 
 variable {T : X → X} (hT : MeasurePreserving T μ μ)
 
-/-- **Per-partition reverse bound.** For each finite partition `P` of `X × Y` with nonempty index,
+/-- **Per-partition reverse bound.** For each finite partition `P` of `X × Y`,
 `h(P, T × id) ≤ h(T)`. The argument squeezes via the rectangle sequence: Le Maître's inequality
 bounds `h(P, T × id)` by `h(ξₙ, T) + H(P | σ(rectₙ))`, the first term is `≤ h(T)`, and the second
 tends to `0`. -/
-lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (Fin n))
-    [Nonempty (Fin n)] :
+lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (Fin n)) :
     ((ksEntropyPartition (hT.prod (MeasurePreserving.id ν)) P : ℝ) : EReal) ≤ ksEntropy hT := by
+  have := P.index_nonempty
   rcases eq_or_ne (ksEntropy hT) ⊤ with htop | htop
   · rw [htop]; exact le_top
   have hpos : (0 : EReal) ≤ ksEntropy hT := ksEntropy_nonneg hT
@@ -263,7 +263,7 @@ lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (F
       ≤ ((hR : ℝ) : EReal) := EReal.coe_le_coe hreal
     _ = ksEntropy hT := hRcoe
 
-end Assembly
+end RectangleSequence
 
 section Main
 

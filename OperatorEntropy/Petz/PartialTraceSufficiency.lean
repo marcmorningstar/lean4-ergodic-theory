@@ -113,7 +113,7 @@ lemma kronForm_re_eq_relEntropy {m : Type*} [Fintype m] [DecidableEq m] (ρ σ :
         ⬝ᵥ cfc (fun x => -Real.log x) (σ.val ⊗ₖ (ρ.val ^ (-1 : ℝ))ᵀ)
           *ᵥ vec (ρ.val ^ (1 / 2 : ℝ))).re
       = relEntropyReal ρ σ := by
-  rw [kronForm_trace hρ hσ, ← relEntropyMat_eq_relEntropy ρ σ hσ, relEntropyMat]
+  rw [kronForm_trace hρ hσ, ← relEntropyMat_eq_relEntropyReal ρ σ, relEntropyMat]
 
 /-! ## The modular `−log` gap vanishes at the output cyclic vector -/
 

@@ -158,12 +158,13 @@ compared `limsup`-to-`limsup`. The required boundedness is supplied by the conve
 averaged entropies (giving coboundedness of the left side) and by the uniform bound
 `(1 / n) · log (atomCount …) ≤ log #ι` — the atom count never exceeds the total number of indices
 `#(Fin n → ι) = (#ι)ⁿ`. -/
-theorem ksEntropyPartition_le_limsup_log_atomCount [Fintype ι] [Nonempty ι] {μ : Measure α}
+theorem ksEntropyPartition_le_limsup_log_atomCount [Fintype ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
     ksEntropyPartition hT P
       ≤ limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (atomCount hT P n)) atTop := by
   classical
+  have := P.index_nonempty
   -- The averaged entropy sequence and the averaged log-atom-count.
   set u : ℕ → ℝ := fun n => ksEntropySeq hT P n / n with hu
   set v : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (atomCount hT P n) with hv

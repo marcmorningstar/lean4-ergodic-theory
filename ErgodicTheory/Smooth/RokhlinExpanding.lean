@@ -1004,7 +1004,7 @@ end StrictFutureSigma
 
 /-! ### The per-partition Rokhlin formula -/
 
-section Assembly
+section PartitionRokhlinFormula
 
 open ErgodicTheory.Entropy MeasurableSpace
 
@@ -1052,7 +1052,7 @@ theorem ksEntropy_eq_integral_log_abs_det
   rw [ksEntropy_eq_ksEntropyPartition_of_generatingMod0 hT ξ hgen,
     ksEntropyPartition_eq_integral_log_abs_det hT hac hDm hξ hdet hgen hlogρ hlogdet]
 
-end Assembly
+end PartitionRokhlinFormula
 
 /-! ### Pesin's entropy formula for piecewise expanding maps -/
 

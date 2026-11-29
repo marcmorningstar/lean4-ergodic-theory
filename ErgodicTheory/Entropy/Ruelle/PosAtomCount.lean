@@ -112,12 +112,13 @@ The proof mirrors `ksEntropyPartition_le_limsup_log_atomCount`: the averaged joi
 to `h(α, T)`, the per-`n` bound `entropy_le_log_posAtomCount` divides through by `n`, and the count
 is bounded by `#(Fin n → ι) = (#ι)ⁿ` to supply the boundedness needed for the `limsup`
 comparison. -/
-theorem ksEntropyPartition_le_limsup_log_posAtomCount {ι : Type*} [Fintype ι] [Nonempty ι]
+theorem ksEntropyPartition_le_limsup_log_posAtomCount {ι : Type*} [Fintype ι]
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
     ksEntropyPartition hT P
       ≤ limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (posAtomCount hT P n)) atTop := by
   classical
+  have := P.index_nonempty
   set u : ℕ → ℝ := fun n => ksEntropySeq hT P n / n with hu
   set v : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (posAtomCount hT P n) with hv
   have htends : Tendsto u atTop (𝓝 (ksEntropyPartition hT P)) := tendsto_ksEntropySeq hT P
@@ -163,7 +164,7 @@ entropy is bounded by the rate:
 This is the positive-measure analogue of `ksEntropyPartition_le_of_atomCount_growth`, obtained by
 feeding `ksEntropyPartition_le_limsup_log_posAtomCount` into the same
 `(1/n) · log (C · exp(n R)) = (log C)/n + R → R` comparison. -/
-theorem ksEntropyPartition_le_of_posAtomCount_growth {ι : Type*} [Fintype ι] [Nonempty ι]
+theorem ksEntropyPartition_le_of_posAtomCount_growth {ι : Type*} [Fintype ι]
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {C R : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop, (posAtomCount hT P n : ℝ) ≤ C * Real.exp (n * R)) :
@@ -213,7 +214,7 @@ Since `exp(n·(R+ε))` absorbs any polynomial factor `poly(n) · exp(nR)` eventu
 that applies to a sub-exponential growth rate. It applies
 `ksEntropyPartition_le_of_posAtomCount_growth` at rate `R + ε` (with `C = 1`) to get
 `h ≤ R + ε` for all `ε > 0`, then lets `ε → 0`. -/
-theorem ksEntropyPartition_le_of_posAtomCount_growth_poly {ι : Type*} [Fintype ι] [Nonempty ι]
+theorem ksEntropyPartition_le_of_posAtomCount_growth_poly {ι : Type*} [Fintype ι]
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {R : ℝ}
     (hgrow : ∀ ε : ℝ, 0 < ε →

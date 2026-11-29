@@ -6,7 +6,7 @@ Authors: Marcel Morgenstern
 import OperatorEntropy.GrowingTower.ChainAlgebra
 import OperatorEntropy.GrowingTower.ChainState
 import OperatorEntropy.GrowingTower.ModularClock
-import OperatorEntropy.GrowingTower.FaithfulBlocks
+import OperatorEntropy.GrowingTower.BlockPosDef
 import OperatorEntropy.DataProcessing.Kraus
 import Mathlib.Analysis.Subadditive
 
@@ -41,8 +41,8 @@ family `ω N` of density matrices on the levels.
   `θᵃ(A_k)` at any offset `a` is `k · S(ρ)`, so the window entropy rate is `S(ρ)`.
 * `meanEntropy_quantumBernoulliShift` — the entropy rate of the quantum Bernoulli shift is the
   von Neumann entropy of the one-site state: `meanEntropy (quantumBernoulliShift ρ) = S(ρ)`.
-* `chain_seal_dephase_channel` — at every level, no quantum channel undoes the dephasing of site
-  `0` on the Bernoulli blocks.
+* `no_channel_recovers_dephaseKronId_rhoPow` — at every level, no quantum channel undoes the
+  dephasing of site `0` on the Bernoulli blocks.
 
 ## Implementation notes
 
@@ -392,26 +392,24 @@ theorem meanEntropy_quantumBernoulliShift (ρ : DensityMatrix (Fin 2)) :
 
 /-! ## No recovery from dephasing at every level -/
 
-/-- **No recovery from dephasing on the chain.**  At every level `n`, for every faithful
-single-site state `ρ` (so that the block `ρ^{⊗n}` is faithful), no quantum channel on
-`M₂ ⊗ M_{2ⁿ}` undoes the dephasing of site `0` on both the coherent state `ρ_r ⊗ ρ^{⊗n}` and the
-diagonal reference state `diagState s ⊗ ρ^{⊗n}`. -/
-theorem chain_seal_dephase_channel (ρ : DensityMatrix (Fin 2)) (hρ : ρ.val.PosDef)
+/-- **No recovery from dephasing on the chain.**  At every level `n` and for every single-site
+state `ρ`, no quantum channel on `M₂ ⊗ M_{2ⁿ}` undoes the dephasing of site `0` on both the
+coherent state `ρ_r ⊗ ρ^{⊗n}` and the diagonal reference state `diagState s ⊗ ρ^{⊗n}`. -/
+theorem no_channel_recovers_dephaseKronId_rhoPow (ρ : DensityMatrix (Fin 2))
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (n : ℕ)
     (R : KrausChannel (Fin 2 × Qbits n) (Fin 2 × Qbits n))
     (hsecρ : R.toDM ((dephaseKronId (Qbits n)).toDM ((rhoR r hr0 hr1).kron (rhoPow ρ n)))
       = (rhoR r hr0 hr1).kron (rhoPow ρ n))
     (hsecσ : R.toDM ((dephaseKronId (Qbits n)).toDM ((diagState s hs0 hs1).kron (rhoPow ρ n)))
       = (diagState s hs0 hs1).kron (rhoPow ρ n)) : False :=
-  quantum_seal_dephase_kron_channel r hr0 hr1 s hs0 hs1 (rhoPow ρ n) (rhoPow_posDef ρ hρ n) R
-    hsecρ hsecσ
+  no_channel_recovers_dephaseKronId_rhoR r hr0 hr1 s hs0 hs1 (rhoPow ρ n) R hsecρ hsecσ
 
 /-! ## Bernoulli shifts with a faithful non-pure one-site state -/
 
 /-- A faithful single-qubit state with strictly positive entropy, together with its quantum
 Bernoulli shift `W.chain = quantumBernoulliShift W.ρ`.  The results below give its mean entropy
 (positive) and the no-recovery statement for dephasing at every level. -/
-structure GrowingQuantumWorld where
+structure FaithfulMixedQubit where
   /-- The one-site state. -/
   ρ : DensityMatrix (Fin 2)
   /-- The one-site state is faithful. -/
@@ -419,9 +417,9 @@ structure GrowingQuantumWorld where
   /-- The one-site state is not pure. -/
   entropy_pos : 0 < vonNeumannEntropy ρ
 
-namespace GrowingQuantumWorld
+namespace FaithfulMixedQubit
 
-variable (W : GrowingQuantumWorld)
+variable (W : FaithfulMixedQubit)
 
 /-- The quantum Bernoulli shift of the one-site state. -/
 def chain : ShiftInvariantChainState := quantumBernoulliShift W.ρ
@@ -435,24 +433,25 @@ theorem meanEntropy_pos : 0 < W.chain.meanEntropy := by
   rw [meanEntropy_eq]; exact W.entropy_pos
 
 /-- At every level `n`, no quantum channel undoes the dephasing of site `0` on both
-`ρ_r ⊗ ρ^{⊗n}` and `diagState s ⊗ ρ^{⊗n}` (`chain_seal_dephase_channel`). -/
-theorem sealed (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (n : ℕ)
+`ρ_r ⊗ ρ^{⊗n}` and `diagState s ⊗ ρ^{⊗n}` (`no_channel_recovers_dephaseKronId_rhoPow`). -/
+theorem no_channel_recovers_dephaseKronId (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ)
+    (hs0 : 0 < s) (hs1 : s < 1) (n : ℕ)
     (R : KrausChannel (Fin 2 × Qbits n) (Fin 2 × Qbits n))
     (hsecρ : R.toDM ((dephaseKronId (Qbits n)).toDM ((rhoR r hr0 hr1).kron (W.chain.ω n)))
       = (rhoR r hr0 hr1).kron (W.chain.ω n))
     (hsecσ : R.toDM ((dephaseKronId (Qbits n)).toDM ((diagState s hs0 hs1).kron (W.chain.ω n)))
       = (diagState s hs0 hs1).kron (W.chain.ω n)) : False :=
-  chain_seal_dephase_channel W.ρ W.faithful r hr0 hr1 s hs0 hs1 n R hsecρ hsecσ
+  no_channel_recovers_dephaseKronId_rhoPow W.ρ r hr0 hr1 s hs0 hs1 n R hsecρ hsecσ
 
 /-- An example: the faithful coherent qubit state `ρ_{1/2}`. -/
-def balanced : GrowingQuantumWorld where
+def rhoHalf : FaithfulMixedQubit where
   ρ := rhoR (1 / 2) (by norm_num) (by norm_num)
   faithful := rhoR_posDef _ _ _
   entropy_pos := by
     rw [vonNeumannEntropy_rhoR]
     exact Real.binEntropy_pos (by norm_num) (by norm_num)
 
-end GrowingQuantumWorld
+end FaithfulMixedQubit
 
 end OperatorEntropy
 

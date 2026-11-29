@@ -28,9 +28,10 @@ partition `cexPartition`:
   is off-diagonal) the length-`2` correlation matrix is not idempotent, so its entropy is
   strictly positive (`entropy_corrMatrix_two_pos`, from `SubadditivityCounterexample`).
 
-`cex_strictly_above_abelian` combines the two facts.  The comparison is made at fixed resolution
-because the ALF entropy rate itself vanishes in finite dimension (`alfDynamicalEntropy_eq_zero`,
-`FiniteDimZero`), for abelian and non-commuting partitions alike.
+`vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos` combines the two facts.  The
+comparison is made at fixed resolution because the ALF entropy rate itself vanishes in finite
+dimension (`alfDynamicalEntropy_eq_zero`, `FiniteDimZero`), for abelian and non-commuting
+partitions alike.
 
 References: Alicki–Fannes, *Defining quantum dynamical entropy*, Lett. Math. Phys. **32** (1994);
 Alicki–Fannes, *Quantum Dynamical Systems*, OUP (2001).
@@ -118,7 +119,7 @@ theorem cex_abelian_restriction_entropy_zero {k : ℕ} (X : OperationalPartition
 `cexPartition`, while it vanishes at every resolution on every abelian (diagonal) operational
 partition (for the identity dynamics and the state `|0⟩⟨0|`).  The ALF entropy rate itself is `0`
 in finite dimension (`alfDynamicalEntropy_eq_zero`). -/
-theorem cex_strictly_above_abelian :
+theorem vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos :
     (∀ {k : ℕ} (X : OperationalPartition 2 k), (∀ i, (X.op i).IsDiag) →
         ∀ n, vonNeumannEntropy (corrMatrix cexEndo cexState X n) = 0)
       ∧ 0 < vonNeumannEntropy (corrMatrix cexEndo cexState cexPartition 2) :=

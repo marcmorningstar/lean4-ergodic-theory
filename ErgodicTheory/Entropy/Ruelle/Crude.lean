@@ -85,7 +85,7 @@ This is the scalar half of the Margulis–Ruelle counting argument.  The atom-co
 `ksEntropyPartition_le_limsup_log_atomCount` gives
 `h(P, T) ≤ limsupₙ (1/n) · log (atomCount …)`, and the hypothesis bounds the inner sequence by
 `(1/n) · log (C · exp(n R)) = (log C)/n + R`, which tends to `R`; comparing `limsup`s finishes. -/
-theorem ksEntropyPartition_le_of_atomCount_growth {ι : Type*} [Fintype ι] [Nonempty ι]
+theorem ksEntropyPartition_le_of_atomCount_growth {ι : Type*} [Fintype ι]
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {C R : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop, (atomCount hT P n : ℝ) ≤ C * Real.exp (n * R)) :
@@ -163,7 +163,7 @@ false (Riquelme 2017); the cover-growth hypothesis `hgrow` at rate `d · B` is t
 that makes the statement true.  See the module docstring. -/
 theorem crudeRuelle_le_log_deriv_rate {μ : Measure (EuclideanSpace ℝ (Fin d))}
     [IsProbabilityMeasure μ] {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
-    (hT : MeasurePreserving T μ μ) {ι : Type*} [Fintype ι] [Nonempty ι]
+    (hT : MeasurePreserving T μ μ) {ι : Type*} [Fintype ι]
     (P : Entropy.MeasurePartition μ ι) {B : ℝ} {C : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop,
       (Entropy.atomCount hT P n : ℝ) ≤ C * Real.exp (n * (d * B))) :

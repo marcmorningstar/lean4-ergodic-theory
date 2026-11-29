@@ -138,7 +138,7 @@ most `card(ι)ⁿ = 2ⁿ` atoms); for partitions of cardinality `> 2` it uses th
 structure of the doubling map (`≈ 2ⁿ` interval atoms, not `card(ι)ⁿ`; note
 `2ⁿ = exp(n · log 2)`). The proof is
 `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth`. -/
-theorem doublingMap_ksEntropyPartition_le_sumPosExp {ι : Type*} [Fintype ι] [Nonempty ι]
+theorem doublingMap_ksEntropyPartition_le_sumPosExp {ι : Type*} [Fintype ι]
     (P : Entropy.MeasurePartition (volume : Measure UnitAddCircle) ι) {C : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop,
       (Entropy.atomCount ergodic_doublingMap.toMeasurePreserving P n : ℝ)

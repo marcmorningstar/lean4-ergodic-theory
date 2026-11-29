@@ -67,3 +67,50 @@ noted; only the names (and, for sections, the section names) differ.
 | `section Nlap` (`Continuous/Suspension/Cocycle/LapNorm.lean`) | `section ReturnTimeNorm` | |
 | blueprint label `lem:livsic-crux` (`livsic.tex`) | `lem:livsic-closing-bound` | |
 | blueprint label `thm:livsic-flow-tier1` (`livsic.tex`) | `thm:livsic-flow-induced-obstruction` | |
+
+## Part 6d: OperatorEntropy, Quantum, leftovers
+
+| Old name | New name | Note |
+|---|---|---|
+| `OperatorEntropy.quantum_seal_dephase` | `OperatorEntropy.no_dilation_recovers_dephase_plusState` | statement changed: the faithfulness hypothesis `hα` on the ancilla is dropped |
+| `OperatorEntropy.quantum_seal_dephase_faithful` | `OperatorEntropy.no_dilation_recovers_dephase_rhoR` | statement changed: `hα` dropped |
+| `OperatorEntropy.quantum_seal_dephase_kron` | `OperatorEntropy.no_dilation_recovers_dephaseKronId_plusState` | statement changed: `hβ` (faithful block state) and `hα` dropped |
+| `OperatorEntropy.quantum_seal_dephase_kron_faithful` | `OperatorEntropy.no_dilation_recovers_dephaseKronId_rhoR` | statement changed: `hβ` and `hα` dropped |
+| `OperatorEntropy.quantum_seal_dephase_channel` | `OperatorEntropy.no_channel_recovers_dephase_rhoR` | |
+| `OperatorEntropy.quantum_seal_dephase_kron_channel` | `OperatorEntropy.no_channel_recovers_dephaseKronId_rhoR` | statement changed: `hβ` dropped |
+| `OperatorEntropy.chain_seal_dephase_channel` | `OperatorEntropy.no_channel_recovers_dephaseKronId_rhoPow` | statement changed: the faithfulness hypothesis `hρ` on the one-site state is dropped |
+| `OperatorEntropy.GrowingQuantumWorld` | `OperatorEntropy.FaithfulMixedQubit` | |
+| `OperatorEntropy.GrowingQuantumWorld.chain`, `.meanEntropy_eq`, `.meanEntropy_pos` | `OperatorEntropy.FaithfulMixedQubit.chain`, `.meanEntropy_eq`, `.meanEntropy_pos` | |
+| `OperatorEntropy.GrowingQuantumWorld.sealed` | `OperatorEntropy.FaithfulMixedQubit.no_channel_recovers_dephaseKronId` | |
+| `OperatorEntropy.GrowingQuantumWorld.balanced` | `OperatorEntropy.FaithfulMixedQubit.rhoHalf` | |
+| `OperatorEntropy.BaseNonCommutative` | `OperatorEntropy.NoCommonCanonicalMasa` | |
+| `OperatorEntropy.baseNonCommutative` | `OperatorEntropy.noCommonCanonicalMasa` | |
+| `OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa` | `OperatorEntropy.AlickiFannes.qDynamics_no_common_canonical_masa` | |
+| `OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir` | `OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_two_mul_log` | |
+| `OperatorEntropy.AlickiFannes.cex_strictly_above_abelian` | `OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos` | |
+| `OperatorEntropy.rate_to_zero_of_cumulative_bounded` | `OperatorEntropy.tendsto_div_natCast_atTop_zero_of_bounded` | |
+| `OperatorEntropy.Lieb.relEntropyMat_eq_relEntropy` | `OperatorEntropy.Lieb.relEntropyMat_eq_relEntropyReal` | statement changed: the unused hypothesis `σ.val.PosDef` is dropped; the right-hand side is `relEntropyReal` |
+| `OperatorEntropy.petz_recovery_implies_equality` | `OperatorEntropy.relEntropyReal_eq_of_monotone_section` | the statement is about an arbitrary monotone section, not the Petz map |
+| `OperatorEntropy.petz_recovery` | `OperatorEntropy.petz_recovery_of_posDef` | the name `petz_recovery` now denotes the statement for every state (no hypothesis on `Λσ`) |
+| hypothesis `hwall` (`stinespring_relEntropy_monotone`) | `hdpi` | |
+| `section Headline` (`Lyapunov/Singular/Borel/Filtration.lean`) | `section SublevelProjectors` | |
+| `section Engine` (`Lyapunov/ExteriorNorm/Basic.lean`) | `section ConjugatedExteriorNorm` | |
+| `section Assembly` (`Entropy/Product/Identity.lean`) | `section RectangleSequence` | |
+| `section Glue` (`Livsic/BiShift/MeasurableRigidity.lean`) | `section FubiniBoundedness` | |
+| `section Assembly` (`Smooth/RokhlinExpanding.lean`) | `section PartitionRokhlinFormula` | |
+| blueprint label `quantum_seal_dephase`, `quantum_seal_dephase_faithful`, `quantum_seal_dephase_kron_faithful`, `chain_seal_dephase_channel`, `GrowingQuantumWorld`, `GrowingQuantumWorld.meanEntropy_pos`, `qDynamics_seal_no_common_canonical_masa`, `cex_strictly_above_abelian`, `alfCumulativeEntropy_le_reservoir`, `rate_to_zero_of_cumulative_bounded`, `relEntropyMat_eq_relEntropy`, `petz_recovery_implies_equality` | the new declaration names | |
+| blueprint label `petz_recovery` | `petz_recovery_of_posDef` | the label `petz_recovery` now belongs to the statement for every state |
+| blueprint labels `sec:quantum-seal`, `sec:reservoir-saturation` | `sec:dephasing-no-recovery`, `sec:pauli-partition` | |
+
+Statements changed without a rename (hypotheses dropped): `ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_eq_ksEntropy`,
+`ksEntropy_le_alfDynamicalEntropy`, `alfDynamicalEntropyAbelianFull_eq_ksEntropy`,
+`ksEntropy_perm_eq_alfDynamicalEntropy_adPerm` (the full-support hypothesis `hpos : ∀ i, 0 < μ i`);
+`ErgodicTheory.Krieger.lintegral_exp_infoFun_sub_log_card_le_one`,
+`ErgodicTheory.Krieger.ae_limsup_div_infoFun_le_log_card`,
+`ErgodicTheory.Entropy.ksEntropyPartition_le_limsup_log_atomCount`,
+`ksEntropyPartition_le_limsup_log_posAtomCount`, `ksEntropyPartition_le_of_atomCount_growth`,
+`ksEntropyPartition_le_of_posAtomCount_growth`, `ksEntropyPartition_le_of_posAtomCount_growth_poly`,
+`ErgodicTheory.crudeRuelle_le_log_deriv_rate`, `ErgodicTheory.Entropy.ksEntropyPartition_prod_le`,
+`ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp`,
+`ErgodicTheory.CatMapToral.catTorus_ksEntropyPartition_le_logLambda`
+(the instance `[Nonempty ι]`, which follows from the partition of a probability space).

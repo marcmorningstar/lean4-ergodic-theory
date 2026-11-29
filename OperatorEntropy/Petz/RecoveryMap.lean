@@ -37,7 +37,8 @@ using `CFC.conjSqrt c a = √c · a · √c` and the Hilbert–Schmidt (Heisenbe
 * `KrausChannel.toMat_trace`: the channel is trace preserving.
 * `KrausChannel.adj_unital`: the adjoint is unital, `Λ† 1 = 1`.
 * `KrausChannel.adj_hsAdjoint`: `adj` is the Hilbert–Schmidt adjoint of `toMat`.
-* `petz_recovery`: the recovery identity `petz σ Λ (Λ σ) = σ`.
+* `petz_recovery_of_posDef`: the recovery identity `petz σ Λ (Λ σ) = σ` for faithful `Λ σ` (for
+  every state: `petz_recovery`, `OperatorEntropy/Petz/Compression.lean`).
 -/
 
 open Matrix
@@ -149,7 +150,7 @@ theorem petz_smul (σ : DensityMatrix n) (Λ : KrausChannel n m) (c : ℂ) (X : 
 
 /-- **Petz recovery identity.** If the channel output `Λ σ` is positive definite (invertible),
 then the Petz map recovers the input state: `petz σ Λ (Λ σ) = σ`. -/
-theorem petz_recovery (σ : DensityMatrix n) (Λ : KrausChannel n m)
+theorem petz_recovery_of_posDef (σ : DensityMatrix n) (Λ : KrausChannel n m)
     (hpd : (Λ.toDM σ).val.PosDef) :
     petz σ Λ (Λ.toDM σ).val = σ.val := by
   rw [petz_eq_conjSqrt σ Λ hpd, CFC.conjSqrt_ringInverse_self _ hpd.isStrictlyPositive,
@@ -177,13 +178,13 @@ theorem DensityMatrix.maximallyMixed_posDef [Nonempty n] :
   change (((Fintype.card n : ℝ)⁻¹ : ℝ) • (1 : Matrix n n ℂ)).PosDef
   exact Matrix.PosDef.one.smul hpos
 
-/-- Example: the recovery identity `petz_recovery` for the identity channel and the maximally
-mixed state of a two-level system. -/
+/-- Example: the recovery identity `petz_recovery_of_posDef` for the identity channel and the
+maximally mixed state of a two-level system. -/
 example :
     petz (DensityMatrix.maximallyMixed : DensityMatrix (Fin 2)) (KrausChannel.id (Fin 2))
         ((KrausChannel.id (Fin 2)).toDM DensityMatrix.maximallyMixed).val
       = DensityMatrix.maximallyMixed.val :=
-  petz_recovery _ _ <| by
+  petz_recovery_of_posDef _ _ <| by
     change ((KrausChannel.id (Fin 2)).toMat DensityMatrix.maximallyMixed.val).PosDef
     rw [KrausChannel.id_toMat]
     exact DensityMatrix.maximallyMixed_posDef

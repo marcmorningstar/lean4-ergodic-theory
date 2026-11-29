@@ -111,13 +111,15 @@ noncomputable def W (m : Fin S.N → Fin (k + 1)) : Finset (Fin S.N → Fin (n *
 noncomputable def pName (b : α) : Fin S.N → Fin (n * (k + 1)) := blockName e S.p S.N b
 
 open Classical in
-/-- The index of the `p`-name of `b` among the names with its `m₀`-name. -/
+/-- The index of the `p`-name of `b` among the typical names with its `m₀`-name; `0` (a default
+value) if the name is not typical. -/
 noncomputable def idxOf (b : α) : ℕ :=
   if h : S.pName b ∈ S.W (mOf (S.pName b)) then
     ((S.W (mOf (S.pName b))).equivFin ⟨_, h⟩ : ℕ) else 0
 
 open Classical in
-/-- Decoding a name from its `m₀`-name and its index. -/
+/-- Decoding a name from its `m₀`-name and its index; the constant name `0` (a default value)
+if the index is out of range. -/
 noncomputable def nameDec (m : Fin S.N → Fin (k + 1)) (j : ℕ) : Fin S.N → Fin (n * (k + 1)) :=
   if h : j < (S.W m).card then ((S.W m).equivFin.symm ⟨j, h⟩ : Fin S.N → Fin (n * (k + 1)))
   else fun _ => ⟨0, Nat.mul_pos S.hn (Nat.succ_pos k)⟩
@@ -126,12 +128,14 @@ noncomputable def nameDec (m : Fin S.N → Fin (k + 1)) (j : ℕ) : Fin S.N → 
 noncomputable def offsetOf (b : α) : ℕ := (vpos S.N (actWord e F₀ b) 0 1).toNat
 
 open Classical in
-/-- The column data. -/
+/-- The column data: the code word of (marker offset, name index), and the constant word `z` (a
+default value) if either is out of range. -/
 noncomputable def dataOf (b : α) : Fin S.D → Fin k :=
   if h : S.offsetOf b < S.N ∧ S.idxOf b < S.K then S.enc (⟨S.offsetOf b, h.1⟩, ⟨S.idxOf b, h.2⟩)
   else fun _ => S.z
 
-/-- Decoding the column data. -/
+/-- Decoding the column data: the left inverse `Function.invFun` of the injective encoding
+`S.enc`; its value off the range of `S.enc` is unspecified and never used. -/
 noncomputable def decPair (d : Fin S.D → Fin k) : ℕ × ℕ :=
   haveI : Nonempty (Fin S.N × Fin S.K) := ⟨(⟨0, S.hN⟩, ⟨0, S.hK⟩)⟩
   ((Function.invFun S.enc d).1, (Function.invFun S.enc d).2)

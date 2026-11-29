@@ -153,7 +153,7 @@ end Consumer
 
 /-! ### Measurable projectors of the Lyapunov sublevel filtration -/
 
-section Headline
+section SublevelProjectors
 
 variable {T : X → X}
 
@@ -171,6 +171,6 @@ theorem measurable_orthProjMatrix_lambdaSublevel
     Measurable fun x => orthProjMatrix (lambdaSublevelE A T x t) :=
   measurable_orthProjMatrix_of_measurableGraph (measurableSet_graph_lambdaSublevelE hA hT t)
 
-end Headline
+end SublevelProjectors
 
 end ErgodicTheory

@@ -30,7 +30,7 @@ Effros' joint convexity descends to the scalar joint convexity of `relEntropyMat
 
 * `OperatorEntropy.Lieb.relEntropyMat`: the trace-form relative entropy.
 * `OperatorEntropy.Lieb.relEntropyMat_jointly_convex`: Lieb's joint convexity.
-* `OperatorEntropy.Lieb.relEntropyMat_eq_relEntropy`: agreement with the spectral formula
+* `OperatorEntropy.Lieb.relEntropyMat_eq_relEntropyReal`: agreement with the spectral formula
   `relEntropyReal` on `DensityMatrix`.
 -/
 
@@ -51,9 +51,9 @@ def relEntropyMat (ρ σ : Matrix n n ℂ) : ℝ :=
   (ρ * (cfc Real.log ρ - cfc Real.log σ)).trace.re
 
 /-- The trace-form relative entropy agrees with the spectral `relEntropyReal` on density
-matrices, via `relEntropyReal_eq_traceLog` and `Matrix.IsHermitian.cfc_eq`.  (The faithfulness
-hypothesis on `σ` is not used by the proof.) -/
-theorem relEntropyMat_eq_relEntropy (ρ σ : DensityMatrix n) (_hσ : σ.val.PosDef) :
+matrices, via `relEntropyReal_eq_traceLog` and `Matrix.IsHermitian.cfc_eq`.  No faithfulness or
+support hypothesis is needed. -/
+theorem relEntropyMat_eq_relEntropyReal (ρ σ : DensityMatrix n) :
     relEntropyMat ρ.val σ.val = relEntropyReal ρ σ := by
   rw [relEntropyReal_eq_traceLog ρ σ, relEntropyMat,
     Matrix.IsHermitian.cfc_eq ρ.posSemidef.1, Matrix.IsHermitian.cfc_eq σ.posSemidef.1]

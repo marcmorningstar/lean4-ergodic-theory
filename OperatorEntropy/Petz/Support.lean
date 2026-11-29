@@ -310,7 +310,7 @@ theorem relEntropyReal_mix_eq_of_eq (Λ : KrausChannel n m) (ρ σ : DensityMatr
     rw [hΛY, blk_self, Complex.coe_smul]
     exact (Matrix.PosDef.one.kronecker hΛhpd).smul hc0
   have hdpi := Λ.flag.relEntropyReal_le (τ.supportLE_of_posDef hYpd)
-  rw [← Lieb.relEntropyMat_eq_relEntropy _ _ hΛYpd, ← Lieb.relEntropyMat_eq_relEntropy _ _ hYpd,
+  rw [← Lieb.relEntropyMat_eq_relEntropyReal, ← Lieb.relEntropyMat_eq_relEntropyReal,
     hΛτ, hΛY] at hdpi
   change Lieb.relEntropyMat _ _ ≤ Lieb.relEntropyMat ((c : ℂ) • blk ρ.val σ.val)
     ((c : ℂ) • blk h.val h.val) at hdpi
@@ -326,9 +326,9 @@ theorem relEntropyReal_mix_eq_of_eq (Λ : KrausChannel n m) (ρ σ : DensityMatr
   rw [← hval, relEntropyMat_self, relEntropyMat_self] at hI1
   rw [← hΛval, relEntropyMat_self, relEntropyMat_self] at hI2
   have hdpi_h := Λ.relEntropyReal_le (h.supportLE_of_posDef hσ)
-  rw [← Lieb.relEntropyMat_eq_relEntropy _ _ hΛσ, ← Lieb.relEntropyMat_eq_relEntropy _ _ hσ]
+  rw [← Lieb.relEntropyMat_eq_relEntropyReal, ← Lieb.relEntropyMat_eq_relEntropyReal]
     at hdpi_h ⊢
-  rw [← Lieb.relEntropyMat_eq_relEntropy _ _ hΛσ, ← Lieb.relEntropyMat_eq_relEntropy _ _ hσ]
+  rw [← Lieb.relEntropyMat_eq_relEntropyReal, ← Lieb.relEntropyMat_eq_relEntropyReal]
     at hEq
   have hc' : c = 1 / 2 := hc
   rw [hc'] at hdpi
@@ -356,7 +356,7 @@ theorem petz_equality_recovery_of_faithful_ref (Λ : KrausChannel n m) (ρ σ : 
       (hΛσ.smul (by norm_num))
   have hmix := relEntropyReal_mix_eq_of_eq Λ ρ σ hσ hΛσ hEq.symm
   have hrec := Lieb.petz_equality_recovery_general Λ h σ hhpd hσ hΛhpd hΛσ hmix.symm
-  rw [hΛval, petz_add, petz_smul, petz_smul, petz_recovery σ Λ hΛσ, hval] at hrec
+  rw [hΛval, petz_add, petz_smul, petz_smul, petz_recovery_of_posDef σ Λ hΛσ, hval] at hrec
   have h2 := add_right_cancel hrec
   exact smul_right_injective _ (by norm_num) h2
 

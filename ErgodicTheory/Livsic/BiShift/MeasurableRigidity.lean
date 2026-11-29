@@ -67,7 +67,7 @@ map)`: from the stable oscillation bound (same future, two pasts) and the unstab
 (same past, two futures), essential boundedness of the transfer function follows by iterated Fubini,
 a `Prod.swap`-transport, an a.e. base-point pick, and a `fst`-section lift. -/
 
-section Glue
+section FubiniBoundedness
 
 variable {P F Ω : Type*} [MeasurableSpace P] [MeasurableSpace F] [MeasurableSpace Ω]
   {mP : Measure P} {mF : Measure F} {μ : Measure Ω}
@@ -142,7 +142,7 @@ private theorem essBounded_of_stable_unstable_osc
   rw [this, ← ae_iff]
   exact hbound
 
-end Glue
+end FubiniBoundedness
 
 /-! ### Essential boundedness and vanishing periodic sums -/
 

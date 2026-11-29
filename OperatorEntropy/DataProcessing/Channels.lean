@@ -213,10 +213,23 @@ theorem no_stinespring_section_of_strict_relEntropy_drop {e : Type*} [Fintype e]
     (fun x y hy => monotonicity_relEntropy_under_stinespring α U hα x y hy)
     ρ σ hΛσ hsecρ hsecσ hstrict
 
+/-- **No Stinespring recovery under a strict relative-entropy drop**, for every ancilla state `α`
+(faithful or not) and every unitary `U`: if `D(Λρ‖Λσ) < D(ρ‖σ)` (in `[0, ∞]`), the dilation map
+`x ↦ Tr_e(U (x ⊗ α) Uᴴ)` cannot send `Λ ρ` to `ρ` and `Λ σ` to `σ`. -/
+theorem no_stinespring_section_of_relEntropy_lt {e : Type*} [Fintype e] [DecidableEq e]
+    (Λ : DensityMatrix n → DensityMatrix n)
+    (α : DensityMatrix e) (U : Matrix.unitaryGroup (n × e) ℂ) (ρ σ : DensityMatrix n)
+    (hsecρ : (((Λ ρ).kron α).conj U).partialTraceRight = ρ)
+    (hsecσ : (((Λ σ).kron α).conj U).partialTraceRight = σ)
+    (hstrict : relEntropy (Λ ρ) (Λ σ) < relEntropy ρ σ) : False := by
+  have h := relEntropy_stinespring_le α U (Λ ρ) (Λ σ)
+  rw [hsecρ, hsecσ] at h
+  exact absurd hstrict (not_lt.mpr h)
+
 /-- **Recovery implies equality** for abstract maps that are monotone against a faithful second
 argument (real-valued form).  For channels in Kraus form the statement without faithfulness
 hypotheses is `KrausChannel.relEntropy_eq_of_recovery`. -/
-theorem petz_recovery_implies_equality
+theorem relEntropyReal_eq_of_monotone_section
     (Λ : DensityMatrix n → DensityMatrix m) (R : DensityMatrix m → DensityMatrix n)
     (hΛmono : ∀ x y : DensityMatrix n, y.val.PosDef →
       relEntropyReal (Λ x) (Λ y) ≤ relEntropyReal x y)
@@ -298,7 +311,7 @@ theorem petz_recovery_imp_relEntropy_eq (Λ : KrausChannel n m) {ρ σ : Density
     relEntropy (Λ.toDM ρ) (Λ.toDM σ) = relEntropy ρ σ := by
   refine Λ.relEntropy_eq_of_recovery (petzChannel σ Λ hΛσ) ?_ ?_
   · exact DensityMatrix.ext ((petzChannel_toMat σ Λ hΛσ _).trans hrec)
-  · exact DensityMatrix.ext ((petzChannel_toMat σ Λ hΛσ _).trans (petz_recovery σ Λ hΛσ))
+  · exact DensityMatrix.ext ((petzChannel_toMat σ Λ hΛσ _).trans (petz_recovery_of_posDef σ Λ hΛσ))
 
 end PetzChannel
 

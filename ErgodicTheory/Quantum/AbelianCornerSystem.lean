@@ -103,16 +103,16 @@ the KS entropy of a permutation of a finite set is `0` (via
 `alfDynamicalEntropyAbelian_eq_ksEntropy`). -/
 theorem alfDynamicalEntropyAbelianFull_eq_ksEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
-    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
+    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
     alfDynamicalEntropyAbelianFull μ hμ σ
       = ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) := by
   have := probMeasure_isProb μ hμ
   rw [alfDynamicalEntropyAbelianFull_eq_zero,
-    ← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos, alfDynamicalEntropyAbelian_eq_zero]
+    ← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv, alfDynamicalEntropyAbelian_eq_zero]
 
 /-- **KS entropy of a finite permutation and ALF entropy of `Ad P_σ`.** For a permutation
-`σ` of `Fin d` preserving a probability vector `μ` with full support, the Kolmogorov–Sinai entropy
+`σ` of `Fin d` preserving a probability vector `μ`, the Kolmogorov–Sinai entropy
 of `σ` equals the ALF dynamical entropy of `Ad P_σ` in the diagonal state `ρ_μ` (supremum over all
 operational partitions of `M_d(ℂ)`). Both sides are `0`: the KS entropy of a permutation of a
 finite set, and the ALF entropy of any dynamics in finite dimension (`alfDynamicalEntropy_eq_zero`).
@@ -120,12 +120,12 @@ The equality between KS entropy and an ALF entropy of a general classical system
 `ksEntropy_eq_alfDynamicalEntropy`. -/
 theorem ksEntropy_perm_eq_alfDynamicalEntropy_adPerm
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
-    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
+    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
     ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv)
       = alfDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
   have := probMeasure_isProb μ hμ
-  rw [← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos,
+  rw [← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv,
     alfDynamicalEntropyAbelian_eq_zero, alfDynamicalEntropy_eq_zero]
 
 end ErgodicTheory.Quantum

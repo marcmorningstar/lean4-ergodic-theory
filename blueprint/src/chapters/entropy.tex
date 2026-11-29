@@ -36,7 +36,9 @@ matrix trace.
 \end{definition}
 
 \begin{lemma}[Eigenvalues form a probability vector]\label{DensityMatrix.sum_eigenvalues_eq_one}
-  \lean{OperatorEntropy.DensityMatrix.sum_eigenvalues_eq_one}\leanok
+  \lean{OperatorEntropy.DensityMatrix.sum_eigenvalues_eq_one,
+    OperatorEntropy.DensityMatrix.eigenvalues_nonneg,
+    OperatorEntropy.DensityMatrix.eigenvalues_le_one}\leanok
   \uses{DensityMatrix}
   The real eigenvalues \(\lambda_i\) of a density matrix \(\rho\) are nonnegative, each at most
   \(1\), and sum to \(1\): \(\sum_i \lambda_i = \Tr\rho = 1\).
@@ -124,7 +126,8 @@ entropy layer of Chapter~\ref{chap:ksentropy}.
   \[
     \sum_{i\in s}\operatorname{negMulLog}(p_i) \;\le\; \log\abs s,
   \]
-  with equality at the uniform distribution \(p\equiv 1/\abs s\).
+  (Equality holds at the uniform distribution \(p\equiv 1/\abs s\); that case is not stated in
+  Lean.)
 \end{lemma}
 \begin{proof}\leanok
   The concave Jensen inequality (\(\texttt{ConcaveOn.le\_map\_sum}\)) for
@@ -609,10 +612,12 @@ Inequalities and Quantum Entropy}.
   finite-sum form.
 \end{proof}
 
-\begin{theorem}[Bridge to the spectral relative entropy]\label{relEntropyMat_eq_relEntropy}
-  \lean{OperatorEntropy.Lieb.relEntropyMat_eq_relEntropy}\leanok
-  For density matrices \(\rho,\sigma\) with \(\sigma\) faithful (positive definite),
-  \(\mathrm{relEntropyMat}(\rho,\sigma) = S(\rho\|\sigma)\), the Umegaki relative entropy.
+\begin{theorem}[Bridge to the spectral relative entropy]\label{relEntropyMat_eq_relEntropyReal}
+  \lean{OperatorEntropy.Lieb.relEntropyMat_eq_relEntropyReal}\leanok
+  For all density matrices \(\rho,\sigma\),
+  \(\mathrm{relEntropyMat}(\rho,\sigma) = \mathrm{relEntropyReal}(\rho,\sigma)\); under the support
+  condition \(\rho\preceq\sigma\) (in particular for faithful \(\sigma\)) this is the Umegaki
+  relative entropy \(S(\rho\|\sigma)\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{relEntropyMat, relEntropy_eq_traceLog}
@@ -622,6 +627,32 @@ Inequalities and Quantum Entropy}.
   (this is \Cref{relEntropy_eq_traceLog} together with the eigenbasis form of the functional
   calculus). Hence the trace-form joint convexity above transfers to the Umegaki relative entropy
   on density matrices.
+\end{proof}
+
+\begin{theorem}[Lieb's theorem for all states]\label{relEntropy_mix_le}
+  \lean{OperatorEntropy.relEntropy_mix_le,
+    OperatorEntropy.relEntropyReal_mix_le,
+    OperatorEntropy.relEntropyMat_mix_le_of_posDef,
+    OperatorEntropy.DensityMatrix.SupportLE.mix}\leanok
+  \uses{relEntropyMat_jointly_convex, relEntropyMat_eq_relEntropyReal, relEntropy}
+  For all density matrices \(\rho_1,\rho_2,\sigma_1,\sigma_2\) and \(c\in[0,1]\), the
+  \([0,\infty]\)-valued Umegaki relative entropy is jointly convex:
+  \[
+    S\bigl((1-c)\rho_1 + c\rho_2\,\big\|\,(1-c)\sigma_1 + c\sigma_2\bigr)
+      \;\le\; (1-c)\,S(\rho_1\|\sigma_1) + c\,S(\rho_2\|\sigma_2),
+  \]
+  with \(0\cdot\infty = 0\). No faithfulness or support hypothesis is needed.
+\end{theorem}
+\begin{proof}\leanok
+  First for faithful \(\sigma_i\) and arbitrary \(\rho_i\): apply
+  \Cref{relEntropyMat_jointly_convex} to \(\rho_{i,\delta} = (1-\delta)\rho_i+\delta\mathbf 1/d\) and
+  let \(\delta\to 0^+\), using the continuity of \(M\mapsto\mathrm{relEntropyMat}(M,\sigma)\) on the
+  states. Then for \(\rho_i\preceq\sigma_i\): apply this to
+  \(\sigma_{i,\varepsilon} = (1-\varepsilon)\sigma_i+\varepsilon\mathbf 1/d\) and let
+  \(\varepsilon\to 0^+\); \(\Tr\rho\log\sigma_\varepsilon\to\Tr\rho\log\sigma\) under the support
+  condition, and the mixtures satisfy the support condition. If a support condition fails with a
+  positive weight the right-hand side is \(+\infty\); for \(c\in\{0,1\}\) the mixtures are the states
+  themselves.
 \end{proof}
 
 \section{The data-processing inequality}
@@ -826,6 +857,19 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \begin{proof}\leanok
   Apply \Cref{KrausChannel.relEntropy_le} to the ancilla channel \(\rho\mapsto\rho\otimes\alpha\)
   and to the recovery channel.
+\end{proof}
+
+\begin{corollary}[No Stinespring recovery under a strict drop, any ancilla]\label{no_stinespring_section_of_relEntropy_lt}
+  \lean{OperatorEntropy.no_stinespring_section_of_relEntropy_lt}\leanok
+  \uses{relEntropy_stinespring_le}
+  For any map \(\Lambda\) on states, any ancilla state \(\alpha\) and any unitary \(U\): if
+  \(S(\Lambda\rho\|\Lambda\sigma) < S(\rho\|\sigma)\) (in \([0,\infty]\)), then
+  \(x\mapsto\Tr_E(U(x\otimes\alpha)U^{*})\) does not send \(\Lambda\rho\) to \(\rho\) and
+  \(\Lambda\sigma\) to \(\sigma\).
+\end{corollary}
+\begin{proof}\leanok
+  The data-processing inequality for the Stinespring channel (\Cref{relEntropy_stinespring_le}),
+  applied to \(\Lambda\rho,\Lambda\sigma\), contradicts the strict drop.
 \end{proof}
 
 The equality case of the data-processing inequality --- that saturation

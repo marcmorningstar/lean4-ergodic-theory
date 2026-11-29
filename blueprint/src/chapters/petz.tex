@@ -69,13 +69,15 @@ Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt ad
   (\texttt{petz\_eq\_conjSqrt}).
 \end{definition}
 
-\begin{theorem}[Petz recovery identity]\label{petz_recovery}
-  \lean{OperatorEntropy.petz_recovery}\leanok
+\begin{theorem}[Petz recovery identity, faithful output]\label{petz_recovery_of_posDef}
+  \lean{OperatorEntropy.petz_recovery_of_posDef}\leanok
   If the channel output \(\Lambda\sigma\) is positive definite, then the Petz map recovers
   \(\sigma\) from \(\Lambda\sigma\):
   \[
     P_{\sigma,\Lambda}(\Lambda\sigma) \;=\; \sigma.
   \]
+  The identity holds for every state \(\sigma\), also for singular \(\Lambda\sigma\)
+  (Theorem~\ref{petz_recovery}).
 \end{theorem}
 \begin{proof}\leanok
   \uses{petz, KrausChannel.toMat_trace}
@@ -89,7 +91,7 @@ Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt ad
 \label{sec:petz-equality}
 
 The Petz map recovers \(\sigma\) whenever \(\Lambda\sigma\) is positive definite
-(Theorem~\ref{petz_recovery}); the equality theorem says that it recovers the other state \(\rho\)
+(Theorem~\ref{petz_recovery_of_posDef}), and in fact for every state (Theorem~\ref{petz_recovery}); the equality theorem says that it recovers the other state \(\rho\)
 exactly when the channel preserves the relative entropy of \(\rho\) and \(\sigma\). One direction
 follows from monotonicity (the data-processing inequality); the other needs the analysis of the
 following subsections.
@@ -155,8 +157,37 @@ following subsections.
   Apply \Cref{petz_recovery_iff_of_faithful_ref} in the compressed spaces.
 \end{proof}
 
-\begin{theorem}[Recovery \(\Rightarrow\) saturation, abstract maps]\label{petz_recovery_implies_equality}
-  \lean{OperatorEntropy.petz_recovery_implies_equality}\leanok
+\begin{theorem}[Petz's theorem without the support hypothesis]\label{petz_recovery_iff_supportLE_and_relEntropy_eq}
+  \lean{OperatorEntropy.petz_recovery_iff_supportLE_and_relEntropy_eq,
+    OperatorEntropy.DensityMatrix.supportLE_of_petz_eq}\leanok
+  \uses{petz_recovery_iff}
+  For every channel \(\Lambda : M_n\to M_m\) and all states \(\rho,\sigma\):
+  \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\) if and only if
+  \(\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma\) and
+  \(S(\Lambda\rho\|\Lambda\sigma)=S(\rho\|\sigma)\). The support condition cannot be dropped from the
+  right-hand side: for the identity channel and \(\rho\not\preceq\sigma\) both relative entropies are
+  \(+\infty\).
+\end{theorem}
+\begin{proof}\leanok
+  Every value \(\sqrt\sigma\,Y\sqrt\sigma\) of the Petz map vanishes on \(\ker\sigma\), since
+  \(\sigma v=0\) gives \(\norm{\sqrt\sigma v}^2=\langle v,\sigma v\rangle=0\); so
+  \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\) forces \(\rho\preceq\sigma\), and
+  \Cref{petz_recovery_iff} applies.
+\end{proof}
+
+\begin{theorem}[Petz recovery identity]\label{petz_recovery}
+  \lean{OperatorEntropy.petz_recovery}\leanok
+  \uses{petz_recovery_iff}
+  For every channel \(\Lambda\) and every state \(\sigma\),
+  \(P_{\sigma,\Lambda}(\Lambda\sigma)=\sigma\), with the generalised inverse square root when
+  \(\Lambda\sigma\) is singular.
+\end{theorem}
+\begin{proof}\leanok
+  \Cref{petz_recovery_iff} with \(\rho=\sigma\): both relative entropies are \(0\).
+\end{proof}
+
+\begin{theorem}[Recovery \(\Rightarrow\) saturation, abstract maps]\label{relEntropyReal_eq_of_monotone_section}
+  \lean{OperatorEntropy.relEntropyReal_eq_of_monotone_section}\leanok
   Let \(\Lambda\) and \(R\) be maps on states, each monotone under relative entropy (each satisfies
   the data-processing inequality against positive-definite second arguments). If \(R\) is a recovery
   section for the pair \(\rho,\sigma\), i.e.\ \(R(\Lambda\rho)=\rho\) and \(R(\Lambda\sigma)=\sigma\)
@@ -657,9 +688,19 @@ correlation matrix at resolution \(1\) has von Neumann entropy \(\log 2>0\).
   =\sup_{k,c}h_{\mathrm{adPerm}\,\sigma}(\rho_\mu,\mathrm{projPartition}\,c)\).
 \end{definition}
 
+\begin{lemma}[KS entropy of a finite permutation]\label{ksEntropy_perm_eq_zero}
+  \lean{ErgodicTheory.Quantum.ksEntropy_perm_eq_zero}\leanok
+  For every \(\sigma\)-invariant probability vector \(\mu\), the Kolmogorov--Sinai entropy of the
+  permutation \(\sigma\) of \((\Fin d,\mu)\) is \(0\).
+\end{lemma}
+\begin{proof}\leanok
+  \(\sigma\) has finite order \(N\ge 1\), so the power rule gives
+  \(N\cdot h_\mu(\sigma) = h_\mu(\sigma^N) = h_\mu(\mathrm{id}) = 0\), and \(h_\mu(\sigma)\ge 0\).
+\end{proof}
+
 \begin{theorem}[Abelian corner \(=\) Kolmogorov--Sinai entropy]\label{alfDynamicalEntropyAbelian_eq_ksEntropy}
   \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_eq_ksEntropy}\leanok
-  Suppose every state carries positive mass (\(\mu_i>0\) for all \(i\)). Then the abelian-corner ALF
+  For every \(\sigma\)-invariant probability vector \(\mu\), the abelian-corner ALF
   dynamical entropy equals the classical Kolmogorov--Sinai entropy of the permutation system:
   \[
     h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu)
@@ -667,19 +708,17 @@ correlation matrix at resolution \(1\) has von Neumann entropy \(\log 2>0\).
   \]
 \end{theorem}
 \begin{proof}\leanok
-  \uses{alfEntropyPartition_eq_ksEntropyPartition, alfDynamicalEntropyAbelian}
+  \uses{alfEntropyPartition_eq_ksEntropyPartition, alfDynamicalEntropyAbelian, ksEntropy_perm_eq_zero}
   Two inequalities. For \(\le\), each projection partition's rate equals a classical partition
   entropy (Theorem~\ref{alfEntropyPartition_eq_ksEntropyPartition}), which is dominated by the
   classical KS entropy (a supremum over all measurable partitions); take the supremum. For \(\ge\),
-  positivity of every \(\mu_i\) forces the cells of any measurable partition \(P\) to be disjoint
-  (not merely a.e.), so \(P\) is realized by a cell map \(c\) with
-  \(c^{-1}(\cdot)=P\); its projection partition then has the same rate as \(P\), and this rate is one
-  of the terms of the abelian supremum. Antisymmetry gives the equality.
+  the KS entropy is \(0\) (Lemma~\ref{ksEntropy_perm_eq_zero}) and every term of the abelian
+  supremum is a nonnegative partition entropy. Both sides are therefore \(0\).
 \end{proof}
 
 \begin{theorem}[Full ALF entropy dominates KS entropy]\label{ksEntropy_le_alfDynamicalEntropy}
   \lean{ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropy}\leanok
-  Under the same positivity hypothesis, the \emph{full} ALF dynamical entropy of
+  The \emph{full} ALF dynamical entropy of
   \(\mathrm{adPerm}\,\sigma\) in the state \(\rho_\mu\) --- the supremum over \emph{all} operational
   partitions --- dominates the classical Kolmogorov--Sinai entropy:
   \[
@@ -901,7 +940,7 @@ which turns Theorem~\ref{ksEntropy_le_alfDynamicalEntropy} into an equality. Bot
 \begin{theorem}[Diagonal partitions: equality with KS entropy]\label{alfDynamicalEntropyAbelianFull_eq_ksEntropy}
   \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelianFull_eq_ksEntropy}\leanok
   \uses{alfDynamicalEntropyAbelianFull_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy}
-  For a \(\sigma\)-invariant state with every mass positive, the full diagonal ALF dynamical entropy
+  For a \(\sigma\)-invariant state, the full diagonal ALF dynamical entropy
   equals the classical Kolmogorov--Sinai entropy of the permutation system,
   \(h^{\mathrm{ab,full}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = h_\mu(\sigma)\). Both sides are \(0\).
 \end{theorem}
@@ -915,7 +954,7 @@ which turns Theorem~\ref{ksEntropy_le_alfDynamicalEntropy} into an equality. Bot
 \begin{remark}[KS entropy of a finite permutation and ALF entropy of \(\mathrm{Ad}\,P_\sigma\)]\label{ksEntropy_perm_eq_alfDynamicalEntropy_adPerm}
   \lean{ErgodicTheory.Quantum.ksEntropy_perm_eq_alfDynamicalEntropy_adPerm}\leanok
   \uses{alfDynamicalEntropy_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy, ksEntropy_le_alfDynamicalEntropy}
-  Under the same positivity hypothesis, the Kolmogorov--Sinai entropy of \(\sigma\) equals the ALF
+  For every \(\sigma\)-invariant probability vector \(\mu\), the Kolmogorov--Sinai entropy of \(\sigma\) equals the ALF
   dynamical entropy of \(\mathrm{adPerm}\,\sigma\) over all operational partitions of
   \(\Matrix_d(\mathbb{C})\):
   \(h_\mu(\sigma) = h_{\mathrm{adPerm}\,\sigma}(\rho_\mu)\). Both sides are \(0\) (a permutation of a
@@ -1131,6 +1170,13 @@ unity whose functions take finitely many values (Theorem~\ref{ksEntropy_eq_alfDy
   and~\ref{alfDynamicalEntropyClassical_le_ksEntropy}.
 \end{proof}
 
+\begin{corollary}[The doubling map]\label{alfDynamicalEntropyClassical_doublingInterval}
+  \lean{ErgodicTheory.Examples.Rokhlin.alfDynamicalEntropyClassical_doublingInterval}\leanok
+  \uses{ksEntropy_eq_alfDynamicalEntropy}
+  For the doubling map \(x\mapsto 2x \bmod 1\) of \([0,1)\) with Lebesgue measure,
+  \(h_{\mathrm{AF}} = h_{\mathrm{KS}} = \log 2\).
+\end{corollary}
+
 \subsection{Failure of subadditivity: an explicit counterexample}
 \label{sec:cnt-counterexample}
 
@@ -1192,7 +1238,7 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
   contradicting \(S(\rho[X^{(2)}]) > 0\) (Lemma~\ref{entropy_corrMatrix_two_pos}).
 \end{proof}
 
-\section{Non-commutativity and no recovery from dephasing}\label{sec:quantum-seal}
+\section{Non-commutativity and no recovery from dephasing}\label{sec:dephasing-no-recovery}
 
 Since the ALF rate vanishes in finite dimension (\Cref{alfDynamicalEntropy_eq_zero}), a positive
 dynamical entropy of a finite-dimensional system is impossible. This section records two
@@ -1227,25 +1273,27 @@ Springer (2006); Petz 1986/2003; Wilde, \emph{Quantum Information Theory}, on re
 The dephasing (pinching) channel \(\Delta\) on a qubit deletes off-diagonal coherences. For a
 coherent state it produces a strict drop of the Umegaki relative entropy against a faithful
 diagonal fixed point \(\sigma = \operatorname{diagState} s = \operatorname{diag}((1+s)/2, (1-s)/2)\)
-(\(0 < s < 1\)); hence no Stinespring channel with a faithful ancilla undoes it on both states.
+(\(0 < s < 1\)); hence no Stinespring channel (any ancilla state, any unitary) undoes it on both
+states.
 
-\begin{theorem}[No recovery for a pure state]\label{quantum_seal_dephase}
-  \lean{OperatorEntropy.quantum_seal_dephase}\leanok
+\begin{theorem}[No recovery for a pure state]\label{no_dilation_recovers_dephase_plusState}
+  \lean{OperatorEntropy.no_dilation_recovers_dephase_plusState}\leanok
   \uses{relEntropy_maximallyMixed, vonNeumannEntropy_eq_zero_of_sq_eq}
   The maximally coherent pure state \(|{+}\rangle\langle{+}|\) dephases to \(I/2\), a strict
   relative-entropy drop of \(S(I/2) - S(|{+}\rangle\langle{+}|) = \log 2 > 0\) against
-  \(\operatorname{diagState} s\); consequently no Stinespring channel with a faithful ancilla inverts
-  \(\Delta\) on both \(|{+}\rangle\langle{+}|\) and \(\operatorname{diagState} s\).
+  \(\operatorname{diagState} s\); consequently no Stinespring channel
+  \(x\mapsto\Tr_E\bigl(U(x\otimes\alpha)U^{*}\bigr)\), for any ancilla state \(\alpha\) and unitary
+  \(U\), inverts \(\Delta\) on both \(|{+}\rangle\langle{+}|\) and \(\operatorname{diagState} s\).
 \end{theorem}
 
-\begin{theorem}[No recovery for a faithful state]\label{quantum_seal_dephase_faithful}
-  \lean{OperatorEntropy.quantum_seal_dephase_faithful}\leanok
+\begin{theorem}[No recovery for a faithful state]\label{no_dilation_recovers_dephase_rhoR}
+  \lean{OperatorEntropy.no_dilation_recovers_dephase_rhoR}\leanok
   \uses{relEntropy_maximallyMixed}
   The faithful one-parameter family \(\rho_r = \tfrac12\!\left(\begin{smallmatrix}1 & r\\ r &
   1\end{smallmatrix}\right)\) (\(0 < r < 1\), positive definite) dephases to \(I/2\) with a strict
   drop \(\log 2 - h_2\!\big((1+r)/2\big) > 0\), where \(h_2\) is Mathlib's binary entropy (whose
-  strict maximum at \(1/2\) gives the strict inequality); again no Stinespring channel with a
-  faithful ancilla inverts \(\Delta\) on both \(\rho_r\) and \(\operatorname{diagState} s\).
+  strict maximum at \(1/2\) gives the strict inequality); again no Stinespring channel (any
+  ancilla state) inverts \(\Delta\) on both \(\rho_r\) and \(\operatorname{diagState} s\).
 \end{theorem}
 
 \emph{Choice of reference state.} For \(\sigma = I/2\) one has \(\Delta\rho = I/2 = \Delta\sigma\),
@@ -1256,7 +1304,7 @@ therefore use a faithful reference state whose dephased image differs from \(\De
 \(\sigma = I/2\) are \(\operatorname{relEntropy\_drop\_plusState\_mm}\) and
 \(\operatorname{relEntropy\_drop\_rhoR\_mm}\). That no quantum channel at all, and in particular not
 the Petz map, recovers \(\rho_r\) follows from the general data-processing inequality
-(\Cref{KrausChannel.relEntropy_le}); see \Cref{chain_seal_dephase_channel}.
+(\Cref{KrausChannel.relEntropy_le}); see \Cref{no_channel_recovers_dephaseKronId_rhoPow}.
 
 \subsection{Correlation entropy of diagonal and non-commuting partitions}\label{sec:cnt-noncommutative}
 
@@ -1265,8 +1313,8 @@ on \(\Matrix_2(\C)\) and the invariant pure state \(|0\rangle\langle 0|\) --- th
 at fixed resolution distinguishes diagonal from non-commuting partitions, although the rate
 vanishes for both.
 
-\begin{theorem}[Diagonal partitions versus a non-commuting partition]\label{cex_strictly_above_abelian}
-  \lean{OperatorEntropy.AlickiFannes.cex_strictly_above_abelian}\leanok
+\begin{theorem}[Diagonal partitions versus a non-commuting partition]\label{vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos}
+  \lean{OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos}\leanok
   \uses{corrMatrix, vonNeumannEntropy_eq_zero_of_sq_eq, entropy_corrMatrix_two_pos, alfDynamicalEntropy_eq_zero}
   For \emph{every} abelian (diagonal) operational partition the correlation density matrix is a
   rank-one idempotent at every resolution \(n\) (the outer product \(vv^\dagger\) of the column-\(0\)
@@ -1285,8 +1333,8 @@ that unitary. The statement is therefore about the pair (dynamics, dephasing). T
 Pythagorean \((3,4,5)\) rotation of the eigenbasis composed with the phase \(\operatorname{diag}(1,i)\),
 so every entry lies in \(\mathbb{Q}(i)\) and each claim reduces to \(\operatorname{norm\_num}\).
 
-\begin{theorem}[No common invariant MASA among the two candidates]\label{qDynamics_seal_no_common_canonical_masa}
-  \lean{OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa}\leanok
+\begin{theorem}[No common invariant MASA among the two candidates]\label{qDynamics_no_common_canonical_masa}
+  \lean{OperatorEntropy.AlickiFannes.qDynamics_no_common_canonical_masa}\leanok
   The diagonal MASA (onto which the dephasing projects) is not invariant under the dynamics ---
   \(U\cdot\operatorname{diag}(1,0)\cdot U^\dagger\)
   has a nonzero \((1,0)\) entry (\lean{OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics})
@@ -1303,7 +1351,7 @@ conjugate of the diagonal MASA is invariant under both maps also holds for this 
 formalized; only the failure for the two candidate MASAs above is.
 
 \section{The bound \(\log(d^2)\) and its attainment}
-\label{sec:reservoir-saturation}
+\label{sec:pauli-partition}
 
 The vanishing \(h_\Phi(\rho) = 0\) in finite dimension (\Cref{alfDynamicalEntropy_eq_zero}) comes
 from a bound on the correlation entropy that is uniform in the resolution: the correlation matrix
@@ -1318,8 +1366,8 @@ Use}, Springer.)
 
 \subsection{The bound and the boundedness of the entropy sequence}
 
-\begin{theorem}[The bound in the form \(2\log d\)]\label{alfCumulativeEntropy_le_reservoir}
-  \lean{OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir}\leanok
+\begin{theorem}[The bound in the form \(2\log d\)]\label{vonNeumannEntropy_corrMatrix_le_two_mul_log}
+  \lean{OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_two_mul_log}\leanok
   \uses{vonNeumannEntropy_corrMatrix_le_log, corrMatrix}
   For every unital \(*\)-endomorphism \(\Phi\), state \(\rho\), operational partition \(X\), and
   resolution \(n\), the correlation entropy satisfies the bound, uniform in \(n\),
@@ -1338,7 +1386,7 @@ Use}, Springer.)
 
 \begin{theorem}[The correlation-entropy sequence is bounded]\label{alfEntropySeq_bddAbove}
   \lean{OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove}\leanok
-  \uses{alfCumulativeEntropy_le_reservoir, corrMatrix}
+  \uses{vonNeumannEntropy_corrMatrix_le_two_mul_log, corrMatrix}
   For every partition the sequence
   \(n\mapsto S\bigl(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n\bigr)\) is bounded above by the fixed
   constant \(\log(d^{2})\), uniformly in \(n\). No monotonicity in \(n\) is asserted.
@@ -1351,8 +1399,8 @@ Use}, Springer.)
 
 \subsection{Bounded sequences have rate zero}
 
-\begin{theorem}[Bounded sequences have rate zero]\label{rate_to_zero_of_cumulative_bounded}
-  \lean{OperatorEntropy.rate_to_zero_of_cumulative_bounded}\leanok
+\begin{theorem}[Bounded sequences have rate zero]\label{tendsto_div_natCast_atTop_zero_of_bounded}
+  \lean{OperatorEntropy.tendsto_div_natCast_atTop_zero_of_bounded}\leanok
   Let \(a:\mathbb{N}\to\R\) be nonnegative and bounded above by a constant \(C\). Then
   \[
     \frac{a(n)}{n} \;\longrightarrow\; 0 .
@@ -1363,7 +1411,7 @@ Use}, Springer.)
 \end{proof}
 
 With \(a(n) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) and \(C = \log(d^{2})\)
-(Theorem~\ref{alfCumulativeEntropy_le_reservoir}) this gives \(h_\Phi(\rho,X) = 0\)
+(Theorem~\ref{vonNeumannEntropy_corrMatrix_le_two_mul_log}) this gives \(h_\Phi(\rho,X) = 0\)
 (Theorem~\ref{alfEntropyPartition_eq_zero}) and hence \(h_\Phi(\rho) = 0\)
 (Theorem~\ref{alfDynamicalEntropy_eq_zero}). The lemma itself does not mention operators.
 
@@ -1413,7 +1461,7 @@ With \(a(n) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) and \(C = \log(d^{2})\)
   \lean{OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq,
     OperatorEntropy.AlickiFannes.pauli_refine_frame,
     OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_mul_self}\leanok
-  \uses{corrMatrix_pauliPartition_one, alfCumulativeEntropy_le_reservoir, MatStarEndo.trace_map}
+  \uses{corrMatrix_pauliPartition_one, vonNeumannEntropy_corrMatrix_le_two_mul_log, MatStarEndo.trace_map}
   For every unital \(*\)-endomorphism \(\Phi\) of \(\Matrix_2(\C)\) and every \(n\ge 1\),
   \[
     S\bigl(\mathrm{corrMatrix}\,\Phi\,(I/2)\,\mathrm{pauliPartition}\,n\bigr)
@@ -1430,7 +1478,7 @@ With \(a(n) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) and \(C = \log(d^{2})\)
 
 By Theorem~\ref{vonNeumannEntropy_corrMatrix_pauliPartition_eq}, \(h_\Phi(\rho) = 0\) holds although
 the correlation entropy can equal the bound \(\log(d^{2})\) at every resolution; the rate vanishes
-(Theorem~\ref{rate_to_zero_of_cumulative_bounded}) because the bound is uniform in \(n\). The example
+(Theorem~\ref{tendsto_div_natCast_atTop_zero_of_bounded}) because the bound is uniform in \(n\). The example
 also shows that the bound \(\log d\) fails for the correlation matrices: their entropy can be
 \(\log(d^{2})\).
 
@@ -1554,11 +1602,11 @@ is a consistent family of product states along the embedding.
 
 \subsection{No recovery from partial dephasing}
 
-The no-recovery statement for dephasing on a qubit of \S\ref{sec:quantum-seal}
-(Theorem~\ref{quantum_seal_dephase_faithful}) extends from \(\Matrix_2(\C)\) to
+The no-recovery statement for dephasing on a qubit of \S\ref{sec:dephasing-no-recovery}
+(Theorem~\ref{no_dilation_recovers_dephase_rhoR}) extends from \(\Matrix_2(\C)\) to
 \(\Matrix_2(\C)\otimes\Matrix_{\mathrm{blk}}(\C)\) for an arbitrary block algebra: dephase the
 first qubit and leave the block unchanged. The strict relative-entropy drop, and hence the
-no-recovery statement, persist after tensoring with a faithful block state, for every block ---
+no-recovery statement, persist after tensoring with any block state, for every block ---
 in particular at every level \(\Matrix_{2^{n}}(\C)\) of the tower.
 
 \begin{definition}[Partial-dephasing channel]\label{dephaseKronId}
@@ -1572,9 +1620,13 @@ in particular at every level \(\Matrix_{2^{n}}(\C)\) of the tower.
 \end{definition}
 
 \begin{theorem}[The strict drop persists after tensoring]\label{relEntropy_strict_drop_dephasing_kron}
-  \lean{OperatorEntropy.relEntropy_strict_drop_dephasing_kron}\leanok
+  \lean{OperatorEntropy.relEntropy_strict_drop_dephasing_kron,
+    OperatorEntropy.relEntropy_lt_dephaseKronId_rhoR,
+    OperatorEntropy.relEntropy_lt_dephaseKronId_plusState}\leanok
   \uses{dephaseKronId, relEntropy_maximallyMixed}
-  For a faithful block state \(\beta\) and the reference \(\sigma = \operatorname{diagState} s\)
+  For a block state \(\beta\) (faithful for the real-valued form
+  \texttt{relEntropy\_strict\_drop\_dephasing\_kron}; arbitrary for the \([0,\infty]\)-valued forms,
+  also with \(|{+}\rangle\langle{+}|\) in place of \(\rho_r\)) and the reference \(\sigma = \operatorname{diagState} s\)
   (\(0 < s < 1\)), partial dephasing of \(\rho_r\otimes\beta\) against
   \(\operatorname{diagState} s\otimes\beta\) strictly lowers the Umegaki relative entropy:
   \[
@@ -1591,12 +1643,13 @@ in particular at every level \(\Matrix_{2^{n}}(\C)\) of the tower.
   (\((I/2)\otimes\beta \ne \operatorname{diagState} s\otimes\beta\)).
 \end{proof}
 
-\begin{theorem}[No Stinespring recovery from partial dephasing]\label{quantum_seal_dephase_kron_faithful}
-  \lean{OperatorEntropy.quantum_seal_dephase_kron_faithful}\leanok
-  \uses{relEntropy_strict_drop_dephasing_kron, quantum_seal_dephase_faithful}
+\begin{theorem}[No Stinespring recovery from partial dephasing]\label{no_dilation_recovers_dephaseKronId_rhoR}
+  \lean{OperatorEntropy.no_dilation_recovers_dephaseKronId_rhoR,
+    OperatorEntropy.no_dilation_recovers_dephaseKronId_plusState}\leanok
+  \uses{relEntropy_strict_drop_dephasing_kron, no_dilation_recovers_dephase_rhoR}
   For an arbitrary block \(\mathrm{blk}\) (in particular every tower level
-  \(\Matrix_{2^{n}}(\C)\)) and a faithful block state \(\beta\), no Stinespring channel with a
-  faithful ancilla on the system \(\Matrix_2(\C)\otimes\Matrix_{\mathrm{blk}}(\C)\) inverts the
+  \(\Matrix_{2^{n}}(\C)\)) and any block state \(\beta\), no Stinespring channel (any ancilla state)
+  on the system \(\Matrix_2(\C)\otimes\Matrix_{\mathrm{blk}}(\C)\) inverts the
   partial dephasing on \(\rho_r\otimes\beta\) and \(\operatorname{diagState} s\otimes\beta\)
   simultaneously.
 \end{theorem}
@@ -1610,28 +1663,28 @@ in particular at every level \(\Matrix_{2^{n}}(\C)\) of the tower.
 
 \subsection{Bernoulli shifts with a faithful non-pure one-site state}
 
-\begin{definition}[Faithful non-pure one-site state]\label{GrowingQuantumWorld}
-  \lean{OperatorEntropy.GrowingQuantumWorld}\leanok
-  A \texttt{GrowingQuantumWorld} is a faithful single-qubit state \(\rho\) with \(S(\rho) > 0\),
+\begin{definition}[Faithful non-pure one-site state]\label{FaithfulMixedQubit}
+  \lean{OperatorEntropy.FaithfulMixedQubit}\leanok
+  A \texttt{FaithfulMixedQubit} is a faithful single-qubit state \(\rho\) with \(S(\rho) > 0\),
   considered together with the quantum Bernoulli shift of \(\rho\) on the one-sided qubit chain
   (Definition~\ref{quantumBernoulliShift}).
 \end{definition}
 
-\begin{theorem}[Positive mean entropy and no recovery]\label{GrowingQuantumWorld.meanEntropy_pos}
-  \lean{OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos,
-    OperatorEntropy.GrowingQuantumWorld.sealed,
-    OperatorEntropy.baseNonCommutative}\leanok
-  \uses{GrowingQuantumWorld, meanEntropy_quantumBernoulliShift, chain_seal_dephase_channel}
+\begin{theorem}[Positive mean entropy and no recovery]\label{FaithfulMixedQubit.meanEntropy_pos}
+  \lean{OperatorEntropy.FaithfulMixedQubit.meanEntropy_pos,
+    OperatorEntropy.FaithfulMixedQubit.no_channel_recovers_dephaseKronId,
+    OperatorEntropy.noCommonCanonicalMasa}\leanok
+  \uses{FaithfulMixedQubit, meanEntropy_quantumBernoulliShift, no_channel_recovers_dephaseKronId_rhoPow}
   For such \(\rho\): the mean entropy of the quantum Bernoulli shift equals \(S(\rho) > 0\); and at
   every level \(n\) no quantum channel undoes the dephasing of site \(0\) on both
   \(\rho_r\otimes\rho^{\otimes n}\) and \(\operatorname{diagState}s\otimes\rho^{\otimes n}\). In
-  addition (\texttt{baseNonCommutative}), the single-qubit dynamics \(\operatorname{qDynamics}\) and
+  addition (\texttt{noCommonCanonicalMasa}), the single-qubit dynamics \(\operatorname{qDynamics}\) and
   the dephasing have no common invariant MASA among the two candidate MASAs.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{meanEntropy_quantumBernoulliShift, chain_seal_dephase_channel}
-  Theorem~\ref{meanEntropy_quantumBernoulliShift}, Theorem~\ref{chain_seal_dephase_channel} at the
-  faithful block \(\rho^{\otimes n}\), and Theorem~\ref{qDynamics_seal_no_common_canonical_masa}.
+  \uses{meanEntropy_quantumBernoulliShift, no_channel_recovers_dephaseKronId_rhoPow}
+  Theorem~\ref{meanEntropy_quantumBernoulliShift}, Theorem~\ref{no_channel_recovers_dephaseKronId_rhoPow} at the
+  block \(\rho^{\otimes n}\), and Theorem~\ref{qDynamics_no_common_canonical_masa}.
 \end{proof}
 
 \emph{Scope.} The statements concern the finite levels of the tower; the infinite spin chain
@@ -1642,7 +1695,7 @@ one qubit per step. The vanishing \(h_\Phi(\rho) = 0\) (\Cref{alfDynamicalEntrop
 a temporal rate, for a fixed algebra under iteration of a fixed dynamics; the two statements are
 about different systems.
 
-\emph{The non-commutativity statement.} Theorem~\ref{qDynamics_seal_no_common_canonical_masa} is a
+\emph{The non-commutativity statement.} Theorem~\ref{qDynamics_no_common_canonical_masa} is a
 statement about the single qubit. Through the embedding \(\mathrm{shiftAdjoinQubit}\)
 (\(A\mapsto 1\otimes A\), Definition~\ref{shiftAdjoinQubit}) the qubit embeds into every level of the
 tower; no separate statement about MASAs at higher levels is made.
@@ -1866,16 +1919,19 @@ of uniformly hyperfinite algebras and their associated von Neumann rings}, Ann.\
   The split block is \(\rho^{\otimes a}\otimes\rho^{\otimes b}\); additivity of entropy.
 \end{proof}
 
-\begin{theorem}[No channel recovers from dephasing on the chain]\label{chain_seal_dephase_channel}
-  \lean{OperatorEntropy.chain_seal_dephase_channel,
-    OperatorEntropy.quantum_seal_dephase_kron_channel,
-    OperatorEntropy.quantum_seal_dephase_channel,
+\begin{theorem}[No channel recovers from dephasing on the chain]\label{no_channel_recovers_dephaseKronId_rhoPow}
+  \lean{OperatorEntropy.no_channel_recovers_dephaseKronId_rhoPow,
+    OperatorEntropy.no_channel_recovers_dephaseKronId_rhoR,
+    OperatorEntropy.no_channel_recovers_dephase_rhoR,
+    OperatorEntropy.no_channel_recovers_dephase_plusState,
+    OperatorEntropy.no_channel_recovers_dephaseKronId_plusState,
     OperatorEntropy.petz_dephase_rhoR_ne}\leanok
-  \uses{quantum_seal_dephase_kron_faithful}
-  For a faithful one-site state \(\rho\) and every level \(n\), no quantum channel (Kraus map) on
+  \uses{no_dilation_recovers_dephaseKronId_rhoR}
+  For every one-site state \(\rho\) and every level \(n\), no quantum channel (Kraus map) on
   \(\Matrix_2\otimes\Matrix_{2^n}\) inverts the dephasing of site \(0\) on both
   \(\rho_r\otimes\rho^{\otimes n}\) and \(\operatorname{diagState}s\otimes\rho^{\otimes n}\). At the
-  qubit level, no channel undoes the dephasing of \(\rho_r\) against \(\operatorname{diagState}s\),
+  qubit level, no channel undoes the dephasing of \(\rho_r\) (or of \(|{+}\rangle\langle{+}|\)) against
+  \(\operatorname{diagState}s\),
   and the Petz map \(P_{\operatorname{diagState}s,\Delta}\) does not recover \(\rho_r\).
 \end{theorem}
 \begin{proof}\leanok

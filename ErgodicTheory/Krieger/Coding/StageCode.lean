@@ -98,7 +98,8 @@ noncomputable def symWord (c : α → Fin k) (x : α) : ℤ → Fin k := fun j =
 def InTower (x : α) : Prop := ∃ i : ℕ, i < N ∧ ziter e (-(i : ℤ)) x ∈ B
 
 open Classical in
-/-- The height of `x` in the tower. -/
+/-- The height of `x` in the tower: the least `i < N` with `e⁻ⁱ x ∈ B`, and `0` (a default
+value) if `x` is not in the tower. -/
 noncomputable def colHeight (x : α) : ℕ := if h : InTower e B N x then Nat.find h else 0
 
 /-- The base of the column of `x`. -/

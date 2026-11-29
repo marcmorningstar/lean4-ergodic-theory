@@ -468,15 +468,14 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
   have hLHS : relEntropyMat (∑ ab, w ab • R ab) (∑ ab, w ab • S ab)
       = relEntropyReal (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ) := by
     rw [hRsum, hSsum,
-      relEntropyMat_eq_relEntropy ((DensityMatrix.partialTraceRight ρ).kron τ)
-        ((DensityMatrix.partialTraceRight σ).kron τ) hσkron,
+      relEntropyMat_eq_relEntropyReal ((DensityMatrix.partialTraceRight ρ).kron τ)
+        ((DensityMatrix.partialTraceRight σ).kron τ),
       relEntropy_ancilla_invariant _ _ τ hτpd hptrσ]
   -- each twirled term has the same relative entropy as the original
   have hterm : ∀ ab, relEntropyMat (R ab) (S ab) = relEntropyReal ρ σ := by
     intro ab
     rw [hR, hS,
-      relEntropyMat_eq_relEntropy (ρ.conj (Wg ab)) (σ.conj (Wg ab))
-        ((Matrix.IsUnit.posDef_star_right_conjugate_iff (hIsUnit ab)).mpr hσ),
+      relEntropyMat_eq_relEntropyReal (ρ.conj (Wg ab)) (σ.conj (Wg ab)),
       relEntropyReal_conj_invariant]
   -- weights sum to one
   have hwsum : (∑ ab : ZMod d × ZMod d, w ab) = 1 := by

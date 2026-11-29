@@ -6,6 +6,36 @@ semantic version.
 
 ## Unreleased
 
+- Statement audit of `OperatorEntropy` and `ErgodicTheory.Quantum` (renames listed in
+  [docs/declaration-renames.md](docs/declaration-renames.md), part 6d; module renames
+  `AlickiFannes.ReservoirSaturation` → `AlickiFannes.PauliPartition`,
+  `AlickiFannes.NonCommutativeCertificate` → `AlickiFannes.NoCommonMasa`,
+  `GrowingTower.FaithfulBlocks` → `GrowingTower.BlockPosDef`,
+  `GrowingTower.DephasingLift` → `GrowingTower.PartialDephasing`):
+  - Lieb's joint convexity for all states: new `relEntropy_mix_le` (`EReal`-valued, no faithfulness
+    or support hypotheses), `relEntropyReal_mix_le`, `relEntropyMat_mix_le_of_posDef`,
+    `DensityMatrix.SupportLE.mix` (new module `OperatorEntropy.Lieb.JointConvexityStates`);
+  - Petz recovery for every state: `petz_recovery` now has no hypothesis on `Λσ` (the faithful
+    version is `petz_recovery_of_posDef`); new `petz_recovery_iff_supportLE_and_relEntropy_eq`
+    (Petz's theorem for all states) and `DensityMatrix.supportLE_of_petz_eq`;
+  - the no-recovery theorems for dephasing no longer assume a faithful ancilla or a faithful block
+    state (`no_dilation_recovers_*`, `no_channel_recovers_dephaseKronId_rhoR`,
+    `no_channel_recovers_dephaseKronId_rhoPow`); new `no_stinespring_section_of_relEntropy_lt`,
+    `no_channel_recovers_dephase_plusState`, `no_channel_recovers_dephaseKronId_plusState` and the
+    `EReal` strict drops `relEntropy_lt_dephaseKronId_rhoR`, `relEntropy_lt_dephaseKronId_plusState`;
+  - `Lieb.relEntropyMat_eq_relEntropyReal` (was `relEntropyMat_eq_relEntropy`) drops its unused
+    faithfulness hypothesis;
+  - `Quantum.alfDynamicalEntropyAbelian_eq_ksEntropy`, `ksEntropy_le_alfDynamicalEntropy`,
+    `alfDynamicalEntropyAbelianFull_eq_ksEntropy` and `ksEntropy_perm_eq_alfDynamicalEntropy_adPerm`
+    drop the full-support hypothesis, via the new `Quantum.ksEntropy_perm_eq_zero`;
+  - instance of the Alicki–Fannes theorem for classical systems:
+    `Examples.Rokhlin.alfDynamicalEntropyClassical_doublingInterval` (`h_AF = log 2`, new module
+    `ErgodicTheory.Examples.Rokhlin.DoublingAlickiFannes`);
+  - redundant `[Nonempty ι]` instances dropped from `ae_limsup_div_infoFun_le_log_card`,
+    `lintegral_exp_infoFun_sub_log_card_le_one`, the atom-count bounds of `Entropy/Ruelle`,
+    `crudeRuelle_le_log_deriv_rate`, `ksEntropyPartition_prod_le` and their callers
+    `doublingMap_ksEntropyPartition_le_sumPosExp`, `catTorus_ksEntropyPartition_le_logLambda`.
+
 - Repair of the vacuous `pesin_formula_expanding` (its hypotheses, global differentiability and
   uniform expansion on all of `ℝᵈ` together with an absolutely continuous ergodic invariant
   probability, were jointly unsatisfiable):

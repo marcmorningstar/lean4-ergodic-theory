@@ -21,10 +21,10 @@ import OperatorEntropy.AlickiFannes.Refinement
 import OperatorEntropy.AlickiFannes.Construction
 import OperatorEntropy.AlickiFannes.GramFactorization
 import OperatorEntropy.AlickiFannes.FiniteDimZero
-import OperatorEntropy.AlickiFannes.ReservoirSaturation
+import OperatorEntropy.AlickiFannes.PauliPartition
 import OperatorEntropy.AlickiFannes.SubadditivityCounterexample
 import OperatorEntropy.AlickiFannes.AbelianRestriction
-import OperatorEntropy.AlickiFannes.NonCommutativeCertificate
+import OperatorEntropy.AlickiFannes.NoCommonMasa
 import OperatorEntropy.EntropyPure
 import OperatorEntropy.DephasingNoRecovery
 import OperatorEntropy.RelativeEntropy
@@ -38,6 +38,7 @@ import OperatorEntropy.Lieb.UnitaryCompletion
 import OperatorEntropy.Lieb.Dilation
 import OperatorEntropy.Lieb.Perspective
 import OperatorEntropy.Lieb.JointConvexity
+import OperatorEntropy.Lieb.JointConvexityStates
 import OperatorEntropy.DataProcessing.Twirl
 import OperatorEntropy.DataProcessing.GeneralInput
 import OperatorEntropy.DataProcessing.Kraus
@@ -62,8 +63,8 @@ import OperatorEntropy.Petz.Theorem
 import OperatorEntropy.Petz.Support
 import OperatorEntropy.Petz.Compression
 import OperatorEntropy.GrowingTower.Tower
-import OperatorEntropy.GrowingTower.DephasingLift
-import OperatorEntropy.GrowingTower.FaithfulBlocks
+import OperatorEntropy.GrowingTower.PartialDephasing
+import OperatorEntropy.GrowingTower.BlockPosDef
 import OperatorEntropy.GrowingTower.ChainAlgebra
 import OperatorEntropy.GrowingTower.ChainState
 import OperatorEntropy.GrowingTower.ModularClock
@@ -96,7 +97,7 @@ the Alicki–Fannes quantum dynamical entropy, and the quantum Bernoulli shift o
 * `AlickiFannes.alfEntropyPartition` / `alfDynamicalEntropy` — the Alicki–Fannes
   (operational-partition) quantum dynamical entropy, with dynamics a Mathlib `StarAlgHom`
   (`AlickiFannes.MatStarEndo`) and the Alicki–Fannes `limsup` rate; it vanishes in finite
-  dimension (`alfDynamicalEntropy_eq_zero`); the reservoir cap `log(d²)` is attained at every
+  dimension (`alfDynamicalEntropy_eq_zero`); the bound `log(d²)` is attained at every
   resolution by the Pauli partition (`vonNeumannEntropy_corrMatrix_pauliPartition_eq`). The
   comparison with Kolmogorov–Sinai entropy is in `ErgodicTheory.Quantum` (library
   `ErgodicTheory`), since this library does not depend on the classical entropy theory.
@@ -106,7 +107,8 @@ the Alicki–Fannes quantum dynamical entropy, and the quantum Bernoulli shift o
   a shift-invariant state of the qubit chain exists (Fekete) and equals `S(ρ)` for the quantum
   Bernoulli shift `ρ^{⊗ℕ}`; `trace_windowState_mul` identifies the shifted windows with the state
   composed with iterates of the shift.
-* `quantum_seal_dephase_kron_channel`, `chain_seal_dephase_channel` — no quantum channel undoes
-  partial dephasing of a coherent state against a diagonal reference, at every level of the chain.
+* `no_channel_recovers_dephaseKronId_rhoR`, `no_channel_recovers_dephaseKronId_rhoPow` — no
+  quantum channel undoes partial dephasing of a coherent state against a diagonal reference, at
+  every level of the chain.
 * `modAut_maximallyMixed_eq_id` / `modAut_diagState_ne_id` — the finite modular clock dichotomy.
 -/

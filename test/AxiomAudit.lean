@@ -129,6 +129,7 @@ import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
 import ErgodicTheory.Examples.Rokhlin.DoublingEquality
 import ErgodicTheory.Examples.Rokhlin.DoublingPesin
 import ErgodicTheory.Examples.Rokhlin.DoublingInterval
+import ErgodicTheory.Examples.Rokhlin.DoublingAlickiFannes
 import ErgodicTheory.Examples.ChebyshevPesin
 import ErgodicTheory.Examples.ChebyshevDegree
 import ErgodicTheory.Examples.ChebyshevProduct
@@ -213,7 +214,7 @@ import ErgodicTheory.Quantum.AbelianCorner
 import OperatorEntropy.AlickiFannes.GramFactorization
 import OperatorEntropy.Analysis.BoundedRate
 import OperatorEntropy.AlickiFannes.FiniteDimZero
-import OperatorEntropy.AlickiFannes.ReservoirSaturation
+import OperatorEntropy.AlickiFannes.PauliPartition
 import ErgodicTheory.Quantum.AbelianCornerSystem
 import ErgodicTheory.Quantum.AbelianFekete
 import ErgodicTheory.Quantum.ClassicalPartition
@@ -232,6 +233,7 @@ import OperatorEntropy.Lieb.UnitaryCompletion
 import OperatorEntropy.Lieb.Dilation
 import OperatorEntropy.Lieb.Perspective
 import OperatorEntropy.Lieb.JointConvexity
+import OperatorEntropy.Lieb.JointConvexityStates
 import OperatorEntropy.DataProcessing.Twirl
 import OperatorEntropy.DataProcessing.GeneralInput
 import OperatorEntropy.DataProcessing.Kraus
@@ -353,10 +355,10 @@ import ErgodicTheory.Examples.CatMap.TowerPositivity
 import OperatorEntropy.EntropyPure
 import OperatorEntropy.DephasingNoRecovery
 import OperatorEntropy.AlickiFannes.AbelianRestriction
-import OperatorEntropy.AlickiFannes.NonCommutativeCertificate
+import OperatorEntropy.AlickiFannes.NoCommonMasa
 import OperatorEntropy.GrowingTower.Tower
-import OperatorEntropy.GrowingTower.DephasingLift
-import OperatorEntropy.GrowingTower.FaithfulBlocks
+import OperatorEntropy.GrowingTower.PartialDephasing
+import OperatorEntropy.GrowingTower.BlockPosDef
 import OperatorEntropy.GrowingTower.ChainAlgebra
 import OperatorEntropy.GrowingTower.ChainState
 import OperatorEntropy.GrowingTower.ModularClock
@@ -3033,6 +3035,11 @@ Kolmogorov–Sinai entropy of the corresponding measure-preserving permutation. 
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_eq_ksEntropy
 
+/-- info: 'ErgodicTheory.Quantum.ksEntropy_perm_eq_zero' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Quantum.ksEntropy_perm_eq_zero
+
 /-- info: 'ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3099,6 +3106,21 @@ no-section corollary for relative-entropy monotone maps. -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.petz_recovery
 
+/-- info: 'OperatorEntropy.petz_recovery_of_posDef' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.petz_recovery_of_posDef
+
+/-- info: 'OperatorEntropy.petz_recovery_iff_supportLE_and_relEntropy_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.petz_recovery_iff_supportLE_and_relEntropy_eq
+
+/-- info: 'OperatorEntropy.DensityMatrix.supportLE_of_petz_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.DensityMatrix.supportLE_of_petz_eq
+
 /-- info: 'OperatorEntropy.Lieb.operatorConvexOn_neg_log' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3158,6 +3180,21 @@ no-section corollary for relative-entropy monotone maps. -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.Lieb.relEntropyMat_jointly_convex
+
+/-- info: 'OperatorEntropy.relEntropy_mix_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.relEntropy_mix_le
+
+/-- info: 'OperatorEntropy.relEntropyReal_mix_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.relEntropyReal_mix_le
+
+/-- info: 'OperatorEntropy.relEntropyMat_mix_le_of_posDef' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.relEntropyMat_mix_le_of_posDef
 
 /-- info: 'OperatorEntropy.Lieb.relEntropyMonotone_partialTrace_faithful' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3249,10 +3286,15 @@ no-section corollary for relative-entropy monotone maps. -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop
 
-/-- info: 'OperatorEntropy.petz_recovery_implies_equality' depends on axioms:
+/-- info: 'OperatorEntropy.no_stinespring_section_of_relEntropy_lt' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.petz_recovery_implies_equality
+#print axioms OperatorEntropy.no_stinespring_section_of_relEntropy_lt
+
+/-- info: 'OperatorEntropy.relEntropyReal_eq_of_monotone_section' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.relEntropyReal_eq_of_monotone_section
 
 /-- info: 'OperatorEntropy.Lieb.petz_equality_recovery' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3475,6 +3517,11 @@ subadditivity of the ALF entropy sequence. -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropyClassical
+
+/-- info: 'ErgodicTheory.Examples.Rokhlin.alfDynamicalEntropyClassical_doublingInterval' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Rokhlin.alfDynamicalEntropyClassical_doublingInterval
 
 /-- info: 'ErgodicTheory.Quantum.alfDynamicalEntropySimple_eq_alfDynamicalEntropyClassical' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4739,15 +4786,15 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 
 -- No recovery from dephasing (pure and faithful inputs).
 
-/-- info: 'OperatorEntropy.quantum_seal_dephase' depends on axioms:
+/-- info: 'OperatorEntropy.no_dilation_recovers_dephase_plusState' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.quantum_seal_dephase
+#print axioms OperatorEntropy.no_dilation_recovers_dephase_plusState
 
-/-- info: 'OperatorEntropy.quantum_seal_dephase_faithful' depends on axioms:
+/-- info: 'OperatorEntropy.no_dilation_recovers_dephase_rhoR' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.quantum_seal_dephase_faithful
+#print axioms OperatorEntropy.no_dilation_recovers_dephase_rhoR
 
 -- Correlation entropy vanishes for diagonal partitions and is positive for a non-commuting
 -- partition; the dynamics and the dephasing have no common invariant MASA among two candidates.
@@ -4757,15 +4804,15 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero
 
-/-- info: 'OperatorEntropy.AlickiFannes.cex_strictly_above_abelian' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.AlickiFannes.cex_strictly_above_abelian
+#print axioms OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos
 
-/-- info: 'OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.qDynamics_no_common_canonical_masa' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa
+#print axioms OperatorEntropy.AlickiFannes.qDynamics_no_common_canonical_masa
 
 /-- info: 'OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4775,15 +4822,15 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-! ### Vanishing of the ALF entropy rate, the bound `log(d²)` attained at `d = 2`, the qubit
 tower, and no recovery from partial dephasing -/
 
-/-- info: 'OperatorEntropy.rate_to_zero_of_cumulative_bounded' depends on axioms:
+/-- info: 'OperatorEntropy.tendsto_div_natCast_atTop_zero_of_bounded' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.rate_to_zero_of_cumulative_bounded
+#print axioms OperatorEntropy.tendsto_div_natCast_atTop_zero_of_bounded
 
-/-- info: 'OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir' depends on axioms:
+/-- info: 'OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_two_mul_log' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir
+#print axioms OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_two_mul_log
 
 /-- info: 'OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4875,15 +4922,15 @@ tower, and no recovery from partial dephasing -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.relEntropy_strict_drop_dephasing_kron
 
-/-- info: 'OperatorEntropy.quantum_seal_dephase_kron_faithful' depends on axioms:
+/-- info: 'OperatorEntropy.no_dilation_recovers_dephaseKronId_rhoR' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.quantum_seal_dephase_kron_faithful
+#print axioms OperatorEntropy.no_dilation_recovers_dephaseKronId_rhoR
 
-/-- info: 'OperatorEntropy.quantum_seal_dephase_kron' depends on axioms:
+/-- info: 'OperatorEntropy.no_dilation_recovers_dephaseKronId_plusState' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.quantum_seal_dephase_kron
+#print axioms OperatorEntropy.no_dilation_recovers_dephaseKronId_plusState
 
 /-- info: 'OperatorEntropy.rhoPow_posDef' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4998,20 +5045,30 @@ tower, and no recovery from partial dephasing -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.meanEntropy_quantumBernoulliShift
 
-/-- info: 'OperatorEntropy.chain_seal_dephase_channel' depends on axioms:
+/-- info: 'OperatorEntropy.no_channel_recovers_dephaseKronId_rhoPow' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.chain_seal_dephase_channel
+#print axioms OperatorEntropy.no_channel_recovers_dephaseKronId_rhoPow
 
-/-- info: 'OperatorEntropy.quantum_seal_dephase_kron_channel' depends on axioms:
+/-- info: 'OperatorEntropy.no_channel_recovers_dephaseKronId_rhoR' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.quantum_seal_dephase_kron_channel
+#print axioms OperatorEntropy.no_channel_recovers_dephaseKronId_rhoR
 
-/-- info: 'OperatorEntropy.quantum_seal_dephase_channel' depends on axioms:
+/-- info: 'OperatorEntropy.no_channel_recovers_dephase_rhoR' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.quantum_seal_dephase_channel
+#print axioms OperatorEntropy.no_channel_recovers_dephase_rhoR
+
+/-- info: 'OperatorEntropy.no_channel_recovers_dephase_plusState' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.no_channel_recovers_dephase_plusState
+
+/-- info: 'OperatorEntropy.no_channel_recovers_dephaseKronId_plusState' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.no_channel_recovers_dephaseKronId_plusState
 
 /-- info: 'OperatorEntropy.petz_dephase_rhoR_ne' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -5023,20 +5080,20 @@ tower, and no recovery from partial dephasing -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.vonNeumannEntropy_reindex
 
-/-- info: 'OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos' depends on axioms:
+/-- info: 'OperatorEntropy.FaithfulMixedQubit.meanEntropy_pos' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos
+#print axioms OperatorEntropy.FaithfulMixedQubit.meanEntropy_pos
 
-/-- info: 'OperatorEntropy.GrowingQuantumWorld.sealed' depends on axioms:
+/-- info: 'OperatorEntropy.FaithfulMixedQubit.no_channel_recovers_dephaseKronId' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.GrowingQuantumWorld.sealed
+#print axioms OperatorEntropy.FaithfulMixedQubit.no_channel_recovers_dephaseKronId
 
-/-- info: 'OperatorEntropy.baseNonCommutative' depends on axioms:
+/-- info: 'OperatorEntropy.noCommonCanonicalMasa' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms OperatorEntropy.baseNonCommutative
+#print axioms OperatorEntropy.noCommonCanonicalMasa
 
 /-- info: 'OperatorEntropy.shiftIter_injective' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

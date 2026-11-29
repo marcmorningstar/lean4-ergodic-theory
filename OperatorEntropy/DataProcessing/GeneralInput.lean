@@ -264,11 +264,11 @@ theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialT
     filter_upwards [h0ev, h1ev] with ε ha hb
     have hfaith := relEntropyMonotone_partialTrace_faithful (ρ.mix τ ε ha.le hb.le) σ
       (mix_posDef hτpd ha hb.le) hσ
-    rw [← relEntropyMat_eq_relEntropy _ _ hσ, ← relEntropyMat_eq_relEntropy _ _ hptrσ] at hfaith
+    rw [← relEntropyMat_eq_relEntropyReal, ← relEntropyMat_eq_relEntropyReal] at hfaith
     exact hfaith
   -- Pass to the limit and translate back to `relEntropyReal`.
-  rw [← relEntropyMat_eq_relEntropy (DensityMatrix.partialTraceRight ρ)
-      (DensityMatrix.partialTraceRight σ) hptrσ, ← relEntropyMat_eq_relEntropy ρ σ hσ]
+  rw [← relEntropyMat_eq_relEntropyReal (DensityMatrix.partialTraceRight ρ)
+      (DensityMatrix.partialTraceRight σ), ← relEntropyMat_eq_relEntropyReal ρ σ]
   exact le_of_tendsto_of_tendsto htLHS htRHS hdpi
 
 end OperatorEntropy.Lieb

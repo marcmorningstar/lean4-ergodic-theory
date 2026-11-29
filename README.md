@@ -48,8 +48,8 @@ respect to the invariant measure; `log⁺‖A‖ ∈ L¹` abbreviates `Integrabl
 | Livšic theorem, abstract | [`isHolderCoboundary_iff`](ErgodicTheory/Livsic/Abstract.lean) | compact metric `X`, `T` continuous with a dense forward orbit and an exponential closing property (a hypothesis, verified for the full shifts, subshifts of finite type, the doubling map and the cat map), `φ` `r`-Hölder, `0 < r ≤ 1`. `φ` is a Hölder coboundary iff all periodic sums vanish |
 | Livšic: measurable rigidity, suspension flows | [`Livsic.livsic_measurable_rigidity_biShift`](ErgodicTheory/Livsic/Rigidity/MeasurableBernoulli.lean), [`livsic_holderFlow_constRoof`](ErgodicTheory/Livsic/Flow/HolderConstRoof.lean) | two-sided full shift on a finite alphabet with a fully supported Bernoulli measure, `φ` Hölder: a measurable a.e. solution exists iff periodic sums vanish. Suspension flow with roof `1` over a Lipschitz measurable automorphism `T : X ≃ᵐ X` of a compact metric space of diameter `≤ 1`, with closing property and dense orbit, `F` Hölder for the Bowen–Walters metric: `F` is a Hölder flow coboundary iff the induced base observable has vanishing periodic sums |
 | Dimension of Bernoulli measures | [`Multifractal.measureDimH_bern_eq_Hnu_div_log_two`](ErgodicTheory/Multifractal/Bernoulli/Dimension.lean) | any probability `ν` on a finite alphabet; one-sided shift with the metric `2^{−n}`. `dim_H(ν^ℕ) = dim_*(ν^ℕ) = H(ν)/log 2` |
-| Data-processing inequality; Lieb | [`OperatorEntropy.KrausChannel.relEntropy_le`](OperatorEntropy/DataProcessing/Kraus.lean), [`OperatorEntropy.Lieb.relEntropyMat_jointly_convex`](OperatorEntropy/Lieb/JointConvexity.lean) | DPI: every channel `M_n → M_m` in Kraus form, all density matrices, `EReal`-valued Umegaki relative entropy (`⊤` when `supp ρ ⊄ supp σ`). Joint convexity: positive definite arguments |
-| Petz's theorem | [`OperatorEntropy.petz_recovery_iff`](OperatorEntropy/Petz/Compression.lean) | channel `M_n → M_m` in Kraus form, `supp ρ ⊆ supp σ`. The Petz map (generalised-inverse form) recovers `ρ` from `Λρ` iff `D(Λρ‖Λσ) = D(ρ‖σ)` |
+| Data-processing inequality; Lieb | [`OperatorEntropy.KrausChannel.relEntropy_le`](OperatorEntropy/DataProcessing/Kraus.lean), [`OperatorEntropy.Lieb.relEntropyMat_jointly_convex`](OperatorEntropy/Lieb/JointConvexity.lean), [`OperatorEntropy.relEntropy_mix_le`](OperatorEntropy/Lieb/JointConvexityStates.lean) | DPI: every channel `M_n → M_m` in Kraus form, all density matrices, `EReal`-valued Umegaki relative entropy (`⊤` when `supp ρ ⊄ supp σ`). Joint convexity: positive definite matrices (`relEntropyMat_jointly_convex`) and all density matrices with the `EReal`-valued relative entropy (`relEntropy_mix_le`) |
+| Petz's theorem | [`OperatorEntropy.petz_recovery_iff`](OperatorEntropy/Petz/Compression.lean) | channel `M_n → M_m` in Kraus form, `supp ρ ⊆ supp σ`. The Petz map (generalised-inverse form) recovers `ρ` from `Λρ` iff `D(Λρ‖Λσ) = D(ρ‖σ)`; for all states, it recovers `ρ` iff `supp ρ ⊆ supp σ` and `D(Λρ‖Λσ) = D(ρ‖σ)` (`petz_recovery_iff_supportLE_and_relEntropy_eq`) |
 | Alicki–Fannes entropy, finite dimension | [`OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero`](OperatorEntropy/AlickiFannes/FiniteDimZero.lean) | any unital `⋆`-endomorphism of `M_d(ℂ)` and any state: the Alicki–Fannes dynamical entropy is `0` (the correlation matrices have rank `≤ d²`) |
 | Alicki–Fannes entropy of classical systems | [`Quantum.ksEntropy_eq_alfDynamicalEntropy`](ErgodicTheory/Quantum/ClassicalUpperBound.lean), [`Quantum.ksEntropy_eq_alfDynamicalEntropySimple`](ErgodicTheory/Quantum/ClassicalSimple.lean) | `T` measure-preserving on a probability space, viewed as `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)`; partitions of unity are finite families of measurable `f i : X → ℂ` with `‖f i‖ ≤ 1` and `∑ ‖f i‖² = 1` a.e. `h_KS(T)` equals the Alicki–Fannes entropy over all such partitions of unity, and also over those whose functions take finitely many values |
 
@@ -91,8 +91,10 @@ Every declaration in this table is guarded in the axiom audit described below.
   measure-preserving system, `ErgodicTheory.Quantum` defines the Alicki–Fannes entropy of
   `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)` over finite bounded measurable partitions of unity and proves that
   it equals the Kolmogorov–Sinai entropy (`ksEntropy_eq_alfDynamicalEntropy`, Alicki–Fannes 1994).
-  The quantum Bernoulli shift is described by its finite levels (the matrix algebras
-  `M_{2ⁿ}`); the C\*-inductive limit `⊗_ℕ M₂` is not constructed.
+  The quantum Bernoulli shift (`quantumBernoulliShift`) is a family of finite-level states
+  `ρ^{⊗n}` on the matrix algebras `M_{2ⁿ}`, consistent and shift invariant; the C\*-inductive
+  limit `⊗_ℕ M₂` is not constructed, and its mean entropy is a limit over the finite levels.
+  Strong subadditivity of the von Neumann entropy is not formalized.
 - **Prose-only remarks.** The Takens–Verbitskiy remark that dynamical Rényi entropies of order
   `q ≠ 1` are not monotone under general factor maps is stated in docstrings and the blueprint
   only; it is not a Lean theorem. Some module docstrings mention other standard facts that are not
@@ -107,8 +109,8 @@ Every declaration in this table is guarded in the axiom audit described below.
 
 | Library | Modules | Lines | `theorem`/`lemma` | `def`/`abbrev` | structures and classes |
 |---|---|---|---|---|---|
-| `ErgodicTheory` | 388 | about 112,000 | 3,879 | 657 | 29 |
-| `OperatorEntropy` | 65 | about 15,600 | 664 | 130 | 5 |
+| `ErgodicTheory` | 389 | about 112,000 | 3,881 | 657 | 29 |
+| `OperatorEntropy` | 66 | about 15,900 | 683 | 130 | 5 |
 
 Root files (`ErgodicTheory.lean`, `OperatorEntropy.lean`) are not counted. Module renames since
 version 2.0.0 are listed in [docs/module-renames.md](docs/module-renames.md). Counted, for

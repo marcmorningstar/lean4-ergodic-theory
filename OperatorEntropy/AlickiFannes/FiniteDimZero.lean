@@ -27,8 +27,8 @@ Operator Algebras* (Springer 2006), record that the ALF entropy of a finite-dime
 * `vonNeumannEntropy_corrMatrix_le_log`: `S(corrMatrix Φ ρ X n) ≤ log(d²)` for all `n`, from the
   maximum-entropy bound `vonNeumannEntropy_le_log_rank` (`EntropyRank`) and the rank bound
   `rank_corrVal_le` (`AlickiFannes.GramFactorization`).
-* `alfCumulativeEntropy_le_reservoir`: the same bound in the form `S(corrMatrix n) ≤ 2·log d`,
-  attained for `d = 2` by the Pauli partition (see `ReservoirSaturation`).
+* `vonNeumannEntropy_corrMatrix_le_two_mul_log`: the same bound in the form
+  `S(corrMatrix n) ≤ 2·log d`, attained for `d = 2` by the Pauli partition (see `PauliPartition`).
 * `alfEntropySeq_bddAbove`: the sequence `n ↦ S(corrMatrix n)` is bounded above by `log(d²)`.
 * `alfEntropyPartition_eq_zero` and `tendsto_alfEntropySeq_div`: `S(corrMatrix n)/n` converges and
   the entropy rate is `0` for every operational partition.
@@ -76,11 +76,11 @@ refinement of a single operational partition).
 
 The bound is `log(d²) = 2·log d`, not `log d`, because the correlation matrix factors through a
 `d²`-dimensional space.  It is attained for `d = 2` by the Pauli operational partition at the
-maximally mixed state (`vonNeumannEntropy_corrMatrix_pauliPartition_eq`, `ReservoirSaturation`);
+maximally mixed state (`vonNeumannEntropy_corrMatrix_pauliPartition_eq`, `PauliPartition`);
 the analogous statement for Weyl partitions in general dimension `d` is not formalized.
 Follows from `vonNeumannEntropy_corrMatrix_le_log` and `Real.log_pow` (`log (d²) = 2·log d`, valid
 also at `d = 0` since `log 0 = 0`). -/
-theorem alfCumulativeEntropy_le_reservoir (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
+theorem vonNeumannEntropy_corrMatrix_le_two_mul_log (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) (n : ℕ) :
     vonNeumannEntropy (corrMatrix Φ ρ X n) ≤ 2 * Real.log (d : ℝ) := by
   have h := vonNeumannEntropy_corrMatrix_le_log Φ ρ X n
@@ -100,7 +100,7 @@ theorem tendsto_alfEntropySeq_div_zero (Φ : MatStarEndo d) (ρ : DensityMatrix 
     {k : ℕ} (X : OperationalPartition d k) :
     Filter.Tendsto (fun n => vonNeumannEntropy (corrMatrix Φ ρ X n) / (n : ℝ))
       Filter.atTop (nhds 0) :=
-  OperatorEntropy.rate_to_zero_of_cumulative_bounded
+  OperatorEntropy.tendsto_div_natCast_atTop_zero_of_bounded
     (fun _ => vonNeumannEntropy_nonneg _) (vonNeumannEntropy_corrMatrix_le_log Φ ρ X)
 
 /-- The sequence `S(ρ[X⁽ⁿ⁾])/n` is bounded above and below, so its real `limsup` is the actual
@@ -152,7 +152,7 @@ partition entropy rate over all operational partitions, every term is `0` (by
 `alfEntropyPartition_eq_zero`); the trivial partition witnesses nonemptiness at `k = 1`, so the
 supremum is `0`.  (The inner supremum over the empty partition type at `k = 0` is `⊥` and never
 affects the outer supremum.)  The rate is `0` by the bound `S(corrMatrix n) ≤ log(d²)` and
-`OperatorEntropy.rate_to_zero_of_cumulative_bounded`. -/
+`OperatorEntropy.tendsto_div_natCast_atTop_zero_of_bounded`. -/
 theorem alfDynamicalEntropy_eq_zero (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d)) :
     alfDynamicalEntropy Φ ρ = 0 := by
   unfold alfDynamicalEntropy

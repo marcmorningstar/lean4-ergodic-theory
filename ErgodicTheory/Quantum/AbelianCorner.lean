@@ -6,6 +6,8 @@ Authors: Marcel Morgenstern
 import OperatorEntropy.AlickiFannes.Construction
 import OperatorEntropy.DiagonalSpectrum
 import ErgodicTheory.Entropy.KolmogorovSinai.System
+import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 import Mathlib.LinearAlgebra.Matrix.Permutation
 import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
@@ -32,9 +34,10 @@ classical partition `projMeasurePartition μ c` on the classical side.
   the ALF correlation matrix is diagonal with the masses of the join cells on the diagonal, so its
   von Neumann entropy equals the Shannon entropy of the corresponding join, and the entropy rates
   coincide.
-* `alfDynamicalEntropyAbelian_eq_ksEntropy`: taking the supremum over all projection partitions
-  recovers the full Kolmogorov–Sinai entropy `h(⇑σ)` of the classical system (using that, when
-  every state has positive mass, an arbitrary measurable partition is realized by a cell map).
+* `ksEntropy_perm_eq_zero`: the Kolmogorov–Sinai entropy of a permutation of a finite set is `0`
+  for every invariant probability vector.
+* `alfDynamicalEntropyAbelian_eq_ksEntropy`: the supremum over all projection partitions equals the
+  Kolmogorov–Sinai entropy `h(⇑σ)` of the classical system (both are `0`).
 
 * `ksEntropy_le_alfDynamicalEntropy`: the ALF dynamical entropy over all operational partitions
   is at least the classical entropy.
@@ -314,14 +317,40 @@ def alfDynamicalEntropyAbelian (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 
   ⨆ k : ℕ, ⨆ c : Fin d → Fin k,
     ((alfEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c) : ℝ) : EReal)
 
+/-- **The Kolmogorov–Sinai entropy of a finite permutation is `0`**, for every invariant
+probability vector `μ`: `σ` has finite order `N ≥ 1`, so `N • h(σ) = h(σᴺ) = h(id) = 0`
+(`ksEntropy_iterate`). -/
+theorem ksEntropy_perm_eq_zero (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
+    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
+    haveI := probMeasure_isProb μ hμ
+    ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) = 0 := by
+  have := probMeasure_isProb μ hμ
+  set hT := measurePreserving_perm μ σ hinv
+  have hid : ∀ (S : Fin d → Fin d) (hS : MeasurePreserving S (probMeasure μ) (probMeasure μ)),
+      S = id → ErgodicTheory.Entropy.ksEntropy hS = 0 := by
+    rintro S hS rfl
+    have h := ErgodicTheory.Entropy.ksEntropy_iterate hS 0
+    rw [zero_nsmul] at h
+    exact h
+  have hiter : (⇑σ)^[orderOf σ] = id := by
+    rw [← Equiv.Perm.coe_pow, pow_orderOf_eq_one]; rfl
+  have hpow := ErgodicTheory.Entropy.ksEntropy_iterate hT (orderOf σ)
+  rw [hid _ _ hiter] at hpow
+  obtain ⟨k, hk⟩ : ∃ k, orderOf σ = k + 1 :=
+    ⟨orderOf σ - 1, by have := orderOf_pos σ; omega⟩
+  rw [hk, succ_nsmul] at hpow
+  refine le_antisymm ?_ (ErgodicTheory.Entropy.ksEntropy_nonneg hT)
+  rw [hpow]
+  exact le_add_of_nonneg_left (nsmul_nonneg (ErgodicTheory.Entropy.ksEntropy_nonneg hT) k)
+
 /-- **Equality over projection partitions.** Over projection operational partitions, the ALF
 dynamical entropy of `adPerm σ` in the diagonal state `densityOfPMF μ` equals the classical
-Kolmogorov–Sinai entropy of `⇑σ`, provided every point has positive mass.  Both sides are `0`,
-since the KS entropy of a permutation of a finite set is `0`; compare the identity at fixed
-resolution `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq`. -/
+Kolmogorov–Sinai entropy of `⇑σ`.  Both sides are `0`: the KS entropy of a permutation of a finite
+set is `0` (`ksEntropy_perm_eq_zero`); compare the identity at fixed resolution
+`vonNeumannEntropy_corrMatrix_eq_ksEntropySeq`. -/
 theorem alfDynamicalEntropyAbelian_eq_ksEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
-    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
+    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
     alfDynamicalEntropyAbelian μ hμ σ
       = ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) := by
@@ -332,48 +361,17 @@ theorem alfDynamicalEntropyAbelian_eq_ksEntropy
     rw [alfEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
     exact ErgodicTheory.Entropy.le_ksEntropy (measurePreserving_perm μ σ hinv)
       (projMeasurePartition μ c)
-  · unfold ErgodicTheory.Entropy.ksEntropy
-    refine iSup_le fun nP => iSup_le fun P => ?_
-    have hdisj : ∀ (j : Fin d) (i i' : Fin nP), j ∈ P.cells i → j ∈ P.cells i' → i = i' := by
-      intro j i i' hi hi'
-      by_contra hne
-      have hmem : j ∈ P.cells i ∩ P.cells i' := ⟨hi, hi'⟩
-      have hμj0 : (probMeasure μ) {j} = 0 :=
-        measure_mono_null (Set.singleton_subset_iff.mpr hmem) (P.aedisjoint hne)
-      rw [probMeasure_singleton] at hμj0
-      exact (hpos j).ne' hμj0
-    have hcov : ∀ j : Fin d, ∃ i, j ∈ P.cells i := by
-      intro j
-      have hj : j ∈ ⋃ i, P.cells i := by rw [P.cover]; exact Set.mem_univ j
-      exact Set.mem_iUnion.mp hj
-    let c : Fin d → Fin nP := fun j => (hcov j).choose
-    have hc : ∀ j, j ∈ P.cells (c j) := fun j => (hcov j).choose_spec
-    have hcells : ∀ i, c ⁻¹' {i} = P.cells i := by
-      intro i; ext j
-      simp only [Set.mem_preimage, Set.mem_singleton_iff]
-      exact ⟨fun h => h ▸ hc j, fun h => hdisj j (c j) i (hc j) h⟩
-    have hcellfun : (projMeasurePartition μ c).cells = P.cells := by
-      funext i; exact hcells i
-    have hseqfun : ErgodicTheory.Entropy.ksEntropySeq (measurePreserving_perm μ σ hinv)
-        (projMeasurePartition μ c)
-        = ErgodicTheory.Entropy.ksEntropySeq (measurePreserving_perm μ σ hinv) P := by
-      funext m
-      unfold ErgodicTheory.Entropy.ksEntropySeq
-      rw [ErgodicTheory.Entropy.ksJoin_cells, ErgodicTheory.Entropy.ksJoin_cells, hcellfun]
-    have hkspart : ErgodicTheory.Entropy.ksEntropyPartition (measurePreserving_perm μ σ hinv)
-        (projMeasurePartition μ c)
-        = ErgodicTheory.Entropy.ksEntropyPartition (measurePreserving_perm μ σ hinv) P := by
-      unfold ErgodicTheory.Entropy.ksEntropyPartition
-      rw [Subadditive.lim, Subadditive.lim, hseqfun]
-    rw [← hkspart, ← alfEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
+  · rw [ksEntropy_perm_eq_zero μ hμ σ hinv]
     unfold alfDynamicalEntropyAbelian
-    exact le_iSup_of_le nP (le_iSup_of_le c le_rfl)
+    refine le_iSup_of_le 1 (le_iSup_of_le (fun _ => (0 : Fin 1)) ?_)
+    rw [alfEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv]
+    exact EReal.coe_nonneg.mpr (ErgodicTheory.Entropy.ksEntropyPartition_nonneg _ _)
 
 /-- **Lower bound.** The ALF dynamical entropy (supremum over all operational partitions) is at
-least the Kolmogorov–Sinai entropy of `⇑σ`, provided every point has positive mass. -/
+least the Kolmogorov–Sinai entropy of `⇑σ` (both are `0`). -/
 theorem ksEntropy_le_alfDynamicalEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
-    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
+    (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
     ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv)
       ≤ alfDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
@@ -383,7 +381,7 @@ theorem ksEntropy_le_alfDynamicalEntropy
     unfold alfDynamicalEntropyAbelian alfDynamicalEntropy
     refine iSup_le fun k => iSup_le fun c => ?_
     exact le_iSup_of_le k (le_iSup_of_le (projPartition c) le_rfl)
-  rw [← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos]
+  rw [← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv]
   exact hle
 
 /-! ## 6. Example: a positive correlation entropy -/

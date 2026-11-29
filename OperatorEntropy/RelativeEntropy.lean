@@ -459,11 +459,13 @@ open Classical in
 def relEntropy (ρ σ : DensityMatrix n) : EReal :=
   if ρ.SupportLE σ then (relEntropyReal ρ σ : EReal) else ⊤
 
+/-- Under the support condition the relative entropy is the real spectral formula. -/
 theorem relEntropy_of_supportLE {ρ σ : DensityMatrix n} (h : ρ.SupportLE σ) :
     relEntropy ρ σ = (relEntropyReal ρ σ : EReal) := by
   classical
   simp [relEntropy, h]
 
+/-- Without the support condition the relative entropy is `⊤`. -/
 theorem relEntropy_of_not_supportLE {ρ σ : DensityMatrix n} (h : ¬ ρ.SupportLE σ) :
     relEntropy ρ σ = ⊤ := by
   classical

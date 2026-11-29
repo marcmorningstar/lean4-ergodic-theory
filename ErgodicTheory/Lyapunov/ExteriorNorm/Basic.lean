@@ -70,7 +70,7 @@ namespace ErgodicTheory.ExteriorNorm
 We carry explicit linear trivializations `ε : ⋀^k · ≃ₗ EuclideanSpace ℝ (Fin n)` as data and
 take the operator norm of the conjugated exterior map in the Euclidean target. -/
 
-section Engine
+section ConjugatedExteriorNorm
 
 variable {E F G : Type*}
   [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -131,7 +131,7 @@ theorem exteriorOpNorm_comp_le (k : ℕ)
   rw [key]
   exact ContinuousLinearMap.opNorm_comp_le _ _
 
-end Engine
+end ConjugatedExteriorNorm
 
 /-! ## The Hodge trivialization
 

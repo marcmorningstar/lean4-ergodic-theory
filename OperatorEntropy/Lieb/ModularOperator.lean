@@ -60,7 +60,7 @@ perspective argument is the relative modular operator `Δ_{σ|ρ} = ρ⁻¹ ⊗ 
 theorem relEntropy_eq_relForm (ρ σ : DensityMatrix n) (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) :
     relEntropyReal ρ σ = (relForm (opPersp (fun x => -Real.log x)
         ((1 : Matrix n n ℂ) ⊗ₖ σ.valᵀ) (ρ.val ⊗ₖ 1))).re := by
-  rw [← relEntropyMat_eq_relEntropy ρ σ hσ, relEntropyMat, ← relForm_opPersp_neg_log hρ hσ]
+  rw [← relEntropyMat_eq_relEntropyReal ρ σ, relEntropyMat, ← relForm_opPersp_neg_log hρ hσ]
 
 end OperatorEntropy.Lieb
 

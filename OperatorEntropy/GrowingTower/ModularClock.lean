@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import OperatorEntropy.GrowingTower.Tower
-import OperatorEntropy.GrowingTower.FaithfulBlocks
+import OperatorEntropy.GrowingTower.BlockPosDef
 import OperatorEntropy.Petz.ModularIntertwining
 import OperatorEntropy.Petz.PartialTraceSufficiency
 import OperatorEntropy.DephasingNoRecovery

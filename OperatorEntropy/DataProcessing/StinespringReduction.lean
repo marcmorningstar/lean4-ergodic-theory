@@ -30,7 +30,7 @@ proves the two elementary steps that reduce a Stinespring channel to the partial
 * `partialTraceRight_kron` — tracing out an adjoined ancilla returns the input, so the trivial
   dilation `U = 1` gives the identity channel (`stinespring_trivial_dilation`).
 
-`stinespring_relEntropy_monotone` then states: given the partial-trace DPI (hypothesis `hwall`),
+`stinespring_relEntropy_monotone` then states: given the partial-trace DPI (hypothesis `hdpi`),
 every Stinespring channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` (with a faithful ancilla `α` and a unitary `U`) is
 relative-entropy monotone on faithful states.
 -/
@@ -126,14 +126,14 @@ universe u v
 variable {n : Type u} {e : Type v} [Fintype n] [DecidableEq n] [Fintype e] [DecidableEq e]
 
 /-- **Stinespring reduction of the data-processing inequality.**  Given the partial-trace DPI
-(`hwall`), every Stinespring channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` (adjoin a faithful ancilla `α`,
+(`hdpi`), every Stinespring channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` (adjoin a faithful ancilla `α`,
 conjugate by a unitary `U`, trace out the ancilla) is relative-entropy monotone on faithful
 states: `D(Λ ρ ‖ Λ σ) ≤ D(ρ ‖ σ)`.
 
-The proof applies `hwall` to the two dilated states and rewrites the right-hand side with
+The proof applies `hdpi` to the two dilated states and rewrites the right-hand side with
 `relEntropy_embed_invariant`. -/
 theorem stinespring_relEntropy_monotone
-    (hwall : RelEntropyMonotoneUnderPartialTrace.{u, v})
+    (hdpi : RelEntropyMonotoneUnderPartialTrace.{u, v})
     (α : DensityMatrix e) (U : Matrix.unitaryGroup (n × e) ℂ)
     (hα : α.val.PosDef) (ρ σ : DensityMatrix n) (hσ : σ.val.PosDef) :
     relEntropyReal (((ρ.kron α).conj U).partialTraceRight)
@@ -148,7 +148,7 @@ theorem stinespring_relEntropy_monotone
           * star (U : Matrix (n × e) (n × e) ℂ) := rfl
     rw [hval, Matrix.IsUnit.posDef_star_right_conjugate_iff hU]
     exact Matrix.PosDef.kronecker hσ hα
-  have hstep := hwall (nA := n) (nE := e) ((ρ.kron α).conj U) ((σ.kron α).conj U) hσkron
+  have hstep := hdpi (nA := n) (nE := e) ((ρ.kron α).conj U) ((σ.kron α).conj U) hσkron
   rw [relEntropy_embed_invariant ρ σ α U hα hσ] at hstep
   exact hstep
 

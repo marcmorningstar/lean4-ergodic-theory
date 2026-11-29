@@ -81,9 +81,10 @@ The integrand is constant on each itinerary fiber `Fₘ = {itinerary = g}`
 (`infoFun_eq_sum_indicator`): there `iₙ = -log μ(cell g)`, so the value is
 `(μ cell g)⁻¹ · N⁻ⁿ`, and `μ(Fₘ) = μ(cell g)` (`measure_itinerary_fiber`).  Hence the integral is
 `∑_g [μ(cell g) > 0] · N⁻ⁿ ≤ Nⁿ · N⁻ⁿ = 1` because the join has at most `Nⁿ` non-null cells. -/
-theorem lintegral_exp_infoFun_sub_log_card_le_one [Nonempty ι] :
+theorem lintegral_exp_infoFun_sub_log_card_le_one :
     ∫⁻ x, ENNReal.ofReal (Real.exp (infoFun hT P n x - n * Real.log (Fintype.card ι))) ∂μ ≤ 1 := by
   classical
+  have := P.index_nonempty
   -- Per-fiber bound. On the fiber `Fₘ = {itinerary = g}` the integrand is the constant
   -- `ofReal (exp (infoWeight g − n·log N))`; multiplied by `μ(Fₘ) = μ(cell g)` it is `≤ N⁻ⁿ`.
   have perfiber : ∀ g : Fin n → ι,
@@ -155,7 +156,7 @@ For `μ`-almost every `x`, `limsup_{n} (1/n)·iₙ(x) ≤ log (card ι)`.
 This is `ae_forall_eventually_div_infoFun_le` applied to the partition's information functions at
 rate `R = log (card ι)`, with the uniform partition-function bound
 `lintegral_exp_infoFun_sub_log_card_le_one`.  It does not use the ergodic theorem. -/
-theorem ae_limsup_div_infoFun_le_log_card [Nonempty ι] :
+theorem ae_limsup_div_infoFun_le_log_card :
     ∀ᵐ x ∂μ, Filter.limsup (fun n : ℕ => (1 / (n : ℝ)) * infoFun hT P n x) atTop
       ≤ Real.log (Fintype.card ι) := by
   -- The Algoet–Cover lemma, at rate `R = log (card ι)`, in the `eventually` form.

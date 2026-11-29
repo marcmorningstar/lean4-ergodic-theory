@@ -19,7 +19,10 @@ isometries, so the faithful-reference Petz theorem gives the general one:
 * `petz_equality_recovery` — `ρ ≼ σ` and `D(Λρ‖Λσ) = D(ρ‖σ)` imply `petz σ Λ (Λρ) = ρ`;
 * `relEntropy_eq_of_petz_recovery` — `ρ ≼ σ` and `petz σ Λ (Λρ) = ρ` imply `D(Λρ‖Λσ) = D(ρ‖σ)`;
 * `petz_recovery_iff` — Petz's theorem: for every channel `Λ : M_n → M_m` and states with
-  `ρ ≼ σ`, `petz σ Λ (Λρ) = ρ ↔ D(Λρ‖Λσ) = D(ρ‖σ)`.
+  `ρ ≼ σ`, `petz σ Λ (Λρ) = ρ ↔ D(Λρ‖Λσ) = D(ρ‖σ)`;
+* `petz_recovery_iff_supportLE_and_relEntropy_eq` — the same for all states:
+  `petz σ Λ (Λρ) = ρ ↔ ρ ≼ σ ∧ D(Λρ‖Λσ) = D(ρ‖σ)` (`DensityMatrix.supportLE_of_petz_eq`);
+* `petz_recovery` — `petz σ Λ (Λσ) = σ` for every state `σ`.
 -/
 
 open Matrix
@@ -360,5 +363,38 @@ theorem petz_recovery_iff (Λ : KrausChannel n m) {ρ σ : DensityMatrix n}
     (h : ρ.SupportLE σ) :
     petz σ Λ (Λ.toDM ρ).val = ρ.val ↔ relEntropy (Λ.toDM ρ) (Λ.toDM σ) = relEntropy ρ σ :=
   ⟨relEntropy_eq_of_petz_recovery Λ h, petz_equality_recovery Λ h⟩
+
+/-- **Petz recovery identity for every state.**  For every channel `Λ : M_n → M_m` and every state
+`σ`, `petz σ Λ (Λσ) = σ`, also when `Λσ` is singular (the Petz map then uses the generalised
+inverse square root of `Λσ`).  The faithful case is `petz_recovery_of_posDef`. -/
+theorem petz_recovery (Λ : KrausChannel n m) (σ : DensityMatrix n) :
+    petz σ Λ (Λ.toDM σ).val = σ.val :=
+  (petz_recovery_iff Λ σ.supportLE_refl).mpr
+    (by rw [relEntropy_self_eq_zero, relEntropy_self_eq_zero])
+
+/-- The Petz map takes values supported in `supp σ`: if `petz σ Λ X = ρ` for some `X`, then
+`ρ.SupportLE σ`. -/
+theorem DensityMatrix.supportLE_of_petz_eq (Λ : KrausChannel n m) {ρ σ : DensityMatrix n}
+    {X : Matrix m m ℂ} (h : petz σ Λ X = ρ.val) : ρ.SupportLE σ := by
+  intro v hv
+  have hsq : CFC.sqrt σ.val *ᵥ v = 0 := by
+    have h2 : star (CFC.sqrt σ.val *ᵥ v) ⬝ᵥ (CFC.sqrt σ.val *ᵥ v) = 0 := by
+      rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
+        conjTranspose_cfcSqrt, CFC.sqrt_mul_sqrt_self σ.val σ.posSemidef.nonneg, hv,
+        dotProduct_zero]
+    exact dotProduct_star_self_eq_zero.mp h2
+  rw [← h, petz, ← Matrix.mulVec_mulVec, hsq, Matrix.mulVec_zero]
+
+/-- **Petz's theorem without the support hypothesis.**  For every channel `Λ : M_n → M_m` and all
+states `ρ, σ`: the Petz map recovers `ρ` from `Λρ` if and only if `supp ρ ⊆ supp σ` and
+`D(Λρ‖Λσ) = D(ρ‖σ)`.  (Without `supp ρ ⊆ supp σ` both relative entropies can be `⊤`, e.g. for the
+identity channel, while the Petz map never recovers `ρ`.) -/
+theorem petz_recovery_iff_supportLE_and_relEntropy_eq (Λ : KrausChannel n m)
+    {ρ σ : DensityMatrix n} :
+    petz σ Λ (Λ.toDM ρ).val = ρ.val ↔
+      ρ.SupportLE σ ∧ relEntropy (Λ.toDM ρ) (Λ.toDM σ) = relEntropy ρ σ :=
+  ⟨fun h => ⟨DensityMatrix.supportLE_of_petz_eq Λ h,
+      (petz_recovery_iff Λ (DensityMatrix.supportLE_of_petz_eq Λ h)).mp h⟩,
+    fun h => (petz_recovery_iff Λ h.1).mpr h.2⟩
 
 end OperatorEntropy

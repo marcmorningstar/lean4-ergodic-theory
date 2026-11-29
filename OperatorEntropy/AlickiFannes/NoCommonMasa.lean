@@ -127,7 +127,7 @@ invariant under both maps:
   (`dephase_eigProj_not_commute`).
 
 See the module docstring for the stronger statement over all MASAs, which is not formalized. -/
-theorem qDynamics_seal_no_common_canonical_masa :
+theorem qDynamics_no_common_canonical_masa :
     ¬ PreservesDiag qDynamics ∧
       ¬ (Matrix.diagonal (Matrix.diag eigProj) * eigProj
           = eigProj * Matrix.diagonal (Matrix.diag eigProj)) :=

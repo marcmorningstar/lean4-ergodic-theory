@@ -17,15 +17,15 @@ against a diagonal reference state, and by the data-processing inequality no rec
 undoes the dephasing on both states (Petz 1986, 2003: recovery is equivalent to equality in the
 data-processing inequality; Wilde, *Quantum Information Theory*).
 
-Both results below follow from `no_stinespring_section_of_strict_relEntropy_drop`.  The reference
+Both results below follow from `no_stinespring_section_of_relEntropy_lt`.  The reference
 state `σ` is the faithful diagonal state `diagState s = diag((1+s)/2, (1−s)/2)` (`0 < s < 1`), a
 fixed point of the dephasing (`dephase (diagState s) = diagState s`).  The coherent inputs below
 dephase to `I/2 ≠ diagState s`, so `dephase ρ ≠ dephase σ` (see the next section).
 
-* `quantum_seal_dephase` — the maximally coherent pure state `|+⟩⟨+|` dephases to `I/2`,
-  a strict relative-entropy drop of `S(I/2) − S(|+⟩⟨+|) = log 2 > 0` against `diagState s`; no
-  Stinespring section recovers it.
-* `quantum_seal_dephase_faithful` — the faithful one-parameter family
+* `no_dilation_recovers_dephase_plusState` — the maximally coherent pure state `|+⟩⟨+|` dephases
+  to `I/2`, a strict relative-entropy drop of `S(I/2) − S(|+⟩⟨+|) = log 2 > 0` against
+  `diagState s`; no Stinespring section (any ancilla state) recovers it.
+* `no_dilation_recovers_dephase_rhoR` — the faithful one-parameter family
   `ρ_r = ½!![1,r;r,1]` (`0 < r < 1`, positive definite) dephases to `I/2` with a strict drop
   `log 2 − h₂((1+r)/2) > 0`, where `h₂` is the binary entropy.
 
@@ -38,11 +38,11 @@ reference state whose dephased image differs from that of `ρ`; `diagState s` (a
 does this and is a faithful fixed point of the dephasing.  The strict drops against `σ = I/2`
 are recorded as `relEntropy_drop_plusState_mm` and `relEntropy_drop_rhoR_mm`.
 
-The corresponding statements for every quantum channel (not only Stinespring channels with a
-faithful ancilla) and the Petz-map statement (`petz_dephase_rhoR_ne`: the Petz recovery map
-fails on `ρ_r`) follow from the general data-processing inequality and are proved in
-`OperatorEntropy/GrowingTower/DephasingLift.lean`
-(`quantum_seal_dephase_channel`, `quantum_seal_dephase_kron_channel`).
+The corresponding statements for every quantum channel in Kraus form and the Petz-map statement
+(`petz_dephase_rhoR_ne`: the Petz recovery map fails on `ρ_r`) follow from the general
+data-processing inequality and are proved in `OperatorEntropy/GrowingTower/PartialDephasing.lean`
+(`no_channel_recovers_dephase_rhoR`, `no_channel_recovers_dephase_plusState`,
+`no_channel_recovers_dephaseKronId_rhoR`).
 -/
 
 open Matrix Real
@@ -413,17 +413,20 @@ theorem relEntropy_drop_rhoR_mm (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
 `|+⟩⟨+|` dephases to `I/2`, whereas the faithful diagonal reference `diagState s` is a dephasing
 fixed point (`dephase ρ ≠ dephase σ`).  The relative entropy against `diagState s` strictly drops
 by `S(I/2) − S(|+⟩⟨+|) = log 2 > 0` (the common cross term cancels).  Hence no Stinespring
-channel with a faithful ancilla inverts the dephasing on `|+⟩⟨+|` and `diagState s`
-simultaneously. -/
-theorem quantum_seal_dephase {e : Type*} [Fintype e] [DecidableEq e]
+channel (any ancilla state `α`, any unitary `U`) inverts the dephasing on `|+⟩⟨+|` and
+`diagState s` simultaneously. -/
+theorem no_dilation_recovers_dephase_plusState {e : Type*} [Fintype e] [DecidableEq e]
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
-    (α : DensityMatrix e) (U : Matrix.unitaryGroup (Fin 2 × e) ℂ) (hα : α.val.PosDef)
+    (α : DensityMatrix e) (U : Matrix.unitaryGroup (Fin 2 × e) ℂ)
     (hsecρ : (((dephase.toDM plusState).kron α).conj U).partialTraceRight = plusState)
     (hsecσ : (((dephase.toDM (diagState s hs0 hs1)).kron α).conj U).partialTraceRight
       = diagState s hs0 hs1) : False := by
-  refine no_stinespring_section_of_strict_relEntropy_drop dephase.toDM α U hα
-    plusState (diagState s hs0 hs1) ?_ hsecρ hsecσ ?_
-  · rw [dephase_diagState]; exact diagState_posDef s hs0 hs1
+  refine no_stinespring_section_of_relEntropy_lt dephase.toDM α U
+    plusState (diagState s hs0 hs1) hsecρ hsecσ ?_
+  have hpd : (dephase.toDM (diagState s hs0 hs1)).val.PosDef := by
+    rw [dephase_diagState]; exact diagState_posDef s hs0 hs1
+  rw [relEntropy_of_posDef _ hpd, relEntropy_of_posDef _ (diagState_posDef s hs0 hs1),
+    EReal.coe_lt_coe_iff]
   · rw [dephase_plusState, dephase_diagState, relEntropy_diagState, relEntropy_diagState,
       plusState_val_re, plusState_val_re, maximallyMixed_val_re, maximallyMixed_val_re,
       vonNeumannEntropy_plusState, vonNeumannEntropy_maximallyMixed, Fintype.card_fin]
@@ -437,20 +440,24 @@ theorem quantum_seal_dephase {e : Type*} [Fintype e] [DecidableEq e]
 `ρ_r = ½!![1,r;r,1]` (`0 < r < 1`) dephases to `I/2`, while the faithful diagonal reference
 `diagState s` is a dephasing fixed point.  The relative entropy against `diagState s` strictly drops
 by `log 2 − h₂((1+r)/2) > 0`, where `h₂` is the binary entropy.  Hence no Stinespring channel
-with a faithful ancilla inverts the dephasing on `ρ_r` and `diagState s` simultaneously.  Here
+(any ancilla state `α`, any unitary `U`) inverts the dephasing on `ρ_r` and `diagState s`
+simultaneously.  Here
 the input has full rank, so the obstruction comes from the erased coherence and not from
 purity. -/
-theorem quantum_seal_dephase_faithful {e : Type*} [Fintype e] [DecidableEq e]
+theorem no_dilation_recovers_dephase_rhoR {e : Type*} [Fintype e] [DecidableEq e]
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
-    (α : DensityMatrix e) (U : Matrix.unitaryGroup (Fin 2 × e) ℂ) (hα : α.val.PosDef)
+    (α : DensityMatrix e) (U : Matrix.unitaryGroup (Fin 2 × e) ℂ)
     (hsecρ : (((dephase.toDM (rhoR r hr0 hr1)).kron α).conj U).partialTraceRight
       = rhoR r hr0 hr1)
     (hsecσ : (((dephase.toDM (diagState s hs0 hs1)).kron α).conj U).partialTraceRight
       = diagState s hs0 hs1) : False := by
-  refine no_stinespring_section_of_strict_relEntropy_drop dephase.toDM α U hα
-    (rhoR r hr0 hr1) (diagState s hs0 hs1) ?_ hsecρ hsecσ ?_
-  · rw [dephase_diagState]; exact diagState_posDef s hs0 hs1
+  refine no_stinespring_section_of_relEntropy_lt dephase.toDM α U
+    (rhoR r hr0 hr1) (diagState s hs0 hs1) hsecρ hsecσ ?_
+  have hpd : (dephase.toDM (diagState s hs0 hs1)).val.PosDef := by
+    rw [dephase_diagState]; exact diagState_posDef s hs0 hs1
+  rw [relEntropy_of_posDef _ hpd, relEntropy_of_posDef _ (diagState_posDef s hs0 hs1),
+    EReal.coe_lt_coe_iff]
   · rw [dephase_rhoR, dephase_diagState, relEntropy_diagState, relEntropy_diagState,
       rhoR_val_re, rhoR_val_re, maximallyMixed_val_re, maximallyMixed_val_re,
       vonNeumannEntropy_maximallyMixed, Fintype.card_fin]

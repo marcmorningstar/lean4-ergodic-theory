@@ -305,6 +305,18 @@ became `Multifractal/Flow`), `OperatorEntropy/{DataProcessing,Petz}`.
 | `ErgodicTheory.Continuous.Suspension.Exponent.Unconditional` | `ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel` | renamed |
 | `ErgodicTheory.Multifractal.Bernoulli.Suspension.MultifractalWitness` | `ErgodicTheory.Multifractal.Bernoulli.Suspension.RenyiDimension` | renamed |
 
+## Phase-6 audit renames (part 6d)
+
+| Old module | New module | Kind |
+|---|---|---|
+| `OperatorEntropy.AlickiFannes.ReservoirSaturation` | `OperatorEntropy.AlickiFannes.PauliPartition` | renamed |
+| `OperatorEntropy.AlickiFannes.NonCommutativeCertificate` | `OperatorEntropy.AlickiFannes.NoCommonMasa` | renamed |
+| `OperatorEntropy.GrowingTower.FaithfulBlocks` | `OperatorEntropy.GrowingTower.BlockPosDef` | renamed |
+| `OperatorEntropy.GrowingTower.DephasingLift` | `OperatorEntropy.GrowingTower.PartialDephasing` | renamed |
+
+New modules: `OperatorEntropy.Lieb.JointConvexityStates`,
+`ErgodicTheory.Examples.Rokhlin.DoublingAlickiFannes`.
+
 ## The `OperatorEntropy` library
 
 After the reorganisation above, the finite-dimensional quantum layer became a separate Lean
