@@ -41,9 +41,10 @@ transform window is the *invariance period* `1`, not the roof `r`, so no lap dec
 needed.
 
 The Kolmogorov–Sinai entropy of the same time-`1` map is `h(ζ^{(r)}_1) = Hnu ν / r` for every
-`r > 0` (`ksEntropy_bernConstSuspension_time_one_irrational` in
+`r > 0` (`ksEntropy_bernConstSuspension_time_one` in
 `ErgodicTheory.Continuous.Entropy.Abramov`; the rational case is
-`ksEntropy_bernConstSuspension_time_one` in `ErgodicTheory.Continuous.Suspension.TimeOne.Entropy`).
+`ksEntropy_bernConstSuspension_time_one_of_eq_div` in
+`ErgodicTheory.Continuous.Suspension.TimeOne.Entropy`).
 In particular a rational-roof time-`1` map has entropy `Hnu ν / r` but is not ergodic.
 
 ## Main results

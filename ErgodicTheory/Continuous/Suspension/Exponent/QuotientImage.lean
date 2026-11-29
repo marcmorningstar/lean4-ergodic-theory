@@ -10,7 +10,7 @@ import ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue
 
 This module proves that the image under the quotient projection `suspensionMk` of a measurable set
 in `X × ℝ` is measurable in `SuspensionSpace T hτ`. In particular it supplies the hypothesis
-`hmeas` of `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent`
+`hmeas` of `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image`
 (`ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue`). See Cornfeld–Fomin–Sinai,
 *Ergodic Theory* (Springer 1982), Ch. 11, for special flows.
 
@@ -34,7 +34,8 @@ because `suspensionAct n` is a measurable equivalence (`suspensionActEquiv`, wit
 * `ErgodicTheory.measurableSet_suspensionMk_image`: `S` measurable ⇒ `suspensionMk T hτ '' S`
   measurable.
 * `ErgodicTheory.measurableSet_suspensionMk_exponent_image`: the lifted exponent set of
-  `ae_suspensionMeasure_hasFlowExponent` is measurable if the base exponent set is.
+  `ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image` is measurable if the base exponent
+  set is.
 -/
 
 open MeasureTheory Set
@@ -120,7 +121,7 @@ variable {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X ≃ᵐ X) {τ :
 
 open Filter Topology in
 include hτ in
-/-- The lifted exponent set of `ae_suspensionMeasure_hasFlowExponent`,
+/-- The lifted exponent set of `ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image`,
 
 `{q | ∃ p, suspensionMk p = q ∧ <section exponent at p.1>}`,
 

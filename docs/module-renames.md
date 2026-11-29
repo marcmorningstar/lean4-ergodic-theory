@@ -298,6 +298,13 @@ became `Multifractal/Flow`), `OperatorEntropy/{DataProcessing,Petz}`.
 | `ErgodicTheory.TwoSided.SplittingAssembly` | `ErgodicTheory.TwoSided.Splitting` | renamed |
 | `ErgodicTheory.TwoSided.StrongExport` | `ErgodicTheory.TwoSided.ForwardFiltration` | renamed |
 
+## Phase-6 audit renames (part 6c)
+
+| Old module | New module | Kind |
+|---|---|---|
+| `ErgodicTheory.Continuous.Suspension.Exponent.Unconditional` | `ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel` | renamed |
+| `ErgodicTheory.Multifractal.Bernoulli.Suspension.MultifractalWitness` | `ErgodicTheory.Multifractal.Bernoulli.Suspension.RenyiDimension` | renamed |
+
 ## The `OperatorEntropy` library
 
 After the reorganisation above, the finite-dimensional quantum layer became a separate Lean

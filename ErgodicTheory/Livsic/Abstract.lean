@@ -56,7 +56,7 @@ open scoped NNReal ENNReal
 
 namespace ErgodicTheory
 
-section Crux
+section ClosingBound
 
 variable {X : Type*} [MetricSpace X]
 
@@ -91,7 +91,7 @@ theorem abs_birkhoffSum_le {T : X → X} {φ : X → ℝ} {Cφ r : ℝ≥0}
         mul_le_mul_of_nonneg_left hclose (by positivity)
     _ = (Cφ : ℝ) * K * dist x (T^[n] x) ^ (r : ℝ) := by ring
 
-end Crux
+end ClosingBound
 
 section WellDefined
 

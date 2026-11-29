@@ -111,7 +111,7 @@ theorem lapCount_oneRoof (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ)
 
 /-! ## Assembling the `FlowCocycle` (constant roof `τ ≡ 1`) -/
 
-section Assembly
+section QuotientCocycle
 
 variable (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X ≃ᵐ X)
 
@@ -384,6 +384,6 @@ theorem flowExponentAt_quotientFlowCocycle [NeZero d] (hA : ∀ x, (A x).det ≠
     rw [quotientFlowCocycle_eq_coverCocycle A T hA hmeas hT ht q]
   exact (tendsto_congr' heq).mpr hcanon
 
-end Assembly
+end QuotientCocycle
 
 end ErgodicTheory

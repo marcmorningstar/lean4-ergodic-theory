@@ -107,7 +107,7 @@ Every declaration in this table is guarded in the axiom audit described below.
 
 | Library | Modules | Lines | `theorem`/`lemma` | `def`/`abbrev` | structures and classes |
 |---|---|---|---|---|---|
-| `ErgodicTheory` | 388 | about 112,000 | 3,875 | 657 | 29 |
+| `ErgodicTheory` | 388 | about 112,000 | 3,879 | 657 | 29 |
 | `OperatorEntropy` | 65 | about 15,600 | 664 | 130 | 5 |
 
 Root files (`ErgodicTheory.lean`, `OperatorEntropy.lean`) are not counted. Module renames since

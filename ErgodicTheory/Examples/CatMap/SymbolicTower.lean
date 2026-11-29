@@ -57,8 +57,8 @@ two-symbol bound `log 2` against the cat-map entropy).
 Positivity of the merged level (`h ≥ log λ − log 2`) is proved in
 `Examples.CatMap.TowerPositivity` (`ksEntropy_mapCoarseSymb_bracket`,
 `ksEntropy_twoSymbolSuspFlow_bracket`), from the lower bound for the junk-absorbing partition
-`coarseAWPartitionJunk`, which has the same cells as `coarseAWPartition`
-(`coarseAWPartitionJunk_cells_eq`).
+`coarseAWComplPartition`, which has the same cells as `coarseAWPartition`
+(`coarseAWComplPartition_cells_eq`).
 
 ## References
 

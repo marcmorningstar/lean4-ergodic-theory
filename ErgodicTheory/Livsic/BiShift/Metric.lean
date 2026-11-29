@@ -276,7 +276,7 @@ noncomputable def biShiftMetricSpace : MetricSpace (BiShift α₀) :=
 
 /-! ### The metric layer under the local instance -/
 
-section Sanity
+section MetricInstances
 
 attribute [local instance] biShiftMetricSpace
 
@@ -331,6 +331,6 @@ example : CompactSpace (BiShift (Fin 2)) := inferInstance
 
 example : BorelSpace (BiShift (Fin 2)) := inferInstance
 
-end Sanity
+end MetricInstances
 
 end ErgodicTheory

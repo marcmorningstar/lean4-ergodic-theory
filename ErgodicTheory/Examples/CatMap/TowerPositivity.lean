@@ -18,14 +18,15 @@ Two modules describe the *same* two-cell coarse Adler–Weiss factor of the Arno
   cell; this is the partition the flow tower (`Examples.CatMap.SymbolicTower`) identifies with the
   merged two-symbol subshift.
 * `ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePositivity` proves a *positive*
-  Kolmogorov–Sinai lower bound `log λ − log 2 ≤ h(catTorus, ·)` for a junk-absorbing partition
-  `coarseAWPartitionJunk` (cell `1 = catProj '' awBox 1`, cell `0 = (catProj '' awBox 1)ᶜ`), whose
+  Kolmogorov–Sinai lower bound `log λ − log 2 ≤ h(catTorus, ·)` for a complement partition
+  `coarseAWComplPartition` (cell `1 = catProj '' awBox 1`, cell `0 = (catProj '' awBox 1)ᶜ`), whose
   complement cell swallows the null junk.
 
 Because the two projected rectangles are disjoint (`disjoint_catProj_image_awBox`) and cover the
 torus (`coarseAWPartition.cover`), `catProj '' awBox 0 = (catProj '' awBox 1)ᶜ`, so the two
 partitions have identical cells.  `Entropy.ksEntropyPartition_congr_cells` transports the
-positive lower bound from the junk partition to the exact-cover one, and the tower's identifications
+positive lower bound from the complement partition to the exact-cover one, and the tower's
+identifications
 carry it up to the merged two-symbol base system and its suspension flow, giving the bracket
 
 `log λ − log 2 ≤ h(merged) ≤ log 2`
@@ -83,10 +84,10 @@ theorem catProj_image_awBox_zero_eq_compl :
     · exact hi
     · exact absurd hi hx
 
-/-- **The junk partition and the exact-cover partition share their cell family.**  Cell `1` is
+/-- **The complement partition and the exact-cover partition share their cell family.**  Cell `1` is
 `catProj '' awBox 1` in both; cell `0` is `(catProj '' awBox 1)ᶜ = catProj '' awBox 0`. -/
-theorem coarseAWPartitionJunk_cells_eq :
-    (coarseAWPartitionJunk.cells : Fin 2 → Set T2) = coarseAWPartition.cells := by
+theorem coarseAWComplPartition_cells_eq :
+    (coarseAWComplPartition.cells : Fin 2 → Set T2) = coarseAWPartition.cells := by
   funext i
   fin_cases i
   · exact catProj_image_awBox_zero_eq_compl.symm
@@ -95,13 +96,14 @@ theorem coarseAWPartitionJunk_cells_eq :
 /-! ## Positivity transported to the exact-cover partition -/
 
 /-- **Quantitative lower bound for the exact-cover partition.**  The positive bound
-`log λ − log 2 ≤ ksEntropyPartition catTorus coarseAWPartition`, transported from the junk partition
+`log λ − log 2 ≤ ksEntropyPartition catTorus coarseAWPartition`, transported from the complement
+partition
 through the identical-cells congruence. -/
 theorem coarseAWPartition_ksEntropyPartition_ge :
     Real.log lam - Real.log 2
       ≤ ksEntropyPartition measurePreserving_catTorus coarseAWPartition := by
   rw [← ksEntropyPartition_congr_cells measurePreserving_catTorus
-      coarseAWPartitionJunk coarseAWPartition coarseAWPartitionJunk_cells_eq]
+      coarseAWComplPartition coarseAWPartition coarseAWComplPartition_cells_eq]
   exact coarseAW_ksEntropyPartition_ge
 
 /-- **Strict positivity for the exact-cover partition.**
@@ -109,7 +111,7 @@ theorem coarseAWPartition_ksEntropyPartition_ge :
 theorem coarseAWPartition_ksEntropyPartition_pos :
     0 < ksEntropyPartition measurePreserving_catTorus coarseAWPartition := by
   rw [← ksEntropyPartition_congr_cells measurePreserving_catTorus
-      coarseAWPartitionJunk coarseAWPartition coarseAWPartitionJunk_cells_eq]
+      coarseAWComplPartition coarseAWPartition coarseAWComplPartition_cells_eq]
   exact coarseAW_ksEntropyPartition_pos
 
 /-! ## The merged two-symbol base system -/

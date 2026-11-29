@@ -25,8 +25,10 @@ flow. Beyond the discrete theory (the conditional-entropy chain rule and the pow
 
 * `ErgodicTheory.exists_isLUB_ksEntropyPartition_flow_ratio`: Ito's Proposition (2.1).
 * `ErgodicTheory.ksEntropy_flow_eq_mul`: Abramov's formula `h(φ_t) = t · h(φ_1)` in `EReal`.
-* `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational`: the time-`1` map of the
+* `ErgodicTheory.ksEntropy_bernConstSuspension_time_one`: the time-`1` map of the
   constant-roof Bernoulli suspension flow with roof `r > 0` has entropy `Hnu ν / r`.
+* `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul`: equivalently
+  `h(ζ^{(r)}_1) · r = Hnu ν`.
 
 ## Implementation notes
 
@@ -518,8 +520,8 @@ theorem ksEntropy_bernSuspensionFlow_time_s_eq (ν : Measure α₀) [IsProbabili
 /-- **Entropy of the time-`1` map for an arbitrary constant roof.** For every real roof `r > 0`
 (rational or not), the time-`1` map of the constant-roof Bernoulli suspension flow has entropy
 `Hnu ν / r`. The roof-`r` time-`1` map is identified with the unit-roof time-`1/r` map, as in
-`ksEntropy_bernConstSuspension_time_one`. -/
-theorem ksEntropy_bernConstSuspension_time_one_irrational (ν : Measure α₀) [IsProbabilityMeasure ν]
+`ksEntropy_bernConstSuspension_time_one_of_eq_div`. -/
+theorem ksEntropy_bernConstSuspension_time_one (ν : Measure α₀) [IsProbabilityMeasure ν]
     (r : ℝ) [hr : Fact (0 < r)] :
     ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
         (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
@@ -536,6 +538,18 @@ theorem ksEntropy_bernConstSuspension_time_one_irrational (ν : Measure α₀) [
     exact ksEntropy_unit_flow_eq ν (1 / r)
   rw [hbridge, ksEntropy_bernSuspensionFlow_time_s_eq ν (one_div_pos.mpr hr.out),
     EReal.coe_eq_coe_iff]
+  field_simp
+
+/-- **Constant-roof time-`1` entropy, multiplicative form.** For every real roof `r > 0`,
+`h(ζ^{(r)}_1) · r = Hnu ν`; this is `ksEntropy_bernConstSuspension_time_one` multiplied by `r`. -/
+theorem ksEntropy_bernConstSuspension_time_one_mul (ν : Measure α₀) [IsProbabilityMeasure ν]
+    (r : ℝ) [hr : Fact (0 < r)] :
+    ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
+        (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
+        (fun _ => le_refl r) hr.out 1) * (r : EReal)
+      = ((Hnu ν : ℝ) : EReal) := by
+  have hrne : r ≠ 0 := hr.out.ne'
+  rw [ksEntropy_bernConstSuspension_time_one ν r, ← EReal.coe_mul, EReal.coe_eq_coe_iff]
   field_simp
 
 end ErgodicTheory

@@ -5,6 +5,7 @@ Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
 import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
+import ErgodicTheory.Continuous.ErgodicFlow
 import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
@@ -14,9 +15,9 @@ This module studies ergodicity of the constant-roof (`τ ≡ 1`) suspension flow
 `bernSuspensionFlow ν` of `ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy`, contrasting
 the full `ℝ`-flow with its time-`1` map:
 
-* **The full `ℝ`-flow is ergodic iff the base shift is ergodic.** A measurable set invariant under
-  *all* time-`t` maps `ζ_t` (`t ∈ ℝ`) is null or conull, provided the two-sided Bernoulli base shift
-  `biShiftEquiv` is ergodic for `bernZ ν` (`ergodic_bernSuspensionFlow`).
+* **The full `ℝ`-flow is ergodic.** A measurable set invariant under *all* time-`t` maps `ζ_t`
+  (`t ∈ ℝ`) is null or conull, because the two-sided Bernoulli base shift `biShiftEquiv` is ergodic
+  for `bernZ ν` (`ergodic_bernSuspensionFlow`, `isErgodic_bernSuspensionFlow`).
 
 * **The time-`1` map is *not* ergodic.** For the constant roof `τ ≡ 1` the time-`1` map of the flow
   is, on the fundamental box `BiShift α₀ × [0, 1)`, the skew map `(x, s) ↦ (T x, s)`: it leaves the
@@ -61,8 +62,8 @@ the quotient map `π = suspensionMk`:
 * `ErgodicTheory.Multifractal.suspensionMeasure_eq_bernZ_base_of_flowInvariant`: for a
   flow-invariant measurable `A`, `μ̂ A = bernZ ν B` with `B = {x | π (x, 0) ∈ A}` the
   (shift-invariant) base set.
-* `ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow`: flow ergodicity given base ergodicity —
-  every all-`t`-invariant measurable set is null or conull.
+* `ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow`, `isErgodic_bernSuspensionFlow`: flow
+  ergodicity — every all-`t`-invariant measurable set is null or conull.
 * `ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one`: the time-`1` map is not
   ergodic (the saturated section set `{[x, s] | s < 1/2}` is a nontrivial invariant set).
 -/
@@ -197,22 +198,20 @@ theorem suspensionMeasure_eq_bernZ_base_of_flowInvariant {A : Set (SuspensionSpa
 
 /-! ### Flow ergodicity from base ergodicity -/
 
-/-- **Ergodicity of the constant-roof Bernoulli suspension flow (conditional on base ergodicity).**
-
-Given that the two-sided Bernoulli shift `biShiftEquiv` is ergodic for `bernZ ν` (`hbase`), every
-measurable set `A` invariant under *all* time-`t` maps of the suspension flow is null or conull:
+/-- **Ergodicity of the constant-roof Bernoulli suspension flow.** Every measurable set `A`
+invariant under *all* time-`t` maps of the suspension flow is null or conull:
 `μ̂ A = 0 ∨ μ̂ A = 1`.
 
 By `suspensionMeasure_eq_bernZ_base_of_flowInvariant` the mass `μ̂ A` equals `bernZ ν B` for the
 base set `B = flowInvariantBase A`, which is measurable (`measurableSet_flowInvariantBase`) and
-shift-invariant (`base_set_shift_invariant`); base ergodicity's zero-one law
-(`PreErgodic.prob_eq_zero_or_one`) gives `bernZ ν B ∈ {0, 1}`. -/
-theorem ergodic_bernSuspensionFlow (hbase : Ergodic 𝕋 (bernZ ν))
+shift-invariant (`base_set_shift_invariant`); the zero-one law of the ergodic two-sided Bernoulli
+shift (`ergodic_biShiftEquiv_bernZ`) gives `bernZ ν B ∈ {0, 1}`. -/
+theorem ergodic_bernSuspensionFlow
     {A : Set (SuspensionSpace 𝕋 𝕞)} (hA : MeasurableSet A)
     (hinv : ∀ t : ℝ, (bernSuspensionFlow ν) t ⁻¹' A = A) :
     suspensionMeasure 𝕋 𝕞 (bernZ ν) A = 0 ∨ suspensionMeasure 𝕋 𝕞 (bernZ ν) A = 1 := by
   rw [suspensionMeasure_eq_bernZ_base_of_flowInvariant ν hA hinv]
-  exact hbase.toPreErgodic.prob_eq_zero_or_one
+  exact (ergodic_biShiftEquiv_bernZ ν).toPreErgodic.prob_eq_zero_or_one
     (measurableSet_flowInvariantBase hA).nullMeasurableSet
     (base_set_shift_invariant ν hinv).eventuallyEqSet
 
@@ -346,15 +345,12 @@ theorem not_ergodic_bernSuspensionFlow_one :
 
 /-! ### Ergodicity of the flow -/
 
-/-- **The constant-roof Bernoulli suspension flow is ergodic.** This is `ergodic_bernSuspensionFlow`
-combined with the ergodicity of the two-sided Bernoulli shift (`ergodic_biShiftEquiv_bernZ`): every
-measurable set invariant under *all* time-`t` maps of the flow is null or conull. The time-`1`
-map is not ergodic (`not_ergodic_bernSuspensionFlow_one`). -/
-theorem ergodic_bernSuspensionFlow_uncond
-    {A : Set (SuspensionSpace 𝕋 𝕞)} (hA : MeasurableSet A)
-    (hinv : ∀ t : ℝ, (bernSuspensionFlow ν) t ⁻¹' A = A) :
-    suspensionMeasure 𝕋 𝕞 (bernZ ν) A = 0 ∨ suspensionMeasure 𝕋 𝕞 (bernZ ν) A = 1 :=
-  ergodic_bernSuspensionFlow ν (ergodic_biShiftEquiv_bernZ ν) hA hinv
+/-- **The constant-roof Bernoulli suspension flow is ergodic** in the sense of
+`MeasurePreservingFlow.IsErgodic`: every measurable set invariant under all time-`t` maps is null
+or conull. This restates `ergodic_bernSuspensionFlow`; the time-`1` map is not ergodic
+(`not_ergodic_bernSuspensionFlow_one`). -/
+theorem isErgodic_bernSuspensionFlow : (bernSuspensionFlow ν).IsErgodic := fun _ hA hinv =>
+  (ergodic_bernSuspensionFlow ν hA hinv).imp id fun h => (prob_compl_eq_zero_iff hA).mpr h
 
 end Multifractal
 

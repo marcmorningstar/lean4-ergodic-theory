@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Examples.CatMap.DerivativeCocycle
-import ErgodicTheory.Continuous.Suspension.Exponent.Unconditional
+import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
 import ErgodicTheory.Continuous.Suspension.StandardBorel
 
 /-!
@@ -30,7 +30,7 @@ top eigenvalue `(3 + √5)/2` through the ergodic base
 spectrum `catTorus_constCocycle_exponents`). For the unit roof, `∫τ = 1` (`catRoof_integral`) and
 the roof Birkhoff average tends to `1` (`tendsto_catRoofSum`). Applying the special-flow theorem
 `ae_suspensionMeasure_hasFlowExponent_of_measurable`
-(`ErgodicTheory.Continuous.Suspension.Exponent.Unconditional`) at this data yields the flow exponent
+(`ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel`) at this data yields the flow exponent
 `log((3 + √5)/2) / 1 = log((3 + √5)/2)`.
 
 ## Implementation notes

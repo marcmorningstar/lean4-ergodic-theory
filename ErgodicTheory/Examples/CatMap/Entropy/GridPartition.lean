@@ -193,7 +193,7 @@ lemma dist_le_of_mem_gridCell {i j : Fin 5} {x y : T2}
 `ErgodicTheory.Entropy.ksEntropy_ge_of_atom_measure_le` with `θ = μ` and `C = (9√5/25)·λ`, using
 `-log μ = log λ` (since `λμ = 1`). -/
 theorem catTorus_ksEntropy_ge_of_gridAtom_bound
-    (hwall : ∀ (n : ℕ) (f : Fin n → Fin 5 × Fin 5),
+    (hatom : ∀ (n : ℕ) (f : Fin n → Fin 5 × Fin 5),
       (volume : Measure T2)
           (Entropy.ksJoinCells catGridPartition.cells catTorus n f)
         ≤ ENNReal.ofReal ((9 * Real.sqrt 5 / 25) * ((3 + Real.sqrt 5) / 2)
@@ -217,13 +217,13 @@ theorem catTorus_ksEntropy_ge_of_gridAtom_bound
   have key := Entropy.ksEntropy_ge_of_atom_measure_le measurePreserving_catTorus
     catGridPartition (θ := (3 - Real.sqrt 5) / 2)
     (C := 9 * Real.sqrt 5 / 25 * ((3 + Real.sqrt 5) / 2)) hmu_pos hC_pos
-    (fun n f => hwall n f)
+    (fun n f => hatom n f)
   rwa [hlog] at key
 
 /-- **Strict positivity of the cat-map Kolmogorov–Sinai entropy from an atom bound.** Under the same
 geometric atom-measure bound, `0 < h(catTorus)`, because `log((3+√5)/2) > 0`. -/
 theorem catTorus_ksEntropy_pos_of_gridAtom_bound
-    (hwall : ∀ (n : ℕ) (f : Fin n → Fin 5 × Fin 5),
+    (hatom : ∀ (n : ℕ) (f : Fin n → Fin 5 × Fin 5),
       (volume : Measure T2)
           (Entropy.ksJoinCells catGridPartition.cells catTorus n f)
         ≤ ENNReal.ofReal ((9 * Real.sqrt 5 / 25) * ((3 + Real.sqrt 5) / 2)
@@ -232,7 +232,7 @@ theorem catTorus_ksEntropy_pos_of_gridAtom_bound
   have hpos : (0 : ℝ) < Real.log ((3 + Real.sqrt 5) / 2) := by
     refine Real.log_pos ?_
     have := two_lt_sqrt5; linarith
-  refine lt_of_lt_of_le ?_ (catTorus_ksEntropy_ge_of_gridAtom_bound hwall)
+  refine lt_of_lt_of_le ?_ (catTorus_ksEntropy_ge_of_gridAtom_bound hatom)
   exact_mod_cast hpos
 
 end ErgodicTheory.CatMapToral

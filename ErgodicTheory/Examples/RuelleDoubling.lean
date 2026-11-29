@@ -77,8 +77,10 @@ theorem doublingMap_exponents_eq_log_two
         (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
         (const_integrableLogNorm_inv doublingGen) i
       = Real.log 2 := by
-  -- `exponents_const` evaluates the spectrum at the (only) sorted index to `log` of the eigenvalue.
-  have key := exponents_const ergodic_doublingMap doublingGen_transpose doublingGen_det_ne_zero
+  -- `exponents_const_of_symm` evaluates the spectrum at the (only) sorted index to `log` of the
+  -- eigenvalue.
+  have key :=
+    exponents_const_of_symm ergodic_doublingMap doublingGen_transpose doublingGen_det_ne_zero
     (i : Fin (Fintype.card (Fin 1)))
   rw [eigenvalues₀_absMatrix_of_posSemidef doublingGen_posSemidef, doublingGen_eigenvalue] at key
   -- The reindexing `⟨(i : ℕ), …⟩ : Fin 1` is the index `i` itself.

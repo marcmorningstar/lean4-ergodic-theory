@@ -59,7 +59,9 @@ namespace ErgodicTheory.Multifractal
 /-- The upper local (pointwise) dimension `d̄_μ(x)` of a measure `μ` at a point `x`: the
 `limsup` as `r → 0⁺` of `log μ.real(closedBall x r) / log r` (where `μ.real s = (μ s).toReal`). For
 the absolutely-continuous case treated in this file the limit exists, so this `limsup`
-coincides with the local dimension `lim_{r→0⁺} log μ(B(x,r)) / log r`. -/
+coincides with the local dimension `lim_{r→0⁺} log μ(B(x,r)) / log r`. The `limsup` is taken in
+`ℝ`, so it is a meaningful value only when the quotient is eventually bounded as `r → 0⁺` (Mathlib's
+junk value otherwise); the results of this file use it only where the limit exists. -/
 noncomputable def localDimension {E : Type*} [PseudoMetricSpace E] [MeasurableSpace E]
     (μ : Measure E) (x : E) : ℝ :=
   Filter.limsup (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r) (𝓝[>] (0 : ℝ))

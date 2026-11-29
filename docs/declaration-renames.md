@@ -32,3 +32,38 @@ noted; only the names (and, for sections, the section names) differ.
 | `section SigmaGlue` (`Smooth/RokhlinExpanding.lean`) | `section StrictFutureSigma` | |
 | local `hengine` (`Krieger/SMB/Basic.lean`) | `hbound` | |
 | blueprint label `thm:dst-headline` (`dst.tex`) | `thm:dst-lyapunov-projector` | |
+
+## Part 6c: Continuous, Livsic, Multifractal, Examples
+
+| Old name | New name | Note |
+|---|---|---|
+| `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational` | `ErgodicTheory.ksEntropy_bernConstSuspension_time_one` | holds for every roof `r > 0`, not only irrational ones |
+| `ErgodicTheory.ksEntropy_bernConstSuspension_time_one` | `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_of_eq_div` | the rational-roof version (`r = a / b`) |
+| `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul` | `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul_of_eq_div` | the rational-roof version; the name `ksEntropy_bernConstSuspension_time_one_mul` now denotes the new statement for every `r > 0` |
+| `ErgodicTheory.exponents_const` | `ErgodicTheory.exponents_const_of_symm` | needs `Mᵀ = M` |
+| `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent` | `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image` | takes the measurability of the quotient image as a hypothesis |
+| `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_unconditional` | `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet` | takes the measurability of the base exponent set as a hypothesis |
+| `ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow_uncond` | `ErgodicTheory.Multifractal.isErgodic_bernSuspensionFlow` | statement restated as `(bernSuspensionFlow ν).IsErgodic` (equivalent) |
+| `ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow` | (same name) | statement changed: the hypothesis `hbase : Ergodic biShiftEquiv (bernZ ν)` (the proved `ergodic_biShiftEquiv_bernZ`) is dropped |
+| `ErgodicTheory.Multifractal.bernSuspensionWitness` | `ErgodicTheory.Multifractal.bernSuspensionCoordPartition` | |
+| `ErgodicTheory.Multifractal.measure_bernSuspensionWitness_cell` | `ErgodicTheory.Multifractal.measure_bernSuspensionCoordPartition_cell` | |
+| `ErgodicTheory.Multifractal.measure_bernSuspensionWitness_cell_toReal` | `ErgodicTheory.Multifractal.measure_bernSuspensionCoordPartition_cell_toReal` | |
+| `ErgodicTheory.Multifractal.isHeterogeneous_bernSuspensionWitness` | `ErgodicTheory.Multifractal.isHeterogeneous_bernSuspensionCoordPartition` | |
+| `ErgodicTheory.Multifractal.partitionFunctionMeasure_bernSuspensionWitness_eq` | `ErgodicTheory.Multifractal.partitionFunctionMeasure_bernSuspensionCoordPartition_eq` | |
+| `ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow_witness` | `ErgodicTheory.CatMapToral.isHolderFlowCoboundaryVar_zero_catVarRoof` | |
+| `ErgodicTheory.CatMapToral.coarseAWPartitionJunk` | `ErgodicTheory.CatMapToral.coarseAWComplPartition` | |
+| `ErgodicTheory.CatMapToral.coarseAWPartitionJunk_cells_eq` | `ErgodicTheory.CatMapToral.coarseAWComplPartition_cells_eq` | |
+| `ErgodicTheory.CatMapToral.measurableSet_catProj_image_awBox_junk` | `ErgodicTheory.CatMapToral.measurableSet_catProj_image_awBox'` | |
+| hypothesis `hwall` (`Examples/CatMap/Entropy/GridPartition.lean`) | `hatom` | |
+| `section Crux` (`Livsic/Abstract.lean`) | `section ClosingBound` | |
+| `section Sanity` (`Livsic/BiShift/Metric.lean`) | `section MetricInstances` | |
+| `section Assembly` (`Livsic/Rigidity/Bounded.lean`) | `section BoundedRigidity` | |
+| `section Headline` (`Continuous/Suspension/Exponent/BoundedRoof.lean`) | `section RealTimeExponent` | |
+| `section HeadlineTransfer` (`Continuous/Suspension/Disintegration.lean`) | `section ExponentTransfer` | |
+| `section HeadlineSection` (`Continuous/Suspension/SectionMeasure.lean`) | `section SectionExponent` | |
+| `section Final` (`Continuous/Suspension/Exponent/QuotientFunction.lean`) | `section FlowExponentFunction` | |
+| `section Unconditional`, `section Final` (`Continuous/Suspension/Exponent/SpaceLevel.lean`) | `section MeasurableExponentSet`, `section MeasurableCocycle` | |
+| `section Assembly` (`Continuous/Suspension/Cocycle/Quotient.lean`) | `section QuotientCocycle` | |
+| `section Nlap` (`Continuous/Suspension/Cocycle/LapNorm.lean`) | `section ReturnTimeNorm` | |
+| blueprint label `lem:livsic-crux` (`livsic.tex`) | `lem:livsic-closing-bound` | |
+| blueprint label `thm:livsic-flow-tier1` (`livsic.tex`) | `thm:livsic-flow-induced-obstruction` | |

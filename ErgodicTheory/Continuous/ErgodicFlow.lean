@@ -43,6 +43,8 @@ Haar measure) is ergodic and jointly continuous, yet none of its time-`t` maps i
 
 * `ErgodicTheory.MeasurePreservingFlow.IsErgodic`: ergodicity of a flow;
   `isErgodic_of_ergodic`: an ergodic time-`t` map makes the flow ergodic.
+* `ErgodicTheory.MeasurePreservingFlow.isErgodic_iff_ae_invariant`: for a jointly measurable
+  flow, testing strictly invariant sets is equivalent to testing sets invariant mod `μ`.
 * `ErgodicTheory.MeasurePreservingFlow.IsErgodic.ae_eq_const`: flow-invariant measurable functions
   are a.e. constant.
 * `ErgodicTheory.MeasurePreservingFlow.countable_setOf_isEigenvalue`: countably many eigenvalues.
@@ -66,7 +68,8 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
 namespace MeasurePreservingFlow
 
 /-- A measure-preserving flow is **ergodic** if every measurable set that is invariant under
-every time-`t` map is null or conull. -/
+every time-`t` map is null or conull. The test sets are strictly invariant; for jointly measurable
+flows this is equivalent to testing sets invariant mod `μ` (`isErgodic_iff_ae_invariant`). -/
 def IsErgodic (φ : MeasurePreservingFlow μ) : Prop :=
   ∀ ⦃s : Set X⦄, MeasurableSet s → (∀ t : ℝ, φ t ⁻¹' s = s) → μ s = 0 ∨ μ sᶜ = 0
 
@@ -88,6 +91,64 @@ theorem IsErgodic.ae_eq_const {φ : MeasurePreservingFlow μ} (h : φ.IsErgodic)
   · left
     rw [ae_iff]
     exact h1
+
+/-- **Ergodicity tested on a.e.-invariant sets.** For a jointly measurable ergodic flow on an
+s-finite space, a measurable set `s` with `φ t ⁻¹' s =ᵐ[μ] s` for every `t` is null or conull. The
+set `s' = {x | φ u x ∈ s for Lebesgue-a.e. u}` is measurable, strictly invariant and a.e. equal to
+`s` (Fubini), so `IsErgodic` applies to `s'`. -/
+theorem IsErgodic.measure_eq_zero_or_compl_of_ae_invariant [SFinite μ]
+    {φ : MeasurePreservingFlow μ} (h : φ.IsErgodic)
+    (hφ : Measurable fun p : ℝ × X => φ p.1 p.2) {s : Set X} (hs : MeasurableSet s)
+    (hinv : ∀ t : ℝ, φ t ⁻¹' s =ᵐ[μ] s) : μ s = 0 ∨ μ sᶜ = 0 := by
+  -- the strictly invariant set of points whose orbit lies in `s` at almost every time
+  set s' : Set X := {x | ∀ᵐ u : ℝ, φ u x ∈ s} with hs'
+  have hS : MeasurableSet {q : ℝ × X | φ q.1 q.2 ∉ s} := (hφ hs).compl
+  have hs'm : MeasurableSet s' := by
+    have hm := measurable_measure_prodMk_right (μ := (volume : Measure ℝ)) hS
+    have : s' = (fun x => volume ((fun u => (u, x)) ⁻¹' {q : ℝ × X | φ q.1 q.2 ∉ s})) ⁻¹' {0} := by
+      ext x; simp only [hs', mem_ofPred_eq, mem_preimage, mem_singleton_iff, ae_iff]; rfl
+    rw [this]; exact hm (measurableSet_singleton 0)
+  have hs'inv : ∀ t : ℝ, φ t ⁻¹' s' = s' := by
+    intro t; ext x
+    simp only [hs', mem_preimage, mem_ofPred_eq, ← apply_add]
+    constructor
+    · intro h'
+      have := (measurePreserving_add_left (volume : Measure ℝ) (-t)).quasiMeasurePreserving.ae h'
+      simpa using this
+    · intro h'
+      have := (measurePreserving_add_left (volume : Measure ℝ) t).quasiMeasurePreserving.ae h'
+      simpa [add_comm] using this
+  have hae : s =ᵐ[μ] s' := by
+    have hP : MeasurableSet {q : ℝ × X | (φ q.1 q.2 ∈ s ↔ q.2 ∈ s)} := by
+      have h1 : MeasurableSet {q : ℝ × X | φ q.1 q.2 ∈ s} := hφ hs
+      have h2 : MeasurableSet {q : ℝ × X | q.2 ∈ s} := measurable_snd hs
+      have : {q : ℝ × X | (φ q.1 q.2 ∈ s ↔ q.2 ∈ s)} =
+          ({q | φ q.1 q.2 ∈ s} ∩ {q | q.2 ∈ s}) ∪ ({q | φ q.1 q.2 ∈ s}ᶜ ∩ {q | q.2 ∈ s}ᶜ) := by
+        ext q; simp only [mem_ofPred_eq, mem_union, mem_inter_iff, mem_compl_iff]; tauto
+      rw [this]; exact (h1.inter h2).union (h1.compl.inter h2.compl)
+    have hall : ∀ᵐ u : ℝ, ∀ᵐ x ∂μ, (φ u x ∈ s ↔ x ∈ s) :=
+      Eventually.of_forall fun u => (hinv u).mono fun x hx => hx
+    have hswap := (Measure.ae_ae_comm hP).1 hall
+    filter_upwards [hswap] with x hx
+    constructor
+    · intro hxs
+      exact hx.mono fun u hu => hu.2 hxs
+    · intro hxs'
+      obtain ⟨u, hu1, hu2⟩ := (hx.and hxs').exists
+      exact hu1.1 hu2
+  rcases h hs'm hs'inv with h0 | h1
+  · left; rwa [measure_congr hae]
+  · right; rwa [measure_congr hae.compl]
+
+/-- For a jointly measurable flow on an s-finite space, `IsErgodic` (tested on strictly invariant
+sets) is equivalent to the usual definition tested on sets invariant mod `μ` under every
+time-`t` map. -/
+theorem isErgodic_iff_ae_invariant [SFinite μ] (φ : MeasurePreservingFlow μ)
+    (hφ : Measurable fun p : ℝ × X => φ p.1 p.2) :
+    φ.IsErgodic ↔ ∀ ⦃s : Set X⦄, MeasurableSet s → (∀ t : ℝ, φ t ⁻¹' s =ᵐ[μ] s) →
+      μ s = 0 ∨ μ sᶜ = 0 :=
+  ⟨fun h _ hs hinv => h.measure_eq_zero_or_compl_of_ae_invariant hφ hs hinv,
+    fun h _ hs hinv => h hs fun t => by rw [hinv t]⟩
 
 /-- `λ` is an **eigenvalue** of the flow: there is a measurable `e : X → ℂ` of modulus `1`
 almost everywhere with `e (φ r x) = exp (i λ r) e x` for every `r` and every `x`. -/

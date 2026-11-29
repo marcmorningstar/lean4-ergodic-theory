@@ -12,7 +12,8 @@ import Mathlib.FieldTheory.IsAlgClosed.Spectrum
 # The top Lyapunov exponent of an arbitrary constant cocycle
 
 The module `ErgodicTheory.Lyapunov.Extensions.ConstantCocycle` identifies the Lyapunov spectrum
-of a constant cocycle in the symmetric case (`exponents_const`, for `Mᵀ = M`). Here we treat the
+of a constant cocycle in the symmetric case (`exponents_const_of_symm`, for `Mᵀ = M`). Here we treat
+the
 top exponent for an arbitrary invertible real matrix `M`: the top Lyapunov exponent of the
 constant cocycle `x ↦ M` is the logarithm of the spectral radius of `M`, i.e. the log of the
 maximal modulus of an eigenvalue of `M` taken over `ℂ`.

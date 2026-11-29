@@ -16,8 +16,9 @@ mean roof $\int\tau$. This yields the Lyapunov analogue
 $\lambda_{\mathrm{flow}} = \lambda_{\mathrm{base}}/\int\tau$ of Abramov's entropy formula
 $h(\text{flow}) = h(\text{base})/\int\tau$ (L. M. Abramov, \emph{On the entropy of a flow},
 Dokl.\ Akad.\ Nauk SSSR \textbf{128} (1959) 873--875; L. Barreira, \emph{Lyapunov Exponents},
-Birkh\"auser 2017, Ch.~3, on exponents under time rescaling). The time-$1$ ergodicity holds
-exactly for \emph{irrational} roofs; the time-$1$ entropy identity $h(\zeta^{(r)}_1) = H_\nu/r$
+Birkh\"auser 2017, Ch.~3, on exponents under time rescaling). The time-$1$ map is ergodic for
+every \emph{irrational} roof and not ergodic for the unit roof (it fails for every rational roof;
+only the case $r = 1$ is formalised); the time-$1$ entropy identity $h(\zeta^{(r)}_1) = H_\nu/r$
 holds for every roof $r > 0$, by the Abramov homogeneity of flow entropy
 $h(\varphi_t) = t\,h(\varphi_1)$ (\Cref{thm:flow-abramov-hom}), following Ito's elementary
 argument, which does not use generators.
@@ -654,7 +655,7 @@ The Abramov time-change conjugates a constant-$r$ roof to the unit roof, rescali
 \end{proof}
 
 \begin{theorem}[Constant-roof time-one entropy, rational roof]\label{thm:susp-timeOneEntropy}
-  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one}\leanok
+  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one_of_eq_div}\leanok
   \uses{thm:susp-nsmulKs, thm:susp-rescaleKs, ksEntropy_bernSuspensionFlow_one_eq_Hnu}
   For a \emph{rational} roof $r = a/b$ ($a, b \in \N$ positive), the time-$1$ map of the
   constant-roof Bernoulli suspension flow has Kolmogorov--Sinai entropy $H_\nu/r$.
@@ -669,7 +670,7 @@ The Abramov time-change conjugates a constant-$r$ roof to the unit roof, rescali
 \end{proof}
 
 \begin{theorem}[Multiplicative form]\label{thm:susp-timeOneEntropyMul}
-  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul}\leanok
+  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul_of_eq_div}\leanok
   \uses{thm:susp-timeOneEntropy}
   For a rational roof $r = a/b$, $\;h(\zeta^{(r)}_1) \cdot r = H_\nu$.
 \end{theorem}
@@ -774,10 +775,12 @@ entropy of a flow}, Dokl.\ Akad.\ Nauk SSSR \textbf{128} (1959) 873--875).
 \end{proof}
 
 \begin{theorem}[Constant-roof time-one entropy, all roofs]\label{thm:flow-timeOneAll}
-  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational}\leanok
+  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one,
+    ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul}\leanok
   \uses{thm:flow-timeS}
   For \emph{every} roof $r > 0$ (irrational included), the time-$1$ map of the constant-roof
-  Bernoulli suspension flow has Kolmogorov--Sinai entropy $H_\nu/r$.
+  Bernoulli suspension flow has Kolmogorov--Sinai entropy $H_\nu/r$; equivalently
+  $h(\zeta^{(r)}_1) \cdot r = H_\nu$.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:flow-timeS}
@@ -786,8 +789,9 @@ entropy of a flow}, Dokl.\ Akad.\ Nauk SSSR \textbf{128} (1959) 873--875).
 \end{proof}
 
 This removes the rationality restriction of \Cref{thm:susp-timeOneEntropy}: the value $H_\nu/r$ holds
-for every roof $r > 0$. The two properties of the constant-roof time-$1$ map compare as follows. Ergodicity holds exactly for \emph{irrational} roofs
-(\Cref{thm:susp-bernTimeOne}) and fails for rational ones (\Cref{thm:susp-notErgodic}); the entropy
+for every roof $r > 0$. The two properties of the constant-roof time-$1$ map compare as follows. Ergodicity holds for \emph{irrational} roofs
+(\Cref{thm:susp-bernTimeOne}) and fails for the unit roof (\Cref{thm:susp-notErgodic}; the same
+eigenfunction argument applies to every rational roof, which is not formalised); the entropy
 is $H_\nu/r$ for all $r > 0$ (\Cref{thm:flow-timeOneAll}), so on the irrational roofs a single object
 carries both an ergodic time-$1$ map and the positive entropy $H_\nu/r$. Ergodicity depends on the
 deck twist $e^{2\pi i n r}$ being nontrivial (irrational $r$); the entropy formula comes from the
@@ -952,11 +956,12 @@ $\operatorname{routeDist}$ (\lean{ErgodicTheory.routeDist}).
 \begin{proposition}[The route gauge is not a metric]\label{routeDist_not_metric}
   \lean{ErgodicTheory.routeDist}\leanok
   The \emph{low} and \emph{high} routes are essential: a naive minimum of only the direct and two
-  wrap routes provably fails the triangle inequality (when $T$ strongly contracts a pair, the cheap
+  wrap routes fails the triangle inequality (when $T$ strongly contracts a pair, the cheap
   path climbs both fibres to the seam and traverses at cost $d(Tx, Ty)$ without crossing it). Even the
   full five-route minimum $\operatorname{routeDist}$ is only \emph{bi-Lipschitz} to, not equal to, the
-  chain-infimum distance, so it is a gauge, not a metric --- a counterexample shows that the
-  triangle inequality fails. The metric is built by embedding instead.
+  chain-infimum distance, and it is used as a gauge, not as a metric. Only the definition is
+  formalised; the failure of the triangle inequality and the bi-Lipschitz comparison with the
+  chain-infimum distance are not. The metric is built by embedding instead.
 \end{proposition}
 
 \begin{definition}[The Bowen--Walters embedding metric]\label{embDist}
@@ -984,7 +989,8 @@ $\operatorname{routeDist}$ (\lean{ErgodicTheory.routeDist}).
   (\lean{ErgodicTheory.embDist_eq_zero}): the two test parts descend from the sup-norm triangle
   inequality of $X \to^{b} \R$, the height part from the $\R/\Z$ quotient metric, and a $2\times 2$
   linear solve on the two weightings recovers the base point from a vanishing distance. It is
-  bi-Lipschitz to the route gauge $\operatorname{routeDist}$.
+  compared with the route gauge $\operatorname{routeDist}$ by elementary move bounds; a full
+  bi-Lipschitz equivalence is not formalised.
 \end{theorem}
 \begin{proof}\leanok
   \uses{embDist}
@@ -1040,7 +1046,10 @@ coordinate.
   $\ge\rho_{\min}$, so it partitions $\R$), and $\operatorname{normHeightVar}$
   (\lean{ErgodicTheory.normHeightVar}) is its normalized height $s/\tau x$. The metric
   $\operatorname{embDistVar}$ is the constant-roof sum evaluated at the \emph{normalized}
-  representatives; it is a metric (\lean{ErgodicTheory.embDistVar_triangle}).
+  representatives; it is symmetric, satisfies the triangle inequality
+  (\lean{ErgodicTheory.embDistVar_triangle}) and separates points
+  (\lean{ErgodicTheory.embDistVar_eq_zero}). Unlike the unit-roof case, it is not shown to induce
+  the quotient topology.
 \end{definition}
 
 \begin{theorem}[Variable-roof flow-Lipschitz bound]\label{embDistVar_flow_le}

@@ -43,10 +43,10 @@ The first equality is `(measurePreserving_suspensionBaseProj ν).measure_preimag
 
 * `ErgodicTheory.Multifractal.measure_coordPartitionZ_cell_bernZ`: the two-sided marginal identity
   `bernZ ν ((coordPartitionZ (bernZ ν)).cells a) = ν {a}`.
-* `ErgodicTheory.Multifractal.bernSuspensionWitness`: the partition `P`.
-* `ErgodicTheory.Multifractal.measure_bernSuspensionWitness_cell`: the cell-mass identity
+* `ErgodicTheory.Multifractal.bernSuspensionCoordPartition`: the partition `P`.
+* `ErgodicTheory.Multifractal.measure_bernSuspensionCoordPartition_cell`: the cell-mass identity
   `(μ̂ (P.cells j)).toReal = (ν {(Fintype.equivFin α₀).symm j}).toReal`.
-* `ErgodicTheory.Multifractal.isHeterogeneous_bernSuspensionWitness`: heterogeneity of `P`.
+* `ErgodicTheory.Multifractal.isHeterogeneous_bernSuspensionCoordPartition`: heterogeneity of `P`.
 * `ErgodicTheory.Multifractal.renyiDimFlow_bernSuspension_eq_base`: the flow Rényi spectrum
   equals the one-sided base spectrum at every `q`.
 * `ErgodicTheory.Multifractal.renyiDimFlow_bernSuspension_zero_ne_one`: `q`-dependence at the
@@ -92,7 +92,7 @@ partition
 `π := suspensionBaseProj`, which is measure-preserving onto `bernZ ν`
 (`measurePreserving_suspensionBaseProj`). Its cell at `j : Fin (Fintype.card α₀)` is
 `π ⁻¹' ((coordPartitionZFin (bernZ ν)).cells j)`. -/
-noncomputable def bernSuspensionWitness :
+noncomputable def bernSuspensionCoordPartition :
     MeasurePartition (suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
       (Fin (Fintype.card α₀)) :=
   (coordPartitionZFin (bernZ ν)).pulledBack (measurePreserving_suspensionBaseProj ν)
@@ -102,11 +102,11 @@ single-symbol mass `ν {(Fintype.equivFin α₀).symm j}` of the corresponding b
 the `π`-preimage of the base cell (`pulledBack_cells`); pulling it through the measure-preserving
 `π` (`measure_preimage`) gives the base mass `bernZ ν ((coordPartitionZFin (bernZ ν)).cells j)`,
 which is the reindexed two-sided marginal identity `measure_coordPartitionZ_cell_bernZ`. -/
-theorem measure_bernSuspensionWitness_cell (j : Fin (Fintype.card α₀)) :
+theorem measure_bernSuspensionCoordPartition_cell (j : Fin (Fintype.card α₀)) :
     (suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
-        ((bernSuspensionWitness ν).cells j)
+        ((bernSuspensionCoordPartition ν).cells j)
       = ν {(Fintype.equivFin α₀).symm j} := by
-  rw [bernSuspensionWitness, MeasurePartition.pulledBack_cells,
+  rw [bernSuspensionCoordPartition, MeasurePartition.pulledBack_cells,
     (measurePreserving_suspensionBaseProj ν).measure_preimage
       ((coordPartitionZFin (bernZ ν)).measurable j).nullMeasurableSet]
   -- The base cell of `coordPartitionZFin` is the `coordPartitionZ` cell at the reindexed symbol.
@@ -115,24 +115,25 @@ theorem measure_bernSuspensionWitness_cell (j : Fin (Fintype.card α₀)) :
 
 /-- The real-valued mass identity, the form used by `IsHeterogeneous` and the Rényi
 spectrum: `(μ̂ (P.cells j)).toReal = (ν {(Fintype.equivFin α₀).symm j}).toReal`. -/
-theorem measure_bernSuspensionWitness_cell_toReal (j : Fin (Fintype.card α₀)) :
+theorem measure_bernSuspensionCoordPartition_cell_toReal (j : Fin (Fintype.card α₀)) :
     ((suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
-        ((bernSuspensionWitness ν).cells j)).toReal
+        ((bernSuspensionCoordPartition ν).cells j)).toReal
       = (ν {(Fintype.equivFin α₀).symm j}).toReal := by
-  rw [measure_bernSuspensionWitness_cell]
+  rw [measure_bernSuspensionCoordPartition_cell]
 
 /-! ### Heterogeneity -/
 
 /-- **The partition is heterogeneous.** For a biased single-symbol law `ν` charging two
 distinct symbols `i ≠ j` with *different* masses (`ν {i} ≠ ν {j}`), the cells indexed by
 `Fintype.equivFin α₀ i` and `Fintype.equivFin α₀ j` carry masses `ν {i}` and `ν {j}` (the mass
-identity `measure_bernSuspensionWitness_cell`), which differ; hence
-`IsHeterogeneous μ̂ (bernSuspensionWitness ν)`. -/
-theorem isHeterogeneous_bernSuspensionWitness {i j : α₀} (hbias : ν {i} ≠ ν {j}) :
+identity `measure_bernSuspensionCoordPartition_cell`), which differ; hence
+`IsHeterogeneous μ̂ (bernSuspensionCoordPartition ν)`. -/
+theorem isHeterogeneous_bernSuspensionCoordPartition {i j : α₀} (hbias : ν {i} ≠ ν {j}) :
     IsHeterogeneous (suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
-      (bernSuspensionWitness ν) := by
+      (bernSuspensionCoordPartition ν) := by
   refine ⟨Fintype.equivFin α₀ i, Fintype.equivFin α₀ j, ?_⟩
-  rw [measure_bernSuspensionWitness_cell_toReal, measure_bernSuspensionWitness_cell_toReal,
+  rw [measure_bernSuspensionCoordPartition_cell_toReal,
+    measure_bernSuspensionCoordPartition_cell_toReal,
     Equiv.symm_apply_apply, Equiv.symm_apply_apply]
   intro hcontra
   exact hbias ((ENNReal.toReal_eq_toReal_iff' (measure_ne_top ν {i})
@@ -145,55 +146,55 @@ theorem isHeterogeneous_bernSuspensionWitness {i j : α₀} (hbias : ν {i} ≠ 
 cell carries a single-symbol mass `ν {·}`), so the flow's partition function at every `q` equals the
 one-sided base partition function `partitionFunctionMeasure (bern ν) (coordPartition (bern ν))`.
 The reindex `Fintype.equivFin α₀` is summed away by `Equiv.sum_comp`. -/
-theorem partitionFunctionMeasure_bernSuspensionWitness_eq (q : ℝ) :
+theorem partitionFunctionMeasure_bernSuspensionCoordPartition_eq (q : ℝ) :
     partitionFunctionMeasure
         (suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
-        (bernSuspensionWitness ν) q
+        (bernSuspensionCoordPartition ν) q
       = partitionFunctionMeasure (bern ν) (coordPartition (bern ν)) q := by
   rw [partitionFunctionMeasure, partitionFunctionMeasure, partitionFunction, partitionFunction]
   -- Reindex the flow sum (over `Fin (card α₀)`) to a sum over `α₀` via `Fintype.equivFin α₀`.
   rw [← Equiv.sum_comp (Fintype.equivFin α₀) (fun k : Fin (Fintype.card α₀) =>
     if 0 < ((suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
-        ((bernSuspensionWitness ν).cells k)).toReal
+        ((bernSuspensionCoordPartition ν).cells k)).toReal
       then ((suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
-        ((bernSuspensionWitness ν).cells k)).toReal ^ q else 0)]
+        ((bernSuspensionCoordPartition ν).cells k)).toReal ^ q else 0)]
   refine Finset.sum_congr rfl fun a _ => ?_
-  rw [measure_bernSuspensionWitness_cell_toReal, Equiv.symm_apply_apply,
+  rw [measure_bernSuspensionCoordPartition_cell_toReal, Equiv.symm_apply_apply,
     measure_coordPartition_cell_bern]
 
 /-- **The flow partition's Rényi spectrum equals the one-sided base spectrum, at every `q`.** Since
 `renyiDimFlow (bernSuspensionFlow ν) P ε q` unfolds to `renyiDimMeasure μ̂ P ε q`, and
 `renyiDimMeasure` depends only on the cell masses — which agree with those of `bern ν` up to the
-`α₀ ≃ Fin` reindex (`partitionFunctionMeasure_bernSuspensionWitness_eq` for the `q ≠ 1` mass
+`α₀ ≃ Fin` reindex (`partitionFunctionMeasure_bernSuspensionCoordPartition_eq` for the `q ≠ 1` mass
 exponent, and the matching entropy-numerator reindex for `q = 1`) — the flow Rényi dimension equals
 the one-sided base Rényi dimension `renyiDimMeasure (bern ν) (coordPartition (bern ν)) ε q` at every
 `q`. This carries every explicit base value or inequality over to the flow. -/
 theorem renyiDimFlow_bernSuspension_eq_base {ε : ℝ} (q : ℝ) :
-    renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionWitness ν) ε q
+    renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionCoordPartition ν) ε q
       = renyiDimMeasure (bern ν) (coordPartition (bern ν)) ε q := by
   rw [renyiDimFlow, renyiDimMeasure, renyiDimMeasure, renyiDim, renyiDim]
   -- The two `q = 1` numerators `∑ i, p i log p i` agree (reindex the masses by `equivFin`).
   have hnum : (∑ k, ((suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
-        ((bernSuspensionWitness ν).cells k)).toReal
+        ((bernSuspensionCoordPartition ν).cells k)).toReal
         * Real.log (((suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
-          ((bernSuspensionWitness ν).cells k)).toReal))
+          ((bernSuspensionCoordPartition ν).cells k)).toReal))
       = ∑ a, ((bern ν) ((coordPartition (bern ν)).cells a)).toReal
           * Real.log (((bern ν) ((coordPartition (bern ν)).cells a)).toReal) := by
     rw [← Equiv.sum_comp (Fintype.equivFin α₀)
         (fun k => ((suspensionMeasure (biShiftEquiv (α₀ := α₀))
-          measurable_oneRoof (bernZ ν)) ((bernSuspensionWitness ν).cells k)).toReal
+          measurable_oneRoof (bernZ ν)) ((bernSuspensionCoordPartition ν).cells k)).toReal
           * Real.log (((suspensionMeasure (biShiftEquiv (α₀ := α₀))
-          measurable_oneRoof (bernZ ν)) ((bernSuspensionWitness ν).cells k)).toReal))]
+          measurable_oneRoof (bernZ ν)) ((bernSuspensionCoordPartition ν).cells k)).toReal))]
     refine Finset.sum_congr rfl fun a _ => ?_
-    rw [measure_bernSuspensionWitness_cell_toReal, Equiv.symm_apply_apply,
+    rw [measure_bernSuspensionCoordPartition_cell_toReal, Equiv.symm_apply_apply,
       measure_coordPartition_cell_bern]
   -- The mass exponents agree (their partition functions agree, by the same reindex).
   have hmass : massExponent (fun k => ((suspensionMeasure (biShiftEquiv (α₀ := α₀))
-        measurable_oneRoof (bernZ ν)) ((bernSuspensionWitness ν).cells k)).toReal) ε q
+        measurable_oneRoof (bernZ ν)) ((bernSuspensionCoordPartition ν).cells k)).toReal) ε q
       = massExponent (fun a => ((bern ν) ((coordPartition (bern ν)).cells a)).toReal) ε q := by
     rw [massExponent, massExponent]
     congr 2
-    exact partitionFunctionMeasure_bernSuspensionWitness_eq ν q
+    exact partitionFunctionMeasure_bernSuspensionCoordPartition_eq ν q
   by_cases hq : q = 1
   · rw [ite_eq_left hq, ite_eq_left hq, hnum]
   · rw [ite_eq_right hq, ite_eq_right hq, hmass]
@@ -201,7 +202,8 @@ theorem renyiDimFlow_bernSuspension_eq_base {ε : ℝ} (q : ℝ) :
 /-- **`q`-dependence of the flow's Rényi spectrum at `q = 0, 1`.** For a scale `0 < ε < 1` and
 a biased 2-symbol law `ν` (exactly two symbols `i ≠ j`, both of positive mass, with
 `(ν {i}).toReal ≠ (ν {j}).toReal`), the Rényi (generalized) dimension of the flow's invariant
-measure `μ̂` for the partition `bernSuspensionWitness ν` takes different values at the exponents
+measure `μ̂` for the partition `bernSuspensionCoordPartition ν` takes different values at the
+exponents
 `q = 0` and `q = 1`. Concretely `D₀ = log 2 / (-log ε)` (both atoms occupied) and
 `D₁ = Hnu ν / (-log ε)` (the information dimension); they differ precisely because `Hnu ν < log 2`
 — the strict bias bound `Hnu_lt_log_two`.
@@ -214,8 +216,8 @@ theorem renyiDimFlow_bernSuspension_zero_ne_one [DecidableEq α₀] {i j : α₀
     (hbias : (ν {i}).toReal ≠ (ν {j}).toReal)
     (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal)
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
-    renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionWitness ν) ε 0
-      ≠ renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionWitness ν) ε 1 := by
+    renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionCoordPartition ν) ε 0
+      ≠ renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionCoordPartition ν) ε 1 := by
   rw [renyiDimFlow_bernSuspension_eq_base ν 0, renyiDimFlow_bernSuspension_eq_base ν 1]
   exact renyiDimMeasure_zero_ne_one_bern hij huniv hbias hi hj hε0 hε1
 
@@ -230,8 +232,8 @@ theorem renyiDimFlow_bernSuspension_q_dependent [DecidableEq α₀] {i j : α₀
     (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal)
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     ∃ q₁ q₂ : ℝ,
-      renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionWitness ν) ε q₁
-        ≠ renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionWitness ν) ε q₂ :=
+      renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionCoordPartition ν) ε q₁
+        ≠ renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionCoordPartition ν) ε q₂ :=
   ⟨0, 1, renyiDimFlow_bernSuspension_zero_ne_one ν hij huniv hbias hi hj hε0 hε1⟩
 
 end ErgodicTheory.Multifractal

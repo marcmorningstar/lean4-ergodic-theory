@@ -12,9 +12,10 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Determinant
 
 /-!
-# The wall lemma and the sharp entropy lower bound for the Arnold cat map
+# The grid-atom volume bound and the sharp entropy lower bound for the Arnold cat map
 
-This module proves the wall lemma — every atom of the `n`-fold forward join of the `5 × 5` grid
+This module proves the grid-atom volume bound — every atom of the `n`-fold forward join of the
+`5 × 5` grid
 partition under `catTorus` has `volume` at most `(9√5/25) · λ · μⁿ` — and combines it with the
 results of `ErgodicTheory.Examples.CatMap.Entropy.GridPartition` to obtain the sharp lower bound
 `log((3+√5)/2) ≤ h(catTorus)` and its strict positivity `0 < h(catTorus)`.
@@ -33,7 +34,7 @@ image of a box, via `Measure.addHaar_image_linearMap`) give the geometric bound.
 
 * `ErgodicTheory.CatMapToral.eigSlab` — the eigencoordinate slab.
 * `ErgodicTheory.CatMapToral.isCompact_eigSlab`, `volume_eigSlab` — its compactness and measure.
-* `ErgodicTheory.CatMapToral.catTorus_gridJoinAtom_volume_le` — the wall lemma.
+* `ErgodicTheory.CatMapToral.catTorus_gridJoinAtom_volume_le` — the grid-atom volume bound.
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_ge` — `log((3+√5)/2) ≤ h(catTorus)`.
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos` — `0 < h(catTorus)`.
 -/
@@ -157,9 +158,10 @@ theorem volume_addLeft_image_T2 (t : T2) (S : Set T2) :
     (volume : Measure T2) ((fun z => t + z) '' S) = volume S := by
   rw [Set.image_add_left, measure_preimage_add]
 
-/-! ## The wall lemma -/
+/-! ## The grid-atom volume bound -/
 
-/-- **The wall lemma.** Every atom of the `n`-fold forward join of the `5 × 5` grid partition under
+/-- **Volume bound for the grid-join atoms.** Every atom of the `n`-fold forward join of the `5 × 5`
+grid partition under
 `catTorus` has `volume` at most `(9√5/25) · λ · μⁿ` (with `λ = (3+√5)/2`, `μ = (3-√5)/2`).  This is
 the hypothesis of the results of `Examples.CatMap.Entropy.GridPartition`. -/
 theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5) :

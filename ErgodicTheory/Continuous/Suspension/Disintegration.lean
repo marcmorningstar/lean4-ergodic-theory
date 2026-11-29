@@ -149,7 +149,7 @@ theorem ae_suspensionMeasure_of_ae_base (hτ_pos : 0 < ∫ x, τ x ∂μ) {P : X
 
 end Transfer
 
-section HeadlineTransfer
+section ExponentTransfer
 
 variable {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X ≃ᵐ X) {τ : X → ℝ}
   (hτ : Measurable τ) {c C : ℝ}
@@ -192,6 +192,6 @@ theorem ae_suspensionMeasure_section_exponent_set (hc : ∀ x, c ≤ τ x) (hcpo
     coverCocycle_tendsto_exponent_of_bddRoof A T hτ hc hcpos hC hgrow hroof hτne
   exact ae_suspensionMeasure_of_ae_base T hτ μ hτ_pos hPmeas hmeas (fun p hp => ⟨p, rfl, hp⟩) hbase
 
-end HeadlineTransfer
+end ExponentTransfer
 
 end ErgodicTheory

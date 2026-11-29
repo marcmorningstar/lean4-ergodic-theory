@@ -130,7 +130,9 @@ theorem suspensionMeasure₀_univ (hτ_nonneg : ∀ x, 0 ≤ τ x)
 /-- The **suspension invariant probability measure**: the raw measure `suspensionMeasure₀`
 normalised by the reciprocal of its total mass `(∫ τ)⁻¹`. When `0 < ∫ τ` (so the mass is positive)
 and `τ` is integrable (so the mass is finite), this is a probability measure
-(`isProbabilityMeasure_suspensionMeasure`). -/
+(`isProbabilityMeasure_suspensionMeasure`). If `∫ τ = 0` (for instance when `τ` is not integrable,
+the Bochner integral then being `0`), the factor is `0⁻¹ = ∞` and the value carries no meaning;
+every result about `suspensionMeasure` assumes `0 < ∫ τ`. -/
 noncomputable def suspensionMeasure : Measure (SuspensionSpace T hτ) :=
   (ENNReal.ofReal (∫ x, τ x ∂μ))⁻¹ • suspensionMeasure₀ T hτ μ
 

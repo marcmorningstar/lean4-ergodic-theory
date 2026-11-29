@@ -30,7 +30,7 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ErgodicTheory
 
-section Nlap
+section ReturnTimeNorm
 
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ)
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {c : ℝ}
@@ -59,6 +59,6 @@ theorem coverCocycle_returnTime_norm_eq (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     ‖coverCocycle A T hτ hc hcpos (x, 0) (returnTime T hτ n x)‖ = ‖cocycle A (⇑T) n x‖ := by
   rw [coverCocycle_returnTime_eq A T hτ hc hcpos n x]
 
-end Nlap
+end ReturnTimeNorm
 
 end ErgodicTheory

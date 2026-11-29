@@ -85,7 +85,7 @@ import ErgodicTheory.Continuous.Suspension.Exponent.QuotientDescent
 import ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient
 import ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue
 import ErgodicTheory.Continuous.Suspension.Exponent.QuotientImage
-import ErgodicTheory.Continuous.Suspension.Exponent.Unconditional
+import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
 import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeMeasurable
 import ErgodicTheory.Continuous.Suspension.Exponent.ExponentSet
 import ErgodicTheory.Smooth.DerivativeCocycle
@@ -172,7 +172,7 @@ import ErgodicTheory.Multifractal.Bernoulli.Ergodic
 import ErgodicTheory.Multifractal.Bernoulli.Heterogeneous
 import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
 import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowErgodic
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.MultifractalWitness
+import ErgodicTheory.Multifractal.Bernoulli.Suspension.RenyiDimension
 import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
 import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
 import ErgodicTheory.Multifractal.Bernoulli.TwoSided.SystemEntropy
@@ -1082,6 +1082,11 @@ hypotheses, which are documented at their definitions.
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.MeasurePreservingFlow.IsErgodic.ae_eq_const
 
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.isErgodic_iff_ae_invariant' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.isErgodic_iff_ae_invariant
+
 /-- info: 'ErgodicTheory.MeasurePreservingFlow.integral_mul_conj_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.MeasurePreservingFlow.integral_mul_conj_eq_zero
@@ -1138,9 +1143,9 @@ info: 'ErgodicTheory.exp_exponents_const_eq_eigenvalues₀_absMatrix' depends on
 #guard_msgs in
 #print axioms ErgodicTheory.exp_exponents_const_eq_eigenvalues₀_absMatrix
 
-/-- info: 'ErgodicTheory.exponents_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.exponents_const
+/-- info: 'ErgodicTheory.exponents_const_of_symm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.exponents_const_of_symm
 
 -- derivative (tangent) cocycle of a differentiable self-map.
 
@@ -1645,9 +1650,9 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.tendsto_coverCocycle_exponent_of_section
 
-/-- info: 'ErgodicTheory.ae_suspensionMeasure_hasFlowExponent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.ae_suspensionMeasure_hasFlowExponent
+/-- info: 'ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image
 
 -- Measurability of the quotient image (the hypothesis `hmeas`).
 
@@ -1677,11 +1682,11 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 
 -- The flow exponent on the suspension space without the hypothesis `hmeas`.
 
-/-- info: 'ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_unconditional' depends on axioms: [propext,
+/-- info: 'ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet' depends on axioms: [propext,
  Classical.choice,
  Quot.sound] -/
-#guard_msgs in
-#print axioms ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_unconditional
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet
 
 /-- info: 'ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_flowOrbit' depends on axioms: [propext,
  Classical.choice,
@@ -2741,6 +2746,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.tendsto_empiricalCellMass_ae
 
+/-- info: 'ErgodicTheory.Multifractal.tendsto_empiricalCellMass_ae_of_measurable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Multifractal.tendsto_empiricalCellMass_ae_of_measurable
+
 /-- info: 'ErgodicTheory.Multifractal.cellMassFamily_sum_eq_one' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2790,10 +2800,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.hasFlowExponent_of_tendsto_finiteTimeFlowExponent
 
-/-- info: 'ErgodicTheory.Multifractal.isHeterogeneous_bernSuspensionWitness' depends on axioms:
+/-- info: 'ErgodicTheory.Multifractal.isHeterogeneous_bernSuspensionCoordPartition' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Multifractal.isHeterogeneous_bernSuspensionWitness
+#print axioms ErgodicTheory.Multifractal.isHeterogeneous_bernSuspensionCoordPartition
 
 /-- info: 'ErgodicTheory.Multifractal.measurePreserving_suspensionBaseProj' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2840,10 +2850,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.ergodic_biShiftEquiv_bernZ
 
-/-- info: 'ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow_uncond' depends on axioms:
+/-- info: 'ErgodicTheory.Multifractal.isErgodic_bernSuspensionFlow' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow_uncond
+#print axioms ErgodicTheory.Multifractal.isErgodic_bernSuspensionFlow
 
 /-! ### Kolmogorov–Sinai generator theorem for invertible maps
 The two-sided generating Bernoulli partition, the system entropy `ksEntropy(bernZ) = Hnu`, and
@@ -4059,15 +4069,15 @@ subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.ksEntropy_bernSuspensionFlow_frac
 
-/-- info: 'ErgodicTheory.ksEntropy_bernConstSuspension_time_one' depends on axioms:
+/-- info: 'ErgodicTheory.ksEntropy_bernConstSuspension_time_one_of_eq_div' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.ksEntropy_bernConstSuspension_time_one
+#print axioms ErgodicTheory.ksEntropy_bernConstSuspension_time_one_of_eq_div
 
-/-- info: 'ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul' depends on axioms:
+/-- info: 'ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul_of_eq_div' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul
+#print axioms ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul_of_eq_div
 
 /-! ### Measurable Livšic rigidity (unbounded solutions) via the two-sided extension -/
 
@@ -4329,10 +4339,15 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.ksEntropy_bernSuspensionFlow_time_s_eq
 
-/-- info: 'ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational' depends on axioms:
+/-- info: 'ErgodicTheory.ksEntropy_bernConstSuspension_time_one' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational
+#print axioms ErgodicTheory.ksEntropy_bernConstSuspension_time_one
+
+/-- info: 'ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul
 
 /-! ### constant-roof suspension Livšic + cat-map toral mixing / rigidity -/
 
@@ -4627,10 +4642,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow
 
-/-- info: 'ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow_witness' depends on axioms:
+/-- info: 'ErgodicTheory.CatMapToral.isHolderFlowCoboundaryVar_zero_catVarRoof' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow_witness
+#print axioms ErgodicTheory.CatMapToral.isHolderFlowCoboundaryVar_zero_catVarRoof
 
 /-! ### the depth-two symbolic tower on the Arnold cat lineage -/
 

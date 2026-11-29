@@ -188,7 +188,7 @@ theorem exists_lift_family_of_orbit_close (x y : T2) (n : ℕ)
   refine ⟨e, fun k hk => ⟨(he k).1, ?_⟩⟩
   rw [(he k).2]; exact hclose k hk
 
-/-- **Slab bound for close orbits** (used for the wall lemma).  An atom pair `1/5`-close
+/-- **Slab bound for close orbits** (used for the grid-atom volume bound).  An atom pair `1/5`-close
 for `n ≥ 1` steps produces a lift `e₀` of `x − y` lying in the eigencoordinate slab
 `|eigCoordU e₀| ≤ (3/10)·μ^(n-1)`, `|eigCoordS e₀| ≤ 3/10`. -/
 theorem exists_lift_slab_of_orbit_close (x y : T2) (n : ℕ) (hn : 1 ≤ n)

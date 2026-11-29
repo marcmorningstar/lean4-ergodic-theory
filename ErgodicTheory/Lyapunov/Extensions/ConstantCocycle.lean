@@ -33,7 +33,7 @@ of the `i`-th largest modulus.
   `n ≥ 1`, and the Oseledets limit is `|M|`.
 * `ErgodicTheory.exp_exponents_const_eq_eigenvalues₀_absMatrix` — for symmetric invertible `M`,
   `exp (exponents (fun _ => M) … i) = |M|`'s `i`-th sorted eigenvalue.
-* `ErgodicTheory.exponents_const` — for symmetric invertible `M`,
+* `ErgodicTheory.exponents_const_of_symm` — for symmetric invertible `M`,
   `exponents (fun _ => M) … i = Real.log (|M|.eigenvalues₀ i)`, i.e. the log of the `i`-th largest
   modulus of an eigenvalue of `M`.
 
@@ -206,7 +206,7 @@ include hM hdet in
 `i`-th Lyapunov exponent of the constant cocycle is `log` of the `i`-th sorted eigenvalue of `|M|`,
 i.e. the log of the `i`-th largest modulus `|λ(M)|` of an eigenvalue of `M`. Obtained by taking
 `Real.log` of `exp_exponents_const_eq_eigenvalues₀_absMatrix`. -/
-theorem exponents_const (i : Fin (Fintype.card (Fin d))) :
+theorem exponents_const_of_symm (i : Fin (Fintype.card (Fin d))) :
     exponents hT (const_det_ne_zero hdet) (const_measurable M) (const_integrableLogNorm M)
         (const_integrableLogNorm_inv M)
         ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin d)⟩

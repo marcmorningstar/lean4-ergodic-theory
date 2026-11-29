@@ -153,7 +153,7 @@ theorem suspensionMeasure_univ_eq_one (hτ_nonneg : ∀ x, 0 ≤ τ x)
 
 end MeasureBridge
 
-section HeadlineSection
+section SectionExponent
 
 variable {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X ≃ᵐ X) {τ : X → ℝ}
   (hτ : Measurable τ) {c C : ℝ}
@@ -183,6 +183,6 @@ theorem coverCocycle_tendsto_exponent_section (hc : ∀ x, c ≤ τ x) (hcpos : 
   filter_upwards [hexp] with x hx
   exact ⟨suspensionSection_apply T hτ x, hx⟩
 
-end HeadlineSection
+end SectionExponent
 
 end ErgodicTheory

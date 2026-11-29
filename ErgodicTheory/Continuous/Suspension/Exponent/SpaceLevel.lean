@@ -16,7 +16,8 @@ point. This is the Lyapunov analogue of Abramov's entropy formula `h(flow) = h(b
 (L. M. Abramov, *On the entropy of a flow*, Dokl. Akad. Nauk SSSR **128** (1959) 873–875), in the
 special-flow setting of Cornfeld–Fomin–Sinai, *Ergodic Theory* (Springer 1982), Ch. 11.
 
-The first section derives the statement from `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent`
+The first section derives the statement from
+`ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image`
 (`ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue`) by supplying the measurability of
 the quotient image of the exponent set, `measurableSet_suspensionMk_exponent_image`
 (`ErgodicTheory.Continuous.Suspension.Exponent.QuotientImage`). The second section replaces the
@@ -31,7 +32,7 @@ identity `ζ_t [x, 0] = [x, t]` (`suspensionFlowMap_section`), this representati
 
 ## Main results
 
-* `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_unconditional`: for `μ̂`-a.e. `q`,
+* `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet`: for `μ̂`-a.e. `q`,
   `HasFlowExponent q (λ_base / ∫τ)`, assuming measurability of the base exponent set.
 * `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_flowOrbit`: for `μ̂`-a.e. `q`, there are
   `x` and `s` with `q = suspensionFlow s (suspensionSection x)` and
@@ -55,7 +56,7 @@ namespace ErgodicTheory
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ)
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {c C : ℝ}
 
-section Unconditional
+section MeasurableExponentSet
 
 variable {μ : Measure X} [SFinite μ] {lam : ℝ}
 
@@ -67,9 +68,10 @@ base-a.e. Birkhoff limits (discrete growth rate `→ λ_base`, roof average `→
 `μ̂ = suspensionMeasure`-almost every orbit class `q`, `HasFlowExponent q (λ_base / ∫τ)`.
 
 `HasFlowExponent` is existential over representatives: *some* representative of `q` realises
-`λ_base / ∫τ`. The proof applies `ae_suspensionMeasure_hasFlowExponent` with the quotient-image
+`λ_base / ∫τ`. The proof applies `ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image` with
+the quotient-image
 measurability supplied by `measurableSet_suspensionMk_exponent_image`. -/
-theorem ae_suspensionMeasure_hasFlowExponent_unconditional (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
+theorem ae_suspensionMeasure_hasFlowExponent_of_measurableSet (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     (hC : ∀ x, τ x ≤ C)
     (hPmeas : MeasurableSet
       {x : X | Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t)
@@ -81,7 +83,7 @@ theorem ae_suspensionMeasure_hasFlowExponent_unconditional (hc : ∀ x, c ≤ τ
     (hτ_pos : 0 < ∫ y, τ y ∂μ) :
     ∀ᵐ q ∂suspensionMeasure T hτ μ,
       HasFlowExponent A T hτ hc hcpos q (lam / ∫ y, τ y ∂μ) :=
-  ae_suspensionMeasure_hasFlowExponent A T hτ hc hcpos hC hPmeas
+  ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image A T hτ hc hcpos hC hPmeas
     (measurableSet_suspensionMk_exponent_image A T hτ μ hc hcpos hPmeas)
     hgrow hroof hτ_pos
 
@@ -92,7 +94,8 @@ there are `x : X` and `s : ℝ` with
 
 `q = suspensionFlow hT hc hcpos s (suspensionSection x)`  and  `HasFlowExponent q (λ_base / ∫τ)`.
 
-The representative `(x, s)` from `ae_suspensionMeasure_hasFlowExponent_unconditional` is rewritten
+The representative `(x, s)` from `ae_suspensionMeasure_hasFlowExponent_of_measurableSet` is
+rewritten
 as `ζ_s (suspensionSection x)` by `suspensionFlowMap_section`. -/
 theorem ae_suspensionMeasure_hasFlowExponent_flowOrbit (hT : MeasurePreserving T μ μ)
     (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (hC : ∀ x, τ x ≤ C)
@@ -107,7 +110,7 @@ theorem ae_suspensionMeasure_hasFlowExponent_flowOrbit (hT : MeasurePreserving T
     ∀ᵐ q ∂suspensionMeasure T hτ μ, ∃ (x : X) (s : ℝ),
       q = suspensionFlow T hτ hT hc hcpos s (suspensionSection T hτ x) ∧
         HasFlowExponent A T hτ hc hcpos q (lam / ∫ y, τ y ∂μ) := by
-  have hae := ae_suspensionMeasure_hasFlowExponent_unconditional A T hτ hc hcpos hC hPmeas
+  have hae := ae_suspensionMeasure_hasFlowExponent_of_measurableSet A T hτ hc hcpos hC hPmeas
     hgrow hroof hτ_pos
   filter_upwards [hae] with q hq
   -- Unpack the `HasFlowExponent` witness `(x, s)` of `q` (keeping `hq` for the exponent field).
@@ -118,7 +121,7 @@ theorem ae_suspensionMeasure_hasFlowExponent_flowOrbit (hT : MeasurePreserving T
       = suspensionFlowMap T hτ s (suspensionSection T hτ x) from rfl,
     suspensionFlowMap_section T hτ s x, hmk]
 
-end Unconditional
+end MeasurableExponentSet
 
 end ErgodicTheory
 
@@ -141,7 +144,7 @@ namespace ErgodicTheory
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ)
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {c C : ℝ}
 
-section Final
+section MeasurableCocycle
 
 variable {μ : Measure X} [SFinite μ] {lam : ℝ}
 
@@ -152,7 +155,7 @@ omit [SFinite μ] in
 limits (discrete growth rate `→ λ_base`, roof average `→ ∫τ`), for `μ̂ = suspensionMeasure`-almost
 every orbit class `q`, `HasFlowExponent q (λ_base / ∫τ)`.
 
-This is `ae_suspensionMeasure_hasFlowExponent_unconditional` with `hPmeas` supplied by
+This is `ae_suspensionMeasure_hasFlowExponent_of_measurableSet` with `hPmeas` supplied by
 `measurableSet_coverCocycle_exponent`. -/
 theorem ae_suspensionMeasure_hasFlowExponent_of_measurable (hA : Measurable A) (hc : ∀ x, c ≤ τ x)
     (hcpos : 0 < c) (hC : ∀ x, τ x ≤ C)
@@ -163,7 +166,7 @@ theorem ae_suspensionMeasure_hasFlowExponent_of_measurable (hA : Measurable A) (
     (hτ_pos : 0 < ∫ y, τ y ∂μ) :
     ∀ᵐ q ∂suspensionMeasure T hτ μ,
       HasFlowExponent A T hτ hc hcpos q (lam / ∫ y, τ y ∂μ) :=
-  ae_suspensionMeasure_hasFlowExponent_unconditional A T hτ hc hcpos hC
+  ae_suspensionMeasure_hasFlowExponent_of_measurableSet A T hτ hc hcpos hC
     (measurableSet_coverCocycle_exponent hA T hτ hc hcpos hC (lam / ∫ y, τ y ∂μ))
     hgrow hroof hτ_pos
 
@@ -190,6 +193,6 @@ theorem ae_suspensionMeasure_hasFlowExponent_flowOrbit_of_measurable (hA : Measu
     (measurableSet_coverCocycle_exponent hA T hτ hc hcpos hC (lam / ∫ y, τ y ∂μ))
     hgrow hroof hτ_pos
 
-end Final
+end MeasurableCocycle
 
 end ErgodicTheory

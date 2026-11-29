@@ -14,7 +14,8 @@ import Mathlib.Analysis.Matrix.Order
 # Elementary worked examples of the multiplicative ergodic theorem
 
 This module instantiates the constant-cocycle Lyapunov spectrum
-(`ErgodicTheory.exponents_const`, `ErgodicTheory/Lyapunov/Extensions/ConstantCocycle.lean`) on three
+(`ErgodicTheory.exponents_const_of_symm`, `ErgodicTheory/Lyapunov/Extensions/ConstantCocycle.lean`)
+on three
 classical dynamical systems. In each case the cocycle generator is a fixed real matrix `M`, so the
 Lyapunov exponents are exactly `Real.log |λᵢ(M)|` — the log-moduli of the eigenvalues of `M`,
 sorted in non-increasing order. These are documentation examples: they show how to discharge the
@@ -205,8 +206,9 @@ theorem doublingMap_topExponent_eq_log_two :
         (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
         (const_integrableLogNorm_inv doublingGen)
       = Real.log 2 := by
-  -- The unique exponent (`exponents_const` at index `0`) is `log` of the eigenvalue `2`.
-  have key := exponents_const ergodic_doublingMap doublingGen_transpose doublingGen_det_ne_zero
+  -- The unique exponent (`exponents_const_of_symm` at index `0`) is `log` of the eigenvalue `2`.
+  have key :=
+    exponents_const_of_symm ergodic_doublingMap doublingGen_transpose doublingGen_det_ne_zero
     (0 : Fin (Fintype.card (Fin 1)))
   rw [eigenvalues₀_absMatrix_of_posSemidef doublingGen_posSemidef, doublingGen_eigenvalue] at key
   -- `topExponent` is `exponents … ⟨0, _⟩`, definitionally the same index as `key`.
@@ -291,7 +293,8 @@ theorem irrationalRotation_exponents_eq_zero (i : Fin (Fintype.card (Fin 1))) :
         (const_integrableLogNorm_inv rotationGen)
         ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin 1)⟩
       = 0 := by
-  rw [exponents_const ergodic_irrationalRotation rotationGen_transpose rotationGen_det_ne_zero i,
+  rw [exponents_const_of_symm ergodic_irrationalRotation rotationGen_transpose
+      rotationGen_det_ne_zero i,
     eigenvalues₀_absMatrix_of_posSemidef rotationGen_posSemidef, rotationGen_eigenvalue,
     Real.log_one]
 
@@ -418,11 +421,11 @@ theorem catMapMatrix_exponents :
       = Real.log ((3 - Real.sqrt 5) / 2) := by
   obtain ⟨h0, h1⟩ := catMapGen_eigenvalues_closedForm
   refine ⟨?_, ?_⟩
-  · have key := exponents_const ergodic_catMapBase catMapGen_transpose catMapGen_det_ne_zero
+  · have key := exponents_const_of_symm ergodic_catMapBase catMapGen_transpose catMapGen_det_ne_zero
       (0 : Fin (Fintype.card (Fin 2)))
     rw [eigenvalues₀_absMatrix_of_posSemidef catMapGen_posSemidef, h0] at key
     exact key
-  · have key := exponents_const ergodic_catMapBase catMapGen_transpose catMapGen_det_ne_zero
+  · have key := exponents_const_of_symm ergodic_catMapBase catMapGen_transpose catMapGen_det_ne_zero
       (1 : Fin (Fintype.card (Fin 2)))
     rw [eigenvalues₀_absMatrix_of_posSemidef catMapGen_posSemidef, h1] at key
     exact key

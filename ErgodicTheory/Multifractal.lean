@@ -24,7 +24,7 @@ import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
 import ErgodicTheory.Multifractal.Bernoulli.Heterogeneous
 import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
 import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowErgodic
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.MultifractalWitness
+import ErgodicTheory.Multifractal.Bernoulli.Suspension.RenyiDimension
 import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
 import ErgodicTheory.Multifractal.Bernoulli.TwoSided.SystemEntropy
 import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
@@ -52,7 +52,7 @@ singularity spectrum `f(α)` (the Legendre transform of `τ`), together with the
   guard).
 * `ErgodicTheory.Multifractal.Degeneracy` — the equal-measure (uniform / monofractal) degeneracy
   `Z_q = N^{1-q}`, `D_q ≡ log N / (-log ε)`.
-* `ErgodicTheory.Multifractal.LogConvex` — the mathematical heart: log-convexity of `Z_q`
+* `ErgodicTheory.Multifractal.LogConvex` — log-convexity of `Z_q`
   (the Hölder / cumulant-convexity argument) and concavity of `τ`.
 * `ErgodicTheory.Multifractal.Monotone` — the monotonicity `D_q` is non-increasing in `q`
  , over all of `ℝ`.
@@ -68,13 +68,8 @@ singularity spectrum `f(α)` (the Legendre transform of `τ`), together with the
   case** proved: for `μ ≪` Haar on a finite-dimensional real inner-product space, `d_μ(x) = finrank`
   a.e. (exact-dimensionality in the a.c. case).
 
-The finite-resolution core is self-contained, as are the
-uniform case of the refining limit (item 6) and the absolutely-continuous case of the local
-dimension (item 5). What remains the genuine frontier is the **general (singular) exact-
-dimensionality** — a.e.-constancy of `d_μ` for an SRB / hyperbolic measure and the Young /
-Ledrappier–Young identity `d_μ = h_μ · (1/λ₁ − …)` — together with the general non-uniform refining
-limit. These need the absolute continuity of conditional measures on unstable manifolds (the
-Ledrappier–Young core), the same Mathlib-absent ingredient that blocks the library's Pesin–SRB work;
-the Lyapunov exponents, KS entropy, the Margulis–Ruelle inequality, and a pointwise
-Birkhoff theorem are all already present in this library.
+Not formalised: exact-dimensionality of singular measures (a.e.-constancy of `d_μ` for an SRB or
+hyperbolic measure and the Ledrappier–Young identity `d_μ = h_μ · (1/λ₁ − …)`) and the general
+non-uniform refining limit. Both need absolute continuity of conditional measures on unstable
+manifolds, which is not available in Mathlib.
 -/

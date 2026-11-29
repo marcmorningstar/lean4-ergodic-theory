@@ -98,7 +98,7 @@ covers both two-sided (Anosov) and one-sided (expanding) shadowing.
   sum to a constant multiple of the endpoint gap, so the main estimate below covers both cases.
 \end{definition}
 
-\begin{lemma}[The main estimate]\label{lem:livsic-crux}
+\begin{lemma}[The main estimate]\label{lem:livsic-closing-bound}
   \lean{ErgodicTheory.abs_birkhoffSum_le}\leanok
   \uses{def:livsic-expclosing, def:livsic-vps}
   Let \(\varphi\) be \(r\)-Hölder with constant \(C_\varphi\), let \(T\) satisfy
@@ -133,20 +133,20 @@ covers both two-sided (Anosov) and one-sided (expanding) shadowing.
 
 \begin{theorem}[Abstract existence, Katok--Hasselblatt 19.2.1]\label{thm:livsic-existence}
   \lean{ErgodicTheory.exists_holderCoboundary_of_denseOrbit}\leanok
-  \uses{def:livsic-holdercoboundary, def:livsic-vps, def:livsic-expclosing, lem:livsic-crux, lem:livsic-mcshane}
+  \uses{def:livsic-holdercoboundary, def:livsic-vps, def:livsic-expclosing, lem:livsic-closing-bound, lem:livsic-mcshane}
   Let \(T\) be continuous on a compact metric space \(X\), let \(\varphi\) be \(r\)-Hölder
   (\(0 < r\le 1\)), suppose \(T\) has the summed exponential closing property, and suppose some
   point \(x_0\) has a dense forward orbit. If \(\varphi\) has vanishing periodic sums, then
   \(\varphi\) is a Hölder coboundary.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{lem:livsic-crux, lem:livsic-mcshane, thm:livsic-trivial}
+  \uses{lem:livsic-closing-bound, lem:livsic-mcshane, thm:livsic-trivial}
   The classical dense-orbit construction. Enumerate the orbit \(e_n = T^n x_0\) and set the running
   transfer values \(w_n = S_n\varphi\,x_0\); define \(u_0\) on the orbit by \(u_0(e_m) = w_m\). This
   is well-defined because two indices landing on the same orbit point give equal Birkhoff sums (the
   difference is a Birkhoff sum around a periodic orbit, which vanishes). The increment
   \(\abs{w_b - w_a}\) for close orbit points is a Birkhoff sum over the segment \([a,b)\), so the main
-  estimate (\Cref{lem:livsic-crux}) gives it a Hölder modulus on the orbit; compactness bounds
+  estimate (\Cref{lem:livsic-closing-bound}) gives it a Hölder modulus on the orbit; compactness bounds
   \(u_0\), which turns the modulus into a \(\texttt{HolderOnWith}\) bound. Extend to a global Hölder \(v\) by
   McShane (\Cref{lem:livsic-mcshane}). The on-orbit cohomology identity \(\varphi(e_m) = v(e_{m+1}) -
   v(e_m)\) (with \(e_{m+1} = T e_m\)) then transports to all of \(X\) by density and continuity
@@ -700,7 +700,9 @@ The final layer ports the Livšic obstruction to continuous-time flows. For a on
     \qquad\text{for all } q,\,t.
   \]
   No integrability is assumed --- the interval integral is read as an opaque real, so the predicate
-  is a bare cohomological one mirroring \Cref{def:livsic-coboundary}.
+  is a bare cohomological one mirroring \Cref{def:livsic-coboundary}. Since a non-integrable integrand has interval
+  integral \(0\) by Mathlib's convention, an \(F\) that is non-integrable along every orbit satisfies
+  the predicate with \(u = 0\); the regularity results below assume \(F\) continuous or Hölder.
 \end{definition}
 
 \begin{theorem}[Flow periodic-orbit obstruction]\label{thm:livsic-flow-obstruction}
@@ -739,7 +741,7 @@ automorphism \(T\) under a roof \(\tau\), via the cross-section \(x\mapsto[x,0]\
   with the induced observable.
 \end{proof}
 
-\begin{theorem}[Obstruction via the induced base observable]\label{thm:livsic-flow-tier1}
+\begin{theorem}[Obstruction via the induced base observable]\label{thm:livsic-flow-induced-obstruction}
   \lean{ErgodicTheory.not_isFlowCoboundary_of_inducedPeriodicSum_ne_zero}\leanok
   \uses{thm:livsic-induced-cob, thm:livsic-trivial}
   If \(p\) is an \(n\)-periodic base point and the periodic Birkhoff sum of the induced base
@@ -770,15 +772,15 @@ automorphism \(T\) under a roof \(\tau\), via the cross-section \(x\mapsto[x,0]\
 
 \begin{theorem}[An obstruction for the cat-map suspension flow]\label{thm:livsic-cat-suspension}
   \lean{ErgodicTheory.CatMapToral.const_one_not_isFlowCoboundary_catSuspension}\leanok
-  \uses{thm:livsic-flow-tier1}
+  \uses{thm:livsic-flow-induced-obstruction}
   The constant observable \(1\) is \emph{not} a flow coboundary of the suspension flow over the
   Arnold cat map under the unit roof \(\tau\equiv 1\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{thm:livsic-flow-tier1}
+  \uses{thm:livsic-flow-induced-obstruction}
   Take the fixed point \(0\) of the cat map (base period \(1\)): the induced base observable summed
   around it is the single lap integral \(\int_0^{\tau(0)} 1\,ds = \tau(0) = 1\ne 0\), so
-  \Cref{thm:livsic-flow-tier1} excludes every transfer function.
+  \Cref{thm:livsic-flow-induced-obstruction} excludes every transfer function.
 \end{proof}
 
 \subsection{The converse for constant-roof suspension flows, with regularity}
@@ -911,7 +913,8 @@ metric \(\operatorname{embDist}\) (\Cref{embDist}, Chapter~\ref{ch:suspension}).
 \begin{definition}[Hölder flow coboundary]\label{IsHolderFlowCoboundary}
   \lean{ErgodicTheory.IsHolderFlowCoboundary}\leanok
   \uses{def:livsic-flowcob, embDist}
-  On the Bowen--Walters metric space \(\operatorname{SuspensionSpace} T\,\tau\) (constant roof \(1\)),
+  On the suspension space \(\operatorname{SuspensionSpace} T\,\tau\) (constant roof \(1\)) with the
+  embedding metric \(\operatorname{embDist}\) of \Cref{embDist},
   a flow observable \(F\) is a \emph{Hölder flow coboundary} if it is a flow coboundary
   (\Cref{def:livsic-flowcob}) whose transfer function \(u\) is \(\operatorname{embDist}\)-Hölder:
   \(\abs{u\,p - u\,q}\le C\,\operatorname{embDist}(p, q)^{r}\) for some \(0 < r\le 1\), \(C\).
@@ -985,7 +988,7 @@ metric \(\operatorname{embDist}\) (\Cref{embDist}, Chapter~\ref{ch:suspension}).
   \uses{livsic_holderFlow_constRoof, embDistVar}
   The equivalence extends to a \emph{variable} roof \(\tau\) that is bounded below by
   \(\rho_{\min} > 0\) and \emph{Lipschitz} (hence bounded, the base being compact), measured against the variable-roof
-  Bowen--Walters metric \(\operatorname{embDistVar}\) of \Cref{embDistVar}: an
+  embedding distance \(\operatorname{embDistVar}\) of \Cref{embDistVar}: an
   \(\operatorname{embDistVar}\)-\(r\)-Hölder \(F\) is a Hölder flow coboundary iff its induced
   base observable has vanishing periodic sums.
 \end{theorem}
@@ -1009,8 +1012,8 @@ the Lipschitz constant, an ergodic dense orbit and the closing property of the c
   \lean{ErgodicTheory.CatMapToral.livsic_catSuspensionHolderFlow}\leanok
   \uses{livsic_holderFlow_constRoof, thm:livsic-cat}
   For the suspension flow of \(\operatorname{catTorus}\) under the unit roof \(\tau\equiv 1\), a flow
-  observable \(F\) that is \(\operatorname{embDist}\)-Hölder (\(0 < r\le 1\)) and bounded, with
-  interval-integrable fibre restrictions, is a \emph{Hölder} flow coboundary iff every periodic
+  observable \(F\) that is \(\operatorname{embDist}\)-Hölder (\(0 < r\le 1\); boundedness and
+  interval integrability along fibres follow) is a \emph{Hölder} flow coboundary iff every periodic
   Birkhoff sum of its induced base observable vanishes --- equivalently
   (\lean{ErgodicTheory.CatMapToral.livsic_catSuspensionHolderFlow_orbitIntegral}) iff every closed-orbit
   integral of \(F\) vanishes.

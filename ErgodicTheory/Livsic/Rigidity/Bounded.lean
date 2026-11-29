@@ -297,7 +297,7 @@ end Shadowing
 
 /-! ### Shift instantiation, part 3 — rigidity for bounded solutions -/
 
-section Assembly
+section BoundedRigidity
 
 variable {α₀ : Type*} [TopologicalSpace α₀] [DiscreteTopology α₀]
   [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
@@ -330,6 +330,6 @@ theorem hasVanishingPeriodicSums_of_bounded_aeCoboundary
     (fun m => bern_cylinder_pos ν hν p (n * m))
     (fun m x hx => birkhoffSum_shadowing_bound hφ hr p (n * m) hx)
 
-end Assembly
+end BoundedRigidity
 
 end ErgodicTheory.Livsic

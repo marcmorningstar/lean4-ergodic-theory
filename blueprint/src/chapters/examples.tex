@@ -381,7 +381,7 @@ is the constant \(1\times 1\) matrix \((2)\), realized as a constant cocycle.
   \uses{exponents}
   For a constant cocycle with symmetric invertible generator \(M\), the sorted Lyapunov spectrum
   is \(\log\) of the sorted eigenvalues of \(\abs{M}\)
-  (\texttt{exponents\_const}); for positive semidefinite \(M\) the functional calculus
+  (\texttt{exponents\_const\_of\_symm}); for positive semidefinite \(M\) the functional calculus
   collapses \(\abs{M} = M\). The single eigenvalue of \((2)\) is its trace \(2\), so the unique
   exponent is \(\log 2\).
 \end{proof}
@@ -507,7 +507,7 @@ constant cocycle), then treat the map of the torus, and finally combine them.
   \(M\) is symmetric positive definite with trace \(3\) and determinant \(1\), so its sorted
   eigenvalues \(a\ge b\) satisfy \(a + b = 3\), \(ab = 1\), whence
   \((a-b)^2 = 9 - 4 = 5\) and \(a,b = (3\pm\sqrt5)/2\). The constant-cocycle spectrum theorem
-  (\texttt{exponents\_const}) evaluates the sorted exponents to \(\log\) of the sorted
+  (\texttt{exponents\_const\_of\_symm}) evaluates the sorted exponents to \(\log\) of the sorted
   eigenvalues of \(\abs{M} = M\).
 \end{proof}
 

@@ -16,10 +16,10 @@ import Mathlib.Topology.ContinuousMap.Bounded.Basic
 /-!
 # The route gauge on the constant-roof-1 suspension space
 
-This module builds the **route gauge** underlying the Bowen–Walters metric on the suspension
+This module builds the **route gauge** modelled on the Bowen–Walters distance on the suspension
 (mapping-torus) space `SuspensionSpace T hτ` of a base map `T : X ≃ᵐ X` over a metric base `X`
 under the constant roof `τ ≡ 1`, together with the quotient topology of the suspension space.
-The Bowen–Walters metric `embDist`, which is bi-Lipschitz to the route gauge, is built in
+The embedding metric `embDist`, compared with the route gauge by move bounds, is built in
 `ErgodicTheory.Continuous.Suspension.Metric.BowenWalters`.
 
 ## The horizontal length and the route distance
@@ -37,7 +37,7 @@ vertical segments.
 
 Because the roof is constant `1` and `diam X ≤ 1`, that chain infimum, evaluated on the canonical
 fundamental-domain representatives `(x, s), (y, u)` with `s, u ∈ [0, 1)`, is bi-Lipschitz to the
-minimum of five explicit routes:
+minimum of five explicit routes (this equivalence is not formalised here):
 
 * **direct** (no seam crossed): `|s − u| + min (hlen s x y) (hlen u x y)`;
 * **low** (both flow down to the floor, jump at height `0`): `s + u + d(x, y)`;

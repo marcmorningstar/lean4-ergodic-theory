@@ -3,14 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.Unconditional
+import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
 import ErgodicTheory.Lyapunov.Extensions.ExteriorCocycle
 
 /-!
 # Full-spectrum scaling of the special-flow Lyapunov exponents
 
 The theorem `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurable`
-(`ErgodicTheory.Continuous.Suspension.Exponent.Unconditional`) holds for an arbitrary generator
+(`ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel`) holds for an arbitrary generator
 `A : X → Matrix (Fin d) (Fin d) ℝ` and base growth rate `lam` (the a.e. limit of
 `(1/n) log ‖cocycle A T n x‖`), and gives the flow growth rate `lam / ∫τ`. This module applies it to
 the exterior (compound) cocycle generator `extGen k A`

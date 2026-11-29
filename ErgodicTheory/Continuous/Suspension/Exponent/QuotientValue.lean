@@ -35,13 +35,15 @@ The proof combines:
 * `ErgodicTheory.tendsto_coverCocycle_exponent_of_section`: if
   `Real.log ‖coverCocycle (x, 0) t‖ / t → L`, then `Real.log ‖coverCocycle (x, s) t‖ / t → L` for
   every height `s`.
-* `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent`: under a bounded roof `c ≤ τ ≤ C` with
+* `ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image`: under a bounded roof
+  `c ≤ τ ≤ C` with
   `0 < c`, positive integral `0 < ∫τ`, and the base-a.e. limits of the growth rate and the roof
   average, for `μ̂`-a.e. `q ∈ SuspensionSpace`, `HasFlowExponent q (λ_base / ∫τ)`.
 
 ## Implementation notes
 
-`ae_suspensionMeasure_hasFlowExponent` takes the measurability `hmeas` of the lifted exponent set
+`ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image` takes the measurability `hmeas` of the
+lifted exponent set
 on the quotient as a hypothesis; it is supplied by `measurableSet_suspensionMk_exponent_image`
 (`ErgodicTheory.Continuous.Suspension.Exponent.QuotientImage`). `HasFlowExponent` is existential
 over representatives; see `ErgodicTheory.Continuous.Suspension.Exponent.QuotientFunction` for the
@@ -121,7 +123,8 @@ rate (`→ λ_base`) and the roof average (`→ ∫τ`). Then
 `coverCocycle_tendsto_exponent_of_bddRoof` by `ae_suspensionMeasure_section_exponent_set`, which
 gives for `μ̂`-a.e. `q` a representative `(x, s)` with the section exponent at `(x, 0)`, and
 applies `tendsto_coverCocycle_exponent_of_section`. -/
-theorem ae_suspensionMeasure_hasFlowExponent (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
+theorem ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image (hc : ∀ x, c ≤ τ x)
+    (hcpos : 0 < c)
     (hC : ∀ x, τ x ≤ C)
     (hPmeas : MeasurableSet
       {x : X | Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t)

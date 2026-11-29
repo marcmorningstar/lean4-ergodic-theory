@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient
-import ErgodicTheory.Continuous.Suspension.Exponent.Unconditional
+import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
 import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
@@ -190,7 +190,7 @@ theorem flowExponentAt_eq_of_hasFlowExponent [NeZero d] (hA : ∀ x, (A x).det �
   rw [← hmk]
   exact flowExponentAt_eq_of_tendsto A T hτ hA hc hcpos (x, s) hL
 
-section Final
+section FlowExponentFunction
 
 variable {μ : Measure X} [SFinite μ] {lam : ℝ}
 
@@ -217,7 +217,7 @@ theorem ae_flowExponentAt_eq_base_div_roof [NeZero d] (hAdet : ∀ x, (A x).det 
     hgrow hroof hτ_pos] with q hq
   exact flowExponentAt_eq_of_hasFlowExponent A T hτ hAdet hc hcpos hq
 
-end Final
+end FlowExponentFunction
 
 end Quotient
 

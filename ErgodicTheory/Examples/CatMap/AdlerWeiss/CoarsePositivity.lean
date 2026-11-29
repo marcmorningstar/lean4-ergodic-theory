@@ -20,9 +20,9 @@ rectangles `R₁, R₂` (index `Fin 2`), so it is a *factor* of the Adler–Weis
 partition.  Its symbolic factor is the merged golden subshift whose topological entropy lies in
 `[log λ − log 2, log 2]`; here we pin down the lower bound.
 
-The lower bound is proved on the junk-absorbing partition `coarseAWPartitionJunk`, which is provably
+The lower bound is proved on the complement partition `coarseAWComplPartition`, which is provably
 cell-equal to `coarseAWPartition` (empty-junk exact tiling); the bridge and the single-object
-bracket live in `Examples.CatMap.TowerPositivity` (`coarseAWPartitionJunk_cells_eq`,
+bracket live in `Examples.CatMap.TowerPositivity` (`coarseAWComplPartition_cells_eq`,
 `ksEntropy_mapCoarseSymb_bracket`, `ksEntropy_twoSymbolSuspFlow_bracket`).
 
 ## Strategy
@@ -46,7 +46,7 @@ lower bound `ksEntropyPartition_ge_of_atom_measure_le` converts into
 
 ## Main results
 
-* `ErgodicTheory.CatMapToral.coarseAWPartitionJunk` — the two-cell coarse partition.
+* `ErgodicTheory.CatMapToral.coarseAWComplPartition` — the two-cell coarse partition.
 * `ErgodicTheory.CatMapToral.volume_fineCyl_le` — the fine forward-cylinder volume bound.
 * `ErgodicTheory.CatMapToral.coarseAW_ksEntropyPartition_ge` —
   `log λ − log 2 ≤ ksEntropyPartition`.
@@ -211,7 +211,7 @@ lemma awBox_eq_iUnion_src (i : Fin 2) :
     rw [← he]; exact branchBox_subset_awBox_src e
 
 /-- Each projected golden rectangle is measurable (a finite union of measurable branch images). -/
-lemma measurableSet_catProj_image_awBox_junk (i : Fin 2) :
+lemma measurableSet_catProj_image_awBox' (i : Fin 2) :
     MeasurableSet (catProj '' awBox i) := by
   rw [awBox_eq_iUnion_src, Set.image_iUnion]
   refine MeasurableSet.iUnion fun e => ?_
@@ -228,13 +228,13 @@ def coarseCell : Fin 2 → Set T2
   | 1 => catProj '' awBox 1
 
 /-- **The coarse Adler–Weiss measure partition.** -/
-def coarseAWPartitionJunk : Entropy.MeasurePartition (volume : Measure T2) (Fin 2) where
+def coarseAWComplPartition : Entropy.MeasurePartition (volume : Measure T2) (Fin 2) where
   cells := coarseCell
   measurable := by
     intro i
     fin_cases i
-    · exact (measurableSet_catProj_image_awBox_junk 1).compl
-    · exact measurableSet_catProj_image_awBox_junk 1
+    · exact (measurableSet_catProj_image_awBox' 1).compl
+    · exact measurableSet_catProj_image_awBox' 1
   aedisjoint := by
     intro i j hij
     fin_cases i <;> fin_cases j <;>
@@ -541,7 +541,7 @@ lemma one_le_coarseC : 1 ≤ coarseC := by
 `C · (2/λ)ᴺ`.  For `N = 0` the atom is the whole space (`1 ≤ C`); for `N = n+1` the coarse atom sits
 in the clean atom up to the null junk, and `volume_cleanAtom_le` applies. -/
 lemma volume_coarseAtom_le (N : ℕ) (f : Fin N → Fin 2) :
-    (volume : Measure T2) (ksJoinCells coarseAWPartitionJunk.cells catTorus N f)
+    (volume : Measure T2) (ksJoinCells coarseAWComplPartition.cells catTorus N f)
       ≤ ENNReal.ofReal (coarseC * (2 / lam) ^ N) := by
   cases N with
   | zero =>
@@ -560,7 +560,7 @@ lemma volume_coarseAtom_le (N : ℕ) (f : Fin N → Fin 2) :
       refine measure_iUnion_null fun k => ?_
       rw [(measurePreserving_catTorus.iterate (k : ℕ)).measure_preimage hjunk.nullMeasurableSet,
         volume_awCell_zero]
-    have hsub : ksJoinCells coarseAWPartitionJunk.cells catTorus (n + 1) f
+    have hsub : ksJoinCells coarseAWComplPartition.cells catTorus (n + 1) f
         ⊆ (⋂ k : Fin (n + 1), catTorus^[(k : ℕ)] ⁻¹' (catProj '' awBox (f k)))
           ∪ ⋃ k : Fin (n + 1), catTorus^[(k : ℕ)] ⁻¹' awCell 0 := by
       intro x hx
@@ -573,7 +573,7 @@ lemma volume_coarseAtom_le (N : ℕ) (f : Fin N → Fin 2) :
         rcases coarseCell_sub (f k) hmem with h | h
         · exact absurd h hk
         · exact Or.inr (Set.mem_iUnion.2 ⟨k, h⟩)
-    calc (volume : Measure T2) (ksJoinCells coarseAWPartitionJunk.cells catTorus (n + 1) f)
+    calc (volume : Measure T2) (ksJoinCells coarseAWComplPartition.cells catTorus (n + 1) f)
         ≤ volume ((⋂ k : Fin (n + 1), catTorus^[(k : ℕ)] ⁻¹' (catProj '' awBox (f k)))
             ∪ ⋃ k : Fin (n + 1), catTorus^[(k : ℕ)] ⁻¹' awCell 0) := measure_mono hsub
       _ ≤ volume (⋂ k : Fin (n + 1), catTorus^[(k : ℕ)] ⁻¹' (catProj '' awBox (f k)))
@@ -588,21 +588,21 @@ lemma volume_coarseAtom_le (N : ℕ) (f : Fin N → Fin 2) :
           field_simp
 
 /-- **Quantitative coarse-partition entropy lower bound.**
-`log λ − log 2 ≤ ksEntropyPartition catTorus coarseAWPartitionJunk`. -/
+`log λ − log 2 ≤ ksEntropyPartition catTorus coarseAWComplPartition`. -/
 theorem coarseAW_ksEntropyPartition_ge :
     Real.log lam - Real.log 2
-      ≤ ksEntropyPartition measurePreserving_catTorus coarseAWPartitionJunk := by
+      ≤ ksEntropyPartition measurePreserving_catTorus coarseAWComplPartition := by
   have hθ : (0 : ℝ) < 2 / lam := div_pos two_pos lam_pos
   have hmain := ksEntropyPartition_ge_of_atom_measure_le measurePreserving_catTorus
-    coarseAWPartitionJunk hθ coarseC_pos volume_coarseAtom_le
+    coarseAWComplPartition hθ coarseC_pos volume_coarseAtom_le
   rwa [show -Real.log (2 / lam) = Real.log lam - Real.log 2 from by
     rw [Real.log_div two_ne_zero lam_pos.ne']; ring] at hmain
 
 /-- **Strict positivity of the coarse Adler–Weiss partition entropy.**  A
 positive Kolmogorov–Sinai lower bound for a coarse (non-generating) partition of the cat map:
-`0 < ksEntropyPartition catTorus coarseAWPartitionJunk`, since `λ = (3+√5)/2 > 2`. -/
+`0 < ksEntropyPartition catTorus coarseAWComplPartition`, since `λ = (3+√5)/2 > 2`. -/
 theorem coarseAW_ksEntropyPartition_pos :
-    0 < ksEntropyPartition measurePreserving_catTorus coarseAWPartitionJunk := by
+    0 < ksEntropyPartition measurePreserving_catTorus coarseAWComplPartition := by
   have hpos : 0 < Real.log lam - Real.log 2 := by
     have hlt : Real.log 2 < Real.log lam := by
       apply Real.log_lt_log (by norm_num)

@@ -32,7 +32,7 @@ the variable-roof Hölder flow-Livšic equivalence.
   `lipschitzWith_catVarRoof`.
 * `ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow` — the variable-roof
   Hölder flow-Livšic equivalence for the cat-map suspension flow (general observable `F`).
-* `ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow_witness` — the zero observable is a
+* `ErgodicTheory.CatMapToral.isHolderFlowCoboundaryVar_zero_catVarRoof` — the zero observable is a
   variable-roof Hölder flow coboundary.
 
 ## References
@@ -158,7 +158,7 @@ theorem livsic_catVarRoofHolderFlow {CF rr : ℝ≥0} (hrr0 : 0 < rr) (hrr1 : rr
 cat-map suspension flow with the non-constant roof `catVarRoof`: it has vanishing induced base
 observable (`∫ 0 = 0`), so `livsic_catVarRoofHolderFlow` yields a Hölder flow transfer
 function. -/
-theorem livsic_catVarRoofHolderFlow_witness :
+theorem isHolderFlowCoboundaryVar_zero_catVarRoof :
     IsHolderFlowCoboundaryVar catTorusEquiv measurable_catVarRoof catVarRoof_pos catVarRoof_lb
       catTorus_dist_le_one (suspensionFlowMap catTorusEquiv measurable_catVarRoof)
       (fun _ => (0 : ℝ)) := by

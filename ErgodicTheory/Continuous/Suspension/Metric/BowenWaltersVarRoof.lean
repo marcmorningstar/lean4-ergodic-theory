@@ -64,8 +64,8 @@ to a constant (`τ = c + φ ∘ T − φ`).
   quotient, is the identity on the box, and is injective.
 * `embDistVar_nonneg`, `embDistVar_self`, `embDistVar_comm`, `embDistVar_triangle`,
   `embDistVar_eq_zero`: `embDistVar` is a metric.
-* `embDistVar_le_three_hlen`, `embDistVar_vertical_le`, `embDistVar_seam_le`: the bi-Lipschitz
-  upper move bounds (the vertical constant picks up `1 / ρmin`).
+* `embDistVar_le_three_hlen`, `embDistVar_vertical_le`, `embDistVar_seam_le`: the upper
+  move bounds (the vertical constant picks up `1 / ρmin`).
 * `hgtVar_le_embDistVar`, `dist_base_le_embDistVar`, `dist_map_le_embDistVar_wrap`: the lower
   comparison bounds (height gap, mid-band base recovery, seam wrap).
 * `embDistVar_le_five`, `embDistVar_step_le`, `embDistVar_flow_le`: the flow is

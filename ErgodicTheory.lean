@@ -42,7 +42,7 @@ import ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue
 import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
 import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeMeasurable
 import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeTop
-import ErgodicTheory.Continuous.Suspension.Exponent.Unconditional
+import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
 import ErgodicTheory.Continuous.Suspension.Factor
 import ErgodicTheory.Continuous.Suspension.Flow
 import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving

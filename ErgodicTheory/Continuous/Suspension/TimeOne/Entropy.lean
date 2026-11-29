@@ -21,10 +21,11 @@ flow entropy homogeneity along `ℕ`-multiples:
 Specialised to the constant-roof (`τ ≡ r`) suspension flow of the two-sided Bernoulli shift, this
 computes the Kolmogorov–Sinai entropy of the time-`1` map whenever the roof `r` is rational:
 
-`h(ζ^{(r)}_1) = h_base / r`  (`ksEntropy_bernConstSuspension_time_one`),
+`h(ζ^{(r)}_1) = h_base / r`  (`ksEntropy_bernConstSuspension_time_one_of_eq_div`),
 
-equivalently `h(ζ^{(r)}_1) · r = h_base` (`ksEntropy_bernConstSuspension_time_one_mul`), where
-`h_base = Hnu ν` is the per-symbol Shannon entropy of the base. The proof has three steps:
+equivalently `h(ζ^{(r)}_1) · r = h_base`
+(`ksEntropy_bernConstSuspension_time_one_mul_of_eq_div`), where `h_base = Hnu ν` is the per-symbol
+Shannon entropy of the base. The proof has three steps:
 
 1. Fibre time-rescaling (`ksEntropy_suspensionFlowMap_const_eq_unit`, the Abramov constant-roof
    time-change): `h(ζ^{(r)}_1) = h(ζ^{(1)}_{1/r})` reduces the `r`-roof time-`1` map to the
@@ -44,12 +45,12 @@ The argument here uses only the discrete power rule, i.e. `h(φ_{n·t}) = n · h
 identity `h(ζ^{(r)}_1) = Hnu ν / r` needs Abramov's formula `h(φ_t) = t · h(φ_1)` for every real
 time `t`; this is `ErgodicTheory.ksEntropy_flow_eq_mul` (Ito's elementary proof, in
 `ErgodicTheory.Continuous.Entropy.Abramov`), and the time-`1` value for every `r > 0` is
-`ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational`.
+`ErgodicTheory.ksEntropy_bernConstSuspension_time_one` (with
+`ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul`).
 
-For comparison, the time-`1` map of the same suspension is ergodic precisely when the roof `r` is
-irrational (`ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_const_irrational`); for
-rational `r` it is not ergodic (e.g. `r = 1`:
-`ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one`). The entropy value
+For comparison, the time-`1` map of the same suspension is ergodic for irrational `r`
+(`ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_const_irrational`) and not ergodic for
+`r = 1` (`ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one`). The entropy value
 `Hnu ν / r` holds for every `r > 0`, ergodic or not.
 
 ## Main results
@@ -59,9 +60,9 @@ rational `r` it is not ergodic (e.g. `r = 1`:
 * `ErgodicTheory.nsmul_ksEntropy_flow`: `n • h(φ_t) = h(φ_{n·t})`.
 * `ErgodicTheory.nsmul_ksEntropy_bernSuspensionFlow_inv`: `b • h(ζ^{(1)}_{1/b}) = Hnu ν`.
 * `ErgodicTheory.ksEntropy_bernSuspensionFlow_frac`: `h(ζ^{(1)}_{a/b}) = a • h(ζ^{(1)}_{1/b})`.
-* `ErgodicTheory.ksEntropy_bernConstSuspension_time_one`: for rational `r = a/b`,
+* `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_of_eq_div`: for rational `r = a/b`,
   `h(ζ^{(r)}_1) = ↑(Hnu ν / r)`.
-* `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul`: `h(ζ^{(r)}_1) · r = Hnu ν`.
+* `ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul_of_eq_div`: `h(ζ^{(r)}_1) · r = Hnu ν`.
 
 ## References
 
@@ -200,7 +201,8 @@ Proof: fibre time-rescaling reduces `h(ζ^{(r)}_1)` to the unit-roof `h(ζ^{(1)}
 (via `1/r = b/a`, `a • h(ζ^{(1)}_{b/a}) = h(ζ^{(1)}_b) = b • h(ζ^{(1)}_1) = b · Hnu ν`); and the
 finiteness lemma `ereal_eq_of_nsmul_eq_coe` pins the value, the final identity
 `b · Hnu ν / a = Hnu ν / r` being real arithmetic. -/
-theorem ksEntropy_bernConstSuspension_time_one (ν : Measure α₀) [IsProbabilityMeasure ν] (r : ℝ)
+theorem ksEntropy_bernConstSuspension_time_one_of_eq_div (ν : Measure α₀) [IsProbabilityMeasure ν]
+    (r : ℝ)
     [hr : Fact (0 < r)] {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hrab : r = a / b) :
     Entropy.ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
         (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
@@ -229,16 +231,18 @@ theorem ksEntropy_bernConstSuspension_time_one (ν : Measure α₀) [IsProbabili
   field_simp
 
 /-- **Constant-roof time-`1` entropy, multiplicative form.** For a rational roof `r = a/b`,
-`h(ζ^{(r)}_1) · r = Hnu ν`. Multiply the value form `ksEntropy_bernConstSuspension_time_one` by `r`;
+`h(ζ^{(r)}_1) · r = Hnu ν`. Multiply the value form
+`ksEntropy_bernConstSuspension_time_one_of_eq_div` by `r`;
 the `EReal` product collapses to real arithmetic `(Hnu ν / r) · r = Hnu ν`. -/
-theorem ksEntropy_bernConstSuspension_time_one_mul (ν : Measure α₀) [IsProbabilityMeasure ν]
+theorem ksEntropy_bernConstSuspension_time_one_mul_of_eq_div (ν : Measure α₀)
+    [IsProbabilityMeasure ν]
     (r : ℝ) [hr : Fact (0 < r)] {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hrab : r = a / b) :
     Entropy.ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
         (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
         (fun _ => le_refl r) hr.out 1) * (r : EReal)
       = ((Hnu ν : ℝ) : EReal) := by
   have hrne : r ≠ 0 := hr.out.ne'
-  rw [ksEntropy_bernConstSuspension_time_one ν r ha hb hrab, ← EReal.coe_mul,
+  rw [ksEntropy_bernConstSuspension_time_one_of_eq_div ν r ha hb hrab, ← EReal.coe_mul,
     EReal.coe_eq_coe_iff]
   field_simp
 

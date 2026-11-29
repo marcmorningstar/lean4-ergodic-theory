@@ -27,8 +27,8 @@ The two inequalities are proved by different geometric arguments, then combined 
 `le_antisymm`:
 
 * **Lower bound** `log λ₊ ≤ h(catTorus)` (`catTorus_ksEntropy_ge`, in
-  `ErgodicTheory.Examples.CatMap.Entropy.LowerBound`): the `5 × 5` grid partition, the
-  eigencoordinate telescoping slab, and the wall lemma bound every atom of the forward grid join by
+  `ErgodicTheory.Examples.CatMap.Entropy.LowerBound`): the `5 × 5` grid partition and the
+  eigencoordinate telescoping slab bound the volume of every atom of the forward grid join by
   `(9√5/25)·λ·μⁿ`, forcing the atom count — and hence the entropy — to grow at least like `λ₊ⁿ`.
 * **Upper bound** `h(catTorus) ≤ log λ₊` (`catTorus_ksEntropy_le`, here): the explicit golden
   two-box Markov partition `catAWPartition` is a *two-sided generator*

@@ -6,11 +6,13 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Continuous.Suspension.Metric.RouteDist
 
 /-!
-# The Bowen–Walters metric on the constant-roof-1 suspension space
+# An embedding metric of Bowen–Walters type on the constant-roof-1 suspension space
 
-This module builds the Bowen–Walters metric on the suspension (mapping-torus) space
-`SuspensionSpace T hτ` of a base map `T : X ≃ᵐ X` over a metric base `X` under the constant
-roof `τ ≡ 1`, for which the flow is Lipschitz in time. The route gauge `suspensionDist` and the
+This module builds a metric on the suspension (mapping-torus) space `SuspensionSpace T hτ` of a
+base map `T : X ≃ᵐ X` over a metric base `X` under the constant roof `τ ≡ 1`. It induces the
+quotient topology and the flow is Lipschitz in time for it, which is what the Bowen–Walters metric
+is used for; it is not shown to be bi-Lipschitz equivalent to the Bowen–Walters chain-infimum
+distance. The route gauge `suspensionDist` and the
 quotient topology are built in `ErgodicTheory.Continuous.Suspension.Metric.RouteDist`.
 
 ## The embedding metric
@@ -26,7 +28,8 @@ distance `hgt` measures the vertical `ℝ / ℤ` coordinate. Their sum, evaluate
 representatives, is `embDist`. It satisfies the triangle inequality (the test parts by
 the sup-norm triangle inequality of `X →ᵇ ℝ`, the height part by the `ℝ / ℤ` quotient metric) and
 separates points (a `2 × 2` linear solve on the two weightings recovers the base point). `embDist`
-is bi-Lipschitz to the route gauge.
+is compared with the route gauge by elementary move bounds (upper bounds for horizontal, vertical
+and seam moves, lower bounds for the height and base parts).
 
 ## Main definitions
 
@@ -42,7 +45,7 @@ is bi-Lipschitz to the route gauge.
   `continuous_kur`, `continuous_muFun`, `continuous_nuFun`.
 * `embDist_nonneg`, `embDist_self`, `embDist_comm`, `embDist_triangle`, `embDist_eq_zero`:
   `embDist` is a metric.
-* `embDist_le_three_hlen`, `embDist_vertical_le`, `embDist_seam_le`: bi-Lipschitz upper move
+* `embDist_le_three_hlen`, `embDist_vertical_le`, `embDist_seam_le`: upper move
   bounds (composed through `embDist_triangle`); `hgt_le_embDist`, `dist_muFun_le_embDist`,
   `dist_nuFun_le_embDist`, `dist_base_le_embDist`: the lower comparison bounds (the last a
   quantitative same-height base-distance bound `dist x y ≤ (16/3)·embDist`).
@@ -241,8 +244,7 @@ Comparing the two test bundles and the circle height at the canonical `[0, 1)`-r
 yields the embedding distance `embDist`. Unlike the route gauge `suspensionDist` it satisfies
 the triangle inequality (the `muFun`/`nuFun` parts by the norm triangle inequality of
 `X →ᵇ ℝ`, the height part by `hgt_triangle`), and it separates points (a `2 × 2` linear solve on the
-two Kuratowski weightings recovers the base point). It is the explicit realization of the
-Bowen–Walters metric class. -/
+two Kuratowski weightings recovers the base point). -/
 
 /-- The **embedding distance** on the suspension space: the sum of the sup-norm distances of the two
 Kuratowski test bundles and the circle-height distance, evaluated at the canonical representatives.
@@ -372,10 +374,10 @@ theorem embDist_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : SuspensionS
   apply suspensionRep_injective T hτ hτ1
   rw [← ha, ← hb]; exact hrep
 
-/-! ### Bi-Lipschitz comparison with the route gauge
+/-! ### Comparison with the route gauge
 
-The embedding metric is bi-Lipschitz to the route gauge `suspensionDist`. We record the two
-directions as elementary "move" bounds (the form used for Bowen–Walters
+The embedding metric is compared with the route gauge `suspensionDist` through elementary "move"
+bounds (the form used for Bowen–Walters
 `α`-Hölder gluing): upper bounds `embDist ≤ C · (elementary route cost)` for the horizontal,
 vertical and seam moves (composed through `embDist_triangle`), and the lower bounds
 extracting the height gap and the two Kuratowski parts from a small embedding distance. -/
@@ -866,7 +868,7 @@ theorem embDist_isOpen_iff (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
     rw [embDist_self]; exact hε
 
 include hτ1 in
-/-- **The Bowen–Walters metric space.** `embDist` packaged as a `MetricSpace` structure on
+/-- **The suspension metric space.** `embDist` packaged as a `MetricSpace` structure on
 the constant-roof suspension space, built with `MetricSpace.ofDistTopology` against the
 canonical quotient topology, so the metric topology is definitionally the quotient topology and
 inherited structure (`CompactSpace`, `BorelSpace`, …) carries over with no diamond. Hypotheses

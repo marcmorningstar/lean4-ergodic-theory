@@ -172,11 +172,15 @@ cylinder-mass family. -/
 noncomputable def renyiEntropySeq (μ : Measure (Shift A)) (q : ℝ) (n : ℕ) : ℝ :=
   renyiEntropy (cylinderMass μ n) q
 
-/-- The upper Rényi entropy rate `limsup_n H_q^{(n)}(μ) / n`. -/
+/-- The upper Rényi entropy rate `limsup_n H_q^{(n)}(μ) / n`. The `limsup` is taken in `ℝ`; the
+sequence is nonnegative, and bounded above for `q ≥ 0` (`exists_upper_bound` for `q ≠ 1`, and
+`H_1^{(n)} ≤ n log |A|`), so for `q ≥ 0` this is the `limsup` of a bounded sequence. For `q < 0`
+the sequence can be unbounded, and the value is then Mathlib's junk value. -/
 noncomputable def renyiRateSup (μ : Measure (Shift A)) (q : ℝ) : ℝ :=
   limsup (fun n => renyiEntropySeq μ q n / n) atTop
 
-/-- The lower Rényi entropy rate `liminf_n H_q^{(n)}(μ) / n`. -/
+/-- The lower Rényi entropy rate `liminf_n H_q^{(n)}(μ) / n`, taken in `ℝ` (see `renyiRateSup`
+for when the sequence is bounded). -/
 noncomputable def renyiRateInf (μ : Measure (Shift A)) (q : ℝ) : ℝ :=
   liminf (fun n => renyiEntropySeq μ q n / n) atTop
 

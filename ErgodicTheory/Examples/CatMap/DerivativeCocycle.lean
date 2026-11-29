@@ -124,11 +124,13 @@ theorem catTorus_constCocycle_exponents :
         ErgodicTheory.catMapGen_isHermitian
         catℝ_eq_catMapGen i)
   refine ⟨?_, ?_⟩
-  · have key := ErgodicTheory.exponents_const ergodic_catTorus catℝ_transpose catℝ_det_ne_zero
+  · have key := ErgodicTheory.exponents_const_of_symm ergodic_catTorus catℝ_transpose
+      catℝ_det_ne_zero
       (0 : Fin (Fintype.card (Fin 2)))
     rw [hbridge 0, h0] at key
     exact key
-  · have key := ErgodicTheory.exponents_const ergodic_catTorus catℝ_transpose catℝ_det_ne_zero
+  · have key := ErgodicTheory.exponents_const_of_symm ergodic_catTorus catℝ_transpose
+      catℝ_det_ne_zero
       (1 : Fin (Fintype.card (Fin 2)))
     rw [hbridge 1, h1] at key
     exact key

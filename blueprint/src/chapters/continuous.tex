@@ -350,11 +350,15 @@ In this section the flow and the cocycle are assumed \emph{jointly measurable}: 
 \begin{definition}[Ergodic flow]\label{IsErgodicFlow}
   \lean{ErgodicTheory.MeasurePreservingFlow.IsErgodic,
     ErgodicTheory.MeasurePreservingFlow.isErgodic_of_ergodic,
-    ErgodicTheory.MeasurePreservingFlow.IsErgodic.ae_eq_const}\leanok
+    ErgodicTheory.MeasurePreservingFlow.IsErgodic.ae_eq_const,
+    ErgodicTheory.MeasurePreservingFlow.isErgodic_iff_ae_invariant}\leanok
   A measure-preserving flow is \emph{ergodic} if every measurable set \( s \) with
   \( \varphi(t)^{-1}s = s \) for all \( t \) is null or conull. Flow-invariant measurable functions
   into a countably separated space are then a.e.\ constant, and a flow with an ergodic time-\( t \)
-  map is ergodic.
+  map is ergodic. For a jointly measurable flow on an s-finite space the definition is equivalent
+  to the one tested on sets \( s \) with \( \mu(\varphi(t)^{-1}s \,\triangle\, s) = 0 \) for every
+  \( t \): the set \( s' = \{x : \varphi(u)x \in s \text{ for a.e. } u\} \) is strictly invariant
+  and, by Fubini, a.e.\ equal to \( s \).
 \end{definition}
 
 \begin{lemma}[Countably many eigenvalues]\label{countable_setOf_isEigenvalue}

@@ -35,6 +35,28 @@ semantic version.
   - new `Examples.Rokhlin.isGeneratingMod0_of_semiconj` (generation mod 0 along a
     measure-preserving semiconjugacy).
 
+- Statement audit of `Continuous`, `Livsic`, `Multifractal`, `Examples` (renames listed in
+  [docs/declaration-renames.md](docs/declaration-renames.md), part 6c; module renames
+  `Continuous.Suspension.Exponent.Unconditional` → `…Exponent.SpaceLevel` and
+  `Multifractal.Bernoulli.Suspension.MultifractalWitness` → `…Suspension.RenyiDimension`):
+  - `Multifractal.ergodic_bernSuspensionFlow` took the proved `ergodic_biShiftEquiv_bernZ` as a
+    hypothesis; the hypothesis is dropped, and `ergodic_bernSuspensionFlow_uncond` becomes
+    `isErgodic_bernSuspensionFlow : (bernSuspensionFlow ν).IsErgodic`;
+  - new `MeasurePreservingFlow.isErgodic_iff_ae_invariant` and
+    `IsErgodic.measure_eq_zero_or_compl_of_ae_invariant`: for a jointly measurable flow on an
+    s-finite space, `IsErgodic` (tested on strictly invariant sets) is equivalent to the usual
+    definition tested on sets invariant mod `μ`;
+  - `ksEntropy_bernConstSuspension_time_one_irrational` holds for every roof `r > 0` and is renamed
+    `ksEntropy_bernConstSuspension_time_one`; the rational-roof versions get the suffix `_of_eq_div`;
+    new `ksEntropy_bernConstSuspension_time_one_mul` for every `r > 0`;
+  - `exponents_const` (symmetric generators only) is renamed `exponents_const_of_symm`;
+  - docstrings and blueprint record the junk values of `suspensionMeasure` (for `∫ τ = 0`),
+    `localDimension`, `renyiRateSup`/`renyiRateInf` (for `q < 0`), and the blueprint no longer
+    claims what is not formalised (the bi-Lipschitz comparison of `embDist` with the route gauge,
+    the failure of the triangle inequality for `routeDist`, the topology of `embDistVar`,
+    non-ergodicity of the time-`1` map for rational roofs other than `1`); the blueprint statements
+    of `renyiEntropy` (the `q = 1` branch) and `renyiRateSup_bern` (every `q`) now match the Lean.
+
 - Statement audit of `Entropy`, `Krieger`, `Smooth`, `MeasureTheory` (renames listed in
   [docs/declaration-renames.md](docs/declaration-renames.md), part 6b):
   - `lintegral_condInfoMaxFun_le_of_layer` took the proved layer-cake bound

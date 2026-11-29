@@ -133,7 +133,7 @@ theorem lapCount_returnTime_div_tendsto_one (hc : ∀ x, c ≤ τ x) (hcpos : 0 
 
 end BddRoofExponent
 
-section Headline
+section RealTimeExponent
 
 variable {X : Type*} [MeasurableSpace X] {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ)
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) {c C : ℝ}
@@ -199,6 +199,6 @@ theorem coverCocycle_tendsto_exponent_of_bddRoof (hc : ∀ x, c ≤ τ x) (hcpos
     exact ne_of_gt hpos
   exact (log_coverCocycle_div_eq_lapCount A T hτ hc hcpos ht x hrt).symm
 
-end Headline
+end RealTimeExponent
 
 end ErgodicTheory

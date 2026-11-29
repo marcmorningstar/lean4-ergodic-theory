@@ -33,6 +33,9 @@ mass `μ(C)` — the input to coarse-grained multifractal analysis.
   mass, `∫_x empiricalCellMass φ C T x ∂μ = (μ C).toReal`. The proof is a Fubini swap plus
   measure-preservation of each time-`t` map.
 
+* `ErgodicTheory.Multifractal.tendsto_empiricalCellMass_ae_of_measurable`: for a jointly
+  measurable flow with ergodic time-`1` map, the empirical cell mass converges a.e. to `μ C`.
+
 * `ErgodicTheory.Multifractal.empiricalCellMass_natCast_eq`: at *integer* times the empirical mass
   is the discrete Birkhoff average of the unit-window observable under the time-`1` map,
   `empiricalCellMass φ C N x = birkhoffAverage ℝ (φ 1) (unitWindow φ C) N x`. This reduces the
@@ -258,5 +261,43 @@ theorem tendsto_empiricalCellMass_ae (φ : MeasurePreservingFlow μ) {C : Set X}
   filter_upwards [hbirk] with x hx
   refine hx.congr (fun N => ?_)
   exact (empiricalCellMass_natCast_eq φ C N x (fun k _ => hii x k)).symm
+
+/-- **Empirical cell mass of a jointly measurable flow.** If the flow is jointly measurable in
+`(t, x)` and its time-`1` map is ergodic, the time-`N` occupation fraction of a measurable cell `C`
+converges `μ`-a.e. to `μ C`. The integrability hypotheses of `tendsto_empiricalCellMass_ae` follow
+from joint measurability, the indicator being bounded by `1`. -/
+theorem tendsto_empiricalCellMass_ae_of_measurable (φ : MeasurePreservingFlow μ)
+    (hφ : Measurable fun p : ℝ × X => φ p.1 p.2) {C : Set X} (hC : MeasurableSet C)
+    (herg : Ergodic (φ 1) μ) :
+    ∀ᵐ x ∂μ,
+      Tendsto (fun N : ℕ => empiricalCellMass φ C (N : ℝ) x) atTop (𝓝 (μ.real C)) := by
+  have hm : Measurable (Function.uncurry fun s x => Set.indicator C (fun _ => (1 : ℝ)) (φ s x)) :=
+    (measurable_const.indicator hC).comp hφ
+  have hbd : ∀ p : ℝ × X,
+      ‖Function.uncurry (fun s x => Set.indicator C (fun _ => (1 : ℝ)) (φ s x)) p‖ ≤ 1 := by
+    intro p
+    simp only [Function.uncurry]
+    rcases em (φ p.1 p.2 ∈ C) with h | h
+    · simp [Set.indicator_of_mem h]
+    · simp [Set.indicator_of_notMem h]
+  have : IsFiniteMeasure ((volume : Measure ℝ).restrict (Set.uIoc 0 1)) := by
+    rw [Set.uIoc_of_le zero_le_one]; infer_instance
+  have hjoint : Integrable
+      (Function.uncurry fun s x => Set.indicator C (fun _ => (1 : ℝ)) (φ s x))
+      ((volume.restrict (Set.uIoc 0 1)).prod μ) :=
+    Integrable.of_bound hm.aestronglyMeasurable 1 (Eventually.of_forall hbd)
+  have hint : Integrable (unitWindow φ C) μ := by
+    refine hjoint.integral_prod_right.congr (Eventually.of_forall fun x => ?_)
+    simp only [unitWindow, Function.uncurry]
+    rw [intervalIntegral.integral_of_le zero_le_one, Set.uIoc_of_le zero_le_one]
+  have hii : ∀ x : X, ∀ k : ℕ, IntervalIntegrable
+      (fun t => Set.indicator C (fun _ => (1 : ℝ)) (φ t x)) volume (k : ℝ) (k + 1) := by
+    intro x k
+    refine (intervalIntegrable_const (c := (1 : ℝ))).mono_fun
+      (hm.comp (measurable_id.prodMk measurable_const)).aestronglyMeasurable
+      (Eventually.of_forall fun t => ?_)
+    have := hbd (t, x)
+    simpa using this
+  exact tendsto_empiricalCellMass_ae φ hC herg hint hjoint hii
 
 end ErgodicTheory.Multifractal
