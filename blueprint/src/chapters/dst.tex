@@ -146,7 +146,7 @@ intersection by measurable supersets that still intersect emptily.
 \end{proof}
 
 \begin{lemma}[One stage of the Mokobodzki recursion, inductive Lemma 4.6.2]\label{thm:dst-stage-step}
-  \lean{ErgodicTheory.stage_step}\leanok
+  \lean{ErgodicTheory.exists_not_sepFam_famE_succ}\leanok
   \uses{thm:dst-sepfam-split}
   Applied to images \(A_n=\mathrm{range}\,f_n\) of continuous maps \(f_n:(\N\to\N)\to X\) from Baire
   space, consider the stage-\(k\) family
@@ -393,7 +393,7 @@ For comparison, the a.e.\ version, which the everywhere version strengthens:
   theorem.
 \end{proof}
 
-\begin{theorem}[Everywhere-Borel forward Lyapunov projector of any measurable cocycle]\label{thm:dst-headline}
+\begin{theorem}[Everywhere-Borel forward Lyapunov projector of any measurable cocycle]\label{thm:dst-lyapunov-projector}
   \lean{ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel,
     ErgodicTheory.isUltrametricGrowth_lambdaBarE, ErgodicTheory.measurableSet_graph_lambdaSublevelE}\leanok
   \uses{thm:dst-projmatrix-converter, IsUltrametricGrowth}
@@ -466,7 +466,7 @@ hierarchy.
   \(\mathrm{SectionRel}\,p\,s\) is the conjunction of the five equalizer conditions
   \(\pi\circ T = S\circ\pi\), \(\pi_*\mu = \nu\), \(\pi\circ s = \mathrm{id}\), \(s\circ S = T\circ
   s\), \(s_*\nu = \mu\) making \(s\) a continuous, measure-preserving, equivariant section of \(\pi\).
-  A parameter is \emph{sealed} (\texttt{ErgodicTheory.IsSealed}) when no such \(s\) exists.
+  A parameter has \emph{no continuous section} (\texttt{ErgodicTheory.NoContinuousSection}) when no such \(s\) exists.
 \end{definition}
 
 \begin{theorem}[The section relation is closed]\label{thm:dst-sectionrel-closed}
@@ -483,14 +483,14 @@ hierarchy.
   closed.
 \end{proof}
 
-\begin{theorem}[Section-existence is analytic; sealedness coanalytic]\label{thm:dst-section-analytic}
+\begin{theorem}[Section-existence is analytic; its complement coanalytic]\label{thm:dst-section-analytic}
   \lean{ErgodicTheory.sectionExists_analyticSet}\leanok
   \uses{thm:dst-sectionrel-closed, thm:dst-pspace-polish}
   The set \(\{p \mid \exists s,\ \mathrm{SectionRel}\,p\,s\}\) of parameters admitting some continuous
   section is \emph{analytic} (\(\Sigma^1_1\)): it is the continuous image, under the coordinate
   projection \(\mathrm{Prod.fst}\), of the closed relation of \Cref{thm:dst-sectionrel-closed} inside
-  the Polish space \(\mathrm{Params}\,X\). Dually the sealed set \(\{p \mid \mathrm{IsSealed}\,p\}\) is
-  \emph{coanalytic} (\(\Pi^1_1\), \texttt{ErgodicTheory.isSealed\_coanalyticSet}). The identity
+  the Polish space \(\mathrm{Params}\,X\). Dually the set \(\{p \mid \mathrm{NoContinuousSection}\,p\}\) is
+  \emph{coanalytic} (\(\Pi^1_1\), \texttt{ErgodicTheory.coanalyticSet\_noContinuousSection}). The identity
   parameter admits a section (\texttt{ErgodicTheory.sectionExists\_nonempty}).
 \end{theorem}
 \begin{proof}\leanok
@@ -498,7 +498,7 @@ hierarchy.
   A closed subset of a Polish space is analytic and analyticity is preserved by continuous images
   (here the coordinate projection \(\mathrm{Prod.fst}\)), giving the \(\Sigma^1_1\) bound; that
   \(\mathrm{Params}\,X\) and \(C(X,X)\) are Polish is \Cref{thm:dst-pspace-polish} and the uniform
-  metric on \(C(X,X)\). The sealed set is by definition the complement, hence \(\Pi^1_1\); the
+  metric on \(C(X,X)\). The set \(\{p \mid \mathrm{NoContinuousSection}\,p\}\) is by definition the complement, hence \(\Pi^1_1\); the
   identity tuple satisfies \(\mathrm{SectionRel}\) with \(s = \mathrm{id}\).
 \end{proof}
 
@@ -508,7 +508,7 @@ hierarchy.
   all Polish, so the descriptive hierarchy applies. Two further statements are not formalized. The \emph{classical} Foreman--Rudolph--Weiss section-existence problem (Ann.\ of Math.\
   \textbf{173}, 2011) is stated for \emph{arbitrary measurable} sections over the \(L^0\)/MALG
   parametrisation, which needs \(L^0\) (measurable maps mod null sets) as a Polish space, which is
-  not in Mathlib. The hardness statement (that the sealed set is \(\Sigma^1_1\)-complete, hence
+  not in Mathlib. The hardness statement (that the set of parameters without a continuous section is \(\Sigma^1_1\)-complete, hence
   non-Borel) needs the Borel reductions and \(\Sigma^1_1\)-completeness of Kechris \S14, \S27, also
   not in Mathlib.
 \end{remark}

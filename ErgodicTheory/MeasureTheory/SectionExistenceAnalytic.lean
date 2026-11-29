@@ -37,9 +37,8 @@ with the factor dynamics `S`:
 * `ErgodicTheory.sectionExists_analyticSet` — the set of parameters admitting some
   continuous section, `{p | ∃ s, SectionRel p s}`, is analytic: it is the continuous image
   `Prod.fst '' (closed relation)` of a closed subset of a Polish space.
-* `ErgodicTheory.isSealed_coanalyticSet` — dually, the set of *sealed* parameters
-  (`IsSealed p`, i.e. admitting no continuous section) is coanalytic (its complement is
-  analytic).
+* `ErgodicTheory.coanalyticSet_noContinuousSection` — dually, the set of parameters admitting
+  no continuous section (`NoContinuousSection p`) is coanalytic (its complement is analytic).
 * `ErgodicTheory.sectionExists_nonempty` — the identity parameter admits a section.
 
 ## Implementation notes
@@ -52,10 +51,11 @@ descriptive set theory of Polish spaces applies directly.
   (2011), and Foreman–Weiss) concerns arbitrary measurable sections over the `L⁰`/`MALG`
   parametrisation of measure-preserving systems. This would require `L⁰` (measurable maps modulo
   null sets) as a Polish space, which is not available in Mathlib, and is not treated here.
-* The hardness statement (that the sealed set is `Σ¹₁`-complete, hence not Borel) needs
-  Borel reductions and `Σ¹₁`-completeness (Kechris §14, §27), and is not treated here.
-* No sealed parameter (one admitting no continuous measure-preserving equivariant section) is
-  constructed here, so nonemptiness of `{p | IsSealed p}` is not proved.
+* The hardness statement (that the set of parameters with no continuous section is
+  `Σ¹₁`-complete, hence not Borel) needs Borel reductions and `Σ¹₁`-completeness (Kechris §14,
+  §27), and is not treated here.
+* No parameter admitting no continuous measure-preserving equivariant section is
+  constructed here, so nonemptiness of `{p | NoContinuousSection p}` is not proved.
 
 ## References
 
@@ -175,17 +175,19 @@ theorem sectionExists_analyticSet :
 /-- A set is **coanalytic** when its complement is analytic (`Σ¹₁` dual). -/
 def CoanalyticSet {α : Type*} [TopologicalSpace α] (t : Set α) : Prop := AnalyticSet tᶜ
 
-/-- A parameter is **sealed** when it admits no continuous, measure-preserving, equivariant
-section. -/
-def IsSealed (p : Params X) : Prop := ¬ ∃ s : C(X, X), SectionRel p s
+/-- A parameter `p` satisfies `NoContinuousSection p` when it admits no continuous,
+measure-preserving, equivariant section. -/
+def NoContinuousSection (p : Params X) : Prop := ¬ ∃ s : C(X, X), SectionRel p s
 
-/-- **Coanalyticity of the sealed set.** The set of sealed parameters (admitting no continuous
-section) is coanalytic: its complement is the analytic section-existence set. -/
-theorem isSealed_coanalyticSet : CoanalyticSet {p : Params X | IsSealed p} := by
+/-- **Coanalyticity of the no-section set.** The set of parameters admitting no continuous
+section is coanalytic: its complement is the analytic section-existence set. -/
+theorem coanalyticSet_noContinuousSection :
+    CoanalyticSet {p : Params X | NoContinuousSection p} := by
   unfold CoanalyticSet
-  have hcompl : {p : Params X | IsSealed p}ᶜ = {p : Params X | ∃ s : C(X, X), SectionRel p s} := by
+  have hcompl : {p : Params X | NoContinuousSection p}ᶜ =
+      {p : Params X | ∃ s : C(X, X), SectionRel p s} := by
     ext p
-    simp only [IsSealed, mem_compl_iff, mem_ofPred_eq, not_not]
+    simp only [NoContinuousSection, mem_compl_iff, mem_ofPred_eq, not_not]
   rw [hcompl]
   exact sectionExists_analyticSet
 
@@ -232,8 +234,8 @@ example :
     AnalyticSet {p : Params unitInterval | ∃ s : C(unitInterval, unitInterval), SectionRel p s} :=
   sectionExists_analyticSet
 
-/-- On `[0,1]` the sealed set is coanalytic. -/
-example : CoanalyticSet {p : Params unitInterval | IsSealed p} :=
-  isSealed_coanalyticSet
+/-- On `[0,1]` the set of parameters with no continuous section is coanalytic. -/
+example : CoanalyticSet {p : Params unitInterval | NoContinuousSection p} :=
+  coanalyticSet_noContinuousSection
 
 end ErgodicTheory

@@ -413,7 +413,7 @@ lemma capacity_key {N L θ η r H₁ H₂ ε' J D A : ℝ} (hL : 0 < L) (hN : 0 
   linarith
 
 /-- The final capacity inequality (pure arithmetic). -/
-lemma capacity_final {N L A ε' ε δ₁ J D μB μT θH : ℝ} (hN : 0 < N) (hTB : μT = N * μB)
+lemma capacity_lt {N L A ε' ε δ₁ J D μB μT θH : ℝ} (hN : 0 < N) (hTB : μT = N * μB)
     (hkey : (J - D) * L ≥ N * (A - ε' / 2)) (hT : 1 - 2 * δ₁ < μT) (hε'A : ε' ≤ A)
     (hε'ε : ε' ≤ ε) (hδ₁L : 2 * δ₁ * L < ε' / 8) (hAL : A ≤ L) (hδ₁ : 0 < δ₁)
     (hθH : θH = A) (hε'0 : 0 ≤ ε') (hμT : 0 ≤ μT) : θH - ε < (J - D) * μB * L := by
@@ -701,7 +701,7 @@ theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
   refine ⟨S, ?_, ?_⟩
   · change θ * L - (H₁ - H₂) - ε < ((J - D : ℕ) : ℝ) * (μ B).toReal * L
     rw [Nat.cast_sub hJD.le]
-    exact capacity_final hNpos hTB hkey hTreal hε'A hε'ε hδ₁L hAL hδ₁pos hA.symm hε'pos.le
+    exact capacity_lt hNpos hTB hkey hTreal hε'A hε'ε hδ₁L hAL hδ₁pos hA.symm hε'pos.le
       ENNReal.toReal_nonneg
   · change μ Tᶜ < ENNReal.ofReal ε
     rw [prob_compl_eq_one_sub hTm]

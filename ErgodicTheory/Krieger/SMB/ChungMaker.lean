@@ -23,7 +23,7 @@ function, with no extra hypothesis, is `ErgodicTheory.Krieger.ae_tendsto_div_inf
   The argument is a Doob/Markov bound on the conditional-probability martingale
   `pₖ = μ⟦Pᵢ | 𝒞ₖ⟧` along the first-passage time `τ = inf{k : pₖ < e^{−λ}}`
   (`MeasureTheory.setIntegral_condExp` on each `{τ = k} ∈ 𝒞ₖ`).  This gives, via the
-  layer-cake formula, the hypothesis `hlayer` of `lintegral_condInfoMaxFun_le_of_layer`, hence
+  layer-cake formula, Chung's bound `∫ g* ≤ H(P) + 1` (`lintegral_condInfoMaxFun_le`), hence
   `g* ∈ L¹` (`lintegral_condInfoMaxFun_lt_top`).
 
 * **Maker/Breiman dominated-Cesàro.** `makerTail`: from `g* ∈ L¹` and the a.e. Lévy limit
@@ -57,7 +57,7 @@ open ErgodicTheory.Entropy
 variable {α : Type*} {ι : Type*} {𝒜 : MeasurableSpace α} [mα : MeasurableSpace α]
   [StandardBorelSpace α] [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
 
-section Leaf1
+section ChungTail
 
 /-! ### The Chung stopping-time tail estimate
 
@@ -352,7 +352,7 @@ private lemma ofReal_Gpart_tendsto_condInfoMaxFun (x : α) :
     refine Finset.le_sup' (fun j => ENNReal.ofReal (gk hT P j x)) ?_
     exact Finset.mem_range.2 (Nat.lt_succ_self k)
 
-/-- **The layer-cake bridge `hlayer`.** Summing the per-cell Chung tail through the layer-cake
+/-- **The layer-cake bridge.** Summing the per-cell Chung tail through the layer-cake
 formula bounds the maximal information `L¹`-norm by the per-cell tail integral:
 `∫⁻ g* ≤ ∫⁻ t in Ioi 0, ∑ᵢ min(μ Pᵢ, e^{−t})`.
 
@@ -391,17 +391,23 @@ theorem condInfoMaxFun_layer_le :
         rw [← ofReal_Gpart_tendsto_condInfoMaxFun hT P x]
         exact le_iSup (fun n => ENNReal.ofReal (Gpart hT P n x)) n
 
-/-- **`g* ∈ L¹`.** Combining the layer-cake bridge with the tail-integral bound
-`lintegral_tail_sum_le` (≤ `H(P) + 1`), the Chung maximal information function is integrable. -/
+/-- **Chung's `L¹` bound** `∫ g* ≤ H(P) + 1` for the maximal information function
+`g* = condInfoMaxFun hT P`: the layer-cake bridge `condInfoMaxFun_layer_le` followed by the
+tail-integral bound `lintegral_tail_sum_le`. -/
+theorem lintegral_condInfoMaxFun_le :
+    ∫⁻ x, condInfoMaxFun hT P x ∂μ ≤ ENNReal.ofReal (entropy μ P.cells) + 1 :=
+  (condInfoMaxFun_layer_le hT P).trans (lintegral_tail_sum_le P)
+
+/-- **`g* ∈ L¹`.** By Chung's bound `lintegral_condInfoMaxFun_le`, the Chung maximal information
+function has finite integral. -/
 theorem lintegral_condInfoMaxFun_lt_top :
     ∫⁻ x, condInfoMaxFun hT P x ∂μ < ∞ := by
-  refine lt_of_le_of_lt
-    (lintegral_condInfoMaxFun_le_of_layer hT P (condInfoMaxFun_layer_le hT P)) ?_
+  refine lt_of_le_of_lt (lintegral_condInfoMaxFun_le hT P) ?_
   exact ENNReal.add_lt_top.2 ⟨ENNReal.ofReal_lt_top, ENNReal.one_lt_top⟩
 
-end Leaf1
+end ChungTail
 
-section Leaf2
+section MakerTail
 
 /-! ### The Maker/Breiman dominated-Cesàro vanishing
 
@@ -865,9 +871,9 @@ theorem makerTail (herg : Ergodic T μ) :
           field_simp
   exact lt_of_le_of_lt hbound hRHS_lt
 
-end Leaf2
+end MakerTail
 
-section Assembly
+section TelescopingLimit
 
 /-! ### Assembling the pointwise SMB along a Breiman-telescoping sequence
 
@@ -898,6 +904,7 @@ theorem ae_tendsto_breiman_tail (herg : Ergodic T μ) (P : MeasurePartition μ �
   simp only [makerSum, Fk, gk, ginf, Finset.sum_sub_distrib, mul_sub, birkhoffAverage,
     birkhoffSum, smul_eq_mul]
 
+omit [Nonempty ι] in
 /-- **Pointwise SMB along a Breiman-telescoping sequence.**
 For ergodic `T` and any sequence `iₙ` satisfying the a.e. Breiman telescoping
 `iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` (`hbreiman`), the averages `(1/n)·iₙ(x)` converge
@@ -914,11 +921,13 @@ theorem ae_tendsto_div_of_breiman_telescoping (herg : Ergodic T μ) (P : Measure
           condInfoFun (𝒜 := condLevelSigma herg.toMeasurePreserving P (n - j)) P (T^[j] x)) :
     ∀ᵐ x ∂μ, Tendsto (fun n => infoFun_n n x / n) atTop
       (𝓝 (ksEntropyPartition herg.toMeasurePreserving P)) := by
+  have := P.index_nonempty
   refine ae_tendsto_div_infoFun_of_tail herg P infoFun_n ?_
   filter_upwards [ae_tendsto_breiman_tail herg P, hbreiman] with x hx hbx
   refine hx.congr fun n => ?_
   rw [hbx n, div_eq_inv_mul]
 
+omit [Nonempty ι] in
 /-- **In-measure corollary along a Breiman-telescoping sequence.** For ergodic `T` and the Breiman
 telescoping, for every `δ > 0` the measure of `{x : (1/n)·iₙ(x) > h(P,T) + δ}` tends to `0`: a.e.
 convergence (`ae_tendsto_div_of_breiman_telescoping`) implies convergence in measure of the
@@ -932,6 +941,7 @@ theorem tendsto_measure_div_gt_of_breiman_telescoping (herg : Ergodic T μ)
     (hmeas : ∀ n, Measurable (infoFun_n n)) {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (fun n => μ {x | ksEntropyPartition herg.toMeasurePreserving P + δ < infoFun_n n x / n})
       atTop (𝓝 0) := by
+  have := P.index_nonempty
   set h := ksEntropyPartition herg.toMeasurePreserving P with hh
   set A : ℕ → Set α := fun n => {x | h + δ < infoFun_n n x / n} with hA
   have hmeasSet : ∀ n, MeasurableSet (A n) := fun n =>
@@ -950,6 +960,6 @@ theorem tendsto_measure_div_gt_of_breiman_telescoping (herg : Ergodic T μ)
     (μ := μ) atTop (A := (∅ : Set α)) (As := A) MeasurableSet.empty hmeasSet hlim
   simpa only [measure_empty] using hconv
 
-end Assembly
+end TelescopingLimit
 
 end ErgodicTheory.Krieger

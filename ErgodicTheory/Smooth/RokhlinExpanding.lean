@@ -40,21 +40,19 @@ systems; it is a separate hypothesis of the later steps.
 
 ## The injectivity-partition predicate
 
-`IsInjectivityPartition μ T ξ` packages the two hypotheses Coudène's conditional-expectation
-proof of Rokhlin's formula needs from a finite measurable partition `ξ`:
+`IsInjectivityPartition μ T ξ` states what Coudène's conditional-expectation proof of Rokhlin's
+formula needs from a finite measurable partition `ξ` beyond the measurability of its cells: `T` is
+injective on each cell (`Set.InjOn`).
 
-* `T` is injective on each cell (`Set.InjOn`),
-* each cell is measurable (`MeasurableSet`).
-
-The two fields are the hypotheses `hf` and `hs` of Mathlib's change-of-variables lemma
+Injectivity and measurability are the hypotheses `hf` and `hs` of the change-of-variables lemma
 `MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul`. No Markov condition (`T '' ξᵢ` a
 union of cells) is required, since the conditional-expectation argument needs only injectivity, and
 `IsGenerating` is a separate hypothesis of the final formula.
 
 ## Main definitions
 
-* `ErgodicTheory.IsInjectivityPartition` — the injectivity/measurability predicate on a
-  finite measurable partition.
+* `ErgodicTheory.IsInjectivityPartition` — injectivity of `T` on the cells of a finite measurable
+  partition.
 
 ## Main results
 
@@ -106,22 +104,25 @@ end Density
 /-! ### The injectivity-partition predicate -/
 
 /-- An **injectivity partition** for a self-map `T` and a finite measurable partition `ξ`:
-the two hypotheses Coudène's conditional-expectation proof of Rokhlin's formula needs.
-
-* `inj` : `T` is injective on each cell `ξ.cells i`;
-* `meas` : each cell is measurable.
-
-The `inj` and `meas` fields are exactly the hypotheses (`hf`, `hs`) consumed by Mathlib's
-change-of-variables lemma `MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul`. No
-Markov condition and no `IsGenerating` hypothesis are included here. -/
+`T` is injective on each cell `ξ.cells i` (field `inj`). Together with the measurability of the
+cells (`IsInjectivityPartition.meas`, from `ξ.measurable`) this is the hypothesis (`hf`, `hs`) of
+Mathlib's change-of-variables lemma `MeasureTheory.lintegral_image_eq_lintegral_abs_det_fderiv_mul`
+used in Coudène's conditional-expectation proof of Rokhlin's formula. No Markov condition and no
+`IsGenerating` hypothesis are included here. -/
 structure IsInjectivityPartition {d : ℕ}
     (μ : Measure (EuclideanSpace ℝ (Fin d)))
     (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     {ι : Type*} [Fintype ι] (ξ : ErgodicTheory.Entropy.MeasurePartition μ ι) : Prop where
   /-- `T` is injective on each cell of the partition. -/
   inj : ∀ i, Set.InjOn T (ξ.cells i)
-  /-- Each cell of the partition is measurable. -/
-  meas : ∀ i, MeasurableSet (ξ.cells i)
+
+/-- The cells of an injectivity partition are measurable (they are cells of a
+`MeasurePartition`). -/
+theorem IsInjectivityPartition.meas {d : ℕ} {μ : Measure (EuclideanSpace ℝ (Fin d))}
+    {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {ι : Type*} [Fintype ι]
+    {ξ : ErgodicTheory.Entropy.MeasurePartition μ ι} (_ : IsInjectivityPartition μ T ξ) (i : ι) :
+    MeasurableSet (ξ.cells i) :=
+  ξ.measurable i
 
 /-! ### The per-cell Jacobian–measure identity -/
 
@@ -764,7 +765,7 @@ end CondEntropyJacobian
 
 /-! ### The σ-algebra glue identifying the strict-future filtration -/
 
-section SigmaGlue
+section StrictFutureSigma
 
 open ErgodicTheory.Entropy MeasurableSpace
 
@@ -816,7 +817,7 @@ lemma det_fderiv_eq_det_derivativeCocycle
       Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]
   rw [h1, Matrix.toEuclideanLin_eq_toLin_orthonormal, LinearMap.det_toLin]
 
-end SigmaGlue
+end StrictFutureSigma
 
 /-! ### The per-partition Rokhlin formula -/
 
@@ -845,9 +846,8 @@ there does not apply. An instance of Rokhlin's equality on the circle is
 `rokhlin_equality_doublingMap` (`ErgodicTheory/Examples/Rokhlin/DoublingEquality.lean`). -/
 theorem ksEntropyPartition_eq_integral_log_abs_det {d : ℕ}
     {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
-    [StandardBorelSpace (EuclideanSpace ℝ (Fin d))]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
-    {m : ℕ} {ξ : ErgodicTheory.Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {m : ℕ} {ξ : ErgodicTheory.Entropy.MeasurePartition μ (Fin m)}
     (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume) (hdiff : Differentiable ℝ T)
     (hξ : IsInjectivityPartition μ T ξ) (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
     (hgen : ErgodicTheory.Entropy.IsGenerating μ T ξ)
@@ -899,7 +899,7 @@ theorem pesin_formula_expanding {d : ℕ} [NeZero d]
     (hdet : ∀ x, (ErgodicTheory.derivativeCocycle T x).det ≠ 0)
     (hint : ErgodicTheory.IntegrableLogNorm (ErgodicTheory.derivativeCocycle T) μ)
     (hint' : ErgodicTheory.IntegrableLogNorm (fun x => (ErgodicTheory.derivativeCocycle T x)⁻¹) μ)
-    {m : ℕ} [Nonempty (Fin m)] {ξ : ErgodicTheory.Entropy.MeasurePartition μ (Fin m)}
+    {m : ℕ} {ξ : ErgodicTheory.Entropy.MeasurePartition μ (Fin m)}
     (hξ : ErgodicTheory.IsInjectivityPartition μ T ξ)
     (hgen : ErgodicTheory.Entropy.IsGenerating μ T ξ)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)

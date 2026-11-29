@@ -159,12 +159,12 @@ theorem ae_limsup_div_infoFun_le_log_card [Nonempty ι] :
     ∀ᵐ x ∂μ, Filter.limsup (fun n : ℕ => (1 / (n : ℝ)) * infoFun hT P n x) atTop
       ≤ Real.log (Fintype.card ι) := by
   -- The Algoet–Cover lemma, at rate `R = log (card ι)`, in the `eventually` form.
-  have hengine := ae_forall_eventually_div_infoFun_le
+  have hbound := ae_forall_eventually_div_infoFun_le
     (f := fun n => infoFun hT P n) (μ := μ)
     (fun n => measurable_infoFun hT P n)
     (R := Real.log (Fintype.card ι))
     (fun n => lintegral_exp_infoFun_sub_log_card_le_one hT P n)
-  filter_upwards [hengine] with x hx
+  filter_upwards [hbound] with x hx
   -- Bounded below by `0` (`infoFun_nonneg`), eventually `≤ R + ε` for every `ε`; so `limsup ≤ R`.
   have hlb : ∀ n : ℕ, (0 : ℝ) ≤ (1 / (n : ℝ)) * infoFun hT P n x := fun n => by
     have := infoFun_nonneg hT P n x; positivity

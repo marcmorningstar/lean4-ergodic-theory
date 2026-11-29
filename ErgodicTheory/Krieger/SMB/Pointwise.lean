@@ -31,8 +31,8 @@ the sharp rate identity).
   sharp KS rate (via `ksEntropyPartition_eq_condEntropy_iSup`).
 * `ae_tendsto_birkhoffAverage_condInfoFun_futureSigma` — for ergodic `T`, the Birkhoff averages of
   `g∞` converge a.e. to `∫ g∞ = h(P,T)`.
-* `lintegral_condInfoMaxFun_le_of_layer` — Chung's bound `∫ g* ≤ H(P) + 1` from a layer-cake tail
-  hypothesis.
+* `lintegral_tail_sum_le` — the tail-integral half of Chung's bound `∫ g* ≤ H(P) + 1`; the bound
+  itself, `lintegral_condInfoMaxFun_le`, is in `ErgodicTheory.Krieger.SMB.ChungMaker`.
 * `ae_tendsto_div_infoFun_of_tail` — the pointwise theorem, given the vanishing of the Cesàro tail.
 
 ## Implementation notes
@@ -328,15 +328,13 @@ end Properties
 
 section BirkhoffMainTerm
 
-variable [Nonempty ι]
-
 /-- The strict-future conditioning σ-algebra `𝒞∞ = ⨆ₖ σ(T⁻¹(⋁₀ᵏ⁻¹ T⁻ʲP))` of the sharp SMB rate. -/
 @[reducible]
 noncomputable def futureSigma (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
     MeasurableSpace α :=
   ⨆ k, generatedSigmaAlgebra μ ((ksJoin hT P k).pullback hT)
 
-omit [StandardBorelSpace α] [IsProbabilityMeasure μ] [Nonempty ι] in
+omit [StandardBorelSpace α] [IsProbabilityMeasure μ] in
 lemma futureSigma_le (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
     futureSigma hT P ≤ mα :=
   iSup_le fun _ => generatedSigmaAlgebra_le _
@@ -388,8 +386,8 @@ This section contains:
   function, with measurability (`measurable_condInfoMaxFun`).
 * `lintegral_min_meas_exp_le` — the per-cell layer-cake estimate
   `∫⁻_{(0,∞)} min(μ Pᵢ, e^{−t}) dt ≤ ofReal(negMulLog (μ Pᵢ).toReal) + μ Pᵢ`.
-* `lintegral_condInfoMaxFun_le_of_layer` — the `L¹` bound, *given* the per-cell
-  tail hypothesis `chungTail`: `∫⁻ g* ≤ ofReal (entropy μ P.cells) + 1`.
+* `lintegral_tail_sum_le` — the tail-integral bound
+  `∫⁻_{(0,∞)} ∑ᵢ min(μ Pᵢ, e^{−t}) dt ≤ ofReal (entropy μ P.cells) + 1`.
 
 The remaining two steps are proved in `ErgodicTheory.Krieger.SMB.ChungMaker`:
 * `chungTail` — the Doob stopping-time tail `μ{x ∈ Pᵢ : λ < g* x} ≤ ofReal e^{−λ}` (a Markov bound
@@ -511,32 +509,9 @@ lemma lintegral_tail_sum_le (P : MeasurePartition μ ι) :
     rw [heq]; exact Finset.sum_congr rfl fun i _ => by rw [Set.univ_inter]
   rw [hentropy, hsum]
 
-/-- **The Chung `L¹` maximal bound `∫ g* ≤ H(P) + 1`, given the layer-cake tail bound.**
-
-Given the layer-cake tail hypothesis `hlayer`
-`∫⁻ g* ≤ ∫⁻_{(0,∞)} ∑ᵢ min(μ Pᵢ, e^{−t}) dt`,
-the maximal information function `g* = condInfoMaxFun hT P` has `∫⁻ g* ≤ ofReal(H(P)) + 1 < ∞`,
-hence is in `L¹`.  The bound is closed by `lintegral_tail_sum_le`.
-
-The hypothesis `hlayer` is exactly what the per-cell Chung stopping-time tail
-`μ{x ∈ Pᵢ : λ < g* x} ≤ e^{−λ}` delivers through the layer-cake formula
-(`MeasureTheory.lintegral_eq_lintegral_meas_le`) and the union bound over the finitely many cells:
-`μ{t ≤ g*} = ∑ᵢ μ{x ∈ Pᵢ : t ≤ g*} ≤ ∑ᵢ min(μ Pᵢ, e^{−t})` (each cell-tail is `≤ μ Pᵢ` trivially and
-`≤ e^{−t}` by Chung).  The hypothesis `hlayer` is proved in `ErgodicTheory.Krieger.SMB.ChungMaker`
-from the Doob/Markov bound on the conditional-probability martingale `pₖ = μ⟦Pᵢ | 𝒞ₖ⟧` along the
-stopping time `τ = inf{k : pₖ < e^{−λ}}`. -/
-theorem lintegral_condInfoMaxFun_le_of_layer (hT : MeasurePreserving T μ μ)
-    (P : MeasurePartition μ ι)
-    (hlayer : ∫⁻ x, condInfoMaxFun hT P x ∂μ
-      ≤ ∫⁻ t in Set.Ioi (0 : ℝ), ∑ i, min (μ (P.cells i)) (ENNReal.ofReal (Real.exp (-t)))) :
-    ∫⁻ x, condInfoMaxFun hT P x ∂μ ≤ ENNReal.ofReal (entropy μ P.cells) + 1 :=
-  hlayer.trans (lintegral_tail_sum_le P)
-
 end ChungDomination
 
-section SMBHeadline
-
-variable [Nonempty ι]
+section PointwiseFromTail
 
 /-! ### The pointwise Shannon–McMillan–Breiman theorem from the Cesàro tail
 
@@ -559,7 +534,7 @@ the information-function averages `(1/n)·iₙ(x)` converge `μ`-a.e. to
 
 * `hTail` — the Maker/Breiman dominated-Cesàro vanishing of the Cesàro tail
   `iₙ(x)/n − A_n(g∞)(x) → 0` a.e., whose `L¹` domination is the Chung bound
-  `lintegral_condInfoMaxFun_le_of_layer`.
+  `lintegral_condInfoMaxFun_le` (in `ErgodicTheory.Krieger.SMB.ChungMaker`).
 
 The proof adds the main-term limit (`ae_tendsto_birkhoffAverage_condInfoFun_futureSigma`,
 `A_n(g∞)(x) → ∫ g∞ = h(P,T)`) to the vanishing tail and rewrites `iₙ/n = A_n(g∞) + tail`.  Here
@@ -581,6 +556,6 @@ theorem ae_tendsto_div_infoFun_of_tail (hT : Ergodic T μ) (P : MeasurePartition
   rw [add_zero] at hsum
   exact hsum.congr fun n => by ring
 
-end SMBHeadline
+end PointwiseFromTail
 
 end ErgodicTheory.Krieger

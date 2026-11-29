@@ -19,8 +19,10 @@ theorem in Downarowicz (*Entropy in Dynamical Systems*, Theorem 4.2.3) first pro
 generator with finite static (Shannon) entropy, and only then codes it into `Fin k`. The entropy in
 `ErgodicTheory.Entropy` is indexed by a `Fintype`; this file extends the Shannon entropy
 `H(α) = ∑ᵢ negMulLog (μ(αᵢ))` to a countable family of cells via a `tsum`, and proves
-Downarowicz's finiteness criterion. (The proof of Krieger's theorem in
-`ErgodicTheory.Krieger.FiniteGenerator` does not use this file.)
+Downarowicz's finiteness criterion. The proof of Krieger's theorem in
+`ErgodicTheory.Krieger.FiniteGenerator` codes finite partitions directly; from this file it uses
+only the monotonicity bound `negMulLog_le_of_le` (in the entropy bookkeeping of
+`ErgodicTheory.Krieger.Coding.EntropyBookkeeping`), not the countable entropy `cHμ`.
 
 ## Representation
 

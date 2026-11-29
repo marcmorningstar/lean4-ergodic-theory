@@ -313,12 +313,12 @@ section SMB
 
 variable [Nonempty ι]
 
+omit [Nonempty ι] in
 /-- **The pointwise Shannon–McMillan–Breiman theorem.** For an ergodic measure-preserving `T` of a
 standard Borel probability space and a finite measurable partition `P`, the information averages
 `(1/n)·infoFunₙ(x) = -(1/n)·log μ(Pₙ(x))` (with `Pₙ(x)` the atom of `x` in `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`)
 converge `μ`-a.e. to the Kolmogorov–Sinai entropy `h(P,T)`. No hypothesis beyond ergodicity is
-needed (the `Nonempty ι` instance only makes the itinerary defining `infoFun` well defined; it
-always holds for a partition of a probability space, see `MeasurePartition.index_nonempty`).
+needed.
 
 Combines the pointwise limit for the `Krieger.SMB.ChungMaker`-convention partial sum
 `Aₙ` (`ae_tendsto_div_of_breiman_telescoping`, whose `hbreiman` holds by reflexivity for
@@ -329,6 +329,7 @@ with the edge telescoping `infoFun_{n+1}(x) = Aₙ(x) + g₀(Tⁿx)`
 theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
     ∀ᵐ x ∂μ, Tendsto (fun n => infoFun herg.toMeasurePreserving P n x / n) atTop
       (𝓝 (ksEntropyPartition herg.toMeasurePreserving P)) := by
+  have := P.index_nonempty
   set hT := herg.toMeasurePreserving with hhT
   set h := ksEntropyPartition hT P with hh
   -- (1) `(1/n)·Aₙ(x) → h` a.e., from the parameterized SMB (`hbreiman` is reflexive).
@@ -378,6 +379,7 @@ theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι
   refine hshift.congr fun n => ?_
   rw [Nat.cast_add, Nat.cast_one]
 
+omit [Nonempty ι] in
 /-- **The `L¹` Shannon–McMillan theorem.** For an ergodic measure-preserving `T` and a finite
 partition `P`, the normalized information functions converge to `h(P,T)` in `L¹(μ)`:
 `∫ |(1/n)·infoFunₙ − h(P,T)| dμ → 0`.
@@ -389,6 +391,7 @@ is dominated by the constant `h` (as `f_n ≥ 0`) and tends to `0` a.e. by the p
 theorem tendsto_integral_abs_div_infoFun_sub (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
     Tendsto (fun n : ℕ => ∫ x, |infoFun herg.toMeasurePreserving P n x / n
         - ksEntropyPartition herg.toMeasurePreserving P| ∂μ) atTop (𝓝 0) := by
+  have := P.index_nonempty
   set hT := herg.toMeasurePreserving with hhT
   set h := ksEntropyPartition hT P with hh
   set f : ℕ → α → ℝ := fun n x => infoFun hT P n x / n with hf_def
@@ -441,6 +444,7 @@ section UpperBound
 
 variable [Nonempty ι]
 
+omit [Nonempty ι] in
 /-- **The in-measure SMB upper bound for ergodic `T`.** The hypothesis `UpperSMBInMeasure` of
 `exists_cover_names_card_le` holds:
 for every `ε > 0`, the measure of the deviation set `{x | h + ε < (1/N)·infoFunₙ(x)}` tends to `0`.
@@ -450,6 +454,7 @@ a.e.-convergence ⟹ in-measure vanishing of the deviation set
 (`tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure`). -/
 theorem upperSMBInMeasure_of_ergodic (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
     UpperSMBInMeasure herg.toMeasurePreserving P := by
+  have := P.index_nonempty
   set hT := herg.toMeasurePreserving with hhT
   set h := ksEntropyPartition hT P with hh
   intro ε hε

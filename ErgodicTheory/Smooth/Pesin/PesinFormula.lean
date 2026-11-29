@@ -131,7 +131,7 @@ exactly when no exponent is negative, which is Pesin's formula `pesin_entropy_fo
 theorem sumAllExp_le_ksEntropy_le_sumPosExp (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
     ((sumAllExp hT hA hAm hint hint' : ℝ) : EReal) ≤ Entropy.ksEntropy hT.toMeasurePreserving ∧
@@ -173,7 +173,7 @@ negative exponents is not covered: that case requires the Ledrappier–Young the
 theorem pesin_entropy_formula_of_sign (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hsign : (∀ i, 0 ≤ exponents hT hA hAm hint hint' i) ∨
       ∀ i, exponents hT hA hAm hint hint' i ≤ 0)
@@ -210,7 +210,7 @@ needed, `pesin_entropy_formula_one_dim`. -/
 theorem pesin_entropy_formula_of_ae_eq (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hspec : ∀ i, 0 ≤ exponents hT hA hAm hint hint' i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
@@ -230,7 +230,7 @@ is equivalent to the nonnegativity of the whole spectrum (`exponents_nonneg_iff_
 theorem pesin_entropy_formula_of_iInf_logNorm_inv_nonpos (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hinv : ⨅ n : ℕ, (∫ x, Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ ∂μ) / (n + 1) ≤ 0)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
@@ -247,7 +247,7 @@ Kolmogorov–Sinai entropy equals the sum of the positive Lyapunov exponents. -/
 theorem pesin_entropy_formula_of_integral_logNorm_inv_nonpos (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hinv : ∫ x, Real.log ‖(A x)⁻¹‖ ∂μ ≤ 0)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
@@ -276,7 +276,7 @@ the positive Lyapunov exponents. -/
 theorem pesin_entropy_formula_of_noncontracting (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hnc : ∀ᵐ x ∂μ, ∀ v, ‖v‖ ≤ ‖fderiv ℝ T x v‖)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
@@ -310,7 +310,7 @@ the Lyapunov exponent. No sign condition is assumed: a single exponent is either
 theorem pesin_entropy_formula_one_dim (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin 1))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
     Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) := by
@@ -345,7 +345,7 @@ special case `A = derivativeCocycle T` of `pesin_entropy_formula_of_ae_eq`. -/
 theorem pesin_entropy_formula_spectral (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
@@ -364,7 +364,7 @@ theorem pesin_entropy_formula (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     {χ : EuclideanSpace ℝ (Fin d) → ℝ}
     (hSRB : SRBProperty T μ) (hχ : UnstableJacobianRate hT hdet hint hint' χ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :

@@ -281,7 +281,8 @@ where `h(T | π⁻¹ 𝓑_β) = condKsEntropy` is the relative entropy of `T` ov
 `comap π mβ` (whose inclusion and forward invariance are derived from the factor map). All three
 quantities are nonnegative elements of `EReal` (`ksEntropy_nonneg`, `condKsEntropy_nonneg`), so
 the sum is the usual extended sum in `[0, ∞]`; in particular `h(T) = ⊤` iff one of the summands
-is `⊤`.
+is `⊤`. The hypothesis `hS` names the measure-preserving system `(β, S, ν)`; it always holds
+(`IsFactorMap.measurePreserving`).
 
 No generator is assumed. The inequality `≥` takes suprema of the partition-level lower bound
 `ksEntropyPartition_add_condKsEntropyPartition_le`; the inequality `≤` follows from the upper
@@ -351,5 +352,30 @@ theorem condKsEntropy_le_ksEntropy_of_isFactorMap (hfac : IsFactorMap π T S μ 
   exact le_add_of_nonneg_left (ksEntropy_nonneg hS)
 
 end Factor
+
+section Examples
+
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] [StandardBorelSpace X]
+  [StandardBorelSpace Y] {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ]
+  [IsProbabilityMeasure ν] {T : X → X}
+
+omit [StandardBorelSpace X] [StandardBorelSpace Y] [IsProbabilityMeasure μ] in
+/-- The first projection is a factor map from `(X × Y, T × id, μ ⊗ ν)` to `(X, T, μ)`. -/
+lemma isFactorMap_fst (hT : Measurable T) :
+    IsFactorMap Prod.fst (Prod.map T id) T (μ.prod ν) μ :=
+  ⟨measurePreserving_fst, hT, rfl⟩
+
+/-- The Abramov–Rokhlin formula for the factor map `Prod.fst : (X × Y, T × id) → (X, T)`, for
+every measure-preserving `T` of a standard Borel probability space: both sides equal `h(T)`, since
+`h(T × id) = h(T)` (`ksEntropy_prod_id_eq`). -/
+example (hT : MeasurePreserving T μ μ) :
+    letI hfac := isFactorMap_fst (μ := μ) (ν := ν) hT.measurable
+    ksEntropy (hT.prod (MeasurePreserving.id ν)) = ksEntropy hT +
+      condKsEntropy hfac.measurable_comap_le (hT.prod (MeasurePreserving.id ν))
+        hfac.invariant_comap :=
+  abramov_rokhlin (isFactorMap_fst (μ := μ) (ν := ν) hT.measurable)
+    (hT.prod (MeasurePreserving.id ν)) hT
+
+end Examples
 
 end ErgodicTheory.Entropy

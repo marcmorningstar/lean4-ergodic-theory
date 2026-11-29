@@ -70,7 +70,7 @@ comap of \(T\).
   \lean{ErgodicTheory.integral_log_abs_det_le_ksEntropy}\leanok
   \uses{strictFuture_le_comap, ksEntropy, ksEntropyPartition, IsInjectivityPartition, condEntropy_comap_eq_integral_log_abs_det, ksEntropyPartition_eq_condEntropy_iSup}
   Let \(T\) be a measure-preserving, differentiable self-map of \(\R^d\) with
-  \(\mu\ll\operatorname{volume}\) and derivative nonsingular \(\mu\)-almost everywhere, let \(\xi\) be a nonempty
+  \(\mu\ll\operatorname{volume}\) and derivative nonsingular \(\mu\)-almost everywhere, let \(\xi\) be an
   injectivity partition (\Cref{IsInjectivityPartition}), and assume \(\log\rho\in L^1(\mu)\) for the
   density \(\rho=d\mu/d\operatorname{vol}\) and \(\log\abs{\det DT}\in L^1(\mu)\). Then, with
   \emph{no} generating-partition hypothesis,
@@ -173,7 +173,7 @@ Margulis--Ruelle inequality.
   \lean{ErgodicTheory.sumAllExp_le_ksEntropy_of_ae_eq}\leanok
   \uses{integral_log_abs_det_le_ksEntropy, sumAllExp_eq_integral_log_abs_det, SRBProperty, exponents, IsInjectivityPartition}
   Let \(T\) be an ergodic differentiable self-map of \(\R^d\) preserving \(\mu\ll\mathrm{vol}\) with
-  \(\log\rho\in L^1(\mu)\), with a nonempty finite injectivity partition, and let \(A\) be a
+  \(\log\rho\in L^1(\mu)\), with a finite injectivity partition, and let \(A\) be a
   measurable invertible cocycle with \(\log^+\|A\|,\log^+\|A^{-1}\|\in L^1(\mu)\) and \(A=DT\)
   \(\mu\)-a.e. Then
   \[
@@ -205,7 +205,7 @@ Margulis--Ruelle inequality.
   \uses{integral_log_abs_det_le_ksEntropy, sumPosExp_eq_sumAllExp_of_nonneg, sumAllExp_eq_integral_log_abs_det, SRBProperty, exponents, IsInjectivityPartition}
   Let \(T\) be ergodic on \(\R^d\) with a nonsingular, log-integrable derivative cocycle,
   differentiable, preserving an absolutely continuous measure (\(\mu\ll\operatorname{volume}\),
-  \Cref{SRBProperty}), equipped with a nonempty injectivity partition \(\xi\) and integrable
+  \Cref{SRBProperty}), equipped with an injectivity partition \(\xi\) and integrable
   \(\log\rho,\ \log\abs{\det DT}\). If the Lyapunov spectrum is \emph{nonnegative}
   (\(0\le\lambda_i\) for all \(i\), the hypothesis \texttt{hspec}), then
   \[
@@ -251,7 +251,7 @@ Ledrappier--Young theory, which is not formalized.
   \uses{sumAllExp_le_ksEntropy_of_ae_eq, margulisRuelle_sharp, integrable_log_rnDeriv_of_integrable_posLog, sumAllExp_eq_sumPosExp_add_sumNegExp}
   Let \(T\) be a \(C^1\) self-map of \(\R^d\) and \(\mu\) an ergodic \(T\)-invariant probability
   measure with \(\mu(K^c)=0\) for a compact \(K\), \(\mu\ll\mathrm{vol}\) with
-  \(\log^+\rho\in L^1(\mu)\), and a nonempty finite partition into injectivity domains of \(T\).
+  \(\log^+\rho\in L^1(\mu)\), and a finite partition into injectivity domains of \(T\).
   Let \(A\) be a measurable invertible cocycle with \(\log^+\|A\|,\log^+\|A^{-1}\|\in L^1(\mu)\)
   and \(A=DT\) \(\mu\)-a.e. Then, with no condition on the signs of the exponents,
   \[

@@ -726,7 +726,6 @@ lemma isInjectivityPartition_chebProd :
     have e0 := injOn_chebPoly_cell hm _ (finProdFinEquiv.symm k).1.isLt hv'.1 hw'.1 h0
     have e1 := injOn_chebPoly_cell hn _ (finProdFinEquiv.symm k).2.isLt hv'.2 hw'.2 h1
     rw [← emb2_coord v, ← emb2_coord w, e0, e1]
-  meas k := (chebProdPartition hm hn).measurable k
 
 /-! ## Pesin's formula for the product Chebyshev map -/
 

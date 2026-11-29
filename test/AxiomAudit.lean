@@ -120,6 +120,7 @@ import ErgodicTheory.Continuous.Suspension.Exponent.FullSpectrum
 import ErgodicTheory.Examples.RuelleDoubling
 import ErgodicTheory.Examples.CatMap.Orbit
 import ErgodicTheory.Examples.CatMap.Toral
+import ErgodicTheory.Examples.CatMap.Krieger
 import ErgodicTheory.Examples.CatMap.DerivativeCocycle
 import ErgodicTheory.Examples.CatMap.Splitting
 import ErgodicTheory.Examples.CatMap.RuelleBound
@@ -2261,10 +2262,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.ae_tendsto_birkhoffAverage_condInfoFun_futureSigma
 
-/-- info: 'ErgodicTheory.Krieger.lintegral_condInfoMaxFun_le_of_layer' depends on axioms:
+/-- info: 'ErgodicTheory.Krieger.lintegral_condInfoMaxFun_le' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.Krieger.lintegral_condInfoMaxFun_le_of_layer
+#print axioms ErgodicTheory.Krieger.lintegral_condInfoMaxFun_le
 
 /-- info: 'ErgodicTheory.Krieger.ae_tendsto_div_infoFun_of_tail' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4357,6 +4358,41 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.catTorus_ksEntropy_eq
 
+/-- info: 'ErgodicTheory.Entropy.isFactorMap_fst' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.isFactorMap_fst
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.integrable_posLog_rnDeriv' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.integrable_posLog_rnDeriv
+
+/-- info: 'ErgodicTheory.CatMapToral.catTorus_ksEntropy_lt_log_three' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.CatMapToral.catTorus_ksEntropy_lt_log_three
+
+/-- info: 'ErgodicTheory.CatMapToral.exists_isGeneratingTwoSidedMod0_fin_three' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.CatMapToral.exists_isGeneratingTwoSidedMod0_fin_three
+
+/-- info: 'ErgodicTheory.Entropy.IsFactorMap.measurePreserving' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.IsFactorMap.measurePreserving
+
+/-- info: 'ErgodicTheory.derivativeCocycle_id' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.derivativeCocycle_id
+
+/-- info: 'ErgodicTheory.IsInjectivityPartition.meas' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.IsInjectivityPartition.meas
+
 /-- info: 'ErgodicTheory.CatMapToral.catAW_ksEntropyPartition_le' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5039,7 +5075,7 @@ tower, and no recovery from partial dephasing -/
 #print axioms ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two_of_ne
 
 /-! ### Existence of analytic sections: the Polish space `P(X)`, continuity of the pushforward,
-the Jankov–von Neumann theorem, and coanalyticity of `IsSealed` -/
+the Jankov–von Neumann theorem, and coanalyticity of `NoContinuousSection` -/
 
 /-- info: 'ErgodicTheory.isCompletelyMetrizableSpace_of_compactSpace' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -5066,10 +5102,10 @@ the Jankov–von Neumann theorem, and coanalyticity of `IsSealed` -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.sectionExists_analyticSet
 
-/-- info: 'ErgodicTheory.isSealed_coanalyticSet' depends on axioms:
+/-- info: 'ErgodicTheory.coanalyticSet_noContinuousSection' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ErgodicTheory.isSealed_coanalyticSet
+#print axioms ErgodicTheory.coanalyticSet_noContinuousSection
 
 /-- info: 'ErgodicTheory.sectionExists_nonempty' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

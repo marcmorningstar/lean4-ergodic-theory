@@ -6,6 +6,36 @@ semantic version.
 
 ## Unreleased
 
+- Statement audit of `Entropy`, `Krieger`, `Smooth`, `MeasureTheory` (renames listed in
+  [docs/declaration-renames.md](docs/declaration-renames.md), part 6b):
+  - `lintegral_condInfoMaxFun_le_of_layer` took the proved layer-cake bound
+    `condInfoMaxFun_layer_le` as a hypothesis; it is replaced by `lintegral_condInfoMaxFun_le`
+    (Chung's bound `∫ g* ≤ H(P) + 1` with no hypothesis);
+  - `IsInjectivityPartition` loses its field `meas` (it repeated `MeasurePartition.measurable`);
+    `IsInjectivityPartition.meas` is now a theorem;
+  - dropped the instance hypothesis `[Nonempty ι]` (implied by a partition of a probability
+    space) from `ae_tendsto_div_infoFun`, `tendsto_integral_abs_div_infoFun_sub`,
+    `upperSMBInMeasure_of_ergodic`, `ae_tendsto_div_of_breiman_telescoping`,
+    `tendsto_measure_div_gt_of_breiman_telescoping`, `ksEntropyPartition_eq_condEntropy_iSup`,
+    `integral_condInfoFun_futureSigma_eq`, `ae_tendsto_birkhoffAverage_condInfoFun_futureSigma` and
+    `ae_tendsto_div_infoFun_of_tail`; consequently `[Nonempty (Fin m)]` from every Rokhlin/Pesin
+    statement in `ErgodicTheory/Smooth/` (`integral_log_abs_det_le_ksEntropy`,
+    `ksEntropyPartition_eq_integral_log_abs_det`, the `pesin_entropy_formula*` family, ...) and
+    `[Nonempty α₀]` from the symbolic-dimension theorems of `Multifractal.SymbolicDimension` and
+    `Multifractal.Bernoulli.Dimension`; `[StandardBorelSpace (EuclideanSpace ℝ (Fin d))]` from
+    `ksEntropyPartition_eq_integral_log_abs_det`; `MeasurePartition.index_nonempty` moved to
+    `ErgodicTheory.Entropy.Partition.Basic`;
+  - new: `IsFactorMap.measurePreserving` (the target of a factor map is measure preserving, so
+    the hypothesis `hS` of `abramov_rokhlin` always holds), `isFactorMap_fst`,
+    `derivativeCocycle_id`, `Examples.Chebyshev.integrable_posLog_rnDeriv`;
+  - instances: Krieger's theorem for the cat map, a three-cell two-sided generator
+    (`CatMapToral.exists_isGeneratingTwoSidedMod0_fin_three`, new module
+    `ErgodicTheory.Examples.CatMap.Krieger`); `example`s for the hypotheses of
+    `margulisRuelle_sharp`, `abramov_rokhlin`, `sumAllExp_le_ksEntropy_le_sumPosExp` and
+    `pesin_entropy_formula_one_dim`;
+  - docstrings record the junk values of `entropy`, `infoFun` and `derivativeCocycle`, and the
+    use of `CountableEntropy` by the Krieger proof.
+
 - Statement audit of `Cocycle`, `Ergodic`, `Lyapunov`, `TwoSided` (renames listed in
   [docs/declaration-renames.md](docs/declaration-renames.md)):
   - removed the hypothesis `Measurable T` wherever `MeasurePreserving T μ μ` or `Ergodic T μ` is

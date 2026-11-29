@@ -689,7 +689,6 @@ lemma isInjectivityPartition_cheb : IsInjectivityPartition arcsineMeasure cheb c
     · have hv' : 0 ≤ v 0 := hv
       have hw' : 0 ≤ w 0 := hw
       nlinarith [sq_nonneg (v 0 - w 0), sq_nonneg (v 0 + w 0)]
-  meas i := chebPartition.measurable i
 
 /-- The logarithm of the arcsine density, `x ↦ log ρ(x₀)`, is integrable for the arcsine
 measure. -/
@@ -753,5 +752,36 @@ formula. -/
 theorem ksEntropy_cheb :
     Entropy.ksEntropy ergodic_cheb.toMeasurePreserving = ((Real.log 2 : ℝ) : EReal) := by
   rw [pesin_formula_cheb, sumPosExp_cheb]
+
+/-- The positive part of the logarithm of the arcsine density is integrable. -/
+lemma integrable_posLog_rnDeriv :
+    Integrable (fun x => Real.posLog ((arcsineMeasure.rnDeriv volume) x).toReal)
+      arcsineMeasure := by
+  simpa [Real.posLog, max_comm] using integrable_log_rnDeriv.pos_part
+
+/-! The Chebyshev map also satisfies the hypotheses of the two-sided bound
+`sumAllExp_le_ksEntropy_le_sumPosExp` and of the one-dimensional Pesin formula
+`pesin_entropy_formula_one_dim`, which has no spectral hypothesis. -/
+
+example :
+    ((sumAllExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+        integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal)
+        ≤ Entropy.ksEntropy ergodic_cheb.toMeasurePreserving ∧
+      Entropy.ksEntropy ergodic_cheb.toMeasurePreserving
+        ≤ ((sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+          integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal) :=
+  sumAllExp_le_ksEntropy_le_sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+    integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle contDiff_cheb
+    (isCompact_closedBall 0 1) arcsineMeasure_compl_closedBall ae_chebCocycle_eq
+    ⟨arcsineMeasure_ac⟩ isInjectivityPartition_cheb integrable_posLog_rnDeriv
+
+example :
+    Entropy.ksEntropy ergodic_cheb.toMeasurePreserving
+      = ((sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+          integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal) :=
+  pesin_entropy_formula_one_dim ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+    integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle contDiff_cheb
+    (isCompact_closedBall 0 1) arcsineMeasure_compl_closedBall ae_chebCocycle_eq
+    ⟨arcsineMeasure_ac⟩ isInjectivityPartition_cheb integrable_posLog_rnDeriv
 
 end ErgodicTheory.Examples.Chebyshev

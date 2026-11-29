@@ -331,10 +331,11 @@ from the telescoped Breiman sum `ksEntropySeq_eq_sum_condEntropy`, the fixed-par
 (`generatedSigmaAlgebra_pullback_ksJoin_mono`), and the Cesàro convergence
 `Filter.Tendsto.cesaro` — the average of a convergent sequence has the same limit — matched against
 the Fekete limit `tendsto_ksEntropySeq`. -/
-theorem ksEntropyPartition_eq_condEntropy_iSup [Nonempty ι] (hT : MeasurePreserving T μ μ)
+theorem ksEntropyPartition_eq_condEntropy_iSup (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
     ksEntropyPartition hT P
       = condEntropy μ (⨆ k, generatedSigmaAlgebra μ ((ksJoin hT P k).pullback hT)) P.cells := by
+  have := P.index_nonempty
   -- The conditioning family and its limit conditional entropy.
   set 𝒜seq : ℕ → MeasurableSpace α :=
     fun k => generatedSigmaAlgebra μ ((ksJoin hT P k).pullback hT) with h𝒜

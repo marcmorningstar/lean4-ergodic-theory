@@ -55,7 +55,9 @@ variable {d : ℕ}
 /-- The **derivative (tangent) cocycle generator** of a self-map
 `T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)`: the matrix representing the Fréchet
 derivative `fderiv ℝ T x`, obtained by transporting `Dₓ T : E →L[ℝ] E` along the inverse of the
-star-algebra equivalence `Matrix.toEuclideanCLM`. -/
+star-algebra equivalence `Matrix.toEuclideanCLM`. At a point where `T` is not differentiable,
+`fderiv ℝ T x = 0` and the matrix is `0`; the results about the cocycle assume differentiability
+where they use the chain rule. -/
 noncomputable def derivativeCocycle
     (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ :=

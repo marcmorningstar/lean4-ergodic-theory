@@ -209,10 +209,11 @@ conditional-expectation argument: the conditional entropy of a partition given t
 \begin{definition}[Injectivity partition]\label{IsInjectivityPartition}
   \lean{ErgodicTheory.IsInjectivityPartition}\leanok
   For a self-map \(T\) of \(\operatorname{EuclideanSpace}\,\R\,(\Fin d)\) and a finite measurable
-  partition \(\xi\), the predicate \(\texttt{IsInjectivityPartition}\,\mu\,T\,\xi\) packages the
-  two hypotheses the conditional-expectation proof needs: \(T\) is injective on each cell of
-  \(\xi\), and each cell is measurable. (These are literally the hypotheses of Mathlib's
-  change-of-variables lemma; no Markov condition and no generating condition are baked in.)
+  partition \(\xi\), the predicate \(\texttt{IsInjectivityPartition}\,\mu\,T\,\xi\) states that
+  \(T\) is injective on each cell of \(\xi\). Together with the measurability of the cells (part of
+  the partition structure) this is what the conditional-expectation proof needs: the hypotheses of
+  Mathlib's change-of-variables lemma. No Markov condition and no generating condition are baked
+  in.
 \end{definition}
 
 \begin{theorem}[Conditional entropy equals the Jacobian integral]\label{condEntropy_comap_eq_integral_log_abs_det}

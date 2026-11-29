@@ -26,10 +26,10 @@ Following Srivastava, we say a countable family `E` is *Borel separated* (`Ergod
 when such measurable supersets exist. The main step is the combinatorial Lemma 4.6.2, formalised
 here as the single-entry split `ErgodicTheory.sepFam_of_forall_update` /
 `ErgodicTheory.exists_not_sepFam_update` and its inductive one-stage form
-`ErgodicTheory.stage_step`. Applied to the images `Aₙ = range fₙ` of continuous maps
-`fₙ : (ℕ → ℕ) → X` from Baire space, the Mokobodzki recursion refines cylinders one coordinate at a
-time; the diagonal limit points would all coincide unless the family is separated, forcing
-`⋂ₙ Aₙ ≠ ∅` — the contrapositive of `ErgodicTheory.sepFam_ranges`.
+`ErgodicTheory.exists_not_sepFam_famE_succ`. Applied to the images `Aₙ = range fₙ` of continuous
+maps `fₙ : (ℕ → ℕ) → X` from Baire space, the Mokobodzki recursion refines cylinders one
+coordinate at a time; the diagonal limit points would all coincide unless the family is
+separated, forcing `⋂ₙ Aₙ ≠ ∅` — the contrapositive of `ErgodicTheory.sepFam_ranges`.
 
 Reference: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, §4.6 (Theorem 4.6.1 and
 Lemma 4.6.2); template: Mathlib's `measurablySeparable_range_of_disjoint`
@@ -115,7 +115,7 @@ def famMix (σ : ℕ → ℕ → ℕ) (k j : ℕ) : ℕ → Set X :=
 
 /-- One full stage of the Mokobodzki recursion: extend every entry's cylinder by one coordinate,
 preserving non-separatedness. This is Lemma 4.6.2 in its inductive form. -/
-lemma stage_step {σ : ℕ → ℕ → ℕ} {k : ℕ} (hσ : ¬ SepFam (famE f σ k)) :
+lemma exists_not_sepFam_famE_succ {σ : ℕ → ℕ → ℕ} {k : ℕ} (hσ : ¬ SepFam (famE f σ k)) :
     ∃ σ' : ℕ → ℕ → ℕ, (∀ n, σ' n ∈ cylinder (σ n) (k - n)) ∧
       ¬ SepFam (famE f σ' (k + 1)) := by
   classical
@@ -203,7 +203,7 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
   have hstep : ∀ q : A, ∃ q' : A, q'.1.1 = q.1.1 + 1 ∧
       ∀ n, q'.1.2 n ∈ cylinder (q.1.2 n) (q.1.1 - n) := by
     rintro ⟨⟨k, σ⟩, hq⟩
-    obtain ⟨σ', hmem, hsep⟩ := stage_step f hq
+    obtain ⟨σ', hmem, hsep⟩ := exists_not_sepFam_famE_succ f hq
     exact ⟨⟨⟨k + 1, σ'⟩, hsep⟩, rfl, hmem⟩
   choose F hFk hFmem using hstep
   have hq0 : ¬ SepFam (famE f (fun _ _ => 0) 0) := by

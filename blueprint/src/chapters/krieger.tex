@@ -83,7 +83,7 @@ and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair.
 \begin{theorem}[The sharp KS rate as a conditional entropy]\label{ksEntropyPartition_eq_condEntropy_iSup}
   \lean{ErgodicTheory.Krieger.ksEntropyPartition_eq_condEntropy_iSup}\leanok
   \uses{ksEntropySeq_eq_sum_condEntropy, ksEntropyPartition, condEntropyPartition}
-  On a standard Borel space (with \(\iota\) nonempty), the Kolmogorov--Sinai entropy of the pair
+  On a standard Borel space, the Kolmogorov--Sinai entropy of the pair
   equals the conditional entropy of \(P\) given the \(\sigma\)-algebra of the strict future:
   \[
     h(P,T) \;=\; H\Bigl(P \,\Big|\,
@@ -158,7 +158,8 @@ and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair.
   \]
   Consequently \(g^{*} \in L^1(\mu)\), with
   \(\int g^{*}\,d\mu \le H(P) + 1\)
-  (\lean{ErgodicTheory.Krieger.lintegral_condInfoMaxFun_lt_top}) --- Chung's \(L^1\) domination,
+  (\lean{ErgodicTheory.Krieger.lintegral_condInfoMaxFun_le},
+  \lean{ErgodicTheory.Krieger.lintegral_condInfoMaxFun_lt_top}) --- Chung's \(L^1\) domination,
   the analytic step of the SMB proof.
 \end{theorem}
 \begin{proof}\leanok
@@ -204,7 +205,7 @@ and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair.
   \lean{ErgodicTheory.Krieger.ae_tendsto_div_infoFun}\leanok
   \uses{infoFun, ae_tendsto_div_of_breiman_telescoping, ksEntropyPartition}
   Let \(T\) be an ergodic measure-preserving transformation of a standard Borel probability space
-  and \(P\) a finite measurable partition (nonempty index). Then the concrete information
+  and \(P\) a finite measurable partition. Then the concrete information
   functions of \Cref{infoFun} satisfy
   \[
     \frac{i_n(x)}{n} \;\longrightarrow\; h(P,T)
@@ -317,7 +318,7 @@ most of the mass, encode them into the free positions of Rokhlin towers, and phr
   \emph{two-sidedly generates \((\alpha, e, \mu)\) mod \(0\)} when the ambient \(\sigma\)-algebra
   is contained in the \(\mu\)-completion of the saturation --- every measurable set is recovered
   from the itinerary up to a null set. This mod-\(0\) form (not the literal equality of
-  \(\sigma\)-algebras) is the faithful conclusion of Krieger's theorem.
+  \(\sigma\)-algebras) is the conclusion of Krieger's theorem.
 \end{definition}
 
 \begin{definition}[Countable Shannon entropy]\label{cHmu}
@@ -326,7 +327,7 @@ most of the mass, encode them into the free positions of Rokhlin towers, and phr
   Shannon entropy} is
   \(\;c H_\mu(s) = \sum_i \operatorname{negMulLog}\,\mu(s_i)
     = -\sum_i \mu(s_i)\log\mu(s_i)\),
-  an unconditionally convergent \texttt{tsum}. Downarowicz's Fact 1.1.4 supplies the finiteness
+  a \texttt{tsum}, which takes the value \(0\) when the terms are not summable. Downarowicz's Fact 1.1.4 supplies the finiteness
   criterion (\lean{ErgodicTheory.Krieger.cHμ_summable_of_summable_index_mul}): if the
   index-weighted masses satisfy \(\sum_i i\cdot\mu(s_i) < \infty\), the entropy terms are
   summable, so \(cH_\mu(s)\) is finite.
@@ -515,7 +516,9 @@ showing \(c\) off \(F\) and a blank symbol on \(F\)
   \lean{ErgodicTheory.Krieger.krieger_finite_generator_entropy}\leanok
   \uses{krieger_finite_generator, ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0}
   Under the hypotheses of \Cref{krieger_finite_generator}, the \(k\)-cell generator \(P\)
-  satisfies \(h(e)=h(e,P)\le\log k\).
+  satisfies \(h(e)=h(e,P)\le\log k\). For example, the Arnold cat map (entropy
+  \(\log\frac{3+\sqrt5}{2} < \log 3\)) has a three-cell two-sided generator mod \(0\)
+  (\lean{ErgodicTheory.CatMapToral.exists_isGeneratingTwoSidedMod0_fin_three}).
 \end{corollary}
 \begin{proof}\leanok
   \uses{krieger_finite_generator, ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0}

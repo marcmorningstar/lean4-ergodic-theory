@@ -190,6 +190,7 @@ theorem logMass_div_dyadic_eq (n : ℕ) (hn : 1 ≤ n) (x : Shift α₀) :
     rw [Real.log_pow, one_div, Real.log_inv]; ring
   rw [hnum, hden, neg_div_neg_eq, div_div]
 
+omit [Nonempty α₀] in
 /-- **Pointwise SMB on dyadic radii.** The dyadic mass quotient
 `log μ.real(B(x,(1/2)^n)) / log ((1/2)^n)` converges `μ`-a.e. to `h / log 2`, where `h` is the
 Kolmogorov–Sinai entropy of the coordinate partition. -/
@@ -377,6 +378,7 @@ theorem tendsto_dyadicIdx_nhdsGT_zero : Tendsto dyadicIdx (𝓝[>] (0 : ℝ)) at
     exact hmul
   exact tendsto_nat_ceil_atTop.comp hlog
 
+omit [Nonempty α₀] in
 /-- **Dyadic → continuum interpolation.** The continuum pointwise dimension exists `μ`-a.e.:
 the mass quotient `log μ.real(B(x,r)) / log r` converges, as `r → 0⁺`, to `h / log 2` where `h` is
 the Kolmogorov–Sinai entropy of the coordinate partition. The ultrametric makes the ball constant on
@@ -433,6 +435,7 @@ The hypotheses are `hσ : Ergodic shiftMap μ` and `hpos : 0 < h`. Both hold for
 Bernoulli (i.i.d.) measure on the full shift (`Multifractal.Bernoulli.Dimension`). The
 dimension base is `log 2`, fixed by the `PiNat` ultrametric (`dist x y = (1/2) ^ firstDiff x y`). -/
 
+omit [Nonempty α₀] in
 /-- **Per-partition entropy = Hausdorff dimension.** For an ergodic shift-invariant probability
 measure `μ` on the full shift with *positive* Kolmogorov–Sinai entropy `h` of the coordinate
 partition, there is a full-measure carrier set `s` whose Hausdorff dimension is exactly `h / log 2`.
@@ -603,6 +606,7 @@ theorem ksEntropy_toReal_eq_coordPartition
   rw [ksEntropy_eq_ksEntropyPartition_of_generating hσmp (coordPartitionFin μ) hgenFin,
     EReal.toReal_coe, ksEntropyPartition_coordPartitionFin_eq hσmp]
 
+omit [Nonempty α₀] in
 /-- **The entropy = Hausdorff-dimension identity.** For an ergodic shift-invariant
 probability measure `μ` on the full shift with *positive* Kolmogorov–Sinai entropy, there is a
 full-measure carrier set `s` whose Hausdorff dimension equals `h_μ(σ) / log 2`, with `h_μ(σ)` the
@@ -623,6 +627,7 @@ theorem dimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀))
   rw [ksEntropy_toReal_eq_coordPartition hσ.toMeasurePreserving]
   exact dimH_eq_ksEntropyPartition_div_log_two hσ hpos
 
+omit [Nonempty α₀] in
 /-- **The Hausdorff dimension of an ergodic shift-invariant measure.** For an ergodic
 shift-invariant probability measure `μ` on the full shift with positive Kolmogorov–Sinai entropy,
 both the Hausdorff dimension of `μ` (the least `dimH` of a conull set, `measureDimH`) and its lower

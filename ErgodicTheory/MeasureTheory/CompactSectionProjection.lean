@@ -43,7 +43,7 @@ open Set Function MeasureTheory Metric Topology
 
 namespace ErgodicTheory
 
-section Novikov4711
+section CompactSectionProjection
 
 variable {X Y : Type*}
   [tX : TopologicalSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -191,6 +191,6 @@ theorem measurableSet_image_fst_of_isCompact_sections {B : Set (X × Y)}
   have hres := measurableSet_image_fst_of_isCompact_sections_of_compactSpace hB' hsec'
   rwa [himg] at hres
 
-end Novikov4711
+end CompactSectionProjection
 
 end ErgodicTheory

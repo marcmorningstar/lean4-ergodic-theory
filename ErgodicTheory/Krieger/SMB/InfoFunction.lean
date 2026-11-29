@@ -204,7 +204,9 @@ variable (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
 
 /-- The information function `iₙ(x) = -log μ(atom of x)` of the iterated join
 `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P`: the surprise of learning the `n`-name of `x`. Its integral is the join entropy
-`H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P)`. -/
+`H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P)`. On a null atom `Real.log 0 = 0` gives the value `0`; the points of null
+atoms form a null set (finitely many cells), so the almost-everywhere statements about `infoFun`
+do not see this value. -/
 noncomputable def infoFun (x : α) : ℝ := -Real.log (μ (atomOf hT P n x)).toReal
 
 /-- The information weight attached to a code `g`: `-log μ(cell g)`. The information function is the

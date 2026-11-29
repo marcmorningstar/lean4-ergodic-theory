@@ -477,6 +477,10 @@ Kolmogorov--Sinai entropy from above.
   More generally the exponents may be those of any measurable invertible cocycle that agrees
   with \(DT\) \(\mu\)-almost everywhere. Some compactness hypothesis is needed on \(\R^d\): the
   inequality fails in general for non-compactly supported measures \cite{riquelme2017}.
+  The hypotheses of the version with \(DT\) everywhere nonsingular are jointly satisfiable (the
+  identity with a Dirac mass, an \texttt{example} in the Lean file); the positive-entropy instances,
+  such as the Chebyshev map with the arcsine law, have critical points and use the version with an
+  a.e.\ equal cocycle.
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropy_le_of_gridPartition, ksEntropyPartition_le_transitionCount,
@@ -501,8 +505,9 @@ Kolmogorov--Sinai entropy from above.
   \]
   Together with the determinant identity of \Cref{sumAllExp_eq_integral_log_abs_det}, the
   right-hand side is the sum \(\sum_i\lambda_i\) of \emph{all} Lyapunov exponents of the
-  derivative cocycle --- so for expanding maps (all exponents positive) this saturates the
-  Margulis--Ruelle bound, giving Pesin's entropy formula in that regime.
+  derivative cocycle --- so when all exponents are nonnegative this saturates the
+  Margulis--Ruelle bound. (Uniform expansion on all of \(\R^d\) is incompatible with
+  \(\mu\ll\mathrm{vol}\), see \Cref{pesin_formula_expanding}.)
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropyPartition, IsGenerating, condEntropyPartition, condEntropy_le, sumAllExp_eq_integral_log_abs_det}

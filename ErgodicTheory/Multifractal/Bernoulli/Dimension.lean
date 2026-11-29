@@ -50,6 +50,7 @@ variable {α₀ : Type*} [Fintype α₀] [Nonempty α₀] [TopologicalSpace α�
 -- `SymbolicDimension.lean`.
 attribute [local instance] PiNat.metricSpace
 
+omit [Nonempty α₀] in
 /-- **Entropy and Hausdorff dimension of a Bernoulli measure.** For a biased
 Bernoulli measure `bern ν` on the one-sided full shift — the i.i.d. product of a single-symbol law
 `ν` that charges two *distinct* symbols `i ≠ j` with positive mass — there is a `bern ν`-conull set
@@ -80,6 +81,7 @@ theorem dimH_bern_eq_Hnu_div_log_two (ν : Measure α₀) [IsProbabilityMeasure 
     ksEntropy_bern_eq ν
   rw [hdim, hkse]
 
+omit [Nonempty α₀] in
 /-- **The Hausdorff dimension of a Bernoulli measure.** For a biased Bernoulli measure `bern ν` on
 the one-sided full shift (two distinct symbols of positive mass), the Hausdorff dimension of the
 measure — the least Hausdorff dimension of a `bern ν`-conull set — equals `Hnu ν / log 2`, and so
@@ -161,6 +163,7 @@ theorem exists_ne_pos_or_eq_dirac [Finite α₀] (ν : Measure α₀) [IsProbabi
   · rw [hzero b hb, Measure.dirac_apply' _ (measurableSet_singleton b)]
     simp [Ne.symm hb]
 
+omit [Nonempty α₀] in
 /-- **The Hausdorff dimension of a Bernoulli measure.** For every Bernoulli
 measure `bern ν` on the one-sided full shift, the Hausdorff dimension and the lower Hausdorff
 dimension of the measure both equal `Hnu ν / log 2`. If `ν` charges two distinct symbols this is

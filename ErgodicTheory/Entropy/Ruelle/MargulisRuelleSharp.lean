@@ -50,8 +50,12 @@ This is the classical argument (Ruelle 1978; Mañé, *Ergodic theory and differe
 
 ## Instances
 
-The hypotheses are met, with positive entropy, by the Chebyshev map `x ↦ 2x² - 1` with the arcsine
-law (`ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`, where `h_μ(T) = ∑ λᵢ⁺ = log 2`).
+The hypotheses of `margulisRuelle_of_ae_eq_derivativeCocycle` are met, with positive entropy, by
+the Chebyshev map `x ↦ 2x² - 1` with the arcsine law
+(`ErgodicTheory.Examples.Chebyshev.pesin_formula_cheb`, where `h_μ(T) = ∑ λᵢ⁺ = log 2`); its
+derivative vanishes at `0`, a null set. The hypotheses of `margulisRuelle_sharp` (derivative
+invertible everywhere) are met by the identity with a Dirac mass (the `example` at the end of this
+file); in dimension one they force `h_μ(T) = 0`.
 
 ## Main definitions
 
@@ -456,5 +460,46 @@ theorem margulisRuelle_sharp (hT1 : ContDiff ℝ 1 T) {K : Set (EuclideanSpace �
     hint hint' (Eventually.of_forall fun _ => rfl)
 
 end Classical
+
+section Examples
+
+/-! The hypotheses of `margulisRuelle_sharp` are jointly satisfiable: the identity of
+`EuclideanSpace ℝ (Fin 1)` with a Dirac mass. (Every `C¹` map of `ℝ` with nonvanishing
+derivative is strictly monotone, so in dimension one the entropy is `0` for every instance; the
+positive-entropy instances of the inequality, with critical points, go through
+`margulisRuelle_of_ae_eq_derivativeCocycle`.) -/
+
+/-- The derivative cocycle of the identity is the identity matrix. -/
+theorem derivativeCocycle_id (x : EuclideanSpace ℝ (Fin d)) :
+    derivativeCocycle (id : EuclideanSpace ℝ (Fin d) → _) x = 1 := by
+  simp [derivativeCocycle, ContinuousLinearMap.one_def]
+
+example (x₀ : EuclideanSpace ℝ (Fin 1)) :
+    ∃ (herg : Ergodic (id : EuclideanSpace ℝ (Fin 1) → _) (Measure.dirac x₀))
+      (hdet : ∀ x, (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _) x).det ≠ 0)
+      (hint : IntegrableLogNorm (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _))
+        (Measure.dirac x₀))
+      (hint' : IntegrableLogNorm
+        (fun x => (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _) x)⁻¹)
+        (Measure.dirac x₀)),
+      Entropy.ksEntropy herg.toMeasurePreserving
+        ≤ ((sumPosExp herg hdet (measurable_derivativeCocycle _) hint hint' : ℝ) : EReal) := by
+  have herg : Ergodic (id : EuclideanSpace ℝ (Fin 1) → _) (Measure.dirac x₀) := by
+    refine ⟨MeasurePreserving.id _, ⟨fun s _ _ => ?_⟩⟩
+    rw [Filter.eventuallyEmptyOrUniv_iff, ae_dirac_eq, Filter.eventually_pure,
+      Filter.eventually_pure]
+    exact em _
+  have hdet : ∀ x, (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _) x).det ≠ 0 := by
+    intro x; simp [derivativeCocycle_id]
+  have hint : IntegrableLogNorm (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _))
+      (Measure.dirac x₀) := by
+    simp only [IntegrableLogNorm, derivativeCocycle_id]; exact integrable_const _
+  have hint' : IntegrableLogNorm (fun x => (derivativeCocycle
+      (id : EuclideanSpace ℝ (Fin 1) → _) x)⁻¹) (Measure.dirac x₀) := by
+    simp only [IntegrableLogNorm, derivativeCocycle_id, inv_one]; exact integrable_const _
+  exact ⟨herg, hdet, hint, hint', margulisRuelle_sharp herg hdet hint hint' contDiff_id
+    (isCompact_singleton (x := x₀)) (by simp)⟩
+
+end Examples
 
 end ErgodicTheory

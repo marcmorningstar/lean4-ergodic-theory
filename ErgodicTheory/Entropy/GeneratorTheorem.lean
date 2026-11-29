@@ -121,16 +121,6 @@ lemma ksJoin_joinPartition_subset {κ : Type*} [Fintype κ] {μ : Measure α} {T
   rw [joinPartition_cells, joinCells_apply]
   exact Set.preimage_mono Set.inter_subset_right
 
-omit [StandardBorelSpace α] in
-/-- **The index of a partition of a probability space is nonempty.** A probability space is
-nonempty (`nonempty_of_isProbabilityMeasure`), so the cover `⋃ i, R.cells i = univ` is a nonempty
-set; an empty index type would force the union to be empty, a contradiction. -/
-lemma MeasurePartition.index_nonempty {μ : Measure α} [IsProbabilityMeasure μ]
-    (R : MeasurePartition μ ι) : Nonempty ι := by
-  obtain ⟨x⟩ := nonempty_of_isProbabilityMeasure μ
-  obtain ⟨i, _⟩ := Set.mem_iUnion.mp (R.cover ▸ Set.mem_univ x)
-  exact ⟨i⟩
-
 /-- **Conditional entropy of a partition measured mod 0 by the conditioning σ-algebra vanishes.**
 If every cell of `R` agrees `μ`-a.e. with an `𝒜`-measurable set (i.e. is measurable for the
 `μ`-completion of `𝒜`), then `condEntropy μ 𝒜 R.cells = 0`: the conditional cell probability

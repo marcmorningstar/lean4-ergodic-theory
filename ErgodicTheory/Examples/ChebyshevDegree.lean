@@ -661,7 +661,6 @@ lemma isInjectivityPartition_chebN {n : ℕ} (hn : 1 < n) :
     rw [← emb_coord v, ← emb_coord w]
     congr 1
     exact injOn_chebPoly_cell hn k k.isLt hv hw h
-  meas k := measurableSet_chebNCell n k
 
 /-! ## Pesin's formula for the Chebyshev map of degree `n` -/
 

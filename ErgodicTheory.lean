@@ -140,6 +140,7 @@ import ErgodicTheory.Examples.CatMap.Entropy.GridPartition
 import ErgodicTheory.Examples.CatMap.Entropy.LowerBound
 import ErgodicTheory.Examples.CatMap.ExponentRate
 import ErgodicTheory.Examples.CatMap.FourierDecay
+import ErgodicTheory.Examples.CatMap.Krieger
 import ErgodicTheory.Examples.CatMap.GreenKubo
 import ErgodicTheory.Examples.CatMap.Mixing
 import ErgodicTheory.Examples.CatMap.NormForm

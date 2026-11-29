@@ -125,7 +125,7 @@ Example: `T = id` with any absolutely continuous probability `μ` gives
 `∫ log|det D(id)| dμ = 0 ≤ h_μ(id)`; a positive-entropy instance is the Chebyshev map
 (`ErgodicTheory.Examples.Chebyshev`). -/
 theorem integral_log_abs_det_le_ksEntropy (hT : MeasurePreserving T μ μ) (hac : μ ≪ volume)
-    (hdiff : Differentiable ℝ T) {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    (hdiff : Differentiable ℝ T) {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ) (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ) :
@@ -211,7 +211,7 @@ This is `integral_log_abs_det_le_ksEntropy` with the integrability of `log ρ`
 a measurable set of finite volume (`integrable_log_rnDeriv_of_integrable_posLog`). -/
 theorem integral_log_abs_det_le_ksEntropy_of_posLog (hT : MeasurePreserving T μ μ)
     (hac : μ ≪ volume) (hdiff : Differentiable ℝ T) {ξ : Entropy.MeasurePartition μ (Fin m)}
-    [Nonempty (Fin m)] (hξ : IsInjectivityPartition μ T ξ)
+    (hξ : IsInjectivityPartition μ T ξ)
     (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hKm : MeasurableSet K) (hKv : volume K ≠ ∞)
     (hμK : μ Kᶜ = 0)
@@ -255,7 +255,7 @@ theorem sumPosExp_le_ksEntropy_of_SRB (hT : Ergodic T μ)
     (hint : IntegrableLogNorm (derivativeCocycle T) μ)
     (hint' : IntegrableLogNorm (fun x => (derivativeCocycle T x)⁻¹) μ)
     (hdiff : Differentiable ℝ T) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
@@ -291,7 +291,7 @@ theorem sumAllExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x)
     (hdiff : Differentiable ℝ T) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
     ((sumAllExp hT hA hAm hint hint' : ℝ) : EReal)
@@ -326,7 +326,7 @@ theorem sumPosExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x)
     (hdiff : Differentiable ℝ T) (hSRB : SRBProperty T μ)
-    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hspec : ∀ i, 0 ≤ exponents hT hA hAm hint hint' i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :

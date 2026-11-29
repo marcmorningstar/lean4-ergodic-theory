@@ -50,7 +50,9 @@ variable {α : Type*} {ι : Type*} [MeasurableSpace α]
 /-- The Shannon entropy `∑ i, negMulLog (μ (s i)).toReal` of a finite family of cells
 `s : ι → Set α` with respect to a measure `μ`. For a partition this is
 `- ∑ᵢ μ(sᵢ) log μ(sᵢ)`, the average information gained by learning which cell a random point
-lies in. -/
+lies in. A cell of infinite measure contributes `negMulLog 0 = 0` (`ENNReal.toReal ⊤ = 0`); the
+results about `entropy` assume a probability measure, for which every term is the
+`negMulLog` of a number in `[0, 1]`. -/
 noncomputable def entropy [Fintype ι] (μ : Measure α) (s : ι → Set α) : ℝ :=
   ∑ i, Real.negMulLog (μ (s i)).toReal
 
@@ -82,6 +84,15 @@ noncomputable def MeasurePartition.reindex {κ : Type*} [Fintype ι] [Fintype κ
     exact P.aedisjoint (fun h => hkk' (e.injective h))
   cover := by
     rw [Set.iUnion_congr_of_surjective e e.surjective (fun k => rfl), P.cover]
+
+/-- **The index of a partition of a probability space is nonempty.** A probability space is
+nonempty (`nonempty_of_isProbabilityMeasure`), so the cover `⋃ i, R.cells i = univ` is a nonempty
+set; an empty index type would force the union to be empty, a contradiction. -/
+lemma MeasurePartition.index_nonempty [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
+    (R : MeasurePartition μ ι) : Nonempty ι := by
+  obtain ⟨x⟩ := nonempty_of_isProbabilityMeasure μ
+  obtain ⟨i, _⟩ := Set.mem_iUnion.mp (R.cover ▸ Set.mem_univ x)
+  exact ⟨i⟩
 
 @[simp]
 lemma MeasurePartition.reindex_cells {κ : Type*} [Fintype ι] [Fintype κ] {μ : Measure α}

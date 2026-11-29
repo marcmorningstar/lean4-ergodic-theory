@@ -82,4 +82,14 @@ lemma IsFactorMap.measurable_comap_le (h : IsFactorMap π T S μ ν) :
     MeasurableSpace.comap π (‹MeasurableSpace β›) ≤ ‹MeasurableSpace α› :=
   h.1.measurable.comap_le
 
+/-- The target dynamics of a factor map of a measure-preserving system is measure preserving:
+`S_* ν = S_* π_* μ = π_* T_* μ = π_* μ = ν`. So the hypothesis `MeasurePreserving S ν ν` of the
+factor-map theorems is always satisfiable from `IsFactorMap π T S μ ν` and
+`MeasurePreserving T μ μ`. -/
+lemma IsFactorMap.measurePreserving (h : IsFactorMap π T S μ ν)
+    (hT : MeasurePreserving T μ μ) : MeasurePreserving S ν ν := by
+  refine ⟨h.2.1, ?_⟩
+  rw [← h.1.map_eq, Measure.map_map h.2.1 h.1.measurable, ← h.2.2,
+    ← Measure.map_map h.1.measurable hT.measurable, hT.map_eq]
+
 end ErgodicTheory.Entropy
