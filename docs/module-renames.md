@@ -1,6 +1,6 @@
-# Module renames after 2.0.0
+# Module renames after `v4.36.0`
 
-The file layout was reorganised after version 2.0.0 so that directories group modules by topic
+The file layout was reorganised after the tag `v4.36.0` so that directories group modules by topic
 and file names describe their mathematical content. Only modules moved: no declaration was
 renamed, removed or changed, and namespaces are unchanged, so code that refers to declarations
 only needs its `import` lines updated (replace each old module by the new one below).

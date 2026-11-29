@@ -1,8 +1,7 @@
 # Changelog
 
 Release tags follow the Lean toolchain version (`v4.36.0` is the release for Lean 4.36.0 and
-Mathlib v4.36.0), as in Mathlib and Batteries. The package version in `lakefile.toml` is a separate
-semantic version.
+Mathlib v4.36.0), as in Mathlib and Batteries. There is no separate package version.
 
 ## Unreleased
 
@@ -240,11 +239,11 @@ semantic version.
 
   The full old → new mapping (274 modules) is in [docs/module-renames.md](docs/module-renames.md).
 
-## 2.0.0 — tag `v4.36.0`
+## `v4.36.0`
 
 Many statements changed incompatibly: hypotheses were removed, conditional theorems were replaced
 by unconditional ones, and several declarations were renamed or deleted. Changes relative to
-package version 1.2.0:
+the last release before toolchain-version tags (then called 1.2.0):
 
 ### Toolchain
 
@@ -353,7 +352,7 @@ package version 1.2.0:
   removed (7 bumps remain, each justified).
 - CI runs `lake build` (including the axiom audit) and `checkdecls` on pushes and pull requests.
 
-## 1.2.0, 1.1.0, 1.0.0
+## Before toolchain-version tags (1.2.0, 1.1.0, 1.0.0)
 
-Earlier package versions, built against older toolchains; their tags were retired when the
+Earlier releases under semantic version numbers, built against older toolchains; their tags were retired when the
 repository adopted toolchain-version tags.

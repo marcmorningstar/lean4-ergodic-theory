@@ -9,7 +9,7 @@ type: software
 authors:
   - family-names: Morgenstern
     given-names: Marcel
-version: 2.0.0
+version: "v4.36.0"
 license: Apache-2.0
 repository-code: "https://github.com/marcmorningstar/lean4-ergodic-theory"
 url: "https://marcmorningstar.github.io/lean4-ergodic-theory/"
