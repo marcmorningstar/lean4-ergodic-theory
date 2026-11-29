@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Basic
-import OperatorEntropy.KroneckerSpectrum
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import OperatorEntropy.Basic
+public import OperatorEntropy.KroneckerSpectrum
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Additivity of von Neumann entropy under the tensor (Kronecker) product
@@ -21,6 +23,8 @@ The proof passes to the *multiset* of eigenvalues of `ρ ⊗ₖ σ`, which by
 and using that each eigenvalue family sums to `1` (unit trace) collapses the
 double sum to `S(ρ) + S(σ)`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

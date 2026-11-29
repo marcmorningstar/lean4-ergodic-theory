@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration
-import ErgodicTheory.Lyapunov.Extensions.Corollaries
-import ErgodicTheory.TwoSided.MeasurableInf
+module
+
+public import ErgodicTheory.Lyapunov.Filtration
+public import ErgodicTheory.Lyapunov.Extensions.Corollaries
+public import ErgodicTheory.TwoSided.MeasurableInf
 
 /-!
 # Restriction of the cocycle to an invariant subbundle
@@ -74,6 +76,8 @@ The standing hypotheses are as in the rest of the library
 
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

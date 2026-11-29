@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
-import Mathlib.Algebra.Group.End
-import ErgodicTheory.Entropy.Generator
+module
+
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.Algebra.Group.End
+public import ErgodicTheory.Entropy.Generator
 
 /-!
 # Two-sided iterates of an automorphism
@@ -65,6 +67,8 @@ hypothesis of Krieger's theorem. The inclusion `forward one-sided ≤ two-sided`
   Math. Soc. **149** (1970), 453–464.
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), §4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function MeasurableSpace
 

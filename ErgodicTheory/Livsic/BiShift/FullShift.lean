@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.BiShift.Metric
-import ErgodicTheory.Livsic.BiShift.Closing
-import ErgodicTheory.Livsic.BiShift.DenseOrbit
-import ErgodicTheory.Livsic.Abstract
-import ErgodicTheory.Livsic.Rigidity.Continuous
-import ErgodicTheory.Livsic.Rigidity.Bounded
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
+module
+
+public import ErgodicTheory.Livsic.BiShift.Metric
+public import ErgodicTheory.Livsic.BiShift.Closing
+public import ErgodicTheory.Livsic.BiShift.DenseOrbit
+public import ErgodicTheory.Livsic.Abstract
+public import ErgodicTheory.Livsic.Rigidity.Continuous
+public import ErgodicTheory.Livsic.Rigidity.Bounded
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
 
 /-!
 # The Livšic theorem for the two-sided full shift
@@ -63,6 +65,8 @@ The measure-theoretic rigidity results are stated for the two-sided Bernoulli me
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   Theorem 19.2.1 (existence), §6.4 (Anosov closing), §19.2 (Livšic).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set
 open scoped NNReal

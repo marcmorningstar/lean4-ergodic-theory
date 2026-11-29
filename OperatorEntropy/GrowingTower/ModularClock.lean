@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.GrowingTower.Tower
-import OperatorEntropy.GrowingTower.BlockPosDef
-import OperatorEntropy.Petz.ModularIntertwining
-import OperatorEntropy.Petz.PartialTraceSufficiency
-import OperatorEntropy.DephasingNoRecovery
+module
+
+public import OperatorEntropy.GrowingTower.Tower
+public import OperatorEntropy.GrowingTower.BlockPosDef
+public import OperatorEntropy.Petz.ModularIntertwining
+public import OperatorEntropy.Petz.PartialTraceSufficiency
+public import OperatorEntropy.DephasingNoRecovery
 
 /-!
 # The finite modular clock of the qubit chain
@@ -46,6 +48,8 @@ are treated.
 * R. T. Powers, *Representations of uniformly hyperfinite algebras and their associated von Neumann
   rings*, Ann. of Math. **86** (1967), for the non-tracial product-state (type-III) factors.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder Kronecker

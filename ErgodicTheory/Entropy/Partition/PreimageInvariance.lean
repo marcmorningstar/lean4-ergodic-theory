@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Partition.Join
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
+module
+
+public import ErgodicTheory.Entropy.Partition.Join
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 
 /-!
 # Invariance of Shannon entropy under a measure-preserving map
@@ -32,6 +34,8 @@ agree.
 
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

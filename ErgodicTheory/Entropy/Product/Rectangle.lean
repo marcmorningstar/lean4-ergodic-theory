@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.FactorEntropy
-import ErgodicTheory.Entropy.KolmogorovSinai.Mono
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import ErgodicTheory.Entropy.FactorEntropy
+public import ErgodicTheory.Entropy.KolmogorovSinai.Mono
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Frozen-factor product entropy: the rectangle partition
@@ -42,6 +44,8 @@ identity map has zero partition entropy (`ksEntropyPartition_id_eq_zero`).  Refi
 
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Theorem 4.23.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
+module
+
+public import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
 
 /-!
 # Positive-part volume distortion: the abstract positive-part product identity
@@ -36,6 +38,8 @@ product `∏_{i<k*} σ i` then equals `∏_{i<d} max(1, σ i)` (the truncated fa
 `max(1, σ i) = 1`), and it dominates every other partial product `∏_{i<k} σ i` by monotonicity of
 products over `[0,1]`-padded factors.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

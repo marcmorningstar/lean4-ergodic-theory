@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.GradedOverlap
-import Mathlib.Analysis.Matrix.MeasurableSpace
+module
+
+public import ErgodicTheory.Lyapunov.Singular.GradedOverlap
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 
 /-!
 # The slow spaces of a singular cocycle: limits, growth and identification
@@ -27,6 +29,8 @@ No invertibility of the generator is used.
 * `ErgodicTheory.singularLimitProjector` — the limit of the band projectors at a cut (`0` where
   they diverge), a measurable family of orthogonal projectors.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

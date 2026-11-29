@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Toral
-import Mathlib.Analysis.Normed.Group.AddCircle
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
+module
+
+public import ErgodicTheory.Examples.CatMap.Toral
+public import Mathlib.Analysis.Normed.Group.AddCircle
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
 
 /-!
 # The universal-cover bridge for the cat map on the plain sup-metric torus
@@ -40,6 +42,8 @@ these two universal covers carry different metrics and must not be conflated.
 * `ErgodicTheory.CatMapToral.roundReduce`, `norm_roundReduce_eq_dist`, `exists_lift_norm_eq` — the
   nearest-integer representative realizing the toral distance.
 -/
+
+@[expose] public section
 
 open Matrix
 

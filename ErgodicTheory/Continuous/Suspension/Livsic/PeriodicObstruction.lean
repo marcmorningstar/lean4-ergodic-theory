@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Flow
-import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
-import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
-import ErgodicTheory.Livsic.Flow.Coboundary
-import ErgodicTheory.Livsic.Defs
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import ErgodicTheory.Continuous.Suspension.Flow
+public import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
+public import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
+public import ErgodicTheory.Livsic.Flow.Coboundary
+public import ErgodicTheory.Livsic.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # The periodic-orbit obstruction for suspension flows
@@ -57,6 +59,8 @@ This file contains only the obstruction direction of the Livšic theorem, withou
 assumptions. For constant roofs, the converse is reduced to a Livšic theorem for the base map in
 `ErgodicTheory.Continuous.Suspension.Livsic.ConstRoof`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

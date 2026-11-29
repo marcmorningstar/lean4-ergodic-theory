@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Partition.Pullback
-import Mathlib.Analysis.Subadditive
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import ErgodicTheory.Entropy.Partition.Pullback
+public import Mathlib.Analysis.Subadditive
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Kolmogorov–Sinai entropy via the Fekete limit
@@ -49,6 +51,8 @@ hypothesis discharged from nonnegativity.
 
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

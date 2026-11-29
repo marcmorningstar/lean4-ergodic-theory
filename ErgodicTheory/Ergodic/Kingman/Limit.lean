@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.Kingman.Convergence
-import ErgodicTheory.Ergodic.Birkhoff
+module
+
+public import ErgodicTheory.Ergodic.Kingman.Convergence
+public import ErgodicTheory.Ergodic.Birkhoff
 
 /-!
 # The limit in Kingman's theorem
@@ -48,6 +50,8 @@ separately.
   applying the bounded case for every `M : ℕ` and letting `M → ∞` (dominated convergence of the
   truncated means) gives the general limit.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal

@@ -3,34 +3,36 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Livsic.HolderExtend
-import ErgodicTheory.Livsic.Abstract
-import ErgodicTheory.Livsic.ShiftMetric
-import ErgodicTheory.Livsic.DenseOrbit
-import ErgodicTheory.Livsic.FullShiftClosing
-import ErgodicTheory.Livsic.Rigidity.Continuous
-import ErgodicTheory.Livsic.Rigidity.Bounded
-import ErgodicTheory.Livsic.FullShift
-import ErgodicTheory.Livsic.ErgodicDenseOrbit
-import ErgodicTheory.Livsic.DoublingClosing
-import ErgodicTheory.Livsic.Doubling
-import ErgodicTheory.Livsic.SubshiftFiniteType
-import ErgodicTheory.Livsic.SubshiftDenseOrbit
-import ErgodicTheory.Livsic.BiShift.Metric
-import ErgodicTheory.Livsic.BiShift.Closing
-import ErgodicTheory.Livsic.BiShift.DenseOrbit
-import ErgodicTheory.Livsic.BiShift.FullShift
-import ErgodicTheory.Livsic.Flow.Coboundary
-import ErgodicTheory.Livsic.Flow.HolderConstRoof
-import ErgodicTheory.Livsic.Flow.HolderVarRoof
-import ErgodicTheory.Livsic.Rigidity.Measurable
-import ErgodicTheory.Livsic.BiShift.Factor
-import ErgodicTheory.Livsic.BiShift.ProductStructure
-import ErgodicTheory.Livsic.BiShift.StableOscillation
-import ErgodicTheory.Livsic.BiShift.UnstableOscillation
-import ErgodicTheory.Livsic.BiShift.MeasurableRigidity
-import ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli
+module
+
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Livsic.HolderExtend
+public import ErgodicTheory.Livsic.Abstract
+public import ErgodicTheory.Livsic.ShiftMetric
+public import ErgodicTheory.Livsic.DenseOrbit
+public import ErgodicTheory.Livsic.FullShiftClosing
+public import ErgodicTheory.Livsic.Rigidity.Continuous
+public import ErgodicTheory.Livsic.Rigidity.Bounded
+public import ErgodicTheory.Livsic.FullShift
+public import ErgodicTheory.Livsic.ErgodicDenseOrbit
+public import ErgodicTheory.Livsic.DoublingClosing
+public import ErgodicTheory.Livsic.Doubling
+public import ErgodicTheory.Livsic.SubshiftFiniteType
+public import ErgodicTheory.Livsic.SubshiftDenseOrbit
+public import ErgodicTheory.Livsic.BiShift.Metric
+public import ErgodicTheory.Livsic.BiShift.Closing
+public import ErgodicTheory.Livsic.BiShift.DenseOrbit
+public import ErgodicTheory.Livsic.BiShift.FullShift
+public import ErgodicTheory.Livsic.Flow.Coboundary
+public import ErgodicTheory.Livsic.Flow.HolderConstRoof
+public import ErgodicTheory.Livsic.Flow.HolderVarRoof
+public import ErgodicTheory.Livsic.Rigidity.Measurable
+public import ErgodicTheory.Livsic.BiShift.Factor
+public import ErgodicTheory.Livsic.BiShift.ProductStructure
+public import ErgodicTheory.Livsic.BiShift.StableOscillation
+public import ErgodicTheory.Livsic.BiShift.UnstableOscillation
+public import ErgodicTheory.Livsic.BiShift.MeasurableRigidity
+public import ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli
 
 /-!
 # The Livšic cohomological rigidity theorem
@@ -126,3 +128,5 @@ one-sided SFT (with the golden-mean instance), the doubling map and the Arnold c
 * W. Parry, M. Pollicott, *Zeta functions and the periodic orbit structure of hyperbolic dynamics*,
   Astérisque **187–188** (1990), Ch. 3, Prop. 3.7.
 -/
+
+@[expose] public section

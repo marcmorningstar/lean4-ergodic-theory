@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Elementary
-import ErgodicTheory.Entropy.KolmogorovSinai.Basic
+module
+
+public import ErgodicTheory.Examples.Elementary
+public import ErgodicTheory.Entropy.KolmogorovSinai.Basic
 
 /-!
 # The doubling map's binary join cells
@@ -34,6 +36,8 @@ The main result `volume_binJoinCell` states that every cell of that `n`-fold joi
 For the integral side `∫ log|det D(2x)| dμ = ∫ log 2 = log 2` and the equality, see
 `ErgodicTheory.Examples.Rokhlin.DoublingEquality`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set
 open scoped ENNReal

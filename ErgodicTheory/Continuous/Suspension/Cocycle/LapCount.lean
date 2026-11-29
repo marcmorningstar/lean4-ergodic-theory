@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.Return
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Return
 
 /-!
 # The special-flow lap counter
@@ -35,6 +37,8 @@ The construction uses the return-time API of `ErgodicTheory.Continuous.Suspensio
 * `ErgodicTheory.lapCount_returnTime_le`: `returnTime (lapCount t x) x ≤ t` for `0 ≤ t`.
 * `ErgodicTheory.lapCount_lt_returnTime_succ`: `t < returnTime (lapCount t x + 1) x`.
 -/
+
+@[expose] public section
 
 open Filter
 

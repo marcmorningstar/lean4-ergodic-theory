@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
-import ErgodicTheory.Entropy.Conditional.RefiningLimit
-import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.KolmogorovSinai.Pow
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Function.Floor
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
+public import ErgodicTheory.Entropy.Conditional.RefiningLimit
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Function.Floor
 
 /-!
 # Dyadic grid partitions of `EuclideanSpace ℝ (Fin d)`
@@ -41,6 +43,8 @@ from Le Maître's inequality `h(Q, S) ≤ h(P, S) + H(Q | σ(P))`
 * `ErgodicTheory.ksEntropy_le_of_gridPartition`: `h(S) ≤ c` as soon as `h(S, grid k) ≤ c` for all
   large `k`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Metric
 

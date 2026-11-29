@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
-import ErgodicTheory.Lyapunov.Singular.Kernel.Projector
-import ErgodicTheory.Lyapunov.Singular.Kernel.Eventual
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+public import ErgodicTheory.Lyapunov.Singular.Kernel.Projector
+public import ErgodicTheory.Lyapunov.Singular.Kernel.Eventual
 
 /-!
 # Measurability of the orthogonal projector onto the eventual kernel
@@ -60,6 +62,8 @@ projector directly.
 The equivariance of the eventual kernel is proved at the `Fin d → ℝ` level in
 `Lyapunov/Singular/Kernel/Equivariant.lean`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

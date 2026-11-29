@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.ChoiLoewner
-import OperatorEntropy.Lieb.ModularOperator
-import OperatorEntropy.Petz.QuadraticFormKernel
-import OperatorEntropy.PartialTrace
+module
+
+public import OperatorEntropy.Petz.ChoiLoewner
+public import OperatorEntropy.Lieb.ModularOperator
+public import OperatorEntropy.Petz.QuadraticFormKernel
+public import OperatorEntropy.PartialTrace
 
 /-!
 # The twisted Petz isometry for the partial trace
@@ -39,6 +41,8 @@ vectorised Hilbert–Schmidt space (`petzWvec_isometry`, `petzWvec_cyclic`,
 (`posSemidef_vec_expectation_re_zero`); this is used in
 `OperatorEntropy/Petz/PartialTraceSufficiency.lean` (`partialTrace_equality_imp_intertwinesIt`).
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder

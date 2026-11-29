@@ -3,72 +3,74 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Analysis.BoundedRate
-import OperatorEntropy.Analysis.NegMulLogBound
-import OperatorEntropy.Basic
-import OperatorEntropy.PartialTrace
-import OperatorEntropy.KroneckerSpectrum
-import OperatorEntropy.Klein
-import OperatorEntropy.Additivity
-import OperatorEntropy.Subadditivity
-import OperatorEntropy.DiagonalSpectrum
-import OperatorEntropy.EntropyRank
-import OperatorEntropy.EntropyStrictPos
-import OperatorEntropy.GramEntropy
-import OperatorEntropy.MixtureEntropy
-import OperatorEntropy.PartialTraceKraus
-import OperatorEntropy.AlickiFannes.Refinement
-import OperatorEntropy.AlickiFannes.Construction
-import OperatorEntropy.AlickiFannes.GramFactorization
-import OperatorEntropy.AlickiFannes.FiniteDimZero
-import OperatorEntropy.AlickiFannes.PauliPartition
-import OperatorEntropy.AlickiFannes.SubadditivityCounterexample
-import OperatorEntropy.AlickiFannes.AbelianRestriction
-import OperatorEntropy.AlickiFannes.NoCommonMasa
-import OperatorEntropy.EntropyPure
-import OperatorEntropy.DephasingNoRecovery
-import OperatorEntropy.RelativeEntropy
-import OperatorEntropy.RelEntropyAdditivity
-import OperatorEntropy.DataProcessing.StinespringReduction
-import OperatorEntropy.Petz.RecoveryMap
-import OperatorEntropy.Lieb.OperatorConvex
-import OperatorEntropy.Petz.StrictLog
-import OperatorEntropy.DataProcessing.MixedAncillaDilation
-import OperatorEntropy.Lieb.UnitaryCompletion
-import OperatorEntropy.Lieb.Dilation
-import OperatorEntropy.Lieb.Perspective
-import OperatorEntropy.Lieb.JointConvexity
-import OperatorEntropy.Lieb.JointConvexityStates
-import OperatorEntropy.DataProcessing.Twirl
-import OperatorEntropy.DataProcessing.GeneralInput
-import OperatorEntropy.DataProcessing.Kraus
-import OperatorEntropy.DataProcessing.Channels
-import OperatorEntropy.Lieb.ModularOperator
-import OperatorEntropy.Petz.ChoiLoewner
-import OperatorEntropy.Petz.RectOperatorJensen
-import OperatorEntropy.Petz.Vectorisation
-import OperatorEntropy.Petz.KadisonSchwarz
-import OperatorEntropy.Petz.TwistedIsometry
-import OperatorEntropy.Petz.ChannelContraction
-import OperatorEntropy.Petz.AnalyticContinuation
-import OperatorEntropy.Petz.ResolventSpan
-import OperatorEntropy.Petz.IsometryRigidity
-import OperatorEntropy.Petz.ContractionRigidity
-import OperatorEntropy.Petz.QuadraticFormKernel
-import OperatorEntropy.Petz.ModularIntertwining
-import OperatorEntropy.Petz.MixedAncillaSufficiency
-import OperatorEntropy.Petz.PartialTraceSufficiency
-import OperatorEntropy.Petz.KrausSufficiency
-import OperatorEntropy.Petz.Theorem
-import OperatorEntropy.Petz.Support
-import OperatorEntropy.Petz.Compression
-import OperatorEntropy.GrowingTower.Tower
-import OperatorEntropy.GrowingTower.PartialDephasing
-import OperatorEntropy.GrowingTower.BlockPosDef
-import OperatorEntropy.GrowingTower.ChainAlgebra
-import OperatorEntropy.GrowingTower.ChainState
-import OperatorEntropy.GrowingTower.ModularClock
-import OperatorEntropy.GrowingTower.QuantumBernoulli
+module
+
+public import OperatorEntropy.Analysis.BoundedRate
+public import OperatorEntropy.Analysis.NegMulLogBound
+public import OperatorEntropy.Basic
+public import OperatorEntropy.PartialTrace
+public import OperatorEntropy.KroneckerSpectrum
+public import OperatorEntropy.Klein
+public import OperatorEntropy.Additivity
+public import OperatorEntropy.Subadditivity
+public import OperatorEntropy.DiagonalSpectrum
+public import OperatorEntropy.EntropyRank
+public import OperatorEntropy.EntropyStrictPos
+public import OperatorEntropy.GramEntropy
+public import OperatorEntropy.MixtureEntropy
+public import OperatorEntropy.PartialTraceKraus
+public import OperatorEntropy.AlickiFannes.Refinement
+public import OperatorEntropy.AlickiFannes.Construction
+public import OperatorEntropy.AlickiFannes.GramFactorization
+public import OperatorEntropy.AlickiFannes.FiniteDimZero
+public import OperatorEntropy.AlickiFannes.PauliPartition
+public import OperatorEntropy.AlickiFannes.SubadditivityCounterexample
+public import OperatorEntropy.AlickiFannes.AbelianRestriction
+public import OperatorEntropy.AlickiFannes.NoCommonMasa
+public import OperatorEntropy.EntropyPure
+public import OperatorEntropy.DephasingNoRecovery
+public import OperatorEntropy.RelativeEntropy
+public import OperatorEntropy.RelEntropyAdditivity
+public import OperatorEntropy.DataProcessing.StinespringReduction
+public import OperatorEntropy.Petz.RecoveryMap
+public import OperatorEntropy.Lieb.OperatorConvex
+public import OperatorEntropy.Petz.StrictLog
+public import OperatorEntropy.DataProcessing.MixedAncillaDilation
+public import OperatorEntropy.Lieb.UnitaryCompletion
+public import OperatorEntropy.Lieb.Dilation
+public import OperatorEntropy.Lieb.Perspective
+public import OperatorEntropy.Lieb.JointConvexity
+public import OperatorEntropy.Lieb.JointConvexityStates
+public import OperatorEntropy.DataProcessing.Twirl
+public import OperatorEntropy.DataProcessing.GeneralInput
+public import OperatorEntropy.DataProcessing.Kraus
+public import OperatorEntropy.DataProcessing.Channels
+public import OperatorEntropy.Lieb.ModularOperator
+public import OperatorEntropy.Petz.ChoiLoewner
+public import OperatorEntropy.Petz.RectOperatorJensen
+public import OperatorEntropy.Petz.Vectorisation
+public import OperatorEntropy.Petz.KadisonSchwarz
+public import OperatorEntropy.Petz.TwistedIsometry
+public import OperatorEntropy.Petz.ChannelContraction
+public import OperatorEntropy.Petz.AnalyticContinuation
+public import OperatorEntropy.Petz.ResolventSpan
+public import OperatorEntropy.Petz.IsometryRigidity
+public import OperatorEntropy.Petz.ContractionRigidity
+public import OperatorEntropy.Petz.QuadraticFormKernel
+public import OperatorEntropy.Petz.ModularIntertwining
+public import OperatorEntropy.Petz.MixedAncillaSufficiency
+public import OperatorEntropy.Petz.PartialTraceSufficiency
+public import OperatorEntropy.Petz.KrausSufficiency
+public import OperatorEntropy.Petz.Theorem
+public import OperatorEntropy.Petz.Support
+public import OperatorEntropy.Petz.Compression
+public import OperatorEntropy.GrowingTower.Tower
+public import OperatorEntropy.GrowingTower.PartialDephasing
+public import OperatorEntropy.GrowingTower.BlockPosDef
+public import OperatorEntropy.GrowingTower.ChainAlgebra
+public import OperatorEntropy.GrowingTower.ChainState
+public import OperatorEntropy.GrowingTower.ModularClock
+public import OperatorEntropy.GrowingTower.QuantumBernoulli
 
 /-!
 # Finite-dimensional operator entropy

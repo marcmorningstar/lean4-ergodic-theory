@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Continuous.Reduction
-import ErgodicTheory.Continuous.BetweenTimes
-import ErgodicTheory.Continuous.Equivariance
-import ErgodicTheory.Continuous.StrictEquivariance
-import ErgodicTheory.Continuous.ErgodicFlow
-import ErgodicTheory.Lyapunov.Extensions.Corollaries
+module
+
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Continuous.Reduction
+public import ErgodicTheory.Continuous.BetweenTimes
+public import ErgodicTheory.Continuous.Equivariance
+public import ErgodicTheory.Continuous.StrictEquivariance
+public import ErgodicTheory.Continuous.ErgodicFlow
+public import ErgodicTheory.Lyapunov.Extensions.Corollaries
 
 /-!
 # The continuous-flow Oseledets multiplicative ergodic theorem
@@ -64,6 +66,8 @@ The proof combines the following continuous-flow ingredients:
 * C. Pugh, M. Shub, *Ergodic elements of ergodic actions*, Compositio Math. **23** (1971),
   115–122.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

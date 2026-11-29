@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration.FromInterfaces
-import ErgodicTheory.Lyapunov.Forward.Angle
+module
+
+public import ErgodicTheory.Lyapunov.Filtration.FromInterfaces
+public import ErgodicTheory.Lyapunov.Forward.Angle
 
 /-!
 # Reducing the interface hypotheses of the Oseledets filtration
@@ -36,6 +38,8 @@ This file provides three independent reduction steps used in the proof of
 * `ErgodicTheory.specList_eq_expEnum_of_lyapunovSpectrum_const`: the `hspec` interface from a.e.
   spectrum constancy.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix Matrix.Norms.L2Operator

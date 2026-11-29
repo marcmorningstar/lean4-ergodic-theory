@@ -3,17 +3,19 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration
-import ErgodicTheory.Lyapunov.MeasurableSubspace
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-import Mathlib.LinearAlgebra.Matrix.Polynomial
-import Mathlib.Topology.ContinuousMap.Weierstrass
+module
+
+public import ErgodicTheory.Lyapunov.Filtration
+public import ErgodicTheory.Lyapunov.MeasurableSubspace
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.LinearAlgebra.Matrix.Polynomial
+public import Mathlib.Topology.ContinuousMap.Weierstrass
 
 /-!
 # Measurability infrastructure for the Lyapunov filtration
@@ -52,6 +54,8 @@ The terminal `MeasurableSubspace` lemma for the concrete flag is assembled once 
 limit `Λ` is available (in `ErgodicTheory.Lyapunov.OseledetsLimit`), since it needs `Measurable Λ`
 and the fixed Lyapunov spectrum on which the gap function is interpolated by a polynomial.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

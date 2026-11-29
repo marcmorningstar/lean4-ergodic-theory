@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Metric.RouteDist
+module
+
+public import ErgodicTheory.Continuous.Suspension.Metric.RouteDist
 
 /-!
 # An embedding metric of Bowen–Walters type on the constant-roof-1 suspension space
@@ -60,6 +62,8 @@ and seam moves, lower bounds for the height and base parts).
   (`embDist (ζ_a q) (ζ_b q) ≤ 5·|a − b|`), via the unit-step bound `embDist_step_le` and the global
   bound `embDist_le_five`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped BoundedContinuousFunction

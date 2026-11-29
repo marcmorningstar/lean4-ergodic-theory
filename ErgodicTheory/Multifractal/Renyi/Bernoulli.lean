@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Renyi.Rate
-import ErgodicTheory.Multifractal.Bernoulli.Entropy
-import Mathlib.Probability.Distributions.Uniform
+module
+
+public import ErgodicTheory.Multifractal.Renyi.Rate
+public import ErgodicTheory.Multifractal.Bernoulli.Entropy
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # The Bernoulli closed form for the dynamical Rényi entropy rate
@@ -72,6 +74,8 @@ cylinder rate (one-block and sliding block codes versus general factor maps) see
 * F. Takens and E. Verbitskiy, *Rényi entropies of aperiodic dynamical systems*,
   Israel J. Math. 127 (2002), 279–302.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set
 open scoped ENNReal NNReal

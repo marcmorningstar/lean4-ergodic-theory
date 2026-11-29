@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Cocycle.Norm
-import ErgodicTheory.Ergodic.Kingman.Convergence
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Cocycle.Norm
+public import ErgodicTheory.Ergodic.Kingman.Convergence
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # The Furstenberg–Kesten theorem (extremal Lyapunov exponents)
@@ -46,6 +48,8 @@ The constants are identified, and the hypotheses for the top exponent reduced to
 * H. Furstenberg and H. Kesten, *Products of random matrices*,
   Ann. Math. Statist. **31** (1960), 457–469.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

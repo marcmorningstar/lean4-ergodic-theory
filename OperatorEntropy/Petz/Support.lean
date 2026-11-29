@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.Theorem
-import Mathlib.LinearAlgebra.Lagrange
+module
+
+public import OperatorEntropy.Petz.Theorem
+public import Mathlib.LinearAlgebra.Lagrange
 
 /-!
 # Petz's theorem without faithfulness of the first state
@@ -22,6 +24,8 @@ flagged channel `id₂ ⊗ Λ` on the block-diagonal state `½(|0⟩⟨0| ⊗ ρ
 `D(ρ_h‖σ) ≤ D(Λρ_h‖Λσ)`.  Since `ρ_h` and `Λρ_h` are faithful when `σ, Λσ` are, the faithful
 Petz theorem applies to `ρ_h`, and linearity of the Petz map transfers recovery back to `ρ`.
 -/
+
+@[expose] public section
 
 open Matrix Real Polynomial
 open scoped ComplexOrder Kronecker MatrixOrder

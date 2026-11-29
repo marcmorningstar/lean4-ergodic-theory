@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
-import ErgodicTheory.Entropy.Conditional.Continuity
-import ErgodicTheory.Entropy.Conditional.Pullback
-import ErgodicTheory.Krieger.ZIterate
+module
+
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
+public import ErgodicTheory.Entropy.Conditional.Continuity
+public import ErgodicTheory.Entropy.Conditional.Pullback
+public import ErgodicTheory.Krieger.ZIterate
 
 /-!
 # The two-sided Kolmogorov–Sinai generator theorem `h(e) = h(e, P)`
@@ -63,6 +65,8 @@ limit, giving `h(e, Q) ≤ h(e, P)` for every finite partition `Q`.
 * Charles Walkden, *Ergodic Theory* (Manchester, MATH41112/61112), Lecture 25.
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Ch. 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology ProbabilityTheory MeasurableSpace
 open ErgodicTheory.Krieger

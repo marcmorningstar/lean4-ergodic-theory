@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.AbramovRokhlinDefect
-import ErgodicTheory.Entropy.Conditional.BlockSubadditive
-import ErgodicTheory.Entropy.Conditional.Continuity
-import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
+module
+
+public import ErgodicTheory.Entropy.AbramovRokhlinDefect
+public import ErgodicTheory.Entropy.Conditional.BlockSubadditive
+public import ErgodicTheory.Entropy.Conditional.Continuity
+public import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
 
 /-!
 # The moving-σ-algebra conditional Kolmogorov–Sinai limit
@@ -67,6 +69,8 @@ Two corollaries follow:
 * L. M. Abramov, V. A. Rokhlin, *The entropy of a skew product of measure-preserving
   transformations*, Vestnik Leningrad Univ. **17** (1962).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology ProbabilityTheory MeasurableSpace
 

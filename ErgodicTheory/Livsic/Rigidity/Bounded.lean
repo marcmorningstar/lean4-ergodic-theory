@@ -3,15 +3,17 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Livsic.Rigidity.Continuous
-import ErgodicTheory.Livsic.ShiftMetric
-import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
-import Mathlib.Dynamics.BirkhoffSum.Basic
-import Mathlib.Topology.MetricSpace.Holder
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Livsic.Rigidity.Continuous
+public import ErgodicTheory.Livsic.ShiftMetric
+public import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.Dynamics.BirkhoffSum.Basic
+public import Mathlib.Topology.MetricSpace.Holder
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Livšic rigidity for bounded transfer functions
@@ -70,6 +72,8 @@ observable shadows along a cylinder with a constant independent of the depth), c
 * A. Wilkinson, *The cohomological equation for partially hyperbolic diffeomorphisms*, Astérisque
   (2013), §2.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Function Set
 open scoped Topology NNReal

@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Quantum.AbelianCorner
+module
+
+public import ErgodicTheory.Quantum.AbelianCorner
 
 /-!
 # Subadditivity of the Alicki–Fannes entropy sequence for diagonal partitions
@@ -29,6 +31,8 @@ For general (non-commuting) operational partitions the sequence need not be suba
 
 * Robert Alicki and Mark Fannes, *Quantum Dynamical Systems*, Oxford University Press (2001).
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Function Real
 open scoped ComplexOrder ENNReal

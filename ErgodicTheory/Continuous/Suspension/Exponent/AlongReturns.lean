@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.LapNorm
-import ErgodicTheory.Continuous.Suspension.Cocycle.Return
-import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeTop
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.LapNorm
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Return
+public import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeTop
 
 /-!
 # The special-flow Lyapunov exponent along return times
@@ -33,6 +35,8 @@ by Bessa–Varandas.
   exponent case, with the base growth rate supplied by the multiplicative ergodic theorem, giving
   the rate `lam ⟨0, hk⟩ / ∫ τ`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

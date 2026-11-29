@@ -3,13 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Smooth.Pesin.PesinFormula
-import ErgodicTheory.Examples.Elementary
-import Mathlib.Analysis.SpecialFunctions.Integrals.Log
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+module
+
+public import ErgodicTheory.Smooth.Pesin.PesinFormula
+public import ErgodicTheory.Examples.Elementary
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Log
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Pesin's entropy formula for the Chebyshev map
@@ -56,6 +59,8 @@ The Chebyshev maps of every degree `n ≥ 2` are treated in `ErgodicTheory.Examp
   Amer. Math. Soc. **53** (1947) 1120.
 * P. Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer 1982.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set Real
 open scoped ENNReal Matrix.Norms.L2Operator

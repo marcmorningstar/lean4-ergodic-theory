@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.PartialTrace
+module
+
+public import OperatorEntropy.PartialTrace
 
 /-! # Explicit block-inclusion Kraus form of the partial traces
 
@@ -25,6 +27,8 @@ These are not the same statement: summing the co-isometry identity over `j` give
 The block inclusions are `def`s with concrete `Matrix` types rather than lambdas, which resolves
 the `CStarMatrix` / `Matrix` `HMul` elaboration ambiguity (a lambda does not elaborate against
 `*`). -/
+
+@[expose] public section
 
 open Matrix
 

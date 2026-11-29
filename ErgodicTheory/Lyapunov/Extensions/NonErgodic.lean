@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Lyapunov.Extensions.Spectrum
+module
+
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Lyapunov.Extensions.Spectrum
 
 /-!
 # The non-ergodic Lyapunov spectrum (exponents as invariant functions)
@@ -45,6 +47,8 @@ is trivial (so each invariant function is a.e. constant): see
 * L. Arnold, *Random Dynamical Systems*, Springer Monographs in Mathematics, 1998.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

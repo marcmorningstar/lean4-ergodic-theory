@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import ErgodicTheory.Lyapunov.OseledetsLimit.BandProjector
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import ErgodicTheory.Lyapunov.OseledetsLimit.BandProjector
 
 /-!
 # Subspace convergence via orthogonal-projector distances
@@ -30,6 +32,8 @@ limiting subspaces of the Oseledets filtration of a singular cocycle.
 * `ErgodicTheory.exists_tendsto_orthProjMatrix_of_summable`: such a sequence converges
   to a matrix `P` that is self-adjoint and idempotent (`P * P = P`) — an orthogonal projector.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

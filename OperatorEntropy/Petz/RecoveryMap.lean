@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.ConjSqrt
-import OperatorEntropy.Basic
+module
+
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.ConjSqrt
+public import OperatorEntropy.Basic
 
 /-!
 # The algebraic Petz recovery map and the σ-recovery identity
@@ -40,6 +42,8 @@ using `CFC.conjSqrt c a = √c · a · √c` and the Hilbert–Schmidt (Heisenbe
 * `petz_recovery_of_posDef`: the recovery identity `petz σ Λ (Λ σ) = σ` for faithful `Λ σ` (for
   every state: `petz_recovery`, `OperatorEntropy/Petz/Compression.lean`).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder

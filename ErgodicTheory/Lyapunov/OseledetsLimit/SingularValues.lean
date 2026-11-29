@@ -3,19 +3,21 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.ExteriorNorm.Weyl
-import ErgodicTheory.Lyapunov.Measurable
-import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Ergodic.Kingman.Convergence
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.Topology.UniformSpace.Cauchy
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
+module
+
+public import ErgodicTheory.Lyapunov.ExteriorNorm.Weyl
+public import ErgodicTheory.Lyapunov.Measurable
+public import ErgodicTheory.Cocycle.FurstenbergKesten
+public import ErgodicTheory.Ergodic.Kingman.Convergence
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.Topology.UniformSpace.Cauchy
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
 
 /-!
 # The Oseledets singular-value (scalar) layer
@@ -49,6 +51,8 @@ cocycle and fed to Kingman's ergodic theorem (`tendsto_kingman_ergodic`).
 * `ErgodicTheory.sq_singularValues_eq_gram_eigenvalue` — squared singular values are Gram
   eigenvalues.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator Matrix MatrixOrder RealInnerProductSpace

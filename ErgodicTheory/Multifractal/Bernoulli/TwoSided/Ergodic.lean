@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.Independence.Basic
-import Mathlib.MeasureTheory.Measure.MeasuredSets
-import Mathlib.Dynamics.Ergodic.Ergodic
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.MeasureTheory.Measure.MeasuredSets
+public import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
 # Ergodicity of the two-sided Bernoulli shift (mixing via cylinder approximation)
@@ -47,6 +49,8 @@ This is the standard textbook proof. Let `A` be a measurable `biShiftEquiv`-inva
 
 * `ergodic_biShiftEquiv_bernZ : Ergodic biShiftEquiv (bernZ ν)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set MeasurableSpace ProbabilityTheory
 open scoped ENNReal NNReal symmDiff

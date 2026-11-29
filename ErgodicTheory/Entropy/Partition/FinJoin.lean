@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Pow
-import ErgodicTheory.Entropy.FactorEntropy
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+public import ErgodicTheory.Entropy.FactorEntropy
 
 /-!
 # The join of a finite family of measurable partitions
@@ -34,6 +36,8 @@ along a measure-preserving map.
 * `ErgodicTheory.Entropy.finJoinCells_pulledBack`: pulling back the finite join along a
   measure-preserving map is the finite join of the pulled-back partitions.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

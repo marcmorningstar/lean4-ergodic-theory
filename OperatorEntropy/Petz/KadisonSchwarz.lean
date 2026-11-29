@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.AnalyticContinuation
+module
+
+public import OperatorEntropy.Petz.AnalyticContinuation
 
 /-!
 # Kadison–Schwarz multiplicative domain and the Petz recovery equality
@@ -37,6 +39,8 @@ the multiplicative-domain equality at `W`.  Together with the half-power intertw
   `A^{it}` is unitary.
 * `intertwinesIt_imp_recovery`: the Petz recovery equality `petz σ Λ (Λ ρ) = ρ`.
 -/
+
+@[expose] public section
 
 open Matrix Filter Topology
 open scoped ComplexOrder MatrixOrder

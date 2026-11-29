@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Generator
-import ErgodicTheory.Entropy.FactorEntropy
+module
+
+public import ErgodicTheory.Entropy.Generator
+public import ErgodicTheory.Entropy.FactorEntropy
 
 /-!
 # Forward iterates of a pulled-back generator saturate the factor σ-algebra
@@ -46,6 +48,8 @@ The identity is a manipulation of `comap`s in four steps:
 * Peter Walters, *An Introduction to Ergodic Theory*, Graduate Texts in Mathematics **79**,
   Springer (1982), Ch. 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function MeasurableSpace
 

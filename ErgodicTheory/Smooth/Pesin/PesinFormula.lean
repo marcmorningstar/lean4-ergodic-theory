@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Smooth.Pesin.ManeLowerBound
-import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
-import ErgodicTheory.Lyapunov.Extensions.BottomExponent
+module
+
+public import ErgodicTheory.Smooth.Pesin.ManeLowerBound
+public import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
+public import ErgodicTheory.Lyapunov.Extensions.BottomExponent
 
 /-!
 # Pesin's entropy formula `h_μ(T) = ∫ ∑ λᵢ⁺ dμ` and the bounds `∑ λᵢ ≤ h_μ(T) ≤ ∑ λᵢ⁺`
@@ -90,6 +92,8 @@ probability measure.
 * F. Ledrappier, L.-S. Young, *The metric entropy of diffeomorphisms I*, Ann. of Math. **122**
   (1985) 509–539.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal NNReal Matrix.Norms.L2Operator

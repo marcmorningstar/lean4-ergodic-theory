@@ -3,10 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
-import ErgodicTheory.Lyapunov.Singular.ExponentTop
-import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
+public import ErgodicTheory.Lyapunov.Singular.ExponentTop
+public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # The top Lyapunov exponent of an arbitrary constant cocycle
@@ -43,6 +46,8 @@ exactly the log of `spectralRadius ℂ M_ℂ`.
 * I. M. Gelfand, *Normierte Ringe*, Mat. Sb. **9** (1941), 3–24.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator ENNReal

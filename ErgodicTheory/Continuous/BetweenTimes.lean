@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Ergodic.Birkhoff
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Ergodic.Birkhoff
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Between integer times: continuous growth equals integer-time growth
@@ -32,6 +34,8 @@ limit `L` to the continuous-time limit.
   `n⁻¹ · log ‖A (n:ℝ) x v‖` converges to `L` and the fluctuation error vanishes, then the
   continuous-time average `t⁻¹ · log ‖A t x v‖` converges to `L` as `t → ∞`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

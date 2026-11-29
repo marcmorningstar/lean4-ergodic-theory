@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.OseledetsLimit.SingularValues
+module
+
+public import ErgodicTheory.Lyapunov.OseledetsLimit.SingularValues
 
 /-!
 # The band spectral projector
@@ -28,6 +30,8 @@ limiting spectral projectors from the candidates.
 * `ErgodicTheory.exists_tendsto_cfc_of_summable` — CFC convergence from summable increments.
 * `ErgodicTheory.offdiag_sin_le_residual_div_gap` — the abstract off-diagonal sin-Θ core.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator Matrix MatrixOrder RealInnerProductSpace

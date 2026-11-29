@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Coding.StageCode
+module
+
+public import ErgodicTheory.Krieger.Coding.StageCode
 
 /-!
 # Measurability of the stage code and of the window decoders
@@ -16,6 +18,8 @@ import ErgodicTheory.Krieger.Coding.StageCode
 * `exists_measurable_ae_eq_of_completion`: a finite-valued function measurable for the completion
   agrees a.e. with a function measurable for the σ-algebra itself.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set Filter MeasurableSpace
 open scoped ENNReal

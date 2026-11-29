@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
-import Mathlib.Topology.MetricSpace.Ultra.Basic
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Topology.MetricSpace.Defs
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Order.Lattice.Nat
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
+public import Mathlib.Topology.MetricSpace.Ultra.Basic
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import Mathlib.Topology.MetricSpace.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Order.Lattice.Nat
 
 /-!
 # The ℤ-indexed θ-ultrametric on the two-sided full shift
@@ -38,6 +40,8 @@ value of the (integer) coordinate:
   `local` metric).
 * `lipschitzWith_two_biShiftMap` — the two-sided left shift is `2`-Lipschitz.
 -/
+
+@[expose] public section
 
 open scoped NNReal
 

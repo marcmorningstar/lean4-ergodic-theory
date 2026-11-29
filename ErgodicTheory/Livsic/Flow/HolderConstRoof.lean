@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Metric.BowenWalters
-import ErgodicTheory.Continuous.Suspension.Livsic.ConstRoof
-import ErgodicTheory.Livsic.Abstract
-import ErgodicTheory.Livsic.HolderExtend
+module
+
+public import ErgodicTheory.Continuous.Suspension.Metric.BowenWalters
+public import ErgodicTheory.Continuous.Suspension.Livsic.ConstRoof
+public import ErgodicTheory.Livsic.Abstract
+public import ErgodicTheory.Livsic.HolderExtend
 
 /-!
 # Hölder-regularity Livšic theorem for constant-roof suspension flows
@@ -56,6 +58,8 @@ elimination), and the seam-wrap regime uses `dist_map_le_embDist_wrap`.
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, §19.2.
 * R. Bowen, P. Walters, *Expansive one-parameter flows*, J. Diff. Eq. **12** (1972) 180–193.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 open scoped NNReal

@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.FullTime
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.FullTime
 
 /-!
 # The full-time special-flow exponent under a bounded roof
@@ -43,6 +45,8 @@ by Bessa–Varandas.
   bounded-roof hypotheses, for `μ`-a.e. `x`,
   `Real.log ‖coverCocycle (x,0) t‖ / t → lam / ∫τ` as `t → ∞`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

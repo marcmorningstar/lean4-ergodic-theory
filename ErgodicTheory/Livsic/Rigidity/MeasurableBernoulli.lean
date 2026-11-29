@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.BiShift.MeasurableRigidity
-import ErgodicTheory.Livsic.BiShift.Factor
-import ErgodicTheory.Livsic.FullShift
-import ErgodicTheory.Livsic.Rigidity.Measurable
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
+module
+
+public import ErgodicTheory.Livsic.BiShift.MeasurableRigidity
+public import ErgodicTheory.Livsic.BiShift.Factor
+public import ErgodicTheory.Livsic.FullShift
+public import ErgodicTheory.Livsic.Rigidity.Measurable
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
 
 /-!
 # The full measurable Livšic rigidity theorem (Katok–Hasselblatt 19.2.4)
@@ -53,6 +55,8 @@ structure (`ErgodicTheory.Livsic.BiShift.ProductStructure`).
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
 
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter
 open scoped NNReal

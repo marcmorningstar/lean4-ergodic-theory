@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Quantum.ClassicalPartition
-import ErgodicTheory.Entropy.KolmogorovSinai.System
-import OperatorEntropy.DiagonalSpectrum
+module
+
+public import ErgodicTheory.Quantum.ClassicalPartition
+public import ErgodicTheory.Entropy.KolmogorovSinai.System
+public import OperatorEntropy.DiagonalSpectrum
 
 /-!
 # Indicator partitions: Alicki–Fannes entropy is at least Kolmogorov–Sinai entropy
@@ -21,6 +23,8 @@ indicator family of a partition is diagonal with the measures of the cells on th
 * `alfEntropyRate_ofMeasurePartition`: `H[1_P, T] = h(T, P)`;
 * `ksEntropy_le_alfDynamicalEntropyClassical`: `h_KS(T) ≤ h_AF(T)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter OperatorEntropy ErgodicTheory.Entropy
 open scoped ComplexOrder

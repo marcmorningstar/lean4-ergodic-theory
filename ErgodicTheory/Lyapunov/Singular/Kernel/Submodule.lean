@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import ErgodicTheory.Cocycle.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import ErgodicTheory.Cocycle.Basic
 
 /-!
 # The collapsing-kernel submodule of a singular linear cocycle
@@ -40,6 +42,8 @@ gives its dimension.
 * A. Quas, *Multiplicative Ergodic Theorems and Applications* (lecture notes, Universidade de
   São Paulo, 2013), Theorem 2.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

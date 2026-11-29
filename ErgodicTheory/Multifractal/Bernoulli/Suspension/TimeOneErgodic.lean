@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.TimeOne.Ergodic
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Mixing
-import ErgodicTheory.Ergodic.EigenvalueMixing
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import ErgodicTheory.Continuous.Suspension.TimeOne.Ergodic
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Mixing
+public import ErgodicTheory.Ergodic.EigenvalueMixing
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Ergodicity of the time-`1` map of the constant-irrational-roof Bernoulli suspension flow
@@ -55,6 +57,8 @@ In particular a rational-roof time-`1` map has entropy `Hnu ν / r` but is not e
   packaged `MeasurePreservingFlow` `suspensionFlow`, applied at time `1`.
 * `ergodic_suspensionFlow_timeOne_sqrtTwo` — the example `r := √2` (via `irrational_sqrt_two`).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.BiShift.Metric
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Livsic.ShiftMetric
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import ErgodicTheory.Livsic.BiShift.Metric
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Livsic.ShiftMetric
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # The exponential closing property for the two-sided full shift
@@ -37,6 +39,8 @@ whose reflected geometric sum is bounded by `2·(1-θ)⁻¹` — *twice* the one
   explicit constant `K = 2/(1 - (1/2)^α)`, for every Hölder exponent `α > 0`. As in the one-sided
   case, `α` is arbitrary, so the result applies to Hölder observables of any exponent.
 -/
+
+@[expose] public section
 
 open Function
 open scoped NNReal

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.ChainRule
-import ErgodicTheory.Entropy.Partition.JoinSubadditive
-import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
+module
+
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.Partition.JoinSubadditive
+public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 /-!
 # Partition entropy bounded by the averaged one-step transition count
@@ -52,6 +54,8 @@ those `T⁻ᵐ Pⱼ` with `μ(P_{a(m-1)} ∩ T⁻¹Pⱼ) ≠ 0`. Grouping the at
 * A. Katok, B. Hasselblatt, *Introduction to the modern theory of dynamical systems*, CUP 1995,
   Supplement, Thm. S.2.13.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

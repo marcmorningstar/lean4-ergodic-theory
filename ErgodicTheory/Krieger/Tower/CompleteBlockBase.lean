@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Tower.Skyscraper
+module
+
+public import ErgodicTheory.Krieger.Tower.Skyscraper
 
 /-!
 # The complete-block tower base and the residual estimate (Rokhlin tower)
@@ -34,6 +36,8 @@ tower base and proves the two facts the tower lemma needs from it:
 * `residual_lt_eps`, `residual_arith`, `tsum_residual_le`, `measure_gt_of_compl_lt` — the `ℝ≥0∞`
   arithmetic assembling the residual bound `< ε`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function
 open scoped Topology ENNReal

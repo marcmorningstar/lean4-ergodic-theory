@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.DataProcessing.Channels
-import OperatorEntropy.Petz.KrausSufficiency
+module
+
+public import OperatorEntropy.DataProcessing.Channels
+public import OperatorEntropy.Petz.KrausSufficiency
 
 /-!
 # Petz's theorem for quantum channels `M_n → M_m`
@@ -24,6 +26,8 @@ the hypotheses on `ρ` and `Λρ` (`petz_recovery_iff_of_faithful_ref`), and
 `OperatorEntropy/Petz/Compression.lean` removes the remaining ones by compression to supports
 (`petz_recovery_iff`, under the support condition `ρ.SupportLE σ` only).
 -/
+
+@[expose] public section
 
 open scoped ComplexOrder
 

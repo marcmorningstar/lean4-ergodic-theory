@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Entropy.LowerBound
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.Generator
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.PathCount
-import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
+module
+
+public import ErgodicTheory.Examples.CatMap.Entropy.LowerBound
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.Generator
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.PathCount
+public import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
 
 /-!
 # The sharp Kolmogorov–Sinai entropy of the Arnold cat map
@@ -43,6 +45,8 @@ The two inequalities are proved by different geometric arguments, then combined 
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_eq` —
   `h(catTorus) = log((3 + √5)/2)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Function Filter
 

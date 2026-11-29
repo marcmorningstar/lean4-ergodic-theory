@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Mixing
-import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
-import Mathlib.Topology.Homeomorph.Lemmas
-import Mathlib.Analysis.Normed.Group.InfiniteSum
+module
+
+public import ErgodicTheory.Examples.CatMap.Mixing
+public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
+public import Mathlib.Topology.Homeomorph.Lemmas
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
 
 /-!
 # The Fourier / character-pairing expansion of the cat-map correlation
@@ -36,6 +38,8 @@ factor, so the growth of `‖ĉ_f(Mᵏ b)‖` for `b ≠ 0` (hyperbolicity) cont
 
 * M. Einsiedler, T. Ward, *Ergodic Theory with a View Towards Number Theory*, Ch. 2.
 -/
+
+@[expose] public section
 
 open MeasureTheory UnitAddTorus Matrix Filter Topology
 open scoped ComplexConjugate InnerProductSpace ENNReal

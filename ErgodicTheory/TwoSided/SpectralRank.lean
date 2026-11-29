@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
-import ErgodicTheory.Lyapunov.LimitEigenbasis
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+module
+
+public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
+public import ErgodicTheory.Lyapunov.LimitEigenbasis
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 
 /-!
 # Forward spectral-rank / dimension formula (two-sided MET)
@@ -29,6 +31,8 @@ The eigenvector CFC lemma generalises the library's `toEuclideanLin_cfc_fix_eige
 (which only handles the unit-eigenvalue case); the rank lemma mirrors the
 eigenbasis-span counting argument of `ExteriorNorm.finrank_spanP`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix Module
 open scoped Matrix

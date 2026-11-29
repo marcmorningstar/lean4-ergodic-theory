@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Defs
+module
+
+public import ErgodicTheory.Multifractal.Defs
 
 /-!
 # Coarse-grained multifractal analysis: equal-measure degeneracy
@@ -22,6 +24,8 @@ Rényi spectrum is a single point, equal to the box-counting dimension `log N / 
   `D_q = log N / (-log ε)` for *every* `q` — both the `q = 1` information-dimension branch and the
   general `q ≠ 1` branch are shown to agree on this common value.
 -/
+
+@[expose] public section
 
 open Real
 

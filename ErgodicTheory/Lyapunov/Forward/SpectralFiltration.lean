@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Forward.MeasurableProjector
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+module
+
+public import ErgodicTheory.Lyapunov.Forward.MeasurableProjector
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 
 /-!
 # The measurable Λ-spectral filtration `V`
@@ -55,6 +57,8 @@ as a hypothesis (`measurable_slowProjector`); it is proved in
 `ErgodicTheory.Lyapunov.SpectralMeasurable` by approximating the indicator with continuous
 ramps.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix

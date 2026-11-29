@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Entropy
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
-import ErgodicTheory.Krieger.ZIterate
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Entropy
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
+public import ErgodicTheory.Krieger.ZIterate
 
 /-!
 # The two-sided coordinate partition is two-sided generating (literal, not mod-0)
@@ -42,6 +44,8 @@ definition, the supremum of all coordinate comaps.
 * `ErgodicTheory.Multifractal.coordPartitionZFin_isGeneratingTwoSided`:
   `IsGeneratingTwoSided biShiftEquiv (coordPartitionZFin (bernZ ν))`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function MeasurableSpace
 open ErgodicTheory.Entropy ErgodicTheory.Krieger

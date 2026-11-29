@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MeasureTheory.CoveringFromVolume
-import ErgodicTheory.Entropy.Ruelle.VolumeDistortion
-import Mathlib.Analysis.InnerProductSpace.Spectrum
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+module
+
+public import ErgodicTheory.MeasureTheory.CoveringFromVolume
+public import ErgodicTheory.Entropy.Ruelle.VolumeDistortion
+public import Mathlib.Analysis.InnerProductSpace.Spectrum
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # The sharp anisotropic one-step covering count
@@ -58,6 +60,8 @@ covering-number isometry invariance under the translation `y ↦ L x + y`.
 * `ErgodicTheory.coveringCount_image_ball_le_volProd` — the sharp anisotropic one-step covering
   count `coveringNumber ε (L '' B(x,ε)) ≤ 6^d · ∏ᵢ max(1, σᵢ(L))`.
 -/
+
+@[expose] public section
 
 open Metric MeasureTheory Set Finset
 open scoped ENNReal NNReal RealInnerProductSpace
@@ -160,7 +164,7 @@ section Diag
 variable {a : Fin d → ℝ}
 
 /-- The diagonal scaling map on Euclidean space, `t ↦ (aᵢ tᵢ)ᵢ`. -/
-private noncomputable def diagMap (a : Fin d → ℝ) :
+noncomputable def diagMap (a : Fin d → ℝ) :
     EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
   Matrix.toEuclideanLin (Matrix.diagonal a)
 

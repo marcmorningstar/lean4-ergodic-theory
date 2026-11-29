@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration.FromInterfaces
-import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
-import ErgodicTheory.Lyapunov.Forward.Angle
-import ErgodicTheory.Cocycle.FurstenbergKesten
+module
+
+public import ErgodicTheory.Lyapunov.Filtration.FromInterfaces
+public import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
+public import ErgodicTheory.Lyapunov.Forward.Angle
+public import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
 # Two-sided bounds for the log-growth of cocycle iterates on flag strata
@@ -37,6 +39,8 @@ limit `specList A T x i` on each stratum.
   growth limit, combining the limsup upper bound, the two-sided boundedness, and the liminf
   lower bound.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix Matrix.Norms.L2Operator

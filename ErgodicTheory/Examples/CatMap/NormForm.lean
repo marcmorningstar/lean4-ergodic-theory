@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Toral
-import Mathlib.NumberTheory.Real.Irrational
+module
+
+public import ErgodicTheory.Examples.CatMap.Toral
+public import Mathlib.NumberTheory.Real.Irrational
 
 /-!
 # The invariant norm form of the cat map and the Diophantine growth bound
@@ -33,6 +35,8 @@ automorphism (Einsiedler–Ward, *Ergodic Theory*, Ch. 2 mechanism).
 * `ErgodicTheory.CatMapToral.aplus_pow` — `a₊(Aᵏ v) = λᵏ a₊(v)`.
 * `ErgodicTheory.CatMapToral.lemma_beta` — the Diophantine growth bound.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Basic
-import OperatorEntropy.PartialTrace
-import OperatorEntropy.Klein
+module
+
+public import OperatorEntropy.Basic
+public import OperatorEntropy.PartialTrace
+public import OperatorEntropy.Klein
 
 /-!
 # Subadditivity of the von Neumann entropy
@@ -24,6 +26,8 @@ the product eigenvalue vector `s (i,j) = λ i · μ j`. The main linear-algebra 
 conjugation identity `Tr_B(Wᴴ M W) = Uᴴ (Tr_B M) U` (and its left analogue), which lets the
 marginals of `D` be read off as `λ` and `μ`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

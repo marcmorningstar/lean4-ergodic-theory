@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.EntropyPure
-import OperatorEntropy.RelEntropyAdditivity
-import OperatorEntropy.DataProcessing.Channels
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+module
+
+public import OperatorEntropy.EntropyPure
+public import OperatorEntropy.RelEntropyAdditivity
+public import OperatorEntropy.DataProcessing.Channels
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # No recovery from dephasing
@@ -44,6 +46,8 @@ data-processing inequality and are proved in `OperatorEntropy/GrowingTower/Parti
 (`no_channel_recovers_dephase_rhoR`, `no_channel_recovers_dephase_plusState`,
 `no_channel_recovers_dephaseKronId_rhoR`).
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder

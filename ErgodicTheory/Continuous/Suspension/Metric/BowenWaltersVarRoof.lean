@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Metric.BowenWalters
+module
+
+public import ErgodicTheory.Continuous.Suspension.Metric.BowenWalters
 
 /-!
 # The Bowen–Walters metric for a variable roof bounded below
@@ -76,6 +78,8 @@ This file does not identify the `embDistVar` topology with the quotient topology
 and `suspensionPolish` for the constant roof); there the seam-strip gluing depends on the roof
 (`{(x, s) | roofSum n x ≤ s < roofSum (n+1) x}`) and requires `τ` continuous.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped BoundedContinuousFunction

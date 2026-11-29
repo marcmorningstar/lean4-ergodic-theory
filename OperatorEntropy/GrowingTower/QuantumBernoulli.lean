@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.GrowingTower.ChainAlgebra
-import OperatorEntropy.GrowingTower.ChainState
-import OperatorEntropy.GrowingTower.ModularClock
-import OperatorEntropy.GrowingTower.BlockPosDef
-import OperatorEntropy.DataProcessing.Kraus
-import Mathlib.Analysis.Subadditive
+module
+
+public import OperatorEntropy.GrowingTower.ChainAlgebra
+public import OperatorEntropy.GrowingTower.ChainState
+public import OperatorEntropy.GrowingTower.ModularClock
+public import OperatorEntropy.GrowingTower.BlockPosDef
+public import OperatorEntropy.DataProcessing.Kraus
+public import Mathlib.Analysis.Subadditive
 
 /-!
 # The quantum Bernoulli shift: shifted windows and the mean entropy
@@ -53,6 +55,8 @@ marginals.  The mean entropy is the entropy rate of a translation-invariant stat
 quantum Bernoulli shift it coincides with the Connes–Narnhofer–Thirring dynamical entropy
 (Connes–Narnhofer–Thirring 1987), which is not formalized here.
 -/
+
+@[expose] public section
 
 open Matrix Real Filter Topology
 open scoped ComplexOrder Kronecker

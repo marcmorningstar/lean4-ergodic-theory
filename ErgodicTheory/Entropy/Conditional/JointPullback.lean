@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.Basic
-import ErgodicTheory.Entropy.Conditional.CondExpEquivariant
-import ErgodicTheory.Entropy.Conditional.Pullback
+module
+
+public import ErgodicTheory.Entropy.Conditional.Basic
+public import ErgodicTheory.Entropy.Conditional.CondExpEquivariant
+public import ErgodicTheory.Entropy.Conditional.Pullback
 
 /-!
 # Joint pull-back of conditional entropy
@@ -41,6 +43,8 @@ back* σ-algebra `comap S 𝒜` makes every hypothesis automatic: a `comap S �
 
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter ProbabilityTheory
 open scoped ENNReal

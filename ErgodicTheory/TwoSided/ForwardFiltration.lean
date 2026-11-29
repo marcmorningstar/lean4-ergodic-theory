@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration.FromTopGapEnvelope
-import ErgodicTheory.Lyapunov.TopGapEnvelope
-import ErgodicTheory.TwoSided.SpectralRank
+module
+
+public import ErgodicTheory.Lyapunov.Filtration.FromTopGapEnvelope
+public import ErgodicTheory.Lyapunov.TopGapEnvelope
+public import ErgodicTheory.TwoSided.SpectralRank
 
 /-!
 # The forward Oseledets filtration with dimension formula
@@ -30,6 +32,8 @@ reduces definitionally to `vslow` at the deterministic cutoff `expEnum lam0 d i`
 * `oseledets_filtration_dims` — the forward Oseledets filtration with its spectral data and the
   forward dimension formula.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix Matrix.Norms.L2Operator RealInnerProductSpace BigOperators

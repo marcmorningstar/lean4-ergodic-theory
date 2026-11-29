@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.Splitting
-import ErgodicTheory.Ergodic.Birkhoff
-import ErgodicTheory.Cocycle.Norm
+module
+
+public import ErgodicTheory.TwoSided.Splitting
+public import ErgodicTheory.Ergodic.Birkhoff
+public import ErgodicTheory.Cocycle.Norm
 
 /-!
 # Sub-exponential angles in the two-sided Oseledets splitting
@@ -48,6 +50,8 @@ The proof has three ingredients.
   dynamical systems*, Trans. Moscow Math. Soc. 19 (1968).
 * L. Barreira, Ya. Pesin, *Nonuniform Hyperbolicity*, Cambridge University Press (2007).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

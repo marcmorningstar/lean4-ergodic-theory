@@ -3,15 +3,17 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Function.Jacobian
-import ErgodicTheory.Entropy.Partition.Basic
-import ErgodicTheory.Entropy.Conditional.Basic
-import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
-import ErgodicTheory.Krieger.SMB.Sharp
-import ErgodicTheory.Smooth.Expanding
+module
+
+public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Function.Jacobian
+public import ErgodicTheory.Entropy.Partition.Basic
+public import ErgodicTheory.Entropy.Conditional.Basic
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
+public import ErgodicTheory.Krieger.SMB.Sharp
+public import ErgodicTheory.Smooth.Expanding
 
 /-!
 # Rokhlin's and Pesin's entropy formula for a piecewise expanding map
@@ -80,6 +82,8 @@ needs only injectivity, and generation is a separate hypothesis of the final for
   uniformly expanding maps, `h_μ(T) = ∑ λ⁺ = ∫ log|det A| dμ`, where the matrix field `A`
   represents the derivative on the cells.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 open scoped ENNReal

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
-import ErgodicTheory.Lyapunov.SpectralMeasurable
+module
+
+public import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
+public import ErgodicTheory.Lyapunov.SpectralMeasurable
 
 /-!
 # The everywhere-measurable slow filtration `vprime` and the identification `hae`
@@ -57,6 +59,8 @@ threshold cuts the growth function `lambdaBar` whose values are the exponents `Î
 Given `hslowflag`, `hae` follows from the deterministic `vassembled` cast bookkeeping and the
 ergodic `hspec` alignment (the same `hspec` interface used in the assembly).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix

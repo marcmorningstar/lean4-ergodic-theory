@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.StandardBorel
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.SystemEntropy
-import ErgodicTheory.Entropy.Product.Identity
-import ErgodicTheory.Entropy.KolmogorovSinai.Conjugacy
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+module
+
+public import ErgodicTheory.Continuous.Suspension.StandardBorel
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.SystemEntropy
+public import ErgodicTheory.Entropy.Product.Identity
+public import ErgodicTheory.Entropy.KolmogorovSinai.Conjugacy
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # The constant-roof Bernoulli suspension's time-`1` map has entropy `Hnu ν`
@@ -62,6 +64,8 @@ The entropy is then computed in three steps:
 * L. M. Abramov, *On the entropy of a flow*, Dokl. Akad. Nauk SSSR **128** (1959), 873–875.
 * P. Walters, *An Introduction to Ergodic Theory*, GTM 79, Springer (1982), Theorem 4.23.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open ErgodicTheory.Entropy

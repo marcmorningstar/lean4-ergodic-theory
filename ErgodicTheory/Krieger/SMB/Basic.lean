@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.SMB.AlgoetCover
-import ErgodicTheory.Krieger.SMB.InfoFunction
-import ErgodicTheory.Ergodic.Birkhoff
-import ErgodicTheory.Entropy.Conditional.Continuity
+module
+
+public import ErgodicTheory.Krieger.SMB.AlgoetCover
+public import ErgodicTheory.Krieger.SMB.InfoFunction
+public import ErgodicTheory.Ergodic.Birkhoff
+public import ErgodicTheory.Entropy.Conditional.Continuity
 
 /-!
 # The Shannon–McMillan–Breiman theorem: the crude upper bound
@@ -58,6 +60,8 @@ Let `g = lim_k gₖ` (a.e. and in `L¹`, by Lévy's upward theorem). Then
 * K. L. Chung, *A note on the ergodic theorem of information theory*, Ann. Math. Statist.
   **32** (1961), 612–614.  (The `L¹` maximal domination.)
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 open scoped ENNReal

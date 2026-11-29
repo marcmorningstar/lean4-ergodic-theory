@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Subadditive
-import OperatorEntropy.AlickiFannes.Construction
-import OperatorEntropy.DiagonalSpectrum
-import OperatorEntropy.EntropyStrictPos
+module
+
+public import Mathlib.Analysis.Subadditive
+public import OperatorEntropy.AlickiFannes.Construction
+public import OperatorEntropy.DiagonalSpectrum
+public import OperatorEntropy.EntropyStrictPos
 
 /-!
 # Failure of subadditivity of the ALF entropy sequence
@@ -30,6 +32,8 @@ Then `S(ρ[X(1)]) = 0` while `S(ρ[X(2)]) > 0`, so `S(ρ[X(2)]) > 2 · S(ρ[X(1)
 Reference: Alicki–Fannes, *Quantum Dynamical Systems*, Oxford University Press (2001), the
 Alicki–Lindblad–Fannes (ALF) entropy chapter.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder

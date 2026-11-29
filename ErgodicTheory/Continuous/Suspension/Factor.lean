@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Flow
-import ErgodicTheory.Entropy.FactorMap
+module
+
+public import ErgodicTheory.Continuous.Suspension.Flow
+public import ErgodicTheory.Entropy.FactorMap
 
 /-!
 # Functoriality of the unit-roof suspension on factor maps
@@ -43,6 +45,8 @@ suspension construction: the suspension is a functor on unit-roof factor maps.
 * W. Ambrose and S. Kakutani, *Structure and continuity of measurable flows*, Duke Math. J. **9**
   (1942), 25–42.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped ENNReal

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Ergodic.Kingman.Limit
-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
+module
+
+public import ErgodicTheory.Cocycle.FurstenbergKesten
+public import ErgodicTheory.Ergodic.Kingman.Limit
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 
 /-!
 # The Furstenberg–Kesten limits, identified
@@ -32,6 +34,8 @@ the unnecessary hypotheses for the top exponent.
 * J. F. C. Kingman, *The ergodic theory of subadditive stochastic processes*,
   J. Roy. Statist. Soc. Ser. B **30** (1968), 499–510.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

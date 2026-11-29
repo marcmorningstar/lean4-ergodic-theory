@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.Entropy
-import ErgodicTheory.Multifractal.Bernoulli.Ergodic
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.Entropy
+public import ErgodicTheory.Multifractal.Bernoulli.Ergodic
 
 /-!
 # Hausdorff dimension of Bernoulli measures on the full shift
@@ -35,6 +37,8 @@ there is a `bern ν`-conull set whose Hausdorff dimension is `Hnu ν / log 2`.
   of a set of positive measure) both equal `Hnu ν / log 2`, for every probability measure `ν`
   (the point-mass case, of entropy and dimension `0`, included).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set
 open scoped ENNReal NNReal

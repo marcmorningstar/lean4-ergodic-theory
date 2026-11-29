@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MeasureTheory.KunuguiNovikov
-import Mathlib.Topology.Maps.Proper.Basic
-import Mathlib.Topology.Metrizable.CompletelyMetrizable
-import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+module
+
+public import ErgodicTheory.MeasureTheory.KunuguiNovikov
+public import Mathlib.Topology.Maps.Proper.Basic
+public import Mathlib.Topology.Metrizable.CompletelyMetrizable
+public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 
 /-!
 # The Novikov compact-section projection theorem
@@ -38,6 +40,8 @@ general case compactifies `Y` via a continuous injection into `ℕ → Icc 0 1`.
 Reference: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, §4.7 (Theorems 4.7.4 and
 4.7.11); A. S. Kechris, *Classical Descriptive Set Theory*, §28 (Arsenin–Kunugui).
 -/
+
+@[expose] public section
 
 open Set Function MeasureTheory Metric Topology
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.LapCount
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.LapCount
 
 /-!
 # The special-flow cocycle on the base section
@@ -34,6 +36,8 @@ accumulated by flow time `t` starting on the base section at `x` is the return c
 Measurability in `x` at fixed flow time `t` is not proved here: `lapCount t x` is a
 `Nat.findGreatest` of an `x`-dependent predicate whose bound also depends on `x`.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

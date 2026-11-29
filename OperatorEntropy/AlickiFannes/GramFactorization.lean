@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.AlickiFannes.Construction
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import OperatorEntropy.AlickiFannes.Construction
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # The ALF correlation matrix as a Gram matrix
@@ -28,6 +30,8 @@ Since a Gram matrix `Vᴴ V` has the same rank as `V`, and `V = gramVec` has onl
 gives the rank bound `rank (corrVal Φ ρ X n) ≤ d ^ 2`: the correlation density matrix of an
 `n`-fold refinement is supported on a space of dimension at most `d ^ 2`, independently of `n`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder

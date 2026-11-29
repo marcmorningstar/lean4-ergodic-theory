@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Pow
-import ErgodicTheory.Continuous.Suspension.Rescale
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+public import ErgodicTheory.Continuous.Suspension.Rescale
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
 
 /-!
 # Constant-roof suspension entropy descent: the time-`1` value for rational roofs
@@ -72,6 +74,8 @@ For comparison, the time-`1` map of the same suspension is ergodic for irrationa
 * W. Ambrose and S. Kakutani, *Structure and continuity of measurable flows*, Duke Math. J. **9**
   (1942), 25–42.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

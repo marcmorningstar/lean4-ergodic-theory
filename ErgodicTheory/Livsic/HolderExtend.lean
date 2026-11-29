@@ -2,8 +2,10 @@
 Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib.Topology.MetricSpace.Holder
-import Mathlib.Analysis.MeanInequalitiesPow
+module
+
+public import Mathlib.Topology.MetricSpace.Holder
+public import Mathlib.Analysis.MeanInequalitiesPow
 
 /-!
 # McShane extension for Hölder functions
@@ -28,6 +30,8 @@ triangle-inequality step.
 
 This file imports only Mathlib; the extension theorem is used in the abstract Livšic theorem.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
-import ErgodicTheory.Entropy.Product.Rectangle
-import ErgodicTheory.Entropy.Conditional.RefiningLimit
-import ErgodicTheory.Entropy.Product.FactorBound
-import ErgodicTheory.Entropy.KolmogorovSinai.System
-import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
+public import ErgodicTheory.Entropy.Product.Rectangle
+public import ErgodicTheory.Entropy.Conditional.RefiningLimit
+public import ErgodicTheory.Entropy.Product.FactorBound
+public import ErgodicTheory.Entropy.KolmogorovSinai.System
+public import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
 # Frozen-factor product entropy: `h(T × id) = h(T)`
@@ -49,6 +51,8 @@ addition is not jointly continuous), handling `h(T) = ⊤` separately by `le_top
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Theorem 4.23.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1–2.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

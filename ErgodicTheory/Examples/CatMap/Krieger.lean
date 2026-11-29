@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Entropy
-import ErgodicTheory.Krieger.GeneratorEntropy
+module
+
+public import ErgodicTheory.Examples.CatMap.Entropy
+public import ErgodicTheory.Krieger.GeneratorEntropy
 
 /-!
 # A three-cell generator for the Arnold cat map
@@ -21,6 +23,8 @@ partition `catAWPartition` used to compute the entropy has six cells.
 * `ErgodicTheory.CatMapToral.exists_isGeneratingTwoSidedMod0_fin_three`: the cat map has a
   three-cell two-sided generator mod 0, which computes its entropy.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

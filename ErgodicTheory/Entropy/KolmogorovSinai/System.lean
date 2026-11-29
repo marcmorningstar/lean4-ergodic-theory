@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 /-!
 # Kolmogorov–Sinai entropy of a measure-preserving system
@@ -41,6 +43,8 @@ the index of the `iSup` a small type.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * Maryam Contractor, *The Pesin Entropy Formula* (2023), §2 (standard Kolmogorov–Sinai entropy).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

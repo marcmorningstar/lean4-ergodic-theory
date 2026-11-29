@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Flow.HolderVarRoof
-import ErgodicTheory.Examples.CatMap.Closing
-import ErgodicTheory.Examples.CatMap.Suspension.HolderLivsic
+module
+
+public import ErgodicTheory.Livsic.Flow.HolderVarRoof
+public import ErgodicTheory.Examples.CatMap.Closing
+public import ErgodicTheory.Examples.CatMap.Suspension.HolderLivsic
 
 /-!
 # The classical (Hölder) Livšic theorem on a *variable-roof* Arnold cat-map suspension flow
@@ -42,6 +44,8 @@ the variable-roof Hölder flow-Livšic equivalence.
 * L. Barreira, C. Radu, C. Wolf, *Dimension of measures for suspension flows*, Dyn. Syst. **19**
   (2004) §2.1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Matrix
 open scoped NNReal

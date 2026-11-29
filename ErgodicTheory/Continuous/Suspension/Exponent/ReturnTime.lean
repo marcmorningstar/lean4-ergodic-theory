@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Basic
-import ErgodicTheory.Ergodic.Birkhoff
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Cocycle.Norm
+module
+
+public import ErgodicTheory.Continuous.Suspension.Basic
+public import ErgodicTheory.Ergodic.Birkhoff
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Cocycle.Norm
 
 /-!
 # The return-time exponent of a suspension
@@ -30,6 +32,8 @@ arbitrary base growth rate to obtain `λ_base / ∫ τ`.
   hypothesis, so the lemma applies to the top exponent, a `k`-th exponent, etc.), the cocycle
   log-norm divided by the return time `roofSum n x` converges `μ`-a.e. to `lam / ∫ τ`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal Matrix.Norms.L2Operator

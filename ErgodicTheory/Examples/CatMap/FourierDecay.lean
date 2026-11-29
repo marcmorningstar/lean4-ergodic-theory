@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Toral
-import Mathlib.Analysis.PSeries
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Order
+module
+
+public import ErgodicTheory.Examples.CatMap.Toral
+public import Mathlib.Analysis.PSeries
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
 # The Fourier-decay observable class on the 2-torus
@@ -44,6 +46,8 @@ one-dimensional factors); the class is the coefficient-decay class `𝒞_s` from
 exponential mixing for hyperbolic toral automorphisms, cf. M. Einsiedler and T. Ward, *Ergodic
 Theory with a view towards Number Theory*, Chapter 2.
 -/
+
+@[expose] public section
 
 open MeasureTheory UnitAddTorus Matrix
 open scoped ComplexConjugate ENNReal

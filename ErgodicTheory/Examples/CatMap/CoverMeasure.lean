@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Cover
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Group.Measure
-import Mathlib.MeasureTheory.Measure.Restrict
-import Mathlib.Algebra.Order.ToIntervalMod
+module
+
+public import ErgodicTheory.Examples.CatMap.Cover
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.MeasureTheory.Measure.Restrict
+public import Mathlib.Algebra.Order.ToIntervalMod
 
 /-!
 # Measure toolkit for the cat-map cover projection
@@ -35,6 +37,8 @@ The projection reduces each real coordinate modulo `1`; restricted to a unit box
 The interval convention is uniformly `Ioc` (half-open on the right), matching
 `AddCircle.measurePreserving_mk`, `UnitAddTorus.measurableEquivPiIoc`, and `iUnion_Ioc_intCast`.
 -/
+
+@[expose] public section
 
 open MeasureTheory UnitAddTorus Matrix
 

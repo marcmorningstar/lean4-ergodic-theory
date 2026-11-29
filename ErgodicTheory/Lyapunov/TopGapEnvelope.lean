@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Forward.GradedOverlapTopGap
-import ErgodicTheory.Lyapunov.ChainRecursion
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+module
+
+public import ErgodicTheory.Lyapunov.Forward.GradedOverlapTopGap
+public import ErgodicTheory.Lyapunov.ChainRecursion
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 
 /-!
 # The top-gap band-mass envelope `topGapMassEnvelope_ae`
@@ -73,6 +75,8 @@ against the minimal gap `G` between distinct strata (`exists_distinctGap`), not 
 between adjacent indices, and the cut always lies strictly inside a spectral gap.  The envelope
 involves two times: a fixed `n` controls all `m ≥ n`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped RealInnerProductSpace BigOperators Matrix.Norms.L2Operator

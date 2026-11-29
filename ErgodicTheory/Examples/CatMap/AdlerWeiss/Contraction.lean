@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.Geometry
+module
+
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.Geometry
 
 /-!
 # The Adler–Weiss two-sided contraction estimate for the Arnold cat map
@@ -38,6 +40,8 @@ Adler–Weiss partition is two-sided generating
   along an admissible transition.
 * `ErgodicTheory.CatMapToral.dist_le_of_coordDiff` — the two-sided `μ^m`-contraction estimate.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MeasureTheory.CompactSectionProjection
-import ErgodicTheory.Lyapunov.Singular.Borel.LambdaBarEReal
-import ErgodicTheory.Lyapunov.Singular.Borel.StarProjectionPolar
-import ErgodicTheory.Lyapunov.Measurable
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.InnerProductSpace.EuclideanDist
+module
+
+public import ErgodicTheory.MeasureTheory.CompactSectionProjection
+public import ErgodicTheory.Lyapunov.Singular.Borel.LambdaBarEReal
+public import ErgodicTheory.Lyapunov.Singular.Borel.StarProjectionPolar
+public import ErgodicTheory.Lyapunov.Measurable
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.InnerProductSpace.EuclideanDist
 
 /-!
 # The everywhere-Borel forward Lyapunov filtration of a singular cocycle
@@ -54,6 +56,8 @@ Literature: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, §4.7;
 *Classical Descriptive Set Theory*, §28 (Arsenin–Kunugui); C. González-Tokman, A. Quas, *A
 semi-invertible operator Oseledets theorem* (ETDS 2014), Appendix B.
 -/
+
+@[expose] public section
 
 open Metric MeasureTheory Submodule Set
 

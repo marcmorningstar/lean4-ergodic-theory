@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.RelativeEntropy
-import OperatorEntropy.DiagonalSpectrum
+module
+
+public import OperatorEntropy.RelativeEntropy
+public import OperatorEntropy.DiagonalSpectrum
 
 /-!
 # Entropy of pure states, unitary invariance, and the maximally mixed state
@@ -23,6 +25,8 @@ Three facts about the von Neumann and Umegaki relative entropies, used in
   eigenvalues `1/d`, so the cross term reduces, by the row sums `1` of the doubly stochastic
   matrix `crossOverlap` (as in `relEntropyReal_nonneg`), to `−log d · Tr ρ = −log d`.
 -/
+
+@[expose] public section
 
 open Matrix Real Polynomial
 open scoped ComplexOrder

@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Matrix.Adjugate
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Reverse-side entry bound for Ruelle's Lemma 1.4
@@ -21,6 +23,8 @@ The argument is Ruelle's cofactor expansion: `S⁻¹ = Sᵀ`, entries of `S⁻¹
 (`det S`)-scaled cofactors with `|det S| = 1`, and each surviving Leibniz term of the
 cofactor minor pays exactly the level imbalance `g i - g j` by telescoping.
 -/
+
+@[expose] public section
 
 open scoped BigOperators Matrix
 open Equiv

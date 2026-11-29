@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Order.Filter.AtTopBot.Archimedean
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Order.Filter.AtTopBot.Archimedean
 
 /-!
 # Bounded sequences have rate zero
@@ -21,6 +23,8 @@ and `C = log(d²)`. The lemma itself does not mention operators.
 The quantum dynamical-entropy context is that of R. Alicki, M. Fannes, *Defining quantum dynamical
 entropy*, Lett. Math. Phys. **32** (1994) 75–82.
 -/
+
+@[expose] public section
 
 open Filter
 

@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.SymbolicDimension
-import Mathlib.Logic.Equiv.List
-import Mathlib.Data.List.GetD
-import Mathlib.Topology.MetricSpace.Holder
+module
+
+public import ErgodicTheory.Multifractal.SymbolicDimension
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Data.List.GetD
+public import Mathlib.Topology.MetricSpace.Holder
 
 /-!
 # A dense shift orbit and examples for the full-shift Livšic theorem
@@ -45,6 +47,8 @@ cylinder-visiting to metric density.
 * A. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972).
 * T. Downarowicz, *Entropy in Dynamical Systems*, Cambridge Univ. Press (2011).
 -/
+
+@[expose] public section
 
 open ErgodicTheory.Multifractal Function Set
 

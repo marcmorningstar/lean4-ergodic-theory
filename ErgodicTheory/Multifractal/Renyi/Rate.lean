@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Order.LiminfLimsup
-import ErgodicTheory.Multifractal.Renyi.Entropy
-import ErgodicTheory.Multifractal.Defs
+module
+
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Order.LiminfLimsup
+public import ErgodicTheory.Multifractal.Renyi.Entropy
+public import ErgodicTheory.Multifractal.Defs
 
 /-!
 # The dynamical Rényi entropy rate and its factor-map monotonicity
@@ -83,6 +85,8 @@ the cylinder rate.
 * Ya. G. Sinai, *On weak isomorphism of transformations with invariant measure*,
   Mat. Sb. 63 (1964), 23–42.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set
 open scoped ENNReal NNReal

@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.BiShift.FullShift
-import ErgodicTheory.Livsic.BiShift.Metric
-import ErgodicTheory.Livsic.BiShift.ProductStructure
-import ErgodicTheory.MeasureTheory.LusinContinuousOn
+module
+
+public import ErgodicTheory.Livsic.BiShift.FullShift
+public import ErgodicTheory.Livsic.BiShift.Metric
+public import ErgodicTheory.Livsic.BiShift.ProductStructure
+public import ErgodicTheory.MeasureTheory.LusinContinuousOn
 
 /-!
 # The stable-pair oscillation bound for the measurable Livšic transfer
@@ -60,6 +62,8 @@ The `ε → 0` sharpening runs the argument along `ε = 1/(k+1)`; the resulting 
   (2013), §2.
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function
 open scoped Topology ENNReal NNReal Real

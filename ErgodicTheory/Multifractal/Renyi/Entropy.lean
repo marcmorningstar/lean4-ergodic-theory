@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.MeanInequalitiesPow
-import ErgodicTheory.Multifractal.Defs
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.Calculus.Deriv.Slope
+module
+
+public import Mathlib.Analysis.MeanInequalitiesPow
+public import ErgodicTheory.Multifractal.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Rényi entropy of a finite weight family: the static data-processing inequality
@@ -60,6 +62,8 @@ glues two atoms of the support.
 * T. van Erven and P. Harremoës, *Rényi divergence and Kullback–Leibler divergence*, IEEE Trans.
   Inform. Theory 60 (2014), no. 7.
 -/
+
+@[expose] public section
 
 open Real
 

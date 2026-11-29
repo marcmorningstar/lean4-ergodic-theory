@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Algebra.Order.Floor.Extended
-import Mathlib.Topology.MetricSpace.CoveringNumbers
-import Mathlib.Topology.MetricSpace.Thickening
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Topology.MetricSpace.CoveringNumbers
+public import Mathlib.Topology.MetricSpace.Thickening
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Covering numbers from volume (Mañé's Lemma 12.5)
@@ -49,6 +51,8 @@ of partition elements meeting the image of a box by the volume distortion of the
 * `ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le`: the explicit dimensional bound
   `coveringNumber ε S ≤ V / ((ε/2) ^ d * μ (ball 0 1))` on `EuclideanSpace ℝ (Fin d)`.
 -/
+
+@[expose] public section
 
 open Metric MeasureTheory Set Function
 open scoped ENNReal NNReal

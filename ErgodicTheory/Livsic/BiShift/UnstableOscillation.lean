@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.BiShift.FullShift
-import ErgodicTheory.Livsic.BiShift.ProductStructure
-import ErgodicTheory.Livsic.BiShift.StableOscillation
-import ErgodicTheory.MeasureTheory.LusinContinuousOn
-import Mathlib.MeasureTheory.Measure.Prod
+module
+
+public import ErgodicTheory.Livsic.BiShift.FullShift
+public import ErgodicTheory.Livsic.BiShift.ProductStructure
+public import ErgodicTheory.Livsic.BiShift.StableOscillation
+public import ErgodicTheory.MeasureTheory.LusinContinuousOn
+public import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
 # Unstable (same-past) essential-oscillation bound for the two-sided Bernoulli shift
@@ -50,6 +52,8 @@ same-past pair, `|u y − u x| ≤ C·θ/(1−θ)`.
   (2013), §2.
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function
 open scoped Topology ENNReal NNReal Real

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.ZIterate
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+module
+
+public import ErgodicTheory.Krieger.ZIterate
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
 # Separating itineraries generate
@@ -45,6 +47,8 @@ global instance clash.
 * Wolfgang Krieger, *On entropy and generators of measure-preserving transformations*, Trans. Amer.
   Math. Soc. **149** (1970), 453–464.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function MeasurableSpace
 

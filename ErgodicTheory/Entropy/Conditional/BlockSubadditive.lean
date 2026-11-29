@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Relative.Basic
+module
+
+public import ErgodicTheory.Entropy.Relative.Basic
 
 /-!
 # Block-subadditivity for the conditional iterated join
@@ -42,6 +44,8 @@ Both are the invariance-free part of the subadditivity argument in
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * Peter Walters, *An Introduction to Ergodic Theory*, Springer GTM 79, Chapter 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology ProbabilityTheory
 open scoped ENNReal

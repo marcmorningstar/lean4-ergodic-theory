@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.ExponentBounds
+module
+
+public import ErgodicTheory.Lyapunov.Singular.ExponentBounds
 
 /-!
 # Top singular value = operator norm, and the `k = 1` singular exponent tie-in
@@ -38,6 +40,8 @@ singular) cocycle, `λ₁ ∈ [-∞, ∞)` (`furstenbergKesten_top_ereal`).
 
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

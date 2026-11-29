@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 
 /-!
 # Shannon entropy of a finite measurable partition
@@ -40,6 +42,8 @@ disjoint cells covering the space) for later use.
 
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

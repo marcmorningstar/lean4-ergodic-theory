@@ -148,6 +148,9 @@ lake exe cache get   # download the precompiled Mathlib cache
 lake build           # builds both libraries and the axiom audit
 ```
 
+Both libraries use the Lean module system (`module` headers, `public import`, as in Mathlib); they
+can be imported from module and from non-module files.
+
 The blueprint (requires a TeX distribution, graphviz and `pip install leanblueprint`):
 
 ```bash

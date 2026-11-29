@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Relative.CondBound
-import ErgodicTheory.Entropy.Product.Identity
-import ErgodicTheory.Entropy.Conditional.Continuity
-import ErgodicTheory.Entropy.Relative.System
-import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
-import ErgodicTheory.Entropy.FactorGeneratorSaturate
-import ErgodicTheory.Entropy.Conditional.GivenPartition
+module
+
+public import ErgodicTheory.Entropy.Relative.CondBound
+public import ErgodicTheory.Entropy.Product.Identity
+public import ErgodicTheory.Entropy.Conditional.Continuity
+public import ErgodicTheory.Entropy.Relative.System
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
+public import ErgodicTheory.Entropy.FactorGeneratorSaturate
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
 
 /-!
 # Conditional frozen-factor product entropy: `h(T × id | base) = 0`
@@ -53,6 +55,8 @@ The argument mirrors the absolute upper bound but with the conditional Le Maîtr
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Theorem 4.23.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1–2.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology ProbabilityTheory
 open scoped ENNReal

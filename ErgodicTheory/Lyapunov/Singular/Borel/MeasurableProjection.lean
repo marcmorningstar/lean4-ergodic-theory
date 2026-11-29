@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MeasureTheory.AnalyticUniversallyMeasurable
-import ErgodicTheory.Lyapunov.Measurable
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.MeasureTheory.Measure.NullMeasurable
+module
+
+public import ErgodicTheory.MeasureTheory.AnalyticUniversallyMeasurable
+public import ErgodicTheory.Lyapunov.Measurable
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.MeasureTheory.Measure.NullMeasurable
 
 /-!
 # Weak measurability of a subspace family from its measurable graph
@@ -55,6 +57,8 @@ capacities* (1953); S. M. Srivastava, *A Course on Borel Sets*, Thm 4.3.1 (every
 universally measurable). C. González-Tokman, A. Quas, *A semi-invertible operator Oseledets
 theorem* (ETDS 2014), Appendix B.
 -/
+
+@[expose] public section
 
 open Metric MeasureTheory Submodule Set
 

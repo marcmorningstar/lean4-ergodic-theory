@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Suspension.QuotientCocycle
-import ErgodicTheory.Examples.CatMap.Suspension.TimeOneErgodic
-import ErgodicTheory.Examples.CatMap.NormForm
-import ErgodicTheory.Examples.CatMap.ExponentRate
-import ErgodicTheory.Continuous.Suspension.Rescale
-import ErgodicTheory.Continuous.MultiplicativeErgodicFlow
-import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
+module
+
+public import ErgodicTheory.Examples.CatMap.Suspension.QuotientCocycle
+public import ErgodicTheory.Examples.CatMap.Suspension.TimeOneErgodic
+public import ErgodicTheory.Examples.CatMap.NormForm
+public import ErgodicTheory.Examples.CatMap.ExponentRate
+public import ErgodicTheory.Continuous.Suspension.Rescale
+public import ErgodicTheory.Continuous.MultiplicativeErgodicFlow
+public import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 
 /-!
 # The Oseledets filtration of the cat-map suspension flow
@@ -63,6 +65,8 @@ level is the stable eigenline.
 * I. P. Cornfeld, S. V. Fomin, Ya. G. Sinai, *Ergodic Theory*, Springer 1982, Ch. 11
   (special/suspension flows).
 -/
+
+@[expose] public section
 open MeasureTheory Matrix Filter Topology
 open scoped Matrix.Norms.L2Operator
 

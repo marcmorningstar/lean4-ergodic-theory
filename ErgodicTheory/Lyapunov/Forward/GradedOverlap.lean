@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Lyapunov.Forward
-import ErgodicTheory.Lyapunov.Forward.Angle
-import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
-import ErgodicTheory.Lyapunov.SpectrumStratumBounds
+module
+
+public import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Lyapunov.Forward
+public import ErgodicTheory.Lyapunov.Forward.Angle
+public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
+public import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 
 /-!
 # The `n`-scaled forward graded overlap bound
@@ -69,6 +71,8 @@ recursion that keeps the vector in the slow cone is needed.
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*, Publ. Math. IHÉS **50** (1979),
   27–58 (Lemma 1.4 / Proposition 1.3).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped RealInnerProductSpace BigOperators

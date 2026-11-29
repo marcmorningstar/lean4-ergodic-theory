@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Orbit
-import Mathlib.Analysis.Fourier.AddCircleMulti
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.MeasureTheory.Group.Measure
-import Mathlib.Dynamics.Ergodic.Ergodic
-import Mathlib.Topology.Instances.Matrix
-import Mathlib.MeasureTheory.Function.LpSpace.Indicator
-import Mathlib.MeasureTheory.Function.L2Space
+module
+
+public import ErgodicTheory.Examples.CatMap.Orbit
+public import Mathlib.Analysis.Fourier.AddCircleMulti
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.MeasureTheory.Function.LpSpace.Indicator
+public import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # The Arnold cat map as a hyperbolic toral automorphism
@@ -42,6 +44,8 @@ as a constant cocycle over the doubling map.)
 * `ErgodicTheory.CatMapToral.measurePreserving_catTorus` — `catTorus` preserves `volume`.
 * `ErgodicTheory.CatMapToral.ergodic_catTorus` — `catTorus` is ergodic for `volume`.
 -/
+
+@[expose] public section
 
 open MeasureTheory UnitAddTorus Matrix
 open scoped ComplexConjugate ENNReal

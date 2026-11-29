@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Forward.GradedOverlapTopGap
-import ErgodicTheory.Lyapunov.Singular.IndexExponent
-import ErgodicTheory.Lyapunov.Singular.SlowSpace
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
+module
+
+public import ErgodicTheory.Lyapunov.Forward.GradedOverlapTopGap
+public import ErgodicTheory.Lyapunov.Singular.IndexExponent
+public import ErgodicTheory.Lyapunov.Singular.SlowSpace
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 
 /-!
 # Convergence of the band projectors of a possibly-singular cocycle
@@ -52,6 +54,8 @@ norms from Birkhoff's theorem applied to `log⁺‖A‖ ∈ L¹` alone.
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*,
   Publ. Math. IHÉS **50** (1979), 27–58.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

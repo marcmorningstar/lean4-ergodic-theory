@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.Basic
-import ErgodicTheory.Entropy.Partition.JoinSubadditive
+module
+
+public import ErgodicTheory.Entropy.Conditional.Basic
+public import ErgodicTheory.Entropy.Partition.JoinSubadditive
 
 /-!
 # Subadditivity and invariance of conditional entropy
@@ -32,6 +34,8 @@ Invariance of conditional entropy under a measure-preserving map is
 
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter ProbabilityTheory
 open scoped ENNReal

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.Invertible
-import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Continuous.Suspension.Basic
+module
+
+public import ErgodicTheory.TwoSided.Invertible
+public import ErgodicTheory.Cocycle.FurstenbergKesten
+public import ErgodicTheory.Continuous.Suspension.Basic
 
 /-!
 # The two-sided ℤ-indexed linear cocycle over an invertible base
@@ -38,6 +40,8 @@ continuous-time `FlowCocycle` on the constant-roof suspension
 * `ErgodicTheory.cocycleZ_add_one` / `cocycleZ_sub_one`: the uniform one-step recurrences.
 * `ErgodicTheory.cocycleZ_add`: the two-sided cocycle identity.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

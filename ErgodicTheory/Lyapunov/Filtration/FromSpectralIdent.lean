@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration.FromSpectralUpper
-import ErgodicTheory.Lyapunov.SpectrumStratumBounds
+module
+
+public import ErgodicTheory.Lyapunov.Filtration.FromSpectralUpper
+public import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 
 /-!
 # The Oseledets filtration from the spectral-identification hypothesis
@@ -22,6 +24,8 @@ datum `hslowflag` computed earlier in the proof) instead of
   on the a.e. spectral upper bound over the slow flag, the reverse slow-flag inclusion, the
   two spectrum inclusions, and the spectral-identification band-projector limit.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix Matrix.Norms.L2Operator

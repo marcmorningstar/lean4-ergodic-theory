@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.GrowthDescent
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.GrowthDescent
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Growth-rate descent of the cover cocycle to the orbit quotient
@@ -39,6 +41,8 @@ Bessa–Varandas for Lyapunov exponents of suspension flows.
 The positivity of the two cover-cocycle norms is a hypothesis here; it holds when the matrices
 `A x` are invertible (`coverCocycle_norm_pos`).
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped Matrix.Norms.L2Operator

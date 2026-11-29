@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Smooth.DerivativeCocycle
-import ErgodicTheory.Lyapunov.Extensions.DetIdentity
+module
+
+public import ErgodicTheory.Smooth.DerivativeCocycle
+public import ErgodicTheory.Lyapunov.Extensions.DetIdentity
 
 /-!
 # Expanding maps and the Rokhlin/Pesin right-hand-side identity
@@ -41,6 +43,8 @@ distortion, when `A` is the derivative). This identity needs no stable or unstab
   Publ. Math. IHÉS **50** (1979), 27–58.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.RestrictedCocycle
-import ErgodicTheory.TwoSided.ForwardFiltration
-import ErgodicTheory.Lyapunov.Forward
+module
+
+public import ErgodicTheory.TwoSided.RestrictedCocycle
+public import ErgodicTheory.TwoSided.ForwardFiltration
+public import ErgodicTheory.Lyapunov.Forward
 
 /-!
 # The restricted Lyapunov exponent (two-sided MET)
@@ -25,6 +27,8 @@ Lyapunov exponent `λᵢ = expEnum lam0 d i`.
   bound `‖A⁽ⁿ⁾ · P‖ ≤ Σⱼ ‖A⁽ⁿ⁾ eⱼ‖` (`norm_mul_orthProj_le_sum`).
 
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

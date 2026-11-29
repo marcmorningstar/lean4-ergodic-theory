@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.Invertible
-import ErgodicTheory.Ergodic.Kingman.Limit
-import ErgodicTheory.Lyapunov.MeasurableSubspace
-import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+module
+
+public import ErgodicTheory.TwoSided.Invertible
+public import ErgodicTheory.Ergodic.Kingman.Limit
+public import ErgodicTheory.Lyapunov.MeasurableSubspace
+public import ErgodicTheory.Cocycle.FurstenbergKesten
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 
 /-!
 # The backward-orbit restricted envelope
@@ -50,6 +52,8 @@ orbit plus `V ≠ ⊥`) the floor is absorbed and `restLog n x = log ‖A⁽ⁿ�
 * `ErgodicTheory.restLog_backward_kingman`: the backward transfer — `restLog ∘ (T.symm)^[·]`
   is subadditive over `T.symm` with the *same* constant.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

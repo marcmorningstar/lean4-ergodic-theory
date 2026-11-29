@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.Exponent
-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+module
+
+public import ErgodicTheory.Lyapunov.Singular.Exponent
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 
 /-!
 # The per-direction singular Lyapunov exponent `λ_k^gen` (`EReal`-valued, antitone)
@@ -54,6 +56,8 @@ is why `log` is used here.
   Israel J. Math. **32** (1979), 356–362.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

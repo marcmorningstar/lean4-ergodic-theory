@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Rokhlin.DoublingInterval
-import ErgodicTheory.Quantum.ClassicalUpperBound
+module
+
+public import ErgodicTheory.Examples.Rokhlin.DoublingInterval
+public import ErgodicTheory.Quantum.ClassicalUpperBound
 
 /-!
 # The Alicki–Fannes entropy of the doubling map
@@ -15,6 +17,8 @@ entropy of the abelian system of the doubling map `x ↦ 2x mod 1` of `[0, 1)` w
 is `log 2`, its Kolmogorov–Sinai entropy (`ksEntropy_doublingInterval`).  In particular the
 supremum defining `alfDynamicalEntropyClassical` is finite and nonzero here.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory.Examples.Rokhlin
 

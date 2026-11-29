@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.Cover
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Cover
 
 /-!
 # The cover flow cocycle on `X × ℝ`
@@ -36,6 +38,8 @@ Ch. 11).
 `ErgodicTheory.Continuous.Suspension.Cocycle.Descent`); only its growth rate descends to the
 quotient.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

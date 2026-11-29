@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
-import ErgodicTheory.Lyapunov.Extensions.ExteriorCocycle
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
+public import ErgodicTheory.Lyapunov.Extensions.ExteriorCocycle
 
 /-!
 # Full-spectrum scaling of the special-flow Lyapunov exponents
@@ -58,6 +60,8 @@ realises each partial-sum value.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014)
   (the exterior-power characterization of the partial sums).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set
 open scoped ENNReal Matrix.Norms.L2Operator

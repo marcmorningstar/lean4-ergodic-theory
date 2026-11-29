@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import Mathlib.Algebra.Order.Star.Real
+module
+
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Density matrices and von Neumann entropy
@@ -15,6 +17,8 @@ import Mathlib.Algebra.Order.Star.Real
 The `DensityMatrix` structure (a positive-semidefinite complex matrix of trace one) and its von
 Neumann entropy `S(ρ) = ∑ᵢ negMulLog(λᵢ)`, the sum running over the real eigenvalues.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

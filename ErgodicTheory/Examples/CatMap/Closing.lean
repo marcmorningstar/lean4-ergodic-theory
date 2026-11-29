@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Cover
-import ErgodicTheory.Examples.CatMap.EigenShadow
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Livsic.Abstract
-import ErgodicTheory.Livsic.ErgodicDenseOrbit
+module
+
+public import ErgodicTheory.Examples.CatMap.Cover
+public import ErgodicTheory.Examples.CatMap.EigenShadow
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Livsic.Abstract
+public import ErgodicTheory.Livsic.ErgodicDenseOrbit
 
 /-!
 # The Anosov closing property and the Livšic theorem for the Arnold cat map
@@ -45,6 +47,8 @@ the `α`-th powers of the shadow norms gives precisely the summed `ExpClosing` b
   Univ. Press (1995), §6.4 (Anosov closing lemma, Cor. 6.4.17) and Theorem 19.2.1 (Livšic).
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
 -/
+
+@[expose] public section
 
 open Function Matrix MeasureTheory
 open scoped NNReal

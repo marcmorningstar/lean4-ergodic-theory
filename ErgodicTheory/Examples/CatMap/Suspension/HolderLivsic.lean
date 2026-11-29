@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Flow.HolderConstRoof
-import ErgodicTheory.Examples.CatMap.Closing
-import ErgodicTheory.Examples.CatMap.Suspension.Livsic
-import ErgodicTheory.Examples.CatMap.Suspension.Coboundary
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.Normed.Group.Int
+module
+
+public import ErgodicTheory.Livsic.Flow.HolderConstRoof
+public import ErgodicTheory.Examples.CatMap.Closing
+public import ErgodicTheory.Examples.CatMap.Suspension.Livsic
+public import ErgodicTheory.Examples.CatMap.Suspension.Coboundary
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.Normed.Group.Int
 
 /-!
 # The classical (Hölder) Livšic theorem on the Arnold cat-map suspension flow
@@ -47,6 +49,8 @@ dense forward orbit from ergodicity).
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, §19.2.
 * R. Bowen, P. Walters, *Expansive one-parameter flows*, J. Diff. Eq. **12** (1972) 180–193.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Matrix
 open scoped NNReal

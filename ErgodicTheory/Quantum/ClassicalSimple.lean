@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Quantum.ClassicalIndicator
-import OperatorEntropy.GramEntropy
+module
+
+public import ErgodicTheory.Quantum.ClassicalIndicator
+public import OperatorEntropy.GramEntropy
 
 /-!
 # Simple partitions of unity: Alicki–Fannes entropy equals Kolmogorov–Sinai entropy
@@ -34,6 +36,8 @@ partitions of unity, and with it the equality `ksEntropy_eq_alfDynamicalEntropy`
   75–82.
 * R. Alicki and M. Fannes, *Quantum Dynamical Systems*, Oxford University Press (2001).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter OperatorEntropy ErgodicTheory.Entropy Matrix
 open scoped ComplexOrder

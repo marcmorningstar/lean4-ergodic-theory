@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MeasureTheory.CoanalyticReduction
+module
+
+public import ErgodicTheory.MeasureTheory.CoanalyticReduction
 
 /-!
 # The Saint Raymond and Kunugui–Novikov section theorems
@@ -29,6 +31,8 @@ the special case `A₀ = Bᶜ`, `A₁ = B` (closed sections of `Bᶜ` = open sec
 
 Reference: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, Theorems 4.7.1 and 4.7.2.
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 

@@ -3,15 +3,17 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.TimeOne.Entropy
-import ErgodicTheory.Continuous.Suspension.MeasureContinuity
-import ErgodicTheory.Continuous.Suspension.StandardBorel
-import ErgodicTheory.Continuous.Entropy.CondEntropyShift
-import ErgodicTheory.Continuous.Entropy.Continuity
-import ErgodicTheory.Entropy.Conditional.ChainRule
-import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
-import ErgodicTheory.Entropy.Partition.FinJoin
-import ErgodicTheory.Entropy.Partition.JoinCompare
+module
+
+public import ErgodicTheory.Continuous.Suspension.TimeOne.Entropy
+public import ErgodicTheory.Continuous.Suspension.MeasureContinuity
+public import ErgodicTheory.Continuous.Suspension.StandardBorel
+public import ErgodicTheory.Continuous.Entropy.CondEntropyShift
+public import ErgodicTheory.Continuous.Entropy.Continuity
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
+public import ErgodicTheory.Entropy.Partition.FinJoin
+public import ErgodicTheory.Entropy.Partition.JoinCompare
 
 /-!
 # Abramov flow-entropy homogeneity via Ito's elementary proof
@@ -44,6 +46,8 @@ The analytic and combinatorial inputs come from the following modules:
 * the measure-continuity of the Bernoulli suspension flow from
   `Continuous.Suspension.MeasureContinuity`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 open scoped ENNReal

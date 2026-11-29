@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Product.RelativeIdentity
-import ErgodicTheory.Entropy.Relative.Conjugacy
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
+module
+
+public import ErgodicTheory.Entropy.Product.RelativeIdentity
+public import ErgodicTheory.Entropy.Relative.Conjugacy
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
 
 /-!
 # The conditional-fibre entropy of the constant-roof Bernoulli suspension vanishes
@@ -37,6 +39,8 @@ factors as `suspensionBaseProj = fst ∘ e` (the equivalence sends `[x, s] ↦ (
 * L. M. Abramov, *On the entropy of a flow*, Dokl. Akad. Nauk SSSR **128** (1959), 873–875.
 * P. Walters, *An Introduction to Ergodic Theory*, GTM 79, Springer (1982), Theorem 4.23.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Function
 

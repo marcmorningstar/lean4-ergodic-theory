@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.Spectrum
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.Spectrum
 
 /-!
 # Sums of Lyapunov exponents, sign/vanishing, and the telescoping identity
@@ -50,6 +52,8 @@ It contains:
 
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

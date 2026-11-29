@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.DataProcessing.Kraus
+module
+
+public import OperatorEntropy.DataProcessing.Kraus
 
 /-!
 # Joint convexity of the relative entropy on all states
@@ -27,6 +29,8 @@ for `c ∈ [0, 1]`, with the convention `0 · ⊤ = 0` of `EReal`.
 3. If a support condition fails with a positive weight the right-hand side is `⊤`; for the
    weights `0` and `1` the mixtures are the states themselves.
 -/
+
+@[expose] public section
 
 open Matrix Real Filter Topology
 open scoped ComplexOrder

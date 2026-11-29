@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.ChainRule
-import ErgodicTheory.Entropy.FactorEntropy
-import ErgodicTheory.Continuous.Flow
+module
+
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.FactorEntropy
+public import ErgodicTheory.Continuous.Flow
 
 /-!
 # Invariance of conditional partition entropy under a common pullback, and the flow-shift identity
@@ -24,6 +26,8 @@ time-`b` map of the flow). Note this needs only measure-preservation, not invert
 * `ErgodicTheory.condEntropyGivenPartition_flow_shift`: for a measure-preserving flow,
   `H(φ_a P | φ_b P) = H(φ_{a-b} P | P)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

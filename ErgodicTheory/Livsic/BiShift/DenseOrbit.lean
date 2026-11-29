@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.BiShift.Metric
-import ErgodicTheory.Livsic.DenseOrbit
+module
+
+public import ErgodicTheory.Livsic.BiShift.Metric
+public import ErgodicTheory.Livsic.DenseOrbit
 
 /-!
 # A dense forward orbit on the two-sided full shift
@@ -36,6 +38,8 @@ metric density.
 
 * A. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972).
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.SymbolicDimension
-import Mathlib.Probability.ProductMeasure
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import ErgodicTheory.Multifractal.SymbolicDimension
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Bernoulli measures on the one-sided full shift
@@ -29,6 +31,8 @@ the full shift `Shift α₀` over a finite alphabet, and proves its basic proper
 Ergodicity is proved in `ErgodicTheory.Multifractal.Bernoulli.Ergodic` and the entropy
 identification `Hnu ν = ksEntropy` in `ErgodicTheory.Multifractal.Bernoulli.Entropy`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set
 open scoped ENNReal NNReal

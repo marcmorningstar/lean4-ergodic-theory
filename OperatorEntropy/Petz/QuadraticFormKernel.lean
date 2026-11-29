@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.ModularIntertwining
+module
+
+public import OperatorEntropy.Petz.ModularIntertwining
 
 /-!
 # Quadratic forms of positive semidefinite matrices
@@ -23,6 +25,8 @@ equality of relative entropies says that the quadratic form of a positive semide
 * `posSemidef_vec_expectation_re_zero`: a positive-semidefinite matrix whose quadratic expectation
   on `ξ` has vanishing real part annihilates `ξ`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder

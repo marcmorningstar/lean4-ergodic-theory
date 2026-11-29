@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.ExponentSums
-import ErgodicTheory.Ergodic.Birkhoff
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.ExponentSums
+public import ErgodicTheory.Ergodic.Birkhoff
 
 /-!
 # The trace/determinant identity: sum of all Lyapunov exponents = ∫ log|det|
@@ -55,6 +57,8 @@ The proof:
   Publ. Math. IHÉS **50** (1979), 27–58.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

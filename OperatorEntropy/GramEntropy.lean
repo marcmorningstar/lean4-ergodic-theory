@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Klein
-import OperatorEntropy.RelativeEntropy
+module
+
+public import OperatorEntropy.Klein
+public import OperatorEntropy.RelativeEntropy
 
 /-!
 # Entropy of Gram matrices and the diagonal bound
@@ -23,6 +25,8 @@ Together they bound the entropy of a Gram matrix `Aᴴ A` by the Shannon entropy
 `A Aᴴ`, which is how the entropy of a classical correlation matrix is compared with the entropy
 of a partition in `ErgodicTheory.Quantum`.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 

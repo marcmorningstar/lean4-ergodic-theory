@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Coding.Estimates
-import ErgodicTheory.Krieger.Coding.EntropyBookkeeping
+module
+
+public import ErgodicTheory.Krieger.Coding.Estimates
+public import ErgodicTheory.Krieger.Coding.EntropyBookkeeping
 
 /-!
 # The coding step and Krieger's finite generator theorem
@@ -36,6 +38,8 @@ generator theorem `krieger_finite_generator`.
   automorphism of a standard Borel probability space with `h(e) < log k` has a two-sided
   generator with `k` cells, mod 0.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set Filter MeasurableSpace
 open scoped ENNReal

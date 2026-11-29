@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Topology.Algebra.Order.LiminfLimsup
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Topology.Algebra.Order.LiminfLimsup
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Deterministic core of Ruelle's spectral upper bound
@@ -45,6 +47,8 @@ large singular values).
   recursion `a(i+1) ≤ q·a i + c i` exactly; this is the geometric-series computation in the
   band-distance induction of Ruelle's Lemma 1.4.
 -/
+
+@[expose] public section
 
 open Filter Topology
 open scoped RealInnerProductSpace BigOperators

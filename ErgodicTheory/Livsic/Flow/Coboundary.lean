@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Flow coboundaries and the periodic-orbit obstruction
@@ -44,6 +46,8 @@ fundamental-theorem-of-calculus telescoping around a closed orbit and holds for 
 Reference: Katok–Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, §19.2
 (the flow version of the Livšic obstruction).
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

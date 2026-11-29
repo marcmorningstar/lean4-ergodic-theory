@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient
-import ErgodicTheory.Continuous.Suspension.Disintegration
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient
+public import ErgodicTheory.Continuous.Suspension.Disintegration
 
 /-!
 # The space-level special-flow Lyapunov exponent value `λ_base / ∫τ`
@@ -49,6 +51,8 @@ on the quotient as a hypothesis; it is supplied by `measurableSet_suspensionMk_e
 over representatives; see `ErgodicTheory.Continuous.Suspension.Exponent.QuotientFunction` for the
 exponent as a function on the quotient.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set
 open scoped ENNReal Matrix.Norms.L2Operator

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Rescale
-import Mathlib.MeasureTheory.Measure.ContinuousPreimage
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
+module
+
+public import ErgodicTheory.Continuous.Suspension.Rescale
+public import Mathlib.MeasureTheory.Measure.ContinuousPreimage
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
 # Measure-continuity of the constant-roof suspension flow at time zero
@@ -50,6 +52,8 @@ dominated convergence (the fibres are uniformly bounded by `volume [-1, 2) = 3`)
   measure-continuity of the unit-roof suspension flow.
 * `ErgodicTheory.tendsto_measureReal_symmDiff_suspensionFlowMap`: the real-valued version.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set
 open scoped ENNReal Topology symmDiff

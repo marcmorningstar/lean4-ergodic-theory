@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.FactorEntropy
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
+module
+
+public import ErgodicTheory.Entropy.FactorEntropy
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 
 /-!
 # The base entropy is below the entropy of the product with an identity factor
@@ -35,6 +37,8 @@ over all base partitions `R` gives `h(T) ≤ h(T × id)`.
 
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Theorem 4.23.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

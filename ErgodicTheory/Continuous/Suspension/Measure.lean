@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Basic
-import Mathlib.MeasureTheory.Group.Measure
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
+module
+
+public import ErgodicTheory.Continuous.Suspension.Basic
+public import Mathlib.MeasureTheory.Group.Measure
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
 # Measure-preservation for the suspension construction
@@ -34,6 +36,8 @@ These are the measure facts from which the suspension's invariant probability me
 `(μ × volume)|_box / ∫ τ` and the per-time measure-preservation of the suspension flow are
 built.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped ENNReal

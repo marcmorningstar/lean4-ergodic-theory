@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Convex.Slope
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import ErgodicTheory.Multifractal.LogConvex
+module
+
+public import Mathlib.Analysis.Convex.Slope
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import ErgodicTheory.Multifractal.LogConvex
 
 /-!
 # Coarse-grained multifractal analysis: monotonicity of the Rényi dimension
@@ -38,6 +40,8 @@ across `q = 1` as well — i.e. the *full* `Antitone` over all of `ℝ`.
   of `q ↦ log Z_q` at `q = 1` is `∑ i, p i * log (p i)` (the information-dimension numerator).
 * `ErgodicTheory.Multifractal.renyiDim_antitone`: `q ↦ D_q` is antitone on `ℝ`.
 -/
+
+@[expose] public section
 
 open Real
 

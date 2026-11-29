@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.BiShift.StableOscillation
-import ErgodicTheory.Livsic.BiShift.UnstableOscillation
-import ErgodicTheory.Livsic.BiShift.FullShift
+module
+
+public import ErgodicTheory.Livsic.BiShift.StableOscillation
+public import ErgodicTheory.Livsic.BiShift.UnstableOscillation
+public import ErgodicTheory.Livsic.BiShift.FullShift
 
 /-!
 # Measurable Livšic rigidity on the two-sided Bernoulli shift
@@ -52,6 +54,8 @@ The descent to the one-sided full shift and the full Katok–Hasselblatt 19.2.4 
   Theorem 19.2.4.
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function
 open scoped ENNReal NNReal

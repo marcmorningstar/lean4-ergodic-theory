@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.JointPullback
-import ErgodicTheory.Entropy.Conditional.Mono
-import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
+module
+
+public import ErgodicTheory.Entropy.Conditional.JointPullback
+public import ErgodicTheory.Entropy.Conditional.Mono
+public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 /-!
 # Relative Kolmogorov–Sinai entropy via the Fekete limit
@@ -50,6 +52,8 @@ forward-invariance hypothesis `comap T 𝒜 ≤ 𝒜` (iterated to `comap (Tⁿ)
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * Peter Walters, *An Introduction to Ergodic Theory*, Springer GTM 79, Chapter 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology ProbabilityTheory
 open scoped ENNReal

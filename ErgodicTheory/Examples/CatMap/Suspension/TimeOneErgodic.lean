@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Eigenfunction
-import ErgodicTheory.Continuous.Suspension.TimeOne.Ergodic
-import Mathlib.Analysis.Real.Sqrt
+module
+
+public import ErgodicTheory.Examples.CatMap.Eigenfunction
+public import ErgodicTheory.Continuous.Suspension.TimeOne.Ergodic
+public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # Ergodicity of the time-`1` map of the constant-irrational-roof cat-map suspension flow
@@ -36,6 +38,8 @@ rigidity annihilate.
   `MeasurePreservingFlow` `suspensionFlow`, applied at time `1`.
 * `ergodic_catSuspension_timeOne_sqrtTwo` — the example `r := √2`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

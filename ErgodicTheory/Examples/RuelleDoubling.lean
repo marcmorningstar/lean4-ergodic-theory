@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Elementary
-import ErgodicTheory.Lyapunov.Extensions.ExponentSums
-import ErgodicTheory.Entropy.Ruelle.Crude
+module
+
+public import ErgodicTheory.Examples.Elementary
+public import ErgodicTheory.Lyapunov.Extensions.ExponentSums
+public import ErgodicTheory.Entropy.Ruelle.Crude
 
 /-!
 # The per-partition Ruelle bound for the doubling map
@@ -58,6 +60,8 @@ as in `ErgodicTheory.Entropy.Ruelle.Crude`.
 * Maryam Contractor, *The Pesin Entropy Formula*, UChicago REU 2023, §7.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

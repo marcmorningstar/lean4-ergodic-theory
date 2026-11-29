@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
-import Mathlib.MeasureTheory.Measure.Prod
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
 
 /-!
 # The past ⊗ future product structure of the two-sided Bernoulli measure
@@ -35,6 +37,8 @@ measure space, if each event `A n` misses at most mass `c`, then the set of poin
 `A n` only finitely often has mass at most `c`. This is the finite-measure replacement for the
 Birkhoff density of returns in the stable-oscillation argument (no ENNReal subtraction needed).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set Filter
 open scoped ENNReal

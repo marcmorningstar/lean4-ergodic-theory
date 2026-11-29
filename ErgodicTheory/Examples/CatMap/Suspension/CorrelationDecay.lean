@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
-import ErgodicTheory.Continuous.Suspension.StandardBorel
-import ErgodicTheory.Examples.CatMap.Suspension.Flow
+module
+
+public import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
+public import ErgodicTheory.Continuous.Suspension.StandardBorel
+public import ErgodicTheory.Examples.CatMap.Suspension.Flow
 
 /-!
 # Correlation decay for the constant-roof cat suspension flow
@@ -58,6 +60,8 @@ achieves: the estimate above is the full *centred* correlation `∫ F·(G∘Φ_t
 * I. P. Cornfeld, S. V. Fomin, Ya. G. Sinai, *Ergodic Theory*, Springer 1982, Ch. 11
   (special/suspension flows; the reduction of flow correlations to base correlations).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter
 open scoped ENNReal

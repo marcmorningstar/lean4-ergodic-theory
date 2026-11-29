@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.RingTheory.SimpleRing.Principal
+module
+
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.RingTheory.SimpleRing.Principal
 
 /-!
 # Functions on a finite set of positive reals as combinations of resolvents
@@ -32,6 +34,8 @@ hence the zero polynomial; evaluating at `t = -x₀` isolates `c₀ · ∏_{j≠
 * `OperatorEntropy.Lieb.exists_resolvent_combo`: every function on the finite set is a finite
   `ℂ`-linear combination of resolvents (`t > 0`).
 -/
+
+@[expose] public section
 
 open Polynomial
 open scoped BigOperators

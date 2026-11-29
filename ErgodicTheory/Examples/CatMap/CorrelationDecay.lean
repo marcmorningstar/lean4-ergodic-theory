@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.FourierDecay
-import ErgodicTheory.Examples.CatMap.NormForm
-import ErgodicTheory.Examples.CatMap.CorrelationExpansion
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import ErgodicTheory.Examples.CatMap.FourierDecay
+public import ErgodicTheory.Examples.CatMap.NormForm
+public import ErgodicTheory.Examples.CatMap.CorrelationExpansion
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 /-!
 # Exponential decay of correlations for the Arnold cat map
@@ -42,6 +44,8 @@ the decay `λ^(-k(s-2)/4)`.
 * `ErgodicTheory.CatMapToral.catCorr_decay_real₂`,
   `ErgodicTheory.CatMapToral.catCorr_decay_real` — real-observable corollaries.
 -/
+
+@[expose] public section
 
 open MeasureTheory UnitAddTorus Matrix
 open scoped ComplexConjugate ENNReal

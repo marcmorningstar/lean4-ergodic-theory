@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Entropy
-import ErgodicTheory.Entropy.FactorEntropy
-import Mathlib.MeasureTheory.Function.Floor
+module
+
+public import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Entropy
+public import ErgodicTheory.Entropy.FactorEntropy
+public import Mathlib.MeasureTheory.Function.Floor
 
 /-!
 # Positive metric entropy of the constant-roof suspension flow over a Bernoulli base
@@ -50,6 +52,8 @@ relative entropy invariance `factor_relative_eq` transports the positive base pa
 * `ErgodicTheory.Multifractal.suspensionFlow_bernZ_ksEntropy_pos`: the constant-roof Bernoulli
   suspension flow has strictly positive metric entropy.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Function
 open scoped ENNReal

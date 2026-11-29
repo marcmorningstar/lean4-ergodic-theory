@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
-import ErgodicTheory.Continuous.Suspension.Exponent.BoundedRoof
+module
+
+public import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
+public import ErgodicTheory.Continuous.Suspension.Exponent.BoundedRoof
 
 /-!
 # The cross-section embedding into the suspension space
@@ -65,6 +67,8 @@ rate is orbit-invariant (the `log‖·‖ / t` limit is unchanged by left-multip
 matrix `cocycle A T n x`), which is why the exponent, not the matrix cocycle, is read at section
 points.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set
 open scoped ENNReal Matrix.Norms.L2Operator

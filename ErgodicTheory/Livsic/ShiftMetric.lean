@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.SymbolicDimension
-import Mathlib.Topology.MetricSpace.Ultra.Basic
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import ErgodicTheory.Multifractal.SymbolicDimension
+public import Mathlib.Topology.MetricSpace.Ultra.Basic
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # The `PiNat` metric on the full shift
@@ -39,6 +41,8 @@ a `local instance`, never a global Mathlib instance.
 Compactness of `Shift α₀` for a compact (e.g. `Finite`) discrete alphabet is not stated separately:
 it is `inferInstance` (Tychonoff, `Pi.compactSpace`) under the local metric.
 -/
+
+@[expose] public section
 
 open Topology Function Set
 open scoped ENNReal NNReal

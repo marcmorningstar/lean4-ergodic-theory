@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.CoverFlow
-import ErgodicTheory.Cocycle.Norm
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.CoverFlow
+public import ErgodicTheory.Cocycle.Norm
 
 /-!
 # The one-lap descent identity of the cover cocycle
@@ -30,6 +32,8 @@ suspension flows.
   `τ x` and then a residual `r ≥ 0` equals advancing from `T x` by `r`, post-multiplied by `A x`:
   `coverCocycle (x, 0) (τ x + r) = coverCocycle (T x, 0) r * A x`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

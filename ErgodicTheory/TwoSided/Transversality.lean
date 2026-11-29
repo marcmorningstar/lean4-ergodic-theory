@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.Invertible
-import ErgodicTheory.TwoSided.ForwardFiltration
-import ErgodicTheory.TwoSided.RestrictedExponent
+module
+
+public import ErgodicTheory.TwoSided.Invertible
+public import ErgodicTheory.TwoSided.ForwardFiltration
+public import ErgodicTheory.TwoSided.RestrictedExponent
 
 /-!
 # Transversality in the two-sided Oseledets theorem
@@ -39,6 +41,8 @@ combinatorial input of `reflect_of_counting_and_sum`.
   Grassmann identity `Submodule.finrank_sup_add_finrank_inf_eq` with `V ⊓ W = ⊥` from
   `ae_inf_eq_bot_of_neg_sum` closes the count.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

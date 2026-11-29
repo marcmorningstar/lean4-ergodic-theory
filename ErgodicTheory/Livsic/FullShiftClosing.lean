@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Livsic.ShiftMetric
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Livsic.ShiftMetric
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # The exponential closing property for the one-sided full shift
@@ -33,6 +35,8 @@ geometric series bounded by `(1/2)^(Nα) · (1/2)^α / (1 - (1/2)^α)`.
   constant `K = (1/2)^α / (1 - (1/2)^α)`, for every Hölder exponent `α > 0`. Since `α` is
   arbitrary, this applies to Hölder observables of any exponent `r > 0`.
 -/
+
+@[expose] public section
 
 open Function Filter Topology
 open scoped NNReal

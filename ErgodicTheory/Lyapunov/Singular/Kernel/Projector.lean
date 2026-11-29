@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.SpectralMeasurable
-import ErgodicTheory.Lyapunov.Measurable
-import Mathlib.LinearAlgebra.Matrix.PosDef
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import ErgodicTheory.Lyapunov.SpectralMeasurable
+public import ErgodicTheory.Lyapunov.Measurable
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Measurability of the orthogonal projector onto the finite-step cocycle kernel
@@ -55,6 +57,8 @@ The kernel projector is realised spectrally, so its measurability reduces to
   is measurable, obtained by rewriting with the bridge and applying
   `ErgodicTheory.measurable_spectralProjector`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace MatrixOrder

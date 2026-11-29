@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.ShiftMetric
-import ErgodicTheory.Livsic.BiShift.Metric
-import ErgodicTheory.Livsic.Rigidity.Continuous
-import Mathlib.Topology.MetricSpace.Holder
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.MeasureTheory.Measure.Map
+module
+
+public import ErgodicTheory.Livsic.ShiftMetric
+public import ErgodicTheory.Livsic.BiShift.Metric
+public import ErgodicTheory.Livsic.Rigidity.Continuous
+public import Mathlib.Topology.MetricSpace.Holder
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.MeasureTheory.Measure.Map
 
 /-!
 # The one-sided factor of the two-sided full shift
@@ -39,6 +41,8 @@ invertible two-sided shift `(BiShift α₀, biShiftMap, bernZ ν)`:
   §19.2.4.
 * A. N. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972), 1278–1301.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set
 open scoped ENNReal NNReal

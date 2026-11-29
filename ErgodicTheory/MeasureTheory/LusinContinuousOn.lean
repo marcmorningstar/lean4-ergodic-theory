@@ -3,15 +3,17 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Function.ContinuousMapDense
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
-import Mathlib.MeasureTheory.Function.Egorov
-import Mathlib.MeasureTheory.Measure.Regular
-import Mathlib.MeasureTheory.Measure.RegularityCompacts
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.MeasureTheory.Function.SpecialFunctions.Arctan
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Topology.UniformSpace.UniformApproximation
+module
+
+public import Mathlib.MeasureTheory.Function.ContinuousMapDense
+public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+public import Mathlib.MeasureTheory.Function.Egorov
+public import Mathlib.MeasureTheory.Measure.Regular
+public import Mathlib.MeasureTheory.Measure.RegularityCompacts
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Topology.UniformSpace.UniformApproximation
 
 /-!
 # Lusin's theorem (continuous-on-a-compact form)
@@ -54,6 +56,8 @@ The proof avoids any integrability hypothesis on `u` by compressing to a bounded
 The statement is phrased for a general Polish Borel space with a finite measure, as a candidate
 for Mathlib; it is used for measurable Livšic rigidity.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function
 open scoped Topology ENNReal NNReal Real

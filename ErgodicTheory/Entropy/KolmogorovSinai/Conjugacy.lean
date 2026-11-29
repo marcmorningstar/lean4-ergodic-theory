@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.FactorEntropy
+module
+
+public import ErgodicTheory.Entropy.FactorEntropy
 
 /-!
 # Measurable-conjugacy invariance of the Kolmogorov–Sinai entropy of a system
@@ -38,6 +40,8 @@ Both pullbacks preserve the index type, so the pulled-back partitions land direc
 
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Ch. 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

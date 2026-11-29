@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.CoverMeasure
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.Geometry
-import ErgodicTheory.Entropy.Partition.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Determinant
+module
+
+public import ErgodicTheory.Examples.CatMap.CoverMeasure
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.Geometry
+public import ErgodicTheory.Entropy.Partition.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Determinant
 
 /-!
 # The Adler–Weiss partition as a measure partition
@@ -38,6 +40,8 @@ On top of it we compute, in the golden field `ℚ[φ]`:
   `awCell 0` is null (`volume_awCell_zero`);
 * `catAWPartition` — the assembled `MeasurePartition volume (Fin 6)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix
 open scoped ENNReal

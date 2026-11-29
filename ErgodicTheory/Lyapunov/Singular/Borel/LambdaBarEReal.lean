@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.Borel.JointMeasurableLambdaBar
-import ErgodicTheory.Lyapunov.Ultrametric
-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+module
+
+public import ErgodicTheory.Lyapunov.Singular.Borel.JointMeasurableLambdaBar
+public import ErgodicTheory.Lyapunov.Ultrametric
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 
 /-!
 # The extended-real upper Lyapunov growth function
@@ -33,6 +35,8 @@ and `T` are (`measurableSet_graph_lambdaSublevelE`).
 * `ErgodicTheory.lambdaBarE_zero` — `lambdaBarE A T x 0 = ⊥`;
 * `ErgodicTheory.jointMeasurable_lambdaBarE`, `ErgodicTheory.measurableSet_graph_lambdaSublevelE`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

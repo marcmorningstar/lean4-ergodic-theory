@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.SMB.InfoFunction
-import ErgodicTheory.Krieger.SMB.Sharp
-import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
+module
+
+public import ErgodicTheory.Krieger.SMB.InfoFunction
+public import ErgodicTheory.Krieger.SMB.Sharp
+public import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
 
 /-!
 # The name-count / asymptotic-equipartition covering bound
@@ -64,6 +66,8 @@ Einsiedler–Lindenstrauss–Ward, *Entropy in Ergodic Theory*, §2–3; Downaro
   §2 (SMB) and §3 (Krieger generator).
 * T. Downarowicz, *Entropy in Dynamical Systems*, Cambridge (2011), §3.1 (AEP, covering bound).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Function
 open scoped ENNReal

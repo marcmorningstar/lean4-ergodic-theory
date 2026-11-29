@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Lyapunov.Forward
-import ErgodicTheory.Lyapunov.Forward.Angle
-import ErgodicTheory.Lyapunov.SpectrumStratumBounds
+module
+
+public import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Lyapunov.Forward
+public import ErgodicTheory.Lyapunov.Forward.Angle
+public import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 
 /-!
 # Chain recursion for the fast-band-mass envelope
@@ -94,6 +96,8 @@ adapter on top of them.
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*,
   Publ. Math. IHÉS **50** (1979), 27–58 (the proof of Lemma 1.4).
 -/
+
+@[expose] public section
 
 open Filter Topology MeasureTheory
 open scoped RealInnerProductSpace BigOperators

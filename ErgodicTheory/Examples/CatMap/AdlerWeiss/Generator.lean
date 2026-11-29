@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.Contraction
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.MeasurePartition
-import ErgodicTheory.Krieger.GeneratingOfSeparating
+module
+
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.Contraction
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.MeasurePartition
+public import ErgodicTheory.Krieger.GeneratingOfSeparating
 
 /-!
 # The Adler–Weiss partition is a two-sided generator for the cat map
@@ -39,6 +41,8 @@ two-sided cell itinerary separates points (`separating_catAWPartition`), and the
 * `ErgodicTheory.CatMapToral.isGeneratingTwoSided_catAWPartition` —
   `IsGeneratingTwoSided catTorusEquiv catAWPartition`.
 -/
+
+@[expose] public section
 
 open Matrix
 

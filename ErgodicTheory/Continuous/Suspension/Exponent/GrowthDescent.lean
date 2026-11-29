@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.Descent
-import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Descent
+public import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Orbit re-basing of the cover cocycle
@@ -44,6 +46,8 @@ To turn the multiplicative bounds into an additive bound on `log ‖coverCocycle
 must be positive (otherwise `Real.log` of a zero norm is `0`); this holds when the matrices `A x`
 are invertible.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

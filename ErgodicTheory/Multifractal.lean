@@ -3,37 +3,39 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Defs
-import ErgodicTheory.Multifractal.Degeneracy
-import ErgodicTheory.Multifractal.LogConvex
-import ErgodicTheory.Multifractal.Monotone
-import ErgodicTheory.Multifractal.Measure
-import ErgodicTheory.Multifractal.RefiningLimit
-import ErgodicTheory.Multifractal.LocalDimension
-import ErgodicTheory.Multifractal.HausdorffDimension
-import ErgodicTheory.Multifractal.SymbolicDimension
-import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
-import ErgodicTheory.Multifractal.Flow.Empirical
-import ErgodicTheory.Multifractal.Flow.Partition
-import ErgodicTheory.Multifractal.Bernoulli.Ergodic
-import ErgodicTheory.Multifractal.Bernoulli.Entropy
-import ErgodicTheory.Multifractal.Bernoulli.Dimension
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Entropy
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
-import ErgodicTheory.Multifractal.Bernoulli.Heterogeneous
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowErgodic
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.RenyiDimension
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.SystemEntropy
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.CondEntropy
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Mixing
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneErgodic
-import ErgodicTheory.Multifractal.Renyi.Entropy
-import ErgodicTheory.Multifractal.Renyi.Rate
-import ErgodicTheory.Multifractal.Renyi.Bernoulli
+module
+
+public import ErgodicTheory.Multifractal.Defs
+public import ErgodicTheory.Multifractal.Degeneracy
+public import ErgodicTheory.Multifractal.LogConvex
+public import ErgodicTheory.Multifractal.Monotone
+public import ErgodicTheory.Multifractal.Measure
+public import ErgodicTheory.Multifractal.RefiningLimit
+public import ErgodicTheory.Multifractal.LocalDimension
+public import ErgodicTheory.Multifractal.HausdorffDimension
+public import ErgodicTheory.Multifractal.SymbolicDimension
+public import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
+public import ErgodicTheory.Multifractal.Flow.Empirical
+public import ErgodicTheory.Multifractal.Flow.Partition
+public import ErgodicTheory.Multifractal.Bernoulli.Ergodic
+public import ErgodicTheory.Multifractal.Bernoulli.Entropy
+public import ErgodicTheory.Multifractal.Bernoulli.Dimension
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Entropy
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
+public import ErgodicTheory.Multifractal.Bernoulli.Heterogeneous
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowErgodic
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.RenyiDimension
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.SystemEntropy
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.CondEntropy
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Mixing
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneErgodic
+public import ErgodicTheory.Multifractal.Renyi.Entropy
+public import ErgodicTheory.Multifractal.Renyi.Rate
+public import ErgodicTheory.Multifractal.Renyi.Bernoulli
 
 /-!
 # Coarse-grained multifractal analysis of an invariant measure
@@ -73,3 +75,5 @@ hyperbolic measure and the Ledrappier–Young identity `d_μ = h_μ · (1/λ₁ 
 non-uniform refining limit. Both need absolute continuity of conditional measures on unstable
 manifolds, which is not available in Mathlib.
 -/
+
+@[expose] public section

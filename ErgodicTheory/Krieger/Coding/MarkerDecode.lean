@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Coding.MarkerLayout
-import Mathlib.Data.Finset.Max
+module
+
+public import ErgodicTheory.Krieger.Coding.MarkerLayout
+public import Mathlib.Data.Finset.Max
 
 /-!
 # Window decoders for column-structured words
@@ -22,6 +24,8 @@ contains the origin. Then:
   if there is no such column (`payloadDec_eq_some`, `payloadDec_eq_none`);
 * both only depend on the word on `[-2N, 2N]` (`freeDec_congr`, `payloadDec_congr`).
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory.Krieger
 

@@ -3,19 +3,21 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.InnerProductSpace.SingularValues
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.LinearAlgebra.Trace
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Operator norm of the exterior power: trivializations and the compound matrix
@@ -57,6 +59,8 @@ operator norm of the conjugated map in the Euclidean target. Such a trivializati
 A few trivialization/ordering helper lemmas in this file are not `private` because
 `ErgodicTheory.Lyapunov.ExteriorNorm.Plucker` uses them; they are not intended as public API.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace
 open scoped Matrix.Norms.L2Operator Matrix
@@ -231,7 +235,7 @@ families it is the determinant of the Gram matrix `det ⟪vᵢ, wⱼ⟫`. -/
 
 /-- The det-Gram (Hodge) bilinear form on `⋀^k E`, defined via the exterior dual pairing and the
 inner-product-to-dual map `innerₗ E`. -/
-private def hodgeForm (k : ℕ) : (⋀[ℝ]^k E) →ₗ[ℝ] (⋀[ℝ]^k E) →ₗ[ℝ] ℝ where
+def hodgeForm (k : ℕ) : (⋀[ℝ]^k E) →ₗ[ℝ] (⋀[ℝ]^k E) →ₗ[ℝ] ℝ where
   toFun ω := exteriorPower.pairingDual ℝ E k (exteriorPower.map k (innerₗ E) ω)
   map_add' x y := by simp [map_add]
   map_smul' c x := by simp [map_smul]

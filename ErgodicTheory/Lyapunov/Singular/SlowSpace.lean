@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.OseledetsLimit.ProjectorIncrement
-import ErgodicTheory.Lyapunov.Singular.SubspaceDist
-import ErgodicTheory.Lyapunov.SpectralMeasurable
+module
+
+public import ErgodicTheory.Lyapunov.OseledetsLimit.ProjectorIncrement
+public import ErgodicTheory.Lyapunov.Singular.SubspaceDist
+public import ErgodicTheory.Lyapunov.SpectralMeasurable
 
 /-!
 # The intermediate slow spaces `Vⱼ` of the singular forward flag
@@ -68,6 +70,8 @@ invertibility, in `ErgodicTheory/Lyapunov/Singular/BandLimit.lean`
 * `ErgodicTheory.vSlowSingularStep_mono` — the `n`-step slow spaces increase with the cut
   `c` (a larger Lyapunov threshold admits more slow directions): the finite-step flag.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace MatrixOrder

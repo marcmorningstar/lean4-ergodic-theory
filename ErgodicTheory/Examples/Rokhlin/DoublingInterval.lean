@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Rokhlin.DoublingPesin
-import ErgodicTheory.Examples.ChebyshevPesin
-import ErgodicTheory.Smooth.RokhlinExpanding
+module
+
+public import ErgodicTheory.Examples.Rokhlin.DoublingPesin
+public import ErgodicTheory.Examples.ChebyshevPesin
+public import ErgodicTheory.Smooth.RokhlinExpanding
 
 /-!
 # Pesin's formula for the doubling map of the unit interval
@@ -36,6 +38,8 @@ partition (`binPartition_isGenerating`) gives generation mod 0 of the interval p
   `ErgodicTheory.pesin_formula_expanding`.
 * `ErgodicTheory.Examples.Rokhlin.ksEntropy_doublingInterval` — `h(T) = log 2`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set
 open scoped ENNReal Matrix

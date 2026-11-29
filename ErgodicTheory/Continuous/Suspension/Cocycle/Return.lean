@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
 
 /-!
 # The suspension return cocycle
@@ -40,6 +42,8 @@ the representative `(x, s)`, i.e. descend the first-return structure
 (`suspension_exists_unique_act_mem`) to the quotient. The flow-time exponent is instead stated on
 the cover `X × ℝ` (`ErgodicTheory.coverCocycle`) and transferred to the quotient as a growth rate.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

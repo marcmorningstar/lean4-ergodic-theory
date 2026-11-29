@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Relative.MovingLimit
-import ErgodicTheory.Entropy.Generator
-import ErgodicTheory.Entropy.KolmogorovSinai.Mono
-import Mathlib.Probability.Kernel.Condexp
+module
+
+public import ErgodicTheory.Entropy.Relative.MovingLimit
+public import ErgodicTheory.Entropy.Generator
+public import ErgodicTheory.Entropy.KolmogorovSinai.Mono
+public import Mathlib.Probability.Kernel.Condexp
 
 /-!
 # The Kolmogorov–Sinai generator theorem `h(T) = h(T, P)`
@@ -52,6 +54,8 @@ a special case.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §2.
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Ch. 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology ProbabilityTheory MeasurableSpace
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MeasureTheory.AnalyticSetLemmas
-import ErgodicTheory.MeasureTheory.NovikovSeparation
+module
+
+public import ErgodicTheory.MeasureTheory.AnalyticSetLemmas
+public import ErgodicTheory.MeasureTheory.NovikovSeparation
 
 /-!
 # The weak reduction principle for coanalytic sets
@@ -29,6 +31,8 @@ required union.
 
 Reference: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, Theorem 4.6.5.
 -/
+
+@[expose] public section
 
 open Set Function MeasureTheory
 

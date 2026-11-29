@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Orbit
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Analysis.MeanInequalitiesPow
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import ErgodicTheory.Examples.CatMap.Orbit
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Analysis.MeanInequalitiesPow
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Eigenbasis shadowing estimates for the Arnold cat map
@@ -33,6 +35,8 @@ in the eigenbasis, and bound the whole forward orbit of the solution by a two-si
 * `sum_rpow_norm_catShadow_le` — the summed `ExpClosing`-shape bound
   `∑_{i<n} ‖catℝⁱ ·ᵥ w‖^α ≤ (2·Cshadow^α / (1 - θ^α)) · ‖e‖^α` for `0 < α ≤ 1`.
 -/
+
+@[expose] public section
 
 open Matrix
 

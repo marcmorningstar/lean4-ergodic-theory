@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Cocycle.Norm
-import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Ergodic.Birkhoff
-import ErgodicTheory.Lyapunov.Ultrametric
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Cocycle.Norm
+public import ErgodicTheory.Cocycle.FurstenbergKesten
+public import ErgodicTheory.Ergodic.Birkhoff
+public import ErgodicTheory.Lyapunov.Ultrametric
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # The upper Lyapunov growth function
@@ -44,6 +46,8 @@ private `growthSeq_bounded`). `lambdaBar_smul` needs no boundedness hypothesis (
 perturbation `(1/n)·log|c|` tends to `0`); it is proved through `limsup_eq_of_tendsto_sub_zero`.
 -/
 
+@[expose] public section
+
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
 
@@ -57,7 +61,7 @@ private noncomputable def cocycleVec (A : X → Matrix (Fin d) (Fin d) ℝ) (T :
   Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v
 
 /-- The defining sequence of `lambdaBar`: `(1/n)·log‖A⁽ⁿ⁾(x)·v‖`. -/
-private noncomputable def growthSeq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+noncomputable def growthSeq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (v : EuclideanSpace ℝ (Fin d)) (n : ℕ) : ℝ :=
   (n : ℝ)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Degeneracy
-import ErgodicTheory.Multifractal.Measure
-import Mathlib.Topology.Order.Real
+module
+
+public import ErgodicTheory.Multifractal.Degeneracy
+public import ErgodicTheory.Multifractal.Measure
+public import Mathlib.Topology.Order.Real
 
 /-!
 # Coarse-grained multifractal analysis: the refining-partition limit (uniform case)
@@ -59,6 +61,8 @@ of the local dimension for a singular (e.g. SRB) measure, and the Young / Ledrap
 identity — are not treated. They need the absolute continuity of conditional measures on unstable
 manifolds (Ledrappier–Young), which is not available in Mathlib.
 -/
+
+@[expose] public section
 
 open Real Filter Topology
 

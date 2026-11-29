@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Lieb.OperatorConvex
-import OperatorEntropy.Lieb.UnitaryCompletion
-import OperatorEntropy.RelEntropyAdditivity
+module
+
+public import OperatorEntropy.Lieb.OperatorConvex
+public import OperatorEntropy.Lieb.UnitaryCompletion
+public import OperatorEntropy.RelEntropyAdditivity
 
 /-!
 # Hansen–Pedersen–Jensen operator-Jensen inequality
@@ -28,6 +30,8 @@ applied to `M` and `V M V` gives the inequality for the pinched (block-diagonal)
 * `OperatorEntropy.Lieb.hpj_affine`: the affine (contraction) form.
 * `OperatorEntropy.Lieb.hpj_isometry`: the isometry corollary.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder
@@ -93,6 +97,8 @@ lemma cfc_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ℝ → ℝ) 
   have hsa : IsSelfAdjoint (diagonal (fun i => (e i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   set S : Finset ℝ := Finset.image e Finset.univ with hSdef
   set p : Polynomial ℝ := Lagrange.interpolate S id f with hpdef
   have hpeval : ∀ x ∈ S, p.eval x = f x := by
@@ -204,6 +210,8 @@ lemma cfc_hermitian_eq {n : Type*} [Fintype n] [DecidableEq n] {X : Matrix n n �
   have hLsa : IsSelfAdjoint (diagonal (fun i => (hX.eigenvalues i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hspec : X = (hX.eigenvectorUnitary : Matrix n n ℂ)
       * diagonal (fun i => (hX.eigenvalues i : ℂ))
       * star (hX.eigenvectorUnitary : Matrix n n ℂ) := by
@@ -256,9 +264,13 @@ lemma cfc_blockDiag2 {X Y : Matrix (Fin N) (Fin N) ℂ} (hX : IsSelfAdjoint X)
   have hdXsa : IsSelfAdjoint (diagonal (fun i => (hXh.eigenvalues i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hdYsa : IsSelfAdjoint (diagonal (fun i => (hYh.eigenvalues i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hspecX : X = (hXh.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ)
       * diagonal (fun i => (hXh.eigenvalues i : ℂ))
       * star (hXh.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ) := by

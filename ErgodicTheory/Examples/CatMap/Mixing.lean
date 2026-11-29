@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Toral
-import ErgodicTheory.Ergodic.EigenvalueMixing
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
-import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Mathlib.Analysis.InnerProductSpace.Basic
+module
+
+public import ErgodicTheory.Examples.CatMap.Toral
+public import ErgodicTheory.Ergodic.EigenvalueMixing
+public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Mathlib.Analysis.InnerProductSpace.Basic
 
 /-!
 # Strong mixing of the Arnold cat map
@@ -49,6 +51,8 @@ mixing statement.
 * M. Einsiedler, T. Ward, *Ergodic Theory with a View Towards Number Theory*, Theorem 2.20
   (hyperbolic toral automorphisms are mixing via Fourier analysis).
 -/
+
+@[expose] public section
 
 open MeasureTheory UnitAddTorus Matrix Filter Topology
 open scoped ComplexConjugate InnerProductSpace

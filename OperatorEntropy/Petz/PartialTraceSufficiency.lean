@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.ChoiLoewner
-import OperatorEntropy.Petz.QuadraticFormKernel
-import OperatorEntropy.Petz.IsometryRigidity
-import OperatorEntropy.Petz.Vectorisation
-import OperatorEntropy.Petz.ModularIntertwining
-import OperatorEntropy.Subadditivity
+module
+
+public import OperatorEntropy.Petz.ChoiLoewner
+public import OperatorEntropy.Petz.QuadraticFormKernel
+public import OperatorEntropy.Petz.IsometryRigidity
+public import OperatorEntropy.Petz.Vectorisation
+public import OperatorEntropy.Petz.ModularIntertwining
+public import OperatorEntropy.Subadditivity
 
 /-!
 # Equality implies modular intertwining for the partial trace
@@ -35,6 +37,8 @@ vectorised relative modular map `Z ↦ τ Z ω⁻¹`), with the identities `petz
   `Tr_B`, the partial trace intertwines the modular `it`-flows,
   `((Tr_B ω)^{it}(Tr_B τ)^{-it}) ⊗ₖ 1 = ω^{it} τ^{-it}`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder
@@ -459,6 +463,8 @@ lemma cpow_eq_cfc_cos_sin {n : Type*} [Fintype n] [DecidableEq n]
   have hDsa : IsSelfAdjoint (diagonal (fun i => (eA i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hspecA : A = UA * diagonal (fun i => (eA i : ℂ)) * star UA := by
     have h := hAh.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
@@ -501,6 +507,8 @@ lemma upow_conj_diag {n : Type*} [Fintype n] [DecidableEq n]
   have hDsa : IsSelfAdjoint (diagonal (fun i => (d i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hgc : cfc (fun x => Real.cos (t * Real.log x)) A
       = W * diagonal (fun i => (Real.cos (t * Real.log (d i)) : ℂ)) * star W := by
     conv_lhs => rw [hAWD]
@@ -534,6 +542,8 @@ lemma rpow_conj_diag {n : Type*} [Fintype n] [DecidableEq n]
   have hDsa : IsSelfAdjoint (diagonal (fun i => (d i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   rw [CFC.rpow_eq_cfc_real hA.posSemidef.nonneg]
   conv_lhs => rw [hAWD]
   rw [cfc_conj W (diagonal (fun i => (d i : ℂ))) hW1 hW2 hDsa, cfc_diagonal]

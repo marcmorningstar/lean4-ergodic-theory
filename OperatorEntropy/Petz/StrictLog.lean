@@ -3,15 +3,18 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.Matrix.PosDef
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.SpecificCodomains.Pi
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Matrix.PosDef
+public import Mathlib.Algebra.Order.Star.Real
+public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Resolvent integral representation of `-log`
@@ -22,6 +25,8 @@ The scalar identity `-log x = ∫₀^∞ ((x+t)⁻¹ - (1+t)⁻¹) dt` for `x > 
 (`cfc_neg_log_eq_integral`).  It is used in the equality case of the operator-Jensen inequality
 for `-log` (`OperatorEntropy.Petz.IsometryRigidity`).
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 open Matrix MeasureTheory Set Filter Topology

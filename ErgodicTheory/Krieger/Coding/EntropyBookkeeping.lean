@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.StageLemma
-import ErgodicTheory.Krieger.Fano
-import ErgodicTheory.Krieger.CountableEntropy
-import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
-import ErgodicTheory.Entropy.Conditional.GivenPartition
-import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+module
+
+public import ErgodicTheory.Krieger.StageLemma
+public import ErgodicTheory.Krieger.Fano
+public import ErgodicTheory.Krieger.CountableEntropy
+public import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
 
 /-!
 # The coding step of Krieger's theorem and the entropy bookkeeping
@@ -35,6 +37,8 @@ import ErgodicTheory.Entropy.KolmogorovSinai.Pow
 The coding step itself is proved in `ErgodicTheory.Krieger.FiniteGenerator`
 (`krieger_coding_step`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function MeasurableSpace Filter Set Topology
 open scoped ENNReal

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.AlickiFannes.Construction
-import OperatorEntropy.EntropyPure
+module
+
+public import OperatorEntropy.AlickiFannes.Construction
+public import OperatorEntropy.EntropyPure
 
 /-!
 # The bound `log(d²)` on the ALF correlation entropy is attained at `d = 2`
@@ -35,6 +37,8 @@ So the bound `S(ρ[X⁽ⁿ⁾]) ≤ log(d²)` is sharp at `d = 2` for every `n`;
 because the bound is uniform in `n`, not because `S(ρ[X⁽ⁿ⁾])` is small.  In particular the bound
 `log d` does not hold for the correlation-matrix construction.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder

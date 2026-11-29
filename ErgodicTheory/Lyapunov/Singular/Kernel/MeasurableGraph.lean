@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.MeasureTheory.Group.Arithmetic
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Lyapunov.Singular.Kernel.Eventual
+module
+
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.MeasureTheory.Group.Arithmetic
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Lyapunov.Singular.Kernel.Eventual
 
 /-!
 # The measurable graph of the eventual-kernel family of a singular cocycle
@@ -44,6 +46,8 @@ measurable (closed) condition. A countable union of measurable sets is measurabl
 The measurability of the projector onto the eventual kernel is proved in
 `Lyapunov/Singular/Kernel/EventualProjector.lean`.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.SMB.BreimanTelescoping
-import ErgodicTheory.Multifractal.HausdorffDimension
-import ErgodicTheory.Multifractal.Defs
-import ErgodicTheory.Entropy.GeneratorTheorem
-import Mathlib.Topology.MetricSpace.PiNat
+module
+
+public import ErgodicTheory.Krieger.SMB.BreimanTelescoping
+public import ErgodicTheory.Multifractal.HausdorffDimension
+public import ErgodicTheory.Multifractal.Defs
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import Mathlib.Topology.MetricSpace.PiNat
 
 /-!
 # The symbolic side of the entropy–dimension identity on the full shift
@@ -51,6 +53,8 @@ The Hausdorff dimension statements follow; the Bernoulli case is in
 * L. Barreira, *Dimension and Recurrence in Hyperbolic Dynamics*, Birkhäuser (2008), Ch. 4.
 * T. Downarowicz, *Entropy in Dynamical Systems*, Cambridge Univ. Press (2011).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set
 open scoped ENNReal NNReal

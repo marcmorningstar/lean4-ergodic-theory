@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MeasureTheory.ProbabilityMeasurePolish
-import ErgodicTheory.MeasureTheory.PushforwardContinuous
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Topology.ContinuousMap.SecondCountableSpace
-import Mathlib.Topology.UniformSpace.CompactConvergence
-import Mathlib.Topology.UnitInterval
+module
+
+public import ErgodicTheory.MeasureTheory.ProbabilityMeasurePolish
+public import ErgodicTheory.MeasureTheory.PushforwardContinuous
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
+public import Mathlib.Topology.UniformSpace.CompactConvergence
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Analyticity of the section-existence set
@@ -63,6 +65,8 @@ descriptive set theory of Polish spaces applies directly.
 * M. Foreman, D. J. Rudolph, B. Weiss, *The conjugacy problem in ergodic theory*, Ann. of Math.
   **173** (2011).
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 open scoped unitInterval

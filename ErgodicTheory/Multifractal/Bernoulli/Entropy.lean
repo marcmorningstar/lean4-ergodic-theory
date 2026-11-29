@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
-import Mathlib.Algebra.BigOperators.Ring.Finset
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # The entropy of a Bernoulli shift
@@ -35,6 +37,8 @@ The system entropy identity `(ksEntropy).toReal = Hnu ν` then follows from the 
 * `ErgodicTheory.Multifractal.ksEntropyPartition_coordPartition_bern_eq`
 * `ErgodicTheory.Multifractal.ksEntropy_bern_eq`
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set
 open scoped ENNReal NNReal

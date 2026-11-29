@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
-import ErgodicTheory.Lyapunov.Extensions.Corollaries
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
+public import ErgodicTheory.Lyapunov.Extensions.Corollaries
 
 /-!
 # The return-time exponent for the top Lyapunov exponent
@@ -23,6 +25,8 @@ invertible cocycle, `n⁻¹ · log ‖A⁽ⁿ⁾(x)‖ → lam ⟨0, hk⟩` a.e.
 
 * `ErgodicTheory.IsOseledetsFiltration.returnTime_tendsto_topExponent`: the above limit.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

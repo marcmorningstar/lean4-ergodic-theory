@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
-import Mathlib.Topology.ContinuousMap.Compact
-import Mathlib.Topology.CompactOpen
-import Mathlib.Analysis.Normed.Group.Continuity
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Integral.BoundedContinuousFunction
+public import Mathlib.Topology.ContinuousMap.Compact
+public import Mathlib.Topology.CompactOpen
+public import Mathlib.Analysis.Normed.Group.Continuity
 
 /-!
 # Joint continuity of the pushforward of probability measures on compact spaces
@@ -51,6 +53,8 @@ The postcomposition continuity used here is `ContinuousMap.continuous_postcomp`.
 Mathlib provides only the fixed-map continuity `ProbabilityMeasure.continuous_map`; the joint
 statement is a candidate for Mathlib.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology BoundedContinuousFunction
 open scoped ENNReal NNReal

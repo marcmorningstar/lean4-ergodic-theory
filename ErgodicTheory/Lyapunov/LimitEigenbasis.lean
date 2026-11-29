@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
-import ErgodicTheory.Lyapunov.SpectrumStratumBounds
+module
+
+public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
+public import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 
 /-!
 # Limit eigenbasis of the Oseledets limit operator
@@ -22,6 +24,8 @@ consistently with `Matrix.IsHermitian.eigenvalues₀`.
 * `inner_limitEigenbasis_eq_zero_of_slow` — a.e., a sorted eigenvector is orthogonal to the
   slow subspace `vslow A T (exp t) x` whenever its exponent strictly exceeds `t`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix

@@ -3,9 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-import Mathlib.Analysis.CStarAlgebra.Module.Constructions
-import Mathlib.RingTheory.PicardGroup
+module
+
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.Analysis.CStarAlgebra.Module.Constructions
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Unitary completion of a column-isometric block pair
@@ -25,6 +29,8 @@ coordinate matrix of that basis gives a unitary
 This is the first step of the dilation proof of the Hansen–Pedersen–Jensen
 operator-Jensen inequality (`OperatorEntropy.Lieb.Dilation`).
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder InnerProductSpace

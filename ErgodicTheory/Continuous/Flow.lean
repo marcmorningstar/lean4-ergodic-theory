@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
+module
+
+public import ErgodicTheory.Cocycle.Basic
 
 /-!
 # Measure-preserving flows and continuous-time linear cocycles
@@ -35,6 +37,8 @@ the state for each fixed time.
   map over the time-`1` flow, `A (n : ℝ) x = cocycle (A 1 ·) (φ 1) n x`. This reduces the
   continuous MET at integer times to the discrete MET.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

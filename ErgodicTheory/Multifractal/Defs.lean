@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Coarse-grained multifractal analysis: core definitions
@@ -40,6 +42,8 @@ The exponent `^` throughout is `Real.rpow` (real-base, real-exponent power), sin
   family.
 * `ErgodicTheory.Multifractal.massExponent_one_eq_zero`: `τ(1) = 0` for a probability weight family.
 -/
+
+@[expose] public section
 
 open Real
 

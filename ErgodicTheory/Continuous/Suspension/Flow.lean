@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Space
+module
+
+public import ErgodicTheory.Continuous.Suspension.Space
 
 /-!
 # The suspension flow
@@ -45,6 +47,8 @@ orbit onto another and makes `ζ_t` well-defined on the quotient.
 The measure-preservation of `ζ_t` and its packaging as a `MeasurePreservingFlow` are in
 `ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

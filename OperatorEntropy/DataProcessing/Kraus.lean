@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.DataProcessing.GeneralInput
-import OperatorEntropy.Petz.RecoveryMap
-import OperatorEntropy.PartialTraceKraus
-import Mathlib.LinearAlgebra.Lagrange
+module
+
+public import OperatorEntropy.DataProcessing.GeneralInput
+public import OperatorEntropy.Petz.RecoveryMap
+public import OperatorEntropy.PartialTraceKraus
+public import Mathlib.LinearAlgebra.Lagrange
 
 /-!
 # The data-processing inequality for general CPTP maps
@@ -37,6 +39,8 @@ The route is the Stinespring dilation in its isometric form:
 3. Kraus form as isometry followed by partial trace: `Λ ρ = Tr_ι (V ρ Vᴴ)` for the Stinespring
    isometry `V (a, i) j = (Kᵢ) a j` (`KrausChannel.toMat_eq_partialTraceRight`).
 -/
+
+@[expose] public section
 
 open Matrix Real Polynomial Filter Topology
 open scoped ComplexOrder Kronecker

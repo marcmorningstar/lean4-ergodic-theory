@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Dynamics.BirkhoffSum.Basic
-import Mathlib.Topology.MetricSpace.Holder
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
+module
+
+public import Mathlib.Dynamics.BirkhoffSum.Basic
+public import Mathlib.Topology.MetricSpace.Holder
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 
 /-!
 # The Livšic theorem: basic definitions
@@ -36,6 +38,8 @@ It gives an obstruction to being a coboundary. The converse is in
 * `IsCoboundary.hasVanishingPeriodicSums` — the easy direction.
 * `IsHolderCoboundary.isCoboundary` — a Hölder coboundary is a coboundary.
 -/
+
+@[expose] public section
 
 open Function
 open scoped NNReal

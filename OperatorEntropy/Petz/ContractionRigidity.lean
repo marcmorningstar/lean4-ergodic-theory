@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.IsometryRigidity
-import OperatorEntropy.Petz.QuadraticFormKernel
+module
+
+public import OperatorEntropy.Petz.IsometryRigidity
+public import OperatorEntropy.Petz.QuadraticFormKernel
 
 /-!
 # Two lemmas on contractions for the equality case of Petz's theorem
@@ -28,6 +30,8 @@ where `W` is the vectorised Petz map.
 * `compression_shift_le`: if `WᴴΔW ≤ Δout` and `1 − WᴴW ⪰ 0`, then `Wᴴ (Δ + t) W ≤ Δout + t`,
   because `(Δout + t) − Wᴴ(Δ+t)W = (Δout − WᴴΔW) + t·(1 − WᴴW) ⪰ 0`.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Set
 open scoped MatrixOrder ComplexOrder Kronecker Matrix.Norms.L2Operator

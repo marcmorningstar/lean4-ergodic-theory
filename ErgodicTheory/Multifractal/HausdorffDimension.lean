@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.LocalDimension
-import Mathlib.Topology.MetricSpace.HausdorffDimension
-import Mathlib.MeasureTheory.Covering.Vitali
+module
+
+public import ErgodicTheory.Multifractal.LocalDimension
+public import Mathlib.Topology.MetricSpace.HausdorffDimension
+public import Mathlib.MeasureTheory.Covering.Vitali
 
 /-!
 # The local-dimension → Hausdorff-dimension bridge
@@ -39,6 +41,8 @@ metric space (`MetricSpace` + Borel + second-countable), so the general bridge
   which `μ.real(B(x,r)) ≤ r ^ a`. A countable exhaustion of `s` by such uniform sets then has
   positive measure on at least one piece, giving `a ≤ dimH s`; finally we let `a → finrank`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Metric Set Module
 open scoped ENNReal NNReal MeasureTheory

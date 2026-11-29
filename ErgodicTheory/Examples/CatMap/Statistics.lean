@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.CorrelationDecay
-import ErgodicTheory.Examples.CatMap.GreenKubo
-import ErgodicTheory.Examples.CatMap.Suspension.CorrelationDecay
-import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
+module
+
+public import ErgodicTheory.Examples.CatMap.CorrelationDecay
+public import ErgodicTheory.Examples.CatMap.GreenKubo
+public import ErgodicTheory.Examples.CatMap.Suspension.CorrelationDecay
+public import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTime
 
 /-!
 # Statistical laws for Arnold's cat map
@@ -43,6 +45,8 @@ This module collects statistical consequences of exponential mixing for the cat 
   finite frequency support). The geometric rate `θᵏ` is proved for the full class
   `FourierDecay s`, which also contains observables with infinitely many frequencies.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter UnitAddTorus
 open scoped Topology

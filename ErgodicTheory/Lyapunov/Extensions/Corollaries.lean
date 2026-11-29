@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MultiplicativeErgodic
-import Mathlib.Data.Finset.Sort
-import Mathlib.Dynamics.Ergodic.Function
-import Mathlib.LinearAlgebra.Trace
+module
+
+public import ErgodicTheory.MultiplicativeErgodic
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Dynamics.Ergodic.Function
+public import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Companion corollaries of the Oseledets theorem
@@ -57,6 +59,8 @@ theorem, via the trace of the orthogonal projector.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge University Press (2014),
   Chapter 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

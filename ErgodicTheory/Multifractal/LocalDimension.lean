@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+module
+
+public import Mathlib.MeasureTheory.Covering.BesicovitchVectorSpace
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 
 /-!
 # Pointwise local dimension: the absolutely-continuous case
@@ -50,6 +52,8 @@ dynamics. The exact-dimensionality theory for singular (e.g. SRB) measures — t
 Ledrappier–Young formula and the absolute continuity of the conditional measures on unstable
 manifolds — is not treated here.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Metric Set Module
 open scoped ENNReal NNReal

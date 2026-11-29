@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.Invertible
-import ErgodicTheory.TwoSided.ForwardFiltration
-import ErgodicTheory.Lyapunov.Extensions.DetIdentity
-import ErgodicTheory.Ergodic.Birkhoff
+module
+
+public import ErgodicTheory.TwoSided.Invertible
+public import ErgodicTheory.TwoSided.ForwardFiltration
+public import ErgodicTheory.Lyapunov.Extensions.DetIdentity
+public import ErgodicTheory.Ergodic.Birkhoff
 
 /-!
 # Exponent reflection for the two-sided Oseledets theorem
@@ -42,6 +44,8 @@ The argument has two analytic inputs and one combinatorial lemma:
   reflection corollaries (number of distinct exponents, reflected-negated enumeration), each
   taking the counting bound as a hypothesis.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

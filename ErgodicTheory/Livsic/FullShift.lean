@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Abstract
-import ErgodicTheory.Livsic.FullShiftClosing
-import ErgodicTheory.Livsic.DenseOrbit
-import ErgodicTheory.Livsic.ShiftMetric
-import ErgodicTheory.Livsic.Rigidity.Continuous
-import ErgodicTheory.Livsic.Rigidity.Bounded
+module
+
+public import ErgodicTheory.Livsic.Abstract
+public import ErgodicTheory.Livsic.FullShiftClosing
+public import ErgodicTheory.Livsic.DenseOrbit
+public import ErgodicTheory.Livsic.ShiftMetric
+public import ErgodicTheory.Livsic.Rigidity.Continuous
+public import ErgodicTheory.Livsic.Rigidity.Bounded
 
 /-!
 # The Livšic theorem for the one-sided full shift
@@ -56,6 +58,8 @@ for every Hölder observable `φ` (exponent `0 < r ≤ 1`).
 * W. Parry, M. Pollicott, *Zeta functions and the periodic orbit structure of hyperbolic dynamics*,
   Astérisque **187–188** (1990), Ch. 3, Prop. 3.7 (one-sided/expanding closing).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set
 open scoped NNReal

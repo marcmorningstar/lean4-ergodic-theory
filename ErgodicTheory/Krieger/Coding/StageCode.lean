@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Coding.MarkerDecode
-import ErgodicTheory.Krieger.Tower.TypicalBase
-import ErgodicTheory.Krieger.StageLemma
+module
+
+public import ErgodicTheory.Krieger.Coding.MarkerDecode
+public import ErgodicTheory.Krieger.Tower.TypicalBase
+public import ErgodicTheory.Krieger.StageLemma
 
 /-!
 # The stage code of Krieger's coding step
@@ -25,6 +27,8 @@ Measurability is handled by `measurable_of_pieces` (functions that agree on each
 countable measurable cover with measurable functions) and by
 `measurable_of_window` (functions of bi-infinite words that only depend on a finite window).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set Filter MeasurableSpace
 open scoped ENNReal

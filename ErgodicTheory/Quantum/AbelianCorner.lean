@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.AlickiFannes.Construction
-import OperatorEntropy.DiagonalSpectrum
-import ErgodicTheory.Entropy.KolmogorovSinai.System
-import ErgodicTheory.Entropy.KolmogorovSinai.Pow
-import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
-import Mathlib.LinearAlgebra.Matrix.Permutation
-import Mathlib.MeasureTheory.Measure.Dirac.Def
-import Mathlib.MeasureTheory.Measure.Dirac.Basic
+module
+
+public import OperatorEntropy.AlickiFannes.Construction
+public import OperatorEntropy.DiagonalSpectrum
+public import ErgodicTheory.Entropy.KolmogorovSinai.System
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.MeasureTheory.Measure.Dirac.Def
+public import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
 # Alicki–Fannes entropy of a finite permutation system for projection partitions
@@ -45,6 +47,8 @@ classical partition `projMeasurePartition μ c` on the classical side.
 Since the Kolmogorov–Sinai entropy of a permutation of a finite set is `0`, the system-level
 statements are equalities of zeros; the identity at each resolution `n` is not.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Function Real
 open scoped ComplexOrder ENNReal

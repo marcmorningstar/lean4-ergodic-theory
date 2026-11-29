@@ -3,15 +3,17 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.StandardBorel
-import ErgodicTheory.Continuous.Suspension.Flow
-import Mathlib.Topology.MetricSpace.Defs
-import Mathlib.Topology.Constructions
-import Mathlib.Topology.Maps.Basic
-import Mathlib.Topology.Order.OrderClosed
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.MetricSpace.Polish
-import Mathlib.Topology.ContinuousMap.Bounded.Basic
+module
+
+public import ErgodicTheory.Continuous.Suspension.StandardBorel
+public import ErgodicTheory.Continuous.Suspension.Flow
+public import Mathlib.Topology.MetricSpace.Defs
+public import Mathlib.Topology.Constructions
+public import Mathlib.Topology.Maps.Basic
+public import Mathlib.Topology.Order.OrderClosed
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.MetricSpace.Polish
+public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 
 /-!
 # The route gauge on the constant-roof-1 suspension space
@@ -68,6 +70,8 @@ crossing it). We take the five-route minimum as the *route distance* `routeDist`
 * the quotient `TopologicalSpace` instance, continuity of the projection, and
   `CompactSpace (SuspensionSpace T hτ)` for a compact base.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped BoundedContinuousFunction

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
-import ErgodicTheory.Multifractal.Bernoulli.Entropy
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
+public import ErgodicTheory.Multifractal.Bernoulli.Entropy
 
 /-!
 # The partition entropy of the two-sided Bernoulli shift
@@ -38,6 +40,8 @@ two-sided generator theorem.
 * `ErgodicTheory.Multifractal.ksEntropyPartition_coordPartitionZ_bernZ_eq`
 * `ErgodicTheory.Multifractal.ksEntropyPartition_coordPartitionZFin_bernZ_eq`
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set
 open scoped ENNReal NNReal

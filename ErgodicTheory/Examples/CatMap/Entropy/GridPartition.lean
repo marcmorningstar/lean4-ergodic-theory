@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.AtomDecayLowerBound
-import ErgodicTheory.Examples.CatMap.Toral
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.AtomDecayLowerBound
+public import ErgodicTheory.Examples.CatMap.Toral
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # The `5 × 5` grid partition of the 2-torus and the cat-map entropy lower bound
@@ -34,6 +36,8 @@ strict positivity. The hypothesis is proved in `ErgodicTheory.Examples.CatMap.En
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos_of_gridAtom_bound` — strict
   positivity `0 < h(catTorus)`, given the atom bound.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology Set
 open scoped ENNReal

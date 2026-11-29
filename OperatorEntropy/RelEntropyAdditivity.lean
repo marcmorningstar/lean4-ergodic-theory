@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.RelativeEntropy
-import OperatorEntropy.Additivity
-import OperatorEntropy.KroneckerSpectrum
-import Mathlib.LinearAlgebra.Lagrange
+module
+
+public import OperatorEntropy.RelativeEntropy
+public import OperatorEntropy.Additivity
+public import OperatorEntropy.KroneckerSpectrum
+public import Mathlib.LinearAlgebra.Lagrange
 
 /-!
 # Additivity of Umegaki relative entropy under the tensor (Kronecker) product
@@ -32,6 +34,8 @@ proved by diagonalizing `σᵢ = Uᵢ Dᵢ Uᵢᴴ`, pushing `cfc Real.log` thro
 `Matrix.trace_kronecker` and `Tr ρ = 1`.
 -/
 
+@[expose] public section
+
 open Matrix Real
 open scoped ComplexOrder Kronecker
 
@@ -56,6 +60,8 @@ lemma cfc_log_diagonal (e : ι → ℝ) :
   have hsa : IsSelfAdjoint (diagonal (fun i => (e i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   set S : Finset ℝ := Finset.image e Finset.univ with hSdef
   set p : Polynomial ℝ := Lagrange.interpolate S id Real.log with hpdef
   have hpeval : ∀ x ∈ S, p.eval x = Real.log x := by
@@ -245,9 +251,13 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
   have hD1sa : IsSelfAdjoint (diagonal (fun i => (σ₁.eig i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hD2sa : IsSelfAdjoint (diagonal (fun j => (σ₂.eig j : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hMdiag : IsSelfAdjoint
       (diagonal (fun i => (σ₁.eig i : ℂ)) ⊗ₖ diagonal (fun j => (σ₂.eig j : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,

@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
-import Mathlib.Dynamics.Ergodic.AddCircle
-import Mathlib.Dynamics.Ergodic.AddCircleAdd
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.NumberTheory.Real.Irrational
-import Mathlib.Analysis.Matrix.Order
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
+public import Mathlib.Dynamics.Ergodic.AddCircle
+public import Mathlib.Dynamics.Ergodic.AddCircleAdd
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.NumberTheory.Real.Irrational
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Elementary worked examples of the multiplicative ergodic theorem
@@ -60,6 +62,8 @@ itself, and the derivative cocycle of the cat map's ℝ²-linear lift, are treat
 
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix

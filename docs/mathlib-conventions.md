@@ -47,6 +47,30 @@ arguments that a declaration does not use (such as `[NeZero d]`, `[IsProbability
 `[Fintype n]`) are not present, with `omit [...] in` where the argument comes from a section
 `variable`.
 
+## Module system
+
+Every file of both libraries (and the two root files) is a Lean `module`, written as Mathlib
+writes its files: copyright header, `module`, `public import` lines, the module docstring, then
+`@[expose] public section` over the whole file, so that definition bodies stay unfoldable
+downstream and every non-`private` declaration is public. `private` declarations keep their old
+scope (their file). Points where the migration needed more than the header change:
+
+- In a module only `public import`s are re-exported, while a non-module importer of Mathlib
+  received every transitive import. Files that used Mathlib declarations reachable only through a
+  private import of some Mathlib module now import the defining module directly.
+- A public statement may not mention a `private` declaration. Six such definitions are therefore
+  public: `cexVec` (`OperatorEntropy/AlickiFannes/AbelianRestriction.lean`), `hodgeForm`
+  (`Lyapunov/ExteriorNorm/Basic.lean`), `growthSeq` (`Lyapunov/GrowthFunction.lean`), `Aclm`
+  (`Lyapunov/Filtration.lean`), `diagMap` (`Entropy/Ruelle/SharpCovering.lean`) and `makerSum`
+  (`Krieger/SMB/ChungMaker.lean`, marked `@[no_expose]` because its body uses private
+  definitions).
+- `MeasureTheory.AnalyticSet` is `@[no_expose]` in Mathlib; the two files that unfold it
+  (`MeasureTheory/AnalyticUniversallyMeasurable.lean`, `MeasureTheory/NovikovSeparation.lean`)
+  use `import all Mathlib.MeasureTheory.Constructions.Polish.Basic`, as Mathlib does for such
+  unfoldings.
+- `test/AxiomAudit.lean` stays a plain (non-module) file. A non-module importer loads the full
+  proofs, so `#print axioms` reports the same axiom sets as before the migration.
+
 ## Declarations in Mathlib namespaces
 
 Project declarations live in the `ErgodicTheory` and `OperatorEntropy` namespaces (one per

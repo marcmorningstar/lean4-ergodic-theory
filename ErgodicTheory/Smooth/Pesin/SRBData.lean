@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
+module
+
+public import ErgodicTheory.Entropy.Ruelle.MargulisRuelleSharp
 
 /-!
 # Pesin's entropy formula: SRB hypothesis (volume case)
@@ -46,6 +48,8 @@ is typically singular with respect to ambient volume.
 * F. Ledrappier, L.-S. Young, *The metric entropy of diffeomorphisms I*, Ann. of Math. **122**
   (1985) 509–539.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

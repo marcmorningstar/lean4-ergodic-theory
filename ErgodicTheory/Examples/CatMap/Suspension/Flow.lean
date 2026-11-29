@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.DerivativeCocycle
-import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
-import ErgodicTheory.Continuous.Suspension.StandardBorel
+module
+
+public import ErgodicTheory.Examples.CatMap.DerivativeCocycle
+public import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
+public import ErgodicTheory.Continuous.Suspension.StandardBorel
 
 /-!
 # The Arnold cat-map suspension flow carries the base's derivative cocycle
@@ -72,6 +74,8 @@ the roof Birkhoff average tends to `1` (`tendsto_catRoofSum`). Applying the spec
   rescaling).
 * V. I. Arnold, A. Avez, *Ergodic Problems of Classical Mechanics*, Benjamin 1968 (the cat map).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator ENNReal

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
-import ErgodicTheory.Lyapunov.SlowFiltrationMeasurable
-import ErgodicTheory.Lyapunov.SpectrumStratumBounds
+module
+
+public import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
+public import ErgodicTheory.Lyapunov.SlowFiltrationMeasurable
+public import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 
 /-!
 # Band-projector limit identification and the reverse slow-flag inclusion
@@ -23,6 +25,8 @@ calculus; the second uses a continuous Lipschitz clamp surrogate for the indicat
 transfer convergence through the calculus; the third combines the spectral identification with the
 Furstenberg–Kesten growth bounds to obtain the inclusion of sublevel sets into slow spaces.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace

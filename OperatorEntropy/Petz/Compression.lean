@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.Support
+module
+
+public import OperatorEntropy.Petz.Support
 
 /-!
 # Petz's theorem under the support condition only
@@ -24,6 +26,8 @@ isometries, so the faithful-reference Petz theorem gives the general one:
   `petz σ Λ (Λρ) = ρ ↔ ρ ≼ σ ∧ D(Λρ‖Λσ) = D(ρ‖σ)` (`DensityMatrix.supportLE_of_petz_eq`);
 * `petz_recovery` — `petz σ Λ (Λσ) = σ` for every state `σ`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder MatrixOrder

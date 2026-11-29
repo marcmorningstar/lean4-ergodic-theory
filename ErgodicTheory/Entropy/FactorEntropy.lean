@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.System
-import ErgodicTheory.Entropy.FactorMap
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.System
+public import ErgodicTheory.Entropy.FactorMap
 
 /-!
 # Pulled-back partitions and factor-relative entropy invariance
@@ -37,6 +39,8 @@ coincide for every `n`, hence so do their Fekete limits.
 
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Ch. 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

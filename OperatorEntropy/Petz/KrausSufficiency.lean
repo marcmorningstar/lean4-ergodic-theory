@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.ChannelContraction
-import OperatorEntropy.Petz.ContractionRigidity
-import OperatorEntropy.Petz.PartialTraceSufficiency
-import OperatorEntropy.Petz.KadisonSchwarz
+module
+
+public import OperatorEntropy.Petz.ChannelContraction
+public import OperatorEntropy.Petz.ContractionRigidity
+public import OperatorEntropy.Petz.PartialTraceSufficiency
+public import OperatorEntropy.Petz.KadisonSchwarz
 
 /-!
 # Equality in the data-processing inequality implies Petz recovery (faithful states)
@@ -43,6 +45,8 @@ Compared with the isometric case (`isometry_resolvent_intertwine_of_neg_log_eq`,
   definiteness of `X` and by `Y ≤ Out`, from `compression_shift_le`), and if the gap vanishes then
   `b = 0`, which is the intertwining at `t` (`contraction_perT_intertwine_of_gap_zero`).
 -/
+
+@[expose] public section
 
 open Matrix Real MeasureTheory Set
 open scoped ComplexOrder Kronecker MatrixOrder Matrix.Norms.L2Operator

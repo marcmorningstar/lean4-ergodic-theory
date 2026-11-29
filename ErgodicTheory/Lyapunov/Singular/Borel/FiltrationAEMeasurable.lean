@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.Borel.MeasurableProjection
-import ErgodicTheory.Lyapunov.Singular.Borel.LambdaBarEReal
-import ErgodicTheory.Lyapunov.Singular.Borel.StarProjectionPolar
+module
+
+public import ErgodicTheory.Lyapunov.Singular.Borel.MeasurableProjection
+public import ErgodicTheory.Lyapunov.Singular.Borel.LambdaBarEReal
+public import ErgodicTheory.Lyapunov.Singular.Borel.StarProjectionPolar
 
 /-!
 # A.e.-measurable projectors from measurable graphs
@@ -25,6 +27,8 @@ combination of them. The `Measurable` version (compact sections, Novikov) is in
 * `ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph`: a measurable graph at a standard
   Borel base yields `AEMeasurable (fun x => orthProjMatrix (V x)) μ` for every s-finite `μ`.
 -/
+
+@[expose] public section
 
 open Metric MeasureTheory Submodule Set
 

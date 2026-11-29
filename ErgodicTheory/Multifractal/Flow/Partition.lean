@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient
-import ErgodicTheory.Entropy.KolmogorovSinai.Join
-import ErgodicTheory.Entropy.Partition.Pullback
-import ErgodicTheory.Multifractal.Measure
-import ErgodicTheory.Multifractal.Degeneracy
-import ErgodicTheory.Multifractal.RefiningLimit
+module
+
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient
+public import ErgodicTheory.Entropy.KolmogorovSinai.Join
+public import ErgodicTheory.Entropy.Partition.Pullback
+public import ErgodicTheory.Multifractal.Measure
+public import ErgodicTheory.Multifractal.Degeneracy
+public import ErgodicTheory.Multifractal.RefiningLimit
 
 /-!
 # Flow-refined partitions and finite-resolution multifractal observables
@@ -56,6 +58,8 @@ none of `Z_q`, `τ(q)`, `D_q`, `f(α)` is redefined here.
   case is not stated: its count hypothesis `(Fintype.card (ι ε) : ℝ) = ε ^ (-d)` is
   unsatisfiable for `d ≠ 0` — see `RefiningLimit`'s module docstring.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.ChainRule
-import ErgodicTheory.Entropy.Generator
+module
+
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.Generator
 
 /-!
 # The additive-over-cells conditional entropy is the σ-algebra conditional entropy
@@ -46,6 +48,8 @@ which the integrand is the constant `condEntropyOnCell μ Bᵢ t` — then yield
 * `ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated`: the bridge lemma
   `H(Q | B) = H(Q | σ(B))`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter ProbabilityTheory MeasurableSpace
 open scoped ENNReal

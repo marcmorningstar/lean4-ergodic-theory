@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Ruelle.AtomCount
-import ErgodicTheory.Entropy.Ruelle.Crude
+module
+
+public import ErgodicTheory.Entropy.Ruelle.AtomCount
+public import ErgodicTheory.Entropy.Ruelle.Crude
 
 /-!
 # Partition entropy bounded by the growth rate of the positive-measure atom count
@@ -43,6 +45,8 @@ at most the nonempty count (`posAtomCount_le_atomCount`) and still bounds the en
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * Maryam Contractor, *The Pesin Entropy Formula*, UChicago REU 2023, §7.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

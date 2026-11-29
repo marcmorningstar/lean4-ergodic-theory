@@ -3,19 +3,21 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.Factor
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePartition
-import ErgodicTheory.Examples.CatMap.Entropy
-import ErgodicTheory.Examples.CatMap.Suspension.Flow
-import ErgodicTheory.Continuous.Suspension.Factor
-import ErgodicTheory.Continuous.Suspension.StandardBorel
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
-import ErgodicTheory.Entropy.FactorEntropy
-import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
-import ErgodicTheory.Entropy.Product.Identity
-import ErgodicTheory.Entropy.KolmogorovSinai.Conjugacy
-import ErgodicTheory.Krieger.GeneratingOfSeparating
+module
+
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.Factor
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePartition
+public import ErgodicTheory.Examples.CatMap.Entropy
+public import ErgodicTheory.Examples.CatMap.Suspension.Flow
+public import ErgodicTheory.Continuous.Suspension.Factor
+public import ErgodicTheory.Continuous.Suspension.StandardBorel
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
+public import ErgodicTheory.Entropy.FactorEntropy
+public import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
+public import ErgodicTheory.Entropy.Product.Identity
+public import ErgodicTheory.Entropy.KolmogorovSinai.Conjugacy
+public import ErgodicTheory.Krieger.GeneratingOfSeparating
 
 /-!
 # The depth-two symbolic tower on the Arnold cat lineage
@@ -69,6 +71,8 @@ Positivity of the merged level (`h ≥ log λ − log 2`) is proved in
 * W. Ambrose and S. Kakutani, *Structure and continuity of measurable flows*, Duke Math. J. **9**
   (1942), 25–42.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter
 open scoped ENNReal

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.SlowFiltrationMeasurable
-import ErgodicTheory.Lyapunov.SpectrumConstancy
-import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
+module
+
+public import ErgodicTheory.Lyapunov.SlowFiltrationMeasurable
+public import ErgodicTheory.Lyapunov.SpectrumConstancy
+public import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
 
 /-!
 # The Oseledets filtration theorem from the spectral upper bound
@@ -39,6 +41,8 @@ proved in `Lyapunov.Filtration.FromSpectralIdent`; here we prove the three piece
 * `ErgodicTheory.vslow_eq_lambdaSublevel_of_upper`: the slow-flag identification
   `vslow (exp t) = lambdaSublevel t` from the spectral upper bound and the reverse inclusion.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix Matrix.Norms.L2Operator

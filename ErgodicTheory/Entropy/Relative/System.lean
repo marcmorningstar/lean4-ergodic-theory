@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Relative.Basic
-import ErgodicTheory.Entropy.KolmogorovSinai.System
+module
+
+public import ErgodicTheory.Entropy.Relative.Basic
+public import ErgodicTheory.Entropy.KolmogorovSinai.System
 
 /-!
 # Relative Kolmogorov–Sinai entropy of a measure-preserving system
@@ -39,6 +41,8 @@ absolute case, the supremum may be infinite, so it is valued in `EReal`.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * Maryam Contractor, *The Pesin Entropy Formula* (2023), §2 (standard Kolmogorov–Sinai entropy).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

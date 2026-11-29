@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
-import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
-import OperatorEntropy.DataProcessing.StinespringReduction
-import OperatorEntropy.Lieb.JointConvexity
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.NumberTheory.LegendreSymbol.AddCharacter
+public import OperatorEntropy.DataProcessing.StinespringReduction
+public import OperatorEntropy.Lieb.JointConvexity
 
 /-!
 # The data-processing inequality via the Weyl (Heisenberg–Weyl) twirl
@@ -35,6 +37,8 @@ Steps:
 * `relEntropyMat_convex_sum` — finite Jensen from the 2-point Lieb convexity via `ConvexOn`;
 * `posDef_partialTraceRight` — the partial trace of a faithful state is faithful.
 -/
+
+@[expose] public section
 
 open Matrix Real AddChar
 open scoped ComplexOrder Kronecker

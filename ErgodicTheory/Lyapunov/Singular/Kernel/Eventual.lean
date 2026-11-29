@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import ErgodicTheory.Lyapunov.Singular.Kernel.Submodule
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import ErgodicTheory.Lyapunov.Singular.Kernel.Submodule
 
 /-!
 # The eventual (stabilized) kernel of a singular linear cocycle
@@ -32,6 +34,8 @@ cocycle these are the directions with exponent `−∞` in the Oseledets filtrat
 Equivariance and measurability of the eventual kernel are proved in
 `Lyapunov/Singular/Kernel/Equivariant.lean` and `Lyapunov/Singular/Kernel/EventualProjector.lean`.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
-import ErgodicTheory.Multifractal.Bernoulli.Heterogeneous
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
+public import ErgodicTheory.Multifractal.Bernoulli.Heterogeneous
 
 /-!
 # A multifractal partition for the Bernoulli suspension flow
@@ -53,6 +55,8 @@ The first equality is `(measurePreserving_suspensionBaseProj ν).measure_preimag
   exponents `q = 0, 1`, reduced to the bias bound `Hnu ν < log 2`.
 * `ErgodicTheory.Multifractal.renyiDimFlow_bernSuspension_q_dependent`: its `∃`-corollary.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real Function Set
 open scoped ENNReal

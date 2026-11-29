@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.DataProcessing.StinespringReduction
-import OperatorEntropy.DataProcessing.Channels
-import OperatorEntropy.Petz.RecoveryMap
+module
+
+public import OperatorEntropy.DataProcessing.StinespringReduction
+public import OperatorEntropy.DataProcessing.Channels
+public import OperatorEntropy.Petz.RecoveryMap
 
 /-!
 # The mixed-ancilla Stinespring dilation and its relative-entropy identity
@@ -50,6 +52,8 @@ channel with a faithful ancilla.  The standard dilation of a general channel use
 `KrausChannel.stinespring` and yields the general data-processing inequality
 `KrausChannel.relEntropy_le` (`OperatorEntropy/DataProcessing/Kraus.lean`).
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

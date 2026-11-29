@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Toral
-import ErgodicTheory.Entropy.Ruelle.Crude
+module
+
+public import ErgodicTheory.Examples.CatMap.Toral
+public import ErgodicTheory.Entropy.Ruelle.Crude
 
 /-!
 # The per-partition Ruelle bound for the Arnold cat map
@@ -59,6 +61,8 @@ generator.
 * Maryam Contractor, *The Pesin Entropy Formula*, UChicago REU 2023, §7.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

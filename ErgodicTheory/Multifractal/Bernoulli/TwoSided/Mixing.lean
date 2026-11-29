@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
 
 /-!
 # Strong mixing of the two-sided Bernoulli shift
@@ -43,6 +45,8 @@ and the products differ by at most `real (A ∆ A') + real (B ∆ B')`.
 Strong mixing is used to rule out nontrivial eigenvalues in the proof of ergodicity of the time-`1`
 map of the constant-roof Bernoulli suspension flow.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set MeasurableSpace ProbabilityTheory
 open scoped ENNReal NNReal symmDiff

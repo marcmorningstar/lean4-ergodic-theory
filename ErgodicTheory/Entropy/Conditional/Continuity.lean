@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Probability.Martingale.Convergence
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import ErgodicTheory.Entropy.Conditional.Basic
+module
+
+public import Mathlib.Probability.Martingale.Convergence
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import ErgodicTheory.Entropy.Conditional.Basic
 
 /-!
 # Lévy-upward continuity of conditional Shannon entropy
@@ -47,6 +49,8 @@ The proof has three steps, run per cell `Pᵢ` of the partition:
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * Peter Walters, *An Introduction to Ergodic Theory*, Springer GTM 79, Chapter 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter ProbabilityTheory Set
 open scoped ENNReal Topology

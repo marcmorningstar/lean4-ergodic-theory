@@ -3,17 +3,19 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.MaximalErgodic
-import Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
-import Mathlib.MeasureTheory.MeasurableSpace.Invariants
-import Mathlib.Dynamics.Ergodic.Ergodic
-import Mathlib.Dynamics.Ergodic.Function
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.MeasureTheory.Integral.Lebesgue.Add
-import Mathlib.Topology.Order.LiminfLimsup
-import Mathlib.Topology.Algebra.Order.LiminfLimsup
-import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
+module
+
+public import ErgodicTheory.Ergodic.MaximalErgodic
+public import Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.Dynamics.Ergodic.Function
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+public import Mathlib.Topology.Order.LiminfLimsup
+public import Mathlib.Topology.Algebra.Order.LiminfLimsup
+public import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
 
 /-!
 # The pointwise (Birkhoff) ergodic theorem
@@ -46,6 +48,8 @@ average `∫ g ∂μ`).
 * Y. Katznelson, B. Weiss, *A simple proof of some ergodic theorems*,
   Israel J. Math. **42** (1982).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal

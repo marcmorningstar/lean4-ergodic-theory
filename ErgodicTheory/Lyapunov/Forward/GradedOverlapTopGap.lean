@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Lyapunov.Forward
-import ErgodicTheory.Lyapunov.Forward.Angle
-import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
-import ErgodicTheory.Lyapunov.SpectrumStratumBounds
-import ErgodicTheory.Lyapunov.ChainRecursion
-import ErgodicTheory.Lyapunov.Forward.GradedOverlap
+module
+
+public import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Lyapunov.Forward
+public import ErgodicTheory.Lyapunov.Forward.Angle
+public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
+public import ErgodicTheory.Lyapunov.SpectrumStratumBounds
+public import ErgodicTheory.Lyapunov.ChainRecursion
+public import ErgodicTheory.Lyapunov.Forward.GradedOverlap
 
 /-!
 # `forward_graded_overlap_of_topGapEnvelope` — forward graded overlap via the top-gap
@@ -55,6 +57,8 @@ self-referential and Ruelle's strong induction over distinct stratum values is n
 are measured against the minimum gap between distinct strata, since gaps between adjacent
 indices can vanish under multiplicity.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped RealInnerProductSpace BigOperators Matrix.Norms.L2Operator

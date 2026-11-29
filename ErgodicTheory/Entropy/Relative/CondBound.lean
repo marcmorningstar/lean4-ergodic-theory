@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Relative.Basic
-import ErgodicTheory.Entropy.Conditional.ChainRuleSigmaAlgebra
-import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
-import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
+module
+
+public import ErgodicTheory.Entropy.Relative.Basic
+public import ErgodicTheory.Entropy.Conditional.ChainRuleSigmaAlgebra
+public import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
+public import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
 
 /-!
 # The conditional Le Maître inequality (7): the relative static-conditional-entropy correction
@@ -59,6 +61,8 @@ both Fekete limits (`tendsto_condKsEntropySeq`) yields the dynamical inequality.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1–2, inequality (7).
 * Peter Walters, *An Introduction to Ergodic Theory*, Springer GTM 79, Chapter 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology ProbabilityTheory
 open scoped ENNReal

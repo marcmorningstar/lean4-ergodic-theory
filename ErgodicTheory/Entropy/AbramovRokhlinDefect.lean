@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.AbramovRokhlinPartition
-import ErgodicTheory.Entropy.Conditional.GivenPartition
+module
+
+public import ErgodicTheory.Entropy.AbramovRokhlinPartition
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
 
 /-!
 # The Abramov–Rokhlin identity from a vanishing entropy defect
@@ -46,6 +48,8 @@ The hypothesis `hdefect` asserts that the Cesàro average `defect / n` of this g
 * L. M. Abramov, V. A. Rokhlin, *The entropy of a skew product of measure-preserving
   transformations*, Vestnik Leningrad Univ. **17** (1962).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

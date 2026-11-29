@@ -3,14 +3,18 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern, Dhruv Gupta
 -/
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.MeasureTheory.Measure.Regular
-import Mathlib.MeasureTheory.Measure.RegularityCompacts
-import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
-import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Topology.Sequences
-import Mathlib.Topology.Metrizable.Basic
+module
+
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.MeasureTheory.Measure.Regular
+public import Mathlib.MeasureTheory.Measure.RegularityCompacts
+public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.MeasureTheory.Measure.Typeclasses.SFinite
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Topology.Sequences
+public import Mathlib.Topology.Metrizable.Basic
+
+import all Mathlib.MeasureTheory.Constructions.Polish.Basic  -- for unfolding `AnalyticSet`
 
 /-!
 # Analytic sets are universally measurable (Choquet capacitability)
@@ -67,6 +71,8 @@ The Choquet-capacity infrastructure (definitions, `measure_isChoquetCapacity`,
 `cap_eq_iSup_isCompact`, `compactCap_eq` and their helper lemmas) is adapted from the
 `formal-learning-theory-kernel` project by Dhruv Gupta, an explicitly Mathlib-candidate file.
 -/
+
+@[expose] public section
 
 universe u
 

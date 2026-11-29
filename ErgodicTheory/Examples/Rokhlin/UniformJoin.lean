@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Basic
-import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Basic
+public import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
 
 /-!
 # Partition-relative entropy of a uniform-join system
@@ -32,6 +34,8 @@ dynamical input — that the `n`-fold join cells are the `2ⁿ` dyadic arcs of l
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * V. A. Rokhlin, *Lectures on the entropy theory of measure-preserving transformations* (1967).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 open scoped ENNReal

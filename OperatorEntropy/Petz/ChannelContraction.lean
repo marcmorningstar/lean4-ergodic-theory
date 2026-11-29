@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.Vectorisation
-import OperatorEntropy.Petz.KadisonSchwarz
+module
+
+public import OperatorEntropy.Petz.Vectorisation
+public import OperatorEntropy.Petz.KadisonSchwarz
 
 /-!
 # The abstract-channel Petz map as a contraction
@@ -36,6 +38,8 @@ proved from the Gram identity `∑ᵢ (aᵢ − P Kᵢᴴ)ᴴ(aᵢ − P Kᵢᴴ
 `P = ∑ᵢ aᵢ Kᵢ`.  The contraction is the special case `aᵢ = Kᵢᴴ Y`, `Y = X(Λρ)^{-1/2}` (the KMS
 weight `ρ` being carried by the trace); the modular inequality is `aᵢ = σ^{1/2} Kᵢᴴ Y`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder

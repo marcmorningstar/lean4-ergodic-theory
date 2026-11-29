@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Metric.BowenWaltersVarRoof
-import ErgodicTheory.Livsic.Flow.HolderConstRoof
+module
+
+public import ErgodicTheory.Continuous.Suspension.Metric.BowenWaltersVarRoof
+public import ErgodicTheory.Livsic.Flow.HolderConstRoof
 
 /-!
 # Hölder-regularity Livšic theorem for variable-roof suspension flows
@@ -74,6 +76,8 @@ the metric and this theory are built directly on the normalized fibre coordinate
 * L. Barreira, C. Radu, C. Wolf, *Dimension of measures for suspension flows*, Dyn. Syst. **19**
   (2004) §2.1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 open scoped NNReal

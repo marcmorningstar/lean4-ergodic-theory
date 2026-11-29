@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.QuotientValue
 
 /-!
 # Measurability of quotient images in the suspension space
@@ -37,6 +39,8 @@ because `suspensionAct n` is a measurable equivalence (`suspensionActEquiv`, wit
   `ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image` is measurable if the base exponent
   set is.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped Matrix.Norms.L2Operator

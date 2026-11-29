@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.Exponent
-import ErgodicTheory.Lyapunov.Singular.SpectralValues
+module
+
+public import ErgodicTheory.Lyapunov.Singular.Exponent
+public import ErgodicTheory.Lyapunov.Singular.SpectralValues
 
 /-!
 # Per-index singular exponents of a possibly singular cocycle
@@ -41,6 +43,8 @@ exponent collapses.
   Israel J. Math. **32** (1979), 356–362.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

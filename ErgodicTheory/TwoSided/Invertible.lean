@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Cocycle.Norm
-import Mathlib.Dynamics.Ergodic.Ergodic
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Cocycle.Norm
+public import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
 # Invertibility infrastructure for the two-sided Oseledets theorem
@@ -40,6 +42,8 @@ so that the one-sided theorems can be instantiated for the backward system in on
 * `ErgodicTheory.cocycle_succ'`: the cocycle recursion with the newest factor on the right.
 * `ErgodicTheory.cocycle_backwardGen`: the backward cocycle identity.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter
 

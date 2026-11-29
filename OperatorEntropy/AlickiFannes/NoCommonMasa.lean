@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.AlickiFannes.Refinement
-import Mathlib.LinearAlgebra.Matrix.IsDiag
+module
+
+public import OperatorEntropy.AlickiFannes.Refinement
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
 # A dynamics without a common invariant MASA with the dephasing
@@ -47,6 +49,8 @@ is the eigenprojection onto the first eigenvector of `U`.
 * Durt–Englert–Bengtsson–Życzkowski, *On mutually unbiased bases*, Int. J. Quantum Inf. 8 (2010),
   for mutually unbiased bases.
 -/
+
+@[expose] public section
 
 open Matrix
 

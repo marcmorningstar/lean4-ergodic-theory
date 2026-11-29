@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Ruelle.ReverseEntryBound
-import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
-import ErgodicTheory.Lyapunov.Forward
-import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
-import ErgodicTheory.Cocycle.Basic
+module
+
+public import ErgodicTheory.Lyapunov.Ruelle.ReverseEntryBound
+public import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
+public import ErgodicTheory.Lyapunov.Forward
+public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
+public import ErgodicTheory.Cocycle.Basic
 
 /-!
 # The per-vector spectral upper bound on the limit slow space
@@ -56,6 +58,8 @@ bound, slow orthogonality of the limit eigenbasis, and (through
 * David Ruelle, *Ergodic theory of differentiable dynamical systems*,
   Publ. Math. IHÉS **50** (1979), 27–58
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped RealInnerProductSpace BigOperators

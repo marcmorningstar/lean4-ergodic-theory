@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.GramEntropy
+module
+
+public import OperatorEntropy.GramEntropy
 
 /-!
 # Entropy of mixtures and of nearly pure states
@@ -20,6 +22,8 @@ Two finite-dimensional upper bounds for the von Neumann entropy.
   `negMulLog` is at most `ε`, and every other eigenvalue `λ ≤ ε` contributes
   `negMulLog λ ≤ 2 √λ ≤ 2 √ε`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

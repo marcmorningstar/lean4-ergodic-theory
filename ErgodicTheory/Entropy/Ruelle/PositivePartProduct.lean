@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.InnerProductSpace.SingularValues
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+module
+
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 
 /-!
 # The positive-part singular-value product
@@ -40,6 +42,8 @@ because singular values are nonnegative (`LinearMap.singularValues_nonneg`), com
   (1978) 83–87.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open Module
 

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Flow
-import ErgodicTheory.Continuous.Flow
+module
+
+public import ErgodicTheory.Continuous.Suspension.Flow
+public import ErgodicTheory.Continuous.Flow
 
 /-!
 # Measure-preservation of the suspension flow
@@ -38,6 +40,8 @@ scalar passes through `Measure.map_smul`.
   probability measure `suspensionMeasure`.
 * `ErgodicTheory.suspensionFlow`: the suspension flow packaged as a `MeasurePreservingFlow`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped ENNReal

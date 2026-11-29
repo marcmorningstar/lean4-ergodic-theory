@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.Filtration
+module
+
+public import ErgodicTheory.Lyapunov.Singular.Filtration
 
 /-!
 # The one-sided Oseledets theorem for possibly-singular cocycles
@@ -37,6 +39,8 @@ bound.
 * `ErgodicTheory.oseledets_filtration_singular` — the theorem.
 * `ErgodicTheory.exists_distinct_exponents` — the distinct exponents and the cuts between them.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

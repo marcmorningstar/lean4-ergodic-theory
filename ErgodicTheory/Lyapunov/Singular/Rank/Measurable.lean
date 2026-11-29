@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import ErgodicTheory.Cocycle.Norm
-import ErgodicTheory.Lyapunov.Singular.Rank.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import ErgodicTheory.Cocycle.Norm
+public import ErgodicTheory.Lyapunov.Singular.Rank.Basic
 
 /-!
 # Measurability of the singular rank data
@@ -31,6 +33,8 @@ minor characterisation of rank and the measurability of `x ↦ cocycleRank A T n
 * `ErgodicTheory.measurableSet_cocycleRank_eq_full`: the full-rank set
   `{x | cocycleRank A T n x = d}` is measurable.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

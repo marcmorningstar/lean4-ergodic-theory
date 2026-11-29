@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.DetIdentity
-import ErgodicTheory.Ergodic.Birkhoff
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Function.UniformIntegrable
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.DetIdentity
+public import ErgodicTheory.Ergodic.Birkhoff
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Function.UniformIntegrable
 
 /-!
 # Regularity of the Lyapunov exponents in the generating cocycle
@@ -74,6 +76,8 @@ identity `ErgodicTheory.sumAllExp_eq_integral_log_abs_det`
 
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology ENNReal
 open scoped Matrix.Norms.L2Operator

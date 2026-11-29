@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.Kernel.Projector
-import ErgodicTheory.Lyapunov.Forward.MeasurableProjector
+module
+
+public import ErgodicTheory.Lyapunov.Singular.Kernel.Projector
+public import ErgodicTheory.Lyapunov.Forward.MeasurableProjector
 
 /-!
 # Measurability of the finite-step Gram sublevel spectral subspace
@@ -49,6 +51,8 @@ The threshold `t` is a fixed parameter, independent of `n`. The limiting slow sp
 filtration use a cut at the Lyapunov scale instead (`Lyapunov/Singular/SlowSpace.lean`,
 `Lyapunov/Singular/BandLimit.lean`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace MatrixOrder

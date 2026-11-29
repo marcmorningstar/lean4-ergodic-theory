@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Mono
-import ErgodicTheory.Entropy.Conditional.ChainRule
-import ErgodicTheory.Entropy.Conditional.GivenPartition
-import ErgodicTheory.Entropy.Conditional.Mono
-import ErgodicTheory.Entropy.Conditional.JointPullback
-import ErgodicTheory.Entropy.Conditional.BlockSubadditive
-import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Mono
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
+public import ErgodicTheory.Entropy.Conditional.Mono
+public import ErgodicTheory.Entropy.Conditional.JointPullback
+public import ErgodicTheory.Entropy.Conditional.BlockSubadditive
+public import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
 
 /-!
 # Le Maître's inequality (7): the static-conditional-entropy correction
@@ -56,6 +58,8 @@ limits (`tendsto_ksEntropySeq`) yields the dynamical inequality.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1–2, inequality (7).
 * Peter Walters, *An Introduction to Ergodic Theory*, Springer GTM 79, Chapter 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology ProbabilityTheory
 open scoped ENNReal

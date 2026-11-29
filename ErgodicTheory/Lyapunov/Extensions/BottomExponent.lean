@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.Inverse
-import ErgodicTheory.Lyapunov.Extensions.DetIdentity
-import ErgodicTheory.Lyapunov.Singular.ExponentTop
-import ErgodicTheory.Cocycle.FurstenbergKestenLimit
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.Inverse
+public import ErgodicTheory.Lyapunov.Extensions.DetIdentity
+public import ErgodicTheory.Lyapunov.Singular.ExponentTop
+public import ErgodicTheory.Cocycle.FurstenbergKestenLimit
 
 /-!
 # The bottom Lyapunov exponent and nonnegativity of the spectrum
@@ -42,6 +44,8 @@ spectral hypothesis "all exponents are `≥ 0`" into conditions on the cocycle i
   Ann. Math. Statist. **31** (1960), 457–469.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

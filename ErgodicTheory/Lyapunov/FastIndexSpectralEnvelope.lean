@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.LimitSlowSpaceSpectralBound
+module
+
+public import ErgodicTheory.Lyapunov.LimitSlowSpaceSpectralBound
 
 /-!
 # The fast-index spectral envelope from the graded overlap bound
@@ -32,6 +34,8 @@ The reverse cofactor bound is the reverse side of Lemma 1.4 in
 D. Ruelle, *Ergodic theory of differentiable dynamical systems*, Publ. Math. IHÉS 50 (1979),
 27–58.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped RealInnerProductSpace BigOperators Matrix

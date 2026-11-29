@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.CStarAlgebra.CStarMatrix
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
+module
+
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 
 /-!
 # Operator convexity of `-log`
@@ -20,6 +22,8 @@ and the continuous functional calculus.
 
 * `OperatorEntropy.Lieb.operatorConvexOn_neg_log`: `-log` is operator convex on `(0, ∞)`.
 -/
+
+@[expose] public section
 
 open scoped MatrixOrder ComplexOrder
 open Matrix

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.RectOperatorJensen
-import OperatorEntropy.Lieb.OperatorConvex
+module
+
+public import OperatorEntropy.Petz.RectOperatorJensen
+public import OperatorEntropy.Lieb.OperatorConvex
 
 /-!
 # The rectangular `-log` operator-Jensen inequality (Petz sufficiency)
@@ -29,6 +31,8 @@ unitary `U : Matrix p p ℂ` whose `q`-columns reproduce `W`.  Then `Wᴴ X W` i
 the unitary conjugate `Uᴴ X U` (reindexing `p ≃ q ⊕ r`), and the corner-pinching inequality
 `sum_corner_loewner` applies.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder InnerProductSpace

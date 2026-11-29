@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
-import ErgodicTheory.Multifractal.Measure
-import ErgodicTheory.Multifractal.Flow.Partition
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
+public import ErgodicTheory.Multifractal.Measure
+public import ErgodicTheory.Multifractal.Flow.Partition
 
 /-!
 # `q`-dependence of the Rényi spectrum of a biased Bernoulli measure
@@ -42,6 +44,8 @@ The steps are:
   `Hnu ν / (-log ε)` at `q = 0, 1`.
 * `ErgodicTheory.Multifractal.renyiDimMeasure_zero_ne_one_bern`: `D₀ ≠ D₁`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real Function Set
 open scoped ENNReal

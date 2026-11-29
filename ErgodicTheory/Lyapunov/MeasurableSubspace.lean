@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 
 /-!
 # Measurable families of subspaces
@@ -27,6 +29,8 @@ The lemmas relating this notion to spans, sums, and selections are developed in
 * `ErgodicTheory.MeasurableSubspace`: a subspace-valued map is measurable iff its
   orthogonal-projection matrix is.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

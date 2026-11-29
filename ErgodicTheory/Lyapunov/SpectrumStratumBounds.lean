@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration.FromSpectralUpper
+module
+
+public import ErgodicTheory.Lyapunov.Filtration.FromSpectralUpper
 
 /-!
 # Spectral residuals: `hub_spec`, `hlb_spec`, and the per-stratum lower bound
@@ -21,6 +23,8 @@ All three are derived from two hypotheses: `hident` (band-projector
 convergence to the indicator CFC of `lambdaHat`) and `hslowflag`
 (`vslow (exp t) = lambdaSublevel t`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 

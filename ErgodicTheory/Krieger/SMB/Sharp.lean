@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.SMB.Basic
-import ErgodicTheory.Entropy.Conditional.GivenPartition
-import ErgodicTheory.Entropy.Conditional.Continuity
-import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
-import ErgodicTheory.Entropy.FactorGeneratorSaturate
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+module
+
+public import ErgodicTheory.Krieger.SMB.Basic
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
+public import ErgodicTheory.Entropy.Conditional.Continuity
+public import ErgodicTheory.Entropy.Partition.JoinSigmaAlgebra
+public import ErgodicTheory.Entropy.FactorGeneratorSaturate
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # The Shannon–McMillan–Breiman rate as a conditional entropy (Breiman/Bruin telescoping)
@@ -78,6 +80,8 @@ With `gₖ` the conditional information functions, the a.e. statement splits int
 * K. L. Chung, *A note on the ergodic theorem of information theory*, Ann. Math. Statist.
   **32** (1961), 612–614.  (The `L¹` maximal domination.)
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Function
 open scoped ENNReal

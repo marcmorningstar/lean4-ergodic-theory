@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Basic
+module
+
+public import OperatorEntropy.Basic
 
 /-!
 # ALF refinement of an operational partition of unity
@@ -24,6 +26,8 @@ The main result is the telescoping identity
 `∑_f (refine n f)ᴴ (refine n f) = 1`: the refinement is again an operational partition of
 unity.  It is used for the correlation density matrix in `Construction`.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder

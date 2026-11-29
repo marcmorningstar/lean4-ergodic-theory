@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Dynamics.Ergodic.Conservative
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+module
+
+public import Mathlib.Dynamics.Ergodic.Conservative
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
 # First-return level sets and tower primitives (Rokhlin tower)
@@ -44,6 +46,8 @@ Only the *weak* partition identity `∑' k, μ (returnLevel e A (k+1)) = μ A`
 Kac's full return-time theorem (`∑' k, (k+1) · μ (returnLevel e A (k+1)) = μ (⋃ orbit)`) is *not*
 required.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set
 open scoped Topology Function

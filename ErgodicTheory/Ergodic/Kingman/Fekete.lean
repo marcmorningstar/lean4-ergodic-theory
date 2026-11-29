@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.Birkhoff
-import Mathlib.Analysis.Subadditive
-import Mathlib.MeasureTheory.Integral.Lebesgue.Add
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.Topology.Instances.EReal.Lemmas
+module
+
+public import ErgodicTheory.Ergodic.Birkhoff
+public import Mathlib.Analysis.Subadditive
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+public import Mathlib.Topology.Instances.EReal.Lemmas
 
 /-!
 # Subadditive cocycles: Fekete's lemma and the EReal envelope setup
@@ -29,6 +31,8 @@ namespace.
 * `ErgodicTheory.IsSubadditiveCocycle` — a sequence `g : ℕ → X → ℝ` with
   `g (m + n) x ≤ g m x + g n (T^[m] x)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal

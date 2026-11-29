@@ -3,9 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Topology.MetricSpace.PiNat
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Topology.MetricSpace.PiNat
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+import all Mathlib.MeasureTheory.Constructions.Polish.Basic  -- for unfolding `AnalyticSet`
 
 /-!
 # The generalized first separation theorem (Novikov)
@@ -35,6 +39,8 @@ Reference: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, §4.6 (
 Lemma 4.6.2); template: Mathlib's `measurablySeparable_range_of_disjoint`
 (`Mathlib.MeasureTheory.Constructions.Polish.Basic`).
 -/
+
+@[expose] public section
 
 open Set Function PiNat MeasureTheory Metric Topology
 

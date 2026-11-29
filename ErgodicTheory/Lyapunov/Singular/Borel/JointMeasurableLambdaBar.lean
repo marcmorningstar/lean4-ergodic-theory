@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.GrowthFunction
-import ErgodicTheory.Lyapunov.Measurable
-import ErgodicTheory.Lyapunov.Singular.Kernel.MeasurableGraph
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+module
+
+public import ErgodicTheory.Lyapunov.GrowthFunction
+public import ErgodicTheory.Lyapunov.Measurable
+public import ErgodicTheory.Lyapunov.Singular.Kernel.MeasurableGraph
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
 
 /-!
 # Joint measurability of the upper Lyapunov growth function
@@ -49,6 +51,8 @@ where:
 Source: S. Filip, *Notes on the Multiplicative Ergodic Theorem* (arXiv:1710.10694), §2.3
 (measurability of the Lyapunov data underlying the Oseledets filtration).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

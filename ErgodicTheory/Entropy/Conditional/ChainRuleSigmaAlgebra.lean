@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.ChainRule
-import ErgodicTheory.Entropy.Conditional.GivenPartition
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+module
+
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-!
 # The σ-algebra-form conditional chain rule (conditional analog of the cell/σ-algebra bridge)
@@ -44,6 +46,8 @@ recovers the `condExpKernel μ 𝒜`-weighted average `condEntropyGivenPartition
 * `ErgodicTheory.Entropy.condEntropyGivenPartitionCond_eq_condEntropy_sup`.
 * `ErgodicTheory.Entropy.condEntropy_join_eq_sup`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter ProbabilityTheory MeasurableSpace
 open scoped ENNReal

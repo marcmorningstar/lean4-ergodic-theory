@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.GivenPartition
-import ErgodicTheory.Entropy.Conditional.Pullback
-import ErgodicTheory.Entropy.Conditional.Mono
-import ErgodicTheory.Entropy.KolmogorovSinai.Mono
-import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
-import ErgodicTheory.Entropy.Partition.FinJoin
+module
+
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
+public import ErgodicTheory.Entropy.Conditional.Pullback
+public import ErgodicTheory.Entropy.Conditional.Mono
+public import ErgodicTheory.Entropy.KolmogorovSinai.Mono
+public import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
+public import ErgodicTheory.Entropy.Partition.FinJoin
 
 /-!
 # A two-family join-entropy comparison (Ito's Lemma)
@@ -51,6 +53,8 @@ set of flow times (all sharing the cell-index type).
   Nagoya Math. J. **41** (1971), 1–5.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter ProbabilityTheory
 open scoped ENNReal

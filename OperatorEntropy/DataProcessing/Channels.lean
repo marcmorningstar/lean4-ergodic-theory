@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.DataProcessing.StinespringReduction
-import OperatorEntropy.DataProcessing.Kraus
+module
+
+public import OperatorEntropy.DataProcessing.StinespringReduction
+public import OperatorEntropy.DataProcessing.Kraus
 
 /-!
 # Consequences of the data-processing inequality
@@ -35,6 +37,8 @@ The converse `⟹` (equality ⟹ Petz recovery) is `petz_equality_recovery`
 (`OperatorEntropy/Petz/Compression.lean`), built on `Lieb.petz_equality_recovery_general`
 (`OperatorEntropy/Petz/KrausSufficiency.lean`); see that module for its exact hypotheses.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder

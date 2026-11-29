@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Toral
-import Mathlib.Dynamics.Ergodic.Function
+module
+
+public import ErgodicTheory.Examples.CatMap.Toral
+public import Mathlib.Dynamics.Ergodic.Function
 
 /-!
 # Eigenfunctions of the Arnold cat map are trivial
@@ -44,6 +46,8 @@ Unlike the Bernoulli case there is no case split on a surviving constant: the Fo
 * `ErgodicTheory.CatMapToral.catTorus_eigenfunction_ae_zero` — an a.e.-measurable
   function satisfying the eigen-equation a.e., with a unimodular eigenvalue `≠ 1`, vanishes a.e.
 -/
+
+@[expose] public section
 
 open MeasureTheory UnitAddTorus Matrix
 

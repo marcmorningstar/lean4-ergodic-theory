@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Lyapunov.Extensions.Corollaries
-import ErgodicTheory.Cocycle.Norm
+module
+
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Lyapunov.Extensions.Corollaries
+public import ErgodicTheory.Cocycle.Norm
 
 /-!
 # Reduction of the continuous-flow MET to the discrete theorem
@@ -34,6 +36,8 @@ integrability assumption).
 * `ErgodicTheory.exists_isOseledetsFiltration_timeOne`: the discrete MET applied to the time-`1`
   data, yielding an Oseledets filtration for the generator `A 1` over the dynamics `φ 1`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator

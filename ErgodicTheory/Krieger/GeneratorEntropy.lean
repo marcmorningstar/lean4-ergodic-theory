@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.FiniteGenerator
-import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
+module
+
+public import ErgodicTheory.Krieger.FiniteGenerator
+public import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
 
 /-!
 # The two-sided generator theorem mod 0 and the entropy of Krieger's generator
@@ -29,6 +31,8 @@ generator theorem this computes the entropy through the `k`-cell generator it pr
 * W. Krieger, *On entropy and generators of measure-preserving transformations*, Trans. Amer.
   Math. Soc. **149** (1970), 453–464.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter
 

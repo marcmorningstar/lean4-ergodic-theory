@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import ErgodicTheory.Entropy.KolmogorovSinai.Basic
+module
+
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import ErgodicTheory.Entropy.KolmogorovSinai.Basic
 
 /-!
 # The Algoet–Cover lemma
@@ -53,6 +55,8 @@ sharp pointwise theorem is instead proved by Breiman's method
   Ann. Probab. **16** (1988), 899–909.  (Lemma 1 is `ae_limsup_div_log_toReal_le_zero`.)
 * M. Einsiedler, T. Ward, *Ergodic Theory with a view towards Number Theory*, Ch. 2.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real
 open scoped ENNReal

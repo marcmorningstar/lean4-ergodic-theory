@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Abstract
-import ErgodicTheory.Livsic.ShiftMetric
+module
+
+public import ErgodicTheory.Livsic.Abstract
+public import ErgodicTheory.Livsic.ShiftMetric
 
 /-!
 # The Livšic theorem for a one-sided subshift of finite type
@@ -59,6 +61,8 @@ a symbol allowed adjacent to every symbol; this is strictly stronger than irredu
 * W. Parry, M. Pollicott, *Zeta functions and the periodic orbit structure of hyperbolic dynamics*,
   Astérisque **187–188** (1990), Ch. 3.
 -/
+
+@[expose] public section
 
 open Function Filter Topology Set
 open scoped NNReal

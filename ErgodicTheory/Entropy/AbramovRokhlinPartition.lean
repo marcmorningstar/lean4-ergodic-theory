@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.ChainRule
-import ErgodicTheory.Entropy.Relative.Basic
-import ErgodicTheory.Entropy.FactorEntropy
+module
+
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.Relative.Basic
+public import ErgodicTheory.Entropy.FactorEntropy
 
 /-!
 # The partition-level Abramov–Rokhlin identity
@@ -42,6 +44,8 @@ Write `A_n = ⋁_{k<n} T⁻ᵏ P` and `B_n = ⋁_{k<n} T⁻ᵏ(π⁻¹R)`. The f
   transformations*, Vestnik Leningrad Univ. **17** (1962).
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Ch. 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 open scoped ENNReal

@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.SubshiftFiniteType
-import Mathlib.Logic.Equiv.List
-import Mathlib.Data.List.GetD
-import Mathlib.Data.List.Chain
-import Mathlib.Data.List.ChainOfFn
-import Mathlib.Topology.MetricSpace.Holder
+module
+
+public import ErgodicTheory.Livsic.SubshiftFiniteType
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.List.Chain
+public import Mathlib.Data.List.ChainOfFn
+public import Mathlib.Topology.MetricSpace.Holder
 
 /-!
 # Dense forward orbits for subshifts of finite type, and the golden-mean Livšic theorem
@@ -60,6 +62,8 @@ point of the SFT — is retained verbatim and therefore appears as a block, givi
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   §19.2.
 -/
+
+@[expose] public section
 
 open Function Filter Topology Set
 open scoped NNReal

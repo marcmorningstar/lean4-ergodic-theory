@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Rokhlin.UniformJoin
-import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
-import ErgodicTheory.Smooth.DerivativeCocycle
+module
+
+public import ErgodicTheory.Examples.Rokhlin.UniformJoin
+public import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
+public import ErgodicTheory.Smooth.DerivativeCocycle
 
 /-!
 # Rokhlin's entropy equality for the doubling map
@@ -44,6 +46,8 @@ covers the doubling map). The numerical identity itself uses only `doublingGen.d
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * V. A. Rokhlin, *Lectures on the entropy theory of measure-preserving transformations* (1967).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set
 open scoped ENNReal Matrix

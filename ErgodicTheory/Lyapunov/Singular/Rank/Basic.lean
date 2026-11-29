@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Matrix.Rank
-import ErgodicTheory.Cocycle.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import ErgodicTheory.Cocycle.Basic
 
 /-!
 # Rank of a linear cocycle and its drop along the dynamics
@@ -36,6 +38,8 @@ two factors, so it can only fall as the orbit advances.
   `≤ cocycleRank A T n x`, hence `≤ min` of the two — the rank is non-increasing as the
   cocycle composes along the orbit.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.AlickiFannes.FiniteDimZero
-import ErgodicTheory.Quantum.AbelianCorner
-import Mathlib.LinearAlgebra.Matrix.IsDiag
+module
+
+public import OperatorEntropy.AlickiFannes.FiniteDimZero
+public import ErgodicTheory.Quantum.AbelianCorner
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
 # Diagonal partitions of a finite permutation system
@@ -35,6 +37,8 @@ identity `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` (`AbelianCorner`).  The 
 Alicki–Fannes and Kolmogorov–Sinai entropies of a general classical system is
 `ksEntropy_eq_alfDynamicalEntropy` (`ErgodicTheory.Quantum.ClassicalUpperBound`).
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Function Real
 open scoped ComplexOrder ENNReal

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Order.Lattice.Nat
-import ErgodicTheory.Lyapunov.Singular.Rank.Minor
+module
+
+public import Mathlib.Order.Lattice.Nat
+public import ErgodicTheory.Lyapunov.Singular.Rank.Minor
 
 /-!
 # Measurable dimension data of the singular Oseledets filtration
@@ -46,6 +48,8 @@ avoiding any `ENat` cast.
 * `ErgodicTheory.measurable_eventualRank`: `x ↦ eventualRank A T x` is measurable.
 * `ErgodicTheory.measurable_eventualKerDim`: `x ↦ eventualKerDim A T x` is measurable.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

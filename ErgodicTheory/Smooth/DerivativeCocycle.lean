@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import ErgodicTheory.Cocycle.Norm
-import ErgodicTheory.MultiplicativeErgodic
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.Measurable
+public import ErgodicTheory.Cocycle.Norm
+public import ErgodicTheory.MultiplicativeErgodic
 
 /-!
 # The derivative (tangent) cocycle of a smooth self-map
@@ -44,6 +46,8 @@ act on `EuclideanSpace ℝ (Fin d)` via `Matrix.toEuclideanCLM`.
 
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

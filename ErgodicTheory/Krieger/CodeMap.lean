@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.GeneratingMod0
+module
+
+public import ErgodicTheory.Krieger.GeneratingMod0
 
 /-!
 # Code partitions and itineraries
@@ -27,6 +29,8 @@ produces a `twoSidedSat`-measurable set.
 * `ErgodicTheory.Krieger.measurable_itin`: measurability of the itinerary map for the two-sided
   saturation.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function MeasurableSpace Filter
 

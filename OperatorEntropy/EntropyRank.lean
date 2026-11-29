@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-import OperatorEntropy.Analysis.NegMulLogBound
-import OperatorEntropy.Basic
+module
+
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import OperatorEntropy.Analysis.NegMulLogBound
+public import OperatorEntropy.Basic
 
 /-!
 # Maximum entropy: `S(ρ) ≤ log (rank ρ)`
@@ -26,6 +28,8 @@ bound `OperatorEntropy.sum_negMulLog_le_log_card` (`OperatorEntropy.Analysis.Neg
 * `OperatorEntropy.vonNeumannEntropy_le_log_rank`
 * `OperatorEntropy.vonNeumannEntropy_le_log_card`
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder

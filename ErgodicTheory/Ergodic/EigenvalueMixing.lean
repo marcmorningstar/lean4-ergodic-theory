@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
-import Mathlib.Topology.Bases
-import Mathlib.Topology.Order.OrderClosed
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.Topology.Bases
+public import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Mixing kills eigenvalues
@@ -45,6 +47,8 @@ zero, then:
   eigenvalues), Theorem 1.24 and surrounding discussion.
 * I. P. Cornfeld, S. V. Fomin, Ya. G. Sinai, *Ergodic Theory*, Ch. 10.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

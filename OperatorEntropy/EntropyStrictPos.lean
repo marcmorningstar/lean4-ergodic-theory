@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Basic
+module
+
+public import OperatorEntropy.Basic
 
 /-!
 # Strict positivity of von Neumann entropy for non-idempotent states
@@ -17,6 +19,8 @@ summand `negMulLog(λᵢ)` vanishes; on `[0,1]` this forces each eigenvalue into
 diagonal matrix with `{0,1}` entries is idempotent, and idempotency is transported through the
 spectral unitary (a `*`-algebra automorphism, hence multiplicative), giving `ρ² = ρ`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder

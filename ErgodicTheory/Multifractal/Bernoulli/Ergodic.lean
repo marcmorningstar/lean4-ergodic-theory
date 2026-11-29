@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
-import Mathlib.Probability.Independence.InfinitePi
-import Mathlib.Probability.Independence.ZeroOne
-import Mathlib.Dynamics.Ergodic.Ergodic
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
+public import Mathlib.Probability.Independence.InfinitePi
+public import Mathlib.Probability.Independence.ZeroOne
+public import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
 # Ergodicity of the one-sided Bernoulli shift (Kolmogorov 0–1 law)
@@ -40,6 +42,8 @@ measures.
 
 * `ergodic_shiftMap_bern : Ergodic shiftMap (bern ν)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set MeasurableSpace ProbabilityTheory
 open scoped ENNReal NNReal

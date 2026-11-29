@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.StrictLog
-import OperatorEntropy.Petz.ResolventSpan
+module
+
+public import OperatorEntropy.Petz.StrictLog
+public import OperatorEntropy.Petz.ResolventSpan
 
 /-!
 # Equality in the operator-Jensen inequality for `-log` and an isometry
@@ -44,6 +46,8 @@ intertwining implies `cfc g`-intertwining for every continuous `g`.
 * `isometry_resolvent_intertwine_of_neg_log_eq`: equality for `-log` at `ξ` implies resolvent
   intertwining for all `t > 0`.
 -/
+
+@[expose] public section
 
 open Matrix MeasureTheory Set
 open scoped MatrixOrder ComplexOrder Kronecker Matrix.Norms.L2Operator

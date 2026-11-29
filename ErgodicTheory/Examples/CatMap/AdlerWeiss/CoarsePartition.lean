@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Entropy
-import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
-import ErgodicTheory.Entropy.Partition.Join
+module
+
+public import ErgodicTheory.Examples.CatMap.Entropy
+public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
+public import ErgodicTheory.Entropy.Partition.Join
 
 /-!
 # The coarse two-rectangle Adler–Weiss partition and the `log 2` entropy ceiling
@@ -41,6 +43,8 @@ shifted by one time step.  We state the `src`-based versions.
 * `coarseAWPartition_ksEntropy_le` — `h(catTorus, coarse) ≤ log 2`.
 * `log_two_lt_log_lam` — `log 2 < log((3 + √5)/2)`, the strict gap to the system entropy.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

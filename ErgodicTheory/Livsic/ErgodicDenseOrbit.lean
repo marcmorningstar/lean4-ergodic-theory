@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Dynamics.Ergodic.Ergodic
-import Mathlib.MeasureTheory.Measure.OpenPos
-import Mathlib.Topology.Bases
+module
+
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.MeasureTheory.Measure.OpenPos
+public import Mathlib.Topology.Bases
 
 /-!
 # A dense forward orbit from ergodicity
@@ -34,6 +36,8 @@ nonempty.
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   Theorem 19.2.1 (Livšic) and the surrounding discussion of dense orbits of ergodic maps.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set TopologicalSpace
 

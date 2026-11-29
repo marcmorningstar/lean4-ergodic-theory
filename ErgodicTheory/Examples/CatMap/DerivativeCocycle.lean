@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Elementary
-import ErgodicTheory.Examples.CatMap.Toral
-import ErgodicTheory.Lyapunov.Extensions.ConstantCocycleSpectralRadius
-import ErgodicTheory.Smooth.DerivativeCocycle
+module
+
+public import ErgodicTheory.Examples.Elementary
+public import ErgodicTheory.Examples.CatMap.Toral
+public import ErgodicTheory.Lyapunov.Extensions.ConstantCocycleSpectralRadius
+public import ErgodicTheory.Smooth.DerivativeCocycle
 
 /-!
 # The derivative cocycle of the Arnold cat map has a positive top exponent
@@ -63,6 +65,8 @@ same derivative everywhere.
 
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix Matrix.Norms.L2Operator

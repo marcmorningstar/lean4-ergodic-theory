@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # The uniform-weight Jensen bound for `negMulLog`
@@ -22,6 +24,8 @@ uniform weights `1 / |s|` and evaluates `negMulLog (1 / |s|) = (1 / |s|) · log 
 
 * `OperatorEntropy.sum_negMulLog_le_log_card`
 -/
+
+@[expose] public section
 
 open Real
 

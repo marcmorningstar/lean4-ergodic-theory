@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Join
-import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Join
+public import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
 
 /-!
 # Monotonicity of the Kolmogorov–Sinai entropy under refinement by a join
@@ -47,6 +49,8 @@ limits (`tendsto_ksEntropySeq`, `le_of_tendsto_of_tendsto'`) gives the dynamical
 
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

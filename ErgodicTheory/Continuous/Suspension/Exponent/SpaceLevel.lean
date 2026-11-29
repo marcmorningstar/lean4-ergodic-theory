@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.QuotientImage
-import ErgodicTheory.Continuous.Suspension.Exponent.ExponentSet
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.QuotientImage
+public import ErgodicTheory.Continuous.Suspension.Exponent.ExponentSet
 
 /-!
 # The space-level special-flow exponent
@@ -47,6 +49,8 @@ The exponent is stated for orbit classes through `HasFlowExponent`, not as the n
 `FlowCocycle` over `SuspensionSpace`: the matrix cover cocycle does not descend to the quotient
 (only its scalar growth rate is orbit-invariant).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set
 open scoped ENNReal Matrix.Norms.L2Operator

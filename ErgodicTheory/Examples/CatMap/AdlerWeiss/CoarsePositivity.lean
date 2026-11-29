@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.Contraction
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.PathCount
-import ErgodicTheory.Entropy.KolmogorovSinai.AtomDecayLowerBound
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Determinant
+module
+
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.Contraction
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.PathCount
+public import ErgodicTheory.Entropy.KolmogorovSinai.AtomDecayLowerBound
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Determinant
 
 /-!
 # Strict positivity of the coarse Adler–Weiss partition entropy for the cat map
@@ -52,6 +54,8 @@ lower bound `ksEntropyPartition_ge_of_atom_measure_le` converts into
   `log λ − log 2 ≤ ksEntropyPartition`.
 * `ErgodicTheory.CatMapToral.coarseAW_ksEntropyPartition_pos` — strict positivity.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Function Filter Topology
 open scoped ENNReal

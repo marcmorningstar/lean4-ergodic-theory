@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.GrowingTower.Tower
+module
+
+public import OperatorEntropy.GrowingTower.Tower
 
 /-!
 # The inclusions of the directed system of the one-sided qubit chain
@@ -42,6 +44,8 @@ statements are about the directed system of finite levels.
   Comm. Math. Phys. **112** (1987) 691–719.
 * Bratteli–Robinson, *Operator Algebras and Quantum Statistical Mechanics II*.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped Kronecker

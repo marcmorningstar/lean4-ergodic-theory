@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Rokhlin.DoublingEquality
-import ErgodicTheory.Examples.RuelleDoubling
-import ErgodicTheory.Entropy.GeneratorTheorem
+module
+
+public import ErgodicTheory.Examples.Rokhlin.DoublingEquality
+public import ErgodicTheory.Examples.RuelleDoubling
+public import ErgodicTheory.Entropy.GeneratorTheorem
 
 /-!
 # Pesin's entropy formula for the doubling map
@@ -65,6 +67,8 @@ half), with remainder `rep (Tᴺ y) · 2⁻ᴺ ≤ 2⁻ᴺ → 0`.
 * V. A. Rokhlin, *Lectures on the entropy theory of measure-preserving transformations* (1967).
 * Y. Coudène, *Ergodic Theory and Dynamical Systems* (2016), Ch. 12.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set Filter Topology
 open scoped ENNReal

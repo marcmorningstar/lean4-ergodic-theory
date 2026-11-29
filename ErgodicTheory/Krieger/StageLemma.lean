@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.CodeMap
-import ErgodicTheory.Krieger.SmallSet
-import ErgodicTheory.Entropy.KolmogorovSinai.System
-import Mathlib.Dynamics.Ergodic.Ergodic
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
+module
+
+public import ErgodicTheory.Krieger.CodeMap
+public import ErgodicTheory.Krieger.SmallSet
+public import ErgodicTheory.Entropy.KolmogorovSinai.System
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
 
 /-!
 # Krieger's finite generator theorem
@@ -81,6 +83,8 @@ entropy close to `h(e)` with small error restores the capacity inequality for th
 * Tomasz Downarowicz, *Entropy in Dynamical Systems*, Cambridge (2011), §4.2.
 * Daniel J. Rudolph, *Fundamentals of Measurable Dynamics*, Oxford (1990), Ch. 6.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function MeasurableSpace Filter Set
 open scoped ENNReal symmDiff

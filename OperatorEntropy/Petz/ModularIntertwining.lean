@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Lieb.ModularOperator
-import OperatorEntropy.Lieb.Dilation
-import OperatorEntropy.Petz.RecoveryMap
+module
+
+public import OperatorEntropy.Lieb.ModularOperator
+public import OperatorEntropy.Lieb.Dilation
+public import OperatorEntropy.Petz.RecoveryMap
 
 /-!
 # Complex powers and the modular intertwining condition
@@ -28,6 +30,8 @@ inequality implies this condition (`channel_equality_imp_intertwinesIt`,
   one-parameter-group / unitarity laws of these powers.
 * `IntertwinesIt`: the modular `it`-intertwining property.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder Kronecker

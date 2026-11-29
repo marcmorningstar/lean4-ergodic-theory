@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Livsic.PeriodicObstruction
-import ErgodicTheory.Examples.CatMap.Suspension.Flow
-import ErgodicTheory.Examples.CatMap.Closing
+module
+
+public import ErgodicTheory.Continuous.Suspension.Livsic.PeriodicObstruction
+public import ErgodicTheory.Examples.CatMap.Suspension.Flow
+public import ErgodicTheory.Examples.CatMap.Closing
 
 /-!
 # The constant `1` is not a flow coboundary of the cat-map suspension flow
@@ -26,6 +28,8 @@ transfer function.
 * `ErgodicTheory.CatMapToral.const_one_not_isFlowCoboundary_catSuspension` — the constant observable
   `1` is not a flow coboundary of the cat-map suspension flow.
 -/
+
+@[expose] public section
 
 open Function MeasureTheory
 

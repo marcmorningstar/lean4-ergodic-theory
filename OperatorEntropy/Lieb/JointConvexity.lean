@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Lieb.Perspective
+module
+
+public import OperatorEntropy.Lieb.Perspective
 
 /-!
 # Joint convexity of the Umegaki relative entropy (Lieb's theorem)
@@ -33,6 +35,8 @@ Effros' joint convexity descends to the scalar joint convexity of `relEntropyMat
 * `OperatorEntropy.Lieb.relEntropyMat_eq_relEntropyReal`: agreement with the spectral formula
   `relEntropyReal` on `DensityMatrix`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder
@@ -246,9 +250,13 @@ lemma cfc_log_kron {A : Matrix nA nA ℂ} {B : Matrix nB nB ℂ} (hA : A.PosDef)
   have hD1sa : IsSelfAdjoint (diagonal (fun i => (eA i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hD2sa : IsSelfAdjoint (diagonal (fun j => (eB j : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
+    ext i
+    simp
   have hMdiag : IsSelfAdjoint
       (diagonal (fun i => (eA i : ℂ)) ⊗ₖ diagonal (fun j => (eB j : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,

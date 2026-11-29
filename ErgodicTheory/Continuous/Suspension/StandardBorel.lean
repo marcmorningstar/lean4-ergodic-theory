@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
 # The constant-roof suspension space is standard Borel
@@ -49,6 +51,8 @@ Borel.
   suspension space `SuspensionSpace biShiftEquiv measurable_oneRoof` is standard Borel (for a
   standard Borel alphabet `α₀`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Livsic.ConstRoof
-import ErgodicTheory.Examples.CatMap.Closing
-import ErgodicTheory.Examples.CatMap.Suspension.Flow
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+module
+
+public import ErgodicTheory.Continuous.Suspension.Livsic.ConstRoof
+public import ErgodicTheory.Examples.CatMap.Closing
+public import ErgodicTheory.Examples.CatMap.Suspension.Flow
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # The flow-Livšic theorem on the Arnold cat-map suspension flow
@@ -45,6 +47,8 @@ point `0` equals `1 ≠ 0`.
   Systems*, Symmetry **12**(3):338 (2020).
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, §19.2.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.System
-import ErgodicTheory.Entropy.KolmogorovSinai.Pow
-import ErgodicTheory.Entropy.Partition.Join
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.System
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+public import ErgodicTheory.Entropy.Partition.Join
 
 /-!
 # Lower bounds for Kolmogorov–Sinai entropy from atom-measure decay
@@ -32,6 +34,8 @@ Combining them yields `ksEntropy_ge_of_atom_measure_le`: a geometric atom-measur
 * `ErgodicTheory.Entropy.coe_le_ksEntropy_of_partition_ge`
 * `ErgodicTheory.Entropy.ksEntropy_ge_of_atom_measure_le`
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 open scoped ENNReal

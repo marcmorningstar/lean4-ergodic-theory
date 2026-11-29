@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.ErgodicDenseOrbit
-import ErgodicTheory.Livsic.DoublingClosing
-import ErgodicTheory.Livsic.Abstract
+module
+
+public import ErgodicTheory.Livsic.ErgodicDenseOrbit
+public import ErgodicTheory.Livsic.DoublingClosing
+public import ErgodicTheory.Livsic.Abstract
 
 /-!
 # The Livšic theorem for the doubling map
@@ -40,6 +42,8 @@ for every Hölder observable `φ` (exponent `0 < r ≤ 1`).
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   Theorem 19.2.1 (Livšic existence) and Ch. 19 (the doubling map as an expanding example).
 -/
+
+@[expose] public section
 
 open Function
 open scoped NNReal

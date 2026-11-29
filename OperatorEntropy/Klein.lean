@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Klein's inequality (scalar / Peierls form)
@@ -12,6 +14,8 @@ The scalar Klein–Peierls bound `p - s ≤ p·log p - p·log s` (for `0 ≤ p`,
 form `klein_scalar` for a doubly stochastic matrix, used for the subadditivity of the von Neumann
 entropy.
 -/
+
+@[expose] public section
 
 open Real
 

@@ -3,17 +3,19 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.Invertible
-import ErgodicTheory.TwoSided.SpectralRank
-import ErgodicTheory.TwoSided.ForwardFiltration
-import ErgodicTheory.Ergodic.Kingman.Limit
-import ErgodicTheory.TwoSided.RestrictedCocycle
-import ErgodicTheory.TwoSided.RestrictedExponent
-import ErgodicTheory.TwoSided.Transversality
-import ErgodicTheory.TwoSided.Reflection
-import ErgodicTheory.TwoSided.MeasurableInf
-import Mathlib.Algebra.DirectSum.Module
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+module
+
+public import ErgodicTheory.TwoSided.Invertible
+public import ErgodicTheory.TwoSided.SpectralRank
+public import ErgodicTheory.TwoSided.ForwardFiltration
+public import ErgodicTheory.Ergodic.Kingman.Limit
+public import ErgodicTheory.TwoSided.RestrictedCocycle
+public import ErgodicTheory.TwoSided.RestrictedExponent
+public import ErgodicTheory.TwoSided.Transversality
+public import ErgodicTheory.TwoSided.Reflection
+public import ErgodicTheory.TwoSided.MeasurableInf
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # The two-sided Oseledets splitting
@@ -56,6 +58,8 @@ satisfy `V i.castSucc = Eᵢ ⊔ V i.succ` and `Eᵢ ⊓ V i.succ = ⊥`, which 
   Publ. Math. IHÉS **50** (1979), 27–58.
 * L. Arnold, *Random Dynamical Systems*, Springer Monographs in Mathematics, 1998.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix DirectSum
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

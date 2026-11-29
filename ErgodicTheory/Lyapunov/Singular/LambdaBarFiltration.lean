@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.GrowthFunction
-import ErgodicTheory.Lyapunov.Ultrametric
+module
+
+public import ErgodicTheory.Lyapunov.GrowthFunction
+public import ErgodicTheory.Lyapunov.Ultrametric
 
 /-!
 # The algebraic forward filtration from the upper Lyapunov exponent `lambdaBar`
@@ -65,6 +67,8 @@ uniformly bounded norm (e.g. `A` continuous on a compact base).
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*, Publ. IHÉS **50** (1979),
   27–58 (Lemma 1.4).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

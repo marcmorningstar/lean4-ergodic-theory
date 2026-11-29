@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 /-!
 # The infimum characterization of the Kolmogorov–Sinai entropy
@@ -35,6 +37,8 @@ infimum `infₙ (1/n) H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` of the subadditive ave
 
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

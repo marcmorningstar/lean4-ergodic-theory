@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.LinearAlgebra.Matrix.Nondegenerate
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.Data.Matrix.Mul
-import Mathlib.Data.Matrix.Basic
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Tactic.LinearCombination
+module
+
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.LinearAlgebra.Matrix.Nondegenerate
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The cat-map index orbit is infinite
@@ -36,6 +38,8 @@ If `Mᵏ v = v` for some `k ≥ 1` then `φ(v) = λᵏ φ(v)` and `ψ(v) = λ⁻
 * `ErgodicTheory.CatMapToral.orbit_infinite` — the orbit `{Mᵖ ·ᵥ v | p}` is infinite for nonzero
   `v`.
 -/
+
+@[expose] public section
 
 open Matrix
 

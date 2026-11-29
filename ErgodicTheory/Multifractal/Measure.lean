@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Monotone
-import ErgodicTheory.Multifractal.Degeneracy
-import ErgodicTheory.Entropy.Partition.Join
-import ErgodicTheory.Continuous.Flow
+module
+
+public import ErgodicTheory.Multifractal.Monotone
+public import ErgodicTheory.Multifractal.Degeneracy
+public import ErgodicTheory.Entropy.Partition.Join
+public import ErgodicTheory.Continuous.Flow
 
 /-!
 # Coarse-grained multifractal analysis: the measure / flow layer
@@ -49,6 +51,8 @@ explicitly.
   degeneracy `D_q = log N / (-log ε)`, for every `q`.
 * `ErgodicTheory.Multifractal.renyiDimFlow_antitone`: antitonicity for flows.
 -/
+
+@[expose] public section
 
 open Real MeasureTheory
 

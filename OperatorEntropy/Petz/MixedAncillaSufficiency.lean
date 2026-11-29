@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.PartialTraceSufficiency
-import OperatorEntropy.Petz.KadisonSchwarz
-import OperatorEntropy.DataProcessing.MixedAncillaDilation
+module
+
+public import OperatorEntropy.Petz.PartialTraceSufficiency
+public import OperatorEntropy.Petz.KadisonSchwarz
+public import OperatorEntropy.DataProcessing.MixedAncillaDilation
 
 /-!
 # Equality implies Petz recovery for Stinespring channels with a mixed ancilla
@@ -17,6 +19,8 @@ by transporting the modular intertwining of `OperatorEntropy.Petz.PartialTraceSu
 the dilation `ρ ↦ U(ρ⊗α)Uᴴ`.  The statement for an arbitrary channel is
 `petz_equality_recovery_general` (`OperatorEntropy.Petz.KrausSufficiency`).
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder

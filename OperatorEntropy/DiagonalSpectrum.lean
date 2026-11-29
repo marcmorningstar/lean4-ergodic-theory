@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Basic
-import OperatorEntropy.KroneckerSpectrum
+module
+
+public import OperatorEntropy.Basic
+public import OperatorEntropy.KroneckerSpectrum
 
 /-!
 # Spectrum and von Neumann entropy of a diagonal density matrix
@@ -20,6 +22,8 @@ follows `eigenvalues_kronecker_multiset`: the characteristic polynomial of a dia
 product of linear factors, whose root multiset is read off through
 `Matrix.IsHermitian.roots_charpoly_eq_eigenvalues`.
 -/
+
+@[expose] public section
 
 open Matrix Real Polynomial
 open scoped ComplexOrder

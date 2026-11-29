@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Flow
-import Mathlib.Analysis.Fourier.AddCircle
-import Mathlib.Analysis.Real.Cardinality
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.MeasureTheory.Measure.SeparableMeasure
-import Mathlib.Dynamics.Ergodic.Function
+module
+
+public import ErgodicTheory.Continuous.Flow
+public import Mathlib.Analysis.Fourier.AddCircle
+public import Mathlib.Analysis.Real.Cardinality
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.MeasureTheory.Measure.SeparableMeasure
+public import Mathlib.Dynamics.Ergodic.Function
 
 /-!
 # Ergodic flows and the Pugh–Shub theorem
@@ -57,6 +59,8 @@ Haar measure) is ergodic and jointly continuous, yet none of its time-`t` maps i
 * C. Pugh, M. Shub, *Ergodic elements of ergodic actions*, Compositio Math. **23** (1971),
   115–122.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set
 open scoped Real ComplexConjugate

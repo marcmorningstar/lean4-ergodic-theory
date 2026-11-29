@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Group.FundamentalDomain
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Dynamics.BirkhoffSum.Basic
+module
+
+public import Mathlib.MeasureTheory.Group.FundamentalDomain
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Dynamics.BirkhoffSum.Basic
 
 /-!
 # The suspension (mapping-torus) of a measure-preserving map
@@ -59,6 +61,8 @@ The invariant probability measure `μ̂` on `Xᵗ`, the measure-preservation of 
 `ErgodicTheory.Continuous.Suspension`; they use the `ℤ`-invariance of `μ.prod volume` and the
 descent of the `ℝ`-translation through the quotient.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set
 open scoped Topology

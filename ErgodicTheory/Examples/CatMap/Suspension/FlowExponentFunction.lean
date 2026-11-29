@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.QuotientFunction
-import ErgodicTheory.Examples.CatMap.Suspension.Flow
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.QuotientFunction
+public import ErgodicTheory.Examples.CatMap.Suspension.Flow
 
 /-!
 # The cat-map suspension flow exponent as a function on the suspension space
@@ -43,6 +45,8 @@ is the constant hyperbolic matrix `catℝ = !![2,1;1,1]` (the derivative cocycle
   rescaling).
 * V. I. Arnold, A. Avez, *Ergodic Problems of Classical Mechanics*, Benjamin 1968 (the cat map).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator ENNReal

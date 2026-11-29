@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.SMB.ChungMaker
-import ErgodicTheory.Krieger.SMB.NameCovering
-import ErgodicTheory.Entropy.Conditional.GivenPartition
+module
+
+public import ErgodicTheory.Krieger.SMB.ChungMaker
+public import ErgodicTheory.Krieger.SMB.NameCovering
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
 
 /-!
 # The Breiman telescoping for the information function and the in-measure SMB upper bound
@@ -59,6 +61,8 @@ This yields the pointwise SMB `(1/n)·infoFunₙ → h` for `infoFun`, hence the
 * M. Einsiedler, E. Lindenstrauss, T. Ward, *Entropy in Ergodic Theory and Topological Dynamics*,
   Ch. 2 (SMB).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Function ProbabilityTheory
 open scoped ENNReal

@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
-import Mathlib.Data.Set.SymmDiff
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Entropy.Conditional.ChainRule
-import ErgodicTheory.Entropy.FactorEntropy
+module
+
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Finite
+public import Mathlib.Data.Set.SymmDiff
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.FactorEntropy
 
 /-!
 # Continuity of conditional entropy along a measure-continuous flow (L1)
@@ -33,6 +35,8 @@ used in Ito's elementary proof of Abramov's formula.
 * Yuji Ito, *An elementary proof of Abramov's result on the entropy of a flow*, Nagoya Math. J. 41
   (1971), 1–5.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 open scoped ENNReal

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.AlickiFannes.SubadditivityCounterexample
-import OperatorEntropy.EntropyPure
-import Mathlib.LinearAlgebra.Matrix.IsDiag
+module
+
+public import OperatorEntropy.AlickiFannes.SubadditivityCounterexample
+public import OperatorEntropy.EntropyPure
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
 # Correlation entropy of abelian and non-commuting partitions
@@ -37,6 +39,8 @@ References: Alicki–Fannes, *Defining quantum dynamical entropy*, Lett. Math. P
 Alicki–Fannes, *Quantum Dynamical Systems*, OUP (2001).
 -/
 
+@[expose] public section
+
 open Matrix Real
 open scoped ComplexOrder
 
@@ -67,7 +71,7 @@ theorem refine_cex_isDiag {k : ℕ} (X : OperationalPartition 2 k)
 
 /-- The vector `v` of the rank-one correlation matrix: the `(0, 0)` entry of the refinement word.
 For a diagonal partition the correlation matrix is `v vᴴ`. -/
-private def cexVec {k : ℕ} (X : OperationalPartition 2 k) (n : ℕ) (f : Fin n → Fin k) : ℂ :=
+def cexVec {k : ℕ} (X : OperationalPartition 2 k) (n : ℕ) (f : Fin n → Fin k) : ℂ :=
   (refine cexEndo X n f) 0 0
 
 /-- **Rank-one correlation matrix.**  For a diagonal operational partition, the pure state

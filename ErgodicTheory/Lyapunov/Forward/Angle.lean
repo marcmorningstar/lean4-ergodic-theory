@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Forward
-import ErgodicTheory.Lyapunov.Filtration
-import ErgodicTheory.Lyapunov.GrowthFunction
+module
+
+public import ErgodicTheory.Lyapunov.Forward
+public import ErgodicTheory.Lyapunov.Filtration
+public import ErgodicTheory.Lyapunov.GrowthFunction
 
 /-!
 # Block-rate overlap bounds against sorted Gram singular directions
@@ -40,6 +42,8 @@ property of membership in the limsup flag `ErgodicTheory.vflag`.
 * `overlap_limsup_le_of_slow_growth`: the block-rate overlap bound, with the slow-growth
   hypothesis stated as a `limsup` bound.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix InnerProductSpace Matrix.Norms.L2Operator

@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.BandLimit
-import ErgodicTheory.Lyapunov.TopGapEnvelope
-import ErgodicTheory.Lyapunov.Ruelle.ReverseEntryBound
-import ErgodicTheory.Lyapunov.Singular.Borel.LambdaBarEReal
+module
+
+public import ErgodicTheory.Lyapunov.Singular.BandLimit
+public import ErgodicTheory.Lyapunov.TopGapEnvelope
+public import ErgodicTheory.Lyapunov.Ruelle.ReverseEntryBound
+public import ErgodicTheory.Lyapunov.Singular.Borel.LambdaBarEReal
 
 /-!
 # Graded overlap estimates and the growth of the limit slow spaces of a singular cocycle
@@ -48,6 +50,8 @@ the exponents below `log c`.
 * M. S. Raghunathan, *A proof of Oseledec's multiplicative ergodic theorem*,
   Israel J. Math. **32** (1979), 356–362.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace

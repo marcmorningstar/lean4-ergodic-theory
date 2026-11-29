@@ -6,6 +6,13 @@ semantic version.
 
 ## Unreleased
 
+- Migration of `ErgodicTheory` and `OperatorEntropy` to the Lean module system (Mathlib's file
+  layout: `module`, `public import`, `@[expose] public section`); `lake build` no longer warns that
+  the files import Mathlib without a `module` header. No declaration is renamed or restated; the
+  definitions `cexVec`, `hodgeForm`, `growthSeq`, `Aclm`, `diagMap` and `makerSum`, which occur in
+  public statements, are no longer `private`. Details in
+  [docs/mathlib-conventions.md](docs/mathlib-conventions.md).
+
 - Statement audit of `OperatorEntropy` and `ErgodicTheory.Quantum` (renames listed in
   [docs/declaration-renames.md](docs/declaration-renames.md), part 6d; module renames
   `AlickiFannes.ReservoirSaturation` → `AlickiFannes.PauliPartition`,

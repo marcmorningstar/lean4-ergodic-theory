@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.Basic
+module
 
-import ErgodicTheory.Cocycle.FurstenbergKestenLimit
-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
+public import ErgodicTheory.Lyapunov.Singular.Basic
+
+public import ErgodicTheory.Cocycle.FurstenbergKestenLimit
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLogExp
 
 /-!
 # The forward singular Lyapunov exponent `γ_k` (`EReal`-valued)
@@ -46,6 +48,8 @@ therefore the a.e. value of `γ_k`. The proof applies the `EReal` Kingman princi
   Ann. Math. Statist. **31** (1960), 457–469.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

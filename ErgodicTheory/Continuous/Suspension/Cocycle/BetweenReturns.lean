@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.CoverFlow
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.CoverFlow
 
 /-!
 # The special-flow cocycle is constant between base returns
@@ -29,6 +31,8 @@ sandwiched lap index `lapCount_unique` (`ErgodicTheory.Continuous.Suspension.Coc
 * `ErgodicTheory.coverCocycle_norm_const_between_returns`: the norm version,
   `‖coverCocycle (x, 0) t‖ = ‖cocycle A T n x‖` on the same lap interval.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Continuous.Reduction
-import ErgodicTheory.Ergodic.Birkhoff
-import ErgodicTheory.Lyapunov.Extensions.Corollaries
-import ErgodicTheory.Cocycle.FurstenbergKesten
+module
+
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Continuous.Reduction
+public import ErgodicTheory.Ergodic.Birkhoff
+public import ErgodicTheory.Lyapunov.Extensions.Corollaries
+public import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
 # Equivariance of the continuous-flow Oseledets filtration at every real time
@@ -35,6 +37,8 @@ the growth sublevel set is therefore preserved, which is exactly equivariance.
 * `ErgodicTheory.ae_flow_equivariant`: almost everywhere, the Oseledets filtration is equivariant
   under the flow at the real time `t₀`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

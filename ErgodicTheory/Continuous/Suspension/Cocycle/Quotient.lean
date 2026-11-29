@@ -3,15 +3,17 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.CocycleZ
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
-import ErgodicTheory.Continuous.Suspension.StandardBorel
-import ErgodicTheory.Continuous.Suspension.Cocycle.CoverFlow
-import ErgodicTheory.Continuous.Suspension.Cocycle.Descent
-import ErgodicTheory.Continuous.Suspension.Cocycle.LapCount
-import ErgodicTheory.Continuous.Suspension.Exponent.QuotientFunction
-import Mathlib.MeasureTheory.Function.Floor
+module
+
+public import ErgodicTheory.TwoSided.CocycleZ
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
+public import ErgodicTheory.Continuous.Suspension.StandardBorel
+public import ErgodicTheory.Continuous.Suspension.Cocycle.CoverFlow
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Descent
+public import ErgodicTheory.Continuous.Suspension.Cocycle.LapCount
+public import ErgodicTheory.Continuous.Suspension.Exponent.QuotientFunction
+public import Mathlib.MeasureTheory.Function.Floor
 
 /-!
 # The quotient `FlowCocycle` on the constant-roof suspension
@@ -63,6 +65,8 @@ representative of each orbit class. For general bounded roofs only the exponent 
 The frame `C` is a function of the representative, not of the class: equivalent representatives
 have different `⌊s⌋`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped Matrix.Norms.L2Operator

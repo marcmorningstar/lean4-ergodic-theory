@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.ChebyshevDegree
+module
+
+public import ErgodicTheory.Examples.ChebyshevDegree
 
 /-!
 # Pesin's entropy formula for a product of two Chebyshev maps
@@ -38,6 +40,8 @@ diagonal; its bottom exponent is computed from Birkhoff's theorem applied to the
 
 * P. Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer 1982.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set Real
 open scoped ENNReal Matrix.Norms.L2Operator

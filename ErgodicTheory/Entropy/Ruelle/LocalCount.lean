@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Ruelle.GridPartition
-import ErgodicTheory.Entropy.Ruelle.TransitionCount
-import ErgodicTheory.Entropy.Ruelle.SharpCovering
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import ErgodicTheory.Entropy.Ruelle.GridPartition
+public import ErgodicTheory.Entropy.Ruelle.TransitionCount
+public import ErgodicTheory.Entropy.Ruelle.SharpCovering
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # The local counting estimate of Ruelle's inequality
@@ -40,6 +42,8 @@ The proof is the classical one (Mañé, Lemma IV.12.5; Katok–Hasselblatt, S.2.
 * `ErgodicTheory.card_gridCells_meeting_le`: the cube-counting estimate.
 * `ErgodicTheory.transitionCount_gridPartition_le`: the local counting estimate.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Metric
 open scoped ENNReal

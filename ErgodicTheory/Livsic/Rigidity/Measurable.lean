@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Rigidity.Continuous
-import ErgodicTheory.Livsic.FullShift
-import ErgodicTheory.Multifractal.Bernoulli.Ergodic
-import Mathlib.Dynamics.Ergodic.Function
+module
+
+public import ErgodicTheory.Livsic.Rigidity.Continuous
+public import ErgodicTheory.Livsic.FullShift
+public import ErgodicTheory.Multifractal.Bernoulli.Ergodic
+public import Mathlib.Dynamics.Ergodic.Function
 
 /-!
 # Livšic rigidity for measurable solutions: uniqueness and conditional regularity
@@ -49,6 +51,8 @@ Lusin-continuity argument on the two-sided natural extension). The result
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   Theorem 19.2.4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter
 open scoped NNReal

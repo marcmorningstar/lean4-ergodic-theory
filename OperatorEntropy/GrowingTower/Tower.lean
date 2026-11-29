@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Additivity
-import OperatorEntropy.EntropyPure
-import OperatorEntropy.EntropyStrictPos
-import OperatorEntropy.DephasingNoRecovery
-import OperatorEntropy.Subadditivity
-import OperatorEntropy.DataProcessing.StinespringReduction
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+module
+
+public import OperatorEntropy.Additivity
+public import OperatorEntropy.EntropyPure
+public import OperatorEntropy.EntropyStrictPos
+public import OperatorEntropy.DephasingNoRecovery
+public import OperatorEntropy.Subadditivity
+public import OperatorEntropy.DataProcessing.StinespringReduction
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # The growing-finite qubit tower and its per-step entropy rate
@@ -44,6 +46,8 @@ Alicki–Fannes rate of a fixed finite-dimensional system, which vanishes
 * Nielsen–Chuang, *Quantum Computation and Quantum Information*, §11.3.
 * Ohya–Petz, *Quantum Entropy and Its Use*.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

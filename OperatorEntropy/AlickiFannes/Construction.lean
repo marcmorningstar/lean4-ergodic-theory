@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.AlickiFannes.Refinement
+module
+
+public import OperatorEntropy.AlickiFannes.Refinement
 
 /-!
 # The ALF correlation matrix and quantum dynamical entropy
@@ -35,6 +37,8 @@ of the correlation matrix, neither of which changes the spectrum.
 
 Reference: R. Alicki and M. Fannes, *Defining quantum dynamical entropy*, Lett. Math. Phys. **32**
 (1994) 75–82; R. Alicki and M. Fannes, *Quantum Dynamical Systems*, OUP (2001), Ch. 12. -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder

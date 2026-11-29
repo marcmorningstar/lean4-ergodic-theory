@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Fourier.AddCircle
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.MeasureTheory.Integral.Prod
-import ErgodicTheory.Continuous.Suspension.Flow
+module
+
+public import Mathlib.Analysis.Fourier.AddCircle
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.MeasureTheory.Integral.Prod
+public import ErgodicTheory.Continuous.Suspension.Flow
 
 /-!
 # Fibre Fourier coefficients on the lifted plane of a constant-roof suspension
@@ -57,6 +59,8 @@ For a measurable set `A` in a constant-roof (`τ ≡ r`) suspension, its lifted 
 The `Fact ((0 : ℝ) < 1)` needed for the length-`1` circle `AddCircle (1 : ℝ)` is already supplied
 globally by Mathlib (`ZeroLEOneClass.factZeroLtOne`).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Function intervalIntegral AddCircle
 open scoped Real

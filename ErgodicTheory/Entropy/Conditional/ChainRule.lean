@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Partition.JoinSubadditive
-import ErgodicTheory.Entropy.Conditional.Basic
-import ErgodicTheory.Entropy.Conditional.Pullback
+module
+
+public import ErgodicTheory.Entropy.Partition.JoinSubadditive
+public import ErgodicTheory.Entropy.Conditional.Basic
+public import ErgodicTheory.Entropy.Conditional.Pullback
 
 /-!
 # The chain rule for conditional entropy
@@ -14,6 +16,8 @@ This module proves the entropy chain rule `H(P ∨ Q) = H(P) + H(Q | P)`, the eq
 `entropy_join_le`, both in its absolute form and in the kernel-level conditional form
 `H(P ∨ Q | 𝒜) = H(P | 𝒜) + H(Q | 𝒜 ⊔ σ(P))`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter ProbabilityTheory Finset
 open scoped ENNReal

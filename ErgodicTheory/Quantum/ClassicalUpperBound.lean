@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Quantum.ClassicalSimple
-import OperatorEntropy.MixtureEntropy
-import OperatorEntropy.Subadditivity
-import OperatorEntropy.GrowingTower.QuantumBernoulli
-import Mathlib.MeasureTheory.Function.Floor
-import Mathlib.Probability.ConditionalProbability
+module
+
+public import ErgodicTheory.Quantum.ClassicalSimple
+public import OperatorEntropy.MixtureEntropy
+public import OperatorEntropy.Subadditivity
+public import OperatorEntropy.GrowingTower.QuantumBernoulli
+public import Mathlib.MeasureTheory.Function.Floor
+public import Mathlib.Probability.ConditionalProbability
 
 /-!
 # Alicki–Fannes entropy is at most Kolmogorov–Sinai entropy
@@ -53,6 +55,8 @@ theorem for classical systems,
   75–82.
 * R. Alicki and M. Fannes, *Quantum Dynamical Systems*, Oxford University Press (2001).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter OperatorEntropy ErgodicTheory.Entropy Matrix ProbabilityTheory
 open scoped ComplexOrder Topology

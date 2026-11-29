@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
 # The information function of the iterated join
@@ -48,6 +50,8 @@ to the join entropy `H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P)`.
   Ann. Probab. **16** (1988), 899–909.
 * T. Downarowicz, *Entropy in Dynamical Systems*, Cambridge Univ. Press (2011), Lemma 4.2.5.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter
 

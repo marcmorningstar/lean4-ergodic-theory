@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.BetweenReturns
-import ErgodicTheory.Continuous.Suspension.Exponent.AlongReturns
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.BetweenReturns
+public import ErgodicTheory.Continuous.Suspension.Exponent.AlongReturns
 
 /-!
 # Reduction of the full-time special-flow exponent to the lap count
@@ -39,6 +41,8 @@ The time-distortion factor tends to `1` only under an upper bound on the roof: t
 `(returnTime n x / returnTime (n+1) x, 1]` with `n = lapCount t x`, and a uniform lower bound
 `c ≤ τ` does not force `τ (Tⁿ x) = o(returnTime n x)`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

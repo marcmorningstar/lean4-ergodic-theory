@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Data.Int.Interval
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Ring
 
 /-!
 # Robust markers along a set of positions
@@ -27,6 +29,8 @@ The main results are that `r` consecutive active positions carrying `1` always f
 (`isMarker_of_column`), and that the data of a column can be read off its marker
 (`digits_eq`). These hold whatever the free slots contain.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory.Krieger
 

@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.Matrix.MeasurableSpace
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
-import Mathlib.Dynamics.Ergodic.Ergodic
-import Mathlib.MeasureTheory.Function.L1Space.Integrable
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 /-!
 # Linear cocycles over a measure-preserving system
@@ -38,6 +40,8 @@ submultiplicative; vectors live in `EuclideanSpace ℝ (Fin d)` and the action i
 * `ErgodicTheory.measurable_cocycle`: each iterate of the cocycle is measurable when the
   generator `A` and the dynamics `T` are.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator

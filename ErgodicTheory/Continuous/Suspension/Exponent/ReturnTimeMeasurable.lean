@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
-import ErgodicTheory.Continuous.Suspension.Cocycle.Return
-import ErgodicTheory.Cocycle.FurstenbergKesten
+module
+
+public import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Return
+public import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
 # Measurability of the return time and the return-time exponent ratio
@@ -24,6 +26,8 @@ measurable (`measurable_suspensionAct`,
 * `ErgodicTheory.measurable_logNorm_div_returnTime`: the return-time exponent ratio
   `x ↦ Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x` is measurable.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator

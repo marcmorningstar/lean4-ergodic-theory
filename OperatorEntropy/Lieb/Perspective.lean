@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Lieb.Dilation
+module
+
+public import OperatorEntropy.Lieb.Dilation
 
 /-!
 # Joint convexity of the operator perspective (Effros' theorem)
@@ -31,6 +33,8 @@ Hansen–Pedersen–Jensen inequality by `R^{1 / 2}` gives the joint-convexity e
 * `OperatorEntropy.Lieb.operatorPerspective`: the operator perspective.
 * `OperatorEntropy.Lieb.operatorPerspective_jointly_convex`: Effros' theorem.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder

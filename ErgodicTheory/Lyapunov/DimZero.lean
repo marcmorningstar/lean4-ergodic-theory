@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Lyapunov.MeasurableSubspace
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Lyapunov.MeasurableSubspace
 
 /-!
 # The Oseledets filtration theorem, dimension-zero case
@@ -21,6 +23,8 @@ positive-dimensional `ErgodicTheory.oseledets_filtration_of_topgap`.
 * `ErgodicTheory.oseledets_filtration_dim_zero`: the dimension-zero case of the Oseledets filtration
   theorem.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

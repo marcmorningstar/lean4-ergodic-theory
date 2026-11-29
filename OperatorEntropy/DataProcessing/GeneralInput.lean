@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.DataProcessing.Twirl
+module
+
+public import OperatorEntropy.DataProcessing.Twirl
 
 /-!
 # The data-processing inequality for arbitrary first argument
@@ -33,6 +35,8 @@ converge to the values for `ρ`, by the continuity above and the continuity of t
 * `OperatorEntropy.Lieb.relEntropyMonotone_partialTrace` — proof of
   `RelEntropyMonotoneUnderPartialTrace`.
 -/
+
+@[expose] public section
 
 open Matrix Real Polynomial Filter Topology
 open scoped ComplexOrder Kronecker

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.Quotient
-import ErgodicTheory.Examples.CatMap.Suspension.FlowExponentFunction
-import ErgodicTheory.Examples.CatMap.DerivativeCocycle
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Quotient
+public import ErgodicTheory.Examples.CatMap.Suspension.FlowExponentFunction
+public import ErgodicTheory.Examples.CatMap.DerivativeCocycle
 
 /-!
 # The quotient flow cocycle of the Arnold cat map and its Lyapunov exponent
@@ -38,6 +40,8 @@ the flow-cocycle growth rate.
 * I. P. Cornfeld, S. V. Fomin, Ya. G. Sinai, *Ergodic Theory*, Springer 1982, Ch. 11
   (special/suspension flows).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

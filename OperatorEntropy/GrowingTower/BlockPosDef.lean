@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.GrowingTower.Tower
-import OperatorEntropy.GrowingTower.PartialDephasing
-import OperatorEntropy.AlickiFannes.NoCommonMasa
+module
+
+public import OperatorEntropy.GrowingTower.Tower
+public import OperatorEntropy.GrowingTower.PartialDephasing
+public import OperatorEntropy.AlickiFannes.NoCommonMasa
 
 /-!
 # Faithful block states and a non-commutativity statement for the qubit chain
@@ -23,6 +25,8 @@ The structure `FaithfulMixedQubit`, which collects a faithful non-pure one-site 
 quantum Bernoulli shift, positive mean entropy and the no-recovery statement at every level, is
 defined in `QuantumBernoulli.lean`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

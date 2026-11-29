@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.FactorEntropy
-import ErgodicTheory.Entropy.Relative.System
-import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.KolmogorovSinai.Pow
-import ErgodicTheory.Entropy.Product.Identity
-import ErgodicTheory.Entropy.FactorGeneratorSaturate
+module
+
+public import ErgodicTheory.Entropy.FactorEntropy
+public import ErgodicTheory.Entropy.Relative.System
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+public import ErgodicTheory.Entropy.Product.Identity
+public import ErgodicTheory.Entropy.FactorGeneratorSaturate
 
 /-!
 # The Abramov–Rokhlin addition formula
@@ -55,6 +57,8 @@ space and the factor is countably generated.
   Ch. 2.
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Ch. 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology MeasurableSpace
 

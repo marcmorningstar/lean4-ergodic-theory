@@ -3,16 +3,18 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Lyapunov.MeasurableSubspace
-import ErgodicTheory.Lyapunov.Filtration.FromSpectralIdent
-import ErgodicTheory.Lyapunov.LimitSlowSpaceSpectralBound
-import ErgodicTheory.Lyapunov.FastIndexSpectralEnvelope
-import ErgodicTheory.Lyapunov.Forward.GradedOverlapTopGap
-import ErgodicTheory.Lyapunov.LimitEigenbasis
-import ErgodicTheory.Lyapunov.SpectralIdentification
-import ErgodicTheory.Lyapunov.SpectrumStratumBounds
-import ErgodicTheory.Lyapunov.Ruelle.ReverseEntryBound
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Lyapunov.MeasurableSubspace
+public import ErgodicTheory.Lyapunov.Filtration.FromSpectralIdent
+public import ErgodicTheory.Lyapunov.LimitSlowSpaceSpectralBound
+public import ErgodicTheory.Lyapunov.FastIndexSpectralEnvelope
+public import ErgodicTheory.Lyapunov.Forward.GradedOverlapTopGap
+public import ErgodicTheory.Lyapunov.LimitEigenbasis
+public import ErgodicTheory.Lyapunov.SpectralIdentification
+public import ErgodicTheory.Lyapunov.SpectrumStratumBounds
+public import ErgodicTheory.Lyapunov.Ruelle.ReverseEntryBound
 
 /-!
 # The Oseledets filtration theorem from the top-gap envelope
@@ -41,6 +43,8 @@ orthogonal matrices, and the spectrum-identification residuals.
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*,
   Publ. Math. IHÉS **50** (1979), 27–58.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix Matrix.Norms.L2Operator RealInnerProductSpace BigOperators

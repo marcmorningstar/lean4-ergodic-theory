@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.SMB.Pointwise
-import Mathlib.MeasureTheory.Integral.Indicator
+module
+
+public import ErgodicTheory.Krieger.SMB.Pointwise
+public import Mathlib.MeasureTheory.Integral.Indicator
 
 /-!
 # Chung's maximal inequality and Maker's lemma for the Shannon–McMillan–Breiman theorem
@@ -46,6 +48,8 @@ together with its Breiman telescoping identity), and its in-measure corollary.
 * M. Einsiedler, E. Lindenstrauss, T. Ward, *Entropy in Ergodic Theory and Topological Dynamics*,
   Ch. 2 (SMB).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Function ProbabilityTheory
 open scoped ENNReal
@@ -706,7 +710,7 @@ private lemma ae_forall_orbit (hT : MeasurePreserving T μ μ) {p : α → Prop}
 
 /-- The Cesàro tail sum `Mₙ(x) = ∑_{j<n} F_{n−j}(Tʲx)` of the Breiman telescoping; we show
 `(1/n)·Mₙ(x) → 0` a.e. (Maker's theorem). -/
-private noncomputable def makerSum (n : ℕ) (x : α) : ℝ :=
+@[no_expose] noncomputable def makerSum (n : ℕ) (x : α) : ℝ :=
   ∑ j ∈ Finset.range n, Fk hT P (n - j) (T^[j] x)
 
 /-- Pointwise split of the absolute Cesàro tail at lag `N`: for `N ≤ n`,

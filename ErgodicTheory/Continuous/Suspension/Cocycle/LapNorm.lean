@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.Descent
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Descent
 
 /-!
 # Operator-norm control of the cover cocycle at return times
@@ -25,6 +27,8 @@ along return times, and
 * `ErgodicTheory.coverCocycle_returnTime_norm_eq`:
   `‖coverCocycle (x,0) (returnTime n x)‖ = ‖cocycle A T n x‖`.
 -/
+
+@[expose] public section
 
 open scoped Matrix.Norms.L2Operator
 

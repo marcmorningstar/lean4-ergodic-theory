@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Tower.Skyscraper
-import ErgodicTheory.Krieger.Tower.CompleteBlockBase
-import ErgodicTheory.Krieger.SmallSet
-import ErgodicTheory.Krieger.Tower.FirstReturn
+module
+
+public import ErgodicTheory.Krieger.Tower.Skyscraper
+public import ErgodicTheory.Krieger.Tower.CompleteBlockBase
+public import ErgodicTheory.Krieger.SmallSet
+public import ErgodicTheory.Krieger.Tower.FirstReturn
 
 /-!
 # The Rokhlin (Kakutani) tower lemma
@@ -37,6 +39,8 @@ is the tower base `B := towerBase e A N`, the complete-block starts of the skysc
 * `rokhlin_tower_aux` — the statement under the additional hypothesis `ε ≤ 1`.
 * `rokhlin_tower` — the Rokhlin tower lemma, reducing `ε` to `min ε 1`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function
 open scoped Topology ENNReal

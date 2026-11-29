@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Tower.FirstReturn
-import Mathlib.Dynamics.Ergodic.Ergodic
+module
+
+public import ErgodicTheory.Krieger.Tower.FirstReturn
+public import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
 # The skyscraper over a base set and the tiling-a.e. theorem (Rokhlin tower)
@@ -40,6 +42,8 @@ skyscraper:
 `returnLevel e A (k+1)` has return time `k+1`, so its "no earlier return" condition forbids returns
 at times `1 ≤ i ≤ k`; a floor of column `k+1` is `eʲ '' (returnLevel e A (k+1))` with `j ≤ k`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function
 open scoped Topology ENNReal

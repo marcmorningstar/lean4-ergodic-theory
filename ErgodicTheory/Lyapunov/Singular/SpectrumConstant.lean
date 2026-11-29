@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.SpectralValues
-import ErgodicTheory.Lyapunov.ExteriorNorm.Weyl
-import Mathlib.Dynamics.Ergodic.Function
-import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
+module
+
+public import ErgodicTheory.Lyapunov.Singular.SpectralValues
+public import ErgodicTheory.Lyapunov.ExteriorNorm.Weyl
+public import Mathlib.Dynamics.Ergodic.Function
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 
 /-!
 # The singular Lyapunov spectrum is `μ`-a.e. constant
@@ -67,6 +69,8 @@ the `−∞`-valued exponent (it can be `⊥` on the kernel / volume-collapse st
 * R. A. Horn, C. R. Johnson, *Topics in Matrix Analysis* (Thm 3.3.16, singular-value
   submultiplicativity).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Module
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace ENNReal

@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
-import ErgodicTheory.Continuous.ErgodicFlow
-import Mathlib.Dynamics.Ergodic.Ergodic
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.FlowEntropy
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Ergodic
+public import ErgodicTheory.Continuous.ErgodicFlow
+public import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
 # Ergodicity of the constant-roof Bernoulli suspension flow (and the time-`1` failure)
@@ -67,6 +69,8 @@ the quotient map `π = suspensionMk`:
 * `ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one`: the time-`1` map is not
   ergodic (the saturated section set `{[x, s] | s < 1/2}` is a nontrivial invariant set).
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Function
 open scoped ENNReal

@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.SectionMeasure
+module
+
+public import ErgodicTheory.Continuous.Suspension.SectionMeasure
 
 /-!
 # Transferring base-a.e. facts to the suspension measure
@@ -62,6 +64,8 @@ of the orbit class `q = [x, s]`, not about a function on `SuspensionSpace`: the 
 cocycle does not descend to the quotient (the orbit gluing `(x, τ x) ∼ (T x, 0)` re-bases the
 accumulated matrix by the base step `A x`); only the scalar growth rate is orbit-invariant.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set
 open scoped ENNReal Matrix.Norms.L2Operator

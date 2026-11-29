@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.ExteriorNorm.Plucker
+module
+
+public import ErgodicTheory.Lyapunov.ExteriorNorm.Plucker
 
 /-!
 # Weyl eigenvalue-perturbation for symmetric operators / Hermitian matrices
@@ -20,6 +22,8 @@ eigenvalues as Rayleigh `iSup`/`iInf`; here we prove the per-index bound and ded
   eigenvalues of Hermitian matrices are 1-Lipschitz in the `L²` operator norm.
 * `ErgodicTheory.Weyl.tendsto_eigenvalues₀` — continuity of the sorted eigenvalues along limits.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace
 open scoped Matrix.Norms.L2Operator Matrix

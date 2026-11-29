@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
-import ErgodicTheory.Entropy.KolmogorovSinai.Conjugacy
-import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+module
+
+public import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
+public import ErgodicTheory.Entropy.KolmogorovSinai.Conjugacy
+public import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneEntropy
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # Fibre time-rescaling of constant-roof suspensions (Abramov time-change, constant case)
@@ -55,6 +57,8 @@ Bernoulli suspension it computes the entropy of the time-`r` map as the per-symb
   (1942), 25–42.
 * L. M. Abramov, *On the entropy of a flow*, Dokl. Akad. Nauk SSSR **128** (1959), 873–875.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped ENNReal

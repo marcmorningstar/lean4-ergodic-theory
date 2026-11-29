@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
+module
+
+public import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
 
 /-!
 # Spectrum constancy: identifying the per-point spectrum with the deterministic exponent set
@@ -46,6 +48,8 @@ argument for the `Finset ℝ`-valued map is needed.
   from the lower bound `log_le_liminf_log_cocycle_apply`; the upper one is the spectral upper
   bound.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

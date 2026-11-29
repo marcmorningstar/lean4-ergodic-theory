@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.BoundedRoof
-import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeMeasurable
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.BoundedRoof
+public import ErgodicTheory.Continuous.Suspension.Exponent.ReturnTimeMeasurable
 
 /-!
 # The full-time special-flow exponent set: return-time description and measurability
@@ -48,6 +50,8 @@ For special flows see Cornfeld–Fomin–Sinai, *Ergodic Theory* (Springer 1982)
 The discrete set is written as `Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x` so that it
 matches `MeasureTheory.measurableSet_tendsto` with `measurable_logNorm_div_returnTime`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

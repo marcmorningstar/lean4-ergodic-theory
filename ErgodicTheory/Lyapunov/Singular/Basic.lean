@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Cocycle.FurstenbergKestenLimit
-import ErgodicTheory.Ergodic.Kingman.Convergence
+module
+
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Cocycle.FurstenbergKestenLimit
+public import ErgodicTheory.Ergodic.Kingman.Convergence
 
 /-!
 # Singular (one-sided) cocycles: top-exponent upper bounds without invertibility
@@ -60,6 +62,8 @@ upper bound `limsup (1/n) log sprod_k ≤ Γ_k⁺`.
   Ann. Math. Statist. **31** (1960), 457–469.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.SymbolicTower
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePositivity
+module
+
+public import ErgodicTheory.Examples.CatMap.SymbolicTower
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.CoarsePositivity
 
 /-!
 # Reconciling the two coarse Adler–Weiss partitions and the merged-tower positivity
@@ -42,6 +44,8 @@ at both the base and the flow level (with `log λ = log((3 + √5)/2)` the cat-m
 * `ErgodicTheory.CatMapToral.ksEntropy_twoSymbolSuspFlow_pos` / `_ge` /
   `_bracket` — the two-symbol suspension flow.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped ENNReal

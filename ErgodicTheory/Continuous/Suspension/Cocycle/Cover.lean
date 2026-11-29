@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Cocycle.Section
+module
+
+public import ErgodicTheory.Continuous.Suspension.Cocycle.Section
 
 /-!
 # Lap counts of the special flow
@@ -31,6 +33,8 @@ sandwiched index.
 * `ErgodicTheory.lapCount_returnTime_add`: the lap count at a return boundary splits additively,
   `lapCount (returnTime n x + r) x = n + lapCount r (Tⁿ x)` for `0 ≤ r`.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

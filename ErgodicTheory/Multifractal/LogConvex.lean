@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.Convex.Mul
-import ErgodicTheory.Multifractal.Defs
+module
+
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.Convex.Mul
+public import ErgodicTheory.Multifractal.Defs
 
 /-!
 # Coarse-grained multifractal analysis: log-convexity of the partition function
@@ -30,6 +32,8 @@ inequality for `log ∘ Z`.
   `q ↦ τ(q) = log Z_q / log ε` is concave on `ℝ` (the negative factor `1 / log ε` flips
   convex to concave).
 -/
+
+@[expose] public section
 
 open Real
 

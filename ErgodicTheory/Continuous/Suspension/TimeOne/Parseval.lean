@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Fourier.AddCircle
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Function.LpSpace.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+module
+
+public import Mathlib.Analysis.Fourier.AddCircle
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Function.LpSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Per-fibre Parseval bridge and the indicator dichotomy
@@ -34,6 +36,8 @@ function `g : ℝ → ℝ` taking values in `{0, 1}`.  We provide:
 References: I. P. Cornfeld, S. V. Fomin and Ya. G. Sinai, *Ergodic Theory*
 (CFS), Grundlehren der mathematischen Wissenschaften 245, Springer, 1982.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Function AddCircle
 open scoped Real ENNReal

@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
+module
+
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 
 /-!
 # Factor maps and invariant sub-σ-algebras
@@ -45,6 +47,8 @@ The target dynamics `S` is also required to be measurable; this gives the σ-alg
 * Peter Walters, *An Introduction to Ergodic Theory*, Graduate Texts in Mathematics **79**,
   Springer (1982), Ch. 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

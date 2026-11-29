@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Toral
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Probability.Moments.Covariance
-import Mathlib.Dynamics.BirkhoffSum.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.Nat.Dist
+module
+
+public import ErgodicTheory.Examples.CatMap.Toral
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Probability.Moments.Covariance
+public import Mathlib.Dynamics.BirkhoffSum.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Data.Nat.Dist
 
 /-!
 # Green–Kubo variance asymptotics and Chebyshev concentration for the cat map
@@ -47,6 +49,8 @@ or N. Chernov's averaging notes, for the classical Green–Kubo / summable-corre
 * `ErgodicTheory.CatMapToral.catSigmaSq_nonneg` — `0 ≤ σ²`.
 * `ErgodicTheory.CatMapToral.catChebyshev` / `catChebyshev_real` — Chebyshev concentration.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped ENNReal Topology

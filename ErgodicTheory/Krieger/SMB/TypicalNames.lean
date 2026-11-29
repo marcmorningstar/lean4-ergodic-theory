@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.SMB.BreimanTelescoping
-import ErgodicTheory.Krieger.CodeMap
-import ErgodicTheory.Ergodic.Birkhoff
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+module
+
+public import ErgodicTheory.Krieger.SMB.BreimanTelescoping
+public import ErgodicTheory.Krieger.CodeMap
+public import ErgodicTheory.Ergodic.Birkhoff
+public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 
 /-!
 # Typical names and conditional name counting
@@ -23,6 +25,8 @@ names that the coding step of Krieger's theorem needs.
   complement of measure tending to `0`. This combines the pointwise Shannon–McMillan–Breiman
   theorem (`ae_tendsto_div_infoFun`) for `p` and for `m` with Birkhoff's ergodic theorem.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function Topology
 open scoped ENNReal

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
-import Mathlib.Probability.Kernel.Condexp
+module
+
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.Probability.Kernel.Condexp
 
 /-!
 # Measure-preserving change-of-variables helpers for conditional entropy
@@ -17,6 +19,8 @@ precomposition with a measure-preserving self-map. They are consumed by the join
 conditional entropy (`ErgodicTheory.Entropy.Conditional.JointPullback`), where the conditioning
 σ-algebra is itself pulled back so no two-sided invariance hypothesis is needed.
 -/
+
+@[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter
 open scoped ENNReal

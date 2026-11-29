@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.DerivativeCocycle
-import ErgodicTheory.TwoSided.SplittingAngle
-import ErgodicTheory.Lyapunov.Extensions.Restriction
+module
+
+public import ErgodicTheory.Examples.CatMap.DerivativeCocycle
+public import ErgodicTheory.TwoSided.SplittingAngle
+public import ErgodicTheory.Lyapunov.Extensions.Restriction
 
 /-!
 # The two-sided Oseledets theorems over the cat map
@@ -24,6 +26,8 @@ instances.
   `ErgodicTheory.restricted_strict_filtration` for the invariant subbundle `𝕋² × ℝ²` of the same
   cocycle.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

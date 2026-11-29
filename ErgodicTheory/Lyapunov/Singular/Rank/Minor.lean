@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Matrix.Rank
-import Mathlib.LinearAlgebra.Dimension.Finite
-import ErgodicTheory.Lyapunov.Singular.Rank.Measurable
+module
+
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import ErgodicTheory.Lyapunov.Singular.Rank.Measurable
 
 /-!
 # The nonsingular-minor characterisation of rank and the measurable rank flag
@@ -37,6 +39,8 @@ For `M : Matrix (Fin d) (Fin d) R` over a field and `r : ℕ`, classically
 * `Matrix.le_rank_of_submatrix_det_ne_zero`: a nonsingular `r × r` minor forces
   `r ≤ M.rank`.
 -/
+
+@[expose] public section
 
 namespace Matrix
 

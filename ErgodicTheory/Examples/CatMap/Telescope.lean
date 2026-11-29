@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Cover
-import ErgodicTheory.Examples.CatMap.EigenShadow
+module
+
+public import ErgodicTheory.Examples.CatMap.Cover
+public import ErgodicTheory.Examples.CatMap.EigenShadow
 
 /-!
 # Telescoping: same-orbit closeness forces eigencoordinate decay
@@ -32,6 +34,8 @@ eigenbasis multiplicativity `eigCoordU (catℝ ·ᵥ v) = λ · eigCoordU v` (an
 * `ErgodicTheory.CatMapToral.exists_lift_slab_of_orbit_close` — an atom pair
   `1/5`-close for `n` steps yields a lift `e₀` of `x − y` in the eigencoordinate slab.
 -/
+
+@[expose] public section
 
 open Matrix
 

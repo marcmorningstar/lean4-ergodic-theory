@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.Generator
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
-import ErgodicTheory.Entropy.FactorMap
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+module
+
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.Generator
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Basic
+public import ErgodicTheory.Entropy.FactorMap
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
 # The Adler–Weiss coding as a measure-theoretic factor and a conjugacy onto its range
@@ -40,6 +42,8 @@ data; its cylinder values are not computed here.
 `awM` is the `5×5` golden admissibility matrix (`awM e e' = decide (tgt e = src e')`), and
 `biSFTCarrier M` is the carrier of the two-sided subshift of finite type it defines.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 open scoped ENNReal

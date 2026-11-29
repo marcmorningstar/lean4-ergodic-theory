@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.RelativeEntropy
-import OperatorEntropy.RelEntropyAdditivity
-import OperatorEntropy.Additivity
-import OperatorEntropy.Subadditivity
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import OperatorEntropy.RelativeEntropy
+public import OperatorEntropy.RelEntropyAdditivity
+public import OperatorEntropy.Additivity
+public import OperatorEntropy.Subadditivity
+public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # The Stinespring reduction of the data-processing inequality
@@ -34,6 +36,8 @@ proves the two elementary steps that reduce a Stinespring channel to the partial
 every Stinespring channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` (with a faithful ancilla `α` and a unitary `U`) is
 relative-entropy monotone on faithful states.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

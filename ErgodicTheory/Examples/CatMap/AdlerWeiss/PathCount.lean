@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.AdlerWeiss.MeasurePartition
-import ErgodicTheory.Entropy.Ruelle.PosAtomCount
+module
+
+public import ErgodicTheory.Examples.CatMap.AdlerWeiss.MeasurePartition
+public import ErgodicTheory.Entropy.Ruelle.PosAtomCount
 
 /-!
 # Admissible-path count for the Adler–Weiss partition of the cat map
@@ -32,6 +34,8 @@ branches).  The upshot is the crude Ruelle bound
   positive-measure atom-count bound `ksEntropyPartition_le_of_posAtomCount_growth` converts the
   growth rate into the entropy bound `catAW_ksEntropyPartition_le`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix Function Filter
 

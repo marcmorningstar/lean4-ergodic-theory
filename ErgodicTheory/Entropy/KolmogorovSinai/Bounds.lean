@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KolmogorovSinai.Basic
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.Basic
 
 /-!
 # Characterizing bounds of the Kolmogorov–Sinai entropy
@@ -34,6 +36,8 @@ limit yields `h(α, T) ≤ H(α)`.
 
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 

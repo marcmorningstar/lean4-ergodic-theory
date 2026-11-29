@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-import Mathlib.Topology.MetricSpace.Polish
+module
+
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import Mathlib.Topology.MetricSpace.Polish
 
 /-!
 # Polishness of the space of probability measures on a compact metric space
@@ -26,6 +28,8 @@ Reference: A. S. Kechris, *Classical Descriptive Set Theory*, GTM 156, §17.E (t
 Borel probability measures on a compact metrizable space is itself compact metrizable, hence
 Polish).
 -/
+
+@[expose] public section
 
 open MeasureTheory TopologicalSpace
 

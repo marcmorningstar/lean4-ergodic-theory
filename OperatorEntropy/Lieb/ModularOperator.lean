@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Lieb.JointConvexity
+module
+
+public import OperatorEntropy.Lieb.JointConvexity
 
 /-!
 # The relative modular operator and the modular form of the relative entropy
@@ -32,6 +34,8 @@ This form of `relEntropyReal` is used in the analysis of the equality case of Pe
 * `OperatorEntropy.Lieb.relEntropy_eq_relForm`: the modular/perspective form of the
   relative entropy.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder

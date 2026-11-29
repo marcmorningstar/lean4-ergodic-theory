@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Petz.TwistedIsometry
-import OperatorEntropy.Lieb.ModularOperator
+module
+
+public import OperatorEntropy.Petz.TwistedIsometry
+public import OperatorEntropy.Lieb.ModularOperator
 
 /-!
 # Vectorisation of the twisted Petz isometry
@@ -41,6 +43,8 @@ two basic facts are:
 
 They are used in `OperatorEntropy.Petz.PartialTraceSufficiency`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker MatrixOrder

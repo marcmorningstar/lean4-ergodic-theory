@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Coding.Measurable
-import ErgodicTheory.Krieger.SMB.TypicalNames
+module
+
+public import ErgodicTheory.Krieger.Coding.Measurable
+public import ErgodicTheory.Krieger.SMB.TypicalNames
 
 /-!
 # Counting and measure estimates for the coding step
@@ -16,6 +18,8 @@ import ErgodicTheory.Krieger.SMB.TypicalNames
 * `measure_stageFree_ge`: the new free set has measure at least `(J - D) μ(B)`.
 * `measure_tower_eq`: the tower over `B` has measure `N μ(B)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set Filter MeasurableSpace
 open scoped ENNReal

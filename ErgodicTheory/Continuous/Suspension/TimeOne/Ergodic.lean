@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.TimeOne.FourierCoeff
-import ErgodicTheory.Continuous.Suspension.TimeOne.Parseval
-import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
-import Mathlib.Dynamics.Ergodic.Function
-import Mathlib.NumberTheory.Real.Irrational
+module
+
+public import ErgodicTheory.Continuous.Suspension.TimeOne.FourierCoeff
+public import ErgodicTheory.Continuous.Suspension.TimeOne.Parseval
+public import ErgodicTheory.Continuous.Suspension.FlowMeasurePreserving
+public import Mathlib.Dynamics.Ergodic.Function
+public import Mathlib.NumberTheory.Real.Irrational
 
 /-!
 # Ergodicity of the time-`1` map of a constant-irrational-roof suspension
@@ -43,6 +45,8 @@ invariance (length `1`), not the roof `r`, so no lap decomposition is needed. Th
 The main step is the private theorem `timeOne_measure_eq_zero_or_one`, together with the
 Fubini descent lemma `suspensionMeasure_eq_zero_of_fibre_null`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Function Filter intervalIntegral
 open scoped Real ENNReal

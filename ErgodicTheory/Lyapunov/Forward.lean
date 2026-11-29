@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Lyapunov.Filtration
-import ErgodicTheory.Lyapunov.Measurable
+module
+
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Lyapunov.Filtration
+public import ErgodicTheory.Lyapunov.Measurable
 
 /-!
 # Forward exact growth and the measurable Oseledets filtration
@@ -43,6 +45,8 @@ the target theorem.
 * `tendsto_inv_mul_log_norm_cocycle_apply`: the assembled per-vector exact growth limit,
   squeezing the upper and lower per-vector bounds.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix Matrix.Norms.L2Operator

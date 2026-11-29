@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.ZIterate
-import Mathlib.MeasureTheory.MeasurableSpace.EventuallyMeasurable
-import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
+module
+
+public import ErgodicTheory.Krieger.ZIterate
+public import Mathlib.MeasureTheory.MeasurableSpace.EventuallyMeasurable
+public import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
 
 /-!
 # Two-sided saturation and mod-0 generation
@@ -85,6 +87,8 @@ generator `Q` to a mod-0 generator `P` once every cell of `Q` is recovered mod 0
 * Tomasz Downarowicz, *Entropy in Dynamical Systems*, Cambridge (2011), §4.2 (the strong-generator
   condition holds mod μ).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function MeasurableSpace Filter
 

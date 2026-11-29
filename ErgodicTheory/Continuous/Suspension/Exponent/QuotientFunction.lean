@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient
-import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
-import ErgodicTheory.Cocycle.FurstenbergKesten
+module
+
+public import ErgodicTheory.Continuous.Suspension.Exponent.OnQuotient
+public import ErgodicTheory.Continuous.Suspension.Exponent.SpaceLevel
+public import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
 # The flow exponent as a function on the suspension quotient
@@ -51,6 +53,8 @@ off the convergence locus must be the same for all representatives of a class.
 * M. Bessa, P. Varandas (Lyapunov exponents of suspension flows).
 * L. M. Abramov, *On the entropy of a flow*, Dokl. Akad. Nauk SSSR **128** (1959) 873–875.
 -/
+
+@[expose] public section
 
 open Filter Topology MeasureTheory
 open scoped ENNReal Matrix.Norms.L2Operator

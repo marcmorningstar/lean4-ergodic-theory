@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.RingTheory.SimpleRing.Principal
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.RingTheory.SimpleRing.Principal
 
 /-!
 # Spectrum of a Kronecker product of Hermitian matrices
@@ -23,6 +25,8 @@ have the same characteristic polynomial, and the eigenvalue multiset is read off
 from `Matrix.IsHermitian.roots_charpoly_eq_eigenvalues` together with the roots
 of a product of linear factors.
 -/
+
+@[expose] public section
 
 open Matrix Polynomial
 open scoped ComplexOrder Kronecker

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
-import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
+module
+
+public import ErgodicTheory.Entropy.GeneratorTheoremTwoSided
+public import ErgodicTheory.Multifractal.Bernoulli.TwoSided.Generating
 
 /-!
 # The Kolmogorov–Sinai entropy of the two-sided Bernoulli shift equals `Hnu ν`
@@ -40,6 +42,8 @@ extra hypothesis on `α₀` is needed.
 
 * `ErgodicTheory.Multifractal.ksEntropy_biShiftEquiv_bernZ_eq`
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open ErgodicTheory.Entropy

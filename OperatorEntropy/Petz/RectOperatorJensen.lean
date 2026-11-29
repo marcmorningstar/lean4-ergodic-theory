@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Lieb.Dilation
+module
+
+public import OperatorEntropy.Lieb.Dilation
 
 /-!
 # Corner-pinching inequality for operator-convex functions
@@ -36,6 +38,8 @@ inequality follows (in `ChoiLoewner.lean`) by extending the columns of `W` to a 
 
 * `OperatorEntropy.Lieb.sum_corner_loewner`: the block corner-pinching inequality.
 -/
+
+@[expose] public section
 
 open Matrix
 open scoped MatrixOrder ComplexOrder InnerProductSpace

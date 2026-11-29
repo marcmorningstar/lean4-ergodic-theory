@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.Spectrum
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.Spectrum
 
 /-!
 # The inverse (time-reversed) singular-value spectrum
@@ -43,6 +45,8 @@ the standing hypotheses) is the counterpart of `hint` that keeps the bottom expo
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*,
   Publ. Math. IHÉS **50** (1979), 27–58.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace MeasureTheory Filter Topology
 open scoped Matrix

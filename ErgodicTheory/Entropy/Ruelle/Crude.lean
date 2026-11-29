@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Ruelle.AtomCount
-import ErgodicTheory.MeasureTheory.CoveringFromVolume
-import ErgodicTheory.Smooth.DerivativeCocycle
+module
+
+public import ErgodicTheory.Entropy.Ruelle.AtomCount
+public import ErgodicTheory.MeasureTheory.CoveringFromVolume
+public import ErgodicTheory.Smooth.DerivativeCocycle
 
 /-!
 # The crude Ruelle bound: partition entropy by the log-derivative integral
@@ -65,6 +67,8 @@ of `ErgodicTheory.margulisRuelle_sharp`).  Here the geometric input is the expli
 * Felipe Riquelme, *Counterexamples to Ruelle's inequality in the noncompact case*, Ann. Inst.
   Fourier **67** (2017) 23–41.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

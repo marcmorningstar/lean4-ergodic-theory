@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Ultrametric growth functions
@@ -33,6 +35,8 @@ A function `g` (valued in a linear order) on the *nonzero* vectors of a real vec
 * `IsUltrametricGrowth.sublevel` — each sublevel set `{v | v = 0 ∨ g v ≤ t}` is a submodule;
 * `IsUltrametricGrowth.sublevel_mono` — these sublevel submodules are monotone in `t`.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 

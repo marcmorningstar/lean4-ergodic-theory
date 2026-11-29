@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Cover
-import ErgodicTheory.Examples.CatMap.Orbit
-import ErgodicTheory.Examples.CatMap.EigenShadow
+module
+
+public import ErgodicTheory.Examples.CatMap.Cover
+public import ErgodicTheory.Examples.CatMap.Orbit
+public import ErgodicTheory.Examples.CatMap.EigenShadow
 
 /-!
 # The Adler–Weiss golden two-box geometry for the Arnold cat map
@@ -40,6 +42,8 @@ golden field `ℚ[φ]`.
 * `ErgodicTheory.CatMapToral.awCell`, `awCell_image_step` — the six partition cells on `T2` and the
   set-level image-step `catTorus '' cell(e) ⊆ catProj '' targetRectangle`.
 -/
+
+@[expose] public section
 
 open Matrix
 

@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Measurable
+module
+
+public import ErgodicTheory.Lyapunov.Measurable
 
 /-!
 # The projector/range bridge for `MeasurableSubspace`
@@ -32,6 +34,8 @@ The main step is the Mathlib lemma
 `ContinuousLinearMap.isStarProjection_iff_eq_starProjection_range`
 (a star projection equals the orthogonal projection onto its range).
 -/
+
+@[expose] public section
 
 open scoped Matrix
 

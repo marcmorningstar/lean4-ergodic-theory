@@ -3,10 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-import Mathlib.Analysis.Convex.Contractible
-import OperatorEntropy.Petz.RecoveryMap
-import OperatorEntropy.Petz.ModularIntertwining
+module
+
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
+public import Mathlib.Analysis.Convex.Contractible
+public import OperatorEntropy.Petz.RecoveryMap
+public import OperatorEntropy.Petz.ModularIntertwining
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Analytic continuation of the modular `it`-intertwining towards Petz recovery
@@ -40,6 +44,8 @@ defined through its spectral decomposition `A = U diag(λ) U*` by
 * `intertwinesIt_continued`: the entire continuation of the intertwining condition.
 * `cpow_ofReal_eq_rpow`: `cpow hA (r : ℂ) = A ^ r` for real `r` (the CFC real power).
 -/
+
+@[expose] public section
 
 open Matrix Filter Topology
 open scoped ComplexOrder MatrixOrder

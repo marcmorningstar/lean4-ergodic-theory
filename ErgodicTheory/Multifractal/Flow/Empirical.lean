@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Ergodic.Birkhoff
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import Mathlib.MeasureTheory.Integral.Prod
+module
+
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Ergodic.Birkhoff
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Finite-time empirical cell-mass observables of a measure-preserving flow
@@ -58,6 +60,8 @@ hypothesis it needs (`hjoint`, `hii`, `hint`).
 Ergodicity of the time-`1` map of a flow can fail (e.g. for a suspension under a constant roof),
 so `Ergodic (φ 1) μ` is a hypothesis of the convergence statement.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal

@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.DephasingNoRecovery
-import OperatorEntropy.RelEntropyAdditivity
-import OperatorEntropy.DataProcessing.Channels
-import OperatorEntropy.Petz.RecoveryMap
+module
+
+public import OperatorEntropy.DephasingNoRecovery
+public import OperatorEntropy.RelEntropyAdditivity
+public import OperatorEntropy.DataProcessing.Channels
+public import OperatorEntropy.Petz.RecoveryMap
 
 /-!
 # No recovery from partial dephasing
@@ -45,6 +47,8 @@ The statements concern one application of the channel.  The reference pair `(ρ_
 has distinct dephased images; for a pair with equal images the section hypotheses alone would
 force the two states to be equal (see `OperatorEntropy/DephasingNoRecovery.lean`).
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

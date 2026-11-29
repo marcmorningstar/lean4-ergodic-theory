@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
+module
+
+public import ErgodicTheory.Multifractal.Bernoulli.SymbolicDimension
 
 /-!
 # The two-sided Bernoulli shift
@@ -32,6 +34,8 @@ The construction follows the one-sided case, over `ℤ` instead of `ℕ`.
 The single-symbol Shannon entropy `Hnu` depends only on the alphabet and is the one of the
 one-sided file.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Function Set
 open scoped ENNReal NNReal

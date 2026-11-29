@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.EntropyRank
-import Mathlib.Dynamics.Ergodic.MeasurePreserving
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.Order.LiminfLimsup
+module
+
+public import OperatorEntropy.EntropyRank
+public import Mathlib.Dynamics.Ergodic.MeasurePreserving
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.Order.LiminfLimsup
 
 /-!
 # Alicki–Fannes entropy of a classical measure-preserving system
@@ -41,6 +43,8 @@ and `ErgodicTheory.Quantum.ClassicalSimple`.
   75–82.
 * R. Alicki and M. Fannes, *Quantum Dynamical Systems*, Oxford University Press (2001).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter OperatorEntropy Matrix
 open scoped ComplexOrder

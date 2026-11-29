@@ -3,13 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.CoverMeasure
-import ErgodicTheory.Examples.CatMap.Telescope
-import ErgodicTheory.Examples.CatMap.Entropy.GridPartition
-import ErgodicTheory.Examples.CatMap.EigenShadow
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.Determinant
+module
+
+public import ErgodicTheory.Examples.CatMap.CoverMeasure
+public import ErgodicTheory.Examples.CatMap.Telescope
+public import ErgodicTheory.Examples.CatMap.Entropy.GridPartition
+public import ErgodicTheory.Examples.CatMap.EigenShadow
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Determinant
 
 /-!
 # The grid-atom volume bound and the sharp entropy lower bound for the Arnold cat map
@@ -38,6 +40,8 @@ image of a box, via `Measure.addHaar_image_linearMap`) give the geometric bound.
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_ge` — `log((3+√5)/2) ≤ h(catTorus)`.
 * `ErgodicTheory.CatMapToral.catTorus_ksEntropy_pos` — `0 < h(catTorus)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Matrix
 open scoped ENNReal

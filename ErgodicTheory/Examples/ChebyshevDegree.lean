@@ -3,10 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.ChebyshevPesin
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
-import Mathlib.Analysis.SpecialFunctions.Arcosh
-import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+module
+
+public import ErgodicTheory.Examples.ChebyshevPesin
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+public import Mathlib.Analysis.SpecialFunctions.Arcosh
+public import Mathlib.Analysis.Calculus.ContDiff.Polynomial
+public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
 
 /-!
 # Pesin's entropy formula for the Chebyshev maps of every degree
@@ -50,6 +54,8 @@ zeros and to `1` on them), with their derivative and integrability lemmas.
   Amer. Math. Soc. **53** (1947) 1120.
 * T. J. Rivlin, *Chebyshev Polynomials*, 2nd ed., Wiley, 1990.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set Real
 open scoped ENNReal Matrix.Norms.L2Operator

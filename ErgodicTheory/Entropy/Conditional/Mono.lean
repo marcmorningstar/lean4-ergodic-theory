@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
-import ErgodicTheory.Entropy.Conditional.Basic
+module
+
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
+public import ErgodicTheory.Entropy.Conditional.Basic
 
 /-!
 # Monotonicity of conditional entropy under refinement of the σ-algebra
@@ -46,6 +48,8 @@ Summing over the finite partition yields the claim.
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * Peter Walters, *An Introduction to Ergodic Theory*, Springer GTM 79, Chapter 4.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter ProbabilityTheory Set
 open scoped ENNReal

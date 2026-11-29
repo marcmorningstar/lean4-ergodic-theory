@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Singular.SublevelProjector
+module
+
+public import ErgodicTheory.Lyapunov.Singular.SublevelProjector
 
 /-!
 # The threshold-`t` Gram sublevel family as a measurable building block of the singular flag
@@ -45,6 +47,8 @@ consecutive exponents, in `Lyapunov/Singular/SlowSpace.lean` and
   threshold-`t` Gram sublevel family `x ↦ cocycleSublevelEuclid A T n t x` is a
   `MeasurableSubspace`.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Conditional.Continuity
-import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.Conditional.GivenPartition
+module
+
+public import ErgodicTheory.Entropy.Conditional.Continuity
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import ErgodicTheory.Entropy.Conditional.GivenPartition
 
 /-!
 # Conditional entropy along a σ-saturating partition sequence tends to zero
@@ -42,6 +44,8 @@ vanishing lemma identifies the limit value as `0`.
 
 * Peter Walters, *An Introduction to Ergodic Theory*, Springer GTM **79**, Chapter 4 (Thm 4.23).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

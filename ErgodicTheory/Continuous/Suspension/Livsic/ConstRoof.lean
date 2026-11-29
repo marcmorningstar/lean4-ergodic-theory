@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Suspension.Livsic.PeriodicObstruction
-import ErgodicTheory.Continuous.Suspension.Metric.BowenWalters
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Livsic.Flow.Coboundary
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import ErgodicTheory.Continuous.Suspension.Livsic.PeriodicObstruction
+public import ErgodicTheory.Continuous.Suspension.Metric.BowenWalters
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Livsic.Flow.Coboundary
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Livšic theory for constant-roof suspension flows
@@ -53,6 +55,8 @@ continuity, of the fibre primitive `(x, s) ↦ ∫₀ˢ F [x, σ] dσ`, which pa
   Systems*, Symmetry **12**(3):338 (2020).
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, §19.2.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function
 

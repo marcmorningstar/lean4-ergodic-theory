@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Ruelle.LocalCount
-import ErgodicTheory.Entropy.Ruelle.VolumeDistortion
-import ErgodicTheory.Entropy.Ruelle.PositivePartProduct
-import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
-import ErgodicTheory.Lyapunov.OseledetsLimit.SingularValues
-import ErgodicTheory.Smooth.DerivativeCocycle
-import ErgodicTheory.Lyapunov.Extensions.ExponentSums
-import Mathlib.Analysis.SpecialFunctions.Log.PosLog
+module
+
+public import ErgodicTheory.Entropy.Ruelle.LocalCount
+public import ErgodicTheory.Entropy.Ruelle.VolumeDistortion
+public import ErgodicTheory.Entropy.Ruelle.PositivePartProduct
+public import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
+public import ErgodicTheory.Lyapunov.OseledetsLimit.SingularValues
+public import ErgodicTheory.Smooth.DerivativeCocycle
+public import ErgodicTheory.Lyapunov.Extensions.ExponentSums
+public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 
 /-!
 # The Margulis–Ruelle inequality `h_μ(T) ≤ ∑ λᵢ⁺`
@@ -80,6 +82,8 @@ file); in dimension one they force `h_μ(T) = 0`.
 * F. Riquelme, *Counterexamples to Ruelle's inequality in the noncompact case*, Ann. Inst.
   Fourier **67** (2017) 23–41.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Metric
 open scoped ENNReal Matrix.Norms.L2Operator

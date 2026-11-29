@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.GrowthFunction
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Fin.Basic
+module
+
+public import ErgodicTheory.Lyapunov.GrowthFunction
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Fin.Basic
 
 /-!
 # The limsup flag (Lyapunov filtration)
@@ -43,6 +45,8 @@ hypothesis `hx : IsUltrametricGrowth (lambdaBar A T x)`.
   Publ. Math. IHÉS **50** (1979), 27–58.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -300,7 +304,7 @@ a.e. (by `lambdaBar_equivariant_ae`), this bijection identifies the spectrum and
 sets at `x` with those at `T x`. -/
 
 /-- The continuous linear endomorphism induced by `A x`. -/
-private noncomputable def Aclm (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) :
+noncomputable def Aclm (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) :
     EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
   Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)
 

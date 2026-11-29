@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.Basic
-import OperatorEntropy.Klein
-import OperatorEntropy.Additivity
-import OperatorEntropy.KroneckerSpectrum
+module
+
+public import OperatorEntropy.Basic
+public import OperatorEntropy.Klein
+public import OperatorEntropy.Additivity
+public import OperatorEntropy.KroneckerSpectrum
 
 /-!
 # Umegaki relative entropy: definition, support condition, Klein's inequality
@@ -39,6 +41,8 @@ This file provides
 The data-processing inequality for general CPTP maps (Kraus form, `n → m`) is
 `KrausChannel.relEntropy_le` in `OperatorEntropy/DataProcessing/Kraus.lean`.
 -/
+
+@[expose] public section
 
 open Matrix Real
 open scoped ComplexOrder Kronecker

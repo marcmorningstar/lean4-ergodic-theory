@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Examples.Elementary
-import Mathlib.Analysis.Normed.Group.AddCircle
+module
+
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Examples.Elementary
+public import Mathlib.Analysis.Normed.Group.AddCircle
 
 /-!
 # The exponential closing property for the doubling map
@@ -39,6 +41,8 @@ The `i`-th orbit points then satisfy `dist (2 ^ i • x) (2 ^ i • p) ≤ 2 ^ i
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   Theorem 19.2.1 (Livšic) and Ch. 19 (expanding maps and the closing lemma).
 -/
+
+@[expose] public section
 
 open Function
 open scoped NNReal

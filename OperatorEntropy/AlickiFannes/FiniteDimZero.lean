@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import OperatorEntropy.AlickiFannes.Construction
-import OperatorEntropy.AlickiFannes.GramFactorization
-import OperatorEntropy.Analysis.BoundedRate
-import OperatorEntropy.EntropyRank
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import OperatorEntropy.AlickiFannes.Construction
+public import OperatorEntropy.AlickiFannes.GramFactorization
+public import OperatorEntropy.Analysis.BoundedRate
+public import OperatorEntropy.EntropyRank
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Vanishing of the ALF entropy rate in finite dimension
@@ -37,6 +39,8 @@ Operator Algebras* (Springer 2006), record that the ALF entropy of a finite-dime
 The information at fixed `n` is in the bound `vonNeumannEntropy_corrMatrix_le_log`, uniform in
 `n`; the rates themselves are all `0`.
 -/
+
+@[expose] public section
 
 open Matrix Real Filter
 open scoped ComplexOrder Topology

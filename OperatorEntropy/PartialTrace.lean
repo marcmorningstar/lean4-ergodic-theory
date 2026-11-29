@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.CStarAlgebra.Classes
-import Mathlib.LinearAlgebra.Matrix.PosDef
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-! # Partial traces on raw matrices
 
@@ -17,6 +19,8 @@ sum over `j` of the compressions of `M` to the `j`-th block, i.e. the conjugatio
 block-inclusion isometries `Eⱼᴴ : i ↦ (i, j)`. Each compression is positive semidefinite
 (`Matrix.PosSemidef.submatrix`), and a finite sum of positive semidefinite matrices is positive
 semidefinite. This is the Kraus form of the partial trace as a completely positive map. -/
+
+@[expose] public section
 
 open Matrix
 open scoped ComplexOrder Kronecker

@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.Tower.Rokhlin
-import ErgodicTheory.Krieger.ZIterate
+module
+
+public import ErgodicTheory.Krieger.Tower.Rokhlin
+public import ErgodicTheory.Krieger.ZIterate
 
 /-!
 # Rokhlin towers with typical bases
@@ -23,6 +25,8 @@ but `ε`.
 * `ErgodicTheory.Krieger.ziter_ziter`: composition of two-sided iterates.
 * `ErgodicTheory.Krieger.exists_typical_tower`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set
 open scoped ENNReal

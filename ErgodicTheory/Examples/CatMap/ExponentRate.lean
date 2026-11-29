@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.CatMap.Orbit
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import ErgodicTheory.Examples.CatMap.Orbit
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # A finite-sample rate for the cat-map top-Lyapunov-exponent estimator
@@ -51,6 +53,8 @@ throughout the cocycle library and in `tendsto_catℝ_pow_log`.
 * I. M. Gelfand, *Normierte Ringe*, Mat. Sb. **9** (1941), 3–24 (the spectral-radius growth law).
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open Matrix Filter Topology
 open scoped Matrix.Norms.L2Operator

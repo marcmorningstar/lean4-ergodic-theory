@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Defs
-import Mathlib.MeasureTheory.Measure.OpenPos
+module
+
+public import ErgodicTheory.Livsic.Defs
+public import Mathlib.MeasureTheory.Measure.OpenPos
 
 /-!
 # Livšic rigidity for continuous transfer functions
@@ -59,6 +61,8 @@ The Livšic regularity theory splits by the regularity one assumes of the a.e. t
 * A. Wilkinson, *The cohomological equation for partially hyperbolic diffeomorphisms*, Astérisque
   (2013), §2.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Function
 open scoped Topology

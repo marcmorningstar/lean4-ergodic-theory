@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.OseledetsLimit.ProjectorIncrement
+module
+
+public import ErgodicTheory.Lyapunov.OseledetsLimit.ProjectorIncrement
 
 /-!
 # Assembling the Oseledets limit
@@ -29,6 +31,8 @@ This produces the orbit log-growth limits along the eigenspace filtration.
 * `ErgodicTheory.ae_tendsto_log_cocycle_apply_of_eq_exponents` — the two-sided orbit log-growth
   limit in the equal-exponents (conformal) regime.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator Matrix MatrixOrder RealInnerProductSpace

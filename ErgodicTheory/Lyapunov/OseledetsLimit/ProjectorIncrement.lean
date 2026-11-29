@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.OseledetsLimit.BandProjector
+module
+
+public import ErgodicTheory.Lyapunov.OseledetsLimit.BandProjector
 
 /-!
 # The band-projector increment bound and convergence
@@ -27,6 +29,8 @@ the increments that yields a.e. convergence of the band projectors at a spectral
 * `ErgodicTheory.tendsto_bandProjector_of_gap` — convergence at a spectral gap
   `λₖ < λₖ₋₁`.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator Matrix MatrixOrder RealInnerProductSpace

@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.Kingman.BlockSqueeze
+module
+
+public import ErgodicTheory.Ergodic.Kingman.BlockSqueeze
 
 /-!
 # Kingman's subadditive ergodic theorem
@@ -32,6 +34,8 @@ means (limits in `EReal`, possibly `-∞`) is treated, in `ErgodicTheory.Ergodic
 * Y. Katznelson, B. Weiss, *A simple proof of some ergodic theorems*,
   Israel J. Math. **42** (1982), 291–296.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal

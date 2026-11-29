@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.SMB.Sharp
-import ErgodicTheory.Ergodic.Birkhoff
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.Layercake
+module
+
+public import ErgodicTheory.Krieger.SMB.Sharp
+public import ErgodicTheory.Ergodic.Birkhoff
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.MeasureTheory.Integral.Layercake
 
 /-!
 # Pointwise Shannon–McMillan–Breiman: the main (Birkhoff) term
@@ -54,6 +56,8 @@ of `-log` at `pᵢ = 0` is handled by a monotone truncation `hₘ = min(-log p�
 * M. Einsiedler, E. Lindenstrauss, T. Ward, *Entropy in Ergodic Theory and Topological Dynamics*,
   Ch. 2 (SMB).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Real Function ProbabilityTheory
 open scoped ENNReal
