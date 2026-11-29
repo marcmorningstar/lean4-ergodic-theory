@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
-import Mathlib.Algebra.Order.Floor.Ring
+module
+
+public import Mathlib.MeasureTheory.Constructions.Polish.EmbeddingReal
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
+public import Mathlib.Algebra.Order.Floor.Ring
 
 /-!
 # A small positive measurable set from non-atomicity
@@ -18,7 +20,7 @@ atoms, for every threshold `δ > 0` there is a measurable set `A` with `0 < μ A
 Here "no atoms" means that singletons are null (`NullSingletonClass μ`). Mathlib's `NoAtoms`
 class is the stronger divisibility property `∀ s, 0 < μ s → ∃ t ⊆ s, 0 < μ t ∧ μ t < μ s`, of
 which the result here is the `s = univ` instance; on a standard Borel space we derive it from the
-weaker null-singleton hypothesis, constructively from scratch.
+weaker null-singleton hypothesis.
 
 ## Construction
 
@@ -43,11 +45,13 @@ so some cell has measure in `(0, δ)`.
 ## Main statement
 
 * `ErgodicTheory.Krieger.exists_small_pos_measurableSet` : on a standard Borel probability
-  space with a
-  non-atomic measure, every positive threshold bounds a positive-measure measurable set from below.
+  space with a non-atomic measure, for every `δ > 0` there is a measurable set `A` with
+  `0 < μ A < δ`.
 
-This is a building block for the Rokhlin tower / Krieger generator development.
+This is used for the Rokhlin tower lemma.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set Filter Topology
 open scoped ENNReal
@@ -65,7 +69,7 @@ variable (f : α → ℝ)
 noncomputable def dyadicCell (n : ℕ) (k : ℤ) : Set α :=
   f ⁻¹' Set.Ico ((k : ℝ) / 2 ^ n) ((k + 1) / 2 ^ n)
 
-/-- The dyadic cell at level `n` **through the point `x`**: the cell whose index is the floor of
+/-- The dyadic cell at level `n` through the point `x`: the cell whose index is the floor of
 `f x * 2 ^ n`. Equivalently `{y | ⌊f y * 2 ^ n⌋ = ⌊f x * 2 ^ n⌋}` (see `mem_cell`). -/
 noncomputable def cell (n : ℕ) (x : α) : Set α :=
   dyadicCell f n ⌊f x * 2 ^ n⌋
@@ -195,8 +199,7 @@ On a standard Borel probability space whose measure `μ` has null singletons
 This is the `s = univ` instance of the divisibility property that Mathlib's `NoAtoms` class
 asserts, derived here from the weaker null-singleton hypothesis. The construction is via the
 measurable embedding `MeasureTheory.embeddingReal` into the reals and the dyadic cells
-`dyadicCell`/`cell` built from it. It is a building block for the Rokhlin tower / Krieger
-generator development. -/
+`dyadicCell`/`cell` built from it. It is used for the Rokhlin tower lemma. -/
 theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NullSingletonClass μ]
     {δ : ℝ≥0∞} (hδ : 0 < δ) :
     ∃ A : Set α, MeasurableSet A ∧ 0 < μ A ∧ μ A < δ := by

@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.Birkhoff
-import Mathlib.Analysis.Subadditive
-import Mathlib.MeasureTheory.Integral.Lebesgue.Add
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
-import Mathlib.Topology.Instances.EReal.Lemmas
+module
+
+public import ErgodicTheory.Ergodic.Birkhoff
+public import Mathlib.Analysis.Subadditive
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Indicator
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
+public import Mathlib.Topology.Instances.EReal.Lemmas
 
 /-!
 # Subadditive cocycles: Fekete's lemma and the EReal envelope setup
@@ -20,14 +22,17 @@ theorem: Fekete's lemma giving the limit `γ` of the normalized integrals, the `
 `limsup`/`liminf` envelopes of the normalized cocycle, their a.e. measurability and boundedness,
 and the Fatou step bounding the limsup envelope and the integrability of its positive part.
 
-The public statement of the theorem lives in `ErgodicTheory.Ergodic.Kingman.Core`; the intermediate
-constructions are internal infrastructure and live in the `ErgodicTheory.Kingman` namespace.
+The public statement of the theorem lives in `ErgodicTheory.Ergodic.Kingman.Convergence`; the
+intermediate constructions are internal infrastructure and live in the `ErgodicTheory.Kingman`
+namespace.
 
 ## Main definitions
 
 * `ErgodicTheory.IsSubadditiveCocycle` — a sequence `g : ℕ → X → ℝ` with
   `g (m + n) x ≤ g m x + g n (T^[m] x)`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal
@@ -306,8 +311,8 @@ theorem ae_bddAbove_cdiv [IsFiniteMeasure μ]
 The normalized cocycle may a priori tend to `−∞` on a positive-measure set, where the
 `ℝ`-valued `Filter.liminf`/`limsup` return the junk value `0`. To control the relevant
 extrema before finiteness is established we coerce the sequence into `EReal`, a
-`CompleteLinearOrder` where `Filter.limsup`/`liminf` are total and `liminf ≤ limsup` is
-unconditional. The two facts produced here — `limsup < ⊤` (envelope, from
+`CompleteLinearOrder` where `Filter.limsup`/`liminf` are total and `liminf ≤ limsup` always
+holds. The two facts produced here — `limsup < ⊤` (envelope, from
 `le_birkhoffSum_one` and Birkhoff convergence) and
 `limsup > ⊥` (Fatou) — together with the hard `limsup ≤ liminf` (`ae_ereal_liminf_eq_limsup`)
 pin the `EReal` `limsup`/`liminf` to a common finite value, from which the `ℝ` convergence
@@ -425,11 +430,12 @@ theorem integral_fdefect (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ
 
 /-- **Fatou core.** A.e. the `ℝ≥0∞`-`liminf` of `ENNReal.ofReal (d n x)` is finite. From this
 finiteness both `⊥ < limsup (ecdiv)` and `Integrable f₊` follow. -/
-theorem ae_liminf_ofReal_fdefect_lt_top [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+theorem ae_liminf_ofReal_fdefect_lt_top
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop ∂μ < ⊤ := by
+  have hTm : Measurable T := hT.measurable
   -- Measurable representatives for `fdefect n`, used in Fatou.
   set g₀ : ℕ → X → ℝ := fun n => (hint n).1.mk with hg₀def
   have hg₀m : ∀ n, Measurable (g₀ n) := fun n => (hint n).1.measurable_mk
@@ -496,11 +502,12 @@ theorem ae_liminf_ofReal_fdefect_lt_top [IsFiniteMeasure μ]
   exact lt_of_le_of_lt hFatou ENNReal.ofReal_lt_top
 
 /-- A.e. measurability of the `ℝ≥0∞`-`liminf` of the Fatou defect (for `ae_lt_top'`). -/
-theorem aemeasurable_liminf_ofReal_fdefect [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+theorem aemeasurable_liminf_ofReal_fdefect
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hint : ∀ n, Integrable (g n) μ) :
     AEMeasurable (fun x => Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop)
       μ := by
+  have hTm : Measurable T := hT.measurable
   set g₀ : ℕ → X → ℝ := fun n => (hint n).1.mk with hg₀def
   have hg₀m : ∀ n, Measurable (g₀ n) := fun n => (hint n).1.measurable_mk
   have hgg₀ : ∀ n, g n =ᵐ[μ] g₀ n := fun n => (hint n).1.ae_eq_mk
@@ -531,22 +538,22 @@ theorem aemeasurable_liminf_ofReal_fdefect [IsFiniteMeasure μ]
   rw [hFval]
 
 /-- **Fatou step, pointwise.** A.e. the `ℝ≥0∞`-`liminf` of the Fatou defect is finite. -/
-theorem ae_liminf_fdefect_lt_top [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+theorem ae_liminf_fdefect_lt_top
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∀ᵐ x ∂μ, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop < ⊤ :=
-  ae_lt_top' (aemeasurable_liminf_ofReal_fdefect hT hTm hint)
-    (ae_liminf_ofReal_fdefect_lt_top hT hTm hsub hint hbdd).ne
+  ae_lt_top' (aemeasurable_liminf_ofReal_fdefect hT hint)
+    (ae_liminf_ofReal_fdefect_lt_top hT hsub hint hbdd).ne
 
 /-- A.e. the `EReal` limsup of the normalized cocycle is bounded below by
 `⊥`: the Fatou defect cannot tend to `+∞`, so the cocycle cannot tend to `−∞`. -/
 theorem ae_bot_lt_ereal_limsup [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∀ᵐ x ∂μ, (⊥ : EReal) < Filter.limsup (fun n => ecdiv g n x) atTop := by
-  filter_upwards [ae_liminf_fdefect_lt_top hT hTm hsub hint hbdd,
+  filter_upwards [ae_liminf_fdefect_lt_top hT hsub hint hbdd,
     tendsto_birkhoffAverage_ae hT (hint 1)] with x hfin hBconv
   -- `liminf (ofReal d_n) < ⊤`: choose a finite ceiling `C` with `liminf < C`.
   obtain ⟨C, hC1, hC2⟩ := exists_between hfin
@@ -592,10 +599,10 @@ envelope `f₊ ≤ B`) and `Δ ≤ liminf_n (d n) =: D` (by `le_liminf_add` appl
 `ENNReal.ofReal D = liminf_n (ENNReal.ofReal (d n))` (`Monotone.map_liminf_of_continuousAt`),
 so `∫⁻ ofReal Δ ≤ ∫⁻ liminf (ofReal d_n) < ∞` (the Fatou core
 `ae_liminf_ofReal_fdefect_lt_top`). Hence `Δ` is integrable and `f₊ = B − Δ` is integrable.
-This is a *direct* Fatou proof, independent of `ae_tendsto_cdiv` (no circularity), and — crucially
-— it never assumes `cdiv` is bounded below (which only follows after the stopping-time lemma). -/
+This Fatou argument does not use `ae_tendsto_cdiv` and does not assume that `cdiv` is bounded
+below (which is only known after the stopping-time lemma). -/
 theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     Integrable (fun x => Filter.limsup (fun n => cdiv g n x) atTop) μ := by
@@ -616,7 +623,7 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
       ≤ Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop := by
     filter_upwards [tendsto_birkhoffAverage_ae hT (hint 1),
       ae_bddAbove_cdiv hT hsub hint,
-      ae_liminf_fdefect_lt_top hT hTm hsub hint hbdd] with x hBconv hba hfdlt
+      ae_liminf_fdefect_lt_top hT hsub hint hbdd] with x hBconv hba hfdlt
     have hBshift : Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop (𝓝 (B x)) :=
       hBconv.comp (tendsto_add_atTop_nat 1)
     -- boundedness of `cdiv` (above, from `hba`) and of `A_{n+1}` (converges).
@@ -670,7 +677,7 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
   -- `Δ ≥ 0` a.e. (envelope `f₊ ≤ B`).
   have hΔnn : 0 ≤ᵐ[μ] Δ := by
     filter_upwards [tendsto_birkhoffAverage_ae hT (hint 1),
-      ae_bot_lt_ereal_limsup hT hTm hsub hint hbdd] with x hBconv hbot
+      ae_bot_lt_ereal_limsup hT hsub hint hbdd] with x hBconv hbot
     have hBshift : Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop (𝓝 (B x)) :=
       hBconv.comp (tendsto_add_atTop_nat 1)
     -- cobounded `(· ≤ ·)` of `cdiv` from `⊥ < limsup (ecdiv)` (frequently `cdiv ≥ K`).
@@ -701,7 +708,7 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
     calc ∫⁻ x, ENNReal.ofReal (Δ x) ∂μ
         ≤ ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop ∂μ :=
           lintegral_mono_ae hpt
-      _ < ⊤ := ae_liminf_ofReal_fdefect_lt_top hT hTm hsub hint hbdd
+      _ < ⊤ := ae_liminf_ofReal_fdefect_lt_top hT hsub hint hbdd
   -- Conclude `Integrable Δ`.
   rw [Integrable, hasFiniteIntegral_iff_ofReal hΔnn]
   exact ⟨hΔm.aestronglyMeasurable, hfin⟩

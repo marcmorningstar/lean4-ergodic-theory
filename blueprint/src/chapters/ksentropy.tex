@@ -1,7 +1,7 @@
 \chapter{Kolmogorov--Sinai entropy}
 \label{chap:ksentropy}
 
-Alongside the multiplicative theory of the preceding chapters, the library develops the
+Alongside the multiplicative theory of the preceding chapters, this chapter develops the
 \emph{classical entropy theory} of a measure-preserving system: the Shannon entropy of a finite
 measurable partition, its conditional refinement, the Kolmogorov--Sinai entropy
 \(h(T)\) as a Fekete limit over iterated joins, and the structural theorems that make it
@@ -28,7 +28,7 @@ Abramov--Rokhlin), the space is additionally assumed standard Borel. We write
   \]
   the average information gained by learning which cell a \(\mu\)-random point lies in. The
   definition is on \emph{loose data} --- an arbitrary \texttt{Fintype}-indexed family of sets ---
-  so it applies both to genuine partitions and to intermediate non-partition families.
+  so it applies both to partitions and to families of sets that are not partitions.
 \end{definition}
 
 \begin{definition}[Finite measurable partition]\label{MeasurePartition}
@@ -187,7 +187,7 @@ Abramov--Rokhlin), the space is additionally assumed standard Borel. We write
 \begin{proof}\leanok
   \uses{ksEntropyPartition, ksEntropySeq_subadditive, ksEntropySeq}
   Fekete's subadditivity lemma (\(\texttt{Subadditive.tendsto\_lim}\)) applied to the sequence of
-  \Cref{ksEntropySeq_subadditive}; its boundedness-below hypothesis is discharged from the
+  \Cref{ksEntropySeq_subadditive}; its boundedness-below hypothesis follows from the
   nonnegativity of the entropies, each averaged term being at least \(0\).
 \end{proof}
 
@@ -203,7 +203,7 @@ Abramov--Rokhlin), the space is additionally assumed standard Borel. We write
   definition is total even when the entropy is infinite. The supremum ranges over
   \(\Fin n\)-indexed partitions for every \(n\in\N\), which by reindexing invariance realizes the
   full partition supremum; each \(h(T,\alpha)\) is below \(h(T)\)
-  (\lean{ErgodicTheory.Entropy.le_ksEntropy}), and \(h(T)\ge 0\), witnessed by the trivial
+  (\lean{ErgodicTheory.Entropy.le_ksEntropy}), and \(h(T)\ge 0\), by the trivial
   one-cell partition.
 \end{definition}
 
@@ -262,8 +262,8 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   \[
     h(T) \;=\; h(T,P).
   \]
-  No ergodicity is required; standard Borelness and the probability hypothesis feed the kernel
-  disintegration, and the saturation supplied by the generating hypothesis is load-bearing.
+  No ergodicity is required; standard Borelness and the probability hypothesis are used for the kernel
+  disintegration, and the saturation supplied by the generating hypothesis is essential.
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
@@ -281,7 +281,7 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
     \bigvee_{n\in\Z} e^{-n}\sigma(P) \;=\; m_\alpha.
   \]
   This is the correct condition for invertible systems: forward one-sided generation is strictly
-  stronger and provably fails for genuine automorphisms such as the two-sided Bernoulli shift.
+  stronger and fails for automorphisms such as the two-sided Bernoulli shift.
 \end{definition}
 
 \begin{theorem}[Two-sided generator theorem]\label{ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided}
@@ -337,7 +337,7 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   Let \(T\) preserve \(\mu\) on a standard Borel probability space, let
   \(\mathcal A\le m_\alpha\) be forward invariant, and let \(P, Q\) be finite partitions such
   that (i) each cell of the \(n\)-fold \(P\)-join lies \(\mu\)-a.e.\ inside a single cell of the
-  \(n\)-fold \(Q\)-join (a refinement witness \(g\)), and (ii) the join filtration of \(Q\)
+  \(n\)-fold \(Q\)-join (via a refinement map \(g\)), and (ii) the join filtration of \(Q\)
   saturates \(\mathcal A\): \(\bigvee_n \sigma\bigl(\bigvee_{k<n}T^{-k}Q\bigr)=\mathcal A\). Then
   \[
     h(T,P) \;=\; h(T,Q) + h(T,P \mid \mathcal A).
@@ -477,6 +477,10 @@ Kolmogorov--Sinai entropy from above.
   More generally the exponents may be those of any measurable invertible cocycle that agrees
   with \(DT\) \(\mu\)-almost everywhere. Some compactness hypothesis is needed on \(\R^d\): the
   inequality fails in general for non-compactly supported measures \cite{riquelme2017}.
+  The hypotheses of the version with \(DT\) everywhere nonsingular are jointly satisfiable (the
+  identity with a Dirac mass, an \texttt{example} in the Lean file); the positive-entropy instances,
+  such as the Chebyshev map with the arcsine law, have critical points and use the version with an
+  a.e.\ equal cocycle.
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropy_le_of_gridPartition, ksEntropyPartition_le_transitionCount,
@@ -488,31 +492,53 @@ Kolmogorov--Sinai entropy from above.
   dominated convergence finishes the proof.
 \end{proof}
 
+\begin{lemma}[Conditioning on the strict future, mod \(0\)]\label{condEntropy_strictFuture_eq_comap_of_generatingMod0}
+  \lean{ErgodicTheory.condEntropy_strictFuture_eq_comap_of_generatingMod0,
+    ErgodicTheory.condEntropy_eq_of_le_of_le_eventuallyMeasurableSpace}\leanok
+  \uses{IsGeneratingMod0, condEntropyPartition, ksJoin}
+  Conditional entropy depends on the conditioning \(\sigma\)-algebra only modulo null sets: if
+  \(\mathcal{A}\le\mathcal{B}\) and every \(\mathcal{B}\)-set agrees \(\mu\)-a.e.\ with an
+  \(\mathcal{A}\)-set, then \(H(s\mid\mathcal{A}) = H(s\mid\mathcal{B})\). Consequently, for a
+  measure-preserving \(T\) and a finite partition \(\xi\) generating mod \(0\),
+  \(H\bigl(\xi\mid\bigvee_k\sigma(T^{-1}\xi\text{-joins})\bigr) = H(\xi\mid T^{-1}m_\alpha)\).
+\end{lemma}
+\begin{proof}\leanok
+  The conditional probabilities \(\mu(s_i\mid\mathcal{A})\) and \(\mu(s_i\mid\mathcal{B})\) agree
+  a.e.\ by uniqueness of conditional expectation. The strict future is
+  \(T^{-1}\mathcal{G}\) with \(\mathcal{G} = \bigvee_k T^{-k}\sigma(\xi)\), and every set
+  \(T^{-1}B\) agrees a.e.\ with \(T^{-1}B'\) for a \(\mathcal{G}\)-set \(B'\) a.e.\ equal to \(B\),
+  since \(T\) preserves \(\mu\).
+\end{proof}
+
 \begin{theorem}[Rokhlin's volume-distortion formula]\label{ksEntropyPartition_eq_integral_log_abs_det}
-  \lean{ErgodicTheory.ksEntropyPartition_eq_integral_log_abs_det}\leanok
-  \uses{ksEntropyPartition, IsGenerating, condEntropyPartition, sumAllExp_eq_integral_log_abs_det}
-  Let \(T\) be a measure-preserving, differentiable self-map of \(\R^d\) with
-  \(\mu\ll\mathrm{vol}\), derivative nonsingular \(\mu\)-a.e., a one-sided generating finite
-  partition \(\xi\) on whose cells \(T\) is injective, and \(\mu\)-integrable \(\log\rho\)
-  (\(\rho\) the density \(d\mu/d\mathrm{vol}\)) and \(\log\abs{\det DT}\). Then the per-partition
-  entropy is the integrated volume distortion:
+  \lean{ErgodicTheory.ksEntropyPartition_eq_integral_log_abs_det,
+    ErgodicTheory.ksEntropy_eq_integral_log_abs_det}\leanok
+  \uses{ksEntropyPartition, IsGeneratingMod0, condEntropyPartition, condEntropy_strictFuture_eq_comap_of_generatingMod0, condEntropy_comap_eq_integral_log_abs_det_of_piecewise, ksEntropy_eq_ksEntropyPartition_of_generatingMod0, sumAllExp_eq_integral_log_abs_det}
+  Let \(T\) be a measure-preserving self-map of \(\R^d\) with \(\mu\ll\mathrm{vol}\), and \(\xi\) a
+  finite partition generating mod \(0\) which is a piecewise differentiable injectivity partition
+  for \(T\) (\Cref{IsPiecewiseDiffPartition}) with derivative field \(D\), where
+  \(x\mapsto\det D(x)\) is measurable and \(\det D\ne 0\) \(\mu\)-a.e. Assume \(\log\rho\)
+  (\(\rho\) the density \(d\mu/d\mathrm{vol}\)) and \(\log\abs{\det D}\) are \(\mu\)-integrable.
+  Then the per-partition entropy, and the entropy of the system, is the integrated volume
+  distortion:
   \[
-    h(T,\xi) \;=\; \int \log\,\abs{\det D_xT}\;d\mu(x).
+    h(T,\xi) \;=\; h_\mu(T) \;=\; \int \log\,\abs{\det D(x)}\;d\mu(x).
   \]
-  Together with the determinant identity of \Cref{sumAllExp_eq_integral_log_abs_det}, the
-  right-hand side is the sum \(\sum_i\lambda_i\) of \emph{all} Lyapunov exponents of the
-  derivative cocycle --- so for expanding maps (all exponents positive) this saturates the
-  Margulis--Ruelle bound, giving Pesin's entropy formula in that regime.
+  For a differentiable \(T\) one may take \(D = DT\). Together with the determinant identity of
+  \Cref{sumAllExp_eq_integral_log_abs_det}, the right-hand side is the sum \(\sum_i\lambda_i\) of
+  \emph{all} Lyapunov exponents of a cocycle representing \(D\) --- so when all exponents are
+  nonnegative this saturates the Margulis--Ruelle bound; see \Cref{pesin_formula_expanding}.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ksEntropyPartition, IsGenerating, condEntropyPartition, condEntropy_le, sumAllExp_eq_integral_log_abs_det}
+  \uses{ksEntropyPartition, IsGeneratingMod0, condEntropy_strictFuture_eq_comap_of_generatingMod0, condEntropy_comap_eq_integral_log_abs_det_of_piecewise, ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
   Three identities composed. First, the sharp-rate form of the Fekete limit expresses
   \(h(T,\xi)\) as the conditional entropy \(H\bigl(\xi\mid\bigvee_k\sigma(T^{-1}\xi\text{-joins})\bigr)\)
-  of the partition against its own strict future. Second, the generating hypothesis glues that
-  future \(\sigma\)-algebra to \(\operatorname{comap}T\,m_\alpha\). Third, Coud\`ene's
-  conditional-expectation computation evaluates \(H(\xi\mid T^{-1}m_\alpha)\) by the
-  change-of-variables formula on each injectivity cell, producing
-  \(\int\log\abs{\det(D_xT)}\,d\mu\); a final bridge identifies the Fr\'echet-derivative
-  determinant with the determinant of the matrix derivative cocycle. An instantiated equality
-  (the doubling map on the circle) is exhibited elsewhere in the library.
+  of the partition against its own strict future. Second, the generating hypothesis identifies
+  that future \(\sigma\)-algebra with \(\operatorname{comap}T\,m_\alpha\) modulo null sets
+  (\Cref{condEntropy_strictFuture_eq_comap_of_generatingMod0}). Third, Coud\`ene's
+  conditional-expectation computation (\Cref{condEntropy_comap_eq_integral_log_abs_det_of_piecewise})
+  evaluates \(H(\xi\mid T^{-1}m_\alpha)\) by the change-of-variables formula on each piece,
+  producing \(\int\log\abs{\det D}\,d\mu\). The generator theorem mod \(0\) gives
+  \(h_\mu(T) = h(T,\xi)\). An instance (the doubling map of the unit interval) is in the chapter
+  on smooth maps and examples.
 \end{proof}

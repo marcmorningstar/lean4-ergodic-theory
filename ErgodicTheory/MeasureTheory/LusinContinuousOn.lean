@@ -3,30 +3,32 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Function.ContinuousMapDense
-import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
-import Mathlib.MeasureTheory.Function.Egorov
-import Mathlib.MeasureTheory.Measure.Regular
-import Mathlib.MeasureTheory.Measure.RegularityCompacts
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.MeasureTheory.Function.SpecialFunctions.Arctan
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Topology.UniformSpace.UniformApproximation
+module
+
+public import Mathlib.MeasureTheory.Function.ContinuousMapDense
+public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
+public import Mathlib.MeasureTheory.Function.Egorov
+public import Mathlib.MeasureTheory.Measure.Regular
+public import Mathlib.MeasureTheory.Measure.RegularityCompacts
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.MeasureTheory.Function.SpecialFunctions.Arctan
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Topology.UniformSpace.UniformApproximation
 
 /-!
 # Lusin's theorem (continuous-on-a-compact form)
 
-This module supplies the classical **Lusin theorem** — a real-valued Borel-measurable function on a
-Polish (finite-measure) space agrees with a *continuous* function off an arbitrarily small set, and
-in fact is *continuous on* a compact set of almost full measure:
+This file proves Lusin's theorem: a real-valued Borel-measurable function on a Polish space with a
+finite measure is continuous on a compact set of almost full measure.
 
 > `lusin_continuousOn`: for a Borel-measurable `u : X → ℝ` on a Polish space `X` carrying a finite
-> Borel measure `μ`, and any tolerance `ε ≠ 0`, there is a **compact** `K ⊆ X` with `μ Kᶜ < ε` on
+> Borel measure `μ`, and any tolerance `ε ≠ 0`, there is a compact `K ⊆ X` with `μ Kᶜ < ε` on
 > which `u` is continuous (`ContinuousOn u K`).
 
-Mathlib (on the pinned toolchain) provides the ingredients — Egorov's theorem, `Lᵖ`-density of
-bounded continuous functions, convergence in measure, and inner regularity for compact sets — but
-**not** the assembled Lusin statement, which is what this file adds.
+Mathlib provides the ingredients (Egorov's theorem, `Lᵖ`-density of bounded continuous functions,
+convergence in measure, and inner regularity for compact sets) but not the statement itself.
+
+## Proof (arctan compression)
 
 ## The route (arctan compression)
 
@@ -51,9 +53,11 @@ The proof avoids any integrability hypothesis on `u` by compressing to a bounded
 * W. Rudin, *Real and Complex Analysis*, McGraw–Hill (1987), Theorem 2.24.
 * D. L. Cohn, *Measure Theory*, 2nd ed., Birkhäuser (2013), Theorem 7.4.4.
 
-The statement is phrased for a general Polish Borel space with a finite measure and is intended to
-be Mathlib-upstreamable; it is consumed by the measurable tier of Livšic rigidity.
+The statement is phrased for a general Polish Borel space with a finite measure, as a candidate
+for Mathlib; it is used for measurable Livšic rigidity.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Set Function
 open scoped Topology ENNReal NNReal Real
@@ -64,7 +68,7 @@ namespace ErgodicTheory
 Borel measure `μ` is continuous on a compact set of almost full measure: for every tolerance
 `ε ≠ 0` there is a compact `K` with `μ Kᶜ < ε` and `ContinuousOn u K`.
 
-The transfer function is obtained by the arctan-compression route (see the module docstring): `u` is
+The proof follows the arctan-compression route (see the module docstring): `u` is
 compressed to the bounded `arctan ∘ u ∈ L¹`, approximated in `L¹` by continuous functions, and the
 approximation is made uniform on a compact set by Egorov's theorem together with inner regularity;
 `tan` then recovers `u`. -/
@@ -145,11 +149,9 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
     rw [hv_apply x]
     exact (Real.tan_arctan (u x)).symm
 
-/-- Sanity check that `lusin_continuousOn` applies with the stated typeclass row resolving from the
-standard instances (here on `ℝ`, a Polish Borel space, with an arbitrary finite measure). The
-one-sided full shift `Shift α₀` over a finite discrete alphabet is likewise a compact — hence
-Polish — metric space with `MeasurableSpace.pi = borel` (`Pi.borelSpace`), so the theorem is
-available to the Livšic measurable-rigidity tier for `bern ν`. -/
+/-- `lusin_continuousOn` applies on `ℝ`, a Polish Borel space, with an arbitrary finite measure.
+Similarly, the one-sided full shift `Shift α₀` over a finite discrete alphabet is a compact, hence
+Polish, metric space with `MeasurableSpace.pi = borel` (`Pi.borelSpace`). -/
 example {μ : Measure ℝ} [IsFiniteMeasure μ] {u : ℝ → ℝ} (hu : Measurable u) :
     ∃ K : Set ℝ, IsCompact K ∧ μ Kᶜ < 1 ∧ ContinuousOn u K :=
   lusin_continuousOn hu (by norm_num)

@@ -3,24 +3,23 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.LimitSlowSpaceSpectralBound
+module
+
+public import ErgodicTheory.Lyapunov.LimitSlowSpaceSpectralBound
 
 /-!
 # The fast-index spectral envelope from the graded overlap bound
 
-This module proves `vslow_bridge_bound_of_forward_graded`, which discharges the `hbridge`
+This module proves `vslow_bridge_bound_of_forward_graded`, which establishes the `hbridge`
 hypothesis of `ErgodicTheory.limsup_le_of_mem_vslow`
-(see `ErgodicTheory/Lyapunov/LimitSlowSpaceSpectralBound.lean`), instantiated at `lam := lam0`,
-`g := fun x e ↦ lam0 (e : ℕ)`, `b' := b'`.
+(see `ErgodicTheory/Lyapunov/LimitSlowSpaceSpectralBound.lean`), instantiated at `lam := lam0`.
 
-The proof consumes:
+The proof uses:
 * `hslowperp` — slow orthogonality of `b'` against `vslow`;
 * `hfwdN` — the `n`-scaled forward graded overlap bound;
 * `hlam0` — per-index singular-exponent convergence;
-* `hrev` — Ruelle's reverse cofactor bound.
-
-It produces the fast-index `specTerm` envelope outright; the reverse-bound premise inside the
-`hbridge` conclusion is introduced and ignored.
+* Ruelle's reverse cofactor bound `RuelleCofactor.entry_reverse_bound_of_orthogonal`, through
+  `reverse_graded_overlap_bound`.
 
 ## Main results
 
@@ -31,10 +30,12 @@ It produces the fast-index `specTerm` envelope outright; the reverse-bound premi
 
 ## References
 
-The reverse cofactor bound consumed as the `hrev` premise is the reverse side of Lemma 1.4 in
+The reverse cofactor bound is the reverse side of Lemma 1.4 in
 D. Ruelle, *Ergodic theory of differentiable dynamical systems*, Publ. Math. IHÉS 50 (1979),
 27–58.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped RealInnerProductSpace BigOperators Matrix
@@ -49,7 +50,7 @@ variable {d : ℕ} {T : X → X}
 /-- The `hbridge` hypothesis of `limsup_le_of_mem_vslow`, derived from the `n`-scaled forward
 graded overlap bound, slow orthogonality, singular-exponent convergence, and Ruelle's reverse
 cofactor bound. -/
-theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]
+theorem vslow_bridge_bound_of_forward_graded [NeZero d]
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     (lam0 : ℕ → ℝ)
     (hlam0 : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Filter.Tendsto
@@ -64,17 +65,8 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
       ∀ a e : Fin d,
         |(inner ℝ (b' x e) (sortedGramEigenbasis A T n x
             ⟨(a : ℕ), lt_of_lt_of_eq a.isLt (Fintype.card_fin d).symm⟩) : ℝ)|
-          ≤ c * Real.exp (-(n : ℝ) * (max (lam0 (e : ℕ) - lam0 (a : ℕ)) 0 - δ)))
-    (hrev : ∀ (S : Matrix (Fin d) (Fin d) ℝ), S * Sᵀ = 1 →
-      ∀ (g : Fin d → ℝ) (c : ℝ), 1 ≤ c →
-      (∀ a b : Fin d, |S a b| ≤ c * Real.exp (-(max (g b - g a) 0))) →
-      ∀ i j : Fin d, |S i j| ≤ (d - 1).factorial * c ^ (d - 1) * Real.exp (-(g i - g j))) :
+          ≤ c * Real.exp (-(n : ℝ) * (max (lam0 (e : ℕ) - lam0 (a : ℕ)) 0 - δ))) :
     ∀ᵐ x ∂μ, ∀ t : ℝ, ∀ v ∈ vslow A T (Real.exp t) x, v ≠ 0 →
-      (∃ c : ℝ, 1 ≤ c ∧ ∀ᶠ n : ℕ in Filter.atTop, ∀ i e : Fin d,
-        |(inner ℝ (b' x e)
-            (sortedGramEigenbasis A T n x
-              ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin d).symm⟩) : ℝ)|
-          ≤ (d - 1).factorial * c ^ (d - 1) * Real.exp (-(lam0 (i : ℕ) - lam0 (e : ℕ)))) →
         ∀ j : Fin (Fintype.card (Fin d)), t < lam0 (j : ℕ) → ∀ ε : ℝ, 0 < ε →
           ∀ᶠ n : ℕ in Filter.atTop,
           specTerm T A n x v j ≤ Real.exp ((n : ℝ) * (2 * t + ε)) := by
@@ -88,7 +80,7 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
     intro j
     exact hlam0 (j : ℕ) (lt_of_lt_of_eq j.2 hcard)
   filter_upwards [hallσ, hslowperp, hfwdN] with x hσx hperpx hfwdNx
-  intro t v hvmem hv _hrevconst j hjfast ε hε
+  intro t v hvmem hv j hjfast ε hε
   -- Choose the gradings.
   set δ : ℝ := ε / (8 * d) with hδdef
   have hdpos : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne d)
@@ -96,7 +88,7 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
   set δ' : ℝ := ε / 8 with hδ'def
   have hδ'pos : 0 < δ' := by rw [hδ'def]; positivity
   ------------------------------------------------------------------
-  -- Step 1: n-scaled reverse graded bound via `hrev` + packaging.
+  -- Step 1: n-scaled reverse graded bound via the cofactor bound + packaging.
   ------------------------------------------------------------------
   obtain ⟨c, hc, hfwdn⟩ := hfwdNx δ hδpos
   -- For every eventual `n`, the reverse bound at grading `n·lam0`.
@@ -142,7 +134,7 @@ theorem vslow_bridge_bound_of_forward_graded [MeasureTheory.IsProbabilityMeasure
         rw [← hmaxscale]; ring
       linarith [heq.le, heq.ge]
     -- Apply the packaging lemma.
-    have hpack := reverse_graded_overlap_bound (d := d) hrev
+    have hpack := reverse_graded_overlap_bound (d := d)
       (b := bn) (b' := b' x) (g := gN) cN hcN1 hfwdgN
     intro i e
     have hie := hpack i e

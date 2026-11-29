@@ -105,8 +105,8 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
 \end{definition}
 
 \begin{theorem}[Defining $\sigma$-limit and order]\label{exponents_tendsto_log_singularValue}
-  \lean{ErgodicTheory.exponents_tendsto_log_singularValue}\leanok
-  For each sorted index $i$ and $\mu$-a.e.\ $x$, $\tfrac1n\log\sigma_i(A^{(n)}(x)) \to \mathrm{exponents}_i$; moreover $\mathrm{exponents}$ is antitone.
+  \lean{ErgodicTheory.exponents_tendsto_log_singularValue, ErgodicTheory.exponents_antitone, ErgodicTheory.exponents_eq_iff}\leanok
+  For each sorted index $i$ and $\mu$-a.e.\ $x$, $\tfrac1n\log\sigma_i(A^{(n)}(x)) \to \mathrm{exponents}_i$; moreover $\mathrm{exponents}$ is antitone. Conversely $\mathrm{exponents}_i$ is the only constant with this property ($\mathrm{exponents}_i = c$ iff $\tfrac1n\log\sigma_i(A^{(n)}(x)) \to c$ for $\mu$-a.e.\ $x$), so the spectrum does not depend on the choice made in its definition.
 \end{theorem}
 \begin{proof}\leanok
   \uses{oseledets_filtration}
@@ -234,7 +234,7 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
 
 \begin{theorem}[Restricted strict Oseledets filtration]\label{restricted_strict_filtration}
   \lean{ErgodicTheory.restricted_strict_filtration}\leanok
-  For ergodic $T$, invertible $A$, and an invariant subbundle $W$, collapsing the constant-dimension levels of $i \mapsto W \cap V_i$ yields a genuine \emph{strict} Oseledets filtration inside $W$: a strictly antitone $\lambda'$ and a measurable family $V'$ with, $\mu$-a.e., $V'_0(x) = W(x)$, $V'_{k'}(x) = 0$, strictly descending and $A$-equivariant, with exact growth rate $\lambda'_i$ per stratum and all levels $\le W(x)$.
+  For ergodic $T$, invertible $A$, and an invariant subbundle $W$, collapsing the constant-dimension levels of $i \mapsto W \cap V_i$ yields a \emph{strict} Oseledets filtration inside $W$: a strictly antitone $\lambda'$ and a measurable family $V'$ with, $\mu$-a.e., $V'_0(x) = W(x)$, $V'_{k'}(x) = 0$, strictly descending and $A$-equivariant, with exact growth rate $\lambda'_i$ per stratum and all levels $\le W(x)$.
 \end{theorem}
 \begin{proof}\leanok
   \uses{oseledets_filtration', exists_finrank_ae_eq, restricted_finrank_le}
@@ -274,8 +274,8 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
 \end{proof}
 
 \begin{theorem}[Upper semicontinuity of partial sums and top exponent]\label{gammaK_upperSemicontinuous}
-  \lean{ErgodicTheory.gammaK_upperSemicontinuous}\leanok
-  Along a filter of generators $B_i \to A$ for which each fixed-$n$ integral is continuous, the partial-sum rate is upper semicontinuous: $\limsup_i \Gamma_k(B_i) \le \Gamma_k(A)$; specializing $k=1$ gives the same for the top exponent. This is USC, not continuity --- equality can fail when a spectral gap closes.
+  \lean{ErgodicTheory.gammaK_upperSemicontinuous, ErgodicTheory.topExponent_upperSemicontinuous}\leanok
+  Along a filter of generators $B_i \to A$ for which each fixed-$n$ integral $\int \log\mathrm{sprod}_k(n+1, \cdot)\,d\mu$ is continuous, and for which the family $\Gamma_k(B_i)$ is cobounded (so that its real $\limsup$ is meaningful), the partial-sum rate is upper semicontinuous: $\limsup_i \Gamma_k(B_i) \le \Gamma_k(A)$; specializing $k=1$ gives the same for the top exponent. This is USC, not continuity --- equality can fail when a spectral gap closes.
 \end{theorem}
 \begin{proof}\leanok
   \uses{gammaK_eq_iInf}
@@ -284,7 +284,7 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
 
 \begin{theorem}[Lower semicontinuity of the bottom exponent]\label{botExp_lowerSemicontinuous}
   \lean{ErgodicTheory.botExp_lowerSemicontinuous}\leanok
-  The bottom exponent $\lambda_d = \Gamma_d - \Gamma_{d-1}$ is lower semicontinuous in the generator: $\lambda_d(A) \le \liminf_i \lambda_d(B_i)$.
+  The bottom exponent $\lambda_d = \Gamma_d - \Gamma_{d-1}$ is lower semicontinuous in the generator: $\lambda_d(A) \le \liminf_i \lambda_d(B_i)$, along a filter of generators $B_i$ for which each fixed-$n$ integral $\int \log\mathrm{sprod}_{d-1}(n+1,\cdot)\,d\mu$ and the integral $\int\log\abs{\det B_i}\,d\mu$ converge to those of $A$, and $\Gamma_{d-1}(B_i)$ is bounded below.
 \end{theorem}
 \begin{proof}\leanok
   \uses{gammaK_upperSemicontinuous, sumAllExp_eq_integral_log_abs_det}
@@ -305,7 +305,7 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
   \lean{ErgodicTheory.limsup_logNorm_le_top}\leanok
   Under the same singular hypotheses there is $\lambda_1^+$ with, $\mu$-a.e.,
   \[ \limsup_n\Big(\tfrac1n\log\norm{A^{(n)}(x)} : \mathrm{EReal}\Big) \le \lambda_1^+. \]
-  The $\limsup$ is taken in $\mathrm{EReal}$ so the bound is unconditional even when the growth tends to $-\infty$; this is one-sided only.
+  The $\limsup$ is taken in $\mathrm{EReal}$ so the bound holds even when the growth tends to $-\infty$; this is one-sided only.
 \end{theorem}
 \begin{proof}\leanok
   \uses{tendsto_top_posLogNorm}
@@ -314,9 +314,9 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
 
 \begin{theorem}[Sharp $\limsup$ in the expanding case]\label{limsup_logNorm_eq_top_of_pos}
   \lean{ErgodicTheory.limsup_logNorm_eq_top_of_pos}\leanok
-  There is a forward top value $\lambda_1^+$ (the a.e.\ limit of $\tfrac1n\log^+\norm{A^{(n)}}$) such that, whenever $\lambda_1^+ > 0$, $\mu$-a.e.\ the genuine log-norm $\limsup$ is exactly $\lambda_1^+$:
+  There is a forward top value $\lambda_1^+$ (the a.e.\ limit of $\tfrac1n\log^+\norm{A^{(n)}}$) such that, whenever $\lambda_1^+ > 0$, $\mu$-a.e.\ the $\limsup$ of the log-norm (with $\log$, not $\log^+$) is exactly $\lambda_1^+$:
   \[ \limsup_n\Big(\tfrac1n\log\norm{A^{(n)}(x)} : \mathrm{EReal}\Big) = \lambda_1^+. \]
-  The positivity hypothesis is essential; in the contracting case $\lambda_1^+ = 0$ the genuine growth may tend to $-\infty$ and equality fails.
+  The positivity hypothesis is essential; in the contracting case $\lambda_1^+ = 0$ the growth of the log-norm may tend to $-\infty$ and equality fails.
 \end{theorem}
 \begin{proof}\leanok
   \uses{limsup_logNorm_le_top, tendsto_top_posLogNorm}
@@ -327,7 +327,7 @@ The Oseledets multiplicative ergodic theorem $\texttt{oseledets\_filtration}$ de
   \lean{ErgodicTheory.limsup_logSprod_le_top}\leanok
   For ergodic $T$ and a possibly-singular generator with $\log^+\norm{A} \in L^1$, there is a constant $\Gamma_k^+$ with, $\mu$-a.e.,
   \[ \limsup_n\Big(\tfrac1n\log\mathrm{sprod}_k(x) : \mathrm{EReal}\Big) \le \Gamma_k^+. \]
-  The top-$k$ volume growth is bounded above unconditionally (the $\mathrm{EReal}$ $\limsup$ allows volume collapse), again one-sided only.
+  The top-$k$ volume growth is bounded above without further hypotheses (the $\mathrm{EReal}$ $\limsup$ allows volume collapse), again one-sided only.
 \end{theorem}
 \begin{proof}\leanok
   \uses{tendsto_top_posLogNorm}

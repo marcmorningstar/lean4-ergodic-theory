@@ -1,10 +1,9 @@
 \chapter{Petz recovery and quantum dynamical entropy}
 \label{chap:petz}
 
-This chapter documents a self-contained finite-dimensional quantum-information layer
-that is built on the same matrix / continuous-functional-calculus
-infrastructure as the multiplicative ergodic theorem, but is logically independent of it.
-The objects are density matrices \(\rho,\sigma\) on \(\mathbb{C}^d\) and completely positive
+This chapter treats finite-dimensional quantum entropy (the library \texttt{OperatorEntropy}).
+It uses the same matrix and continuous-functional-calculus tools as the multiplicative ergodic
+theorem but does not depend on it.  The objects are density matrices \(\rho,\sigma\) on \(\mathbb{C}^d\) and completely positive
 trace-preserving maps (quantum channels) between matrix algebras. The central quantity is the
 \emph{Umegaki relative entropy}
 \[
@@ -16,23 +15,24 @@ of Lieb's joint-convexity theorem. Two threads are developed here. The first is 
 \emph{Petz recovery theorem} and both directions of Petz's equality theorem for channels
 \(\Lambda : M_n\to M_m\): for states with \(\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma\),
 the (generalised-inverse) Petz map reconstructs \(\rho\) if and only if the data-processing inequality
-is saturated. The general saturation \(\Rightarrow\)
-recovery direction (\cite[Thm~2]{petz2003}; via the operator-Jensen / \(-\log\) Loewner route of
-Carlen--Vershynina \cite{carlenVershynina2020}) is
-proved with \textbf{no injectivity hypothesis} on the channel, so it covers information-losing
+is saturated. The direction saturation \(\Rightarrow\) recovery (\cite[Thm~2]{petz2003}; via
+the operator-Jensen / \(-\log\) Loewner argument of Carlen--Vershynina
+\cite{carlenVershynina2020}) needs no injectivity hypothesis on the channel, so it covers
 channels such as the completely depolarising channel. The second thread is the
 Alicki--Fannes quantum dynamical entropy \cite{alickiFannes1994}. In finite dimension this
 entropy vanishes for every dynamics (the correlation matrices have rank at most \(d^2\)), so its
-identification with the classical Kolmogorov--Sinai entropy on the abelian corner is an identity
-\(0=0\); the substantive statements are the per-resolution bounds and examples. The
-Connes--Narnhofer--Thirring entropy \cite{connesNarnhoferThirring1987} is not formalized.
+identification with the classical Kolmogorov--Sinai entropy for permutations of a finite set is an
+identity \(0=0\), and the information is in the bounds at fixed resolution and in the examples.
+For a measure-preserving map of an arbitrary probability space, the Alicki--Fannes entropy of the
+abelian system \((L^\infty(\mu), f\mapsto f\circ T, \int\cdot\,d\mu)\) equals the
+Kolmogorov--Sinai entropy. The Connes--Narnhofer--Thirring entropy \cite{connesNarnhoferThirring1987} is not formalized.
 Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt adjoint) of \(X\).
 
 \section{Kraus channels and the Petz recovery map}
 \label{sec:petz-kraus}
 
 \begin{definition}[Kraus channel]\label{KrausChannel}
-  \lean{ErgodicTheory.OperatorEntropy.KrausChannel}\leanok
+  \lean{OperatorEntropy.KrausChannel}\leanok
   A \emph{Kraus channel} \(M_n\to M_m\) is a finite family of Kraus operators
   \(K : \iota\to\Matrix_{m\times n}(\mathbb{C})\) satisfying the completeness relation
   \(\sum_i K_i^{\dagger}K_i = 1\). Its \emph{Schr\"odinger action} is
@@ -42,7 +42,7 @@ Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt ad
 \end{definition}
 
 \begin{lemma}[Trace preservation]\label{KrausChannel.toMat_trace}
-  \lean{ErgodicTheory.OperatorEntropy.KrausChannel.toMat_trace}\leanok
+  \lean{OperatorEntropy.KrausChannel.toMat_trace}\leanok
   \uses{KrausChannel}
   A Kraus channel is trace preserving, \(\tr(\Lambda X)=\tr X\) for every \(X\); consequently the
   adjoint is unital, \(\Lambda^{\dagger}(1)=1\) (Lean: \texttt{adj\_unital}).
@@ -55,7 +55,7 @@ Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt ad
 \end{proof}
 
 \begin{definition}[Petz recovery map]\label{petz}
-  \lean{ErgodicTheory.OperatorEntropy.petz}\leanok
+  \lean{OperatorEntropy.petz}\leanok
   \uses{KrausChannel}
   For a state \(\sigma\) and a channel \(\Lambda\), the \emph{Petz (transpose) recovery map} is
   \[
@@ -69,13 +69,15 @@ Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt ad
   (\texttt{petz\_eq\_conjSqrt}).
 \end{definition}
 
-\begin{theorem}[Petz recovery identity]\label{petz_recovery}
-  \lean{ErgodicTheory.OperatorEntropy.petz_recovery}\leanok
+\begin{theorem}[Petz recovery identity, faithful output]\label{petz_recovery_of_posDef}
+  \lean{OperatorEntropy.petz_recovery_of_posDef}\leanok
   If the channel output \(\Lambda\sigma\) is positive definite, then the Petz map recovers
   \(\sigma\) from \(\Lambda\sigma\):
   \[
     P_{\sigma,\Lambda}(\Lambda\sigma) \;=\; \sigma.
   \]
+  The identity holds for every state \(\sigma\), also for singular \(\Lambda\sigma\)
+  (Theorem~\ref{petz_recovery}).
 \end{theorem}
 \begin{proof}\leanok
   \uses{petz, KrausChannel.toMat_trace}
@@ -88,14 +90,15 @@ Throughout, \(X^{\dagger}\) denotes the conjugate transpose (Hilbert--Schmidt ad
 \section{Petz's equality theorem}
 \label{sec:petz-equality}
 
-The Petz map already recovers \(\sigma\) unconditionally (Theorem~\ref{petz_recovery}); the content
-of the equality theorem is that it recovers the \emph{other} state \(\rho\) exactly when the channel
-loses no relative entropy between \(\rho\) and \(\sigma\). One direction is elementary and rests only
-on monotonicity (the data-processing inequality); the other is the analytic heart of the chapter.
+The Petz map recovers \(\sigma\) whenever \(\Lambda\sigma\) is positive definite
+(Theorem~\ref{petz_recovery_of_posDef}), and in fact for every state (Theorem~\ref{petz_recovery}); the equality theorem says that it recovers the other state \(\rho\)
+exactly when the channel preserves the relative entropy of \(\rho\) and \(\sigma\). One direction
+follows from monotonicity (the data-processing inequality); the other needs the analysis of the
+following subsections.
 
 \begin{theorem}[Petz recovery \(\Rightarrow\) saturation, general channels]\label{petz_recovery_imp_relEntropy_eq}
-  \lean{ErgodicTheory.OperatorEntropy.petz_recovery_imp_relEntropy_eq,
-    ErgodicTheory.OperatorEntropy.petzChannel_toMat}\leanok
+  \lean{OperatorEntropy.petz_recovery_imp_relEntropy_eq,
+    OperatorEntropy.petzChannel_toMat}\leanok
   \uses{KrausChannel.relEntropy_le}
   For every channel \(\Lambda : M_n\to M_m\) and all states \(\rho,\sigma\) with \(\Lambda\sigma\)
   faithful: the Petz map is itself a channel \(M_m\to M_n\) (Kraus operators
@@ -108,7 +111,7 @@ on monotonicity (the data-processing inequality); the other is the analytic hear
 \end{proof}
 
 \begin{theorem}[Petz's theorem, faithful case]\label{petz_recovery_iff_of_faithful}
-  \lean{ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful}\leanok
+  \lean{OperatorEntropy.petz_recovery_iff_of_faithful}\leanok
   \uses{petz_recovery_imp_relEntropy_eq, petz_equality_recovery_general}
   For \(\Lambda : M_n\to M_m\) and \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\) faithful:
   \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\iff S(\Lambda\rho\|\Lambda\sigma)=S(\rho\|\sigma)\).
@@ -118,9 +121,9 @@ on monotonicity (the data-processing inequality); the other is the analytic hear
 \end{proof}
 
 \begin{theorem}[Petz's theorem, arbitrary first state]\label{petz_recovery_iff_of_faithful_ref}
-  \lean{ErgodicTheory.OperatorEntropy.petz_recovery_iff_of_faithful_ref,
-    ErgodicTheory.OperatorEntropy.petz_equality_recovery_of_faithful_ref,
-    ErgodicTheory.OperatorEntropy.relEntropyReal_mix_eq_of_eq}\leanok
+  \lean{OperatorEntropy.petz_recovery_iff_of_faithful_ref,
+    OperatorEntropy.petz_equality_recovery_of_faithful_ref,
+    OperatorEntropy.relEntropyReal_mix_eq_of_eq}\leanok
   \uses{petz_recovery_iff_of_faithful}
   For \(\Lambda : M_n\to M_m\) and states \(\rho,\sigma\) with only \(\sigma,\Lambda\sigma\) faithful:
   \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\iff S(\Lambda\rho\|\Lambda\sigma)=S(\rho\|\sigma)\).
@@ -134,10 +137,10 @@ on monotonicity (the data-processing inequality); the other is the analytic hear
 \end{proof}
 
 \begin{theorem}[Petz's theorem]\label{petz_recovery_iff}
-  \lean{ErgodicTheory.OperatorEntropy.petz_recovery_iff,
-    ErgodicTheory.OperatorEntropy.petz_equality_recovery,
-    ErgodicTheory.OperatorEntropy.relEntropy_eq_of_petz_recovery,
-    ErgodicTheory.OperatorEntropy.KrausChannel.petz_compress}\leanok
+  \lean{OperatorEntropy.petz_recovery_iff,
+    OperatorEntropy.petz_equality_recovery,
+    OperatorEntropy.relEntropy_eq_of_petz_recovery,
+    OperatorEntropy.KrausChannel.petz_compress}\leanok
   \uses{petz_recovery_iff_of_faithful_ref}
   For every channel \(\Lambda : M_n\to M_m\) in Kraus form and states with
   \(\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma\) (no faithfulness hypothesis), with the
@@ -154,8 +157,37 @@ on monotonicity (the data-processing inequality); the other is the analytic hear
   Apply \Cref{petz_recovery_iff_of_faithful_ref} in the compressed spaces.
 \end{proof}
 
-\begin{theorem}[Recovery \(\Rightarrow\) saturation, abstract maps]\label{petz_recovery_implies_equality}
-  \lean{ErgodicTheory.OperatorEntropy.petz_recovery_implies_equality}\leanok
+\begin{theorem}[Petz's theorem without the support hypothesis]\label{petz_recovery_iff_supportLE_and_relEntropy_eq}
+  \lean{OperatorEntropy.petz_recovery_iff_supportLE_and_relEntropy_eq,
+    OperatorEntropy.DensityMatrix.supportLE_of_petz_eq}\leanok
+  \uses{petz_recovery_iff}
+  For every channel \(\Lambda : M_n\to M_m\) and all states \(\rho,\sigma\):
+  \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\) if and only if
+  \(\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma\) and
+  \(S(\Lambda\rho\|\Lambda\sigma)=S(\rho\|\sigma)\). The support condition cannot be dropped from the
+  right-hand side: for the identity channel and \(\rho\not\preceq\sigma\) both relative entropies are
+  \(+\infty\).
+\end{theorem}
+\begin{proof}\leanok
+  Every value \(\sqrt\sigma\,Y\sqrt\sigma\) of the Petz map vanishes on \(\ker\sigma\), since
+  \(\sigma v=0\) gives \(\norm{\sqrt\sigma v}^2=\langle v,\sigma v\rangle=0\); so
+  \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\) forces \(\rho\preceq\sigma\), and
+  \Cref{petz_recovery_iff} applies.
+\end{proof}
+
+\begin{theorem}[Petz recovery identity]\label{petz_recovery}
+  \lean{OperatorEntropy.petz_recovery}\leanok
+  \uses{petz_recovery_iff}
+  For every channel \(\Lambda\) and every state \(\sigma\),
+  \(P_{\sigma,\Lambda}(\Lambda\sigma)=\sigma\), with the generalised inverse square root when
+  \(\Lambda\sigma\) is singular.
+\end{theorem}
+\begin{proof}\leanok
+  \Cref{petz_recovery_iff} with \(\rho=\sigma\): both relative entropies are \(0\).
+\end{proof}
+
+\begin{theorem}[Recovery \(\Rightarrow\) saturation, abstract maps]\label{relEntropyReal_eq_of_monotone_section}
+  \lean{OperatorEntropy.relEntropyReal_eq_of_monotone_section}\leanok
   Let \(\Lambda\) and \(R\) be maps on states, each monotone under relative entropy (each satisfies
   the data-processing inequality against positive-definite second arguments). If \(R\) is a recovery
   section for the pair \(\rho,\sigma\), i.e.\ \(R(\Lambda\rho)=\rho\) and \(R(\Lambda\sigma)=\sigma\)
@@ -174,11 +206,11 @@ on monotonicity (the data-processing inequality); the other is the analytic hear
 
 \subsection{The Choi \(-\log\) Loewner inequality}
 
-The engine of the converse is operator convexity of \(-\log\), packaged first as a Loewner
-inequality for a rectangular isometry and then specialised to the Kraus column.
+The converse rests on operator convexity of \(-\log\), first as a Loewner inequality for a
+rectangular isometry and then for the column of Kraus operators.
 
 \begin{theorem}[Rectangular isometry \(-\log\) Loewner inequality]\label{rect_isometry_neg_log_loewner}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.rect_isometry_neg_log_loewner}\leanok
+  \lean{OperatorEntropy.Lieb.rect_isometry_neg_log_loewner}\leanok
   Let \(W:\mathbb{C}^q\to\mathbb{C}^p\) be an isometry (\(W^{\dagger}W=1\)) and \(X\) self-adjoint
   with spectrum in \((0,\infty)\). Then
   \[
@@ -214,7 +246,7 @@ inequality for a rectangular isometry and then specialised to the Kraus column.
 \subsection{The modular realisation of relative entropy}
 
 \begin{lemma}[Modular form of the relative entropy]\label{kronForm_re_eq_relEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.kronForm_re_eq_relEntropy}\leanok
+  \lean{OperatorEntropy.Lieb.kronForm_re_eq_relEntropy}\leanok
   For faithful states \(\rho,\sigma\), with (vectorised) relative modular operator
   \(\Delta=\sigma\otimes(\rho^{-1})^{\top}\) and cyclic vector
   \(\xi=\operatorname{vec}(\rho^{1/2})\),
@@ -232,19 +264,18 @@ inequality for a rectangular isometry and then specialised to the Kraus column.
   \(\tr(\rho(\log\rho-\log\sigma))=S(\rho\|\sigma)\).
 \end{proof}
 
-\subsection{The general channel: contraction rigidity}
+\subsection{The general channel}
 
-For a \emph{general} Kraus channel the vectorised Petz map \(W=\texttt{petzWChanVec}\) is only a
-\emph{contraction} (\(W^{\dagger}W\le 1\)), and the output modular operator
-\(\Delta_{\mathrm{out}}=(\Lambda\sigma)\otimes((\Lambda\rho)^{-1})^{\top}\) is a genuinely separate
-operator: the whole-space Loewner bound \(W^{\dagger}(-\log\Delta)W\succeq-\log\Delta_{\mathrm{out}}\)
-\emph{fails} for a contraction. Two adaptations carry the argument through. The \(-\log\) saturation
-is supplied as a \emph{scalar} equality of quadratic forms, and the compression
-\(Y=W^{\dagger}\Delta W\) is \emph{never inverted}, which is precisely what removes the injectivity
-hypothesis.
+For a general Kraus channel the vectorised Petz map \(W=\texttt{petzWChanVec}\) is a contraction
+(\(W^{\dagger}W\le 1\)), not necessarily an isometry, and the output modular operator
+\(\Delta_{\mathrm{out}}=(\Lambda\sigma)\otimes((\Lambda\rho)^{-1})^{\top}\) differs from
+\(W^{\dagger}\Delta W\); the operator inequality
+\(W^{\dagger}(-\log\Delta)W\succeq-\log\Delta_{\mathrm{out}}\) fails for a contraction. The argument
+therefore uses only a scalar equality of quadratic forms for \(-\log\), and never inverts the
+compression \(Y=W^{\dagger}\Delta W\), which may be singular; no injectivity hypothesis is needed.
 
-\begin{theorem}[Scalar channel \(-\log\) modular gap]\label{channel_modular_gap}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.channel_modular_gap}\leanok
+\begin{theorem}[Equality of the \(-\log\) modular forms]\label{channel_modular_gap}
+  \lean{OperatorEntropy.Lieb.channel_modular_gap}\leanok
   For a Kraus channel \(\Lambda\) with all four states \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\)
   faithful, if data processing is saturated (\(S(\rho\|\sigma)=S(\Lambda\rho\|\Lambda\sigma)\)), then
   the two \(-\log\) modular quadratic forms agree at the output cyclic vector
@@ -260,11 +291,11 @@ hypothesis.
   \uses{kronForm_re_eq_relEntropy}
   Since \(W\xi=\operatorname{vec}(\rho^{1/2})\) (cyclicity of the channel contraction), the left form
   is \(S(\rho\|\sigma)\) and the right form is \(S(\Lambda\rho\|\Lambda\sigma)\) by
-  Lemma~\ref{kronForm_re_eq_relEntropy}; the entropy equality is precisely their coincidence.
+  Lemma~\ref{kronForm_re_eq_relEntropy}, so the entropy equality is their equality.
 \end{proof}
 
-\begin{lemma}[Injectivity-free gap decomposition]\label{contraction_gap_decomp}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.contraction_gap_decomp}\leanok
+\begin{lemma}[Gap decomposition]\label{contraction_gap_decomp}
+  \lean{OperatorEntropy.Lieb.contraction_gap_decomp}\leanok
   For a contraction \(W\) with defect \((1-W^{\dagger}W)\xi=0\), positive-definite shifts
   \(X,\mathrm{Out}\), writing \(\eta=\mathrm{Out}^{-1}\xi\), \(b=X^{-1}(W\xi)-W\eta\),
   \(Y=W^{\dagger}XW\),
@@ -274,9 +305,8 @@ hypothesis.
   \]
 \end{lemma}
 \begin{proof}\leanok
-  A pure matrix identity: the isometric proof's \(Y^{-1}\) bridge is replaced by
-  \(\mathrm{Out}^{-1}Y\mathrm{Out}^{-1}\), which cancels between the two summands, so the compression
-  \(Y\) is never inverted. Expanding \(\langle b,Xb\rangle\) produces \(W^{\dagger}X^{-1}W\), two
+  A matrix identity in which the term \(\mathrm{Out}^{-1}Y\mathrm{Out}^{-1}\) cancels between the
+  two summands, so that \(Y\) is not inverted. Expanding \(\langle b,Xb\rangle\) produces \(W^{\dagger}X^{-1}W\), two
   cross terms \(W^{\dagger}W\mathrm{Out}^{-1}\) and \(\mathrm{Out}^{-1}(W^{\dagger}W)\), and
   \(\mathrm{Out}^{-1}Y\mathrm{Out}^{-1}\); the contraction defect collapses each cross term (each
   contains \(W^{\dagger}W\xi=\xi\)) to \(\mathrm{Out}^{-1}\), and the second summand contributes
@@ -284,9 +314,10 @@ hypothesis.
   \(W^{\dagger}X^{-1}W-\mathrm{Out}^{-1}\).
 \end{proof}
 
-\begin{lemma}[Per-\(t\) intertwining at gap zero]\label{contraction_perT_intertwine_of_gap_zero}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.contraction_perT_intertwine_of_gap_zero}\leanok
-  In the setting of Lemma~\ref{contraction_gap_decomp}, with the compression bound
+\begin{lemma}[Intertwining when the gap vanishes]\label{contraction_perT_intertwine_of_gap_zero}
+  \lean{OperatorEntropy.Lieb.contraction_perT_intertwine_of_gap_zero}\leanok
+  In the setting of Lemma~\ref{contraction_gap_decomp} (in particular \((1-W^{\dagger}W)\xi=0\)),
+  with the compression bound
   \(W^{\dagger}XW\le\mathrm{Out}\), if the total resolvent gap
   \(\operatorname{Re}\langle\xi,(W^{\dagger}X^{-1}W-\mathrm{Out}^{-1})\xi\rangle\) vanishes, then
   \(X^{-1}(W\xi)=W(\mathrm{Out}^{-1}\xi)\).
@@ -299,11 +330,11 @@ hypothesis.
   \(b=0\), i.e.\ \(X^{-1}(W\xi)=W(\mathrm{Out}^{-1}\xi)\).
 \end{proof}
 
-\begin{theorem}[Scalar-sourced contraction rigidity spine]\label{contraction_resolvent_intertwine_of_re_eq}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.contraction_resolvent_intertwine_of_re_eq}\leanok
+\begin{theorem}[Resolvent intertwining for a contraction]\label{contraction_resolvent_intertwine_of_re_eq}
+  \lean{OperatorEntropy.Lieb.contraction_resolvent_intertwine_of_re_eq}\leanok
   Let \(W\) be a contraction (\(W^{\dagger}W\le 1\)), \(\Delta,\Delta_{\mathrm{out}}\) positive
   definite with compression bound \(W^{\dagger}\Delta W\le\Delta_{\mathrm{out}}\), cyclic-norm
-  condition \(\norm{W\xi}=\norm{\xi}\), and the \emph{scalar} \(-\log\) saturation
+  condition \(\norm{W\xi}=\norm{\xi}\), and the scalar equality
   \(\operatorname{Re}\langle\xi,W^{\dagger}(-\log\Delta)W\xi\rangle
     =\operatorname{Re}\langle\xi,(-\log\Delta_{\mathrm{out}})\xi\rangle\).
   Then for every \(t>0\),
@@ -315,16 +346,17 @@ hypothesis.
   \uses{contraction_perT_intertwine_of_gap_zero}
   Represent \(-\log\) by the integral \(\int_0^\infty\bigl((1+t)^{-1}-(\cdot+t)^{-1}\bigr)\,dt\) and
   let \(F(t)\) be the real resolvent-gap quadratic form at \(\xi\). By the shifted compression bound
-  \(W^{\dagger}(\Delta+t)W\le\Delta_{\mathrm{out}}+t\) and the injectivity-free decomposition,
-  \(F(t)\ge 0\) pointwise; integrating recovers the scalar \(-\log\) gap, which is \(0\) by
-  hypothesis. A nonnegative continuous integrand with zero integral vanishes on \((0,\infty)\), so
-  each \(F(t)=0\); per-\(t\) saturation (Lemma~\ref{contraction_perT_intertwine_of_gap_zero}) gives
-  the resolvent intertwining. (The general finite square index follows by an \texttt{equivFin}
+  \(W^{\dagger}(\Delta+t)W\le\Delta_{\mathrm{out}}+t\) and the gap decomposition,
+  \(F(t)\ge 0\) pointwise; its integral is the \(-\log\) gap, which is \(0\) by hypothesis.
+  (Norm preservation \(\norm{W\xi}=\norm{\xi}\) and \(W^{\dagger}W\le 1\) give
+  \((1-W^{\dagger}W)\xi=0\).) A nonnegative continuous integrand with zero integral vanishes on
+  \((0,\infty)\), so each \(F(t)=0\), and Lemma~\ref{contraction_perT_intertwine_of_gap_zero} gives
+  the resolvent intertwining. (Arbitrary finite index types reduce to \(\mathrm{Fin}\,n\) by
   reindexing.)
 \end{proof}
 
 \begin{lemma}[Contraction intertwines every continuous function]\label{contraction_cfc_intertwine}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.contraction_cfc_intertwine}\leanok
+  \lean{OperatorEntropy.Lieb.contraction_cfc_intertwine}\leanok
   Under the hypotheses of Theorem~\ref{contraction_resolvent_intertwine_of_re_eq}, for every
   continuous \(g\),
   \[
@@ -334,27 +366,28 @@ hypothesis.
 \begin{proof}\leanok
   \uses{contraction_resolvent_intertwine_of_re_eq}
   On the finite union of the two spectra, \(g\) is a real-coefficient combination of resolvents
-  \(x\mapsto(x+t)^{-1}\) (finite-spectrum resolvent readoff). Both \(g(\Delta_{\mathrm{out}})\) and
+  \(x\mapsto(x+t)^{-1}\) with \(t>0\). Both \(g(\Delta_{\mathrm{out}})\) and
   \(g(\Delta)\) become the corresponding operator-resolvent combinations, and the per-resolvent
   intertwining of Theorem~\ref{contraction_resolvent_intertwine_of_re_eq} propagates linearly.
 \end{proof}
 
 \begin{theorem}[Channel unitary-power intertwining]\label{channel_upow_intertwine}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.channel_upow_intertwine}\leanok
-  Under entropy saturation, the channel contraction intertwines the modular unitary power on the
+  \lean{OperatorEntropy.Lieb.channel_upow_intertwine}\leanok
+  If \(S(\rho\|\sigma)=S(\Lambda\rho\|\Lambda\sigma)\) (all four states faithful), the vectorised
+  Petz map intertwines the modular unitary power on the
   output cyclic vector, \(W\bigl(\Delta_{\mathrm{out}}^{it}\,\xi\bigr)=\Delta^{it}\,(W\xi)\), with
   \(W\xi=\operatorname{vec}(\rho^{1/2})\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{contraction_cfc_intertwine, channel_modular_gap}
   Apply Lemma~\ref{contraction_cfc_intertwine} with \(g=\cos(t\log\cdot)\) and \(g=\sin(t\log\cdot)\);
-  the scalar saturation input is Theorem~\ref{channel_modular_gap}. The complex power \(\Delta^{it}\)
+  the scalar hypothesis is supplied by Theorem~\ref{channel_modular_gap}. The complex power \(\Delta^{it}\)
   is the functional-calculus combination \(\cos(t\log\cdot)+i\sin(t\log\cdot)\), so the two
   intertwinings combine to the unitary-power intertwining.
 \end{proof}
 
 \begin{definition}[Modular \(it\)-intertwining]\label{IntertwinesIt}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.IntertwinesIt}\leanok
+  \lean{OperatorEntropy.Lieb.IntertwinesIt}\leanok
   The channel adjoint \emph{intertwines the modular \(it\)-flows} if, for all \(t\),
   \[
     \Lambda^{\dagger}\bigl((\Lambda\rho)^{it}(\Lambda\sigma)^{-it}\bigr) \;=\; \rho^{it}\,\sigma^{-it}.
@@ -362,37 +395,44 @@ hypothesis.
 \end{definition}
 
 \begin{theorem}[Equality \(\Rightarrow\) modular intertwining (general channel)]\label{channel_equality_imp_intertwinesIt}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.channel_equality_imp_intertwinesIt}\leanok
-  For any Kraus channel with all four states faithful, saturation
+  \lean{OperatorEntropy.Lieb.channel_equality_imp_intertwinesIt}\leanok
+  For any Kraus channel with all four states faithful, the equality
   \(S(\rho\|\sigma)=S(\Lambda\rho\|\Lambda\sigma)\) implies \texttt{IntertwinesIt}.
 \end{theorem}
 \begin{proof}\leanok
   \uses{channel_upow_intertwine, IntertwinesIt}
   From Theorem~\ref{channel_upow_intertwine}, reading off the vec-action
   \(\Delta^{it}\operatorname{vec}X=\operatorname{vec}(P^{it}XR^{-it})\) turns the vectorised statement
-  into \(\Lambda^{\dagger}\)-form directly (the vectorised Petz map already contains
-  \(\Lambda^{\dagger}\), so no amplification is needed). Cancelling the \((\Lambda\rho)^{\pm 1/2}\)
+  into a statement about \(\Lambda^{\dagger}\), since the vectorised Petz map contains
+  \(\Lambda^{\dagger}\). Cancelling the \((\Lambda\rho)^{\pm 1/2}\)
   twist on the input column and the \(\rho^{1/2}\) factor, then taking adjoints, yields
   \(\Lambda^{\dagger}((\Lambda\rho)^{it}(\Lambda\sigma)^{-it})=\rho^{it}\sigma^{-it}\).
 \end{proof}
 
 \begin{theorem}[Modular intertwining \(\Rightarrow\) Petz recovery]\label{intertwinesIt_imp_recovery}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.intertwinesIt_imp_recovery}\leanok
+  \lean{OperatorEntropy.Lieb.intertwinesIt_imp_recovery}\leanok
   If \texttt{IntertwinesIt} holds (all four states faithful), then the Petz map recovers the input:
   \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{IntertwinesIt, petz}
-  Analytic continuation of the \(it\)-intertwining to the value \(t=-i/2\) (a Kadison-type argument on
-  the modular flow) turns the cocycle identity into
+  The entries of \(z\mapsto\Lambda^{\dagger}((\Lambda\rho)^{z}(\Lambda\sigma)^{-z})-\rho^{z}\sigma^{-z}\)
+  are entire and vanish on the imaginary axis, hence everywhere; at \(z=1/2\) this gives
+  \(\Lambda^{\dagger}(W)=\rho^{1/2}\sigma^{-1/2}\) for \(W=(\Lambda\rho)^{1/2}(\Lambda\sigma)^{-1/2}\).
+  For unitary \(U\) with \(\Lambda^{\dagger}U\) unitary, the Kadison--Schwarz defect
+  \(\Lambda^{\dagger}(U^{\dagger}U)-(\Lambda^{\dagger}U)^{\dagger}\Lambda^{\dagger}U
+  =\sum_i(UK_i-K_i\Lambda^{\dagger}U)^{\dagger}(UK_i-K_i\Lambda^{\dagger}U)\) vanishes, so
+  \(UK_i=K_i\Lambda^{\dagger}U\); this holds for \(U=(\Lambda\rho)^{it}(\Lambda\sigma)^{-it}\) and
+  continues analytically to \(W\), giving \(\Lambda^{\dagger}(W^{\dagger}W)=(\Lambda^{\dagger}W)^{\dagger}
+  \Lambda^{\dagger}W\). Substituting into the Petz map gives
   \(\sqrt{\sigma}\,\Lambda^{\dagger}((\Lambda\sigma)^{-1/2}(\Lambda\rho)(\Lambda\sigma)^{-1/2})\sqrt{\sigma}=\rho\),
-  which is exactly \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\).
+  i.e.\ \(P_{\sigma,\Lambda}(\Lambda\rho)=\rho\).
 \end{proof}
 
 \begin{theorem}[General Petz recovery from equality]\label{petz_equality_recovery_general}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.petz_equality_recovery_general}\leanok
+  \lean{OperatorEntropy.Lieb.petz_equality_recovery_general}\leanok
   Let \(\Lambda : M_n\to M_m\) be any Kraus channel and \(\rho,\sigma\) states with all four of
-  \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\) positive definite. If data processing is saturated,
+  \(\rho,\sigma,\Lambda\rho,\Lambda\sigma\) positive definite. If
   \[
     S(\rho\|\sigma) \;=\; S(\Lambda\rho\|\Lambda\sigma),
   \]
@@ -400,8 +440,8 @@ hypothesis.
   \[
     P_{\sigma,\Lambda}(\Lambda\rho) \;=\; \rho .
   \]
-  No injectivity of the channel (or of the vectorised Petz map) is assumed; the result holds for
-  information-losing channels such as the completely depolarising channel.
+  No injectivity of the channel (or of the vectorised Petz map) is assumed; the result applies,
+  for example, to the completely depolarising channel.
 \end{theorem}
 \begin{proof}\leanok
   \uses{channel_equality_imp_intertwinesIt, intertwinesIt_imp_recovery}
@@ -412,24 +452,20 @@ hypothesis.
   Theorems~\ref{petz_recovery_iff_of_faithful} and \ref{petz_recovery_iff}.
 \end{proof}
 
-\section{The modular-cocycle intertwining and the injectivity-free route}
+\section{The partial trace: the isometric case}
 \label{sec:petz-intertwine}
 
-The general contraction argument of the previous section is a deformation of a cleaner isometric
-prototype, which is worth recording on its own because it is the analytic heart of the whole
-equality theorem. For the partial-trace channel \(\Lambda=\operatorname{Tr}_B\) on a bipartite system
-with faithful dilated states \(\omega,\tau\) (and faithful marginals
-\(\operatorname{Tr}_B\omega,\operatorname{Tr}_B\tau\)), the vectorised Petz map \(W=\texttt{petzWvec}\)
-is a genuine \emph{isometry}. There the whole-space \(-\log\) Loewner bound
-(Theorem~\ref{rect_isometry_neg_log_loewner}) is available, so the saturation input can be taken as a
-full operator gap rather than a scalar one, and the compression may be inverted freely --- this is
-exactly the injectivity that the general route of \S\ref{sec:petz-equality} had to dispense with,
-replacing the \(Y^{-1}\) bridge by the cancelling decomposition of
-Lemma~\ref{contraction_gap_decomp}.
+For the partial trace \(\Lambda=\operatorname{Tr}_B\) on a bipartite system with faithful states
+\(\omega,\tau\) (and faithful marginals \(\operatorname{Tr}_B\omega,\operatorname{Tr}_B\tau\)), the
+vectorised Petz map \(W=\texttt{petzWvec}\) is an isometry, and the argument of
+\S\ref{sec:petz-equality} takes a simpler form.  The operator inequality for \(-\log\)
+(Theorem~\ref{rect_isometry_neg_log_loewner}) applies, so the equality of relative entropies gives an
+operator identity at \(\xi\) rather than a scalar one, and the compression is invertible; in the
+general case Lemma~\ref{contraction_gap_decomp} replaces this inversion.
 
 \begin{theorem}[Partial-trace modular gap]\label{partialTrace_modular_gap}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.partialTrace_modular_gap}\leanok
-  If the partial-trace relative entropy is preserved,
+  \lean{OperatorEntropy.Lieb.partialTrace_modular_gap}\leanok
+  If the relative entropy is preserved under the partial trace,
   \(S(\operatorname{Tr}_B\omega\|\operatorname{Tr}_B\tau)=S(\omega\|\tau)\), then the rectangular
   \(-\log\) operator-Jensen gap for the Petz isometry \(W\) annihilates the output cyclic vector
   \(\xi=\operatorname{vec}((\operatorname{Tr}_B\omega)^{1/2})\):
@@ -452,7 +488,7 @@ Lemma~\ref{contraction_gap_decomp}.
 \end{proof}
 
 \begin{theorem}[Partial-trace equality \(\Rightarrow\) modular intertwining]\label{partialTrace_equality_imp_intertwinesIt}
-  \lean{ErgodicTheory.OperatorEntropy.Lieb.partialTrace_equality_imp_intertwinesIt}\leanok
+  \lean{OperatorEntropy.Lieb.partialTrace_equality_imp_intertwinesIt}\leanok
   Under the same entropy-preservation hypothesis, the amplified output modular \(it\)-cocycle equals
   the input one, for all \(t\in\mathbb{R}\):
   \[
@@ -462,10 +498,10 @@ Lemma~\ref{contraction_gap_decomp}.
 \end{theorem}
 \begin{proof}\leanok
   \uses{partialTrace_modular_gap, IntertwinesIt}
-  The gap of Theorem~\ref{partialTrace_modular_gap} is upgraded, first to an intertwining of every
-  resolvent \((\Delta+t)^{-1}\) (the isometric rigidity tail), then --- via a finite-spectrum
-  resolvent readoff --- to the intertwining of \emph{every} continuous function of \(\Delta\) on
-  \(\xi\). Feeding the pair \(\cos(t\log\cdot),\sin(t\log\cdot)\) assembles the unitary power
+  From Theorem~\ref{partialTrace_modular_gap} one obtains first the intertwining of every
+  resolvent \((\Delta+t)^{-1}\) (via the integral representation of \(-\log\)), and then, since on a
+  finite spectrum every function is a combination of resolvents, the intertwining of every
+  continuous function of \(\Delta\) on \(\xi\). The pair \(\cos(t\log\cdot),\sin(t\log\cdot)\) assembles the unitary power
   \(\Delta^{it}\), giving \(W(\Delta_A^{it}\xi)=\Delta^{it}(W\xi)\). Reading off the vec-action
   \(\Delta^{it}\operatorname{vec}X=\operatorname{vec}(P^{it}XR^{-it})\), cancelling the
   \(\omega_A^{\pm 1/2}\) twist on the input column and the \(\omega^{1/2}\) factor, and taking adjoints
@@ -476,20 +512,20 @@ Lemma~\ref{contraction_gap_decomp}.
 \section{The Alicki--Fannes dynamical entropy and its abelian corner}
 \label{sec:cnt}
 
-This section documents the finite-dimensional Alicki--Fannes (ALF) quantum dynamical entropy
+This section treats the finite-dimensional Alicki--Fannes (ALF) quantum dynamical entropy
 (Alicki--Fannes, \emph{Defining quantum dynamical entropy}, Lett.\ Math.\ Phys.\ 32 (1994) 75--82;
-Alicki--Fannes, \emph{Quantum Dynamical Systems}, OUP 2001). It is \emph{not} the
-Connes--Narnhofer--Thirring entropy, which is not formalised here. The dynamics is a unital
+Alicki--Fannes, \emph{Quantum Dynamical Systems}, OUP 2001). It is different from the
+Connes--Narnhofer--Thirring entropy, which is not formalized. The dynamics is a unital
 \(*\)-algebra endomorphism (Mathlib's \texttt{StarAlgHom})
 \(\Phi\) of the matrix algebra \(\Matrix_d(\mathbb{C})\), the observable is a finite operational
 partition of unity, and the entropy is read off from a family of correlation density matrices. On
 the \emph{abelian corner} --- diagonal dynamics on a diagonal state --- the correlation entropies at
 each resolution coincide with the Shannon entropies of the classical joins; at the level of the
 dynamical entropy both the ALF entropy and the classical Kolmogorov--Sinai entropy of the
-permutation are \(0\), so the system-level identification is an identity \(0=0\).
+permutation are \(0\), so the identification of the dynamical entropies is an identity \(0=0\).
 
 \begin{definition}[Unital \(*\)-endomorphism]\label{MatStarEndo}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo}\leanok
+  \lean{OperatorEntropy.AlickiFannes.MatStarEndo}\leanok
   A \emph{finite quantum dynamics} is a unital \(*\)-algebra endomorphism
   \(\Phi:\Matrix_d(\mathbb{C})\to\Matrix_d(\mathbb{C})\), i.e.\ Mathlib's bundled
   \texttt{StarAlgHom} (\(\mathbb{C}\)-linear, multiplicative, unital, \(*\)-preserving);
@@ -497,14 +533,14 @@ permutation are \(0\), so the system-level identification is an identity \(0=0\)
 \end{definition}
 
 \begin{definition}[Operational partition of unity]\label{OperationalPartition}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.OperationalPartition}\leanok
+  \lean{OperatorEntropy.AlickiFannes.OperationalPartition}\leanok
   An \emph{operational partition of unity} of size \(k\) is a family \((x_i)_{i<k}\) of operators in
   \(\Matrix_d(\mathbb{C})\) satisfying the partition-of-unity relation \(\sum_i x_i^{\dagger}x_i=1\).
   This is the noncommutative analogue of a measurable partition of the state space.
 \end{definition}
 
 \begin{definition}[Time-ordered refinement]\label{refine}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.refine}\leanok
+  \lean{OperatorEntropy.AlickiFannes.refine}\leanok
   \uses{MatStarEndo, OperationalPartition}
   Given a dynamics \(\Phi\) and an operational partition \(X=(x_i)\), the \emph{time-ordered
   refinement} of depth \(n\) along a word \(f\in(\Fin k)^{\Fin n}\) is the operator
@@ -519,7 +555,7 @@ permutation are \(0\), so the system-level identification is an identity \(0=0\)
 \end{definition}
 
 \begin{lemma}[Telescoping identity]\label{sum_refine_conjTranspose_mul_refine}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.sum_refine_conjTranspose_mul_refine}\leanok
+  \lean{OperatorEntropy.AlickiFannes.sum_refine_conjTranspose_mul_refine}\leanok
   The refinement of an operational partition of unity is again an operational partition of unity: for
   every \(n\),
   \[
@@ -539,7 +575,7 @@ permutation are \(0\), so the system-level identification is an identity \(0=0\)
 \end{proof}
 
 \begin{definition}[Correlation density matrix]\label{corrMatrix}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix}\leanok
+  \lean{OperatorEntropy.AlickiFannes.corrMatrix}\leanok
   \uses{refine, sum_refine_conjTranspose_mul_refine}
   For a dynamics \(\Phi\), a state \(\rho\) (a density matrix on \(\mathbb{C}^d\)) and an operational
   partition \(X\), the depth-\(n\) \emph{correlation density matrix}
@@ -549,14 +585,14 @@ permutation are \(0\), so the system-level identification is an identity \(0=0\)
     (g,f)\;\longmapsto\;
       \tr\!\bigl(\rho\,(\mathrm{refine}\,\Phi\,X\,n\,g)^{\dagger}\,\mathrm{refine}\,\Phi\,X\,n\,f\bigr).
   \]
-  It is a genuine density matrix: its trace is \(1\) by the telescoping identity
+  It is a density matrix: its trace is \(1\) by the telescoping identity
   (Lemma~\ref{sum_refine_conjTranspose_mul_refine}) together with \(\tr\rho=1\), and it is positive
   semidefinite because the quadratic form \(x^{\dagger}Mx\) equals \(\tr(T\rho T^{\dagger})\ge 0\) for
   \(T=\sum_f x_f\,\mathrm{refine}(n,f)\).
 \end{definition}
 
 \begin{definition}[ALF dynamical entropy]\label{alfDynamicalEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy}\leanok
+  \lean{OperatorEntropy.AlickiFannes.alfDynamicalEntropy}\leanok
   \uses{corrMatrix}
   The \emph{entropy of a partition} is the Alicki--Fannes rate
   \[
@@ -572,13 +608,13 @@ permutation are \(0\), so the system-level identification is an identity \(0=0\)
 \end{definition}
 
 \begin{definition}[Diagonal state]\label{densityOfPMF}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.densityOfPMF}\leanok
+  \lean{ErgodicTheory.Quantum.densityOfPMF}\leanok
   For a probability vector \(\mu:\Fin d\to\R_{\ge 0}\) (\(\sum_i\mu_i=1\)), the associated diagonal
   state is \(\rho_\mu=\operatorname{diag}\mu\), a density matrix on \(\mathbb{C}^d\).
 \end{definition}
 
 \begin{definition}[Projection partition]\label{projPartition}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.projPartition}\leanok
+  \lean{ErgodicTheory.Quantum.projPartition}\leanok
   \uses{OperationalPartition}
   For a cell map \(c:\Fin d\to\Fin k\), the diagonal \emph{projection partition} is
   \(\{\operatorname{diag}\mathbf 1_{c^{-1}(i)}\}_{i<k}\); it is an operational partition of unity
@@ -586,7 +622,7 @@ permutation are \(0\), so the system-level identification is an identity \(0=0\)
 \end{definition}
 
 \begin{definition}[The permutation dynamics (abelian corner)]\label{adPerm}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.adPerm}\leanok
+  \lean{ErgodicTheory.Quantum.adPerm}\leanok
   \uses{MatStarEndo}
   For a permutation \(\sigma\in\mathfrak{S}_d\), the \emph{permutation dynamics}
   \(\mathrm{adPerm}\,\sigma\) is conjugation \(x\mapsto P_\sigma\,x\,P_\sigma^{\dagger}\) by the
@@ -598,8 +634,8 @@ permutation are \(0\), so the system-level identification is an identity \(0=0\)
   partition \(c^{-1}(\cdot)\).
 \end{definition}
 
-\begin{theorem}[Per-resolution diagonal collapse]\label{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}\leanok
+\begin{theorem}[Correlation entropy at resolution \(n\)]\label{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}
+  \lean{ErgodicTheory.Quantum.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}\leanok
   On the abelian corner the correlation matrix is diagonal, carrying the masses of the classical
   \(n\)-fold join on its diagonal; hence its von Neumann entropy equals the classical iterated-join
   Shannon entropy of the system \((\Fin d,\mu,\sigma)\):
@@ -621,14 +657,12 @@ permutation are \(0\), so the system-level identification is an identity \(0=0\)
   join --- the classical join entropy at resolution \(n\).
 \end{proof}
 
-\emph{Non-vacuity.} The per-resolution collapse is not the trivial \(0=0\): for the two-level uniform
-state \(\mu\equiv\tfrac12\) on \(\Fin 2\), the identity dynamics, and the identity cell map, the
-resolution-\(1\) correlation matrix has von Neumann entropy \(\log 2>0\). (The library records this as
-an executable positivity certificate, so the equality genuinely relates a positive quantum entropy to a
-positive classical join entropy.)
+\emph{Example.} The identity at fixed resolution relates positive quantities: for the uniform
+state \(\mu\equiv\tfrac12\) on \(\Fin 2\), the identity dynamics and the identity cell map, the
+correlation matrix at resolution \(1\) has von Neumann entropy \(\log 2>0\).
 
 \begin{theorem}[Per-partition equality of entropy rates]\label{alfEntropyPartition_eq_ksEntropyPartition}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_ksEntropyPartition}\leanok
+  \lean{ErgodicTheory.Quantum.alfEntropyPartition_eq_ksEntropyPartition}\leanok
   For each projection partition \(\mathrm{projPartition}\,c\), the ALF partition entropy in the
   abelian corner equals the classical Kolmogorov--Sinai partition entropy of the corresponding
   measurable partition \(c^{-1}(\cdot)\):
@@ -639,15 +673,14 @@ positive classical join entropy.)
 \end{theorem}
 \begin{proof}\leanok
   \uses{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq, alfDynamicalEntropy}
-  Both sides are the subadditive limit of the same sequence divided by \(n\): the quantum partition
-  rate is \(\inf_n S(\mathrm{corrMatrix}\,n)/n\) and the classical partition entropy is the
-  corresponding limit of \(H(\bigvee_{l<n}\sigma^{-l}c^{-1})/n\). The per-resolution collapse
-  (Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}) identifies the two defining sequences
-  term by term, so the limits agree.
+  By Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq} the sequences
+  \(S(\mathrm{corrMatrix}\,n)\) and \(H(\bigvee_{l<n}\sigma^{-l}c^{-1})\) agree term by term. The
+  classical sequence divided by \(n\) converges to the partition entropy (Fekete's lemma), so its
+  \(\limsup\), which is the quantum partition rate, has the same value.
 \end{proof}
 
 \begin{definition}[Abelian-corner ALF entropy]\label{alfDynamicalEntropyAbelian}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian}\leanok
+  \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelian}\leanok
   \uses{alfDynamicalEntropy}
   The \emph{abelian-corner ALF dynamical entropy} of \(\mathrm{adPerm}\,\sigma\) in the state
   \(\rho_\mu\) is the supremum of the partition rate over all \emph{projection} operational
@@ -655,9 +688,19 @@ positive classical join entropy.)
   =\sup_{k,c}h_{\mathrm{adPerm}\,\sigma}(\rho_\mu,\mathrm{projPartition}\,c)\).
 \end{definition}
 
+\begin{lemma}[KS entropy of a finite permutation]\label{ksEntropy_perm_eq_zero}
+  \lean{ErgodicTheory.Quantum.ksEntropy_perm_eq_zero}\leanok
+  For every \(\sigma\)-invariant probability vector \(\mu\), the Kolmogorov--Sinai entropy of the
+  permutation \(\sigma\) of \((\Fin d,\mu)\) is \(0\).
+\end{lemma}
+\begin{proof}\leanok
+  \(\sigma\) has finite order \(N\ge 1\), so the power rule gives
+  \(N\cdot h_\mu(\sigma) = h_\mu(\sigma^N) = h_\mu(\mathrm{id}) = 0\), and \(h_\mu(\sigma)\ge 0\).
+\end{proof}
+
 \begin{theorem}[Abelian corner \(=\) Kolmogorov--Sinai entropy]\label{alfDynamicalEntropyAbelian_eq_ksEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_eq_ksEntropy}\leanok
-  Suppose every state carries positive mass (\(\mu_i>0\) for all \(i\)). Then the abelian-corner ALF
+  \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_eq_ksEntropy}\leanok
+  For every \(\sigma\)-invariant probability vector \(\mu\), the abelian-corner ALF
   dynamical entropy equals the classical Kolmogorov--Sinai entropy of the permutation system:
   \[
     h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu)
@@ -665,19 +708,17 @@ positive classical join entropy.)
   \]
 \end{theorem}
 \begin{proof}\leanok
-  \uses{alfEntropyPartition_eq_ksEntropyPartition, alfDynamicalEntropyAbelian}
+  \uses{alfEntropyPartition_eq_ksEntropyPartition, alfDynamicalEntropyAbelian, ksEntropy_perm_eq_zero}
   Two inequalities. For \(\le\), each projection partition's rate equals a classical partition
   entropy (Theorem~\ref{alfEntropyPartition_eq_ksEntropyPartition}), which is dominated by the
   classical KS entropy (a supremum over all measurable partitions); take the supremum. For \(\ge\),
-  positivity of every \(\mu_i\) forces the cells of any measurable partition \(P\) to be genuinely
-  disjoint (not merely a.e.), so \(P\) is realized by a cell map \(c\) with
-  \(c^{-1}(\cdot)=P\); its projection partition then has the same rate as \(P\), and this rate is one
-  of the terms of the abelian supremum. Antisymmetry gives the equality.
+  the KS entropy is \(0\) (Lemma~\ref{ksEntropy_perm_eq_zero}) and every term of the abelian
+  supremum is a nonnegative partition entropy. Both sides are therefore \(0\).
 \end{proof}
 
 \begin{theorem}[Full ALF entropy dominates KS entropy]\label{ksEntropy_le_alfDynamicalEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_le_alfDynamicalEntropy}\leanok
-  Under the same positivity hypothesis, the \emph{full} ALF dynamical entropy of
+  \lean{ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropy}\leanok
+  The \emph{full} ALF dynamical entropy of
   \(\mathrm{adPerm}\,\sigma\) in the state \(\rho_\mu\) --- the supremum over \emph{all} operational
   partitions --- dominates the classical Kolmogorov--Sinai entropy:
   \[
@@ -695,23 +736,22 @@ positive classical join entropy.)
 \subsection{Finite-dimensional vanishing of the ALF rate}
 \label{sec:cnt-finitedim}
 
-The one-sided bound above (Theorem~\ref{ksEntropy_le_alfDynamicalEntropy}) is completed in two
-complementary directions. First, in \emph{finite dimension} the ALF dynamical entropy of
-\emph{any} dynamics vanishes identically: the correlation matrices are Gram matrices factoring
+In finite dimension the ALF dynamical entropy of every dynamics vanishes, which complements the
+inequality of Theorem~\ref{ksEntropy_le_alfDynamicalEntropy}: the correlation matrices are Gram
+matrices factoring
 through the fixed \(d^{2}\)-dimensional matrix space \(\Matrix_d(\mathbb{C})\), so their rank --- and
-hence their entropy --- is bounded independently of the resolution \(n\), squeezing the rate to
-\(0\). This is the well-known degeneracy of quantum dynamical entropy in finite dimension
-(Alicki--Fannes, \emph{Quantum Dynamical Systems}, OUP 2001, where the AF entropy vanishes precisely
-because \(\operatorname{rank}(\rho[X^{(n)}])\le(\dim\mathcal H)^{2}\); Neshveyev--Størmer,
-\emph{Dynamical Entropy in Operator Algebras}, Springer 2006, that the ALF entropy of a
-finite-dimensional algebra is \(0\)). The system-level equalities are
-degenerate \(0 = 0\) collapses, and the substantive content is the \emph{per-resolution}
-rank/entropy bound below --- and, on the abelian corner, the collapse
-\(S(\mathrm{corrMatrix}\,n) = H(\text{join}_n)\) already recorded in
+hence their entropy --- is bounded independently of the resolution \(n\), and the rate is \(0\).
+This is a known property of quantum dynamical entropy in finite dimension (Alicki--Fannes,
+\emph{Quantum Dynamical Systems}, OUP 2001, where the vanishing is derived from
+\(\operatorname{rank}(\rho[X^{(n)}])\le(\dim\mathcal H)^{2}\); Neshveyev--Størmer,
+\emph{Dynamical Entropy in Operator Algebras}, Springer 2006). The equalities of dynamical entropies
+in finite dimension are therefore equalities of zeros; the information is in the rank and entropy
+bounds at fixed resolution below and, for permutation systems, in the identity
+\(S(\mathrm{corrMatrix}\,n) = H(\text{join}_n)\) of
 Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 
 \begin{definition}[Hilbert--Schmidt Gram vectors]\label{gramVec}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.gramVec}\leanok
+  \lean{OperatorEntropy.AlickiFannes.gramVec}\leanok
   \uses{refine, corrMatrix}
   For a dynamics \(\Phi\), a state \(\rho\) on \(\mathbb{C}^{d}\) and an operational partition \(X\),
   the depth-\(n\) \emph{Gram vectors} are the Hilbert--Schmidt vectors
@@ -722,7 +762,7 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 \end{definition}
 
 \begin{theorem}[Gram factorization of the correlation matrix]\label{corrVal_eq_conjTranspose_mul_self}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.corrVal_eq_conjTranspose_mul_self}\leanok
+  \lean{OperatorEntropy.AlickiFannes.corrVal_eq_conjTranspose_mul_self}\leanok
   \uses{gramVec, corrMatrix}
   The ALF correlation matrix is the Gram matrix of its Hilbert--Schmidt vectors:
   \[
@@ -740,7 +780,7 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 \end{proof}
 
 \begin{theorem}[Uniform rank bound]\label{rank_corrVal_le}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.rank_corrVal_le}\leanok
+  \lean{OperatorEntropy.AlickiFannes.rank_corrVal_le}\leanok
   \uses{corrVal_eq_conjTranspose_mul_self, gramVec}
   The correlation density matrix of an \(n\)-fold refinement has rank at most \(d^{2}\),
   \emph{uniformly in \(n\)}:
@@ -758,7 +798,7 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 \end{proof}
 
 \begin{theorem}[Uniform entropy bound]\label{vonNeumannEntropy_corrMatrix_le_log}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_log}\leanok
+  \lean{OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_log}\leanok
   \uses{rank_corrVal_le}
   At every resolution \(n\), the von Neumann entropy of the correlation matrix is bounded by
   \(\log(d^{2})\), a constant independent of \(n\):
@@ -775,25 +815,25 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 \end{proof}
 
 \begin{theorem}[The entropy rate vanishes for every partition]\label{alfEntropyPartition_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_zero}\leanok
+  \lean{OperatorEntropy.AlickiFannes.alfEntropyPartition_eq_zero}\leanok
   \uses{vonNeumannEntropy_corrMatrix_le_log, alfDynamicalEntropy}
   For every operational partition \(X\), the ALF partition entropy is \(0\):
-  \(h_\Phi(\rho,X) = \inf_{n\ge 1}S(\mathrm{corrMatrix}\,n)/n = 0\).
+  \(h_\Phi(\rho,X) = \limsup_{n}S(\mathrm{corrMatrix}\,n)/n = 0\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{vonNeumannEntropy_corrMatrix_le_log}
   The rate is nonnegative, and by the uniform bound
   (Theorem~\ref{vonNeumannEntropy_corrMatrix_le_log}) each averaged term satisfies
-  \(0\le S(\mathrm{corrMatrix}\,n)/n\le\log(d^{2})/n\); since \(\log(d^{2})/n\to 0\), the infimum is
-  \(0\).
+  \(0\le S(\mathrm{corrMatrix}\,n)/n\le\log(d^{2})/n\); since \(\log(d^{2})/n\to 0\), the
+  \(\limsup\) is \(0\).
 \end{proof}
 
-\begin{theorem}[The \(\inf\)-rate is a genuine limit]\label{tendsto_alfEntropySeq_div}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.tendsto_alfEntropySeq_div}\leanok
+\begin{theorem}[The rate is a limit]\label{tendsto_alfEntropySeq_div}
+  \lean{OperatorEntropy.AlickiFannes.tendsto_alfEntropySeq_div}\leanok
   \uses{alfEntropyPartition_eq_zero}
   For every operational partition, the entropy rate converges to the partition entropy,
-  \(S(\mathrm{corrMatrix}\,n)/n\to h_\Phi(\rho,X)\); the \(\inf\)-definition captures a true limit
-  here because \(0\le S(\mathrm{corrMatrix}\,n)/n\le\log(d^{2})/n\to 0\).
+  \(S(\mathrm{corrMatrix}\,n)/n\to h_\Phi(\rho,X)\); the \(\limsup\) in the definition is a limit
+  because \(0\le S(\mathrm{corrMatrix}\,n)/n\le\log(d^{2})/n\to 0\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{alfEntropyPartition_eq_zero, vonNeumannEntropy_corrMatrix_le_log}
@@ -802,7 +842,7 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
 \end{proof}
 
 \begin{theorem}[Finite-dimensional ALF dynamical entropy vanishes]\label{alfDynamicalEntropy_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero}\leanok
+  \lean{OperatorEntropy.AlickiFannes.alfDynamicalEntropy_eq_zero}\leanok
   \uses{alfEntropyPartition_eq_zero, alfDynamicalEntropy}
   The full ALF dynamical entropy of any finite-dimensional dynamics vanishes,
   \(h_\Phi(\rho) = 0\).
@@ -811,24 +851,21 @@ Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}.
   \uses{alfEntropyPartition_eq_zero}
   Every term of the defining supremum over operational partitions is \(0\)
   (Theorem~\ref{alfEntropyPartition_eq_zero}); the trivial one-cell partition \(x = 1\) witnesses
-  nonemptiness at \(k = 1\), so the supremum is \(0\). This is the Alicki--Fannes / Neshveyev--Størmer
-  finite-dimensional degeneracy.
+  nonemptiness at \(k = 1\), so the supremum is \(0\).
 \end{proof}
 
-\subsection{The abelian corner as a Fekete limit and the KS equality}
+\subsection{Permutation systems: subadditivity and the equality with KS entropy}
 \label{sec:cnt-abelian-full}
 
-On the abelian corner the per-resolution collapse
+For permutation systems the identity
 \(S(\mathrm{corrMatrix}\,n) = H(\text{join}_n)\) (Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq})
-endows the ALF sequence with structure the general construction lacks: it inherits the classical
-Fekete subadditivity, so its \(\inf\)-rate is a genuine limit; and the abelian supremum upgrades to a
-literal equality with the Kolmogorov--Sinai entropy, promoting the one-sided
-Theorem~\ref{ksEntropy_le_alfDynamicalEntropy} to a full identity. Both sides are again \(0\) --- a
-permutation of a finite set has zero KS entropy --- so the system-level equalities are degenerate;
-we state them as such, with the non-vacuous content residing in the per-resolution collapse.
+transfers classical properties to the ALF sequence: it is subadditive, so the rate is a limit
+(Fekete's lemma), and the supremum over diagonal partitions equals the Kolmogorov--Sinai entropy,
+which turns Theorem~\ref{ksEntropy_le_alfDynamicalEntropy} into an equality. Both sides are again
+\(0\), since a permutation of a finite set has zero KS entropy.
 
-\begin{theorem}[Abelian-corner Fekete subadditivity]\label{subadditive_vonNeumannEntropy_corrMatrix_abelian}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.subadditive_vonNeumannEntropy_corrMatrix_abelian}\leanok
+\begin{theorem}[Subadditivity for projection partitions]\label{subadditive_vonNeumannEntropy_corrMatrix_abelian}
+  \lean{ErgodicTheory.Quantum.subadditive_vonNeumannEntropy_corrMatrix_abelian}\leanok
   \uses{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}
   On the diagonal corner the correlation-entropy sequence
   \(n\mapsto S\bigl(\mathrm{corrMatrix}\,(\mathrm{adPerm}\,\sigma)\,\rho_\mu\,(\mathrm{projPartition}\,c)\,n\bigr)\)
@@ -836,48 +873,47 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
 \end{theorem}
 \begin{proof}\leanok
   \uses{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}
-  By the per-resolution diagonal collapse
-  (Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq}) the sequence coincides term by term
-  with the classical iterated-join entropy sequence \(\texttt{ksEntropySeq}\) of the system
-  \((\Fin d,\mu,\sigma)\), whose subadditivity is the classical Fekete inequality
+  By Theorem~\ref{vonNeumannEntropy_corrMatrix_eq_ksEntropySeq} the sequence coincides term by term
+  with the join entropy sequence \(\texttt{ksEntropySeq}\) of the system
+  \((\Fin d,\mu,\sigma)\), which is subadditive
   (Theorem~\ref{ksEntropySeq_subadditive}). In the non-commutative case this subadditivity fails ---
   see \S\ref{sec:cnt-counterexample}.
 \end{proof}
 
-\begin{theorem}[Abelian-corner Fekete convergence]\label{tendsto_alfEntropyPartition_abelian}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.tendsto_alfEntropyPartition_abelian}\leanok
+\begin{theorem}[Convergence of the rate for projection partitions]\label{tendsto_alfEntropyPartition_abelian}
+  \lean{ErgodicTheory.Quantum.tendsto_alfEntropyPartition_abelian}\leanok
   \uses{subadditive_vonNeumannEntropy_corrMatrix_abelian, alfEntropyPartition_eq_ksEntropyPartition}
   On the diagonal corner the averaged entropies converge to the per-partition ALF rate,
   \[
     \frac1n\,S\bigl(\mathrm{corrMatrix}\,(\mathrm{adPerm}\,\sigma)\,\rho_\mu\,(\mathrm{projPartition}\,c)\,n\bigr)
       \;\longrightarrow\; h_{\mathrm{adPerm}\,\sigma}(\rho_\mu,\mathrm{projPartition}\,c).
   \]
-  The a priori infimum is thus a true limit on the abelian corner.
+  Thus the \(\limsup\) defining the rate is a limit.
 \end{theorem}
 \begin{proof}\leanok
   \uses{subadditive_vonNeumannEntropy_corrMatrix_abelian, alfEntropyPartition_eq_ksEntropyPartition}
   Rewriting the rate through the partition-level equality
-  (Theorem~\ref{alfEntropyPartition_eq_ksEntropyPartition}) and the diagonal collapse turns the
-  averaged sequence into the classical \(\frac1n H(\text{join}_n)\), which converges by Fekete's
+  (Theorem~\ref{alfEntropyPartition_eq_ksEntropyPartition}) and the identity at each resolution
+  turns the averaged sequence into the classical \(\frac1n H(\text{join}_n)\), which converges by Fekete's
   lemma (Theorem~\ref{tendsto_ksEntropySeq}).
 \end{proof}
 
-\begin{definition}[Full abelian-corner ALF entropy]\label{alfDynamicalEntropyAbelianFull}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelianFull}\leanok
+\begin{definition}[ALF entropy over diagonal partitions]\label{alfDynamicalEntropyAbelianFull}
+  \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelianFull}\leanok
   \uses{alfDynamicalEntropy, alfDynamicalEntropyAbelian}
-  The \emph{full abelian-corner ALF dynamical entropy} is the supremum of the partition rate over
-  \emph{all} operational partitions whose operators are diagonal (soft / POVM partitions of the
-  diagonal subalgebra), a wider family than the sharp projection partitions of
+  The \emph{ALF dynamical entropy over diagonal partitions} is the supremum of the partition rate
+  over all operational partitions whose operators are diagonal (partitions of unity in the diagonal
+  subalgebra, not only projections), a larger family than the projection partitions of
   \(\mathrm{alfDynamicalEntropyAbelian}\) (Definition~\ref{alfDynamicalEntropyAbelian}).
 \end{definition}
 
 \begin{theorem}[The abelian sups vanish]\label{alfDynamicalEntropyAbelianFull_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelianFull_eq_zero}\leanok
+  \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelianFull_eq_zero}\leanok
   \uses{alfDynamicalEntropyAbelianFull, alfEntropyPartition_eq_zero}
   In finite dimension the full diagonal supremum vanishes,
   \(h^{\mathrm{ab,full}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\), as does the sharp projection
-  supremum \(h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\)
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_eq_zero}.
+  supremum \(h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\) over projection partitions
+  \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_eq_zero}.
 \end{theorem}
 \begin{proof}\leanok
   \uses{alfEntropyPartition_eq_zero}
@@ -886,10 +922,10 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
   map \(\Fin d\to\Fin 1\) witnesses nonemptiness, so each supremum is \(0\).
 \end{proof}
 
-\begin{lemma}[Free monotonicity]\label{alfDynamicalEntropyAbelian_le_full}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelian_le_full}\leanok
+\begin{lemma}[Projection partitions versus diagonal partitions]\label{alfDynamicalEntropyAbelian_le_full}
+  \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelian_le_full}\leanok
   \uses{alfDynamicalEntropyAbelianFull}
-  The sharp abelian-corner entropy is dominated by the full diagonal version,
+  The entropy over projection partitions is at most the entropy over diagonal partitions,
   \(h^{\mathrm{ab}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu)
     \le h^{\mathrm{ab,full}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu)\), since every projection partition
   \(\mathrm{projPartition}\,c\) is diagonal.
@@ -901,51 +937,254 @@ we state them as such, with the non-vacuous content residing in the per-resoluti
   smaller sup is \(\le\) the larger.
 \end{proof}
 
-\begin{theorem}[Full abelian corner \(=\) KS entropy]\label{alfDynamicalEntropyAbelianFull_eq_ksEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfDynamicalEntropyAbelianFull_eq_ksEntropy}\leanok
+\begin{theorem}[Diagonal partitions: equality with KS entropy]\label{alfDynamicalEntropyAbelianFull_eq_ksEntropy}
+  \lean{ErgodicTheory.Quantum.alfDynamicalEntropyAbelianFull_eq_ksEntropy}\leanok
   \uses{alfDynamicalEntropyAbelianFull_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy}
-  For a \(\sigma\)-invariant state with every mass positive, the full diagonal ALF dynamical entropy
+  For a \(\sigma\)-invariant state, the full diagonal ALF dynamical entropy
   equals the classical Kolmogorov--Sinai entropy of the permutation system,
   \(h^{\mathrm{ab,full}}_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = h_\mu(\sigma)\). Both sides are \(0\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{alfDynamicalEntropyAbelianFull_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy}
-  The full diagonal sup is \(0\) (Theorem~\ref{alfDynamicalEntropyAbelianFull_eq_zero}); the sharp
-  abelian sup is both \(0\) and equal to \(h_\mu(\sigma)\) by the corner equality
+  The supremum over diagonal partitions is \(0\) (Theorem~\ref{alfDynamicalEntropyAbelianFull_eq_zero});
+  the supremum over projection partitions is both \(0\) and equal to \(h_\mu(\sigma)\) by the corner equality
   (Theorem~\ref{alfDynamicalEntropyAbelian_eq_ksEntropy}), so \(h_\mu(\sigma) = 0\) and the two match.
 \end{proof}
 
-\begin{theorem}[KS entropy \(=\) full ALF dynamical entropy]\label{ksEntropy_eq_alfDynamicalEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.ksEntropy_eq_alfDynamicalEntropy}\leanok
+\begin{remark}[KS entropy of a finite permutation and ALF entropy of \(\mathrm{Ad}\,P_\sigma\)]\label{ksEntropy_perm_eq_alfDynamicalEntropy_adPerm}
+  \lean{ErgodicTheory.Quantum.ksEntropy_perm_eq_alfDynamicalEntropy_adPerm}\leanok
   \uses{alfDynamicalEntropy_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy, ksEntropy_le_alfDynamicalEntropy}
-  Under the same positivity hypothesis, the classical Kolmogorov--Sinai entropy of \(\sigma\) equals
-  the \emph{full} ALF dynamical entropy --- the supremum over \emph{all} operational partitions, not
-  merely the diagonal ones:
-  \[
-    h_\mu(\sigma) \;=\; h_{\mathrm{adPerm}\,\sigma}(\rho_\mu).
-  \]
-  This upgrades the one-sided bound Theorem~\ref{ksEntropy_le_alfDynamicalEntropy} to an equality.
-  Both sides are \(0\): the KS entropy of a finite-set permutation, and (by
-  Theorem~\ref{alfDynamicalEntropy_eq_zero}) the finite-dimensional ALF dynamical entropy --- so the
-  equality is degenerate.
-\end{theorem}
+  For every \(\sigma\)-invariant probability vector \(\mu\), the Kolmogorov--Sinai entropy of \(\sigma\) equals the ALF
+  dynamical entropy of \(\mathrm{adPerm}\,\sigma\) over all operational partitions of
+  \(\Matrix_d(\mathbb{C})\):
+  \(h_\mu(\sigma) = h_{\mathrm{adPerm}\,\sigma}(\rho_\mu)\). Both sides are \(0\) (a permutation of a
+  finite set has zero KS entropy; Theorem~\ref{alfDynamicalEntropy_eq_zero}). The comparison for
+  general classical systems is Theorem~\ref{ksEntropy_eq_alfDynamicalEntropy} below.
+\end{remark}
 \begin{proof}\leanok
   \uses{alfDynamicalEntropy_eq_zero, alfDynamicalEntropyAbelian_eq_ksEntropy}
   The corner equality (Theorem~\ref{alfDynamicalEntropyAbelian_eq_ksEntropy}) with the abelian
   vanishing shows \(h_\mu(\sigma) = 0\), and the finite-dimensional vanishing
-  (Theorem~\ref{alfDynamicalEntropy_eq_zero}) shows \(h_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\);
-  the two zeroes coincide.
+  (Theorem~\ref{alfDynamicalEntropy_eq_zero}) shows \(h_{\mathrm{adPerm}\,\sigma}(\rho_\mu) = 0\).
 \end{proof}
+
+\subsection{Classical systems: Alicki--Fannes entropy and Kolmogorov--Sinai entropy}
+\label{sec:af-classical}
+
+Let \(T\) be a measure-preserving map of a probability space \((X,\mu)\), regarded as the abelian
+system \((L^\infty(\mu),\, f\mapsto f\circ T,\, \int\cdot\,d\mu)\). Alicki and Fannes (1994) show that
+the AF entropy of this system is the Kolmogorov--Sinai entropy: \(h_{\mathrm{KS}}(T) =
+h_{\mathrm{AF}}(T)\), with the supremum over all bounded partitions of unity
+(Theorem~\ref{ksEntropy_eq_alfDynamicalEntropy}), and also with the supremum over partitions of
+unity whose functions take finitely many values (Theorem~\ref{ksEntropy_eq_alfDynamicalEntropySimple}).
+
+\begin{definition}[Classical operational partition of unity]\label{ClassicalOperationalPartition}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.refine,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.IsSimple}\leanok
+  An operational partition of unity of \(L^\infty(\mu)\) is a finite family of measurable functions
+  \(f_i\colon X\to\mathbb{C}\) with \(|f_i|\le 1\) and \(\sum_i |f_i|^2 = 1\) \(\mu\)-a.e. Its time
+  refinement is \(f^{(n)}_w = \prod_{t<n} f_{w_t}\circ T^t\) for words \(w\colon\Fin n\to\iota\). It is
+  \emph{simple} if every \(f_i\) takes finitely many values.
+\end{definition}
+
+\begin{definition}[Correlation matrix, entropy rate, AF entropy]\label{ClassicalOperationalPartition.corrMatrix}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition.corrMatrix,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate,
+    ErgodicTheory.Quantum.alfDynamicalEntropyClassical,
+    ErgodicTheory.Quantum.alfDynamicalEntropySimple}\leanok
+  \uses{ClassicalOperationalPartition, DensityMatrix, vonNeumannEntropy}
+  The correlation matrix \(\rho[f]_{ij} = \int \overline{f_i}\,f_j\,d\mu\) is a density matrix. The
+  entropy rate is \(H[f,T] = \limsup_n S(\rho[f^{(n)}])/n\) (the sequence lies in \([0,\log|\iota|]\)),
+  \(h_{\mathrm{AF}}(T)\) is the supremum of \(H[f,T]\) over all finite partitions of unity, and
+  \(h^{\mathrm{simple}}_{\mathrm{AF}}(T)\) the supremum over simple ones.
+\end{definition}
+
+\begin{lemma}[Diagonal bound and Gram matrices]\label{vonNeumannEntropy_le_sum_negMulLog_diag}
+  \lean{OperatorEntropy.vonNeumannEntropy_le_sum_negMulLog_diag,
+    OperatorEntropy.vonNeumannEntropy_eq_of_gram}\leanok
+  \uses{vonNeumannEntropy, klein_scalar}
+  For a density matrix, \(S(\rho)\le\sum_i \eta(\rho_{ii})\) with \(\eta(x) = -x\log x\). If
+  \(\rho = A^*A\) and \(\sigma = AA^*\) for a rectangular matrix \(A\), then \(S(\rho) = S(\sigma)\).
+\end{lemma}
+\begin{proof}\leanok
+  The diagonal of \(\rho = U\operatorname{diag}(\lambda)U^*\) is \(\rho_{mm} = \sum_k |U_{mk}|^2\lambda_k\)
+  with \((|U_{mk}|^2)\) doubly stochastic; apply Lemma~\ref{klein_scalar}. For the Gram statement,
+  \(X^{|\kappa|}\chi_{A^*A} = X^{|\iota|}\chi_{AA^*}\), so the spectra agree up to zeros, and
+  \(\eta(0) = 0\).
+\end{proof}
+
+\begin{theorem}[Indicator partitions]\label{alfEntropyRate_ofMeasurePartition}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition.ofMeasurePartition,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_refine_ofMeasurePartition,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_ofMeasurePartition}\leanok
+  \uses{ClassicalOperationalPartition.corrMatrix, MeasurePartition, ksJoin, ksEntropySeq, ksEntropyPartition}
+  For a finite measurable partition \(P\), the indicators \((1_{P_i})\) form a partition of unity;
+  \(\rho[1_P^{(n)}]\) is diagonal with the measures of the cells of
+  \(\bigvee_{t<n}T^{-t}P\) on the diagonal, so \(S(\rho[1_P^{(n)}]) = H(\bigvee_{t<n}T^{-t}P)\) and
+  \(H[1_P,T] = h(T,P)\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{tendsto_ksEntropySeq}
+  \(\prod_{t<n}1_{P_{w_t}}\circ T^t\) is the indicator of the join cell indexed by \(w\); distinct join
+  cells are a.e.\ disjoint, so \(\int 1_{C_v}1_{C_w}\,d\mu = \delta_{vw}\,\mu(C_w)\). The entropy of a
+  diagonal density matrix is the Shannon entropy of its diagonal, and
+  \(H(\bigvee_{t<n}T^{-t}P)/n\to h(T,P)\) (Theorem~\ref{tendsto_ksEntropySeq}), so the \(\limsup\) is
+  this limit.
+\end{proof}
+
+\begin{theorem}[KS entropy is at most AF entropy]\label{ksEntropy_le_alfDynamicalEntropyClassical}
+  \lean{ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropyClassical,
+    ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropySimple}\leanok
+  \uses{alfEntropyRate_ofMeasurePartition, ksEntropy}
+  \(h_{\mathrm{KS}}(T)\le h^{\mathrm{simple}}_{\mathrm{AF}}(T)\le h_{\mathrm{AF}}(T)\).
+\end{theorem}
+\begin{proof}\leanok
+  Each term \(h(T,P)\) of the supremum defining \(h_{\mathrm{KS}}(T)\) equals \(H[1_P,T]\), and
+  indicator partitions are simple.
+\end{proof}
+
+\begin{theorem}[Partitions of unity constant on cells]\label{vonNeumannEntropy_corrMatrix_le_entropy}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_le_entropy}\leanok
+  \uses{ClassicalOperationalPartition.corrMatrix, vonNeumannEntropy_le_sum_negMulLog_diag, entropy}
+  If each \(g_i\) is constant, equal to \(c_{ia}\), on each cell \(R_a\) of a finite measurable
+  partition \(R\), then \(S(\rho[g])\le H(R)\).
+\end{theorem}
+\begin{proof}\leanok
+  With \(p_a = \mu(R_a)\) and \(A_{ai} = \sqrt{p_a}\,c_{ia}\) one has \(\rho[g] = A^*A\), and
+  \((AA^*)_{aa} = p_a\sum_i|c_{ia}|^2 = p_a\) (if \(p_a>0\), some point of \(R_a\) satisfies
+  \(\sum_i|g_i|^2 = 1\)). Hence \(S(\rho[g]) = S(AA^*)\le\sum_a\eta(p_a) = H(R)\)
+  (Lemma~\ref{vonNeumannEntropy_le_sum_negMulLog_diag}).
+\end{proof}
+
+\begin{theorem}[Simple partitions: AF rate at most KS entropy]\label{alfEntropyRate_le_ksEntropy}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition.IsSimple.levelPartition,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_refine_le_ksEntropySeq,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_le_ksEntropyPartition,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_le_ksEntropy}\leanok
+  \uses{vonNeumannEntropy_corrMatrix_le_entropy, ksEntropySeq, ksEntropy}
+  Let \(f\) be a simple partition of unity and \(Q\) the finite measurable partition of \(X\) into the
+  level sets of \(x\mapsto(f_i(x))_i\). Then
+  \(S(\rho[f^{(n)}])\le H(\bigvee_{t<n}T^{-t}Q)\) for every \(n\), hence
+  \(H[f,T]\le h(T,Q)\le h_{\mathrm{KS}}(T)\).
+\end{theorem}
+\begin{proof}\leanok
+  On the join cell indexed by \(w\), \(f^{(n)}_u = \prod_{t<n} v_{w_t}(u_t)\) is constant, where
+  \(v_j\) is the value vector of the \(j\)-th level set; apply
+  Theorem~\ref{vonNeumannEntropy_corrMatrix_le_entropy} and pass to the \(\limsup\) using
+  Theorem~\ref{tendsto_ksEntropySeq}.
+\end{proof}
+
+\begin{theorem}[KS entropy as an AF entropy over simple partitions]\label{ksEntropy_eq_alfDynamicalEntropySimple}
+  \lean{ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropySimple}\leanok
+  \uses{ksEntropy_le_alfDynamicalEntropyClassical, alfEntropyRate_le_ksEntropy}
+  For a measure-preserving map \(T\) of a probability space,
+  \(h_{\mathrm{KS}}(T) = h^{\mathrm{simple}}_{\mathrm{AF}}(T)\): the Kolmogorov--Sinai entropy equals the
+  Alicki--Fannes entropy of \((L^\infty(\mu), f\mapsto f\circ T, \int\cdot\,d\mu)\) computed with
+  partitions of unity whose functions take finitely many values.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{ksEntropy_le_alfDynamicalEntropyClassical, alfEntropyRate_le_ksEntropy}
+  \(\le\) by Theorem~\ref{ksEntropy_le_alfDynamicalEntropyClassical}; \(\ge\) by
+  Theorem~\ref{alfEntropyRate_le_ksEntropy} applied to each term of the supremum.
+\end{proof}
+
+\begin{lemma}[Entropy of mixtures and of nearly pure states]\label{vonNeumannEntropy_le_mixture}
+  \lean{OperatorEntropy.vonNeumannEntropy_le_mixture,
+    OperatorEntropy.vonNeumannEntropy_le_mixture_of_le,
+    OperatorEntropy.vonNeumannEntropy_le_of_re_quadForm}\leanok
+  \uses{vonNeumannEntropy_le_sum_negMulLog_diag}
+  If \(\rho = \sum_a p_a\sigma_a\) with \(p_a\ge 0\) and density matrices \(\sigma_a\), then
+  \(S(\rho)\le\sum_a\eta(p_a) + \sum_a p_a S(\sigma_a)\); in particular
+  \(S(\rho)\le\sum_a\eta(p_a) + C\) if \(S(\sigma_a)\le C\) whenever \(p_a\neq 0\). If
+  \(\langle v,\rho v\rangle\ge 1-\varepsilon\) for a vector with \(\|v\|\le 1\), then
+  \(S(\rho)\le\varepsilon + 2\,d\sqrt{\varepsilon}\), \(d\) the dimension.
+\end{lemma}
+\begin{proof}\leanok
+  Write \(\sigma_a = V_a\operatorname{diag}(\lambda_a)V_a^*\) and set
+  \(B_{(a,k),j} = \sqrt{p_a\lambda_{a,k}}\,\overline{(V_a)_{jk}}\). Then \(\rho = B^*B\) and \(BB^*\) has
+  diagonal \((p_a\lambda_{a,k})\), so by Lemma~\ref{vonNeumannEntropy_le_sum_negMulLog_diag}
+  \(S(\rho) = S(BB^*)\le\sum_{a,k}\eta(p_a\lambda_{a,k}) = \sum_a\eta(p_a) + \sum_a p_aS(\sigma_a)\).
+  The weights sum to \(1 = \operatorname{Tr}\rho\). For the second bound,
+  \(\langle v,\rho v\rangle = \sum_k\lambda_k|(U^*v)_k|^2\le\lambda_{\max}\), so
+  \(\lambda_{\max}\ge 1-\varepsilon\); then \(\eta(\lambda_{\max})\le 1-\lambda_{\max}\le\varepsilon\) and
+  every other eigenvalue satisfies \(\lambda\le\varepsilon\), \(\eta(\lambda)\le 2\sqrt\lambda\).
+\end{proof}
+
+\begin{lemma}[Orbit correlation matrices along a fixed itinerary]\label{vonNeumannEntropy_corrMatrix_orbit_le}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_orbit_le}\leanok
+  \uses{ClassicalOperationalPartition.corrMatrix, vonNeumannEntropy_subadditive, vonNeumannEntropy_le_mixture}
+  Let \(f\) be a partition of unity with \(\sum_i|f_i|^2 = 1\) everywhere, \(\nu\) a probability
+  measure, and \(v_t\) (\(t<n\)) vectors with \(\|v_t\|\le 1\) and
+  \(|\sum_i v_{t,i}f_i(T^tx)|^2\ge 1-\varepsilon\) for \(\nu\)-a.e.\ \(x\). Then the correlation matrix of
+  \(f^{(n)}\) with respect to \(\nu\) has entropy at most \(n(\varepsilon + 2|\iota|\sqrt\varepsilon)\).
+\end{lemma}
+\begin{proof}\leanok
+  \uses{vonNeumannEntropy_subadditive}
+  Induction on \(n\). Identify words of length \(n+1\) with pairs (first letter, rest). The reduced
+  state on the first letter is \(\rho_\nu[f]\), which is nearly pure by
+  Lemma~\ref{vonNeumannEntropy_le_mixture}; the reduced state on the rest is the correlation matrix of
+  \(f^{(n)}\) with respect to \(T_*\nu\), which satisfies the hypothesis with \(v_{t+1}\). Conclude by
+  subadditivity (Theorem~\ref{vonNeumannEntropy_subadditive}).
+\end{proof}
+
+\begin{theorem}[AF entropy is at most KS entropy]\label{alfDynamicalEntropyClassical_le_ksEntropy}
+  \lean{ErgodicTheory.Quantum.ClassicalOperationalPartition.exists_measurePartition_near,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.vonNeumannEntropy_corrMatrix_orbit_le_ksEntropySeq,
+    ErgodicTheory.Quantum.ClassicalOperationalPartition.alfEntropyRate_coe_le_ksEntropy,
+    ErgodicTheory.Quantum.alfDynamicalEntropyClassical_le_ksEntropy}\leanok
+  \uses{vonNeumannEntropy_corrMatrix_orbit_le, vonNeumannEntropy_le_mixture, ksEntropySeq, ksEntropy, tendsto_ksEntropySeq}
+  For every finite partition of unity \(f\), \(H[f,T]\le h_{\mathrm{KS}}(T)\); hence
+  \(h_{\mathrm{AF}}(T)\le h_{\mathrm{KS}}(T)\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{vonNeumannEntropy_corrMatrix_orbit_le, vonNeumannEntropy_le_mixture, tendsto_ksEntropySeq}
+  Changing \(f\) on a null set does not change \(H[f,T]\), so assume \(\sum_i|f_i|^2 = 1\) everywhere.
+  Fix \(\varepsilon>0\) and \(N\ge 4|\iota|/\varepsilon\). The level sets of
+  \(x\mapsto(\lfloor N\operatorname{Re}f_i(x)\rfloor, \lfloor N\operatorname{Im}f_i(x)\rfloor)_i\) form a
+  finite measurable partition \(Q\); on a cell \(Q_q\) all values \(f_i(x)\) lie within \(2/N\) of
+  \(f_i(y_q)\) for a point \(y_q\) of the cell, so \(|\sum_i\overline{f_i(y_q)}f_i(x)|^2\ge 1-\varepsilon\).
+  Let \(C_a\) be the cells of \(\bigvee_{t<n}T^{-t}Q\). The correlation matrix of \(f^{(n)}\) is
+  \(\sum_a\mu(C_a)\,\sigma_a\), with \(\sigma_a\) the correlation matrix for \(\mu(\cdot\mid C_a)\),
+  and on \(C_a\) the point \(T^tx\) lies in \(Q_{a_t}\). By
+  Lemma~\ref{vonNeumannEntropy_corrMatrix_orbit_le} and Lemma~\ref{vonNeumannEntropy_le_mixture},
+  \(S(\rho[f^{(n)}])\le H(\bigvee_{t<n}T^{-t}Q) + n(\varepsilon + 2|\iota|\sqrt\varepsilon)\). Dividing
+  by \(n\) and using Theorem~\ref{tendsto_ksEntropySeq},
+  \(H[f,T]\le h(T,Q) + \varepsilon + 2|\iota|\sqrt\varepsilon\le h_{\mathrm{KS}}(T) +
+  \varepsilon + 2|\iota|\sqrt\varepsilon\); let \(\varepsilon\to 0\).
+\end{proof}
+
+\begin{theorem}[KS entropy as an AF entropy]\label{ksEntropy_eq_alfDynamicalEntropy}
+  \lean{ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropy,
+    ErgodicTheory.Quantum.ksEntropy_eq_alfDynamicalEntropyClassical,
+    ErgodicTheory.Quantum.alfDynamicalEntropySimple_eq_alfDynamicalEntropyClassical}\leanok
+  \uses{ksEntropy_le_alfDynamicalEntropyClassical, alfDynamicalEntropyClassical_le_ksEntropy}
+  For a measure-preserving map \(T\) of a probability space, \(h_{\mathrm{KS}}(T) = h_{\mathrm{AF}}(T)\):
+  the Kolmogorov--Sinai entropy equals the Alicki--Fannes entropy of
+  \((L^\infty(\mu), f\mapsto f\circ T, \int\cdot\,d\mu)\) over all finite bounded measurable
+  partitions of unity. In particular \(h^{\mathrm{simple}}_{\mathrm{AF}}(T) = h_{\mathrm{AF}}(T)\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{ksEntropy_le_alfDynamicalEntropyClassical, alfDynamicalEntropyClassical_le_ksEntropy}
+  Theorems~\ref{ksEntropy_le_alfDynamicalEntropyClassical}
+  and~\ref{alfDynamicalEntropyClassical_le_ksEntropy}.
+\end{proof}
+
+\begin{corollary}[The doubling map]\label{alfDynamicalEntropyClassical_doublingInterval}
+  \lean{ErgodicTheory.Examples.Rokhlin.alfDynamicalEntropyClassical_doublingInterval}\leanok
+  \uses{ksEntropy_eq_alfDynamicalEntropy}
+  For the doubling map \(x\mapsto 2x \bmod 1\) of \([0,1)\) with Lebesgue measure,
+  \(h_{\mathrm{AF}} = h_{\mathrm{KS}} = \log 2\).
+\end{corollary}
 
 \subsection{Failure of subadditivity: an explicit counterexample}
 \label{sec:cnt-counterexample}
 
-The Fekete subadditivity of \S\ref{sec:cnt-abelian-full} is a special feature of the abelian corner,
-not a general property of the ALF construction. For a genuinely non-commutative operational partition
-the sequence \(n\mapsto S(\rho[X^{(n)}]) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) need \emph{not}
-be subadditive --- which is exactly why the ALF entropy of a partition is defined as an infimum
-rate rather than a Fekete limit of a subadditive sequence (Alicki--Fannes use a \(\limsup\) for the
-same reason). We exhibit an explicit witness in the simplest possible dynamical setting: the identity
+The subadditivity of \S\ref{sec:cnt-abelian-full} is special to diagonal partitions of permutation
+systems. For a non-commuting operational partition the sequence
+\(n\mapsto S(\rho[X^{(n)}]) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) need not be subadditive,
+which is why the ALF entropy of a partition is defined as a \(\limsup\) rate (as by Alicki--Fannes)
+rather than as the limit of a subadditive sequence. An example already occurs for the identity
 dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure state
 \(\rho = |0\rangle\langle 0| = \operatorname{diag}(1,0)\), and the two-element operational partition
 \[
@@ -955,7 +1194,7 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
 \]
 
 \begin{lemma}[Resolution \(1\): zero entropy]\label{entropy_corrMatrix_one_eq_zero}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.entropy_corrMatrix_one_eq_zero}\leanok
+  \lean{OperatorEntropy.AlickiFannes.entropy_corrMatrix_one_eq_zero}\leanok
   For the pure state \(\rho\), the length-\(1\) correlation matrix is the classical pure state
   \(\operatorname{diag}(1,0)\), so \(S(\rho[X^{(1)}]) = 0\).
 \end{lemma}
@@ -967,7 +1206,7 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
 \end{proof}
 
 \begin{lemma}[Resolution \(2\): positive entropy]\label{entropy_corrMatrix_two_pos}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.entropy_corrMatrix_two_pos}\leanok
+  \lean{OperatorEntropy.AlickiFannes.entropy_corrMatrix_two_pos}\leanok
   \uses{vonNeumannEntropy_pos_of_sq_ne}
   For the same pure state, the length-\(2\) correlation matrix is \emph{not} idempotent (its
   diagonal \(w_{00}\)-entry violates \(M^{2} = M\): the computation yields \(3/8\ne 1/2\)), hence
@@ -982,7 +1221,7 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
 \end{proof}
 
 \begin{theorem}[The ALF entropy sequence is not subadditive]\label{not_subadditive_alf_entropySeq}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq}\leanok
+  \lean{OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq}\leanok
   \uses{entropy_corrMatrix_one_eq_zero, entropy_corrMatrix_two_pos}
   The ALF entropy sequence \(n\mapsto S(\rho[X^{(n)}])\) of the partition above, under the
   identity dynamics and the invariant pure state, is \emph{not} subadditive: it violates
@@ -990,8 +1229,7 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
   \[
     S(\rho[X^{(2)}]) \;>\; 0 \;=\; 2\,S(\rho[X^{(1)}]).
   \]
-  This is a feature, not a defect: it is precisely why the ALF rate is an infimum (an \(\texttt{sInf}\)),
-  not a Fekete limit of a subadditive sequence.
+  Hence Fekete's lemma does not apply in general, and the ALF rate is defined as a \(\limsup\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{entropy_corrMatrix_one_eq_zero, entropy_corrMatrix_two_pos}
@@ -1000,22 +1238,21 @@ dynamics \(\Phi = \mathrm{id}\) on \(\Matrix_2(\mathbb{C})\), the invariant pure
   contradicting \(S(\rho[X^{(2)}]) > 0\) (Lemma~\ref{entropy_corrMatrix_two_pos}).
 \end{proof}
 
-\section{Genuinely non-commutative sealed dynamics}\label{sec:quantum-seal}
+\section{Non-commutativity and no recovery from dephasing}\label{sec:dephasing-no-recovery}
 
-The finite-dimensional ALF rate vanishes identically (\Cref{alfDynamicalEntropy_eq_zero}), so the
-goal --- a \emph{system-level} strictly positive quantum dynamical entropy in
-finite dimension --- is \emph{provably impossible}. What survives, and is genuinely non-commutative,
-is a pair of certificates: a per-resolution correlation-entropy dichotomy that strictly
-separates the non-commuting operational partition from every abelian one, and a relative-entropy
-\emph{seal} whose strict data-processing drop forecloses any Stinespring recovery. (Connes--Narnhofer
+Since the ALF rate vanishes in finite dimension (\Cref{alfDynamicalEntropy_eq_zero}), a positive
+dynamical entropy of a finite-dimensional system is impossible. This section records two
+non-commutative phenomena instead: at fixed resolution, the correlation entropy of a non-commuting
+operational partition is positive while that of every diagonal one vanishes; and a strict
+data-processing drop under dephasing excludes every recovery channel. (Connes--Narnhofer
 --Thirring, \emph{Comm.\ Math.\ Phys.}\ \textbf{112} (1987) 691--719; Alicki--Fannes, \emph{Quantum
 Dynamical Systems}, OUP (2001); Neshveyev--St\o rmer, \emph{Dynamical Entropy in Operator Algebras},
 Springer (2006); Petz 1986/2003; Wilde, \emph{Quantum Information Theory}, on recoverability.)
 
-\subsection{Shared spectral lemmas}
+\subsection{Two spectral lemmas}
 
 \begin{lemma}[Zero entropy of an idempotent state]\label{vonNeumannEntropy_eq_zero_of_sq_eq}
-  \lean{ErgodicTheory.OperatorEntropy.vonNeumannEntropy_eq_zero_of_sq_eq}\leanok
+  \lean{OperatorEntropy.vonNeumannEntropy_eq_zero_of_sq_eq}\leanok
   \uses{vonNeumannEntropy}
   If a density matrix is a projection (\(\rho^2 = \rho\)) then \(S(\rho) = 0\): transporting to the
   eigenbasis forces every eigenvalue into \(\{0,1\}\), on which \(\operatorname{negMulLog}\) vanishes.
@@ -1023,130 +1260,122 @@ Springer (2006); Petz 1986/2003; Wilde, \emph{Quantum Information Theory}, on re
 \end{lemma}
 
 \begin{lemma}[Relative entropy against the maximally mixed state]\label{relEntropy_maximallyMixed}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_maximallyMixed}\leanok
+  \lean{OperatorEntropy.relEntropy_maximallyMixed}\leanok
   \uses{relEntropy, vonNeumannEntropy}
-  \(D(\rho\,\|\,I/d) = \log d - S(\rho)\); the cross term collapses through the doubly-stochastic row
-  sum to \(-\log d\cdot\operatorname{Tr}\rho = -\log d\). Unitary invariance of the von Neumann
-  entropy (\lean{ErgodicTheory.OperatorEntropy.vonNeumannEntropy_conj}) is proved alongside, via
+  \(D(\rho\,\|\,I/d) = \log d - S(\rho)\); the cross term reduces, by the row sums of a doubly
+  stochastic matrix, to \(-\log d\cdot\operatorname{Tr}\rho = -\log d\). The von Neumann entropy is
+  unitarily invariant (\lean{OperatorEntropy.vonNeumannEntropy_conj}), by
   \(\operatorname{charpoly\_mul\_comm}\).
 \end{lemma}
 
-\subsection{The dephasing recovery seal}
+\subsection{No recovery from dephasing}
 
-The dephasing (pinching) channel \(\Delta\) on a qubit deletes off-diagonal coherences. Fed a
-coherent state it produces a \emph{strict} drop of the Umegaki relative entropy against a faithful
+The dephasing (pinching) channel \(\Delta\) on a qubit deletes off-diagonal coherences. For a
+coherent state it produces a strict drop of the Umegaki relative entropy against a faithful
 diagonal fixed point \(\sigma = \operatorname{diagState} s = \operatorname{diag}((1+s)/2, (1-s)/2)\)
-(\(0 < s < 1\)); by Petz's theorem no faithful-ancilla Stinespring section can undo it.
+(\(0 < s < 1\)); hence no Stinespring channel (any ancilla state, any unitary) undoes it on both
+states.
 
-\begin{theorem}[Pure-state seal, T2a]\label{quantum_seal_dephase}
-  \lean{ErgodicTheory.OperatorEntropy.quantum_seal_dephase}\leanok
+\begin{theorem}[No recovery for a pure state]\label{no_dilation_recovers_dephase_plusState}
+  \lean{OperatorEntropy.no_dilation_recovers_dephase_plusState}\leanok
   \uses{relEntropy_maximallyMixed, vonNeumannEntropy_eq_zero_of_sq_eq}
   The maximally coherent pure state \(|{+}\rangle\langle{+}|\) dephases to \(I/2\), a strict
   relative-entropy drop of \(S(I/2) - S(|{+}\rangle\langle{+}|) = \log 2 > 0\) against
-  \(\operatorname{diagState} s\); consequently no faithful-ancilla Stinespring section recovers it.
+  \(\operatorname{diagState} s\); consequently no Stinespring channel
+  \(x\mapsto\Tr_E\bigl(U(x\otimes\alpha)U^{*}\bigr)\), for any ancilla state \(\alpha\) and unitary
+  \(U\), inverts \(\Delta\) on both \(|{+}\rangle\langle{+}|\) and \(\operatorname{diagState} s\).
 \end{theorem}
 
-\begin{theorem}[Faithful-state seal, T2b]\label{quantum_seal_dephase_faithful}
-  \lean{ErgodicTheory.OperatorEntropy.quantum_seal_dephase_faithful}\leanok
+\begin{theorem}[No recovery for a faithful state]\label{no_dilation_recovers_dephase_rhoR}
+  \lean{OperatorEntropy.no_dilation_recovers_dephase_rhoR}\leanok
   \uses{relEntropy_maximallyMixed}
   The faithful one-parameter family \(\rho_r = \tfrac12\!\left(\begin{smallmatrix}1 & r\\ r &
   1\end{smallmatrix}\right)\) (\(0 < r < 1\), positive definite) dephases to \(I/2\) with a strict
   drop \(\log 2 - h_2\!\big((1+r)/2\big) > 0\), where \(h_2\) is Mathlib's binary entropy (whose
-  strict maximum at \(1/2\) supplies the strict inequality); again no faithful-ancilla Stinespring
-  section recovers it.
+  strict maximum at \(1/2\) gives the strict inequality); again no Stinespring channel (any
+  ancilla state) inverts \(\Delta\) on both \(\rho_r\) and \(\operatorname{diagState} s\).
 \end{theorem}
 
-\emph{Note --- the reference state must be off the dephasing image.} Taking \(\sigma := I/2\) is
-\emph{degenerate}: then \(\Delta\rho = I/2 = \Delta\sigma\), so the two Stinespring-section
-hypotheses \(R(\Delta\rho) = \rho\) and \(R(\Delta\sigma) = \sigma\) share an identical left-hand
-side and force \(\rho = \sigma\) set-theoretically --- \emph{False} with no entropy input, the
-no-recovery content vacuous. The packaging therefore uses a faithful reference whose dephasing
-image differs from \(\Delta\rho\); \(\operatorname{diagState} s\) does this while remaining a faithful
-dephasing fixed point. The \(\sigma = I/2\) strict-DPI drops are still recorded as
-standalone lemmas (\(\operatorname{relEntropy\_drop\_plusState\_mm}\),
-\(\operatorname{relEntropy\_drop\_rhoR\_mm}\)). The Petz-map corollary (that the explicit Petz
-recovery map fails on \(\rho_r\)) now follows from the general data-processing inequality
-(\Cref{KrausChannel.relEntropy_le}) via \Cref{chain_seal_dephase_channel}; the channel-level seals
-are recorded there.
+\emph{Choice of reference state.} For \(\sigma = I/2\) one has \(\Delta\rho = I/2 = \Delta\sigma\),
+so the two hypotheses \(R(\Delta\rho) = \rho\) and \(R(\Delta\sigma) = \sigma\) have the same
+left-hand side and already force \(\rho = \sigma\), without any entropy argument. The theorems
+therefore use a faithful reference state whose dephased image differs from \(\Delta\rho\);
+\(\operatorname{diagState} s\) is such a state and is fixed by the dephasing. The strict drops against
+\(\sigma = I/2\) are \(\operatorname{relEntropy\_drop\_plusState\_mm}\) and
+\(\operatorname{relEntropy\_drop\_rhoR\_mm}\). That no quantum channel at all, and in particular not
+the Petz map, recovers \(\rho_r\) follows from the general data-processing inequality
+(\Cref{KrausChannel.relEntropy_le}); see \Cref{no_channel_recovers_dephaseKronId_rhoPow}.
 
-\subsection{The per-resolution non-commutativity certificate}\label{sec:cnt-noncommutative}
+\subsection{Correlation entropy of diagonal and non-commuting partitions}\label{sec:cnt-noncommutative}
 
-On the same witness as \Cref{sec:cnt-counterexample} --- identity dynamics \(\operatorname{cexEndo}\)
-on \(\Matrix_2(\C)\) and invariant pure state \(|0\rangle\langle 0|\) --- the correlation entropy sees
-non-commutativity at fixed resolution, even though the system-level rate vanishes.
+For the example of \Cref{sec:cnt-counterexample} --- identity dynamics \(\operatorname{cexEndo}\)
+on \(\Matrix_2(\C)\) and the invariant pure state \(|0\rangle\langle 0|\) --- the correlation entropy
+at fixed resolution distinguishes diagonal from non-commuting partitions, although the rate
+vanishes for both.
 
-\begin{theorem}[Strictly above every abelian restriction]\label{cex_strictly_above_abelian}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.cex_strictly_above_abelian}\leanok
+\begin{theorem}[Diagonal partitions versus a non-commuting partition]\label{vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos}
+  \lean{OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_cex_isDiag_eq_zero_and_pos}\leanok
   \uses{corrMatrix, vonNeumannEntropy_eq_zero_of_sq_eq, entropy_corrMatrix_two_pos, alfDynamicalEntropy_eq_zero}
   For \emph{every} abelian (diagonal) operational partition the correlation density matrix is a
-  rank-one idempotent at every resolution \(n\) --- a Gram collapse onto the column-\(0\) diagonal
-  entry --- so its von Neumann entropy is \(0\)
-  (\lean{ErgodicTheory.OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero}); while for the
+  rank-one idempotent at every resolution \(n\) (the outer product \(vv^\dagger\) of the column-\(0\)
+  entries), so its von Neumann entropy is \(0\)
+  (\lean{OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero}); while for the
   non-commuting partition \(\operatorname{cexPartition}\) the length-\(2\) correlation matrix is not
-  idempotent, so its entropy is strictly positive. This is the statement ``entropy strictly above every
-  abelian restriction'', stated at the per-resolution level: the system-level ALF rate
-  is the disclosed \(0 = 0\) of \Cref{alfDynamicalEntropy_eq_zero}, so the non-commutativity lives in
-  the per-resolution correlation matrices.
+  idempotent, so its entropy is strictly positive. The statement is at fixed resolution; the ALF
+  rate is \(0\) in both cases (\Cref{alfDynamicalEntropy_eq_zero}).
 \end{theorem}
 
-\subsection{The canonical-MASA incompatibility certificate}\label{sec:masa-certificate}
+\subsection{A dynamics without a common invariant MASA with the dephasing}\label{sec:masa-certificate}
 
 By Skolem--Noether every unital \(*\)-endomorphism of \(\Matrix_d\) is inner, hence conjugation by a
 unitary, and \emph{always} preserves some maximal abelian subalgebra (MASA) --- the eigenbasis of
-that unitary. So no obstruction can be about a single map; the certificate is about the \emph{pair}
-(dynamics, seal). The dynamics \(\operatorname{qDynamics} = \operatorname{Ad}(U)\) is built from a
+that unitary. The statement is therefore about the pair (dynamics, dephasing). The dynamics \(\operatorname{qDynamics} = \operatorname{Ad}(U)\) is built from a
 Pythagorean \((3,4,5)\) rotation of the eigenbasis composed with the phase \(\operatorname{diag}(1,i)\),
 so every entry lies in \(\mathbb{Q}(i)\) and each claim reduces to \(\operatorname{norm\_num}\).
 
-\begin{theorem}[No common canonical MASA]\label{qDynamics_seal_no_common_canonical_masa}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.qDynamics_seal_no_common_canonical_masa}\leanok
-  The seal's diagonal MASA is not dynamics-invariant --- \(U\cdot\operatorname{diag}(1,0)\cdot U^\dagger\)
-  has a nonzero \((1,0)\) entry (\lean{ErgodicTheory.OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics})
+\begin{theorem}[No common invariant MASA among the two candidates]\label{qDynamics_no_common_canonical_masa}
+  \lean{OperatorEntropy.AlickiFannes.qDynamics_no_common_canonical_masa}\leanok
+  The diagonal MASA (onto which the dephasing projects) is not invariant under the dynamics ---
+  \(U\cdot\operatorname{diag}(1,0)\cdot U^\dagger\)
+  has a nonzero \((1,0)\) entry (\lean{OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics})
   --- and the dynamics' MASA (the eigenbasis, \(=\) commutant of the eigenprojection
-  \(\operatorname{eigProj}\)) is not seal-invariant: the dephasing map moves \(\operatorname{eigProj}\)
+  \(\operatorname{eigProj}\)) is not invariant under the dephasing: the dephasing map moves \(\operatorname{eigProj}\)
   out of that MASA, \(E(\operatorname{eigProj})\) failing to commute with \(\operatorname{eigProj}\)
-  (\lean{ErgodicTheory.OperatorEntropy.AlickiFannes.dephase_eigProj_not_commute}).
+  (\lean{OperatorEntropy.AlickiFannes.dephase_eigProj_not_commute}).
 \end{theorem}
 
-\emph{Remark.} The natural Hadamard/rotation choices
-\emph{fail} to witness this: the circular (mutually unbiased) basis is simultaneously
-dephasing-invariant and swap-invariant, hence a common MASA. The Pythagorean tilt is chosen precisely
-to dodge that degeneracy (\(|V_{00}|^2 = 16/25\ne 1/2\)). The genuinely strong statement --- that
-there is \emph{no} common invariant MASA over \emph{all} unitary conjugates of the diagonal --- is
-true for this \(U\) but its formalization over the full unitary group is deferred (it is large); what
-is formalized is the concrete pairwise failure on the two canonical candidate MASAs, the
-operational core of the obstruction.
+\emph{Remark.} For the Hadamard rotation the statement fails: the mutually unbiased basis is
+invariant under both the dephasing and the swap, hence a common invariant MASA. The Pythagorean
+rotation avoids this (\(|V_{00}|^2 = 16/25\ne 1/2\)). The stronger statement that no unitary
+conjugate of the diagonal MASA is invariant under both maps also holds for this \(U\), but is not
+formalized; only the failure for the two candidate MASAs above is.
 
-\section{The finite reservoir: cap, generic rate engine, and Pauli saturation}
-\label{sec:reservoir-saturation}
+\section{The bound \(\log(d^2)\) and its attainment}
+\label{sec:pauli-partition}
 
-The finite-dimensional vanishing \(h_\Phi(\rho) = 0\) (\Cref{alfDynamicalEntropy_eq_zero}) is driven
-by a single uniform cap on the correlation entropy --- the correlation matrix lives on a
-\(d^{2}\)-dimensional Gram factorization, so its von Neumann entropy never exceeds \(\log(d^{2})\)
-regardless of the resolution \(n\). This section records three complementary refinements. First, the
-cap read in the \(2\log d\) reservoir form, together with the boundedness of the correlation-entropy
-sequence it produces. Second, the \emph{generic} pigeonhole engine behind the collapse, isolated as a
-domain-neutral lemma: any nonnegative sequence under a fixed ceiling has vanishing per-step rate.
-Third, the cap is a genuine \emph{saturation} rather than an
-identically-zero degeneracy: at \(d = 2\) the Pauli operational partition fills the reservoir
-completely at every resolution, so the per-step rate dies only because the finite reservoir is uniform
-in \(n\), not because individual steps carry no information. Weyl/Pauli-operator saturation of the ALF
-reservoir is folklore in this framework (cf.\ Alicki--Fannes, \emph{Quantum Dynamical Systems},
-OUP 2001; Ohya--Petz, \emph{Quantum Entropy and Its Use}, Springer).
+The vanishing \(h_\Phi(\rho) = 0\) in finite dimension (\Cref{alfDynamicalEntropy_eq_zero}) comes
+from a bound on the correlation entropy that is uniform in the resolution: the correlation matrix
+factors through a \(d^{2}\)-dimensional space, so its von Neumann entropy is at most \(\log(d^{2})\)
+for every \(n\). This section records the bound in the form \(2\log d\) and the resulting
+boundedness of the entropy sequence; the elementary fact that a nonnegative bounded sequence has
+rate \(0\); and that the bound is attained: at \(d = 2\) the Pauli partition has correlation entropy
+\(\log 4\) at every resolution, so the rate vanishes because the bound is uniform in \(n\), not
+because the entropies are small. (For the use of Weyl/Pauli operators in this context cf.\
+Alicki--Fannes, \emph{Quantum Dynamical Systems}, OUP 2001; Ohya--Petz, \emph{Quantum Entropy and Its
+Use}, Springer.)
 
-\subsection{The reservoir cap and the boundedness of the entropy sequence}
+\subsection{The bound and the boundedness of the entropy sequence}
 
-\begin{theorem}[Reservoir cap in \(2\log d\) form]\label{alfCumulativeEntropy_le_reservoir}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfCumulativeEntropy_le_reservoir}\leanok
+\begin{theorem}[The bound in the form \(2\log d\)]\label{vonNeumannEntropy_corrMatrix_le_two_mul_log}
+  \lean{OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_le_two_mul_log}\leanok
   \uses{vonNeumannEntropy_corrMatrix_le_log, corrMatrix}
   For every unital \(*\)-endomorphism \(\Phi\), state \(\rho\), operational partition \(X\), and
-  resolution \(n\), the correlation entropy obeys the uniform-in-\(n\) reservoir ceiling
+  resolution \(n\), the correlation entropy satisfies the bound, uniform in \(n\),
   \[
     S\bigl(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n\bigr) \;\le\; 2\,\log d .
   \]
-  The reservoir is \(\log(d^{2}) = 2\log d\), \emph{not} the naive single-copy ceiling \(\log d\): the
-  correlation-matrix construction lives on a \(d^{2}\)-dimensional Gram factorization, so the
-  cap is \(\log(d^{2})\).
+  The bound is \(\log(d^{2}) = 2\log d\), not \(\log d\), because the correlation matrix factors
+  through a \(d^{2}\)-dimensional space.
 \end{theorem}
 \begin{proof}\leanok
   \uses{vonNeumannEntropy_corrMatrix_le_log}
@@ -1156,26 +1385,23 @@ OUP 2001; Ohya--Petz, \emph{Quantum Entropy and Its Use}, Springer).
 \end{proof}
 
 \begin{theorem}[The correlation-entropy sequence is bounded]\label{alfEntropySeq_bddAbove}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove}\leanok
-  \uses{alfCumulativeEntropy_le_reservoir, corrMatrix}
+  \lean{OperatorEntropy.AlickiFannes.alfEntropySeq_bddAbove}\leanok
+  \uses{vonNeumannEntropy_corrMatrix_le_two_mul_log, corrMatrix}
   For every partition the sequence
   \(n\mapsto S\bigl(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n\bigr)\) is bounded above by the fixed
-  reservoir \(\log(d^{2})\), uniformly in the step count \(n\). Monotonicity in \(n\) is deliberately
-  \emph{not} claimed --- it is unproven in general and forced flat in the saturated regime; only the
-  uniform reservoir cap is asserted.
+  constant \(\log(d^{2})\), uniformly in \(n\). No monotonicity in \(n\) is asserted.
 \end{theorem}
 \begin{proof}\leanok
   \uses{vonNeumannEntropy_corrMatrix_le_log}
-  The constant \(\log(d^{2})\) is an upper bound of the range by the per-resolution cap
+  The constant \(\log(d^{2})\) is an upper bound of the range by the bound
   (Theorem~\ref{vonNeumannEntropy_corrMatrix_le_log}).
 \end{proof}
 
-\subsection{The generic cumulative-bounded rate engine}
+\subsection{Bounded sequences have rate zero}
 
-\begin{theorem}[Cumulative-bounded \(\Rightarrow\) per-step rate \(\to 0\)]\label{rate_to_zero_of_cumulative_bounded}
-  \lean{ErgodicTheory.rate_to_zero_of_cumulative_bounded}\leanok
-  Let \(a:\mathbb{N}\to\R\) be nonnegative and uniformly bounded above by a fixed constant \(C\)
-  (a \emph{reservoir}). Then the per-step rate vanishes,
+\begin{theorem}[Bounded sequences have rate zero]\label{tendsto_div_natCast_atTop_zero_of_bounded}
+  \lean{OperatorEntropy.tendsto_div_natCast_atTop_zero_of_bounded}\leanok
+  Let \(a:\mathbb{N}\to\R\) be nonnegative and bounded above by a constant \(C\). Then
   \[
     \frac{a(n)}{n} \;\longrightarrow\; 0 .
   \]
@@ -1184,19 +1410,15 @@ OUP 2001; Ohya--Petz, \emph{Quantum Entropy and Its Use}, Springer).
   Squeeze between \(0 \le a(n)/n\) and \(a(n)/n \le C/n \to 0\).
 \end{proof}
 
-This tiny lemma is the pigeonhole face of the whole finiteness doctrine, kept domain-neutral
-(namespace \(\texttt{ErgodicTheory}\), not \(\texttt{ALF}\)) so classical instantiations can reuse it.
-Instantiated at \(a(n) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) and \(C = \log(d^{2})\) it
-re-derives the finite-dimensional ALF collapse: the correlation rate is squeezed to \(0\), which is
-exactly \(h_\Phi(\rho,X) = 0\) (Theorem~\ref{alfEntropyPartition_eq_zero}) and hence
-\(h_\Phi(\rho) = 0\) (Theorem~\ref{alfDynamicalEntropy_eq_zero}). The reservoir cap
-(Theorem~\ref{alfCumulativeEntropy_le_reservoir}) supplies the hypothesis; the engine supplies the
-squeeze.
+With \(a(n) = S(\mathrm{corrMatrix}\,\Phi\,\rho\,X\,n)\) and \(C = \log(d^{2})\)
+(Theorem~\ref{vonNeumannEntropy_corrMatrix_le_two_mul_log}) this gives \(h_\Phi(\rho,X) = 0\)
+(Theorem~\ref{alfEntropyPartition_eq_zero}) and hence \(h_\Phi(\rho) = 0\)
+(Theorem~\ref{alfDynamicalEntropy_eq_zero}). The lemma itself does not mention operators.
 
-\subsection{Pauli saturation at \(d = 2\): the cap is attained at every resolution}
+\subsection{The Pauli partition at \(d = 2\): the bound is attained at every resolution}
 
 \begin{definition}[Pauli operational partition]\label{pauliPartition}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.pauliPartition}\leanok
+  \lean{OperatorEntropy.AlickiFannes.pauliPartition}\leanok
   \uses{OperationalPartition}
   The \emph{Pauli operational partition} of \(\Matrix_2(\C)\) is the family of four operators
   \((\tfrac12 P_i)_{i<4}\), where \(P_0 = 1\), \(P_1 = X\), \(P_2 = Y\), \(P_3 = Z\) are the Pauli
@@ -1205,8 +1427,8 @@ squeeze.
   an operational partition of unity of size \(4 = 2^{2}\).
 \end{definition}
 
-\begin{theorem}[Pauli saturation of the correlation matrix at one step]\label{corrMatrix_pauliPartition_one}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_one}\leanok
+\begin{theorem}[The Pauli correlation matrix at resolution \(1\)]\label{corrMatrix_pauliPartition_one}
+  \lean{OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_one}\leanok
   \uses{pauliPartition, corrMatrix}
   For \emph{every} unital \(*\)-endomorphism \(\Phi\) of \(\Matrix_2(\C)\), the depth-\(1\)
   correlation matrix of the Pauli partition in the maximally mixed state \(I/2\) is itself the
@@ -1225,8 +1447,8 @@ squeeze.
 \end{proof}
 
 \begin{theorem}[Trace preservation of the dynamics]\label{MatStarEndo.trace_map}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo.trace_map,
-    ErgodicTheory.OperatorEntropy.AlickiFannes.MatStarEndo.surjective}\leanok
+  \lean{OperatorEntropy.AlickiFannes.MatStarEndo.trace_map,
+    OperatorEntropy.AlickiFannes.MatStarEndo.surjective}\leanok
   A unital \(*\)-endomorphism of \(\Matrix_d(\C)\) is trace preserving, hence a Hilbert--Schmidt
   isometry and bijective.
 \end{theorem}
@@ -1235,11 +1457,11 @@ squeeze.
   and \(\sum_i\tr\Phi(e_{ii}) = d\).
 \end{proof}
 
-\begin{theorem}[The reservoir cap is attained at every resolution at \(d = 2\)]\label{vonNeumannEntropy_corrMatrix_pauliPartition_eq}
-  \lean{ErgodicTheory.OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq,
-    ErgodicTheory.OperatorEntropy.AlickiFannes.pauli_refine_frame,
-    ErgodicTheory.OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_mul_self}\leanok
-  \uses{corrMatrix_pauliPartition_one, alfCumulativeEntropy_le_reservoir, MatStarEndo.trace_map}
+\begin{theorem}[The bound \(\log(d^2)\) is attained at every resolution at \(d = 2\)]\label{vonNeumannEntropy_corrMatrix_pauliPartition_eq}
+  \lean{OperatorEntropy.AlickiFannes.vonNeumannEntropy_corrMatrix_pauliPartition_eq,
+    OperatorEntropy.AlickiFannes.pauli_refine_frame,
+    OperatorEntropy.AlickiFannes.corrMatrix_pauliPartition_mul_self}\leanok
+  \uses{corrMatrix_pauliPartition_one, vonNeumannEntropy_corrMatrix_le_two_mul_log, MatStarEndo.trace_map}
   For every unital \(*\)-endomorphism \(\Phi\) of \(\Matrix_2(\C)\) and every \(n\ge 1\),
   \[
     S\bigl(\mathrm{corrMatrix}\,\Phi\,(I/2)\,\mathrm{pauliPartition}\,n\bigr)
@@ -1254,45 +1476,38 @@ squeeze.
   \(-\log(1/4) = \log 4\).
 \end{proof}
 
-\emph{Saturation, not identically zero.} Theorem~\ref{vonNeumannEntropy_corrMatrix_pauliPartition_eq}
-realises the following distinction: the mechanism behind \(h_\Phi(\rho) = 0\) is a \emph{finite
-reservoir} \(\log(d^{2})\) that single steps can fill completely, not an absence of information at
-each step. The per-step \emph{rate} still dies (Theorem~\ref{rate_to_zero_of_cumulative_bounded})
-purely because the cap is uniform in \(n\). The witness also exhibits that the naive
-single-copy ceiling \(\log d\) is \emph{false} for the correlation-matrix construction: a genuinely
-\(d^{2}\)-dimensional density matrix occurs, so \(\log(d^{2})\) --- and not \(\log d\) --- is the
-correct reservoir.
+By Theorem~\ref{vonNeumannEntropy_corrMatrix_pauliPartition_eq}, \(h_\Phi(\rho) = 0\) holds although
+the correlation entropy can equal the bound \(\log(d^{2})\) at every resolution; the rate vanishes
+(Theorem~\ref{tendsto_div_natCast_atTop_zero_of_bounded}) because the bound is uniform in \(n\). The example
+also shows that the bound \(\log d\) fails for the correlation matrices: their entropy can be
+\(\log(d^{2})\).
 
-\section{The growing-finite quantum world}
+\section{The qubit tower}
 \label{sec:growing-tower}
 
-The finite-dimensional ALF rate vanishes identically at a \emph{fixed} algebra
-(\Cref{alfDynamicalEntropy_eq_zero}), so any strictly positive entropy production must come from a
-system whose algebra \emph{grows}. This section documents the growing-finite qubit tower
+The ALF rate vanishes for a fixed finite-dimensional algebra (\Cref{alfDynamicalEntropy_eq_zero});
+a positive entropy rate requires an algebra that grows. This section treats the qubit tower
 \(\Matrix_2 \hookrightarrow \Matrix_4 \hookrightarrow \Matrix_8 \hookrightarrow \cdots\): at step
-\(n\) the carrier is the \(n\)-fold qubit block of dimension \(2^{n}\), the distinguished state is the
-\(n\)-fold product \(\rho^{\otimes n}\) of a fixed single-qubit state \(\rho\), and each step enlarges
-the capacity by adjoining one fresh qubit. The tower carries a \emph{spatial} (per-step) entropy rate
-equal to the single-qubit entropy \(S(\rho)\), a Kronecker-lifted dephasing seal that survives
-uniformly in the block, and a base-factor non-commutativity certificate; the data-carrying
-\texttt{GrowingQuantumWorld} (\S\ref{sec:quantum-bernoulli}) derives all three as theorems. The underlying additivity of the von Neumann entropy under
-tensor products, \(S(\rho^{\otimes n}) = n\,S(\rho)\), is textbook (Nielsen--Chuang, \emph{Quantum
-Computation and Quantum Information}, \S11.3; Ohya--Petz, \emph{Quantum Entropy and Its Use}), as is
-the data-processing / Petz-recovery seal (Petz 1986, 2003; Ohya--Petz). The new content is the
-growing carrier, the capacity-enlargement embedding and the marginal-consistency of the finite
-blocks.
+\(n\) the index set is the \(n\)-fold qubit block of dimension \(2^{n}\), the state is the
+\(n\)-fold product \(\rho^{\otimes n}\) of a fixed single-qubit state \(\rho\), and each step adjoins
+one qubit. The tower has a spatial entropy rate equal to the single-qubit entropy \(S(\rho)\), and
+the no-recovery statement for dephasing holds at every level; \S\ref{sec:quantum-bernoulli} combines
+these for the quantum Bernoulli shift. The additivity
+\(S(\rho^{\otimes n}) = n\,S(\rho)\) is standard (Nielsen--Chuang, \emph{Quantum Computation and
+Quantum Information}, \S11.3; Ohya--Petz, \emph{Quantum Entropy and Its Use}), as is the
+data-processing / Petz-recovery argument (Petz 1986, 2003; Ohya--Petz).
 
-\subsection{The growing carrier, the product state, and the linear entropy law}
+\subsection{The qubit blocks, the product state, and the block entropy}
 
-\begin{definition}[Growing qubit carrier]\label{Qbits}
-  \lean{ErgodicTheory.OperatorEntropy.Qbits}\leanok
+\begin{definition}[Qubit blocks]\label{Qbits}
+  \lean{OperatorEntropy.Qbits}\leanok
   The length-\(n\) qubit block index \(\mathrm{Qbits}\,n\) is defined by recursion,
   \(\mathrm{Qbits}\,0 = \Fin 1\) and \(\mathrm{Qbits}\,(n+1) = \Fin 2\times\mathrm{Qbits}\,n\); it has
   cardinality \(2^{n}\), so the block algebra is \(\Matrix_{2^{n}}(\C)\).
 \end{definition}
 
 \begin{definition}[The \(n\)-fold product state]\label{rhoPow}
-  \lean{ErgodicTheory.OperatorEntropy.rhoPow}\leanok
+  \lean{OperatorEntropy.rhoPow}\leanok
   \uses{Qbits}
   For a single-qubit state \(\rho\), the product state \(\rho^{\otimes n}\) on the length-\(n\) block
   is defined by \(\rho^{\otimes 0} = I/1\) (the unique state on \(\Fin 1\), of zero entropy) and
@@ -1300,16 +1515,16 @@ blocks.
 \end{definition}
 
 \begin{definition}[Block entropy]\label{blockEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.blockEntropy}\leanok
+  \lean{OperatorEntropy.blockEntropy}\leanok
   \uses{rhoPow}
   The \emph{block entropy} of the tower at level \(n\) is the von Neumann entropy of the product
   state, \(\mathrm{blockEntropy}\,\rho\,n = S(\rho^{\otimes n})\).
 \end{definition}
 
-\begin{theorem}[The linear block-entropy law]\label{blockEntropy_eq}
-  \lean{ErgodicTheory.OperatorEntropy.blockEntropy_eq}\leanok
+\begin{theorem}[Block entropy]\label{blockEntropy_eq}
+  \lean{OperatorEntropy.blockEntropy_eq}\leanok
   \uses{blockEntropy, rhoPow}
-  The block entropy grows exactly linearly in the level:
+  The block entropy is linear in the level:
   \[
     \mathrm{blockEntropy}\,\rho\,n \;=\; n\cdot S(\rho).
   \]
@@ -1321,43 +1536,43 @@ blocks.
   has zero entropy. Summing the single-qubit contribution \(n\) times gives \(n\cdot S(\rho)\).
 \end{proof}
 
-\subsection{Capacity enlargement and marginal consistency}
+\subsection{The embedding and marginal consistency}
 
-\begin{definition}[Capacity-enlargement embedding]\label{shiftAdjoinQubit}
-  \lean{ErgodicTheory.OperatorEntropy.shiftAdjoinQubit}\leanok
+\begin{definition}[Adjoining a qubit]\label{shiftAdjoinQubit}
+  \lean{OperatorEntropy.shiftAdjoinQubit}\leanok
   \uses{Qbits}
-  The capacity-enlargement step is the embedding
-  \(\Matrix_{2^{n}}(\C)\hookrightarrow\Matrix_{2^{n+1}}(\C)\) adjoining one fresh qubit on the left,
+  The embedding \(\Matrix_{2^{n}}(\C)\hookrightarrow\Matrix_{2^{n+1}}(\C)\) adjoins one qubit on the
+  left,
   \(A\mapsto 1\otimes A\). It is unital, multiplicative, and \(*\)-preserving --- a unital
   \(*\)-homomorphism realising the tower inclusion --- and it is injective, since \(1\otimes A\)
   determines \(A\) through the entry identity \((1\otimes A)_{(i,a),(i,b)} = A_{a,b}\).
 \end{definition}
 
-The finite blocks form a consistent family of marginals: tracing out the fresh qubit of the
+The finite blocks form a consistent family of marginals: tracing out the new qubit of the
 length-\((n+1)\) block recovers the length-\(n\) block,
 \(\operatorname{Tr}_A(\rho^{\otimes(n+1)}) = \rho^{\otimes n}\) (Lean:
 \(\texttt{rhoPow\_partialTraceLeft}\)), because \(\rho\) has unit trace. So \(\rho^{\otimes\bullet}\)
-is a marginal-consistent product-state family along the capacity-enlargement embedding.
+is a consistent family of product states along the embedding.
 
 \subsection{The spatial entropy rate and its positivity}
 
 \begin{theorem}[Maximally mixed corollary]\label{blockEntropy_maximallyMixed}
-  \lean{ErgodicTheory.OperatorEntropy.blockEntropy_maximallyMixed}\leanok
+  \lean{OperatorEntropy.blockEntropy_maximallyMixed}\leanok
   \uses{blockEntropy_eq}
-  At the maximally mixed single-qubit state \(I/2\) the linear law reads
-  \(\mathrm{blockEntropy}\,(I/2)\,n = n\cdot\log 2\), recovering the formula \(n\cdot\log 2\) as
-  an equality --- the maximal case, where \(S(\rho) = \log 2\) is largest; for a general \(\rho\) the
-  law is \(n\cdot S(\rho)\le n\cdot\log 2\).
+  At the maximally mixed single-qubit state \(I/2\),
+  \(\mathrm{blockEntropy}\,(I/2)\,n = n\cdot\log 2\); this is the maximal case, since
+  \(S(\rho)\le\log 2\) and hence \(\mathrm{blockEntropy}\,\rho\,n = n\cdot S(\rho)\le n\cdot\log 2\)
+  for every \(\rho\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{blockEntropy_eq}
   Specialise Theorem~\ref{blockEntropy_eq} at \(\rho = I/2\), where \(S(I/2) = \log 2\).
 \end{proof}
 
-\begin{theorem}[The spatial (per-step) entropy rate]\label{tendsto_blockEntropy_div}
-  \lean{ErgodicTheory.OperatorEntropy.tendsto_blockEntropy_div}\leanok
+\begin{theorem}[The spatial entropy rate]\label{tendsto_blockEntropy_div}
+  \lean{OperatorEntropy.tendsto_blockEntropy_div}\leanok
   \uses{blockEntropy_eq}
-  The per-step entropy rate converges to the single-qubit entropy,
+  The entropy rate of the blocks converges to the single-qubit entropy,
   \[
     \frac{\mathrm{blockEntropy}\,\rho\,n}{n} \;\longrightarrow\; S(\rho),
   \]
@@ -1365,50 +1580,53 @@ is a marginal-consistent product-state family along the capacity-enlargement emb
 \end{theorem}
 \begin{proof}\leanok
   \uses{blockEntropy_eq}
-  By the linear law (Theorem~\ref{blockEntropy_eq}), for \(n\ge 1\) the ratio is
+  By Theorem~\ref{blockEntropy_eq}, for \(n\ge 1\) the ratio is
   \(n\,S(\rho)/n = S(\rho)\); a constant sequence converges to its value.
 \end{proof}
 
-\begin{theorem}[Positive rate on a concrete faithful family]\label{blockEntropy_rhoR_pos}
-  \lean{ErgodicTheory.OperatorEntropy.blockEntropy_rhoR_pos}\leanok
+\begin{theorem}[Positive rate for the faithful family \(\rho_r\)]\label{blockEntropy_rhoR_pos}
+  \lean{OperatorEntropy.blockEntropy_rhoR_pos}\leanok
   \uses{blockEntropy_eq}
-  For the concrete faithful family
+  For the faithful family
   \(\rho_r = \tfrac12\!\left(\begin{smallmatrix}1 & r\\ r & 1\end{smallmatrix}\right)\)
   (\(0 < r < 1\)) every nonempty block carries strictly positive entropy,
   \(\mathrm{blockEntropy}\,\rho_r\,n > 0\) for \(n\ge 1\); its single-qubit entropy is the binary
-  entropy \(h_2\!\big((1+r)/2\big) > 0\), so the spatial rate is a \emph{positive} constant --- the
-  tower is genuinely alive.
+  entropy \(h_2\!\big((1+r)/2\big) > 0\), so the spatial rate is a positive constant.
 \end{theorem}
 \begin{proof}\leanok
   \uses{blockEntropy_eq}
-  By the linear law the block entropy is \(n\cdot S(\rho_r)\); the single-qubit entropy equals the
+  The block entropy is \(n\cdot S(\rho_r)\); the single-qubit entropy equals the
   binary entropy \(h_2\!\big((1+r)/2\big)\), strictly positive for \(0 < r < 1\), so each nonempty
   block entropy is positive.
 \end{proof}
 
-\subsection{The Kronecker-lifted dephasing seal, uniform in the block}
+\subsection{No recovery from partial dephasing}
 
-The single-qubit dephasing (pinching) seal of \S\ref{sec:quantum-seal}
-(Theorem~\ref{quantum_seal_dephase_faithful}) is lifted from \(\Matrix_2(\C)\) to
-\(\Matrix_2(\C)\otimes\Matrix_{\mathrm{blk}}(\C)\) for an \emph{arbitrary} block algebra: dephase the
-first qubit, leave the block untouched. The strict relative-entropy drop, hence the no-recovery
-obstruction, survives the tensoring uniformly in the block --- in particular at every level
-\(\Matrix_{2^{n}}(\C)\) of the tower.
+The no-recovery statement for dephasing on a qubit of \S\ref{sec:dephasing-no-recovery}
+(Theorem~\ref{no_dilation_recovers_dephase_rhoR}) extends from \(\Matrix_2(\C)\) to
+\(\Matrix_2(\C)\otimes\Matrix_{\mathrm{blk}}(\C)\) for an arbitrary block algebra: dephase the
+first qubit and leave the block unchanged. The strict relative-entropy drop, and hence the
+no-recovery statement, persist after tensoring with any block state, for every block ---
+in particular at every level \(\Matrix_{2^{n}}(\C)\) of the tower.
 
 \begin{definition}[Partial-dephasing channel]\label{dephaseKronId}
-  \lean{ErgodicTheory.OperatorEntropy.dephaseKronId}\leanok
+  \lean{OperatorEntropy.dephaseKronId}\leanok
   For a block index \(\mathrm{blk}\), the \emph{partial-dephasing channel}
   \(\Delta\otimes\mathrm{id}_{\mathrm{blk}}\) on \(\Matrix_2(\C)\otimes\Matrix_{\mathrm{blk}}(\C)\)
-  dephases the first qubit (killing its coherences) and leaves the block untouched; its Kraus
+  dephases the first qubit (erasing its coherences) and leaves the block unchanged; its Kraus
   operators are \(K_i\otimes 1\) for the qubit-dephasing Kraus operators \(K_i\) (the diagonal
   projections). It factorises on product states, \((\Delta\otimes\mathrm{id})(x\otimes\beta)
   = (\Delta x)\otimes\beta\).
 \end{definition}
 
-\begin{theorem}[The strict drop survives the block tensoring]\label{relEntropy_strict_drop_dephasing_kron}
-  \lean{ErgodicTheory.OperatorEntropy.relEntropy_strict_drop_dephasing_kron}\leanok
+\begin{theorem}[The strict drop persists after tensoring]\label{relEntropy_strict_drop_dephasing_kron}
+  \lean{OperatorEntropy.relEntropy_strict_drop_dephasing_kron,
+    OperatorEntropy.relEntropy_lt_dephaseKronId_rhoR,
+    OperatorEntropy.relEntropy_lt_dephaseKronId_plusState}\leanok
   \uses{dephaseKronId, relEntropy_maximallyMixed}
-  For a faithful block state \(\beta\) and the reference \(\sigma = \operatorname{diagState} s\)
+  For a block state \(\beta\) (faithful for the real-valued form
+  \texttt{relEntropy\_strict\_drop\_dephasing\_kron}; arbitrary for the \([0,\infty]\)-valued forms,
+  also with \(|{+}\rangle\langle{+}|\) in place of \(\rho_r\)) and the reference \(\sigma = \operatorname{diagState} s\)
   (\(0 < s < 1\)), partial dephasing of \(\rho_r\otimes\beta\) against
   \(\operatorname{diagState} s\otimes\beta\) strictly lowers the Umegaki relative entropy:
   \[
@@ -1420,127 +1638,117 @@ obstruction, survives the tensoring uniformly in the block --- in particular at 
   \uses{dephaseKronId}
   The block \(\beta\) is a common faithful ancilla, so the relative entropy is unchanged by it
   (ancilla invariance); the channel factorises on product states, reducing the claim to the
-  qubit-level strict drop \(\log 2 - h_2\!\big((1+r)/2\big) > 0\) (the strict maximum of the binary
-  entropy at \(1/2\)), which carries through. The reference pair has \emph{distinct} dephasing images
-  (\((I/2)\otimes\beta \ne \operatorname{diagState} s\otimes\beta\)), so the pair is non-degenerate.
+  strict drop \(\log 2 - h_2\!\big((1+r)/2\big) > 0\) on the qubit (the strict maximum of the binary
+  entropy at \(1/2\)). The two states have distinct dephased images
+  (\((I/2)\otimes\beta \ne \operatorname{diagState} s\otimes\beta\)).
 \end{proof}
 
-\begin{theorem}[No Stinespring recovery, uniform in the block]\label{quantum_seal_dephase_kron_faithful}
-  \lean{ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_faithful}\leanok
-  \uses{relEntropy_strict_drop_dephasing_kron, quantum_seal_dephase_faithful}
-  For an \emph{arbitrary} block \(\mathrm{blk}\) (in particular every tower level
-  \(\Matrix_{2^{n}}(\C)\)) and a faithful block state \(\beta\), no faithful-ancilla Stinespring
-  channel on the enlarged system \(\Matrix_2(\C)\otimes\Matrix_{\mathrm{blk}}(\C)\) inverts the
+\begin{theorem}[No Stinespring recovery from partial dephasing]\label{no_dilation_recovers_dephaseKronId_rhoR}
+  \lean{OperatorEntropy.no_dilation_recovers_dephaseKronId_rhoR,
+    OperatorEntropy.no_dilation_recovers_dephaseKronId_plusState}\leanok
+  \uses{relEntropy_strict_drop_dephasing_kron, no_dilation_recovers_dephase_rhoR}
+  For an arbitrary block \(\mathrm{blk}\) (in particular every tower level
+  \(\Matrix_{2^{n}}(\C)\)) and any block state \(\beta\), no Stinespring channel (any ancilla state)
+  on the system \(\Matrix_2(\C)\otimes\Matrix_{\mathrm{blk}}(\C)\) inverts the
   partial dephasing on \(\rho_r\otimes\beta\) and \(\operatorname{diagState} s\otimes\beta\)
   simultaneously.
 \end{theorem}
 \begin{proof}\leanok
   \uses{relEntropy_strict_drop_dephasing_kron}
-  The strict relative-entropy drop (Theorem~\ref{relEntropy_strict_drop_dephasing_kron}) is uniform in
-  the block; a Stinespring section simultaneously recovering both states would saturate the
-  data-processing inequality, contradicting the strict drop (Petz's equality theorem). ``Uniform in
-  \(n\)'' means the block \(\mathrm{blk}\) is arbitrary, and the recovery is quantified over
-  \emph{all} faithful-ancilla Stinespring dilations on the enlarged system.
+  A Stinespring channel \(R\) recovering both states would, by the data-processing inequality for
+  \(R\), give \(S(\rho_r\otimes\beta\|\sigma\otimes\beta)\le S((\Delta\otimes\mathrm{id})(\rho_r\otimes\beta)
+  \|(\Delta\otimes\mathrm{id})(\sigma\otimes\beta))\), contradicting the strict drop of
+  Theorem~\ref{relEntropy_strict_drop_dephasing_kron}.
 \end{proof}
 
-\subsection{The growing quantum world}
+\subsection{Bernoulli shifts with a faithful non-pure one-site state}
 
-\begin{definition}[Growing quantum world]\label{GrowingQuantumWorld}
-  \lean{ErgodicTheory.OperatorEntropy.GrowingQuantumWorld}\leanok
-  A \emph{growing quantum world} is a faithful single-qubit state \(\rho\) with \(S(\rho) > 0\).
-  Its dynamics is the quantum Bernoulli shift of \(\rho\) on the one-sided qubit chain
-  (Definition~\ref{quantumBernoulliShift}); its properties are theorems, not fields.
+\begin{definition}[Faithful non-pure one-site state]\label{FaithfulMixedQubit}
+  \lean{OperatorEntropy.FaithfulMixedQubit}\leanok
+  A \texttt{FaithfulMixedQubit} is a faithful single-qubit state \(\rho\) with \(S(\rho) > 0\),
+  considered together with the quantum Bernoulli shift of \(\rho\) on the one-sided qubit chain
+  (Definition~\ref{quantumBernoulliShift}).
 \end{definition}
 
-\begin{theorem}[The world is alive and sealed]\label{GrowingQuantumWorld.meanEntropy_pos}
-  \lean{ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.meanEntropy_pos,
-    ErgodicTheory.OperatorEntropy.GrowingQuantumWorld.sealed,
-    ErgodicTheory.OperatorEntropy.baseNonCommutative}\leanok
-  \uses{GrowingQuantumWorld, meanEntropy_quantumBernoulliShift, chain_seal_dephase_channel}
-  For every growing quantum world: the mean entropy of its chain state equals \(S(\rho) > 0\); at
-  every level \(n\) no quantum channel undoes the dephasing of site \(0\) on the probe
-  \(\rho_r\otimes\rho^{\otimes n}\) and the reference \(\operatorname{diagState}s\otimes\rho^{\otimes n}\);
-  and the base factor carries the non-commutativity certificate.
+\begin{theorem}[Positive mean entropy and no recovery]\label{FaithfulMixedQubit.meanEntropy_pos}
+  \lean{OperatorEntropy.FaithfulMixedQubit.meanEntropy_pos,
+    OperatorEntropy.FaithfulMixedQubit.no_channel_recovers_dephaseKronId,
+    OperatorEntropy.noCommonCanonicalMasa}\leanok
+  \uses{FaithfulMixedQubit, meanEntropy_quantumBernoulliShift, no_channel_recovers_dephaseKronId_rhoPow}
+  For such \(\rho\): the mean entropy of the quantum Bernoulli shift equals \(S(\rho) > 0\); and at
+  every level \(n\) no quantum channel undoes the dephasing of site \(0\) on both
+  \(\rho_r\otimes\rho^{\otimes n}\) and \(\operatorname{diagState}s\otimes\rho^{\otimes n}\). In
+  addition (\texttt{noCommonCanonicalMasa}), the single-qubit dynamics \(\operatorname{qDynamics}\) and
+  the dephasing have no common invariant MASA among the two candidate MASAs.
 \end{theorem}
 \begin{proof}\leanok
-  \uses{meanEntropy_quantumBernoulliShift, chain_seal_dephase_channel}
-  Theorem~\ref{meanEntropy_quantumBernoulliShift}, Theorem~\ref{chain_seal_dephase_channel} at the
-  faithful block \(\rho^{\otimes n}\), and Theorem~\ref{qDynamics_seal_no_common_canonical_masa}.
+  \uses{meanEntropy_quantumBernoulliShift, no_channel_recovers_dephaseKronId_rhoPow}
+  Theorem~\ref{meanEntropy_quantumBernoulliShift}, Theorem~\ref{no_channel_recovers_dephaseKronId_rhoPow} at the
+  block \(\rho^{\otimes n}\), and Theorem~\ref{qDynamics_no_common_canonical_masa}.
 \end{proof}
 
-\emph{Growing-finite, not the completed chain.} This is deliberately the
-\emph{growing-finite} tower --- one fresh qubit adjoined per step --- and \emph{not} the completed
-thermodynamic-limit spin chain \(\bigotimes_{\mathbb{Z}}\Matrix_2(\C)\); that idealisation is the
-not formalised here.
+\emph{Scope.} The statements concern the finite levels of the tower; the infinite spin chain
+\(\bigotimes_{\mathbb{N}}\Matrix_2(\C)\) is not constructed.
 
-\emph{Spatial versus temporal rate --- no tension with \Cref{alfDynamicalEntropy_eq_zero}.} The rate
-\(S(\rho)\) above is a \emph{spatial} (per-step capacity-growth) rate: the algebra grows by one fresh
-qubit per step. It does not contradict the \emph{temporal} fixed-dimension vanishing
-\(h_\Phi(\rho) = 0\) (\Cref{alfDynamicalEntropy_eq_zero}), which concerns a \emph{fixed} algebra under
-iteration of a fixed dynamics. Fixed algebra with trivial dynamics gives zero temporal rate; growing
-algebra gives positive spatial rate --- two different rates of two different systems.
+\emph{Spatial and temporal rates (compare \Cref{alfDynamicalEntropy_eq_zero}).} The rate \(S(\rho)\) above is a spatial rate: the algebra grows by
+one qubit per step. The vanishing \(h_\Phi(\rho) = 0\) (\Cref{alfDynamicalEntropy_eq_zero}) concerns
+a temporal rate, for a fixed algebra under iteration of a fixed dynamics; the two statements are
+about different systems.
 
-\emph{The base-factor certificate is transported, not re-proved per level.} The non-commutativity
-certificate (Theorem~\ref{qDynamics_seal_no_common_canonical_masa}) certifies the \emph{base qubit
-factor}. Via the capacity-enlargement embedding \(\mathrm{shiftAdjoinQubit}\) (\(A\mapsto 1\otimes A\),
-Definition~\ref{shiftAdjoinQubit}) it embeds into every level of the tower, but it is \emph{not} a
-re-proved per-level MASA statement --- it is the base-factor certificate transported by the tower
-embedding, the reading of the bundled world's third face.
+\emph{The non-commutativity statement.} Theorem~\ref{qDynamics_no_common_canonical_masa} is a
+statement about the single qubit. Through the embedding \(\mathrm{shiftAdjoinQubit}\)
+(\(A\mapsto 1\otimes A\), Definition~\ref{shiftAdjoinQubit}) the qubit embeds into every level of the
+tower; no separate statement about MASAs at higher levels is made.
 
 \section{The quantum Bernoulli shift and the finite modular clock}
 \label{sec:quantum-bernoulli}
 
-The growing-finite tower of \S\ref{sec:growing-tower} enlarges the algebra one qubit per step; here
-the same fixed hierarchy of finite qubit blocks
-\(\Matrix_2(\C)\hookrightarrow\Matrix_4(\C)\hookrightarrow\Matrix_8(\C)\hookrightarrow\cdots\) is read
-as the carrier of the one-sided \emph{quantum Bernoulli shift} --- the shift endomorphism of the
-qubit chain --- and its \emph{temporal} entropy rate is extracted. The two structural maps on the
-levels \(\mathrm{Qbits}\,n\) (of cardinality \(2^{n}\), local algebra \(\Matrix_{2^{n}}(\C)\)) are the
-\emph{inclusion} \(\iota_n:A_n\hookrightarrow A_{n+1}\), \(x\mapsto x\otimes 1\), adjoining a fresh
-site at the far end, and the capacity-enlargement \emph{shift}
-\(\mathrm{shiftAdjoinQubit}:A_n\hookrightarrow A_{n+1}\), \(A\mapsto 1\otimes A\)
-(Definition~\ref{shiftAdjoinQubit}), adjoining one fresh qubit on the left. These commute, so the
-finite levels form a genuine directed system carrying the shift; restricting a chain state to the
-shifted windows \(\theta^a(A_b)\) gives the shift-invariance notion behind the \emph{mean entropy}
-\(\lim_N S(\omega_N)/N\), which exists by Fekete for every shift-invariant chain state and equals
-\(S(\rho)\) for the quantum Bernoulli shift \(\rho^{\otimes\bullet}\); the dephasing seal survives at
-every level against every channel; and the finite modular clock
-\(\sigma_t(a)=\rho^{it}\,a\,\rho^{-it}\) exhibits an intrinsic-clock dichotomy between the tracial and
-non-tracial states. (For the quantum Bernoulli shift the mean entropy also equals the
+The qubit blocks
+\(\Matrix_2(\C)\hookrightarrow\Matrix_4(\C)\hookrightarrow\Matrix_8(\C)\hookrightarrow\cdots\) of
+\S\ref{sec:growing-tower} are the finite levels of the one-sided qubit chain, on which the shift
+acts; this section treats the \emph{quantum Bernoulli shift} and its mean entropy. The two maps
+on the levels \(\mathrm{Qbits}\,n\) (of cardinality \(2^{n}\), local algebra \(\Matrix_{2^{n}}(\C)\))
+are the \emph{inclusion} \(\iota_n:A_n\hookrightarrow A_{n+1}\), \(x\mapsto x\otimes 1\), appending a
+site at the far end, and the \emph{shift} \(\mathrm{shiftAdjoinQubit}:A_n\hookrightarrow A_{n+1}\),
+\(A\mapsto 1\otimes A\) (Definition~\ref{shiftAdjoinQubit}), adjoining a qubit on the left. They
+commute, so the shift is an endomorphism of the directed system of finite levels. Restricting a
+chain state to the shifted windows \(\theta^a(A_b)\) gives the notion of shift invariance; the
+\emph{mean entropy} \(\lim_N S(\omega_N)/N\) exists for every shift-invariant chain state (Fekete)
+and equals \(S(\rho)\) for the quantum Bernoulli shift \(\rho^{\otimes\bullet}\). The no-recovery
+statement for dephasing holds at every level against every channel, and the modular group
+\(\sigma_t(a)=\rho^{it}\,a\,\rho^{-it}\) is trivial for the tracial state and nontrivial for the
+non-tracial product states \((\operatorname{diagState}s)^{\otimes n}\). (For the quantum Bernoulli shift the mean entropy also equals the
 Connes--Narnhofer--Thirring dynamical entropy, Comm.\ Math.\ Phys.\ \textbf{112} (1987); that
-entropy is not formalised here.) The quasi-local (inclusion \(+\) shift) framework of the chain is standard
+entropy is not formalized.) The quasi-local (inclusion \(+\) shift) framework of the chain is standard
 (Bratteli--Robinson, \emph{Operator Algebras and Quantum Statistical Mechanics II}, \S5.3, Prop.\
 5.3.7; Ohya--Petz, \emph{Quantum Entropy and Its Use}, \S1.3), the hyperfinite II\(_1\) and the
 Powers-type type-III product-state factors going back to Powers (R.\ T.\ Powers, \emph{Representations
 of uniformly hyperfinite algebras and their associated von Neumann rings}, Ann.\ of Math.\
-\textbf{86} (1967)). The formalised content on the finite growing tower: the commuting inclusion/shift, shifted
-windows and the mean entropy of shift-invariant chain states, the entropy rate \(S(\rho)\) of the
-quantum Bernoulli shift, the per-level seal against every channel, and the finite modular clock
-with its dichotomy.
+\textbf{86} (1967)).
 
-\begin{remark}[Directed local, not the completed \(C^{*}\)-chain]\label{qbs-scope-directed}
-  This is the directed \emph{system} of finite levels with compatible tracial marginals and the shift
-  endomorphism, \emph{not} the completed quasi-local \(C^{*}\)-algebra
-  \(\bigotimes_{\mathbb{Z}}\Matrix_2(\C)\) or its GNS representation. Mathlib has no noncommutative
-  inductive limit (\texttt{Ring.DirectLimit} is \texttt{CommRing}-only, and the matrix algebras here
-  are noncommutative), so the completed chain is deliberately not formed; the directed local system
-  is all that the entropy-rate and modular statements below require.
+\begin{remark}[Finite levels only]\label{qbs-scope-directed}
+  The statements concern the directed system of finite levels with compatible tracial marginals
+  and the shift endomorphism, not the quasi-local \(C^{*}\)-algebra
+  \(\bigotimes_{\mathbb{N}}\Matrix_2(\C)\) or its GNS representation, which are not constructed
+  (Mathlib's \texttt{Ring.DirectLimit} requires a \texttt{CommRing}, and the matrix algebras are
+  noncommutative).
 \end{remark}
 
-\subsection{The directed local system: commuting inclusion and shift}
+\subsection{The directed system: inclusion and shift commute}
 
 \begin{definition}[Far-end inclusion]\label{appendQubit}
-  \lean{ErgodicTheory.OperatorEntropy.appendQubit}\leanok
-  The \emph{inclusion} \(A_n\hookrightarrow A_{n+1}\) appends a fresh qubit at the far end,
-  \(x\mapsto x\otimes 1\), reindexed along \(\mathrm{Equiv.prodComm}\) because \(\mathrm{Qbits}\,(n+1)\)
-  places the fresh factor on the left. It is unital, multiplicative and \(*\)-preserving --- a unital
-  \(*\)-homomorphism realising the tower inclusion.
+  \lean{OperatorEntropy.appendQubit}\leanok
+  The \emph{inclusion} \(A_n\hookrightarrow A_{n+1}\) appends a qubit at the far end,
+  \(x\mapsto x\otimes 1\), reindexed along the recursive equivalence
+  \(\mathrm{snocQbit}:\mathrm{Qbits}\,(n+1)\simeq\mathrm{Qbits}\,n\times\Fin 2\), which places the new
+  factor in the innermost position of the nested product (\(\mathrm{Qbits}\,(n+1)\) itself has the
+  new factor outermost). It is a unital \(*\)-homomorphism.
 \end{definition}
 
 \begin{lemma}[The inclusion is injective]\label{appendQubit_injective}
-  \lean{ErgodicTheory.OperatorEntropy.appendQubit_injective}\leanok
+  \lean{OperatorEntropy.appendQubit_injective}\leanok
   \uses{appendQubit}
-  The far-end inclusion is injective: \(x\otimes 1\) (reindexed) determines \(x\) through the entry
+  The inclusion is injective: \(x\otimes 1\) (reindexed) determines \(x\) through the entry
   identity \((\mathrm{appendQubit}\,x)_{(0,a),(0,b)} = x_{a,b}\).
 \end{lemma}
 \begin{proof}\leanok
@@ -1550,16 +1758,15 @@ with its dichotomy.
 \end{proof}
 
 \begin{theorem}[Shift--inclusion commutation]\label{shiftAdjoinQubit_appendQubit}
-  \lean{ErgodicTheory.OperatorEntropy.shiftAdjoinQubit_appendQubit}\leanok
+  \lean{OperatorEntropy.shiftAdjoinQubit_appendQubit}\leanok
   \uses{appendQubit, shiftAdjoinQubit}
-  The capacity-enlargement shift \(\mathrm{shiftAdjoinQubit}\) (\(A\mapsto 1\otimes A\)) and the
-  far-end inclusion \(\mathrm{appendQubit}\) (\(x\mapsto x\otimes 1\)) commute:
+  The shift \(\mathrm{shiftAdjoinQubit}\) (\(A\mapsto 1\otimes A\)) and the inclusion
+  \(\mathrm{appendQubit}\) (\(x\mapsto x\otimes 1\)) commute:
   \[
     \mathrm{shiftAdjoinQubit}\,(\mathrm{appendQubit}\,M)
       \;=\; \mathrm{appendQubit}\,(\mathrm{shiftAdjoinQubit}\,M).
   \]
-  Hence the family of finite levels is a genuine directed system carrying the shift as an
-  endomorphism.
+  Hence the shift is an endomorphism of the directed system of finite levels.
 \end{theorem}
 \begin{proof}\leanok
   \uses{appendQubit, shiftAdjoinQubit}
@@ -1568,10 +1775,10 @@ with its dichotomy.
   index factors, so their composites agree slot by slot.
 \end{proof}
 
-\subsection{The shift-invariant product-state hierarchy}
+\subsection{Shift invariance of product states}
 
-\begin{lemma}[The tracial state is closed under the tensor step]\label{kron_maximallyMixed}
-  \lean{ErgodicTheory.OperatorEntropy.kron_maximallyMixed}\leanok
+\begin{lemma}[Tensor products of maximally mixed states]\label{kron_maximallyMixed}
+  \lean{OperatorEntropy.kron_maximallyMixed}\leanok
   The maximally mixed state is closed under the Kronecker product,
   \(\mathrm{mm}\otimes\mathrm{mm}=\mathrm{mm}\): concretely
   \((a^{-1}\cdot 1)\otimes(b^{-1}\cdot 1)=(a\,b)^{-1}\cdot 1\) with \(a,b\) the factor cardinalities.
@@ -1579,101 +1786,93 @@ with its dichotomy.
 \begin{proof}\leanok
   Expand both maximally mixed factors as normalized identities; the Kronecker product of identities is
   the identity, and the scalar prefactors multiply to \((a\,b)^{-1}\), which is exactly the normalizing
-  constant of the maximally mixed state on the product carrier.
+  constant of the maximally mixed state on the product index set.
 \end{proof}
 
-\begin{theorem}[The tracial state is a tower fixed point]\label{rhoPow_maximallyMixed}
-  \lean{ErgodicTheory.OperatorEntropy.rhoPow_maximallyMixed}\leanok
+\begin{theorem}[Products of the maximally mixed state]\label{rhoPow_maximallyMixed}
+  \lean{OperatorEntropy.rhoPow_maximallyMixed}\leanok
   \uses{kron_maximallyMixed, rhoPow}
   The \(n\)-fold product of the maximally mixed single-qubit state is the maximally mixed state on the
-  whole length-\(n\) block, \(\mathrm{rhoPow}\,\mathrm{mm}\,n=\mathrm{mm}\): the tracial state is a
-  fixed point of the tower construction.
+  whole length-\(n\) block, \(\mathrm{rhoPow}\,\mathrm{mm}\,n=\mathrm{mm}\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{kron_maximallyMixed, rhoPow}
-  Induct on \(n\): the tensor step (Definition~\ref{rhoPow}) tensors a fresh maximally mixed qubit onto
-  the inductive block, and Lemma~\ref{kron_maximallyMixed} collapses \(\mathrm{mm}\otimes\mathrm{mm}\)
-  back to \(\mathrm{mm}\); the base level on \(\Fin 1\) is maximally mixed trivially.
+  Induct on \(n\): the recursion (Definition~\ref{rhoPow}) tensors a maximally mixed qubit with
+  the previous block, and Lemma~\ref{kron_maximallyMixed} gives \(\mathrm{mm}\otimes\mathrm{mm}
+  =\mathrm{mm}\); the state on \(\Fin 1\) is maximally mixed.
 \end{proof}
 
-\begin{theorem}[Shift-invariance of every product state]\label{rhoPow_shiftAdjoinQubit_pairing}
-  \lean{ErgodicTheory.OperatorEntropy.rhoPow_shiftAdjoinQubit_pairing}\leanok
+\begin{theorem}[Shift invariance of product states]\label{rhoPow_shiftAdjoinQubit_pairing}
+  \lean{OperatorEntropy.rhoPow_shiftAdjoinQubit_pairing}\leanok
   \uses{rhoPow, shiftAdjoinQubit}
-  Writing \(\tau_m(y)=\tr\bigl((\mathrm{rhoPow}\,\rho\,m)\cdot y\bigr)\), pairing the enlarged state
-  against an observable \(\mathrm{shiftAdjoinQubit}\,x=1\otimes x\) that acts trivially on the fresh
-  qubit returns the previous-block pairing:
+  Writing \(\tau_m(y)=\tr\bigl((\mathrm{rhoPow}\,\rho\,m)\cdot y\bigr)\), evaluating \(\tau_{n+1}\) on an
+  observable \(\mathrm{shiftAdjoinQubit}\,x=1\otimes x\) that acts trivially on the new qubit gives
+  \(\tau_n(x)\):
   \[
     \tau_{n+1}\bigl(\mathrm{shiftAdjoinQubit}\,x\bigr) \;=\; \tau_n(x).
   \]
-  The family \((\tau_n)\) thus fits together into one shift-invariant state of the one-sided qubit
-  chain.
+  This is the dual form of the marginal consistency \(\texttt{rhoPow\_partialTraceLeft}\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{rhoPow, shiftAdjoinQubit}
   The product state factors as \(\rho\otimes(\mathrm{rhoPow}\,\rho\,n)\) and the observable as
-  \(1\otimes x\); the Kronecker product multiplies factorwise and the trace factorises, so the fresh
+  \(1\otimes x\); the Kronecker product multiplies factorwise and the trace factorises, so the new
   qubit contributes \(\tr(\rho\cdot 1)=\tr\rho=1\), leaving \(\tr((\mathrm{rhoPow}\,\rho\,n)\cdot x)\).
 \end{proof}
 
-\begin{theorem}[Inclusion-compatibility of the tracial state]\label{appendQubit_maximallyMixed_pairing}
-  \lean{ErgodicTheory.OperatorEntropy.appendQubit_maximallyMixed_pairing}\leanok
+\begin{theorem}[The tracial state and the inclusions]\label{appendQubit_maximallyMixed_pairing}
+  \lean{OperatorEntropy.appendQubit_maximallyMixed_pairing}\leanok
   \uses{appendQubit}
-  The far-end site adjoined by \(\mathrm{appendQubit}\) is a fresh, maximally mixed degree of freedom,
-  so pairing the \((n+1)\)-level maximally mixed state against \(\mathrm{appendQubit}\,x\) reproduces
-  the \(n\)-level pairing against \(x\):
+  Pairing the \((n+1)\)-level maximally mixed state with \(\mathrm{appendQubit}\,x\) gives the
+  \(n\)-level pairing with \(x\):
   \[
     \tr\bigl(\mathrm{mm}_{n+1}\cdot\mathrm{appendQubit}\,x\bigr)
       \;=\; \tr\bigl(\mathrm{mm}_{n}\cdot x\bigr).
   \]
-  This is the compatible-marginals condition for the tracial state along the inclusion tower.
+  So the tracial states are compatible with the inclusions.
 \end{theorem}
 \begin{proof}\leanok
   \uses{appendQubit}
-  The trace of \(x\otimes 1\) is \(2\,\tr x\) (the fresh far-end factor contributes \(\tr 1=2\)), and
+  The trace of \(x\otimes 1\) is \(2\,\tr x\) (the appended factor contributes \(\tr 1=2\)), and
   the maximally mixed normalizations differ by exactly the factor \(2 = 2^{n+1}/2^{n}\); the two
   cancel, leaving the level-\(n\) tracial pairing.
 \end{proof}
 
 \begin{definition}[The iterated shift]\label{shiftIter}
-  \lean{ErgodicTheory.OperatorEntropy.shiftIter}\leanok
+  \lean{OperatorEntropy.shiftIter}\leanok
   \uses{shiftAdjoinQubit}
-  The \emph{\(k\)-fold shift} \(A_n\hookrightarrow A_{n+k}\) iterates the capacity-enlargement
-  embedding \(\mathrm{shiftAdjoinQubit}\) (\(A\mapsto 1\otimes A\)) \(k\) times, by the recursion
+  The \emph{\(k\)-fold shift} \(A_n\hookrightarrow A_{n+k}\) iterates the embedding \(\mathrm{shiftAdjoinQubit}\) (\(A\mapsto 1\otimes A\)) \(k\) times, by the recursion
   \(\mathrm{shiftIter}\,0=\mathrm{id}\) and
   \(\mathrm{shiftIter}\,(k+1)=\mathrm{shiftAdjoinQubit}\circ\mathrm{shiftIter}\,k\). It is a unital
   \(*\)-homomorphism and is injective.
 \end{definition}
 
-\begin{theorem}[The site-translation certificate]\label{shiftIter_pairing}
-  \lean{ErgodicTheory.OperatorEntropy.shiftIter_pairing}\leanok
+\begin{theorem}[Shift invariance under iterated shifts]\label{shiftIter_pairing}
+  \lean{OperatorEntropy.shiftIter_pairing}\leanok
   \uses{shiftIter, rhoPow_shiftAdjoinQubit_pairing}
-  The fixed state \(\mathrm{rhoPow}\,\rho\), read through \(k\) shift-iterates of a level-\(n\)
-  observable \(x\), returns the level-\(n\) marginal:
+  Evaluating \(\mathrm{rhoPow}\,\rho\) on the \(k\)-fold shift of a level-\(n\) observable \(x\)
+  gives the level-\(n\) expectation:
   \[
     \tau_{n+k}\bigl(\mathrm{shiftIter}\,k\,x\bigr) \;=\; \tau_n(x).
   \]
-  This is the shift-invariance of the whole hierarchy --- the temporal stationarity of the quantum
-  Bernoulli shift (``the past slides out''): a level-\(n\) observable, however far the shift carries
-  its window, is still evaluated by the level-\(n\) state.
+  So the product state is invariant under every power of the shift.
 \end{theorem}
 \begin{proof}\leanok
   \uses{shiftIter, rhoPow_shiftAdjoinQubit_pairing}
-  Induct on \(k\): each shift step peels off one application of
-  Theorem~\ref{rhoPow_shiftAdjoinQubit_pairing}, lowering the level by one at unchanged value, and the
-  inductive hypothesis carries the level-\(n+k\) pairing down to the level-\(n\) marginal.
+  Induct on \(k\), applying Theorem~\ref{rhoPow_shiftAdjoinQubit_pairing} once in each step.
 \end{proof}
 
 \subsection{Shifted windows and the mean entropy}
 
 \begin{definition}[Shifted window state]\label{windowState}
-  \lean{ErgodicTheory.OperatorEntropy.windowState, ErgodicTheory.OperatorEntropy.qbitsSplit}\leanok
+  \lean{OperatorEntropy.windowState, OperatorEntropy.qbitsSplit}\leanok
   Splitting the length-\((b+a)\) block into its first \(a\) and last \(b\) sites, the window state
   \(\mathrm{windowState}\,\omega\,a\,b\) is the restriction of \(\omega_{b+a}\) to the last \(b\)
   sites, i.e.\ to the shifted window \(\theta^a(A_b)\).
 \end{definition}
 
 \begin{theorem}[The window is the state composed with the shift]\label{trace_windowState_mul}
-  \lean{ErgodicTheory.OperatorEntropy.trace_windowState_mul}\leanok
+  \lean{OperatorEntropy.trace_windowState_mul}\leanok
   \uses{windowState, shiftIter}
   \(\Tr(\mathrm{windowState}\,\omega\,a\,b\cdot x) = \Tr(\omega_{b+a}\cdot\theta^a x)\) for every
   level-\(b\) observable \(x\).
@@ -1683,8 +1882,8 @@ with its dichotomy.
 \end{proof}
 
 \begin{definition}[Shift-invariant chain state and mean entropy]\label{ShiftInvariantChainState}
-  \lean{ErgodicTheory.OperatorEntropy.ShiftInvariantChainState,
-    ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.meanEntropy}\leanok
+  \lean{OperatorEntropy.ShiftInvariantChainState,
+    OperatorEntropy.ShiftInvariantChainState.meanEntropy}\leanok
   \uses{windowState}
   A shift-invariant chain state is a family \(\omega_N\) of local states, consistent under
   restriction to the first \(a\) sites, whose restriction to every shifted window \(\theta^a(A_b)\)
@@ -1692,8 +1891,8 @@ with its dichotomy.
 \end{definition}
 
 \begin{theorem}[Existence of the mean entropy]\label{ShiftInvariantChainState.tendsto_meanEntropy}
-  \lean{ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.subadditive,
-    ErgodicTheory.OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy}\leanok
+  \lean{OperatorEntropy.ShiftInvariantChainState.subadditive,
+    OperatorEntropy.ShiftInvariantChainState.tendsto_meanEntropy}\leanok
   \uses{ShiftInvariantChainState, vonNeumannEntropy_subadditive}
   \(N\mapsto S(\omega_N)\) is subadditive, hence \(S(\omega_N)/N\) converges (Fekete).
 \end{theorem}
@@ -1703,15 +1902,15 @@ with its dichotomy.
 \end{proof}
 
 \begin{definition}[Quantum Bernoulli shift]\label{quantumBernoulliShift}
-  \lean{ErgodicTheory.OperatorEntropy.quantumBernoulliShift}\leanok
+  \lean{OperatorEntropy.quantumBernoulliShift}\leanok
   \uses{ShiftInvariantChainState, windowState}
   The product state \(\rho^{\otimes N}\) as a shift-invariant chain state.
 \end{definition}
 
 \begin{theorem}[Entropy rate of the quantum Bernoulli shift]\label{meanEntropy_quantumBernoulliShift}
-  \lean{ErgodicTheory.OperatorEntropy.meanEntropy_quantumBernoulliShift,
-    ErgodicTheory.OperatorEntropy.windowState_rhoPow,
-    ErgodicTheory.OperatorEntropy.tendsto_windowEntropy_div}\leanok
+  \lean{OperatorEntropy.meanEntropy_quantumBernoulliShift,
+    OperatorEntropy.windowState_rhoPow,
+    OperatorEntropy.tendsto_windowEntropy_div}\leanok
   \uses{quantumBernoulliShift, blockEntropy_eq}
   Every shifted window of \(\rho^{\otimes\bullet}\) is \(\rho^{\otimes b}\); the window entropy at any
   offset is \(k\,S(\rho)\); and the mean entropy of the quantum Bernoulli shift is \(S(\rho)\).
@@ -1720,16 +1919,19 @@ with its dichotomy.
   The split block is \(\rho^{\otimes a}\otimes\rho^{\otimes b}\); additivity of entropy.
 \end{proof}
 
-\begin{theorem}[Chain seal against every channel]\label{chain_seal_dephase_channel}
-  \lean{ErgodicTheory.OperatorEntropy.chain_seal_dephase_channel,
-    ErgodicTheory.OperatorEntropy.quantum_seal_dephase_kron_channel,
-    ErgodicTheory.OperatorEntropy.quantum_seal_dephase_channel,
-    ErgodicTheory.OperatorEntropy.petz_dephase_rhoR_ne}\leanok
-  \uses{quantum_seal_dephase_kron_faithful}
-  For a faithful one-site state \(\rho\) and every level \(n\), no quantum channel (Kraus map) on
+\begin{theorem}[No channel recovers from dephasing on the chain]\label{no_channel_recovers_dephaseKronId_rhoPow}
+  \lean{OperatorEntropy.no_channel_recovers_dephaseKronId_rhoPow,
+    OperatorEntropy.no_channel_recovers_dephaseKronId_rhoR,
+    OperatorEntropy.no_channel_recovers_dephase_rhoR,
+    OperatorEntropy.no_channel_recovers_dephase_plusState,
+    OperatorEntropy.no_channel_recovers_dephaseKronId_plusState,
+    OperatorEntropy.petz_dephase_rhoR_ne}\leanok
+  \uses{no_dilation_recovers_dephaseKronId_rhoR}
+  For every one-site state \(\rho\) and every level \(n\), no quantum channel (Kraus map) on
   \(\Matrix_2\otimes\Matrix_{2^n}\) inverts the dephasing of site \(0\) on both
   \(\rho_r\otimes\rho^{\otimes n}\) and \(\operatorname{diagState}s\otimes\rho^{\otimes n}\). At the
-  qubit level, no channel undoes the dephasing of \(\rho_r\) against \(\operatorname{diagState}s\),
+  qubit level, no channel undoes the dephasing of \(\rho_r\) (or of \(|{+}\rangle\langle{+}|\)) against
+  \(\operatorname{diagState}s\),
   and the Petz map \(P_{\operatorname{diagState}s,\Delta}\) does not recover \(\rho_r\).
 \end{theorem}
 \begin{proof}\leanok
@@ -1740,15 +1942,15 @@ with its dichotomy.
 \subsection{The finite modular clock}
 
 \begin{definition}[The modular automorphism]\label{modAut}
-  \lean{ErgodicTheory.OperatorEntropy.modAut}\leanok
+  \lean{OperatorEntropy.modAut}\leanok
   For a faithful (positive-definite) density matrix \(\rho\), the \emph{modular automorphism}
-  \(\sigma_t(a)=\rho^{it}\,a\,\rho^{-it}\) is built from the unitary power \(\rho^{it}\) of the
-  Tomita--Takesaki / Petz-equality infrastructure. It is the finite-dimensional shadow of the
-  type-III modular flow of the qubit chain.
+  \(\sigma_t(a)=\rho^{it}\,a\,\rho^{-it}\) is built from the unitary power \(\rho^{it}\) (as in the
+  proof of Petz's theorem). It is the finite-dimensional counterpart of the modular flow of a
+  product state of the qubit chain.
 \end{definition}
 
 \begin{theorem}[The one-parameter group law]\label{modAut_add}
-  \lean{ErgodicTheory.OperatorEntropy.modAut_add}\leanok
+  \lean{OperatorEntropy.modAut_add}\leanok
   \uses{modAut}
   The modular flow is a one-parameter group, \(\sigma_s\circ\sigma_t=\sigma_{s+t}\):
   \[
@@ -1766,7 +1968,7 @@ with its dichotomy.
 \end{proof}
 
 \begin{theorem}[The \(\beta=1\) KMS boundary identity]\label{kms_boundary}
-  \lean{ErgodicTheory.OperatorEntropy.kms_boundary}\leanok
+  \lean{OperatorEntropy.kms_boundary}\leanok
   For faithful \(\rho\), with the Bratteli--Robinson II \S5.3 convention
   \(\sigma_{-i}(y)=\rho\,y\,\rho^{-1}\),
   \[
@@ -1779,26 +1981,25 @@ with its dichotomy.
   to the front cancels one \(\rho\), leaving \(\tr(\rho\,y\,x)\).
 \end{proof}
 
-\begin{remark}[KMS boundary as cyclicity; no Tomita--Takesaki uniqueness]\label{qbs-scope-kms}
-  The identity of Theorem~\ref{kms_boundary} is nothing more than trace cyclicity together with
-  \(\rho\,\rho^{-1}=1\), so it holds for \emph{every} invertible \(\rho\); it is the boundary form of
-  the KMS condition, not the substance of modular theory. Not delivered here: the Tomita--Takesaki
-  \emph{uniqueness} of the KMS one-parameter group, and the genuine type-III modular theory of the
-  completed \(C^{*}\)-chain (GNS is Mathlib-absent). The modular-theoretic content of this section
-  lives in the group / tower-compatibility laws and in the intrinsic-clock dichotomy below.
+\begin{remark}[Scope of the KMS identity]\label{qbs-scope-kms}
+  The identity of Theorem~\ref{kms_boundary} follows from cyclicity of the trace and
+  \(\rho\,\rho^{-1}=1\), so it holds for every invertible \(\rho\); it is the boundary form of the
+  KMS condition. The uniqueness of the one-parameter group satisfying the KMS condition
+  (Tomita--Takesaki theory) and the modular theory of the infinite chain algebra are not
+  formalized.
 \end{remark}
 
-\begin{theorem}[Tower compatibility of the intrinsic clock]\label{modAut_shiftAdjoinQubit}
-  \lean{ErgodicTheory.OperatorEntropy.modAut_shiftAdjoinQubit}\leanok
+\begin{theorem}[Compatibility of the modular flows along the tower]\label{modAut_shiftAdjoinQubit}
+  \lean{OperatorEntropy.modAut_shiftAdjoinQubit}\leanok
   \uses{modAut, shiftAdjoinQubit, rhoPow}
-  The intrinsic clock is consistent along the chain: on the embedded block
+  On the embedded block
   \(\mathrm{shiftAdjoinQubit}\,a=1\otimes a\), the modular flow of the \((n+1)\)-fold product state
   acts by the modular flow of the \(n\)-fold state on \(a\),
   \[
     \sigma_t\bigl(\mathrm{shiftAdjoinQubit}\,a\bigr)
       \;=\; \mathrm{shiftAdjoinQubit}\,\bigl(\sigma_t(a)\bigr),
   \]
-  because \(\rho^{it}\) acts trivially on the fresh qubit.
+  since the factor \(\rho^{it}\) on the new qubit cancels.
 \end{theorem}
 \begin{proof}\leanok
   \uses{modAut, shiftAdjoinQubit}
@@ -1808,16 +2009,16 @@ with its dichotomy.
   \(1\otimes\bigl((\rho^{\otimes n})^{it}\,a\,(\rho^{\otimes n})^{-it}\bigr)\).
 \end{proof}
 
-\begin{theorem}[Intrinsic-clock dichotomy: the tracial half]\label{modAut_maximallyMixed_eq_id}
-  \lean{ErgodicTheory.OperatorEntropy.modAut_maximallyMixed_eq_id}\leanok
+\begin{theorem}[The tracial state has trivial modular flow]\label{modAut_maximallyMixed_eq_id}
+  \lean{OperatorEntropy.modAut_maximallyMixed_eq_id}\leanok
   \uses{modAut}
   The maximally mixed (tracial) state has \emph{trivial} modular flow, \(\sigma_t=\mathrm{id}\) for all
   \(t\):
   \[
     \sigma_t(a) \;=\; a.
   \]
-  In particular this holds at every level \(\Matrix_{2^{n}}(\C)\) of the chain --- the type II\(_1\)
-  shadow.
+  In particular this holds at every level \(\Matrix_{2^{n}}(\C)\) of the chain (in the infinite
+  product the tracial state gives the hyperfinite II\(_1\) factor).
 \end{theorem}
 \begin{proof}\leanok
   \uses{modAut}
@@ -1826,12 +2027,11 @@ with its dichotomy.
   and \(\rho^{it}\rho^{-it}=1\) leaves \(a\).
 \end{proof}
 
-\begin{theorem}[Intrinsic-clock dichotomy: the non-tracial half]\label{modAut_diagState_ne_id}
-  \lean{ErgodicTheory.OperatorEntropy.modAut_diagState_ne_id}\leanok
+\begin{theorem}[A non-tracial state has nontrivial modular flow]\label{modAut_diagState_ne_id}
+  \lean{OperatorEntropy.modAut_diagState_ne_id}\leanok
   \uses{modAut}
-  A faithful non-tracial (Powers-type) product state \(\operatorname{diagState} s\)
-  (\(0<s<1\), \(\rho=\operatorname{diag}((1+s)/2,(1-s)/2)\)) has a \emph{nontrivial} modular flow: the
-  modular group is not the trivial action. Concretely, at
+  The faithful non-tracial (Powers-type) state \(\operatorname{diagState} s\)
+  (\(0<s<1\), \(\rho=\operatorname{diag}((1+s)/2,(1-s)/2)\)) has nontrivial modular flow: at
   \(t_0=\pi/\log\bigl((1+s)/(1-s)\bigr)\) the flow sends the off-diagonal unit \(E_{01}\) to
   \(-E_{01}\).
 \end{theorem}
@@ -1839,8 +2039,10 @@ with its dichotomy.
   \uses{modAut}
   On the off-diagonal unit \(E_{01}\) the flow multiplies by the phase
   \(\exp\!\bigl(it\,\log((1+s)/(1-s))\bigr)\); at \(t_0=\pi/\log((1+s)/(1-s))\) this phase is
-  \(e^{i\pi}=-1\ne 1\), so \(\sigma_{t_0}(E_{01})=-E_{01}\ne E_{01}\). This is the finite shadow of the
-  type-III character of the Powers factors; nontriviality is transported up the tower by combining it
-  with Theorem~\ref{modAut_shiftAdjoinQubit}.
+  \(e^{i\pi}=-1\ne 1\), so \(\sigma_{t_0}(E_{01})=-E_{01}\ne E_{01}\). (In the infinite product this
+  is related to the Powers factors being of type III.) The product states
+  \((\operatorname{diagState} s)^{\otimes n}\), \(n\ge 1\), also have nontrivial modular flow
+  (\texttt{modAut\_rhoPow\_diagState\_ne\_id}); there the flow acts on blocks \(a\otimes 1\) through
+  the first factor, compare Theorem~\ref{modAut_shiftAdjoinQubit}.
 \end{proof}
 

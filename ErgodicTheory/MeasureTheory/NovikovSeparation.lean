@@ -3,16 +3,20 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Topology.MetricSpace.PiNat
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Topology.MetricSpace.PiNat
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+import all Mathlib.MeasureTheory.Constructions.Polish.Basic  -- for unfolding `AnalyticSet`
 
 /-!
 # The generalized first separation theorem (Novikov)
 
-This module formalises the **generalized first separation theorem** for a countable family of
-analytic sets — the ℕ-ary generalization, due to Novikov (with the elegant proof of Mokobodzki), of
-Mathlib's binary Lusin separation `MeasureTheory.measurablySeparable_range_of_disjoint`.
+This file proves the generalized first separation theorem for a countable family of analytic sets,
+the ℕ-ary generalization, due to Novikov (with the proof of Mokobodzki), of Mathlib's binary Lusin
+separation `MeasureTheory.measurablySeparable_range_of_disjoint`.
 
 ## Main statement
 
@@ -20,21 +24,23 @@ Mathlib's binary Lusin separation `MeasureTheory.measurablySeparable_range_of_di
 `⋂ₙ Aₙ = ∅`, there are measurable supersets `Bₙ ⊇ Aₙ` with `⋂ₙ Bₙ = ∅` — the family is *Borel
 separated*.
 
-## The proof
+## Proof
 
-Following Srivastava, we say a countable family `E` is **Borel separated** (`ErgodicTheory.SepFam`)
-when such measurable supersets exist. The engine is the combinatorial Lemma 4.6.2, formalised
+Following Srivastava, we say a countable family `E` is *Borel separated* (`ErgodicTheory.SepFam`)
+when such measurable supersets exist. The main step is the combinatorial Lemma 4.6.2, formalised
 here as the single-entry split `ErgodicTheory.sepFam_of_forall_update` /
 `ErgodicTheory.exists_not_sepFam_update` and its inductive one-stage form
-`ErgodicTheory.stage_step`. Applied to the images `Aₙ = range fₙ` of continuous maps
-`fₙ : (ℕ → ℕ) → X` from Baire space, the Mokobodzki recursion refines cylinders one coordinate at a
-time; the diagonal limit points would all coincide unless the family is separated, forcing
-`⋂ₙ Aₙ ≠ ∅` — the contrapositive of `ErgodicTheory.sepFam_ranges`.
+`ErgodicTheory.exists_not_sepFam_famE_succ`. Applied to the images `Aₙ = range fₙ` of continuous
+maps `fₙ : (ℕ → ℕ) → X` from Baire space, the Mokobodzki recursion refines cylinders one
+coordinate at a time; the diagonal limit points would all coincide unless the family is
+separated, forcing `⋂ₙ Aₙ ≠ ∅` — the contrapositive of `ErgodicTheory.sepFam_ranges`.
 
 Reference: S. M. Srivastava, *A Course on Borel Sets*, Springer GTM 180, §4.6 (Theorem 4.6.1 and
 Lemma 4.6.2); template: Mathlib's `measurablySeparable_range_of_disjoint`
 (`Mathlib.MeasureTheory.Constructions.Polish.Basic`).
 -/
+
+@[expose] public section
 
 open Set Function PiNat MeasureTheory Metric Topology
 
@@ -93,7 +99,7 @@ lemma sepFam_of_forall_update {E : ℕ → Set X} {j : ℕ} {G : ℕ → Set X}
     rw [hempty m₀] at hmem
     exact hmem
 
-/-- Existential form of the single-entry split (Lemma 4.6.2's engine). -/
+/-- Existential form of the single-entry split (the main step of Lemma 4.6.2). -/
 lemma exists_not_sepFam_update {E : ℕ → Set X} (hE : ¬ SepFam E) (j : ℕ) {G : ℕ → Set X}
     (hEj : E j ⊆ ⋃ m, G m) : ∃ m, ¬ SepFam (Function.update E j (G m)) := by
   by_contra h
@@ -115,7 +121,7 @@ def famMix (σ : ℕ → ℕ → ℕ) (k j : ℕ) : ℕ → Set X :=
 
 /-- One full stage of the Mokobodzki recursion: extend every entry's cylinder by one coordinate,
 preserving non-separatedness. This is Lemma 4.6.2 in its inductive form. -/
-lemma stage_step {σ : ℕ → ℕ → ℕ} {k : ℕ} (hσ : ¬ SepFam (famE f σ k)) :
+lemma exists_not_sepFam_famE_succ {σ : ℕ → ℕ → ℕ} {k : ℕ} (hσ : ¬ SepFam (famE f σ k)) :
     ∃ σ' : ℕ → ℕ → ℕ, (∀ n, σ' n ∈ cylinder (σ n) (k - n)) ∧
       ¬ SepFam (famE f σ' (k + 1)) := by
   classical
@@ -203,7 +209,7 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
   have hstep : ∀ q : A, ∃ q' : A, q'.1.1 = q.1.1 + 1 ∧
       ∀ n, q'.1.2 n ∈ cylinder (q.1.2 n) (q.1.1 - n) := by
     rintro ⟨⟨k, σ⟩, hq⟩
-    obtain ⟨σ', hmem, hsep⟩ := stage_step f hq
+    obtain ⟨σ', hmem, hsep⟩ := exists_not_sepFam_famE_succ f hq
     exact ⟨⟨⟨k + 1, σ'⟩, hsep⟩, rfl, hmem⟩
   choose F hFk hFmem using hstep
   have hq0 : ¬ SepFam (famE f (fun _ _ => 0) 0) := by

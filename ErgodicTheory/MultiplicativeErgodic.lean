@@ -3,11 +3,13 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Lyapunov.MeasurableSubspace
-import ErgodicTheory.Lyapunov.FiltrationFromTopGapEnvelope
-import ErgodicTheory.Lyapunov.DimZero
-import ErgodicTheory.Lyapunov.TopGapEnvelope
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Lyapunov.MeasurableSubspace
+public import ErgodicTheory.Lyapunov.Filtration.FromTopGapEnvelope
+public import ErgodicTheory.Lyapunov.DimZero
+public import ErgodicTheory.Lyapunov.TopGapEnvelope
 
 /-!
 # The Oseledets multiplicative ergodic theorem (one-sided, filtration form)
@@ -35,6 +37,8 @@ norms are the L2 norm and the matrix operator norm is submultiplicative.
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*, Publ. Math. IHÉS **50** (1979).
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator

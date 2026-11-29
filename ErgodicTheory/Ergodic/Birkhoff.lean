@@ -3,17 +3,19 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.MaximalErgodic
-import Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving
-import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
-import Mathlib.MeasureTheory.MeasurableSpace.Invariants
-import Mathlib.Dynamics.Ergodic.Ergodic
-import Mathlib.Dynamics.Ergodic.Function
-import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
-import Mathlib.MeasureTheory.Integral.Lebesgue.Add
-import Mathlib.Topology.Order.LiminfLimsup
-import Mathlib.Topology.Algebra.Order.LiminfLimsup
-import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
+module
+
+public import ErgodicTheory.Ergodic.MaximalErgodic
+public import Mathlib.Dynamics.BirkhoffSum.QuasiMeasurePreserving
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
+public import Mathlib.MeasureTheory.MeasurableSpace.Invariants
+public import Mathlib.Dynamics.Ergodic.Ergodic
+public import Mathlib.Dynamics.Ergodic.Function
+public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Add
+public import Mathlib.Topology.Order.LiminfLimsup
+public import Mathlib.Topology.Algebra.Order.LiminfLimsup
+public import Mathlib.MeasureTheory.Measure.QuasiMeasurePreserving
 
 /-!
 # The pointwise (Birkhoff) ergodic theorem
@@ -47,6 +49,8 @@ average `∫ g ∂μ`).
   Israel J. Math. **42** (1982).
 -/
 
+@[expose] public section
+
 open MeasureTheory Filter Topology
 open scoped ENNReal
 
@@ -72,9 +76,10 @@ private theorem setIntegral_comp_of_invariants
 /-- **`condExp` commutes with a measure-preserving composition**:
 `μ[g ∘ T | invariants T] =ᵐ[μ] (μ[g | invariants T]) ∘ T`. -/
 theorem condExp_invariants_comp
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : X → ℝ} (hg : Integrable g μ) :
+    (hT : MeasurePreserving T μ μ) {g : X → ℝ} (hg : Integrable g μ) :
     μ[g ∘ T | MeasurableSpace.invariants T] =ᵐ[μ]
       (μ[g | MeasurableSpace.invariants T]) ∘ T := by
+  have hTm : Measurable T := hT.measurable
   have hI : MeasurableSpace.invariants T ≤ ‹MeasurableSpace X› :=
     MeasurableSpace.invariants_le T
   -- It suffices to prove the symmetric statement `(μ[g | I]) ∘ T =ᵐ μ[g ∘ T | I]`.
@@ -321,9 +326,9 @@ private theorem condExp_comp_invariants_eq [IsFiniteMeasure μ]
 `(μ[g | invariants T]) ∘ T =ᵐ[μ] μ[g | invariants T]`. Combines
 `condExp_invariants_comp` with `condExp_comp_invariants_eq`. -/
 theorem condExp_invariants_comp_self [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : X → ℝ} (hg : Integrable g μ) :
+    (hT : MeasurePreserving T μ μ) {g : X → ℝ} (hg : Integrable g μ) :
     (μ[g | MeasurableSpace.invariants T]) ∘ T =ᵐ[μ] μ[g | MeasurableSpace.invariants T] :=
-  ((condExp_invariants_comp hT hTm hg).symm.trans (condExp_comp_invariants_eq hT hg))
+  ((condExp_invariants_comp hT hg).symm.trans (condExp_comp_invariants_eq hT hg))
 
 /-! ### Maximal-set algebra and `birkhoffAverage` -/
 
@@ -555,7 +560,7 @@ private theorem limsup_birkhoffAverage_comp_ae [IsFiniteMeasure μ]
 `limsup` of the Birkhoff averages strictly exceeds `μ[g | I] + ε` is null.
 
 The set `E = {x | L x + ε < Ls x}` (with `L = μ[g|I]`, `Ls = limsup A_·(g)`) is a.e.
-`T`-invariant, so a.e. equal to a genuinely invariant `I`-measurable set `E'`
+`T`-invariant, so a.e. equal to a strictly invariant `I`-measurable set `E'`
 (`exists_preimage_eq_of_preimage_ae`). Applying the maximal ergodic inequality to
 `φ = E'.indicator (g - L - ε)` and showing the maximal set equals `E'`, one gets
 `0 ≤ ∫_{E'} (g - L - ε) = -ε · μ E'` (using `∫_{E'} g = ∫_{E'} L`), forcing
@@ -574,7 +579,7 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     with hLsdef
   set E : Set X := {x | L x + ε < Ls x} with hEdef
   -- Invariance facts.
-  have hLinv : L ∘ T =ᵐ[μ] L := condExp_invariants_comp_self hT hTm hg
+  have hLinv : L ∘ T =ᵐ[μ] L := condExp_invariants_comp_self hT hg
   have hLsinv : Ls ∘ T =ᵐ[μ] Ls := limsup_birkhoffAverage_comp_ae hT hg
   -- `L` is `StronglyMeasurable[I]` hence measurable.
   have hLmeas : Measurable L := (stronglyMeasurable_condExp.mono hI).measurable
@@ -607,7 +612,7 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     filter_upwards [hLinv, hLsinv] with x hLx hLsx
     simp only [Function.comp] at hLx hLsx
     simp only [Set.mem_preimage, hEdef, Set.mem_ofPred_eq, hLx, hLsx]
-  -- Extract a genuinely invariant `I`-measurable set `E'` with `E' =ᵐ E`.
+  -- Extract a strictly invariant `I`-measurable set `E'` with `E' =ᵐ E`.
   obtain ⟨E', hE'm, hE'eq, hE'inv⟩ :=
     hT.quasiMeasurePreserving.exists_preimage_eq_of_preimage_ae hT.measurable hEnull hEinv
   have hE'I : MeasurableSet[MeasurableSpace.invariants T] E' :=
@@ -655,7 +660,7 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     filter_upwards [hSφ, hE'eq, hLseq, ae_bddBelow_birkhoffAverage hT hg]
       with x hSφx hE'x hLsx hbb
     constructor
-    · -- `Bφ ⊆ E'` (genuine): off `E'`, all partial sums vanish.
+    · -- `Bφ ⊆ E'` (everywhere): off `E'`, all partial sums vanish.
       intro hxB
       by_contra hxE'
       simp only [hBφdef, Set.mem_ofPred_eq] at hxB
@@ -809,8 +814,7 @@ the a.e. bounds `limsup ≤ μ[g|I]` and `μ[g|I] ≤ liminf` via
 
 The `[IsFiniteMeasure μ]` hypothesis is necessary: without it (e.g. when the trim of `μ`
 to `invariants T` is not σ-finite) `μ[g | invariants T] = 0` while the Birkhoff averages
-need not converge to `0`. The Oseledets MET only ever uses this for probability measures,
-where it applies directly. -/
+need not converge to `0`. -/
 theorem tendsto_birkhoffAverage_ae [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {g : X → ℝ} (hg : Integrable g μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T g n x) atTop
@@ -849,7 +853,7 @@ theorem tendsto_birkhoffAverage_ae_integral
   -- `μ[g | I]` is a.e. `T`-invariant, hence (ergodicity) a.e. constant.
   have hcomp : (μ[g | MeasurableSpace.invariants T]) ∘ T
       =ᵐ[μ] μ[g | MeasurableSpace.invariants T] :=
-    condExp_invariants_comp_self hmp hT.measurable hg
+    condExp_invariants_comp_self hmp hg
   have haesm : AEStronglyMeasurable (μ[g | MeasurableSpace.invariants T]) μ :=
     (stronglyMeasurable_condExp.mono hI).aestronglyMeasurable
   obtain ⟨c, hc⟩ := hT.ae_eq_const_of_ae_eq_comp_ae

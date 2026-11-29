@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Measurable
+module
+
+public import ErgodicTheory.Lyapunov.Measurable
 
 /-!
 # Measurability of the intersection subbundle
@@ -29,6 +31,8 @@ continuous-functional-calculus measurability arguments in `ErgodicTheory.Lyapuno
   the projection matrix onto `K ⊓ L`.
 * `ErgodicTheory.MeasurableSubspace.inf` — `x ↦ K x ⊓ L x` is a `MeasurableSubspace`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped RealInnerProductSpace

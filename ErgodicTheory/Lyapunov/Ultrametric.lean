@@ -3,27 +3,29 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Finset.Lattice.Fold
+module
+
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Finset.Lattice.Fold
 
 /-!
 # Ultrametric growth functions
 
-Pure finite-dimensional linear algebra underlying the Lyapunov→Oseledets arc: the
-**ultrametric growth function** abstraction that forces the Lyapunov spectrum to be finite
-(at most `d = finrank ℝ E` values) and its sublevel sets to be subspaces.
+Finite-dimensional linear algebra used for the Oseledets theorem: ultrametric growth
+functions, whose properties force the Lyapunov spectrum to be finite (at most
+`d = finrank ℝ E` values) and its sublevel sets to be subspaces.
 
 A function `g` (valued in a linear order) on the *nonzero* vectors of a real vector space `E` is an
-**ultrametric growth function** (`IsUltrametricGrowth`) when it is scaling-invariant
+*ultrametric growth function* (`IsUltrametricGrowth`) when it is scaling-invariant
 (`g (c • v) = g v` for `c ≠ 0`) and non-Archimedean (`g (v + w) ≤ max (g v) (g w)`).
 `g 0` is never referenced; the `v ≠ 0` side conditions are carried explicitly to avoid
 `WithBot ℝ` arithmetic.
 
-The main results:
+## Main results
 
 * `IsUltrametricGrowth.add_eq_max_of_ne` — the ultrametric inequality is an equality when
   the two values differ;
@@ -32,16 +34,16 @@ The main results:
 * `IsUltrametricGrowth.finite_range` — the set of realized values is finite;
 * `IsUltrametricGrowth.sublevel` — each sublevel set `{v | v = 0 ∨ g v ≤ t}` is a submodule;
 * `IsUltrametricGrowth.sublevel_mono` — these sublevel submodules are monotone in `t`.
-
-Reference: Oseledets multiplicative ergodic theorem, ultrametric growth function.
 -/
+
+@[expose] public section
 
 namespace ErgodicTheory
 
 variable {E : Type*} [AddCommGroup E] [Module ℝ E] {β : Type*} [LinearOrder β]
 
 /-- A function on the nonzero vectors of `E` with values in a linear order (typically `ℝ` or
-`EReal`) is an **ultrametric growth function** if it is scaling-invariant and non-Archimedean.
+`EReal`) is an ultrametric growth function if it is scaling-invariant and non-Archimedean.
 (`g 0` is never referenced; `v ≠ 0` side conditions are carried.) -/
 structure IsUltrametricGrowth (g : E → β) : Prop where
   /-- `g` is invariant under nonzero scaling. -/
@@ -93,7 +95,7 @@ theorem add_eq_max_of_ne (h : IsUltrametricGrowth g)
 
 /-- A sum over a nonempty finset of nonzero vectors with pairwise-distinct `g`-values is
 nonzero, and its `g`-value equals the maximum of the individual `g`-values. This iterated
-`add_eq_max_of_ne` is the engine of ultrametric independence; the two conclusions are
+`add_eq_max_of_ne` is the key step for `linearIndependent_of_injOn`; the two conclusions are
 proved together because each induction step needs the tail subsum to be nonzero. -/
 theorem sum_ne_zero_and_g_eq_sup' (h : IsUltrametricGrowth g) {ι : Type*}
     {s : Finset ι} (hs : s.Nonempty) {v : ι → E}
@@ -170,11 +172,11 @@ theorem linearIndependent_of_injOn (h : IsUltrametricGrowth g) {ι : Type*} {v :
     simp only [Function.comp_apply] at hxy
     rw [h.scaling (c x) (v x) hcx, h.scaling (c y) (v y) hcy] at hxy
     exact hinj hxy
-  -- The support sum is nonzero by the engine lemma — contradiction with `hsum'`.
+  -- The support sum is nonzero by the previous lemma — contradiction with `hsum'`.
   obtain ⟨hne0, _⟩ := h.sum_ne_zero_and_g_eq_sup' htne hwne hginj
   exact hne0 hsum'
 
-/-- The set of values is **finite** (the Lyapunov spectrum has at most `d = finrank ℝ E`
+/-- The set of values is finite (the Lyapunov spectrum has at most `d = finrank ℝ E`
 elements). -/
 theorem finite_range [FiniteDimensional ℝ E] (h : IsUltrametricGrowth g) :
     (Set.range fun v : {v : E // v ≠ 0} => g v).Finite := by
@@ -212,7 +214,7 @@ theorem finite_range [FiniteDimensional ℝ E] (h : IsUltrametricGrowth g) :
   simp only [Fintype.card_fin] at hcard
   omega
 
-/-- The **sublevel set** `{v | v = 0 ∨ g v ≤ t}` is a submodule of `E`. Closure under
+/-- The sublevel set `{v | v = 0 ∨ g v ≤ t}` is a submodule of `E`. Closure under
 addition is the non-Archimedean inequality, closure under scaling is scaling-invariance,
 and `0` lies in it via the left disjunct. -/
 def sublevel (h : IsUltrametricGrowth g) (t : β) : Submodule ℝ E where
@@ -247,7 +249,7 @@ def sublevel (h : IsUltrametricGrowth g) (t : β) : Submodule ℝ E where
 theorem mem_sublevel (h : IsUltrametricGrowth g) (t : β) (v : E) :
     v ∈ h.sublevel t ↔ v = 0 ∨ g v ≤ t := Iff.rfl
 
-/-- `sublevel` is **monotone** in the threshold `t`. -/
+/-- `sublevel` is monotone in the threshold `t`. -/
 theorem sublevel_mono (h : IsUltrametricGrowth g) : Monotone h.sublevel := by
   intro t₁ t₂ hle v hv
   rw [mem_sublevel] at hv ⊢

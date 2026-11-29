@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.MeasureTheory.ProbabilityMeasurePolish
-import ErgodicTheory.MeasureTheory.PushforwardContinuous
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
-import Mathlib.Topology.ContinuousMap.SecondCountableSpace
-import Mathlib.Topology.UniformSpace.CompactConvergence
-import Mathlib.Topology.UnitInterval
+module
+
+public import ErgodicTheory.MeasureTheory.ProbabilityMeasurePolish
+public import ErgodicTheory.MeasureTheory.PushforwardContinuous
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
+public import Mathlib.Topology.UniformSpace.CompactConvergence
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Analyticity of the section-existence set
@@ -17,8 +19,8 @@ For a compact metric (Borel) space `X`, consider the parameter tuple
 
 `p = (T, S, π, μ, ν) ∈ C(X,X) × C(X,X) × C(X,X) × P(X) × P(X)`
 
-together with a candidate continuous section `s ∈ C(X,X)`.  The **section relation**
-`SectionRel p s` bundles the five equalizer conditions that make `s` a genuine continuous,
+together with a candidate continuous section `s ∈ C(X,X)`. The section relation
+`SectionRel p s` bundles the five equalizer conditions that make `s` a continuous,
 measure-preserving equivariant section of the factor map `π` intertwining the base dynamics `T`
 with the factor dynamics `S`:
 
@@ -34,40 +36,37 @@ with the factor dynamics `S`:
   every conjunct is an equalizer of jointly continuous maps into a Hausdorff space (composition is
   jointly continuous, `ContinuousMap.continuous_comp'`; pushforward is jointly continuous,
   `ErgodicTheory.continuous_probabilityMeasure_map_compact`).
-* `ErgodicTheory.sectionExists_analyticSet` — the set of parameters admitting *some*
-  continuous section, `{p | ∃ s, SectionRel p s}`, is **analytic**: it is the continuous image
+* `ErgodicTheory.sectionExists_analyticSet` — the set of parameters admitting some
+  continuous section, `{p | ∃ s, SectionRel p s}`, is analytic: it is the continuous image
   `Prod.fst '' (closed relation)` of a closed subset of a Polish space.
-* `ErgodicTheory.isSealed_coanalyticSet` — dually, the set of *sealed* parameters
-  (`IsSealed p`, i.e. admitting no continuous section) is **coanalytic** (its complement is
-  analytic).
+* `ErgodicTheory.coanalyticSet_noContinuousSection` — dually, the set of parameters admitting
+  no continuous section (`NoContinuousSection p`) is coanalytic (its complement is analytic).
+* `ErgodicTheory.sectionExists_nonempty` — the identity parameter admits a section.
 
-The identity parameter certifies non-vacuity (`ErgodicTheory.sectionRel_id`,
-`ErgodicTheory.sectionExists_nonempty`).
+## Implementation notes
 
-## Scope (honest disclosure)
+The statement concerns continuous sections over compact metric parametrised systems, for which
+`C(X,X)`, `P(X)` and their products are Polish (see `ProbabilityMeasurePolish`), so the
+descriptive set theory of Polish spaces applies directly.
 
-This is the issue's sanctioned "restricted class first" reading.  The formalised statement is about
-**continuous** sections over **compact-metric parametrised** systems, for which `C(X,X)`,
-`P(X)`, and their products are all Polish (assembled in `ProbabilityMeasurePolish`) — so the
-descriptive-set-theoretic hierarchy applies verbatim.
+* The classical section-existence problem of Foreman–Rudolph–Weiss (Ann. of Math. **173**
+  (2011), and Foreman–Weiss) concerns arbitrary measurable sections over the `L⁰`/`MALG`
+  parametrisation of measure-preserving systems. This would require `L⁰` (measurable maps modulo
+  null sets) as a Polish space, which is not available in Mathlib, and is not treated here.
+* The hardness statement (that the set of parameters with no continuous section is
+  `Σ¹₁`-complete, hence not Borel) needs Borel reductions and `Σ¹₁`-completeness (Kechris §14,
+  §27), and is not treated here.
+* No parameter admitting no continuous measure-preserving equivariant section is
+  constructed here, so nonemptiness of `{p | NoContinuousSection p}` is not proved.
 
-* The **classical** section-existence problem of Foreman–Rudolph–Weiss (Ann. of Math. **173**
-  (2011), and Foreman–Weiss) is stated for **arbitrary measurable** sections over the `L⁰`/`MALG`
-  parametrisation of measure-preserving systems.  Formalising *that* needs `L⁰` (measurable maps
-  mod null sets) as a Polish space — infrastructure Mathlib currently lacks — so it is out of scope
-  here (disclosed, not silently narrowed).
-* The hardness statement (that the sealed set is `Σ¹₁`-complete / not Borel) needs the
-  Borel-reduction and `Σ¹₁`-completeness machinery of descriptive set theory (Kechris §14, §27),
-  which is also absent from Mathlib; it is disclosed here with the FRW / Foreman–Weiss citations and
-  is a separate mini-project.
-* A concrete **sealed witness** (a parameter for which no continuous measure-preserving equivariant
-  section exists — e.g. the #58 merge factor, which admits combinatorial 1-block sections but whose
-  measure-preservation condition genuinely bites) would show `{p | IsSealed p}` is nonempty; a
-  formal such witness is deliberately left to its own follow-up.
+## References
 
-Reference: A. S. Kechris, *Classical Descriptive Set Theory*, GTM 156, §14, §17.E, §27; M. Foreman,
-D. J. Rudolph, B. Weiss, *The conjugacy problem in ergodic theory*, Ann. of Math. **173** (2011).
+* A. S. Kechris, *Classical Descriptive Set Theory*, GTM 156, §14, §17.E, §27.
+* M. Foreman, D. J. Rudolph, B. Weiss, *The conjugacy problem in ergodic theory*, Ann. of Math.
+  **173** (2011).
 -/
+
+@[expose] public section
 
 open Set MeasureTheory
 open scoped unitInterval
@@ -81,8 +80,7 @@ variable {X : Type*} [MetricSpace X] [CompactSpace X] [SecondCountableTopology X
 
 /-- The Polish parameter space `C(X,X) × C(X,X) × C(X,X) × P(X) × P(X)`, holding
 `(T, S, π, μ, ν)`: the base map, factor map, factor projection, base measure, factor measure. -/
-abbrev Params (X : Type*) [MetricSpace X] [CompactSpace X] [SecondCountableTopology X]
-    [MeasurableSpace X] [BorelSpace X] : Type _ :=
+abbrev Params (X : Type*) [MetricSpace X] [MeasurableSpace X] : Type _ :=
   C(X, X) × C(X, X) × C(X, X) × ProbabilityMeasure X × ProbabilityMeasure X
 
 /-- The space of continuous maps on a compact, second-countable metric space is **Polish**:
@@ -120,6 +118,7 @@ private theorem continuous_map_pair {α : Type*} [TopologicalSpace α] {k : α �
     Continuous fun a ↦ (m a).map (k a) :=
   ErgodicTheory.continuous_probabilityMeasure_map_compact.comp (hk.prodMk hm)
 
+omit [SecondCountableTopology X] in
 /-- **The section relation is closed** in `Params × C(X,X)`.  Each of the five conjuncts is an
 equalizer of two jointly continuous maps into a Hausdorff space (`C(X,X)` is metric;
 `ProbabilityMeasure X` is `T2` via `HasOuterApproxClosed`), and a finite intersection of closed
@@ -161,10 +160,10 @@ theorem isClosed_sectionRel :
   rw [hset]
   exact ha.inter (hb.inter (hc.inter (hd.inter he)))
 
-/-- **Tier 1 headline.**  The set of parameters admitting *some* continuous, measure-preserving,
-equivariant section, `{p | ∃ s, SectionRel p s}`, is an **analytic** set: it is the projection
-`Prod.fst '' (closed relation)` of the closed section relation, and a continuous image of an
-analytic (here closed, hence analytic) subset of a Polish space is analytic. -/
+/-- **Analyticity of the section-existence set.** The set of parameters admitting some continuous,
+measure-preserving, equivariant section, `{p | ∃ s, SectionRel p s}`, is analytic: it is the
+projection `Prod.fst '' (closed relation)` of the closed section relation, and a continuous image of
+an analytic (here closed, hence analytic) subset of a Polish space is analytic. -/
 theorem sectionExists_analyticSet :
     AnalyticSet {p : Params X | ∃ s : C(X, X), SectionRel p s} := by
   have himg : {p : Params X | ∃ s : C(X, X), SectionRel p s}
@@ -180,21 +179,23 @@ theorem sectionExists_analyticSet :
 /-- A set is **coanalytic** when its complement is analytic (`Σ¹₁` dual). -/
 def CoanalyticSet {α : Type*} [TopologicalSpace α] (t : Set α) : Prop := AnalyticSet tᶜ
 
-/-- A parameter is **sealed** when it admits no continuous, measure-preserving, equivariant
-section. -/
-def IsSealed (p : Params X) : Prop := ¬ ∃ s : C(X, X), SectionRel p s
+/-- A parameter `p` satisfies `NoContinuousSection p` when it admits no continuous,
+measure-preserving, equivariant section. -/
+def NoContinuousSection (p : Params X) : Prop := ¬ ∃ s : C(X, X), SectionRel p s
 
-/-- **Tier 2 headline.**  The set of sealed parameters (admitting no continuous section) is
-**coanalytic**: its complement is exactly the analytic section-existence set. -/
-theorem isSealed_coanalyticSet : CoanalyticSet {p : Params X | IsSealed p} := by
+/-- **Coanalyticity of the no-section set.** The set of parameters admitting no continuous
+section is coanalytic: its complement is the analytic section-existence set. -/
+theorem coanalyticSet_noContinuousSection :
+    CoanalyticSet {p : Params X | NoContinuousSection p} := by
   unfold CoanalyticSet
-  have hcompl : {p : Params X | IsSealed p}ᶜ = {p : Params X | ∃ s : C(X, X), SectionRel p s} := by
+  have hcompl : {p : Params X | NoContinuousSection p}ᶜ =
+      {p : Params X | ∃ s : C(X, X), SectionRel p s} := by
     ext p
-    simp only [IsSealed, mem_compl_iff, mem_ofPred_eq, not_not]
+    simp only [NoContinuousSection, mem_compl_iff, mem_ofPred_eq, not_not]
   rw [hcompl]
   exact sectionExists_analyticSet
 
-/-! ### Non-vacuity: the identity parameter -/
+/-! ### The identity parameter -/
 
 omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
 /-- Pushing a probability measure forward by the identity map returns it unchanged. -/
@@ -204,14 +205,16 @@ private theorem map_id_self (ν : ProbabilityMeasure X) :
   rw [ProbabilityMeasure.toMeasure_map]
   simp only [ContinuousMap.coe_id, Measure.map_id]
 
-/-- **Non-vacuity certificate.**  The identity parameter `(id, id, id, ν, ν)` admits the identity
-section: `s = id` satisfies every conjunct of `SectionRel`. -/
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
+/-- The identity parameter `(id, id, id, ν, ν)` admits the identity section: `s = id` satisfies
+every conjunct of `SectionRel`. -/
 theorem sectionRel_id (ν : ProbabilityMeasure X) :
     SectionRel ((ContinuousMap.id X, ContinuousMap.id X, ContinuousMap.id X, ν, ν) : Params X)
       (ContinuousMap.id X) := by
   refine ⟨rfl, map_id_self ν, ?_, rfl, map_id_self ν⟩
   exact ContinuousMap.id_comp _
 
+omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
 /-- The analytic section-existence set is nonempty (witnessed by the identity parameter). -/
 theorem sectionExists_nonempty (ν : ProbabilityMeasure X) :
     {p : Params X | ∃ s : C(X, X), SectionRel p s}.Nonempty :=
@@ -220,23 +223,23 @@ theorem sectionExists_nonempty (ν : ProbabilityMeasure X) :
 
 end SectionExistence
 
-/-! ### Concrete instance certificates on the unit interval -/
+/-! ### Examples on the unit interval -/
 
 /-- The parameter space is well-defined and Polish on `X = [0,1]`. -/
 example : PolishSpace (Params unitInterval) := inferInstance
 
-/-- Tier 1 is non-vacuous on `[0,1]`. -/
+/-- On `[0,1]` the section-existence set is nonempty. -/
 example (ν : ProbabilityMeasure unitInterval) :
     {p : Params unitInterval | ∃ s : C(unitInterval, unitInterval), SectionRel p s}.Nonempty :=
   sectionExists_nonempty ν
 
-/-- Tier 1: the section-existence set on `[0,1]` is analytic. -/
+/-- On `[0,1]` the section-existence set is analytic. -/
 example :
     AnalyticSet {p : Params unitInterval | ∃ s : C(unitInterval, unitInterval), SectionRel p s} :=
   sectionExists_analyticSet
 
-/-- Tier 2: the sealed set on `[0,1]` is coanalytic. -/
-example : CoanalyticSet {p : Params unitInterval | IsSealed p} :=
-  isSealed_coanalyticSet
+/-- On `[0,1]` the set of parameters with no continuous section is coanalytic. -/
+example : CoanalyticSet {p : Params unitInterval | NoContinuousSection p} :=
+  coanalyticSet_noContinuousSection
 
 end ErgodicTheory

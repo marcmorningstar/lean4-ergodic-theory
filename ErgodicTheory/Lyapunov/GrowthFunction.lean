@@ -3,17 +3,19 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Cocycle.Norm
-import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Ergodic.Birkhoff
-import ErgodicTheory.Lyapunov.Ultrametric
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Cocycle.Norm
+public import ErgodicTheory.Cocycle.FurstenbergKesten
+public import ErgodicTheory.Ergodic.Birkhoff
+public import ErgodicTheory.Lyapunov.Ultrametric
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # The upper Lyapunov growth function
 
-This module introduces the **upper Lyapunov growth function**
+This module introduces the upper Lyapunov growth function
 
 `lambdaBar A T x v = limsup_n (1/n) · log ‖A⁽ⁿ⁾(x) · v‖`,
 
@@ -23,11 +25,9 @@ vector `v`.
 
 ## Main results
 
-The key structural facts proved here, feeding the ultrametric machinery of
-`ErgodicTheory.Lyapunov.Ultrametric`:
+The structural facts used by `ErgodicTheory.Lyapunov.Ultrametric`:
 
-* `lambdaBar_smul`: `lambdaBar` is invariant under nonzero scaling of the vector
-  (unconditional);
+* `lambdaBar_smul`: `lambdaBar` is invariant under nonzero scaling of the vector;
 * `lambdaBar_equivariant`: `A`-equivariance `lambdaBar A T x v = lambdaBar A T (T x) (A x·v)`;
 * `lambdaBar_mem_Icc`: finiteness: for a.e. `x`, `lambdaBar A T x v` lies in a fixed interval
   `[lamBot, lamTop]` (the extremal Lyapunov exponents from Furstenberg–Kesten);
@@ -42,10 +42,11 @@ The non-Archimedean step (and the equivariance reindexing) needs the defining se
 sandwich. Accordingly `lambdaBar_add_le` and `lambdaBar_equivariant` carry explicit
 `IsBoundedUnder` hypotheses on that sequence, while the almost-everywhere statement
 `isUltrametricGrowth_lambdaBar` discharges them from the Furstenberg–Kesten limits (via the
-private `growthSeq_bounded`). `lambdaBar_smul` is fully unconditional (the perturbation
-`(1/n)·log|c|` is uniformly bounded), proved through the helper
-`limsup_eq_of_tendsto_sub_zero`.
+private `growthSeq_bounded`). `lambdaBar_smul` needs no boundedness hypothesis (the
+perturbation `(1/n)·log|c|` tends to `0`); it is proved through `limsup_eq_of_tendsto_sub_zero`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -60,12 +61,15 @@ private noncomputable def cocycleVec (A : X → Matrix (Fin d) (Fin d) ℝ) (T :
   Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v
 
 /-- The defining sequence of `lambdaBar`: `(1/n)·log‖A⁽ⁿ⁾(x)·v‖`. -/
-private noncomputable def growthSeq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
+noncomputable def growthSeq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (v : EuclideanSpace ℝ (Fin d)) (n : ℕ) : ℝ :=
   (n : ℝ)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖
 
 /-- The **upper Lyapunov growth function**
-`lambdaBar A T x v = limsup_n (1/n) log‖A⁽ⁿ⁾(x) v‖`. -/
+`lambdaBar A T x v = limsup_n (1/n) log‖A⁽ⁿ⁾(x) v‖`, as a real `limsup`. It is the growth rate
+when the sequence is bounded, which holds a.e. for every `v ≠ 0` under the standing hypotheses
+(`lambdaBar_mem_Icc`); otherwise the real `limsup` takes a junk value. The extended-real
+version for possibly singular cocycles is `lambdaBarE`. -/
 noncomputable def lambdaBar (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Filter.limsup (fun n : ℕ => (n : ℝ)⁻¹ *
@@ -191,10 +195,10 @@ private theorem growthSeq_bounded {A : X → Matrix (Fin d) (Fin d) ℝ}
     refine IsBoundedUnder.mono_ge hlo.isBoundedUnder_ge ?_
     exact Eventually.of_forall fun n => le_growthSeq hA x hv n
 
-/-! ### A robust `limsup`-invariance helper
+/-! ### Invariance of `limsup` under vanishing perturbations
 
 `limsup` (along `atTop` in `ℝ`) is unchanged when the sequence is perturbed by a term that
-tends to `0`, **without** any boundedness hypothesis. The proof works directly on the
+tends to `0`, without any boundedness hypothesis. The proof works directly on the
 defining sets `{a | ∀ᶠ n, u n ≤ a}`: the vanishing perturbation makes these two sets have
 equal `sInf` (handling the empty/unbounded "junk-value" cases uniformly). -/
 private theorem limsup_eq_of_tendsto_sub_zero {u w : ℕ → ℝ}
@@ -410,7 +414,7 @@ theorem lambdaBar_mem_Icc [MeasurableSpace X] {μ : Measure X}
       ∀ v : EuclideanSpace ℝ (Fin d), v ≠ 0 →
         lambdaBar A T x v ∈ Set.Icc lamBot lamTop := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: every `v = 0`, so the statement is vacuous.
+  · -- `d = 0`: every `v = 0`, so the statement holds trivially.
     subst hd
     exact ⟨0, 0, le_refl _, Filter.Eventually.of_forall fun x v hv =>
       absurd (Subsingleton.elim v 0) hv⟩
@@ -504,7 +508,7 @@ theorem lambdaBar_mem_Icc [MeasurableSpace X] {μ : Measure X}
 /-- Per-`n` non-Archimedean bound: `growthSeq (v+w) n ≤ (1/n)log 2 + max (growthSeq v n)
 (growthSeq w n)`, from `‖M(v+w)‖ ≤ ‖Mv‖ + ‖Mw‖ ≤ 2·max(‖Mv‖, ‖Mw‖)`. -/
 private theorem growthSeq_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
-    (hA : ∀ x, (A x).det ≠ 0) [NeZero d] (x : X) {v w : EuclideanSpace ℝ (Fin d)}
+    (hA : ∀ x, (A x).det ≠ 0) (x : X) {v w : EuclideanSpace ℝ (Fin d)}
     (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v + w ≠ 0) (n : ℕ) :
     growthSeq A T x (v + w) n ≤
       (n : ℝ)⁻¹ * Real.log 2 + max (growthSeq A T x v n) (growthSeq A T x w n) := by
@@ -548,7 +552,7 @@ private theorem growthSeq_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
 defining sequences (which holds a.e. by Furstenberg–Kesten; supplied via `growthSeq_bounded`
 in `isUltrametricGrowth_lambdaBar`). -/
 theorem lambdaBar_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
-    (hA : ∀ x, (A x).det ≠ 0) [NeZero d] (x : X) {v w : EuclideanSpace ℝ (Fin d)}
+    (hA : ∀ x, (A x).det ≠ 0) (x : X) {v w : EuclideanSpace ℝ (Fin d)}
     (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v + w ≠ 0)
     (hbv : IsBoundedUnder (· ≤ ·) atTop (growthSeq A T x v))
     (hbv' : IsBoundedUnder (· ≥ ·) atTop (growthSeq A T x v))
@@ -641,7 +645,7 @@ theorem lambdaBar_equivariant_ae [MeasurableSpace X] {μ : Measure X}
     ∀ᵐ x ∂μ, ∀ v : EuclideanSpace ℝ (Fin d), v ≠ 0 →
       lambdaBar A T x v = lambdaBar A T (T x) (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: every `v = 0`, so the statement is vacuous.
+  · -- `d = 0`: every `v = 0`, so the statement holds trivially.
     subst hd
     exact Filter.Eventually.of_forall fun x v hv => absurd (Subsingleton.elim v 0) hv
   · have : NeZero d := ⟨hd.ne'⟩

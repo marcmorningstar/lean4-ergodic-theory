@@ -3,12 +3,15 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.RuelleCore
-import ErgodicTheory.Lyapunov.Forward
-import ErgodicTheory.Lyapunov.ForwardV
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
-import ErgodicTheory.Cocycle.Basic
+module
+
+public import ErgodicTheory.Lyapunov.Ruelle.ReverseEntryBound
+public import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
+public import ErgodicTheory.Lyapunov.Forward
+public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Lyapunov.StratumLogGrowthBounds
+public import ErgodicTheory.Cocycle.Basic
 
 /-!
 # The per-vector spectral upper bound on the limit slow space
@@ -36,21 +39,18 @@ almost-everywhere singular-value asymptotics to yield this bound.
 ## Implementation notes
 
 The bound `limsup_le_of_mem_vslow` follows from the envelope criterion
-`limsup_inv_mul_log_norm_cocycle_apply_le`. Its two side conditions hold outright:
+`limsup_inv_mul_log_norm_cocycle_apply_le`. Its two side conditions are:
 positivity `0 < ‖A⁽ⁿ⁾ v‖` for every `n` from `cocycle_apply_ne_zero` (`det (A x) ≠ 0` makes
 `A⁽ⁿ⁾` invertible, hence injective on `v ≠ 0`), and the `IsCoboundedUnder (· ≤ ·)` condition
 from a bounded-below lower bound (`isCoboundedUnder_le_of_boundedUnder_ge`).
 
 The criterion takes the per-index envelope `specTerm ≤ exp(n(2t + ε))` for every spectral
 index `j`. Slow indices (`lam j ≤ t`) follow from `specTerm_envelope_slow`. Fast indices
-(`t < lam j`) rest on Ruelle's chain of singular-value estimates, entering through two
-hypotheses: `hfwd`, the forward graded overlap bound (the level-increasing entries of the
-change of basis between the limit eigenbasis and the time-`n` Gram eigenbasis decay at the
-graded rate, the forward chain of Ruelle's Lemma 1.4); and `hbridge`, the band-limit bridge
-from the reverse graded entry bound to the fast-index `specTerm` envelope (via
-`tendsto_bandProjector_of_gap`). The forward bound is converted into the reverse bound by
-`reverse_graded_overlap_bound`, which consumes `hrev`, Ruelle's reverse-side cofactor bound
-for orthogonal matrices with graded forward decay
+(`t < lam j`) rest on Ruelle's chain of singular-value estimates and enter through the
+hypothesis `hbridge`, the fast-index `specTerm` envelope, which
+`ErgodicTheory.vslow_bridge_bound_of_forward_graded` derives from the forward graded overlap
+bound, slow orthogonality of the limit eigenbasis, and (through
+`reverse_graded_overlap_bound`) Ruelle's reverse-side cofactor bound for orthogonal matrices
 (`ErgodicTheory.RuelleCofactor.entry_reverse_bound_of_orthogonal`).
 
 ## References
@@ -58,6 +58,8 @@ for orthogonal matrices with graded forward decay
 * David Ruelle, *Ergodic theory of differentiable dynamical systems*,
   Publ. Math. IHÉS **50** (1979), 27–58
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped RealInnerProductSpace BigOperators
@@ -77,10 +79,10 @@ theorem isCoboundedUnder_le_of_boundedUnder_ge {f : ℕ → ℝ}
 /-! ## Positivity of the cocycle applied to a nonzero vector -/
 
 omit [MeasurableSpace X] in
-/-- **Eventual (in fact universal) positivity of `‖A⁽ⁿ⁾ v‖`.**  Since `det (A x) ≠ 0`, every
+/-- **Positivity of `‖A⁽ⁿ⁾ v‖`.**  Since `det (A x) ≠ 0`, every
 cocycle matrix `A⁽ⁿ⁾` is invertible, hence `toEuclideanLin (A⁽ⁿ⁾)` is injective, so it sends the
 nonzero `v` to a nonzero (positive-norm) vector for *every* `n`. -/
-theorem eventually_pos_norm_cocycle_apply [NeZero d]
+theorem eventually_pos_norm_cocycle_apply
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (x : X)
     {v : EuclideanSpace ℝ (Fin d)} (hv : v ≠ 0) :
     ∀ᶠ n : ℕ in atTop, 0 < ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ := by
@@ -92,7 +94,7 @@ theorem eventually_pos_norm_cocycle_apply [NeZero d]
 omit [MeasurableSpace X] in
 /-- The squared overlap with the orthonormal Gram eigenbasis is bounded by `‖v‖²`
 (Cauchy–Schwarz, the basis vectors being unit). -/
-theorem inner_sq_sortedGramEigenbasis_le [NeZero d]
+theorem inner_sq_sortedGramEigenbasis_le
     (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X) (v : EuclideanSpace ℝ (Fin d))
     (j : Fin (Fintype.card (Fin d))) :
     (inner ℝ v (sortedGramEigenbasis A T n x j) : ℝ) ^ 2 ≤ ‖v‖ ^ 2 := by
@@ -121,7 +123,7 @@ omit [MeasurableSpace X] in
 every `ε > 0`.  Pure SVD + Cauchy–Schwarz: `specTerm = σⱼ²·⟪v,uⱼ⟫² ≤ σⱼ²·‖v‖²`, with
 `σⱼ² ≤ exp(n(2lamj+ε/2)) ≤ exp(n(2lami+ε/2))` and `‖v‖² ≤ exp(n·ε/2)` eventually.  No
 overlap-decay input is needed at a slow index. -/
-theorem specTerm_envelope_slow [NeZero d]
+theorem specTerm_envelope_slow
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) {x : X}
     {v : EuclideanSpace ℝ (Fin d)} {lami lamj : ℝ} (j : Fin (Fintype.card (Fin d)))
     (hjd : (j : ℕ) < d)
@@ -157,22 +159,18 @@ theorem specTerm_envelope_slow [NeZero d]
 
 An orthonormal change-of-basis matrix `S i j = ⟪b' j, b i⟫` is orthogonal (`S Sᵀ = 1`, pure
 Parseval).  If its *forward* (level-increasing) entries decay at the graded rate
-`c·exp(-(g j - g i)₊)`, then Ruelle's cofactor bound `hrev` transfers this to the *reverse*
-(level-decreasing) entries: `|S i j| ≤ (d-1)!·c^{d-1}·exp(-(g i - g j))`.
-the orthogonal change of basis is Frobenius-mass-symmetric across the band diagonal;
-here `hrev` supplies the per-entry graded transfer. -/
+`c·exp(-(g j - g i)₊)`, then Ruelle's cofactor bound
+(`RuelleCofactor.entry_reverse_bound_of_orthogonal`) transfers this to the *reverse*
+(level-decreasing) entries: `|S i j| ≤ (d-1)!·c^{d-1}·exp(-(g i - g j))`. -/
 
 open scoped Matrix in
 /-- **Reverse-side graded overlap transfer.**  For orthonormal bases `b, b'` of a
 finite-dimensional real inner product space, the change-of-basis matrix `S i j = ⟪b' j, b i⟫` is
-orthogonal; given the forward graded decay of its entries, the cofactor bound `hrev` yields the
-transposed-graded reverse bound on every entry. -/
+orthogonal; given the forward graded decay of its entries, Ruelle's cofactor bound
+`RuelleCofactor.entry_reverse_bound_of_orthogonal` yields the transposed-graded reverse bound on
+every entry. -/
 theorem reverse_graded_overlap_bound
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    (hrev : ∀ (S : Matrix (Fin d) (Fin d) ℝ), S * Sᵀ = 1 →
-      ∀ (g : Fin d → ℝ) (c : ℝ), 1 ≤ c →
-      (∀ a b : Fin d, |S a b| ≤ c * Real.exp (-(max (g b - g a) 0))) →
-      ∀ i j : Fin d, |S i j| ≤ (d - 1).factorial * c ^ (d - 1) * Real.exp (-(g i - g j)))
     (b b' : OrthonormalBasis (Fin d) ℝ E) (g : Fin d → ℝ) (c : ℝ) (hc : 1 ≤ c)
     (hfwd : ∀ a e : Fin d,
       |(inner ℝ (b' e) (b a) : ℝ)| ≤ c * Real.exp (-(max (g e - g a) 0))) :
@@ -189,81 +187,41 @@ theorem reverse_graded_overlap_bound
       intro e; rw [real_inner_comm (b' e) (b i)]
     simp_rw [hrw]
     rw [key, (orthonormal_iff_ite.mp b.orthonormal i k)]
-  exact hrev S hortho g c hc hfwd
+  exact RuelleCofactor.entry_reverse_bound_of_orthogonal S hortho g c hc hfwd
 
 /-! ## The per-vector spectral upper bound
 
-The Ruelle-dependent content enters through three hypotheses:
-
-* `hrev` — Ruelle's reverse-side cofactor bound
-  (`ErgodicTheory.RuelleCofactor.entry_reverse_bound_of_orthogonal`), with the exact statement
-  needed;
-* `hfwd` — the forward graded overlap bound, uniform in the band index, the output of the
-  forward chain of Ruelle's Lemma 1.4 (`ErgodicTheory.RuelleCofactor.SVDData.oneStep_sandwich` and
-  the forward leakage chain, at the full pairwise gap);
-* `hbridge` — the band-limit bridge: from the reverse graded entry bound to the fast-index
-  `specTerm` envelope, via the band-limit identification `tendsto_bandProjector_of_gap`.
-
 The slow indices (`lam j ≤ t`) need no Ruelle input; they follow from
-`specTerm_envelope_slow`.
+`specTerm_envelope_slow`. The fast indices (`t < lam j`) enter through the hypothesis
+`hbridge`, the fast-index `specTerm` envelope, which `vslow_bridge_bound_of_forward_graded`
+derives from Ruelle's chain of singular-value estimates.
 -/
 
-open ErgodicTheory.RuelleCofactor in
 /-- **Per-vector spectral upper bound on the limit slow space.**
 
 For `μ`-a.e. `x`, every threshold `t`, and every nonzero `v` in the limit slow space
-`vslow A T (exp t) x`, the cocycle growth obeys `limsup (1/n) log ‖A⁽ⁿ⁾ v‖ ≤ t`.
+`vslow A T (exp t) x`, the cocycle growth obeys `limsup (1/n) log ‖A⁽ⁿ⁾ v‖ ≤ t`, provided the
+fast-index `specTerm` envelope `hbridge` holds.
 
 The proof feeds the envelope criterion `limsup_inv_mul_log_norm_cocycle_apply_le` the
-per-index `specTerm` envelopes: slow indices (`lam j ≤ t`) from `specTerm_envelope_slow`
-(no Ruelle input); fast indices (`t < lam j`) from Ruelle's chain, which enters as two
-hypotheses:
-
-* `hfwd` — the forward graded overlap bound, uniform in the band index (Ruelle Lemma 1.4,
-  `SVDData.oneStep_sandwich` + the leakage chain): the level-increasing entries of the
-  change of basis between the limit eigenbasis `b'` and the time-`n` Gram eigenbasis decay
-  at the graded rate.
-* `hbridge` — the band-limit bridge (`tendsto_bandProjector_of_gap`): from the *reverse*
-  graded entry bound (produced here by applying `hrev` via `reverse_graded_overlap_bound`)
-  to the fast-index `specTerm` envelope.
-
-The hypothesis `hrev` is consumed by `reverse_graded_overlap_bound`, which turns the forward
-graded decay `hfwd` into the reverse graded decay that `hbridge` requires.  Positivity and
-the cobounded side condition are discharged by `cocycle_apply_ne_zero` and
-`isBoundedUnder_log_norm_cocycle_apply`. -/
+per-index `specTerm` envelopes: slow indices (`lam j ≤ t`) from `specTerm_envelope_slow`;
+fast indices (`t < lam j`) from `hbridge` (established by
+`vslow_bridge_bound_of_forward_graded`). Positivity and the cobounded side condition follow
+from `cocycle_apply_ne_zero` and `isBoundedUnder_log_norm_cocycle_apply`. -/
 theorem limsup_le_of_mem_vslow
     [MeasureTheory.IsProbabilityMeasure μ] [NeZero d]
     (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
-    (hrev : ∀ (S : Matrix (Fin d) (Fin d) ℝ), S * Sᵀ = 1 →
-      ∀ (g : Fin d → ℝ) (c : ℝ), 1 ≤ c →
-      (∀ a b : Fin d, |S a b| ≤ c * Real.exp (-(max (g b - g a) 0))) →
-      ∀ i j : Fin d, |S i j| ≤ (d - 1).factorial * c ^ (d - 1) * Real.exp (-(g i - g j)))
     -- `lam`: the deterministic per-index singular exponents.
     (lam : ℕ → ℝ)
     (hlam : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Tendsto
         (fun n : ℕ => (n : ℝ)⁻¹ *
           Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
         atTop (𝓝 (lam i)))
-    -- the per-`x` limit fast/slow eigenbasis `b'` of `Λ`, graded by `g x` (`gⱼ = lamⱼ`).
-    (b' : X → OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d)))
-    (g : X → Fin d → ℝ)
-    -- `hfwd`: the forward graded overlap bound (Ruelle Lemma 1.4 forward chain).
-    (hfwd : ∀ᵐ x ∂μ, ∀ t : ℝ, ∀ v ∈ vslow A T (Real.exp t) x, v ≠ 0 →
-      ∃ c : ℝ, 1 ≤ c ∧ ∀ᶠ n : ℕ in atTop,
-        ∀ a e : Fin d, |(inner ℝ (b' x e)
-            (sortedGramEigenbasis A T n x
-              ⟨a, lt_of_lt_of_eq a.2 (Fintype.card_fin d).symm⟩) : ℝ)|
-          ≤ c * Real.exp (-(max (g x e - g x a) 0)))
-    -- `hbridge`: the band-limit bridge from reverse graded entries to the fast envelope.
+    -- `hbridge`: the fast-index `specTerm` envelope.
     (hbridge : ∀ᵐ x ∂μ, ∀ t : ℝ, ∀ v ∈ vslow A T (Real.exp t) x, v ≠ 0 →
-      (∃ c : ℝ, 1 ≤ c ∧ ∀ᶠ n : ℕ in atTop, ∀ i e : Fin d,
-        |(inner ℝ (b' x e)
-            (sortedGramEigenbasis A T n x
-              ⟨i, lt_of_lt_of_eq i.2 (Fintype.card_fin d).symm⟩) : ℝ)|
-          ≤ (d - 1).factorial * c ^ (d - 1) * Real.exp (-(g x i - g x e))) →
         ∀ j : Fin (Fintype.card (Fin d)), t < lam (j : ℕ) → ∀ ε > 0,
           ∀ᶠ n : ℕ in atTop,
           specTerm T A n x v j ≤ Real.exp ((n : ℝ) * (2 * t + ε))) :
@@ -281,7 +239,7 @@ theorem limsup_le_of_mem_vslow
     have hjd : (j : ℕ) < d := lt_of_lt_of_eq j.2 hcard
     exact hlam (j : ℕ) hjd
   have hcob := isBoundedUnder_log_norm_cocycle_apply hT A hA hAmeas hint hint'
-  filter_upwards [hallσ, hcob, hfwd, hbridge] with x hσx hcobx hfwdx hbridgex
+  filter_upwards [hallσ, hcob, hbridge] with x hσx hcobx hbridgex
   intro t v hvmem hv
   -- positivity (every `n`) and the cobounded side-condition.
   have hpos : ∀ᶠ n : ℕ in atTop, 0 < ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ :=
@@ -291,35 +249,11 @@ theorem limsup_le_of_mem_vslow
   have hcobdd : IsCoboundedUnder (· ≤ ·) atTop (fun n : ℕ => (n : ℝ)⁻¹ *
       Real.log ‖Matrix.toEuclideanLin (cocycle A T n x) v‖) :=
     isCoboundedUnder_le_of_boundedUnder_ge hbddge
-  -- the fast-index `specTerm` envelope, derived by consuming `hrev`:
-  --   forward graded decay (`hfwd`) ──hrev──▶ reverse graded decay ──hbridge──▶ fast
-  --   envelope.
+  -- the fast-index `specTerm` envelope.
   have hfast : ∀ j : Fin (Fintype.card (Fin d)), t < lam (j : ℕ) → ∀ ε > 0,
       ∀ᶠ n : ℕ in atTop,
-      specTerm T A n x v j ≤ Real.exp ((n : ℝ) * (2 * t + ε)) := by
-    -- the reverse graded entry bound at the (forward) constant `c0`, via `hrev`.
-    obtain ⟨c0, hc0, hfwdn⟩ := hfwdx t v hvmem hv
-    have hrevbound : ∃ c : ℝ, 1 ≤ c ∧ ∀ᶠ n : ℕ in atTop, ∀ i e : Fin d,
-        |(inner ℝ (b' x e)
-            (sortedGramEigenbasis A T n x
-              ⟨i, lt_of_lt_of_eq i.2 (Fintype.card_fin d).symm⟩) : ℝ)|
-          ≤ (d - 1).factorial * c ^ (d - 1) * Real.exp (-(g x i - g x e)) := by
-      refine ⟨c0, hc0, ?_⟩
-      filter_upwards [hfwdn] with n hn
-      -- the time-`n` Gram eigenbasis reindexed to `Fin d`.
-      set bn : OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d)) :=
-        (sortedGramEigenbasis A T n x).reindex (finCongr hcard) with hbn
-      have hbneq : ∀ a : Fin d, bn a = sortedGramEigenbasis A T n x
-          ⟨(a : ℕ), lt_of_lt_of_eq a.2 (Fintype.card_fin d).symm⟩ := by
-        intro a; rw [hbn, OrthonormalBasis.reindex_apply]; congr 1
-      -- `b := bn`, `b' := b' x`; the reverse transfer via `hrev`.
-      have hrevn := reverse_graded_overlap_bound (d := d) hrev
-        (b := bn) (b' := b' x) (g := g x) c0 hc0
-        (fun a e => by rw [hbneq a]; exact hn a e)
-      intro i e
-      have hrevie := hrevn i e
-      rwa [hbneq i] at hrevie
-    exact hbridgex t v hvmem hv hrevbound
+      specTerm T A n x v j ≤ Real.exp ((n : ℝ) * (2 * t + ε)) :=
+    hbridgex t v hvmem hv
   -- per-index envelope: slow (derived) vs fast (above).
   have henv : ∀ j : Fin (Fintype.card (Fin d)), ∀ ε > 0,
       ∀ᶠ n : ℕ in atTop, specTerm T A n x v j ≤ Real.exp ((n : ℝ) * (2 * t + ε)) := by

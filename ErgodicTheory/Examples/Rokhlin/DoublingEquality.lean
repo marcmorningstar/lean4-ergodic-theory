@@ -3,42 +3,38 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Rokhlin.AbstractEqui
-import ErgodicTheory.Examples.Rokhlin.DoublingCrux
-import ErgodicTheory.Smooth.DerivativeCocycle
+module
+
+public import ErgodicTheory.Examples.Rokhlin.UniformJoin
+public import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
+public import ErgodicTheory.Smooth.DerivativeCocycle
 
 /-!
 # Rokhlin's entropy equality for the doubling map
 
-This module assembles the concrete realization of **Pesin's entropy equality on a real expanding
-system**: for the doubling map `T : y ↦ 2 • y` on `UnitAddCircle` and the binary generating
-partition `α = {[0,1/2), [1/2,1)}`,
+This module proves Pesin's entropy equality for an expanding map: for the doubling map
+`T : y ↦ 2 • y` on `UnitAddCircle` and the binary generating partition `α = {[0,1/2), [1/2,1)}`,
 `h(α, T) = log 2 = ∫ log|det D(2x)| dμ = ∫ log 2 dμ`.
 
 The entropy side is `ksEntropyPartition_doublingMap_eq_log_two`, obtained by feeding the
 join-cell measure `volume_binJoinCell` (every `n`-fold-join cell has volume `2⁻ⁿ`) into the
 abstract uniform-join reduction `ksEntropyPartition_of_uniform`. The integral side is
-`integral_log_det_doublingMap_eq_log_two`, whose integrand is the genuine log-determinant
+`integral_log_det_doublingMap_eq_log_two`, whose integrand is the log-determinant
 `Real.log |doublingGen.det|` of the doubling map's derivative generator
 `doublingGen = !![2]` (the matrix of `DT`, defined in `ErgodicTheory.Examples.Elementary`). Since
 `doublingGen.det = 2` (`det_doublingGen`, a `1 × 1` determinant), the Jacobian is the constant `2`
 — the doubling map is uniformly expanding — so `log|det DT| = log 2` integrates against the
-probability measure to `log 2`. Their agreement is the headline `rokhlin_equality_doublingMap`,
-which therefore genuinely reads `h(α, T) = ∫ log|det DT|`. That `doublingGen` really *is* the
-derivative matrix `DT` — not an arbitrary `1 × 1` matrix of determinant `2` — is pinned down
-formally by `derivativeCocycle_doublingLift` (`doublingGen` is the Fréchet derivative of the
-doubling map's ℝ-linear lift) together with `circleProj_comp_doublingLift` (that lift genuinely
-covers the doubling map). The numerical entropy-`= log 2` identity itself consumes only
-`doublingGen.det = 2`.
-
-Unlike the `EuclideanSpace`-framed Margulis–Ruelle *inequality* `h ≤ ∑ λᵢ⁺`, this is the genuine
-Pesin/Rokhlin *equality* `h = ∫ log|det DT|`, realized on a real expanding system.
+probability measure to `log 2`. Their agreement is `rokhlin_equality_doublingMap`,
+`h(α, T) = ∫ log|det DT|`. That `doublingGen` is the derivative matrix `DT` is
+`derivativeCocycle_doublingLift` (`doublingGen` is the Fréchet derivative of the
+doubling map's ℝ-linear lift) together with `circleProj_comp_doublingLift` (that lift
+covers the doubling map). The numerical identity itself uses only `doublingGen.det = 2`.
 
 ## Main results
 
 * `ErgodicTheory.Examples.Rokhlin.ksEntropyPartition_doublingMap_eq_log_two`: `h(α, T) = log 2`.
 * `ErgodicTheory.Examples.Rokhlin.derivativeCocycle_doublingLift`: `doublingGen` is the Fréchet
-  derivative of the doubling map's ℝ-linear lift (so it genuinely is `DT`, not a bare constant).
+  derivative of the doubling map's ℝ-linear lift.
 * `ErgodicTheory.Examples.Rokhlin.circleProj_comp_doublingLift`: the covering projection `ℝ → 𝕋¹`
   intertwines that lift with the doubling map.
 * `ErgodicTheory.Examples.Rokhlin.integral_log_det_doublingMap_eq_log_two`:
@@ -50,6 +46,8 @@ Pesin/Rokhlin *equality* `h = ∫ log|det DT|`, realized on a real expanding sys
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 * V. A. Rokhlin, *Lectures on the entropy theory of measure-preserving transformations* (1967).
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Set
 open scoped ENNReal Matrix
@@ -74,7 +72,7 @@ lemma disjoint_binCell {i j : Fin 2} (hij : i ≠ j) : Disjoint (binCell i) (bin
       norm_num at hi hj
       linarith [hi.1, hi.2, hj.1, hj.2]
 
-/-- The binary cells are pairwise almost-everywhere disjoint (they are in fact genuinely disjoint;
+/-- The binary cells are pairwise almost-everywhere disjoint (they are in fact disjoint;
 see `disjoint_binCell`). -/
 lemma aedisjoint_binCell :
     Pairwise (AEDisjoint volume on binCell) :=
@@ -100,7 +98,7 @@ lemma cover_binCell : ⋃ i, binCell i = Set.univ := by
     norm_num
     exact ⟨h, hrep.2⟩
 
-/-- The **binary partition** `{[0,1/2), [1/2,1)}` of the unit circle, as a `MeasurePartition` for
+/-- The binary partition `{[0,1/2), [1/2,1)}` of the unit circle, as a `MeasurePartition` for
 the `volume` (Haar) measure. -/
 noncomputable def binPartition : MeasurePartition (volume : Measure UnitAddCircle) (Fin 2) where
   cells := binCell
@@ -136,13 +134,12 @@ theorem ksEntropyPartition_doublingMap_eq_log_two :
 /-! ### The generator `doublingGen` is the derivative of the doubling map's lift
 
 The doubling map `y ↦ 2 • y` lifts to the universal cover `ℝ` (here `EuclideanSpace ℝ (Fin 1)`) as
-the genuine `ℝ`-linear map `doublingLift = x ↦ 2x`, whose matrix through `Matrix.toEuclideanCLM` is
-exactly `doublingGen = !![2]`. The covering projection `ℝ → 𝕋¹` intertwines `doublingLift` with the
+the `ℝ`-linear map `doublingLift = x ↦ 2x`, whose matrix through `Matrix.toEuclideanCLM` is
+`doublingGen = !![2]`. The covering projection `ℝ → 𝕋¹` intertwines `doublingLift` with the
 doubling map (`circleProj_comp_doublingLift`), and the Fréchet derivative of `doublingLift` is
-`doublingGen` at every point (`derivativeCocycle_doublingLift`) — so `doublingGen` genuinely is the
-matrix of `DT`, not an arbitrary `1 × 1` constant of the right determinant. -/
+`doublingGen` at every point (`derivativeCocycle_doublingLift`). -/
 
-/-- The **universal-cover lift** of the doubling map: the `ℝ`-linear map `x ↦ 2x` on
+/-- The universal-cover lift of the doubling map: the `ℝ`-linear map `x ↦ 2x` on
 `EuclideanSpace ℝ (Fin 1)`, i.e. the continuous linear map with matrix `doublingGen = !![2]`
 through the star-algebra equivalence `Matrix.toEuclideanCLM`. -/
 noncomputable def doublingLift : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
@@ -154,28 +151,23 @@ theorem fderiv_doublingLift (x : EuclideanSpace ℝ (Fin 1)) :
     fderiv ℝ doublingLift x = Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 1) doublingGen :=
   (Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 1) doublingGen).fderiv
 
-/-- **`doublingGen` is the library's derivative-cocycle generator of the doubling map's lift.** 
-Since
+/-- **`doublingGen` is the derivative cocycle of the doubling map's lift.**  Since
 `doublingLift` is a continuous linear map, its Fréchet derivative at every point is itself
-(`fderiv_doublingLift`); transporting back along `toEuclideanCLM.symm` recovers `doublingGen`.  So
-`doublingGen = !![2]` genuinely is the matrix of `D(doublingLift)`, in the library's exact
-`DerivativeCocycle` framework. -/
+(`fderiv_doublingLift`); transporting back along `toEuclideanCLM.symm` recovers `doublingGen`. -/
 @[simp] theorem derivativeCocycle_doublingLift (x : EuclideanSpace ℝ (Fin 1)) :
     ErgodicTheory.derivativeCocycle doublingLift x = doublingGen := by
   rw [ErgodicTheory.derivativeCocycle, fderiv_doublingLift x]
   exact (Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 1)).symm_apply_apply doublingGen
 
-/-- The **covering projection** `ℝ → 𝕋¹`, sending a point of `EuclideanSpace ℝ (Fin 1)` to the class
+/-- The covering projection `ℝ → 𝕋¹`, sending a point of `EuclideanSpace ℝ (Fin 1)` to the class
 in `UnitAddCircle` of its single real coordinate (modulo `1`). -/
 noncomputable def circleProj (x : EuclideanSpace ℝ (Fin 1)) : UnitAddCircle :=
   ((WithLp.ofLp x 0 : ℝ) : UnitAddCircle)
 
 /-- **The covering projection intertwines the lift with the doubling map:
 `mk ∘ doublingLift = doublingMap ∘ mk`.**  The universal-cover projection `circleProj : ℝ → 𝕋¹`
-conjugates the genuine ℝ-linear lift `doublingLift = x ↦ 2x` into the genuine doubling map
-`doublingMap = y ↦ 2 • y`.  This is the formal content behind `doublingLift` being a *lift* of the
-doubling map, so that `doublingGen` — its Fréchet derivative (`derivativeCocycle_doublingLift`) — is
-the genuine Jacobian matrix `DT` of the doubling map. -/
+intertwines the ℝ-linear lift `doublingLift = x ↦ 2x` with the doubling map
+`doublingMap = y ↦ 2 • y`, i.e. `doublingLift` is a *lift* of the doubling map. -/
 theorem circleProj_comp_doublingLift (x : EuclideanSpace ℝ (Fin 1)) :
     circleProj (doublingLift x) = doublingMap (circleProj x) := by
   have hlift : WithLp.ofLp (doublingLift x) = doublingGen *ᵥ WithLp.ofLp x :=
@@ -197,7 +189,7 @@ the doubling map `x ↦ 2x` is the `1 × 1` generator `doublingGen = !![2]`
 theorem det_doublingGen : doublingGen.det = 2 := by
   rw [doublingGen, Matrix.det_fin_one_of]
 
-/-- **Rokhlin equality, integral side: `∫ log|det DT| dμ = log 2`.** The integrand is the genuine
+/-- **Rokhlin equality, integral side: `∫ log|det DT| dμ = log 2`.** The integrand is the
 log-determinant `Real.log |doublingGen.det|` of the doubling map's derivative generator
 `doublingGen = !![2]` (the matrix of `DT`; formally the Fréchet derivative of the doubling map's
 lift, `derivativeCocycle_doublingLift`). Since `doublingGen.det = 2` (`det_doublingGen`) the
@@ -210,20 +202,15 @@ theorem integral_log_det_doublingMap_eq_log_two :
   rw [det_doublingGen, show |(2 : ℝ)| = 2 from abs_of_pos (by norm_num), integral_const,
     measureReal_def, measure_univ, ENNReal.toReal_one, one_smul]
 
-/-! ### The headline: entropy = integral -/
+/-! ### Entropy = integral -/
 
 /-- **Pesin/Rokhlin equality on the doubling map.** The Kolmogorov–Sinai entropy of the binary
 partition under the doubling map equals `∫ log|det DT|`, where the integrand
-`Real.log |doublingGen.det|` is the genuine log-determinant of the doubling map's derivative
-generator `doublingGen = !![2]` (the matrix of `DT`). Both sides are `Real.log 2`: the entropy is
+`Real.log |doublingGen.det|` is the log-determinant of the doubling map's derivative
+generator `doublingGen = !![2]` (the matrix of `DT`, by `derivativeCocycle_doublingLift` and
+`circleProj_comp_doublingLift`). Both sides are `Real.log 2`: the entropy is
 `log 2` by the dyadic uniform-join count, and the Jacobian `|det DT| = 2` is the constant `2`
-(`det_doublingGen`) because the doubling map is uniformly expanding. This is the concrete
-realization of Pesin's *equality* `h = ∫ log|det DT|` on a real expanding system that the
-`EuclideanSpace`-framed Margulis–Ruelle *inequality* cannot give. The integrand
-`Real.log |doublingGen.det|` is the honest log-Jacobian: `doublingGen` is proved to be the genuine
-derivative matrix `DT` of the doubling map by `derivativeCocycle_doublingLift` together with the
-covering intertwining `circleProj_comp_doublingLift`, not an arbitrary constant of the right
-determinant. (The numerical `log 2` on both sides is fixed by `doublingGen.det = 2` alone.) -/
+(`det_doublingGen`) because the doubling map is uniformly expanding. -/
 theorem rokhlin_equality_doublingMap :
     ksEntropyPartition ergodic_doublingMap.toMeasurePreserving binPartition
       = ∫ _ : UnitAddCircle, Real.log |doublingGen.det| ∂(volume : Measure UnitAddCircle) := by

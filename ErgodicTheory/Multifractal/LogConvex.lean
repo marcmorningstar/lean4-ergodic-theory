@@ -3,19 +3,21 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.Convex.Mul
-import ErgodicTheory.Multifractal.Defs
+module
+
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.Convex.Mul
+public import ErgodicTheory.Multifractal.Defs
 
 /-!
 # Coarse-grained multifractal analysis: log-convexity of the partition function
 
-This file proves the mathematical heart of the coarse-grained multifractal theory: the
-**log-convexity of the generalized partition function** `Z_q = ∑_{p i > 0} (p i) ^ q` of a finite
-weight family `p : ι → ℝ` as a function of the parameter `q`, and the corresponding **concavity of
-the mass exponent** `τ(q) = log Z_q / log ε` (for `0 < ε < 1`).
+This file proves the log-convexity of the generalized partition function `Z_q = ∑_{p i > 0} (p i) ^
+q` of a finite weight family `p : ι → ℝ` as a function of the parameter `q`, and the corresponding
+concavity of
+the mass exponent `τ(q) = log Z_q / log ε` (for `0 < ε < 1`).
 
-The proof is the classical Hölder / cumulant-convexity argument, with **no derivatives**. The
+The proof is the classical Hölder / cumulant-convexity argument, with no derivatives. The
 midpoint convexity inequality `Z_{a q₁ + b q₂} ≤ (Z q₁) ^ a · (Z q₂) ^ b` (for nonnegative weights
 `a, b` with `a + b = 1`) is exactly the two-term Hölder inequality with conjugate exponents
 `1/a, 1/b`; taking logarithms and using monotonicity of `log` turns it into the convexity
@@ -30,6 +32,8 @@ inequality for `log ∘ Z`.
   `q ↦ τ(q) = log Z_q / log ε` is concave on `ℝ` (the negative factor `1 / log ε` flips
   convex to concave).
 -/
+
+@[expose] public section
 
 open Real
 
@@ -92,10 +96,10 @@ lemma partitionFunction_holder {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) {a b q�
         simp_rw [hpow1, hpow2, one_div_one_div]
         rw [partitionFunction, partitionFunction]
 
-/-- The logarithm of the partition function, `q ↦ log Z_q`, is **convex** on all of `ℝ`. This is
-the cumulant-convexity / Hölder property and is the mathematical core of the multifractal theory.
-The hypothesis `∃ i, 0 < p i` guarantees `Z_q > 0` so the logarithm is well behaved. -/
-lemma logPartitionFunction_convexOn {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpos : ∃ i, 0 < p i) :
+/-- The logarithm of the partition function, `q ↦ log Z_q`, is convex on all of `ℝ`. This is
+the cumulant-convexity / Hölder property. The hypothesis `∃ i, 0 < p i` guarantees `Z_q > 0` so the
+logarithm is well behaved. -/ lemma logPartitionFunction_convexOn {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i)
+(hpos : ∃ i, 0 < p i) :
     ConvexOn ℝ Set.univ (fun q => Real.log (partitionFunction p q)) := by
   refine convexOn_iff_forall_pos.mpr ⟨convex_univ, fun q₁ _ q₂ _ a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]
@@ -110,7 +114,7 @@ lemma logPartitionFunction_convexOn {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hp
     Real.log_rpow hZ1, Real.log_rpow hZ2] at hlog
   exact hlog
 
-/-- For a scale `0 < ε < 1` the mass exponent `q ↦ τ(q) = log Z_q / log ε` is **concave** on `ℝ`.
+/-- For a scale `0 < ε < 1` the mass exponent `q ↦ τ(q) = log Z_q / log ε` is concave on `ℝ`.
 Since `log ε < 0`, dividing the convex `log Z_q` by `log ε` flips convexity to concavity. -/
 lemma massExponent_concaveOn {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpos : ∃ i, 0 < p i)
     {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :

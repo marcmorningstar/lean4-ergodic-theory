@@ -3,25 +3,27 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Convex.Slope
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import ErgodicTheory.Multifractal.LogConvex
+module
+
+public import Mathlib.Analysis.Convex.Slope
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+public import ErgodicTheory.Multifractal.LogConvex
 
 /-!
 # Coarse-grained multifractal analysis: monotonicity of the Rényi dimension
 
 This file proves that the Rényi (generalized) dimension `D_q` of a finite probability weight family
-`p : ι → ℝ` at a scale `0 < ε < 1` is **non-increasing in `q`** (issue item 4b).
+`p : ι → ℝ` at a scale `0 < ε < 1` is non-increasing in `q`.
 
 The argument is the classical secant-slope argument. Let `h q = log Z_q` be the logarithm of the
 partition function; by `logPartitionFunction_convexOn` (file `LogConvex.lean`) it is convex on `ℝ`,
-and `h 1 = 0` for a probability family. The **secant slope anchored at `1`**,
+and `h 1 = 0` for a probability family. The secant slope anchored at `1`,
 `g q = (h q - h 1) / (q - 1) = h q / (q - 1)`, is therefore non-decreasing in `q` away from the
 anchor (`ConvexOn.secant_mono`). For `q ≠ 1` the Rényi dimension is `D_q = g q / log ε`, and since
 `log ε < 0` the division flips the monotone `g` to the antitone `D`.
 
-The genuinely subtle point is the **information-dimension singularity `q = 1`**, where `D_1` is
+The subtle point is the information-dimension singularity `q = 1`, where `D_1` is
 defined directly as `(∑ i, p i log p i) / log ε` (the secant slope `g` itself takes a junk `0/0 = 0`
 value at the anchor, so one cannot route through it). The numerator `∑ i, p i log p i` is exactly
 the derivative `h'(1)` of the convex function `h`, and the convex supporting-line inequalities
@@ -31,14 +33,15 @@ across `q = 1` as well — i.e. the *full* `Antitone` over all of `ℝ`.
 
 ## Main results
 
-* `ErgodicTheory.Multifractal.logPartitionFunction_secantSlope_monotoneOn`: the reusable core, the
+* `ErgodicTheory.Multifractal.logPartitionFunction_secantSlope_monotoneOn`: the
   secant slope `q ↦ log Z_q / (q - 1)` of the (convex) `log Z` anchored at the probability point
   `q = 1` is monotone on `{q | q ≠ 1}`.
 * `ErgodicTheory.Multifractal.hasDerivAt_logPartitionFunction_one`: the derivative
-  of `q ↦ log Z_q` at
-  `q = 1` is `∑ i, p i * log (p i)` (the information-dimension numerator).
-* `ErgodicTheory.Multifractal.renyiDim_antitone`: the headline — `q ↦ D_q` is antitone on `ℝ`.
+  of `q ↦ log Z_q` at `q = 1` is `∑ i, p i * log (p i)` (the information-dimension numerator).
+* `ErgodicTheory.Multifractal.renyiDim_antitone`: `q ↦ D_q` is antitone on `ℝ`.
 -/
+
+@[expose] public section
 
 open Real
 
@@ -47,7 +50,7 @@ namespace ErgodicTheory.Multifractal
 variable {ι : Type*} [Fintype ι]
 
 /-- The secant slope of `q ↦ log Z_q`, anchored at the probability point `q = 1` (where
-`log Z_1 = 0`), is **monotone** (non-decreasing) on `{q | q ≠ 1}`. This is the reusable core of the
+`log Z_1 = 0`), is monotone (non-decreasing) on `{q | q ≠ 1}`. This is the main step of the
 monotonicity of the Rényi dimension: for `q ≠ 1`, `D_q = (this slope) / log ε`, and `log ε < 0`
 flips it to antitone.
 
@@ -107,7 +110,7 @@ lemma hasDerivAt_logPartitionFunction_one {p : ι → ℝ} (hp : ∀ i, 0 ≤ p 
 
 /-- **Antitonicity of the Rényi (generalized) dimension.** For a probability weight family
 `p : ι → ℝ` (`0 ≤ p i`, `∑ i, p i = 1`, with at least one positive weight) at a scale `0 < ε < 1`,
-the Rényi dimension `q ↦ D_q` is **non-increasing** in `q`. This is the secant-slope argument: the
+the Rényi dimension `q ↦ D_q` is non-increasing in `q`. This is the secant-slope argument: the
 slope `g q = log Z_q / (q - 1)` of the convex `log Z` (anchored at `q = 1`) is non-decreasing, and
 `D_q = g q / log ε` with `log ε < 0` flips it to antitone; the information-dimension point `q = 1`
 is glued in by the convex supporting-line inequality (numerator `h'(1) = ∑ i, p i log p i`). -/

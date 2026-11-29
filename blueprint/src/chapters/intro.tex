@@ -1,11 +1,11 @@
 \chapter{Introduction}
 
-This blueprint accompanies a Lean~4 + Mathlib formalization of the
-\textbf{Oseledets multiplicative ergodic theorem} (MET) and of further results in ergodic
-theory. It documents the mathematical content of the development and the dependency
+This blueprint accompanies a Lean~4 + Mathlib formalization of the Oseledets multiplicative
+ergodic theorem (MET) and of further results in ergodic theory, together with a separate library
+\texttt{OperatorEntropy} on finite-dimensional quantum entropy. It documents the mathematical content of the development and the dependency
 structure of its proof: every node carries a \texttt{\textbackslash lean} annotation recording
 the fully qualified name of the corresponding Lean declaration, and a green checkmark records
-that the statement (and, where shown, its proof) is fully formalized. The continuous
+that the statement (and, where shown, its proof) is formalized. The continuous
 integration deliberately does not build a \texttt{doc-gen4} API reference (doing so would
 regenerate documentation for the entire Mathlib import closure), so the annotations are names
 to be looked up in the Lean source repository linked from this blueprint.
@@ -111,13 +111,17 @@ splitting (Chapter~\ref{chap:twosided}), and the continuous-flow theorem
     the doubling map, and the Arnold cat map (entropy \(\log\frac{3+\sqrt5}{2}\), mixing).
   \item \textbf{Pesin's entropy formula} (Chapter~\ref{chap:pesin}): for a \(C^1\) map of
     \(\R^d\), an ergodic measure with compact support, absolutely continuous with integrable
-    log-density, a finite partition into injectivity domains, and a cocycle equal to \(DT\)
-    a.e.\ \emph{whose Lyapunov exponents are all nonnegative},
-    \(h_\mu(T)=\sum_{\lambda_i>0}\lambda_i\). The general absolutely continuous case needs
-    Ledrappier--Young theory \cite{ledrappierYoung1985} and is not formalized. The theorem lives
-    on \(\R^d\), not on manifolds; its one instance is the Chebyshev map \(x\mapsto 2x^2-1\) with
-    the arcsine law (\(h=\log 2\)). The doubling map and the cat map are treated by separate
-    direct computations.
+    positive part of the log-density, a finite partition into injectivity domains, and a cocycle
+    equal to \(DT\) a.e., the two-sided bound
+    \(\sum_i\lambda_i\le h_\mu(T)\le\sum_{\lambda_i>0}\lambda_i\); hence
+    \(h_\mu(T)=\sum_{\lambda_i>0}\lambda_i\) \emph{when the Lyapunov exponents are all
+    nonnegative} (equivalently, when the top exponent of the inverse cocycle is \(\le 0\)), when
+    they are all nonpositive, and always in dimension one. The general absolutely continuous case
+    with exponents of both signs needs Ledrappier--Young theory \cite{ledrappierYoung1985} and is
+    not formalized. The theorem lives on \(\R^d\), not on manifolds; its instances are the
+    Chebyshev polynomials \(T_n\), \(n\ge 2\), with the arcsine law (\(h=\log n\)) and the products
+    \((x,y)\mapsto(T_m(x),T_n(y))\) on \(\R^2\) (\(h=\log m+\log n\)). The doubling map and the cat
+    map are treated by separate direct computations.
   \item \textbf{Liv\v{s}ic theory} (Chapter~\ref{ch:livsic}): the abstract Liv\v{s}ic theorem
     \cite{livsic1972} under a closing hypothesis and a dense orbit, instances for full shifts,
     subshifts of finite type, the doubling map and the cat map, measurable rigidity for Bernoulli
@@ -134,12 +138,16 @@ blueprint documents the principal chains rather than every module of the library
 
 Chapter~\ref{chap:entropy} develops density matrices, the von Neumann entropy, the
 \(\mathrm{EReal}\)-valued Umegaki relative entropy and Klein's inequality, Lieb's joint
-convexity theorem \cite{lieb1973} for positive definite arguments, and the data-processing
+convexity theorem \cite{lieb1973} (for positive definite matrices and, in \(\mathrm{EReal}\)-valued
+form, for all states), and the data-processing
 inequality \(D(\Lambda\rho\|\Lambda\sigma)\le D(\rho\|\sigma)\) for every channel
 \(M_n\to M_m\) in Kraus form and all states. Chapter~\ref{chap:petz} proves Petz's theorem
 \cite{petz1986,petz1988}: for \(\operatorname{supp}\rho\subseteq\operatorname{supp}\sigma\), the
 Petz map recovers \(\rho\) from \(\Lambda\rho\) if and only if the data-processing inequality is
 an equality. It also treats the Alicki--Fannes dynamical entropy \cite{alickiFannes1994}; in
 finite dimension this entropy is \(0\) for every dynamics, so its identification with the
-classical Kolmogorov--Sinai entropy of a permutation is an identity \(0 = 0\). The
+classical Kolmogorov--Sinai entropy of a permutation is an identity \(0 = 0\). For a
+measure-preserving map \(T\) of an arbitrary probability space, the Alicki--Fannes entropy of the
+abelian system \((L^\infty(\mu), f\mapsto f\circ T, \int\cdot\,d\mu)\) equals the Kolmogorov--Sinai
+entropy of \(T\). The
 Connes--Narnhofer--Thirring entropy \cite{connesNarnhoferThirring1987} is not formalized.

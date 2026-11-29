@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Cocycle.Norm
-import Mathlib.Dynamics.Ergodic.Ergodic
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Cocycle.Norm
+public import Mathlib.Dynamics.Ergodic.Ergodic
 
 /-!
 # Invertibility infrastructure for the two-sided Oseledets theorem
@@ -40,6 +42,8 @@ so that the one-sided theorems can be instantiated for the backward system in on
 * `ErgodicTheory.cocycle_succ'`: the cocycle recursion with the newest factor on the right.
 * `ErgodicTheory.cocycle_backwardGen`: the backward cocycle identity.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter
 
@@ -123,6 +127,14 @@ theorem cocycle_backwardGen {A : X → Matrix (Fin d) (Fin d) ℝ} (T : X ≃ᵐ
     rw [cocycle_succ, ih (T.symm x), ← Function.iterate_succ_apply (⇑T.symm) n x,
       cocycle_succ' A (⇑T) n ((⇑T.symm)^[n + 1] x), Matrix.mul_inv_rev, hpt]
     rfl
+
+/-- **The backward cocycle along a forward orbit**: `B⁽ⁿ⁾(Tⁿ y) = (A⁽ⁿ⁾(y))⁻¹`, where
+`B = backwardGen A T` runs over `T.symm`. -/
+theorem cocycle_backwardGen_iterate {A : X → Matrix (Fin d) (Fin d) ℝ} (T : X ≃ᵐ X) (n : ℕ)
+    (y : X) :
+    cocycle (backwardGen A T) (⇑T.symm) n ((⇑T)^[n] y) = (cocycle A (⇑T) n y)⁻¹ := by
+  have hLI : Function.LeftInverse (⇑T.symm) (⇑T) := fun z => T.symm_apply_apply z
+  rw [cocycle_backwardGen, hLI.iterate n y]
 
 /-- The bundled standing hypotheses for the **backward system** `(⇑T.symm, backwardGen A T)`:
 everywhere-nonzero determinant, measurability of the generator, and the two

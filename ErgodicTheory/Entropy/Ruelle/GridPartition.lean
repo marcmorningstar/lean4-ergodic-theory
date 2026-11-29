@@ -3,19 +3,21 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.KSEntropyCondBound
-import ErgodicTheory.Entropy.CondEntropyRefineZero
-import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.KSEntropyPow
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Function.Floor
+module
+
+public import ErgodicTheory.Entropy.KolmogorovSinai.CondBound
+public import ErgodicTheory.Entropy.Conditional.RefiningLimit
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Function.Floor
 
 /-!
 # Dyadic grid partitions of `EuclideanSpace ℝ (Fin d)`
 
-For `k : ℕ` the **dyadic grid partition** `gridPartition μ k` of `EuclideanSpace ℝ (Fin d)` cuts
+For `k : ℕ` the dyadic grid partition `gridPartition μ k` of `EuclideanSpace ℝ (Fin d)` cuts
 the box `[-2ᵏ, 2ᵏ)ᵈ` into the `(2 · 4ᵏ)ᵈ` half-open dyadic cubes of side `2⁻ᵏ` and adds one
-further cell, the complement of the box. The cells are genuinely disjoint (they are the fibres of
+further cell, the complement of the box. The cells are pairwise disjoint (they are the fibres of
 the code map `gridCode k`), each cube has diameter at most `d · 2⁻ᵏ` and contains a ball of
 radius `2⁻ᵏ / 2`, the partitions refine each other as `k` grows, and together they generate the
 Borel σ-algebra.
@@ -41,6 +43,8 @@ from Le Maître's inequality `h(Q, S) ≤ h(P, S) + H(Q | σ(P))`
 * `ErgodicTheory.ksEntropy_le_of_gridPartition`: `h(S) ≤ c` as soon as `h(S, grid k) ≤ c` for all
   large `k`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Metric
 
@@ -86,7 +90,7 @@ def gridEnc (k : ℕ) (z : Fin d → ℤ)
   fun i => ⟨(z i + (4 ^ k : ℕ)).toNat, by have := hz i; omega⟩
 
 open Classical in
-/-- The **grid code** of `x` at scale `2⁻ᵏ`: `some` of the encoded integer coordinates if `x` lies
+/-- The grid code of `x` at scale `2⁻ᵏ`: `some` of the encoded integer coordinates if `x` lies
 in the box `[-2ᵏ, 2ᵏ)ᵈ`, and `none` otherwise. -/
 noncomputable def gridCode (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     Option (Fin d → Fin (2 * 4 ^ k)) :=
@@ -146,8 +150,8 @@ lemma measurableSet_gridCell (k : ℕ) (c : Option (Fin d → Fin (2 * 4 ^ k))) 
         ((measurable_euclidean_apply i).const_mul _)
     exact hm (measurableSet_singleton _)
 
-/-- The **dyadic grid partition** at scale `2⁻ᵏ` (for any measure `μ`; its cells are genuinely
-disjoint). -/
+/-- The dyadic grid partition at scale `2⁻ᵏ` (for any measure `μ`; its cells are pairwise
+disjoint, not only almost everywhere). -/
 noncomputable def gridPartition (μ : Measure (EuclideanSpace ℝ (Fin d))) (k : ℕ) :
     Entropy.MeasurePartition μ (Option (Fin d → Fin (2 * 4 ^ k))) where
   cells := gridCell k

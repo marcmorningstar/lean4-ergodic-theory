@@ -3,18 +3,20 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.Invertible
-import ErgodicTheory.Ergodic.Kingman.Limit
-import ErgodicTheory.Lyapunov.MeasurableSubspace
-import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+module
+
+public import ErgodicTheory.TwoSided.Invertible
+public import ErgodicTheory.Ergodic.Kingman.Limit
+public import ErgodicTheory.Lyapunov.MeasurableSubspace
+public import ErgodicTheory.Cocycle.FurstenbergKesten
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 
 /-!
 # The backward-orbit restricted envelope
 
 For a fixed measurable family of subspaces `V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))`
-this module builds the **restricted cocycle** used in the transversality crux of the
-two-sided multiplicative ergodic theorem. The restricted generator is
+this file builds the restricted cocycle used to prove transversality of the forward and backward
+Oseledets filtrations (`ErgodicTheory.TwoSided.Transversality`). The restricted generator is
 `restGen A V x = A x * orthProjMatrix (V x)` and the restricted log-norm cocycle is
 
 ```
@@ -23,11 +25,10 @@ restLog A V T n x = Real.log (‖cocycle (restGen A V) T n x‖ ⊔ sFloor A T n
 
 where `sFloor A T n x = ∏_{j<n} (‖(A (T^[j] x))⁻¹‖)⁻¹` is a strictly-positive *floor*.
 
-The floor is the key device: plain `log ‖cocycle (A·P)‖` fails to be subadditive at the
-"junk" points where the restricted product collapses to the zero matrix (`log 0 = 0`). The
-`⊔`-floor makes the floored quantity *everywhere* strictly positive, so
-`restLog` is subadditive over `T` for *all* `m, n, x` — exactly the everywhere hypothesis
-Kingman's theorem needs. On a biinvariant conull *good* set (flag equivariance along the
+The floor is needed because `log ‖cocycle (A·P)‖` fails to be subadditive at the points where the
+restricted product collapses to the zero matrix (`log 0 = 0`). The floor makes the quantity inside
+the logarithm everywhere strictly positive, so `restLog` is subadditive over `T` for all `m, n, x`,
+as Kingman's theorem requires. On a biinvariant conull good set (flag equivariance along the
 orbit plus `V ≠ ⊥`) the floor is absorbed and `restLog n x = log ‖A⁽ⁿ⁾(x)·P_{V(x)}‖`.
 
 ## Main definitions
@@ -51,6 +52,8 @@ orbit plus `V ≠ ⊥`) the floor is absorbed and `restLog n x = log ‖A⁽ⁿ�
 * `ErgodicTheory.restLog_backward_kingman`: the backward transfer — `restLog ∘ (T.symm)^[·]`
   is subadditive over `T.symm` with the *same* constant.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -300,12 +303,13 @@ variable {μ : Measure X}
 /-- **Integrability of each level.** Each `restLog n` is integrable, via the sandwich
 `-(birkhoffSum log⁺‖A‖ + birkhoffSum log⁺‖A⁻¹‖) ≤ restLog n ≤ birkhoffSum log⁺‖A‖` whose
 endpoints are integrable (mirroring `integrable_logNorm_cocycle`). -/
-theorem integrable_restLog {T : X → X} (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_restLog {T : X → X} (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
-    (hAmeas : Measurable A) (hV : MeasurableSubspace V) (hTmeas : Measurable T)
+    (hAmeas : Measurable A) (hV : MeasurableSubspace V)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (n : ℕ) : Integrable (fun x => restLog A V T n x) μ := by
+  have hTmeas : Measurable T := hT.measurable
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
     integrable_birkhoffSum (n := n) hT hint
@@ -429,7 +433,7 @@ theorem norm_inv_cocycle_le_prod {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X �
 /-- **Floor absorption.** On the good set (`V y ≠ ⊥`), the floor is below the restricted
 cocycle norm: `sFloor A T n y ≤ ‖cocycle A T n y · P_{V y}‖`. (A unit vector `v ∈ V y` is fixed
 by the projection, so `‖A⁽ⁿ⁾ v‖ ≥ ‖(A⁽ⁿ⁾)⁻¹‖⁻¹ ≥ sFloor`.) -/
-theorem sFloor_le_norm_cocycle_mul_proj [MeasurableSpace X] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem sFloor_le_norm_cocycle_mul_proj {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} {T : X → X} (hA : ∀ x, (A x).det ≠ 0)
     [NeZero d] {y : X} (hVy : V y ≠ ⊥) (n : ℕ) :
     sFloor A T n y ≤ ‖cocycle A T n y * orthProjMatrix (V y)‖ := by
@@ -482,7 +486,7 @@ and `V y ≠ ⊥`, for `n ≥ 1` the floor is absorbed and
 `restLog A V T n y = log ‖A⁽ⁿ⁾(y) · P_{V y}‖`. (This is the form consumed by the restricted
 exponent computation; the `⊔`-floor was needed only for the everywhere-subadditivity feeding
 Kingman.) -/
-theorem restLog_eq_on_good [MeasurableSpace X] {A : X → Matrix (Fin d) (Fin d) ℝ}
+theorem restLog_eq_on_good {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} {T : X → X} (hA : ∀ x, (A x).det ≠ 0)
     [NeZero d] {y : X}
     (hequiv : ∀ k : ℕ, orthProjMatrix (V (T (T^[k] y))) * A (T^[k] y) * orthProjMatrix (V (T^[k] y))
@@ -504,9 +508,9 @@ variable [MeasurableSpace X] {μ : Measure X}
 /-- The bounded-below proviso for `restLog`: each normalized integral mean is
 `≥ - ∫ log⁺‖A⁻¹‖`. From the lower sandwich `restLog n ≥ - birkhoffSum (log⁺‖A⁻¹‖) n`. -/
 theorem bddBelow_restLog_means {T : X → X} (hT : MeasurePreserving T μ μ)
-    [IsFiniteMeasure μ] {A : X → Matrix (Fin d) (Fin d) ℝ}
+    {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
-    (hAmeas : Measurable A) (hV : MeasurableSubspace V) (hTmeas : Measurable T)
+    (hAmeas : Measurable A) (hV : MeasurableSubspace V)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
     BddBelow (Set.range fun n : ℕ => (∫ x, restLog A V T (n + 1) x ∂μ) / (n + 1)) := by
   refine ⟨- ∫ x, Real.posLog ‖(A x)⁻¹‖ ∂μ, ?_⟩
@@ -530,7 +534,7 @@ theorem bddBelow_restLog_means {T : X → X} (hT : MeasurePreserving T μ μ)
       ∫ x, restLog A V T (n + 1) x ∂μ := by
     rw [← integral_neg]
     exact integral_mono ((integrable_birkhoffSum (n := n + 1) hT hint').neg)
-      (integrable_restLog hT hA hAmeas hV hTmeas hint hint' (n + 1)) hlb
+      (integrable_restLog hT hA hAmeas hV hint hint' (n + 1)) hlb
   rw [integral_birkhoffSum hT hint' (n + 1), nsmul_eq_mul] at hmono
   push_cast at hmono ⊢
   nlinarith [hmono]
@@ -548,10 +552,9 @@ theorem restLog_kingman [IsProbabilityMeasure μ] {T : X → X} (hT : Ergodic T 
       Tendsto (fun n : ℕ => (∫ x, restLog A V T (n + 1) x ∂μ) / (n + 1)) atTop (𝓝 c) ∧
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * restLog A V T n x) atTop (𝓝 c) := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hmp.measurable
   exact tendsto_kingman_ergodic_means hT (isSubadditiveCocycle_restLog (V := V) hA)
-    (fun n => integrable_restLog hmp hA hAmeas hV hTmeas hint hint' n)
-    (bddBelow_restLog_means hmp hA hAmeas hV hTmeas hint hint')
+    (fun n => integrable_restLog hmp hA hAmeas hV hint hint' n)
+    (bddBelow_restLog_means hmp hA hAmeas hV hint hint')
 
 /-! ### Backward transfer: Kingman over `T.symm` with the same constant -/
 
@@ -584,13 +587,13 @@ theorem isSubadditiveCocycle_restLog_backward {T : X ≃ᵐ X}
 /-- The integral of the backward-shifted cocycle equals the integral of `restLog`:
 `∫ restLog n (T.symm^[n] x) ∂μ = ∫ restLog n x ∂μ` (measure preservation of `T.symm^[n]`). -/
 theorem integral_restLog_backward {T : X ≃ᵐ X} (hT : MeasurePreserving T μ μ)
-    [IsFiniteMeasure μ] {A : X → Matrix (Fin d) (Fin d) ℝ}
+    {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
     (hAmeas : Measurable A) (hV : MeasurableSubspace V)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (n : ℕ) :
     ∫ x, restLog A V (⇑T) n ((⇑T.symm)^[n] x) ∂μ = ∫ x, restLog A V (⇑T) n x ∂μ := by
   have hf : Integrable (fun x => restLog A V (⇑T) n x) μ :=
-    integrable_restLog hT hA hAmeas hV hT.measurable hint hint' n
+    integrable_restLog hT hA hAmeas hV hint hint' n
   have hmp : MeasurePreserving ((⇑T.symm)^[n]) μ μ := (hT.symm T).iterate n
   have haesm : AEStronglyMeasurable (fun x => restLog A V (⇑T) n x)
       (Measure.map ((⇑T.symm)^[n]) μ) := by
@@ -629,11 +632,11 @@ theorem restLog_backward_kingman [IsProbabilityMeasure μ] {T : X ≃ᵐ X} (hT 
       (isSubadditiveCocycle_restLog_backward (T := T) (V := V) hA)
       (fun n => by
         have hf : Integrable (fun x => restLog A V (⇑T) n x) μ :=
-          integrable_restLog hmp hA hAmeas hV hmp.measurable hint hint' n
+          integrable_restLog hmp hA hAmeas hV hint hint' n
         exact ((hSmp.iterate n).integrable_comp_of_integrable hf))
       (by
         -- The backward means are termwise equal to the forward means, hence bounded below.
-        obtain ⟨lb, hlb⟩ := bddBelow_restLog_means (V := V) hmp hA hAmeas hV hmp.measurable
+        obtain ⟨lb, hlb⟩ := bddBelow_restLog_means (V := V) hmp hA hAmeas hV
           hint hint'
         refine ⟨lb, ?_⟩
         rintro _ ⟨n, rfl⟩

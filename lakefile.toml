@@ -1,11 +1,10 @@
 name = "ErgodicTheory"
-version = "2.0.0"
-description = "A Lean 4 + Mathlib formalization of parts of ergodic theory: the Oseledets multiplicative ergodic theorem, Kolmogorov-Sinai entropy and Krieger's generator theorem, the Margulis-Ruelle inequality, Livsic theory, and finite-dimensional quantum relative entropy. AI-generated; see README."
+description = "A Lean 4 + Mathlib formalization of parts of ergodic theory: the Oseledets multiplicative ergodic theorem, Kolmogorov-Sinai entropy and Krieger's generator theorem, the Margulis-Ruelle inequality, Livsic theory, and, in a separate library OperatorEntropy, finite-dimensional quantum relative entropy. AI-generated; see README."
 keywords = ["ergodic-theory", "dynamical-systems", "lyapunov-exponents", "oseledets", "entropy", "quantum-information", "mathlib", "mathematics"]
 homepage = "https://marcmorningstar.github.io/lean4-ergodic-theory/"
 license = "Apache-2.0"
 testDriver = "AxiomAudit"
-defaultTargets = ["ErgodicTheory", "AxiomAudit"]
+defaultTargets = ["OperatorEntropy", "ErgodicTheory", "AxiomAudit"]
 
 [leanOptions]
 autoImplicit = false
@@ -34,6 +33,13 @@ name = "ErgodicTheory"
 # required because the option is only registered once Mathlib is imported — is not absorbed into
 # the guillemet-quoted dotted option name. The `AxiomAudit` test lib is deliberately NOT linted
 # (it uses `#print axioms`/`#guard_msgs`, which the `hashCommand` linter forbids).
+moreLeanArgs = ["-Dweak.linter.mathlibStandardSet=true", "-DwarningAsError=true"]
+
+# Finite-dimensional quantum relative entropy (von Neumann and Umegaki entropy, Lieb's joint
+# convexity, data processing, Petz's theorem, Alicki–Fannes entropy). It does not import
+# `ErgodicTheory`; only `ErgodicTheory.Quantum.*` imports it. Same lint flags as above.
+[[lean_lib]]
+name = "OperatorEntropy"
 moreLeanArgs = ["-Dweak.linter.mathlibStandardSet=true", "-DwarningAsError=true"]
 
 # Axiom-audit regression check, kept OUT of the upstreamable `ErgodicTheory` library

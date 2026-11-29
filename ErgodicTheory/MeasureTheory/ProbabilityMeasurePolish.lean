@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.MeasureTheory.Measure.Prokhorov
-import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
-import Mathlib.Topology.MetricSpace.Polish
+module
+
+public import Mathlib.MeasureTheory.Measure.Prokhorov
+public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
+public import Mathlib.Topology.MetricSpace.Polish
 
 /-!
 # Polishness of the space of probability measures on a compact metric space
 
-This module fills two small gaps in Mathlib's descriptive-set-theory / weak-convergence API:
+This file proves two facts not available in Mathlib's descriptive-set-theory / weak-convergence API:
 
 * `isCompletelyMetrizableSpace_of_compactSpace` — a compact metrizable space is completely
   metrizable (a compatible metric makes it complete, since a compact uniform space is complete).
@@ -18,14 +20,16 @@ This module fills two small gaps in Mathlib's descriptive-set-theory / weak-conv
 * `polishSpace_probabilityMeasure` — on a compact metric (Borel) space `X`, the space
   `ProbabilityMeasure X` of Borel probability measures, with the topology of convergence in
   distribution, is Polish. This is the Prokhorov/Lévy–Prokhorov package (`CompactSpace`,
-  `MetrizableSpace`, `SecondCountableTopology`) upgraded through the previous lemma.
+  `MetrizableSpace`, `SecondCountableTopology`) combined with the previous lemma.
 
-Both are natural **upstream candidates** for Mathlib.
+Both are candidates for Mathlib.
 
 Reference: A. S. Kechris, *Classical Descriptive Set Theory*, GTM 156, §17.E (the space `P(X)` of
 Borel probability measures on a compact metrizable space is itself compact metrizable, hence
 Polish).
 -/
+
+@[expose] public section
 
 open MeasureTheory TopologicalSpace
 
@@ -54,7 +58,7 @@ instance polishSpace_probabilityMeasure {X : Type*} [MeasurableSpace X] [MetricS
     isCompletelyMetrizableSpace_of_compactSpace
   infer_instance
 
-/-! ### Sanity certificates -/
+/-! ### Examples -/
 
 open scoped unitInterval
 

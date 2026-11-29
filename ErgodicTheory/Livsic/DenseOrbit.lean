@@ -3,23 +3,25 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.SymbolicDimension
-import Mathlib.Logic.Equiv.List
-import Mathlib.Data.List.GetD
-import Mathlib.Topology.MetricSpace.Holder
+module
+
+public import ErgodicTheory.Multifractal.SymbolicDimension
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Data.List.GetD
+public import Mathlib.Topology.MetricSpace.Holder
 
 /-!
-# A dense shift orbit and non-vacuity witnesses for the full-shift Livšic instance
+# A dense shift orbit and examples for the full-shift Livšic theorem
 
-This file supplies two structural ingredients for the full-shift instance of the Livšic
-cohomology theorem, both phrased on the one-sided full shift
+This file contains two ingredients for the Livšic theorem on the full shift, both phrased on the
+one-sided full shift
 `Shift α₀ := ∀ _ : ℕ, α₀` with Mathlib's `PiNat` ultrametric
 (`dist x y = (1/2) ^ firstDiff x y`), following
 `ErgodicTheory.Multifractal.SymbolicDimension`.
 
 ## Part A — a dense forward orbit
 
-Over any **nonempty, encodable** alphabet `α₀` (in particular `Fin m` with `NeZero m`), there is a
+Over any nonempty, encodable alphabet `α₀` (in particular `Fin m` with `NeZero m`), there is a
 point whose forward `shiftMap`-orbit is dense:
 
 * `ErgodicTheory.Livsic.exists_denseRange_shiftMap_orbit_alphabet` (general alphabet),
@@ -31,20 +33,22 @@ target word of length `N` appears as the length-`N` prefix of its own block, so 
 every `PiNat` cylinder; the ultrametric cylinder ↔ closed-ball dictionary then upgrades
 cylinder-visiting to metric density.
 
-## Part B — non-vacuity witnesses on `Shift (Fin 2)`
+## Part B — examples on `Shift (Fin 2)`
 
 * `holder_phi` : the locally constant `φ x = if x 0 = 0 then 0 else 1` is `HolderWith 1 1`
-  (indeed `1`-Lipschitz for the `PiNat` distance) — an *obstruction* witness: it has a nonzero
-  periodic sum at the fixed point `fun _ => 1` (`phi_apply_const_one`), so via the trivial
-  direction of Livšic it is **not** a coboundary.
+  (indeed `1`-Lipschitz for the `PiNat` distance); it has a nonzero
+  periodic sum at the fixed point `fun _ => 1` (`phi_apply_const_one`), so via the easy
+  direction of Livšic it is not a coboundary.
 * `psi_eq_coboundary` / `psi_periodicSum_zero` : `ψ := φ ∘ shiftMap − φ` is, by construction, a
-  coboundary with Hölder transfer function — a *positive* witness.
+  coboundary with Hölder transfer function.
 
 ## References
 
 * A. Livšic, *Cohomology of dynamical systems*, Math. USSR-Izv. **6** (1972).
 * T. Downarowicz, *Entropy in Dynamical Systems*, Cambridge Univ. Press (2011).
 -/
+
+@[expose] public section
 
 open ErgodicTheory.Multifractal Function Set
 
@@ -169,13 +173,13 @@ theorem exists_denseRange_shiftMap_orbit_alphabet :
   exact lt_of_le_of_lt hd hN
 
 /-- **Dense orbit (`Fin m`).** The full shift on `m` symbols (`m ≠ 0`) has a point whose forward
-`shiftMap`-orbit is dense. This is the full-shift dense-orbit hypothesis needed by the Livšic
-instance. -/
+`shiftMap`-orbit is dense. This is the dense-orbit hypothesis of the Livšic theorem for the full
+shift. -/
 theorem exists_denseRange_shiftMap_orbit (m : ℕ) [NeZero m] :
     ∃ x : Shift (Fin m), DenseRange (fun n => shiftMap^[n] x) :=
   exists_denseRange_shiftMap_orbit_alphabet (Fin m)
 
-/-! ### Part B — non-vacuity witnesses on `Shift (Fin 2)` -/
+/-! ### Part B — examples on `Shift (Fin 2)` -/
 
 /-- A locally constant (time-`0`) potential on the binary full shift. -/
 def phi : Shift (Fin 2) → ℝ := fun x => if x 0 = 0 then 0 else 1
@@ -206,8 +210,8 @@ theorem holder_phi : HolderWith 1 1 phi := by
 theorem shift_const_fixed : shiftMap (fun _ => (1 : Fin 2)) = (fun _ => (1 : Fin 2)) := rfl
 
 /-- The value of `φ` at the shift fixed point `fun _ => 1` is `1`. Since this is the period-`1`
-Birkhoff sum of `φ` there, and it is `≠ 0`, the trivial direction of Livšic (a coboundary has zero
-periodic sums) exhibits `φ` as a **non-coboundary** — the obstruction witness. -/
+Birkhoff sum of `φ` there, and it is `≠ 0`, the easy direction of Livšic (a coboundary has zero
+periodic sums) shows that `φ` is not a coboundary. -/
 theorem phi_apply_const_one : phi (fun _ => (1 : Fin 2)) = 1 := by
   simp only [phi]
   rw [ite_eq_right (by decide : ¬ ((1 : Fin 2) = 0))]
@@ -216,7 +220,7 @@ theorem phi_apply_const_one : phi (fun _ => (1 : Fin 2)) = 1 := by
 def psi : Shift (Fin 2) → ℝ := fun x => phi (shiftMap x) - phi x
 
 /-- `ψ` is, by construction, a coboundary with `φ` (`HolderWith 1 1`, `holder_phi`) as transfer
-function — the positive (non-vacuity) witness. -/
+function. -/
 theorem psi_eq_coboundary (x : Shift (Fin 2)) : psi x = phi (shiftMap x) - phi x := rfl
 
 /-- Consistency check: the coboundary `ψ` has vanishing periodic sum at the fixed point, as Livšic

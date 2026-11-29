@@ -3,40 +3,42 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.SubshiftFiniteType
-import Mathlib.Logic.Equiv.List
-import Mathlib.Data.List.GetD
-import Mathlib.Data.List.Chain
-import Mathlib.Data.List.ChainOfFn
-import Mathlib.Topology.MetricSpace.Holder
+module
+
+public import ErgodicTheory.Livsic.SubshiftFiniteType
+public import Mathlib.Logic.Equiv.List
+public import Mathlib.Data.List.GetD
+public import Mathlib.Data.List.Chain
+public import Mathlib.Data.List.ChainOfFn
+public import Mathlib.Topology.MetricSpace.Holder
 
 /-!
 # Dense forward orbits for subshifts of finite type, and the golden-mean Livšic theorem
 
-This file supplies the second, dynamical ingredient of the one-sided subshift-of-finite-type (SFT)
-Livšic theorem `ErgodicTheory.livsic_sft` (`ErgodicTheory.Livsic.SubshiftFiniteType`): a **dense
-forward orbit** for the SFT shift `sftShiftMap M`. Together with the unconditional exponential
-closing property proved there, it produces the fully **unconditional** Livšic cohomology theorem for
-concrete SFTs, of which the **golden-mean shift** (forbid the block `11`) is the headline instance.
+This file proves the dense-orbit hypothesis of the one-sided subshift-of-finite-type (SFT)
+Livšic theorem `ErgodicTheory.livsic_sft` (`ErgodicTheory.Livsic.SubshiftFiniteType`): a dense
+forward orbit for the SFT shift `sftShiftMap M`. Together with the exponential closing property
+proved there (which holds for every `M`), this gives the Livšic theorem for SFTs with a safe
+symbol, such as the golden-mean shift (forbid the block `11`).
 
 ## The safe-symbol interface
 
 The closing property of `SubshiftFiniteType` needs *no* irreducibility of the transition matrix
-`M`: the `δ = 1/2` radius makes the periodization admissible for any `M`. Irreducibility is used
-only to produce a dense orbit. Here we isolate exactly the combinatorial input the dense-orbit
-construction needs — a **safe symbol** `s` that can follow and precede every symbol:
+`M`: the `δ = 1/2` radius makes the periodization admissible for any `M`. A combinatorial
+hypothesis is needed only for the dense orbit. Here we use a safe symbol `s` that can follow and
+precede every symbol:
 
 * `ErgodicTheory.SafeSymbol` — the class packaging `s : Fin k` with `M a s = true` and
   `M s a = true` for all `a`.
 
 A safe symbol is a symbol allowed adjacent to every symbol (as the golden-mean `0`). This is
-*strictly stronger* than irreducibility of `M`: a general irreducible SFT need not have one, and
-dense orbits for such SFTs are **not** delivered here. The golden-mean shift has `s = 0`.
+strictly stronger than irreducibility of `M`: a general irreducible SFT need not have one, and
+dense orbits for such SFTs are not treated here. The golden-mean shift has `s = 0`.
 
 ## The construction
 
 Mirroring the full-shift dense orbit `ErgodicTheory.Livsic.exists_denseRange_shiftMap_orbit`, we
-concatenate *all* finite words (`Encodable.decode`), but first **sanitize** each word to its nearest
+concatenate *all* finite words (`Encodable.decode`), but first sanitize each word to its nearest
 admissible version (keep it if `M`-admissible, drop it otherwise) and pad every block with one
 trailing safe symbol. The trailing `s` makes every inter-block transition legal (`safe_from` at the
 end of a block, `safe_to` at the start of the next), and sanitizing keeps every retained word
@@ -50,9 +52,8 @@ point of the SFT — is retained verbatim and therefore appears as a block, givi
 * `ErgodicTheory.exists_denseRange_sftShiftMap_orbit` — its forward orbit is dense (for any
   `[SafeSymbol M]`).
 * `ErgodicTheory.goldenMeanM` / the `SafeSymbol` instance / `ErgodicTheory.goldenMean_proper` — the
-  golden-mean shift, and a certificate that it is a *proper* subshift (the all-ones sequence is
-  inadmissible).
-* `ErgodicTheory.livsic_goldenMean` — the unconditional Livšic equivalence for the golden-mean SFT.
+  golden-mean shift, which is a *proper* subshift (the all-ones sequence is inadmissible).
+* `ErgodicTheory.livsic_goldenMean` — the Livšic equivalence for the golden-mean SFT.
 
 ## References
 
@@ -61,6 +62,8 @@ point of the SFT — is retained verbatim and therefore appears as a block, givi
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   §19.2.
 -/
+
+@[expose] public section
 
 open Function Filter Topology Set
 open scoped NNReal
@@ -73,12 +76,12 @@ attribute [local instance] PiNat.metricSpace
 
 variable {k : ℕ}
 
-/-- A **safe symbol** for the transition matrix `M : Fin k → Fin k → Bool`: a symbol `s` allowed
+/-- A safe symbol for the transition matrix `M : Fin k → Fin k → Bool`: a symbol `s` allowed
 adjacent to every symbol — it may follow every symbol (`safe_from`) and precede every symbol
-(`safe_to`) (as the golden-mean `0`). This is *strictly stronger* than irreducibility of `M`: a
-general irreducible SFT need not have a safe symbol (dense orbits for such SFTs are **not**
-delivered here). It is exactly the combinatorial input that the dense-orbit construction needs
-(the closing property of `SubshiftFiniteType` needs no irreducibility at all). -/
+(`safe_to`) (as the golden-mean `0`). This is strictly stronger than irreducibility of `M`: a
+general irreducible SFT need not have a safe symbol. It is the combinatorial input of the
+dense-orbit construction (the closing property of `SubshiftFiniteType` needs no hypothesis on
+`M`). -/
 class SafeSymbol (M : Fin k → Fin k → Bool) where
   /-- The distinguished safe symbol. -/
   s : Fin k
@@ -238,7 +241,7 @@ theorem sftPrefixList_isChain (j : ℕ) :
     exact safe_to y
 
 /-- **The base point lands in the SFT.** Every adjacent pair of `sftRichPointFun M` is admissible,
-so it is a genuine point of the subshift. -/
+so it is a point of the subshift. -/
 theorem sftRichPoint_mem : sftRichPointFun M ∈ SFTCarrier M := by
   intro n
   have hlen : n + 2 ≤ (sftPrefixList M (n + 2)).length := sftPrefixList_length_ge (M := M) (n + 2)
@@ -279,8 +282,7 @@ theorem exists_shiftMap_agree (z : SFT M) (N : ℕ) :
 
 /-- **Dense forward orbit for the SFT.** For any transition matrix `M` equipped with a safe symbol,
 the SFT shift `sftShiftMap M` has a point with dense forward orbit for the `PiNat` ultrametric. This
-is the dense-orbit hypothesis consumed by `livsic_sft`; the safe-symbol hypothesis is the only place
-any irreducibility-type assumption enters. -/
+is the dense-orbit hypothesis of `livsic_sft`. -/
 theorem exists_denseRange_sftShiftMap_orbit :
     ∃ x₀ : SFT M, DenseRange fun n : ℕ => (sftShiftMap M)^[n] x₀ := by
   refine ⟨sftRichPoint M, ?_⟩
@@ -301,7 +303,7 @@ end
 
 /-! ### The golden-mean shift -/
 
-/-- The **golden-mean shift** transition matrix on `Fin 2`: forbid the block `11`, allow everything
+/-- The golden-mean shift transition matrix on `Fin 2`: forbid the block `11`, allow everything
 else. (Lind–Marcus, §1.2.) -/
 def goldenMeanM : Fin 2 → Fin 2 → Bool := fun a b => !(decide (a = 1) && decide (b = 1))
 
@@ -312,16 +314,16 @@ instance : SafeSymbol goldenMeanM where
   safe_from := by decide
   safe_to := by decide
 
-/-- The golden-mean shift is a **proper** subshift: the all-ones sequence contains the forbidden
+/-- The golden-mean shift is a proper subshift: the all-ones sequence contains the forbidden
 block `11` at index `0`, so it is not admissible. -/
 theorem goldenMean_proper : (fun _ => (1 : Fin 2)) ∉ SFTCarrier goldenMeanM := by
   intro h
   exact absurd (h 0) (by decide)
 
-/-- **Livšic for the golden-mean shift (unconditional).** A Hölder observable `φ` (exponent
+/-- **Livšic for the golden-mean shift.** A Hölder observable `φ` (exponent
 `0 < r ≤ 1`) on the golden-mean SFT is a Hölder coboundary iff all of its periodic Birkhoff sums
-vanish. The closing property needed no irreducibility (`SubshiftFiniteType`, the `δ = 1/2` trick);
-the safe symbol `0` pays only for the dense orbit `exists_denseRange_sftShiftMap_orbit`. -/
+vanish. The closing property holds for every SFT (`SubshiftFiniteType`, closing radius `δ = 1/2`);
+the safe symbol `0` gives the dense orbit `exists_denseRange_sftShiftMap_orbit`. -/
 theorem livsic_goldenMean {C r : ℝ≥0} {φ : SFT goldenMeanM → ℝ}
     (hφ : HolderWith C r φ) (hr0 : 0 < r) (hr1 : r ≤ 1) :
     IsHolderCoboundary (sftShiftMap goldenMeanM) φ ↔

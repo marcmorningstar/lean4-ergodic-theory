@@ -3,18 +3,20 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.FactorEntropy
-import ErgodicTheory.Entropy.CondKSEntropySystem
-import ErgodicTheory.Entropy.GeneratorTheorem
-import ErgodicTheory.Entropy.KSEntropyPow
-import ErgodicTheory.Entropy.ProductIdEntropy
-import ErgodicTheory.Entropy.FactorGeneratorSaturate
+module
+
+public import ErgodicTheory.Entropy.FactorEntropy
+public import ErgodicTheory.Entropy.Relative.System
+public import ErgodicTheory.Entropy.GeneratorTheorem
+public import ErgodicTheory.Entropy.KolmogorovSinai.Pow
+public import ErgodicTheory.Entropy.Product.Identity
+public import ErgodicTheory.Entropy.FactorGeneratorSaturate
 
 /-!
 # The Abramov–Rokhlin addition formula
 
-For a factor map `π : (α, T, μ) → (β, S, ν)` of measure-preserving systems, the **Abramov–Rokhlin
-addition formula** decomposes the Kolmogorov–Sinai entropy of the total system as the entropy of
+For a factor map `π : (α, T, μ) → (β, S, ν)` of measure-preserving systems, the Abramov–Rokhlin
+addition formula decomposes the Kolmogorov–Sinai entropy of the total system as the entropy of
 the factor plus the *relative* (fibrewise) entropy conditioned on the factor σ-algebra:
 
 `h(T) = h(S) + h(T | π⁻¹ 𝓑_β)`,
@@ -56,6 +58,8 @@ space and the factor is countably generated.
 * Peter Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer (1982), Ch. 4.
 -/
 
+@[expose] public section
+
 open MeasureTheory Function Filter Topology MeasurableSpace
 
 namespace ErgodicTheory.Entropy
@@ -68,7 +72,7 @@ variable {α : Type*} {ι κ : Type*} {𝒜 ℬ : MeasurableSpace α} [mα : Mea
   [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
   [Fintype ι] [Fintype κ]
 
-/-- The **forward saturation** `⨆ₙ σ(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ Q)` of a finite partition `Q`: the smallest
+/-- The forward saturation `⨆ₙ σ(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ Q)` of a finite partition `Q`: the smallest
 σ-algebra containing all the iterated joins of `Q`. It is forward-`T`-invariant
 (`comap_fwdSat_le`) and, by construction, saturated by the `Q`-joins. -/
 @[reducible]
@@ -141,7 +145,7 @@ lemma ksEntropyPartition_le_joinPartition_right (hT : MeasurePreserving T μ μ)
     (fun f k => (f k).2)
     fun f => LE.le.eventuallySubset (ksJoin_joinPartition_subset hT Q P n f)
 
-/-- The relative Kolmogorov–Sinai entropy is **antitone in the conditioning σ-algebra**: for
+/-- The relative Kolmogorov–Sinai entropy is antitone in the conditioning σ-algebra: for
 forward-invariant `𝒜 ≤ ℬ ≤ mα`, `h(P, T | ℬ) ≤ h(P, T | 𝒜)`. Termwise from
 `condEntropy_mono_of_le`, passed to the Fekete limits. -/
 lemma condKsEntropyPartition_anti (h𝒜ℬ : 𝒜 ≤ ℬ) (h𝒜 : 𝒜 ≤ mα) (hℬ : ℬ ≤ mα)
@@ -281,7 +285,8 @@ where `h(T | π⁻¹ 𝓑_β) = condKsEntropy` is the relative entropy of `T` ov
 `comap π mβ` (whose inclusion and forward invariance are derived from the factor map). All three
 quantities are nonnegative elements of `EReal` (`ksEntropy_nonneg`, `condKsEntropy_nonneg`), so
 the sum is the usual extended sum in `[0, ∞]`; in particular `h(T) = ⊤` iff one of the summands
-is `⊤`.
+is `⊤`. The hypothesis `hS` names the measure-preserving system `(β, S, ν)`; it always holds
+(`IsFactorMap.measurePreserving`).
 
 No generator is assumed. The inequality `≥` takes suprema of the partition-level lower bound
 `ksEntropyPartition_add_condKsEntropyPartition_le`; the inequality `≤` follows from the upper
@@ -351,5 +356,30 @@ theorem condKsEntropy_le_ksEntropy_of_isFactorMap (hfac : IsFactorMap π T S μ 
   exact le_add_of_nonneg_left (ksEntropy_nonneg hS)
 
 end Factor
+
+section Examples
+
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] [StandardBorelSpace X]
+  [StandardBorelSpace Y] {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ]
+  [IsProbabilityMeasure ν] {T : X → X}
+
+omit [StandardBorelSpace X] [StandardBorelSpace Y] [IsProbabilityMeasure μ] in
+/-- The first projection is a factor map from `(X × Y, T × id, μ ⊗ ν)` to `(X, T, μ)`. -/
+lemma isFactorMap_fst (hT : Measurable T) :
+    IsFactorMap Prod.fst (Prod.map T id) T (μ.prod ν) μ :=
+  ⟨measurePreserving_fst, hT, rfl⟩
+
+/-- The Abramov–Rokhlin formula for the factor map `Prod.fst : (X × Y, T × id) → (X, T)`, for
+every measure-preserving `T` of a standard Borel probability space: both sides equal `h(T)`, since
+`h(T × id) = h(T)` (`ksEntropy_prod_id_eq`). -/
+example (hT : MeasurePreserving T μ μ) :
+    letI hfac := isFactorMap_fst (μ := μ) (ν := ν) hT.measurable
+    ksEntropy (hT.prod (MeasurePreserving.id ν)) = ksEntropy hT +
+      condKsEntropy hfac.measurable_comap_le (hT.prod (MeasurePreserving.id ν))
+        hfac.invariant_comap :=
+  abramov_rokhlin (isFactorMap_fst (μ := μ) (ν := ν) hT.measurable)
+    (hT.prod (MeasurePreserving.id ν)) hT
+
+end Examples
 
 end ErgodicTheory.Entropy

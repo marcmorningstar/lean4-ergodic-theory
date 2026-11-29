@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.Kingman.Derriennic
+module
+
+public import ErgodicTheory.Ergodic.Kingman.Derriennic
 
 /-!
 # Reduction to the non-positive companion cocycle
@@ -13,8 +15,10 @@ Karlsson's §3.3 reduction running the argument on the *non-positive* companion 
 case.
 
 Internal infrastructure for Kingman's theorem (the `ErgodicTheory.Kingman` namespace); the public
-statement is in `ErgodicTheory.Ergodic.Kingman.Core`.
+statement is in `ErgodicTheory.Ergodic.Kingman.Convergence`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal

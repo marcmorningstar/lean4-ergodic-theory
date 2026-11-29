@@ -3,14 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Ruelle.AtomCount
-import ErgodicTheory.MeasureTheory.CoveringFromVolume
-import ErgodicTheory.Smooth.DerivativeCocycle
+module
+
+public import ErgodicTheory.Entropy.Ruelle.AtomCount
+public import ErgodicTheory.MeasureTheory.CoveringFromVolume
+public import ErgodicTheory.Smooth.DerivativeCocycle
 
 /-!
 # The crude Ruelle bound: partition entropy by the log-derivative integral
 
-This module proves a **conditional crude Margulis–Ruelle bound** for a self-map `T` of
+This module proves a crude Margulis–Ruelle bound for a self-map `T` of
 `EuclideanSpace ℝ (Fin d)`: *assuming* the atom-count growth hypothesis `hgrow` below, the
 Kolmogorov–Sinai partition entropy `h(P, T)` is bounded by
 
@@ -18,42 +20,40 @@ Kolmogorov–Sinai partition entropy `h(P, T)` is bounded by
 
 `R ≈ ∫ log⁺‖D_x T‖ dμ`.
 
-It assembles the *scalar arithmetic backbone* of the counting argument, leaving the geometric
+It proves the scalar part of the counting argument, taking the geometric
 input — that the partition refines under `T^[n]` into at most `C · exp(n · d · R)` non-empty
 atoms — as an explicit finite-`n` hypothesis (`hgrow`) on the given partition. The sharp
 inequality `h(T) ≤ ∑ λᵢ⁺`, with the counting step proved, is `ErgodicTheory.margulisRuelle_sharp`.
 
-## The two layers
+## Statements
 
-1. `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth` (fully general): the
-   **arithmetic backbone**.  If the non-empty atom count of the refined partition
-   `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` is eventually bounded by `C · exp(n · R)` with `C ≥ 1` and `R ≥ 0`, then
-   `h(P, T) ≤ R`.  This consumes `AtomCountEntropy`'s
-   `ksEntropyPartition_le_limsup_log_atomCount` and the elementary limit
-   `(1/n)(log C + n R) → R`.
+1. `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth`: if the non-empty atom count
+   of the refined partition `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` is eventually bounded by `C · exp(n · R)` with `C ≥ 1`
+   and `R ≥ 0`, then `h(P, T) ≤ R`.  This combines `ksEntropyPartition_le_limsup_log_atomCount`
+   (`ErgodicTheory.Entropy.Ruelle.AtomCount`) with the elementary limit `(1/n)(log C + n R) → R`.
 
-2. `ErgodicTheory.crudeRuelle_le_log_deriv_rate`: the **crude Ruelle bound**.  Specializing the
+2. `ErgodicTheory.crudeRuelle_le_log_deriv_rate`: the crude Ruelle bound.  Specializing the
    geometric rate to `R = d · B`, where `B` is a uniform bound `log⁺‖D_x T‖ ≤ B` (valid under a
    globally bounded derivative — see *non-compactness* below), gives `h(P, T) ≤ d · B`, conditional
    on the geometric atom-count growth hypothesis at that rate.
 
-## Non-compactness: why a hypothesis is genuinely needed
+## Non-compactness
 
-On the **noncompact** space `EuclideanSpace ℝ (Fin d)`, Ruelle's inequality has explicit
+On the noncompact space `EuclideanSpace ℝ (Fin d)`, Ruelle's inequality has explicit
 counterexamples (F. Riquelme, *Counterexamples to Ruelle's inequality in the noncompact case*,
 Ann. Inst. Fourier **67** (2017) 23–41): suspension-flow-like systems over countable interval
 exchange transformations have *translation-like* local behaviour — so the derivative is essentially
 an isometry, `log⁺‖DT‖ ≈ 0` — yet the entropy can be made any prescribed positive value.  Thus
-`h(P, T) ≤ d · ∫ log⁺‖DT‖` is **false in general** here, and the geometric atom-count step (which on
+`h(P, T) ≤ d · ∫ log⁺‖DT‖` is false in general here, and the geometric atom-count step (which on
 a compact manifold follows from a fixed finite cover of bounded distortion) must be supplied as a
 hypothesis or recovered from extra control on the dynamics (a globally bounded/Lipschitz derivative
 together with a fixed reference cover, or `μ` supported on a compact set, which is the hypothesis
 of `ErgodicTheory.margulisRuelle_sharp`).  Here the geometric input is the explicit growth bound
-`hgrow`; the scalar reduction around it is unconditional.
+`hgrow`.
 
 ## Main results
 
-* `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth` — the arithmetic backbone:
+* `ErgodicTheory.Entropy.ksEntropyPartition_le_of_atomCount_growth`:
   `atomCount ≤ C · exp(n R)` ⇒ `h(P, T) ≤ R`.
 * `ErgodicTheory.crudeRuelle_le_log_deriv_rate` — the crude Ruelle bound `h(P, T) ≤ d · B` from the
   geometric atom-count growth hypothesis at rate `d · B` (with `B` the intended uniform
@@ -68,6 +68,8 @@ of `ErgodicTheory.margulisRuelle_sharp`).  Here the geometric input is the expli
   Fourier **67** (2017) 23–41.
 -/
 
+@[expose] public section
+
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
 
@@ -75,7 +77,7 @@ namespace ErgodicTheory.Entropy
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- **Arithmetic backbone of the crude Ruelle bound.**
+/-- **Entropy bound from atom-count growth.**
 
 If the number of non-empty atoms of the refined partition `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` is eventually bounded by
 `C · exp(n · R)` for some `C ≥ 1` and exponential rate `R`, then the Kolmogorov–Sinai partition
@@ -87,7 +89,7 @@ This is the scalar half of the Margulis–Ruelle counting argument.  The atom-co
 `ksEntropyPartition_le_limsup_log_atomCount` gives
 `h(P, T) ≤ limsupₙ (1/n) · log (atomCount …)`, and the hypothesis bounds the inner sequence by
 `(1/n) · log (C · exp(n R)) = (log C)/n + R`, which tends to `R`; comparing `limsup`s finishes. -/
-theorem ksEntropyPartition_le_of_atomCount_growth {ι : Type*} [Fintype ι] [Nonempty ι]
+theorem ksEntropyPartition_le_of_atomCount_growth {ι : Type*} [Fintype ι]
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {C R : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop, (atomCount hT P n : ℝ) ≤ C * Real.exp (n * R)) :
@@ -142,10 +144,9 @@ variable {d : ℕ}
 
 /-- **The crude Ruelle bound.**
 
-*Despite the name, `B` is a free real parameter: no derivative, differentiability, or integral
+Note that `B` is an arbitrary real parameter: no derivative, differentiability, or integral
 appears in the statement. The reading `B ≈ log⁺‖D_x T‖` is only the intended interpretation; the
-formal content is the atom-count reduction below (`ksEntropyPartition_le_of_atomCount_growth` at
-`R = d · B`).*
+statement is `ksEntropyPartition_le_of_atomCount_growth` at `R = d · B`.
 
 For a measure-preserving self-map `T` of `EuclideanSpace ℝ (Fin d)`, a rate `B` (intended to be a
 uniform bound `log⁺‖D_x T‖ ≤ B` on the derivative), and a finite partition `P` whose `n`-fold
@@ -158,16 +159,15 @@ atom-counting input, `hgrow`), the Kolmogorov–Sinai partition entropy is bound
 Here `d · B` plays the role of `d · ∫ log⁺‖D_x T‖ dμ`: the volume of `T^[n] '' (atom)` grows at most
 like `‖D(T^[n])‖^d`, and operator-norm submultiplicativity together with `log⁺‖D(T^[n])‖ ≤ n · B`
 turns the covering count of the image into `exp(n · d · B)` atoms.  Both the uniform-bound
-interpretation of `B` and the genuinely geometric step are folded into `hgrow` (which carries the
-rate `d · B` directly); the surrounding reduction is the unconditional
-`Entropy.ksEntropyPartition_le_of_atomCount_growth`.
+interpretation of `B` and the geometric step are folded into `hgrow` (which carries the
+rate `d · B` directly).
 
 *Non-compactness.* On the noncompact `EuclideanSpace` the bare inequality `h ≤ d · ∫ log⁺‖DT‖` is
 false (Riquelme 2017); the cover-growth hypothesis `hgrow` at rate `d · B` is the extra datum
 that makes the statement true.  See the module docstring. -/
 theorem crudeRuelle_le_log_deriv_rate {μ : Measure (EuclideanSpace ℝ (Fin d))}
     [IsProbabilityMeasure μ] {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
-    (hT : MeasurePreserving T μ μ) {ι : Type*} [Fintype ι] [Nonempty ι]
+    (hT : MeasurePreserving T μ μ) {ι : Type*} [Fintype ι]
     (P : Entropy.MeasurePartition μ ι) {B : ℝ} {C : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop,
       (Entropy.atomCount hT P n : ℝ) ≤ C * Real.exp (n * (d * B))) :

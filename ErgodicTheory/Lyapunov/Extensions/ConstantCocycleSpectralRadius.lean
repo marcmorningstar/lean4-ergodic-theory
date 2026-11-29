@@ -3,22 +3,25 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
-import ErgodicTheory.Lyapunov.Extensions.SingularExponentTop
-import Mathlib.Analysis.Normed.Algebra.GelfandFormula
-import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
+public import ErgodicTheory.Lyapunov.Singular.ExponentTop
+public import Mathlib.Analysis.Normed.Algebra.GelfandFormula
+public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # The top Lyapunov exponent of an arbitrary constant cocycle
 
-The companion module `ErgodicTheory.Lyapunov.Extensions.ConstantCocycle` identifies the **full**
-Lyapunov spectrum of a constant cocycle only in the **symmetric** case (`exponents_const`, for
-`Mᵀ = M`). This module removes the symmetry hypothesis for the **top** exponent: for an
-**arbitrary** real matrix `M`, the top Lyapunov exponent of the constant cocycle `x ↦ M` is the
-logarithm of the **spectral radius** of `M`, i.e. the log of the maximal modulus of an eigenvalue
-of `M` taken over `ℂ`.
+The module `ErgodicTheory.Lyapunov.Extensions.ConstantCocycle` identifies the Lyapunov spectrum
+of a constant cocycle in the symmetric case (`exponents_const_of_symm`, for `Mᵀ = M`). Here we treat
+the
+top exponent for an arbitrary invertible real matrix `M`: the top Lyapunov exponent of the
+constant cocycle `x ↦ M` is the logarithm of the spectral radius of `M`, i.e. the log of the
+maximal modulus of an eigenvalue of `M` taken over `ℂ`.
 
-The route is Gelfand's formula. The top exponent of the constant cocycle is
+The proof uses Gelfand's formula. The top exponent of the constant cocycle is
 `lim_n (1/n) log ‖Mⁿ‖` (the operator-norm growth rate, recovered from the top singular value of
 the cocycle iterate). By Gelfand's formula in the complex Banach algebra
 `Matrix (Fin d) (Fin d) ℂ` (with its L2 operator norm), `‖(M_ℂ)ⁿ‖^{1/n}` converges to the
@@ -29,8 +32,7 @@ exactly the log of `spectralRadius ℂ M_ℂ`.
 ## Main results
 
 * `ErgodicTheory.l2_opNorm_map_ofReal` — the L2 operator norm of a real matrix equals the L2
-  operator
-  norm of its complexification `M.map (algebraMap ℝ ℂ)`.
+  operator norm of its complexification `M.map (algebraMap ℝ ℂ)`.
 * `ErgodicTheory.tendsto_pow_norm_one_div_spectralRadius` —
   `‖Mⁿ‖^{1/n} → (spectralRadius ℂ M_ℂ).toReal`.
 * `ErgodicTheory.tendsto_log_opNorm_pow_log_spectralRadius` —
@@ -44,6 +46,8 @@ exactly the log of `spectralRadius ℂ M_ℂ`.
 * I. M. Gelfand, *Normierte Ringe*, Mat. Sb. **9** (1941), 3–24.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator ENNReal
@@ -168,7 +172,7 @@ theorem spectrum_map_ofReal_nonempty [NeZero d] (M : Matrix (Fin d) (Fin d) ℝ)
   have : Nonempty (Fin d) := ⟨⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩⟩
   exact spectrum.nonempty_of_isAlgClosed_of_finiteDimensional ℂ _
 
-/-- For an **invertible** real matrix `M` (with `d ≠ 0`), the complex spectral radius of the
+/-- For an invertible real matrix `M` (with `d ≠ 0`), the complex spectral radius of the
 complexification is strictly positive: every spectral value is nonzero (`0 ∉ spectrum`, as `M_ℂ`
 is a unit), and the spectral radius is attained at one such value. -/
 theorem spectralRadius_map_ofReal_pos [NeZero d] {M : Matrix (Fin d) (Fin d) ℝ}
@@ -220,7 +224,7 @@ theorem tendsto_pow_norm_one_div_spectralRadius [NeZero d] (M : Matrix (Fin d) (
   refine hconv.congr fun n => ?_
   rw [ENNReal.toReal_ofReal (by positivity)]
 
-/-- **The log-norm growth rate of a real matrix is the log spectral radius.** For an **invertible**
+/-- **The log-norm growth rate of a real matrix is the log spectral radius.** For an invertible
 real matrix `M` (with `d ≠ 0`), `(1/n) log ‖Mⁿ‖ → Real.log (spectralRadius ℂ M_ℂ).toReal`. This is
 the logarithm of `tendsto_pow_norm_one_div_spectralRadius`, valid because the spectral radius is
 strictly positive (`spectralRadius_map_ofReal_pos`). -/
@@ -248,8 +252,8 @@ section TopExponent
 
 variable {μ : Measure X} {T : X → X}
 
-/-- **The top Lyapunov exponent of an arbitrary constant cocycle is the log spectral radius.**
-For an ergodic, probability-preserving `(X, μ, T)` and **any** real square matrix `M` with
+/-- **The top Lyapunov exponent of a constant cocycle is the log spectral radius.**
+For an ergodic, probability-preserving `(X, μ, T)` and any real square matrix `M` with
 `d ≠ 0` and `det M ≠ 0` (no symmetry assumption), the top Lyapunov exponent of the constant
 cocycle `x ↦ M` equals `Real.log` of the spectral radius of `M`, i.e. the log of the maximal
 modulus of an eigenvalue of `M` taken over `ℂ`.
@@ -258,7 +262,7 @@ The top exponent `exponents … 0` is the a.e. limit of `(1/n) log σ₀(toEucli
 (`exponents_tendsto_log_singularValue` at index `0`), and `σ₀(toEuclideanLin Mⁿ) = ‖Mⁿ‖`
 (`top_singularValue_eq_opNorm`), so a.e. `(1/n) log ‖Mⁿ‖ → topExponent`. This deterministic
 sequence also tends to `log (spectralRadius ℂ M_ℂ).toReal` by Gelfand's formula
-(`tendsto_log_opNorm_pow_log_spectralRadius`); uniqueness of limits closes the gap. -/
+(`tendsto_log_opNorm_pow_log_spectralRadius`); the two limits agree by uniqueness. -/
 theorem topExponent_constantCocycle_eq_log_spectralRadius
     [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
     {M : Matrix (Fin d) (Fin d) ℝ} (hdet : M.det ≠ 0) :
@@ -289,9 +293,8 @@ end ErgodicTheory
 namespace ErgodicTheory
 
 /-- **A contracting one-dimensional example.** For the constant cocycle `A ≡ 1/2` on `ℝ¹` (over any
-map `T`), the forward singular exponent is the genuine, negative value
-`γ₁ = log (1/2) = -log 2` at every point. -/
-theorem forwardSingularExponent_const_half {X : Type*} [MeasurableSpace X] (T : X → X) (x : X) :
+map `T`), the forward singular exponent is `γ₁ = log (1/2) = -log 2` at every point. -/
+theorem forwardSingularExponent_const_half {X : Type*} (T : X → X) (x : X) :
     forwardSingularExponent (fun _ => ((1 / 2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ))) T 1 x
       = ((-Real.log 2 : ℝ) : EReal) := by
   rw [forwardSingularExponent_one_eq, forwardLogNormLimsup]

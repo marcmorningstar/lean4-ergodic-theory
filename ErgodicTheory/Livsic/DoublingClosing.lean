@@ -3,25 +3,25 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Examples.Elementary
-import Mathlib.Analysis.Normed.Group.AddCircle
+module
+
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Examples.Elementary
+public import Mathlib.Analysis.Normed.Group.AddCircle
 
 /-!
 # The exponential closing property for the doubling map
 
-This file establishes the concrete instance of the abstracted `ExpClosing` property
-(`ErgodicTheory.Livsic.Defs`) for the **doubling map** `doublingMap : y ↦ 2 • y` on the unit
-circle `UnitAddCircle`, the natural smooth expanding instance of the Livšic cohomological rigidity
-theorem. It is the geometric input that feeds the substantive Livšic direction: every
-almost-periodic point is `α`-Hölder shadowed by a genuine periodic point, with a summed shadowing
-cost geometrically controlled by the return gap.
+This file proves the `ExpClosing` property (`ErgodicTheory.Livsic.Defs`) for the doubling map
+`doublingMap : y ↦ 2 • y` on the unit circle `UnitAddCircle`, a smooth expanding example for the
+Livšic theorem: every almost-periodic point is `α`-Hölder shadowed by a periodic point, with a
+summed shadowing cost geometrically controlled by the return gap.
 
 ## The closing construction
 
 Because `doublingMap^[n] = (2 ^ n) • ·` is a group endomorphism, a point `x = ↑a` almost `n`-returns
 exactly when `2 ^ n a` is close to `a` mod `1`. The periodic shadow is obtained by *rounding*: with
-`M := 2 ^ n - 1` and `k := round (M a)`, the point `p := ↑a − ↑((M a − k) / M)` is a genuine
+`M := 2 ^ n - 1` and `k := round (M a)`, the point `p := ↑a − ↑((M a − k) / M)` is an
 `n`-periodic point (`M • p = 0`, so `2 ^ n • p = p`) lying within `‖x − 2 ^ n • x‖ / M` of `x`.
 The `i`-th orbit points then satisfy `dist (2 ^ i • x) (2 ^ i • p) ≤ 2 ^ i ‖x − p‖`, and the
 `α`-th powers of these distances sum to a geometric series bounded by
@@ -41,6 +41,8 @@ The `i`-th orbit points then satisfy `dist (2 ^ i • x) (2 ^ i • p) ≤ 2 ^ i
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   Theorem 19.2.1 (Livšic) and Ch. 19 (expanding maps and the closing lemma).
 -/
+
+@[expose] public section
 
 open Function
 open scoped NNReal
@@ -64,7 +66,7 @@ theorem doublingMap_iterate (n : ℕ) (x : UnitAddCircle) :
     rw [smul_smul, ← pow_succ']
 
 /-- **The rounding shadow lemma for the doubling map.** For `n ≥ 1` and any `x : UnitAddCircle`
-there is a genuine `2 ^ n`-periodic point `p` whose distance to `x` is controlled by the return gap:
+there is a `2 ^ n`-periodic point `p` whose distance to `x` is controlled by the return gap:
 `‖x − p‖ ≤ ‖x − 2 ^ n • x‖ / (2 ^ n − 1)`.
 
 Construction: writing `x = ↑a`, set `M := 2 ^ n − 1`, `k := round (M a)` and
@@ -115,7 +117,8 @@ theorem exists_doubling_periodic_shadow (n : ℕ) (hn : 1 ≤ n) (x : UnitAddCir
 map `doublingMap` on `UnitAddCircle` satisfies the summed-cost closing property
 `ExpClosing doublingMap r 1 (2 ^ r / (2 ^ r − 1))`.
 
-The closing radius `δ = 1` is unused (the construction is unconditional): the shadow of a point `x`
+The closing radius `δ = 1` is not used (the construction works for every `x`): the shadow of a
+point `x`
 that almost `n`-returns is the rounding point `p` of `exists_doubling_periodic_shadow`, whose orbit
 `α`-Hölder-shadows that of `x` with summed cost `≤ (2 ^ r / (2 ^ r − 1)) · dist x (T^[n] x) ^ r`. -/
 theorem expClosing_doublingMap {r : ℝ} (hr : 0 < r) :

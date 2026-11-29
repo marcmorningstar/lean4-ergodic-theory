@@ -11,8 +11,8 @@ representation $\mathtt{toEuclideanCLM}(M)\colon v\mapsto M\cdot v$. Two
 abstract ingredients are imported: the Furstenberg--Kesten extremal exponents
 (the a.e.\ limits of $\tfrac1n\log\norm{A^{(n)}(x)}$ and
 $\tfrac1n\log\norm{A^{(n)}(x)^{-1}}$) and the subadditive ergodic theorem of
-Kingman (\uses{tendsto_kingman}). The headline statement assembled downstream
-from this material is \uses{oseledets_filtration}.
+Kingman (\uses{tendsto_kingman}). The main theorem built from this material is
+\uses{oseledets_filtration}.
 
 \section{Ultrametric growth functions}
 
@@ -124,6 +124,10 @@ rate of the cocycle.
   sequence,
   \[ \bar\lambda(v) \;=\; \mathrm{lambdaBar}(A,T,x,v)
      \;=\; \limsup_{n\to\infty}\ \frac1n\,\log\norm{A^{(n)}(x)\cdot v}. \]
+  This is the real-valued $\limsup$, which is the growth rate when the growth sequence is
+  bounded (as it is a.e.\ for every $v\neq 0$ under the hypotheses of \ref{lambdaBar_mem_Icc}).
+  For possibly singular cocycles the extended-real version $\mathrm{lambdaBarE}$, with
+  $\log 0=-\infty$, is used instead.
 \end{definition}
 
 The basic per-$n$ sandwich is the submultiplicativity of the operator norm:
@@ -134,21 +138,21 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
 
 \begin{lemma}[Scaling invariance]\label{lambdaBar_smul}
   \lean{ErgodicTheory.lambdaBar_smul}\leanok
-  For $c\neq 0$ and $v\neq 0$, $\bar\lambda(c\cdot v)=\bar\lambda(v)$.
+  For $c\neq 0$ and every $v$, $\bar\lambda(c\cdot v)=\bar\lambda(v)$.
   \begin{proof}\leanok
   \uses{lambdaBar, growthSeq}
   By linearity $\norm{A^{(n)}(x)(c\cdot v)}=\abs{c}\,\norm{A^{(n)}(x)v}$, so the
   two growth sequences differ by $\tfrac1n\log\abs{c}$, which $\to 0$. A
   $\limsup$ is unchanged under a perturbation tending to zero (a robust helper
   proved directly on the defining sets $\{a:\forall^{\infty} n,\ u_n\le a\}$, with
-  no boundedness hypothesis). The bound is unconditional.
+  no boundedness hypothesis).
   \end{proof}
 \end{lemma}
 
 \begin{lemma}[Finiteness sandwich]\label{lambdaBar_mem_Icc}
   \lean{ErgodicTheory.lambdaBar_mem_Icc}\leanok
   Assume $T$ ergodic on a probability space, $A$ measurable and invertible, with
-  $\log\norm{A}$ and $\log\norm{A^{-1}}$ integrable. Then there exist
+  $\log^{+}\norm{A}$ and $\log^{+}\norm{A^{-1}}$ integrable. Then there exist
   $\lambda_{\mathrm{bot}}\le\lambda_{\mathrm{top}}$ such that for a.e.\ $x$ and
   every $v\neq 0$, $\bar\lambda(v)\in[\lambda_{\mathrm{bot}},\lambda_{\mathrm{top}}]$.
   \begin{proof}\leanok
@@ -166,7 +170,8 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
 
 \begin{lemma}[Non-Archimedean inequality]\label{lambdaBar_add_le}
   \lean{ErgodicTheory.lambdaBar_add_le}\leanok
-  For nonzero $v,w,v+w$, if the three growth sequences are bounded, then
+  For nonzero $v,w,v+w$, if the growth sequences of $v$ and $w$ are bounded and that of
+  $v+w$ is bounded below, then
   $\bar\lambda(v+w)\le\max(\bar\lambda(v),\bar\lambda(w))$.
   \begin{proof}\leanok
   \uses{lambdaBar, growthSeq}
@@ -187,7 +192,7 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
   \uses{IsUltrametricGrowth, lambdaBar_smul, lambdaBar_add_le, lambdaBar_mem_Icc}
   Scaling-invariance is \ref{lambdaBar_smul} (trivial on $v=0$). The
   non-Archimedean axiom is \ref{lambdaBar_add_le}, whose boundedness hypotheses
-  are discharged on the full-measure Furstenberg--Kesten convergence set, where
+  hold on the full-measure Furstenberg--Kesten convergence set, where
   the growth sequence of every nonzero vector is bounded above and below by the
   two FK sandwich sequences.
   \end{proof}
@@ -262,7 +267,7 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
 
 \begin{lemma}[Extremal levels]\label{vflag_zero}
   \lean{ErgodicTheory.vflag_zero}\leanok
-  On the good set, $\mathrm{vflag}(A,T,x)(0)=\top$; and unconditionally
+  On the good set, $\mathrm{vflag}(A,T,x)(0)=\top$; and for every $x$
   $\mathrm{vflag}(A,T,x)(\mathrm{last})=\bot$ (\texttt{vflag\_last}).
   \begin{proof}\leanok
   \uses{vflag, lyapunovSpectrum, specList}
@@ -403,7 +408,7 @@ orthogonal-projection matrix.
   hence in some $[-R,R]$, so $q_k\to f$ uniformly on $\mathrm{spectrum}(M x)$ and
   $\mathrm{cfc}\,q_k\,(M x)\to\mathrm{cfc}\,f\,(M x)$. Each
   $x\mapsto\mathrm{cfc}\,q_k\,(M x)=q_k(M x)$ is measurable, and matrix-entrywise
-  the metrizable limit upgrades to measurability of $x\mapsto\mathrm{cfc}\,f\,(M x)$.
+  the metrizable limit gives measurability of $x\mapsto\mathrm{cfc}\,f\,(M x)$.
   \end{proof}
 \end{theorem}
 

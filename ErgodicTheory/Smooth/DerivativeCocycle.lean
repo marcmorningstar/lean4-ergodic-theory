@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Measurable
-import ErgodicTheory.Cocycle.Norm
-import ErgodicTheory.MultiplicativeErgodic
+module
+
+public import Mathlib.Analysis.Calculus.FDeriv.Comp
+public import Mathlib.Analysis.Calculus.FDeriv.Measurable
+public import ErgodicTheory.Cocycle.Norm
+public import ErgodicTheory.MultiplicativeErgodic
 
 /-!
 # The derivative (tangent) cocycle of a smooth self-map
@@ -31,20 +33,21 @@ act on `EuclideanSpace ℝ (Fin d)` via `Matrix.toEuclideanCLM`.
 * `ErgodicTheory.toEuclideanCLM_derivativeCocycle` —
   `toEuclideanCLM (derivativeCocycle T x) = Dₓ T` (an L2 isometry, so the generator has the same
   operator norm as `Dₓ T`).
-* `ErgodicTheory.chainRule_cocycle` — the **chain-rule cocycle identity**
+* `ErgodicTheory.chainRule_cocycle` — the chain-rule cocycle identity
   `toEuclideanCLM (cocycle (derivativeCocycle T) T n x) = fderiv ℝ (T^[n]) x`.
-* `ErgodicTheory.measurable_derivativeCocycle` — measurability of the generator from continuity of
-  the second derivative data (here: from `measurable_fderiv`).
+* `ErgodicTheory.measurable_derivativeCocycle` — measurability of the generator (from
+  `measurable_fderiv`).
 * `ErgodicTheory.det_derivativeCocycle_ne_zero` — invertibility of each `Dₓ T` gives a nonvanishing
   matrix determinant for the generator.
-* `ErgodicTheory.oseledets_filtration_derivativeCocycle` — the Oseledets filtration specialized
-  to the
+* `ErgodicTheory.oseledets_filtration_derivativeCocycle` — the Oseledets filtration for the
   derivative cocycle of an ergodic differentiable map with integrable log-derivative data.
 
 ## References
 
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -56,7 +59,9 @@ variable {d : ℕ}
 /-- The **derivative (tangent) cocycle generator** of a self-map
 `T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)`: the matrix representing the Fréchet
 derivative `fderiv ℝ T x`, obtained by transporting `Dₓ T : E →L[ℝ] E` along the inverse of the
-star-algebra equivalence `Matrix.toEuclideanCLM`. -/
+star-algebra equivalence `Matrix.toEuclideanCLM`. At a point where `T` is not differentiable,
+`fderiv ℝ T x = 0` and the matrix is `0`; the results about the cocycle assume differentiability
+where they use the chain rule. -/
 noncomputable def derivativeCocycle
     (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ :=
@@ -134,12 +139,12 @@ nonsingular derivative cocycle and integrable log-derivative data
 `log⁺‖Dₓ T‖, log⁺‖(Dₓ T)⁻¹‖ ∈ L¹(μ)`. Then there is an `A`-equivariant Lyapunov filtration with
 the convergence `(1/n) log‖D(T^[n]) v‖ → λᵢ` along each stratum, for `A := derivativeCocycle T`.
 
-The integrability hypotheses are stated directly for the matrix generator; since
+The integrability hypotheses are stated for the matrix generator; since
 `toEuclideanCLM (derivativeCocycle T x) = Dₓ T` (`toEuclideanCLM_derivativeCocycle`) and
-`toEuclideanCLM` is an L2 isometry, `‖derivativeCocycle T x‖ = ‖Dₓ T‖`, so these are exactly the
-genuine `log⁺‖fderiv‖` (and inverse) conditions.
-The first conjunct records that the cocycle is the genuine tangent cocycle: each factor
-`toEuclideanCLM (cocycle (derivativeCocycle T) T n x)` is the derivative `fderiv ℝ (T^[n]) x`. -/
+`toEuclideanCLM` is an L2 isometry, `‖derivativeCocycle T x‖ = ‖Dₓ T‖`, so these are the
+`log⁺‖fderiv‖` (and inverse) conditions.
+The first conjunct states that each factor `toEuclideanCLM (cocycle (derivativeCocycle T) T n x)`
+is the derivative `fderiv ℝ (T^[n]) x`. -/
 theorem oseledets_filtration_derivativeCocycle
     {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}

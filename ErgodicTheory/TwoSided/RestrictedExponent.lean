@@ -3,18 +3,20 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.TwoSided.RestrictedCocycle
-import ErgodicTheory.TwoSided.StrongExport
-import ErgodicTheory.Lyapunov.Forward
+module
+
+public import ErgodicTheory.TwoSided.RestrictedCocycle
+public import ErgodicTheory.TwoSided.ForwardFiltration
+public import ErgodicTheory.Lyapunov.Forward
 
 /-!
 # The restricted Lyapunov exponent (two-sided MET)
 
-This module identifies the **restricted Kingman constant** of the restricted cocycle
-`restGen A V x = A x · P_{V x}` on the forward Oseledets level `V := Vᵢ`, showing it equals the
+This file identifies the Kingman constant of the restricted cocycle
+`restGen A V x = A x · P_{V x}` on the forward Oseledets level `V := Vᵢ` with the
 Lyapunov exponent `λᵢ = expEnum lam0 d i`.
 
-The architecture:
+## Main results
 
 * `exists_stratum` — every nonzero `v ∈ Vᵢ(x)` lies in a stratum `j ≥ i` of the flag
   (pure order logic on the `oseledets_filtration_dims` flag), so its growth rate `≤ λᵢ`.
@@ -25,6 +27,8 @@ The architecture:
   bound `‖A⁽ⁿ⁾ · P‖ ≤ Σⱼ ‖A⁽ⁿ⁾ eⱼ‖` (`norm_mul_orthProj_le_sum`).
 
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator RealInnerProductSpace
@@ -248,6 +252,7 @@ theorem restricted_const_ge_aux
     Real.log_le_log hpos hle
   gcongr
 
+omit [MeasurableSpace X] in
 /-- **Per-point upper bound.** With the floor-absorbed restricted-growth limit `hw`, an
 orthonormal basis `eⱼ` of `Vᵢ(x)`, and each basis-vector growth `Lⱼ ≤ lam`, the restricted
 constant `c` is at most `lam`. The proof bounds `‖A⁽ⁿ⁾ · P‖ ≤ Σⱼ ‖A⁽ⁿ⁾ eⱼ‖`
@@ -337,6 +342,7 @@ theorem restricted_const_le_aux
   have hcle : c ≤ Lsup := le_of_tendsto_of_tendsto hw hMajlim hwle
   exact le_trans hcle (Finset.sup'_le _ _ (fun j _ => hLj j))
 
+omit [MeasurableSpace X] in
 /-- **Absorbed restricted-growth limit.** On the good orbit (`Vᵢ(x) ≠ ⊥` and the one-step
 flag equivariance along the forward orbit), the floored restricted-log Kingman limit equals
 the limit of the floor-absorbed restricted operator norm

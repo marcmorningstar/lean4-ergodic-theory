@@ -3,18 +3,20 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.SymbolicDimension
-import Mathlib.Topology.MetricSpace.Ultra.Basic
-import Mathlib.Topology.MetricSpace.Lipschitz
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import ErgodicTheory.Multifractal.SymbolicDimension
+public import Mathlib.Topology.MetricSpace.Ultra.Basic
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# The `PiNat` metric substrate for the full-shift Livšic instance
+# The `PiNat` metric on the full shift
 
 This file records the metric facts about the one-sided full shift `Shift α₀ := ∀ _ : ℕ, α₀`, under
-Mathlib's `PiNat` ultrametric `dist x y = (1/2) ^ firstDiff x y`, that the full-shift Livšic
-instance (`ErgodicTheory.Livsic.FullShift`) consumes. It reuses the exact local-`PiNat` idiom of
+Mathlib's `PiNat` ultrametric `dist x y = (1/2) ^ firstDiff x y`, that are used for the full-shift
+Livšic theorem (`ErgodicTheory.Livsic.FullShift`). It follows the local-`PiNat` setup of
 `ErgodicTheory.Multifractal.SymbolicDimension` (sharing `Shift`/`shiftMap`), so no wrapper metric is
 introduced: `PiNat.metricSpace` needs a discrete topology on the alphabet and is registered only as
 a `local instance`, never a global Mathlib instance.
@@ -27,19 +29,20 @@ a `local instance`, never a global Mathlib instance.
   `n` coordinates iff `dist x y ≤ (1/2) ^ n`.
 * `instIsUltrametricDist_shift` — the `PiNat` metric on the shift is an ultrametric (a `local`
   instance mirroring the `local` metric).
-* `half_pow_rpow` — the npow/rpow interchange `((1/2)^k)^s = ((1/2)^s)^k`, shared by the two
-  closing/​shadowing modules to turn a per-step dyadic bound into a term of a geometric series.
+* `half_pow_rpow` — the npow/rpow interchange `((1/2)^k)^s = ((1/2)^s)^k`, used to turn a per-step
+  dyadic bound into a term of a geometric series.
 * `geomSum_range_le_inv_one_sub` — the geometric partial-sum bound `∑_{i<n} θ^i ≤ (1-θ)⁻¹` for
-  `0 ≤ θ < 1`, likewise shared by both consumers.
-* `sum_shadow_le` — the ambient periodization shadow estimate: `fun j => y (j % n)` `α`-Hölder
-  shadows the orbit of `y` with geometrically summable cost. It is the bookkeeping-free `n ≥ 1` core
+  `0 ≤ θ < 1`.
+* `sum_shadow_le` — the periodization shadow estimate: `fun j => y (j % n)` `α`-Hölder
+  shadows the orbit of `y` with geometrically summable cost. It is the main step (for `n ≥ 1`)
   of both the full-shift (`FullShiftClosing`) and the subshift-of-finite-type (`SubshiftFiniteType`)
   closing properties.
 
 Compactness of `Shift α₀` for a compact (e.g. `Finite`) discrete alphabet is not stated separately:
-it is `inferInstance` (Tychonoff, `Pi.compactSpace`) under the local metric, and the downstream
-instance simply invokes it.
+it is `inferInstance` (Tychonoff, `Pi.compactSpace`) under the local metric.
 -/
+
+@[expose] public section
 
 open Topology Function Set
 open scoped ENNReal NNReal
@@ -48,16 +51,14 @@ namespace ErgodicTheory.Livsic
 
 open ErgodicTheory.Multifractal
 
-/-! ### Shared geometric bookkeeping for the closing/shadowing series
+/-! ### Geometric series for the closing and shadowing estimates
 
-These two alphabet-independent real-analysis facts are consumed *identically* by both the
-closing-property module (`FullShiftClosing`) and the bounded-tier shadowing module
-(`BoundedRigidity`); they live here (the common metric substrate both already import) so neither
-copy is duplicated. -/
+These two real-analysis facts are used both in `FullShiftClosing` and in
+`Livsic.Rigidity.Bounded`. -/
 
 /-- The npow/rpow interchange `((1/2)^k)^s = ((1/2)^s)^k`: the `k`-fold `ℕ`-power commutes with the
 real exponent `s` through the common `rpow` `(1/2)^(k·s)`. Used to turn a per-step dyadic bound
-`((1/2)^m)^r` into a term `θ^m` of a genuine geometric series with ratio `θ = (1/2)^r`. -/
+`((1/2)^m)^r` into a term `θ^m` of a geometric series with ratio `θ = (1/2)^r`. -/
 theorem half_pow_rpow (s : ℝ) (k : ℕ) :
     ((1 / 2 : ℝ) ^ k) ^ s = ((1 / 2 : ℝ) ^ s) ^ k := by
   rw [← Real.rpow_natCast (1 / 2 : ℝ) k, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 1 / 2),
@@ -110,8 +111,8 @@ theorem lipschitzWith_two_shiftMap : LipschitzWith 2 (shiftMap (α₀ := α₀))
 
 /-! ### The distance ↔ coordinate-agreement dictionary
 
-The Livšic core translates "agree on first `n` coordinates" ⇔ "within dyadic distance". All of it
-is pre-existing `PiNat` API; we only re-package the exact composed statements the core cites. -/
+The Livšic estimates translate "agree on first `n` coordinates" ⇔ "within dyadic distance". This is
+existing `PiNat` API, restated in the form used here. -/
 
 /-- **`≤` dictionary (iff).** `x, y` agree on the first `n` coordinates iff `dist x y ≤ (1/2)^n`.
 This is `mem_cylinder_iff` composed with `mem_cylinder_iff_dist_le` (plus `dist_comm`). -/
@@ -122,11 +123,11 @@ theorem agree_iff_dist_le (n : ℕ) (x y : Shift α₀) :
 
 /-! ### The periodization shadow estimate
 
-The geometric heart of the closing property is the *periodization shadow estimate*, which lives
-entirely on the ambient full shift and is independent of any admissibility bookkeeping. It is the
-`n ≥ 1` core of both `ErgodicTheory.Livsic.expClosing_shiftMap` (the full shift) and
-`ErgodicTheory.expClosing_sftShiftMap` (a subshift of finite type), so it is shared here (the common
-metric substrate both import). It returns the bound for the **explicit** periodization
+The main geometric step of the closing property is the *periodization shadow estimate*, which
+lives on the full shift and does not involve admissibility. It is the
+`n ≥ 1` case of both `ErgodicTheory.Livsic.expClosing_shiftMap` (the full shift) and
+`ErgodicTheory.expClosing_sftShiftMap` (a subshift of finite type). It gives the bound for the
+explicit periodization
 `fun j => y (j % n)` (rather than an existential witness), so the SFT instance can reuse it after
 checking that this periodization lands in the SFT. -/
 
@@ -134,8 +135,8 @@ checking that this periodization lands in the SFT. -/
 `p i := y (i % n)` `α`-Hölder-shadows the orbit of `y` with total cost geometrically controlled by
 the return gap: `∑_{i<n} dist (σ^i y) (σ^i p)^α ≤ (1/2)^α / (1 - (1/2)^α) · dist y (σ^n y)^α`.
 
-This is the ambient (bookkeeping-free) core of the closing property; the full-shift and SFT closing
-lemmas reuse it verbatim once they have checked that the periodization is admissible. -/
+The full-shift and SFT closing lemmas apply it after checking that the periodization is
+admissible. -/
 theorem sum_shadow_le {α : ℝ} (hα : 0 < α) (n : ℕ) (hn : 0 < n)
     (y : Shift α₀) (hne : y ≠ shiftMap^[n] y) :
     ∑ i ∈ Finset.range n,
@@ -211,10 +212,9 @@ theorem sum_shadow_le {α : ℝ} (hα : 0 < α) (n : ℕ) (hn : 0 < n)
 
 /-! ### Ultrametric availability
 
-Mathlib does **not** register a global `IsUltrametricDist` for the `PiNat` metric (the metric itself
-is deliberately non-global), but the non-archimedean triangle inequality `dist_triangle_nonarch` is
-available, so the instance is a one-liner. It is provided as a *local* instance to mirror the
-metric. -/
+Mathlib does not register a global `IsUltrametricDist` for the `PiNat` metric (the metric itself
+is not global), but the non-archimedean triangle inequality `dist_triangle_nonarch` is
+available. The instance is *local*, like the metric. -/
 
 /-- The `PiNat` metric on the shift is an ultrametric. -/
 instance instIsUltrametricDist_shift : IsUltrametricDist (Shift α₀) :=

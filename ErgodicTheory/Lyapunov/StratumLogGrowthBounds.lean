@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.FiltrationFromInterfaces
-import ErgodicTheory.Lyapunov.FiltrationInterfaceReduction
-import ErgodicTheory.Lyapunov.ForwardAngle
-import ErgodicTheory.Cocycle.FurstenbergKesten
+module
+
+public import ErgodicTheory.Lyapunov.Filtration.FromInterfaces
+public import ErgodicTheory.Lyapunov.Filtration.InterfaceReduction
+public import ErgodicTheory.Lyapunov.Forward.Angle
+public import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
 # Two-sided bounds for the log-growth of cocycle iterates on flag strata
@@ -17,7 +19,7 @@ lying on a stratum of the Oseledets flag (`v ∈ vflag A T x i.castSucc`,
 `v ∉ vflag A T x i.succ`).
 Together with the per-vector limsup upper bound, the results here are the inputs of
 `ErgodicTheory.tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower`
-(in `ErgodicTheory.Lyapunov.FiltrationInterfaceReduction`), which upgrades them to the exact growth
+(in `ErgodicTheory.Lyapunov.Filtration.InterfaceReduction`), which upgrades them to the exact growth
 limit `specList A T x i` on each stratum.
 
 ## Main results
@@ -34,10 +36,11 @@ limit `specList A T x i` on each stratum.
   `specList A T x i ≤ liminf (1/n) log‖A⁽ⁿ⁾ v‖`, derived from a band-projector
   convergence hypothesis via `ErgodicTheory.log_le_liminf_log_cocycle_apply`.
 * `ErgodicTheory.tendsto_inv_mul_log_norm_cocycle_apply_of_bandProjector`: the exact per-vector
-  growth
-  limit, combining the limsup
-  upper bound, the two-sided boundedness, and the liminf lower bound.
+  growth limit, combining the limsup upper bound, the two-sided boundedness, and the liminf
+  lower bound.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix Matrix.Norms.L2Operator
@@ -204,8 +207,7 @@ cobounded-below).
 The band-projector convergence datum (`hP`, `hPv`) is the spectral-band identification of
 `vflag` membership: `v ∉ vflag i.succ` says `v` has a nonzero component in the band at level
 `≥ specList i`, i.e. `P v ≠ 0` for the limit projector at threshold `e^{specList i}`.  This
-identification appears as the hypothesis `hband`, discharged by any `vflag`-to-band lemma of
-this shape. -/
+identification is taken as the hypothesis `hband`. -/
 
 /-- **Liminf lower bound from band-projector convergence.**  Given, a.e. and per stratum-vector,
 the band projector convergence datum at threshold `e^{specList i}` (`hband`) and the lower
@@ -217,7 +219,7 @@ The cobounded-below side-condition of `log_le_liminf_log_cocycle_apply` is suppl
 `IsBoundedUnder (· ≥ ·)` from
 `isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum`
 (`IsBoundedUnder.isCoboundedUnder_ge`, using that `atTop` is `NeBot`). -/
-theorem specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_bandProjector [NeZero d]
+theorem specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_bandProjector
     {μ : Measure X} {T : X → X}
     (A : X → Matrix (Fin d) (Fin d) ℝ) (hA : ∀ x, (A x).det ≠ 0)
     (hband : ∀ᵐ x ∂μ, ∀ i : Fin (specCard A T x),
@@ -258,7 +260,7 @@ converges to the corresponding exponent.  This feeds
 `isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum` and
 `specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_bandProjector`
 into `tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower`. -/
-theorem tendsto_inv_mul_log_norm_cocycle_apply_of_bandProjector [NeZero d] {μ : Measure X}
+theorem tendsto_inv_mul_log_norm_cocycle_apply_of_bandProjector {μ : Measure X}
     [IsProbabilityMeasure μ] {T : X → X}
     (hT : Ergodic T μ)
     (A : X → Matrix (Fin d) (Fin d) ℝ) (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)

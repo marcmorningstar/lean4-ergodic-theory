@@ -3,27 +3,29 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.GrowthFunction
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Fin.Basic
+module
+
+public import ErgodicTheory.Lyapunov.GrowthFunction
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Fin.Basic
 
 /-!
 # The limsup flag (Lyapunov filtration)
 
-This module builds, at each point `x`, the **limsup flag** associated to the upper Lyapunov
+This module builds, at each point `x`, the *limsup flag* associated to the upper Lyapunov
 growth function `lambdaBar A T x` of `ErgodicTheory.Lyapunov.GrowthFunction`.
 
 For a.e. `x` the function `lambdaBar A T x` is an `IsUltrametricGrowth` function
 (`isUltrametricGrowth_lambdaBar`); its values on nonzero vectors then form a finite set
-(`IsUltrametricGrowth.finite_range`), the **limsup spectrum** `lyapunovSpectrum A T x`. Enumerating
-the spectrum **descending** as `λ₀ > λ₁ > ⋯ > λ_{k-1}` (`specList`), the sublevel sets
+(`IsUltrametricGrowth.finite_range`), the *limsup spectrum* `lyapunovSpectrum A T x`. Enumerating
+the spectrum in descending order as `λ₀ > λ₁ > ⋯ > λ_{k-1}` (`specList`), the sublevel sets
 `{v | v = 0 ∨ lambdaBar A T x v ≤ λᵢ}` form a strictly decreasing flag
 
 `⊤ = vflag x 0 ⊋ vflag x 1 ⊋ ⋯ ⊋ vflag x k = ⊥`
 
 along which the cocycle grows at exactly the rate `λᵢ` on each stratum.
 
-All objects are defined **totally** (with a `⊥`/`∅` junk value off the a.e. good set where
+All objects are defined totally (with a `⊥`/`∅` junk value off the a.e. good set where
 `lambdaBar A T x` is `IsUltrametricGrowth`), so the structural theorems carry an explicit
 hypothesis `hx : IsUltrametricGrowth (lambdaBar A T x)`.
 
@@ -44,6 +46,8 @@ hypothesis `hx : IsUltrametricGrowth (lambdaBar A T x)`.
 * M. Viana, *Lectures on Lyapunov Exponents*, Cambridge Studies in Adv. Math. **145** (2014).
 -/
 
+@[expose] public section
+
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
 
@@ -53,7 +57,7 @@ variable {X : Type*} {T : X → X} {d : ℕ}
 
 /-! ### The limsup spectrum -/
 
-/-- The (finite) **limsup spectrum** at `x`: the set of values of `lambdaBar A T x` on nonzero
+/-- The (finite) limsup spectrum at `x`: the set of values of `lambdaBar A T x` on nonzero
 vectors. Defined totally, with junk value `∅` off the set where `lambdaBar A T x` is an
 `IsUltrametricGrowth` function. -/
 noncomputable def lyapunovSpectrum (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) :
@@ -80,7 +84,7 @@ theorem lambdaBar_mem_lyapunovSpectrum {A : X → Matrix (Fin d) (Fin d) ℝ} {x
 noncomputable def specCard (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) : ℕ :=
   (lyapunovSpectrum A T x).card
 
-/-- The **descending** enumeration of the limsup spectrum,
+/-- The descending enumeration of the limsup spectrum,
 `specList A T x : Fin (specCard …) → ℝ`. Index `0` is the largest exponent; the listing is
 strictly antitone. -/
 noncomputable def specList (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) :
@@ -122,7 +126,7 @@ theorem mem_lambdaSublevel {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     v ∈ lambdaSublevel A T x t ↔ v = 0 ∨ lambdaBar A T x v ≤ t := by
   rw [lambdaSublevel, dite_eq_left hx, IsUltrametricGrowth.mem_sublevel]
 
-/-- The **limsup flag** at `x`, indexed by `Fin (specCard A T x + 1)`. Interior levels are
+/-- The limsup flag at `x`, indexed by `Fin (specCard A T x + 1)`. Interior levels are
 sublevel sets of `lambdaBar A T x` at the spectrum values; the last level (index `specCard`)
 is `⊥`. With the descending enumeration `specList`, level `j` (for `j < specCard`) is the
 sublevel at exponent `λ_j`, so `vflag x 0 = ⊤` and `vflag x (last) = ⊥`. -/
@@ -136,7 +140,7 @@ theorem vflag_of_lt {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     vflag A T x j = lambdaSublevel A T x (specList A T x ⟨j, h⟩) := by
   rw [vflag, dite_eq_left h]
 
-/-- **Unified membership criterion** for a flag level (under the `IsUltrametricGrowth`
+/-- Membership criterion for a flag level (under the `IsUltrametricGrowth`
 hypothesis), for a nonzero vector. -/
 theorem mem_vflag {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     (hx : IsUltrametricGrowth (lambdaBar A T x)) {j : Fin (specCard A T x + 1)}
@@ -300,7 +304,7 @@ a.e. (by `lambdaBar_equivariant_ae`), this bijection identifies the spectrum and
 sets at `x` with those at `T x`. -/
 
 /-- The continuous linear endomorphism induced by `A x`. -/
-private noncomputable def Aclm (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) :
+noncomputable def Aclm (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) :
     EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
   Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)
 

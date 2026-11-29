@@ -3,19 +3,22 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Smooth.Pesin.PesinFormula
-import ErgodicTheory.Examples.Elementary
-import Mathlib.Analysis.SpecialFunctions.Integrals.Log
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+module
+
+public import ErgodicTheory.Smooth.Pesin.PesinFormula
+public import ErgodicTheory.Examples.Elementary
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Log
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
 # Pesin's entropy formula for the Chebyshev map
 
-The **Chebyshev map** `T(x) = 2x² - 1` on `EuclideanSpace ℝ (Fin 1)`, with the **arcsine law**
-`μ = dx / (π √(1 - x²))` on `[-1, 1]`, is a genuine instance of the abstract Pesin entropy formula
+The Chebyshev map `T(x) = 2x² - 1` on `EuclideanSpace ℝ (Fin 1)`, with the arcsine law
+`μ = dx / (π √(1 - x²))` on `[-1, 1]`, is an instance of the abstract Pesin entropy formula
 `ErgodicTheory.pesin_entropy_formula_of_ae_eq` (and hence of the Margulis–Ruelle inequality): we
 verify all of its hypotheses and conclude
 
@@ -46,12 +49,18 @@ Ergodicity is inherited from the doubling map, and the Lyapunov exponent is
   `pesin_entropy_formula_of_ae_eq`.
 * `ErgodicTheory.Examples.Chebyshev.ksEntropy_cheb`: `h_μ(T) = log 2`.
 
+The Chebyshev maps of every degree `n ≥ 2` are treated in `ErgodicTheory.Examples.ChebyshevDegree`
+(`chebN 2 = cheb`), and products of two of them on `ℝ²` in
+`ErgodicTheory.Examples.ChebyshevProduct`; both reuse the arcsine-law results of this file.
+
 ## References
 
 * S. M. Ulam, J. von Neumann, *On combination of stochastic and deterministic processes*, Bull.
   Amer. Math. Soc. **53** (1947) 1120.
 * P. Walters, *An Introduction to Ergodic Theory*, GTM **79**, Springer 1982.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Set Real
 open scoped ENNReal Matrix.Norms.L2Operator
@@ -348,7 +357,7 @@ lemma continuous_emb : Continuous emb := by
   rw [← coe_embEquiv]
   exact (PiLp.continuous_toLp 2 _).comp (continuous_pi fun _ => continuous_id)
 
-/-- The **arcsine measure** on `EuclideanSpace ℝ (Fin 1)`: the image of Lebesgue measure on
+/-- The arcsine measure on `EuclideanSpace ℝ (Fin 1)`: the image of Lebesgue measure on
 `(0, 1]` under `r ↦ cos (2πr)`. -/
 noncomputable def arcsineMeasure : Measure (EuclideanSpace ℝ (Fin 1)) :=
   Measure.map (fun r => emb (cosParam r)) (volume.restrict (Ioc (0 : ℝ) 1))
@@ -406,7 +415,7 @@ lemma integral_arcsineMeasure {F : EuclideanSpace ℝ (Fin 1) → ℝ} (hF : Mea
 
 /-! ## The Chebyshev map -/
 
-/-- The **Chebyshev map** `x ↦ 2x² - 1` on `EuclideanSpace ℝ (Fin 1)`. -/
+/-- The Chebyshev map `x ↦ 2x² - 1` on `EuclideanSpace ℝ (Fin 1)`. -/
 noncomputable def cheb (v : EuclideanSpace ℝ (Fin 1)) : EuclideanSpace ℝ (Fin 1) :=
   emb (2 * v 0 ^ 2 - 1)
 
@@ -685,22 +694,15 @@ lemma isInjectivityPartition_cheb : IsInjectivityPartition arcsineMeasure cheb c
     · have hv' : 0 ≤ v 0 := hv
       have hw' : 0 ≤ w 0 := hw
       nlinarith [sq_nonneg (v 0 - w 0), sq_nonneg (v 0 + w 0)]
-  meas i := chebPartition.measurable i
 
-/-- The logarithm of the arcsine density is integrable. -/
-lemma integrable_log_rnDeriv :
-    Integrable (fun v => Real.log ((arcsineMeasure.rnDeriv volume) v).toReal) arcsineMeasure := by
-  have hrn : arcsineMeasure.rnDeriv volume =ᵐ[arcsineMeasure]
-      fun v : EuclideanSpace ℝ (Fin 1) => arcsineDensity (v 0) := by
-    have h := Measure.rnDeriv_withDensity (volume : Measure (EuclideanSpace ℝ (Fin 1)))
-      measurable_arcsineDensity_coord
-    rw [← arcsineMeasure_eq_withDensity] at h
-    exact arcsineMeasure_ac.ae_le h
+/-- The logarithm of the arcsine density, `x ↦ log ρ(x₀)`, is integrable for the arcsine
+measure. -/
+lemma integrable_log_arcsineDensity :
+    Integrable (fun v : EuclideanSpace ℝ (Fin 1) => Real.log (arcsineDensity (v 0)).toReal)
+      arcsineMeasure := by
   have hmeas : Measurable fun v : EuclideanSpace ℝ (Fin 1) =>
       Real.log (arcsineDensity (v 0)).toReal :=
     Real.measurable_log.comp measurable_arcsineDensity_coord.ennreal_toReal
-  refine Integrable.congr (f := fun v => Real.log (arcsineDensity (v 0)).toReal) ?_
-    (hrn.mono fun v hv => by simp only [hv])
   rw [integrable_arcsineMeasure_iff hmeas]
   have hsin := (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).1
     intervalIntegrable_log_abs_sin_two_pi
@@ -725,6 +727,17 @@ lemma integrable_log_rnDeriv :
       Real.log_inv, abs_neg, Real.log_mul pi_pos.ne' (abs_ne_zero.2 hs)]
     exact (abs_add_le _ _)
 
+/-- The logarithm of the arcsine density is integrable. -/
+lemma integrable_log_rnDeriv :
+    Integrable (fun v => Real.log ((arcsineMeasure.rnDeriv volume) v).toReal) arcsineMeasure := by
+  have hrn : arcsineMeasure.rnDeriv volume =ᵐ[arcsineMeasure]
+      fun v : EuclideanSpace ℝ (Fin 1) => arcsineDensity (v 0) := by
+    have h := Measure.rnDeriv_withDensity (volume : Measure (EuclideanSpace ℝ (Fin 1)))
+      measurable_arcsineDensity_coord
+    rw [← arcsineMeasure_eq_withDensity] at h
+    exact arcsineMeasure_ac.ae_le h
+  exact integrable_log_arcsineDensity.congr (hrn.mono fun v hv => by simp only [hv])
+
 /-! ## Pesin's formula for the Chebyshev map -/
 
 /-- **Pesin's entropy formula for the Chebyshev map**, as an instance of the abstract theorem
@@ -744,5 +757,36 @@ formula. -/
 theorem ksEntropy_cheb :
     Entropy.ksEntropy ergodic_cheb.toMeasurePreserving = ((Real.log 2 : ℝ) : EReal) := by
   rw [pesin_formula_cheb, sumPosExp_cheb]
+
+/-- The positive part of the logarithm of the arcsine density is integrable. -/
+lemma integrable_posLog_rnDeriv :
+    Integrable (fun x => Real.posLog ((arcsineMeasure.rnDeriv volume) x).toReal)
+      arcsineMeasure := by
+  simpa [Real.posLog, max_comm] using integrable_log_rnDeriv.pos_part
+
+/-! The Chebyshev map also satisfies the hypotheses of the two-sided bound
+`sumAllExp_le_ksEntropy_le_sumPosExp` and of the one-dimensional Pesin formula
+`pesin_entropy_formula_one_dim`, which has no spectral hypothesis. -/
+
+example :
+    ((sumAllExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+        integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal)
+        ≤ Entropy.ksEntropy ergodic_cheb.toMeasurePreserving ∧
+      Entropy.ksEntropy ergodic_cheb.toMeasurePreserving
+        ≤ ((sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+          integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal) :=
+  sumAllExp_le_ksEntropy_le_sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+    integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle contDiff_cheb
+    (isCompact_closedBall 0 1) arcsineMeasure_compl_closedBall ae_chebCocycle_eq
+    ⟨arcsineMeasure_ac⟩ isInjectivityPartition_cheb integrable_posLog_rnDeriv
+
+example :
+    Entropy.ksEntropy ergodic_cheb.toMeasurePreserving
+      = ((sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+          integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal) :=
+  pesin_entropy_formula_one_dim ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
+    integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle contDiff_cheb
+    (isCompact_closedBall 0 1) arcsineMeasure_compl_closedBall ae_chebCocycle_eq
+    ⟨arcsineMeasure_ac⟩ isInjectivityPartition_cheb integrable_posLog_rnDeriv
 
 end ErgodicTheory.Examples.Chebyshev

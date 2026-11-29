@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.Basic
-import ErgodicTheory.Cocycle.Norm
-import ErgodicTheory.Ergodic.Kingman.Core
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+module
+
+public import ErgodicTheory.Cocycle.Basic
+public import ErgodicTheory.Cocycle.Norm
+public import ErgodicTheory.Ergodic.Kingman.Convergence
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # The Furstenberg–Kesten theorem (extremal Lyapunov exponents)
@@ -46,6 +48,8 @@ The constants are identified, and the hypotheses for the top exponent reduced to
 * H. Furstenberg and H. Kesten, *Products of random matrices*,
   Ann. Math. Statist. **31** (1960), 457–469.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -246,11 +250,12 @@ theorem integral_birkhoffSum (hT : MeasurePreserving T μ μ) {f : X → ℝ}
 
 /-- Integrability of each top level `gₙ = log‖A⁽ⁿ⁾‖`, by domination by the (integrable)
 sum of the two Birkhoff sums `birkhoffSum (log⁺‖A‖) n + birkhoffSum (log⁺‖A⁻¹‖) n`. -/
-theorem integrable_logNorm_cocycle (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_logNorm_cocycle (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
-    (hAmeas : Measurable A) (hTmeas : Measurable T)
+    (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (n : ℕ) : Integrable (fun x => Real.log ‖cocycle A T n x‖) μ := by
+  have hTmeas : Measurable T := hT.measurable
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
     integrable_birkhoffSum (n := n) hT hint
@@ -276,11 +281,12 @@ theorem integrable_logNorm_cocycle (hT : MeasurePreserving T μ μ) [IsFiniteMea
 forward cocycle of the generator `A⁻¹` reflected; we dominate directly by the two
 Birkhoff sums (the upper bound is `birkhoffSum (log⁺‖A⁻¹‖) n`, the lower bound comes from
 `‖(A⁽ⁿ⁾)⁻¹‖ · ‖A⁽ⁿ⁾‖ ≥ 1`). -/
-theorem integrable_logNorm_inv_cocycle (hT : MeasurePreserving T μ μ) [IsFiniteMeasure μ]
+theorem integrable_logNorm_inv_cocycle (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
-    (hAmeas : Measurable A) (hTmeas : Measurable T)
+    (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (n : ℕ) : Integrable (fun x => Real.log ‖(cocycle A T n x)⁻¹‖) μ := by
+  have hTmeas : Measurable T := hT.measurable
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
     integrable_birkhoffSum (n := n) hT hint
@@ -320,8 +326,8 @@ normalized log operator norm of the cocycle converges `μ`-a.e. to a constant `�
 top Lyapunov exponent).
 
 The constant is identified as `λ₁ = ⨅ n, (1/(n+1)) ∫ log‖A⁽ⁿ⁺¹⁾‖ = lim (1/n) ∫ log‖A⁽ⁿ⁾‖` in
-`ErgodicTheory.furstenbergKesten_norm_eq_iInf`, and the invertibility and `log⁺‖A⁻¹‖`
-hypotheses are removed (limit in `EReal`) in `ErgodicTheory.furstenbergKesten_top_ereal`, both in
+`ErgodicTheory.furstenbergKesten_norm_eq_iInf`, and the version without the invertibility and
+`log⁺‖A⁻¹‖` hypotheses (limit in `EReal`) is `ErgodicTheory.furstenbergKesten_top_ereal`, both in
 `ErgodicTheory.Cocycle.FurstenbergKestenLimit`. -/
 theorem furstenbergKesten_norm
     [IsProbabilityMeasure μ] (hT : Ergodic T μ)
@@ -341,7 +347,7 @@ theorem furstenbergKesten_norm
     have hTmeas : Measurable T := hmp.measurable
     -- bounded-below proviso: `(∫ g_{n+1})/(n+1) ≥ - ∫ log⁺‖A⁻¹‖`.
     refine (tendsto_kingman_ergodic hT (isSubadditiveCocycle_logNorm hA)
-      (fun n => integrable_logNorm_cocycle hmp hA hAmeas hTmeas hint hint' n) ?_)
+      (fun n => integrable_logNorm_cocycle hmp hA hAmeas hint hint' n) ?_)
     refine ⟨- ∫ x, Real.posLog ‖(A x)⁻¹‖ ∂μ, ?_⟩
     rintro _ ⟨n, rfl⟩
     have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
@@ -353,7 +359,7 @@ theorem furstenbergKesten_norm
         ∫ x, Real.log ‖cocycle A T (n + 1) x‖ ∂μ := by
       rw [← integral_neg]
       exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint').neg)
-        (integrable_logNorm_cocycle hmp hA hAmeas hTmeas hint hint' (n + 1)) hlb
+        (integrable_logNorm_cocycle hmp hA hAmeas hint hint' (n + 1)) hlb
     rw [integral_birkhoffSum hmp hint' (n + 1), nsmul_eq_mul] at hmono
     push_cast at hmono ⊢
     nlinarith [hmono]
@@ -381,7 +387,7 @@ theorem furstenbergKesten_norm_inv
     have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
     have hTmeas : Measurable T := hmp.measurable
     refine (tendsto_kingman_ergodic hT (isSubadditiveCocycle_logNorm_inv hA)
-      (fun n => integrable_logNorm_inv_cocycle hmp hA hAmeas hTmeas hint hint' n) ?_)
+      (fun n => integrable_logNorm_inv_cocycle hmp hA hAmeas hint hint' n) ?_)
     -- bounded-below proviso: `(∫ g_{n+1})/(n+1) ≥ - ∫ log⁺‖A‖`.
     refine ⟨- ∫ x, Real.posLog ‖A x‖ ∂μ, ?_⟩
     rintro _ ⟨n, rfl⟩
@@ -407,7 +413,7 @@ theorem furstenbergKesten_norm_inv
         ∫ x, Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ ∂μ := by
       rw [← integral_neg]
       exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint).neg)
-        (integrable_logNorm_inv_cocycle hmp hA hAmeas hTmeas hint hint' (n + 1)) hlb
+        (integrable_logNorm_inv_cocycle hmp hA hAmeas hint hint' (n + 1)) hlb
     rw [integral_birkhoffSum hmp hint (n + 1), nsmul_eq_mul] at hmono
     push_cast at hmono ⊢
     nlinarith [hmono]

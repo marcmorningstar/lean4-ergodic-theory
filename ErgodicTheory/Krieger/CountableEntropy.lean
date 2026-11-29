@@ -3,38 +3,39 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Partition
-import Mathlib.Analysis.SpecialFunctions.Log.Monotone
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Topology.Algebra.InfiniteSum.Real
+module
+
+public import ErgodicTheory.Entropy.Partition.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Monotone
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
 # Shannon entropy of a countable measurable partition
 
-This file builds the **countable-partition Shannon entropy** layer needed for the unconditional
-Krieger finite generator theorem. Krieger's proof
-(Downarowicz, *Entropy in Dynamical Systems*, Theorem 4.2.3) first produces a *countable*
-generator with **finite static (Shannon) entropy**, and only then codes it into `Fin k`. The
-repository's existing entropy stack (`ErgodicTheory.Entropy.*`) is indexed by a `Fintype`; this file
-extends the Shannon entropy `H(α) = ∑ᵢ negMulLog (μ(αᵢ))` to a *countable* family of cells via an
-unconditional `tsum`, and proves the finiteness criterion that the Krieger limit-code construction
-consumes.
+This file defines the Shannon entropy of a countable measurable partition. The proof of Krieger's
+theorem in Downarowicz (*Entropy in Dynamical Systems*, Theorem 4.2.3) first produces a *countable*
+generator with finite static (Shannon) entropy, and only then codes it into `Fin k`. The entropy in
+`ErgodicTheory.Entropy` is indexed by a `Fintype`; this file extends the Shannon entropy
+`H(α) = ∑ᵢ negMulLog (μ(αᵢ))` to a countable family of cells via a `tsum`, and proves
+Downarowicz's finiteness criterion. The proof of Krieger's theorem in
+`ErgodicTheory.Krieger.FiniteGenerator` codes finite partitions directly; from this file it uses
+only the monotonicity bound `negMulLog_le_of_le` (in the entropy bookkeeping of
+`ErgodicTheory.Krieger.Coding.EntropyBookkeeping`), not the countable entropy `cHμ`.
 
 ## Representation
 
 Following `ErgodicTheory.Entropy.entropy`, the entropy is defined on *loose data* — a
 `Countable`-indexed family of cells `s : ι → Set α` — so that it applies both to a countable
-measurable
-partition and to intermediate families. The companion bundle is the existing
-`ErgodicTheory.Entropy.MeasurePartition` (finite) for the agreement lemma.
+measurable partition and to intermediate families.
 
-Because `tsum` over `ℝ` returns the junk value `0` for a non-summable family, the honest
-formalization of "the entropy is finite" is the **`Summable`** predicate on the termwise sequence
-`i ↦ negMulLog (μ(sᵢ)).toReal`: when it holds, `Hμ` is the genuine infinite sum (and is finite,
-being a real number); the finiteness criterion is therefore stated as a `Summable` conclusion.
+Because `tsum` over `ℝ` returns the junk value `0` for a non-summable family, "the entropy is
+finite" is expressed by the `Summable` predicate on the termwise sequence
+`i ↦ negMulLog (μ(sᵢ)).toReal`: when it holds, `cHμ` is the sum of the series; the finiteness
+criterion is therefore stated as a `Summable` conclusion.
 
 ## Main definitions
 
@@ -45,20 +46,15 @@ being a real number); the finiteness criterion is therefore stated as a `Summabl
 
 * `ErgodicTheory.Krieger.cHμ_nonneg`: countable entropy is nonnegative for a probability measure.
 * `ErgodicTheory.Krieger.cHμ_eq_entropy`: for a `Fintype`-indexed family the countable entropy
-  agrees with the finite `ErgodicTheory.Entropy.entropy`, so the countable theory genuinely
-  extends the finite one.
-* `ErgodicTheory.Krieger.summable_negMulLog_of_le`: **the comparison core.**
-  If `0 ≤ p i ≤ c i ≤ e⁻¹`
-  for all `i` and `i ↦ negMulLog (c i)` is summable, then `i ↦ negMulLog (p i)` is summable. This is
-  the directly-consumable finiteness input: a partition cell used with probability `≤ cᵢ`, where
-  `∑ negMulLog cᵢ < ∞`, contributes a summable entropy tail.
-* `ErgodicTheory.Krieger.summable_negMulLog_of_summable_index_mul`: **Downarowicz Fact 1.1.4.** If a
+  agrees with the finite `ErgodicTheory.Entropy.entropy`.
+* `ErgodicTheory.Krieger.summable_negMulLog_of_le`: if `0 ≤ p i ≤ c i ≤ e⁻¹` for all `i` and
+  `i ↦ negMulLog (c i)` is summable, then `i ↦ negMulLog (p i)` is summable.
+* `ErgodicTheory.Krieger.summable_negMulLog_of_summable_index_mul`: Downarowicz Fact 1.1.4. If a
   countable nonnegative sub-probability family `p : ℕ → ℝ` satisfies `∑ i, i · pᵢ < ∞`, then its
   entropy `i ↦ negMulLog (pᵢ)` is summable, hence `H(p) < ∞`.
 * `ErgodicTheory.Krieger.cHμ_summable_of_summable_index_mul`: the same criterion phrased on a
-  partition `μ`-measure family: if `∑ i, i · μ(sᵢ).toReal < ∞`, the countable entropy `cHμ μ s` is
-  a genuine
-  finite sum.
+  partition `μ`-measure family: if `∑ i, i · μ(sᵢ).toReal < ∞`, the series defining the countable
+  entropy `cHμ μ s` converges.
 
 ## References
 
@@ -68,17 +64,19 @@ being a real number); the finiteness criterion is therefore stated as a `Summabl
 * François Le Maître, *Notes on the Kolmogorov–Sinai theorem* (2017), §1.
 -/
 
+@[expose] public section
+
 open MeasureTheory Function Real
 
 namespace ErgodicTheory.Krieger
 
 variable {α : Type*} {ι : Type*} [MeasurableSpace α]
 
-/-- The **countable Shannon entropy** `∑' i, negMulLog (μ (s i)).toReal` of a `Countable`-indexed
-family of cells `s : ι → Set α` with respect to a measure `μ`. For a genuine partition this is
+/-- The countable Shannon entropy `∑' i, negMulLog (μ (s i)).toReal` of a `Countable`-indexed
+family of cells `s : ι → Set α` with respect to a measure `μ`. For a partition this is
 `- ∑ᵢ μ(sᵢ) log μ(sᵢ)`, the average information of learning which cell a random point lies in. The
-`tsum` is unconditional; it returns `0` if the termwise sequence is not summable (see
-`cHμ_summable_of_summable_index_mul` for the finiteness criterion that makes it a genuine sum). -/
+`tsum` returns `0` if the termwise sequence is not summable (see
+`cHμ_summable_of_summable_index_mul` for a criterion for summability). -/
 noncomputable def cHμ (μ : Measure α) (s : ι → Set α) : ℝ :=
   ∑' i, Real.negMulLog (μ (s i)).toReal
 
@@ -95,7 +93,7 @@ lemma negMulLog_measure_toReal_nonneg (μ : Measure α) [IsProbabilityMeasure μ
   rwa [ENNReal.toReal_one] at h
 
 /-- Countable Shannon entropy is nonnegative for a probability measure: every term is nonnegative,
-so the unconditional `tsum` is nonnegative (whether or not it converges, since `tsum` of a
+so the `tsum` is nonnegative (whether or not it converges, since `tsum` of a
 non-summable nonnegative family is the junk value `0 ≥ 0`). -/
 lemma cHμ_nonneg (μ : Measure α) [IsProbabilityMeasure μ] (s : ι → Set α) :
     0 ≤ cHμ μ s := by
@@ -103,9 +101,8 @@ lemma cHμ_nonneg (μ : Measure α) [IsProbabilityMeasure μ] (s : ι → Set α
   exact tsum_nonneg fun i => negMulLog_measure_toReal_nonneg μ (s i)
 
 /-- **Finite agreement.** For a `Fintype`-indexed family of cells the countable Shannon entropy
-`cHμ` agrees with the library's finite `ErgodicTheory.Entropy.entropy`: the unconditional `tsum`
-over a finite index type collapses to the finite sum. This shows the countable theory genuinely
-extends the finite one. -/
+`cHμ` agrees with the finite `ErgodicTheory.Entropy.entropy`: the `tsum` over a finite index type
+is the finite sum. -/
 lemma cHμ_eq_entropy [Fintype ι] (μ : Measure α) (s : ι → Set α) :
     cHμ μ s = ErgodicTheory.Entropy.entropy μ s := by
   rw [cHμ_def, ErgodicTheory.Entropy.entropy_def, tsum_fintype]
@@ -133,11 +130,9 @@ lemma negMulLog_le_of_le {p c : ℝ} (hp : 0 ≤ p) (hpc : p ≤ c) (hc : c ≤ 
 
 /-! ### The comparison finiteness criterion -/
 
-/-- **Comparison core for finite countable entropy.** If `0 ≤ p i ≤ c i ≤ e⁻¹` for all `i` and the
-dominating entropy sequence `i ↦ negMulLog (c i)` is summable, then `i ↦ negMulLog (p i)` is
-summable. This is the directly-consumable input for Krieger's limit-code construction: a partition
-cell used with probability `≤ cᵢ`, with `∑ negMulLog cᵢ < ∞`, has a summable (hence finite)
-entropy contribution. -/
+/-- **Comparison criterion for finite countable entropy.** If `0 ≤ p i ≤ c i ≤ e⁻¹` for all `i`
+and the dominating entropy sequence `i ↦ negMulLog (c i)` is summable, then `i ↦ negMulLog (p i)`
+is summable. -/
 lemma summable_negMulLog_of_le {p c : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpc : ∀ i, p i ≤ c i)
     (hc : ∀ i, c i ≤ Real.exp (-1)) (hsum : Summable fun i => Real.negMulLog (c i)) :
     Summable fun i => Real.negMulLog (p i) :=
@@ -148,7 +143,7 @@ lemma summable_negMulLog_of_le {p c : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpc :
 
 /-! ### Downarowicz's Fact 1.1.4: the `∑ i·pᵢ < ∞` finiteness criterion
 
-The criterion the Krieger limit-code construction (Downarowicz Thm 4.2.3) ultimately consumes: a
+This is the criterion used in Downarowicz's proof of Krieger's theorem (Thm 4.2.3): a
 countable nonnegative sub-probability family whose index-weighted total `∑ i·pᵢ` is finite has
 finite Shannon entropy. The proof is Downarowicz's two-branch split of each term against the
 threshold `2⁻ⁱ`: above the threshold `negMulLog pᵢ = pᵢ·(−log pᵢ) ≤ pᵢ·(i·log 2)` since `−log` is
@@ -215,9 +210,9 @@ lemma negMulLog_le_index_bound {i : ℕ} (hi : 2 ≤ i) {p : ℝ} (hp0 : 0 ≤ p
 (`0 ≤ pᵢ ≤ 1`) has finite index-weighted total `∑ i, i·pᵢ < ∞`, then its Shannon entropy sequence
 `i ↦ negMulLog (pᵢ)` is summable, hence `H(p) = ∑ᵢ negMulLog pᵢ < ∞`.
 
-This is the static finiteness input to Krieger's finite generator theorem: the inductively built
-countable generator places cell `i` with measure controlled so that `∑ i·μ(cellᵢ) < ∞`, whence its
-static entropy is finite. The proof dominates each entropy term (Downarowicz's two-branch split,
+In Downarowicz's proof of Krieger's theorem, the inductively built countable generator has
+`∑ i·μ(cellᵢ) < ∞`, whence its static entropy is finite. The proof dominates each entropy term
+(Downarowicz's two-branch split,
 `negMulLog_le_index_bound`) by `(i·log 2)·pᵢ + (i·log 2)·2⁻ⁱ`; the first is summable from
 `∑ i·pᵢ < ∞`, the second is the convergent series `∑ i·2⁻ⁱ`. -/
 theorem summable_negMulLog_of_summable_index_mul {p : ℕ → ℝ} (hp0 : ∀ i, 0 ≤ p i)
@@ -249,15 +244,12 @@ theorem summable_negMulLog_of_summable_index_mul {p : ℕ → ℝ} (hp0 : ∀ i,
 
 /-! ### The partition-level finiteness criterion -/
 
-/-- **Finite static entropy of a countable partition (Krieger's static input).** If a `ℕ`-indexed
-family of cells `s` of a probability space has finite index-weighted total mass
-`∑ i, i·μ(sᵢ) < ∞`, then the entropy terms `i ↦ negMulLog (μ(sᵢ)).toReal` are summable, so the
-countable Shannon entropy `cHμ μ s` is a genuine (finite) sum rather than the `tsum` junk value.
+/-- **Finite static entropy of a countable partition.** If a `ℕ`-indexed family of cells `s` of a
+probability space has finite index-weighted total mass `∑ i, i·μ(sᵢ) < ∞`, then the entropy terms
+`i ↦ negMulLog (μ(sᵢ)).toReal` are summable, so the countable Shannon entropy `cHμ μ s` is the sum
+of a convergent series.
 
-This is Downarowicz Fact 1.1.4 specialized to a `μ`-measure family: it is the criterion the Krieger
-limit-code construction (Downarowicz Thm 4.2.3) verifies for the inductively built countable
-generator, certifying that the generator has finite static entropy before it is coded into
-`Fin k`. -/
+This is Downarowicz Fact 1.1.4 specialized to a `μ`-measure family. -/
 theorem cHμ_summable_of_summable_index_mul (μ : Measure α) [IsProbabilityMeasure μ]
     {s : ℕ → Set α} (hsum : Summable fun i : ℕ => (i : ℝ) * (μ (s i)).toReal) :
     Summable fun i => Real.negMulLog (μ (s i)).toReal := by

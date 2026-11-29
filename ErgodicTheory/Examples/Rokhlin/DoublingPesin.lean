@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Examples.Rokhlin.DoublingEquality
-import ErgodicTheory.Examples.RuelleDoubling
-import ErgodicTheory.Entropy.GeneratorTheorem
+module
+
+public import ErgodicTheory.Examples.Rokhlin.DoublingEquality
+public import ErgodicTheory.Examples.RuelleDoubling
+public import ErgodicTheory.Entropy.GeneratorTheorem
 
 /-!
 # Pesin's entropy formula for the doubling map
@@ -16,16 +18,16 @@ full-system Pesin formula
 `h(T) = ∑ λᵢ⁺ = log 2`,
 
 where the left side is the Kolmogorov–Sinai entropy of the system and the right side is the sum of
-the positive Lyapunov exponents of the **derivative cocycle of the doubling map in its standard
-chart**: `doublingDerivCocycle y` is the derivative `D(doublingLift)` of the lift `x ↦ 2x` at the
+the positive Lyapunov exponents of the derivative cocycle of the doubling map in its standard
+chart: `doublingDerivCocycle y` is the derivative `D(doublingLift)` of the lift `x ↦ 2x` at the
 point `rep y ∈ [0, 1)` (`derivativeCocycle_doublingLift`, `circleProj_comp_doublingLift`).
 
 The entropy side is computed directly: the binary partition `α = {[0,1/2), [1/2,1)}` is a one-sided
 generator (`binPartition_isGenerating`), so the generator theorem gives `h(T) = h(α, T) = log 2`.
 
-**Relation to the abstract theorem.** The abstract Pesin formula
+Relation to the abstract theorem. The abstract Pesin formula
 `ErgodicTheory.pesin_entropy_formula_of_ae_eq` is stated for `C¹` maps of
-`EuclideanSpace ℝ (Fin d)`, so it does not apply to the circle itself. Its genuine instance is the
+`EuclideanSpace ℝ (Fin d)`, so it does not apply to the circle itself. It applies to the
 Chebyshev map `x ↦ 2x² - 1` with the arcsine law (`ErgodicTheory.Examples.Chebyshev`), which is the
 factor of the doubling map under `θ ↦ cos 2πθ`; there the formula `h = ∑ λᵢ⁺ = log 2` is derived
 from the abstract theorem.
@@ -34,10 +36,10 @@ from the abstract theorem.
 
 The binary partition generates the Borel σ-algebra of the circle, i.e. its forward `T`-translates
 recover every measurable set. It reduces to `borel_le_generateFrom_dyadicArcs`: the countable family
-of **dyadic arcs** `ksJoinCells binCell T n f = ⋂ₖ T⁻ᵏ(binCell (f k))` generates the Borel
+of dyadic arcs `ksJoinCells binCell T n f = ⋂ₖ T⁻ᵏ(binCell (f k))` generates the Borel
 structure.
 
-We prove this by the **binary-expansion measurability** route. The canonical representative
+We prove this by the binary-expansion measurability route. The canonical representative
 `rep : UnitAddCircle → [0,1)` is the pointwise limit of its dyadic partial sums
 `binPartialSum N = ∑ₙ₌₀ᴺ⁻¹ dₙ · 2⁻⁽ⁿ⁺¹⁾`, where the `n`-th binary digit
 `dₙ(y) = binDigit n y ∈ {0,1}` records which half `Tⁿ y` lands in. Each digit set
@@ -66,6 +68,8 @@ half), with remainder `rep (Tᴺ y) · 2⁻ᴺ ≤ 2⁻ᴺ → 0`.
 * Y. Coudène, *Ergodic Theory and Dynamical Systems* (2016), Ch. 12.
 -/
 
+@[expose] public section
+
 open MeasureTheory Function Set Filter Topology
 open scoped ENNReal
 
@@ -77,8 +81,7 @@ open ErgodicTheory ErgodicTheory.Entropy
 
 /-- **Per-partition Pesin identity.** For the doubling map with its binary partition,
 the partition-relative Kolmogorov–Sinai entropy equals the sum of positive Lyapunov exponents:
-both are `log 2`. Positive entropy on a compact carrier: the genuine per-partition Pesin equality
-`h(α, T) = ∑ λᵢ⁺`. -/
+both are `log 2`. -/
 theorem pesin_identity_doublingMap_perPartition :
     ksEntropyPartition ergodic_doublingMap.toMeasurePreserving binPartition
       = sumPosExp ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
@@ -107,12 +110,12 @@ lemma mem_binCell_zero_of_not_one {z : UnitAddCircle} (h : z ∉ binCell 1) : z 
   · exact hj
   · exact absurd hj h
 
-/-- The **`n`-th binary digit** of the doubling map: `1` if `Tⁿ y` lies in the right half
+/-- The `n`-th binary digit of the doubling map: `1` if `Tⁿ y` lies in the right half
 `binCell 1`, else `0`.  Realized as the indicator of the digit set `T⁻ⁿ(binCell 1)`. -/
 noncomputable def binDigit (n : ℕ) (y : UnitAddCircle) : ℝ :=
   (doublingMap^[n] ⁻¹' binCell 1).indicator (fun _ => (1 : ℝ)) y
 
-/-- The **`N`-th dyadic partial sum** `∑ₙ₌₀ᴺ⁻¹ binDigit n · 2⁻⁽ⁿ⁺¹⁾` of the binary expansion of the
+/-- The `N`-th dyadic partial sum `∑ₙ₌₀ᴺ⁻¹ binDigit n · 2⁻⁽ⁿ⁺¹⁾` of the binary expansion of the
 canonical representative `rep`. -/
 noncomputable def binPartialSum (N : ℕ) (y : UnitAddCircle) : ℝ :=
   ∑ n ∈ Finset.range N, binDigit n y / 2 ^ (n + 1)

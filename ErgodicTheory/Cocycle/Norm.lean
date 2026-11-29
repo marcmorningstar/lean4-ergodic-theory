@@ -3,10 +3,12 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.CStarAlgebra.Matrix
-import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import ErgodicTheory.Cocycle.Basic
+module
+
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousLinearMap
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import ErgodicTheory.Cocycle.Basic
 
 /-!
 # Measurability of the L2 operator norm and the matrix inverse
@@ -33,6 +35,8 @@ the matrix inverse is handled entrywise via the adjugate/determinant formula.
 * `ErgodicTheory.measurable_det`: the determinant is measurable.
 * `ErgodicTheory.measurable_inv_matrix`: the matrix inverse `M ↦ M⁻¹` is measurable.
 -/
+
+@[expose] public section
 
 open MeasureTheory
 open scoped Matrix.Norms.L2Operator

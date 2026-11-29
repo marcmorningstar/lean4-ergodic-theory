@@ -3,15 +3,17 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.CondChainRule
-import ErgodicTheory.Entropy.JoinSubadditive
-import ErgodicTheory.Entropy.KSEntropyBounds
+module
+
+public import ErgodicTheory.Entropy.Conditional.ChainRule
+public import ErgodicTheory.Entropy.Partition.JoinSubadditive
+public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 
 /-!
 # Partition entropy bounded by the averaged one-step transition count
 
 For a measure-preserving map `T` of a probability space and a finite measurable partition `P`,
-let the **transition count** of the cell `Pᵢ` be the number of cells `Pⱼ` that `T` sends a
+let the transition count of the cell `Pᵢ` be the number of cells `Pⱼ` that `T` sends a
 positive-measure part of `Pᵢ` into:
 
 `Nᵢ = #{j | μ (Pᵢ ∩ T⁻¹ Pⱼ) ≠ 0}`.
@@ -52,6 +54,8 @@ those `T⁻ᵐ Pⱼ` with `μ(P_{a(m-1)} ∩ T⁻¹Pⱼ) ≠ 0`. Grouping the at
 * A. Katok, B. Hasselblatt, *Introduction to the modern theory of dynamical systems*, CUP 1995,
   Supplement, Thm. S.2.13.
 -/
+
+@[expose] public section
 
 open MeasureTheory Function Filter Topology
 
@@ -115,7 +119,7 @@ lemma condEntropyOnCell_le_log [Fintype κ] {μ : Measure α} [IsFiniteMeasure �
   · exact Real.log_le_log (by exact_mod_cast hpos) (by exact_mod_cast hcount)
 
 open Classical in
-/-- The **one-step transition count** of the cell `Pᵢ`: the number of cells `Pⱼ` such that a
+/-- The one-step transition count of the cell `Pᵢ`: the number of cells `Pⱼ` such that a
 positive-measure part of `Pᵢ` is mapped by `T` into `Pⱼ`, i.e. `#{j | μ (Pᵢ ∩ T⁻¹ Pⱼ) ≠ 0}`. -/
 noncomputable def transitionCount [Fintype ι] {μ : Measure α} {T : α → α}
     (P : MeasurePartition μ ι) (i : ι) : ℕ :=

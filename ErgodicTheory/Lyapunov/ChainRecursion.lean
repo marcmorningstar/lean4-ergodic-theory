@@ -3,16 +3,18 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.RuelleCore
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
-import ErgodicTheory.Lyapunov.Forward
-import ErgodicTheory.Lyapunov.ForwardAngle
-import ErgodicTheory.Lyapunov.SpectrumResiduals
+module
+
+public import ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+public import ErgodicTheory.Lyapunov.Forward
+public import ErgodicTheory.Lyapunov.Forward.Angle
+public import ErgodicTheory.Lyapunov.SpectrumStratumBounds
 
 /-!
 # Chain recursion for the fast-band-mass envelope
 
-Deterministic engine for the uniform-in-`m` fast-band-mass envelope appearing in Ruelle's
+Deterministic estimates for the uniform-in-`m` fast-band-mass envelope appearing in Ruelle's
 proof of the multiplicative ergodic theorem (the proof of Lemma 1.4 in [Ruelle, *Ergodic
 theory of differentiable dynamical systems*]): the slow/fast orthogonal decomposition over
 an `SVDData`, the one-step band-leakage recursion (`oneStep_recursion`, an application of
@@ -50,7 +52,7 @@ point `x` by:
 * `apply t u := toEuclideanLin (cocycle A T t x) u`.
 The Parseval field is `norm_sq_cocycle_apply_eq_sum_singularValues` (with
 `real_inner_comm` to flip the inner-product order to the `⟪e j, u⟫` convention of
-`ErgodicTheory.Lyapunov.RuelleCore`).
+`ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound`).
 
 For this `S`:
 * `S.fastProj m hi u = Σ_{j∈hi} ⟪e m j, u⟫ • e m j` and, when
@@ -84,16 +86,18 @@ With `a_0 = 0` (at `m = n`, `u_a(n)` is orthogonal to the fast band, since event
 at absolute time `m = n+k`, this carries the `exp(−n γ)` prefactor.  The polynomial `k` and
 the `exp(−kγ̄)` tail give a constant uniform in `k = m − n`.
 
-The `δ*`/stratum-gap and `c₀`-endpoint subtleties are handled where this engine is
-consumed.  The deterministic recursion engine itself (`oneStep_sandwich`,
-`geometric_recursion`) is proved in `ErgodicTheory.Lyapunov.RuelleCore`; this file builds the
-band / SVDData adapter on top of it.
+The `δ*`/stratum-gap and `c₀`-endpoint issues are handled where these results are used.  The
+deterministic recursion lemmas (`oneStep_sandwich`, `geometric_recursion`) are proved in
+`ErgodicTheory.Lyapunov.Ruelle.SpectralUpperBound`; this file builds the band / `SVDData`
+adapter on top of them.
 
 ## References
 
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*,
   Publ. Math. IHÉS **50** (1979), 27–58 (the proof of Lemma 1.4).
 -/
+
+@[expose] public section
 
 open Filter Topology MeasureTheory
 open scoped RealInnerProductSpace BigOperators
@@ -210,7 +214,7 @@ sorted Gram eigenbasis `u_j(m) = sortedGramEigenbasis A T m x j` diagonally, wit
 omit [MeasurableSpace X] in
 /-- The band projector acts diagonally on the sorted Gram eigenbasis with eigenvalue
 `χ (qpow-eigenvalue)`. -/
-theorem toEuclideanLin_bandProjector_sortedGramEigenbasis [NeZero d]
+theorem toEuclideanLin_bandProjector_sortedGramEigenbasis
     (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X) (χ : ℝ → ℝ)
     (j : Fin (Fintype.card (Fin d))) :
     Matrix.toEuclideanLin (bandProjector A T χ m x) (sortedGramEigenbasis A T m x j)
@@ -253,7 +257,7 @@ theorem toEuclideanLin_bandProjector_sortedGramEigenbasis [NeZero d]
 
 /-- The SVD chain data at a point `x`: time-`t` Gram eigenbasis, singular values, and the cocycle
 action.  The Parseval field is `norm_sq_cocycle_apply_eq_sum_singularValues`. -/
-def chainSVD [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) :
+def chainSVD (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) :
     ErgodicTheory.RuelleCofactor.SVDData (EuclideanSpace ℝ (Fin d)) (Fintype.card (Fin d)) where
   e t := sortedGramEigenbasis A T t x
   σ t j := (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j
@@ -265,22 +269,22 @@ def chainSVD [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x 
     rw [real_inner_comm (sortedGramEigenbasis A T t x j) u]
 
 omit [MeasurableSpace X] in
-@[simp] lemma chainSVD_apply [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
+@[simp] lemma chainSVD_apply (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (t : ℕ) (u : EuclideanSpace ℝ (Fin d)) :
     (chainSVD A T x).apply t u = Matrix.toEuclideanLin (cocycle A T t x) u := rfl
 
 omit [MeasurableSpace X] in
-@[simp] lemma chainSVD_e [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
+@[simp] lemma chainSVD_e (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (t : ℕ) :
     (chainSVD A T x).e t = sortedGramEigenbasis A T t x := rfl
 
 omit [MeasurableSpace X] in
-@[simp] lemma chainSVD_σ [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
+@[simp] lemma chainSVD_σ (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     (t : ℕ) (j : Fin (Fintype.card (Fin d))) :
     (chainSVD A T x).σ t j = (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j := rfl
 
 /-- The "fast band" finset at time `m`: indices whose exp-scale (qpow) eigenvalue exceeds `c₀`. -/
-def hiBand [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (m : ℕ) (x : X)
+def hiBand (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (m : ℕ) (x : X)
     (c₀ : ℝ) :
     Finset (Fin (Fintype.card (Fin d))) :=
   Finset.univ.filter (fun j => c₀ < (qpow_isSelfAdjoint A T m x).isHermitian.eigenvalues₀ j)
@@ -288,7 +292,7 @@ def hiBand [NeZero d] (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (m : 
 omit [MeasurableSpace X] in
 /-- The band projector applied to `u` equals the explicit fast projection
 `S.fastProj m (hiBand …) u` onto the time-`m` Gram eigenvectors above the cut. -/
-theorem toEuclideanLin_bandProjector_eq_fastProj [NeZero d]
+theorem toEuclideanLin_bandProjector_eq_fastProj
     (A : X → Matrix (Fin d) (Fin d) ℝ) (m : ℕ) (x : X) (c₀ : ℝ)
     (u : EuclideanSpace ℝ (Fin d)) :
     Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c₀) 1) m x) u

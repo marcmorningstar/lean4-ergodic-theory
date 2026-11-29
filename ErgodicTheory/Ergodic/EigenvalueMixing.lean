@@ -3,21 +3,22 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
-import Mathlib.Topology.Bases
-import Mathlib.Topology.Order.OrderClosed
+module
+
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.Topology.Bases
+public import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Mixing kills eigenvalues
 
-This module records the elementary spectral input needed for time-1 ergodicity of a
-suspension flow: a **measurable eigenfunction with a
-unimodular eigenvalue different from `1` of a strongly-mixing transformation vanishes
-almost everywhere**.
+This file proves the spectral input needed for time-one ergodicity of a suspension flow: a
+measurable eigenfunction of a strongly mixing transformation with a unimodular eigenvalue
+different from `1` vanishes almost everywhere.
 
 The argument is purely set-theoretic — no `L²` theory, no Fourier analysis. If `g` is a
 measurable eigenfunction, `g ∘ f = l • g` with `‖l‖ = 1`, `l ≠ 1`, and `g` is not a.e.
@@ -38,7 +39,7 @@ zero, then:
   from `1` frequently.
 * `ErgodicTheory.exists_ball_pos_measure`: a not-a.e.-zero measurable `ℂ`-function hits a
   small admissible ball with positive measure.
-* `ErgodicTheory.eigenfunction_ae_zero_of_mixing`: the headline — mixing kills eigenvalues.
+* `ErgodicTheory.eigenfunction_ae_zero_of_mixing`: mixing kills eigenvalues.
 
 ## References
 
@@ -46,6 +47,8 @@ zero, then:
   eigenvalues), Theorem 1.24 and surrounding discussion.
 * I. P. Cornfeld, S. V. Fomin, Ya. G. Sinai, *Ergodic Theory*, Ch. 10.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 

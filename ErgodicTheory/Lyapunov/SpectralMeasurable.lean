@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.ForwardV
+module
+
+public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
 
 /-!
 # Measurability of spectral sublevel projectors
@@ -16,6 +18,8 @@ measurability is obtained by approximating the indicator from above by continuou
 results are `measurable_spectralProjector` and its specialization `measurable_slowProjector` to
 the sanitized Oseledets limit `lambdaHat`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix
@@ -122,6 +126,7 @@ theorem measurable_spectralProjector
   rw [tendsto_pi_nhds]; intro x
   exact ((continuous_matrix_entry i j).tendsto _).comp (tendsto_cfc_gApprox t (M x))
 
+omit [NeZero d] in
 /-- Measurability of the slow (sublevel) spectral projector family
 `x ↦ slowProjector A T t x = cfc (indicator (Iic t) 1) (lambdaHat A T x)`, obtained by composing
 the spectral-projector measurability with the measurability and everywhere self-adjointness of the

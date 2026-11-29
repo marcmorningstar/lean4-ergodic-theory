@@ -3,23 +3,25 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Multifractal.LocalDimension
-import Mathlib.Topology.MetricSpace.HausdorffDimension
-import Mathlib.MeasureTheory.Covering.Vitali
+module
+
+public import ErgodicTheory.Multifractal.LocalDimension
+public import Mathlib.Topology.MetricSpace.HausdorffDimension
+public import Mathlib.MeasureTheory.Covering.Vitali
 
 /-!
 # The local-dimension → Hausdorff-dimension bridge
 
 This file connects the pointwise *local dimension* `d_μ(x)` of an absolutely-continuous probability
 measure (formalized in `ErgodicTheory/Multifractal/LocalDimension.lean`) to
-the **Hausdorff dimension**
+the Hausdorff dimension
 `dimH s` of a full-measure carrier set `s`.
 
-The headline result is:
+The main result is:
 
 * `ErgodicTheory.Multifractal.dimH_eq_finrank_of_ae_full_of_absolutelyContinuous` — if `μ` is a
   probability measure on a finite-dimensional real inner-product space `E`, absolutely continuous
-  w.r.t. a Haar measure, then **every** set `s` of full `μ`-measure has Hausdorff dimension equal to
+  w.r.t. a Haar measure, then every set `s` of full `μ`-measure has Hausdorff dimension equal to
   the ambient dimension `finrank ℝ E`.
 
 The Frostman lower-bound machinery and the Billingsley upper bound are formulated over a bare
@@ -30,7 +32,7 @@ metric space (`MetricSpace` + Borel + second-countable), so the general bridge
 
 * **Upper bound** `dimH s ≤ finrank ℝ E`. Immediate from `s ⊆ univ`, monotonicity `dimH_mono`, and
   the Mathlib computation `Real.dimH_univ_eq_finrank`.
-* **Lower bound** `finrank ℝ E ≤ dimH s`. This is the **mass-distribution / Frostman** direction. We
+* **Lower bound** `finrank ℝ E ≤ dimH s`. This is the mass-distribution / Frostman direction. We
   package a self-contained mass-distribution principle (`le_dimH_of_uniform_ball_bound`): if on a
   set `A` the measure satisfies a uniform ball bound `μ.real (closedBall x r) ≤ r ^ a` for all
   `x ∈ A` and all small `r > 0`, and `μ A > 0`, then `a ≤ dimH A`. The uniform sets `A` come from
@@ -39,6 +41,8 @@ metric space (`MetricSpace` + Borel + second-countable), so the general bridge
   which `μ.real(B(x,r)) ≤ r ^ a`. A countable exhaustion of `s` by such uniform sets then has
   positive measure on at least one piece, giving `a ≤ dimH s`; finally we let `a → finrank`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Metric Set Module
 open scoped ENNReal NNReal MeasureTheory
@@ -49,7 +53,7 @@ namespace ErgodicTheory.Multifractal
 
 The Frostman lower bound, the Billingsley upper bound and the general bridge only ever use generic
 metric-space facts (`dist`, `Metric.closedBall`, `ediam`, the Vitali enlargement covering, and the
-Hausdorff-measure/`dimH` API). We therefore prove them over a genuine metric space with a Borel
+Hausdorff-measure/`dimH` API). We therefore prove them over a metric space with a Borel
 second-countable structure, so they are usable on non-inner-product ambient spaces. -/
 
 section Metric
@@ -330,7 +334,7 @@ theorem le_dimH_of_ae_tendsto_quotient {μ : Measure E} [IsProbabilityMeasure μ
 /-! ### The Billingsley upper bound
 
 The companion to the Frostman lower bound `le_dimH_of_uniform_ball_bound`. Where Frostman gives
-`a ≤ dimH` from an *upper* ball bound `μ(B(x,r)) ≤ r ^ a`, the **Billingsley** principle gives
+`a ≤ dimH` from an *upper* ball bound `μ(B(x,r)) ≤ r ^ a`, the Billingsley principle gives
 `dimH ≤ a` from a *lower* ball bound `μ(B(x,r)) ≥ r ^ a` available at arbitrarily small radii (a
 fine cover). The proof is a Vitali `τ`-enlargement covering argument: a disjoint subfamily of such
 balls whose enlargements cover `A` controls the `a`-dimensional Hausdorff pre-measure by a fixed
@@ -505,7 +509,7 @@ local-dimension quotient `log μ.real(B(x,r)) / log r` tends to `d` with `d < a`
 `ε > 0` there is a radius `r ∈ (0, ε]` with `ENNReal.ofReal (r ^ a) ≤ μ (closedBall x r)`.
 
 This is the "reverse" of `exists_uniform_ball_bound_of_tendsto`, feeding the Billingsley upper
-bound. Because the genuine limit is `< a`, the quotient is eventually `< a`, which (as `log r < 0`
+bound. Because the limit is `< a`, the quotient is eventually `< a`, which (as `log r < 0`
 and the ball mass is positive) becomes a *lower* bound `μ.real(B(x,r)) ≥ r ^ a` for all small `r`.
 The support hypothesis rules out the degenerate `μ(B(x,r)) = 0` case (where `log 0 = 0` makes the
 quotient vanish and no positive lower bound can hold). -/
@@ -577,9 +581,9 @@ measure on a metric space `E`, `0 < α`, and `s` a set of full `μ`-measure on w
 local-dimension quotient `log μ.real(B(x,r)) / log r` tends, as `r → 0⁺`, to the constant `α` *for
 every* `x ∈ s`. Then `dimH s = α`.
 
-Both inequalities use a single hypothesis. The **lower** bound `α ≤ dimH s` is the Frostman
+Both inequalities use a single hypothesis. The lower bound `α ≤ dimH s` is the Frostman
 direction `le_dimH_of_ae_tendsto_quotient`, fed by the limit holding `μ`-a.e. (it holds everywhere
-on the conull `s`). The **upper** bound `dimH s ≤ α` is the Billingsley direction
+on the conull `s`). The upper bound `dimH s ≤ α` is the Billingsley direction
 `dimH_le_of_fine_cover_mass_lower`: for any `a > α` the pointwise limit produces, at arbitrarily
 small radii, a lower ball bound `μ(B(x,r)) ≥ r ^ a` (the positive limit `α` guarantees the balls
 have positive mass), so `dimH s ≤ a`; letting `a ↓ α` finishes.
@@ -625,18 +629,18 @@ theorem dimH_eq_of_localDimension_eq {μ : Measure E} [IsProbabilityMeasure μ] 
 
 /-! ### The Hausdorff dimension of a measure
 
-Following Young and Falconer, the (upper) **Hausdorff dimension of a measure** `μ` is the least
-Hausdorff dimension of a set of full measure, and the **lower Hausdorff dimension** is the least
+Following Young and Falconer, the (upper) Hausdorff dimension of a measure `μ` is the least
+Hausdorff dimension of a set of full measure, and the lower Hausdorff dimension is the least
 Hausdorff dimension of a set of positive measure:
 `dim_H μ = inf {dimH s : μ sᶜ = 0}`, `dim_* μ = inf {dimH s : μ s ≠ 0}`.
 For a probability measure `dim_* μ ≤ dim_H μ`. When the local dimension is `μ`-a.e. the constant
 `α`, both equal `α` (`measureDimH_eq_of_ae_tendsto`, `measureLowerDimH_eq_of_ae_tendsto`). -/
 
-/-- The **Hausdorff dimension of a measure**: the infimum of `dimH s` over all sets `s` of full
+/-- The Hausdorff dimension of a measure: the infimum of `dimH s` over all sets `s` of full
 `μ`-measure. -/
 noncomputable def measureDimH (μ : Measure E) : ℝ≥0∞ := ⨅ (s : Set E) (_ : μ sᶜ = 0), dimH s
 
-/-- The **lower Hausdorff dimension of a measure**: the infimum of `dimH s` over all sets `s` of
+/-- The lower Hausdorff dimension of a measure: the infimum of `dimH s` over all sets `s` of
 positive `μ`-measure. -/
 noncomputable def measureLowerDimH (μ : Measure E) : ℝ≥0∞ := ⨅ (s : Set E) (_ : μ s ≠ 0), dimH s
 
@@ -693,7 +697,7 @@ end Metric
 
 /-! ## The Euclidean (finite-dimensional inner-product) specializations
 
-These results genuinely need the inner-product / finite-dimensional structure: they speak of the
+These results need the inner-product / finite-dimensional structure: they involve the
 ambient dimension `finrank ℝ E`, of Haar measures, and of the absolutely-continuous local-dimension
 computation `ae_tendsto_localDimension_of_absolutelyContinuous`. They reuse the metric machinery
 above (a finite-dimensional inner-product space is a Borel, second-countable metric space). -/
@@ -710,7 +714,7 @@ theorem dimH_le_finrank (s : Set E) : dimH s ≤ (finrank ℝ E : ℝ≥0∞) :=
   calc dimH s ≤ dimH (Set.univ : Set E) := dimH_mono (subset_univ s)
     _ = (finrank ℝ E : ℝ≥0∞) := Real.dimH_univ_eq_finrank E
 
-/-- **The local-dimension → Hausdorff-dimension bridge (headline).** Let `μ` be a probability
+/-- **The local-dimension → Hausdorff-dimension bridge (Euclidean case).** Let `μ` be a probability
 measure on a finite-dimensional real inner-product space `E`, absolutely continuous with respect to
 a Haar measure `ν`. Then every set `s` of full `μ`-measure has Hausdorff dimension equal to the
 ambient dimension `finrank ℝ E`.
@@ -726,11 +730,10 @@ theorem dimH_eq_finrank_of_ae_full_of_absolutelyContinuous {μ ν : Measure E}
     (ae_tendsto_localDimension_of_absolutelyContinuous hμν)
   rwa [ENNReal.ofReal_natCast] at hle
 
-/-- **Tie-back: the absolutely-continuous case via the general bridge.** When the ambient dimension
-is positive, the headline a.c. result is recovered through `dimH_eq_of_localDimension_eq` on the
-*specific* conull carrier `s₀ = {x | log μ.real(B(x,r))/log r → finrank}`, on which the local
-dimension equals `finrank` *for every* point (so the pointwise Billingsley hypothesis is met). This
-is a sanity check that the general bridge subsumes the a.c. computation. -/
+/-- **The absolutely-continuous case via the general bridge.** When the ambient dimension
+is positive, the a.c. result is recovered through `dimH_eq_of_localDimension_eq` on the
+conull carrier `s₀ = {x | log μ.real(B(x,r))/log r → finrank}`, on which the local
+dimension equals `finrank` *for every* point (so the pointwise Billingsley hypothesis is met). -/
 theorem dimH_eq_finrank_carrier_of_absolutelyContinuous {μ ν : Measure E} [IsProbabilityMeasure μ]
     [ν.IsAddHaarMeasure] (hμν : μ ≪ ν) (hpos : 0 < finrank ℝ E) :
     dimH {x : E | Tendsto (fun r => Real.log (μ.real (closedBall x r)) / Real.log r)

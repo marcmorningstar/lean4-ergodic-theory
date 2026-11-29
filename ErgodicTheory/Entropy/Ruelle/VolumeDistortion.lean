@@ -3,16 +3,18 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
+module
+
+public import ErgodicTheory.Lyapunov.ExteriorNorm.Basic
 
 /-!
 # Positive-part volume distortion: the abstract positive-part product identity
 
-This module proves the **abstract algebraic identity** underlying the positive-part volume
+This module proves the abstract algebraic identity underlying the positive-part volume
 distortion of the Margulis–Ruelle covering-count analysis (Liao–Qiu,
 *Margulis–Ruelle inequality for general manifolds*, §3, Lemmas 3.2–3.3): for an antitone,
 nonnegative sequence `σ₀ ≥ σ₁ ≥ ⋯ ≥ 0`, the local volume expansion factor counting only the
-**expanding** directions is
+expanding directions is
 
 $$\prod_{i} \max(1, \sigma_i) \;=\; \sup_{0 \le k \le d} \prod_{i < k} \sigma_i.$$
 
@@ -21,12 +23,11 @@ comparable to `∏ᵢ max(1, σᵢ M)` (Lemma 3.2 bounds the cover of a box with
 `c · ∏ᵢ max(aᵢ, 1)`; for a thickened image the relevant sides are `σᵢ`), where `σᵢ` are the
 singular values of `M`. Selecting the *optimal truncation* `k` of the product bridges
 `|det M| = ∏ σᵢ` (the full product, the `k = d` term) with the `∏ max(1, σᵢ)` positive-part form.
-The identity below packages exactly that truncation combinatorics as an abstract statement about a
-single antitone nonnegative sequence, independent of any singular-value or covering-count machinery.
+The identity below states this as a fact about a single antitone nonnegative sequence.
 
 ## Main results
 
-* `ErgodicTheory.prod_max_one_eq_sup_prod_range` — the **abstract algebraic identity** for any
+* `ErgodicTheory.prod_max_one_eq_sup_prod_range` — the abstract algebraic identity for any
   antitone, nonnegative sequence: `∏_{i<d} max(1, σᵢ) = ⨆_{k≤d} ∏_{i<k} σᵢ` (`Finset.sup'`).
 
 ## Implementation notes
@@ -37,6 +38,8 @@ product `∏_{i<k*} σ i` then equals `∏_{i<d} max(1, σ i)` (the truncated fa
 `max(1, σ i) = 1`), and it dominates every other partial product `∏_{i<k} σ i` by monotonicity of
 products over `[0,1]`-padded factors.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Matrix.Norms.L2Operator

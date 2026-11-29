@@ -3,36 +3,33 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.Spectrum
+module
+
+public import ErgodicTheory.Lyapunov.Extensions.Spectrum
 
 /-!
 # The inverse (time-reversed) singular-value spectrum
 
-This module is purely *additive* on top of the spectrum object
-`ErgodicTheory.exponents : Fin d → ℝ` (defined in `ErgodicTheory/Lyapunov/Spectrum.lean`). It
-records the **inverse-matrix-cocycle** reciprocity: the singular values of `M⁻¹` are the
+Using the spectrum `ErgodicTheory.exponents : Fin d → ℝ` (defined in
+`ErgodicTheory/Lyapunov/Spectrum.lean`), this module proves the reciprocity for the inverse matrix
+cocycle: the singular values of `M⁻¹` are the
 reciprocals, in reversed order, of the singular values of `M`, and consequently the Lyapunov
 exponents of the *inverse cocycle* `n ↦ (cocycle A T n x)⁻¹` are the negatives, in reversed order,
 of the exponents of `A`.
 
-## The honest caveat on "time reversal"
+## Implementation notes
 
-With a *one-sided* (possibly non-invertible) base map `T`, this is the **inverse-matrix-cocycle**
-statement only: it concerns the matrix inverse `(cocycle A T n x)⁻¹` of the forward cocycle
-iterate, not a genuine two-sided time-reversed cocycle. The genuine time-reversed cocycle
-`cocycle (fun y => (A (T⁻¹ y))⁻¹) T⁻¹` requires `T` to be invertible (an automorphism) with
-`T⁻¹` measure-preserving; that two-sided development is deferred to the two-sided / backward
-Oseledets work and is **not** attempted here. The reciprocity proved here is exactly the
-matrix-level statement, which is what the existing one-sided machinery supports.
+With a one-sided (possibly non-invertible) base map `T`, the statements concern the matrix
+inverse `(cocycle A T n x)⁻¹` of the forward cocycle iterate, not the time-reversed cocycle
+`cocycle (fun y => (A (T⁻¹ y))⁻¹) T⁻¹`, which requires `T` to be invertible with `T⁻¹`
+measure-preserving.
 
-The inverse-integrability hypothesis `hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ` (already
-part of the standing hypotheses) is precisely what makes the inverse spectrum exist: it is the
-symmetric counterpart of `hint` that keeps both extremal exponents finite. We note this
-explicitly because it is *the* hypothesis carrying the inverse spectrum.
+The inverse-integrability hypothesis `hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ` (part of
+the standing hypotheses) is the counterpart of `hint` that keeps the bottom exponent finite.
 
 ## Main results
 
-* `ErgodicTheory.singularValues_inv` — the **SVD reciprocal-reversed identity**: for an invertible
+* `ErgodicTheory.singularValues_inv` — the reciprocal-reversed identity: for an invertible
   matrix `M`, `σᵢ(M⁻¹) = (σ_{rev i}(M))⁻¹`, where `rev` is the order reversal on `Fin d`.
 * `ErgodicTheory.singularValues_inv_mul` — the product form `σᵢ(M⁻¹) · σ_{rev i}(M) = 1`.
 * `ErgodicTheory.tendsto_log_singularValue_inv_cocycle` — for each sorted index `i` and `μ`-a.e.
@@ -40,7 +37,7 @@ explicitly because it is *the* hypothesis carrying the inverse spectrum.
   `(cocycle A T n x)⁻¹` converges to `- exponents … (rev i)`: the inverse exponents are the
   negatives in reversed order.
 * `ErgodicTheory.topExponent_inv_eq_neg_bot` — the top exponent of the inverse cocycle equals the
-  negative of the bottom exponent of `A`, tying the positive and negative ends of the spectrum.
+  negative of the bottom exponent of `A`.
 
 ## References
 
@@ -48,6 +45,8 @@ explicitly because it is *the* hypothesis carrying the inverse spectrum.
 * D. Ruelle, *Ergodic theory of differentiable dynamical systems*,
   Publ. Math. IHÉS **50** (1979), 27–58.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace MeasureTheory Filter Topology
 open scoped Matrix
@@ -163,7 +162,7 @@ omit [NeZero d] in
 of `M⁻¹` are the reciprocals, in reversed order, of the singular values of `M`:
 `σᵢ(M⁻¹) = (σ_{rev i}(M))⁻¹`.
 
-The proof routes the squared singular values through the Gram operators: `σᵢ(M⁻¹)²` is the
+The proof goes through the Gram operators: `σᵢ(M⁻¹)²` is the
 `i`-th sorted eigenvalue of `(M⁻¹)ᵀ M⁻¹`, which is the inverse of `M Mᵀ`; the eigenvalue
 reciprocal-reversal lemma identifies this with the reciprocal-reversed eigenvalue of `M Mᵀ`,
 and `M Mᵀ` is cospectral with the Gram matrix `Mᵀ M` (by `Matrix.charpoly_mul_comm`), whose
@@ -268,9 +267,8 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
 inverse(-matrix) cocycle are the negatives, in reversed order, of the exponents of `A`.
 
 This is the singular-value reciprocity `singularValues_inv` (applied to the invertible
-iterate `cocycle A T n x`) combined with `exponents_tendsto_log_singularValue`. See the module
-docstring for the honest caveat: with a one-sided base map `T` this is the inverse-matrix
-cocycle, not the genuine two-sided time-reversed cocycle. -/
+iterate `cocycle A T n x`) combined with `exponents_tendsto_log_singularValue`. With a one-sided
+base map `T` this concerns the inverse matrix cocycle, not the time-reversed cocycle. -/
 theorem tendsto_log_singularValue_inv_cocycle (i : Fin d) :
     ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
@@ -297,11 +295,10 @@ theorem tendsto_log_singularValue_inv_cocycle (i : Fin d) :
       atTop (𝓝 (- exponents hT hA hAmeas hint hint' (Fin.rev i))) := hx.neg
   exact htend.congr (fun n => (hrw n).symm)
 
-/-- **Positive ↔ negative spectrum bridge.** The top exponent of the inverse(-matrix) cocycle
+/-- **Top exponent of the inverse cocycle.** The top exponent of the inverse(-matrix) cocycle
 equals the negative of the bottom exponent of `A`: writing `λ_bot := exponents … (last index)`
 for the smallest Lyapunov exponent of `A`, the inverse cocycle's `0`-th (largest) exponent is
-`- λ_bot`. This ties the bottom of the forward spectrum to the top of the reversed spectrum,
-complementing the sign characterizations of `ExponentSums`. -/
+`- λ_bot`. -/
 theorem topExponent_inv_eq_neg_bot :
     ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *

@@ -3,12 +3,14 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.OseledetsLimit.ProjectorIncrement
+module
+
+public import ErgodicTheory.Lyapunov.OseledetsLimit.ProjectorIncrement
 
 /-!
 # Assembling the Oseledets limit
 
-The final assembly of the singular-value layer. The eigenvalues `μᵢ,ₙ = σᵢ^{1/n}` of `qpow A T n x`
+The eigenvalues `μᵢ,ₙ = σᵢ^{1/n}` of `qpow A T n x`
 converge a.e. to the exponentials `e^{λᵢ}` of the Lyapunov exponents `λᵢ = Γ_{i+1} − Γ_i`, so the
 candidate matrices `qpow A T n x` converge a.e. to a limiting positive semidefinite matrix
 `oseledetsLimit`, assembled from the block approximant `stepVal` and the convergent band projectors.
@@ -30,6 +32,8 @@ This produces the orbit log-growth limits along the eigenspace filtration.
   limit in the equal-exponents (conformal) regime.
 -/
 
+@[expose] public section
+
 open Module InnerProductSpace MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator Matrix MatrixOrder RealInnerProductSpace
 
@@ -43,22 +47,22 @@ variable {μ : Measure X} {T : X → X}
 
 /-! ## Assembling the Oseledets limit `qpow A T n x → Λ x`
 
-The final assembly. The eigenvalues `μᵢ,ₙ = σᵢ^{1/n}` of `qpow A T n x` converge a.e. to the
+The eigenvalues `μᵢ,ₙ = σᵢ^{1/n}` of `qpow A T n x` converge a.e. to the
 exponentials `e^{λᵢ}` of the (deterministic, antitone) Lyapunov exponents `λᵢ = Γ_{i+1} − Γ_i`. We
 group the spectrum at thresholds `cₖ = exp((λₖ + λₖ₋₁)/2)`, one per index `1 ≤ k < d`. The candidate
-limit at level `n` is the **block approximant**
+limit at level `n` is the *block approximant*
 `Λₙ x := e^{λ_{d-1}} • 1 + ∑_{k=1}^{d-1} (e^{λₖ₋₁} − e^{λₖ}) • bandProjector (Ioi cₖ) n x`.
 Two facts combine:
 * `‖qpow A T n x − Λₙ x‖ ≤ maxᵢ |μᵢ,ₙ − e^{λᵢ}| → 0` (the spectral-block operator-norm bound
   `norm_cfc_le_of_forall_eigenvalue_abs_le`, since `Λₙ = cfc h (qpow…)` for the block-value step
   function `h`, and on the spectrum `h` reproduces the right exponential);
 * `Λₙ x → Λ x` because each band projector converges a.e. (`tendsto_bandProjector_of_gap` at the
-  genuine gaps; the non-gap terms have coefficient `0`).
-Hence `qpow A T n x → Λ x` a.e., discharging `oseledetsLimitExists`. -/
+  gaps `λₖ < λₖ₋₁`; the other terms have coefficient `0`).
+Hence `qpow A T n x → Λ x` a.e., which is `oseledetsLimitExists`. -/
 
 /-- **Telescoping of the exponential increments.** For any `f : ℕ → ℝ` and `j < d`,
-`f (d-1) + ∑_{k ∈ Ico (j+1) d} (f (k-1) − f k) = f j`. The Abel-summation identity behind the block
-approximant: summing the increments `e^{λₖ₋₁} − e^{λₖ}` over the indices above `j` telescopes to
+`f (d-1) + ∑_{k ∈ Ico (j+1) d} (f (k-1) − f k) = f j`. For the block approximant: summing the
+increments `e^{λₖ₋₁} − e^{λₖ}` over the indices above `j` telescopes to
 `e^{λⱼ} − e^{λ_{d-1}}`. -/
 theorem sum_Ico_increment_telescope (f : ℕ → ℝ) {D : ℕ} {j : ℕ} (hj : j < D) :
     f (D - 1) + ∑ k ∈ Finset.Ico (j + 1) D, (f (k - 1) - f k) = f j := by
@@ -77,7 +81,7 @@ theorem sum_Ico_increment_telescope (f : ℕ → ℝ) {D : ℕ} {j : ℕ} (hj : 
     ring
   rw [htel]; ring
 
-/-- The **block-value step function** for an antitone exponent sequence `lam`. On `ℝ`,
+/-- The block-value step function for an antitone exponent sequence `lam`. On `ℝ`,
 `stepVal lam D t = e^{λ_{D-1}} + ∑_{k=1}^{D-1} (e^{λₖ₋₁} − e^{λₖ}) · 𝟙_{(cₖ, ∞)}(t)`, where
 `cₖ = exp((λₖ + λₖ₋₁)/2)` is the threshold strictly inside the `k`-th gap. It is the function whose
 continuous functional calculus on `qpow A T n x` produces the block approximant. -/
@@ -151,9 +155,8 @@ omit [MeasurableSpace X] [NeZero d] in
 /-- **The block approximant `cfc (stepVal) (qpow)` as a band-projector combination.** Expanding the
 step function `stepVal lam D` through the linearity of the continuous functional calculus (valid on
 the finite matrix spectrum): the CFC of the block-value step function on `qpow A T n x` is the
-explicit linear combination of band projectors
-`e^{λ_{D-1}} • 1 + ∑_{k=1}^{D-1} (e^{λₖ₋₁} − e^{λₖ}) • bandProjector (Ioi cₖ) n x`. This is the form
-whose a.e. convergence follows from the per-gap band-projector convergence. -/
+linear combination of band projectors
+`e^{λ_{D-1}} • 1 + ∑_{k=1}^{D-1} (e^{λₖ₋₁} − e^{λₖ}) • bandProjector (Ioi cₖ) n x`. -/
 theorem cfc_stepVal_qpow_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (lam : ℕ → ℝ) (D n : ℕ)
     (x : X) :
     cfc (stepVal lam D) (qpow A T n x)
@@ -189,8 +192,8 @@ omit [NeZero d] in
 /-- **The spectral-deviation bound for `M − cfc g M`.** For a self-adjoint matrix `M`, the operator
 norm of `M − cfc g M` is at most the sum over the sorted eigenvalues of `|μⱼ − g μⱼ|`. (Writing
 `M = cfc id M` and `M − cfc g M = cfc (· − g ·) M`, this is
-`norm_cfc_le_of_forall_eigenvalue_abs_le`
-with the per-eigenvalue deviation bounded by the full sum of nonnegative deviations.) -/
+`norm_cfc_le_of_forall_eigenvalue_abs_le` with the per-eigenvalue deviation bounded by the full sum
+of nonnegative deviations.) -/
 theorem norm_sub_cfc_le_sum_eigenvalue_dev (M : Matrix (Fin d) (Fin d) ℝ) (hMsa : IsSelfAdjoint M)
     (g : ℝ → ℝ) :
     ‖M - cfc g M‖
@@ -217,7 +220,7 @@ theorem norm_sub_cfc_le_sum_eigenvalue_dev (M : Matrix (Fin d) (Fin d) ℝ) (hMs
   exact Finset.single_le_sum (f := fun j => |hM.eigenvalues₀ j - g (hM.eigenvalues₀ j)|)
     (fun j _ => abs_nonneg _) (Finset.mem_univ (e.symm i))
 
-/-- **The deterministic per-index Lyapunov exponents.** Packaged from the ergodic `Γ_k` limits: for
+/-- **The deterministic per-index Lyapunov exponents.** Obtained from the ergodic `Γ_k` limits: for
 an ergodic, invertible, log-integrable cocycle there is an antitone constant sequence `lam : ℕ → ℝ`
 (supported on `[0, d)`) such that, for `μ`-a.e. `x` and every `i < d`, the normalized log of the
 `i`-th singular value of `A⁽ⁿ⁾` converges to `lam i`. The `lam i = Γ_{i+1} − Γ_i` are the logarithms
@@ -287,12 +290,10 @@ theorem exists_lam_tendsto_singularValue [IsProbabilityMeasure μ] (hT : Ergodic
       rw [this]
 
 /-- **The per-term band-projector convergence.** For `μ`-a.e. `x` and every threshold index
-`k ∈ [1, d)`, the `k`-th block term `(e^{λₖ₋₁} − e^{λₖ}) • bandProjector (Ioi cₖ) n x` converges. At
-a
-genuine gap (`λₖ < λₖ₋₁`) this is the band-projector convergence `tendsto_bandProjector_of_gap`; at
-a
-non-gap the coefficient `e^{λₖ₋₁} − e^{λₖ}` vanishes, so the term is constantly `0`. -/
-theorem ae_forall_tendsto_block_term [IsProbabilityMeasure μ] (hT : Ergodic T μ)
+`k ∈ [1, d)`, the `k`-th block term `(e^{λₖ₋₁} − e^{λₖ}) • bandProjector (Ioi cₖ) n x` converges.
+At a gap (`λₖ < λₖ₋₁`) this is the band-projector convergence `tendsto_bandProjector_of_gap`;
+otherwise the coefficient `e^{λₖ₋₁} − e^{λₖ}` vanishes, so the term is constantly `0`. -/
+theorem ae_forall_tendsto_block_term (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (lam : ℕ → ℝ) (hanti : ∀ a b : ℕ, a ≤ b → b < d → lam b ≤ lam a)
@@ -309,7 +310,7 @@ theorem ae_forall_tendsto_block_term [IsProbabilityMeasure μ] (hT : Ergodic T �
   rw [Finset.mem_Ico] at hk
   obtain ⟨hk1, hkd⟩ := hk
   by_cases hgap : lam k < lam (k - 1)
-  · -- genuine gap: band projector converges
+  · -- gap: band projector converges
     have hclo : Real.exp (lam k) < Real.exp ((lam k + lam (k - 1)) / 2) := by
       rw [Real.exp_lt_exp]; linarith
     have hchi : Real.exp ((lam k + lam (k - 1)) / 2) < Real.exp (lam (k - 1)) := by
@@ -318,7 +319,7 @@ theorem ae_forall_tendsto_block_term [IsProbabilityMeasure μ] (hT : Ergodic T �
       (Real.exp ((lam k + lam (k - 1)) / 2)) hk1 hkd (lam k) (lam (k - 1)) hgap hclo hchi
       (by
         have := hσ k hkd
-        -- index k singular value, careful: hσ for k uses index k; need (k-1) handling below
+        -- index `k` singular value; index `k-1` is handled below
         exact this)
       (by
         have := hσ (k - 1) (by omega)
@@ -336,14 +337,13 @@ theorem ae_forall_tendsto_block_term [IsProbabilityMeasure μ] (hT : Ergodic T �
     simp only [hcoef, zero_smul]
     exact tendsto_const_nhds
 
-/-- **The Oseledets limit exists.** Discharges `oseledetsLimitExists`: for `μ`-a.e. `x`, the
+/-- **The Oseledets limit exists** (`oseledetsLimitExists`): for `μ`-a.e. `x`, the
 candidate matrices `qpow A T n x = (Qₙ)^{1/(2n)}` converge in the matrix metric to a single
 matrix `Λ x`.
 
-The proof combines the four banked ingredients. The eigenvalues `μⱼ,ₙ = σⱼ^{1/n}` converge to the
-exponentials `e^{λⱼ}` of the deterministic exponents (`exists_lam_tendsto_singularValue` +
-`eigenvalues_qpow_tendsto`). The block approximant `Λₙ x = cfc (stepVal lam d) (qpow…)` then
-satisfies
+The eigenvalues `μⱼ,ₙ = σⱼ^{1/n}` converge to the exponentials `e^{λⱼ}` of the deterministic
+exponents (`exists_lam_tendsto_singularValue` + `eigenvalues_qpow_tendsto`). The block approximant
+`Λₙ x = cfc (stepVal lam d) (qpow…)` then satisfies
 `‖qpow A T n x − Λₙ x‖ ≤ ∑ⱼ |μⱼ,ₙ − stepVal(μⱼ,ₙ)| → 0` (`norm_sub_cfc_le_sum_eigenvalue_dev`, with
 each summand eventually `|μⱼ,ₙ − e^{λⱼ}|` since `stepVal` reproduces the exponentials on the
 spectrum — `stepVal_exp_lam`), while `Λₙ x` converges as a finite combination of convergent
@@ -502,10 +502,10 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
 /-! ## A named, measurable Oseledets limit `Λ`
 
 The existence statement `oseledetsLimitExists` (`tendsto_qpow`) only asserts an a.e.-existing limit
-via `Classical.choice`. Here we pin a **concrete, measurable** representative `oseledetsLimit A T`,
-defined entrywise as the real `limUnder` of the (measurable) matrix entries of `qpow A T n x`. On
+via `Classical.choice`. Here we define a measurable representative `oseledetsLimit A T`,
+entrywise as the real `limUnder` of the (measurable) matrix entries of `qpow A T n x`. On
 the a.e.-full convergence set this entrywise limit equals the matrix limit, so `oseledetsLimit`
-discharges `oseledetsLimitExists` while being genuinely (not merely a.e.) measurable. -/
+witnesses `oseledetsLimitExists` and is measurable (not only a.e. measurable). -/
 
 omit [NeZero d] in
 /-- The Gram matrix `x ↦ gram A T n x = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾` is measurable. -/
@@ -522,8 +522,8 @@ theorem measurable_gram {A : X → Matrix (Fin d) (Fin d) ℝ}
 omit [NeZero d] in
 /-- The matrix root `x ↦ qpow A T n x = (Qₙ)^{1/(2n)} = cfc (·^{1/(2n)}) (gram A T n x)` is
 measurable. The function `t ↦ t^{1/(2n)}` is continuous (nonnegative exponent), the Gram matrix is
-measurable (`measurable_gram`) and self-adjoint (`gram_isSelfAdjoint`), so the continuous-functional
--calculus measurability crux `measurable_cfc_continuous` applies. -/
+measurable (`measurable_gram`) and self-adjoint (`gram_isSelfAdjoint`), so
+`measurable_cfc_continuous` applies. -/
 theorem measurable_qpow {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hAmeas : Measurable A) (hTmeas : Measurable T) (n : ℕ) :
     Measurable (fun x => qpow A T n x) := by
@@ -534,7 +534,7 @@ theorem measurable_qpow {A : X → Matrix (Fin d) (Fin d) ℝ}
 
 /-- **The named Oseledets limit.** Defined entrywise as the real `limUnder` of the matrix
 entries of `qpow A T n x`. On the a.e.-full convergence set (`tendsto_qpow`) this equals the matrix
-limit; off it the value is irrelevant (the construction is total and measurable regardless). -/
+limit; off it the value is irrelevant. -/
 noncomputable def oseledetsLimit (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j => limUnder atTop (fun n : ℕ => qpow A T n x i j)
@@ -580,8 +580,7 @@ semidefiniteness of the approximants `qpow A T n x` (both closed under the matri
 entrywise / via the continuity of the quadratic form). The eigenvalue equality
 `eigenvalues₀ (Λ x) i = e^{λᵢ}` additionally requires continuity of the sorted eigenvalues in the
 Hermitian matrix, supplied by the Weyl-perturbation lemma `ErgodicTheory.Weyl.tendsto_eigenvalues₀`
-(`ErgodicTheory/Lyapunov/ExteriorNorm/Weyl.lean`), so the equality `oseledetsLimit_eigenvalues₀_eq`
-below is fully proved. -/
+(`ErgodicTheory/Lyapunov/ExteriorNorm/Weyl.lean`). -/
 
 /-- For `μ`-a.e. `x`, the Oseledets limit `oseledetsLimit A T x` is self-adjoint, as the
 matrix-metric limit of the self-adjoint approximants `qpow A T n x` (self-adjointness `Mᴴ = M` is
@@ -636,12 +635,10 @@ theorem oseledetsLimit_posSemidef [IsProbabilityMeasure μ] (hT : Ergodic T μ)
 
 /-- **The eigenvalues of `qpow` converge to `e^{lamSing}`.** For `μ`-a.e. `x` and every sorted
 index `i`, the `i`-th sorted eigenvalue of the approximant `qpow A T n x` converges to
-`e^{lamSing A T x i}`. This is the eigenvalue statement at the level of the *approximants*; the full
-eigenvalue equality for `Λ` itself (`oseledetsLimit_eigenvalues₀_eq`, below) additionally needs
-continuity of the sorted eigenvalues in the Hermitian matrix, supplied by
-`ErgodicTheory.Weyl.tendsto_eigenvalues₀`,
-so the
-equality below is proved. -/
+`e^{lamSing A T x i}`. This is the eigenvalue statement at the level of the approximants; the
+eigenvalue equality for `Λ` itself (`oseledetsLimit_eigenvalues₀_eq`, below) additionally uses
+continuity of the sorted eigenvalues in the Hermitian matrix,
+`ErgodicTheory.Weyl.tendsto_eigenvalues₀`. -/
 theorem eigenvalues₀_qpow_tendsto_exp_lamSing [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
@@ -661,11 +658,10 @@ theorem eigenvalues₀_qpow_tendsto_exp_lamSing [IsProbabilityMeasure μ] (hT : 
 and every sorted index `i`, the `i`-th sorted eigenvalue of the Oseledets limit `Λ x` is exactly
 `e^{lamSing A T x i}`.
 
-This is the headline spectral statement of the Oseledets limit. The proof passes the
-approximant-level eigenvalue convergence `eigenvalues₀ (qpow A T n x) i → e^{lamSing i}`
-(`eigenvalues₀_qpow_tendsto_exp_lamSing`) through the matrix limit `qpow A T n x → Λ x`
-(`tendsto_oseledetsLimit`) using **continuity of the sorted eigenvalues `eigenvalues₀`**
-(`Weyl.tendsto_eigenvalues₀`, the new Weyl perturbation infrastructure in `ExteriorNorm.lean`):
+The proof passes the approximant-level eigenvalue convergence
+`eigenvalues₀ (qpow A T n x) i → e^{lamSing i}` (`eigenvalues₀_qpow_tendsto_exp_lamSing`) through
+the matrix limit `qpow A T n x → Λ x` (`tendsto_oseledetsLimit`) using continuity of the sorted
+eigenvalues (`Weyl.tendsto_eigenvalues₀`, a Weyl perturbation bound):
 `eigenvalues₀ (qpow A T n x) i → eigenvalues₀ (Λ x) i`, and uniqueness of limits forces the two
 limits to agree. -/
 theorem oseledetsLimit_eigenvalues₀_eq [IsProbabilityMeasure μ] (hT : Ergodic T μ)
@@ -687,28 +683,26 @@ theorem oseledetsLimit_eigenvalues₀_eq [IsProbabilityMeasure μ] (hT : Ergodic
 /-! ## The two-sided growth limit `(1/n)·log‖A⁽ⁿ⁾(x) v‖`
 
 For a single nonzero vector `v`, the normalized log-growth of the cocycle image `A⁽ⁿ⁾(x) v`
-**converges** (not merely `limsup`/`liminf`) to the largest Lyapunov exponent active on `v`. The
-quadratic-form foundation `‖A⁽ⁿ⁾ v‖² = ⟪gram_n v, v⟫` ties the growth to the Gram spectrum
-(`= qpow_n^{2n}`). We bank here:
+converges to the largest Lyapunov exponent active on `v`. The identity
+`‖A⁽ⁿ⁾ v‖² = ⟪gram_n v, v⟫` ties the growth to the Gram spectrum (`= qpow_n^{2n}`). This section
+contains:
 
-* the foundational identity `norm_sq_cocycle_apply_eq_inner_gram`;
+* the identity `norm_sq_cocycle_apply_eq_inner_gram`;
 * the per-vector operator-norm sandwich
   `‖A⁽ⁿ⁾⁻¹‖⁻¹ ‖v‖ ≤ ‖A⁽ⁿ⁾ v‖ ≤ ‖A⁽ⁿ⁾‖ ‖v‖`;
-* the **genuine two-sided limit** in the equal-exponents (conformal/isotropic) regime
-  (`tendsto_log_cocycle_apply_of_eq_exponents`, and its a.e. ergodic packaging
+* the limit in the equal-exponents (conformal) regime
+  (`tendsto_log_cocycle_apply_of_eq_exponents`, and its a.e. version
   `ae_tendsto_log_cocycle_apply_of_eq_exponents`): when the top Furstenberg–Kesten exponent
   `ℓ_top = lim (1/n)log‖A⁽ⁿ⁾‖` and the bottom exponent `ℓ_bot = lim (1/n)log‖(A⁽ⁿ⁾)⁻¹‖` satisfy
-  `ℓ_bot = -ℓ_top` (all Lyapunov exponents coincide), then **every** nonzero `v` grows at the
+  `ℓ_bot = -ℓ_top` (all Lyapunov exponents coincide), then every nonzero `v` grows at the
   common rate `ℓ_top`.
 
-The fully general per-vector limit (with the top *active* Oseledets exponent depending on `v`'s
-Λ-eigencomponents) needs the band-projector convergence `tendsto_bandProjector_of_gap` to control
-the eigencomponent of `v` at the dominant exponent; that assembly is flagged in the module summary
-and left for a follow-up. -/
+The general per-vector limit, where the exponent depends on the `Λ`-eigencomponents of `v`, is
+not treated in this section. -/
 
 omit [NeZero d] in
 omit [MeasurableSpace X] in
-/-- **Foundation.** The squared norm of the cocycle image is the Gram quadratic form:
+/-- The squared norm of the cocycle image is the Gram quadratic form:
 `‖A⁽ⁿ⁾(x) v‖² = ⟪gram_n v, v⟫`. (`‖f v‖² = ⟪f v, f v⟫ = ⟪(adjoint f ∘ f) v, v⟫`, and
 `adjoint(toEuclideanLin M) ∘ toEuclideanLin M = toEuclideanLin (Mᵀ M) = toEuclideanLin (gram)`.) -/
 theorem norm_sq_cocycle_apply_eq_inner_gram (A : X → Matrix (Fin d) (Fin d) ℝ)
@@ -765,9 +759,9 @@ theorem cocycle_apply_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
 omit [MeasurableSpace X] in
 /-- **Equal-exponents two-sided limit.** If the top and (negated) bottom Furstenberg–Kesten
 exponents coincide at `x` — i.e. `(1/n)log‖A⁽ⁿ⁾‖ → ℓ` and `(1/n)log‖(A⁽ⁿ⁾)⁻¹‖ → -ℓ` — then for
-**every** nonzero `v` the normalized log-growth of `A⁽ⁿ⁾ v` converges to `ℓ`. This is the genuine
-two-sided growth limit (not merely `limsup`) in the isotropic/conformal regime where all Lyapunov
-exponents agree: the operator-norm sandwich `‖A⁽ⁿ⁾⁻¹‖⁻¹ ‖v‖ ≤ ‖A⁽ⁿ⁾ v‖ ≤ ‖A⁽ⁿ⁾‖ ‖v‖` squeezes the
+every nonzero `v` the normalized log-growth of `A⁽ⁿ⁾ v` converges to `ℓ`. This is the conformal
+regime where all Lyapunov exponents agree; the operator-norm sandwich
+`‖A⁽ⁿ⁾⁻¹‖⁻¹ ‖v‖ ≤ ‖A⁽ⁿ⁾ v‖ ≤ ‖A⁽ⁿ⁾‖ ‖v‖` squeezes the
 normalized log between two sequences both tending to `ℓ` (the `(1/n)log‖v‖` correction vanishes). -/
 theorem tendsto_log_cocycle_apply_of_eq_exponents {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) {x : X} {ℓ : ℝ}
@@ -811,9 +805,9 @@ theorem tendsto_log_cocycle_apply_of_eq_exponents {A : X → Matrix (Fin d) (Fin
 
 /-- **A.e. equal-exponents two-sided limit.** For an ergodic, integrable, invertible cocycle
 whose top Furstenberg–Kesten exponent `ℓ_top` and bottom exponent `ℓ_bot` satisfy `ℓ_bot = -ℓ_top`
-(all Lyapunov exponents equal — the conformal/isotropic regime), there is a single exponent `ℓ` such
-that for `μ`-a.e. `x` and **every** nonzero `v`, `(1/n)log‖A⁽ⁿ⁾(x) v‖ → ℓ`. The two FK exponents are
-produced internally by `furstenbergKesten_norm`/`_bot`; the hypothesis `heq` ties them together. -/
+(all Lyapunov exponents equal), there is a single exponent `ℓ` such
+that for `μ`-a.e. `x` and every nonzero `v`, `(1/n)log‖A⁽ⁿ⁾(x) v‖ → ℓ`. The two exponents are
+the ones given by `furstenbergKesten_norm`/`_bot`; the hypothesis `heq` relates them. -/
 theorem ae_tendsto_log_cocycle_apply_of_eq_exponents [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)

@@ -3,9 +3,11 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Cocycle.FurstenbergKesten
-import ErgodicTheory.Ergodic.Kingman.Limit
-import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
+module
+
+public import ErgodicTheory.Cocycle.FurstenbergKesten
+public import ErgodicTheory.Ergodic.Kingman.Limit
+public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 
 /-!
 # The Furstenberg–Kesten limits, identified
@@ -32,6 +34,8 @@ the unnecessary hypotheses for the top exponent.
 * J. F. C. Kingman, *The ergodic theory of subadditive stochastic processes*,
   J. Roy. Statist. Soc. Ser. B **30** (1968), 499–510.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -92,7 +96,7 @@ theorem furstenbergKesten_norm_eq_iInf
       (∫ x, Real.log ‖cocycle A T (n + 1) x‖ ∂μ) / (n + 1)) from
     tendsto_kingman_ergodic_iInf (g := fun n x => Real.log ‖cocycle A T n x‖) hT
       (isSubadditiveCocycle_logNorm hA)
-      (fun n => integrable_logNorm_cocycle hmp hA hAmeas hmp.measurable hint hint' n) hbdd
+      (fun n => integrable_logNorm_cocycle hmp hA hAmeas hint hint' n) hbdd
   refine ⟨- ∫ x, Real.posLog ‖(A x)⁻¹‖ ∂μ, ?_⟩
   rintro _ ⟨n, rfl⟩
   have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
@@ -101,7 +105,7 @@ theorem furstenbergKesten_norm_eq_iInf
       ∫ x, Real.log ‖cocycle A T (n + 1) x‖ ∂μ := by
     rw [← integral_neg]
     exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint').neg)
-      (integrable_logNorm_cocycle hmp hA hAmeas hmp.measurable hint hint' (n + 1))
+      (integrable_logNorm_cocycle hmp hA hAmeas hint hint' (n + 1))
       fun x => neg_birkhoffSum_le_logNorm_cocycle hA (n + 1) x
   rw [integral_birkhoffSum hmp hint' (n + 1), nsmul_eq_mul] at hmono
   push_cast at hmono ⊢
@@ -130,7 +134,7 @@ theorem furstenbergKesten_norm_inv_eq_iInf
       (∫ x, Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ ∂μ) / (n + 1)) from
     tendsto_kingman_ergodic_iInf (g := fun n x => Real.log ‖(cocycle A T n x)⁻¹‖) hT
       (isSubadditiveCocycle_logNorm_inv hA)
-      (fun n => integrable_logNorm_inv_cocycle hmp hA hAmeas hmp.measurable hint hint' n) hbdd
+      (fun n => integrable_logNorm_inv_cocycle hmp hA hAmeas hint hint' n) hbdd
   refine ⟨- ∫ x, Real.posLog ‖A x‖ ∂μ, ?_⟩
   rintro _ ⟨n, rfl⟩
   have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
@@ -154,7 +158,7 @@ theorem furstenbergKesten_norm_inv_eq_iInf
       ∫ x, Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ ∂μ := by
     rw [← integral_neg]
     exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint).neg)
-      (integrable_logNorm_inv_cocycle hmp hA hAmeas hmp.measurable hint hint' (n + 1)) hlb
+      (integrable_logNorm_inv_cocycle hmp hA hAmeas hint hint' (n + 1)) hlb
   rw [integral_birkhoffSum hmp hint (n + 1), nsmul_eq_mul] at hmono
   push_cast at hmono ⊢
   nlinarith [hmono]

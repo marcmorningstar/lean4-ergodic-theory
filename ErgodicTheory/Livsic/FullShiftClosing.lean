@@ -3,27 +3,28 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.Defs
-import ErgodicTheory.Livsic.ShiftMetric
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import ErgodicTheory.Livsic.Defs
+public import ErgodicTheory.Livsic.ShiftMetric
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # The exponential closing property for the one-sided full shift
 
-This file establishes the concrete instance of the abstracted `ExpClosing` property
-(`ErgodicTheory.Livsic.Defs`) for the **one-sided full shift** `shiftMap` on `Shift α₀`, the
-simplest mixing subshift of finite type. It is the geometric input that feeds the substantive
-Livšic direction: every almost-periodic point is `α`-Hölder shadowed by a genuine
-periodic point, with a summed shadowing cost geometrically controlled by the return gap.
+This file proves the `ExpClosing` property (`ErgodicTheory.Livsic.Defs`) for the one-sided full
+shift `shiftMap` on `Shift α₀`, the simplest mixing subshift of finite type: every almost-periodic
+point is `α`-Hölder shadowed by a periodic point, with a summed shadowing cost geometrically
+controlled by the return gap.
 
 ## The closing construction (Parry–Pollicott, *Zeta functions and the periodic orbit structure
 of hyperbolic dynamics*, Astérisque 187–188, Ch. 3)
 
-Because the full shift has **no admissibility bookkeeping** — every finite word is legal — the
-periodic shadow of a point `x` that almost `n`-returns is produced by pure *periodization*:
+Because every finite word is admissible for the full shift, the
+periodic shadow of a point `x` that almost `n`-returns is produced by *periodization*:
 `p i := x (i % n)` is the `n`-periodic sequence that repeats the first `n` symbols of `x`. If `x`
-and `σ^n x` first differ at index `N` (so `dist x (σ^n x) = (1/2)^N`), then `x` is genuinely
+and `σ^n x` first differ at index `N` (so `dist x (σ^n x) = (1/2)^N`), then `x` is
 `n`-periodic on its first `n + N` coordinates, hence `p` agrees with `x` there; the per-step
 shadowing distances therefore decay like `(1/2)^(n+N-i)` and their `α`-th powers sum to a finite
 geometric series bounded by `(1/2)^(Nα) · (1/2)^α / (1 - (1/2)^α)`.
@@ -31,10 +32,11 @@ geometric series bounded by `(1/2)^(Nα) · (1/2)^α / (1 - (1/2)^α)`.
 ## Main results
 
 * `expClosing_shiftMap` — the full shift satisfies `ExpClosing shiftMap α 1 K` with the explicit
-  constant `K = (1/2)^α / (1 - (1/2)^α)`, for every Hölder exponent `α > 0`. The exponent `α`
-  is a *free variable*, so this instance transports against a Hölder observable of **any**
-  exponent `r > 0` with no further work.
+  constant `K = (1/2)^α / (1 - (1/2)^α)`, for every Hölder exponent `α > 0`. Since `α` is
+  arbitrary, this applies to Hölder observables of any exponent `r > 0`.
 -/
+
+@[expose] public section
 
 open Function Filter Topology
 open scoped NNReal
@@ -52,9 +54,9 @@ attribute [local instance] PiNat.metricSpace
 property `ExpClosing shiftMap α 1 K` with the explicit constant
 `K = (1/2)^α / (1 - (1/2)^α) ≥ 0`.
 
-The closing radius `δ = 1` is vacuous (all distances `≤ 1`, `PiNat.dist_le_one`); the shadow of a
-point `x` that almost `n`-returns is the periodization `p i := x (i % n)`, which needs no
-admissibility bookkeeping because the full shift is the simplest mixing SFT. -/
+The closing radius `δ = 1` imposes no restriction (all distances are `≤ 1`, `PiNat.dist_le_one`);
+the shadow of a point `x` that almost `n`-returns is the periodization `p i := x (i % n)`, which is
+admissible because every word is admissible for the full shift. -/
 theorem expClosing_shiftMap {α : ℝ} (hα : 0 < α) :
     ExpClosing (shiftMap (α₀ := α₀)) α 1 ((1 / 2) ^ α / (1 - (1 / 2) ^ α)) := by
   intro n x _hx
@@ -72,12 +74,12 @@ theorem expClosing_shiftMap {α : ℝ} (hα : 0 < α) :
       Nat.pos_of_ne_zero (by rintro rfl; exact hne_x (Function.iterate_zero_apply _ _).symm)
     -- The periodic shadow: repeat the first `n` symbols of `x`.
     set p : Shift α₀ := fun i => x (i % n) with hp
-    -- `p` is genuinely `n`-periodic.
+    -- `p` is `n`-periodic.
     have hper_p : shiftMap^[n] p = p := by
       funext i
       rw [shiftMap_iterate_apply]
       simp only [hp, Nat.add_mod_right]
-    -- The shadow bound is exactly the ambient periodization estimate `sum_shadow_le`.
+    -- The shadow bound is the periodization estimate `sum_shadow_le`.
     refine ⟨p, hper_p, ?_⟩
     rw [hp]
     exact sum_shadow_le hα n hn x hne_x

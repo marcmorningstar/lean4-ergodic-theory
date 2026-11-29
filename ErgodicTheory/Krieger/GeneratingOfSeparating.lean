@@ -3,20 +3,22 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.ZIterate
-import Mathlib.MeasureTheory.Constructions.Polish.Basic
+module
+
+public import ErgodicTheory.Krieger.ZIterate
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 
 /-!
-# Separating itineraries generate: a Blackwell-type bridge
+# Separating itineraries generate
 
-This file records the generic measure-theoretic bridge from a **point-separating** itinerary to the
-two-sided generating condition `ErgodicTheory.Krieger.IsGeneratingTwoSided` of Krieger's finite
-generator theorem. It is entirely partition-independent: the only geometric input is that the
-countable family of cell-preimages `{(T^n)⁻¹(P_i)}_{n : ℤ, i}` separates the points of the space.
+This file shows, using Blackwell's theorem, that a partition whose two-sided itineraries separate
+points satisfies the two-sided generating condition `ErgodicTheory.Krieger.IsGeneratingTwoSided`.
+The only input is that the countable family of cell-preimages `{(T^n)⁻¹(P_i)}_{n : ℤ, i}`
+separates the points of the space.
 
 ## The statement
 
-For a measurable automorphism `e : α ≃ᵐ α` of a **standard Borel** space and a finite measurable
+For a measurable automorphism `e : α ≃ᵐ α` of a standard Borel space and a finite measurable
 partition `P`, if for every pair of distinct points `x ≠ y` some two-sided iterate `ziter e n`
 sends `x` into a cell `P.cells i` that misses `ziter e n y`, then `P` is two-sided generating:
 `⨆ n : ℤ, comap (ziter e n) σ(P) = mα`.
@@ -24,7 +26,7 @@ sends `x` into a cell `P.cells i` that misses `ziter e n y`, then `P` is two-sid
 ## Proof
 
 The inclusion `⨆ n, comap (ziter e n) σ(P) ≤ mα` is automatic (each `ziter e n` is measurable and
-each cell is measurable). For the reverse inclusion `mα ≤ m` we invoke **Blackwell's theorem** in
+each cell is measurable). For the reverse inclusion `mα ≤ m` we invoke Blackwell's theorem in
 the form `Measurable.measurableEmbedding`: the identity map `id : (α, mα) → (α, m)` from the
 ambient standard Borel structure to the coarser saturated structure `m` is measurable (`m ≤ mα`)
 and injective, and its codomain `(α, m)` is countably separated — precisely by the separating
@@ -46,6 +48,8 @@ global instance clash.
   Math. Soc. **149** (1970), 453–464.
 -/
 
+@[expose] public section
+
 open MeasureTheory Function MeasurableSpace
 
 namespace ErgodicTheory.Krieger
@@ -55,10 +59,8 @@ variable {α : Type*} {ι : Type*} [mα : MeasurableSpace α] [StandardBorelSpac
 
 /-- **Separating ⇒ two-sided generating.** If the two-sided iterates of `e` sweep the cells of a
 finite partition `P` into a family that separates points, then `P` is two-sided generating for `e`.
-This is the partition-independent bridge underlying the finite-generator half of a two-sided
-Kolmogorov–Sinai computation: it converts the *dynamical separation* of points (a pointwise, purely
-combinatorial statement about itineraries) into the *σ-algebraic* generating hypothesis
-`IsGeneratingTwoSided`. -/
+This converts the separation of points by itineraries (a pointwise statement) into the
+σ-algebraic generating hypothesis `IsGeneratingTwoSided`. -/
 theorem isGeneratingTwoSided_of_separating (e : α ≃ᵐ α) (P : Entropy.MeasurePartition μ ι)
     (hsep : ∀ x y : α, x ≠ y →
       ∃ (n : ℤ) (i : ι), ziter e n x ∈ P.cells i ∧ ziter e n y ∉ P.cells i) :

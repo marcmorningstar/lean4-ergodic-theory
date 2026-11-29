@@ -3,21 +3,23 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Livsic.ErgodicDenseOrbit
-import ErgodicTheory.Livsic.DoublingClosing
-import ErgodicTheory.Livsic.Abstract
+module
+
+public import ErgodicTheory.Livsic.ErgodicDenseOrbit
+public import ErgodicTheory.Livsic.DoublingClosing
+public import ErgodicTheory.Livsic.Abstract
 
 /-!
 # The Livšic theorem for the doubling map
 
 This is the smooth expanding instance of the abstract Livšic cohomological rigidity theorem
-for the **doubling map** `doublingMap : y ↦ 2 • y` on the unit circle `UnitAddCircle`.
+for the doubling map `doublingMap : y ↦ 2 • y` on the unit circle `UnitAddCircle`.
 The doubling map is the canonical expanding endomorphism of the circle; it is ergodic for the Haar
 (Lebesgue) measure, so it has a dense forward orbit
 (`ErgodicTheory.ergodic_exists_denseRange_iterate` applied to `ergodic_doublingMap`), and the
 rounding closing construction (`ErgodicTheory.expClosing_doublingMap`) supplies the summed
-exponential closing property. Together with continuity and compactness of the circle these assemble
-into the clean equivalence
+exponential closing property. Together with continuity and compactness of the circle these give
+the equivalence
 
 `IsHolderCoboundary doublingMap φ ↔ HasVanishingPeriodicSums doublingMap φ`
 
@@ -25,13 +27,13 @@ for every Hölder observable `φ` (exponent `0 < r ≤ 1`).
 
 ## Main results
 
-* `ErgodicTheory.livsic_doublingMap` — the headline equivalence for the doubling map.
+* `ErgodicTheory.livsic_doublingMap` — the Livšic equivalence for the doubling map.
 * `ErgodicTheory.exists_denseRange_doublingMap_orbit` — the doubling map has a dense forward orbit.
 * `ErgodicTheory.doublingMap_periodic_iff` — `n`-periodic points of the doubling map are the
   solutions of `2 ^ n • p = p`.
-* `ErgodicTheory.const_one_not_isCoboundary_doublingMap` — an obstruction witness: the constant `1`
-  is **not** a coboundary (its Birkhoff sum at the fixed point `0` is `1 ≠ 0`).
-* `ErgodicTheory.norm_coboundary_isHolderCoboundary` — a positive witness: `‖·∘doublingMap‖ − ‖·‖`
+* `ErgodicTheory.const_one_not_isCoboundary_doublingMap` — the constant `1` is not a coboundary
+  (its Birkhoff sum at the fixed point `0` is `1 ≠ 0`).
+* `ErgodicTheory.norm_coboundary_isHolderCoboundary` — `‖·∘doublingMap‖ − ‖·‖`
   is a Hölder coboundary, with the `1`-Lipschitz transfer function `‖·‖`.
 
 ## References
@@ -40,6 +42,8 @@ for every Hölder observable `φ` (exponent `0 < r ≤ 1`).
 * A. Katok, B. Hasselblatt, *Introduction to the Modern Theory of Dynamical Systems*, CUP (1995),
   Theorem 19.2.1 (Livšic existence) and Ch. 19 (the doubling map as an expanding example).
 -/
+
+@[expose] public section
 
 open Function
 open scoped NNReal
@@ -67,7 +71,7 @@ theorem exists_denseRange_doublingMap_orbit :
   ergodic_exists_denseRange_iterate ergodic_doublingMap
 
 /-- **Livšic for the doubling map** (Katok–Hasselblatt, Theorem 19.2.1). A Hölder observable `φ`
-(exponent `0 < r ≤ 1`) on the circle is a **Hölder coboundary** for the doubling map **iff** all of
+(exponent `0 < r ≤ 1`) on the circle is a Hölder coboundary for the doubling map iff all of
 its periodic Birkhoff sums vanish.
 
 This instantiates the abstract `isHolderCoboundary_iff`: continuity of the doubling map is
@@ -86,11 +90,11 @@ theorem livsic_doublingMap {C r : ℝ≥0} {φ : UnitAddCircle → ℝ}
   exact isHolderCoboundary_iff continuous_doublingMap hr0 hr1 hφ one_pos hK
     (expClosing_doublingMap hrpos) hdense
 
-/-! ### Non-vacuity witnesses -/
+/-! ### Examples -/
 
-/-- **Obstruction witness.** The constant potential `1` is **not** a coboundary for the doubling
-map: its period-`1` Birkhoff sum at the fixed point `0` (`doublingMap 0 = 0`) is `1 ≠ 0`, so the
-bare obstruction certificate `not_isCoboundary_of_periodicSum_ne_zero` applies. -/
+/-- The constant potential `1` is not a coboundary for the doubling
+map: its period-`1` Birkhoff sum at the fixed point `0` (`doublingMap 0 = 0`) is `1 ≠ 0`, so
+`not_isCoboundary_of_periodicSum_ne_zero` applies. -/
 theorem const_one_not_isCoboundary_doublingMap :
     ¬ IsCoboundary doublingMap (fun _ => (1 : ℝ)) := by
   refine not_isCoboundary_of_periodicSum_ne_zero (n := 1) (p := (0 : UnitAddCircle)) ?_ ?_
@@ -104,7 +108,7 @@ theorem lipschitzWith_one_norm_unitAddCircle :
   rw [Real.dist_eq, NNReal.coe_one, one_mul, dist_eq_norm]
   exact abs_norm_sub_norm_le x y
 
-/-- **Positive witness.** `‖·∘doublingMap‖ − ‖·‖` is, by construction, a Hölder coboundary of the
+/-- `‖·∘doublingMap‖ − ‖·‖` is, by construction, a Hölder coboundary of the
 doubling map, with the `1`-Lipschitz (hence `HolderWith 1 1`) transfer function `‖·‖`. -/
 theorem norm_coboundary_isHolderCoboundary :
     IsHolderCoboundary doublingMap (fun y => ‖doublingMap y‖ - ‖y‖) :=

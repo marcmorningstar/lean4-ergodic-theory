@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.Extensions.SingularOseledets
-import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
+module
+
+public import ErgodicTheory.Lyapunov.Singular.Oseledets
+public import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 
 /-!
 # A singular example: the constant cocycle `diag(1/2, 0)`
@@ -23,6 +25,8 @@ filtration exists (`ErgodicTheory.oseledets_filtration_halfProjection`).
 * `ErgodicTheory.oseledets_filtration_halfProjection` — the singular Oseledets filtration of the
   example, with exponents `{−log 2, −∞}`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix
 open scoped Matrix.Norms.L2Operator

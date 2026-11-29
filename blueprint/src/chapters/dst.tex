@@ -5,27 +5,25 @@ The measurable multiplicative theory of the preceding chapters produces the sing
 forward Lyapunov filtration only \emph{almost everywhere}: the a.e.\ route
 (Chapter~\ref{chap:lyapunov}) proves the projector \(x\mapsto\mathrm{orthProjMatrix}(V x)\)
 \texttt{AEMeasurable} by pushing a measurable graph through the universal measurability of analytic
-sets. Upgrading that to \emph{everywhere} Borel measurability is a
-genuinely descriptive-set-theoretic problem: the sublevel set \(\{x\mid \mathrm{infDist}\,c\,(V
+sets. Everywhere Borel measurability is a problem of descriptive set theory: the sublevel set \(\{x\mid \mathrm{infDist}\,c\,(V
 x)\le r\}\) is the projection to the base of a Borel subset of a product of Polish spaces, and
 Borel sets are not closed under projection (their projections are exactly the analytic sets, which
-need not be Borel). What rescues the situation is that the fibres one projects are \emph{compact},
-and for Borel sets with compact sections the projection \emph{is} Borel --- the \textbf{Novikov
-projection theorem}. This chapter formalises the full ladder that reaches it, entirely from
-Mathlib's binary Lusin separation, and consumes it for the everywhere-Borel singular filtration.
+need not be Borel). However, the fibres to be projected are compact, and for Borel sets with
+compact sections the projection is Borel (the \emph{Novikov projection theorem}). This chapter
+proves that theorem, starting from Mathlib's binary Lusin separation, and applies it to the
+everywhere-Borel singular filtration.
 
 The ladder is classical (Srivastava, \emph{A Course on Borel Sets}, \S\S4.6--4.7; Kechris,
 \emph{Classical Descriptive Set Theory}, \S\S14, 28): the generalized first separation theorem of
 Novikov (the \(\N\)-ary generalization of binary Lusin separation) \(\Rightarrow\) the weak
 reduction principle for coanalytic sets \(\Rightarrow\) the Saint Raymond and Kunugui--Novikov
-section theorems \(\Rightarrow\) the compact-section projection theorem. Notably \emph{no coanalytic
-pointclass need be developed}: the whole reduction ladder is run on analytic sets and their Borel
-separators. The chapter opens with the classical Lusin theorem in its continuous-on-a-compact form
-(a companion descriptive-set-theoretic result, consumed by the measurable Livšic tier), turns the
-same analytic / coanalytic vocabulary on a \emph{complexity} question --- the descriptive complexity
-of continuous-section existence over a Polish space of continuous-dynamics systems ---
-and closes by recording that the general \(\sigma\)-compact-section theorem
-(Arsenin--Kunugui) is not formalized.
+section theorems \(\Rightarrow\) the compact-section projection theorem. No theory of the
+coanalytic pointclass is needed: all steps work with analytic sets and their Borel separators. The
+chapter begins with the Lusin theorem in its continuous-on-a-compact form (used for measurable
+Livšic rigidity), applies the analytic / coanalytic hierarchy to a complexity question --- the
+existence of continuous sections over a Polish space of continuous dynamical systems --- and ends
+with the remark that the general \(\sigma\)-compact-section theorem (Arsenin--Kunugui) is not
+formalized.
 
 Throughout, spaces are Polish (separable completely metrizable) carrying their Borel
 \(\sigma\)-algebra, ``analytic'' means a continuous image of Baire space \(\N\to\N\) (Mathlib's
@@ -50,7 +48,7 @@ the ingredients for but not the assembled statement.
   \((-\pi/2,\pi/2)\) hence in \(L^1(\mu)\) since \(\mu\) is finite. Bounded continuous functions
   are dense in \(L^1\) (a finite measure on a metrizable Borel space is weakly regular), so pick
   continuous \(g_n\) with \(\mathrm{eLpNorm}(v-g_n)\,1\,\mu\to 0\); \(L^1\)-convergence gives
-  convergence in measure, hence an a.e.-convergent subsequence. Egorov's theorem upgrades this to
+  convergence in measure, hence an a.e.-convergent subsequence. Egorov's theorem improves this to
   \emph{uniform} convergence off a small measurable set, and inner regularity carves a compact
   \(K\) out of its complement with \(\mu(K^{\mathsf c})<\varepsilon\). On \(K\) the continuous
   \(g_n\) converge uniformly to \(v\), so \(v\) is continuous on \(K\); composing with \(\tan\)
@@ -60,9 +58,8 @@ the ingredients for but not the assembled statement.
 
 \section{Analytic-set closure lemmas}
 
-The reduction ladder is run on analytic sets, and needs three closure properties that are genuine
-gaps in Mathlib's \texttt{AnalyticSet} API. All three are natural upstream candidates for
-\texttt{Mathlib.MeasureTheory.Constructions.Polish.Basic} (Srivastava \S4.3; Kechris \S14).
+The argument uses three closure properties of analytic sets that are not in Mathlib's
+\texttt{AnalyticSet} API (Srivastava \S4.3; Kechris \S14).
 
 \begin{lemma}[Binary intersection of analytic sets is analytic]\label{thm:dst-inter}
   \lean{MeasureTheory.AnalyticSet.inter}\leanok
@@ -109,15 +106,15 @@ projectors). We cross-reference it here for contrast.
   K\subseteq s\}\) agrees with \(\mu s\) on analytic sets, so an increasing union of compact
   subsets exhausts \(s\) up to a null set, giving \(s=^{\mu}B\) with \(B\) Borel; the s-finite case
   dominates \(\mu\) by a finite measure. This route needs no analytic complement (Suslin's theorem
-  does), which is exactly why it applies to a Borel projection. It underlies the \emph{a.e.}\
-  singular tier (\Cref{thm:dst-aeconverter}); the everywhere upgrade below replaces it by the
-  Novikov projection theorem.
+  does), which is why it applies to a Borel projection. It is used for the a.e.\ measurability of
+  the singular filtration (\Cref{thm:dst-aeconverter}); for everywhere measurability it is replaced
+  below by the Novikov projection theorem.
 \end{proof}
 
 \section{Novikov's generalized first separation theorem}
 
-The engine of the whole development is the \(\N\)-ary generalization, due to Novikov (with the
-elegant proof of Mokobodzki), of Mathlib's binary Lusin separation
+The main tool is the \(\N\)-ary generalization, due to Novikov (with the proof of Mokobodzki), of
+Mathlib's binary Lusin separation
 \texttt{measurablySeparable\_range\_of\_disjoint}. Where the binary theorem separates two disjoint
 analytic sets by a Borel set, Novikov's theorem separates a \emph{countable} family with empty
 intersection by measurable supersets that still intersect emptily.
@@ -149,7 +146,7 @@ intersection by measurable supersets that still intersect emptily.
 \end{proof}
 
 \begin{lemma}[One stage of the Mokobodzki recursion, inductive Lemma 4.6.2]\label{thm:dst-stage-step}
-  \lean{ErgodicTheory.stage_step}\leanok
+  \lean{ErgodicTheory.exists_not_sepFam_famE_succ}\leanok
   \uses{thm:dst-sepfam-split}
   Applied to images \(A_n=\mathrm{range}\,f_n\) of continuous maps \(f_n:(\N\to\N)\to X\) from Baire
   space, consider the stage-\(k\) family
@@ -262,7 +259,7 @@ is developed.
 
 \section{The compact-section projection theorem}
 
-The headline of the ladder is Novikov's theorem that a Borel set with compact sections has a Borel
+The goal is Novikov's theorem that a Borel set with compact sections has a Borel
 projection (Srivastava 4.7.11; Kechris \S28, Arsenin--Kunugui). It is reached in two moves: the
 compact-fibre-space case via a topology refinement making the set closed, then the general case by
 compactifying the fibre through the Hilbert cube.
@@ -340,10 +337,10 @@ compactifying the fibre through the Hilbert cube.
 
 \section{The everywhere-Borel singular Oseledets filtration}
 
-We now prove the main application: the singular forward Lyapunov projector, previously
-known only \texttt{AEMeasurable}, is \emph{everywhere} \texttt{Measurable}. The key geometric
-observation is that closed-ball slices of a subspace fibre are compact, so the compact-section
-projection theorem applies directly --- no \(\sigma\)-compact machinery is needed.
+The main application: the singular forward Lyapunov projector, shown above to be \texttt{AEMeasurable},
+is \texttt{Measurable}. Closed-ball slices of a subspace fibre are
+compact, so the compact-section projection theorem applies and the \(\sigma\)-compact case is not
+needed.
 
 \begin{theorem}[Everywhere-Borel distance map via closed balls]\label{thm:dst-infdist}
   \lean{ErgodicTheory.measurable_infDist_of_measurableGraph}\leanok
@@ -379,7 +376,7 @@ projection theorem applies directly --- no \(\sigma\)-compact machinery is neede
   arithmetic with \texttt{measurable\_pi\_lambda} assembles the full projector.
 \end{proof}
 
-For contrast we record the a.e.\ tier, which the everywhere converter strictly strengthens.
+For comparison, the a.e.\ version, which the everywhere version strengthens:
 
 \begin{theorem}[A.e.-measurable projector from a measurable graph]\label{thm:dst-aeconverter}
   \lean{ErgodicTheory.aemeasurable_orthProjMatrix_of_measurableGraph}\leanok
@@ -396,7 +393,7 @@ For contrast we record the a.e.\ tier, which the everywhere converter strictly s
   theorem.
 \end{proof}
 
-\begin{theorem}[Everywhere-Borel forward Lyapunov projector of any measurable cocycle]\label{thm:dst-headline}
+\begin{theorem}[Everywhere-Borel forward Lyapunov projector of any measurable cocycle]\label{thm:dst-lyapunov-projector}
   \lean{ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel,
     ErgodicTheory.isUltrametricGrowth_lambdaBarE, ErgodicTheory.measurableSet_graph_lambdaSublevelE}\leanok
   \uses{thm:dst-projmatrix-converter, IsUltrametricGrowth}
@@ -417,11 +414,10 @@ For contrast we record the a.e.\ tier, which the everywhere converter strictly s
   (\Cref{thm:dst-projmatrix-converter}) concludes.
 \end{proof}
 
-\section{Descriptive complexity of the continuous-section seal}
+\section{Descriptive complexity of the existence of continuous sections}
 
-The projection machinery above answers a \emph{measurability} question; the same analytic /
-coanalytic pointclass vocabulary answers a \emph{complexity} question about ergodic-theoretic
-invariants. Fix a compact metric (Borel) carrier \(X\) and the Polish parameter space
+The projection theorem above answers a measurability question; the analytic / coanalytic
+hierarchy also answers a complexity question about ergodic-theoretic invariants. Fix a compact metric (Borel) carrier \(X\) and the Polish parameter space
 \[
   \mathrm{Params}\,X \;=\; C(X,X)^3 \times P(X)^2,
 \]
@@ -432,8 +428,8 @@ and \(s_*\nu = \mu\). Whether a system \emph{admits} such a section is the conti
 compact-metric-parametrised reading of the Foreman--Rudolph--Weiss section-existence problem; we
 place it in the projective hierarchy over the Polish space \(\mathrm{Params}\,X\).
 
-Two Polish-space infrastructure facts, both genuine gaps in Mathlib's weak-convergence API, make the
-hierarchy apply and are natural upstream candidates.
+Two facts about Polish spaces, not in Mathlib's weak-convergence API, are needed to apply the
+hierarchy.
 
 \begin{theorem}[The space of probability measures on a compact metric space is Polish]\label{thm:dst-pspace-polish}
   \lean{ErgodicTheory.polishSpace_probabilityMeasure}\leanok
@@ -444,7 +440,7 @@ hierarchy apply and are natural upstream candidates.
   Prokhorov's theorem makes \(P(X)\) compact and the L\'evy--Prokhorov metric makes it metrizable and
   second countable. A compact metrizable space is completely metrizable
   (\texttt{isCompletelyMetrizableSpace\_of\_compactSpace}: a compatible metric on a compact --- hence
-  complete --- uniform space is complete), which upgrades the package to Polishness. A companion
+  complete --- uniform space is complete), so the space is Polish. The lemma
   \texttt{polishSpace\_prod} assembles the finite products.
 \end{proof}
 
@@ -460,8 +456,8 @@ hierarchy apply and are natural upstream candidates.
   weak-convergence term (\(\nu_i \to \nu\) tested against \(g\circ\sigma\)) and a uniform term bounded
   by \(\|g\circ\sigma_i - g\circ\sigma\|_\infty\), which vanishes because postcomposition
   \(\tau \mapsto g\circ\tau : C(X,Y) \to (X \to^b \R)\) is continuous. The filter form is
-  \texttt{tendsto\_probabilityMeasure\_map\_of\_tendsto}. Mathlib previously had only the fixed-map
-  continuity \texttt{ProbabilityMeasure.continuous\_map}.
+  \texttt{tendsto\_probabilityMeasure\_map\_of\_tendsto}. Mathlib has the continuity for a fixed map,
+  \texttt{ProbabilityMeasure.continuous\_map}.
 \end{proof}
 
 \begin{definition}[The section relation]\label{thm:dst-sectionrel}
@@ -470,7 +466,7 @@ hierarchy apply and are natural upstream candidates.
   \(\mathrm{SectionRel}\,p\,s\) is the conjunction of the five equalizer conditions
   \(\pi\circ T = S\circ\pi\), \(\pi_*\mu = \nu\), \(\pi\circ s = \mathrm{id}\), \(s\circ S = T\circ
   s\), \(s_*\nu = \mu\) making \(s\) a continuous, measure-preserving, equivariant section of \(\pi\).
-  A parameter is \emph{sealed} (\texttt{ErgodicTheory.IsSealed}) when no such \(s\) exists.
+  A parameter has \emph{no continuous section} (\texttt{ErgodicTheory.NoContinuousSection}) when no such \(s\) exists.
 \end{definition}
 
 \begin{theorem}[The section relation is closed]\label{thm:dst-sectionrel-closed}
@@ -487,35 +483,34 @@ hierarchy apply and are natural upstream candidates.
   closed.
 \end{proof}
 
-\begin{theorem}[Section-existence is analytic; sealedness coanalytic]\label{thm:dst-section-analytic}
+\begin{theorem}[Section-existence is analytic; its complement coanalytic]\label{thm:dst-section-analytic}
   \lean{ErgodicTheory.sectionExists_analyticSet}\leanok
   \uses{thm:dst-sectionrel-closed, thm:dst-pspace-polish}
   The set \(\{p \mid \exists s,\ \mathrm{SectionRel}\,p\,s\}\) of parameters admitting some continuous
   section is \emph{analytic} (\(\Sigma^1_1\)): it is the continuous image, under the coordinate
   projection \(\mathrm{Prod.fst}\), of the closed relation of \Cref{thm:dst-sectionrel-closed} inside
-  the Polish space \(\mathrm{Params}\,X\). Dually the sealed set \(\{p \mid \mathrm{IsSealed}\,p\}\) is
-  \emph{coanalytic} (\(\Pi^1_1\), \texttt{ErgodicTheory.isSealed\_coanalyticSet}). The identity
-  parameter certifies non-vacuity (\texttt{ErgodicTheory.sectionExists\_nonempty}).
+  the Polish space \(\mathrm{Params}\,X\). Dually the set \(\{p \mid \mathrm{NoContinuousSection}\,p\}\) is
+  \emph{coanalytic} (\(\Pi^1_1\), \texttt{ErgodicTheory.coanalyticSet\_noContinuousSection}). The identity
+  parameter admits a section (\texttt{ErgodicTheory.sectionExists\_nonempty}).
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:dst-sectionrel-closed, thm:dst-pspace-polish}
   A closed subset of a Polish space is analytic and analyticity is preserved by continuous images
   (here the coordinate projection \(\mathrm{Prod.fst}\)), giving the \(\Sigma^1_1\) bound; that
   \(\mathrm{Params}\,X\) and \(C(X,X)\) are Polish is \Cref{thm:dst-pspace-polish} and the uniform
-  metric on \(C(X,X)\). The sealed set is by definition the complement, hence \(\Pi^1_1\); the
+  metric on \(C(X,X)\). The set \(\{p \mid \mathrm{NoContinuousSection}\,p\}\) is by definition the complement, hence \(\Pi^1_1\); the
   identity tuple satisfies \(\mathrm{SectionRel}\) with \(s = \mathrm{id}\).
 \end{proof}
 
 \begin{remark}[Scope]\label{thm:dst-section-scope}
   This is a restricted reading: \emph{continuous} sections over
   \emph{compact-metric-parametrised} systems, for which \(C(X,X)\), \(P(X)\), and their products are
-  all Polish, so the descriptive hierarchy applies verbatim. Two further statements are not
-  delivered. The \emph{classical} Foreman--Rudolph--Weiss section-existence problem (Ann.\ of Math.\
+  all Polish, so the descriptive hierarchy applies. Two further statements are not formalized. The \emph{classical} Foreman--Rudolph--Weiss section-existence problem (Ann.\ of Math.\
   \textbf{173}, 2011) is stated for \emph{arbitrary measurable} sections over the \(L^0\)/MALG
-  parametrisation, which needs \(L^0\) (measurable maps mod null sets) as a Polish space ---
-  infrastructure Mathlib lacks. The hardness statement (that the sealed set is
-  \(\Sigma^1_1\)-complete, hence non-Borel) needs the Borel-reduction and \(\Sigma^1_1\)-completeness
-  machinery of Kechris \S14, \S27, also absent from Mathlib.
+  parametrisation, which needs \(L^0\) (measurable maps mod null sets) as a Polish space, which is
+  not in Mathlib. The hardness statement (that the set of parameters without a continuous section is \(\Sigma^1_1\)-complete, hence
+  non-Borel) needs the Borel reductions and \(\Sigma^1_1\)-completeness of Kechris \S14, \S27, also
+  not in Mathlib.
 \end{remark}
 
 \section{Not formalized: the general \texorpdfstring{\(\sigma\)}{sigma}-compact-section theorem}
@@ -524,9 +519,7 @@ The compact-section projection theorem (\Cref{thm:dst-proj}) suffices for the su
 Oseledets filtration precisely because closed-ball slices of the subspace fibres are compact
 (\Cref{thm:dst-infdist}). The fully general theorem --- that a Borel set with
 \(\sigma\)-\emph{compact} sections has Borel projection (the Arsenin--Kunugui theorem, Saint
-Raymond 5.12.2; Kechris \S28) --- is a strictly deeper result whose formalization would require the
-Effros Borel structure on the hyperspace of closed sets, \(\Pi^1_1\)-boundedness, and the
-transfinite rank analysis of coanalytic sets. It is \emph{not} formalized in this development. The everywhere-Borel singular filtration of
-this chapter deliberately routes around it: the closed-ball compactification of the fibre keeps the
-whole application inside the compact-section case, so no \(\sigma\)-compact machinery is ever
-invoked.
+Raymond 5.12.2; Kechris \S28) --- is deeper; its proof uses the Effros Borel structure on the
+hyperspace of closed sets, \(\Pi^1_1\)-boundedness, and rank analysis of coanalytic sets. It is not
+formalized. The everywhere-Borel singular filtration of this chapter does not need it: restricting
+to closed balls makes the fibres compact.

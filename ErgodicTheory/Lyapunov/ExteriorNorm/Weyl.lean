@@ -3,17 +3,18 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.ExteriorNorm.Plucker
+module
+
+public import ErgodicTheory.Lyapunov.ExteriorNorm.Plucker
 
 /-!
 # Weyl eigenvalue-perturbation for symmetric operators / Hermitian matrices
 
 The sorted eigenvalues of a self-adjoint operator are 1-Lipschitz in the operator norm of the
-difference (the **Weyl perturbation inequality**, a consequence of the Courant–Fischer min-max
-characterization). Mathlib's `Mathlib/Analysis/InnerProductSpace/Rayleigh.lean` provides only the
-*extreme* eigenvalues as Rayleigh `iSup`/`iInf`; the per-index variational bound here — and the
-resulting continuity of `Matrix.IsHermitian.eigenvalues₀` — are new, and are the analytic
-ingredient that lets the eigenvalues pass to the Oseledets matrix limit.
+difference (the Weyl perturbation inequality, a consequence of the Courant–Fischer min-max
+characterization). `Mathlib/Analysis/InnerProductSpace/Rayleigh.lean` describes the extreme
+eigenvalues as Rayleigh `iSup`/`iInf`; here we prove the per-index bound and deduce continuity of
+`Matrix.IsHermitian.eigenvalues₀`, which is used to pass eigenvalues to the Oseledets matrix limit.
 
 ## Main results
 
@@ -21,6 +22,8 @@ ingredient that lets the eigenvalues pass to the Oseledets matrix limit.
   eigenvalues of Hermitian matrices are 1-Lipschitz in the `L²` operator norm.
 * `ErgodicTheory.Weyl.tendsto_eigenvalues₀` — continuity of the sorted eigenvalues along limits.
 -/
+
+@[expose] public section
 
 open Module InnerProductSpace
 open scoped Matrix.Norms.L2Operator Matrix
@@ -57,11 +60,11 @@ theorem normsq_eq {n : ℕ} {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric) (hn : fin
 variable {n : ℕ} {T : E →ₗ[ℝ] E} (hT : T.IsSymmetric) (hn : finrank ℝ E = n)
 
 /-- The subspace spanned by the eigenvectors whose (sorted) index satisfies the predicate `p`. -/
-def spanP (p : Fin n → Prop) [DecidablePred p] : Submodule ℝ E :=
+def spanP (p : Fin n → Prop) : Submodule ℝ E :=
   span ℝ ((hT.eigenvectorBasis hn).toBasis '' {j | p j})
 
 /-- Membership in `spanP p`: the inner products against the off-`p` eigenvectors vanish. -/
-theorem mem_spanP {p : Fin n → Prop} [DecidablePred p] {v : E} :
+theorem mem_spanP {p : Fin n → Prop} {v : E} :
     v ∈ spanP hT hn p ↔ ∀ j, ¬ p j → ⟪hT.eigenvectorBasis hn j, v⟫ = 0 := by
   rw [spanP, Basis.mem_span_image]
   constructor

@@ -3,9 +3,9 @@
 
 The abstract continuous-flow multiplicative ergodic theorem of
 Chapter~\ref{chap:continuous} governs any measure-preserving $\R$-action carrying a
-continuous-time cocycle. This chapter studies the single most important \emph{source} of
-such flows --- the \emph{suspension} (special-flow, or mapping-torus) construction, which
-manufactures a flow from a discrete base automorphism $T$ and a positive \emph{roof}
+continuous-time cocycle. This chapter studies the main source of such flows, the
+\emph{suspension} (special-flow, or mapping-torus) construction, which builds a flow from a
+discrete base automorphism $T$ and a positive \emph{roof}
 function $\tau$ --- and computes its three characteristic invariants over concrete
 hyperbolic and Bernoulli bases: the Lyapunov exponents of the flow cocycle, the ergodicity
 of individual time-$t$ maps, and the Kolmogorov--Sinai entropy of the flow.
@@ -16,11 +16,12 @@ mean roof $\int\tau$. This yields the Lyapunov analogue
 $\lambda_{\mathrm{flow}} = \lambda_{\mathrm{base}}/\int\tau$ of Abramov's entropy formula
 $h(\text{flow}) = h(\text{base})/\int\tau$ (L. M. Abramov, \emph{On the entropy of a flow},
 Dokl.\ Akad.\ Nauk SSSR \textbf{128} (1959) 873--875; L. Barreira, \emph{Lyapunov Exponents},
-Birkh\"auser 2017, Ch.~3, on exponents under time rescaling). The time-$1$ ergodicity holds
-exactly for \emph{irrational} roofs; the time-$1$ entropy identity $h(\zeta^{(r)}_1) = H_\nu/r$
-is now proved for \emph{every} roof $r > 0$ via the abstract Abramov flow-entropy homogeneity
+Birkh\"auser 2017, Ch.~3, on exponents under time rescaling). The time-$1$ map is ergodic for
+every \emph{irrational} roof and not ergodic for the unit roof (it fails for every rational roof;
+only the case $r = 1$ is formalised); the time-$1$ entropy identity $h(\zeta^{(r)}_1) = H_\nu/r$
+holds for every roof $r > 0$, by the Abramov homogeneity of flow entropy
 $h(\varphi_t) = t\,h(\varphi_1)$ (\Cref{thm:flow-abramov-hom}), following Ito's elementary
-generator-free argument --- retiring the former rational-roof restriction.
+argument, which does not use generators.
 Throughout, the standing references for the special-flow bookkeeping are Cornfeld--Fomin--Sinai
 (\emph{Ergodic Theory}, Grundlehren \textbf{245}, Springer 1982, Ch.~10--11) and the
 Ambrose--Kakutani structure theorem for measurable flows (Duke Math.\ J.\ \textbf{9} (1942)
@@ -68,7 +69,7 @@ consumes; the abstract flow theorem they feed is Chapter~\ref{chap:continuous}'s
   $(\int\tau)^{-1}$ makes the total mass $1$.
 \end{proof}
 
-The upward translation descends to a genuine measure-preserving flow on $\Sigma$. Its time-$t$
+The upward translation descends to a measure-preserving flow on $\Sigma$. Its time-$t$
 map is $\operatorname{suspensionFlowMap} T\,\tau\,t$
 (\lean{ErgodicTheory.suspensionFlowMap}), packaged as a \texttt{MeasurePreservingFlow}
 $\operatorname{suspensionFlow}$ (\lean{ErgodicTheory.suspensionFlow},
@@ -213,8 +214,8 @@ shift, washed out by the $1/t$ Birkhoff average.
 
 \subsection{The Abramov exponent formula}
 
-Disintegrating $\hat\mu$ over the base measure and feeding in the base Birkhoff limits gives the
-headline: the flow exponent is the base exponent divided by the mean roof.
+Disintegrating $\hat\mu$ over the base measure and using the base Birkhoff limits gives the main
+result: the flow exponent is the base exponent divided by the mean roof.
 
 \begin{theorem}[The special-flow Lyapunov exponent, $\lambda_{\mathrm{flow}} = \lambda_{\mathrm{base}}/\int\tau$]\label{thm:susp-abramovExp}
   \lean{ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_of_measurable}\leanok
@@ -237,13 +238,13 @@ headline: the flow exponent is the base exponent divided by the mean roof.
   return-time exponent $\lambda_{\mathrm{base}}/\int\tau$ into the full-time flow exponent.
 \end{proof}
 
-\begin{theorem}[The exponent along genuine flow orbits]\label{thm:susp-abramovExpFlow}
+\begin{theorem}[The exponent along flow orbits]\label{thm:susp-abramovExpFlow}
   \lean{ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_flowOrbit_of_measurable}\leanok
   \uses{thm:susp-abramovExp}
   Under the same hypotheses (and $T$ measure-preserving), for $\hat\mu$-a.e.\ $q$ there are a base
   point $x$ and a flow time $s$ with $q = \operatorname{suspensionFlow} s\,(\text{section } x)$ and
   $\operatorname{HasFlowExponent} q\,(\lambda_{\mathrm{base}}/\int\tau)$: the exponent is realised
-  on the genuine measure-preserving flow orbit of a cross-section point.
+  on the flow orbit of a cross-section point.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:susp-abramovExp}
@@ -254,10 +255,9 @@ headline: the flow exponent is the base exponent divided by the mean roof.
 
 \subsection{The representative-free descent}
 
-The predicate $\operatorname{HasFlowExponent}$ is existential over representatives. Upgrading it to
-a genuine function $\Sigma \to \R$ requires closing the \emph{signed} orbit step (a backward step
-$m < 0$) and paying one cost: a global base-cocycle invertibility hypothesis that makes the
-\texttt{Quotient.lift} total.
+The predicate $\operatorname{HasFlowExponent}$ is existential over representatives. To obtain a
+function $\Sigma \to \R$ one must also handle backward orbit steps ($m < 0$), which requires a
+global invertibility hypothesis on the base cocycle making the \texttt{Quotient.lift} total.
 
 \begin{lemma}[Strict positivity under global invertibility]\label{thm:susp-normPos}
   \lean{ErgodicTheory.coverCocycle_norm_pos}\leanok
@@ -285,8 +285,8 @@ $m < 0$) and paying one cost: a global base-cocycle invertibility hypothesis tha
   Both signs reduce to the forward iff of \Cref{thm:susp-iffForward} at a different base point:
   for $0 \le m$ at base $(x_2, s_2)$; for $m \le 0$ after inverting the connection to
   $\operatorname{suspensionAct}(-m)\,(x_1, s_1) = (x_2, s_2)$, at base $(x_1, s_1)$. Global
-  invertibility discharges the unit-determinant and eventual strict-positivity side conditions on
-  both representatives via \Cref{thm:susp-normPos}.
+  invertibility gives the unit-determinant and eventual strict-positivity side conditions on both
+  representatives via \Cref{thm:susp-normPos}.
 \end{proof}
 
 \begin{definition}[The representative-level and descended exponents]\label{thm:susp-flowExpAt}
@@ -318,7 +318,7 @@ $m < 0$) and paying one cost: a global base-cocycle invertibility hypothesis tha
   \uses{thm:susp-flowExpEq, thm:susp-abramovExp}
   Under a bounded roof, positive $\int\tau$, measurable base generator, global invertibility
   $\forall x,\ \det(A x) \ne 0$, and the base-a.e.\ Birkhoff limits, for $\hat\mu$-almost every
-  orbit class $q$ the genuine (representative-free) flow exponent equals
+  orbit class $q$ the representative-free flow exponent equals
   $\lambda_{\mathrm{base}}/\int\tau$:
   $\operatorname{flowExponentAt} q = \lambda_{\mathrm{base}}/\int\tau$.
 \end{theorem}
@@ -369,18 +369,18 @@ $\log\bigl((3+\sqrt5)/2\bigr) > 0$, and $\int\tau = 1$, so $\lambda_{\mathrm{flo
 \begin{theorem}[Abramov quotient reading, existential form]\label{thm:susp-catBaseDiv}
   \lean{ErgodicTheory.CatMapToral.catSuspension_flowExponent_eq_base_div_roof}\leanok
   \uses{thm:susp-catHasFlow, catTorus_constCocycle_exponents}
-  The flow exponent equals the base top Lyapunov exponent of $M$ over the genuine ergodic cat map
+  The flow exponent equals the base top Lyapunov exponent of $M$ over the ergodic cat map
   divided by the mean roof $\int\tau$; since $\int\tau = 1$ this is the same numerical value,
   exposed in its Abramov-style quotient form.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:susp-catHasFlow}
-  Rewrite the base top exponent as the Grade-1 spectral value $\log((3+\sqrt5)/2)$ and divide by
+  Rewrite the base top exponent as the top spectral value $\log((3+\sqrt5)/2)$ and divide by
   $\int\tau = 1$; the result is the exponent of \Cref{thm:susp-catHasFlow}.
 \end{proof}
 
-The three headlines are then upgraded from ``some representative realises $L$'' to genuine
-equalities of the descended function $\operatorname{flowExponentAt}$, the base generator $M$ having
+The three results then hold as equalities for the descended function
+$\operatorname{flowExponentAt}$, not only for some representative, since the base generator $M$ has
 determinant $1 \ne 0$ (so the descent is total).
 
 \begin{theorem}[Representative-free cat exponent]\label{thm:susp-catFlowExpEq}
@@ -461,7 +461,7 @@ is automatic.
   $\hat\mu(A)^2 > 0$.
 \end{proof}
 
-The harmonic-analysis engine works on the lifted plane. The transform window is the unit invariance
+The harmonic analysis takes place on the lifted plane. The transform window is the unit invariance
 period, so no lap decomposition of the roof is needed.
 
 \begin{definition}[The fibre Fourier coefficient]\label{thm:susp-coeffFn}
@@ -546,25 +546,23 @@ eigenfunctions (\lean{ErgodicTheory.coeffFn_liftedIndicator_twist}).
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:susp-timeOneErgodic, thm:susp-bernMixing, thm:susp-eigZero}
-  Discharge the abstract \Cref{thm:susp-timeOneErgodic} with base ergodicity of the shift and the
+  Apply \Cref{thm:susp-timeOneErgodic} with base ergodicity of the shift and the
   no-nontrivial-eigenfunctions input: strong mixing (\Cref{thm:susp-bernMixing}) feeds
   \Cref{thm:susp-eigZero}, forcing every measurable unimodular eigenfunction with eigenvalue $\ne 1$
   to vanish a.e.
 \end{proof}
 
-\begin{theorem}[Concrete non-vacuity witness $r = \sqrt2$]\label{thm:susp-sqrt2}
+\begin{theorem}[Example: $r = \sqrt2$]\label{thm:susp-sqrt2}
   \lean{ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_sqrtTwo}\leanok
   \uses{thm:susp-bernTimeOne}
-  The irrational roof $r := \sqrt2$ yields an ergodic time-$1$ map, confirming the hypothesis
-  $\operatorname{Irrational} r$ is satisfiable.
+  The irrational roof $r := \sqrt2$ yields an ergodic time-$1$ map.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:susp-bernTimeOne}
   Instantiate \Cref{thm:susp-bernTimeOne} at $r = \sqrt2$, positive and irrational.
 \end{proof}
 
-The irrationality is essential. For the \emph{unit} roof $r = 1$ the time-$1$ map is genuinely
-non-ergodic (\Cref{ergodic_bernSuspensionFlow} records that only the full flow is ergodic).
+The irrationality is essential. For the unit roof $r = 1$ the time-$1$ map is not ergodic (\Cref{ergodic_bernSuspensionFlow} records that only the full flow is ergodic).
 
 \begin{theorem}[Non-ergodicity at the unit roof]\label{thm:susp-notErgodic}
   \lean{ErgodicTheory.Multifractal.not_ergodic_bernSuspensionFlow_one}\leanok
@@ -657,7 +655,7 @@ The Abramov time-change conjugates a constant-$r$ roof to the unit roof, rescali
 \end{proof}
 
 \begin{theorem}[Constant-roof time-one entropy, rational roof]\label{thm:susp-timeOneEntropy}
-  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one}\leanok
+  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one_of_eq_div}\leanok
   \uses{thm:susp-nsmulKs, thm:susp-rescaleKs, ksEntropy_bernSuspensionFlow_one_eq_Hnu}
   For a \emph{rational} roof $r = a/b$ ($a, b \in \N$ positive), the time-$1$ map of the
   constant-roof Bernoulli suspension flow has Kolmogorov--Sinai entropy $H_\nu/r$.
@@ -672,7 +670,7 @@ The Abramov time-change conjugates a constant-$r$ roof to the unit roof, rescali
 \end{proof}
 
 \begin{theorem}[Multiplicative form]\label{thm:susp-timeOneEntropyMul}
-  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul}\leanok
+  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul_of_eq_div}\leanok
   \uses{thm:susp-timeOneEntropy}
   For a rational roof $r = a/b$, $\;h(\zeta^{(r)}_1) \cdot r = H_\nu$.
 \end{theorem}
@@ -705,7 +703,7 @@ entropy of a flow}, Dokl.\ Akad.\ Nauk SSSR \textbf{128} (1959) 873--875).
   \uses{bernSuspensionFlow}
   The unit-roof suspension flow of an \emph{arbitrary} measure-preserving base is measure-continuous:
   for every measurable $A$, $\mu\!\left(\varphi_t^{-1} A \,\triangle\, A\right) \to 0$ as $t \to 0$.
-  This is the keystone hypothesis; the Bernoulli suspension flow instantiates it
+  This is the main hypothesis of the homogeneity theorem; the Bernoulli suspension flow satisfies it
   (\lean{ErgodicTheory.measureContinuous_bernSuspensionFlow}).
 \end{theorem}
 \begin{proof}\leanok
@@ -742,8 +740,8 @@ entropy of a flow}, Dokl.\ Akad.\ Nauk SSSR \textbf{128} (1959) 873--875).
   \uses{def:flow-measCont, thm:flow-L1, thm:flow-finJoin}
   For a measure-continuous flow on a standard Borel space and a finite partition $P$, the ratio
   $t \mapsto h(\varphi_t, P)/t$ converges as $t \downarrow 0$ to its least upper bound
-  $L \in \overline{\R}$ over all positive times. The statement is genuinely in $\overline{\R}$: the
-  $\R$-valued form is false for infinite-entropy flows, and this repair is disclosed in-module.
+  $L \in \overline{\R}$ over all positive times. The statement is in $\overline{\R}$ because the
+  $\R$-valued form is false for flows of infinite entropy.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:flow-L1, thm:flow-finJoin}
@@ -777,10 +775,12 @@ entropy of a flow}, Dokl.\ Akad.\ Nauk SSSR \textbf{128} (1959) 873--875).
 \end{proof}
 
 \begin{theorem}[Constant-roof time-one entropy, all roofs]\label{thm:flow-timeOneAll}
-  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one_irrational}\leanok
+  \lean{ErgodicTheory.ksEntropy_bernConstSuspension_time_one,
+    ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul}\leanok
   \uses{thm:flow-timeS}
   For \emph{every} roof $r > 0$ (irrational included), the time-$1$ map of the constant-roof
-  Bernoulli suspension flow has Kolmogorov--Sinai entropy $H_\nu/r$.
+  Bernoulli suspension flow has Kolmogorov--Sinai entropy $H_\nu/r$; equivalently
+  $h(\zeta^{(r)}_1) \cdot r = H_\nu$.
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:flow-timeS}
@@ -788,22 +788,22 @@ entropy of a flow}, Dokl.\ Akad.\ Nauk SSSR \textbf{128} (1959) 873--875).
   \Cref{thm:flow-timeS} at $s = 1/r$ gives $(1/r)\,H_\nu = H_\nu/r$.
 \end{proof}
 
-This removes the rationality restriction of \Cref{thm:susp-timeOneEntropy}: the value $H_\nu/r$ now holds,
-with a formalized proof, for \emph{every} roof $r > 0$. The two headline features of the constant-roof
-time-$1$ map are then \emph{complementary}. Ergodicity holds exactly for \emph{irrational} roofs
-(\Cref{thm:susp-bernTimeOne}) and fails for rational ones (\Cref{thm:susp-notErgodic}); the entropy
+This removes the rationality restriction of \Cref{thm:susp-timeOneEntropy}: the value $H_\nu/r$ holds
+for every roof $r > 0$. The two properties of the constant-roof time-$1$ map compare as follows. Ergodicity holds for \emph{irrational} roofs
+(\Cref{thm:susp-bernTimeOne}) and fails for the unit roof (\Cref{thm:susp-notErgodic}; the same
+eigenfunction argument applies to every rational roof, which is not formalised); the entropy
 is $H_\nu/r$ for all $r > 0$ (\Cref{thm:flow-timeOneAll}), so on the irrational roofs a single object
-carries both an ergodic time-$1$ map and pinned positive entropy $H_\nu/r$. The ergodicity turns on
-the deck twist $e^{2\pi i n r}$ being nontrivial (irrational $r$); the entropy, on the flow
-homogeneity, which no longer sees the arithmetic of $r$.
+carries both an ergodic time-$1$ map and the positive entropy $H_\nu/r$. Ergodicity depends on the
+deck twist $e^{2\pi i n r}$ being nontrivial (irrational $r$); the entropy formula comes from the
+homogeneity of the flow entropy and does not depend on the arithmetic of $r$.
 
 \section{The quotient-level suspension flow cocycle}\label{sec:susp-quotientCocycle}
 
 The representative-free exponent above lives on orbit classes but is built from a chosen
 representative. A finer object is the flow's \emph{own} matrix
-derivative data, packaged as a genuine \Cref{FlowCocycle} on the quotient (mapping-torus) space, the
-very interface consumed by the continuous-flow MET \Cref{oseledets_flow}. This is achievable for the
-\textbf{constant unit roof} $\tau \equiv 1$, where the fundamental domain is the box $X \times [0,1)$
+derivative data, as a \Cref{FlowCocycle} on the quotient (mapping-torus) space, the input of the
+continuous-flow MET \Cref{oseledets_flow}. This is possible for the constant unit roof
+$\tau \equiv 1$, where the fundamental domain is the box $X \times [0,1)$
 and the quotient projection restricted to it is a \emph{measurable bijection} --- the measurable
 trivialization of the suspension bundle over a standard Borel base.
 
@@ -821,16 +821,16 @@ trivialization of the suspension bundle over a standard Borel base.
   \uses{cocycleZ}
   $\operatorname{cocycleZ}(m + n)\,x = \operatorname{cocycleZ} m\,(\operatorname{baseIter} n\,x)
   \cdot \operatorname{cocycleZ} n\,x$, where $\operatorname{baseIter}$ is the $\Z$-iterate of the
-  base. This is the keystone that lets the discrete object assemble into a continuous-time cocycle.
+  base. It makes the discrete object a continuous-time cocycle.
 \end{theorem}
 
-\begin{definition}[The genuine quotient flow cocycle]\label{quotientFlowCocycle}
+\begin{definition}[The quotient flow cocycle]\label{quotientFlowCocycle}
   \lean{ErgodicTheory.quotientFlowCocycle}\leanok
   \uses{cocycleZ, FlowCocycle}
   For the constant unit roof, reading off a measurable canonical representative
   $\operatorname{unitFwd} q = (\operatorname{baseIter}\lfloor s\rfloor x, \{s\})$ of each orbit class
   $q = [x,s]$, the assignment $t \mapsto \operatorname{cocycleZ} A\,T\,\lfloor \{s\} + t\rfloor\,
-  (\operatorname{unitFwd} q)_1$ is a genuine \Cref{FlowCocycle} on the mapping torus. The four cocycle
+  (\operatorname{unitFwd} q)_1$ is a \Cref{FlowCocycle} on the mapping torus. The four cocycle
   fields follow from \Cref{cocycleZ_add} transported through the floor split
   $\lfloor a + t\rfloor = \lfloor a\rfloor + \lfloor \{a\} + t\rfloor$.
 \end{definition}
@@ -859,7 +859,7 @@ trivialization of the suspension bundle over a standard Borel base.
   equals the descended flow exponent $\operatorname{flowExponentAt}$ (\Cref{thm:susp-flowExpAt}).
 \end{theorem}
 
-The general non-constant roof is \textbf{out of scope} and disclosed: the orbit quotient has no
+For a non-constant roof this construction is not carried out: the orbit quotient has no
 measurable canonical representative there, so only the exponent, not the matrix cocycle, descends.
 
 \subsection{The cat-map instance}
@@ -869,7 +869,7 @@ measurable canonical representative there, so only the exponent, not the matrix 
   \uses{quotientFlowCocycle, catTorus}
   Instantiating \Cref{quotientFlowCocycle} at the Arnold cat map \Cref{catTorus} under the constant
   unit roof, with base generator the cat map's own derivative cocycle (the constant hyperbolic
-  matrix $\operatorname{cat}_{\R}$), yields a genuine \Cref{FlowCocycle} on the cat suspension.
+  matrix $\operatorname{cat}_{\R}$), yields a \Cref{FlowCocycle} on the cat suspension.
 \end{definition}
 
 \begin{theorem}[The cat quotient flow-cocycle Lyapunov exponent]\label{catQuotientFlowCocycle_exponent}
@@ -936,7 +936,7 @@ measurable canonical representative there, so only the exponent, not the matrix 
 
 \section{The Bowen--Walters metric on the suspension}\label{sec:susp-bowenWalters}
 
-The measure theory above never needed a metric on the quotient $\Sigma$; a genuine
+The measure theory above does not need a metric on the quotient $\Sigma$; a
 \emph{Bowen--Walters metric} (R.~Bowen and P.~Walters, \emph{Expansive one-parameter flows},
 J.~Diff.~Eq.\ \textbf{12} (1972) 180--193; Barreira--Saussol, Comm.~Math.~Phys.\ \textbf{214} (2000);
 Barreira--Radu--Wolf, Dyn.~Syst.\ \textbf{19} (2004) \S2.1) is, however, the substrate on which the
@@ -956,11 +956,12 @@ $\operatorname{routeDist}$ (\lean{ErgodicTheory.routeDist}).
 \begin{proposition}[The route gauge is not a metric]\label{routeDist_not_metric}
   \lean{ErgodicTheory.routeDist}\leanok
   The \emph{low} and \emph{high} routes are essential: a naive minimum of only the direct and two
-  wrap routes provably fails the triangle inequality (when $T$ strongly contracts a pair, the cheap
+  wrap routes fails the triangle inequality (when $T$ strongly contracts a pair, the cheap
   path climbs both fibres to the seam and traverses at cost $d(Tx, Ty)$ without crossing it). Even the
   full five-route minimum $\operatorname{routeDist}$ is only \emph{bi-Lipschitz} to, not equal to, the
-  chain-infimum distance, so it is a gauge, not a metric --- a documented counterexample rules out
-  the triangle inequality. The genuine metric is built by embedding instead.
+  chain-infimum distance, and it is used as a gauge, not as a metric. Only the definition is
+  formalised; the failure of the triangle inequality and the bi-Lipschitz comparison with the
+  chain-infimum distance are not. The metric is built by embedding instead.
 \end{proposition}
 
 \begin{definition}[The Bowen--Walters embedding metric]\label{embDist}
@@ -988,11 +989,12 @@ $\operatorname{routeDist}$ (\lean{ErgodicTheory.routeDist}).
   (\lean{ErgodicTheory.embDist_eq_zero}): the two test parts descend from the sup-norm triangle
   inequality of $X \to^{b} \R$, the height part from the $\R/\Z$ quotient metric, and a $2\times 2$
   linear solve on the two weightings recovers the base point from a vanishing distance. It is
-  bi-Lipschitz to the route gauge $\operatorname{routeDist}$.
+  compared with the route gauge $\operatorname{routeDist}$ by elementary move bounds; a full
+  bi-Lipschitz equivalence is not formalised.
 \end{theorem}
 \begin{proof}\leanok
   \uses{embDist}
-  The Kuratowski map is an isometry into $X \to^{b} \R$, so both test distances are genuine metrics;
+  The Kuratowski map is an isometry into $X \to^{b} \R$, so both test distances are metrics;
   the height gauge $\operatorname{hgt}$ is the standard circle metric. Their sum inherits symmetry, the
   triangle inequality and nonnegativity; zero distance forces equal heights (height part) and, at the
   common height, equal Kuratowski images through the two weightings (test parts), hence $x = y$.
@@ -1009,8 +1011,8 @@ $\operatorname{routeDist}$ (\lean{ErgodicTheory.routeDist}).
 \begin{proof}\leanok
   \uses{embDist_triangle}
   The metric topology agrees with the quotient topology (an open-ball criterion), so
-  $\texttt{MetricSpace.ofDistTopology}$ packages $\operatorname{embDist}$ into a genuine
-  \texttt{MetricSpace} on $\Sigma$. Compactness of $\Sigma$ (a continuous image of $X\times[0,1]$) plus
+  $\texttt{MetricSpace.ofDistTopology}$ makes $\operatorname{embDist}$ a \texttt{MetricSpace} on
+  $\Sigma$. Compactness of $\Sigma$ (a continuous image of $X\times[0,1]$) plus
   completeness of a compact metric space and second-countability give Polishness.
 \end{proof}
 
@@ -1044,7 +1046,10 @@ coordinate.
   $\ge\rho_{\min}$, so it partitions $\R$), and $\operatorname{normHeightVar}$
   (\lean{ErgodicTheory.normHeightVar}) is its normalized height $s/\tau x$. The metric
   $\operatorname{embDistVar}$ is the constant-roof sum evaluated at the \emph{normalized}
-  representatives; it is a genuine metric (\lean{ErgodicTheory.embDistVar_triangle}).
+  representatives; it is symmetric, satisfies the triangle inequality
+  (\lean{ErgodicTheory.embDistVar_triangle}) and separates points
+  (\lean{ErgodicTheory.embDistVar_eq_zero}). Unlike the unit-roof case, it is not shown to induce
+  the quotient topology.
 \end{definition}
 
 \begin{theorem}[Variable-roof flow-Lipschitz bound]\label{embDistVar_flow_le}
@@ -1072,7 +1077,7 @@ The unit-roof suspension is not only a construction but a \emph{functor}: a fact
 base automorphisms lifts to a factor map of their suspension flows. This is the constant-roof
 (\(\tau\equiv\sigma\equiv 1\)) case of the Ambrose--Kakutani functoriality (W.~Ambrose and
 S.~Kakutani, \emph{Structure and continuity of measurable flows}, Duke Math.\ J.\ \textbf{9} (1942),
-25--42), and it is the engine of the symbolic flow tower (\Cref{sec:catSymbolicTower}).
+25--42), and it is used for the symbolic flow tower (\Cref{sec:catSymbolicTower}).
 
 \begin{definition}[The descended suspension factor map]\label{suspensionFactorMap}
   \lean{ErgodicTheory.suspensionFactorMap}\leanok

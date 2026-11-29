@@ -3,8 +3,10 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Krieger.CodeMap
-import ErgodicTheory.Entropy.CondChainRule
+module
+
+public import ErgodicTheory.Krieger.CodeMap
+public import ErgodicTheory.Entropy.Conditional.ChainRule
 
 /-!
 # A Fano-type inequality for code partitions
@@ -23,6 +25,8 @@ given total (`sum_negMulLog_le`), applied cell by cell of `g`.
 * `ErgodicTheory.Krieger.negMulLog_le_tangent`, `ErgodicTheory.Krieger.sum_negMulLog_le`.
 * `ErgodicTheory.Krieger.condEntropyGivenPartition_codePartition_le`: the Fano-type bound.
 -/
+
+@[expose] public section
 
 open MeasureTheory Real
 

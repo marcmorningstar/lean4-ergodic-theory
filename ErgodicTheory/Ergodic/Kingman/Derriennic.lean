@@ -3,7 +3,9 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Ergodic.Kingman.Fekete
+module
+
+public import ErgodicTheory.Ergodic.Kingman.Fekete
 
 /-!
 # The Derriennic "leaders" route and the maximal inequality
@@ -13,8 +15,10 @@ construction and Derriennic's maximal inequality (Karlsson, *A proof of the suba
 theorem*, Lemma 3.4 / Prop 3.5).
 
 Internal infrastructure for Kingman's theorem (the `ErgodicTheory.Kingman` namespace); the public
-statement is in `ErgodicTheory.Ergodic.Kingman.Core`.
+statement is in `ErgodicTheory.Ergodic.Kingman.Convergence`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped ENNReal
@@ -46,7 +50,7 @@ noncomputable def leaderSet (S : ℕ → ℝ) (n : ℕ) : Finset ℕ :=
 /-- A leader `u ≥ s` of length `n` (with `s ≤ n`) is, after shifting indices down by `s`, a
 leader of the shifted partial sums `S (· + s)` of length `n − s`, and conversely. (The leader
 condition only inspects partial sums strictly after `u`, so dropping the prefix `[0, s)` is
-harmless.) This is the reindexing engine of the leader-lemma induction. -/
+harmless.) This is the reindexing step of the leader-lemma induction. -/
 theorem mem_leaderSet_shift (S : ℕ → ℝ) (s n u : ℕ) (hsn : s ≤ n) :
     (u + s ∈ leaderSet S n ∧ s ≤ u + s) ↔ u ∈ leaderSet (fun j => S (j + s)) (n - s) := by
   classical
@@ -189,9 +193,8 @@ def aSet (g : ℕ → X → ℝ) (m : ℕ) : Set X :=
   {y | ∃ k, 1 ≤ k ∧ k ≤ m ∧ g k y < 0}
 
 omit [MeasurableSpace X] in
-/-- `A_m ⊆ Λ_m` by subadditivity: `g m y ≤ g (m−k) y + g k (T^[m−k] y)`… actually the
-inclusion uses `g m y ≤ g (m−k) (·)`; we prove it via `g m y − g (m−k)(T^[k] y) ≤ g k y` when
-`k ≤ m`. Indeed `g m y = g (k + (m−k)) y ≤ g k y + g (m−k) (T^[k] y)`. -/
+/-- `A_m ⊆ Λ_m` by subadditivity: for `k ≤ m`,
+`g m y = g (k + (m−k)) y ≤ g k y + g (m−k) (T^[k] y)`, so `g m y − g (m−k) (T^[k] y) ≤ g k y`. -/
 theorem aSet_subset_lambdaSet {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g) (m : ℕ) :
     aSet g m ⊆ lambdaSet (T := T) g m := by
   rintro y ⟨k, hk1, hkm, hk⟩
@@ -449,7 +452,7 @@ theorem ereal_limsup_add_coe (u : ℕ → ℝ) (c : ℝ) :
 /-- **Derriennic's maximal inequality** (Karlsson Lemma 3.4). For a measurable
 `T`-invariant set `B` on which (a.e.) `liminf (cdiv g · x) < 0`, the normalized integral
 `(∫_B g (n+1))/(n+1)` has non-positive `limsup`. -/
-theorem limsup_setIntegral_div_nonpos [IsFiniteMeasure μ]
+theorem limsup_setIntegral_div_nonpos
     (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     {B : Set X} (hB : MeasurableSet B) (hBinv : T ⁻¹' B = B)

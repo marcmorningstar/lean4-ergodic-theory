@@ -3,17 +3,19 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Entropy.Ruelle.GridPartition
-import ErgodicTheory.Entropy.Ruelle.TransitionCount
-import ErgodicTheory.Entropy.Ruelle.SharpCovering
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import ErgodicTheory.Entropy.Ruelle.GridPartition
+public import ErgodicTheory.Entropy.Ruelle.TransitionCount
+public import ErgodicTheory.Entropy.Ruelle.SharpCovering
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # The local counting estimate of Ruelle's inequality
 
 Let `S` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)` and `K` a compact set. This file proves
-the geometric heart of Ruelle's inequality: for every sufficiently fine dyadic grid partition
+the geometric estimate in Ruelle's inequality: for every sufficiently fine dyadic grid partition
 `gridPartition μ k` and every grid cube `Q` meeting `K`, the number of grid cells that `S` maps a
 positive-measure part of `Q ∩ K` into is bounded by
 
@@ -40,6 +42,8 @@ The proof is the classical one (Mañé, Lemma IV.12.5; Katok–Hasselblatt, S.2.
 * `ErgodicTheory.card_gridCells_meeting_le`: the cube-counting estimate.
 * `ErgodicTheory.transitionCount_gridPartition_le`: the local counting estimate.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Metric
 open scoped ENNReal

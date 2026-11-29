@@ -3,15 +3,16 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Lyapunov.ForwardV
-import ErgodicTheory.Lyapunov.LimitEigenbasis
-import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
+module
+
+public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
+public import ErgodicTheory.Lyapunov.LimitEigenbasis
+public import ErgodicTheory.Lyapunov.OseledetsLimit.Limit
 
 /-!
 # Forward spectral-rank / dimension formula (two-sided MET)
 
-This module records the
-*forward dimension formula* for the slow spectral filtration `vslow` of the sanitized
+This file proves the forward dimension formula for the slow spectral filtration `vslow` of the
 Oseledets limit operator: almost everywhere,
 
 `finrank (vslow A T (exp t) x) = #{j < d | lam0 j ≤ t}`.
@@ -24,12 +25,14 @@ Oseledets limit operator: almost everywhere,
 * `finrank_range_of_orthonormal_diag` — the rank of a self-adjoint idempotent matrix that
   is diagonal in an orthonormal basis with `0/1` eigenvalues equals the number of
   unit eigenvalues.
-* `ae_finrank_vslow` — the validated a.e. dimension formula for `vslow`.
+* `ae_finrank_vslow` — the a.e. dimension formula for `vslow`.
 
 The eigenvector CFC lemma generalises the library's `toEuclideanLin_cfc_fix_eigenvector`
 (which only handles the unit-eigenvalue case); the rank lemma mirrors the
 eigenbasis-span counting argument of `ExteriorNorm.finrank_spanP`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology Matrix Module
 open scoped Matrix
@@ -45,7 +48,7 @@ Proof: expand `v` in the orthonormal eigenvector basis of `M`; the component `�
 only for indices with `eigenvalues j = c` (eigenvectors at distinct eigenvalues are orthogonal
 because `M` is self-adjoint), and the CFC acts diagonally there as `f (eigenvalues j) = f c`.  This
 is pointwise, so it carries no measurability content. -/
-theorem cfc_apply_of_eigenvector {d : ℕ} [NeZero d] (M : Matrix (Fin d) (Fin d) ℝ)
+theorem cfc_apply_of_eigenvector {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (hM : M.IsHermitian) (f : ℝ → ℝ) (v : EuclideanSpace ℝ (Fin d)) {c : ℝ}
     (hev : Matrix.toEuclideanLin M v = c • v) :
     Matrix.toEuclideanLin (cfc f M) v = f c • v := by

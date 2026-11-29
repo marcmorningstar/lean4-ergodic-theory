@@ -3,22 +3,24 @@ Copyright (c) 2026 Marcel Morgenstern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
-import ErgodicTheory.Continuous.Flow
-import ErgodicTheory.Continuous.Reduction
-import ErgodicTheory.Ergodic.Birkhoff
-import ErgodicTheory.Lyapunov.Extensions.Corollaries
-import ErgodicTheory.Cocycle.FurstenbergKesten
+module
+
+public import ErgodicTheory.Continuous.Flow
+public import ErgodicTheory.Continuous.Reduction
+public import ErgodicTheory.Ergodic.Birkhoff
+public import ErgodicTheory.Lyapunov.Extensions.Corollaries
+public import ErgodicTheory.Cocycle.FurstenbergKesten
 
 /-!
 # Equivariance of the continuous-flow Oseledets filtration at every real time
 
 The discrete Oseledets multiplicative ergodic theorem produces, for the time-`1` generator
 `A 1` over the time-`1` dynamics `φ 1`, a filtration `V` that is equivariant under the cocycle
-*one integer step at a time*. This file upgrades that to equivariance under the flow at **every
-real time** `t₀ : ℝ`: almost everywhere,
+one integer step at a time. This file proves equivariance under the flow at every
+real time `t₀ : ℝ`: almost everywhere,
 `Submodule.map (toEuclideanCLM (A t₀ x)) (V i x) = V i (φ t₀ x)`.
 
-The route is purely analytic and follows the canonical growth characterization
+The proof uses the growth characterization
 `ErgodicTheory.IsOseledetsFiltration.ae_mem_iff_limsup_le`: a vector lies in the level `V i` iff it
 is zero or its discrete-time Lyapunov growth rate is `≤ lam i`. The fixed-time matrix `A t₀ x`
 is a *bounded* (operator-norm-comparable to a constant in `n`) bijection, so applying it to a
@@ -35,6 +37,8 @@ the growth sublevel set is therefore preserved, which is exactly equivariance.
 * `ErgodicTheory.ae_flow_equivariant`: almost everywhere, the Oseledets filtration is equivariant
   under the flow at the real time `t₀`.
 -/
+
+@[expose] public section
 
 open MeasureTheory Filter Topology
 open scoped Matrix.Norms.L2Operator
@@ -63,7 +67,7 @@ theorem norm_clm_pos (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.det ≠ 0)
 
 /-! ### S1: the fixed-time log-norm is sublinear, almost everywhere
 
-The core difficulty is integrability of a dominator for `|log ‖A t₀ y‖|`. We build, for every
+The main step is the integrability of a dominator for `|log ‖A t₀ y‖|`. We build, for every
 real time, an integrable function dominating *both* `log⁺ ‖A t₀ y‖` and `log⁺ ‖(A t₀ y)⁻¹‖`; the
 two-sided log-norm bound `abs_log_norm_le` then turns this into an integrable dominator for the
 absolute log-norm, and the orbital tail estimate finishes the squeeze. -/
@@ -519,7 +523,7 @@ theorem glim_shift [IsFiniteMeasure μ]
       have hb'0 : b' = fun _ => 0 := by
         funext n; simp [hb'def, map_zero]
       rw [hc0, hb'0]
-    · -- `u ≠ 0`: the substantive case.
+    · -- `u ≠ 0`.
       obtain ⟨hbddA, hbddB⟩ := hxbdd u hu
       -- The shift identity: `c n` is the log-norm of `A t₀ (φ_n x)` applied to `w n`.
       set w : ℕ → EuclideanSpace ℝ (Fin d) := fun n =>
@@ -680,7 +684,7 @@ filtration produced by the discrete theorem for the time-`1` generator `A 1` ove
 dynamics `φ 1`. Then for every real time `t₀`, almost everywhere the filtration is equivariant
 under the flow: `Submodule.map (toEuclideanCLM (A t₀ x)) (V i x) = V i (φ t₀ x)`.
 
-The proof combines the canonical growth characterization
+The proof combines the growth characterization
 `IsOseledetsFiltration.ae_mem_iff_limsup_le` at `x` and (pulled back) at `φ t₀ x`, the
 shift-invariance of the growth `limsup` under `A t₀ x` (`glim_shift`), and the fact that
 `toEuclideanCLM (A t₀ x)` is a bijection. The bottom level `V (Fin.last k)` is `⊥`, which maps
