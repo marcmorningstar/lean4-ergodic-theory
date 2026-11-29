@@ -124,6 +124,10 @@ rate of the cocycle.
   sequence,
   \[ \bar\lambda(v) \;=\; \mathrm{lambdaBar}(A,T,x,v)
      \;=\; \limsup_{n\to\infty}\ \frac1n\,\log\norm{A^{(n)}(x)\cdot v}. \]
+  This is the real-valued $\limsup$, which is the growth rate when the growth sequence is
+  bounded (as it is a.e.\ for every $v\neq 0$ under the hypotheses of \ref{lambdaBar_mem_Icc}).
+  For possibly singular cocycles the extended-real version $\mathrm{lambdaBarE}$, with
+  $\log 0=-\infty$, is used instead.
 \end{definition}
 
 The basic per-$n$ sandwich is the submultiplicativity of the operator norm:
@@ -134,7 +138,7 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
 
 \begin{lemma}[Scaling invariance]\label{lambdaBar_smul}
   \lean{ErgodicTheory.lambdaBar_smul}\leanok
-  For $c\neq 0$ and $v\neq 0$, $\bar\lambda(c\cdot v)=\bar\lambda(v)$.
+  For $c\neq 0$ and every $v$, $\bar\lambda(c\cdot v)=\bar\lambda(v)$.
   \begin{proof}\leanok
   \uses{lambdaBar, growthSeq}
   By linearity $\norm{A^{(n)}(x)(c\cdot v)}=\abs{c}\,\norm{A^{(n)}(x)v}$, so the
@@ -148,7 +152,7 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
 \begin{lemma}[Finiteness sandwich]\label{lambdaBar_mem_Icc}
   \lean{ErgodicTheory.lambdaBar_mem_Icc}\leanok
   Assume $T$ ergodic on a probability space, $A$ measurable and invertible, with
-  $\log\norm{A}$ and $\log\norm{A^{-1}}$ integrable. Then there exist
+  $\log^{+}\norm{A}$ and $\log^{+}\norm{A^{-1}}$ integrable. Then there exist
   $\lambda_{\mathrm{bot}}\le\lambda_{\mathrm{top}}$ such that for a.e.\ $x$ and
   every $v\neq 0$, $\bar\lambda(v)\in[\lambda_{\mathrm{bot}},\lambda_{\mathrm{top}}]$.
   \begin{proof}\leanok
@@ -166,7 +170,8 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
 
 \begin{lemma}[Non-Archimedean inequality]\label{lambdaBar_add_le}
   \lean{ErgodicTheory.lambdaBar_add_le}\leanok
-  For nonzero $v,w,v+w$, if the three growth sequences are bounded, then
+  For nonzero $v,w,v+w$, if the growth sequences of $v$ and $w$ are bounded and that of
+  $v+w$ is bounded below, then
   $\bar\lambda(v+w)\le\max(\bar\lambda(v),\bar\lambda(w))$.
   \begin{proof}\leanok
   \uses{lambdaBar, growthSeq}

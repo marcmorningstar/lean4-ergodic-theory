@@ -25,7 +25,7 @@ combinatorial input of `reflect_of_counting_and_sum`.
   `log‖v‖ ≤ log‖A⁽ⁿ⁾(Sⁿx)·P‖ + log‖B⁽ⁿ⁾(x) v‖`, whose
   normalized limit is `≤ a + b < 0`, forcing `‖v‖ = 0`.
 
-* `ae_crux` — the a.e. statement, for all forward level / backward level pairs
+* `ae_inf_eq_bot_of_neg_sum` — the a.e. statement, for all forward level / backward level pairs
   `(i, s)` with `λᵢ + μₛ < 0`: `V i.castSucc x ⊓ W s.castSucc x = ⊥`. The envelope comes from
   `ae_tendsto_restricted_backward` and the backward decay from the backward Oseledets filtration
   (`oseledets_filtration_dims` applied to `(T.symm, backwardGen A T)`); all a.e. facts are
@@ -36,8 +36,8 @@ combinatorial input of `reflect_of_counting_and_sum`.
   `∀ a b, a + b < 0 → #{j<d | lam0 j ≤ a} + #{j<d | mu0 j ≤ b} ≤ d`. Thresholds are converted to
   levels via the largest enumerated exponent `≤ a` (resp. `≤ b`), the dimension formula
   `oseledets_filtration_dims` identifies the filtration finranks with the counts, and the
-  Grassmann identity `Submodule.finrank_sup_add_finrank_inf_eq` with `V ⊓ W = ⊥` from `ae_crux`
-  closes the count.
+  Grassmann identity `Submodule.finrank_sup_add_finrank_inf_eq` with `V ⊓ W = ⊥` from
+  `ae_inf_eq_bot_of_neg_sum` closes the count.
 -/
 
 open MeasureTheory Filter Topology
@@ -342,7 +342,7 @@ orbit (`ae_forall_iterate_of_ae` over `T.symm` + `mem_iterate_backward_of_orbit`
 backward growth limits (the growth clause of the backward filtration and `exists_stratum`), then
 applies the pointwise statement `inf_eq_bot_of_neg_sum`. All quantifiers
 over levels range over the finite types `Fin (numExp lam0 d)` and `Fin (numExp mu0 d)`. -/
-theorem ae_crux
+theorem ae_inf_eq_bot_of_neg_sum
     (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
     (hAmeas : Measurable A)
@@ -527,7 +527,7 @@ Each positive count is realized by a forward (resp. backward) interior level via
 `exists_level_eq_countLe`, the dimension formula `oseledets_filtration_dims` identifies the
 filtration finrank with the count, and the Grassmann identity
 `Submodule.finrank_sup_add_finrank_inf_eq` with the transversality
-`V i.castSucc x ⊓ W s.castSucc x = ⊥` (from `ae_crux`) bounds the sum by
+`V i.castSucc x ⊓ W s.castSucc x = ⊥` (from `ae_inf_eq_bot_of_neg_sum`) bounds the sum by
 `finrank (V ⊔ W) ≤ d`. -/
 theorem ae_counting
     (lam0 mu0 : ℕ → ℝ)
@@ -539,7 +539,7 @@ theorem ae_counting
     (hWdim : ∀ᵐ x ∂μ, ∀ s : Fin (numExp mu0 d),
       Module.finrank ℝ (W s.castSucc x)
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card)
-    (hcrux : ∀ᵐ x ∂μ, ∀ (i : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+    (htrans : ∀ᵐ x ∂μ, ∀ (i : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i + expEnum mu0 d s < 0 →
       V i.castSucc x ⊓ W s.castSucc x = ⊥) :
     ∀ a b : ℝ, a + b < 0 →
@@ -556,7 +556,7 @@ theorem ae_counting
       ∧ (∀ (i : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
         expEnum lam0 d i + expEnum mu0 d s < 0 →
         V i.castSucc x ⊓ W s.castSucc x = ⊥) :=
-    (hVdim.and (hWdim.and hcrux)).exists
+    (hVdim.and (hWdim.and htrans)).exists
   intro a b hab
   set cntA := ((Finset.range d).filter (fun j => lam0 j ≤ a)).card with hcntA
   set cntB := ((Finset.range d).filter (fun j => mu0 j ≤ b)).card with hcntB

@@ -112,12 +112,13 @@ the exponentials of the deterministic Lyapunov exponents.
 
 \begin{definition}[The named Oseledets limit]\label{oseledetsLimit}
   \lean{ErgodicTheory.oseledetsLimit}\leanok
-  \(\Lambda(x) := (\,\lim_n (q_n(x))_{ij}\,)_{ij}\) is the entrywise real \(\limsup\)/limit of the
-  matrix entries of \(q_n(x)\); it is a total, measurable function of \(x\).
+  \(\Lambda(x) := (\,\lim_n (q_n(x))_{ij}\,)_{ij}\) is the entrywise limit of the matrix entries of
+  \(q_n(x)\) (Mathlib's \texttt{limUnder}, a junk value where the limit does not exist); it is a
+  total function of \(x\), measurable when \(A\) and \(T\) are.
 \end{definition}
 
 \begin{theorem}[The limit is the a.e.\ limit of the approximants]\label{tendsto_oseledetsLimit}
-  \lean{ErgodicTheory.tendsto_oseledetsLimit}\leanok
+  \lean{ErgodicTheory.tendsto_oseledetsLimit, ErgodicTheory.measurable_oseledetsLimit}\leanok
   For \(\mu\)-a.e.\ \(x\), \(q_n(x)\to \Lambda(x)\) in the matrix metric, and \(\Lambda\) is
   measurable.
 \end{theorem}
@@ -131,7 +132,7 @@ the exponentials of the deterministic Lyapunov exponents.
 \end{proof}
 
 \begin{proposition}[Structure of the limit]\label{oseledetsLimit_posSemidef}
-  \lean{ErgodicTheory.oseledetsLimit_posSemidef}\leanok
+  \lean{ErgodicTheory.oseledetsLimit_isSelfAdjoint, ErgodicTheory.oseledetsLimit_posSemidef}\leanok
   For \(\mu\)-a.e.\ \(x\), \(\Lambda(x)\) is self-adjoint and positive semidefinite.
 \end{proposition}
 \begin{proof}\leanok
@@ -386,9 +387,9 @@ one-sided forward decay into the full pairwise rate.
 
 \begin{lemma}[Multi-source geometric envelope]\label{multi_source_envelope}
   \lean{ErgodicTheory.ChainCore.multi_source_envelope}\leanok
-  If a nonnegative sequence \(a\) obeys a one-step recursion fed by finitely many source sequences
-  each decaying geometrically with ratio \(\rho<1\), then \(a_n\) is bounded by a fixed multiple of
-  the summed source envelopes for all \(n\).
+  Let \(a_0 = 0\) and \(a_{k+1} \le a_k + \sum_{w\in W} s_w(k)\) for a finite set \(W\) of sources with
+  \(s_w(k) \le M_w\,\rho_w^{\,n+k}\), where \(M_w \ge 0\) and \(0 \le \rho_w < 1\). Then for every \(k\),
+  \(a_k \le \sum_{w\in W} \frac{M_w}{1-\rho_w}\,\rho_w^{\,n}\).
 \end{lemma}
 \begin{proof}\leanok
   Each single source contributes a geometric partial sum bounded by \(K/(1-\rho)\); summing the

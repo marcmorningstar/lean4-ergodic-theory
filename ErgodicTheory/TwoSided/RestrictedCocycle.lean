@@ -302,9 +302,10 @@ endpoints are integrable (mirroring `integrable_logNorm_cocycle`). -/
 theorem integrable_restLog {T : X → X} (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
-    (hAmeas : Measurable A) (hV : MeasurableSubspace V) (hTmeas : Measurable T)
+    (hAmeas : Measurable A) (hV : MeasurableSubspace V)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (n : ℕ) : Integrable (fun x => restLog A V T n x) μ := by
+  have hTmeas : Measurable T := hT.measurable
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
     integrable_birkhoffSum (n := n) hT hint
@@ -505,7 +506,7 @@ variable [MeasurableSpace X] {μ : Measure X}
 theorem bddBelow_restLog_means {T : X → X} (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
-    (hAmeas : Measurable A) (hV : MeasurableSubspace V) (hTmeas : Measurable T)
+    (hAmeas : Measurable A) (hV : MeasurableSubspace V)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
     BddBelow (Set.range fun n : ℕ => (∫ x, restLog A V T (n + 1) x ∂μ) / (n + 1)) := by
   refine ⟨- ∫ x, Real.posLog ‖(A x)⁻¹‖ ∂μ, ?_⟩
@@ -529,7 +530,7 @@ theorem bddBelow_restLog_means {T : X → X} (hT : MeasurePreserving T μ μ)
       ∫ x, restLog A V T (n + 1) x ∂μ := by
     rw [← integral_neg]
     exact integral_mono ((integrable_birkhoffSum (n := n + 1) hT hint').neg)
-      (integrable_restLog hT hA hAmeas hV hTmeas hint hint' (n + 1)) hlb
+      (integrable_restLog hT hA hAmeas hV hint hint' (n + 1)) hlb
   rw [integral_birkhoffSum hT hint' (n + 1), nsmul_eq_mul] at hmono
   push_cast at hmono ⊢
   nlinarith [hmono]
@@ -547,10 +548,9 @@ theorem restLog_kingman [IsProbabilityMeasure μ] {T : X → X} (hT : Ergodic T 
       Tendsto (fun n : ℕ => (∫ x, restLog A V T (n + 1) x ∂μ) / (n + 1)) atTop (𝓝 c) ∧
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * restLog A V T n x) atTop (𝓝 c) := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hmp.measurable
   exact tendsto_kingman_ergodic_means hT (isSubadditiveCocycle_restLog (V := V) hA)
-    (fun n => integrable_restLog hmp hA hAmeas hV hTmeas hint hint' n)
-    (bddBelow_restLog_means hmp hA hAmeas hV hTmeas hint hint')
+    (fun n => integrable_restLog hmp hA hAmeas hV hint hint' n)
+    (bddBelow_restLog_means hmp hA hAmeas hV hint hint')
 
 /-! ### Backward transfer: Kingman over `T.symm` with the same constant -/
 
@@ -589,7 +589,7 @@ theorem integral_restLog_backward {T : X ≃ᵐ X} (hT : MeasurePreserving T μ 
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (n : ℕ) :
     ∫ x, restLog A V (⇑T) n ((⇑T.symm)^[n] x) ∂μ = ∫ x, restLog A V (⇑T) n x ∂μ := by
   have hf : Integrable (fun x => restLog A V (⇑T) n x) μ :=
-    integrable_restLog hT hA hAmeas hV hT.measurable hint hint' n
+    integrable_restLog hT hA hAmeas hV hint hint' n
   have hmp : MeasurePreserving ((⇑T.symm)^[n]) μ μ := (hT.symm T).iterate n
   have haesm : AEStronglyMeasurable (fun x => restLog A V (⇑T) n x)
       (Measure.map ((⇑T.symm)^[n]) μ) := by
@@ -628,11 +628,11 @@ theorem restLog_backward_kingman [IsProbabilityMeasure μ] {T : X ≃ᵐ X} (hT 
       (isSubadditiveCocycle_restLog_backward (T := T) (V := V) hA)
       (fun n => by
         have hf : Integrable (fun x => restLog A V (⇑T) n x) μ :=
-          integrable_restLog hmp hA hAmeas hV hmp.measurable hint hint' n
+          integrable_restLog hmp hA hAmeas hV hint hint' n
         exact ((hSmp.iterate n).integrable_comp_of_integrable hf))
       (by
         -- The backward means are termwise equal to the forward means, hence bounded below.
-        obtain ⟨lb, hlb⟩ := bddBelow_restLog_means (V := V) hmp hA hAmeas hV hmp.measurable
+        obtain ⟨lb, hlb⟩ := bddBelow_restLog_means (V := V) hmp hA hAmeas hV
           hint hint'
         refine ⟨lb, ?_⟩
         rintro _ ⟨n, rfl⟩

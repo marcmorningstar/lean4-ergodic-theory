@@ -362,14 +362,15 @@ theorem measurable_sprod {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X}
 by the two (integrable) Furstenberg–Kesten log-norm cocycles. -/
 theorem integrable_logSprod (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
-    (hTmeas : Measurable T) (hint : IntegrableLogNorm A μ)
+    (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) (n : ℕ) :
     Integrable (fun x => Real.log (sprod A T k n x)) μ := by
+  have hTmeas : Measurable T := hT.measurable
   -- The dominating bounds (FK integrability), scaled by `k`.
   have hU : Integrable (fun x => (k : ℝ) * Real.log ‖cocycle A T n x‖) μ :=
-    (integrable_logNorm_cocycle hT hA hAmeas hTmeas hint hint' n).const_mul _
+    (integrable_logNorm_cocycle hT hA hAmeas hint hint' n).const_mul _
   have hL : Integrable (fun x => - ((k : ℝ) * Real.log ‖(cocycle A T n x)⁻¹‖)) μ :=
-    ((integrable_logNorm_inv_cocycle hT hA hAmeas hTmeas hint hint' n).const_mul _).neg
+    ((integrable_logNorm_inv_cocycle hT hA hAmeas hint hint' n).const_mul _).neg
   -- Measurability of `log sprod` (from measurability of `sprod`).
   have hmeas : AEStronglyMeasurable (fun x => Real.log (sprod A T k n x)) μ :=
     (Real.measurable_log.comp (measurable_sprod hAmeas hTmeas k n)).aestronglyMeasurable
@@ -381,7 +382,7 @@ theorem integrable_logSprod (hT : MeasurePreserving T μ μ)
 are bounded below by `−k · ∫ log⁺‖A⁻¹‖`, keeping the Kingman limit finite. -/
 theorem bddBelow_logSprod (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
-    (hTmeas : Measurable T) (hint : IntegrableLogNorm A μ)
+    (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) :
     BddBelow (Set.range fun n : ℕ =>
       (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1)) := by
@@ -401,7 +402,7 @@ theorem bddBelow_logSprod (hT : MeasurePreserving T μ μ)
       ≤ ∫ x, Real.log (sprod A T k (n + 1) x) ∂μ := by
     rw [← integral_const_mul, ← integral_neg]
     exact integral_mono (((integrable_birkhoffSum (n := n + 1) hT hint').const_mul _).neg)
-      (integrable_logSprod hT hA hAmeas hTmeas hint hint' hk (n + 1)) hlb
+      (integrable_logSprod hT hA hAmeas hint hint' hk (n + 1)) hlb
   rw [integral_birkhoffSum hT hint' (n + 1), nsmul_eq_mul] at hmono
   push_cast at hmono ⊢
   nlinarith [hmono]
@@ -458,10 +459,9 @@ theorem tendsto_gammaK_of_integrableLogNorm [IsProbabilityMeasure μ] (hT : Ergo
     ∃ Γk : ℝ, ∀ᵐ x ∂μ,
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x)) atTop (𝓝 Γk) := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hmp.measurable
   exact tendsto_gammaK hT A k (fun j y => sprod_pos hA hk j y)
-    (fun n => integrable_logSprod hmp hA hAmeas hTmeas hint hint' hk n)
-    (bddBelow_logSprod hmp hA hAmeas hTmeas hint hint' hk)
+    (fun n => integrable_logSprod hmp hA hAmeas hint hint' hk n)
+    (bddBelow_logSprod hmp hA hAmeas hint hint' hk)
 
 /-! ## The per-singular-value exponents -/
 

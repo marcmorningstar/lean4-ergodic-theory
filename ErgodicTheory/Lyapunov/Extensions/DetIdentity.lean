@@ -149,13 +149,12 @@ theorem integrable_log_abs_det (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
     Integrable (fun x => Real.log |(A x).det|) μ := by
-  have hTmeas : Measurable T := hT.measurable
   have heq : (fun x => Real.log (sprod A T d 1 x))
       = fun x => Real.log |(A x).det| := by
     funext x
     rw [sprod_d_eq_abs_det 1 x, cocycle_one]
   rw [← heq]
-  exact integrable_logSprod hT hA hAmeas hTmeas hint hint' (le_refl d) 1
+  exact integrable_logSprod hT hA hAmeas hint hint' (le_refl d) 1
 
 /-! ## Step 4: the a.e. growth limit and the determinant identity -/
 

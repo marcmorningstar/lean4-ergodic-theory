@@ -1072,10 +1072,9 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
   classical
   have hd : 0 < d := lt_of_le_of_lt (Nat.zero_le _) hkd
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hmp.measurable
   have hkdc : k ≤ Fintype.card (Fin d) := le_of_lt (lt_of_lt_of_eq hkd (Fintype.card_fin d).symm)
   -- compound tempered factors (forward and inverse)
-  have hcompAE := tendsto_logNorm_compound_orbit_div_atTop_zero hmp hA hAmeas hTmeas hint hint'
+  have hcompAE := tendsto_logNorm_compound_orbit_div_atTop_zero hmp hA hAmeas hint hint'
     k (le_of_lt hkd) hd
   -- inverse: apply the same lemma to the cocycle `A⁻¹`
   have hAinvmeas : Measurable (fun x => (A x)⁻¹) := measurable_inv_matrix.comp hAmeas
@@ -1085,7 +1084,7 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
     apply hint.congr
     filter_upwards with x
     rw [Matrix.nonsing_inv_nonsing_inv _ (Ne.isUnit (hA x))]
-  have hcompinvAE := tendsto_logNorm_compound_orbit_div_atTop_zero hmp hAinvdet hAinvmeas hTmeas
+  have hcompinvAE := tendsto_logNorm_compound_orbit_div_atTop_zero hmp hAinvdet hAinvmeas
     hint' hintinvinv k (le_of_lt hkd) hd
   -- index facts
   have hkcard : k < Fintype.card (Fin d) := lt_of_lt_of_eq hkd (Fintype.card_fin d).symm

@@ -126,11 +126,11 @@ omit [IsProbabilityMeasure μ] in
 `∫ g (T^[m] x) ∂μ = ∫ g x ∂μ`. -/
 private theorem integral_comp_iterate_logSprod {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A) (hT : MeasurePreserving T μ μ)
-    (hTmeas : Measurable T) (hint : IntegrableLogNorm A μ)
+    (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) (m n : ℕ) :
     ∫ x, Real.log (sprod A T k n (T^[m] x)) ∂μ = ∫ x, Real.log (sprod A T k n x) ∂μ := by
   have hg : Integrable (fun x => Real.log (sprod A T k n x)) μ :=
-    integrable_logSprod hT hA hAmeas hTmeas hint hint' hk n
+    integrable_logSprod hT hA hAmeas hint hint' hk n
   have hmp : MeasurePreserving (T^[m]) μ μ := hT.iterate m
   have haesm : AEStronglyMeasurable (fun x => Real.log (sprod A T k n x))
       (Measure.map (T^[m]) μ) := by
@@ -146,7 +146,7 @@ subadditive (`a (m+n) ≤ a m + a n`): integrate the subadditive-cocycle inequal
 (`isSubadditiveCocycle_logSprod`) over the measure-preserving base. -/
 theorem integral_logSprod_subadditive {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A) (hT : MeasurePreserving T μ μ)
-    (hTmeas : Measurable T) (hint : IntegrableLogNorm A μ)
+    (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) :
     Subadditive (fun n => ∫ x, Real.log (sprod A T k n x) ∂μ) := by
   intro m n
@@ -154,11 +154,11 @@ theorem integral_logSprod_subadditive {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hsub := (isSubadditiveCocycle_logSprod (T := T) A k
     (fun j y => sprod_pos hA hk j y)).apply_add_le
   have hgm : Integrable (fun x => Real.log (sprod A T k m x)) μ :=
-    integrable_logSprod hT hA hAmeas hTmeas hint hint' hk m
+    integrable_logSprod hT hA hAmeas hint hint' hk m
   have hgn : Integrable (fun x => Real.log (sprod A T k n x)) μ :=
-    integrable_logSprod hT hA hAmeas hTmeas hint hint' hk n
+    integrable_logSprod hT hA hAmeas hint hint' hk n
   have hgmn : Integrable (fun x => Real.log (sprod A T k (m + n) x)) μ :=
-    integrable_logSprod hT hA hAmeas hTmeas hint hint' hk (m + n)
+    integrable_logSprod hT hA hAmeas hint hint' hk (m + n)
   have hcomp : Integrable (fun x => Real.log (sprod A T k n (T^[m] x))) μ :=
     (hT.iterate m).integrable_comp_of_integrable hgn
   calc ∫ x, Real.log (sprod A T k (m + n) x) ∂μ
@@ -168,7 +168,7 @@ theorem integral_logSprod_subadditive {A : X → Matrix (Fin d) (Fin d) ℝ}
           + ∫ x, Real.log (sprod A T k n (T^[m] x)) ∂μ := integral_add hgm hcomp
     _ = (∫ x, Real.log (sprod A T k m x) ∂μ)
           + ∫ x, Real.log (sprod A T k n x) ∂μ := by
-        rw [integral_comp_iterate_logSprod hA hAmeas hT hTmeas hint hint' hk m n]
+        rw [integral_comp_iterate_logSprod hA hAmeas hT hint hint' hk m n]
 
 /-- **The Fekete infimum** `Γ_k = ⨅ n, (∫ log sprod_k(n+1))/(n+1)`. By Fekete's lemma the
 normalized integral sequence of a subadditive sequence converges to its infimum. It is
@@ -196,9 +196,9 @@ shifted indexing with the `Subadditive.lim` `Ici 1` indexing. -/
 theorem gammaKInf_eq_lim {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (hT : MeasurePreserving T μ μ)
-    (hTmeas : Measurable T) {k : ℕ} (hk : k ≤ d) :
+    {k : ℕ} (hk : k ≤ d) :
     gammaKInf (T := T) (μ := μ) (A := A) k
-      = (integral_logSprod_subadditive hA hAmeas hT hTmeas hint hint' hk).lim := by
+      = (integral_logSprod_subadditive hA hAmeas hT hint hint' hk).lim := by
   rw [gammaKInf, Subadditive.lim, iInf, ← range_div_succ_eq
     (u := fun n => ∫ x, Real.log (sprod A T k n x) ∂μ)]
 
@@ -208,13 +208,13 @@ to the Fekete infimum `gammaKInf`. -/
 theorem tendsto_integral_logSprod {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (hT : MeasurePreserving T μ μ)
-    (hTmeas : Measurable T) {k : ℕ} (hk : k ≤ d) :
+    {k : ℕ} (hk : k ≤ d) :
     Tendsto (fun n : ℕ => (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1)) atTop
       (𝓝 (gammaKInf (T := T) (μ := μ) (A := A) k)) := by
   set u : ℕ → ℝ := fun n => ∫ x, Real.log (sprod A T k n x) ∂μ with hudef
-  have hsa : Subadditive u := integral_logSprod_subadditive hA hAmeas hT hTmeas hint hint' hk
+  have hsa : Subadditive u := integral_logSprod_subadditive hA hAmeas hT hint hint' hk
   have hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ)
-      / (n + 1)) := bddBelow_logSprod hT hA hAmeas hTmeas hint hint' hk
+      / (n + 1)) := bddBelow_logSprod hT hA hAmeas hint hint' hk
   have hbdd' : BddBelow (Set.range fun n : ℕ => u n / n) := by
     obtain ⟨lb, hlb⟩ := hbdd
     refine ⟨min lb 0, ?_⟩
@@ -230,7 +230,7 @@ theorem tendsto_integral_logSprod {A : X → Matrix (Fin d) (Fin d) ℝ}
       exact le_trans (min_le_left lb 0) (hlb hmem)
   have hlim := hsa.tendsto_lim hbdd'
   rw [← tendsto_add_atTop_iff_nat (f := fun n : ℕ => u n / n) 1] at hlim
-  rw [gammaKInf_eq_lim hA hAmeas hint hint' hT hTmeas hk]
+  rw [gammaKInf_eq_lim hA hAmeas hint hint' hT hk]
   refine hlim.congr (fun n => ?_)
   show u (n + 1) / ((n + 1 : ℕ) : ℝ) = (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / ((n : ℝ) + 1)
   simp only [hudef, Nat.cast_add, Nat.cast_one]
@@ -239,7 +239,7 @@ end Fekete
 
 /-! ## The ergodic constant equals the Fekete infimum -/
 
-section Crux
+section GammaKIdentification
 
 variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
@@ -268,7 +268,6 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
     gammaK hT hA hAmeas hint hint' hk
       = gammaKInf (T := T) (μ := μ) (A := A) k := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hmp.measurable
   set c := gammaK hT hA hAmeas hint hint' hk with hcdef
   set G := gammaKInf (T := T) (μ := μ) (A := A) k with hGdef
   -- normalized integrand `f_n x = log sprod_k(n+1, x)/(n+1)`.
@@ -285,7 +284,7 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
   -- `∫ f_n = (∫ log sprod_k(n+1))/(n+1)`.
   have hint_f : ∀ n, Integrable (f n) μ := by
     intro n
-    exact (integrable_logSprod hmp hA hAmeas hTmeas hint hint' hk (n + 1)).div_const _
+    exact (integrable_logSprod hmp hA hAmeas hint hint' hk (n + 1)).div_const _
   have hf_integral : ∀ n, (∫ x, f n x ∂μ)
       = (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1) := by
     intro n
@@ -293,7 +292,7 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
     exact integral_div _ _
   have hf_tendsto : Tendsto (fun n => ∫ x, f n x ∂μ) atTop (𝓝 G) := by
     rw [hGdef]
-    refine (tendsto_integral_logSprod hA hAmeas hint hint' hmp hTmeas hk).congr (fun n => ?_)
+    refine (tendsto_integral_logSprod hA hAmeas hint hint' hmp hk).congr (fun n => ?_)
     rw [hf_integral n]
   -- The two dominating Birkhoff averages.
   set Q := ∫ x, Real.posLog ‖A x‖ ∂μ with hQdef
@@ -436,7 +435,7 @@ theorem gammaK_eq_iInf {k : ℕ} (hk : k ≤ d) :
       = ⨅ n : ℕ, (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1) :=
   gammaK_eq_gammaKInf hT hA hAmeas hint hint' hk
 
-end Crux
+end GammaKIdentification
 
 /-! ## Per-`n` integral continuity under a fixed log-integrable envelope (regime 1) -/
 
@@ -496,7 +495,6 @@ theorem gammaK_upperSemicontinuous (hT : Ergodic T μ) [l.NeBot] {k : ℕ}
     limsup (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk) l
       ≤ gammaK hT hA hAmeas hint hint' hk := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hmp.measurable
   -- `Γ_k(A) = ⨅ n, a_n(A)`; for each `n`, `limsup_i Γ_k(B i) ≤ a_n(A)`.
   rw [gammaK_eq_iInf hT hA hAmeas hint hint' hk]
   refine le_ciInf (fun n => ?_)
@@ -505,7 +503,7 @@ theorem gammaK_upperSemicontinuous (hT : Ergodic T μ) [l.NeBot] {k : ℕ}
   have hle : ∀ i, gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk ≤ a i := by
     intro i
     rw [gammaK_eq_iInf hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk]
-    exact ciInf_le (bddBelow_logSprod hmp (hB i).1 (hB i).2.1 hTmeas
+    exact ciInf_le (bddBelow_logSprod hmp (hB i).1 (hB i).2.1
       (hB i).2.2.1 (hB i).2.2.2 hk) n
   -- `a i → a_n(A)`, so `limsup a = a_n(A)`.
   have haconv : Tendsto a l (𝓝 ((∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1))) :=
@@ -650,7 +648,7 @@ theorem botExp_lowerSemicontinuous (hT : Ergodic T μ) [l.NeBot]
       intro i
       simp only [hwdef]
       rw [gammaK_eq_iInf hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 (Nat.sub_le d 1)]
-      exact ciInf_le (bddBelow_logSprod hmp (hB i).1 (hB i).2.1 hTmeas
+      exact ciInf_le (bddBelow_logSprod hmp (hB i).1 (hB i).2.1
         (hB i).2.2.1 (hB i).2.2.2 (Nat.sub_le d 1)) 0
     exact ((hcont 0).div_const ((0 : ℕ) + 1)).isBoundedUnder_le.mono_le
       (Filter.Eventually.of_forall hle0)

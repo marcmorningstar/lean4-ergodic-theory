@@ -121,6 +121,7 @@ import ErgodicTheory.Examples.RuelleDoubling
 import ErgodicTheory.Examples.CatMap.Orbit
 import ErgodicTheory.Examples.CatMap.Toral
 import ErgodicTheory.Examples.CatMap.DerivativeCocycle
+import ErgodicTheory.Examples.CatMap.Splitting
 import ErgodicTheory.Examples.CatMap.RuelleBound
 import ErgodicTheory.Examples.Rokhlin.UniformJoin
 import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
@@ -439,6 +440,18 @@ hypotheses, which are documented at their definitions.
 /-- info: 'ErgodicTheory.exponents_tendsto_log_singularValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.exponents_tendsto_log_singularValue
+
+/-- info: 'ErgodicTheory.chosenLam_eq_of_ae_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.chosenLam_eq_of_ae_tendsto
+
+/-- info: 'ErgodicTheory.exponents_eq_of_ae_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.exponents_eq_of_ae_tendsto
+
+/-- info: 'ErgodicTheory.exponents_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.exponents_eq_iff
 
 /-- info: 'ErgodicTheory.exp_exponents_eq_eigenvalues₀_oseledetsLimit' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -880,6 +893,10 @@ hypotheses, which are documented at their definitions.
 #guard_msgs in
 #print axioms ErgodicTheory.cocycle_backwardGen
 
+/-- info: 'ErgodicTheory.cocycle_backwardGen_iterate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.cocycle_backwardGen_iterate
+
 -- Two-sided splitting: forward dimension formula and measurability of intersections.
 
 /-- info: 'ErgodicTheory.ae_finrank_vslow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -942,9 +959,9 @@ hypotheses, which are documented at their definitions.
 
 -- Two-sided splitting: transversality and the counting bound.
 
-/-- info: 'ErgodicTheory.ae_crux' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ErgodicTheory.ae_inf_eq_bot_of_neg_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ErgodicTheory.ae_crux
+#print axioms ErgodicTheory.ae_inf_eq_bot_of_neg_sum
 
 /-- info: 'ErgodicTheory.ae_counting' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1748,9 +1765,9 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.measurableSubspace_vSlowSingularStep
 
-/-- info: 'ErgodicTheory.vSlowSingularStep_antitone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ErgodicTheory.vSlowSingularStep_mono' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
-#print axioms ErgodicTheory.vSlowSingularStep_antitone
+#print axioms ErgodicTheory.vSlowSingularStep_mono
 
 /-- info: 'ErgodicTheory.tendsto_orthProjMatrix_vSlowSingularStep_of_tendsto_bandProjector' depends on axioms: [propext,
  Classical.choice,
@@ -1899,6 +1916,26 @@ info: 'ErgodicTheory.CatMapToral.catLift_derivativeCocycle_topExponent_pos' depe
 -/
 #guard_msgs in
 #print axioms ErgodicTheory.CatMapToral.catLift_derivativeCocycle_topExponent_pos
+
+/-- info: 'ErgodicTheory.CatMapToral.ergodic_catTorusEquiv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms ErgodicTheory.CatMapToral.ergodic_catTorusEquiv
+
+/--
+info: 'ErgodicTheory.CatMapToral.catTorus_oseledets_splitting_angle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ErgodicTheory.CatMapToral.catTorus_oseledets_splitting_angle
+
+/--
+info: 'ErgodicTheory.CatMapToral.catTorus_restricted_strict_filtration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+-/
+#guard_msgs in
+#print axioms ErgodicTheory.CatMapToral.catTorus_restricted_strict_filtration
 
 /--
 info: 'ErgodicTheory.CatMapToral.catTorus_ksEntropyPartition_le_logLambda' depends on axioms: [propext,

@@ -111,53 +111,11 @@ theorem oseledets_filtration_dims
   have hfwdN :=
     forward_graded_overlap_of_topGapEnvelope lam0 hlam0 b' hb' hident
       htopgap
-  -- The reverse cofactor bound for orthogonal matrices, after Ruelle.
-  have hrev : ∀ (S : Matrix (Fin d) (Fin d) ℝ), S * Sᵀ = 1 →
-      ∀ (g : Fin d → ℝ) (c : ℝ), 1 ≤ c →
-      (∀ a b : Fin d, |S a b| ≤ c * Real.exp (-(max (g b - g a) 0))) →
-      ∀ i j : Fin d, |S i j| ≤ (d - 1).factorial * c ^ (d - 1) * Real.exp (-(g i - g j)) :=
-    fun S hS g c hc hf =>
-      ErgodicTheory.RuelleCofactor.entry_reverse_bound_of_orthogonal S hS g c hc hf
   -- The band-limit bridge.
-  have hbridge := vslow_bridge_bound_of_forward_graded (A := A) lam0 hlam0 b' hslowperp hfwdN hrev
-  -- The grading `g x e := lam0 e`.
-  set g : X → Fin d → ℝ := fun _ e => lam0 (e : ℕ) with hgdef
-  -- The forward graded-overlap hypothesis holds trivially.
-  have hfwd : ∀ᵐ x ∂μ, ∀ t : ℝ, ∀ v ∈ vslow A T (Real.exp t) x, v ≠ 0 →
-      ∃ c : ℝ, 1 ≤ c ∧ ∀ᶠ n : ℕ in atTop,
-        ∀ a e : Fin d, |(inner ℝ (b' x e)
-            (sortedGramEigenbasis A T n x ⟨a, lt_of_lt_of_eq a.2 (Fintype.card_fin d).symm⟩) : ℝ)|
-          ≤ c * Real.exp (-(max (g x e - g x a) 0)) := by
-    refine Filter.Eventually.of_forall (fun x t v _ _ => ?_)
-    set M : ℝ := (Finset.univ.sup' ⟨(default, default), Finset.mem_univ _⟩
-      (fun p : Fin d × Fin d => lam0 (p.1 : ℕ) - lam0 (p.2 : ℕ))) ⊔ 0 with hMdef
-    have hMnn : (0 : ℝ) ≤ M := le_sup_right
-    have hMpair : ∀ a e : Fin d, lam0 (e : ℕ) - lam0 (a : ℕ) ≤ M := by
-      intro a e
-      refine le_trans ?_ le_sup_left
-      exact Finset.le_sup' (fun p : Fin d × Fin d => lam0 (p.1 : ℕ) - lam0 (p.2 : ℕ))
-        (Finset.mem_univ (e, a))
-    refine ⟨Real.exp M, Real.one_le_exp hMnn, Filter.Eventually.of_forall (fun n a e => ?_)⟩
-    have hCS : |(inner ℝ (b' x e)
-        (sortedGramEigenbasis A T n x ⟨a, lt_of_lt_of_eq a.2 (Fintype.card_fin d).symm⟩) : ℝ)|
-        ≤ 1 := by
-      have hb1 : ‖b' x e‖ = 1 := (b' x).orthonormal.1 e
-      have hb2 : ‖sortedGramEigenbasis A T n x
-          ⟨a, lt_of_lt_of_eq a.2 (Fintype.card_fin d).symm⟩‖ = 1 :=
-        (sortedGramEigenbasis A T n x).orthonormal.1 _
-      have hcs := abs_real_inner_le_norm (b' x e)
-        (sortedGramEigenbasis A T n x ⟨a, lt_of_lt_of_eq a.2 (Fintype.card_fin d).symm⟩)
-      rwa [hb1, hb2, mul_one] at hcs
-    refine hCS.trans ?_
-    rw [← Real.exp_add, ← Real.exp_zero]
-    apply Real.exp_le_exp.mpr
-    have hmle : max (g x e - g x a) 0 ≤ M := by
-      rw [hgdef]
-      exact max_le (hMpair a e) hMnn
-    linarith
+  have hbridge := vslow_bridge_bound_of_forward_graded (A := A) lam0 hlam0 b' hslowperp hfwdN
   -- The per-vector spectral upper bound on the limit slow space.
-  have hupper := limsup_le_of_mem_vslow hT hA hAmeas hint hint' hrev
-    lam0 hlam0 b' g hfwd hbridge
+  have hupper := limsup_le_of_mem_vslow hT hA hAmeas hint hint'
+    lam0 hlam0 hbridge
   -- The reverse slow-flag inclusion and the slow flag identification.
   have hslowrev : ∀ᵐ x ∂μ, ∀ t : ℝ, lambdaSublevel A T x t ≤ vslow A T (Real.exp t) x :=
     ae_lambdaSublevel_le_vslow hT hA hAmeas hint hint'

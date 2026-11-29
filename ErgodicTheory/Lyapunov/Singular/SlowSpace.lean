@@ -65,7 +65,7 @@ invertibility, in `ErgodicTheory/Lyapunov/Singular/BandLimit.lean`
 * `ErgodicTheory.exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable` — the limit
   slow projector from summable fast-band increments.
 * `ErgodicTheory.measurableSubspace_vSlowSingularStep` — measurability of each `n`-step slow space.
-* `ErgodicTheory.vSlowSingularStep_antitone` — the `n`-step slow spaces increase with the cut
+* `ErgodicTheory.vSlowSingularStep_mono` — the `n`-step slow spaces increase with the cut
   `c` (a larger Lyapunov threshold admits more slow directions): the finite-step flag.
 -/
 
@@ -353,7 +353,7 @@ contained in the one at cut `c'`: `vSlowSingularStep A T c n x ≤ vSlowSingular
 smaller-cut slow projector factors through the larger-cut one (`cfc_Iic_mul_Iic_of_le`), so each
 vector of the smaller range lies in the larger range. This is the nested slow flag of the singular
 forward filtration at finite step `n`. -/
-theorem vSlowSingularStep_antitone (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) {c c' : ℝ}
+theorem vSlowSingularStep_mono (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) {c c' : ℝ}
     (hcc : c ≤ c') (n : ℕ) (x : X) :
     vSlowSingularStep A T c n x ≤ vSlowSingularStep A T c' n x := by
   rw [vSlowSingularStep_eq_range_cfc, vSlowSingularStep_eq_range_cfc]

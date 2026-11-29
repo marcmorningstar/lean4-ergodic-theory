@@ -99,6 +99,38 @@ theorem exponents_tendsto_log_singularValue (i : Fin d) :
       atTop (𝓝 (exponents hT hA hAmeas hint hint' i)) :=
   (chosenLam_spec hT hA hAmeas hint hint').2 (i : ℕ) i.isLt
 
+/-- **`chosenLam` is determined on `[0, d)` by its defining limit.** If for `μ`-a.e. `x` the
+normalized log of the `i`-th singular value of `A⁽ⁿ⁾` converges to `c` (with `i < d`), then
+`chosenLam … i = c`; so the value does not depend on the choice made in the definition. -/
+theorem chosenLam_eq_of_ae_tendsto {i : ℕ} (hi : i < d) {c : ℝ}
+    (h : ∀ᵐ x ∂μ, Tendsto
+      (fun n : ℕ => (n : ℝ)⁻¹ *
+        Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
+      atTop (𝓝 c)) :
+    chosenLam hT hA hAmeas hint hint' i = c := by
+  obtain ⟨x, hx, hcx⟩ := (((chosenLam_spec hT hA hAmeas hint hint').2 i hi).and h).exists
+  exact tendsto_nhds_unique hx hcx
+
+/-- **`exponents` is determined by its defining limit.** If for `μ`-a.e. `x` the normalized log
+of the `i`-th singular value of `A⁽ⁿ⁾` converges to `c`, then `exponents … i = c`. -/
+theorem exponents_eq_of_ae_tendsto {i : Fin d} {c : ℝ}
+    (h : ∀ᵐ x ∂μ, Tendsto
+      (fun n : ℕ => (n : ℝ)⁻¹ *
+        Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ)))
+      atTop (𝓝 c)) :
+    exponents hT hA hAmeas hint hint' i = c :=
+  chosenLam_eq_of_ae_tendsto hT hA hAmeas hint hint' i.isLt h
+
+/-- **Characterization of the spectrum.** `exponents … i = c` if and only if, for `μ`-a.e. `x`,
+the normalized log of the `i`-th singular value of `A⁽ⁿ⁾` converges to `c`. -/
+theorem exponents_eq_iff {i : Fin d} {c : ℝ} :
+    exponents hT hA hAmeas hint hint' i = c ↔ ∀ᵐ x ∂μ, Tendsto
+      (fun n : ℕ => (n : ℝ)⁻¹ *
+        Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ)))
+      atTop (𝓝 c) :=
+  ⟨fun h => h ▸ exponents_tendsto_log_singularValue hT hA hAmeas hint hint' i,
+    exponents_eq_of_ae_tendsto hT hA hAmeas hint hint'⟩
+
 /-- The top (largest) Lyapunov exponent, `exponents … 0`. Requires `d ≠ 0` (the index `0`
 is `⟨0, _⟩ : Fin d`), which is available from `[NeZero d]`. -/
 noncomputable def topExponent : ℝ :=

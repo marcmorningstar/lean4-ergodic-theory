@@ -273,7 +273,7 @@ the integrability of each level and the bounded-below proviso of Kingman's theor
 
 \begin{theorem}[Integrability of the log-norm levels]\label{integrable_logNorm_cocycle}
   \lean{ErgodicTheory.integrable_logNorm_cocycle}\leanok
-  Let \(T\) be measure-preserving for a finite measure \(\mu\), \(A\) measurable and
+  Let \(T\) be measure-preserving for a measure \(\mu\), \(A\) measurable and
   everywhere invertible, \(d \neq 0\), with both \(\log^{+}\norm{A}\) and
   \(\log^{+}\norm{A^{-1}}\) integrable. Then each \(x \mapsto \log\norm{A^{(n)}(x)}\) is
   integrable. The companion \(\texttt{integrable\_logNorm\_inv\_cocycle}\) gives the same
@@ -364,9 +364,10 @@ integrability hypothesis keeps the limit finite in \(\R\) rather than \(-\infty\
   with only \(\log^{+}\norm{A}\in L^1(\mu)\). Then, with \(\log 0=-\infty\),
   \(\frac1n\log\norm{A^{(n)}(x)}\to\lambda_1\in[-\infty,\infty)\) for \(\mu\)-a.e.\ \(x\), where
   \[
-    \lambda_1 \;=\; \inf_{n\ge1}\inf_{M\in\N}\frac1n\int\log\max\bigl(\norm{A^{(n)}},e^{-nM}\bigr)\,d\mu
-      \;=\; \inf_{n\ge1}\frac1n\,\mathbb E\log\norm{A^{(n)}} .
+    \lambda_1 \;=\; \inf_{n\ge1}\inf_{M\in\N}\frac1n\int\log\max\bigl(\norm{A^{(n)}},e^{-nM}\bigr)\,d\mu .
   \]
+  (By monotone convergence in \(M\), this is \(\inf_{n\ge1}\frac1n\,\mathbb E\log\norm{A^{(n)}}\)
+  with the extended-real expectation; the formal statement uses the truncated form.)
 \end{theorem}
 \begin{proof}\leanok
   \uses{tendsto_kingman_ergodic_ereal}

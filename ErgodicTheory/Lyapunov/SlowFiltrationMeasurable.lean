@@ -174,7 +174,6 @@ theorem oseledets_filtration_of_slowflag
     (A : X → Matrix (Fin d) (Fin d) ℝ)
     (hA : ∀ x, (A x).det ≠ 0)
     (hAmeas : Measurable A)
-    (hTmeas : Measurable T)
     (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (lam0 : ℕ → ℝ)
@@ -202,9 +201,10 @@ theorem oseledets_filtration_of_slowflag
             Tendsto
               (fun n : ℕ => (n : ℝ)⁻¹ *
                 Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖)
-              atTop (𝓝 (lam i))) :=
-  oseledets_filtration_of_interfaces' hT A hA hAmeas hint hint' lam0 hspec
-    (vprime A T lam0) (measurableSubspace_vprime A T hAmeas hTmeas lam0)
-    (vprime_eq_vassembled_of_slowflag A lam0 hspec hslowflag) hgrowth
+              atTop (𝓝 (lam i))) := by
+  have hTmeas : Measurable T := hT.toMeasurePreserving.measurable
+  exact oseledets_filtration_of_interfaces' hT A hA hAmeas hint hint' lam0 hspec
+      (vprime A T lam0) (measurableSubspace_vprime A T hAmeas hTmeas lam0)
+      (vprime_eq_vassembled_of_slowflag A lam0 hspec hslowflag) hgrowth
 
 end ErgodicTheory

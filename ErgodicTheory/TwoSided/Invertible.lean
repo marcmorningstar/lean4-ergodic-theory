@@ -124,6 +124,14 @@ theorem cocycle_backwardGen {A : X → Matrix (Fin d) (Fin d) ℝ} (T : X ≃ᵐ
       cocycle_succ' A (⇑T) n ((⇑T.symm)^[n + 1] x), Matrix.mul_inv_rev, hpt]
     rfl
 
+/-- **The backward cocycle along a forward orbit**: `B⁽ⁿ⁾(Tⁿ y) = (A⁽ⁿ⁾(y))⁻¹`, where
+`B = backwardGen A T` runs over `T.symm`. -/
+theorem cocycle_backwardGen_iterate {A : X → Matrix (Fin d) (Fin d) ℝ} (T : X ≃ᵐ X) (n : ℕ)
+    (y : X) :
+    cocycle (backwardGen A T) (⇑T.symm) n ((⇑T)^[n] y) = (cocycle A (⇑T) n y)⁻¹ := by
+  have hLI : Function.LeftInverse (⇑T.symm) (⇑T) := fun z => T.symm_apply_apply z
+  rw [cocycle_backwardGen, hLI.iterate n y]
+
 /-- The bundled standing hypotheses for the **backward system** `(⇑T.symm, backwardGen A T)`:
 everywhere-nonzero determinant, measurability of the generator, and the two
 `L¹`-log-norm integrabilities. This lets the one-sided

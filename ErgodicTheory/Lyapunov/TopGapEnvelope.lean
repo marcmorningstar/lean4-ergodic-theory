@@ -1412,10 +1412,9 @@ theorem topGapMassEnvelope_ae [NeZero d]
   obtain ⟨G, hG, hGgap⟩ := exists_distinctGap (d := d) lam0
   -- a.e. tempering.
   have hMP : MeasureTheory.MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hMP.measurable
   have htemp_ae : ∀ᵐ x ∂μ, Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖A (T^[n] x)‖) Filter.atTop (𝓝 0) :=
-    tendsto_logNorm_orbit_div_atTop_zero hMP hA hAmeas hTmeas hint hint'
+    tendsto_logNorm_orbit_div_atTop_zero hMP hA hAmeas hint hint'
   -- a.e. σ-convergence for all `j < d` simultaneously.
   have hconv_ae : ∀ᵐ x ∂μ, ∀ j : ℕ, j < d → Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *

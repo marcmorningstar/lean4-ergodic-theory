@@ -59,17 +59,17 @@ gives `limsup > ⊥` a.e. and the integrability; the stopping-time lemma
 `ae_ereal_liminf_eq_limsup` gives `liminf = limsup`; together with the envelope
 `limsup ≤ ↑B < ⊤` they force a finite a.e. limit `e.toReal`. -/
 theorem ae_tendsto_cdiv [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∃ G : X → ℝ, Integrable G μ ∧
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => cdiv g n x) atTop (𝓝 (G x)) := by
   -- `G := f₊` (the `ℝ`-valued limsup), integrable by the Fatou step.
   refine ⟨fun x => Filter.limsup (fun n => cdiv g n x) atTop,
-    int_limsup_div_integrable_aux hT hTm hsub hint hbdd, ?_⟩
+    int_limsup_div_integrable_aux hT hsub hint hbdd, ?_⟩
   -- On the good set: `⊥ < e ≤ ↑B < ⊤` and `liminf = limsup = e`, so `cdiv → e.toReal = f₊ x`.
   filter_upwards [ae_ereal_limsup_le_condExp hT hsub hint,
-    ae_bot_lt_ereal_limsup hT hTm hsub hint hbdd,
+    ae_bot_lt_ereal_limsup hT hsub hint hbdd,
     ae_ereal_liminf_eq_limsup hT hsub hint hbdd] with x hupper hbot heq
   set e : EReal := Filter.limsup (fun n => ecdiv g n x) atTop with hedef
   -- Finiteness of `e`.
@@ -97,7 +97,7 @@ theorem ae_bddBelow_cdiv [IsFiniteMeasure μ]
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∀ᵐ x ∂μ, BddBelow (Set.range fun n : ℕ => cdiv g n x) := by
-  obtain ⟨G, _, hG⟩ := ae_tendsto_cdiv hT hT.measurable hsub hint hbdd
+  obtain ⟨G, _, hG⟩ := ae_tendsto_cdiv hT hsub hint hbdd
   filter_upwards [hG] with x hx
   exact hx.bddBelow_range
 
@@ -390,7 +390,7 @@ theorem int_limsup_div_integrable [IsFiniteMeasure μ]
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     Integrable (fun x => Filter.limsup (fun n => cdiv g n x) atTop) μ := by
-  obtain ⟨G, hGint, hG⟩ := ae_tendsto_cdiv hT hT.measurable hsub hint hbdd
+  obtain ⟨G, hGint, hG⟩ := ae_tendsto_cdiv hT hsub hint hbdd
   refine (integrable_congr ?_).mpr hGint
   filter_upwards [hG] with x hx
   exact hx.limsup_eq
@@ -401,12 +401,12 @@ theorem int_limsup_div_integrable [IsFiniteMeasure μ]
 by its liminf. Derived from `ae_tendsto_cdiv`: where the sequence converges, both equal the
 limit. -/
 theorem ae_limsup_le_liminf_div [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∀ᵐ x ∂μ, Filter.limsup (fun n => cdiv g n x) atTop
       ≤ Filter.liminf (fun n => cdiv g n x) atTop := by
-  obtain ⟨G, _, hG⟩ := ae_tendsto_cdiv hT hTm hsub hint hbdd
+  obtain ⟨G, _, hG⟩ := ae_tendsto_cdiv hT hsub hint hbdd
   filter_upwards [hG] with x hx
   exact le_of_eq (hx.limsup_eq.trans hx.liminf_eq.symm)
 
@@ -435,7 +435,7 @@ theorem tendsto_kingman [IsFiniteMeasure μ]
   set fp : X → ℝ := fun x => Filter.limsup (fun n => cdiv g n x) atTop with hfpdef
   -- `f₋ =ᵐ f₊` (`ae_limsup_le_liminf_div` + `liminf_le_limsup`, on the a.e.-bounded set).
   have heq : fm =ᵐ[μ] fp := by
-    filter_upwards [ae_limsup_le_liminf_div hT hT.measurable hsub hint hbdd,
+    filter_upwards [ae_limsup_le_liminf_div hT hsub hint hbdd,
       ae_bddAbove_cdiv hT hsub hint, ae_bddBelow_cdiv hT hsub hint hbdd] with x hle hba hbb
     have hbA : IsBoundedUnder (· ≤ ·) atTop (fun n => cdiv g n x) := hba.isBoundedUnder_of_range
     have hbB : IsBoundedUnder (· ≥ ·) atTop (fun n => cdiv g n x) := hbb.isBoundedUnder_of_range
@@ -447,7 +447,7 @@ theorem tendsto_kingman [IsFiniteMeasure μ]
     have hfp_int : Integrable fp μ := int_limsup_div_integrable hT hsub hint hbdd
     exact (integrable_congr heq).mpr hfp_int
   · -- Pointwise convergence of `cdiv g · x` to `f₋ x`, then reindex.
-    filter_upwards [ae_limsup_le_liminf_div hT hT.measurable hsub hint hbdd,
+    filter_upwards [ae_limsup_le_liminf_div hT hsub hint hbdd,
       ae_bddAbove_cdiv hT hsub hint, ae_bddBelow_cdiv hT hsub hint hbdd] with x hle hba hbb
     have hbA : IsBoundedUnder (· ≤ ·) atTop (fun n => cdiv g n x) := hba.isBoundedUnder_of_range
     have hbB : IsBoundedUnder (· ≥ ·) atTop (fun n => cdiv g n x) := hbb.isBoundedUnder_of_range

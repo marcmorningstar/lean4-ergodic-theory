@@ -6,6 +6,29 @@ semantic version.
 
 ## Unreleased
 
+- Statement audit of `Cocycle`, `Ergodic`, `Lyapunov`, `TwoSided` (renames listed in
+  [docs/declaration-renames.md](docs/declaration-renames.md)):
+  - removed the hypothesis `Measurable T` wherever `MeasurePreserving T μ μ` or `Ergodic T μ` is
+    also assumed (it is implied), from `condExp_invariants_comp`, `condExp_invariants_comp_self`,
+    `ae_tendsto_cdiv`, `ae_limsup_le_liminf_div`, `ae_liminf_ofReal_fdefect_lt_top`,
+    `aemeasurable_liminf_ofReal_fdefect`, `ae_liminf_fdefect_lt_top`, `ae_bot_lt_ereal_limsup`,
+    `int_limsup_div_integrable_aux`, `integrable_logNorm_cocycle`,
+    `integrable_logNorm_inv_cocycle`, `integrable_posLogNorm_cocycle`, `integrable_posLogSprod`,
+    `integrable_logSprod`, `bddBelow_logSprod`, `integral_logSprod_subadditive`,
+    `gammaKInf_eq_lim`, `tendsto_integral_logSprod`, `tendsto_logNorm_orbit_div_atTop_zero`,
+    `tendsto_logNorm_inv_orbit_div_atTop_zero`, `tendsto_logNorm_compound_orbit_div_atTop_zero`,
+    `integrable_restLog`, `bddBelow_restLog_means`, `oseledets_filtration_of_slowflag` and
+    `oseledets_filtration_of_upper'`;
+  - `reverse_graded_overlap_bound`, `vslow_bridge_bound_of_forward_graded` and
+    `limsup_le_of_mem_vslow` no longer take Ruelle's cofactor bound as a hypothesis `hrev` (it is
+    the proved `RuelleCofactor.entry_reverse_bound_of_orthogonal`); `limsup_le_of_mem_vslow` no
+    longer takes the forward overlap hypothesis `hfwd` (satisfied by every pair of orthonormal
+    bases) or the bases `b'`, `g`, and its hypothesis `hbridge` and the conclusion of
+    `vslow_bridge_bound_of_forward_graded` drop an unused premise;
+  - new: `exponents_eq_of_ae_tendsto`, `exponents_eq_iff`, `chosenLam_eq_of_ae_tendsto` (the
+    spectrum `exponents` is determined by its defining a.e. limit, independently of the choice in
+    its definition) and `cocycle_backwardGen_iterate`.
+
 - Pesin's entropy formula (`ErgodicTheory/Smooth/Pesin/`): the two-sided bound
   `sumAllExp_le_ksEntropy_le_sumPosExp` (`∑ λᵢ ≤ h_μ(T) ≤ ∑ λᵢ⁺` with no sign condition on the
   spectrum), from the new lower bound `sumAllExp_le_ksEntropy_of_ae_eq`; Pesin's formula for a

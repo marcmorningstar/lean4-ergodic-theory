@@ -72,9 +72,10 @@ private theorem setIntegral_comp_of_invariants
 /-- **`condExp` commutes with a measure-preserving composition**:
 `μ[g ∘ T | invariants T] =ᵐ[μ] (μ[g | invariants T]) ∘ T`. -/
 theorem condExp_invariants_comp
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : X → ℝ} (hg : Integrable g μ) :
+    (hT : MeasurePreserving T μ μ) {g : X → ℝ} (hg : Integrable g μ) :
     μ[g ∘ T | MeasurableSpace.invariants T] =ᵐ[μ]
       (μ[g | MeasurableSpace.invariants T]) ∘ T := by
+  have hTm : Measurable T := hT.measurable
   have hI : MeasurableSpace.invariants T ≤ ‹MeasurableSpace X› :=
     MeasurableSpace.invariants_le T
   -- It suffices to prove the symmetric statement `(μ[g | I]) ∘ T =ᵐ μ[g ∘ T | I]`.
@@ -321,9 +322,9 @@ private theorem condExp_comp_invariants_eq [IsFiniteMeasure μ]
 `(μ[g | invariants T]) ∘ T =ᵐ[μ] μ[g | invariants T]`. Combines
 `condExp_invariants_comp` with `condExp_comp_invariants_eq`. -/
 theorem condExp_invariants_comp_self [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : X → ℝ} (hg : Integrable g μ) :
+    (hT : MeasurePreserving T μ μ) {g : X → ℝ} (hg : Integrable g μ) :
     (μ[g | MeasurableSpace.invariants T]) ∘ T =ᵐ[μ] μ[g | MeasurableSpace.invariants T] :=
-  ((condExp_invariants_comp hT hTm hg).symm.trans (condExp_comp_invariants_eq hT hg))
+  ((condExp_invariants_comp hT hg).symm.trans (condExp_comp_invariants_eq hT hg))
 
 /-! ### Maximal-set algebra and `birkhoffAverage` -/
 
@@ -574,7 +575,7 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     with hLsdef
   set E : Set X := {x | L x + ε < Ls x} with hEdef
   -- Invariance facts.
-  have hLinv : L ∘ T =ᵐ[μ] L := condExp_invariants_comp_self hT hTm hg
+  have hLinv : L ∘ T =ᵐ[μ] L := condExp_invariants_comp_self hT hg
   have hLsinv : Ls ∘ T =ᵐ[μ] Ls := limsup_birkhoffAverage_comp_ae hT hg
   -- `L` is `StronglyMeasurable[I]` hence measurable.
   have hLmeas : Measurable L := (stronglyMeasurable_condExp.mono hI).measurable
@@ -848,7 +849,7 @@ theorem tendsto_birkhoffAverage_ae_integral
   -- `μ[g | I]` is a.e. `T`-invariant, hence (ergodicity) a.e. constant.
   have hcomp : (μ[g | MeasurableSpace.invariants T]) ∘ T
       =ᵐ[μ] μ[g | MeasurableSpace.invariants T] :=
-    condExp_invariants_comp_self hmp hT.measurable hg
+    condExp_invariants_comp_self hmp hg
   have haesm : AEStronglyMeasurable (μ[g | MeasurableSpace.invariants T]) μ :=
     (stronglyMeasurable_condExp.mono hI).aestronglyMeasurable
   obtain ⟨c, hc⟩ := hT.ae_eq_const_of_ae_eq_comp_ae

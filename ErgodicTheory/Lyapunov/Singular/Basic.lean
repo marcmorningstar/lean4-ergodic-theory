@@ -120,9 +120,10 @@ variable {μ : Measure X}
 /-- Each level `gₙ = log⁺‖A⁽ⁿ⁾‖` is integrable: `0 ≤ gₙ ≤ birkhoffSum (log⁺‖A‖) n`, and the
 upper bound is integrable since `log⁺‖A‖ ∈ L¹`. -/
 theorem integrable_posLogNorm_cocycle (hT : MeasurePreserving T μ μ)
-    {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hTmeas : Measurable T)
+    {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (n : ℕ) :
     Integrable (fun x => Real.posLog ‖cocycle A T n x‖) μ := by
+  have hTmeas : Measurable T := hT.measurable
   have hB_int : Integrable (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
     integrable_birkhoffSum (n := n) hT hint
   have hmeas : AEStronglyMeasurable (fun x => Real.posLog ‖cocycle A T n x‖) μ :=
@@ -153,9 +154,8 @@ theorem tendsto_top_posLogNorm [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     ∃ lam : ℝ, ∀ᵐ x ∂μ,
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.posLog ‖cocycle A T n x‖) atTop (𝓝 lam) := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hmp.measurable
   exact tendsto_kingman_ergodic hT (isSubadditiveCocycle_posLogNorm A)
-    (fun n => integrable_posLogNorm_cocycle hmp hAmeas hTmeas hint n)
+    (fun n => integrable_posLogNorm_cocycle hmp hAmeas hint n)
     (bddBelow_posLogNorm A)
 
 /-- Upper bound on the top exponent of a singular cocycle. For an ergodic measure-preserving `T`
@@ -243,9 +243,10 @@ theorem posLogSprod_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (k n :
 
 /-- Each level `log⁺ sprod_k` is integrable: `0 ≤ log⁺ sprod_k ≤ k · birkhoffSum (log⁺‖A‖) n`. -/
 theorem integrable_posLogSprod (hT : MeasurePreserving T μ μ)
-    {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A) (hTmeas : Measurable T)
+    {A : X → Matrix (Fin d) (Fin d) ℝ} (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (k n : ℕ) :
     Integrable (fun x => Real.posLog (sprod A T k n x)) μ := by
+  have hTmeas : Measurable T := hT.measurable
   have hB_int : Integrable
       (fun x => (k : ℝ) * birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
     (integrable_birkhoffSum (n := n) hT hint).const_mul _
@@ -273,9 +274,8 @@ theorem tendsto_top_posLogSprod [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     ∃ gam : ℝ, ∀ᵐ x ∂μ,
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.posLog (sprod A T k n x)) atTop (𝓝 gam) := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  have hTmeas : Measurable T := hmp.measurable
   exact tendsto_kingman_ergodic hT (isSubadditiveCocycle_posLogSprod A k)
-    (fun n => integrable_posLogSprod hmp hAmeas hTmeas hint k n)
+    (fun n => integrable_posLogSprod hmp hAmeas hint k n)
     (bddBelow_posLogSprod A k)
 
 /-- Top-`k` volume upper bound for a singular cocycle. For an ergodic measure-preserving `T` and

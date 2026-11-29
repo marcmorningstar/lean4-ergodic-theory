@@ -427,10 +427,11 @@ theorem integral_fdefect (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ
 /-- **Fatou core.** A.e. the `ℝ≥0∞`-`liminf` of `ENNReal.ofReal (d n x)` is finite. From this
 finiteness both `⊥ < limsup (ecdiv)` and `Integrable f₊` follow. -/
 theorem ae_liminf_ofReal_fdefect_lt_top
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop ∂μ < ⊤ := by
+  have hTm : Measurable T := hT.measurable
   -- Measurable representatives for `fdefect n`, used in Fatou.
   set g₀ : ℕ → X → ℝ := fun n => (hint n).1.mk with hg₀def
   have hg₀m : ∀ n, Measurable (g₀ n) := fun n => (hint n).1.measurable_mk
@@ -498,10 +499,11 @@ theorem ae_liminf_ofReal_fdefect_lt_top
 
 /-- A.e. measurability of the `ℝ≥0∞`-`liminf` of the Fatou defect (for `ae_lt_top'`). -/
 theorem aemeasurable_liminf_ofReal_fdefect
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hint : ∀ n, Integrable (g n) μ) :
     AEMeasurable (fun x => Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop)
       μ := by
+  have hTm : Measurable T := hT.measurable
   set g₀ : ℕ → X → ℝ := fun n => (hint n).1.mk with hg₀def
   have hg₀m : ∀ n, Measurable (g₀ n) := fun n => (hint n).1.measurable_mk
   have hgg₀ : ∀ n, g n =ᵐ[μ] g₀ n := fun n => (hint n).1.ae_eq_mk
@@ -533,21 +535,21 @@ theorem aemeasurable_liminf_ofReal_fdefect
 
 /-- **Fatou step, pointwise.** A.e. the `ℝ≥0∞`-`liminf` of the Fatou defect is finite. -/
 theorem ae_liminf_fdefect_lt_top
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∀ᵐ x ∂μ, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop < ⊤ :=
-  ae_lt_top' (aemeasurable_liminf_ofReal_fdefect hT hTm hint)
-    (ae_liminf_ofReal_fdefect_lt_top hT hTm hsub hint hbdd).ne
+  ae_lt_top' (aemeasurable_liminf_ofReal_fdefect hT hint)
+    (ae_liminf_ofReal_fdefect_lt_top hT hsub hint hbdd).ne
 
 /-- A.e. the `EReal` limsup of the normalized cocycle is bounded below by
 `⊥`: the Fatou defect cannot tend to `+∞`, so the cocycle cannot tend to `−∞`. -/
 theorem ae_bot_lt_ereal_limsup [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∀ᵐ x ∂μ, (⊥ : EReal) < Filter.limsup (fun n => ecdiv g n x) atTop := by
-  filter_upwards [ae_liminf_fdefect_lt_top hT hTm hsub hint hbdd,
+  filter_upwards [ae_liminf_fdefect_lt_top hT hsub hint hbdd,
     tendsto_birkhoffAverage_ae hT (hint 1)] with x hfin hBconv
   -- `liminf (ofReal d_n) < ⊤`: choose a finite ceiling `C` with `liminf < C`.
   obtain ⟨C, hC1, hC2⟩ := exists_between hfin
@@ -596,7 +598,7 @@ so `∫⁻ ofReal Δ ≤ ∫⁻ liminf (ofReal d_n) < ∞` (the Fatou core
 This Fatou argument does not use `ae_tendsto_cdiv` and does not assume that `cdiv` is bounded
 below (which is only known after the stopping-time lemma). -/
 theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
-    (hT : MeasurePreserving T μ μ) (hTm : Measurable T) {g : ℕ → X → ℝ}
+    (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     Integrable (fun x => Filter.limsup (fun n => cdiv g n x) atTop) μ := by
@@ -617,7 +619,7 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
       ≤ Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop := by
     filter_upwards [tendsto_birkhoffAverage_ae hT (hint 1),
       ae_bddAbove_cdiv hT hsub hint,
-      ae_liminf_fdefect_lt_top hT hTm hsub hint hbdd] with x hBconv hba hfdlt
+      ae_liminf_fdefect_lt_top hT hsub hint hbdd] with x hBconv hba hfdlt
     have hBshift : Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop (𝓝 (B x)) :=
       hBconv.comp (tendsto_add_atTop_nat 1)
     -- boundedness of `cdiv` (above, from `hba`) and of `A_{n+1}` (converges).
@@ -671,7 +673,7 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
   -- `Δ ≥ 0` a.e. (envelope `f₊ ≤ B`).
   have hΔnn : 0 ≤ᵐ[μ] Δ := by
     filter_upwards [tendsto_birkhoffAverage_ae hT (hint 1),
-      ae_bot_lt_ereal_limsup hT hTm hsub hint hbdd] with x hBconv hbot
+      ae_bot_lt_ereal_limsup hT hsub hint hbdd] with x hBconv hbot
     have hBshift : Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop (𝓝 (B x)) :=
       hBconv.comp (tendsto_add_atTop_nat 1)
     -- cobounded `(· ≤ ·)` of `cdiv` from `⊥ < limsup (ecdiv)` (frequently `cdiv ≥ K`).
@@ -702,7 +704,7 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
     calc ∫⁻ x, ENNReal.ofReal (Δ x) ∂μ
         ≤ ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop ∂μ :=
           lintegral_mono_ae hpt
-      _ < ⊤ := ae_liminf_ofReal_fdefect_lt_top hT hTm hsub hint hbdd
+      _ < ⊤ := ae_liminf_ofReal_fdefect_lt_top hT hsub hint hbdd
   -- Conclude `Integrable Δ`.
   rw [Integrable, hasFiniteIntegral_iff_ofReal hΔnn]
   exact ⟨hΔm.aestronglyMeasurable, hfin⟩

@@ -62,7 +62,10 @@ private noncomputable def growthSeq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : 
   (n : ℝ)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖
 
 /-- The **upper Lyapunov growth function**
-`lambdaBar A T x v = limsup_n (1/n) log‖A⁽ⁿ⁾(x) v‖`. -/
+`lambdaBar A T x v = limsup_n (1/n) log‖A⁽ⁿ⁾(x) v‖`, as a real `limsup`. It is the growth rate
+when the sequence is bounded, which holds a.e. for every `v ≠ 0` under the standing hypotheses
+(`lambdaBar_mem_Icc`); otherwise the real `limsup` takes a junk value. The extended-real
+version for possibly singular cocycles is `lambdaBarE`. -/
 noncomputable def lambdaBar (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     (x : X) (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   Filter.limsup (fun n : ℕ => (n : ℝ)⁻¹ *

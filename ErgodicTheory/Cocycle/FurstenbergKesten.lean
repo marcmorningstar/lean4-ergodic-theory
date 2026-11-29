@@ -248,9 +248,10 @@ theorem integral_birkhoffSum (hT : MeasurePreserving T μ μ) {f : X → ℝ}
 sum of the two Birkhoff sums `birkhoffSum (log⁺‖A‖) n + birkhoffSum (log⁺‖A⁻¹‖) n`. -/
 theorem integrable_logNorm_cocycle (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
-    (hAmeas : Measurable A) (hTmeas : Measurable T)
+    (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (n : ℕ) : Integrable (fun x => Real.log ‖cocycle A T n x‖) μ := by
+  have hTmeas : Measurable T := hT.measurable
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
     integrable_birkhoffSum (n := n) hT hint
@@ -278,9 +279,10 @@ Birkhoff sums (the upper bound is `birkhoffSum (log⁺‖A⁻¹‖) n`, the lowe
 `‖(A⁽ⁿ⁾)⁻¹‖ · ‖A⁽ⁿ⁾‖ ≥ 1`). -/
 theorem integrable_logNorm_inv_cocycle (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) [NeZero d]
-    (hAmeas : Measurable A) (hTmeas : Measurable T)
+    (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (n : ℕ) : Integrable (fun x => Real.log ‖(cocycle A T n x)⁻¹‖) μ := by
+  have hTmeas : Measurable T := hT.measurable
   have hBp_int : Integrable
       (fun x => birkhoffSum T (fun y => Real.posLog ‖A y‖) n x) μ :=
     integrable_birkhoffSum (n := n) hT hint
@@ -341,7 +343,7 @@ theorem furstenbergKesten_norm
     have hTmeas : Measurable T := hmp.measurable
     -- bounded-below proviso: `(∫ g_{n+1})/(n+1) ≥ - ∫ log⁺‖A⁻¹‖`.
     refine (tendsto_kingman_ergodic hT (isSubadditiveCocycle_logNorm hA)
-      (fun n => integrable_logNorm_cocycle hmp hA hAmeas hTmeas hint hint' n) ?_)
+      (fun n => integrable_logNorm_cocycle hmp hA hAmeas hint hint' n) ?_)
     refine ⟨- ∫ x, Real.posLog ‖(A x)⁻¹‖ ∂μ, ?_⟩
     rintro _ ⟨n, rfl⟩
     have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
@@ -353,7 +355,7 @@ theorem furstenbergKesten_norm
         ∫ x, Real.log ‖cocycle A T (n + 1) x‖ ∂μ := by
       rw [← integral_neg]
       exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint').neg)
-        (integrable_logNorm_cocycle hmp hA hAmeas hTmeas hint hint' (n + 1)) hlb
+        (integrable_logNorm_cocycle hmp hA hAmeas hint hint' (n + 1)) hlb
     rw [integral_birkhoffSum hmp hint' (n + 1), nsmul_eq_mul] at hmono
     push_cast at hmono ⊢
     nlinarith [hmono]
@@ -381,7 +383,7 @@ theorem furstenbergKesten_norm_inv
     have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
     have hTmeas : Measurable T := hmp.measurable
     refine (tendsto_kingman_ergodic hT (isSubadditiveCocycle_logNorm_inv hA)
-      (fun n => integrable_logNorm_inv_cocycle hmp hA hAmeas hTmeas hint hint' n) ?_)
+      (fun n => integrable_logNorm_inv_cocycle hmp hA hAmeas hint hint' n) ?_)
     -- bounded-below proviso: `(∫ g_{n+1})/(n+1) ≥ - ∫ log⁺‖A‖`.
     refine ⟨- ∫ x, Real.posLog ‖A x‖ ∂μ, ?_⟩
     rintro _ ⟨n, rfl⟩
@@ -407,7 +409,7 @@ theorem furstenbergKesten_norm_inv
         ∫ x, Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ ∂μ := by
       rw [← integral_neg]
       exact integral_mono ((integrable_birkhoffSum (n := n + 1) hmp hint).neg)
-        (integrable_logNorm_inv_cocycle hmp hA hAmeas hTmeas hint hint' (n + 1)) hlb
+        (integrable_logNorm_inv_cocycle hmp hA hAmeas hint hint' (n + 1)) hlb
     rw [integral_birkhoffSum hmp hint (n + 1), nsmul_eq_mul] at hmono
     push_cast at hmono ⊢
     nlinarith [hmono]

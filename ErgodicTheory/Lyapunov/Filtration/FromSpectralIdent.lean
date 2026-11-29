@@ -37,7 +37,7 @@ replaced by the spectral-identification hypothesis `hident`, consumed by
 `specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_slowflag`. -/
 theorem oseledets_filtration_of_upper'
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X}
-    (hT : Ergodic T μ) (hTmeas : Measurable T)
+    (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
@@ -101,7 +101,7 @@ theorem oseledets_filtration_of_upper'
       hslowflag
   have hgrowth := tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower A hub hlb hbdd
   -- Assemble through `oseledets_filtration_of_slowflag`.
-  exact oseledets_filtration_of_slowflag hT A hA hAmeas hTmeas hint hint' lam0
+  exact oseledets_filtration_of_slowflag hT A hA hAmeas hint hint' lam0
     hspec hslowflag hgrowth
 
 end ErgodicTheory

@@ -71,13 +71,12 @@ theorem tendsto_gammaK_nonergodic (hmp : MeasurePreserving T μ μ)
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x))
         atTop (𝓝 (G x)) := by
   classical
-  have hTmeas : Measurable T := hmp.measurable
   -- The non-ergodic Kingman theorem applied to the subadditive cocycle `log sprod_k`,
   -- reusing the same integrability / bounded-below / positivity facts as the ergodic case.
   obtain ⟨G, hGinv, hGint, hGconv⟩ := tendsto_kingman hmp
     (isSubadditiveCocycle_logSprod A k (fun j y => sprod_pos hA hk j y))
-    (fun n => integrable_logSprod hmp hA hAmeas hTmeas hint hint' hk n)
-    (bddBelow_logSprod hmp hA hAmeas hTmeas hint hint' hk)
+    (fun n => integrable_logSprod hmp hA hAmeas hint hint' hk n)
+    (bddBelow_logSprod hmp hA hAmeas hint hint' hk)
   exact ⟨G, hGinv, hGint, hGconv⟩
 
 /-- **The non-ergodic Lyapunov spectrum.** For a measure-preserving `T`, an

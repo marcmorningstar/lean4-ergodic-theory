@@ -30,8 +30,8 @@ The ingredients are:
   `backwardData_of`) for the backward system `(T.symm, backwardGen A T)`, giving the
   forward data `lam0`, `V` and the backward data `mu0`, `W`, each with its dimension
   formula;
-* `ae_crux` and `ae_counting` (transversality of the forward and backward filtrations and the
-  resulting counting bound);
+* `ae_inf_eq_bot_of_neg_sum` and `ae_counting` (transversality of the forward and backward
+  filtrations and the resulting counting bound);
 * `sum_mu0_eq_neg_sum_lam0`, `reflect_of_counting_and_sum` and the reflection
   corollaries (`numExp_eq_of_counting`, `expEnum_eq_neg_rev_of_counting`,
   `backward_count_eq_of_counting`), which align the backward index to the forward one
@@ -248,16 +248,16 @@ theorem finrank_Wsidx
   rw [hWdim (sidx hrefl i), sidx_exp hrefl i, backward_count_eq_of_counting hrefl]
 
 /-- **Disjointness at the forward successor level.** -/
-theorem crux_succ
+theorem Vsucc_inf_Wsidx_eq_bot
     (hVlast : Vx (Fin.last (numExp lam0 d)) = ⊥)
-    (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+    (htrans : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥)
     (i : Fin (numExp lam0 d)) :
     Vx i.succ ⊓ Wx (sidx hrefl i).castSucc = ⊥ := by
   rcases lt_or_ge ((i : ℕ) + 1) (numExp lam0 d) with hi | hi
   · have hcs : (⟨(i : ℕ) + 1, hi⟩ : Fin (numExp lam0 d)).castSucc = i.succ := by ext; simp
     rw [← hcs]
-    apply hcrux ⟨(i : ℕ) + 1, hi⟩ (sidx hrefl i)
+    apply htrans ⟨(i : ℕ) + 1, hi⟩ (sidx hrefl i)
     rw [sidx_exp hrefl i]
     have : expEnum lam0 d ⟨(i : ℕ) + 1, hi⟩ < expEnum lam0 d i :=
       expEnum_strictAnti lam0 d (by rw [Fin.lt_def]; simp)
@@ -266,9 +266,9 @@ theorem crux_succ
     rw [hlast, hVlast, bot_inf_eq]
 
 /-- **Disjointness at the backward successor level.** -/
-theorem crux_succ_backward
+theorem V_inf_Wsidx_succ_eq_bot
     (hWlast : Wx (Fin.last (numExp mu0 d)) = ⊥)
-    (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+    (htrans : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥)
     (i : Fin (numExp lam0 d)) :
     Vx i.castSucc ⊓ Wx (sidx hrefl i).succ = ⊥ := by
@@ -276,7 +276,7 @@ theorem crux_succ_backward
   · have hcs : (⟨(sidx hrefl i : ℕ) + 1, hs⟩ : Fin (numExp mu0 d)).castSucc
         = (sidx hrefl i).succ := by ext; simp
     rw [← hcs]
-    apply hcrux i ⟨(sidx hrefl i : ℕ) + 1, hs⟩
+    apply htrans i ⟨(sidx hrefl i : ℕ) + 1, hs⟩
     have hlt : expEnum mu0 d ⟨(sidx hrefl i : ℕ) + 1, hs⟩ < expEnum mu0 d (sidx hrefl i) :=
       expEnum_strictAnti mu0 d (by rw [Fin.lt_def]; simp)
     rw [sidx_exp hrefl i] at hlt
@@ -298,14 +298,14 @@ theorem sup_eq_top
       Module.finrank ℝ (Wx s.castSucc)
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card)
     (hVanti : Antitone Vx) (hVlast : Vx (Fin.last (numExp lam0 d)) = ⊥)
-    (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+    (htrans : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥)
     (i : Fin (numExp lam0 d)) :
     Vx i.castSucc ⊔ Wx (sidx hrefl i).castSucc = ⊤ := by
   have hsuccsup : Vx i.succ ⊔ Wx (sidx hrefl i).castSucc = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
     have hgr := Submodule.finrank_sup_add_finrank_inf_eq (Vx i.succ) (Wx (sidx hrefl i).castSucc)
-    rw [crux_succ hrefl hVlast hcrux i, finrank_bot, add_zero,
+    rw [Vsucc_inf_Wsidx_eq_bot hrefl hVlast htrans i, finrank_bot, add_zero,
       finrank_Vsucc hVdim hVlast i, finrank_Wsidx hrefl hWdim i] at hgr
     have hcnt : ((Finset.range d).filter (fun j => lam0 j < expEnum lam0 d i)).card ≤ d := by
       calc _ ≤ (Finset.range d).card := Finset.card_filter_le _ _
@@ -324,14 +324,14 @@ theorem finrank_esplitAt
       Module.finrank ℝ (Wx s.castSucc)
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card)
     (hVanti : Antitone Vx) (hVlast : Vx (Fin.last (numExp lam0 d)) = ⊥)
-    (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+    (htrans : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥)
     (i : Fin (numExp lam0 d)) :
     Module.finrank ℝ (esplitAt (Vx := Vx) (Wx := Wx) hrefl i)
       = ((Finset.range d).filter (fun j => lam0 j ≤ expEnum lam0 d i)).card
         - ((Finset.range d).filter (fun j => lam0 j < expEnum lam0 d i)).card := by
   have hgr := Submodule.finrank_sup_add_finrank_inf_eq (Vx i.castSucc) (Wx (sidx hrefl i).castSucc)
-  rw [sup_eq_top hrefl hVdim hWdim hVanti hVlast hcrux i, finrank_top, finrank_euclideanSpace_fin,
+  rw [sup_eq_top hrefl hVdim hWdim hVanti hVlast htrans i, finrank_top, finrank_euclideanSpace_fin,
     hVdim i, finrank_Wsidx hrefl hWdim i] at hgr
   have hcnt : ((Finset.range d).filter (fun j => lam0 j < expEnum lam0 d i)).card ≤ d := by
     calc _ ≤ (Finset.range d).card := Finset.card_filter_le _ _
@@ -344,11 +344,11 @@ theorem finrank_esplitAt
 /-- `esplitAt i ⊓ Vx i.succ = ⊥`. -/
 theorem esplitAt_inf_Vsucc
     (hVlast : Vx (Fin.last (numExp lam0 d)) = ⊥)
-    (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+    (htrans : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥)
     (i : Fin (numExp lam0 d)) :
     esplitAt (Vx := Vx) (Wx := Wx) hrefl i ⊓ Vx i.succ = ⊥ := by
-  rw [eq_bot_iff, ← crux_succ hrefl hVlast hcrux i]
+  rw [eq_bot_iff, ← Vsucc_inf_Wsidx_eq_bot hrefl hVlast htrans i]
   simp only [esplitAt]
   exact le_inf (le_trans inf_le_right le_rfl) (le_trans inf_le_left inf_le_right)
 
@@ -361,7 +361,7 @@ theorem Vcast_eq_esplitAt_sup_Vsucc
       Module.finrank ℝ (Wx s.castSucc)
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card)
     (hVanti : Antitone Vx) (hVlast : Vx (Fin.last (numExp lam0 d)) = ⊥)
-    (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+    (htrans : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥)
     (i : Fin (numExp lam0 d)) :
     Vx i.castSucc = esplitAt (Vx := Vx) (Wx := Wx) hrefl i ⊔ Vx i.succ := by
@@ -372,8 +372,8 @@ theorem Vcast_eq_esplitAt_sup_Vsucc
   apply Submodule.eq_of_le_of_finrank_eq hle
   have hgr := Submodule.finrank_sup_add_finrank_inf_eq
     (esplitAt (Vx := Vx) (Wx := Wx) hrefl i) (Vx i.succ)
-  rw [esplitAt_inf_Vsucc hrefl hVlast hcrux i, finrank_bot, add_zero,
-    finrank_esplitAt hrefl hVdim hWdim hVanti hVlast hcrux i,
+  rw [esplitAt_inf_Vsucc hrefl hVlast htrans i, finrank_bot, add_zero,
+    finrank_esplitAt hrefl hVdim hWdim hVanti hVlast htrans i,
     finrank_Vsucc hVdim hVlast i] at hgr
   have hcntlt : ((Finset.range d).filter (fun j => lam0 j < expEnum lam0 d i)).card
       ≤ ((Finset.range d).filter (fun j => lam0 j ≤ expEnum lam0 d i)).card :=
@@ -389,11 +389,11 @@ theorem one_le_finrank_esplitAt
       Module.finrank ℝ (Wx s.castSucc)
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card)
     (hVanti : Antitone Vx) (hVlast : Vx (Fin.last (numExp lam0 d)) = ⊥)
-    (hcrux : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+    (htrans : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥)
     (i : Fin (numExp lam0 d)) :
     1 ≤ Module.finrank ℝ (esplitAt (Vx := Vx) (Wx := Wx) hrefl i) := by
-  rw [finrank_esplitAt hrefl hVdim hWdim hVanti hVlast hcrux i]
+  rw [finrank_esplitAt hrefl hVdim hWdim hVanti hVlast htrans i]
   obtain ⟨j, hjd, hjeq⟩ := expEnum_eq_lam lam0 d i
   have hmemle : j ∈ (Finset.range d).filter (fun j => lam0 j ≤ expEnum lam0 d i) := by
     rw [Finset.mem_filter, Finset.mem_range]; exact ⟨hjd, le_of_eq hjeq.symm⟩
@@ -486,8 +486,9 @@ theorem oseledets_splitting_pos
     filter_upwards [hVae] with x hx
     exact ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.1, hx.2.2.2.2.1⟩
   -- The a.e. transversality, counting bound, reflection.
-  have hcrux := ae_crux hT hA hAmeas hint hint' lam0 mu0 V W hVmeas hVstruct hWstruct
-  have hcount := ae_counting (μ := μ) lam0 mu0 V W hVdim hWdim hcrux
+  have htrans :=
+    ae_inf_eq_bot_of_neg_sum hT hA hAmeas hint hint' lam0 mu0 V W hVmeas hVstruct hWstruct
+  have hcount := ae_counting (μ := μ) lam0 mu0 V W hVdim hWdim htrans
   have hsum := sum_mu0_eq_neg_sum_lam0 hT hA hAmeas hint hint' lam0 mu0 hlam0sv hmu0sv
   have hrefl : ∀ j : ℕ, j < d → mu0 j = -lam0 (d - 1 - j) :=
     reflect_of_counting_and_sum hlam0mono hmu0mono hcount hsum
@@ -509,7 +510,7 @@ theorem oseledets_splitting_pos
   · intro i
     exact MeasurableSubspace.inf (hVmeas i.castSucc) (hWmeas (sidx hrefl i).castSucc)
   -- The a.e. structural block.
-  filter_upwards [hVae, hWae, hcrux, hWmapTx] with x hVx hWx hcx hWmapTxx
+  filter_upwards [hVae, hWae, htrans, hWmapTx] with x hVx hWx hcx hWmapTxx
   obtain ⟨hV0, hVlast, hVstrict, hVmap, hVgrow, _hVd⟩ := hVx
   obtain ⟨_hW0, hWlast, hWstrict, _hWmap, hWgrow, _hWd⟩ := hWx
   -- Point-flag values and their basic order/structure.
@@ -526,7 +527,7 @@ theorem oseledets_splitting_pos
   have hWdimx : ∀ s : Fin (numExp mu0 d),
       Module.finrank ℝ (Wx s.castSucc)
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card := _hWd
-  have hcruxx : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
+  have htransx : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥ := hcx
   -- The split subspace at the point is `esplitAt`.
   have hEeq : ∀ i : Fin (numExp lam0 d),
@@ -537,8 +538,8 @@ theorem oseledets_splitting_pos
     rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top]
     obtain ⟨hindep, hsupeq⟩ := flag_iSupIndep_and_iSup Vx (fun i => esplitAt hrefl i)
       hVlast'
-      (fun i => Vcast_eq_esplitAt_sup_Vsucc hrefl hVdimx hWdimx hVanti hVlast' hcruxx i)
-      (fun i => esplitAt_inf_Vsucc hrefl hVlast' hcruxx i)
+      (fun i => Vcast_eq_esplitAt_sup_Vsucc hrefl hVdimx hWdimx hVanti hVlast' htransx i)
+      (fun i => esplitAt_inf_Vsucc hrefl hVlast' htransx i)
     constructor
     · simpa only [hEeq] using hindep
     · rw [show (fun i => V i.castSucc x ⊓ W (sidx hrefl i).castSucc x)
@@ -548,7 +549,7 @@ theorem oseledets_splitting_pos
     intro i
     rw [hEeq i]
     exact Submodule.one_le_finrank_iff.mp
-      (one_le_finrank_esplitAt hrefl hVdimx hWdimx hVanti hVlast' hcruxx i)
+      (one_le_finrank_esplitAt hrefl hVdimx hWdimx hVanti hVlast' htransx i)
   · -- Equivariance: `map (A x) (E i x) = E i (T x)`.
     intro i
     have hinj : Function.Injective ⇑(Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap := by
@@ -585,14 +586,14 @@ theorem oseledets_splitting_pos
       intro hmem
       have : v ∈ esplitAt (Vx := Vx) (Wx := Wx) hrefl i ⊓ Vx i.succ :=
         Submodule.mem_inf.mpr ⟨hv, hmem⟩
-      rw [esplitAt_inf_Vsucc hrefl hVlast' hcruxx i, Submodule.mem_bot] at this
+      rw [esplitAt_inf_Vsucc hrefl hVlast' htransx i, Submodule.mem_bot] at this
       exact hv0 this
     -- backward stratum: `v ∉ W (sidx i).succ x`
     have hvWnot : v ∉ W (sidx hrefl i).succ x := by
       intro hmem
       have : v ∈ Vx i.castSucc ⊓ Wx (sidx hrefl i).succ :=
         Submodule.mem_inf.mpr ⟨hvV, hmem⟩
-      rw [crux_succ_backward hrefl hWlast' hcruxx i, Submodule.mem_bot] at this
+      rw [V_inf_Wsidx_succ_eq_bot hrefl hWlast' htransx i, Submodule.mem_bot] at this
       exact hv0 this
     refine ⟨hVgrow i v hvV hvVnot, ?_⟩
     have hbw := hWgrow (sidx hrefl i) v hvW hvWnot

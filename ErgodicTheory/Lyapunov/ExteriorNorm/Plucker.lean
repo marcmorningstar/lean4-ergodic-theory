@@ -35,7 +35,7 @@ namespace ErgodicTheory.ExteriorNorm
 
 /-! ## Submultiplicativity of the product of singular values -/
 
-section Crux
+section SingularValueProduct
 
 variable {E F G : Type*}
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
@@ -55,7 +55,7 @@ theorem prod_singularValues_comp_le (k : ℕ) (f : E →ₗ[ℝ] F) (g : F →�
   exact exteriorOpNorm_comp_le k (hodgeTrivialization k) (hodgeTrivialization k)
     (hodgeTrivialization k) f g
 
-end Crux
+end SingularValueProduct
 
 /-! ## The rank-1 exterior Rayleigh-deficit bound
 

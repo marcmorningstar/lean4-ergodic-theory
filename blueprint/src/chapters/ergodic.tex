@@ -87,7 +87,7 @@ the nodes below record the Mathlib statements the project uses.
 
 \begin{theorem}[Conditional expectation commutes with the dynamics]\label{condExp_invariants_comp_self}
   \lean{ErgodicTheory.condExp_invariants_comp_self}\leanok
-  For a finite measure, a measure-preserving measurable \(T\) and integrable
+  For a finite measure, a measure-preserving \(T\) and integrable
   \(g\), the conditional expectation onto the \(\sigma\)-algebra
   \(\texttt{invariants}\,T\) of \(T\)-invariant sets is a.e.\ \(T\)-invariant:
   \[
@@ -313,8 +313,8 @@ the nodes below record the Mathlib statements the project uses.
 
 \begin{proposition}[Hard direction: \(\limsup \le \liminf\) a.e.]\label{ae_ereal_limsup_le_liminf}
   \lean{ErgodicTheory.Kingman.ae_ereal_liminf_eq_limsup}\leanok
-  Under the same hypotheses, for a.e.\ \(x\) the \texttt{EReal} limsup of the
-  normalized cocycle is dominated by its liminf.
+  Under the same hypotheses, for a.e.\ \(x\) the \texttt{EReal} liminf and limsup of the
+  normalized cocycle are equal (the nontrivial inequality being \(\limsup \le \liminf\)).
 \end{proposition}
 \begin{proof}\leanok
   \uses{cdiv,le_birkhoffSum_one,tendsto_birkhoffAverage_ae,ae_eq_comp_of_le_comp}
@@ -335,7 +335,7 @@ the nodes below record the Mathlib statements the project uses.
 
 \begin{theorem}[Kingman core: a.e.\ existence of an integrable limit]\label{ae_tendsto_cdiv}
   \lean{ErgodicTheory.Kingman.ae_tendsto_cdiv}\leanok
-  For a finite measure, measure-preserving measurable \(T\), an integrable
+  For a finite measure, measure-preserving \(T\), an integrable
   subadditive cocycle with normalized integrals bounded below, there is an
   integrable \(G\) with \(\texttt{cdiv}\,g\,n\,x \to G\,x\) for \(\mu\)-a.e.\
   \(x\).

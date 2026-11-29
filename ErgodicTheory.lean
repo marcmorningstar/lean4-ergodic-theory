@@ -156,6 +156,7 @@ import ErgodicTheory.Examples.CatMap.Suspension.Oseledets
 import ErgodicTheory.Examples.CatMap.Suspension.QuotientCocycle
 import ErgodicTheory.Examples.CatMap.Suspension.TimeOneErgodic
 import ErgodicTheory.Examples.CatMap.Suspension.VarRoofHolderLivsic
+import ErgodicTheory.Examples.CatMap.Splitting
 import ErgodicTheory.Examples.CatMap.SymbolicTower
 import ErgodicTheory.Examples.CatMap.Telescope
 import ErgodicTheory.Examples.CatMap.Toral
