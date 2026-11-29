@@ -160,7 +160,7 @@ lake exe checkdecls blueprint/lean_decls  # every \lean{...} name exists
 
 ## Axiom audit
 
-`test/AxiomAudit.lean` is a separate library that is built by every `lake build`. For 866
+`test/AxiomAudit.lean` is a separate library that is built by every `lake build`. For 935
 declarations, including all of the above, it contains a block
 
 ```lean
