@@ -6,33 +6,32 @@ Authors: Marcel Morgenstern
 import OperatorEntropy.DataProcessing.Twirl
 
 /-!
-# The data-processing inequality for ARBITRARY input states
+# The data-processing inequality for arbitrary first argument
 
-The faithful data-processing inequality `relEntropyMonotone_partialTrace_faithful`
-(`OperatorEntropy/DataProcessing/Twirl.lean`) requires the first state `ρ` to be positive
-**definite**.  This module removes that restriction, discharging the exact target `Prop`
+The data-processing inequality `relEntropyMonotone_partialTrace_faithful`
+(`OperatorEntropy/DataProcessing/Twirl.lean`) assumes that the first state `ρ` is positive
+definite.  This file removes that assumption and proves
 
 `RelEntropyMonotoneUnderPartialTrace` : partial-trace monotonicity of Umegaki relative entropy for
-*arbitrary* `ρ` (only the second argument `σ` must be faithful).
+arbitrary `ρ` (the second argument `σ` faithful).
 
-The bridge is **continuity of the relative entropy in its first argument**, obtained through a
+The main step is continuity of the relative entropy in its first argument, obtained through a
 Weierstrass polynomial approximation of the von Neumann entropy: for a Hermitian matrix `M` with
 spectrum in `[0,1]` the entropy term `Tr(M · log M) = ∑ᵢ λᵢ log λᵢ` is a uniform-on-density-matrices
-limit of the *polynomial* traces `Tr(p(M))` (which are manifestly continuous in `M`), so the entropy
-term — and hence `M ↦ relEntropyMat M σ` — is continuous on the (compact) set of density matrices.
+limit of the polynomial traces `Tr(p(M))`, which are continuous in `M`; so the entropy term, and
+hence `M ↦ relEntropyMat M σ`, is continuous on the (compact) set of density matrices.
 
 Given this, the general case follows by an `ε`-regularization: applying the faithful inequality to
 `ρ_ε := (1-ε)ρ + ε·(𝟙/d)` (positive definite for `ε ∈ (0,1]`) and letting `ε → 0⁺`, both sides
-converge — by the continuity above and the continuity of the partial trace — to the values for `ρ`.
+converge to the values for `ρ`, by the continuity above and the continuity of the partial trace.
 
 ## Main results
 
-* `OperatorEntropy.Lieb.trace_cfc_re_eq_sum` — `Tr(f(M)) = ∑ᵢ f(λᵢ(M))`
-  for Hermitian `M`.
-* `OperatorEntropy.Lieb.continuousOn_traceMulCfcLog` — the entropy term is
-  continuous on
-  the density matrices (the Weierstrass step).
-* `OperatorEntropy.Lieb.relEntropyMonotone_partialTrace` — the target `Prop`.
+* `OperatorEntropy.Lieb.trace_cfc_re_eq_sum` — `Tr(f(M)) = ∑ᵢ f(λᵢ(M))` for Hermitian `M`.
+* `OperatorEntropy.Lieb.continuousOn_traceMulCfcLog` — the entropy term is continuous on the
+  density matrices (the Weierstrass step).
+* `OperatorEntropy.Lieb.relEntropyMonotone_partialTrace` — proof of
+  `RelEntropyMonotoneUnderPartialTrace`.
 -/
 
 open Matrix Real Polynomial Filter Topology
@@ -91,7 +90,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 /-! ## Trace of a Hermitian functional calculus as a sum over eigenvalues -/
 
 /-- **Trace of the continuous functional calculus.**  For a Hermitian matrix `M` and any function
-`g`, the trace of `f(M)` is the sum of `g` over the eigenvalues of `M`. -/
+`g`, the trace of `g(M)` is the sum of `g` over the eigenvalues of `M`. -/
 lemma trace_cfc_re_eq_sum {M : Matrix n n ℂ} (hM : M.IsHermitian) (g : ℝ → ℝ) :
     (cfc g M).trace.re = ∑ i, g (hM.eigenvalues i) := by
   rw [hM.cfc_eq g]
@@ -120,7 +119,7 @@ lemma mul_cfc_log {M : Matrix n n ℂ} (hM : M.IsHermitian) :
 
 /-- **Continuity of the von Neumann entropy term.**  The map `M ↦ Tr(M · log M).re` is continuous on
 the set of density matrices (positive semidefinite, unit trace).  This is the Weierstrass step:
-`Tr(M · log M) = ∑ λᵢ log λᵢ` is a uniform-on-density-matrices limit of the *polynomial* traces
+`Tr(M · log M) = ∑ λᵢ log λᵢ` is a uniform-on-density-matrices limit of the polynomial traces
 `Tr(p(M))`, each of which is continuous in `M`. -/
 lemma continuousOn_traceMulCfcLog :
     ContinuousOn (fun M : Matrix n n ℂ => (M * cfc Real.log M).trace.re)
@@ -171,8 +170,9 @@ lemma continuousOn_relEntropyMat_left (σ : DensityMatrix n) :
 
 /-! ## The general data-processing inequality -/
 
-/-- **Data-processing inequality (general case).**  Discharges the target `Prop`: the partial trace
-never increases Umegaki relative entropy, for an *arbitrary* first state `ρ` (faithful `σ`). -/
+/-- **Data-processing inequality for the partial trace.**  `RelEntropyMonotoneUnderPartialTrace`
+holds: the partial trace does not increase the Umegaki relative entropy, for an arbitrary first
+state `ρ` and a faithful second state `σ`. -/
 theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialTrace.{u, v} := by
   intro nA nE _ _ _ _ ρ σ hσ
   have hne : Nonempty (nA × nE) := by

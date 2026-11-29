@@ -6,38 +6,35 @@ Authors: Marcel Morgenstern
 import OperatorEntropy.Lieb.Dilation
 
 /-!
-# Rectangular operator-Jensen inequality for `-log` (Petz sufficiency)
+# Corner-pinching inequality for operator-convex functions
 
-Given a **rectangular** isometry `W : Matrix p q ℂ` (`Wᴴ W = 1`, columns orthonormal, forcing
+Given a rectangular isometry `W : Matrix p q ℂ` (`Wᴴ W = 1`, columns orthonormal, so
 `|q| ≤ |p|`) and a positive-definite `X : Matrix p p ℂ`, the compression map `Φ(Y) = Wᴴ Y W`
-is unital (`Φ 1 = 1`) and completely positive, but — unlike a *square* isometry, which is a
-unitary and yields equality — genuinely loses information.  The Choi / Hansen–Pedersen–Jensen
-operator-Jensen inequality for the operator-convex function `-log` reads
+is unital (`Φ 1 = 1`) and completely positive; for a square isometry (a unitary) it is a
+`*`-isomorphism.  The Choi / Hansen–Pedersen–Jensen operator-Jensen inequality for the
+operator-convex function `-log` reads
 
 `cfc (-log) (Wᴴ X W) ≤ Wᴴ (cfc (-log) X) W`.
 
-This is the data-processing / Loewner inequality behind the sufficiency direction of
-the Petz recovery theorem: the square case is trivial equality, the rectangular case
-carries the DPI loss.
+It is used in the `⟹` direction of Petz's theorem.  This file proves the main step, and the
+inequality itself is `rect_isometry_neg_log_loewner` (`OperatorEntropy/Petz/ChoiLoewner.lean`).
 
-## Route
+## Proof
 
-The heart of the argument is a **corner-pinching** inequality on a `q ⊕ r` block matrix
+The main step is a corner-pinching inequality on a `q ⊕ r` block matrix
 (`sum_corner_loewner`): for operator-convex `f` and a self-adjoint `M` with spectrum in `I`,
 
 `cfc f (M.submatrix Sum.inl Sum.inl) ≤ (cfc f M).submatrix Sum.inl Sum.inl`,
 
 proved by the Effros pinching `½ M + ½ V M V = diag(M₁₁, M₂₂)` with the self-adjoint unitary
 involution `V = diag(1, -1)` and operator convexity at dimension `|q ⊕ r|`.  The rectangular
-theorem then follows by extending the columns of `W` to a unitary `U : Matrix p p ℂ`
-(`exists_unitary_extend`), so `Wᴴ X W = (Uᴴ X U).submatrix ι ι` is a corner of the
-conjugate `M = Uᴴ X U` (with `spectrum M = spectrum X`), and reindexing `p ≃ q ⊕ r`.
+inequality follows (in `ChoiLoewner.lean`) by extending the columns of `W` to a unitary
+`U : Matrix p p ℂ` (`exists_unitary_col_ext`), so that, after reindexing `p ≃ q ⊕ r`,
+`Wᴴ X W` is a corner of the conjugate `M = Uᴴ X U` (with `spectrum M = spectrum X`).
 
 ## Main results
 
 * `OperatorEntropy.Lieb.sum_corner_loewner`: the block corner-pinching inequality.
-* `OperatorEntropy.Lieb.rect_isometry_neg_log_loewner`: the rectangular `-log`
-  operator-Jensen inequality.
 -/
 
 open Matrix
@@ -274,8 +271,7 @@ lemma Vconj_sub_inl (Y : Matrix (q ⊕ r) (q ⊕ r) ℂ) :
 
 /-- **Corner-pinching Loewner inequality.**  For operator-convex `f` and self-adjoint `M`
 with spectrum in `I`, the compression to the `inl`-corner satisfies
-`cfc f (M₁₁) ≤ (cfc f M)₁₁`.  This is the genuine data-processing loss of the rectangular
-operator-Jensen inequality. -/
+`cfc f (M₁₁) ≤ (cfc f M)₁₁`. -/
 theorem sum_corner_loewner {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvexOn I f)
     (M : Matrix (q ⊕ r) (q ⊕ r) ℂ) (hMsa : IsSelfAdjoint M) (hMsp : spectrum ℝ M ⊆ I) :
     cfc f (M.submatrix Sum.inl Sum.inl) ≤ (cfc f M).submatrix Sum.inl Sum.inl := by

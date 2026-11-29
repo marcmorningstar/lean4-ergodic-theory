@@ -1,7 +1,7 @@
 \chapter{Kolmogorov--Sinai entropy}
 \label{chap:ksentropy}
 
-Alongside the multiplicative theory of the preceding chapters, the library develops the
+Alongside the multiplicative theory of the preceding chapters, this chapter develops the
 \emph{classical entropy theory} of a measure-preserving system: the Shannon entropy of a finite
 measurable partition, its conditional refinement, the Kolmogorov--Sinai entropy
 \(h(T)\) as a Fekete limit over iterated joins, and the structural theorems that make it
@@ -28,7 +28,7 @@ Abramov--Rokhlin), the space is additionally assumed standard Borel. We write
   \]
   the average information gained by learning which cell a \(\mu\)-random point lies in. The
   definition is on \emph{loose data} --- an arbitrary \texttt{Fintype}-indexed family of sets ---
-  so it applies both to genuine partitions and to intermediate non-partition families.
+  so it applies both to partitions and to families of sets that are not partitions.
 \end{definition}
 
 \begin{definition}[Finite measurable partition]\label{MeasurePartition}
@@ -187,7 +187,7 @@ Abramov--Rokhlin), the space is additionally assumed standard Borel. We write
 \begin{proof}\leanok
   \uses{ksEntropyPartition, ksEntropySeq_subadditive, ksEntropySeq}
   Fekete's subadditivity lemma (\(\texttt{Subadditive.tendsto\_lim}\)) applied to the sequence of
-  \Cref{ksEntropySeq_subadditive}; its boundedness-below hypothesis is discharged from the
+  \Cref{ksEntropySeq_subadditive}; its boundedness-below hypothesis follows from the
   nonnegativity of the entropies, each averaged term being at least \(0\).
 \end{proof}
 
@@ -203,7 +203,7 @@ Abramov--Rokhlin), the space is additionally assumed standard Borel. We write
   definition is total even when the entropy is infinite. The supremum ranges over
   \(\Fin n\)-indexed partitions for every \(n\in\N\), which by reindexing invariance realizes the
   full partition supremum; each \(h(T,\alpha)\) is below \(h(T)\)
-  (\lean{ErgodicTheory.Entropy.le_ksEntropy}), and \(h(T)\ge 0\), witnessed by the trivial
+  (\lean{ErgodicTheory.Entropy.le_ksEntropy}), and \(h(T)\ge 0\), by the trivial
   one-cell partition.
 \end{definition}
 
@@ -262,8 +262,8 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   \[
     h(T) \;=\; h(T,P).
   \]
-  No ergodicity is required; standard Borelness and the probability hypothesis feed the kernel
-  disintegration, and the saturation supplied by the generating hypothesis is load-bearing.
+  No ergodicity is required; standard Borelness and the probability hypothesis are used for the kernel
+  disintegration, and the saturation supplied by the generating hypothesis is essential.
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropy_eq_ksEntropyPartition_of_generatingMod0}
@@ -281,7 +281,7 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
     \bigvee_{n\in\Z} e^{-n}\sigma(P) \;=\; m_\alpha.
   \]
   This is the correct condition for invertible systems: forward one-sided generation is strictly
-  stronger and provably fails for genuine automorphisms such as the two-sided Bernoulli shift.
+  stronger and fails for automorphisms such as the two-sided Bernoulli shift.
 \end{definition}
 
 \begin{theorem}[Two-sided generator theorem]\label{ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided}
@@ -337,7 +337,7 @@ partition generates the full \(\sigma\)-algebra under the dynamics.
   Let \(T\) preserve \(\mu\) on a standard Borel probability space, let
   \(\mathcal A\le m_\alpha\) be forward invariant, and let \(P, Q\) be finite partitions such
   that (i) each cell of the \(n\)-fold \(P\)-join lies \(\mu\)-a.e.\ inside a single cell of the
-  \(n\)-fold \(Q\)-join (a refinement witness \(g\)), and (ii) the join filtration of \(Q\)
+  \(n\)-fold \(Q\)-join (via a refinement map \(g\)), and (ii) the join filtration of \(Q\)
   saturates \(\mathcal A\): \(\bigvee_n \sigma\bigl(\bigvee_{k<n}T^{-k}Q\bigr)=\mathcal A\). Then
   \[
     h(T,P) \;=\; h(T,Q) + h(T,P \mid \mathcal A).
@@ -514,5 +514,5 @@ Kolmogorov--Sinai entropy from above.
   change-of-variables formula on each injectivity cell, producing
   \(\int\log\abs{\det(D_xT)}\,d\mu\); a final bridge identifies the Fr\'echet-derivative
   determinant with the determinant of the matrix derivative cocycle. An instantiated equality
-  (the doubling map on the circle) is exhibited elsewhere in the library.
+  (the doubling map on the circle) is in the chapter on smooth maps and examples.
 \end{proof}

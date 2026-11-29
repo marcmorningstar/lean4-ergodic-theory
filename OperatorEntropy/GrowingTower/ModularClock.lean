@@ -12,39 +12,34 @@ import OperatorEntropy.DephasingNoRecovery
 /-!
 # The finite modular clock of the qubit chain
 
-For a faithful (positive-definite) density matrix `ρ` we form the **modular automorphism group**
-`σ_t(a) = ρ^{it} a ρ^{-it}` (`modAut`), built from the unitary power `ρ^{it}` (`upow`) of the
-Tomita–Takesaki / Petz-equality infrastructure.  This is the finite-dimensional shadow of the
-type-III modular flow of the qubit chain: a one-parameter `*`-automorphism group of the matrix
-algebra that is **compatible with the chain embedding** (`modAut_shiftAdjoinQubit`, via
-`upow_kron`) and satisfies the `β = 1` **KMS boundary identity** (`kms_boundary`).
+For a faithful (positive-definite) density matrix `ρ`, the modular automorphism group is
+`σ_t(a) = ρ^{it} a ρ^{-it}` (`modAut`), built from the unitary power `ρ^{it}` (`upow`).  It is a
+one-parameter group of `*`-automorphisms of the matrix algebra, compatible with the embeddings of
+the qubit tower (`modAut_shiftAdjoinQubit`, via `upow_kron`), and satisfies the KMS boundary
+identity at `β = 1` (`kms_boundary`).  This is the finite-dimensional counterpart of the modular
+flow of a product state of the qubit chain.
 
-## Contents
+## Main results
 
-* `modAut`, `modAut_zero`, `modAut_add`, `modAut_mul`, `modAut_one`, `modAut_star`: the group and
-  `*`-homomorphism laws of `σ_t`.
-* `kms_boundary`: the `β = 1` KMS boundary identity `tr(ρ x σ_{-i}(y)) = tr(ρ y x)`.
-* `modAut_shiftAdjoinQubit`: the intrinsic clock is consistent along the tower.
-* **The intrinsic-clock dichotomy** — the main content of this module:
-  * `modAut_maximallyMixed_eq_id` (and `modAut_maximallyMixed_Qbits_eq_id`): the tracial
-    (maximally mixed) state has **trivial** modular flow at every level of the chain;
-  * `modAut_diagState_ne_id`: a non-tracial faithful product state (Powers-type, `diagState s`)
-    has a **provably nontrivial** modular flow at the base qubit;
-  * `modAut_rhoPow_diagState_ne_id`: that nontriviality holds at **every** level `n ≥ 1` of the
-    tower, via the deep-end companion law `modAut_kron_one_left`.
+* `modAut_zero`, `modAut_add`, `modAut_mul`, `modAut_one`, `modAut_star`: `σ` is a one-parameter
+  group of `*`-automorphisms.
+* `kms_boundary`: the KMS boundary identity `tr(ρ x σ_{-i}(y)) = tr(ρ y x)`.  It follows from
+  cyclicity of the trace and holds for every invertible `ρ`.
+* `modAut_shiftAdjoinQubit`: the modular flows of the levels of the tower are compatible.
+* `modAut_maximallyMixed_eq_id`, `modAut_maximallyMixed_Qbits_eq_id`: the tracial (maximally
+  mixed) state has trivial modular flow at every level of the chain.
+* `modAut_diagState_ne_id`: the non-tracial faithful state `diagState s` (a Powers-type state) has
+  nontrivial modular flow on the qubit.
+* `modAut_rhoPow_diagState_ne_id`: the product state `(diagState s)^{⊗ n}` has nontrivial modular
+  flow at every level `n ≥ 1`, via `modAut_kron_one_left`.
 
-## Scope
+## Implementation notes
 
-* `kms_boundary` on its own is *trace cyclicity* and holds for **every invertible** `ρ`; it is the
-  boundary form of the KMS condition.  The modular-theoretic content of this module lives in the
-  **dichotomy** and in the group / tower-compatibility laws, not in that identity alone.
-* Not delivered here: the Tomita–Takesaki **uniqueness** of the KMS one-parameter group, and the
-  genuine type-III modular theory of the completed C*-chain (GNS is Mathlib-absent).  This module
-  is the finite matrix-algebra shadow of that theory.
-* Nontriviality at level `n ≥ 1` is proved in `modAut_rhoPow_diagState_ne_id`, exposing the
-  base-factor flow on the deep-end block `a ⊗ 1` via `modAut_kron_one_left`.
+The uniqueness of the one-parameter group satisfying the KMS condition (Tomita–Takesaki theory)
+and the modular theory of the infinite chain algebra are not formalized; only the finite levels
+are treated.
 
-## Sources
+## References
 
 * Bratteli–Robinson, *Operator Algebras and Quantum Statistical Mechanics II*, §5.3 (Prop. 5.3.7);
 * Ohya–Petz, *Quantum Entropy and Its Use*, §1.3;
@@ -107,14 +102,9 @@ theorem modAut_star {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (t : ℝ) (a : Matri
 
 /-! ## The `β = 1` KMS boundary identity -/
 
-/-- **The `β = 1` KMS boundary identity** `tr(ρ · x · σ_{-i}(y)) = tr(ρ · y · x)`, where in the
-Bratteli–Robinson II §5.3 convention `σ_{-i}(y) = ρ y ρ⁻¹`.
-
-**Disclosure.** This identity is nothing more than trace cyclicity together with `ρ ρ⁻¹ = 1`, so it
-holds for *every* invertible `ρ` — it is the boundary form of the KMS condition, not the substance
-of modular theory.  The modular-theoretic content of this module is the intrinsic-clock dichotomy
-(`modAut_maximallyMixed_eq_id` vs. `modAut_diagState_ne_id`) and the group / tower-compatibility
-laws, not this identity in isolation. -/
+/-- **The KMS boundary identity at `β = 1`:** `tr(ρ · x · σ_{-i}(y)) = tr(ρ · y · x)`, where in the
+convention of Bratteli–Robinson II §5.3, `σ_{-i}(y) = ρ y ρ⁻¹`.  The identity follows from
+cyclicity of the trace and `ρ ρ⁻¹ = 1`, so it holds for every invertible `ρ`. -/
 theorem kms_boundary {ρ : Matrix n n ℂ} (hρ : ρ.PosDef) (x y : Matrix n n ℂ) :
     (ρ * (x * (ρ * y * ρ⁻¹))).trace = (ρ * (y * x)).trace := by
   have hu : IsUnit ρ.det := (Matrix.isUnit_iff_isUnit_det ρ).mp hρ.isUnit
@@ -142,9 +132,8 @@ private theorem modAut_kron_one {p q : Type*} [Fintype p] [DecidableEq p] [Finty
 
 /-- On a factorized carrier `p × q`, the modular flow of a Kronecker product state acts on the
 embedded block `a ⊗ 1` by the first factor's modular flow: `σ_t(a ⊗ 1) = σ_t(a) ⊗ 1`, because the
-second factor `B^{it}` cancels against `B^{-it}` (via `upow_kron`).  This is the deep-end companion
-of `modAut_kron_one`; it exposes the base-factor flow, which is where the Powers-state
-nontriviality lives. -/
+second factor `B^{it}` cancels against `B^{-it}` (via `upow_kron`).  This is the companion of
+`modAut_kron_one` for the other tensor factor. -/
 private theorem modAut_kron_one_left {p q : Type*} [Fintype p] [DecidableEq p] [Fintype q]
     [DecidableEq q] {A : Matrix p p ℂ} {B : Matrix q q ℂ} (hA : A.PosDef) (hB : B.PosDef)
     (hAB : (A ⊗ₖ B).PosDef) (t : ℝ) (a : Matrix p p ℂ) :
@@ -154,16 +143,15 @@ private theorem modAut_kron_one_left {p q : Type*} [Fintype p] [DecidableEq p] [
     ← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
   rw [one_mul, upow_mul_upow_neg, ← mul_assoc]
 
-/-- **Tower compatibility.** The intrinsic clock is consistent along the chain: on the embedded
-block `1 ⊗ a`, the modular flow of the `(n+1)`-fold product state acts by the modular flow of the
-`n`-fold state on `a` (via `upow_kron`, since `ρ^{it}` acts trivially on the fresh qubit). -/
+/-- **Tower compatibility.** On the embedded block `1 ⊗ a`, the modular flow of the `(n+1)`-fold
+product state acts by the modular flow of the `n`-fold product state on `a` (via `upow_kron`). -/
 theorem modAut_shiftAdjoinQubit (ρ : DensityMatrix (Fin 2)) (hρ : ρ.val.PosDef)
     (n : ℕ) (t : ℝ) (a : Matrix (Qbits n) (Qbits n) ℂ) :
     modAut (rhoPow_posDef ρ hρ (n + 1)) t (shiftAdjoinQubit a)
       = shiftAdjoinQubit (modAut (rhoPow_posDef ρ hρ n) t a) :=
   modAut_kron_one hρ (rhoPow_posDef ρ hρ n) (rhoPow_posDef ρ hρ (n + 1)) t a
 
-/-! ## The intrinsic-clock dichotomy — the tracial half -/
+/-! ## The tracial state has trivial modular flow -/
 
 /-- The unitary power of the maximally mixed state is a scalar (a constant diagonal): all its
 eigenvalues coincide, so `(c • 1)^{it}` is central. -/
@@ -186,8 +174,9 @@ theorem upow_maximallyMixed [Nonempty n] (t : ℝ) :
   rw [upow_conj_diag (W := (1 : Matrix n n ℂ)) (d := fun _ : n => (Fintype.card n : ℝ)⁻¹)
       (DensityMatrix.maximallyMixed_posDef (n := n)) t hW1 hW2 hval, star_one, one_mul, mul_one]
 
-/-- **The tracial half of the dichotomy.** The maximally mixed (tracial) state has **trivial**
-modular flow: `σ_t = id` for all `t`, because `ρ = c • 1` is central so `ρ^{it}` is a scalar. -/
+/-- **Trivial modular flow of the tracial state.** The maximally mixed (tracial) state has
+trivial modular flow: `σ_t = id` for all `t`, because `ρ = c • 1` is central, so `ρ^{it}` is a
+scalar. -/
 theorem modAut_maximallyMixed_eq_id [Nonempty n] (t : ℝ) (a : Matrix n n ℂ) :
     modAut (DensityMatrix.maximallyMixed_posDef (n := n)) t a = a := by
   have hcomm : upow (DensityMatrix.maximallyMixed_posDef (n := n)) t * a
@@ -200,13 +189,12 @@ theorem modAut_maximallyMixed_eq_id [Nonempty n] (t : ℝ) (a : Matrix n n ℂ) 
   rw [hcomm, mul_assoc, upow_mul_upow_neg, mul_one]
 
 /-- **The tracial chain state has trivial modular flow at every level.** This is
-`modAut_maximallyMixed_eq_id` at the carrier `Qbits n`: the maximally mixed state on the length-`n`
-block (the tracial state of the tower) is a fixed point of the whole modular group. -/
+`modAut_maximallyMixed_eq_id` for the index type `Qbits n`. -/
 theorem modAut_maximallyMixed_Qbits_eq_id (n : ℕ) (t : ℝ) (a : Matrix (Qbits n) (Qbits n) ℂ) :
     modAut (DensityMatrix.maximallyMixed_posDef (n := Qbits n)) t a = a :=
   modAut_maximallyMixed_eq_id t a
 
-/-! ## The intrinsic-clock dichotomy — the non-tracial (Powers-type) half -/
+/-! ## A non-tracial product state has nontrivial modular flow -/
 
 /-- The unitary power of the diagonal Powers state `diagState s = diag((1+s)/2, (1-s)/2)`. -/
 theorem upow_diagState (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (t : ℝ) :
@@ -225,8 +213,7 @@ theorem upow_diagState (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (t : ℝ) :
       (diagState_posDef s hs0 hs1) t hW1 hW2 hval, star_one, one_mul, mul_one]
 
 /-- The modular flow of the Powers state on the off-diagonal unit `E₀₁` multiplies it by the phase
-`exp(it · log((1+s)/(1-s)))`.  This phase is not identically `1`, which is the source of the
-nontriviality. -/
+`exp(it · log((1+s)/(1-s)))`, which is not identically `1`. -/
 theorem modAut_diagState_single (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (t : ℝ) :
     modAut (diagState_posDef s hs0 hs1) t (Matrix.single 0 1 1)
       = Complex.exp ((t : ℂ) * Complex.I * (Real.log ((1 + s) / (1 - s)) : ℂ))
@@ -254,10 +241,10 @@ theorem modAut_diagState_single (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (t : ℝ) 
     ring
   · simp only [mul_zero, zero_mul]
 
-/-- **The non-tracial half of the dichotomy.** A faithful non-tracial (Powers-type) product state
-`diagState s` (`0 < s < 1`) has a **nontrivial** modular flow: the modular group is not the trivial
-action.  Concretely, at `t₀ = π / log((1+s)/(1-s))` the flow sends the off-diagonal unit `E₀₁` to
-`-E₀₁`.  This is the finite shadow of the type-III character of the Powers factors. -/
+/-- **Nontrivial modular flow of a non-tracial state.** The faithful non-tracial (Powers-type)
+state `diagState s` (`0 < s < 1`) has nontrivial modular flow: at `t₀ = π / log((1+s)/(1-s))` the
+flow sends the off-diagonal unit `E₀₁` to `-E₀₁`.  In the infinite product this non-triviality is
+related to the Powers factors being of type III. -/
 theorem modAut_diagState_ne_id (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
     ¬ ∀ (t : ℝ) (a : Matrix (Fin 2) (Fin 2) ℂ),
         modAut (diagState_posDef s hs0 hs1) t a = a := by
@@ -281,11 +268,11 @@ theorem modAut_diagState_ne_id (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
   rw [Matrix.smul_apply, smul_eq_mul, Matrix.single_apply_same] at h01
   norm_num at h01
 
-/-- **The non-tracial clock is nontrivial at every level of the tower.** The `n`-fold product state
-`(diagState s)^{⊗ n}` (`0 < s < 1`, `n ≥ 1`) has a **nontrivial** modular flow at the length-`n`
-block: the base-factor nontriviality (`modAut_diagState_ne_id`) is exposed on the deep-end block
-`a ⊗ 1` via `modAut_kron_one_left`.  Descending the fresh (`rhoPow ρ (n-1)`) factor by injectivity
-of `· ⊗ 1` reduces triviality at level `n` to triviality at the base qubit, which is impossible. -/
+/-- **Nontrivial modular flow at every level of the tower.** The `n`-fold product state
+`(diagState s)^{⊗ n}` (`0 < s < 1`, `n ≥ 1`) has nontrivial modular flow.  By
+`modAut_kron_one_left` the flow acts on blocks `a ⊗ 1` through the flow of the first factor
+`diagState s`; injectivity of `· ⊗ 1` reduces triviality at level `n` to triviality on the
+qubit, which `modAut_diagState_ne_id` excludes. -/
 theorem modAut_rhoPow_diagState_ne_id (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) {n : ℕ} (hn : 1 ≤ n) :
     ¬ ∀ (t : ℝ) (a : Matrix (Qbits n) (Qbits n) ℂ),
       modAut (rhoPow_posDef (diagState s hs0 hs1) (diagState_posDef s hs0 hs1) n) t a = a := by

@@ -10,17 +10,14 @@ import OperatorEntropy.KroneckerSpectrum
 # Spectrum and von Neumann entropy of a diagonal density matrix
 
 For a real family `p : ι → ℝ`, the eigenvalues of the diagonal matrix
-`diagonal (fun i => (p i : ℂ))` are exactly the values `p i` — but stored as a
-*sorted* tuple, so the pointwise statement `eigenvalues i = p i` is false.  The
-correct invariant is the equality of the *multisets* of eigenvalues, recorded by
-`eigenvalues_diagonal_multiset`.
+`diagonal (fun i => (p i : ℂ))` are the values `p i`, but Mathlib stores them as a
+sorted tuple, so the pointwise statement `eigenvalues i = p i` is false in general.
+The statement is therefore an equality of multisets, `eigenvalues_diagonal_multiset`.
 
-This is the abelian/classical corner of the operator-entropy bridge: the
-headline `vonNeumannEntropy_diagonal` shows that the von Neumann entropy of a
-diagonal density matrix is the classical (Shannon) entropy `∑ i, negMulLog (p i)`
-of its diagonal.  The proof clones `eigenvalues_kronecker_multiset`: the
-characteristic polynomial of a diagonal matrix is a product of linear factors,
-whose root multiset is read off through
+As a consequence, `vonNeumannEntropy_diagonal` shows that the von Neumann entropy of a
+diagonal density matrix is the Shannon entropy `∑ i, negMulLog (p i)` of its diagonal. The proof
+follows `eigenvalues_kronecker_multiset`: the characteristic polynomial of a diagonal matrix is a
+product of linear factors, whose root multiset is read off through
 `Matrix.IsHermitian.roots_charpoly_eq_eigenvalues`.
 -/
 
@@ -35,8 +32,8 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Eigenvalues of a real diagonal matrix.**  For `p : ι → ℝ`, the multiset of
 eigenvalues of the Hermitian matrix `diagonal (fun i => (p i : ℂ))` equals the
-image multiset of `p`.  (Eigenvalues are stored sorted, so this is necessarily a
-multiset — never a pointwise — equality.) -/
+image multiset of `p`. (Eigenvalues are stored sorted, so the equality is one of
+multisets.) -/
 theorem eigenvalues_diagonal_multiset (p : ι → ℝ)
     (hd : (Matrix.diagonal (fun i => (p i : ℂ))).IsHermitian) :
     (Finset.univ.val.map hd.eigenvalues) = (Finset.univ.val.map p) := by
@@ -47,8 +44,8 @@ theorem eigenvalues_diagonal_multiset (p : ι → ℝ)
   rfl
 
 /-- **Von Neumann entropy of a diagonal density matrix.**  When the density matrix
-is `diagonal (fun i => (p i : ℂ))`, its von Neumann entropy is the classical
-(Shannon) entropy `∑ i, negMulLog (p i)` of the diagonal. -/
+is `diagonal (fun i => (p i : ℂ))`, its von Neumann entropy is the Shannon
+entropy `∑ i, negMulLog (p i)` of the diagonal. -/
 theorem vonNeumannEntropy_diagonal (p : ι → ℝ)
     (hpsd : (Matrix.diagonal (fun i => (p i : ℂ))).PosSemidef)
     (htr : (Matrix.diagonal (fun i => (p i : ℂ))).trace = 1) :

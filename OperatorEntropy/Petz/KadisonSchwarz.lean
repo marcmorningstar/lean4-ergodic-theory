@@ -8,34 +8,34 @@ import OperatorEntropy.Petz.AnalyticContinuation
 /-!
 # Kadison–Schwarz multiplicative domain and the Petz recovery equality
 
-This module closes the finite-dimensional **Petz recovery / sufficiency** implication: the
-imaginary-axis modular intertwining `IntertwinesIt` forces the Petz recovery map to reconstruct
-the input state, `petz σ Λ (Λ ρ) = ρ`.
+This file proves that the modular intertwining condition on the imaginary axis,
+`IntertwinesIt`, implies that the Petz recovery map reconstructs the input state,
+`petz σ Λ (Λ ρ) = ρ`.
 
-The mathematical content is the **Kadison–Schwarz multiplicative domain** for the Heisenberg
-adjoint `Λ†` of a Kraus channel. In concrete Kraus/Gram form we prove the algebraic identity
+The proof uses the multiplicative domain of the Heisenberg adjoint `Λ†` of a Kraus channel
+(Kadison–Schwarz).  In Kraus form there is the identity
 
   `Λ†(Xᴴ X) - (Λ† X)ᴴ (Λ† X) = ∑ᵢ (X Kᵢ - Kᵢ Λ†X)ᴴ (X Kᵢ - Kᵢ Λ†X)`,
 
-which is manifestly positive semidefinite (Kadison–Schwarz). When the difference vanishes — as it
-does for a unitary `U` whose image `Λ†U` is again unitary — every summand vanishes, giving the
-**intertwining relations** `U Kᵢ = Kᵢ Λ†U`. Propagating these off the imaginary axis by the M4
-analytic-continuation machinery yields `W Kᵢ = Kᵢ Λ†W` at the KMS point
+whose right side is positive semidefinite (the Kadison–Schwarz inequality).  When the difference
+vanishes, as it does for a unitary `U` whose image `Λ†U` is again unitary, every summand vanishes,
+which gives the intertwining relations `U Kᵢ = Kᵢ Λ†U`.  Analytic continuation off the imaginary
+axis (`OperatorEntropy.Petz.AnalyticContinuation`) gives `W Kᵢ = Kᵢ Λ†W` at
 `W = (Λρ)^{1/2}(Λσ)^{-1/2}`, whence
 
   `Λ†(Wᴴ W) = (Λ†W)ᴴ (Λ†W)`,
 
-the multiplicative-domain equality at `W`. Combined with the KMS-point intertwining
-`Λ†W = ρ^{1/2}σ^{-1/2}` (`intertwinesIt_rpow_half`) and the `CFC.conjSqrt` calculus this collapses
-the Petz map to `ρ`.
+the multiplicative-domain equality at `W`.  Together with the half-power intertwining
+`Λ†W = ρ^{1/2}σ^{-1/2}` (`intertwinesIt_rpow_half`) and the `CFC.conjSqrt` calculus this reduces
+`petz σ Λ (Λ ρ)` to `ρ`.
 
 ## Main results
 
 * `KrausChannel.kadison_schwarz_eq`: the concrete Gram identity for `Λ†`.
 * `KrausChannel.intertwine_of_adj_eq`: vanishing Kadison–Schwarz defect gives `X Kᵢ = Kᵢ Λ†X`.
-* `OperatorEntropy.Lieb.cpow_conjTranspose` / `upow_mem_unitary`: the
-  spectral cocycle facts.
-* `intertwinesIt_imp_recovery`: **the Petz recovery equality** `petz σ Λ (Λ ρ) = ρ`.
+* `OperatorEntropy.Lieb.cpow_conjTranspose` / `upow_mem_unitary`: `(A^z)ᴴ = A^{conj z}`, and
+  `A^{it}` is unitary.
+* `intertwinesIt_imp_recovery`: the Petz recovery equality `petz σ Λ (Λ ρ) = ρ`.
 -/
 
 open Matrix Filter Topology
@@ -60,7 +60,7 @@ theorem KrausChannel.adj_conjTranspose (Λ : KrausChannel n m) (X : Matrix m m �
 /-! ## The concrete Kadison–Schwarz (Gram) identity -/
 
 /-- **Kadison–Schwarz Gram identity** for the Heisenberg adjoint. The Kadison–Schwarz defect is a
-manifest Gram matrix over the Kraus operators:
+sum of Gram matrices over the Kraus operators:
 `Λ†(Xᴴ X) - (Λ†X)ᴴ (Λ†X) = ∑ᵢ (X Kᵢ - Kᵢ Λ†X)ᴴ (X Kᵢ - Kᵢ Λ†X)`. -/
 theorem KrausChannel.kadison_schwarz_eq (Λ : KrausChannel n m) (X : Matrix m m ℂ) :
     Λ.adj (Xᴴ * X) - (Λ.adj X)ᴴ * Λ.adj X
@@ -121,7 +121,7 @@ open OperatorEntropy
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
-/-! ## Spectral cocycle facts for `cpow` / `upow` -/
+/-! ## Adjoints of `cpow` and unitarity of `upow` -/
 
 /-- **Conjugate transpose of the entire power**: `(A^z)ᴴ = A^{conj z}`. -/
 lemma cpow_conjTranspose {A : Matrix n n ℂ} (hA : A.PosDef) (z : ℂ) :
@@ -157,9 +157,9 @@ lemma upow_mem_unitary {A : Matrix n n ℂ} (hA : A.PosDef) (t : ℝ) :
 
 variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n m}
 
-/-- **Kraus intertwining at the KMS point.** Analytic continuation of the imaginary-axis
-multiplicative-domain relations to `z = 1/2`: each Kraus operator intertwines the modular
-half-power cocycle `W = (Λρ)^{1/2}(Λσ)^{-1/2}` with its image under `Λ†`. -/
+/-- **Kraus intertwining at `z = 1/2`.** Analytic continuation of the multiplicative-domain
+relations from the imaginary axis to `z = 1/2`: each Kraus operator intertwines the half-power
+cocycle `W = (Λρ)^{1/2}(Λσ)^{-1/2}` with its image under `Λ†`. -/
 theorem kraus_intertwine_rpow_half (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
     (hInt : IntertwinesIt hρ hσ hΛρ hΛσ) (i : Λ.ι) :
@@ -201,7 +201,7 @@ theorem kraus_intertwine_rpow_half (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
   rw [sub_eq_zero] at hzero
   exact hzero
 
-/-- **Multiplicative-domain equality at the KMS point.** The Kadison–Schwarz inequality is an
+/-- **Multiplicative-domain equality at `z = 1/2`.** The Kadison–Schwarz inequality is an
 equality at `W = (Λρ)^{1/2}(Λσ)^{-1/2}`. -/
 theorem adj_wStar_w_eq (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
@@ -229,8 +229,7 @@ theorem adj_wStar_w_eq (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
 
 /-- **Petz recovery from the modular intertwining.** If the channel `Λ` satisfies the imaginary-axis
 modular intertwining condition `IntertwinesIt`, then its Petz recovery map reconstructs the input
-state from its image: `petz σ Λ (Λ ρ) = ρ`. This is the sufficiency direction of the finite-
-dimensional Petz recovery theorem. -/
+state from its image: `petz σ Λ (Λ ρ) = ρ`. -/
 theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel n m)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef)
     (hΛσ : (Λ.toDM σ).val.PosDef) (hInt : IntertwinesIt hρ hσ hΛρ hΛσ) :

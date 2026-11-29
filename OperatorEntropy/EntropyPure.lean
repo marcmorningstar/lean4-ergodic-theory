@@ -7,21 +7,21 @@ import OperatorEntropy.RelativeEntropy
 import OperatorEntropy.DiagonalSpectrum
 
 /-!
-# Shared spectral lemmas for the quantum recovery seal
+# Entropy of pure states, unitary invariance, and the maximally mixed state
 
-Three reusable facts about the von Neumann and Umegaki relative entropies, feeding the
-`OperatorEntropy.DephasingNoRecovery` module:
+Three facts about the von Neumann and Umegaki relative entropies, used in
+`OperatorEntropy.DephasingNoRecovery`:
 
 * `vonNeumannEntropy_eq_zero_of_sq_eq` — the converse of `vonNeumannEntropy_pos_of_sq_ne`: an
-  **idempotent** (pure / projection) state has zero von Neumann entropy.  Spectral argument:
+  idempotent (pure) state has zero von Neumann entropy.  Spectral argument:
   `ρ² = ρ` transports through the eigenbasis to `D² = D` for the diagonal of eigenvalues, forcing
   every eigenvalue into `{0,1}`, on which `negMulLog` vanishes.
-* `vonNeumannEntropy_conj` — **unitary invariance** of the von Neumann entropy.  Conjugation by a
+* `vonNeumannEntropy_conj` — unitary invariance of the von Neumann entropy.  Conjugation by a
   unitary is a similarity, so the characteristic polynomial (hence the eigenvalue multiset, hence
   the spectral entropy sum) is preserved.  Proved via `Matrix.charpoly_mul_comm`.
 * `relEntropy_maximallyMixed` — `D(ρ ‖ I/d) = log d − S(ρ)`.  The maximally mixed state has all
-  eigenvalues `1/d`, so the cross term collapses through the doubly-stochastic row sum
-  (`crossOverlap` row-sum-`1`, as in `relEntropyReal_nonneg`) to `−log d · Tr ρ = −log d`.
+  eigenvalues `1/d`, so the cross term reduces, by the row sums `1` of the doubly stochastic
+  matrix `crossOverlap` (as in `relEntropyReal_nonneg`), to `−log d · Tr ρ = −log d`.
 -/
 
 open Matrix Real Polynomial
@@ -132,9 +132,9 @@ theorem DensityMatrix.maximallyMixed_eig [Nonempty n] (m : n) :
   exact hi.symm
 
 /-- **Relative entropy against the maximally mixed state.**
-`D(ρ ‖ I/d) = log d − S(ρ)`.  The maximally mixed state has all eigenvalues `1/d`, so the cross
-term collapses via the doubly-stochastic row sum to `−log d · Tr ρ = −log d`; the diagonal term is
-`−S(ρ)`. -/
+`D(ρ ‖ I/d) = log d − S(ρ)`. The maximally mixed state has all eigenvalues `1/d`, so the cross term
+reduces, by the row sums of a doubly stochastic matrix, to `−log d · Tr ρ = −log d`; the diagonal
+term is `−S(ρ)`. -/
 theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
     relEntropyReal ρ DensityMatrix.maximallyMixed
       = Real.log (Fintype.card n) - vonNeumannEntropy ρ := by
@@ -195,7 +195,7 @@ theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
   rw [hcross]
   linarith [hdiag]
 
-/-- **Von Neumann entropy of the maximally mixed state.**  `S(I/d) = log d`.  Immediate from
+/-- **Von Neumann entropy of the maximally mixed state.**  `S(I/d) = log d`.  This follows from
 `relEntropy_maximallyMixed` evaluated at `ρ = I/d`, together with `D(I/d ‖ I/d) = 0`. -/
 theorem vonNeumannEntropy_maximallyMixed [Nonempty n] :
     vonNeumannEntropy (DensityMatrix.maximallyMixed : DensityMatrix n)

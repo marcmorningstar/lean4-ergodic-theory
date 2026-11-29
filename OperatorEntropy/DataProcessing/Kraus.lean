@@ -11,9 +11,9 @@ import Mathlib.LinearAlgebra.Lagrange
 /-!
 # The data-processing inequality for general CPTP maps
 
-This module proves **monotonicity of the Umegaki relative entropy under every completely positive
-trace-preserving map** `Λ : M_n → M_m` given in Kraus form (`KrausChannel n m`; the input and
-output dimensions may differ), for **all** pairs of states, with the `EReal`-valued relative
+This file proves monotonicity of the Umegaki relative entropy under every completely positive
+trace-preserving map `Λ : M_n → M_m` given in Kraus form (`KrausChannel n m`; the input and
+output dimensions may differ), for all pairs of states, with the `EReal`-valued relative
 entropy (`relEntropy`, equal to `⊤` off the support condition):
 
 `D(Λ ρ ‖ Λ σ) ≤ D(ρ ‖ σ)`  (`KrausChannel.relEntropy_le`).
@@ -22,20 +22,20 @@ entropy (`relEntropy`, equal to `⊤` off the support condition):
 
 The route is the Stinespring dilation in its isometric form:
 
-1. **Isometric invariance** (`relEntropy_isometryConj`).  For an isometry `V` (`Vᴴ V = 1`) the
+1. Isometric invariance (`relEntropy_isometryConj`).  For an isometry `V` (`Vᴴ V = 1`) the
    functional calculus satisfies `f(V A Vᴴ) = V f(A) Vᴴ` whenever `f 0 = 0`
    (`cfc_isometry_conj`, proved by Lagrange interpolation of `f` on the joint spectrum and the
    identity `(V A Vᴴ)ᵏ⁺¹ = V Aᵏ⁺¹ Vᴴ`).  With `f = log` this gives
    `D(V ρ Vᴴ ‖ V σ Vᴴ) = D(ρ ‖ σ)`, together with the invariance of the support condition.
-2. **Partial-trace monotonicity for arbitrary states** (`relEntropy_partialTraceRight_le`).  The
+2. Partial-trace monotonicity for arbitrary states (`relEntropy_partialTraceRight_le`).  The
    faithful-second-argument case is `Lieb.relEntropyMonotone_partialTrace` (Lieb's joint convexity
    plus a Weyl-twirl average).  A singular `σ` with `supp ρ ⊆ supp σ` is handled by the
    regularisation `σ_ε = (1-ε)σ + ε·𝟙/d`: both `Tr ρ log σ_ε` and its partial-trace analogue
-   converge as `ε → 0` (`tendsto_trace_mul_cfc_log_regularize`) — the terms with `qₘ = 0` carry a
-   zero weight exactly because of the support condition.  If the support condition fails the
+   converge as `ε → 0` (`tendsto_trace_mul_cfc_log_regularize`); the terms with `qₘ = 0` have
+   weight zero by the support condition.  If the support condition fails the
    right-hand side is `⊤`.
-3. **Kraus = isometry + partial trace.**  `Λ ρ = Tr_ι (V ρ Vᴴ)` for the Stinespring isometry
-   `V (a, i) j = (Kᵢ) a j` (`KrausChannel.toMat_eq_partialTraceRight`).
+3. Kraus form as isometry followed by partial trace: `Λ ρ = Tr_ι (V ρ Vᴴ)` for the Stinespring
+   isometry `V (a, i) j = (Kᵢ) a j` (`KrausChannel.toMat_eq_partialTraceRight`).
 -/
 
 open Matrix Real Polynomial Filter Topology
@@ -219,8 +219,8 @@ lemma partialTraceRight_smul_add_smul_one (M : Matrix (nA × nE) (nA × nE) ℂ)
   · simp [hii]
 
 /-- **Data-processing inequality for the partial trace, for all states.**
-`D(Tr_E ρ ‖ Tr_E σ) ≤ D(ρ ‖ σ)` with the `EReal`-valued relative entropy: no faithfulness and no
-support hypothesis (if `supp ρ ⊄ supp σ` the right-hand side is `⊤`). -/
+`D(Tr_E ρ ‖ Tr_E σ) ≤ D(ρ ‖ σ)` with the `EReal`-valued relative entropy, without faithfulness
+or support hypotheses (if `supp ρ ⊄ supp σ` the right-hand side is `⊤`). -/
 theorem relEntropy_partialTraceRight_le (ρ σ : DensityMatrix (nA × nE)) :
     relEntropy ρ.partialTraceRight σ.partialTraceRight ≤ relEntropy ρ σ := by
   by_cases hsupp : ρ.SupportLE σ
@@ -286,7 +286,7 @@ section Kraus
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
-/-- The **Stinespring isometry** of a Kraus channel: `V : ℂⁿ → ℂᵐ ⊗ ℂ^ι`,
+/-- The Stinespring isometry of a Kraus channel: `V : ℂⁿ → ℂᵐ ⊗ ℂ^ι`,
 `V (a, i) j = (Kᵢ) a j`. -/
 def KrausChannel.stinespring (Λ : KrausChannel n m) : Matrix (m × Λ.ι) n ℂ :=
   fun p j => Λ.K p.2 p.1 j
@@ -308,7 +308,7 @@ theorem KrausChannel.toMat_eq_partialTraceRight (Λ : KrausChannel n m) (X : Mat
     Matrix.conjTranspose_apply, KrausChannel.stinespring]
 
 /-- **The data-processing inequality for a general quantum channel.**  For every completely
-positive trace-preserving map `Λ : M_n → M_m` in Kraus form and **all** states `ρ, σ`,
+positive trace-preserving map `Λ : M_n → M_m` in Kraus form and all states `ρ, σ`,
 `D(Λ ρ ‖ Λ σ) ≤ D(ρ ‖ σ)` (Lindblad–Uhlmann monotonicity), with the `EReal`-valued Umegaki
 relative entropy. -/
 theorem KrausChannel.relEntropy_le (Λ : KrausChannel n m) (ρ σ : DensityMatrix n) :

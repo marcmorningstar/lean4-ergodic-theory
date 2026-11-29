@@ -123,7 +123,7 @@ def IsSimple.value {P : ClassicalOperationalPartition μ ι} (hP : P.IsSimple)
     (j : Fin hP.finite_range.toFinset.card) : ι → ℂ :=
   (hP.finite_range.toFinset.equivFin.symm j : ι → ℂ)
 
-/-- The **level partition** of a simple partition of unity `f`: the finite measurable partition
+/-- The level partition of a simple partition of unity `f`: the finite measurable partition
 of `X` into the level sets of `x ↦ (f i x)ᵢ`. -/
 def IsSimple.levelPartition {P : ClassicalOperationalPartition μ ι} (hP : P.IsSimple) :
     MeasurePartition μ (Fin hP.finite_range.toFinset.card) where

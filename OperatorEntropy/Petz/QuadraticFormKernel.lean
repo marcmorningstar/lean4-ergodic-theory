@@ -6,34 +6,18 @@ Authors: Marcel Morgenstern
 import OperatorEntropy.Petz.ModularIntertwining
 
 /-!
-# Vector-kernel and quadratic-form helpers for the Petz-equality sufficiency direction
+# Quadratic forms of positive semidefinite matrices
 
-This module collects the general linear-algebra readoff lemmas used by the **sufficiency
-(`⟹`) direction** of the Petz equality theorem along the *strict-convexity* route
-(the equality case of the operator-Jensen / Effros machinery), complementary to the resolvent
-route.
-
-The terminal sufficiency theorems these helpers feed are `channel_equality_imp_intertwinesIt`
-(`OperatorEntropy.Petz.KrausSufficiency`) and `partialTrace_equality_imp_intertwinesIt`
-(`OperatorEntropy.Petz.PartialTraceSufficiency`): if the Umegaki relative entropy is preserved by a
-channel `Λ` (`D(ρ‖σ) = D(Λρ‖Λσ)`) then `Λ` **intertwines the modular `it`-flows** of the input and
-output pairs.
-
-## The strict-convexity equality mechanism
-
-The relative entropy is realised (`relEntropy_eq_relForm`) as the positive functional
-`relForm M = ⟪vec 1, M · vec 1⟫` applied to the operator perspective `opPersp (-log)` of the
-relative modular operator.  The data-processing inequality is a **Loewner** inequality `A ≤ B`
-between two such perspective operators, and the entropy hypothesis says the two scalar images
-agree.  Because the Loewner *gap* `B − A` is positive-semidefinite and its `relForm`-expectation
-has vanishing real part, the vector-kernel lemmas below place the cyclic vector `vec 1` in the
-kernel of the gap.  This kernel condition — fed the strict operator convexity of `-log` — pins the
-two perspective arguments together on the recovery direction, yielding the `it`-intertwining.
+Linear-algebra lemmas used in the `⟹` direction of Petz's theorem
+(`partialTrace_equality_imp_intertwinesIt` in `OperatorEntropy.Petz.PartialTraceSufficiency`,
+`channel_equality_imp_intertwinesIt` in `OperatorEntropy.Petz.KrausSufficiency`).  There the
+equality of relative entropies says that the quadratic form of a positive semidefinite Loewner gap
+`B − A` vanishes (in real part) at a cyclic vector `ξ`; the lemmas below then give `(B − A) ξ = 0`.
 
 ## Main results
 
-* `posSemidef_vec_expectation_zero`: the **vector-kernel lemma** — a positive-semidefinite matrix
-  with a vanishing quadratic expectation on `ξ` annihilates `ξ`.  (`⟨ξ, Gξ⟩ = 0, G ⪰ 0 ⟹ Gξ = 0`.)
+* `posSemidef_vec_expectation_zero`: a positive semidefinite matrix `G` with `⟪ξ, Gξ⟫ = 0`
+  satisfies `Gξ = 0`.
 * `qform_conj`: the quadratic form of an isometric compression `Wᴴ M W` at `ξ` equals that of `M`
   at `W ξ`.
 * `posSemidef_vec_expectation_re_zero`: a positive-semidefinite matrix whose quadratic expectation
@@ -51,10 +35,8 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-! ## The vector-kernel lemma -/
 
-/-- **Vector-kernel lemma.** A positive-semidefinite matrix `G` whose quadratic expectation on a
-vector `ξ` vanishes (`⟪ξ, Gξ⟫ = 0`) annihilates that vector (`Gξ = 0`).  This is the concrete
-"zero expectation on a positive operator forces the vector into the kernel" fact driving the
-equality case: it is the Cholesky/`√`-argument `⟪ξ, Gξ⟫ = ‖√G · ξ‖²`, packaged in Mathlib as
+/-- A positive-semidefinite matrix `G` whose quadratic form vanishes at a vector `ξ`
+(`⟪ξ, Gξ⟫ = 0`) annihilates `ξ` (`Gξ = 0`), since `⟪ξ, Gξ⟫ = ‖√G · ξ‖²`; this is
 `Matrix.PosSemidef.dotProduct_mulVec_zero_iff`. -/
 lemma posSemidef_vec_expectation_zero {ι : Type*} [Fintype ι]
     {G : Matrix ι ι ℂ} (hG : G.PosSemidef) {ξ : ι → ℂ}
@@ -63,13 +45,11 @@ lemma posSemidef_vec_expectation_zero {ι : Type*} [Fintype ι]
 
 /-! ## Isometric-compression quadratic-form helpers
 
-Two general readoff lemmas for a rectangular isometric compression `Wᴴ M W`: the quadratic form
-transports along `W` (`qform_conj`), and a positive-semidefinite matrix whose expectation on `ξ`
-has vanishing real part annihilates `ξ` (`posSemidef_vec_expectation_re_zero`). They feed the
-reconciliation/rigidity assembly in `OperatorEntropy.Petz.PartialTraceSufficiency` and
-`OperatorEntropy.Petz.KrausSufficiency`. -/
+For a rectangular compression `Wᴴ M W` the quadratic form at `ξ` is that of `M` at `W ξ`
+(`qform_conj`), and a positive-semidefinite matrix whose quadratic form at `ξ` has vanishing real
+part annihilates `ξ` (`posSemidef_vec_expectation_re_zero`). -/
 
-/-- **Isometric-compression quadratic form.** For any (rectangular) `W`, matrix `M`, and vector `ξ`,
+/-- **Quadratic form of a compression.** For any (rectangular) `W`, matrix `M`, and vector `ξ`,
 the quadratic form of the compression `Wᴴ M W` at `ξ` equals the quadratic form of `M` at `W ξ`:
 `⟪ξ, (Wᴴ M W) ξ⟫ = ⟪W ξ, M (W ξ)⟫`. -/
 lemma qform_conj {p q : Type*} [Fintype p] [Fintype q]
@@ -78,9 +58,9 @@ lemma qform_conj {p q : Type*} [Fintype p] [Fintype q]
   rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
     ← Matrix.star_mulVec]
 
-/-- **Vector-kernel via the real part.** A positive-semidefinite `G` whose quadratic expectation on
-`ξ` has vanishing *real part* annihilates `ξ` (the imaginary part vanishes automatically, since the
-expectation of a positive-semidefinite matrix is a nonnegative real). -/
+/-- A positive-semidefinite `G` whose quadratic form at `ξ` has vanishing real part annihilates
+`ξ` (the imaginary part vanishes anyway, since the quadratic form of a positive-semidefinite
+matrix is a nonnegative real). -/
 lemma posSemidef_vec_expectation_re_zero {ι : Type*} [Fintype ι]
     {G : Matrix ι ι ℂ} (hG : G.PosSemidef) {ξ : ι → ℂ}
     (hre : (star ξ ⬝ᵥ G *ᵥ ξ).re = 0) : G *ᵥ ξ = 0 := by

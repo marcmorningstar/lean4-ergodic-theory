@@ -8,19 +8,20 @@ import OperatorEntropy.GrowingTower.DephasingLift
 import OperatorEntropy.AlickiFannes.NonCommutativeCertificate
 
 /-!
-# Faithful blocks and the base-factor non-commutativity certificate of the qubit chain
+# Faithful block states and a non-commutativity statement for the qubit chain
 
-Two ingredients used by the quantum Bernoulli shift (`GrowingTower/QuantumBernoulli.lean`):
+Two facts used for the quantum Bernoulli shift (`GrowingTower/QuantumBernoulli.lean`):
 
-* `rhoPow_posDef` — the length-`n` block `ρ^{⊗n}` of a faithful single-qubit state is faithful,
-  so the seal theorems (which need a faithful block) apply at every level of the chain.
-* `BaseNonCommutative` / `baseNonCommutative` — the single-qubit dynamics `qDynamics` does not
-  preserve the canonical (diagonal) MASA and the seal's eigenprojection is off-diagonal
-  (`AlickiFannes.qDynamics_seal_no_common_canonical_masa`).
+* `rhoPow_posDef`: the length-`n` block `ρ^{⊗n}` of a faithful single-qubit state is faithful,
+  so the no-recovery theorems of `DephasingLift.lean`, which need a faithful block state, apply
+  at every level of the chain.
+* `BaseNonCommutative`, `baseNonCommutative`: the single-qubit dynamics `qDynamics` does not
+  preserve the diagonal MASA, and the dephasing does not preserve the MASA of the eigenbasis of
+  the dynamics (`AlickiFannes.qDynamics_seal_no_common_canonical_masa`).
 
-The data-carrying `GrowingQuantumWorld` (a faithful, genuinely mixed one-site state together with
-its quantum Bernoulli shift, positive mean entropy and the per-level seal against every channel)
-lives in `QuantumBernoulli.lean`, where the mean entropy is available.
+The structure `GrowingQuantumWorld`, which collects a faithful non-pure one-site state with its
+quantum Bernoulli shift, positive mean entropy and the no-recovery statement at every level, is
+defined in `QuantumBernoulli.lean`.
 -/
 
 open Matrix Real
@@ -41,16 +42,17 @@ theorem rhoPow_posDef (ρ : DensityMatrix (Fin 2)) (hρ : ρ.val.PosDef) (n : �
   | zero => exact DensityMatrix.maximallyMixed_posDef
   | succ k ih => exact Matrix.PosDef.kronecker hρ ih
 
-/-! ## The base-factor non-commutativity certificate -/
+/-! ## Non-commutativity of the single-qubit dynamics and the dephasing -/
 
-/-- **The base-factor non-commutativity certificate.**  The single-qubit dynamics does
-not preserve the canonical MASA, and the seal's eigenprojection is off-diagonal. -/
+/-- The single-qubit dynamics `qDynamics` does not preserve the diagonal MASA, and the dephased
+eigenprojection `diagonal (diag eigProj)` does not commute with `eigProj`, so the dephasing does not
+preserve the MASA of the eigenbasis of `qDynamics`. -/
 def BaseNonCommutative : Prop :=
   ¬ AlickiFannes.PreservesDiag AlickiFannes.qDynamics ∧
     ¬ (Matrix.diagonal (Matrix.diag AlickiFannes.eigProj) * AlickiFannes.eigProj
         = AlickiFannes.eigProj * Matrix.diagonal (Matrix.diag AlickiFannes.eigProj))
 
-/-- The base-factor non-commutativity certificate holds. -/
+/-- `BaseNonCommutative` holds. -/
 theorem baseNonCommutative : BaseNonCommutative :=
   AlickiFannes.qDynamics_seal_no_common_canonical_masa
 

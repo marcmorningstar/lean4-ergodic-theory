@@ -318,12 +318,12 @@ import ErgodicTheory.TwoSided.Transversality
 # ErgodicTheory
 
 Root module of the `ErgodicTheory` library: a Lean 4 + Mathlib formalization of the
-**Oseledets multiplicative ergodic theorem (MET)** and a broad layer of results built on the same
-cocycle/matrix infrastructure. It covers the discrete forward filtration MET
+Oseledets multiplicative ergodic theorem (MET) and of results built on the same cocycle and matrix
+infrastructure. It covers the discrete forward filtration MET
 (`ErgodicTheory.oseledets_filtration`) with its additive/geometric extensions (Lyapunov spectrum,
 exponent sums, exterior-power growth, trace–det identity, inverse/time-reversal, restriction,
-non-ergodic and singular forms), the **two-sided splitting** (`ErgodicTheory.oseledets_splitting`),
-and the **continuous-flow MET** (`ErgodicTheory.oseledets_flow`). It also includes the entropy
+non-ergodic and singular forms), the two-sided splitting (`ErgodicTheory.oseledets_splitting`),
+and the continuous-flow MET (`ErgodicTheory.oseledets_flow`). It also includes the entropy
 layer (Kolmogorov–Sinai, Abramov–Rokhlin, Margulis–Ruelle), Krieger's generator theorem,
 multifractal/smooth-dynamics modules, and `ErgodicTheory.Quantum.*`, which compares the
 Alicki–Fannes entropy of the separate `OperatorEntropy` library with Kolmogorov–Sinai entropy.
@@ -339,9 +339,9 @@ This module imports the whole development.
 * `ErgodicTheory.Ergodic.Birkhoff` — the pointwise Birkhoff ergodic theorem.
 * `ErgodicTheory.Ergodic.Kingman.Convergence` — Kingman's subadditive ergodic theorem.
 * `ErgodicTheory.Lyapunov.MeasurableSubspace` — measurably-varying subspaces.
-* `ErgodicTheory.Lyapunov.*` — the Lyapunov-exponent / filtration layers and the
-  final assembly chain (`OseledetsLimit`, `TopGapEnvelope`, `Filtration.FromTopGapEnvelope`, …).
-* `ErgodicTheory.MultiplicativeErgodic` — the target theorem `oseledets_filtration`.
+* `ErgodicTheory.Lyapunov.*` — Lyapunov exponents, the filtration, and the
+  assembly of the theorem (`OseledetsLimit`, `TopGapEnvelope`, `Filtration.FromTopGapEnvelope`, …).
+* `ErgodicTheory.MultiplicativeErgodic` — the theorem `oseledets_filtration`.
 * `ErgodicTheory.Lyapunov.Extensions.*` — companion results and additive extensions (multiplicities,
   spectrum uniqueness, top-exponent norm growth, exponent sums, exterior forms).
 * `ErgodicTheory.Lyapunov.Singular.*` — the Oseledets theorem for singular (non-invertible)
@@ -352,12 +352,11 @@ This module imports the whole development.
 * `ErgodicTheory.Quantum.*` — Alicki–Fannes entropy of classical systems compared with
   Kolmogorov–Sinai entropy; the only modules that import the `OperatorEntropy` library.
 * `ErgodicTheory.Livsic.*` — the Livšic cohomological rigidity theorem (`livsic_fullShift`) for the
-  one-sided full shift, with its continuous- and bounded-measurable rigidity tiers.
+  one-sided full shift, for continuous and for bounded measurable solutions.
 
-The target theorem `ErgodicTheory.oseledets_filtration`, the two-sided `oseledets_splitting`,
-the flow
-`oseledets_flow`, and the other headline results are proved using only the standard axioms
-`propext`, `Classical.choice`, `Quot.sound`. This is **enforced**: `test/AxiomAudit.lean` is a
-default `lake` build target (`defaultTargets` in `lakefile.toml`), so every `lake build` re-checks
-these axiom sets via `#guard_msgs in #print axioms` and fails the build on any drift.
+The main theorems (`ErgodicTheory.oseledets_filtration`, `oseledets_splitting`, `oseledets_flow`
+and the others listed in `test/AxiomAudit.lean`) depend only on the axioms `propext`,
+`Classical.choice` and `Quot.sound`. `test/AxiomAudit.lean` is a default `lake` build target
+(`defaultTargets` in `lakefile.toml`); it checks these axiom sets with
+`#guard_msgs in #print axioms`, so `lake build` fails if they change.
 -/

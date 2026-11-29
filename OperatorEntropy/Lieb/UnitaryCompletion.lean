@@ -18,15 +18,12 @@ Gram entry of the columns is `(star A * A + star B * B) k l = δ_{kl}`.
 
 Consequently this orthonormal family extends to an orthonormal basis of `ℂ^{2N}`
 (`Orthonormal.exists_orthonormalBasis_extension_of_card_eq`), and reading off the
-coordinate matrix of that basis produces a genuine unitary
+coordinate matrix of that basis gives a unitary
 `U : Matrix.unitaryGroup (Fin 2 × Fin N) ℂ` whose first block-column
-`{0} × Fin N` reproduces the stack `[A; B]` **exactly**:
-`U i (0, j) = stacked A B i j`.
+`{0} × Fin N` is the stack `[A; B]`: `U i (0, j) = stacked A B i j`.
 
-This is the first step of the proof of the Hansen–Pedersen–Jensen
-operator-Jensen theorem: every operator-convexity
-dilation argument begins with exactly this "complete the isometric column to a
-unitary" step.
+This is the first step of the dilation proof of the Hansen–Pedersen–Jensen
+operator-Jensen inequality (`OperatorEntropy.Lieb.Dilation`).
 -/
 
 open Matrix
@@ -38,7 +35,7 @@ namespace OperatorEntropy.Lieb
 
 variable {N : ℕ}
 
-/-- The block "stacked" matrix `[A; B]`: rows indexed by `Fin 2 × Fin N`, with the
+/-- The stacked block matrix `[A; B]`: rows indexed by `Fin 2 × Fin N`, with the
 `(0, i)` rows carrying `A` and the `(1, i)` rows carrying `B`. -/
 def stacked (A B : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin 2 × Fin N) (Fin N) ℂ :=
   Matrix.of fun p j => if p.1 = 0 then A p.2 j else B p.2 j
@@ -66,7 +63,7 @@ theorem orthonormal_stackedCol (A B : Matrix (Fin N) (Fin N) ℂ)
     congr 1
   rw [expand, hAB, Matrix.one_apply]
 
-/-- **S1 (unitary dilation of a column isometry).**  If
+/-- **Unitary dilation of a column isometry.**  If
 `star A * A + star B * B = 1`, then the stacked block `[A; B]` extends to a
 unitary `U : Matrix.unitaryGroup (Fin 2 × Fin N) ℂ` whose first block-column
 `{0} × Fin N` is exactly the stack `[A; B]`, i.e. `U i (0, j) = stacked A B i j`. -/

@@ -8,7 +8,14 @@ import OperatorEntropy.Petz.KadisonSchwarz
 import OperatorEntropy.DataProcessing.MixedAncillaDilation
 
 /-!
-# Petz equality ⟹ recovery for the mixed-ancilla Stinespring class
+# Equality implies Petz recovery for Stinespring channels with a mixed ancilla
+
+For a Stinespring channel `Λ_{α,U} ρ = Tr_e(U(ρ⊗α)Uᴴ)` with a faithful ancilla state `α`, this file
+writes `Λ_{α,U}` as a Kraus channel (`mixedAncillaChannel`) and shows that equality in the
+data-processing inequality implies Petz recovery (`OperatorEntropy.Lieb.petz_equality_recovery`),
+by transporting the modular intertwining of `OperatorEntropy.Petz.PartialTraceSufficiency` along
+the dilation `ρ ↦ U(ρ⊗α)Uᴴ`.  The statement for an arbitrary channel is
+`petz_equality_recovery_general` (`OperatorEntropy.Petz.KrausSufficiency`).
 -/
 
 open Matrix Real
@@ -30,14 +37,13 @@ lemma upow_congr {A B : Matrix n n ℂ} (h : A = B) (hA : A.PosDef) (t : ℝ) :
 
 /-! ## The mixed-ancilla Kraus operators (entrywise, product-free)
 
-To sidestep the `CStarMatrix`/`Matrix` `HMul` ambiguity that a *rectangular* matrix
-product `⟨b|ₙ · Um` would otherwise trigger, the Kraus operators are defined **entrywise** as
-genuine `Matrix n n ℂ` objects.  Every matrix product below is then square (`n × n`, or the
-ancilla-square `Um · (· ⊗ₖ α) · Umᴴ`), never rectangular. -/
+The Kraus operators are defined entrywise as elements of `Matrix n n ℂ`, which avoids the
+`CStarMatrix`/`Matrix` `HMul` ambiguity of the rectangular product `⟨b|ₙ · Um`.  Every matrix
+product below is square (`n × n`, or `Um · (· ⊗ₖ α) · Umᴴ` on `n × e`). -/
 
 /-- The `(a, b)`-th mixed-ancilla Kraus operator, written entrywise:
-`K_{a,b} i j = ∑_c U_{(i,b),(j,c)} · (√α)_{c,a}`.  It equals `⟨b|ₙ · Um · (|·⟩ₙ ⊗ √α |a⟩)` but is
-built directly as a square matrix so no rectangular product ever reaches the elaborator. -/
+`K_{a,b} i j = ∑_c U_{(i,b),(j,c)} · (√α)_{c,a}`, i.e. `⟨b|ₙ · Um · (|·⟩ₙ ⊗ √α |a⟩)`, defined
+directly as a square matrix. -/
 def mixedKraus (α : DensityMatrix e) (Um : Matrix (n × e) (n × e) ℂ) (a b : e) :
     Matrix n n ℂ :=
   Matrix.of fun i j => ∑ c : e, Um (i, b) (j, c) * (α.val ^ (1 / 2 : ℝ)) c a
@@ -80,8 +86,8 @@ end SqrtFacts
 /-! ## Ancilla and index-block contractions of the entrywise Kraus operators -/
 
 omit [Fintype n] [DecidableEq n] in
-/-- The `√α`-contraction over the input ancilla index (star on the **first** factor).  This is where
-the `√α · √α = α` collapse happens. -/
+/-- The `√α`-contraction over the input ancilla index (star on the first factor), using
+`√α · √α = α`. -/
 lemma mixedKraus_contract_left (α : DensityMatrix e) (hα : α.val.PosDef)
     (Um : Matrix (n × e) (n × e) ℂ) (b : e) (i i' j0 j0' : n) :
     (∑ a : e, star (mixedKraus α Um a b i j0) * mixedKraus α Um a b i' j0')
@@ -107,7 +113,7 @@ lemma mixedKraus_contract_left (α : DensityMatrix e) (hα : α.val.PosDef)
   ring
 
 omit [Fintype n] [DecidableEq n] in
-/-- The `√α`-contraction over the input ancilla index (star on the **second** factor). -/
+/-- The `√α`-contraction over the input ancilla index (star on the second factor). -/
 lemma mixedKraus_contract_right (α : DensityMatrix e) (hα : α.val.PosDef)
     (Um : Matrix (n × e) (n × e) ℂ) (b : e) (i i' j1 j2 : n) :
     (∑ a : e, mixedKraus α Um a b i j1 * star (mixedKraus α Um a b i' j2))
@@ -231,7 +237,7 @@ lemma sum_braket_htp (α : DensityMatrix e) (hα : α.val.PosDef)
     refine Finset.sum_eq_zero fun c _ => Finset.sum_eq_zero fun c' _ => ?_
     rw [Matrix.one_apply_ne (fun h => hjj (congrArg Prod.fst h)), zero_mul]
 
-/-- The **mixed-ancilla Stinespring channel** `Λ_{α,Um} ρ = Tr_e(Um(ρ⊗α)Umᴴ)` as a Kraus channel. -/
+/-- The mixed-ancilla Stinespring channel `Λ_{α,Um} ρ = Tr_e(Um(ρ⊗α)Umᴴ)` as a Kraus channel. -/
 def mixedAncillaChannel (α : DensityMatrix e) (hα : α.val.PosDef)
     (Um : Matrix (n × e) (n × e) ℂ) (hUm1 : star Um * Um = 1) : KrausChannel n n where
   ι := e × e
@@ -450,8 +456,11 @@ lemma upow_conj {N : Type*} [Fintype N] [DecidableEq N] {M : Matrix N N ℂ} (hM
   rw [hstarWV, hWV, hWm]
   simp only [mul_assoc]
 
-/-! ## The dilation transport of the sufficiency intertwining -/
+/-! ## Transport of the intertwining along the dilation -/
 
+/-- If `ρ, σ, Λρ, Λσ` are faithful and `D(ρ‖σ) = D(Λρ‖Λσ)` for the mixed-ancilla Stinespring
+channel `Λ = mixedAncillaChannel α hα U`, then `Λ` satisfies the modular intertwining condition
+`IntertwinesIt`. -/
 theorem stinespring_intertwinesIt (α : DensityMatrix e) (hα : α.val.PosDef)
     (U : Matrix.unitaryGroup (n × e) ℂ) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
@@ -525,12 +534,11 @@ theorem stinespring_intertwinesIt (α : DensityMatrix e) (hα : α.val.PosDef)
 
 /-! ## Petz recovery for the mixed-ancilla Stinespring class -/
 
-/-- **Petz equality ⟹ recovery for the mixed-ancilla Stinespring class.** If the Umegaki relative
-entropy is preserved by the faithful-ancilla Stinespring channel `Λ_{α,U} ρ = Tr_e(U(ρ⊗α)Uᴴ)`, then
-the Petz recovery map of `σ` reconstructs the input state `ρ` from its image `Λ ρ`.
-
-This is the historical mixed-ancilla route; the fully general theorem, for an arbitrary
-finite-dimensional faithful-state `KrausChannel`, is `petz_equality_recovery_general`
+/-- **Equality implies Petz recovery for mixed-ancilla Stinespring channels.** If the Umegaki
+relative entropy of faithful states `ρ, σ` is preserved by the Stinespring channel
+`Λ_{α,U} ρ = Tr_e(U(ρ⊗α)Uᴴ)` with a faithful ancilla `α`, and `Λρ, Λσ` are faithful, then the
+Petz recovery map of `σ` reconstructs the input state `ρ` from its image `Λ ρ`.  For an
+arbitrary Kraus channel with faithful states see `petz_equality_recovery_general`
 (`OperatorEntropy.Petz.KrausSufficiency`). -/
 theorem petz_equality_recovery (α : DensityMatrix e) (hα : α.val.PosDef)
     (U : Matrix.unitaryGroup (n × e) ℂ) (ρ σ : DensityMatrix n)

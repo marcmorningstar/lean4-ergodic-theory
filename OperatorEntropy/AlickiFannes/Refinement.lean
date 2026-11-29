@@ -8,21 +8,21 @@ import OperatorEntropy.Basic
 /-!
 # ALF refinement of an operational partition of unity
 
-This module sets up the finite-dimensional Alicki–Fannes (ALF)
+This file sets up the finite-dimensional Alicki–Fannes (ALF)
 construction of quantum dynamical entropy (Alicki–Fannes, *Defining Quantum Dynamical
 Entropy*, Lett. Math. Phys. **32** (1994); Ohya–Petz, *Quantum Entropy and Its Use*).
 
 The dynamics is a unital `*`-algebra endomorphism `Φ` of the matrix algebra
-`Matrix (Fin d) (Fin d) ℂ`.  An **operational partition of unity** is a finite family
-`(xᵢ)` of operators with `∑ᵢ xᵢᴴ xᵢ = 1`.  Its **time-ordered refinement** along `Φ` is the
+`Matrix (Fin d) (Fin d) ℂ`.  An operational partition of unity is a finite family
+`(xᵢ)` of operators with `∑ᵢ xᵢᴴ xᵢ = 1`.  Its time-ordered refinement along `Φ` is the
 operator family
 
 `refine Φ X (n) f = x_{f 0} · Φ(x_{f 1}) · Φ²(x_{f 2}) ⋯ Φⁿ⁻¹(x_{f (n-1)})`,
 
-defined here by the telescoping recursion `refine (n+1) f = x_{f 0} · Φ(refine (n) (tail f))`.
-The substantive result is the **telescoping identity**
-`∑_f (refine n f)ᴴ (refine n f) = 1`, i.e. the refinement is again an operational partition of
-unity.  It feeds the correlation density matrix of the companion `Construction` module.
+defined by the recursion `refine (n+1) f = x_{f 0} · Φ(refine (n) (tail f))`.
+The main result is the telescoping identity
+`∑_f (refine n f)ᴴ (refine n f) = 1`: the refinement is again an operational partition of
+unity.  It is used for the correlation density matrix in `Construction`.
 -/
 
 open Matrix
@@ -35,8 +35,7 @@ namespace OperatorEntropy.AlickiFannes
 variable {d : ℕ}
 
 /-- The dynamics: a unital `⋆`-algebra endomorphism of `Matrix (Fin d) (Fin d) ℂ`, i.e. Mathlib's
-bundled `StarAlgHom` (`→⋆ₐ[ℂ]`).  This is a reducible abbreviation of the Mathlib type, not a new
-structure. -/
+bundled `StarAlgHom` (`→⋆ₐ[ℂ]`), as a reducible abbreviation. -/
 abbrev MatStarEndo (d : ℕ) := Matrix (Fin d) (Fin d) ℂ →⋆ₐ[ℂ] Matrix (Fin d) (Fin d) ℂ
 
 /-- A `⋆`-algebra homomorphism commutes with the conjugate transpose. -/
@@ -91,7 +90,7 @@ theorem refine_succ (Φ : MatStarEndo d) {k n : ℕ} (X : OperationalPartition d
     (f : Fin (n + 1) → Fin k) :
     refine Φ X (n + 1) f = X.op (f 0) * Φ (refine Φ X n (Fin.tail f)) := rfl
 
-/-- The `n = 1` time-ordered refinement of any partition is just its selected operator:
+/-- The `n = 1` time-ordered refinement of a partition is its selected operator:
 `refine Φ X 1 f = X.op (f 0)`, since `refine Φ X 0 _ = 1` and `Φ 1 = 1`. -/
 theorem refine_one {d k : ℕ} (Φ : MatStarEndo d) (X : OperationalPartition d k)
     (f : Fin 1 → Fin k) : refine Φ X 1 f = X.op (f 0) := by

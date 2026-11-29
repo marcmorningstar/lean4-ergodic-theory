@@ -51,7 +51,7 @@ namespace ErgodicTheory.Quantum
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- An **operational partition of unity** of the abelian algebra `L^∞(μ)`: measurable functions
+/-- An operational partition of unity of the abelian algebra `L^∞(μ)`: measurable functions
 `f i : X → ℂ` bounded by `1` with `∑ i, ‖f i x‖ ^ 2 = 1` for `μ`-almost every `x`. -/
 structure ClassicalOperationalPartition (μ : Measure X) (ι : Type*) [Fintype ι] where
   /-- The functions of the partition. -/
@@ -84,7 +84,7 @@ theorem integrable_star_mul [IsFiniteMeasure μ] (P : ClassicalOperationalPartit
   exact (mul_le_mul (P.norm_le_one i x) (P.norm_le_one j x) (norm_nonneg _) zero_le_one).trans_eq
     (one_mul 1)
 
-/-- The **time refinement** of a partition of unity under `T`:
+/-- The time refinement of a partition of unity under `T`:
 `f⁽ⁿ⁾_w = ∏_{t < n} f_{w t} ∘ T^t`, indexed by words `w : Fin n → ι`. -/
 def refine {T : X → X} (P : ClassicalOperationalPartition μ ι) (hT : MeasurePreserving T μ μ)
     (n : ℕ) : ClassicalOperationalPartition μ (Fin n → ι) where
@@ -111,7 +111,7 @@ theorem refine_toFun {T : X → X} (P : ClassicalOperationalPartition μ ι)
     (hT : MeasurePreserving T μ μ) (n : ℕ) (w : Fin n → ι) (x : X) :
     (P.refine hT n).toFun w x = ∏ t : Fin n, P.toFun (w t) (T^[t] x) := rfl
 
-/-- A partition of unity is **simple** if each of its functions takes finitely many values. -/
+/-- A partition of unity is simple if each of its functions takes finitely many values. -/
 def IsSimple (P : ClassicalOperationalPartition μ ι) : Prop :=
   ∀ i, (Set.range (P.toFun i)).Finite
 
@@ -141,7 +141,7 @@ theorem star_dotProduct_corr_eq [IsFiniteMeasure μ] (P : ClassicalOperationalPa
 
 variable [DecidableEq ι]
 
-/-- The **correlation matrix** `ρ[f]ᵢⱼ = ∫ conj (f i) * f j dμ` of a partition of unity, as a
+/-- The correlation matrix `ρ[f]ᵢⱼ = ∫ conj (f i) * f j dμ` of a partition of unity, as a
 density matrix: it is the Gram matrix of the `f i` in `L²(μ)`, and its trace is
 `∫ ∑ᵢ ‖f i‖² dμ = 1`. -/
 def corrMatrix [IsProbabilityMeasure μ] (P : ClassicalOperationalPartition μ ι) :
@@ -180,7 +180,7 @@ theorem vonNeumannEntropy_corrMatrix_refine_le [IsProbabilityMeasure μ] {T : X 
   refine (vonNeumannEntropy_le_log_card _).trans_eq ?_
   rw [Fintype.card_fun, Fintype.card_fin, Nat.cast_pow, Real.log_pow]
 
-/-- The **Alicki–Fannes entropy rate** of a partition of unity:
+/-- The Alicki–Fannes entropy rate of a partition of unity:
 `H[f, T] = limsup_n S(ρ[f⁽ⁿ⁾]) / n`. -/
 def alfEntropyRate [IsProbabilityMeasure μ] {T : X → X} (P : ClassicalOperationalPartition μ ι)
     (hT : MeasurePreserving T μ μ) : ℝ :=
@@ -204,12 +204,12 @@ end ClassicalOperationalPartition
 
 variable (μ : Measure X) [IsProbabilityMeasure μ] {T : X → X}
 
-/-- The **Alicki–Fannes dynamical entropy** of the classical system `(X, μ, T)`: the supremum of
+/-- The Alicki–Fannes dynamical entropy of the classical system `(X, μ, T)`: the supremum of
 `H[f, T]` over all finite operational partitions of unity of `L^∞(μ)`. -/
 def alfDynamicalEntropyClassical (hT : MeasurePreserving T μ μ) : EReal :=
   ⨆ k : ℕ, ⨆ P : ClassicalOperationalPartition μ (Fin k), ((P.alfEntropyRate hT : ℝ) : EReal)
 
-/-- The **Alicki–Fannes dynamical entropy over simple partitions**: the supremum of `H[f, T]` over
+/-- The Alicki–Fannes dynamical entropy over simple partitions: the supremum of `H[f, T]` over
 the finite operational partitions of unity whose functions take finitely many values. -/
 def alfDynamicalEntropySimple (hT : MeasurePreserving T μ μ) : EReal :=
   ⨆ k : ℕ, ⨆ P : {P : ClassicalOperationalPartition μ (Fin k) // P.IsSimple},

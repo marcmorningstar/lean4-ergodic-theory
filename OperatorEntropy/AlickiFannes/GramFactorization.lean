@@ -73,8 +73,7 @@ theorem corrVal_eq_conjTranspose_mul_self (Φ : MatStarEndo d) (ρ : DensityMatr
     trace_conj_factor_eq ρ.val (CFC.sqrt ρ.val) (refine Φ X n g) (refine Φ X n f) hsH hss]
 
 /-- **Rank bound for the ALF correlation matrix.**  The correlation density matrix of an `n`-fold
-refinement has rank at most `d ^ 2`, uniformly in `n`: it is supported on a space whose dimension
-is controlled by the `d × d` matrix algebra alone. -/
+refinement has rank at most `d ^ 2`, uniformly in `n`. -/
 theorem rank_corrVal_le (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) (n : ℕ) :
     (corrVal Φ ρ X n).rank ≤ d ^ 2 := by

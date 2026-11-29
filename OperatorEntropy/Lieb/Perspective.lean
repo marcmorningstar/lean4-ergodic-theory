@@ -8,7 +8,7 @@ import OperatorEntropy.Lieb.Dilation
 /-!
 # Joint convexity of the operator perspective (Effros' theorem)
 
-Given an operator-convex function `f` on an interval `I`, the **operator perspective**
+Given an operator-convex function `f` on an interval `I`, the operator perspective
 
 `P_f(L, R) = R^{1 / 2} · f(R^{-1 / 2} L R^{-1 / 2}) · R^{1 / 2}`
 
@@ -16,15 +16,15 @@ is jointly convex in the pair `(L, R)` (with `R` positive definite).  This is Ef
 the operator analogue of the fact that the perspective `(x, y) ↦ y f(x / y)` of a convex `f` is
 jointly convex.
 
-The proof is the Effros argument: the perspective's joint convexity is obtained by a single
-application of the Hansen–Pedersen–Jensen operator-Jensen inequality (`hpj_affine`).  Writing
+The proof follows Effros: joint convexity of the perspective follows from one application of the
+Hansen–Pedersen–Jensen operator-Jensen inequality (`hpj_affine`).  Writing
 `R = c R₁ + (1-c) R₂`, one chooses the contraction pair
 
 `A = √c · (R₁^{1 / 2} R^{-1 / 2})`,  `B = √(1-c) · (R₂^{1 / 2} R^{-1 / 2})`
 
 which satisfies `A⋆A + B⋆B = R^{-1 / 2} R R^{-1 / 2} = 1`, and the self-adjoint arguments
 `X = R₁^{-1 / 2} L₁ R₁^{-1 / 2}`, `Y = R₂^{-1 / 2} L₂ R₂^{-1 / 2}`.  Conjugating the resulting
-Hansen–Pedersen–Jensen inequality by `R^{1 / 2}` gives exactly the joint-convexity estimate.
+Hansen–Pedersen–Jensen inequality by `R^{1 / 2}` gives the joint-convexity estimate.
 
 ## Main results
 
@@ -68,7 +68,7 @@ lemma rpow_neg_half_conj {R : Matrix (Fin N) (Fin N) ℂ} (hR : R.PosDef) :
         rw [CFC.rpow_neg_mul_rpow (1 / 2) hsp, CFC.rpow_mul_rpow_neg (1 / 2) hsp]
     _ = 1 := mul_one 1
 
-/-- The "sandwich" cancellation: `R^{1 / 2} (R^{-1 / 2} Z R^{-1 / 2}) R^{1 / 2} = Z`. -/
+/-- Cancellation: `R^{1 / 2} (R^{-1 / 2} Z R^{-1 / 2}) R^{1 / 2} = Z`. -/
 lemma rpow_half_conj_neg_half {R : Matrix (Fin N) (Fin N) ℂ}
     (Z : Matrix (Fin N) (Fin N) ℂ) (hR : R.PosDef) :
     R ^ (1 / 2 : ℝ) * (R ^ (-(1 / 2) : ℝ) * Z * R ^ (-(1 / 2) : ℝ)) * R ^ (1 / 2 : ℝ) = Z := by
@@ -92,7 +92,7 @@ lemma smul_conj_mid (t : ℝ) (P Q M : Matrix (Fin N) (Fin N) ℂ)
   congr 1
   simp only [mul_assoc]
 
-/-- Gram form: `‖t • (P Q)‖²`-type conjugation by `t • (P Q)`. -/
+/-- Gram form of `t • (P Q)`: `(t • P Q)⋆ (t • P Q) = t² • Q P P Q` for self-adjoint `P, Q`. -/
 lemma smul_conj_self (t : ℝ) (P Q : Matrix (Fin N) (Fin N) ℂ)
     (hP : IsSelfAdjoint P) (hQ : IsSelfAdjoint Q) :
     star (t • (P * Q)) * (t • (P * Q)) = (t * t) • (Q * (P * P) * Q) := by
@@ -104,7 +104,7 @@ lemma smul_conj_self (t : ℝ) (P Q : Matrix (Fin N) (Fin N) ℂ)
 
 /-! ## The operator perspective and Effros' theorem -/
 
-/-- The **operator perspective** of `f` at `(L, R)`:
+/-- The operator perspective of `f` at `(L, R)`:
 `R^{1 / 2} · f(R^{-1 / 2} L R^{-1 / 2}) · R^{1 / 2}`. -/
 def operatorPerspective (f : ℝ → ℝ) (L R : Matrix (Fin N) (Fin N) ℂ) :
     Matrix (Fin N) (Fin N) ℂ :=

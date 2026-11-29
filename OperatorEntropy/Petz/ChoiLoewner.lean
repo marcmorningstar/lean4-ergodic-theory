@@ -9,22 +9,21 @@ import OperatorEntropy.Lieb.OperatorConvex
 /-!
 # The rectangular `-log` operator-Jensen inequality (Petz sufficiency)
 
-This module assembles the **corner-pinching Loewner inequality**
-`OperatorEntropy.Lieb.sum_corner_loewner`
-(`OperatorEntropy/Petz/RectOperatorJensen.lean`) into the
-headline rectangular Loewner inequality `rect_isometry_neg_log_loewner` that drives the
-sufficiency direction of the Petz recovery equality (it is the piece consumed by
-`OperatorEntropy/Petz/PartialTraceSufficiency.lean`).
+This file deduces from the corner-pinching Loewner inequality
+`OperatorEntropy.Lieb.sum_corner_loewner` (`OperatorEntropy/Petz/RectOperatorJensen.lean`) the
+operator-Jensen inequality for `-log` and a rectangular isometry,
+`rect_isometry_neg_log_loewner`.  It is used in the equality case of Petz's theorem
+(`OperatorEntropy/Petz/PartialTraceSufficiency.lean`).
 
 ## Main results
 
-* `OperatorEntropy.Lieb.rect_isometry_neg_log_loewner`: for a **rectangular** isometry
+* `OperatorEntropy.Lieb.rect_isometry_neg_log_loewner`: for a rectangular isometry
   `W : Matrix p q ℂ` (`Wᴴ W = 1`) and a positive-definite self-adjoint `X : Matrix p p ℂ`,
   `cfc (-log) (Wᴴ X W) ≤ Wᴴ (cfc (-log) X) W`.
 
-## Route
+## Proof
 
-The rectangular theorem extends the orthonormal columns of `W` to an orthonormal basis of
+The proof extends the orthonormal columns of `W` to an orthonormal basis of
 `EuclideanSpace ℂ p` (`Orthonormal.exists_orthonormalBasis_extension_of_card_eq`), reading off a
 unitary `U : Matrix p p ℂ` whose `q`-columns reproduce `W`.  Then `Wᴴ X W` is the `q`-corner of
 the unitary conjugate `Uᴴ X U` (reindexing `p ≃ q ⊕ r`), and the corner-pinching inequality

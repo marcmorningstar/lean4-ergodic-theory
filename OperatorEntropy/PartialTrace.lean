@@ -8,17 +8,15 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-! # Partial traces on raw matrices
 
-This module defines the partial trace of an operator on a bipartite system `nA ⊗ nB`, working
-directly with raw `Matrix (nA × nB) (nA × nB) ℂ` (no density-matrix wrapper). We record that the
-partial trace preserves the total trace, is Hermitian on Hermitian inputs, and — the operative
-fact for quantum information — sends positive semidefinite operators to positive semidefinite
-operators.
+This file defines the partial traces of an operator on a bipartite system `nA ⊗ nB`, as maps on
+`Matrix (nA × nB) (nA × nB) ℂ`. The partial trace preserves the trace, maps Hermitian matrices to
+Hermitian matrices, and maps positive semidefinite matrices to positive semidefinite matrices.
 
-The positivity is proved through an explicit completely positive decomposition: `Tr_B M` is the
+Positivity is proved through an explicit completely positive decomposition: `Tr_B M` is the
 sum over `j` of the compressions of `M` to the `j`-th block, i.e. the conjugations of `M` by the
 block-inclusion isometries `Eⱼᴴ : i ↦ (i, j)`. Each compression is positive semidefinite
 (`Matrix.PosSemidef.submatrix`), and a finite sum of positive semidefinite matrices is positive
-semidefinite. This is the Kraus / Stinespring picture of the partial trace as a CP map. -/
+semidefinite. This is the Kraus form of the partial trace as a completely positive map. -/
 
 open Matrix
 open scoped ComplexOrder Kronecker
@@ -79,7 +77,7 @@ theorem IsHermitian.partialTraceLeft {M : Matrix (nA × nB) (nA × nB) ℂ}
 
 `Tr_B M = ∑ⱼ M.submatrix (· ↦ (·, j)) (· ↦ (·, j))`: the partial trace is the sum of the
 compressions of `M` to the diagonal `j`-th blocks. The reindexing map `a ↦ (a, j)` is the
-block-inclusion isometry, and `M.submatrix e e` is the conjugation `Eᴴ M E`; this is exactly the
+block-inclusion isometry, and `M.submatrix e e` is the conjugation `Eᴴ M E`; this is the
 Kraus form of the partial trace, written without matrix multiplication. -/
 
 omit [Fintype nA] [DecidableEq nA] [DecidableEq nB] in

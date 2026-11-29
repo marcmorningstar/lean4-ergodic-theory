@@ -1,12 +1,11 @@
 \chapter{Quantum relative entropy and its monotonicity}
 \label{chap:entropy}
 
-The multiplicative ergodic machinery of the preceding chapters is built on the continuous
-functional calculus of self-adjoint matrices. That same finite-dimensional matrix and CFC
-infrastructure supports a second, logically independent development: a
-\emph{finite-dimensional quantum-information layer}. This chapter documents its foundational
-half --- the entropies of a finite quantum system and the master inequality controlling how they
-behave under quantum channels.
+The multiplicative ergodic theory of the preceding chapters uses the continuous functional
+calculus of self-adjoint matrices. The same tools are used in the library \texttt{OperatorEntropy},
+which does not depend on the ergodic theory: finite-dimensional quantum entropy. This chapter
+treats the entropies of a finite quantum system and the inequality controlling how they behave
+under quantum channels.
 
 The objects are \emph{density matrices}: positive semidefinite complex matrices of unit trace,
 the finite-dimensional states of a quantum system. Attached to a state \(\rho\) is its von
@@ -18,8 +17,8 @@ distinguishability can only degrade under physical processing. We reach it throu
 theorem on the joint convexity of relative entropy (Lieb 1973), following the modern route of
 Carlen's \emph{Trace Inequalities and Quantum Entropy} via the Effros operator perspective, and
 close with the easy half of Petz's equality theorem (Petz 1986, 2003) --- recovery implies
-saturation --- whose hard converse (saturation implies the existence of a Petz recovery map) is
-treated separately.
+equality; the converse (equality implies that the Petz map recovers the state) is in the chapter on
+Petz recovery.
 
 The chapter uses the same matrix and continuous-functional-calculus foundations as the
 multiplicative ergodic theorem. Throughout, \(n\) is a
@@ -198,7 +197,7 @@ entropy layer of Chapter~\ref{chap:ksentropy}.
 
 The complete positivity of \Cref{PosSemidef.partialTraceRight} was read off a Kraus decomposition
 \(\Tr_B M = \sum_j E_j M E_j^{*}\) into block-inclusion isometries. We now record that
-decomposition as a literal theorem with the Kraus operators named as matrices --- the
+decomposition as a theorem with explicit Kraus matrices --- the
 Stinespring presentation of the partial trace --- together with the two structural identities the
 block operators satisfy. Naming the operators as concrete \(\Matrix\)-typed \(\texttt{def}\)s
 (rather than bare lambdas) resolves the
@@ -234,7 +233,7 @@ against \(*\).
   \lean{OperatorEntropy.partialTraceRight_eq_kraus,
     OperatorEntropy.partialTraceLeft_eq_kraus}\leanok
   \uses{partialTraceRight, krausInclusionRight, krausConjRight_eq_submatrix}
-  Both partial traces are genuine sums of Kraus conjugations:
+  Both partial traces are sums of Kraus conjugations:
   \[
     \Tr_B M \;=\; \sum_{j\in n_B} E_j\,M\,E_j^{*},
     \qquad
@@ -278,8 +277,8 @@ against \(*\).
 \begin{proof}\leanok
   \uses{krausInclusionRight}
   \(\bigl(\sum_j E_j^{*}E_j\bigr)_{(p),(p')} = \sum_{a,j}[\,p = (a,j)\,][\,p' = (a,j)\,]
-  = [\,p = p'\,]\), the identity on \(\C^{n_A\times n_B}\). This is a genuinely different identity
-  from the co-isometry \Cref{krausInclusionRight_mul_conjTranspose}: summing that one instead gives
+  = [\,p = p'\,]\), the identity on \(\C^{n_A\times n_B}\). This identity differs from the
+  co-isometry \Cref{krausInclusionRight_mul_conjTranspose}: summing that one instead gives
   \(\sum_j E_j E_j^{*} = \#n_B\cdot 1\), not \(1\).
 \end{proof}
 
@@ -379,8 +378,7 @@ against \(*\).
 \end{proof}
 
 The nonnegativity above is the operator form of \emph{Klein's inequality}; its scalar core, which
-we isolate next, is the combinatorial engine behind both nonnegativity and the subadditivity of
-the von Neumann entropy.
+we isolate next, gives both nonnegativity and the subadditivity of the von Neumann entropy.
 
 \begin{theorem}[Scalar Klein / Peierls inequality]\label{klein_scalar}
   \lean{OperatorEntropy.klein_scalar}\leanok
@@ -607,8 +605,8 @@ Inequalities and Quantum Entropy}.
   \uses{relEntropyMat_jointly_convex}
   The two-point joint convexity of \Cref{relEntropyMat_jointly_convex} says
   \(\mathrm{relEntropyMat}\) is a convex function on the set of pairs of positive-definite
-  matrices; Jensen's inequality for a convex function over a finite convex combination upgrades
-  the two-point estimate to the finite-sum form.
+  matrices; Jensen's inequality for a convex function over a finite convex combination gives the
+  finite-sum form.
 \end{proof}
 
 \begin{theorem}[Bridge to the spectral relative entropy]\label{relEntropyMat_eq_relEntropy}
@@ -671,7 +669,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
   yields \(S(\Tr_E\rho\|\Tr_E\sigma)\le\sum_{ab} w_{ab}\,S(\rho_{ab}\|\sigma_{ab}) = S(\rho\|\sigma)\).
 \end{proof}
 
-\begin{theorem}[Partial-trace DPI, unconditional]\label{relEntropyMonotone_partialTrace}
+\begin{theorem}[Partial-trace DPI for arbitrary first argument]\label{relEntropyMonotone_partialTrace}
   \lean{OperatorEntropy.Lieb.relEntropyMonotone_partialTrace}\leanok
   The proposition \texttt{RelEntropyMonotoneUnderPartialTrace} holds: the faithfulness hypothesis
   on \(\rho\) is unnecessary, so \(S(\Tr_E\rho\|\Tr_E\sigma)\le S(\rho\|\sigma)\) for every
@@ -736,8 +734,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 
 \begin{theorem}[Data-processing inequality for the faithful-ancilla mixed-Stinespring family]\label{monotonicity_relEntropy_under_stinespring}
   \lean{OperatorEntropy.monotonicity_relEntropy_under_stinespring}\leanok
-  Unconditionally, for a faithful ancilla \(\alpha\), a unitary dilation \(U\), and faithful
-  \(\sigma\),
+  For a faithful ancilla \(\alpha\), a unitary dilation \(U\), and faithful \(\sigma\),
   \[
     S\bigl(\Tr_E U(\rho\otimes\alpha)U^{*}\,\big\|\,\Tr_E U(\sigma\otimes\alpha)U^{*}\bigr)
       \;\le\; S(\rho\|\sigma).
@@ -748,7 +745,7 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 \begin{proof}\leanok
   \uses{stinespring_relEntropy_monotone, relEntropyMonotone_partialTrace}
   Feed the partial-trace DPI (\Cref{relEntropyMonotone_partialTrace}) into the
-  Stinespring reduction (\Cref{stinespring_relEntropy_monotone}), removing its hypothesis.
+  Stinespring reduction (\Cref{stinespring_relEntropy_monotone}), which removes its hypothesis.
 \end{proof}
 
 \begin{theorem}[No faithful-monotone recovery section under a strict drop]\label{no_section_of_strict_relEntropy_drop}
@@ -767,9 +764,10 @@ the easy (\(\Leftarrow\)) half of Petz's equality theorem (Petz 1986, 2003).
 
 \begin{corollary}[No Stinespring recovery under a strict drop]\label{no_stinespring_section_of_strict_relEntropy_drop}
   \lean{OperatorEntropy.no_stinespring_section_of_strict_relEntropy_drop}\leanok
-  Unconditionally: a strict relative-entropy drop under a coarse-graining \(\Lambda\) (an
-  endomorphism of the input space) rules out \emph{any} Stinespring recovery channel
-  \(R\,x = \Tr_E(U(x\otimes\alpha)U^{*})\) inverting \(\Lambda\) on \(\rho,\sigma\).
+  Let \(\Lambda\) be a map on the states of the input space with \(\Lambda\sigma\) faithful. A strict
+  relative-entropy drop \(S(\Lambda\rho\|\Lambda\sigma) < S(\rho\|\sigma)\) rules out every
+  Stinespring recovery channel \(R\,x = \Tr_E(U(x\otimes\alpha)U^{*})\) with a faithful ancilla
+  \(\alpha\) inverting \(\Lambda\) on \(\rho,\sigma\).
 \end{corollary}
 \begin{proof}\leanok
   \uses{no_section_of_strict_relEntropy_drop, monotonicity_relEntropy_under_stinespring}

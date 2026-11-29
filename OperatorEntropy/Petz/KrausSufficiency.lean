@@ -9,52 +9,39 @@ import OperatorEntropy.Petz.PartialTraceSufficiency
 import OperatorEntropy.Petz.KadisonSchwarz
 
 /-!
-# Petz equality — sufficiency for a Kraus channel `M_n → M_m` (faithful states)
+# Equality in the data-processing inequality implies Petz recovery (faithful states)
 
-This module clones the *mixed-ancilla sufficiency chain* of
-`OperatorEntropy.Petz.PartialTraceSufficiency` but with the
-**channel contraction** `W = petzWChanVec Λ ρ` (from `OperatorEntropy.Petz.ChannelContraction`) in
-place of the isometric reconciliation `petzWvec`.  For a general Kraus channel `Λ` with all four
-states faithful (`ρ, σ, Λρ, Λσ` positive definite), if data processing is saturated
-(`D(ρ‖σ) = D(Λρ‖Λσ)`), then the channel adjoint intertwines the modular flows (`IntertwinesIt`),
-whence the Petz recovery map reconstructs the input state (`petz σ Λ (Λρ) = ρ`).
+For a Kraus channel `Λ : M_n → M_m` with `ρ, σ, Λρ, Λσ` positive definite, if
+`D(ρ‖σ) = D(Λρ‖Λσ)`, then the adjoint of the channel intertwines the modular flows
+(`IntertwinesIt`), and therefore the Petz recovery map reconstructs the input state,
+`petz σ Λ (Λρ) = ρ` (`petz_equality_recovery_general`).
 
-## Contraction vs. isometry
+The argument parallels the one for partial traces in `OperatorEntropy.Petz.PartialTraceSufficiency`,
+with the vectorised channel Petz map `W = petzWChanVec Λ ρ` of
+`OperatorEntropy.Petz.ChannelContraction`, which is a contraction rather than an isometry.
 
-The isometric spine `isometry_resolvent_intertwine_of_neg_log_eq` (`IsometryRigidity`) is replaced
-by the
-inlined contraction spine `contraction_resolvent_intertwine_of_re_eq` (below).  Two
-structural adaptations are needed relative to the isometric clone:
+## Proof
 
-* The compression is an **inequality** `Wᴴ Δ W ≤ Δout` (`petzWChanVec_modular_le`), not the exact
-  compression of the isometry; the output modular operator `Δout = (Λσ) ⊗ₖ ((Λρ)⁻¹)ᵀ` is a genuinely
-  separate operator (not `Wᴴ Δ W`).
-* The `-log` **saturation is scalar** (`channel_modular_gap`): the entropy equality gives only the
-  equality of the two `-log` modular *quadratic forms* at the output cyclic vector, not the vector
-  equation `(Wᴴ (−log Δ) W) ξ = (−log Δout) ξ` (which is unavailable — the whole-space Loewner
-  `Wᴴ (−log Δ) W ⪰ −log Δout` fails for a contraction).  The scalar variant
-  `contraction_resolvent_intertwine_of_re_eq` sources the vanishing integral from this scalar
-  equality directly (the only place the isometric/contraction spines used the vector `hgap`).
+Compared with the isometric case (`isometry_resolvent_intertwine_of_neg_log_eq`,
+`OperatorEntropy.Petz.IsometryRigidity`) there are three differences.
 
-## No injectivity hypothesis
+* The compression is an inequality `Wᴴ Δ W ≤ Δout` (`petzWChanVec_modular_le`), where
+  `Δout = (Λσ) ⊗ₖ ((Λρ)⁻¹)ᵀ` is the output relative modular operator.
+* The equality of relative entropies gives only the equality of the two `-log` modular quadratic
+  forms at the output cyclic vector (`channel_modular_gap`), not the vector equation
+  `(Wᴴ (−log Δ) W) ξ = (−log Δout) ξ`; the operator inequality `Wᴴ (−log Δ) W ⪰ −log Δout` fails
+  for a contraction.  The scalar equality suffices to show that the integral of the resolvent
+  gaps vanishes (`contraction_resolvent_intertwine_of_re_eq`).
+* `W` need not be injective (for the completely depolarising channel, `Λ†(Y) = (tr Y / n) · 1`,
+  so `petzWChanVec Λ ρ` is far from injective although `Λρ = 1/n` is faithful), so the compression
+  `Y := Wᴴ (Δ+t) W` may be singular.  The gap decomposition `contraction_gap_decomp`, which uses
+  only `WᴴW ξ = ξ`, avoids inverting `Y`:
 
-Earlier versions of this chain carried `hWinj : Function.Injective (petzWChanVec Λ ρ).mulVec`,
-used to invert the compression `Y := Wᴴ (Δ+t) W`.  That hypothesis is *not* automatic from
-faithfulness of the four states: for an information-losing channel (e.g. the completely
-depolarising channel, whose adjoint `Λ†(Y) = (tr Y / n) · 1` collapses everything onto scalars)
-the map `petzWChanVec Λ ρ` is far from injective, even though `Λρ = 1/n` is faithful.
+  `⟪ξ, (Wᴴ X⁻¹ W − Out⁻¹) ξ⟫ = ⟪b, X b⟫ + ⟪η, (Out − Y) η⟫`
 
-The hypothesis has been **removed**.  The gap decomposition `contraction_gap_decomp` rewrites the
-resolvent gap at `ξ`, using only the contraction defect `WᴴW ξ = ξ`, as
-
-`⟪ξ, (Wᴴ X⁻¹ W − Out⁻¹) ξ⟫ = ⟪b, X b⟫ + ⟪η, (Out − Y) η⟫`
-
-with `η := Out⁻¹ ξ` and `b := X⁻¹(Wξ) − W η`: the `Y⁻¹` bridge of the injective proof is replaced
-by `Out⁻¹ Y Out⁻¹`, which cancels between the two summands, so `Y` is never inverted.  Both
-summands are nonnegative (from `X.PosDef` and `Y ≤ Out`, the latter via `compression_shift_le`),
-and gap-zero forces `b = 0`, which is the per-`t` intertwining directly
-(`contraction_perT_intertwine_of_gap_zero`).  Consequently `petz_equality_recovery_general` holds
-for **all** faithful-state Kraus channels, including non-injective/depolarising ones.
+  with `η := Out⁻¹ ξ` and `b := X⁻¹(Wξ) − W η`.  Both summands are nonnegative (by positive
+  definiteness of `X` and by `Y ≤ Out`, from `compression_shift_le`), and if the gap vanishes then
+  `b = 0`, which is the intertwining at `t` (`contraction_perT_intertwine_of_gap_zero`).
 -/
 
 open Matrix Real MeasureTheory Set
@@ -66,28 +53,26 @@ namespace OperatorEntropy.Lieb
 
 open OperatorEntropy
 
-/-! ## The scalar-sourced contraction rigidity spine (`Fin`-indexed) -/
+/-! ## Resolvent intertwining for a contraction (`Fin`-indexed) -/
 
 section FinSkeleton
 
 variable {M N : ℕ}
 
-/-! ### The injectivity-free gap decomposition
+/-! ### The gap decomposition
 
-The compression `Y := Wᴴ X W` is singular when `W` is not injective, so the isometric-style
-`Y⁻¹` bridge of `ContractionRigidity` is unavailable.  The three lemmas below replace
-it: the gap decomposition never inverts `Y`, and its two summands directly give nonnegativity
-of the resolvent gap and the per-`t` intertwining at saturation. -/
+The compression `Y := Wᴴ X W` is singular when `W` is not injective, so `Y` cannot be inverted
+as in the isometric case.  The gap decomposition below does not invert `Y`; its two summands give
+the nonnegativity of the resolvent gap and the intertwining in the equality case. -/
 
-/-- **Gap decomposition (injectivity-free).**  For a contraction `W` (only the defect
+/-- **Gap decomposition.**  For a contraction `W` (only the defect
 `WᴴW ξ = ξ` is used), positive-definite shifts `X` and `Out`, with `η := Out⁻¹ ξ`,
 `b := X⁻¹(Wξ) − W η`, `Y := Wᴴ X W`:
 
 `⟪ξ, (Wᴴ X⁻¹ W − Out⁻¹) ξ⟫ = ⟪b, X b⟫ + ⟪η, (Out − Y) η⟫`.
 
-The `Y⁻¹` of the injective proof is replaced by `Out⁻¹ Y Out⁻¹`, which cancels between the two
-summands — the compression `Y` is never inverted.  This is the identity that makes the argument
-work without an injectivity hypothesis on `W`. -/
+The term `Out⁻¹ Y Out⁻¹` cancels between the two summands, so `Y` is not inverted and no
+injectivity of `W` is needed. -/
 lemma contraction_gap_decomp (W : Matrix (Fin M) (Fin N) ℂ)
     {X : Matrix (Fin M) (Fin M) ℂ} {Out : Matrix (Fin N) (Fin N) ℂ} (ξ : Fin N → ℂ)
     (hX : X.PosDef) (hOut : Out.PosDef)
@@ -166,8 +151,8 @@ lemma contraction_gap_decomp (W : Matrix (Fin M) (Fin N) ℂ)
   rw [hD1, hD2]
   ring
 
-/-- **Total resolvent-gap nonnegativity, injectivity-free** (replaces the `A+B`/`Y⁻¹`-split of
-the injective spine).  Under the compression bound `Wᴴ X W ≤ Out` and the contraction defect,
+/-- **Nonnegativity of the resolvent gap.**  Under the compression bound `Wᴴ X W ≤ Out` and
+`WᴴW ξ = ξ`,
 the whole gap `Re ⟪ξ,(Wᴴ X⁻¹ W − Out⁻¹) ξ⟫` is `≥ 0`, being the sum of two nonnegative
 quadratic forms. -/
 lemma contraction_total_gap_nonneg (W : Matrix (Fin M) (Fin N) ℂ)
@@ -185,11 +170,9 @@ lemma contraction_total_gap_nonneg (W : Matrix (Fin M) (Fin N) ℂ)
     (Complex.nonneg_iff.mp (hBps.dotProduct_mulVec_nonneg _)).1
   exact add_nonneg hApos hBpos
 
-/-- **Per-`t` recovery intertwining, injectivity-free** (the per-`t` saturation step of the
-inlined scalar spine).  If the
-whole gap vanishes at `ξ`, then the first summand `⟪b, X b⟫` of `contraction_gap_decomp`
-vanishes, whence `X.PosDef` forces `b = 0`, i.e. `X⁻¹(Wξ) = W(Out⁻¹ξ)` — the intertwining
-conclusion *directly*, with no `Y⁻¹` bridge. -/
+/-- **Intertwining in the equality case.**  If the gap vanishes at `ξ`, then the first summand
+`⟪b, X b⟫` of `contraction_gap_decomp` vanishes, so `b = 0` by positive definiteness of `X`, i.e.
+`X⁻¹(Wξ) = W(Out⁻¹ξ)`. -/
 lemma contraction_perT_intertwine_of_gap_zero (W : Matrix (Fin M) (Fin N) ℂ)
     {X : Matrix (Fin M) (Fin M) ℂ} {Out : Matrix (Fin N) (Fin N) ℂ} (ξ : Fin N → ℂ)
     (hX : X.PosDef) (hOut : Out.PosDef) (hYle : Wᴴ * X * W ≤ Out)
@@ -215,16 +198,14 @@ lemma contraction_perT_intertwine_of_gap_zero (W : Matrix (Fin M) (Fin N) ℂ)
   rw [hAzero] at hposre
   exact lt_irrefl 0 hposre
 
-/-! ### The scalar-sourced spine, now injectivity-free -/
+/-! ### Resolvent intertwining from the scalar `-log` equality -/
 
-/-- **Contraction rigidity tail (scalar-sourced resolvent form).**  The inlined contraction spine;
-like the isometric `isometry_resolvent_intertwine_of_neg_log_eq`, except the `-log`
-saturation is supplied as the *scalar* equality of the two `-log` modular quadratic forms at `ξ`
-(`hReEq`) rather than the vector equation `(Wᴴ (−log Δ) W) ξ = (−log Δout) ξ`.  The scalar suffices
-because the spine only ever used the vector saturation to certify that the resolvent-gap integral
-vanishes.  Unlike the skeleton spine, **no injectivity of `W` is assumed**: nonnegativity and the
-per-`t` saturation step come from `contraction_total_gap_nonneg` and
-`contraction_perT_intertwine_of_gap_zero`, which never invert the compression `Wᴴ (Δ+t) W`. -/
+/-- **Resolvent intertwining for a contraction.**  The analogue of
+`isometry_resolvent_intertwine_of_neg_log_eq` for a contraction `W`, with the hypothesis given as
+the equality of the two `-log` modular quadratic forms at `ξ` (`hReEq`) instead of the vector
+equation `(Wᴴ (−log Δ) W) ξ = (−log Δout) ξ`; it is used only to show that the integral of the
+resolvent gaps vanishes.  No injectivity of `W` is assumed: the nonnegativity and the equality
+case come from `contraction_total_gap_nonneg` and `contraction_perT_intertwine_of_gap_zero`. -/
 theorem contraction_resolvent_intertwine_of_re_eq (W : Matrix (Fin M) (Fin N) ℂ)
     (Δ : Matrix (Fin M) (Fin M) ℂ) (Δout : Matrix (Fin N) (Fin N) ℂ) (ξ : Fin N → ℂ)
     (hWc : Wᴴ * W ≤ 1)
@@ -329,8 +310,8 @@ end FinSkeleton
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
-/-- **Channel `-log` modular gap (scalar).**  For a Kraus channel `Λ` with all four states faithful,
-if data processing is saturated (`D(ρ‖σ) = D(Λρ‖Λσ)`), then the two `-log` modular quadratic forms
+/-- **Equality of the `-log` modular forms.**  For a Kraus channel `Λ` with all four states
+faithful, if `D(ρ‖σ) = D(Λρ‖Λσ)`, then the two `-log` modular quadratic forms
 agree at the output cyclic vector `ξ = vec((Λρ)^{1/2})`:
 
 `Re ⟪ξ, Wᴴ (−log Δ) W ξ⟫ = Re ⟪ξ, (−log Δout) ξ⟫`,
@@ -356,9 +337,9 @@ theorem channel_modular_gap (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
       kronForm_re_eq_relEntropy (Λ.toDM ρ) (Λ.toDM σ) hΛρ hΛσ]
   exact hEq
 
-/-! ## The scalar-sourced contraction rigidity, at arbitrary finite index -/
+/-! ## Resolvent intertwining at an arbitrary finite index -/
 
-/-- **Contraction rigidity (general finite index).**  The `Fin`-indexed scalar spine
+/-- **Resolvent intertwining (general finite index).**  The `Fin`-indexed statement
 `contraction_resolvent_intertwine_of_re_eq` transported to arbitrary finite index types `p, q`
 (`W : p ← q`) via the `Fintype.equivFin` reindexings. -/
 lemma contraction_resolvent_intertwine_general {p q : Type*} [Fintype p] [DecidableEq p]
@@ -485,10 +466,11 @@ lemma contraction_resolvent_intertwine_general {p q : Type*} [Fintype p] [Decida
   have hi := congrFun hFin (e i)
   simpa [Function.comp_def, Equiv.symm_apply_apply] using hi
 
-/-- **Contraction cfc-intertwining (general finite index).**  Under the scalar `-log` saturation
-`hReEq`, the contraction `W` intertwines every continuous function of the modular operator:
+/-- **Functional-calculus intertwining (general finite index).**  Under the scalar `-log`
+equality `hReEq`, the contraction `W` intertwines every continuous function of the modular
+operator:
 `W (cfc g Δout ξ) = cfc g Δ (W ξ)`.  The resolvent intertwining
-(`contraction_resolvent_intertwine_general`) is upgraded via `exists_resolvent_combo`. -/
+(`contraction_resolvent_intertwine_general`) extends to `cfc g` by `exists_resolvent_combo`. -/
 lemma contraction_cfc_intertwine {p q : Type*} [Fintype p] [DecidableEq p]
     [Fintype q] [DecidableEq q]
     (W : Matrix p q ℂ) (Δ : Matrix p p ℂ) (Δout : Matrix q q ℂ) (ξ : q → ℂ)
@@ -548,10 +530,9 @@ lemma contraction_cfc_intertwine {p q : Type*} [Fintype p] [DecidableEq p]
 
 /-! ## The channel unitary-power intertwining and the `it`-cocycle intertwining -/
 
-/-- **Channel unitary-power intertwining.**  Under entropy saturation, the contraction
+/-- **Channel unitary-power intertwining.**  If `D(ρ‖σ) = D(Λρ‖Λσ)`, the contraction
 intertwines the unitary power of the modular operator on the output cyclic vector:
-`W (Δout^{it} ξ) = Δ^{it} (W ξ)`, with `W ξ = vec(ρ^{1/2})`.  No injectivity of the channel Petz
-map is assumed. -/
+`W (Δout^{it} ξ) = Δ^{it} (W ξ)`, with `W ξ = vec(ρ^{1/2})`. -/
 theorem channel_upow_intertwine (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
@@ -577,10 +558,10 @@ theorem channel_upow_intertwine (Λ : KrausChannel n m) (ρ σ : DensityMatrix n
   simp only [Matrix.add_mulVec, Matrix.smul_mulVec, Matrix.mulVec_add, Matrix.mulVec_smul]
   rw [hIc, hIs]
 
-/-- **Channel `it`-cocycle intertwining (`IntertwinesIt`).**  Under entropy saturation
-`D(ρ‖σ) = D(Λρ‖Λσ)`, the channel adjoint intertwines the modular `it`-flows:
-`Λ†((Λρ)^{it}(Λσ)^{-it}) = ρ^{it} σ^{-it}` for all `t`.  Read off *directly* (the vectorised
-Petz map already contains `Λ†`, so no ampliation is needed). -/
+/-- **Channel `it`-cocycle intertwining (`IntertwinesIt`).**  If `D(ρ‖σ) = D(Λρ‖Λσ)`, the
+adjoint of the channel intertwines the modular `it`-flows:
+`Λ†((Λρ)^{it}(Λσ)^{-it}) = ρ^{it} σ^{-it}` for all `t`.  This is read off from
+`channel_upow_intertwine`, since the vectorised Petz map contains `Λ†`. -/
 theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
@@ -648,10 +629,8 @@ theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n m) (ρ σ : Dens
     _ = upow hρ t * upow hσ (-t) := by rw [star_mul, star_upow, star_upow, neg_neg]
 
 /-- **Petz recovery from equality.**  For a Kraus channel `Λ : M_n → M_m` with all four states
-faithful, saturation of data processing `D(ρ‖σ) = D(Λρ‖Λσ)` forces the
-Petz recovery map to reconstruct the input state: `petz σ Λ (Λ ρ) = ρ`.  No injectivity of the
-vectorised Petz map is assumed — the theorem covers information-losing (e.g. depolarising)
-channels. -/
+faithful, equality `D(ρ‖σ) = D(Λρ‖Λσ)` in the data-processing inequality implies that the
+Petz recovery map reconstructs the input state: `petz σ Λ (Λ ρ) = ρ`. -/
 theorem petz_equality_recovery_general (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)

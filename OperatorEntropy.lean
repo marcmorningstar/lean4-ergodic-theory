@@ -72,12 +72,12 @@ import OperatorEntropy.GrowingTower.QuantumBernoulli
 /-!
 # Finite-dimensional operator entropy
 
-Finite-dimensional quantum-information layer over complex matrices: density matrices and the von
-Neumann entropy, the partial trace, additivity and subadditivity, the Umegaki relative entropy,
+Quantum entropy for finite-dimensional systems, over complex matrices: density matrices and the
+von Neumann entropy, the partial trace, additivity and subadditivity, the Umegaki relative entropy,
 Lieb's joint convexity, the data-processing inequality for every quantum channel, Petz's theorem,
 the Alicki–Fannes quantum dynamical entropy, and the quantum Bernoulli shift on the qubit chain.
 
-## Principal results
+## Main results
 
 * `vonNeumannEntropy`, `vonNeumannEntropy_additive_kronecker`, `vonNeumannEntropy_subadditive` —
   `S(ρ) = ∑ negMulLog λᵢ`, `S(ρ ⊗ σ) = S(ρ) + S(σ)`, `S(ρ_AB) ≤ S(ρ_A) + S(ρ_B)` (via Klein).
@@ -85,14 +85,14 @@ the Alicki–Fannes quantum dynamical entropy, and the quantum Bernoulli shift o
   `relEntropyReal` under the support condition `DensityMatrix.SupportLE` (`ker σ ⊆ ker ρ`), `⊤`
   otherwise.  `relEntropy_nonneg`: Klein's inequality `0 ≤ D(ρ‖σ)` for all states.
 * `Lieb.relEntropyMat_jointly_convex` — Lieb's joint convexity of the relative entropy.
-* `KrausChannel.relEntropy_le` — **the data-processing inequality** `D(Λρ‖Λσ) ≤ D(ρ‖σ)` for every
+* `KrausChannel.relEntropy_le` — the data-processing inequality `D(Λρ‖Λσ) ≤ D(ρ‖σ)` for every
   completely positive trace-preserving map `Λ : M_n → M_m` in Kraus form and all states (Stinespring
   isometry + partial trace; `relEntropy_isometryConj`, `relEntropy_partialTraceRight_le`).
-* `petz_recovery_iff` — **Petz's theorem**: for every channel `Λ : M_n → M_m` and states with
+* `petz_recovery_iff` — Petz's theorem: for every channel `Λ : M_n → M_m` and states with
   `ρ.SupportLE σ`, the Petz map (with the generalised inverse square root of `Λσ`) recovers `ρ`
   iff `D(Λρ‖Λσ) = D(ρ‖σ)` (`petz_equality_recovery`, `relEntropy_eq_of_petz_recovery`); proved by
   compression to supports (`KrausChannel.compress`, `KrausChannel.petz_compress`) and a mixing
-  argument (`relEntropyReal_mix_eq_of_eq`) on top of the faithful case.
+  argument (`relEntropyReal_mix_eq_of_eq`) from the case of faithful states.
 * `AlickiFannes.alfEntropyPartition` / `alfDynamicalEntropy` — the Alicki–Fannes
   (operational-partition) quantum dynamical entropy, with dynamics a Mathlib `StarAlgHom`
   (`AlickiFannes.MatStarEndo`) and the Alicki–Fannes `limsup` rate; it vanishes in finite

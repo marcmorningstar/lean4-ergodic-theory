@@ -157,9 +157,9 @@ import ErgodicTheory.Krieger.SMB.Pointwise
 import ErgodicTheory.Krieger.SMB.ChungMaker
 import ErgodicTheory.Krieger.SMB.BreimanTelescoping
 import ErgodicTheory.Multifractal
--- Direct imports of the `Multifractal` guarded modules (the `ErgodicTheory.Multifractal` umbrella
--- above still re-exports them; these keep each guarded declaration's defining module imported
--- directly, so the axiom guards below cannot silently narrow if the umbrella is ever pruned).
+-- Direct imports of the `Multifractal` modules whose declarations are audited below (they are
+-- also re-exported by the `ErgodicTheory.Multifractal` umbrella above; importing them directly
+-- keeps the audit independent of that umbrella).
 import ErgodicTheory.Multifractal.Bernoulli.Dimension
 import ErgodicTheory.Multifractal.Bernoulli.Entropy
 import ErgodicTheory.Multifractal.Bernoulli.Ergodic
@@ -189,9 +189,8 @@ import ErgodicTheory.Entropy.Product.RelativeIdentity
 import ErgodicTheory.Entropy.Conditional.ChainRuleSigmaAlgebra
 import ErgodicTheory.Entropy.Relative.Conjugacy
 import OperatorEntropy
--- Direct imports of the `OperatorEntropy` guarded corner modules (the `OperatorEntropy`
--- umbrella above still re-exports them; these keep each guarded declaration's defining module
--- imported directly, so the axiom guards below cannot silently narrow if the umbrella is pruned).
+-- Direct imports of the `OperatorEntropy` modules whose declarations are audited below (they are
+-- also re-exported by the `OperatorEntropy` umbrella above).
 import OperatorEntropy.Basic
 import OperatorEntropy.PartialTrace
 import OperatorEntropy.KroneckerSpectrum
@@ -237,9 +236,8 @@ import OperatorEntropy.Petz.KrausSufficiency
 import OperatorEntropy.Petz.Theorem
 import OperatorEntropy.Petz.Support
 import OperatorEntropy.Petz.Compression
--- Direct imports of the cat-map suspension-flow witness and the Livšic modules
--- whose declarations are guarded below (keeping each guarded declaration's defining module imported
--- directly, so the axiom guards cannot silently narrow if an umbrella is ever pruned).
+-- Direct imports of the cat-map suspension-flow module and the Livšic modules whose declarations
+-- are audited below.
 import ErgodicTheory.Examples.CatMap.Suspension.Flow
 import ErgodicTheory.Livsic.Defs
 import ErgodicTheory.Livsic.HolderExtend
@@ -263,12 +261,12 @@ import ErgodicTheory.Livsic.BiShift.FullShift
 import ErgodicTheory.Examples.CatMap.Cover
 import ErgodicTheory.Examples.CatMap.EigenShadow
 import ErgodicTheory.Examples.CatMap.Closing
--- Direct imports of the representative-free flow-exponent modules whose declarations are
--- guarded below (the descended `flowExponentAt` quotient and its cat-suspension instantiation).
+-- Direct imports of the modules for the flow exponent on the suspension space (`flowExponentAt`,
+-- defined on the quotient) and its cat-map instance.
 import ErgodicTheory.Continuous.Suspension.Exponent.QuotientFunction
 import ErgodicTheory.Examples.CatMap.Suspension.FlowExponentFunction
--- Direct imports of the Livšic flow tier: the regularity-free flow coboundary and its
--- periodic-orbit obstruction, and the suspension-flow landing whose declarations are guarded below.
+-- Direct imports of the Livšic theory for flows: flow coboundaries without regularity
+-- assumptions, the periodic-orbit obstruction, and its form for suspension flows.
 import ErgodicTheory.Livsic.Flow.Coboundary
 import ErgodicTheory.Continuous.Suspension.Livsic.PeriodicObstruction
 import ErgodicTheory.Examples.CatMap.Suspension.Coboundary
@@ -278,17 +276,17 @@ import ErgodicTheory.Continuous.Suspension.TimeOne.FourierCoeff
 import ErgodicTheory.Continuous.Suspension.TimeOne.Parseval
 import ErgodicTheory.Continuous.Suspension.TimeOne.Ergodic
 import ErgodicTheory.Multifractal.Bernoulli.Suspension.TimeOneErgodic
--- Direct imports of the cat-map spectral-rigidity modules whose declarations are guarded
--- below (the eigenfunction-vanishing headline and the constant-irrational-roof time-`1` ergodicity).
+-- Direct imports of the cat-map spectral-rigidity modules (vanishing of eigenfunctions, and
+-- ergodicity of the time-`1` map for a constant irrational roof).
 import ErgodicTheory.Examples.CatMap.Eigenfunction
 import ErgodicTheory.Examples.CatMap.Suspension.TimeOneErgodic
 import ErgodicTheory.Entropy.KolmogorovSinai.Pow
 import ErgodicTheory.Continuous.Suspension.Rescale
 import ErgodicTheory.Continuous.Suspension.TimeOne.Entropy
--- Direct imports of the unbounded measurable Livšic rigidity tier (Katok–Hasselblatt
--- 19.2.4): the classical Lusin theorem, the two-sided natural-extension factor + past ⊗ future
--- product structure, the stable/unstable essential-oscillation bounds, the Fubini glue, and the full
--- measurable-rigidity equivalence — all guarded below.
+-- Direct imports for the measurable Livšic theorem with unbounded solutions (Katok–Hasselblatt
+-- 19.2.4): the Lusin theorem, the two-sided natural extension as a factor and the past ⊗ future
+-- product structure, the stable/unstable essential-oscillation bounds, the Fubini step, and the
+-- measurable rigidity equivalence.
 import ErgodicTheory.MeasureTheory.LusinContinuousOn
 import ErgodicTheory.Livsic.Rigidity.Measurable
 import ErgodicTheory.Livsic.BiShift.Factor
@@ -298,10 +296,10 @@ import ErgodicTheory.Livsic.BiShift.UnstableOscillation
 import ErgodicTheory.Livsic.BiShift.MeasurableRigidity
 import ErgodicTheory.Livsic.Rigidity.MeasurableBernoulli
 
--- Direct imports of the Arsenin–Kunugui tier: the analytic-set closure lemmas, the
+-- Direct imports for the Arsenin–Kunugui theory: closure properties of analytic sets, the
 -- generalized first separation and coanalytic weak-reduction theorems, the Saint Raymond /
--- Kunugui–Novikov section theorems, the compact-section projection (Novikov, Srivastava 4.7.11),
--- and the everywhere-Borel singular filtration converter — all guarded below.
+-- Kunugui–Novikov section theorems, the projection theorem for Borel sets with compact sections
+-- (Novikov, Srivastava 4.7.11), and the everywhere-Borel singular filtration.
 import ErgodicTheory.MeasureTheory.AnalyticSetLemmas
 import ErgodicTheory.MeasureTheory.NovikovSeparation
 import ErgodicTheory.MeasureTheory.CoanalyticReduction
@@ -314,8 +312,8 @@ import ErgodicTheory.Continuous.Entropy.CondEntropyShift
 import ErgodicTheory.Continuous.Entropy.Continuity
 import ErgodicTheory.Continuous.Suspension.MeasureContinuity
 import ErgodicTheory.Continuous.Entropy.Abramov
--- Direct imports of the constant-roof suspension-flow Livšic tier and the cat-map
--- toral-mixing / eigenfunction-rigidity modules whose declarations are guarded below.
+-- Direct imports of the Livšic theorem for constant-roof suspension flows and the cat-map
+-- toral-mixing / eigenfunction-rigidity modules whose declarations are audited below.
 import ErgodicTheory.Continuous.Suspension.Livsic.ConstRoof
 import ErgodicTheory.Examples.CatMap.Suspension.Livsic
 import ErgodicTheory.Examples.CatMap.Mixing
@@ -334,9 +332,8 @@ import ErgodicTheory.Examples.CatMap.Statistics
 import ErgodicTheory.Continuous.Suspension.Cocycle.Quotient
 import ErgodicTheory.Krieger.GeneratingOfSeparating
 import ErgodicTheory.Krieger.GeneratorEntropy
--- Direct imports of the Hölder suspension-flow Livšic tier (metric substrate, the
--- constant- and variable-roof equivalences, and the cat-map landing) whose declarations are
--- guarded below.
+-- Direct imports of the Hölder Livšic theorem for suspension flows (the metric on the suspension
+-- space, constant and variable roofs, and the cat-map instance).
 import ErgodicTheory.Continuous.Suspension.Metric.BowenWalters
 import ErgodicTheory.Continuous.Suspension.Metric.BowenWaltersVarRoof
 import ErgodicTheory.Livsic.Flow.HolderConstRoof
@@ -368,27 +365,24 @@ import ErgodicTheory.MeasureTheory.SectionExistenceAnalytic
 /-!
 # Axiom audit
 
-A guarded audit that the target theorem `ErgodicTheory.oseledets_filtration` and every other
-headline of the formalization depend only on Lean/Mathlib's standard axioms — in particular on
-no `sorryAx` and no extra axioms. The audited declarations now span the whole development: the
-Oseledets filtration and its companion corollaries, the additive/exterior/inverse/singular
-Lyapunov extensions, the two-sided splitting and continuous-flow MET, and the entropy,
-Krieger-generator, multifractal and finite-dimensional quantum operator-entropy layers (von
-Neumann/Umegaki relative entropy, Klein/Lieb joint convexity, the CPTP data-processing
-inequality, ALF dynamical entropy, and both directions of Petz's equality theorem).
+Checks that `ErgodicTheory.oseledets_filtration` and the other main declarations of the two
+libraries depend only on the standard axioms of Lean and Mathlib, and in particular not on
+`sorryAx`.  The audited declarations cover the Oseledets filtration and its corollaries, the
+additive, exterior, inverse and singular extensions of the Lyapunov theory, the two-sided
+splitting and the continuous-flow theorem, entropy theory, Krieger's generator theorem,
+multifractal analysis, and finite-dimensional quantum entropy (von Neumann and Umegaki relative
+entropy, Klein's inequality, Lieb's joint convexity, the data-processing inequality, the
+Alicki–Fannes dynamical entropy, and Petz's theorem).
 
-Each `#guard_msgs in #print axioms` block below pins a declaration's axiom set and **fails the
-build if it ever differs**. Almost every block expects `[propext, Classical.choice, Quot.sound]`;
-a few (e.g. `ErgodicTheory.goldenMean_proper`, a decidable non-membership fact, needing only
-`[propext]`) expect a smaller set. This
-`AxiomAudit` library is a `defaultTargets` entry (see `lakefile.toml`), so the check runs on every
-`lake build` as a continuously-enforced regression test rather than an informational dump (it
-produces no output on success).
+Each guarded block below fixes the axiom set of one declaration (via `guard_msgs`), and the
+build fails if it changes.  Most blocks expect `[propext, Classical.choice, Quot.sound]`; a few
+(e.g. `ErgodicTheory.goldenMean_proper`, a decidable non-membership fact, which needs only
+`[propext]`) expect a smaller set.  `AxiomAudit` is a `defaultTargets` entry (see
+`lakefile.toml`), so the check runs on every `lake build`; it produces no output on success.
 
-Scope caveat: `#print axioms` certifies axiom cleanliness only. It does **not** certify that a
-guarded declaration states what its name suggests, nor that its hypotheses are satisfiable — a
-number of audited headlines are hypothesis-carrying (documented at their definition
-sites).
+The audit checks only the axioms used.  It does not check that a declaration states what
+its name suggests, nor that its hypotheses are satisfiable; several audited theorems carry
+hypotheses, which are documented at their definitions.
 -/
 
 /-- info: 'ErgodicTheory.oseledets_filtration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -447,7 +441,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.exp_exponents_eq_eigenvalues₀_oseledetsLimit
 
--- Exponent sums, sign/vanishing, and the top-k telescoping (items 1, 3).
+-- Exponent sums, sign/vanishing, and the top-k telescoping.
 
 /-- info: 'ErgodicTheory.sumPosExp_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -477,7 +471,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.gammaK_eq_sum_top_exponents
 
--- Exterior/wedge growth (item 2) and the trace/determinant identity (item 7).
+-- Exterior/wedge growth and the trace/determinant identity.
 
 /-- info: 'ErgodicTheory.cocycle_extGen_eq_compound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -503,7 +497,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.tendsto_abs_det_cocycle_atTop_zero
 
--- Inverse / time reversal (item 8).
+-- Inverse / time reversal.
 
 /-- info: 'ErgodicTheory.singularValues_inv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -517,7 +511,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.topExponent_inv_eq_neg_bot
 
--- Restriction to an invariant subbundle (item 5).
+-- Restriction to an invariant subbundle.
 
 /-- info: 'ErgodicTheory.restrictedSpectrum_subset_ae' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -531,7 +525,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.restricted_finrank_invariant_ae
 
--- Restriction Stage (ii): the full restricted (strict) Oseledets filtration (item 5, deferred part).
+-- The Oseledets filtration of the cocycle restricted to an invariant subbundle.
 
 /-- info: 'ErgodicTheory.restricted_inf_measurableSubspace' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -557,7 +551,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.restricted_strict_filtration
 
--- Non-ergodic version (item 9A).
+-- Non-ergodic version.
 
 /-- info: 'ErgodicTheory.tendsto_gammaK_nonergodic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -571,7 +565,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.exists_sumPosExp_nonergodic
 
--- Regularity in the generator: Fekete inf + USC/LSC (item 4).
+-- Regularity in the generator: Fekete infimum and upper/lower semicontinuity.
 
 /-- info: 'ErgodicTheory.gammaK_eq_gammaKInf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -597,7 +591,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.botExp_eq_exponents_last
 
--- Regularity regime 2: a.e.-convergence + uniform integrability (Vitali) continuity (item 4, deferred part).
+-- Continuity in the generator under a.e. convergence and uniform integrability (Vitali).
 
 /-- info: 'ErgodicTheory.ae_tendsto_logSprod_of_ae_tendsto_generator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -619,7 +613,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.gammaK_upperSemicontinuous_of_ae_unifIntegrable
 
--- Singular / one-sided upper bounds without invertibility (item 9B).
+-- Singular / one-sided upper bounds without invertibility.
 
 /-- info: 'ErgodicTheory.limsup_logNorm_le_top' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -629,7 +623,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.limsup_logSprod_le_top
 
--- Singular / one-sided: EReal lift of the log⁺ limits + the limsup = exponent sharpening (item 9B).
+-- Singular / one-sided: EReal lift of the log⁺ limits and the limsup = exponent sharpening.
 
 /-- info: 'ErgodicTheory.tendsto_top_posLogNorm_ereal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -651,7 +645,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.limsup_logSprod_eq_top_of_pos
 
--- Singular: the EReal-valued forward singular exponent γ_k (item 9B, invertibility-free).
+-- Singular: the EReal-valued forward singular exponent γ_k (no invertibility assumed).
 
 /-- info: 'ErgodicTheory.measurable_forwardSingularExponent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -691,9 +685,10 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.forwardSingularExponent_full_eq
 
--- Γ_d det-growth tie: a.e. γ_d = ↑Γ_d⁺, and the genuine log⁺|det| growth when positive.
+-- Γ_d and determinant growth: a.e. γ_d = ↑Γ_d⁺, and the log⁺|det| growth rate when positive.
 
--- Genuine-log EReal exponent: the kernel/volume-collapse −∞ stratum hook (Quas/Raghunathan).
+-- EReal exponent with log in place of log⁺: the −∞ stratum of volume collapse (Quas,
+-- Raghunathan).
 
 -- Kernel stratum: the measurable −∞ volume-collapse set {x | γ_d^log = ⊥}.
 
@@ -789,7 +784,7 @@ sites).
 #guard_msgs in
 #print axioms Matrix.le_rank_of_submatrix_det_ne_zero
 
--- Measurable flag CLOSURE: rank = max nonsingular minor ⟹ the rank function is measurable.
+-- Measurability of the rank: the rank is the largest size of a nonsingular minor.
 
 /-- info: 'Matrix.le_rank_iff_exists_submatrix_det_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -803,7 +798,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.measurable_cocycleRank
 
--- Measurable dimension data — CLOSED: eventual rank + eventual-kernel dimension measurable.
+-- Measurability of the eventual rank and of the dimension of the eventual kernel.
 
 /-- info: 'ErgodicTheory.measurable_eventualRank' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -876,13 +871,13 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.measurableSubspace_cocycleSublevel
 
--- Two-sided splitting, Phase 0 (backward generator / cocycle infrastructure).
+-- Two-sided splitting: backward generator and cocycle.
 
 /-- info: 'ErgodicTheory.cocycle_backwardGen' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.cocycle_backwardGen
 
--- Two-sided splitting, P1 (forward dimension formula) and P7 (intersection measurability).
+-- Two-sided splitting: forward dimension formula and measurability of intersections.
 
 /-- info: 'ErgodicTheory.ae_finrank_vslow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -896,19 +891,19 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.tendsto_pow_orthProj_inf
 
--- Two-sided splitting, P2 (strong one-sided export with the dimension formula).
+-- Two-sided splitting: the one-sided filtration with the dimension formula.
 
 /-- info: 'ErgodicTheory.oseledets_filtration_dims' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.oseledets_filtration_dims
 
--- Two-sided splitting, P3 (Kingman means identification — load-bearing new analytic lemma).
+-- Two-sided splitting: identification of the Kingman means.
 
 /-- info: 'ErgodicTheory.tendsto_kingman_ergodic_means' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.tendsto_kingman_ergodic_means
 
--- Two-sided splitting, P6 (exponent reflection: backward spectrum = -forward reversed).
+-- Two-sided splitting: exponent reflection (backward spectrum = -forward spectrum, reversed).
 
 /-- info: 'ErgodicTheory.sum_mu0_eq_neg_sum_lam0' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -922,7 +917,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.expEnum_eq_neg_rev_of_counting
 
--- Two-sided splitting, P4a (backward-orbit restricted envelope; analytic heart).
+-- Two-sided splitting: the restricted envelope along backward orbits.
 
 /-- info: 'ErgodicTheory.isSubadditiveCocycle_restLog' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -936,13 +931,13 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.restLog_backward_kingman
 
--- Two-sided splitting, P4b (restricted Kingman constant = λᵢ; backward envelope).
+-- Two-sided splitting: the restricted Kingman constant equals λᵢ (backward envelope).
 
 /-- info: 'ErgodicTheory.restricted_const_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.restricted_const_eq
 
--- Two-sided splitting, P5 (transversality crux + counting bound).
+-- Two-sided splitting: transversality and the counting bound.
 
 /-- info: 'ErgodicTheory.ae_crux' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -956,7 +951,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.inf_eq_bot_of_neg_sum
 
--- Two-sided splitting, P8 (the headline theorem: invariant direct-sum decomposition).
+-- Two-sided splitting: the invariant direct-sum decomposition.
 
 /-- info: 'ErgodicTheory.oseledets_splitting' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -979,7 +974,7 @@ sites).
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.oseledets_splitting_angle
 
--- Continuous-flow MET, P0 (flow + cocycle reduction identity).
+-- Continuous-flow MET: flow, cocycle and the reduction identity.
 
 /-- info: 'ErgodicTheory.MeasurePreservingFlow.natCast_eq_iterate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -989,13 +984,13 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.FlowCocycle.toCocycle_eq
 
--- Continuous-flow MET, P2 (reduction to the discrete theorem at the time-1 map).
+-- Continuous-flow MET: reduction to the discrete theorem for the time-1 map.
 
 /-- info: 'ErgodicTheory.exists_isOseledetsFiltration_timeOne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.exists_isOseledetsFiltration_timeOne
 
--- Continuous-flow MET, P1 (between-times sandwich: integer-time → continuous-time growth).
+-- Continuous-flow MET: from integer-time to continuous-time growth (between-times bounds).
 
 /-- info: 'ErgodicTheory.ae_tendsto_flowError_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1005,7 +1000,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.tendsto_log_norm_atTop_of_discrete
 
--- Continuous-flow MET, P3a (flow-equivariance machinery: fixed-time sublinearity, limsup shift).
+-- Continuous-flow MET: flow equivariance (fixed-time sublinearity, limsup shift).
 
 /-- info: 'ErgodicTheory.ae_tendsto_logNorm_fixedTime_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1019,7 +1014,7 @@ sites).
 #guard_msgs in
 #print axioms ErgodicTheory.ae_flow_equivariant
 
--- Continuous-flow MET, P3b (the headline theorem: flow-equivariant filtration, continuous-time growth).
+-- Continuous-flow MET: flow-equivariant filtration and continuous-time growth.
 
 /-- info: 'ErgodicTheory.oseledets_flow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1155,7 +1150,7 @@ info: 'ErgodicTheory.oseledets_filtration_derivativeCocycle' depends on axioms: 
 #guard_msgs in
 #print axioms ErgodicTheory.catMapMatrix_exponents_sum_eq_zero
 
--- Foundation: Shannon entropy of a finite measurable partition (toward KS entropy).
+-- Shannon entropy of a finite measurable partition.
 
 /-- info: 'ErgodicTheory.Entropy.entropy_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1211,13 +1206,13 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.measure_suspensionDomain
 
--- Entropy layer: T-invariance of partition entropy (toward the Fekete h(α,T) limit).
+-- T-invariance of partition entropy.
 
 /-- info: 'ErgodicTheory.Entropy.entropy_comp_preimage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.entropy_comp_preimage
 
--- Entropy subadditivity: H(α∨β) ≤ H(α)+H(β) — the gate to the Fekete h(α,T) limit.
+-- Subadditivity of entropy: H(α∨β) ≤ H(α)+H(β).
 
 /-- info: 'ErgodicTheory.Entropy.MeasurePartition.measure_eq_sum_inter' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1374,7 +1369,7 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.suspensionFlow
 
--- Transfer core: the return-time exponent log‖A⁽ⁿ⁾‖ / τ⁽ⁿ⁾ → λ / ∫τ.
+-- Return-time exponent: log‖A⁽ⁿ⁾‖ / τ⁽ⁿ⁾ → λ / ∫τ.
 
 /-- info: 'ErgodicTheory.tendsto_div_of_tendsto_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1404,7 +1399,7 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.IsOseledetsFiltration.returnTime_tendsto_topExponent
 
--- Flow cocycle core: the return-indexed suspension cocycle and its multiplicativity.
+-- Flow cocycle: the return-indexed suspension cocycle and its multiplicativity.
 
 /-- info: 'ErgodicTheory.suspensionCocycleReturn_add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1498,7 +1493,7 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.coverCocycle_returnTime_opNorm_le
 
--- HEADLINE: the special-flow Lyapunov exponent along returns = λ_base / ∫τ.
+-- The special-flow Lyapunov exponent along returns = λ_base / ∫τ.
 
 /-- info: 'ErgodicTheory.coverCocycle_returnTime_tendsto_exponent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1526,7 +1521,7 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.log_coverCocycle_div_eq_lapCount
 
--- HEADLINE closure: full-time special-flow exponent = λ_base/∫τ under a bounded roof.
+-- The special-flow exponent at all times = λ_base/∫τ under a bounded roof.
 
 /-- info: 'ErgodicTheory.lapCount_tendsto_atTop' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1632,7 +1627,7 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.ae_suspensionMeasure_hasFlowExponent
 
--- Quotient-image measurability: discharge the `hmeas` quotient-image hypothesis.
+-- Measurability of the quotient image (the hypothesis `hmeas`).
 
 /-- info: 'ErgodicTheory.suspensionActEquiv' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1658,7 +1653,7 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.measurableSet_suspensionMk_exponent_image
 
--- Unconditional space-level exponent: `hmeas` discharged + tied to the genuine flow.
+-- The flow exponent on the suspension space without the hypothesis `hmeas`.
 
 /-- info: 'ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_unconditional' depends on axioms: [propext,
  Classical.choice,
@@ -1672,8 +1667,8 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.ae_suspensionMeasure_hasFlowExponent_flowOrbit
 
--- HPmeas discharged: cover-cocycle convergence-set measurability ⇒ fully unconditional
--- space-level special-flow exponent (only `Measurable A` assumed, no convergence-set hypothesis).
+-- Measurability of the convergence set of the cover cocycle; the flow exponent on the
+-- suspension space assuming only `Measurable A`.
 
 /-- info: 'ErgodicTheory.measurableSet_coverCocycle_exponent' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1701,9 +1696,7 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.exists_tendsto_orthProjMatrix_of_summable
 
--- Honest sharpening: positive-part singular-value product identity + minimal atom-count
--- restatement of the Margulis–Ruelle reduction. The geometric `hgeo`/`hcount` input stays an explicit
--- open hypothesis (smooth-ergodic-theory wall); nothing axiomatized.
+-- The positive-part singular-value product identity, used for the Margulis–Ruelle inequality.
 
 /-- info: 'ErgodicTheory.Entropy.sum_posLog_singularValues_toEuclideanLin_eq' depends on axioms: [propext,
  Classical.choice,
@@ -1711,8 +1704,8 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.sum_posLog_singularValues_toEuclideanLin_eq
 
--- Det-free genuine singular Lyapunov spectrum: the −∞-aware per-direction exponent is
--- deterministically antitone + measurable + a.e. finite; cut-threshold ladder for the slow-space flag.
+-- Singular Lyapunov spectrum without determinants: the per-direction exponent (with values in
+-- [−∞, ∞)) is antitone, measurable and a.e. finite; threshold ladder for the slow-space flag.
 
 /-- info: 'ErgodicTheory.singularSpectralValue_antitone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1730,8 +1723,8 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.exists_cutThresholds
 
--- Genuine singular spectrum is a.e. CONSTANT, det-free: + the missing Horn singular-value
--- inequality σ_k(g∘f) ≤ σ_k(g)·‖f‖ built en route.
+-- The singular Lyapunov spectrum is a.e. constant (without determinants), and the Horn
+-- singular-value inequality σ_k(g∘f) ≤ σ_k(g)·‖f‖.
 
 /-- info: 'ErgodicTheory.singularValues_comp_le_opNorm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1745,7 +1738,8 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.ae_singularSpectralValue_eq_const
 
--- Singular slow-space step + structural reduction of V_j convergence to one summability input: .
+-- Singular cocycles: the slow-space step, and the reduction of the convergence of `V_j` to a
+-- summability condition.
 
 /-- info: 'ErgodicTheory.measurableSubspace_vSlowSingularStep' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1804,18 +1798,18 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.measurableSubspace_of_tendsto_orthProjMatrix
 
--- Migrated headline: the a.e.-measurable forward Lyapunov projector of the singular
--- MET, from the measurable graph via universal measurability of analytic sets (Lusin/Choquet).
+-- The a.e.-measurable forward Lyapunov projector of the singular MET, from the measurable graph
+-- via universal measurability of analytic sets (Lusin/Choquet).
 
--- upstream candidate: every analytic set in a standard Borel space is universally
--- measurable (NullMeasurableSet for every s-finite measure), via Choquet capacitability.
+-- Every analytic set in a standard Borel space is universally measurable (NullMeasurableSet for
+-- every s-finite measure), via Choquet capacitability.
 
 /-- info: 'MeasureTheory.AnalyticSet.nullMeasurableSet' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms MeasureTheory.AnalyticSet.nullMeasurableSet
 
 -- Margulis–Ruelle inequality h(T) ≤ ∑ λᵢ⁺ for a C¹ map of Euclidean space and an ergodic measure
--- with compact support, together with the proved counting steps.
+-- with compact support, together with the counting steps.
 
 /-- info: 'ErgodicTheory.margulisRuelle_sharp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1837,15 +1831,15 @@ info: 'ErgodicTheory.Entropy.MeasurePartition.sum_toReal_measure_eq_one' depends
 #guard_msgs in
 #print axioms ErgodicTheory.transitionCount_gridPartition_le
 
--- upstream candidate: Mañé's Lemma 12.5, the covering number bounded by Haar volume of
--- the closed thickening on Euclidean space.
+-- Mañé's Lemma 12.5: the covering number bounded by the Haar volume of the closed thickening on
+-- Euclidean space.
 
 /-- info: 'ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le
 
--- the sharp anisotropic one-step covering count of a linear image of a ball, by the
--- positive-part singular-value product (the geometric heart of the sharp track).
+-- The one-step covering count of a linear image of a ball, by the positive-part singular-value
+-- product.
 
 /-- info: 'ErgodicTheory.coveringCount_image_ball_le_volProd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -1996,8 +1990,8 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 #guard_msgs in
 #print axioms ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated
 
--- W3 DISCHARGED — the moving-index Cesàro/martingale limit (blocking + the fixed-partition
--- Lévy theorem) and the resulting UNCONDITIONAL Abramov–Rokhlin addition formula under a base generator.
+-- The Cesàro/martingale limit with moving index (blocking and the Lévy theorem for a fixed
+-- partition) and the Abramov–Rokhlin addition formula under a base generator.
 
 /-- info: 'ErgodicTheory.Entropy.tendsto_condEntropy_genJoin_div' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2024,8 +2018,8 @@ info: 'ErgodicTheory.Entropy.condEntropyGivenPartition_eq_condEntropy_generated'
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Entropy.ksEntropy_le_of_isFactorMap
 
--- Krieger's finite generator theorem (unconditional), its coding step and stage lemma, and the
--- supporting infrastructure: Rokhlin towers, pointwise Shannon–McMillan–Breiman, name count.
+-- Krieger's finite generator theorem, its coding step and stage lemma, and the supporting
+-- results: Rokhlin towers, pointwise Shannon–McMillan–Breiman, name count.
 
 /-- info: 'ErgodicTheory.Krieger.krieger_finite_generator' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2508,8 +2502,9 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.refiningLimitConvergesSeqProp_of_uniform
 
-/-! ### the chaotic Bernoulli-suspension flow object
-(positive metric entropy + a non-uniform ergodic invariant measure on which `D_q` is `q`-dependent) -/
+/-! ### A Bernoulli suspension flow with positive entropy
+(positive metric entropy and a non-uniform ergodic invariant measure for which `D_q` varies
+with `q`) -/
 
 /-- info: 'ErgodicTheory.Multifractal.suspensionFlow_bernZ_ksEntropy_pos' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2584,7 +2579,7 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.suspensionMeasure_sectionHalf
 
-/-! ### two-sided Bernoulli ergodicity (keystone) + UNCONDITIONAL flow ergodicity -/
+/-! ### Ergodicity of the two-sided Bernoulli shift and of the suspension flow -/
 
 /-- info: 'ErgodicTheory.Multifractal.ergodic_biShiftEquiv_bernZ' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2596,9 +2591,9 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.ergodic_bernSuspensionFlow_uncond
 
-/-! ### two-sided / invertible Kolmogorov–Sinai generator theorem
-(keystone), the two-sided-generating Bernoulli partition, the system-entropy unlock
-`ksEntropy(bernZ) = Hnu`, and the constant-roof suspension `StandardBorelSpace`. -/
+/-! ### Kolmogorov–Sinai generator theorem for invertible maps
+The two-sided generating Bernoulli partition, the system entropy `ksEntropy(bernZ) = Hnu`, and
+`StandardBorelSpace` for the constant-roof suspension. -/
 
 /-- info: 'ErgodicTheory.Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2625,9 +2620,8 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.instStandardBorelSpace_suspensionSpace_bern
 
-/-! ### product/skew entropy `h(T×id)=h(T)` (Walters Thm 4.23) and the
-unconditional Category-C unlock: the constant-roof Bernoulli suspension time-`1` map has
-metric entropy `Hnu`. -/
+/-! ### Product entropy `h(T×id)=h(T)` (Walters Thm 4.23); the time-`1` map of the constant-roof
+Bernoulli suspension has metric entropy `Hnu`. -/
 
 /-- info: 'ErgodicTheory.Entropy.ksEntropy_prod_id_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2644,10 +2638,9 @@ metric entropy `Hnu`. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.bernSuspensionFlow_ksEntropy_eq_Hnu
 
-/-! ### the literal conditional-fibre entropy of the constant-roof Bernoulli
-suspension vanishes (`condKsEntropy(time-1 | base factor) = 0`), via the conditional Le Maître
-chain: the A0 chain-rule keystone, the conditional frozen-product vanishing `h(T×id | fst) = 0`
-(D), and conjugacy invariance of the conditional KS entropy (E2). -/
+/-! ### The conditional fibre entropy of the constant-roof Bernoulli suspension vanishes
+(`condKsEntropy(time-1 | base factor) = 0`): the conditional chain rule, the conditional vanishing
+`h(T×id | fst) = 0`, and conjugacy invariance of the conditional KS entropy. -/
 
 /-- info: 'ErgodicTheory.Multifractal.condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2698,8 +2691,8 @@ the Kronecker spectrum, and the scalar Klein inequality. -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.klein_scalar
 
-/-! assembly — von Neumann entropy additivity & subadditivity, and the
-`DensityMatrix`-level Kronecker / partial-trace maps. -/
+/-! Additivity and subadditivity of the von Neumann entropy, and the Kronecker product and
+partial traces of density matrices. -/
 
 /-- info: 'OperatorEntropy.DensityMatrix.kron' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2721,7 +2714,7 @@ the Kronecker spectrum, and the scalar Klein inequality. -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.vonNeumannEntropy_subadditive
 
-/-! Left-handed partial-trace mirror guards (symmetry with the Right-handed ones). -/
+/-! Partial traces over the left factor (counterparts of the right-hand versions). -/
 
 /-- info: 'OperatorEntropy.trace_partialTraceLeft' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2762,9 +2755,9 @@ density matrix, and the `alfDynamicalEntropy` itself. -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.AlickiFannes.alfDynamicalEntropy
 
-/-! ### ALF abelian-corner theorem (the headline)
-The quantum dynamical entropy restricted to the abelian (diagonal) corner equals the classical
-Kolmogorov–Sinai entropy of the induced measure-preserving permutation system. -/
+/-! ### ALF entropy over projection partitions of a permutation system
+The quantum dynamical entropy over projection partitions of the diagonal subalgebra equals the
+Kolmogorov–Sinai entropy of the corresponding measure-preserving permutation. -/
 
 /-- info: 'ErgodicTheory.Quantum.alfEntropyPartition_eq_ksEntropyPartition' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -2781,17 +2774,16 @@ Kolmogorov–Sinai entropy of the induced measure-preserving permutation system.
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Quantum.ksEntropy_le_alfDynamicalEntropy
 
--- The substantive per-resolution identity behind the abelian-corner collapse (non-vacuous:
--- positive at finite `n`, unlike the rate equality which is `0` for a finite permutation).
+-- The identity at fixed resolution behind it (positive for finite `n`, whereas the rate
+-- equality is `0 = 0` for a permutation of a finite set).
 /-- info: 'ErgodicTheory.Quantum.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Quantum.vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
 
-/-! ### Umegaki relative entropy (feasible foundations layer)
-Klein-inequality nonnegativity of the relative entropy, its vanishing on the diagonal,
-unitary-conjugation invariance, and the DPI/no-recovery-section corollary (whose
-data-processing input is an explicit hypothesis, the Lieb-gated piece staying out). -/
+/-! ### Umegaki relative entropy
+Klein's inequality (nonnegativity), vanishing on the diagonal, unitary invariance, and the
+no-section corollary for relative-entropy monotone maps. -/
 
 /-- info: 'OperatorEntropy.relEntropy_nonneg' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3088,12 +3080,12 @@ data-processing input is an explicit hypothesis, the Lieb-gated piece staying ou
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.Lieb.partialTrace_equality_imp_intertwinesIt
 
-/-! ### literal-Kraus partial traces and the finite-dimensional ALF collapse
-The explicit block-inclusion Kraus form of the partial traces; the entropy-rank maximum-entropy
-bound and the non-idempotent strict positivity; the Gram-factorisation rank bound of the ALF
-correlation matrix; the finite-dimensional vanishing of the ALF entropy rate with its
-abelian-corner / KS-entropy consequences; the abelian Fekete well-definedness; and the explicit
-counterexample to subadditivity of the ALF entropy sequence. -/
+/-! ### Kraus form of the partial traces; vanishing of the ALF entropy in finite dimension
+The block-inclusion Kraus form of the partial traces; the bound `S ≤ log rank` and strict
+positivity for non-idempotent states; the rank bound for the ALF correlation matrix via its Gram
+factorisation; the vanishing of the ALF entropy rate in finite dimension and its consequences for
+permutation systems; convergence of the rate for projection partitions; and the counterexample to
+subadditivity of the ALF entropy sequence. -/
 
 /-- info: 'OperatorEntropy.partialTraceRight_eq_kraus' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3325,8 +3317,8 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq
 
--- Cat-map suspension flow carries the base's derivative cocycle: the four headlines of
--- `ErgodicTheory.Examples.CatMap.Suspension.Flow`.
+-- The cat-map suspension flow carries the derivative cocycle of the base: the four main results
+-- of `ErgodicTheory.Examples.CatMap.Suspension.Flow`.
 
 /-- info: 'ErgodicTheory.CatMapToral.catSuspension_ae_hasFlowExponent' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3375,7 +3367,7 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.not_isCoboundary_of_periodicSum_ne_zero
 
--- Full-shift instance: the closing property, the dense orbit, and the rigidity tiers.
+-- Full-shift instance: the closing property, the dense orbit, and the rigidity statements.
 
 /-- info: 'ErgodicTheory.Livsic.expClosing_shiftMap' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3397,7 +3389,7 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Livsic.hasVanishingPeriodicSums_of_bounded_aeCoboundary
 
--- Headline full-shift Livšic equivalence, its `Fin m` form, and the corollaries: .
+-- The Livšic equivalence for the full shift, its `Fin m` form, and corollaries.
 
 /-- info: 'ErgodicTheory.Livsic.livsic_fullShift' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3449,7 +3441,7 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Livsic.isHolderCoboundary_of_bounded_aeCoboundary
 
-/-! ### representative-free flow exponent as a genuine `SuspensionSpace → ℝ` function -/
+/-! ### The flow exponent as a function `SuspensionSpace → ℝ` -/
 
 -- Signed-step closure + `Quotient.lift` descent of the special-flow exponent: the
 -- cover-cocycle positivity, signed-step uniqueness, the descended `flowExponentAt`, its readoff and
@@ -3495,10 +3487,10 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.catSuspension_flowExponentAt_pos
 
-/-! ### Livšic II (two-sided shift, SFTs, cat map) + doubling instance -/
+/-! ### Livšic theorem for the two-sided shift, SFTs and the cat map; the doubling map -/
 
--- Smooth expanding doubling-map instance: the generic ergodic dense orbit, the rounding
--- closing property, the headline equivalence, and its obstruction/positive witnesses.
+-- The smooth expanding doubling map: a generic ergodic dense orbit, the closing property by
+-- rounding, the equivalence, and examples for the obstruction and its positive part.
 
 /-- info: 'ErgodicTheory.ergodic_exists_denseRange_iterate' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3530,8 +3522,8 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.norm_coboundary_isHolderCoboundary
 
--- One-sided subshift-of-finite-type tier: the unconditional `δ = 1/2` closing property,
--- the conditional equivalence, the safe-symbol dense orbit, and the golden-mean instance.
+-- One-sided subshifts of finite type: the closing property with `δ = 1/2`, the conditional
+-- equivalence, the dense orbit through a safe symbol, and the golden-mean instance.
 
 /-- info: 'ErgodicTheory.expClosing_sftShiftMap' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3553,15 +3545,15 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.livsic_goldenMean
 
--- `goldenMean_proper` is a decidable non-membership fact, so it needs only `[propext]`
--- (a strict subset of the standard set — no `Classical.choice`, no `Quot.sound`, no `sorryAx`).
+-- `goldenMean_proper` is a decidable non-membership fact, so it needs only `[propext]` (a strict
+-- subset of the standard axioms).
 /-- info: 'ErgodicTheory.goldenMean_proper' depends on axioms:
 [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.goldenMean_proper
 
--- Two-sided full-shift tier: the min-regime closing property, the bilateral dense orbit,
--- the headline equivalence, and the fully-supported-measure rigidity corollaries.
+-- Two-sided full shift: the closing property in the min regime, the bilateral dense orbit,
+-- the equivalence, and the rigidity corollaries for fully supported measures.
 
 /-- info: 'ErgodicTheory.expClosing_biShiftMap' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3598,8 +3590,8 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.isHolderCoboundary_of_bounded_aeCoboundary_biShift
 
--- Cat-map instance: the summed exponential closing property, the headline Livšic
--- equivalence, and the constant-observable obstruction witness for Arnold's cat map on `T²`.
+-- Cat-map instance: the summed exponential closing property, the Livšic equivalence, and the
+-- obstruction for a constant observable, for Arnold's cat map on `T²`.
 
 /-- info: 'ErgodicTheory.CatMapToral.expClosing_catTorus' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3616,7 +3608,7 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.const_one_not_isCoboundary_catTorus
 
-/-! ### Livšic flow tier: periodic-orbit obstruction for suspension flows -/
+/-! ### Livšic theory for flows: periodic-orbit obstruction for suspension flows -/
 
 -- The regularity-free flow coboundary and its generic periodic-orbit obstruction.
 
@@ -3625,8 +3617,8 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.not_isFlowCoboundary_of_periodicOrbitIntegral_ne_zero
 
--- The suspension-flow landing: cross-section return, induced base coboundary, and both obstruction
--- tiers (induced periodic sum and flow-native closed-orbit integral) plus the bridge identity.
+-- Suspension flows: the return to the cross-section, the induced base coboundary, and both
+-- obstructions (induced periodic sums and closed-orbit integrals), with the identity relating them.
 
 /-- info: 'ErgodicTheory.suspensionFlowMap_roof' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3668,15 +3660,15 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.not_isFlowCoboundary_suspensionFlow_of_periodicOrbitIntegral_ne_zero
 
--- The per-lap identity feeding the bridge.
+-- The identity for one lap, used for the relation between the two obstructions.
 
 /-- info: 'ErgodicTheory.suspensionCoboundary_lap_integral' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.suspensionCoboundary_lap_integral
 
--- The trivial inhabitant (zero observable is a flow coboundary) and the concrete non-vacuity
--- witness (the constant `1` is not a flow coboundary of the cat-map suspension flow).
+-- The zero observable is a flow coboundary, and the constant `1` is not a flow coboundary of the
+-- cat-map suspension flow.
 
 /-- info: 'ErgodicTheory.isFlowCoboundary_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3689,10 +3681,10 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #print axioms ErgodicTheory.CatMapToral.const_one_not_isFlowCoboundary_catSuspension
 /-! ### time-1 ergodicity (irrational constant roof) + suspension entropy descent -/
 
--- Time-1 ergodicity: strong mixing of the two-sided Bernoulli shift and the
--- eigenfunction-vanishing criterion feeding the Fourier/Parseval fibre argument, the twisted
--- eigenfunction relations, the per-fibre Parseval bridge and dichotomy, the abstract constant-roof
--- time-1 ergodicity, and its Bernoulli instantiation with the concrete `r := √2` non-vacuity witness.
+-- Ergodicity of the time-1 map: strong mixing of the two-sided Bernoulli shift and the vanishing
+-- criterion for eigenfunctions used in the Fourier/Parseval argument on fibres, the twisted
+-- eigenfunction relations, Parseval on each fibre and the resulting dichotomy, ergodicity of the
+-- time-1 map for a constant roof, and the Bernoulli instance with the example `r := √2`.
 
 /-- info: 'ErgodicTheory.Multifractal.tendsto_measureReal_inter_preimage_iterate' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3745,8 +3737,8 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #print axioms ErgodicTheory.Multifractal.ergodic_suspensionFlow_timeOne_sqrtTwo
 
 -- Cat-map spectral rigidity: a measurable eigenfunction of the Arnold cat map with a
--- unimodular eigenvalue `≠ 1` vanishes a.e., and the time-`1` map of the constant-irrational-roof
--- cat-map suspension flow is ergodic (with the `r = √2` non-vacuity witness).
+-- unimodular eigenvalue `≠ 1` vanishes a.e., and the time-`1` map of the cat-map suspension flow
+-- with a constant irrational roof is ergodic (with the example `r = √2`).
 
 /-- info: 'ErgodicTheory.CatMapToral.catTorus_eigenfunction_ae_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3763,10 +3755,10 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.ergodic_catSuspension_timeOne_sqrtTwo
 
--- Suspension entropy descent: the entropy power rule `h(Tⁿ) = n·h(T)`, the time-`r`
--- rescaling conjugacy of the constant-roof suspension (its measurable equivalence, invariant-measure
--- transport, and the `h(ζ^{(r)}_r) = Hnu` seal), and the flow-homogeneity descent giving the
--- time-1 entropy `h(ζ^{(r)}_1) = Hnu / r` for rational `r`.
+-- Entropy of the suspension: the power rule `h(Tⁿ) = n·h(T)`, the time-`r` rescaling conjugacy
+-- of the constant-roof suspension (measurable equivalence, transport of the invariant measure,
+-- and `h(ζ^{(r)}_r) = Hnu`), and homogeneity of the flow entropy, giving the time-1 entropy
+-- `h(ζ^{(r)}_1) = Hnu / r` for rational `r`.
 
 /-- info: 'ErgodicTheory.Entropy.ksEntropy_iterate' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3823,16 +3815,16 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.ksEntropy_bernConstSuspension_time_one_mul
 
-/-! ### measurable Livšic rigidity (unbounded tier) via the two-sided extension -/
+/-! ### Measurable Livšic rigidity (unbounded solutions) via the two-sided extension -/
 
--- The classical Lusin theorem (continuous-on-a-compact form), the consumer of the measurable tier.
+-- The Lusin theorem (continuous-on-a-compact form), used for measurable solutions.
 
 /-- info: 'ErgodicTheory.lusin_continuousOn' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.lusin_continuousOn
 
--- The one-sided measurable-solution tier: uniqueness modulo constants and conditional regularity.
+-- One-sided measurable solutions: uniqueness modulo constants and conditional regularity.
 
 /-- info: 'ErgodicTheory.Livsic.aeCoboundary_unique_mod_const' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3844,7 +3836,7 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Livsic.measurable_solution_ae_eq_holder
 
--- The two-sided natural-extension factor map and its transport properties (W1).
+-- The two-sided natural extension as a factor map and its transport properties.
 
 /-- info: 'ErgodicTheory.toShift' does not depend on any axioms -/
 #guard_msgs (whitespace := lax) in
@@ -3874,14 +3866,14 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.isAeCoboundaryOf_comp_toShift
 
--- The past ⊗ future product structure of the two-sided Bernoulli measure (W2).
+-- The past ⊗ future product structure of the two-sided Bernoulli measure.
 
 /-- info: 'ErgodicTheory.map_joinPF_bernZ' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.map_joinPF_bernZ
 
--- The two symmetric essential-oscillation bounds (W3 stable, W4 unstable): Lusin + reverse Fatou.
+-- The essential-oscillation bounds (stable and unstable): Lusin and reverse Fatou.
 
 /-- info: 'ErgodicTheory.stable_pair_osc' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3893,7 +3885,7 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.unstable_pair_osc
 
--- The Fubini glue and the two-sided headline (W5): essential boundedness + clamp.
+-- The Fubini step and the two-sided result: essential boundedness and clamping.
 
 /-- info: 'ErgodicTheory.essBounded_of_measurable_aeCoboundary_biShift' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3905,7 +3897,7 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift
 
--- The one-sided descent and the full Katok–Hasselblatt 19.2.4 equivalence (W6).
+-- The one-sided descent and the Katok–Hasselblatt 19.2.4 equivalence.
 
 /-- info: 'ErgodicTheory.Livsic.hasVanishingPeriodicSums_of_measurable_aeCoboundary' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -3949,9 +3941,9 @@ counterexample to subadditivity of the ALF entropy sequence. -/
 
 /-! ### Arsenin–Kunugui: compact-section projection + everywhere-Borel singular filtration -/
 
--- The descriptive-set-theory infrastructure: analytic-set closure lemmas (finite intersections,
--- unions, products), the generalized first separation theorem (Srivastava 4.6.1), and the
--- coanalytic weak-reduction theorem.
+-- Descriptive set theory: closure properties of analytic sets (finite intersections, unions,
+-- products), the generalized first separation theorem (Srivastava 4.6.1), and the coanalytic
+-- weak-reduction theorem.
 
 /-- info: 'MeasureTheory.AnalyticSet.inter' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4014,9 +4006,9 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.measurableSet_image_fst_of_isCompact_sections
 
--- The headline consumers: a measurable graph yields a measurable distance-to-fibre map,
--- the general measurable-graph → measurable-orthogonal-projection converter, and its specialization
--- to the singular λ̄-sublevel filtration (the everywhere-Borel singular filtration).
+-- Applications: a measurable graph gives a measurable distance-to-fibre map, the conversion from
+-- measurable graphs to measurable orthogonal projections, and its specialization to the singular
+-- λ̄-sublevel filtration (the everywhere-Borel singular filtration).
 
 /-- info: 'ErgodicTheory.measurable_infDist_of_measurableGraph' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4053,9 +4045,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.measurable_orthProjMatrix_lambdaSublevel
 
--- Ito's elementary proof of Abramov flow-entropy homogeneity, the finite-family join
--- comparison (Ito's Lemma, L2), the keystone suspension-flow measure-continuity, the per-partition
--- LUB Proposition, and the unconditional (irrational-roof allowed) Bernoulli time-1 entropy value.
+-- Ito's elementary proof of homogeneity of the Abramov flow entropy, the join comparison for
+-- finite families (Ito's lemma), the measure-continuity of the suspension flow, the per-partition
+-- least-upper-bound proposition, and the time-1 entropy of the Bernoulli suspension (irrational
+-- roofs allowed).
 
 /-- info: 'ErgodicTheory.Entropy.entropy_finJoin_le_add_sum_condEntropy' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4103,8 +4096,8 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.livsic_suspensionFlow_constRoof_orbitIntegral
 
--- The cat-map constant-roof suspension-flow Livšic landing (both the equivalence and its
--- orbit-integral form) and the concrete `sin`-fibre coboundary witness.
+-- The Livšic theorem for the constant-roof cat-map suspension flow (the equivalence and its
+-- orbit-integral form) and an example of a coboundary with `sin` fibres.
 
 /-- info: 'ErgodicTheory.CatMapToral.livsic_catSuspensionFlow' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4121,10 +4114,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.isContinuousFlowCoboundary_sinFibreObservable
 
--- The cat-map toral strong-mixing keystone and its eigenfunction-rigidity corollary (a measurable
--- eigenfunction of the cat map with a unimodular-`≠1` eigenvalue vanishes almost everywhere).
+-- Strong mixing of the cat map on the torus and the rigidity of eigenfunctions (a measurable
+-- eigenfunction of the cat map with a unimodular eigenvalue `≠ 1` vanishes almost everywhere).
 
--- The `L²` correlation-decay keystone underlying the strong-mixing statement.
+-- The `L²` correlation decay underlying strong mixing.
 /-- info: 'ErgodicTheory.CatMapToral.tendsto_catCorr' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4183,9 +4176,9 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Krieger.isGeneratingTwoSided_of_separating
 
--- the quotient-level suspension `FlowCocycle`.  The existential cohomology headline
--- (a measurable frame cocycle on the base cover is cohomologous to the pulled-back cover cocycle)
--- and the resulting a.e. quotient-orbit Lyapunov-exponent identity.
+-- the quotient-level suspension `FlowCocycle`: a measurable frame cocycle on the base cover is
+-- cohomologous to the pulled-back cover cocycle, and the resulting a.e. identity for Lyapunov
+-- exponents along quotient orbits.
 
 /-- info: 'ErgodicTheory.exists_flowCocycle_cohomologous_to_cover' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4214,8 +4207,8 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 
 /-! ### statistical laws for the cat map (correlation decay + limit theorems) -/
 
--- The tier-1 exponential correlation-decay headline for the Fourier-decay observable class, and
--- the Diophantine growth bound (`lemma_beta`) underlying the frequency-orbit escape estimate.
+-- Exponential correlation decay for the class of observables with Fourier decay, and the
+-- Diophantine growth bound (`lemma_beta`) used for the escape estimate of frequency orbits.
 
 /-- info: 'ErgodicTheory.CatMapToral.catCorr_decay' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4227,8 +4220,8 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.lemma_beta
 
--- The statistical-limit-law landings: Green–Kubo variance rate, finite-sample Chebyshev
--- concentration, and the suspension-flow correlation-decay transport.
+-- Statistical limit laws: the Green–Kubo variance rate, Chebyshev concentration for finite
+-- samples, and the transfer of correlation decay to the suspension flow.
 
 /-- info: 'ErgodicTheory.CatMapToral.catGreenKubo_fourierDecay' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4252,8 +4245,8 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 
 /-! ### Hölder Livšic for suspension flows (regularity) -/
 
--- The metric substrate on the suspension space: the `MetricSpace` structure whose topology is the
--- quotient topology, the resulting Polish-space fact, and the `5`-Lipschitz-in-time flow bound.
+-- The metric on the suspension space: a `MetricSpace` structure inducing the quotient topology,
+-- the resulting Polish-space fact, and the `5`-Lipschitz bound in time for the flow.
 
 /-- info: 'ErgodicTheory.suspensionMetricSpace' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4270,8 +4263,7 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.embDist_flow_le
 
--- The variable-roof metric substrate: `embDistVar` is a genuine metric (triangle inequality and
--- separation).
+-- Variable roof: `embDistVar` is a metric (triangle inequality and separation).
 
 /-- info: 'ErgodicTheory.embDistVar_triangle' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4283,9 +4275,9 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.embDistVar_eq_zero
 
--- The constant-roof Hölder suspension-flow Livšic equivalence (a Hölder flow observable is a Hölder
--- flow coboundary iff every periodic Birkhoff sum of its induced base observable vanishes), its
--- closed-orbit-integral form, and the cross-seam Hölder gluing keystone.
+-- The Hölder Livšic equivalence for constant-roof suspension flows (a Hölder flow observable is
+-- a Hölder flow coboundary iff every periodic Birkhoff sum of its induced base observable
+-- vanishes), its closed-orbit-integral form, and the Hölder gluing across the roof.
 
 /-- info: 'ErgodicTheory.livsic_holderFlow_constRoof' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4314,9 +4306,9 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.livsic_holderFlow_varRoof_orbitIntegral
 
--- The cat-map suspension-flow Hölder Livšic landing (the equivalence and its orbit-integral form)
--- and the two non-vacuity witnesses: the `sin`-fibre Hölder coboundary and the constant-`1`
--- obstruction.
+-- The Hölder Livšic theorem for the cat-map suspension flow (the equivalence and its
+-- orbit-integral form), with two examples: a Hölder coboundary with `sin` fibres and the
+-- obstruction for the constant `1`.
 
 /-- info: 'ErgodicTheory.CatMapToral.livsic_catSuspensionHolderFlow' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4338,8 +4330,8 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.const_one_not_isHolderFlowCoboundary_catSuspension
 
--- The variable-roof cat-map suspension-flow Hölder Livšic landing (the equivalence and its
--- zero-observable witness certifying the non-constant-roof hypothesis bundle is satisfiable).
+-- The Hölder Livšic theorem for cat-map suspension flows with variable roof (the equivalence),
+-- and the zero observable as an example showing that its hypotheses are satisfiable.
 
 /-- info: 'ErgodicTheory.CatMapToral.livsic_catVarRoofHolderFlow' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4400,7 +4392,7 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.ksEntropy_mapCoarseSymb_eq
 
--- The suspension-flow tower: packaged factor tower and the strict / positive flow-entropy pins.
+-- The suspension-flow tower: the factor tower and the strict and positive flow-entropy values.
 
 /-- info: 'ErgodicTheory.CatMapToral.catSymbolicFlowTower' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4417,8 +4409,7 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.CatMapToral.ksEntropy_twoSymbolSuspFlow_pos
 
-/-! ### the quantum seal: von Neumann / relative entropy and the non-commutative
-certificate -/
+/-! ### No recovery from dephasing; von Neumann and relative entropy; non-commutativity -/
 
 -- Pure-state and maximally-mixed entropy identities and unitary invariance.
 
@@ -4442,7 +4433,7 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.relEntropy_diagState
 
--- The dephasing quantum seal (general and faithful).
+-- No recovery from dephasing (pure and faithful inputs).
 
 /-- info: 'OperatorEntropy.quantum_seal_dephase' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4454,8 +4445,8 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.quantum_seal_dephase_faithful
 
--- The non-commutative certificate: abelian restriction is entropy-zero yet the seal sits strictly
--- above it, with no common canonical MASA / no diagonal-preserving dynamics.
+-- Correlation entropy vanishes for diagonal partitions and is positive for a non-commuting
+-- partition; the dynamics and the dephasing have no common invariant MASA among two candidates.
 
 /-- info: 'OperatorEntropy.AlickiFannes.cex_abelian_restriction_entropy_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4477,7 +4468,8 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms OperatorEntropy.AlickiFannes.not_preservesDiag_qDynamics
 
-/-! ### ALF rate engine, reservoir saturation, and the growing quantum world -/
+/-! ### Vanishing of the ALF entropy rate, the bound `log(d²)` attained at `d = 2`, the qubit
+tower, and no recovery from partial dephasing -/
 
 /-- info: 'OperatorEntropy.rate_to_zero_of_cumulative_bounded' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
@@ -4849,8 +4841,8 @@ certificate -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Multifractal.measureDimH_bern_eq_Hnu_div_log_two_of_ne
 
-/-! ### analytic-section existence: Polish `P(X)`, continuous pushforward, and the
-Jankov–von Neumann / coanalytic seal -/
+/-! ### Existence of analytic sections: the Polish space `P(X)`, continuity of the pushforward,
+the Jankov–von Neumann theorem, and coanalyticity of `IsSealed` -/
 
 /-- info: 'ErgodicTheory.isCompletelyMetrizableSpace_of_compactSpace' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

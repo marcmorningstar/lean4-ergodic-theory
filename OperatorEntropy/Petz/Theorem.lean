@@ -15,15 +15,14 @@ dimensions may differ) the data-processing inequality `D(Λρ‖Λσ) ≤ D(ρ�
 recovery map `P_{σ,Λ}(X) = σ^{1/2} Λ†((Λσ)^{-1/2} X (Λσ)^{-1/2}) σ^{1/2}`:
 
 * `petz_recovery_imp_relEntropy_eq` (`⟸`): if `P_{σ,Λ}(Λρ) = ρ` then `D(Λρ‖Λσ) = D(ρ‖σ)`, for
-  **all** states `ρ, σ` with `Λσ` faithful (needed to define the Petz map);
+  all states `ρ, σ` with `Λσ` faithful (needed to define the Petz map);
 * `Lieb.petz_equality_recovery_general` (`⟹`): if `D(Λρ‖Λσ) = D(ρ‖σ)` then `P_{σ,Λ}(Λρ) = ρ`,
   under the hypothesis that `ρ, σ, Λρ, Λσ` are all faithful.
 
-`petz_recovery_iff_of_faithful` combines the two; the general statement under the support
-condition only is `petz_recovery_iff` (`OperatorEntropy/Petz/Compression.lean`).
-`OperatorEntropy/Petz/Support.lean` removes the hypotheses on `ρ` and
-`Λρ` (`petz_recovery_iff_of_faithful_ref`), and `OperatorEntropy/Petz/Compression.lean` removes the
-remaining ones by compression to supports (`petz_recovery_iff`: only `ρ.SupportLE σ`).
+`petz_recovery_iff_of_faithful` combines the two.  `OperatorEntropy/Petz/Support.lean` removes
+the hypotheses on `ρ` and `Λρ` (`petz_recovery_iff_of_faithful_ref`), and
+`OperatorEntropy/Petz/Compression.lean` removes the remaining ones by compression to supports
+(`petz_recovery_iff`, under the support condition `ρ.SupportLE σ` only).
 -/
 
 open scoped ComplexOrder

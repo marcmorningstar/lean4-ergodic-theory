@@ -8,40 +8,30 @@ import OperatorEntropy.GrowingTower.Tower
 /-!
 # Shift-invariant product states of the one-sided qubit chain
 
-This module records the **shift-invariance** of the product-state family `rhoPow ρ` built in
-`Tower.lean`.  Where the tower there packages the *growing carrier* `Qbits n` together with the
-capacity-enlargement embedding `shiftAdjoinQubit` (`A ↦ 1 ⊗ A`) and the marginal-consistency law
-`rhoPow_partialTraceLeft`, here we express the dual, algebraic-state side of that same picture:
-every product state is **shift-invariant in the pairing sense**
+This file shows that the product states `rhoPow ρ` of `Tower.lean` are shift-invariant in the
+pairing sense:
 
 `τ_{n+1}(shiftAdjoinQubit x) = τ_n(x)`,     where `τ_n(y) := trace ((rhoPow ρ n).val * y)`
 
-(`rhoPow_shiftAdjoinQubit_pairing`).  Evaluating the enlarged state on an observable that ignores
-the fresh qubit returns the previous-block expectation: the states `τ_n` fit together into one
-shift-invariant state of the one-sided chain, the state-space counterpart of the marginal
-consistency already in `Tower.lean`.
+(`rhoPow_shiftAdjoinQubit_pairing`).  Evaluating the state of level `n + 1` on an observable that
+does not act on the new qubit gives the expectation at level `n`; this is the dual form of the
+marginal consistency `rhoPow_partialTraceLeft`.
 
-Among these product states the **tracial** one is the maximally mixed family
-`τ_n = maximallyMixed`.  It is closed under the tensor step (`kron_maximallyMixed`), so
-`rhoPow maximallyMixed n = maximallyMixed` for every `n` (`rhoPow_maximallyMixed`); it is thus in
-addition **inclusion-compatible** — the same normalized trace at every level — and the pairing
-specializes to `maximallyMixed_shiftAdjoinQubit_pairing`.
+The maximally mixed (tracial) states are closed under the tensor product
+(`kron_maximallyMixed`), so `rhoPow maximallyMixed n = maximallyMixed` for every `n`
+(`rhoPow_maximallyMixed`), and the pairing identity specializes to
+`maximallyMixed_shiftAdjoinQubit_pairing`.
 
-## Scope
+## Implementation notes
 
-Mirroring `ChainAlgebra.lean`: the completed chain algebra `⊗_{ℕ} M₂` and its limit (GNS) state are
-**not** constructed — Mathlib has no noncommutative inductive limit.  What is formed is the fixed
-hierarchy of finite marginals together with the level-wise shift-invariance pairing identities; that
-is all the entropy-rate statements of this cluster require.
+As in `ChainAlgebra.lean`, the infinite chain algebra `⊗_ℕ M₂` and its limit state are not
+constructed; the statements concern the finite levels.
 
-## Provenance
+## References
 
-The shift-invariant states of a quantum spin chain and the tracial (maximally mixed) reference
-state are standard (Connes–Narnhofer–Thirring, *Dynamical entropy of C\*-algebras and von Neumann
-algebras*, Comm. Math. Phys. **112** (1987); Bratteli–Robinson, *Operator Algebras and Quantum
-Statistical Mechanics II*).  The new content is the packaging on the finite growing tower: the
-pairing identity above as the state-side shift-invariance matching the marginal consistency of
-`Tower.lean`.
+* Connes–Narnhofer–Thirring, *Dynamical entropy of C\*-algebras and von Neumann algebras*,
+  Comm. Math. Phys. **112** (1987).
+* Bratteli–Robinson, *Operator Algebras and Quantum Statistical Mechanics II*.
 -/
 
 open Matrix Real
@@ -66,7 +56,7 @@ theorem kron_maximallyMixed {nA : Type*} [Fintype nA] [DecidableEq nA] [Nonempty
     Fintype.card_prod, Nat.cast_mul, mul_inv]
 
 /-- The `n`-fold product of the maximally mixed single-qubit state is the maximally mixed state on
-the whole block: the tracial state is a fixed point of the tower construction. -/
+the whole block. -/
 theorem rhoPow_maximallyMixed (n : ℕ) :
     rhoPow (DensityMatrix.maximallyMixed : DensityMatrix (Fin 2)) n
       = DensityMatrix.maximallyMixed := by
@@ -76,12 +66,11 @@ theorem rhoPow_maximallyMixed (n : ℕ) :
 
 /-! ## Shift-invariance of the product states (the pairing identity) -/
 
-/-- **Shift-invariance of every product state.**  Pairing the enlarged state `rhoPow ρ (n+1)`
-against an observable `shiftAdjoinQubit x = 1 ⊗ x` that acts trivially on the fresh qubit returns
-the previous-block pairing against `x`:
-`trace ((rhoPow ρ (n+1)).val * (1 ⊗ x)) = trace ((rhoPow ρ n).val * x)`.  This is the state-side
-counterpart of the marginal consistency `rhoPow_partialTraceLeft`, exhibiting the family `τ_n` as
-one shift-invariant state of the one-sided qubit chain. -/
+/-- **Shift-invariance of product states.**  Pairing `rhoPow ρ (n+1)` with an observable
+`shiftAdjoinQubit x = 1 ⊗ x` that acts trivially on the new qubit gives the pairing of
+`rhoPow ρ n` with `x`:
+`trace ((rhoPow ρ (n+1)).val * (1 ⊗ x)) = trace ((rhoPow ρ n).val * x)`.  This is the dual form
+of the marginal consistency `rhoPow_partialTraceLeft`. -/
 theorem rhoPow_shiftAdjoinQubit_pairing (ρ : DensityMatrix (Fin 2)) (n : ℕ)
     (x : Matrix (Qbits n) (Qbits n) ℂ) :
     ((rhoPow ρ (n + 1)).val * shiftAdjoinQubit x).trace

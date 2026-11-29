@@ -13,8 +13,8 @@ import Mathlib.Analysis.Subadditive
 /-!
 # The quantum Bernoulli shift: shifted windows and the mean entropy
 
-The one-sided qubit chain is represented by its finite levels `A_N = M_{2^N}` (carriers
-`Qbits N`), and the **shift** is the unital `⋆`-embedding `θ = shiftAdjoinQubit : A_N → A_{N+1}`,
+The one-sided qubit chain is represented by its finite levels `A_N = M_{2^N}` (index types
+`Qbits N`), and the shift is the unital `⋆`-embedding `θ = shiftAdjoinQubit : A_N → A_{N+1}`,
 `x ↦ 1 ⊗ x`; its iterates are `shiftIter a = θᵃ : A_b → A_{b+a}`.  A state of the chain is a
 family `ω N` of density matrices on the levels.
 
@@ -23,10 +23,10 @@ family `ω N` of density matrices on the levels.
 * `qbitsSplit b a : Qbits (b + a) ≃ Qbits a × Qbits b` — the first `a` sites and the remaining
   `b` sites of a length-`(b+a)` block.
 * `windowState ω a b` — the restriction of `ω (b + a)` to the window `θᵃ(A_b)` (sites
-  `a, …, a + b - 1`); `trace_windowState_mul` proves that it is **exactly the state composed with
-  the `a`-fold shift**: `Tr(windowState ω a b · x) = Tr(ω (b+a) · θᵃ x)`.
+  `a, …, a + b - 1`); by `trace_windowState_mul` it is the state composed with the `a`-fold
+  shift: `Tr(windowState ω a b · x) = Tr(ω (b+a) · θᵃ x)`.
 * `ShiftInvariantChainState` — a family of local states that is consistent under restriction
-  (`ω (b+a)` restricted to its first `a` sites is `ω a`) and **shift invariant** (its restriction
+  (`ω (b+a)` restricted to its first `a` sites is `ω a`) and shift invariant (its restriction
   to every shifted window `θᵃ(A_b)` is `ω b`).
 * `ShiftInvariantChainState.meanEntropy` — the entropy rate `lim_N S(ω N)/N`; it exists by
   Fekete's lemma because shift invariance makes `N ↦ S(ω N)` subadditive
@@ -39,20 +39,19 @@ family `ω N` of density matrices on the levels.
 * `windowState_rhoPow` — every shifted window of the Bernoulli state is again `ρ^{⊗b}`.
 * `windowEntropy_eq`, `tendsto_windowEntropy_div` — the entropy of the length-`k` window
   `θᵃ(A_k)` at any offset `a` is `k · S(ρ)`, so the window entropy rate is `S(ρ)`.
-* `meanEntropy_quantumBernoulliShift` — **the entropy rate of the quantum Bernoulli shift is the
-  von Neumann entropy of the one-site state**: `meanEntropy (quantumBernoulliShift ρ) = S(ρ)`.
+* `meanEntropy_quantumBernoulliShift` — the entropy rate of the quantum Bernoulli shift is the
+  von Neumann entropy of the one-site state: `meanEntropy (quantumBernoulliShift ρ) = S(ρ)`.
 * `chain_seal_dephase_channel` — at every level, no quantum channel undoes the dephasing of site
   `0` on the Bernoulli blocks.
 
-## Scope
+## Implementation notes
 
-The completed quasi-local C\*-algebra `⊗_ℕ M₂` and its GNS representation are not constructed
-(Mathlib has no noncommutative inductive limit); the chain is handled through its consistent family
-of finite marginals, which is all the mean-entropy statements need.  The mean entropy is the
-standard entropy rate of a translation-invariant state (Bratteli–Robinson II, §6.2.4; Ohya–Petz,
-*Quantum Entropy and Its Use*, Ch. 10); for the quantum Bernoulli shift it coincides with the
-Connes–Narnhofer–Thirring dynamical entropy (Connes–Narnhofer–Thirring 1987), which is *not*
-formalised here.
+The quasi-local C\*-algebra `⊗_ℕ M₂` and its GNS representation are not constructed (Mathlib has
+no noncommutative inductive limit); the chain is described by its consistent family of finite
+marginals.  The mean entropy is the entropy rate of a translation-invariant state
+(Bratteli–Robinson II, §6.2.4; Ohya–Petz, *Quantum Entropy and Its Use*, Ch. 10); for the
+quantum Bernoulli shift it coincides with the Connes–Narnhofer–Thirring dynamical entropy
+(Connes–Narnhofer–Thirring 1987), which is not formalized here.
 -/
 
 open Matrix Real Filter Topology
@@ -64,8 +63,8 @@ namespace OperatorEntropy
 
 /-! ## The iterated shift `A_n ↪ A_{n+k}` -/
 
-/-- The **`k`-fold shift** `A_n ↪ A_{n+k}`, iterating the capacity-enlargement embedding
-`shiftAdjoinQubit` (`A ↦ 1 ⊗ A`) `k` times.  The carrier `Qbits (n + (k+1))` is definitionally
+/-- The `k`-fold shift `A_n ↪ A_{n+k}`, the `k`-th iterate of the embedding
+`shiftAdjoinQubit` (`A ↦ 1 ⊗ A`).  The index type `Qbits (n + (k+1))` is definitionally
 `Fin 2 × Qbits (n + k)`, so the recursion typechecks without casts. -/
 def shiftIter {n : ℕ} :
     (k : ℕ) → Matrix (Qbits n) (Qbits n) ℂ → Matrix (Qbits (n + k)) (Qbits (n + k)) ℂ
@@ -111,14 +110,11 @@ theorem shiftIter_injective {n : ℕ} (k : ℕ) :
       rw [shiftIter_succ, shiftIter_succ] at h
       exact ih (shiftAdjoinQubit_injective _ h)
 
-/-! ## The site-translation certificate (temporal stationarity) -/
+/-! ## Shift invariance of the product state -/
 
-/-- **The site-translation certificate.** The fixed state `rhoPow ρ`, read through `k`
-shift-iterates of a level-`n` observable `x`, returns the level-`n` marginal:
-`τ_{n+k}(shiftIter k x) = τ_n(x)`, where `τ_m(y) := trace ((rhoPow ρ m).val * y)`.  This is the
-shift-invariance of the whole hierarchy — the temporal stationarity of the quantum Bernoulli shift
-("the past slides out"): a level-`n` observable, however far the shift carries its window, is still
-evaluated by the level-`n` state. -/
+/-- **Shift invariance of the product state.** Evaluating `rhoPow ρ` on the `k`-fold shift of a
+level-`n` observable `x` gives the level-`n` expectation:
+`τ_{n+k}(shiftIter k x) = τ_n(x)`, where `τ_m(y) := trace ((rhoPow ρ m).val * y)`. -/
 theorem shiftIter_pairing (ρ : DensityMatrix (Fin 2)) (n k : ℕ)
     (x : Matrix (Qbits n) (Qbits n) ℂ) :
     ((rhoPow ρ (n + k)).val * shiftIter k x).trace = ((rhoPow ρ n).val * x).trace := by
@@ -193,7 +189,7 @@ theorem one_qbits_succ_apply (a : ℕ) (s s' : Fin 2) (u u' : Qbits a) :
   rfl
 
 /-- `Qbits (b + a) ≃ Qbits a × Qbits b`: the first `a` sites (the left factor, where the shift
-inserts fresh sites) and the remaining `b` sites. -/
+inserts new sites) and the remaining `b` sites. -/
 def qbitsSplit (b : ℕ) : (a : ℕ) → Qbits (b + a) ≃ Qbits a × Qbits b
   | 0 => (Equiv.uniqueProd (Qbits b) (Qbits 0)).symm
   | (a + 1) => (Equiv.prodCongr (Equiv.refl (Fin 2)) (qbitsSplit b a)).trans
@@ -394,12 +390,12 @@ theorem meanEntropy_quantumBernoulliShift (ρ : DensityMatrix (Fin 2)) :
   rw [windowEntropy, windowState_rhoPow]
   rfl
 
-/-! ## The per-stage dephasing seal against every channel -/
+/-! ## No recovery from dephasing at every level -/
 
-/-- **The chain seal.**  At every level `n`, for every faithful single-site state `ρ` (the chain's
-own Bernoulli block `ρ^{⊗n}` is then faithful), no quantum channel on `M₂ ⊗ M_{2ⁿ}` undoes the
-dephasing of site `0` on both the coherent probe `ρ_r ⊗ ρ^{⊗n}` and the diagonal reference
-`diagState s ⊗ ρ^{⊗n}`. -/
+/-- **No recovery from dephasing on the chain.**  At every level `n`, for every faithful
+single-site state `ρ` (so that the block `ρ^{⊗n}` is faithful), no quantum channel on
+`M₂ ⊗ M_{2ⁿ}` undoes the dephasing of site `0` on both the coherent state `ρ_r ⊗ ρ^{⊗n}` and the
+diagonal reference state `diagState s ⊗ ρ^{⊗n}`. -/
 theorem chain_seal_dephase_channel (ρ : DensityMatrix (Fin 2)) (hρ : ρ.val.PosDef)
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (n : ℕ)
     (R : KrausChannel (Fin 2 × Qbits n) (Fin 2 × Qbits n))
@@ -410,36 +406,36 @@ theorem chain_seal_dephase_channel (ρ : DensityMatrix (Fin 2)) (hρ : ρ.val.Po
   quantum_seal_dephase_kron_channel r hr0 hr1 s hs0 hs1 (rhoPow ρ n) (rhoPow_posDef ρ hρ n) R
     hsecρ hsecσ
 
-/-! ## The growing quantum world -/
+/-! ## Bernoulli shifts with a faithful non-pure one-site state -/
 
-/-- A **growing quantum world**: a faithful single-qubit state with strictly positive entropy.  Its
-dynamics is the quantum Bernoulli shift `W.chain = quantumBernoulliShift W.ρ` of the one-sided
-qubit chain; the theorems below derive its properties (positive entropy rate, a seal at every
-level against every quantum channel, a non-commutative base factor). -/
+/-- A faithful single-qubit state with strictly positive entropy, together with its quantum
+Bernoulli shift `W.chain = quantumBernoulliShift W.ρ`.  The results below give its mean entropy
+(positive) and the no-recovery statement for dephasing at every level. -/
 structure GrowingQuantumWorld where
   /-- The one-site state. -/
   ρ : DensityMatrix (Fin 2)
   /-- The one-site state is faithful. -/
   faithful : ρ.val.PosDef
-  /-- The one-site state is genuinely mixed. -/
+  /-- The one-site state is not pure. -/
   entropy_pos : 0 < vonNeumannEntropy ρ
 
 namespace GrowingQuantumWorld
 
 variable (W : GrowingQuantumWorld)
 
-/-- The chain state of the world: the quantum Bernoulli shift of its one-site state. -/
+/-- The quantum Bernoulli shift of the one-site state. -/
 def chain : ShiftInvariantChainState := quantumBernoulliShift W.ρ
 
-/-- **Aliveness:** the entropy rate of the world's chain is the one-site entropy, hence positive. -/
+/-- The mean entropy of `W.chain` is the one-site entropy. -/
 theorem meanEntropy_eq : W.chain.meanEntropy = vonNeumannEntropy W.ρ :=
   meanEntropy_quantumBernoulliShift W.ρ
 
+/-- The mean entropy of `W.chain` is positive. -/
 theorem meanEntropy_pos : 0 < W.chain.meanEntropy := by
   rw [meanEntropy_eq]; exact W.entropy_pos
 
-/-- **The seal at every level:** for the world's own block `ρ^{⊗n}`, no quantum channel undoes the
-dephasing of site `0` on the probe `ρ_r ⊗ ρ^{⊗n}` and the reference `diagState s ⊗ ρ^{⊗n}`. -/
+/-- At every level `n`, no quantum channel undoes the dephasing of site `0` on both
+`ρ_r ⊗ ρ^{⊗n}` and `diagState s ⊗ ρ^{⊗n}` (`chain_seal_dephase_channel`). -/
 theorem sealed (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (n : ℕ)
     (R : KrausChannel (Fin 2 × Qbits n) (Fin 2 × Qbits n))
     (hsecρ : R.toDM ((dephaseKronId (Qbits n)).toDM ((rhoR r hr0 hr1).kron (W.chain.ω n)))
@@ -448,7 +444,7 @@ theorem sealed (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs
       = (diagState s hs0 hs1).kron (W.chain.ω n)) : False :=
   chain_seal_dephase_channel W.ρ W.faithful r hr0 hr1 s hs0 hs1 n R hsecρ hsecσ
 
-/-- A concrete world: the faithful coherent qubit state `ρ_{1/2}`. -/
+/-- An example: the faithful coherent qubit state `ρ_{1/2}`. -/
 def balanced : GrowingQuantumWorld where
   ρ := rhoR (1 / 2) (by norm_num) (by norm_num)
   faithful := rhoR_posDef _ _ _

@@ -8,14 +8,14 @@ import OperatorEntropy.AlickiFannes.Refinement
 /-!
 # The ALF correlation matrix and quantum dynamical entropy
 
-Building on the time-ordered refinement of `Refinement`, this module constructs the
-Alicki–Fannes (ALF) correlation density matrix and the resulting
-quantum dynamical entropy of a finite-dimensional quantum dynamics.
+From the time-ordered refinement of `Refinement`, this file constructs the Alicki–Fannes (ALF)
+correlation density matrix and the quantum dynamical entropy of a finite-dimensional quantum
+dynamical system.
 
 Given a unital `⋆`-algebra endomorphism `Φ` (`MatStarEndo d`, Mathlib's `StarAlgHom`), a state `ρ`,
 and an operational partition `X`, the
-**correlation matrix** `corrMatrix Φ ρ X n` is the `(Fin n → Fin k)`-indexed matrix with entries
-`⟨g, f⟩ ↦ Tr(ρ · (refine g)ᴴ · (refine f))`.  It is a genuine density matrix:
+correlation matrix `corrMatrix Φ ρ X n` is the `(Fin n → Fin k)`-indexed matrix with entries
+`⟨g, f⟩ ↦ Tr(ρ · (refine g)ᴴ · (refine f))`.  It is a density matrix:
 
 * `trace_one` is the telescoping identity `∑_f (refine f)ᴴ (refine f) = 1` together with
   `Tr ρ = 1`;
@@ -23,14 +23,14 @@ and an operational partition `X`, the
   `x⋆ M x` equals `Tr(T ρ Tᴴ)` for `T = ∑_f x_f · refine f`, and `T ρ Tᴴ` is positive
   semidefinite with nonnegative trace.
 
-The **ALF entropy rate of a partition** is `limsup_n S(corrMatrix n)/n` (Alicki–Fannes' definition),
-and the **dynamical entropy** is the supremum over all operational partitions.  The infimum rate
+The ALF entropy rate of a partition is `limsup_n S(corrMatrix n)/n` (Alicki–Fannes' definition),
+and the dynamical entropy is the supremum over all operational partitions.  The infimum rate
 `inf_{n ≥ 1} S(corrMatrix n)/n` (`alfEntropyRateInf`) is recorded as well; both are shown to be
 `0` (hence equal) in `FiniteDimZero`.
 
 The refinement is `refine Φ X n f = x_{f 0} · Φ(x_{f 1}) ⋯ Φⁿ⁻¹(x_{f (n-1)})` and the matrix entry
 is `Tr(ρ · r_gᴴ r_f)`; Alicki–Fannes write the refined partition as `Θⁿ⁻¹(X) ∘ ⋯ ∘ X` with entries
-`ω(x_j* x_i)` — the same construction up to the order convention of the products and a transpose
+`ω(x_j* x_i)`; this is the same construction up to the order of the products and a transpose
 of the correlation matrix, neither of which changes the spectrum.
 
 Reference: R. Alicki and M. Fannes, *Defining quantum dynamical entropy*, Lett. Math. Phys. **32**
@@ -104,7 +104,7 @@ theorem corrVal_trace_one (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
   rw [← Finset.mul_sum, sum_refine_conjTranspose_mul_refine, mul_one]
   exact ρ.trace_one
 
-/-- The **correlation density matrix** of the ALF construction: the density matrix on the
+/-- The correlation density matrix of the ALF construction: the density matrix on the
 classical index set `Fin n → Fin k` with entries `Tr(ρ · (refine g)ᴴ · (refine f))`. -/
 def corrMatrix (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) (n : ℕ) : DensityMatrix (Fin n → Fin k) where
@@ -117,10 +117,10 @@ theorem corrMatrix_val (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) (n : ℕ) :
     (corrMatrix Φ ρ X n).val = corrVal Φ ρ X n := rfl
 
-/-- The **Alicki–Fannes entropy rate of an operational partition** `X`:
+/-- The Alicki–Fannes entropy rate of an operational partition `X`:
 `h(Φ, ρ, X) = limsup_n S(ρ[X⁽ⁿ⁾]) / n`, the `limsup` of the per-step von Neumann entropy of the
 correlation matrix (Alicki–Fannes 1994, Def. of `h_{ω,Θ}(X)`).  The real-valued `limsup` is
-meaningful because the sequence is bounded: `0 ≤ S(ρ[X⁽ⁿ⁾])/n ≤ 2 log d / n`
+the actual `limsup` because the sequence is bounded: `0 ≤ S(ρ[X⁽ⁿ⁾])/n ≤ 2 log d / n`
 (`isBoundedUnder_alfEntropySeq_div`, `FiniteDimZero.lean`). -/
 def alfEntropyPartition (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) : ℝ :=
@@ -132,10 +132,10 @@ theorem alfEntropyPartition_eq (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
       = Filter.limsup (fun n : ℕ => vonNeumannEntropy (corrMatrix Φ ρ X n) / n)
           Filter.atTop := rfl
 
-/-- The **infimum rate** `inf_{n ≥ 1} S(ρ[X⁽ⁿ⁾]) / n` of an operational partition.  The set is
-nonempty (`n = 1`) and bounded below by `0` (`alfEntropyRateInf_nonneg`), so the `sInf` is a
-genuine infimum, not a junk value; in finite dimension it agrees with the Alicki–Fannes `limsup`
-rate (`alfEntropyPartition_eq_rateInf`). -/
+/-- The infimum rate `inf_{n ≥ 1} S(ρ[X⁽ⁿ⁾]) / n` of an operational partition.  The set is
+nonempty (`n = 1`) and bounded below by `0` (`alfEntropyRateInf_nonneg`), so `sInf` is its
+infimum; in finite dimension it agrees with the Alicki–Fannes `limsup` rate
+(`alfEntropyPartition_eq_rateInf`). -/
 def alfEntropyRateInf (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) : ℝ :=
   sInf ((fun n : ℕ => vonNeumannEntropy (corrMatrix Φ ρ X n) / n) '' Set.Ici 1)
@@ -155,7 +155,7 @@ theorem alfEntropyRateInf_nonneg (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d
   le_csInf (alfEntropyRateInf_set_nonempty_bddBelow Φ ρ X).1
     (alfEntropyRateInf_set_nonempty_bddBelow Φ ρ X).2
 
-/-- The **ALF quantum dynamical entropy** of `Φ` in the state `ρ`: the supremum of the
+/-- The ALF quantum dynamical entropy of `Φ` in the state `ρ`: the supremum of the
 partition entropy rate over all finite operational partitions of unity. -/
 def alfDynamicalEntropy (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d)) : EReal :=
   ⨆ k : ℕ, ⨆ X : OperationalPartition d k, ((alfEntropyPartition Φ ρ X : ℝ) : EReal)

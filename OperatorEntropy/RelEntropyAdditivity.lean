@@ -16,20 +16,20 @@ the Umegaki relative entropy is additive under the Kronecker product:
 
 `D(ρ₁ ⊗ ρ₂ ‖ σ₁ ⊗ σ₂) = D(ρ₁ ‖ σ₁) + D(ρ₂ ‖ σ₂)`  (`relEntropy_additive_kronecker`),
 
-together with the immediate corollary of **ancilla invariance**
+together with the corollary, ancilla invariance,
 
 `D(ρ ⊗ α ‖ σ ⊗ α) = D(ρ ‖ σ)`  (`relEntropy_ancilla_invariant`).
 
-The crux is the **operator log-of-tensor identity** for faithful `σᵢ`
+The main step is the operator identity, for faithful `σᵢ`,
 (`op_log_tensor`):
 
 `log(σ₁ ⊗ σ₂) = log σ₁ ⊗ 1 + 1 ⊗ log σ₂`,
 
 proved by diagonalizing `σᵢ = Uᵢ Dᵢ Uᵢᴴ`, pushing `cfc Real.log` through the unitary
 `W = U₁ ⊗ U₂` (`cfc_conj`), reducing to the diagonal case (`cfc_log_diagonal`), and using
-`Real.log_mul` on the positive eigenvalues.  Combined with the trace–spectral bridge
-(`traceBridge`, a re-derivation of the spectral form of `Tr(ρ · log τ)`) and additivity of
-von Neumann entropy, the cross term collapses via `Matrix.trace_kronecker` and unit trace.
+`Real.log_mul` on the positive eigenvalues.  With the spectral form of `Tr(ρ · log τ)`
+(`traceBridge`) and additivity of the von Neumann entropy, the cross term reduces by
+`Matrix.trace_kronecker` and `Tr ρ = 1`.
 -/
 
 open Matrix Real
@@ -47,7 +47,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Continuous functional calculus of a real diagonal matrix.**  For any `e : ι → ℝ`,
 `cfc Real.log (diagonal (e ·)) = diagonal (Real.log ∘ e ·)`.  Proved by replacing `Real.log` by an
-interpolating polynomial on the (finite) spectrum via `cfc_congr`, evaluating the resulting
+interpolating polynomial on the (finite) spectrum via `cfc_congr` and evaluating that
 polynomial through the diagonal algebra homomorphism. -/
 lemma cfc_log_diagonal (e : ι → ℝ) :
     cfc Real.log (diagonal (fun i => (e i : ℂ)))
@@ -103,9 +103,8 @@ section Conj
 variable {N : Type*} [Fintype N] [DecidableEq N]
 
 /-- **Conjugation invariance of the functional calculus.**  If `star W * W = 1` and
-`W * star W = 1`, then `cfc f (W M Wᴴ) = W (cfc f M) Wᴴ` for self-adjoint `M`.  This is the
-basis-independence of the continuous functional calculus, realized via the unitary conjugation
-`⋆`-automorphism. -/
+`W * star W = 1`, then `cfc f (W M Wᴴ) = W (cfc f M) Wᴴ` for self-adjoint `M`: the continuous
+functional calculus commutes with the `⋆`-automorphism of conjugation by `W`. -/
 lemma cfc_conj (W M : Matrix N N ℂ) (hW1 : star W * W = 1) (hW2 : W * star W = 1)
     (hM : IsSelfAdjoint M) (f : ℝ → ℝ) :
     cfc f (W * M * star W) = W * cfc f M * star W := by
@@ -135,17 +134,16 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- **Trace–spectral bridge (real part).**  `Tr(ρ · f(τ)) = ∑ₖ,ₘ pₖ |⟨eₖ|gₘ⟩|² f(qₘ)` with
 `p, e` the eigendata of `ρ` and `q, g` that of `τ`, where `f(τ)` is the Hermitian functional
-calculus.  This is a thin alias of the `trace_val_mul_cfc_re` bridge of
-`RelativeEntropy.lean`, needed to identify the spectral cross term with a matrix trace. -/
+calculus.  An alias of `trace_val_mul_cfc_re`. -/
 lemma traceBridge (ρ τ : DensityMatrix n) (f : ℝ → ℝ) :
     (ρ.val * τ.posSemidef.1.cfc f).trace.re
       = ∑ k, ∑ m, ρ.eig k
           * Complex.normSq ((star ρ.eigVec * τ.eigVec) k m) * f (τ.eig m) :=
   trace_val_mul_cfc_re ρ τ f
 
-/-- **Spectral–trace form of relative entropy.**  `D(ρ‖σ) = −S(ρ) − Tr(ρ · log σ)`, with
-`S` the von Neumann entropy and `log σ` the Hermitian functional calculus.  This holds
-unconditionally (no faithfulness needed). -/
+/-- **Spectral–trace form of relative entropy.**  `relEntropyReal ρ σ = −S(ρ) − Tr(ρ · log σ)`,
+with `S` the von Neumann entropy and `log σ` given by the Hermitian functional calculus; no
+hypothesis on `σ` is needed. -/
 lemma relEntropy_eq_negS_sub (ρ σ : DensityMatrix n) :
     relEntropyReal ρ σ
       = -vonNeumannEntropy ρ - (ρ.val * σ.posSemidef.1.cfc Real.log).trace.re := by

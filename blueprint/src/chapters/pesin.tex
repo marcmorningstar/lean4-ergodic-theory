@@ -32,8 +32,7 @@ Rokhlin's volume-distortion \emph{identity} \(h_\mu(T,\xi)=\int\log\abs{\det D_x
 cell-injective partition. Dropping the generating hypothesis while keeping the injectivity
 change-of-variables computation (\Cref{condEntropy_comap_eq_integral_log_abs_det}) turns the
 identity into a one-sided, partition-free \emph{inequality}, which is exactly the reverse half of
-Pesin's theorem in the absolutely continuous case. The key structural fact making this
-unconditional is that the strict-future \(\sigma\)-algebra of \emph{any} partition sits below the
+Pesin's theorem in the absolutely continuous case. The structural fact used here is that the strict-future \(\sigma\)-algebra of \emph{any} partition sits below the
 comap of \(T\).
 
 \begin{lemma}[Strict future lies below \(\operatorname{comap}T\)]\label{strictFuture_le_comap}
@@ -51,8 +50,8 @@ comap of \(T\).
   \uses{ksJoin}
   This is the generator-free half of the equality
   \(\bigvee_k\sigma(\dots)=\operatorname{comap}T\,m_E\) that holds for a one-sided
-  \emph{generating} partition: the reverse containment needs generation, but \(\le\) is
-  unconditional. Per term the pulled-back generated \(\sigma\)-algebra equals the comap of \(T\)
+  \emph{generating} partition: the reverse containment needs generation, but \(\le\) holds
+  for every partition. Per term the pulled-back generated \(\sigma\)-algebra equals the comap of \(T\)
   applied to the join's own generated \(\sigma\)-algebra, which is below \(m_E\); \texttt{iSup\_le}
   and monotonicity of comap close the bound. This \(\le\) is precisely what removes the generator
   hypothesis from Rokhlin's inequality below.
@@ -98,7 +97,7 @@ manifolds are absolutely continuous with respect to leaf (Riemannian) volume
 (Ledrappier--Strelcyn--Young). In full generality that condition is not stateable in Mathlib --- it
 needs the Pesin unstable-manifold theorem integrating the measurable distribution \(E^u\) into the
 foliation \(W^u\), the disintegration of \(\mu\) along \emph{that specific} foliation, and the
-leaf-volume measure, none of which exist in the library. What \emph{is} expressible is the
+leaf-volume measure, none of which are formalized. What \emph{is} expressible is the
 \emph{volume case}: the situation in which the whole space is a single unstable leaf, so leaf volume
 is ambient volume and the SRB condition collapses to \(\mu\ll\operatorname{volume}\).
 
@@ -106,9 +105,8 @@ is ambient volume and the SRB condition collapses to \(\mu\ll\operatorname{volum
   \lean{ErgodicTheory.SRBProperty}\leanok
   A map \(T\) preserves an \emph{SRB (volume-case) measure} \(\mu\) if \(\mu\) is absolutely
   continuous with respect to ambient Lebesgue volume, \(\mu\ll\operatorname{volume}\). This is the
-  volume-case specialization of the Ledrappier--Strelcyn--Young SRB condition. It is a genuine,
-  non-vacuous, dischargeable hypothesis: \(\operatorname{volume}\ll\operatorname{volume}\) witnesses
-  inhabitation, while a Dirac mass is \emph{not} \(\ll\operatorname{volume}\). The reverse
+  volume-case specialization of the Ledrappier--Strelcyn--Young SRB condition. For example
+  \(\operatorname{volume}\ll\operatorname{volume}\) holds, while a Dirac mass is \emph{not} \(\ll\operatorname{volume}\). The reverse
   inequality below is proved from it.
 \end{definition}
 
@@ -121,8 +119,8 @@ is ambient volume and the SRB condition collapses to \(\mu\ll\operatorname{volum
   \(\sum_i\lambda_i^{+}=\operatorname{sumPosExp}\). Geometrically \(\chi(x)\) is meant to be the
   a.e.\ orbit growth rate of the unstable Jacobian \(\log\abs{\det (D_xT^{[n]})|_{E^u(x)}}\); since
   the spectrum is a.e.\ constant by ergodicity, that rate is a.e.\ the constant
-  \(\operatorname{sumPosExp}\). This is the bridge object that phrases Pesin's formula in its
-  genuine integral form \(h_\mu(T)=\int\chi\,d\mu\): a probability measure integrates the
+  \(\operatorname{sumPosExp}\). This object expresses Pesin's formula in its
+  integral form \(h_\mu(T)=\int\chi\,d\mu\): a probability measure integrates the
   a.e.-constant \(\chi\) to itself, \(\int\chi\,d\mu=\operatorname{sumPosExp}\). In the volume case
   the reverse inequality is proved \emph{without} this interface (it goes through Rokhlin's
   inequality directly); the object is retained only to state the literal integral form.

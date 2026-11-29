@@ -9,42 +9,38 @@ import OperatorEntropy.DataProcessing.Channels
 import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
-# The quantum recovery seal for the dephasing channel
+# No recovery from dephasing
 
-The **dephasing** (pinching) channel `Δ` on a qubit destroys the off-diagonal coherences of a
-state.  Feeding it a state with coherence produces a strict drop of the Umegaki relative entropy
-against the fixed point `I/2`; by Petz's theorem (recovery ⟺ saturation of the data-processing
-inequality; Petz 1986, 2003) no Stinespring recovery channel can undo it.  This is the finite-
-dimensional **no-way-back seal**: the coherence the dephasing MASA erases is information the
-environment carries away irreversibly (Wilde, *Quantum Information Theory*, recoverability).
+The dephasing (pinching) channel `Δ` on a qubit erases the off-diagonal entries (coherences) of a
+state.  For a state with coherence this produces a strict drop of the Umegaki relative entropy
+against a diagonal reference state, and by the data-processing inequality no recovery channel
+undoes the dephasing on both states (Petz 1986, 2003: recovery is equivalent to equality in the
+data-processing inequality; Wilde, *Quantum Information Theory*).
 
-Two headline obstructions, both discharged from
-`no_stinespring_section_of_strict_relEntropy_drop`.  The reference state `σ` is the *faithful
-diagonal* state `diagState s = diag((1+s)/2, (1−s)/2)` (`0 < s < 1`), a fixed point of the
-dephasing (`dephase (diagState s) = diagState s`).  Crucially `dephase ρ ≠ dephase σ` for the
-coherent inputs below (they dephase to `I/2 ≠ diagState s`), so the two Stinespring-section
-hypotheses have *distinct* left-hand sides and the obstruction is genuine (see the note below).
+Both results below follow from `no_stinespring_section_of_strict_relEntropy_drop`.  The reference
+state `σ` is the faithful diagonal state `diagState s = diag((1+s)/2, (1−s)/2)` (`0 < s < 1`), a
+fixed point of the dephasing (`dephase (diagState s) = diagState s`).  The coherent inputs below
+dephase to `I/2 ≠ diagState s`, so `dephase ρ ≠ dephase σ` (see the next section).
 
 * `quantum_seal_dephase` — the maximally coherent pure state `|+⟩⟨+|` dephases to `I/2`,
   a strict relative-entropy drop of `S(I/2) − S(|+⟩⟨+|) = log 2 > 0` against `diagState s`; no
   Stinespring section recovers it.
-* `quantum_seal_dephase_faithful` — the *faithful* one-parameter family
-  `ρ_r = ½!![1,r;r,1]` (`0 < r < 1`, PosDef) dephases to `I/2` with a strict drop
-  `log 2 − h₂((1+r)/2) > 0`, where `h₂` is the binary entropy.  A faithful-state seal.
+* `quantum_seal_dephase_faithful` — the faithful one-parameter family
+  `ρ_r = ½!![1,r;r,1]` (`0 < r < 1`, positive definite) dephases to `I/2` with a strict drop
+  `log 2 − h₂((1+r)/2) > 0`, where `h₂` is the binary entropy.
 
-**Note — the reference state must be off the dephasing image.**  Taking `σ := I/2` is
-*degenerate*: then `dephase ρ = I/2 = dephase σ`, so the two section
-hypotheses `R (dephase ρ) = ρ` and `R (dephase σ) = σ` share an identical left-hand side and force
-`ρ = σ` set-theoretically — `False` follows with no entropy input at all, and the no-recovery
-content is vacuous.  The statements therefore uses a reference state whose dephasing image
-differs from that of `ρ`; `diagState s` (any `0 < s < 1`) does this while remaining a faithful
-dephasing fixed point.  The `σ = I/2` strict-DPI drops are still recorded, as the
-standalone lemmas `relEntropy_drop_plusState_mm` / `relEntropy_drop_rhoR_mm` — they are genuine
-strict data-processing instances, just not no-recovery *sections*.
+## Choice of reference state
 
-The seals against *every* quantum channel (not only faithful-ancilla Stinespring ones) and the
-Petz-map corollary (`petz_dephase_rhoR_ne`: the Petz recovery map fails on `ρ_r`) follow from the
-general data-processing inequality and are proved in
+For `σ = I/2` one has `dephase ρ = I/2 = dephase σ`, so
+the two section hypotheses `R (dephase ρ) = ρ` and `R (dephase σ) = σ` have the same left-hand
+side and already force `ρ = σ`, without any entropy argument.  The statements therefore use a
+reference state whose dephased image differs from that of `ρ`; `diagState s` (any `0 < s < 1`)
+does this and is a faithful fixed point of the dephasing.  The strict drops against `σ = I/2`
+are recorded as `relEntropy_drop_plusState_mm` and `relEntropy_drop_rhoR_mm`.
+
+The corresponding statements for every quantum channel (not only Stinespring channels with a
+faithful ancilla) and the Petz-map statement (`petz_dephase_rhoR_ne`: the Petz recovery map
+fails on `ρ_r`) follow from the general data-processing inequality and are proved in
 `OperatorEntropy/GrowingTower/DephasingLift.lean`
 (`quantum_seal_dephase_channel`, `quantum_seal_dephase_kron_channel`).
 -/
@@ -61,7 +57,7 @@ namespace OperatorEntropy
 -- Branchy `fin_cases`/`simp` matrix computation; cross-branch simp args trip the leave-one-out
 -- `unusedSimpArgs` linter (each branch reads off a different `!![…]`/diagonal corner).
 set_option linter.unusedSimpArgs false in
-/-- The **dephasing / pinching channel** on a qubit: `Δ ρ = P₀ ρ P₀ + P₁ ρ P₁`, killing the
+/-- The dephasing (pinching) channel on a qubit: `Δ ρ = P₀ ρ P₀ + P₁ ρ P₁`, which erases the
 off-diagonal (coherence) entries.  Kraus operators are the two rank-one diagonal projections. -/
 def dephase : KrausChannel (Fin 2) (Fin 2) where
   ι := Fin 2
@@ -76,7 +72,7 @@ def dephase : KrausChannel (Fin 2) (Fin 2) where
 
 -- Branchy `fin_cases`/`simp` matrix computation; cross-branch simp args trip the linter.
 set_option linter.unusedSimpArgs false in
-/-- **Action of the dephasing channel:** it keeps the diagonal and erases the coherences. -/
+/-- The dephasing channel keeps the diagonal and erases the off-diagonal entries. -/
 theorem dephase_toDM_val (ρ : DensityMatrix (Fin 2)) :
     (dephase.toDM ρ).val = Matrix.diagonal ![ρ.val 0 0, ρ.val 1 1] := by
   have hexp : dephase.toMat ρ.val
@@ -95,7 +91,7 @@ theorem dephase_toDM_val (ρ : DensityMatrix (Fin 2)) :
 
 /-! ## The maximally coherent pure state `|+⟩⟨+|` -/
 
-/-- The **maximally coherent qubit state** `|+⟩⟨+| = ½!![1,1;1,1]`. -/
+/-- The maximally coherent qubit state `|+⟩⟨+| = ½!![1,1;1,1]`. -/
 def plusState : DensityMatrix (Fin 2) where
   val := !![1 / 2, 1 / 2; 1 / 2, 1 / 2]
   posSemidef := by
@@ -164,7 +160,7 @@ def diagState (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) : DensityMatrix (Fin 2) wher
 
 -- Branchy `fin_cases`/`simp` matrix computation; cross-branch simp args trip the linter.
 set_option linter.unusedSimpArgs false in
-/-- The eigenvalues of `diagState` are positive, so it is faithful (PosDef). -/
+/-- The eigenvalues of `diagState` are positive, so it is faithful (positive definite). -/
 theorem diagState_posDef (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
     (diagState r hr0 hr1).val.PosDef := by
   change (Matrix.diagonal fun i => ((![(1 + r) / 2, (1 - r) / 2] i : ℝ) : ℂ)).PosDef
@@ -175,7 +171,7 @@ theorem diagState_posDef (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
 
 -- Branchy `fin_cases`/`simp` matrix computation; cross-branch simp args trip the linter.
 set_option linter.unusedSimpArgs false in
-/-- Von Neumann entropy of the diagonal state is the classical (Shannon) entropy of its diagonal. -/
+/-- The von Neumann entropy of the diagonal state is the Shannon entropy of its diagonal. -/
 theorem diagState_entropy (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
     vonNeumannEntropy (diagState r hr0 hr1)
       = Real.negMulLog ((1 + r) / 2) + Real.negMulLog ((1 - r) / 2) := by
@@ -188,8 +184,8 @@ theorem diagState_entropy (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
 set_option linter.unusedSimpArgs false in
 /-- **Relative entropy against a diagonal reference state.**  For any qubit state `ρ`,
 `D(ρ ‖ diagState s) = −S(ρ) − (ρ₀₀ log((1+s)/2) + ρ₁₁ log((1−s)/2))`.  The cross term is the
-classical `Tr(ρ · log σ)` with `σ = diagState s` diagonal in the computational basis, so it reads
-off the computational-basis diagonal of `ρ` against the eigenvalues `(1±s)/2`. -/
+`Tr(ρ · log σ)` with `σ = diagState s` diagonal in the computational basis, so it only involves
+the diagonal of `ρ` and the eigenvalues `(1±s)/2`. -/
 theorem relEntropy_diagState (ρ : DensityMatrix (Fin 2)) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
     relEntropyReal ρ (diagState s hs0 hs1)
       = -vonNeumannEntropy ρ
@@ -237,7 +233,7 @@ theorem had0_mmm (a b : ℂ) : had0 * !![a, 0; 0, b] * had0 = !![a + b, a - b; a
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.of_apply] <;> ring
 
-/-- The real self-adjoint **Hadamard matrix** `(1/√2)!![1,1;1,−1]`. -/
+/-- The real self-adjoint Hadamard matrix `(1/√2)!![1,1;1,−1]`. -/
 def hadMat : Matrix (Fin 2) (Fin 2) ℂ := hadC • had0
 
 theorem hadMat_star : star hadMat = hadMat := by
@@ -295,7 +291,7 @@ theorem rhoR_val (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.smul_apply, Matrix.of_apply, smul_eq_mul] <;> ring
 
-/-- `ρ_r` is faithful (PosDef): unitary conjugation preserves positive-definiteness. -/
+/-- `ρ_r` is faithful (positive definite): unitary conjugation preserves positive definiteness. -/
 theorem rhoR_posDef (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) : (rhoR r hr0 hr1).val.PosDef := by
   change ((hadU : Matrix (Fin 2) (Fin 2) ℂ) * (diagState r hr0 hr1).val
       * star (hadU : Matrix (Fin 2) (Fin 2) ℂ)).PosDef
@@ -335,7 +331,7 @@ theorem vonNeumannEntropy_rhoR_lt (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
 
 /-! ## Computational-basis diagonal read-offs
 
-All three coherent inputs (`|+⟩⟨+|`, `I/2`, `ρ_r`) share the *same* computational-basis diagonal
+The three states `|+⟩⟨+|`, `I/2`, `ρ_r` have the same computational-basis diagonal
 `(½, ½)`, so their relative entropies against `diagState s` differ only through the von Neumann
 entropy term (the cross term `Tr(ρ log σ)` is common). -/
 
@@ -381,13 +377,12 @@ theorem rhoR_val_re (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (i : Fin 2) :
     ((rhoR r hr0 hr1).val i i).re = 1 / 2 := by
   rw [rhoR_val_diag, Complex.ofReal_re]
 
-/-! ## The `σ = I/2` strict data-processing drops (not no-recovery sections)
+/-! ## Strict data-processing drops against `σ = I/2`
 
-These record the strict relative-entropy drop of the dephasing channel against its own fixed point
-`I/2`.  They are genuine strict DPI instances, but they cannot be packaged as no-recovery
-Stinespring *sections*: with `σ = I/2`, `dephase ρ = I/2 = dephase σ`, so the two section
-hypotheses would share an identical left-hand side and force `ρ = σ` for free (see the module
-note).  The no-recovery theorems below therefore use `σ = diagState s` instead. -/
+The strict relative-entropy drop of the dephasing channel against its fixed point `I/2`.  These
+do not give no-recovery statements: with `σ = I/2`, `dephase ρ = I/2 = dephase σ`, so the two
+section hypotheses have the same left-hand side and force `ρ = σ` directly (see the module
+docstring).  The no-recovery theorems below use `σ = diagState s` instead. -/
 
 /-- Strict data-processing drop for `|+⟩⟨+|` against `I/2`:
 `D(dephase|+⟩⟨+| ‖ dephase(I/2)) = 0 < log 2 = D(|+⟩⟨+| ‖ I/2)`. -/
@@ -412,14 +407,14 @@ theorem relEntropy_drop_rhoR_mm (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
   rw [h2]
   linarith
 
-/-! ## The pure-state dephasing seal (non-degenerate reference `diagState s`) -/
+/-! ## No recovery for the pure state `|+⟩⟨+|` (reference state `diagState s`) -/
 
 /-- **No Stinespring recovery of a dephased pure state.**  The maximally coherent state
 `|+⟩⟨+|` dephases to `I/2`, whereas the faithful diagonal reference `diagState s` is a dephasing
 fixed point (`dephase ρ ≠ dephase σ`).  The relative entropy against `diagState s` strictly drops
-by `S(I/2) − S(|+⟩⟨+|) = log 2 > 0` (the common cross term cancels).  Hence no faithful-ancilla
-Stinespring channel inverts the dephasing on `|+⟩⟨+|` and `diagState s` simultaneously (Petz
-recovery ⟺ DPI saturation; the drop is strict). -/
+by `S(I/2) − S(|+⟩⟨+|) = log 2 > 0` (the common cross term cancels).  Hence no Stinespring
+channel with a faithful ancilla inverts the dephasing on `|+⟩⟨+|` and `diagState s`
+simultaneously. -/
 theorem quantum_seal_dephase {e : Type*} [Fintype e] [DecidableEq e]
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
     (α : DensityMatrix e) (U : Matrix.unitaryGroup (Fin 2 × e) ℂ) (hα : α.val.PosDef)
@@ -436,16 +431,15 @@ theorem quantum_seal_dephase {e : Type*} [Fintype e] [DecidableEq e]
     rw [h2]
     linarith [Real.log_pos (show (1 : ℝ) < 2 by norm_num)]
 
-/-! ## The faithful-state dephasing seal (non-degenerate reference `diagState s`) -/
+/-! ## No recovery for the faithful states `ρ_r` (reference state `diagState s`) -/
 
 /-- **No Stinespring recovery of a dephased faithful state.**  The faithful coherent state
 `ρ_r = ½!![1,r;r,1]` (`0 < r < 1`) dephases to `I/2`, while the faithful diagonal reference
 `diagState s` is a dephasing fixed point.  The relative entropy against `diagState s` strictly drops
-by `log 2 − h₂((1+r)/2) > 0`, where `h₂` is the binary entropy.  Hence no faithful-ancilla
-Stinespring channel inverts the dephasing on `ρ_r` and `diagState s` simultaneously.  Unlike a
-pure-state seal this is a *faithful* (full-rank) input, so the seal is not an artefact of purity —
-it is coherence, destroyed by the dephasing MASA, that no reversal recovers (Petz 1986/2003; Wilde,
-recoverability). -/
+by `log 2 − h₂((1+r)/2) > 0`, where `h₂` is the binary entropy.  Hence no Stinespring channel
+with a faithful ancilla inverts the dephasing on `ρ_r` and `diagState s` simultaneously.  Here
+the input has full rank, so the obstruction comes from the erased coherence and not from
+purity. -/
 theorem quantum_seal_dephase_faithful {e : Type*} [Fintype e] [DecidableEq e]
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)

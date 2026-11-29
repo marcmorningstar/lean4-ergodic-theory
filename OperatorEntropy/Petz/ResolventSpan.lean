@@ -9,20 +9,16 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.RingTheory.SimpleRing.Principal
 
 /-!
-# Petz equality — sufficiency: the resolvent readoff
+# Functions on a finite set of positive reals as combinations of resolvents
 
-This module supplies an analytic ingredient of the **sufficiency (`⟹`) direction** of the
-Petz equality theorem, along the resolvent route (Petz 2003):
+On a finite set of positive reals, every function agrees with a finite `ℂ`-linear combination of
+resolvents `x ↦ (x + t)⁻¹` (`t > 0`).  The resolvent functions are linearly independent as
+functions of `t`, so (by duality) their evaluation vectors span the space of functions on the
+finite set.  In the `⟹` direction of Petz's theorem (following Petz 2003) this shows that a map
+which intertwines every resolvent `(Δ + t)⁻¹` intertwines every continuous function of `Δ`, in
+particular the modular power `Δ^{it}`.
 
-* **The Stone–Weierstrass readoff on a finite spectrum.** The resolvent functions
-  `t ↦ (x + t)⁻¹` (`t > 0`) are *total* on any finite set of positive reals: they are linearly
-  independent as functions of `t`, so (a `span`-`flip` duality) their evaluation vectors span the
-  full function space on the finite point set.  Consequently any target function agrees on the
-  finite set with a finite `ℂ`-linear combination of resolvents.  This is the step that upgrades
-  "the channel intertwines every resolvent `(Δ + t)⁻¹`" to "the channel intertwines every
-  continuous function of `Δ`", in particular the modular power `Δ^{it}`.
-
-The linear-independence heart is a one-variable polynomial argument: if `∑ᵢ cᵢ/(xᵢ + t) = 0` for
+Linear independence is a one-variable polynomial argument: if `∑ᵢ cᵢ/(xᵢ + t) = 0` for
 all `t > 0`, then clearing denominators gives a polynomial vanishing on the infinite set `(0,∞)`,
 hence the zero polynomial; evaluating at `t = -x₀` isolates `c₀ · ∏_{j≠0}(xⱼ - x₀) = 0`, forcing
 `c₀ = 0`.
@@ -33,9 +29,8 @@ hence the zero polynomial; evaluating at `t = -x₀` isolates `c₀ · ∏_{j≠
   `x ↦ (t ↦ (x + t)⁻¹)` are `ℂ`-linearly independent over a finite set of distinct positive reals.
 * `OperatorEntropy.Lieb.resolvent_span_top`: their evaluation family spans the full
   finite-dimensional function space.
-* `OperatorEntropy.Lieb.exists_resolvent_combo`: every target function
-  on the finite set
-  is a finite `ℂ`-linear combination of resolvents (`t > 0`).
+* `OperatorEntropy.Lieb.exists_resolvent_combo`: every function on the finite set is a finite
+  `ℂ`-linear combination of resolvents (`t > 0`).
 -/
 
 open Polynomial
@@ -45,10 +40,10 @@ noncomputable section
 
 namespace OperatorEntropy.Lieb
 
-/-! ## Resolvent totality on a finite spectrum -/
+/-! ## Resolvents span the functions on a finite set -/
 
 /-- The resolvent function family `x ↦ (t ↦ (x + t)⁻¹ : ℂ)`, indexed by a finite type `ι` mapped
-into the positive reals by an injection `x`, is **`ℂ`-linearly independent**.
+into the positive reals by an injection `x`, is `ℂ`-linearly independent.
 
 The proof is the one-variable partial-fractions argument: a vanishing combination
 `∑ᵢ cᵢ (xᵢ + t)⁻¹ = 0` (for all `t > 0`) clears to a polynomial with infinitely many roots, hence
@@ -123,7 +118,7 @@ theorem resolvent_linearIndependent {ι : Type*} [Finite ι] (x : ι → ℝ)
     exact_mod_cast this
   exact (mul_eq_zero.mp hz).resolve_right hprodne
 
-/-- The evaluation family of the resolvents `{ t ↦ (fun i ↦ (xᵢ + t)⁻¹) : t > 0 }` **spans** the
+/-- The evaluation family of the resolvents `{ t ↦ (fun i ↦ (xᵢ + t)⁻¹) : t > 0 }` spans the
 full finite-dimensional function space `ι → ℂ`, for `x` an injection of the finite type `ι` into
 the positive reals. -/
 theorem resolvent_span_top {ι : Type*} [Finite ι] (x : ι → ℝ)
@@ -132,10 +127,10 @@ theorem resolvent_span_top {ι : Type*} [Finite ι] (x : ι → ℝ)
         (Set.range (flip (fun (i : ι) (t : {t : ℝ // 0 < t}) => ((x i : ℂ) + (t : ℂ))⁻¹))) = ⊤ :=
   span_flip_eq_top_iff_linearIndependent.mpr (resolvent_linearIndependent x hxinj hxpos)
 
-/-- **Resolvent readoff.** For an injection `x` of a finite type into the positive reals,
-every target `g : ι → ℂ` is a finite `ℂ`-linear combination of resolvents `(xᵢ + t)⁻¹` with the
-shifts `t > 0`.  This is the step reconstructing an arbitrary function of a finite-spectrum
-operator from its resolvents. -/
+/-- **Functions as combinations of resolvents.** For an injection `x` of a finite type into the
+positive reals, every `g : ι → ℂ` is a finite `ℂ`-linear combination of resolvents `(xᵢ + t)⁻¹`
+with `t > 0`.  Hence every function of an operator with finite positive spectrum is a
+combination of its resolvents. -/
 theorem exists_resolvent_combo {ι : Type*} [Finite ι] (x : ι → ℝ)
     (hxinj : Function.Injective x) (hxpos : ∀ i, 0 < x i) (g : ι → ℂ) :
     ∃ c : {t : ℝ // 0 < t} →₀ ℂ,

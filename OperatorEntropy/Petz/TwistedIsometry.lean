@@ -9,54 +9,35 @@ import OperatorEntropy.Petz.QuadraticFormKernel
 import OperatorEntropy.PartialTrace
 
 /-!
-# Petz equality — the ρ-twisted reconciliation isometry
+# The twisted Petz isometry for the partial trace
 
-This module formalises the mathematical heart of the *reconciliation* step of the sufficiency
-(`⟹`) direction of the Petz-equality theorem: the **Petz / GNS-twisted isometry** `W`
-and the three Carlen–Vershynina identities it satisfies (the specialisation of Carlen–Vershynina,
-*Recovery map stability for the DPI*, eq. (2.3), `U⋆ Δ_{σ,ρ} U = Δ_{σ_N,ρ_N}`, to the tracial
-conditional expectation = partial trace).
+For the partial trace `Tr_B` on a bipartite system `ℂ^A ⊗ ℂ^B`, this file defines the isometry
+`W` of Hilbert–Schmidt spaces used in the `⟹` direction of Petz's theorem and proves three
+identities for it.  They are the case of the partial trace (the tracial conditional expectation)
+of Carlen–Vershynina, *Recovery map stability for the DPI*, eq. (2.3),
+`U⋆ Δ_{σ,ρ} U = Δ_{σ_N,ρ_N}`.
 
-Working directly on **operators** (Hilbert–Schmidt maps of matrices), with a bipartite system
-`ℂ^A ⊗ ℂ^B`, put `ω_A := Tr_B ω` and consider
+With `ω_A := Tr_B ω`, the maps are
 
-* `petzW ω X = (X · ω_A^{-1/2} ⊗ 1_B) · ω^{1/2}`      — the ρ-twisted reconciliation isometry,
+* `petzW ω X = (X · ω_A^{-1/2} ⊗ 1_B) · ω^{1/2}`      — the isometry,
 * `petzWadj ω Z = Tr_B(Z · ω^{1/2}) · ω_A^{-1/2}`      — its Hilbert–Schmidt adjoint,
 * `modularMap τ ω Z = τ · Z · ω^{-1}`                  — the relative modular map `Δ_{τ,ω}`.
 
 ## Main results
 
-* `partialTraceRight_kron_one_mul`, `partialTraceRight_mul_kron_one` — the two **partial-trace
-  pull-out identities** `Tr_B((Y ⊗ 1)·M) = Y · Tr_B M` and `Tr_B(M·(Y ⊗ 1)) = Tr_B M · Y`, the
-  engine of the reconciliation.
-* `petzW_isometry` — identity **(i)** `W⋆ W = 1`: `petzWadj ω (petzW ω X) = X`.
-* `petzW_cyclic` — identity **(ii)** `W (ω_A^{1/2}) = ω^{1/2}`: the isometry carries the *output*
-  cyclic vector to the *input* one.
-* `petzW_modular_compression` — identity **(iii)**, the **reconciliation** proper:
-  `W⋆ Δ_{τ,ω} W (X) = τ_A · X · ω_A^{-1} = Δ_{τ_A,ω_A}(X)` (Carlen–Vershynina (2.3)).
+* `partialTraceRight_kron_one_mul`, `partialTraceRight_mul_kron_one` — the identities
+  `Tr_B((Y ⊗ 1)·M) = Y · Tr_B M` and `Tr_B(M·(Y ⊗ 1)) = Tr_B M · Y`.
+* `petzW_isometry` — `W⋆ W = 1`: `petzWadj ω (petzW ω X) = X`.
+* `petzW_cyclic` — `W (ω_A^{1/2}) = ω^{1/2}`: `W` maps the output cyclic vector to the input one.
+* `petzW_modular_compression` — `W⋆ Δ_{τ,ω} W (X) = τ_A · X · ω_A^{-1} = Δ_{τ_A,ω_A}(X)`
+  (Carlen–Vershynina (2.3)).
 
-These are the exact objects that, once transported to the *vectorised* Hilbert–Schmidt picture
-(the Kronecker matrices `relModularArg` of `ModularOperator.lean`), feed the rectangular
-operator-Jensen inequality `rect_isometry_neg_log_loewner` to produce the reconciliation Loewner
-pair `A ≤ B`, whose gap is placed in the kernel of the cyclic vector by the vector-kernel lemma
-`posSemidef_vec_expectation_re_zero` (`OperatorEntropy.Petz.QuadraticFormKernel`) in the
-`OperatorEntropy.Petz.PartialTraceSufficiency` proof.
-
-## Downstream of this module (both steps were subsequently discharged)
-
-This module supplies the operator-level reconciliation identities. The two steps once outstanding
-past this point are both proved elsewhere in this layer:
-
-1. **Vectorisation bridge** — re-expressing `petzW` as a *rectangular matrix* on the vectorised
-   Hilbert–Schmidt space so that `Wᴴ · relModularArg ω τ · W = relModularArg ω_A τ_A`. Done in
-   `OperatorEntropy/Petz/Vectorisation.lean` (`petzWvec_isometry`, `petzWvec_cyclic`,
-   `petzWvec_modular_compression`).
-2. **Rigidity** — from the gap annihilating the cyclic vector to the
-   `it`-intertwining, via the resolvent readoff. Done in
-   `OperatorEntropy/Petz/PartialTraceSufficiency.lean`
-   (`partialTrace_equality_imp_intertwinesIt`), then closed at channel level in
-   `OperatorEntropy/Petz/KrausSufficiency.lean` by `channel_equality_imp_intertwinesIt` and
-   `petz_equality_recovery_general`.
+`OperatorEntropy/Petz/Vectorisation.lean` writes `petzW` as a rectangular matrix on the
+vectorised Hilbert–Schmidt space (`petzWvec_isometry`, `petzWvec_cyclic`,
+`petzWvec_modular_compression`).  There the identities give, with the operator-Jensen inequality
+`rect_isometry_neg_log_loewner`, a Loewner pair `A ≤ B` whose gap annihilates the cyclic vector
+(`posSemidef_vec_expectation_re_zero`); this is used in
+`OperatorEntropy/Petz/PartialTraceSufficiency.lean` (`partialTrace_equality_imp_intertwinesIt`).
 -/
 
 open Matrix Real
@@ -141,28 +122,27 @@ theorem partialTraceRight_mul_kron_one (M : Matrix (nA × nB) (nA × nB) ℂ)
     Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_mul]
   rw [Finset.sum_comm]
 
-/-! ## The ρ-twisted Petz reconciliation isometry (operator form) -/
+/-! ## The twisted Petz isometry (operator form) -/
 
-/-- The **ρ-twisted Petz reconciliation isometry** (operator form):
+/-- The twisted Petz isometry (operator form):
 `W(X) = (X · ω_A^{-1/2} ⊗ 1_B) · ω^{1/2}`, where `ω_A = Tr_B ω`.  It maps the input HS space
 `Matrix nA nA ℂ` into the dilated HS space `Matrix (nA × nB) (nA × nB) ℂ`. -/
 def petzW (ω : Matrix (nA × nB) (nA × nB) ℂ) (X : Matrix nA nA ℂ) :
     Matrix (nA × nB) (nA × nB) ℂ :=
   ((X * (partialTraceRight ω) ^ (-(1 / 2) : ℝ)) ⊗ₖ (1 : Matrix nB nB ℂ)) * ω ^ (1 / 2 : ℝ)
 
-/-- The **Hilbert–Schmidt adjoint** of `petzW`: `W⋆(Z) = Tr_B(Z · ω^{1/2}) · ω_A^{-1/2}`.  The
-`ω_A^{-1/2}` sits on the *right* — the placement that makes `W⋆ W = 1`. -/
+/-- The Hilbert–Schmidt adjoint of `petzW`: `W⋆(Z) = Tr_B(Z · ω^{1/2}) · ω_A^{-1/2}`. -/
 def petzWadj (ω : Matrix (nA × nB) (nA × nB) ℂ) (Z : Matrix (nA × nB) (nA × nB) ℂ) :
     Matrix nA nA ℂ :=
   partialTraceRight (Z * ω ^ (1 / 2 : ℝ)) * (partialTraceRight ω) ^ (-(1 / 2) : ℝ)
 
-/-- The **relative modular map** `Δ_{τ,ω}(Z) = τ · Z · ω^{-1}` on the dilated HS space. -/
+/-- The relative modular map `Δ_{τ,ω}(Z) = τ · Z · ω^{-1}` on the dilated HS space. -/
 def modularMap (τ ω : Matrix (nA × nB) (nA × nB) ℂ) (Z : Matrix (nA × nB) (nA × nB) ℂ) :
     Matrix (nA × nB) (nA × nB) ℂ :=
   τ * Z * ω ^ (-1 : ℝ)
 
-/-- **Reconciliation identity (i): `W⋆ W = 1`.**  The ρ-twisted isometry is a genuine isometry of
-the input HS space: `petzWadj ω (petzW ω X) = X`. -/
+/-- **`W⋆ W = 1`.**  `petzW ω` is an isometry of the input Hilbert–Schmidt space:
+`petzWadj ω (petzW ω X) = X`. -/
 theorem petzW_isometry (ω : Matrix (nA × nB) (nA × nB) ℂ) (hω : ω.PosDef)
     (hωA : (partialTraceRight ω).PosDef) (X : Matrix nA nA ℂ) :
     petzWadj ω (petzW ω X) = X := by
@@ -174,8 +154,8 @@ theorem petzW_isometry (ω : Matrix (nA × nB) (nA × nB) ℂ) (hω : ω.PosDef)
         * (partialTraceRight ω) ^ (-(1 / 2) : ℝ)) from by noncomm_ring,
     rpow_negHalf_conj hωA, mul_one]
 
-/-- **Reconciliation identity (ii): `W(ω_A^{1/2}) = ω^{1/2}`.**  The isometry carries the *output*
-cyclic vector `ω_A^{1/2}` to the *input* cyclic vector `ω^{1/2}`. -/
+/-- **`W(ω_A^{1/2}) = ω^{1/2}`.**  The isometry maps the output cyclic vector `ω_A^{1/2}` to the
+input cyclic vector `ω^{1/2}`. -/
 theorem petzW_cyclic (ω : Matrix (nA × nB) (nA × nB) ℂ)
     (hωA : (partialTraceRight ω).PosDef) :
     petzW ω ((partialTraceRight ω) ^ (1 / 2 : ℝ)) = ω ^ (1 / 2 : ℝ) := by
@@ -183,10 +163,9 @@ theorem petzW_cyclic (ω : Matrix (nA × nB) (nA × nB) ℂ)
   rw [CFC.rpow_mul_rpow_neg (1 / 2) hωA.isStrictlyPositive, Matrix.one_kronecker_one,
     Matrix.one_mul]
 
-/-- **Reconciliation identity (iii): `W⋆ Δ_{τ,ω} W = Δ_{τ_A,ω_A}`** (Carlen–Vershynina (2.3)).  The
-ρ-twisted compression of the *dilated* relative modular map `Δ_{τ,ω}` is the *output* relative
-modular map `Δ_{τ_A,ω_A}(X) = τ_A · X · ω_A^{-1}`, with `τ_A = Tr_B τ`, `ω_A = Tr_B ω`.  This is the
-reconciliation that turns the rectangular DPI Loewner inequality into the output-space one. -/
+/-- **`W⋆ Δ_{τ,ω} W = Δ_{τ_A,ω_A}`** (Carlen–Vershynina (2.3)).  The compression by `W` of the
+relative modular map `Δ_{τ,ω}` of the bipartite system is the output relative modular map
+`Δ_{τ_A,ω_A}(X) = τ_A · X · ω_A^{-1}`, with `τ_A = Tr_B τ`, `ω_A = Tr_B ω`. -/
 theorem petzW_modular_compression (τ ω : Matrix (nA × nB) (nA × nB) ℂ) (hω : ω.PosDef)
     (hωA : (partialTraceRight ω).PosDef) (X : Matrix nA nA ℂ) :
     petzWadj ω (modularMap τ ω (petzW ω X))

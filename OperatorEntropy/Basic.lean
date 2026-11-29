@@ -12,9 +12,8 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Density matrices and von Neumann entropy
 
-The foundational layer of the operator-entropy cluster: the `DensityMatrix` structure (a
-positive-semidefinite, unit-trace complex matrix) and its von Neumann entropy
-`S(ρ) = ∑ᵢ negMulLog(λᵢ)` over the real eigenvalues.
+The `DensityMatrix` structure (a positive-semidefinite complex matrix of trace one) and its von
+Neumann entropy `S(ρ) = ∑ᵢ negMulLog(λᵢ)`, the sum running over the real eigenvalues.
 -/
 
 open Matrix Real
@@ -66,8 +65,7 @@ theorem vonNeumannEntropy_nonneg (ρ : DensityMatrix n) : 0 ≤ vonNeumannEntrop
   Finset.sum_nonneg fun i _ =>
     Real.negMulLog_nonneg (ρ.eigenvalues_nonneg i) (ρ.eigenvalues_le_one i)
 
-/-- The maximally mixed state `(dim)⁻¹ • I`: a canonical inhabitant of `DensityMatrix n` for
-nonempty `n`, witnessing that the density-matrix API and the entropy bounds are non-vacuous. -/
+/-- The maximally mixed state `(card n)⁻¹ • I`, for nonempty `n`. -/
 def DensityMatrix.maximallyMixed [Nonempty n] : DensityMatrix n where
   val := ((Fintype.card n : ℝ)⁻¹ : ℝ) • (1 : Matrix n n ℂ)
   posSemidef := (Matrix.PosSemidef.one).smul (by positivity)
@@ -77,14 +75,12 @@ def DensityMatrix.maximallyMixed [Nonempty n] : DensityMatrix n where
 
 instance : Inhabited (DensityMatrix (Fin 1)) := ⟨DensityMatrix.maximallyMixed⟩
 
-/-- Non-vacuity certificate: the von Neumann entropy nonnegativity bound fires on a concrete
-state (the maximally mixed state of a two-level system). -/
+/-- Example: the entropy bound applied to the maximally mixed state of a two-level system. -/
 example : 0 ≤ vonNeumannEntropy (DensityMatrix.maximallyMixed : DensityMatrix (Fin 2)) :=
   vonNeumannEntropy_nonneg _
 
-/-- **Hilbert–Schmidt trace identity.** For square matrices `A B`, the trace of `Aᴴ B` is the
-double sum `∑_{i,j} conj(Aᵢⱼ) · Bᵢⱼ` over the product index set — the Frobenius/Hilbert–Schmidt
-inner product `⟪A, B⟫ = Tr(Aᴴ B)` written in coordinates. -/
+/-- **Hilbert–Schmidt trace identity.** For square matrices `A B`, `Tr(Aᴴ B)` is the double sum
+`∑_{i,j} conj(Aᵢⱼ) · Bᵢⱼ`: the Hilbert–Schmidt inner product written in coordinates. -/
 theorem trace_conjTranspose_mul_eq_sum {m : Type*} [Fintype m] (A B : Matrix m m ℂ) :
     (Aᴴ * B).trace = ∑ p : m × m, star (A p.1 p.2) * B p.1 p.2 := by
   rw [Fintype.sum_prod_type, Finset.sum_comm]

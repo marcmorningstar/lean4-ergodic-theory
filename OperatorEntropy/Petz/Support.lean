@@ -16,7 +16,7 @@ hypotheses on `ρ` and `Λρ`.
 
 If `D(Λρ‖Λσ) = D(ρ‖σ)` then also `D(Λρ_h‖Λσ) = D(ρ_h‖σ)` for the midpoint `ρ_h = (ρ + σ)/2`
 (`relEntropyReal_mix_eq_of_eq`).  The proof applies the data-processing inequality to the
-**flagged** channel `id₂ ⊗ Λ` on the block-diagonal state `½(|0⟩⟨0| ⊗ ρ + |1⟩⟨1| ⊗ σ)` against
+flagged channel `id₂ ⊗ Λ` on the block-diagonal state `½(|0⟩⟨0| ⊗ ρ + |1⟩⟨1| ⊗ σ)` against
 `½(1 ⊗ ρ_h)`; block additivity of the relative entropy (`relEntropyMat_blk`) and the identity
 `D(ρ‖Z) + D(σ‖Z) − 2 D(ρ_h‖Z) = const(Z)` turn it into
 `D(ρ_h‖σ) ≤ D(Λρ_h‖Λσ)`.  Since `ρ_h` and `Λρ_h` are faithful when `σ, Λσ` are, the faithful
@@ -226,7 +226,7 @@ lemma kronecker_finsetSum {ι : Type*} [Fintype ι] (A : Matrix (Fin 2) (Fin 2) 
   ext p q
   simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
 
-/-- The **flagged channel** `id₂ ⊗ Λ`, with Kraus operators `1 ⊗ Kᵢ`. -/
+/-- The flagged channel `id₂ ⊗ Λ`, with Kraus operators `1 ⊗ Kᵢ`. -/
 def KrausChannel.flag (Λ : KrausChannel n m) : KrausChannel (Fin 2 × n) (Fin 2 × m) where
   ι := Λ.ι
   K i := (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ Λ.K i

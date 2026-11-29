@@ -26,11 +26,8 @@ open Filter
 
 namespace OperatorEntropy
 
-/-- **Cumulative-bounded ⟹ per-step rate → 0.**  A named specialization of Mathlib's
-`tendsto_bdd_div_atTop_nhds_zero` to nonnegative, uniformly bounded ℕ-indexed sequences — the
-"cumulative bounded ⟹ per-step rate → 0" engine shared by the finite-dimensional Alicki–Fannes
-collapse (`FiniteDimZero`).  If `a` is nonnegative and uniformly bounded above by `C`, then
-`a n / n → 0`. -/
+/-- If `a : ℕ → ℝ` is nonnegative and bounded above by `C`, then `a n / n → 0`.  A special case
+of Mathlib's `tendsto_bdd_div_atTop_nhds_zero`. -/
 theorem rate_to_zero_of_cumulative_bounded {a : ℕ → ℝ} {C : ℝ}
     (hnn : ∀ n, 0 ≤ a n) (hb : ∀ n, a n ≤ C) :
     Filter.Tendsto (fun n => a n / (n : ℝ)) Filter.atTop (nhds 0) :=

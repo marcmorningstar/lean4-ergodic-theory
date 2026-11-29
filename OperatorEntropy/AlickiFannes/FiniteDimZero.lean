@@ -15,31 +15,27 @@ import Mathlib.Analysis.SpecificLimits.Basic
 In a finite-dimensional quantum system the Alicki–Fannes (ALF) dynamical
 entropy is `0`: for every operational partition `X` the correlation density matrix
 `corrMatrix Φ ρ X n` factorises as a product through the `d²`-dimensional matrix space
-`Fin d × Fin d`, so its rank is at most `d²` **uniformly in `n`**.  A density matrix of rank
-`≤ d²` has von Neumann entropy `≤ log(d²)`, and the entropy *rate* `S(corrMatrix n)/n` is therefore
-squeezed to `0`.
+`Fin d × Fin d`, so its rank is at most `d²` uniformly in `n`.  A density matrix of rank
+`≤ d²` has von Neumann entropy `≤ log(d²)`, so the entropy rate `S(corrMatrix n)/n` tends to `0`.
 
-This is the well-known finite-dimensional degeneracy of quantum dynamical entropy: Alicki–Fannes,
+This is a known property of quantum dynamical entropy: Alicki–Fannes,
 *Quantum Dynamical Systems* (OUP 2001), observe that the AF entropy of a finite-dimensional system
-vanishes precisely because `rank(ρ[X⁽ⁿ⁾]) ≤ (dim H)²`; Neshveyev–Størmer, *Dynamical Entropy in
+vanishes because `rank(ρ[X⁽ⁿ⁾]) ≤ (dim H)²`; Neshveyev–Størmer, *Dynamical Entropy in
 Operator Algebras* (Springer 2006), record that the ALF entropy of a finite-dimensional algebra is
 `0`.  The main results here are:
 
-* `vonNeumannEntropy_corrMatrix_le_log`: `S(corrMatrix Φ ρ X n) ≤ log(d²)` for all `n`, obtained by
-  chaining the maximum-entropy bound `vonNeumannEntropy_le_log_rank` (`EntropyRank`) with the
-  Gram-factorisation rank bound `rank_corrVal_le` (`AlickiFannes.GramFactorization`); both the
-  concavity / Jensen entropy bound and the rank-`≤ d²` factorisation live in those imported modules.
-* `alfCumulativeEntropy_le_reservoir`: the uniform reservoir cap `S(corrMatrix n) ≤ 2·log d` for
-  every `n`, tight at `d = 2` (saturated by the Pauli partition, see `ReservoirSaturation`).
-* `alfEntropySeq_bddAbove`: the cumulative sequence `n ↦ S(corrMatrix n)` is bounded above by the
-  fixed reservoir `log(d²)`; monotonicity in `n` is deliberately not claimed.
-* `alfEntropyPartition_eq_zero` and `tendsto_alfEntropySeq_div`: the entropy rate is a genuine
-  limit and equals `0` for **every** operational partition.
-* `alfDynamicalEntropy_eq_zero`: the full ALF dynamical entropy is `0`.
+* `vonNeumannEntropy_corrMatrix_le_log`: `S(corrMatrix Φ ρ X n) ≤ log(d²)` for all `n`, from the
+  maximum-entropy bound `vonNeumannEntropy_le_log_rank` (`EntropyRank`) and the rank bound
+  `rank_corrVal_le` (`AlickiFannes.GramFactorization`).
+* `alfCumulativeEntropy_le_reservoir`: the same bound in the form `S(corrMatrix n) ≤ 2·log d`,
+  attained for `d = 2` by the Pauli partition (see `ReservoirSaturation`).
+* `alfEntropySeq_bddAbove`: the sequence `n ↦ S(corrMatrix n)` is bounded above by `log(d²)`.
+* `alfEntropyPartition_eq_zero` and `tendsto_alfEntropySeq_div`: `S(corrMatrix n)/n` converges and
+  the entropy rate is `0` for every operational partition.
+* `alfDynamicalEntropy_eq_zero`: the ALF dynamical entropy is `0`.
 
-The system-level equalities are `0 = 0` collapses forced by finite-dimensional degeneracy (mirroring
-the disclosure in `AbelianCorner`); the substantive content is the per-resolution rank/entropy bound
-`vonNeumannEntropy_corrMatrix_le_log`, uniform in `n`.
+The information at fixed `n` is in the bound `vonNeumannEntropy_corrMatrix_le_log`, uniform in
+`n`; the rates themselves are all `0`.
 -/
 
 open Matrix Real Filter
@@ -51,9 +47,8 @@ namespace OperatorEntropy.AlickiFannes
 
 variable {d : ℕ}
 
-/-- The trivial one-cell operational partition: its single operator is the identity `1`.  It
-witnesses that `OperationalPartition d 1` is inhabited, so the supremum defining the ALF dynamical
-entropy ranges over a nonempty family. -/
+/-- The trivial operational partition with one cell, the identity `1`.  It shows that the
+supremum defining the ALF dynamical entropy ranges over a nonempty family. -/
 def trivialPartition (d : ℕ) : OperationalPartition d 1 where
   op _ := 1
   partUnity := by simp
@@ -61,7 +56,7 @@ def trivialPartition (d : ℕ) : OperationalPartition d 1 where
 @[simp] theorem trivialPartition_op (i : Fin 1) : (trivialPartition d).op i = 1 := rfl
 
 /-- **Uniform entropy bound.**  The von Neumann entropy of the ALF correlation matrix is at most
-`log(d²)` at every resolution `n`, since its rank is `≤ d²`.  The bound chains the maximum-entropy
+`log(d²)` at every resolution `n`, since its rank is `≤ d²`.  The bound combines the maximum-entropy
 inequality `vonNeumannEntropy_le_log_rank` (`S ≤ log(rank)`) with the Gram-factorisation rank bound
 `rank_corrVal_le` (`rank(corrVal) ≤ d²`); rank positivity comes from `DensityMatrix.rank_pos`. -/
 theorem vonNeumannEntropy_corrMatrix_le_log (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
@@ -75,16 +70,15 @@ theorem vonNeumannEntropy_corrMatrix_le_log (Φ : MatStarEndo d) (ρ : DensityMa
         ≤ ((d ^ 2 : ℕ) : ℝ) := by exact_mod_cast hrank
       _ = (d : ℝ) ^ 2 := by push_cast; ring
 
-/-- **Reservoir cap for the cumulative entropy, in the `2·log d` form.**  This is the uniform-in-`n`
-reservoir ceiling for the *iterated-refinement* cumulative entropy of a single operational partition
-(the reading of `H(N₁, …, Nₙ)`): `S(corrMatrix Φ ρ X n) ≤ 2·log d` for every `n`.
+/-- **Uniform bound for the entropy of the refined partition, `2·log d` form.**
+`S(corrMatrix Φ ρ X n) ≤ 2·log d` for every `n` (the entropy `H(N₁, …, Nₙ)` of the `n`-fold
+refinement of a single operational partition).
 
-The reservoir is `log(d²) = 2·log d`, **not** the naive single-copy ceiling `log d`: the
-correlation-matrix construction lives on a `d²`-dimensional Gram factorization, so the cap is
-`log(d²)`.  This bound is tight at `d = 2`: it is saturated by the Pauli operational partition at
-the maximally mixed state (`vonNeumannEntropy_corrMatrix_pauliPartition_eq`, `ReservoirSaturation`).
-The analogous Weyl-partition saturation for general `d` is standard but not formalized here.
-Restated from `vonNeumannEntropy_corrMatrix_le_log` via `Real.log_pow` (`log (d²) = 2·log d`, valid
+The bound is `log(d²) = 2·log d`, not `log d`, because the correlation matrix factors through a
+`d²`-dimensional space.  It is attained for `d = 2` by the Pauli operational partition at the
+maximally mixed state (`vonNeumannEntropy_corrMatrix_pauliPartition_eq`, `ReservoirSaturation`);
+the analogous statement for Weyl partitions in general dimension `d` is not formalized.
+Follows from `vonNeumannEntropy_corrMatrix_le_log` and `Real.log_pow` (`log (d²) = 2·log d`, valid
 also at `d = 0` since `log 0 = 0`). -/
 theorem alfCumulativeEntropy_le_reservoir (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) (n : ℕ) :
@@ -92,10 +86,8 @@ theorem alfCumulativeEntropy_le_reservoir (Φ : MatStarEndo d) (ρ : DensityMatr
   have h := vonNeumannEntropy_corrMatrix_le_log Φ ρ X n
   rwa [Real.log_pow, Nat.cast_ofNat] at h
 
-/-- **The cumulative entropy sequence is bounded.**  The saturation statement: the cumulative
-sequence `n ↦ S(corrMatrix Φ ρ X n)` is bounded above by the fixed reservoir `log(d²)` uniformly in
-the step count `n`.  Monotonicity in `n` is deliberately NOT claimed — it is unproven in general and
-forced flat in the saturated regime — only this uniform reservoir cap is asserted. -/
+/-- **The entropy sequence is bounded.**  The sequence `n ↦ S(corrMatrix Φ ρ X n)` is bounded
+above, by `log(d²)`.  (No monotonicity in `n` is asserted.) -/
 theorem alfEntropySeq_bddAbove (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) :
     BddAbove (Set.range fun n => vonNeumannEntropy (corrMatrix Φ ρ X n)) := by
@@ -111,7 +103,8 @@ theorem tendsto_alfEntropySeq_div_zero (Φ : MatStarEndo d) (ρ : DensityMatrix 
   OperatorEntropy.rate_to_zero_of_cumulative_bounded
     (fun _ => vonNeumannEntropy_nonneg _) (vonNeumannEntropy_corrMatrix_le_log Φ ρ X)
 
-/-- The per-step entropy sequence is bounded (so its real `limsup` is not a junk value). -/
+/-- The sequence `S(ρ[X⁽ⁿ⁾])/n` is bounded above and below, so its real `limsup` is the actual
+`limsup`. -/
 theorem isBoundedUnder_alfEntropySeq_div (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) :
     Filter.IsBoundedUnder (· ≤ ·) Filter.atTop
@@ -128,7 +121,7 @@ theorem alfEntropyPartition_eq_zero (Φ : MatStarEndo d) (ρ : DensityMatrix (Fi
     alfEntropyPartition Φ ρ X = 0 :=
   (tendsto_alfEntropySeq_div_zero Φ ρ X).limsup_eq
 
-/-- **The rate is a genuine limit.**  For every operational partition, `S(ρ[X⁽ⁿ⁾])/n` converges
+/-- **The rate is a limit.**  For every operational partition, `S(ρ[X⁽ⁿ⁾])/n` converges
 to the Alicki–Fannes rate `alfEntropyPartition Φ ρ X` (which is `0`). -/
 theorem tendsto_alfEntropySeq_div (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d))
     {k : ℕ} (X : OperationalPartition d k) :
@@ -158,9 +151,8 @@ theorem alfEntropyPartition_eq_rateInf (Φ : MatStarEndo d) (ρ : DensityMatrix 
 partition entropy rate over all operational partitions, every term is `0` (by
 `alfEntropyPartition_eq_zero`); the trivial partition witnesses nonemptiness at `k = 1`, so the
 supremum is `0`.  (The inner supremum over the empty partition type at `k = 0` is `⊥` and never
-affects the outer supremum.)  This now visibly factors through the generic rate engine — the quantum
-pigeonhole: the cumulative reservoir cap `S(corrMatrix n) ≤ log(d²)` plus the generic
-`OperatorEntropy.rate_to_zero_of_cumulative_bounded` force the rate to `0`. -/
+affects the outer supremum.)  The rate is `0` by the bound `S(corrMatrix n) ≤ log(d²)` and
+`OperatorEntropy.rate_to_zero_of_cumulative_bounded`. -/
 theorem alfDynamicalEntropy_eq_zero (Φ : MatStarEndo d) (ρ : DensityMatrix (Fin d)) :
     alfDynamicalEntropy Φ ρ = 0 := by
   unfold alfDynamicalEntropy

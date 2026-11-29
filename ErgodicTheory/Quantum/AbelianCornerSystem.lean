@@ -8,34 +8,32 @@ import ErgodicTheory.Quantum.AbelianCorner
 import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
-# The full abelian corner: finite-dimensional ALF entropy collapses to classical KS entropy
+# Diagonal partitions of a finite permutation system
 
-Building on `FiniteDimZero` (the ALF entropy rate vanishes in finite dimension) and
-`AbelianCorner` (the per-resolution diagonal collapse and the abelian-corner identity), this module
-records the *full* system-level statements the abelian-corner story asks for, now that both sides
-are known to be `0`.
-
-Concretely, for a permutation `σ` of `Fin d` preserving a probability vector `μ`:
+This file uses `OperatorEntropy.AlickiFannes.FiniteDimZero` (the ALF entropy rate vanishes in
+finite dimension) and `ErgodicTheory.Quantum.AbelianCorner` to compare, for a permutation `σ` of
+`Fin d` preserving a probability vector `μ`, Alicki–Fannes entropies over diagonal partitions with
+the Kolmogorov–Sinai entropy:
 
 * `alfDynamicalEntropyAbelian_eq_zero`: the abelian-corner ALF entropy (supremum over projection
   partitions) is `0`.
 * `alfDynamicalEntropyAbelianFull`: the abelian sup taken over **all** operational partitions whose
-  operators are diagonal (soft/POVM partitions of the diagonal subalgebra), with
-  `alfDynamicalEntropyAbelianFull_eq_zero` and the free monotonicity
-  `alfDynamicalEntropyAbelian_le_full` (each projection partition is diagonal).
+  operators are diagonal (partitions of unity in the diagonal subalgebra, not only projections),
+  with `alfDynamicalEntropyAbelianFull_eq_zero` and `alfDynamicalEntropyAbelian_le_full` (each
+  projection partition is diagonal).
 * `alfDynamicalEntropyAbelianFull_eq_ksEntropy`: the full diagonal sup equals the classical
   Kolmogorov–Sinai entropy `h(⇑σ)`.
 * `ksEntropy_perm_eq_alfDynamicalEntropy_adPerm`: the KS entropy of `σ` equals the ALF dynamical
   entropy of `Ad P_σ` over all operational partitions of `M_d(ℂ)` (both are `0`).
 
-As with `AbelianCorner`, the system-level equalities here are `0 = 0` collapses:
-in finite dimension the AF entropy of a system vanishes because `rank(ρ[X⁽ⁿ⁾]) ≤ (dim H)²`
-(Alicki–Fannes, *Quantum Dynamical Systems*, OUP 2001) and the ALF entropy of a finite-dimensional
-algebra is `0` (Neshveyev–Størmer, *Dynamical Entropy in Operator Algebras*, Springer 2006);
-likewise the Kolmogorov–Sinai entropy of a permutation of a finite set is `0`.  The statements
-that are not `0 = 0` live one level down, in the per-resolution rank/entropy bound
-`vonNeumannEntropy_corrMatrix_le_log` (`FiniteDimZero`) and the classical-corner identity
-`vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` (`AbelianCorner`).
+All these entropies are `0`: in finite dimension the ALF entropy vanishes because
+`rank(ρ[X⁽ⁿ⁾]) ≤ (dim H)²` (Alicki–Fannes, *Quantum Dynamical Systems*, OUP 2001;
+Neshveyev–Størmer, *Dynamical Entropy in Operator Algebras*, Springer 2006), and the
+Kolmogorov–Sinai entropy of a permutation of a finite set is `0`.  The information at fixed
+resolution is in the bound `vonNeumannEntropy_corrMatrix_le_log` (`FiniteDimZero`) and the
+identity `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` (`AbelianCorner`).  The equality of the
+Alicki–Fannes and Kolmogorov–Sinai entropies of a general classical system is
+`ksEntropy_eq_alfDynamicalEntropy` (`ErgodicTheory.Quantum.ClassicalUpperBound`).
 -/
 
 open Matrix MeasureTheory Function Real
@@ -64,9 +62,9 @@ theorem alfDynamicalEntropyAbelian_eq_zero (μ : Fin d → ℝ≥0∞) (hμ : �
     rw [alfEntropyPartition_eq_zero]
     exact le_of_eq EReal.coe_zero.symm
 
-/-- The **full abelian-corner ALF dynamical entropy**: the supremum of the partition entropy rate
-over **all** operational partitions whose operators are diagonal (soft/POVM partitions of the
-diagonal subalgebra), not merely the sharp projection partitions of `alfDynamicalEntropyAbelian`. -/
+/-- The ALF dynamical entropy over diagonal partitions: the supremum of the partition entropy
+rate over all operational partitions whose operators are diagonal, not only the projection
+partitions of `alfDynamicalEntropyAbelian`. -/
 def alfDynamicalEntropyAbelianFull (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) : EReal :=
   ⨆ k : ℕ, ⨆ X : {X : OperationalPartition d k // ∀ i, (X.op i).IsDiag},
@@ -88,9 +86,8 @@ theorem alfDynamicalEntropyAbelianFull_eq_zero (μ : Fin d → ℝ≥0∞) (hμ 
     rw [alfEntropyPartition_eq_zero]
     exact le_of_eq EReal.coe_zero.symm
 
-/-- **Free monotonicity.**  The abelian-corner ALF entropy is dominated by the full diagonal
-version, since every projection partition `projPartition c` is diagonal
-(`Matrix.isDiag_diagonal`). -/
+/-- The ALF entropy over projection partitions is at most that over all diagonal partitions,
+since every projection partition `projPartition c` is diagonal (`Matrix.isDiag_diagonal`). -/
 theorem alfDynamicalEntropyAbelian_le_full (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) :
     alfDynamicalEntropyAbelian μ hμ σ ≤ alfDynamicalEntropyAbelianFull μ hμ σ := by
@@ -100,10 +97,10 @@ theorem alfDynamicalEntropyAbelian_le_full (μ : Fin d → ℝ≥0∞) (hμ : �
   · rw [projPartition_op]; exact Matrix.isDiag_diagonal _
   · exact le_rfl
 
-/-- **Full abelian-corner identity.**  The full diagonal ALF dynamical entropy equals the classical
-Kolmogorov–Sinai entropy of `⇑σ`.  Both sides are `0`: the left by
-`alfDynamicalEntropyAbelianFull_eq_zero` (finite-dimensional degeneracy), the right because the KS
-entropy of a permutation of a finite set is `0` (via the existing abelian-corner identity). -/
+/-- The ALF dynamical entropy over diagonal partitions equals the Kolmogorov–Sinai entropy of
+`⇑σ`.  Both sides are `0`: the left by `alfDynamicalEntropyAbelianFull_eq_zero`, the right because
+the KS entropy of a permutation of a finite set is `0` (via
+`alfDynamicalEntropyAbelian_eq_ksEntropy`). -/
 theorem alfDynamicalEntropyAbelianFull_eq_ksEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
@@ -114,7 +111,7 @@ theorem alfDynamicalEntropyAbelianFull_eq_ksEntropy
   rw [alfDynamicalEntropyAbelianFull_eq_zero,
     ← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos, alfDynamicalEntropyAbelian_eq_zero]
 
-/-- **Remark: KS entropy of a finite permutation and ALF entropy of `Ad P_σ`.** For a permutation
+/-- **KS entropy of a finite permutation and ALF entropy of `Ad P_σ`.** For a permutation
 `σ` of `Fin d` preserving a probability vector `μ` with full support, the Kolmogorov–Sinai entropy
 of `σ` equals the ALF dynamical entropy of `Ad P_σ` in the diagonal state `ρ_μ` (supremum over all
 operational partitions of `M_d(ℂ)`). Both sides are `0`: the KS entropy of a permutation of a

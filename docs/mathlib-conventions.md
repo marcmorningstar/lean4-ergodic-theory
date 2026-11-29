@@ -7,7 +7,7 @@ in `ErgodicTheory/Quantum/` import `OperatorEntropy`. Both are built with Mathli
 set (`-Dweak.linter.mathlibStandardSet=true`) and with warnings promoted to errors
 (`-DwarningAsError=true`, see `lakefile.toml`), so style regressions fail `lake build`. Naming,
 docstrings and file headers follow the Mathlib conventions. This note records the places where the
-libraries still deviate from what a Mathlib PR would require. Paths below are relative to
+libraries deviate from what a Mathlib PR would require. Paths below are relative to
 `ErgodicTheory/`, except those starting with `OperatorEntropy/`, which are relative to the
 repository root.
 
@@ -42,11 +42,10 @@ Every disable carries a one-line justification at the use site.
 ## Environment linter
 
 `lake exe runLinter OperatorEntropy` and `lake exe runLinter ErgodicTheory` (Mathlib's `#lint`
-set; `make lint` runs both) report no findings.
-The former `unusedArguments` findings (typeclass arguments such as `[NeZero d]`,
-`[IsProbabilityMeasure μ]` or `[Fintype n]` that a declaration did not use) were removed from the
-declarations, with `omit [...] in` where the argument came from a section `variable`; no
-`@[nolint]` attributes are used.
+set; `make lint` runs both) report no findings. No `@[nolint]` attributes are used; typeclass
+arguments that a declaration does not use (such as `[NeZero d]`, `[IsProbabilityMeasure μ]` or
+`[Fintype n]`) are not present, with `omit [...] in` where the argument comes from a section
+`variable`.
 
 ## Declarations in Mathlib namespaces
 

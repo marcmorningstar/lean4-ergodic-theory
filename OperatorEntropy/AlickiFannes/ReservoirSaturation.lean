@@ -7,15 +7,16 @@ import OperatorEntropy.AlickiFannes.Construction
 import OperatorEntropy.EntropyPure
 
 /-!
-# Saturation of the finite ALF entropy reservoir at `d = 2`, at every resolution
+# The bound `log(d²)` on the ALF correlation entropy is attained at `d = 2`
 
-The finite-dimensional degeneracy `alfDynamicalEntropy_eq_zero` (`AlickiFannes.FiniteDimZero`)
-rests on a *uniform* cap: the von Neumann entropy of the correlation matrix is `≤ log(d²)` at
-**every** resolution `n` (`vonNeumannEntropy_corrMatrix_le_log`), so the per-step rate `S/n` dies.
-This module shows that the cap is **attained at every resolution `n ≥ 1`, for every dynamics**:
+The vanishing `alfDynamicalEntropy_eq_zero` (`AlickiFannes.FiniteDimZero`) rests on a uniform
+bound: the von Neumann entropy of the correlation matrix is `≤ log(d²)` at every resolution `n`
+(`vonNeumannEntropy_corrMatrix_le_log`), so the rate `S/n` tends to `0`.
+This file shows that for `d = 2` the bound is attained at every resolution `n ≥ 1`, for every
+dynamics:
 
 `vonNeumannEntropy_corrMatrix_pauliPartition_eq` : for every unital `⋆`-endomorphism `Φ` of `M₂`
-and every `n ≥ 1`, the correlation matrix of the **Pauli operational partition** (`1, X, Y, Z`
+and every `n ≥ 1`, the correlation matrix of the Pauli operational partition (`1, X, Y, Z`
 scaled by `1/2`) in the maximally mixed state `I/2` has entropy exactly `log 4 = log(2²)`.
 
 ## Proof
@@ -23,16 +24,16 @@ scaled by `1/2`) in the maximally mixed state `I/2` has entropy exactly `log 4 =
 * `MatStarEndo.trace_map`: a unital `⋆`-endomorphism of a matrix algebra is trace preserving
   (matrix-unit argument), hence a Hilbert–Schmidt isometry and therefore bijective
   (`MatStarEndo.surjective`).
-* `pauliPartition_frame` / `pauli_refine_frame`: the refined Pauli family is a **tight frame**:
+* `pauliPartition_frame` / `pauli_refine_frame`: the refined Pauli family is a tight frame:
   `∑_f Tr(r_fᴴ Y) r_f = Y/2` for all `Y`, at every resolution (induction, using surjectivity of
   `Φ` and `∑ᵢ xᵢ xᵢᴴ = 1`).
 * `corrMatrix_pauliPartition_mul_self`: hence the correlation (Gram) matrix `C` satisfies
   `C² = C/4`; a state with `C² = c C` has entropy `-log c`
   (`vonNeumannEntropy_of_mul_self_eq_smul`).
 
-So the uniform reservoir bound `S(ρ[X⁽ⁿ⁾]) ≤ log(d²)` is sharp at `d = 2` for every `n`; the rate
-`S/n` vanishes only because the reservoir is finite, not because the steps carry no information.
-This also shows that the naive `log d` cap is false for the correlation-matrix construction.
+So the bound `S(ρ[X⁽ⁿ⁾]) ≤ log(d²)` is sharp at `d = 2` for every `n`; the rate `S/n` vanishes
+because the bound is uniform in `n`, not because `S(ρ[X⁽ⁿ⁾])` is small.  In particular the bound
+`log d` does not hold for the correlation-matrix construction.
 -/
 
 open Matrix Real
@@ -42,7 +43,7 @@ noncomputable section
 
 namespace OperatorEntropy.AlickiFannes
 
-/-- The **Pauli operational partition** of `Matrix (Fin 2) (Fin 2) ℂ`: the four operators
+/-- The Pauli operational partition of `Matrix (Fin 2) (Fin 2) ℂ`: the four operators
 `(1/2)·Pᵢ`, where `P₀ = 1`, `P₁ = X`, `P₂ = Y`, `P₃ = Z` are the Pauli matrices.  Each `Pᵢ` is
 Hermitian and unitary, so `∑ᵢ (op i)ᴴ (op i) = ∑ᵢ (1/4)·Pᵢ² = 4·(1/4)·1 = 1`. -/
 def pauliPartition : OperationalPartition 2 4 where
@@ -90,7 +91,7 @@ theorem trace_maximallyMixed_pauli (a b : Fin 4) :
 
 /-- **Saturation of the correlation matrix at `n = 1`.**  For every unital `⋆`-endomorphism `Φ`,
 the ALF correlation matrix of the Pauli partition in the maximally mixed state `I/2` is, at a single
-step, *itself* the maximally mixed state on the `4`-element index set `Fin 1 → Fin 4`. -/
+step, the maximally mixed state on the `4`-element index set `Fin 1 → Fin 4`. -/
 theorem corrMatrix_pauliPartition_one (Φ : MatStarEndo 2) :
     corrMatrix Φ DensityMatrix.maximallyMixed pauliPartition 1 = DensityMatrix.maximallyMixed := by
   apply DensityMatrix.ext
@@ -112,7 +113,7 @@ section TracePreserving
 
 variable {d : ℕ}
 
-/-- A unital `⋆`-endomorphism of `M_d(ℂ)` is **trace preserving**.  Matrix-unit argument:
+/-- A unital `⋆`-endomorphism of `M_d(ℂ)` is trace preserving.  Matrix-unit argument:
 `Tr Φ(eᵢⱼ) = 0` for `i ≠ j` and `Tr Φ(eᵢᵢ)` is independent of `i` (by cyclicity of the trace and
 multiplicativity), while `∑ᵢ Tr Φ(eᵢᵢ) = Tr Φ(1) = d`. -/
 theorem MatStarEndo.trace_map (Φ : MatStarEndo d) (A : Matrix (Fin d) (Fin d) ℂ) :
@@ -302,10 +303,10 @@ theorem vonNeumannEntropy_of_mul_self_eq_smul {ι : Type*} [Fintype ι] [Decidab
   rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.mul_sum, ρ.sum_eigenvalues_eq_one,
     mul_one]
 
-/-- **The reservoir cap `log(d²)` is attained at every resolution, for every dynamics, at
-`d = 2`.**  For every unital `⋆`-endomorphism `Φ` of `M₂(ℂ)` and every `n ≥ 1`, the Pauli
-operational partition in the maximally mixed state has correlation entropy exactly
-`log 4 = log(2²)`, saturating the uniform bound `vonNeumannEntropy_corrMatrix_le_log`. -/
+/-- **The bound `log(d²)` is attained at `d = 2`.**  For every unital `⋆`-endomorphism `Φ` of
+`M₂(ℂ)` and every `n ≥ 1`, the Pauli operational partition in the maximally mixed state has
+correlation entropy exactly `log 4 = log(2²)`, the uniform bound
+`vonNeumannEntropy_corrMatrix_le_log`. -/
 theorem vonNeumannEntropy_corrMatrix_pauliPartition_eq (Φ : MatStarEndo 2) {n : ℕ}
     (hn : 1 ≤ n) :
     vonNeumannEntropy (corrMatrix Φ DensityMatrix.maximallyMixed pauliPartition n)

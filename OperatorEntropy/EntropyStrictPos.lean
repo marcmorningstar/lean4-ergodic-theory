@@ -9,15 +9,13 @@ import OperatorEntropy.Basic
 # Strict positivity of von Neumann entropy for non-idempotent states
 
 A density matrix `ρ` has vanishing von Neumann entropy exactly when it is a *pure* state, i.e.
-a rank-one projection, which is the same as saying `ρ` is idempotent: `ρ² = ρ`.  This module
-records the strict-positivity half of that dichotomy: if `ρ` is **not** idempotent then its
-entropy is strictly positive.
+a rank-one projection; for a density matrix this is the same as `ρ² = ρ`.  This file proves
+one direction: if `ρ` is not idempotent then its entropy is strictly positive.
 
-The proof is the spectral argument.  Entropy is a nonnegative sum, so it vanishes iff every
+The proof is spectral.  Entropy is a nonnegative sum, so it vanishes iff every
 summand `negMulLog(λᵢ)` vanishes; on `[0,1]` this forces each eigenvalue into `{0,1}`.  A
 diagonal matrix with `{0,1}` entries is idempotent, and idempotency is transported through the
-spectral unitary (a `*`-algebra automorphism, hence multiplicative), yielding `ρ² = ρ` — the
-contradiction.
+spectral unitary (a `*`-algebra automorphism, hence multiplicative), giving `ρ² = ρ`.
 -/
 
 open Matrix Real
@@ -31,7 +29,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- **Strict positivity of von Neumann entropy for a non-idempotent state.**  If the density
 matrix `ρ` is not idempotent (`ρ² ≠ ρ`), then its von Neumann entropy is strictly positive.
-Equivalently: a zero-entropy state is a pure state, hence a projection. -/
+Equivalently, a state of entropy zero is a projection. -/
 theorem vonNeumannEntropy_pos_of_sq_ne (ρ : DensityMatrix n) (h : ρ.val * ρ.val ≠ ρ.val) :
     0 < vonNeumannEntropy ρ := by
   rcases (vonNeumannEntropy_nonneg ρ).lt_or_eq with hlt | heq

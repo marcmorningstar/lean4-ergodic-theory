@@ -11,17 +11,16 @@ import OperatorEntropy.KroneckerSpectrum
 /-!
 # Umegaki relative entropy: definition, support condition, Klein's inequality
 
-The **Umegaki relative entropy** of two finite-dimensional states is
+The Umegaki relative entropy of two finite-dimensional states is
 `D(ρ‖σ) = Tr ρ (log ρ − log σ)` when `supp ρ ⊆ supp σ`, and `D(ρ‖σ) = +∞` otherwise.
 
-This module provides
+This file provides
 
 * `relEntropyReal ρ σ : ℝ` — the spectral/overlap formula
   `∑ₖ pₖ log pₖ − ∑ₖ,ₘ |⟨eₖ|fₘ⟩|² pₖ log qₘ` (with Mathlib's `log 0 = 0`).  It is the Umegaki
-  relative entropy **only under the support condition** `ρ.SupportLE σ`; off that condition the
-  formula is a meaningless real number (it can even be negative), so every theorem about
-  `relEntropyReal` that is meant as a statement about relative entropy carries a support
-  (or faithfulness) hypothesis.
+  relative entropy only under the support condition `ρ.SupportLE σ`; otherwise the formula is
+  some real number (possibly negative) without meaning, so theorems about `relEntropyReal` as a
+  relative entropy carry a support (or faithfulness) hypothesis.
 * `DensityMatrix.SupportLE ρ σ` — the support condition `ker σ ⊆ ker ρ` (equivalently
   `supp ρ ⊆ supp σ`).
 * `relEntropy ρ σ : EReal` — the relative entropy: `relEntropyReal ρ σ` under the support
@@ -31,11 +30,11 @@ This module provides
 
 * `relEntropyReal_nonneg` — Klein/Gibbs: `0 ≤ relEntropyReal ρ σ` under the support condition
   (a direct application of the scalar Klein inequality `klein_scalar`).
-* `relEntropy_nonneg` — `0 ≤ relEntropy ρ σ` **unconditionally** for all states.
+* `relEntropy_nonneg` — `0 ≤ relEntropy ρ σ` for all states.
 * `relEntropy_self_eq_zero`, `relEntropy_conj_invariant` — `D(ρ‖ρ) = 0` and unitary invariance.
 * `relEntropy_eq_traceLog` — the trace form `Tr ρ (log ρ − log σ)` under the support condition.
-* `supportLE_of_kraus`, `supportLE_isometry_iff` — the support condition is preserved by any
-  Kraus map, and is invariant under isometric embeddings.
+* `DensityMatrix.SupportLE.kraus`, `DensityMatrix.supportLE_isometry_iff` — the support
+  condition is preserved by any Kraus map, and is invariant under isometric embeddings.
 
 The data-processing inequality for general CPTP maps (Kraus form, `n → m`) is
 `KrausChannel.relEntropy_le` in `OperatorEntropy/DataProcessing/Kraus.lean`.
@@ -61,28 +60,28 @@ def DensityMatrix.eigVec (ρ : DensityMatrix n) : Matrix n n ℂ :=
 
 /-- The eigenbasis-overlap matrix `D k m = |⟨e_k(ρ) | f_m(σ)⟩|²`, where `e_k` are ρ's
 eigenvectors and `f_m` are σ's.  Realized as `normSq` of `(ρ.eigVecᴴ σ.eigVec) k m`.
-This is the doubly stochastic matrix fed to `klein_scalar`. -/
+This is the doubly stochastic matrix to which `klein_scalar` is applied. -/
 def crossOverlap (ρ σ : DensityMatrix n) (k m : n) : ℝ :=
   Complex.normSq ((star ρ.eigVec * σ.eigVec) k m)
 
 /-! ## (1) The Umegaki relative entropy (spectral / overlap form) -/
 
-/-- The **spectral relative-entropy formula** `∑ₖ pₖ log pₖ − ∑ₖ,ₘ |⟨eₖ|fₘ⟩|² pₖ log qₘ`, with
+/-- The spectral relative-entropy formula `∑ₖ pₖ log pₖ − ∑ₖ,ₘ |⟨eₖ|fₘ⟩|² pₖ log qₘ`, with
 `p, e` the eigenvalues/eigenvectors of `ρ` and `q, f` those of `σ`; equivalently
 `Tr ρ log ρ − Tr ρ log σ` with the matrix logarithms taken in the functional calculus with the
 convention `log 0 = 0` (`relEntropyReal_eq_traceLog`).
 
-This is the Umegaki relative entropy `D(ρ‖σ)` **only when `ρ.SupportLE σ`**.  Off the support
-condition the true value is `+∞` and this formula returns a junk real number; use `relEntropy`
-(which is `EReal`-valued and equals `⊤` there) for statements about relative entropy. -/
+This is the Umegaki relative entropy `D(ρ‖σ)` only when `ρ.SupportLE σ`.  Otherwise the
+relative entropy is `+∞` and this formula returns an unrelated real number; `relEntropy`
+(`EReal`-valued, equal to `⊤` there) is the relative entropy for all pairs of states. -/
 def relEntropyReal (ρ σ : DensityMatrix n) : ℝ :=
   (∑ k, ρ.eig k * Real.log (ρ.eig k))
     - ∑ k, ∑ m, crossOverlap ρ σ k m * ρ.eig k * Real.log (σ.eig m)
 
 /-- **Trace–spectral bridge (real part).**  Expanding both spectral decompositions, the trace
 `Tr(ρ · f(τ))` (with `f(τ)` the Hermitian functional calculus of `τ` at `f`) is the real double
-sum `∑ₖ,ₘ pₖ |⟨eₖ|gₘ⟩|² f(qₘ)` with `p, e` the eigendata of `ρ` and `q, g` that of `τ`.  This is
-the workhorse identifying the spectral form of relative entropy with its trace form. -/
+sum `∑ₖ,ₘ pₖ |⟨eₖ|gₘ⟩|² f(qₘ)` with `p, e` the eigendata of `ρ` and `q, g` that of `τ`.  It
+identifies the spectral form of the relative entropy with its trace form. -/
 lemma trace_val_mul_cfc_re (ρ τ : DensityMatrix n) (f : ℝ → ℝ) :
     (ρ.val * τ.posSemidef.1.cfc f).trace.re
       = ∑ k, ∑ m, ρ.eig k * Complex.normSq ((star ρ.eigVec * τ.eigVec) k m) * f (τ.eig m) := by
@@ -144,9 +143,9 @@ lemma trace_val_mul_cfc_re (ρ τ : DensityMatrix n) (f : ℝ → ℝ) :
     intro k m; push_cast; ring
   simp only [hcast, ← Complex.ofReal_sum, Complex.ofReal_re]
 
-/-- **Unconditional trace decomposition.**  `D(ρ‖σ) = Tr(ρ log ρ) − Tr(ρ log σ)`, with the two
-matrix logarithms supplied by the Hermitian functional calculus.  No faithfulness hypothesis is
-needed (the `Real.log 0 = 0` convention makes both traces total). -/
+/-- **Trace decomposition.**  `relEntropyReal ρ σ = Tr(ρ log ρ) − Tr(ρ log σ)`, with the two
+matrix logarithms given by the Hermitian functional calculus and the convention
+`Real.log 0 = 0`; no support hypothesis is needed. -/
 lemma relEntropyReal_eq_trace (ρ σ : DensityMatrix n) :
     relEntropyReal ρ σ
       = (ρ.val * ρ.posSemidef.1.cfc Real.log).trace.re
@@ -168,12 +167,10 @@ lemma relEntropyReal_eq_trace (ρ σ : DensityMatrix n) :
     refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun m _ => ?_
     ring
 
-/-- Recognizability bridge: the spectral form equals the trace form `Tr (ρ · (log ρ − log σ))`
-built from the matrix logarithm via the Hermitian continuous functional calculus
-`Matrix.IsHermitian.cfc Real.log` (purpose-built for matrices).  Provides the textbook
-identification with the Umegaki definition `D(ρ‖σ) = Tr ρ (log ρ − log σ)`.  It holds
-unconditionally — no faithfulness hypothesis on `σ` is needed (the `Real.log 0 = 0` convention
-makes both traces total). -/
+/-- The spectral formula equals the trace form `Tr (ρ · (log ρ − log σ))`, with the matrix
+logarithm given by the Hermitian functional calculus `Matrix.IsHermitian.cfc Real.log` and the
+convention `Real.log 0 = 0`.  Under the support condition this is the Umegaki definition
+`D(ρ‖σ) = Tr ρ (log ρ − log σ)`; the identity itself needs no hypothesis on `σ`. -/
 theorem relEntropyReal_eq_traceLog (ρ σ : DensityMatrix n) :
     relEntropyReal ρ σ
       = (ρ.val * (ρ.posSemidef.1.cfc Real.log - σ.posSemidef.1.cfc Real.log)).trace.re := by
@@ -181,8 +178,8 @@ theorem relEntropyReal_eq_traceLog (ρ σ : DensityMatrix n) :
 
 /-! ## The support condition -/
 
-/-- The **support condition** `supp ρ ⊆ supp σ`, stated as `ker σ ⊆ ker ρ`: every vector killed
-by `σ` is killed by `ρ`.  This is exactly the condition under which the Umegaki relative entropy
+/-- The support condition `supp ρ ⊆ supp σ`, stated as `ker σ ⊆ ker ρ`: every vector killed
+by `σ` is killed by `ρ`.  This is the condition under which the Umegaki relative entropy
 `D(ρ‖σ)` is finite. -/
 def DensityMatrix.SupportLE (ρ σ : DensityMatrix n) : Prop :=
   ∀ v : n → ℂ, σ.val *ᵥ v = 0 → ρ.val *ᵥ v = 0
@@ -313,9 +310,9 @@ theorem DensityMatrix.supportLE_isometry_iff {N : Type*} [Fintype N] [DecidableE
 /-- **Klein's inequality / nonnegativity of relative entropy (Gibbs' inequality).**
 `0 ≤ D(ρ‖σ)` whenever `supp ρ ⊆ supp σ`.
 
-Proof: a direct `klein_scalar` instantiation with `p = ρ.eig`, `s = σ.eig` and the doubly
+Proof: `klein_scalar` applied with `p = ρ.eig`, `s = σ.eig` and the doubly
 stochastic overlap matrix `D k m = |(ρ.eigVecᴴ σ.eigVec) k m|²`; the support side condition of
-`klein_scalar` (`sₘ = 0 ⇒ D k m pₖ = 0`) is exactly `DensityMatrix.SupportLE.overlap_eq_zero`. -/
+`klein_scalar` (`sₘ = 0 ⇒ D k m pₖ = 0`) is `DensityMatrix.SupportLE.overlap_eq_zero`. -/
 theorem relEntropyReal_nonneg (ρ σ : DensityMatrix n) (hsupp : ρ.SupportLE σ) :
     0 ≤ relEntropyReal ρ σ := by
   set Q : Matrix n n ℂ := star ρ.eigVec * σ.eigVec with hQ_def
@@ -375,8 +372,8 @@ theorem relEntropyReal_nonneg (ρ σ : DensityMatrix n) (hsupp : ρ.SupportLE σ
 
 /-! ## (3) Self / equality cases -/
 
-/-- `D(ρ‖ρ) = 0`: with σ = ρ literally, `Q = ρ.eigVecᴴ ρ.eigVec = 1`, so `D k m = δ_{km}`,
-and the cross term collapses to `∑ₖ pₖ log pₖ`, cancelling the first term. -/
+/-- `D(ρ‖ρ) = 0`: for `σ = ρ`, `Q = ρ.eigVecᴴ ρ.eigVec = 1`, so `D k m = δ_{km}`,
+and the cross term reduces to `∑ₖ pₖ log pₖ`, cancelling the first term. -/
 theorem relEntropyReal_self_eq_zero (ρ : DensityMatrix n) : relEntropyReal ρ ρ = 0 := by
   have hQ1 : star ρ.eigVec * ρ.eigVec = 1 := by
     unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
@@ -455,7 +452,7 @@ theorem relEntropyReal_conj_invariant (ρ σ : DensityMatrix n) (W : Matrix.unit
 /-! ## The `EReal`-valued relative entropy -/
 
 open Classical in
-/-- The **Umegaki relative entropy** `D(ρ‖σ) ∈ [0, +∞]`:
+/-- The Umegaki relative entropy `D(ρ‖σ) ∈ [0, +∞]`:
 `D(ρ‖σ) = Tr ρ (log ρ − log σ)` (the real number `relEntropyReal ρ σ`) when
 `supp ρ ⊆ supp σ`, and `D(ρ‖σ) = ⊤` otherwise.  Nonnegative for all states
 (`relEntropy_nonneg`). -/
@@ -484,7 +481,7 @@ theorem relEntropy_of_posDef (ρ : DensityMatrix n) {σ : DensityMatrix n} (hσ 
     relEntropy ρ σ = (relEntropyReal ρ σ : EReal) :=
   relEntropy_of_supportLE (ρ.supportLE_of_posDef hσ)
 
-/-- **Klein's inequality, unconditionally:** `0 ≤ D(ρ‖σ)` for all states `ρ, σ`. -/
+/-- **Klein's inequality:** `0 ≤ D(ρ‖σ)` for all states `ρ, σ`. -/
 theorem relEntropy_nonneg (ρ σ : DensityMatrix n) : 0 ≤ relEntropy ρ σ := by
   by_cases h : ρ.SupportLE σ
   · rw [relEntropy_of_supportLE h]; exact_mod_cast relEntropyReal_nonneg ρ σ h
@@ -522,9 +519,8 @@ theorem relEntropy_eq_traceLog {ρ σ : DensityMatrix n} (h : ρ.SupportLE σ) :
           : EReal) := by
   rw [relEntropy_of_supportLE h, relEntropyReal_eq_traceLog]
 
-/-- Non-vacuity of the support condition: for the pure state `σ₀ = |0⟩⟨0|`, the maximally mixed
-qubit is not dominated, so `D(I/2 ‖ σ₀) = ⊤` (the real formula would return the junk value
-`-log 2`). -/
+/-- Example: for the pure state `σ₀ = |0⟩⟨0|` the maximally mixed qubit violates the support
+condition, so `D(I/2 ‖ σ₀) = ⊤` (the real formula `relEntropyReal` would give `-log 2`). -/
 example :
     relEntropy (DensityMatrix.maximallyMixed : DensityMatrix (Fin 2))
       ⟨Matrix.diagonal ![1, 0], by
@@ -540,14 +536,14 @@ example :
 
 variable {m : Type*} [Fintype m] [DecidableEq m]
 
-/-- A map on density matrices is **relative-entropy monotone** (satisfies the data-processing
-inequality) if it never increases the (`EReal`-valued) Umegaki relative entropy, for **all**
-pairs of states.  Every CPTP map in Kraus form is monotone: `KrausChannel.isRelEntropyMonotone`. -/
+/-- A map on density matrices is relative-entropy monotone (satisfies the data-processing
+inequality) if it does not increase the (`EReal`-valued) Umegaki relative entropy of any
+pair of states.  Every CPTP map in Kraus form is monotone: `KrausChannel.isRelEntropyMonotone`. -/
 def IsRelEntropyMonotone (Λ : DensityMatrix n → DensityMatrix m) : Prop :=
   ∀ ρ σ : DensityMatrix n, relEntropy (Λ ρ) (Λ σ) ≤ relEntropy ρ σ
 
 /-- **No monotone section under a strict relative-entropy drop.**
-If a recovery map `R : m → n` is relative-entropy monotone and is a perfect section of a
+If a recovery map `R : m → n` is relative-entropy monotone and is a section of a
 coarse-graining `Λ : n → m` on the states `ρ, σ` (`R (Λ ρ) = ρ`, `R (Λ σ) = σ`), then a strict
 drop `D(Λρ ‖ Λσ) < D(ρ ‖ σ)` is impossible. -/
 theorem no_monotone_section_of_strict_drop

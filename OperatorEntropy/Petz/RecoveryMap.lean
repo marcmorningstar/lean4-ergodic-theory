@@ -10,8 +10,8 @@ import OperatorEntropy.Basic
 /-!
 # The algebraic Petz recovery map and the σ-recovery identity
 
-This module develops the finite-dimensional **Petz (transpose) recovery map** in Kraus form and
-proves the basic *recovery identity*: if `σ` is a state and `Λ` a completely positive
+This file defines quantum channels in Kraus form and the Petz (transpose) recovery map, and
+proves the recovery identity: if `σ` is a state and `Λ` a completely positive
 trace-preserving (CPTP) channel with invertible output `Λ(σ)`, then the Petz map
 `P_{σ,Λ}` recovers `σ` from `Λ(σ)`:
 
@@ -49,11 +49,11 @@ namespace OperatorEntropy
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
-/-- A finite-dimensional **completely positive trace-preserving map** `M_n → M_m` in **Kraus
-form**: a finite family of (rectangular) Kraus operators `K : ι → Matrix m n ℂ` satisfying the
-trace-preservation condition `∑ᵢ Kᵢ† Kᵢ = 1`.  Every CPTP map between finite matrix algebras has
-such a presentation (Choi–Kraus), so this is the general finite-dimensional quantum channel; input
-and output dimensions may differ. -/
+/-- A completely positive trace-preserving map `M_n → M_m` in Kraus form: a finite family of
+(rectangular) Kraus operators `K : ι → Matrix m n ℂ` satisfying the trace-preservation condition
+`∑ᵢ Kᵢ† Kᵢ = 1`.  Every CPTP map between finite matrix algebras has such a presentation
+(Choi–Kraus), so this describes every finite-dimensional quantum channel; input and output
+dimensions may differ. -/
 structure KrausChannel (n m : Type*) [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m] where
   /-- The (finite) index set of Kraus operators. -/
   ι : Type*
@@ -68,11 +68,11 @@ attribute [instance] KrausChannel.fι
 
 variable (Λ : KrausChannel n m)
 
-/-- The **Schrödinger action** of a Kraus channel on matrices: `Λ X = ∑ᵢ Kᵢ X Kᵢ†`. -/
+/-- The Schrödinger action of a Kraus channel on matrices: `Λ X = ∑ᵢ Kᵢ X Kᵢ†`. -/
 def KrausChannel.toMat (X : Matrix n n ℂ) : Matrix m m ℂ :=
   ∑ i, Λ.K i * X * (Λ.K i)ᴴ
 
-/-- The Schrödinger action is **trace preserving**: `tr (Λ X) = tr X`. -/
+/-- The Schrödinger action is trace preserving: `tr (Λ X) = tr X`. -/
 theorem KrausChannel.toMat_trace (X : Matrix n n ℂ) :
     (Λ.toMat X).trace = X.trace := by
   unfold KrausChannel.toMat
@@ -82,7 +82,7 @@ theorem KrausChannel.toMat_trace (X : Matrix n n ℂ) :
   simp_rw [h]
   rw [← Matrix.trace_sum, ← Finset.sum_mul, Λ.htp, Matrix.one_mul]
 
-/-- The Schrödinger action bundled as a map on **density matrices** (states). Positive
+/-- The Schrödinger action as a map on density matrices (states). Positive
 semidefiniteness follows from `PosSemidef.mul_mul_conjTranspose_same`; unit trace from
 trace preservation. -/
 def KrausChannel.toDM (ρ : DensityMatrix n) : DensityMatrix m where
@@ -92,18 +92,17 @@ def KrausChannel.toDM (ρ : DensityMatrix n) : DensityMatrix m where
     exact Matrix.posSemidef_sum _ fun i _ => ρ.posSemidef.mul_mul_conjTranspose_same (Λ.K i)
   trace_one := by rw [Λ.toMat_trace, ρ.trace_one]
 
-/-- The **Hilbert–Schmidt (Heisenberg) adjoint** of a Kraus channel: `Λ† X = ∑ᵢ Kᵢ† X Kᵢ`. -/
+/-- The Hilbert–Schmidt (Heisenberg) adjoint of a Kraus channel: `Λ† X = ∑ᵢ Kᵢ† X Kᵢ`. -/
 def KrausChannel.adj (X : Matrix m m ℂ) : Matrix n n ℂ :=
   ∑ i, (Λ.K i)ᴴ * X * Λ.K i
 
-/-- The Heisenberg adjoint is **unital**: `Λ† 1 = 1`. This is exactly the Kraus
-completeness relation. -/
+/-- The Heisenberg adjoint is unital: `Λ† 1 = 1`. This is the Kraus completeness relation. -/
 theorem KrausChannel.adj_unital : Λ.adj 1 = 1 := by
   unfold KrausChannel.adj
   simp only [Matrix.mul_one]
   exact Λ.htp
 
-/-- `KrausChannel.adj` is the **Hilbert–Schmidt adjoint** of `KrausChannel.toMat`: for all `A B`,
+/-- `KrausChannel.adj` is the Hilbert–Schmidt adjoint of `KrausChannel.toMat`: for all `A B`,
 `⟪A, Λ B⟫ = ⟪Λ† A, B⟫` in the Hilbert–Schmidt inner product `⟪X, Y⟫ = tr (Xᴴ Y)`. -/
 theorem KrausChannel.adj_hsAdjoint (A : Matrix m m ℂ) (B : Matrix n n ℂ) :
     (Aᴴ * Λ.toMat B).trace = ((Λ.adj A)ᴴ * B).trace := by
@@ -115,11 +114,11 @@ theorem KrausChannel.adj_hsAdjoint (A : Matrix m m ℂ) (B : Matrix n n ℂ) :
   rw [Matrix.trace_mul_comm (Aᴴ * Λ.K i * B) ((Λ.K i)ᴴ)]
   simp only [← Matrix.mul_assoc]
 
-/-- The **Petz recovery map** of a state `σ` through a channel `Λ`:
+/-- The Petz recovery map of a state `σ` through a channel `Λ`:
 `P_{σ,Λ}(X) = σ^{1/2} · Λ†( (Λσ)^{-1/2} · X · (Λσ)^{-1/2} ) · σ^{1/2}`.
 The power `(Λσ)^{-1/2}` is the real-power functional calculus, which on the kernel of `Λσ` takes the
-value `0` (`0 ^ (-1/2) = 0`): it is the **generalised (Moore–Penrose) inverse square root**, so the
-map is total and meaningful for singular `Λσ`.  For faithful `Λσ` it is the usual Petz map
+value `0` (`0 ^ (-1/2) = 0`): it is the generalised (Moore–Penrose) inverse square root, so the
+map is defined for singular `Λσ` as well.  For faithful `Λσ` it is the usual Petz map
 `√σ Λ†((Λσ)⁻¹ᐟ² X (Λσ)⁻¹ᐟ²) √σ` written with `CFC.conjSqrt` and `Ring.inverse`
 (`petz_eq_conjSqrt`). -/
 def petz (σ : DensityMatrix n) (Λ : KrausChannel n m) (X : Matrix m m ℂ) : Matrix n n ℂ :=
@@ -156,9 +155,9 @@ theorem petz_recovery (σ : DensityMatrix n) (Λ : KrausChannel n m)
   rw [petz_eq_conjSqrt σ Λ hpd, CFC.conjSqrt_ringInverse_self _ hpd.isStrictlyPositive,
     Λ.adj_unital, CFC.conjSqrt_one σ.val σ.posSemidef.nonneg]
 
-/-! ## Non-vacuity: the identity channel -/
+/-! ## Example: the identity channel -/
 
-/-- The **identity channel** `X ↦ X`, with a single Kraus operator `K = 1`. -/
+/-- The identity channel `X ↦ X`, with a single Kraus operator `K = 1`. -/
 def KrausChannel.id (n : Type*) [Fintype n] [DecidableEq n] : KrausChannel n n where
   ι := Unit
   K := fun _ => 1
@@ -178,8 +177,8 @@ theorem DensityMatrix.maximallyMixed_posDef [Nonempty n] :
   change (((Fintype.card n : ℝ)⁻¹ : ℝ) • (1 : Matrix n n ℂ)).PosDef
   exact Matrix.PosDef.one.smul hpos
 
-/-- Non-vacuity certificate: the recovery identity `petz_recovery` fires on a concrete instance —
-the identity channel applied to the maximally mixed state of a two-level system. -/
+/-- Example: the recovery identity `petz_recovery` for the identity channel and the maximally
+mixed state of a two-level system. -/
 example :
     petz (DensityMatrix.maximallyMixed : DensityMatrix (Fin 2)) (KrausChannel.id (Fin 2))
         ((KrausChannel.id (Fin 2)).toDM DensityMatrix.maximallyMixed).val

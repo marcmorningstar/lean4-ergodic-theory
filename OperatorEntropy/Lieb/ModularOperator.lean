@@ -8,28 +8,26 @@ import OperatorEntropy.Lieb.JointConvexity
 /-!
 # The relative modular operator and the modular form of the relative entropy
 
-In finite dimensions the **relative modular operator** `Δ_{σ|ρ} : X ↦ σ X ρ⁻¹` acting on the
+In finite dimensions the relative modular operator `Δ_{σ|ρ} : X ↦ σ X ρ⁻¹` acting on the
 Hilbert–Schmidt space of matrices is, in the vectorisation `X ↦ vec X`, the Kronecker matrix
-`ρ⁻¹ ⊗ σᵀ`.  This is exactly the *argument* of the operator perspective for the commuting Effros
+`ρ⁻¹ ⊗ σᵀ`.  This is the argument of the operator perspective for the commuting Effros
 pair `(L, R) = (1 ⊗ σᵀ, ρ ⊗ 1)` used in `OperatorEntropy.Lieb.JointConvexity`:
 
 `R^{-1/2} · L · R^{-1/2} = ρ⁻¹ ⊗ σᵀ = Δ_{σ|ρ}`.
 
-Consequently the Umegaki relative entropy is realised in **modular / perspective form**: with the
+Consequently the Umegaki relative entropy has a modular (perspective) form: with the
 vectorised identity `vec 1` and the positive functional `relForm M = ⟪vec 1, M · vec 1⟫`,
 
 `S(ρ‖σ) = ⟪vec 1, P_{-log}(1 ⊗ σᵀ, ρ ⊗ 1) · vec 1⟫.re`,
 
-where `P_{-log}` is the operator perspective of `-log`, i.e. `-log Δ_{σ|ρ}` sandwiched by `R^{1/2}`.
-This is the concrete bridge realising `relEntropyReal` through the relative modular operator,
-feeding the Petz-equality analysis.
+where `P_{-log}` is the operator perspective of `-log`, i.e. `-log Δ_{σ|ρ}` conjugated by `R^{1/2}`.
+This form of `relEntropyReal` is used in the analysis of the equality case of Petz's theorem.
 
 ## Main results
 
 * `OperatorEntropy.Lieb.relModularArg`: the vectorised relative modular operator
   argument `ρ⁻¹ ⊗ σᵀ`.
-* `OperatorEntropy.Lieb.relModularArg_eq_perspArg`: it is the perspective argument
-  of the
+* `OperatorEntropy.Lieb.relModularArg_eq_perspArg`: it is the perspective argument of the
   Effros pair `(1 ⊗ σᵀ, ρ ⊗ 1)`.
 * `OperatorEntropy.Lieb.relEntropy_eq_relForm`: the modular/perspective form of the
   relative entropy.
@@ -44,7 +42,7 @@ namespace OperatorEntropy.Lieb
 
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
-/-- The (vectorised) finite-dimensional **relative modular operator** argument
+/-- The vectorised finite-dimensional relative modular operator
 `Δ_{σ|ρ} : X ↦ σ X ρ⁻¹`, realised on `vec X` as the Kronecker matrix `ρ⁻¹ ⊗ σᵀ`. -/
 def relModularArg (ρ σ : Matrix n n ℂ) : Matrix (n × n) (n × n) ℂ := CFC.rpow ρ (-1) ⊗ₖ σᵀ
 

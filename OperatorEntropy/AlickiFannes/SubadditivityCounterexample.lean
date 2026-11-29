@@ -13,14 +13,14 @@ import OperatorEntropy.EntropyStrictPos
 
 The Alicki–Fannes (ALF) construction attaches to an operational partition
 `X` the sequence `n ↦ S(ρ[X(n)]) = vonNeumannEntropy (corrMatrix Φ ρ X n)`.  Unlike the classical
-Kolmogorov–Sinai construction, this sequence is **not** subadditive in general: `S(ρ[X(2)])` can
-strictly exceed `2 · S(ρ[X(1)])`.  This is precisely why the ALF entropy of a partition is
+Kolmogorov–Sinai construction, this sequence is not subadditive in general: `S(ρ[X(2)])` can
+strictly exceed `2 · S(ρ[X(1)])`.  This is why the ALF entropy of a partition is
 defined as a `limsup` rate (`alfEntropyPartition`, following Alicki–Fannes) rather than as a
 Fekete-style limit of a subadditive sequence.
 
-This module records an explicit witness of the failure, even in the simplest possible dynamical
-setting.  Take `Φ = id` on `Matrix (Fin 2) (Fin 2) ℂ`, the invariant pure state `ρ = |0⟩⟨0|`, and
-the two-element operational partition
+This file gives an explicit example, already for the identity dynamics. Take `Φ = id` on
+`Matrix (Fin 2) (Fin 2) ℂ`, the invariant pure state `ρ = |0⟩⟨0|`, and the two-element operational
+partition
 
 `x₀ = (1/√2) · !![1,0;1,0]`,  `x₁ = !![0,1;0,0]`  (with `x₀ᴴx₀ + x₁ᴴx₁ = 1`).
 
@@ -67,7 +67,7 @@ def cexPartition : OperationalPartition 2 2 where
       norm_num [Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.add_apply,
         Fin.sum_univ_two, cex_s_sq]
 
-/-- The refinement of the counterexample partition at length `1` is just `x_{f 0}`
+/-- The refinement of the counterexample partition at length `1` is `x_{f 0}`
 (since `Φ = id`). -/
 theorem refine_cex_one (f : Fin 1 → Fin 2) :
     refine cexEndo cexPartition 1 f = cexPartition.op (f 0) := by
@@ -100,8 +100,8 @@ theorem corrVal_two_apply (g f : Fin 2 → Fin 2) :
   rw [corrVal_apply, cex_trace]
   simp only [refine_cex_two]
 
-/-- Von Neumann entropy of a density matrix whose value is a real diagonal is the classical
-entropy of that diagonal. -/
+/-- The von Neumann entropy of a density matrix whose value is a real diagonal matrix is the
+Shannon entropy of the diagonal. -/
 theorem vonNeumannEntropy_of_val_diagonal {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ : DensityMatrix ι) (p : ι → ℝ)
     (hval : ρ.val = Matrix.diagonal (fun i => (p i : ℂ))) :
@@ -112,7 +112,7 @@ theorem vonNeumannEntropy_of_val_diagonal {ι : Type*} [Fintype ι] [DecidableEq
   rw [hρ]
   exact vonNeumannEntropy_diagonal p hpsd htr
 
-/-- **Fact 1.** For the invariant pure state `ρ = |0⟩⟨0|`, the length-`1` correlation matrix is the
+/-- For the invariant pure state `ρ = |0⟩⟨0|`, the length-`1` correlation matrix is the
 classical pure state `diagonal ![1,0]`, so `S(ρ[X(1)]) = 0`. -/
 theorem entropy_corrMatrix_one_eq_zero :
     vonNeumannEntropy (corrMatrix cexEndo cexState cexPartition 1) = 0 := by
@@ -132,7 +132,7 @@ theorem entropy_corrMatrix_one_eq_zero :
     ← Equiv.sum_comp (Equiv.funUnique (Fin 1) (Fin 2)).symm]
   simp [Real.negMulLog]
 
-/-- **Fact 2.** For the same pure state, the length-`2` correlation matrix is *not* idempotent
+/-- For the same pure state, the length-`2` correlation matrix is not idempotent
 (its `(w₀₀, w₀₀)` entry violates `M² = M`: `3/8 ≠ 1/2`), hence `S(ρ[X(2)]) > 0`. -/
 theorem entropy_corrMatrix_two_pos :
     0 < vonNeumannEntropy (corrMatrix cexEndo cexState cexPartition 2) := by
@@ -152,7 +152,7 @@ theorem entropy_corrMatrix_two_pos :
 
 /-- **The counterexample.**  The ALF entropy sequence `n ↦ S(ρ[X(n)])` of the operational
 partition `cexPartition`, under the identity dynamics `cexEndo` and the invariant pure state
-`cexState`, is **not subadditive**: `S(ρ[X(2)]) > 0 = 2·S(ρ[X(1)])` violates `u 2 ≤ u 1 + u 1`.
+`cexState`, is not subadditive: `S(ρ[X(2)]) > 0 = 2·S(ρ[X(1)])` violates `u 2 ≤ u 1 + u 1`.
 This is why the ALF entropy of a partition is defined as a `limsup` rate (`alfEntropyPartition`)
 rather than as a Fekete limit of a subadditive sequence. -/
 theorem not_subadditive_alf_entropySeq :

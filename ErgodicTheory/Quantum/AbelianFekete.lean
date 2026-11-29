@@ -6,29 +6,24 @@ Authors: Marcel Morgenstern
 import ErgodicTheory.Quantum.AbelianCorner
 
 /-!
-# The abelian corner: Fekete well-definedness of the ALF entropy rate
+# Subadditivity of the Alicki–Fannes entropy sequence for diagonal partitions
 
-On the abelian (diagonal-subalgebra) corner, the per-resolution diagonal collapse
-`vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` identifies the von Neumann entropy of the ALF
-correlation matrix `corrMatrix (adPerm σ) (densityOfPMF μ) (projPartition c) n` at each resolution
-`n` with the classical `n`-fold iterated-join Shannon entropy `ksEntropySeq n` of the underlying
-measure-preserving system `(⇑σ, probMeasure μ)`. Transporting the classical Kolmogorov–Sinai theory
-along this identity records two facts about the quantum entropy sequence that are, in general,
-delicate for ALF dynamical entropy:
+For a permutation `σ` of `Fin d` preserving a probability vector `μ` and a projection partition
+`projPartition c`, `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` identifies the von Neumann
+entropy of the ALF correlation matrix `corrMatrix (adPerm σ) (densityOfPMF μ) (projPartition c) n`
+with the Shannon entropy `ksEntropySeq n` of the `n`-fold join of the classical system
+`(⇑σ, probMeasure μ)`.  This gives two properties of the quantum entropy sequence:
 
 * `subadditive_vonNeumannEntropy_corrMatrix_abelian`: the sequence
-  `n ↦ vonNeumannEntropy (corrMatrix … n)` is **`Subadditive`** (`u (m + n) ≤ u m + u n`). This
-  is the classical Fekete inequality `ksEntropySeq_subadditive` pulled back through the collapse.
-* `tendsto_alfEntropyPartition_abelian`: consequently the averaged sequence
-  `n ↦ vonNeumannEntropy (corrMatrix … n) / n` **converges** to the per-partition ALF entropy rate
-  `alfEntropyPartition (adPerm σ) (densityOfPMF μ) (projPartition c)`. In other words, on the
-  abelian corner the ALF rate — defined as a `limsup` — is a genuine limit, exactly because the
-  classical KS sequence to which it collapses is subadditive (Fekete's lemma).
+  `n ↦ vonNeumannEntropy (corrMatrix … n)` is `Subadditive` (`u (m + n) ≤ u m + u n`), by the
+  classical inequality `ksEntropySeq_subadditive`.
+* `tendsto_alfEntropyPartition_abelian`: hence `n ↦ vonNeumannEntropy (corrMatrix … n) / n`
+  converges to the ALF entropy rate
+  `alfEntropyPartition (adPerm σ) (densityOfPMF μ) (projPartition c)` (Fekete's lemma); the rate,
+  defined as a `limsup`, is a limit.
 
-Subadditivity is what makes the `limsup` defining the ALF rate a true limit here. For general (non-
-commutative) operational partitions this subadditivity **fails** — see the subadditivity
-counterexample module — so the well-definedness of the ALF rate as a limit is a special feature of
-the abelian corner, not a general theorem.
+For general (non-commuting) operational partitions the sequence need not be subadditive
+(`OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq`).
 
 ## References
 
@@ -46,14 +41,12 @@ open OperatorEntropy OperatorEntropy.AlickiFannes
 
 variable {d k : ℕ}
 
-/-- **Abelian-corner Fekete subadditivity.** On the diagonal corner, the von Neumann entropy
+/-- **Subadditivity for projection partitions.** The von Neumann entropy
 sequence `n ↦ S(corrMatrix (adPerm σ) ρ_μ (projPartition c) n)` of the ALF correlation matrices is
-`Subadditive`: `S(m + n) ≤ S(m) + S(n)`. Via the per-resolution diagonal collapse
-`vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` this sequence coincides with the classical
-iterated-join entropy sequence `ksEntropySeq` of the measure-preserving system
-`(⇑σ, probMeasure μ)`, whose subadditivity is the classical Fekete inequality `ksSubadditive`. (In
-the non-commutative case
-this subadditivity fails; see the subadditivity counterexample module.) -/
+`Subadditive`: `S(m + n) ≤ S(m) + S(n)`. By `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` this
+sequence is the join entropy sequence `ksEntropySeq` of the measure-preserving system
+`(⇑σ, probMeasure μ)`, which is subadditive (`ksSubadditive`).  For general operational
+partitions subadditivity fails (`OperatorEntropy.AlickiFannes.not_subadditive_alf_entropySeq`). -/
 theorem subadditive_vonNeumannEntropy_corrMatrix_abelian
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (c : Fin d → Fin k) :
@@ -70,13 +63,11 @@ theorem subadditive_vonNeumannEntropy_corrMatrix_abelian
   exact ErgodicTheory.Entropy.ksSubadditive (measurePreserving_perm μ σ hinv)
     (projMeasurePartition μ c)
 
-/-- **Abelian-corner Fekete convergence of the ALF entropy rate.** On the diagonal corner the
-averaged von Neumann entropies `n ↦ S(corrMatrix (adPerm σ) ρ_μ (projPartition c) n) / n` converge
-to the per-partition ALF dynamical entropy `alfEntropyPartition (adPerm σ) ρ_μ (projPartition c)`.
-The ALF rate is a priori a `limsup`; here it is a genuine limit, because the per-resolution diagonal
-collapse `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` turns the sequence into the classical
-subadditive iterated-join entropy sequence, to which Fekete's lemma (`tendsto_ksEntropySeq`)
-applies. -/
+/-- **Convergence of the ALF entropy rate for projection partitions.** The averaged von Neumann
+entropies `n ↦ S(corrMatrix (adPerm σ) ρ_μ (projPartition c) n) / n` converge to the ALF entropy
+rate `alfEntropyPartition (adPerm σ) ρ_μ (projPartition c)`, which is defined as a `limsup`.  By
+`vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` the sequence is the classical subadditive join
+entropy sequence, to which Fekete's lemma (`tendsto_ksEntropySeq`) applies. -/
 theorem tendsto_alfEntropyPartition_abelian
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (c : Fin d → Fin k) :

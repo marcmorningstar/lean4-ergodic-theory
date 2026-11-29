@@ -11,19 +11,18 @@ import OperatorEntropy.Petz.ModularIntertwining
 /-!
 # Analytic continuation of the modular `it`-intertwining towards Petz recovery
 
-This module builds the complex-analysis machinery that turns the *imaginary-axis* modular
-intertwining condition
+This file shows that the modular intertwining condition on the imaginary axis
 
 `Λ†((Λρ)^{it} (Λσ)^{-it}) = ρ^{it} σ^{-it}` (for all real `t`)
 
-into its **entire** counterpart
+implies its continuation to all of `ℂ`
 
 `Λ†((Λρ)^{z} (Λσ)^{-z}) = ρ^{z} σ^{-z}` (for all complex `z`).
 
 The key object is `cpow hA z`, the entire complex power `A^{z}` of a positive-definite matrix
 defined through its spectral decomposition `A = U diag(λ) U*` by
 `A^{z} = U diag(exp(z·log λ)) U*`. Each matrix entry `z ↦ (A^z)_{ij}` is a finite sum of
-`Complex.exp`-composites, hence **entire**.
+`Complex.exp`-composites, hence entire.
 
 ## Main definitions
 
@@ -35,10 +34,11 @@ defined through its spectral decomposition `A = U diag(λ) U*` by
 ## Main results
 
 * `cpow_apply`: the explicit entrywise formula for `cpow`.
-* `matrix_eq_zero_of_entriesDifferentiable_of_imagAxis`: a matrix-valued **identity theorem** —
-  an entrywise-entire matrix function vanishing on the imaginary axis vanishes identically.
+* `matrix_eq_zero_of_entriesDifferentiable_of_imagAxis`: the identity theorem for matrix-valued
+  functions: an entrywise entire matrix function vanishing on the imaginary axis vanishes
+  identically.
 * `intertwinesIt_continued`: the entire continuation of the intertwining condition.
-* `cpow_ofReal_eq_rpow`: the **spectral bridge** `cpow hA (r : ℂ) = A ^ r` (the CFC real power).
+* `cpow_ofReal_eq_rpow`: `cpow hA (r : ℂ) = A ^ r` for real `r` (the CFC real power).
 -/
 
 open Matrix Filter Topology
@@ -52,9 +52,7 @@ open OperatorEntropy
 
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
-/- `cpow`, `upow` and `IntertwinesIt` are the (byte-identical) definitions from
-`OperatorEntropy.Petz.ModularIntertwining`; they are imported from there so that the sufficiency and
-recovery chains share a single canonical set of modular-power definitions. -/
+/- `cpow`, `upow` and `IntertwinesIt` are defined in `OperatorEntropy.Petz.ModularIntertwining`. -/
 
 /-- The explicit entrywise formula for `cpow`:
 `(A^z)_{ij} = ∑ₖ U_{ik} · exp(z·log λₖ) · (U*)_{kj}`. -/
@@ -69,7 +67,7 @@ lemma cpow_apply {A : Matrix n n ℂ} (hA : A.PosDef) (z : ℂ) (i j : n) :
 
 /-! ## Entrywise differentiability machinery -/
 
-/-- A matrix-valued function of a complex variable has **entrywise `ℂ`-differentiable** entries. -/
+/-- A matrix-valued function of a complex variable has `ℂ`-differentiable entries. -/
 def EntriesDifferentiable {p q : Type*} (M : ℂ → Matrix p q ℂ) : Prop :=
   ∀ i j, Differentiable ℂ (fun z => M z i j)
 
@@ -191,7 +189,7 @@ end
 variable {ρ σ : DensityMatrix n} {Λ : KrausChannel n m}
 
 /-- **Entire continuation of the intertwining condition.** From the imaginary-axis intertwining
-`IntertwinesIt`, the identity `Λ†((Λρ)^{z}(Λσ)^{-z}) = ρ^{z}σ^{-z}` holds for *all* complex `z`. -/
+`IntertwinesIt`, the identity `Λ†((Λρ)^{z}(Λσ)^{-z}) = ρ^{z}σ^{-z}` holds for all complex `z`. -/
 theorem intertwinesIt_continued (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
     (hInt : IntertwinesIt hρ hσ hΛρ hΛσ) (z : ℂ) :
@@ -218,9 +216,9 @@ theorem intertwinesIt_continued (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
   rw [hg] at hzero
   rwa [sub_eq_zero] at hzero
 
-/-! ## The spectral bridge to the CFC real power -/
+/-! ## Comparison with the CFC real power -/
 
-/-- **Spectral bridge.** For a positive-definite matrix, the entire power at a real exponent agrees
+/-- For a positive-definite matrix, the entire power at a real exponent agrees
 with the continuous-functional-calculus real power: `cpow hA (r : ℂ) = A ^ r`. -/
 lemma cpow_ofReal_eq_rpow {A : Matrix n n ℂ} (hA : A.PosDef) (r : ℝ) :
     cpow hA (r : ℂ) = A ^ r := by
@@ -239,14 +237,13 @@ lemma cpow_ofReal_eq_rpow {A : Matrix n n ℂ} (hA : A.PosDef) (r : ℝ) :
 
 /-! ## The KMS-point specialisation
 
-The continued intertwining, evaluated at the KMS half-power `z = 1/2` and transported through the
-spectral bridge, is the Connes-cocycle identity at the boundary. This is the furthest that the pure
-analytic continuation reaches; the remaining step to full Petz recovery (turning the *product*
-`(Λρ)^{1/2}(Λσ)^{-1/2}` under `Λ†` into the *sandwich* `√σ · Λ†((Λσ)^{-1/2}(Λρ)(Λσ)^{-1/2}) · √σ`)
-is the Kadison–Schwarz multiplicative-domain equality, not an analytic-continuation fact. -/
+The continued intertwining at `z = 1/2`, rewritten with `cpow_ofReal_eq_rpow`, is the
+Connes-cocycle identity at the boundary.  The passage from the product `(Λρ)^{1/2}(Λσ)^{-1/2}`
+under `Λ†` to the Petz form `√σ · Λ†((Λσ)^{-1/2}(Λρ)(Λσ)^{-1/2}) · √σ` uses the Kadison–Schwarz
+multiplicative-domain equality instead (`OperatorEntropy.Petz.KadisonSchwarz`). -/
 
-/-- **KMS-point (half-power) intertwining.** The continued identity at `z = 1/2`, transported to the
-CFC real power: `Λ†((Λρ)^{1/2}(Λσ)^{-1/2}) = ρ^{1/2}σ^{-1/2}`. -/
+/-- **Half-power intertwining.** The continued identity at `z = 1/2`, written with the CFC real
+power: `Λ†((Λρ)^{1/2}(Λσ)^{-1/2}) = ρ^{1/2}σ^{-1/2}`. -/
 theorem intertwinesIt_rpow_half (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef)
     (hΛρ : (Λ.toDM ρ).val.PosDef) (hΛσ : (Λ.toDM σ).val.PosDef)
     (hInt : IntertwinesIt hρ hσ hΛρ hΛσ) :

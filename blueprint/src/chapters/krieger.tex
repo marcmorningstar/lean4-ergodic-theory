@@ -25,7 +25,7 @@ and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair.
   Every point \(x\) has an \(n\)-step \emph{itinerary}
   \lean{ErgodicTheory.Krieger.itinerary} \(f : \Fin n \to \iota\), recording for each
   \(k < n\) which cell of \(P\) contains \(T^k x\); among the admissible codes the
-  \emph{least} one in a fixed enumeration is chosen, which makes the selector genuinely
+  \emph{least} one in a fixed enumeration is chosen, which makes the selector
   measurable (the cells may overlap on a null set, so a bare choice function would not be).
   The \emph{atom of \(x\)} is the cell \(\bigcap_{k<n} T^{-k}(P_{f(k)})\) of the iterated join
   containing \(x\), and the \emph{information function} is
@@ -113,7 +113,7 @@ and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair.
     \limsup_{n\to\infty} \frac{i_n(x)}{n} \;\le\; \log \#\iota
     \qquad\text{for \(\mu\)-a.e.\ } x.
   \]
-  Neither ergodicity nor any ergodic theorem enters: this is the Algoet--Cover engine fed the
+  Neither ergodicity nor any ergodic theorem enters: this is the Algoet--Cover argument applied to the
   uniform competing measure, whose partition-function bound
   \(\int \exp\bigl(i_n - n\log\#\iota\bigr)\,d\mu \le 1\) is the lemma
   \lean{ErgodicTheory.Krieger.lintegral_exp_infoFun_sub_log_card_le_one}.
@@ -159,7 +159,7 @@ and \(h(P,T)\) for the Kolmogorov--Sinai entropy of the pair.
   Consequently \(g^{*} \in L^1(\mu)\), with
   \(\int g^{*}\,d\mu \le H(P) + 1\)
   (\lean{ErgodicTheory.Krieger.lintegral_condInfoMaxFun_lt_top}) --- Chung's \(L^1\) domination,
-  the one genuinely analytic leaf of the SMB proof.
+  the analytic step of the SMB proof.
 \end{theorem}
 \begin{proof}\leanok
   \uses{condInfoFun}
@@ -299,7 +299,7 @@ most of the mass, encode them into the free positions of Rokhlin towers, and phr
   \]
   The set \(S\) is the set of \emph{good names} (\lean{ErgodicTheory.Krieger.goodNames}) --- names
   whose join cell has measure at least \(e^{-N(h+\varepsilon)}\); the cardinality bound is the
-  unconditional pigeonhole \lean{ErgodicTheory.Krieger.card_goodNames_le_exp}.
+  pigeonhole bound \lean{ErgodicTheory.Krieger.card_goodNames_le_exp}.
 \end{theorem}
 \begin{proof}\leanok
   \uses{infoFun, upperSMBInMeasure_of_ergodic}
@@ -329,7 +329,7 @@ most of the mass, encode them into the free positions of Rokhlin towers, and phr
   an unconditionally convergent \texttt{tsum}. Downarowicz's Fact 1.1.4 supplies the finiteness
   criterion (\lean{ErgodicTheory.Krieger.cHμ_summable_of_summable_index_mul}): if the
   index-weighted masses satisfy \(\sum_i i\cdot\mu(s_i) < \infty\), the entropy terms are
-  summable, so \(cH_\mu(s)\) is a genuine finite sum.
+  summable, so \(cH_\mu(s)\) is finite.
 \end{definition}
 
 \section{Krieger's finite generator theorem}

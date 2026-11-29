@@ -7,43 +7,39 @@ import OperatorEntropy.Petz.TwistedIsometry
 import OperatorEntropy.Lieb.ModularOperator
 
 /-!
-# Petz equality — the vectorisation bridge
+# Vectorisation of the twisted Petz isometry
 
-This module discharges the **vectorisation bridge** of the sufficiency (`⟹`) direction of the
-Petz-equality theorem: it turns the *operator-level* ρ-twisted Petz isometry
-`petzW ω X = (X · ω_A^{-1/2} ⊗ 1_B) · ω^{1/2}` (with its three green identities `petzW_isometry`,
-`petzW_cyclic`, `petzW_modular_compression` in `OperatorEntropy.Petz.TwistedIsometry`) into a
-genuine **rectangular matrix** `petzWvec ω` on the vectorised Hilbert–Schmidt spaces, and transports
-the three identities to matrix facts about it.
+This file writes the twisted Petz isometry `petzW ω X = (X · ω_A^{-1/2} ⊗ 1_B) · ω^{1/2}` of
+`OperatorEntropy.Petz.TwistedIsometry` as a rectangular matrix `petzWvec ω` on the vectorised
+Hilbert–Schmidt spaces, and transports the identities `petzW_isometry`, `petzW_cyclic`,
+`petzW_modular_compression` to matrix identities.
 
 ## The vec functor
 
-`vec X : m × m → ℂ`, `vec X (i, j) = X i j`, is the row-major vectorisation of a matrix.  Its two
-structural facts are:
+`vec X : m × m → ℂ`, `vec X (i, j) = X i j`, is the row-major vectorisation of a matrix.  The
+two basic facts are:
 
-* `vec_mul_mul`: the **vec/Kronecker trick** `vec (A · X · C) = (A ⊗ₖ Cᵀ) *ᵥ vec X`.
-* `amplMat` + `vec_kron_one` / `vec_partialTraceRight`: the **ampliation** `Y ↦ Y ⊗ₖ 1_B` and the
-  **partial trace** `Tr_B` are matricised by a fixed `0/1` matrix `amplMat` and its conjugate
+* `vec_mul_mul`: `vec (A · X · C) = (A ⊗ₖ Cᵀ) *ᵥ vec X`.
+* `amplMat` + `vec_kron_one` / `vec_partialTraceRight`: the ampliation `Y ↦ Y ⊗ₖ 1_B` and the
+  partial trace `Tr_B` are matricised by a fixed `0/1` matrix `amplMat` and its conjugate
   transpose, `vec (Y ⊗ₖ 1_B) = amplMat *ᵥ vec Y`, `vec (Tr_B Z) = amplMatᴴ *ᵥ vec Z`.
 
-`vec` is bijective (`vec_surjective`) so a matrix is pinned down by its action on all `vec X`
+`vec` is bijective (`vec_surjective`), so a matrix is determined by its action on all `vec X`
 (`eq_of_mulVec_vec`).
 
-## The vectorised Petz isometry and the three bridged identities
+## The vectorised Petz isometry
 
 `petzWvec ω := (1 ⊗ₖ (ω^{1/2})ᵀ) · amplMat · (1 ⊗ₖ (ω_A^{-1/2})ᵀ)` matricises `petzW ω`
 (`vec_petzW`), and its conjugate transpose matricises the adjoint `petzWadj ω`
 (`vec_petzWadj`).  Consequently:
 
-* `petzWvec_isometry` — identity **(i)**: `(petzWvec ω)ᴴ · petzWvec ω = 1`.
-* `petzWvec_cyclic` — identity **(ii)**: `petzWvec ω *ᵥ vec (ω_A^{1/2}) = vec (ω^{1/2})`.
-* `petzWvec_modular_compression` — identity **(iii)**:
+* `petzWvec_isometry`: `(petzWvec ω)ᴴ · petzWvec ω = 1`.
+* `petzWvec_cyclic`: `petzWvec ω *ᵥ vec (ω_A^{1/2}) = vec (ω^{1/2})`.
+* `petzWvec_modular_compression`:
   `(petzWvec ω)ᴴ · modArgVec τ ω · petzWvec ω = modArgVec τ_A ω_A`, where `modArgVec τ ω` is the
   vectorised relative modular map `Z ↦ τ Z ω⁻¹` (the Kronecker matrix `τ ⊗ₖ (ω⁻¹)ᵀ`).
 
-These are the three matrix facts (isometry, cyclic-vector, modular-compression) that feed the
-resolvent rigidity assembly in `OperatorEntropy.Petz.PartialTraceSufficiency` /
-`OperatorEntropy.Petz.KrausSufficiency`.
+They are used in `OperatorEntropy.Petz.PartialTraceSufficiency`.
 -/
 
 open Matrix Real
@@ -57,13 +53,13 @@ open OperatorEntropy
 
 /-! ## The vec functor and the vec/Kronecker trick -/
 
-/-- Row-major **vectorisation** of a matrix: `vec X (i, j) = X i j`. -/
+/-- Row-major vectorisation of a matrix: `vec X (i, j) = X i j`. -/
 def vec {m : Type*} (X : Matrix m m ℂ) : m × m → ℂ := fun p => X p.1 p.2
 
 @[simp] lemma vec_apply {m : Type*} (X : Matrix m m ℂ) (p : m × m) : vec X p = X p.1 p.2 := rfl
 
-/-- The Hilbert–Schmidt inner product in vectorised form: `⟪vec A, vec B⟫ = tr(Aᴴ B)`.  Derived
-from the shared coordinate trace identity `trace_conjTranspose_mul_eq_sum`. -/
+/-- The Hilbert–Schmidt inner product in vectorised form: `⟪vec A, vec B⟫ = tr(Aᴴ B)`, from
+`trace_conjTranspose_mul_eq_sum`. -/
 lemma vec_dotProduct_eq_trace {m : Type*} [Fintype m] (A B : Matrix m m ℂ) :
     star (vec A) ⬝ᵥ vec B = (Aᴴ * B).trace := by
   rw [trace_conjTranspose_mul_eq_sum, dotProduct]
@@ -79,7 +75,7 @@ def unvec {m : Type*} (v : m × m → ℂ) : Matrix m m ℂ := Matrix.of fun i j
 lemma vec_surjective {m : Type*} : Function.Surjective (vec (m := m)) :=
   fun v => ⟨unvec v, vec_unvec v⟩
 
-/-- A square matrix is pinned down by the `mulVec`-action on all vectorisations `vec X`. -/
+/-- A matrix is determined by its `mulVec`-action on all vectorisations `vec X`. -/
 lemma eq_of_mulVec_vec {m : Type*} [Fintype m]
     {M N : Matrix (m × m) (m × m) ℂ} (h : ∀ X : Matrix m m ℂ, M *ᵥ vec X = N *ᵥ vec X) :
     M = N := by
@@ -88,7 +84,7 @@ lemma eq_of_mulVec_vec {m : Type*} [Fintype m]
   obtain ⟨v, hv⟩ := vec_surjective (Pi.single q (1 : ℂ))
   rw [← hv]; exact h v
 
-/-- **The vec / Kronecker trick.** `vec (A · X · C) = (A ⊗ₖ Cᵀ) *ᵥ vec X`. -/
+/-- **Vectorisation of a product.** `vec (A · X · C) = (A ⊗ₖ Cᵀ) *ᵥ vec X`. -/
 lemma vec_mul_mul {m p : Type*} [Fintype m] (A : Matrix p m ℂ) (X : Matrix m m ℂ)
     (C : Matrix m p ℂ) :
     vec (A * X * C) = (A ⊗ₖ Cᵀ) *ᵥ vec X := by
@@ -112,7 +108,7 @@ lemma vec_rightMul {m : Type*} [Fintype m] [DecidableEq m] (X C : Matrix m m ℂ
 
 variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq nB]
 
-/-- The **ampliation matrix** matricising `Y ↦ Y ⊗ₖ 1_B` under `vec`. -/
+/-- The ampliation matrix, matricising `Y ↦ Y ⊗ₖ 1_B` under `vec`. -/
 def amplMat (nA nB : Type*) [DecidableEq nA] [DecidableEq nB] :
     Matrix ((nA × nB) × (nA × nB)) (nA × nA) ℂ :=
   Matrix.of fun p q => if p.1.1 = q.1 ∧ p.2.1 = q.2 ∧ p.1.2 = p.2.2 then 1 else 0
@@ -175,14 +171,14 @@ lemma vec_partialTraceRight (Z : Matrix (nA × nB) (nA × nB) ℂ) :
 
 /-! ## The vectorised Petz isometry -/
 
-/-- The **vectorised ρ-twisted Petz reconciliation isometry**: the rectangular matrix matricising
+/-- The vectorised twisted Petz isometry: the rectangular matrix matricising
 `petzW ω` under `vec`. -/
 def petzWvec (ω : Matrix (nA × nB) (nA × nB) ℂ) :
     Matrix ((nA × nB) × (nA × nB)) (nA × nA) ℂ :=
   ((1 : Matrix (nA × nB) (nA × nB) ℂ) ⊗ₖ (ω ^ (1 / 2 : ℝ))ᵀ) * amplMat nA nB
     * ((1 : Matrix nA nA ℂ) ⊗ₖ ((partialTraceRight ω) ^ (-(1 / 2) : ℝ))ᵀ)
 
-/-- The **vectorised relative modular map** `Z ↦ τ Z ω⁻¹`: the Kronecker matrix `τ ⊗ₖ (ω⁻¹)ᵀ`. -/
+/-- The vectorised relative modular map `Z ↦ τ Z ω⁻¹`: the Kronecker matrix `τ ⊗ₖ (ω⁻¹)ᵀ`. -/
 def modArgVec (τ ω : Matrix (nA × nB) (nA × nB) ℂ) :
     Matrix ((nA × nB) × (nA × nB)) ((nA × nB) × (nA × nB)) ℂ :=
   τ ⊗ₖ (ω ^ (-1 : ℝ))ᵀ
@@ -201,13 +197,13 @@ lemma modArgVecA_mulVec (τ ω : Matrix (nA × nB) (nA × nB) ℂ) (X : Matrix n
   rw [vec_mul_mul]
 
 /-- The modular argument `modArgVec τ ω = τ ⊗ₖ (ω⁻¹)ᵀ` is positive definite (for faithful
-`τ, ω`), the input data `Δ` for the abstract rigidity spine. -/
+`τ, ω`). -/
 lemma modArgVec_posDef {τ ω : Matrix (nA × nB) (nA × nB) ℂ} (hτ : τ.PosDef) (hω : ω.PosDef) :
     (modArgVec τ ω).PosDef := by
   rw [modArgVec]
   exact hτ.kronecker (IsStrictlyPositive.rpow ω (-1) hω.isStrictlyPositive).posDef.transpose
 
-/-- The spectrum of `modArgVec τ ω` is positive — the spectral hypothesis for the spine. -/
+/-- The spectrum of `modArgVec τ ω` is positive. -/
 lemma modArgVec_spectrum {τ ω : Matrix (nA × nB) (nA × nB) ℂ} (hτ : τ.PosDef) (hω : ω.PosDef) :
     spectrum ℝ (modArgVec τ ω) ⊆ Set.Ioi 0 := by
   intro x hx
@@ -220,7 +216,7 @@ lemma vec_petzW (ω : Matrix (nA × nB) (nA × nB) ℂ) (X : Matrix nA nA ℂ) :
   rw [petzW, vec_rightMul, vec_kron_one, vec_rightMul, petzWvec,
     ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
 
-/-- Hermitian-ness of the `rpow` twist. -/
+/-- Real powers of a positive definite matrix are Hermitian. -/
 private lemma isHermitian_rpow {ω : Matrix (nA × nB) (nA × nB) ℂ} (hω : ω.PosDef) (y : ℝ) :
     (ω ^ (y : ℝ)).IsHermitian := by
   have : (CFC.rpow ω y).PosDef := (IsStrictlyPositive.rpow ω y hω.isStrictlyPositive).posDef
@@ -257,10 +253,10 @@ lemma vec_petzWadj (ω : Matrix (nA × nB) (nA × nB) ℂ) (hω : ω.PosDef)
   rw [petzWadj, vec_rightMul, vec_partialTraceRight, vec_rightMul,
     petzWvec_conjTranspose ω hω hωA, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
 
-/-! ## The three bridged identities -/
+/-! ## The identities for the vectorised isometry -/
 
-/-- **Bridged identity (i): `Wᵥᴴ Wᵥ = 1`.**  The vectorised Petz isometry is a genuine rectangular
-isometry, transported from `petzW_isometry`. -/
+/-- **`Wᵥᴴ Wᵥ = 1`.**  The vectorised Petz map is a rectangular isometry; transported from
+`petzW_isometry`. -/
 theorem petzWvec_isometry (ω : Matrix (nA × nB) (nA × nB) ℂ) (hω : ω.PosDef)
     (hωA : (partialTraceRight ω).PosDef) :
     (petzWvec ω)ᴴ * petzWvec ω = 1 := by
@@ -268,15 +264,15 @@ theorem petzWvec_isometry (ω : Matrix (nA × nB) (nA × nB) ℂ) (hω : ω.PosD
   rw [Matrix.one_mulVec, ← Matrix.mulVec_mulVec, ← vec_petzW,
     ← vec_petzWadj ω hω hωA, petzW_isometry ω hω hωA]
 
-/-- **Bridged identity (ii): `Wᵥ (vec ω_A^{1/2}) = vec ω^{1/2}`.**  The vectorised isometry carries
-the output cyclic vector to the input one, transported from `petzW_cyclic`. -/
+/-- **`Wᵥ (vec ω_A^{1/2}) = vec ω^{1/2}`.**  The vectorised isometry maps the output cyclic vector
+to the input one; transported from `petzW_cyclic`. -/
 theorem petzWvec_cyclic (ω : Matrix (nA × nB) (nA × nB) ℂ)
     (hωA : (partialTraceRight ω).PosDef) :
     petzWvec ω *ᵥ vec ((partialTraceRight ω) ^ (1 / 2 : ℝ)) = vec (ω ^ (1 / 2 : ℝ)) := by
   rw [← vec_petzW, petzW_cyclic ω hωA]
 
-/-- **Bridged identity (iii): `Wᵥᴴ (modArgVec τ ω) Wᵥ = modArgVec τ_A ω_A`.**  The vectorised
-compression of the relative modular map is the output relative modular map, transported from
+/-- **`Wᵥᴴ (modArgVec τ ω) Wᵥ = modArgVec τ_A ω_A`.**  The vectorised compression of the
+relative modular map is the output relative modular map; transported from
 `petzW_modular_compression` (Carlen–Vershynina (2.3)). -/
 theorem petzWvec_modular_compression (τ ω : Matrix (nA × nB) (nA × nB) ℂ) (hω : ω.PosDef)
     (hωA : (partialTraceRight ω).PosDef) :

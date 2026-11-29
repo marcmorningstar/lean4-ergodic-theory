@@ -7,33 +7,26 @@ import OperatorEntropy.Petz.IsometryRigidity
 import OperatorEntropy.Petz.QuadraticFormKernel
 
 /-!
-# Contraction rigidity helpers
+# Two lemmas on contractions for the equality case of Petz's theorem
 
-Two small, reusable facts about a *contraction* vectorised Petz map `W` (`Wᴴ W ≤ 1`, no longer an
-isometry `Wᴴ W = 1`) that feed the general Petz-sufficiency rigidity argument.  The full contraction
-rigidity spine — the quadratic-gap identity, the resolvent-Jensen nonnegativity, the
-antitone-inverse transport and the per-`t` intertwining — now lives *inline* in
-`OperatorEntropy.Petz.KrausSufficiency.petz_equality_recovery_general` (its own scalar,
-injectivity-free spine); this module only supplies the two ingredients that argument still calls out
-to.
+Two facts about a contraction `W` (`Wᴴ W ≤ 1`), used in the proof of
+`OperatorEntropy.Lieb.petz_equality_recovery_general` (`OperatorEntropy.Petz.KrausSufficiency`),
+where `W` is the vectorised Petz map.
 
-## The geometry (directions, carefully)
+## Notation
 
-* `W : Matrix (Fin M) (Fin N) ℂ` maps the **output** space `Fin N` into the **input** space `Fin M`;
-  `Wᴴ W : Fin N → Fin N` is a contraction `≤ 1`.
-* `Δ : Matrix (Fin M) (Fin M) ℂ` is the **input** relative modular operator (`PosDef`).
-* `Δout : Matrix (Fin N) (Fin N) ℂ` is the **output** relative modular operator (`PosDef`).
-* `ξ : Fin N → ℂ` is the **output cyclic vector**; `W *ᵥ ξ` is the input cyclic vector.
+* `W : Matrix (Fin M) (Fin N) ℂ` maps the output space `Fin N` into the input space `Fin M`;
+  `Wᴴ W : Fin N → Fin N` is a contraction, `Wᴴ W ≤ 1`.
+* `Δ : Matrix (Fin M) (Fin M) ℂ` is the input relative modular operator (positive definite).
+* `Δout : Matrix (Fin N) (Fin N) ℂ` is the output relative modular operator (positive definite).
+* `ξ : Fin N → ℂ` is the output cyclic vector; `W *ᵥ ξ` is the input cyclic vector.
 
-## What is exported here
+## Main results
 
-* `contraction_defect_mulVec_eq_zero` — **defect annihilation.**  For a contraction `W`, the
-  norm-saturation `⟪Wξ, Wξ⟫ = ⟪ξ, ξ⟫` forces the contraction defect `E := 1 − WᴴW ⪰ 0` to annihilate
-  `ξ`: `(1 − WᴴW) *ᵥ ξ = 0`.  This is what lets the isometry algebra go through at `ξ` even though
-  `Wᴴ W = 1` fails globally.
-* `compression_shift_le` — **compression shift inequality** (piece `B`).  Since `WᴴΔW ≤ Δout` and
-  `1 − WᴴW ⪰ 0`, one has `Wᴴ (Δ + t) W ≤ Δout + t`, because
-  `(Δout + t) − Wᴴ(Δ+t)W = (Δout − WᴴΔW) + t·(1 − WᴴW) ⪰ 0`.
+* `contraction_defect_mulVec_eq_zero`: for a contraction `W`, `⟪Wξ, Wξ⟫ = ⟪ξ, ξ⟫` implies
+  `(1 − WᴴW) *ᵥ ξ = 0`.  So `W` acts isometrically at `ξ`, although `Wᴴ W = 1` may fail.
+* `compression_shift_le`: if `WᴴΔW ≤ Δout` and `1 − WᴴW ⪰ 0`, then `Wᴴ (Δ + t) W ≤ Δout + t`,
+  because `(Δout + t) − Wᴴ(Δ+t)W = (Δout − WᴴΔW) + t·(1 − WᴴW) ⪰ 0`.
 -/
 
 open Matrix MeasureTheory Set
@@ -45,11 +38,10 @@ namespace OperatorEntropy.Lieb
 
 variable {M N : ℕ}
 
-/-! ## The saturation defect vanishes at `ξ` -/
+/-! ## The defect of a contraction at a vector of preserved norm -/
 
-/-- **Defect annihilation.**  For a contraction `W` (`Wᴴ W ≤ 1`), the norm-saturation
-`⟪Wξ, Wξ⟫ = ⟪ξ, ξ⟫` forces the contraction defect `E := 1 − WᴴW ⪰ 0` to annihilate `ξ`:
-`(1 − WᴴW) *ᵥ ξ = 0`. -/
+/-- For a contraction `W` (`Wᴴ W ≤ 1`), if `⟪Wξ, Wξ⟫ = ⟪ξ, ξ⟫` then the defect
+`E := 1 − WᴴW ⪰ 0` annihilates `ξ`: `(1 − WᴴW) *ᵥ ξ = 0`. -/
 lemma contraction_defect_mulVec_eq_zero (W : Matrix (Fin M) (Fin N) ℂ) (ξ : Fin N → ℂ)
     (hWc : Wᴴ * W ≤ 1)
     (hsat : star (W *ᵥ ξ) ⬝ᵥ (W *ᵥ ξ) = star ξ ⬝ᵥ ξ) :
@@ -63,9 +55,9 @@ lemma contraction_defect_mulVec_eq_zero (W : Matrix (Fin M) (Fin N) ℂ) (ξ : F
     rw [Matrix.sub_mulVec, dotProduct_sub, Matrix.one_mulVec, hqf, hsat, sub_self]
   exact posSemidef_vec_expectation_zero hE hzero
 
-/-! ## The operator-antitone gap `B(t)` — the compression shift inequality -/
+/-! ## The compression shift inequality -/
 
-/-- **Compression shift inequality** (piece `B`).  Since `WᴴΔW ≤ Δout` and `1 − WᴴW ⪰ 0`,
+/-- **Compression shift inequality.**  Since `WᴴΔW ≤ Δout` and `1 − WᴴW ⪰ 0`,
 `Wᴴ (Δ + t) W ≤ Δout + t`, because
 `(Δout + t) − Wᴴ(Δ+t)W = (Δout − WᴴΔW) + t·(1 − WᴴW) ⪰ 0`. -/
 lemma compression_shift_le (W : Matrix (Fin M) (Fin N) ℂ)

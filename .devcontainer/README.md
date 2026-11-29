@@ -7,7 +7,7 @@ extension).
 `lean-toolchain` and downloads the precompiled Mathlib cache (`lake exe cache get`).
 
 ```bash
-lake build      # build the library and the axiom audit (alias: make build)
+lake build      # build both libraries and the axiom audit (alias: make build)
 make clean      # lake clean
 ```
 

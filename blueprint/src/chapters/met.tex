@@ -1,7 +1,7 @@
 \chapter{The one-sided multiplicative ergodic theorem}
 \label{chap:met}
 
-This is the crux of the development. We work over a probability space \((X,\mu)\) with an
+This chapter proves the multiplicative ergodic theorem. We work over a probability space \((X,\mu)\) with an
 ergodic measure-preserving transformation \(T\) and a measurable cocycle generator
 \(A : X \to \mathrm{Mat}_{d\times d}(\R)\) with \(\det(A x)\neq 0\), subject to the one-sided
 integrability \(\log^{+}\norm{A},\,\log^{+}\norm{A^{-1}}\in L^1(\mu)\). The matrices act on
@@ -84,7 +84,7 @@ the exponentials of the deterministic Lyapunov exponents.
 \end{lemma}
 \begin{proof}\leanok
   \uses{exists_lam_tendsto_singularValue}
-  At a genuine gap \(\lambda^0_k < \lambda^0_{k-1}\) the threshold \(c_k\) is strictly separated
+  At a gap \(\lambda^0_k < \lambda^0_{k-1}\) the threshold \(c_k\) is strictly separated
   from the two limiting eigenvalue clusters, so once the sorted eigenvalues of \(q_n(x)\) have
   converged the count of eigenvalues above \(c_k\) stabilizes and the corresponding spectral
   projector is Cauchy in operator norm. At a non-gap (\(\lambda^0_{k-1}=\lambda^0_k\)) the
@@ -125,7 +125,7 @@ the exponentials of the deterministic Lyapunov exponents.
   \uses{tendsto_qpow,oseledetsLimit}
   On the a.e.\ full convergence set of Theorem~\ref{tendsto_qpow} the entrywise limit recovers the
   matrix limit (matrix convergence in finite dimensions is entrywise), so the entrywise
-  \(\liminf\) defining \(\Lambda\) equals the genuine limit. Measurability is entrywise: each
+  \(\liminf\) defining \(\Lambda\) equals the limit. Measurability is entrywise: each
   entry is a limit of measurable functions of \(x\), and a \(\liminf\) of measurable
   \(\R\)-valued functions is measurable.
 \end{proof}
@@ -225,7 +225,7 @@ that a vector with nonzero projection onto the band grows at least at the band r
 
 \section{The spectral upper bound}
 
-The upper half is the genuinely non-elementary step. On the ultrametric-growth good set the
+The upper half is the harder step. On the ultrametric-growth good set the
 per-vector upper growth exponent \(\overline\lambda(x,v)\) of a vector \(v\) in the \(i\)-th
 stratum equals its spectral value \(\mathrm{specList}\,i\) exactly, so in particular
 \(\limsup_n\tfrac1n\log\norm{A^{(n)}(x)v}\le\mathrm{specList}\,i\). This replaces an earlier
@@ -379,7 +379,7 @@ one-sided forward decay into the full pairwise rate.
 \begin{definition}[Top-gap fast-band-mass envelope]\label{TopGapMassEnvelope}
   \lean{ErgodicTheory.TopGapMassEnvelope}\leanok
   \(\mathrm{TopGapMassEnvelope}\,A\,T\,\lambda^0\,x\) asserts the uniform geometric leakage of
-  fast-band mass across each genuine gap: for every cut tolerance \(\delta\) there is a constant
+  fast-band mass across each gap: for every cut tolerance \(\delta\) there is a constant
   \(C\) controlling, eventually and uniformly, the band mass that crosses the top gap of each
   stratum.
 \end{definition}
@@ -467,7 +467,7 @@ is identified with it, ergodic constancy is automatic.
 
 The forward graded-overlap bound (built from the top-gap envelope and Ruelle's reverse bound) gives
 the spectral upper bound \(\mathrm{hupper}\); combined with the reverse inclusion it yields the slow
-flag, and the lower bound supplies attainment. Together they discharge the three a.e.\ interfaces
+flag, and the lower bound supplies attainment. Together they give the three a.e.\ hypotheses
 (spectrum, slow flag, exact growth) of the filtration assembly.
 
 \begin{theorem}[Filtration from the spectral upper bound]\label{oseledets_filtration_of_upper}
@@ -481,11 +481,11 @@ flag, and the lower bound supplies attainment. Together they discharge the three
 \begin{proof}\leanok
   \uses{vslow_eq_lambdaSublevel_of_upper,lyapunovSpectrum_eq_distinctExp_of_lambdaBar,log_le_liminf_log_cocycle_apply,vflag,lambdaBar}
   The deterministic exponents \(\lambda^0\) come from
-  Theorem~\ref{exists_lam_tendsto_singularValue}. The spectrum interface is discharged by the two
+  Theorem~\ref{exists_lam_tendsto_singularValue}. The spectrum hypothesis follows from the two
   inclusions (constancy, Theorem~\ref{lyapunovSpectrum_eq_distinctExp_of_lambdaBar}); the slow-flag
   interface by \(\mathrm{vslow}=\mathrm{lambdaSublevel}\)
-  (Theorem~\ref{vslow_eq_lambdaSublevel_of_upper}); the exact-growth interface by combining the
-  unconditional upper half (the stratum value \(\overline\lambda=\lambda_i\) on
+  (Theorem~\ref{vslow_eq_lambdaSublevel_of_upper}); the exact-growth hypothesis by combining the
+  upper half (the stratum value \(\overline\lambda=\lambda_i\) on
   \(\mathrm{vflag}\)), the lower half (Proposition~\ref{log_le_liminf_log_cocycle_apply} fed the
   band datum), and Furstenberg--Kesten boundedness into a two-sided limit. These three interfaces
   feed the generic slow-flag assembly.
@@ -503,12 +503,12 @@ flag, and the lower bound supplies attainment. Together they discharge the three
   and slow-orthogonality. The forward graded-overlap bound, consuming the envelope
   (Definition~\ref{TopGapMassEnvelope}), yields the one-sided forward decay of the overlap matrix
   between the sorted Gram eigenbasis and the limit eigenbasis; Ruelle's reverse cofactor estimate
-  (Lemma~\ref{entry_reverse_bound_of_orthogonal}) upgrades this to the full pairwise rate, which is
+  (Lemma~\ref{entry_reverse_bound_of_orthogonal}) turns this into the full pairwise rate, which is
   exactly the slow-restriction bound feeding the spectral upper bound \(\mathrm{hupper}\) on the
   limit slow space. The band-projector convergence
   (Theorem~\ref{ae_tendsto_bandProjector_cfc_indicator}) supplies the reverse slow-flag inclusion
   and the lower-bound datum, and the spectrum inclusions follow from the slow-flag identity. These
-  discharge all hypotheses of Theorem~\ref{oseledets_filtration_of_upper}.
+  are the hypotheses of Theorem~\ref{oseledets_filtration_of_upper}.
 \end{proof}
 
 \begin{theorem}[One-sided Oseledets multiplicative ergodic theorem]\label{oseledets_filtration}
@@ -532,7 +532,7 @@ flag, and the lower bound supplies attainment. Together they discharge the three
 \end{theorem}
 \begin{proof}\leanok
   \uses{oseledets_filtration_of_topgap,topGapMassEnvelope_ae}
-  If \(d=0\) the trivial flag \(\top=\bot\) with no exponents discharges the statement. For
+  If \(d=0\) the trivial flag \(\top=\bot\) with no exponents satisfies the statement. For
   \(d>0\), the top-gap envelope holds a.e.\ (Theorem~\ref{topGapMassEnvelope_ae}), so the
   conditional assembly Theorem~\ref{oseledets_filtration_of_topgap} applies directly and produces
   the exponents, the measurable equivariant flag, and the exact per-stratum growth limits.

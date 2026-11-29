@@ -8,33 +8,29 @@ import OperatorEntropy.EntropyPure
 import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
-# The per-resolution non-commutativity certificate for ALF entropy
+# Correlation entropy of abelian and non-commuting partitions
 
-This module records, in per-resolution form, the sense in which the correlation entropy of the
-Alicki–Fannes (ALF) construction "sees" non-commutativity of the operational
-partition.  We work with the same finite-dimensional witness as `SubadditivityCounterexample`: the
-identity dynamics `cexEndo` on `Matrix (Fin 2) (Fin 2) ℂ` and the invariant pure state
-`cexState = |0⟩⟨0|`.
+This file shows, at each fixed resolution `n`, that the correlation entropy of the Alicki–Fannes
+(ALF) construction detects non-commutativity of the operational partition.  The example is the
+one of `SubadditivityCounterexample`: the identity dynamics `cexEndo` on
+`Matrix (Fin 2) (Fin 2) ℂ` and the invariant pure state `cexState = |0⟩⟨0|`.
 
-The certificate is a dichotomy between **abelian** (diagonal) operational partitions and the
-non-commuting partition `cexPartition`:
+The comparison is between abelian (diagonal) operational partitions and the non-commuting
+partition `cexPartition`:
 
-* **Every abelian resolution is flat.**  For any operational partition `X` whose operators are all
+* Abelian partitions give zero entropy.  For any operational partition `X` whose operators are all
   diagonal, the correlation density matrix `corrMatrix cexEndo cexState X n` is a rank-one
   idempotent at every resolution `n` (`corrMatrix_cex_idempotent`), so its von Neumann entropy is
   `0` (`cex_abelian_restriction_entropy_zero`).  Diagonality is preserved by the identity dynamics,
   the pure state reads off column `0`, and the resulting correlation matrix is the outer product
   `v vᴴ` with `⟨v, v⟩ = Tr = 1`, hence a projection.
-* **The non-commuting resolution is not flat.**  For `cexPartition` (whose second operator is
-  strictly off-diagonal) the length-`2` correlation matrix is *not* idempotent, so its entropy is
+* The non-commuting partition gives positive entropy.  For `cexPartition` (whose second operator
+  is off-diagonal) the length-`2` correlation matrix is not idempotent, so its entropy is
   strictly positive (`entropy_corrMatrix_two_pos`, from `SubadditivityCounterexample`).
 
-`cex_strictly_above_abelian` packages the two facts: correlation entropy is strictly positive at
-resolution `2` on the non-commuting partition, while it vanishes at every resolution on every
-abelian partition.  This is the statement "entropy strictly above every abelian restriction", stated
-at the per-resolution level: the *system-level* ALF rate vanishes identically in
-finite dimension (`alfDynamicalEntropy_eq_zero`, `FiniteDimZero`), a `0 = 0` degeneracy, so the
-per-resolution correlation matrices are where the non-commutativity actually lives.
+`cex_strictly_above_abelian` combines the two facts.  The comparison is made at fixed resolution
+because the ALF entropy rate itself vanishes in finite dimension (`alfDynamicalEntropy_eq_zero`,
+`FiniteDimZero`), for abelian and non-commuting partitions alike.
 
 References: Alicki–Fannes, *Defining quantum dynamical entropy*, Lett. Math. Phys. **32** (1994);
 Alicki–Fannes, *Quantum Dynamical Systems*, OUP (2001).
@@ -68,14 +64,14 @@ theorem refine_cex_isDiag {k : ℕ} (X : OperationalPartition 2 k)
       rw [refine_succ, cexEndo_apply]
       exact isDiag_mul (hX (f 0)) (refine_cex_isDiag X hX n (Fin.tail f))
 
-/-- The rank-one vector of the diagonal counterexample: the column-`0` diagonal entry of the
-refinement word.  For a diagonal refinement the pure-state pairing collapses onto this scalar. -/
+/-- The vector `v` of the rank-one correlation matrix: the `(0, 0)` entry of the refinement word.
+For a diagonal partition the correlation matrix is `v vᴴ`. -/
 private def cexVec {k : ℕ} (X : OperationalPartition 2 k) (n : ℕ) (f : Fin n → Fin k) : ℂ :=
   (refine cexEndo X n f) 0 0
 
-/-- **Rank-one Gram collapse.**  For a diagonal operational partition, the pure state `cexState`
-pairs the two refinement words into the outer product `⟨g, f⟩ ↦ conj(v g) · v f`, where `v` is the
-column-`0` diagonal entry: the off-diagonal `(1, 0)` contribution of `cex_trace` vanishes by
+/-- **Rank-one correlation matrix.**  For a diagonal operational partition, the pure state
+`cexState` pairs the two refinement words into the outer product `⟨g, f⟩ ↦ conj(v g) · v f`,
+where `v` is the `(0, 0)` entry: the off-diagonal `(1, 0)` contribution of `cex_trace` vanishes by
 diagonality. -/
 theorem corrVal_cex_apply {k : ℕ} (X : OperationalPartition 2 k)
     (hX : ∀ i, (X.op i).IsDiag) (n : ℕ) (g f : Fin n → Fin k) :
@@ -110,20 +106,18 @@ theorem corrMatrix_cex_idempotent {k : ℕ} (X : OperationalPartition 2 k)
   rw [Finset.sum_congr rfl fun h _ => hL h, ← Finset.mul_sum, hsum, mul_one,
     corrVal_cex_apply X hX n g f]
 
-/-- **every abelian resolution is flat.**  Under the identity dynamics and the
-invariant pure state, every operational partition with diagonal operators has *zero* correlation
-entropy at every resolution `n`: the correlation matrix is a rank-one projection. -/
+/-- Under the identity dynamics and the invariant pure state, every operational partition with
+diagonal operators has zero correlation entropy at every resolution `n`: the correlation matrix
+is a rank-one projection. -/
 theorem cex_abelian_restriction_entropy_zero {k : ℕ} (X : OperationalPartition 2 k)
     (hX : ∀ i, (X.op i).IsDiag) (n : ℕ) :
     vonNeumannEntropy (corrMatrix cexEndo cexState X n) = 0 :=
   vonNeumannEntropy_eq_zero_of_sq_eq _ (corrMatrix_cex_idempotent X hX n)
 
-/-- **the per-resolution non-commutativity certificate.**  Correlation entropy is
-strictly positive at resolution `2` on the non-commuting partition `cexPartition`, while it vanishes
-at *every* resolution on *every* abelian (diagonal) operational partition.  This is the
-"entropy strictly above every abelian restriction" in its per-resolution form: the
-system-level ALF rate collapses to `0` in finite dimension (`alfDynamicalEntropy_eq_zero`), so
-the non-commutativity is visible only at the level of the correlation matrices themselves. -/
+/-- Correlation entropy is strictly positive at resolution `2` on the non-commuting partition
+`cexPartition`, while it vanishes at every resolution on every abelian (diagonal) operational
+partition (for the identity dynamics and the state `|0⟩⟨0|`).  The ALF entropy rate itself is `0`
+in finite dimension (`alfDynamicalEntropy_eq_zero`). -/
 theorem cex_strictly_above_abelian :
     (∀ {k : ℕ} (X : OperationalPartition 2 k), (∀ i, (X.op i).IsDiag) →
         ∀ n, vonNeumannEntropy (corrMatrix cexEndo cexState X n) = 0)

@@ -7,18 +7,18 @@ import OperatorEntropy.Petz.StrictLog
 import OperatorEntropy.Petz.ResolventSpan
 
 /-!
-# The rigidity tail of Petz sufficiency
+# Equality in the operator-Jensen inequality for `-log` and an isometry
 
-This module proves the **abstract rigidity tail** of the sufficiency (`⟹`) direction of the Petz
-equality theorem: equality in the operator-Jensen inequality for `-log` at a cyclic vector forces
-the isometric compression to be *exact* on that vector, hence the isometry intertwines the whole
-continuous functional calculus there.
+This file proves a step of the `⟹` direction of Petz's theorem: if an isometry `W` gives equality
+in the operator-Jensen inequality for `-log` at a vector `ξ`, then `W` intertwines every resolvent
+of `Δ` on `ξ`, and hence (with `OperatorEntropy.Lieb.exists_resolvent_combo`) the continuous
+functional calculus.
 
-## Strategy (resolvent route, Petz 2003)
+## Proof (via resolvents, following Petz 2003)
 
 Let `W` be an isometry (`Wᴴ W = 1`) and `Δ` positive definite.  Write `Y = Wᴴ Δ W` for the
-compression.  The key algebraic fact (`isometry_quadratic_gap_identity`) is that, for every positive
-definite `X` and the *error vector*
+compression.  The algebraic identity `isometry_quadratic_gap_identity` states that, for every
+positive definite `X` and the vector
 
 `a := X⁻¹ (W ξ) - W (Y_X⁻¹ ξ)`,   `Y_X := Wᴴ X W`,
 
@@ -26,23 +26,23 @@ the `X`-weighted square equals the resolvent gap quadratic form:
 
 `⟪a, X a⟫ = ⟪ξ, (Wᴴ X⁻¹ W - Y_X⁻¹) ξ⟫`.
 
-Because the left side is `≥ 0` (positive definiteness) and vanishes exactly when `a = 0`, this
-single identity yields *both* the per-resolvent operator convexity `(Wᴴ X⁻¹ W - Y_X⁻¹) ⪰ 0` at `ξ`
-*and* the rigidity: saturation `⟪ξ, (Wᴴ X⁻¹ W - Y_X⁻¹) ξ⟫ = 0` forces `X⁻¹ (W ξ) = W (Y_X⁻¹ ξ)`.
+Since the left side is `≥ 0` and vanishes exactly when `a = 0`, this identity gives both the
+operator convexity of the inverse at `ξ`, `⟪ξ, (Wᴴ X⁻¹ W - Y_X⁻¹) ξ⟫ ≥ 0`, and the equality case:
+`⟪ξ, (Wᴴ X⁻¹ W - Y_X⁻¹) ξ⟫ = 0` implies `X⁻¹ (W ξ) = W (Y_X⁻¹ ξ)`.
 
-Feeding `X = Δ + t` and integrating the scalar representation `-log x = ∫₀^∞ ((x+t)⁻¹ - (1+t)⁻¹)`
-(`OperatorEntropy.Lieb.cfc_neg_log_eq_integral`) turns the `-log` gap into
-an integral of
-these nonnegative resolvent gaps; a zero integral of a nonnegative continuous integrand is pointwise
-zero, so each resolvent intertwines on `ξ`.  Finally the resolvent readoff
-(`OperatorEntropy.Lieb.exists_resolvent_combo`) upgrades resolvent intertwining to
-`cfc g`-intertwining for every continuous `g`.
+With `X = Δ + t` and the integral representation `-log x = ∫₀^∞ ((x+t)⁻¹ - (1+t)⁻¹) dt`
+(`OperatorEntropy.Lieb.cfc_neg_log_eq_integral`), the `-log` gap is an integral of these
+nonnegative resolvent gaps.  A nonnegative continuous integrand with zero integral vanishes, so
+each resolvent intertwines on `ξ`.  By `OperatorEntropy.Lieb.exists_resolvent_combo`, resolvent
+intertwining implies `cfc g`-intertwining for every continuous `g`.
 
 ## Main results
 
 * `isometry_quadratic_gap_identity`: the `X`-weighted square identity above.
-* `isometry_resolvent_gap_nonneg`: the per-resolvent operator convexity at `ξ`.
-* `isometry_resolvent_saturation_intertwines`: saturation at `ξ` ⟹ resolvent intertwining.
+* `isometry_resolvent_gap_nonneg`: operator convexity of the inverse at `ξ`.
+* `isometry_resolvent_saturation_intertwines`: equality at `ξ` implies resolvent intertwining.
+* `isometry_resolvent_intertwine_of_neg_log_eq`: equality for `-log` at `ξ` implies resolvent
+  intertwining for all `t > 0`.
 -/
 
 open Matrix MeasureTheory Set
@@ -77,8 +77,8 @@ lemma posDef_isometry_compression (W : Matrix (Fin M) (Fin N) ℂ)
 
 /-! ## The quadratic gap identity -/
 
-/-- **The `X`-weighted square = resolvent gap quadratic form.**  For an isometry `W`, positive
-definite `X`, compression `Y := Wᴴ X W`, and the error vector `a := X⁻¹ (W ξ) - W (Y⁻¹ ξ)`, the
+/-- **Quadratic gap identity.**  For an isometry `W`, positive
+definite `X`, compression `Y := Wᴴ X W`, and the vector `a := X⁻¹ (W ξ) - W (Y⁻¹ ξ)`, the
 `X`-weighted square of `a` equals the gap quadratic form at `ξ`:
 
 `star a ⬝ᵥ (X *ᵥ a) = star ξ ⬝ᵥ ((Wᴴ X⁻¹ W - Y⁻¹) *ᵥ ξ)`. -/
@@ -131,9 +131,9 @@ lemma isometry_quadratic_gap_identity (W : Matrix (Fin M) (Fin N) ℂ)
     _ = star ξ ⬝ᵥ ((Pᴴ * X * P) *ᵥ ξ) := by rw [Matrix.mul_assoc]
     _ = star ξ ⬝ᵥ ((Wᴴ * X⁻¹ * W - Y⁻¹) *ᵥ ξ) := by rw [hPXP]
 
-/-! ## Per-resolvent nonnegativity and rigidity -/
+/-! ## Nonnegativity of the gap and the equality case -/
 
-/-- **Per-resolvent operator convexity at `ξ`.** The compression gap `Wᴴ X⁻¹ W - Y⁻¹` (with
+/-- **Operator convexity of the inverse at `ξ`.** The compression gap `Wᴴ X⁻¹ W - Y⁻¹` (with
 `Y = Wᴴ X W`) has nonnegative quadratic form at `ξ`. -/
 lemma isometry_resolvent_gap_nonneg (W : Matrix (Fin M) (Fin N) ℂ)
     {X : Matrix (Fin M) (Fin M) ℂ} (ξ : Fin N → ℂ) (hW : Wᴴ * W = 1) (hX : X.PosDef) :
@@ -143,7 +143,7 @@ lemma isometry_resolvent_gap_nonneg (W : Matrix (Fin M) (Fin N) ℂ)
     (X⁻¹ *ᵥ (W *ᵥ ξ) - W *ᵥ ((Wᴴ * X * W)⁻¹ *ᵥ ξ))
   exact (Complex.nonneg_iff.mp this).1
 
-/-- **Per-resolvent rigidity.** If the compression gap quadratic form vanishes at `ξ`, then the
+/-- **Equality case.** If the compression gap quadratic form vanishes at `ξ`, then the
 isometry intertwines the resolvent on `ξ`: `X⁻¹ (W ξ) = W (Y⁻¹ ξ)`. -/
 lemma isometry_resolvent_saturation_intertwines (W : Matrix (Fin M) (Fin N) ℂ)
     {X : Matrix (Fin M) (Fin M) ℂ} (ξ : Fin N → ℂ) (hW : Wᴴ * W = 1) (hX : X.PosDef)
@@ -216,10 +216,11 @@ lemma continuousOn_cfc_resIntegrand {k : ℕ} (M : Matrix (Fin k) (Fin k) ℂ) (
   · exact ContinuousOn.inv₀ (f := fun t : ℝ => 1 + t) (by fun_prop)
       (fun t ht => by have : (0 : ℝ) < t := ht; positivity)
 
-/-! ## The rigidity tail: `-log` gap ⟹ resolvent intertwining -/
+/-! ## Equality for `-log` implies resolvent intertwining -/
 
-/-- **Rigidity tail (resolvent form).** If the isometry `W` (`Wᴴ W = 1`) saturates the
-operator-Jensen inequality for `-log` at the cyclic vector `ξ`, then it intertwines every resolvent
+/-- **Equality for `-log` implies resolvent intertwining.** If the isometry `W` (`Wᴴ W = 1`) gives
+equality in the operator-Jensen inequality for `-log` at the vector `ξ`, then it intertwines every
+resolvent
 of `Δ` on `ξ`: for all `t > 0`,
 
 `(Δ + t)⁻¹ (W ξ) = W ((WᴴΔW + t)⁻¹ ξ)`. -/

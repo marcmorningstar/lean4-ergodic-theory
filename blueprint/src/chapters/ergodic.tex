@@ -6,7 +6,7 @@ multiplicative ergodic theorem: the \emph{maximal ergodic inequality} of
 Hopf and Garsia, the \emph{pointwise (Birkhoff) ergodic theorem}, and
 \emph{Kingman's subadditive ergodic theorem}. The first is the analytic
 gateway; the second turns the gateway into almost-everywhere convergence of
-Birkhoff averages; the third is the genuine engine of Oseledets, turning a
+Birkhoff averages; the third is the main tool for the Oseledets theorem, turning a
 subadditive sequence of log-norms into an almost-everywhere limit.
 
 Throughout, \(T : X \to X\) is a map on a measurable space carrying a measure
@@ -163,7 +163,7 @@ the nodes below record the Mathlib statements the project uses.
   Write \(L = \mu[g\mid\mathcal I]\) and \(Ls = \limsup A_\bullet(g)\). The set
   \(E = \{L + \varepsilon < Ls\}\) is a.e.\ \(T\)-invariant
   (\cref{condExp_invariants_comp_self}, \cref{limsup_birkhoffAverage_comp_ae}),
-  hence a.e.\ equal to a genuinely invariant measurable set \(E'\). Feed
+  hence a.e.\ equal to an invariant measurable set \(E'\). Feed
   \(\varphi = \mathbf 1_{E'}(g - L - \varepsilon)\) to the maximal ergodic
   inequality \cref{setIntegral_birkhoffSum_pos_nonneg}; on \(E'\) the partial
   sums of \(\varphi\) telescope (using orbit-constancy of \(L\)), and the

@@ -16,12 +16,12 @@ Hansen–Pedersen–Jensen inequality reads
 
 `cfc f (star A * X * A + star B * Y * B) ≤ star A * cfc f X * A + star B * cfc f Y * B`.
 
-We prove it by the Effros / Hansen–Pedersen **unitary dilation** method: work in the doubled
+The proof uses the unitary dilation method of Effros and Hansen–Pedersen: work in the doubled
 algebra `Matrix (Fin 2 × Fin N) (Fin 2 × Fin N) ℂ`, form the block diagonal `D = diag(X, Y)`,
 dilate `[A; B]` to a unitary `U` (from `exists_unitary_firstBlockCol`), and pinch
 `M = star U * D * U` with the involution `V = diag(1, -1)`.  Operator convexity at dimension `2N`
-applied to `M` and `V M V` yields the inequality on the pinched (block-diagonal) matrix, whose
-`(0,0)`-block is exactly the claim.
+applied to `M` and `V M V` gives the inequality for the pinched (block-diagonal) matrix, whose
+`(0,0)`-block is the claim.
 
 ## Main results
 
@@ -152,7 +152,7 @@ lemma blockDiag2_mul_stacked (P Q A B : Matrix (Fin N) (Fin N) ℂ) :
     Fintype.sum_prod_type, Fin.sum_univ_two]
   fin_cases a <;> simp
 
-/-- The Gram-type identity: `[A;B]ᴴ diag-mult `. -/
+/-- `[A; B]ᴴ [C; D] = A⋆ C + B⋆ D`. -/
 lemma stacked_star_mul_stacked (A B C D : Matrix (Fin N) (Fin N) ℂ) :
     (stacked A B)ᴴ * stacked C D = star A * C + star B * D := by
   ext i j
@@ -638,9 +638,9 @@ theorem hpj_affine (f : ℝ → ℝ) (I : Set ℝ) (hf : OperatorConvexOn I f)
   exact hmono
 
 /-- **Hansen–Pedersen–Jensen (isometry form).** For an isometry `V` (`V⋆V = 1`), operator-convex
-`f`, and `0 ∈ I`, `f(V⋆XV) ≤ V⋆ f(X) V`. (Completing `V` to the unital two-block column `[V, 0]`
-makes the usual `f 0 ≤ 0` requirement unnecessary: the padding block contributes `0` to the right
-side.) -/
+`f`, and `0 ∈ I`, `f(V⋆XV) ≤ V⋆ f(X) V`.  This is `hpj_affine` with `A = V`, `B = 0` and
+`Y = 0`; since `V⋆V = 1`, the condition `f 0 ≤ 0` needed for a general contraction does not
+arise. -/
 theorem hpj_isometry (f : ℝ → ℝ) (I : Set ℝ) (hf : OperatorConvexOn I f)
     (V X : Matrix (Fin N) (Fin N) ℂ) (hV : star V * V = 1)
     (hX : IsSelfAdjoint X ∧ spectrum ℝ X ⊆ I) (h0 : (0 : ℝ) ∈ I) :

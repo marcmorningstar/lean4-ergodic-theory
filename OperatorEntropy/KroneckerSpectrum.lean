@@ -12,14 +12,13 @@ import Mathlib.RingTheory.SimpleRing.Principal
 
 For Hermitian matrices `A` and `B` over `ℂ`, the eigenvalues of the Kronecker
 product `A ⊗ₖ B` are exactly the pairwise products `λᵢ · μⱼ` of the eigenvalues
-of `A` and `B`.  Because eigenvalues are stored as *sorted* tuples, the pointwise
-statement is false; the correct invariant is the equality of the *multisets* of
-eigenvalues, which is what `eigenvalues_kronecker_multiset` records.
+of `A` and `B`.  Because eigenvalues are stored as sorted tuples, the statement
+`eigenvalues_kronecker_multiset` is an equality of multisets of eigenvalues.
 
-The proof is the cleanest available route: the spectral theorem writes
+Proof: the spectral theorem writes
 `A = U Dₐ Uᴴ` and `B = V D_b Vᴴ` with `U`, `V` unitary and `Dₐ`, `D_b` real
 diagonal, so `A ⊗ₖ B = W (Dₐ ⊗ₖ D_b) Wᴴ` with `W = U ⊗ₖ V` unitary.  Hence
-`A ⊗ₖ B` and the *diagonal* matrix `Dₐ ⊗ₖ D_b = diagonal (λ q, λ_{q.1} μ_{q.2})`
+`A ⊗ₖ B` and the diagonal matrix `Dₐ ⊗ₖ D_b = diagonal (λ q, λ_{q.1} μ_{q.2})`
 have the same characteristic polynomial, and the eigenvalue multiset is read off
 from `Matrix.IsHermitian.roots_charpoly_eq_eigenvalues` together with the roots
 of a product of linear factors.

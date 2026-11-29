@@ -9,30 +9,30 @@ import OperatorEntropy.Petz.KadisonSchwarz
 /-!
 # The abstract-channel Petz map as a contraction
 
-For a general Kraus channel `Λ` with `ρ, σ, Λρ, Λσ` all faithful (`PosDef`), the **channel Petz
-map** on the Hilbert–Schmidt space
+For a Kraus channel `Λ` with `ρ, σ, Λρ, Λσ` all faithful (`PosDef`), the channel Petz map on the
+Hilbert–Schmidt space
 `W_Λ(X) = Λ†(X · (Λρ)^{-1/2}) · ρ^{1/2}`
-is a **contraction** (not an isometry): `‖W_Λ X‖ ≤ ‖X‖`.  This module builds the four matrix facts
-of the contraction rigidity spine, replacing the isometry-based reconciliation
-(`petzWvec` of `OperatorEntropy.Petz.Vectorisation`) that only exists for the mixed-ancilla
-dilation:
+is a contraction: `‖W_Λ X‖ ≤ ‖X‖`.  (For a Stinespring channel with a mixed ancilla the
+corresponding map `petzWvec` of `OperatorEntropy.Petz.Vectorisation` is an isometry; for a general
+channel it need not be.)  This file proves the facts about `W_Λ` used in the equality case of
+Petz's theorem:
 
 * `petzWChan` / `petzWChanVec` (`vec_petzWChan`): the map and its vectorised matrix form.
 * `petzWChanVec_contraction`: `Wᵥᴴ Wᵥ ≤ 1` (contraction, from Kadison–Schwarz).
-* `petzWChan_cyclic` / `petzWChan_cyclic_norm`: `Wᵥ (vec (Λρ)^{1/2}) = vec ρ^{1/2}` and the
-  norm-saturation of the contraction at the output cyclic vector.
-* `petzWChanVec_modular_le`: the **weighted Kadison–Schwarz** Löwner inequality
+* `petzWChan_cyclic` / `petzWChan_cyclic_norm`: `Wᵥ (vec (Λρ)^{1/2}) = vec ρ^{1/2}`, and `Wᵥ`
+  preserves the norm of the output cyclic vector.
+* `petzWChanVec_modular_le`: the weighted Kadison–Schwarz Löwner inequality
   `Wᵥᴴ Δ_in Wᵥ ≤ Δ_out`, where `Δ_in = σ ⊗ₖ (ρ⁻¹)ᵀ` and `Δ_out = (Λσ) ⊗ₖ ((Λρ)⁻¹)ᵀ` are the
   input/output relative modular operators (in the `A ↦ a A b⁻¹` HS convention, matching
   `OperatorEntropy.Petz.TwistedIsometry.modularMap` /
   `OperatorEntropy.Petz.Vectorisation.modArgVec`).
 
-## The mathematical core
+## Proof
 
-Both the contraction (`Δ_in = Δ_out = 1`) and the modular inequality follow from a single **column
-contraction** for the Kraus adjoint: with `∑ᵢ Kᵢᴴ Kᵢ = 1`,
+Both the contraction (`Δ_in = Δ_out = 1`) and the modular inequality follow from a column
+contraction inequality for the Kraus adjoint: with `∑ᵢ Kᵢᴴ Kᵢ = 1`,
 `‖∑ᵢ aᵢ Kᵢ‖²_HS ≤ ∑ᵢ ‖aᵢ‖²_HS`  (`KrausChannel.column_contraction`),
-proved by the manifestly-positive Gram identity `∑ᵢ (aᵢ − P Kᵢᴴ)ᴴ(aᵢ − P Kᵢᴴ) ⪰ 0` with
+proved from the Gram identity `∑ᵢ (aᵢ − P Kᵢᴴ)ᴴ(aᵢ − P Kᵢᴴ) ⪰ 0` with
 `P = ∑ᵢ aᵢ Kᵢ`.  The contraction is the special case `aᵢ = Kᵢᴴ Y`, `Y = X(Λρ)^{-1/2}` (the KMS
 weight `ρ` being carried by the trace); the modular inequality is `aᵢ = σ^{1/2} Kᵢᴴ Y`.
 -/
@@ -57,14 +57,13 @@ lemma vec_sum {ι : Type*} (s : Finset ι) (M : ι → Matrix n n ℂ) :
   funext p
   simp only [vec_apply, Matrix.sum_apply, Finset.sum_apply]
 
-/-! ## The Kraus column contraction (the Gram core) -/
+/-! ## The Kraus column contraction -/
 
 /-- **Kraus column contraction.**  For a trace-preserving Kraus channel (`∑ᵢ Kᵢᴴ Kᵢ = 1`) and any
 family `a : ι → Matrix n n ℂ`, the Hilbert–Schmidt norm contracts under the "isometric column"
 `(Kᵢ)`:
 `‖∑ᵢ aᵢ Kᵢ‖²_HS ≤ ∑ᵢ ‖aᵢ‖²_HS`.
-This is the Gram-identity core from which both the Petz contraction and the weighted modular
-inequality are read off. -/
+Both the Petz contraction and the weighted modular inequality are special cases. -/
 theorem KrausChannel.column_contraction (Λ : KrausChannel n m) (a : Λ.ι → Matrix n m ℂ) :
     ((∑ i, a i * Λ.K i)ᴴ * ∑ i, a i * Λ.K i).trace ≤ (∑ i, (a i)ᴴ * a i).trace := by
   set P := ∑ i, a i * Λ.K i with hP
@@ -126,12 +125,12 @@ theorem KrausChannel.trace_adj_mul (Λ : KrausChannel n m) (Z : Matrix m m ℂ)
 
 /-! ## The channel Petz map and its vectorisation -/
 
-/-- The **channel Petz map** on the Hilbert–Schmidt space:
+/-- The channel Petz map on the Hilbert–Schmidt space:
 `W_Λ(X) = Λ†(X · (Λρ)^{-1/2}) · ρ^{1/2}`. -/
 def petzWChan (Λ : KrausChannel n m) (ρ : DensityMatrix n) (X : Matrix m m ℂ) : Matrix n n ℂ :=
   Λ.adj (X * (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ)) * ρ.val ^ (1 / 2 : ℝ)
 
-/-- The **vectorised channel Petz map**: the matrix on the vec space `(n × n)` with
+/-- The vectorised channel Petz map: the matrix on the vec space `(n × n)` with
 `vec (petzWChan Λ ρ X) = petzWChanVec Λ ρ *ᵥ vec X`.  It is the Kraus sum of Kronecker blocks
 `Kᵢᴴ ⊗ₖ ((Λρ)^{-1/2} Kᵢ ρ^{1/2})ᵀ`. -/
 def petzWChanVec (Λ : KrausChannel n m) (ρ : DensityMatrix n) : Matrix (n × n) (m × m) ℂ :=
@@ -150,7 +149,7 @@ lemma vec_petzWChan (Λ : KrausChannel n m) (ρ : DensityMatrix n) (X : Matrix m
   rw [key, petzWChanVec, Matrix.sum_mulVec, vec_sum]
   exact Finset.sum_congr rfl fun i _ => vec_mul_mul _ _ _
 
-/-! ## The contraction (identity `(i)`) -/
+/-! ## The contraction property -/
 
 /-- The Hilbert–Schmidt trace contraction of the channel Petz map:
 `tr((W X)ᴴ (W X)) ≤ tr(Xᴴ X)`.  This is the Kadison–Schwarz contraction with the KMS weight `ρ`. -/
@@ -232,8 +231,9 @@ theorem petzWChan_trace_contraction (Λ : KrausChannel n m) (ρ : DensityMatrix 
       ≤ (Λ.adj (Yᴴ * Y) * ρ.val).trace := sub_le_self _ hDρ
     _ = (Xᴴ * X).trace := hfin
 
-/-- **Contraction (i): `Wᵥᴴ Wᵥ ≤ 1`.**  The vectorised channel Petz map is a contraction of the
-Hilbert–Schmidt space (Kadison–Schwarz), replacing the isometry `petzWvec_isometry`. -/
+/-- **Contraction: `Wᵥᴴ Wᵥ ≤ 1`.**  The vectorised channel Petz map is a contraction of the
+Hilbert–Schmidt space (Kadison–Schwarz); compare the isometry `petzWvec_isometry` for
+mixed-ancilla Stinespring channels. -/
 theorem petzWChanVec_contraction (Λ : KrausChannel n m) (ρ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef) :
     (petzWChanVec Λ ρ)ᴴ * petzWChanVec Λ ρ ≤ 1 := by
@@ -247,9 +247,9 @@ theorem petzWChanVec_contraction (Λ : KrausChannel n m) (ρ : DensityMatrix n)
     vec_dotProduct_eq_trace, vec_dotProduct_eq_trace, sub_nonneg]
   exact petzWChan_trace_contraction Λ ρ hρ hΛρ X
 
-/-! ## The output cyclic vector (identity `(ii)`) -/
+/-! ## The output cyclic vector -/
 
-/-- **Cyclic vector (ii): `Wᵥ (vec (Λρ)^{1/2}) = vec ρ^{1/2}`.**  The contraction carries the output
+/-- **Cyclic vector: `Wᵥ (vec (Λρ)^{1/2}) = vec ρ^{1/2}`.**  The contraction carries the output
 cyclic vector to the input cyclic vector, using unitality of `Λ†` on the faithful `Λρ`. -/
 theorem petzWChan_cyclic (Λ : KrausChannel n m) (ρ : DensityMatrix n)
     (hΛρ : (Λ.toDM ρ).val.PosDef) :
@@ -260,10 +260,10 @@ theorem petzWChan_cyclic (Λ : KrausChannel n m) (ρ : DensityMatrix n)
     rw [CFC.rpow_mul_rpow_neg (1 / 2) hΛρ.isStrictlyPositive, Λ.adj_unital, Matrix.one_mul]
   rw [hcyc]
 
-/-- **Norm-saturation of the contraction at the output cyclic vector.**  The contraction
-`Wᵥᴴ Wᵥ ≤ 1` is saturated at the output cyclic vector `vec (Λρ)^{1/2}`:
-`‖Wᵥ (vec (Λρ)^{1/2})‖² = ‖vec (Λρ)^{1/2}‖²` (both `= tr ρ = tr Λρ = 1`).  This is the
-rigidity input: the cyclic vector is a fixed vector of `Wᵥᴴ Wᵥ`. -/
+/-- **The contraction preserves the norm of the output cyclic vector:**
+`‖Wᵥ (vec (Λρ)^{1/2})‖² = ‖vec (Λρ)^{1/2}‖²` (both `= tr ρ = tr Λρ = 1`).  Together with
+`Wᵥᴴ Wᵥ ≤ 1` this makes the cyclic vector a fixed vector of `Wᵥᴴ Wᵥ`
+(`contraction_defect_mulVec_eq_zero`). -/
 theorem petzWChan_cyclic_norm (Λ : KrausChannel n m) (ρ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef) :
     star (petzWChanVec Λ ρ *ᵥ vec ((Λ.toDM ρ).val ^ (1 / 2 : ℝ)))
@@ -280,7 +280,7 @@ theorem petzWChan_cyclic_norm (Λ : KrausChannel n m) (ρ : DensityMatrix n)
       show (1 / 2 + 1 / 2 : ℝ) = 1 by norm_num, CFC.rpow_one _ ha.isStrictlyPositive.nonneg]
   rw [hsq ρ.val hρ, hsq' (Λ.toDM ρ).val hΛρ, ρ.trace_one, (Λ.toDM ρ).trace_one]
 
-/-! ## The weighted modular Löwner inequality (identity `(iii)`) -/
+/-! ## The weighted modular Löwner inequality -/
 
 /-- `a^{-1} = a^{-1/2} · a^{-1/2}` for a positive-definite matrix. -/
 private lemma rpow_negOne_split {a : Matrix n n ℂ} (ha : a.PosDef) :
@@ -288,7 +288,7 @@ private lemma rpow_negOne_split {a : Matrix n n ℂ} (ha : a.PosDef) :
   rw [show (-1 : ℝ) = (-(1 / 2) : ℝ) + (-(1 / 2) : ℝ) by norm_num, CFC.rpow_add ha.isUnit]
 
 /-- **Weighted Kadison–Schwarz (trace form).**  The σ-weighted contraction of the channel Petz map:
-`tr((W X)ᴴ σ (W X) ρ⁻¹) ≤ tr(Xᴴ (Λσ) X (Λρ)⁻¹)`.  This is the trace shadow of the modular Löwner
+`tr((W X)ᴴ σ (W X) ρ⁻¹) ≤ tr(Xᴴ (Λσ) X (Λρ)⁻¹)`.  This is the trace form of the modular Löwner
 inequality, obtained from `KrausChannel.column_contraction` with `aᵢ = σ^{1/2} Kᵢᴴ Y`,
 `Y = X (Λρ)^{-1/2}`. -/
 theorem petzWChan_trace_modular (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
@@ -360,12 +360,11 @@ theorem petzWChan_trace_modular (Λ : KrausChannel n m) (ρ σ : DensityMatrix n
           KrausChannel.column_contraction Λ (fun i => t * (Λ.K i)ᴴ * Y)
     _ = (Xᴴ * ((Λ.toDM σ).val * X * (Λ.toDM ρ).val ^ (-1 : ℝ))).trace := hRHS
 
-/-- **Modular Löwner inequality (iii): `Wᵥᴴ Δ_in Wᵥ ≤ Δ_out`.**  The weighted Kadison–Schwarz
+/-- **Modular Löwner inequality: `Wᵥᴴ Δ_in Wᵥ ≤ Δ_out`.**  The weighted Kadison–Schwarz
 compression of the input relative modular operator `Δ_in = σ ⊗ₖ (ρ⁻¹)ᵀ` (acting `A ↦ σ A ρ⁻¹`) is
 dominated, in the Löwner order, by the output relative modular operator
-`Δ_out = (Λσ) ⊗ₖ ((Λρ)⁻¹)ᵀ` (acting `X ↦ (Λσ) X (Λρ)⁻¹`).  This is the contraction analog of the
-isometric compression `petzWvec_modular_compression`, and is the third input to the rigidity
-spine. -/
+`Δ_out = (Λσ) ⊗ₖ ((Λρ)⁻¹)ᵀ` (acting `X ↦ (Λσ) X (Λρ)⁻¹`).  This is the analogue for contractions
+of the isometric compression `petzWvec_modular_compression`. -/
 theorem petzWChanVec_modular_le (Λ : KrausChannel n m) (ρ σ : DensityMatrix n)
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) (hΛρ : (Λ.toDM ρ).val.PosDef)
     (hΛσ : (Λ.toDM σ).val.PosDef) :

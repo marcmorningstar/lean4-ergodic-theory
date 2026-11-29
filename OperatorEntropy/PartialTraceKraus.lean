@@ -7,23 +7,24 @@ import OperatorEntropy.PartialTrace
 
 /-! # Explicit block-inclusion Kraus form of the partial traces
 
-This module gives the literal explicit-Kraus (Stinespring) presentation of the partial traces
-defined in `OperatorEntropy.PartialTrace`. Where that module writes the completely
-positive decomposition through `Matrix.submatrix` reindexings, here we name the Kraus operators as
-explicit `def`s with concrete matrix types and express each partial trace as a genuine sum of
-matrix conjugations `Eⱼ M Eⱼᴴ`.
-
-Naming the block-inclusion operators as `def`s with concrete `Matrix` types — rather than as bare
-lambdas — is the load-bearing point: it resolves the `CStarMatrix` / `Matrix` `HMul` elaboration
-ambiguity (a bare lambda does not elaborate against `*`).
+This file writes the partial traces of `OperatorEntropy.PartialTrace` in Kraus form with explicit
+Kraus operators. Where that file expresses the completely positive decomposition through
+`Matrix.submatrix` reindexings, here the block inclusions are `def`s of concrete matrix type and
+each partial trace is a sum of conjugations `Eⱼ M Eⱼᴴ`.
 
 Two distinct identities relate the block-inclusion operators to `1`:
 
-* **completeness / trace-preservation:** `∑ⱼ Eⱼᴴ Eⱼ = 1` on the full `A ⊗ B` space;
-* **co-isometry:** `Eⱼ Eⱼᴴ = 1` on the `A` factor for *each* `j` individually.
+* completeness (trace preservation): `∑ⱼ Eⱼᴴ Eⱼ = 1` on the full `A ⊗ B` space;
+* co-isometry: `Eⱼ Eⱼᴴ = 1` on the `A` factor for each `j`.
 
 These are not the same statement: summing the co-isometry identity over `j` gives
-`∑ⱼ Eⱼ Eⱼᴴ = |nB| • 1`, not `1`. -/
+`∑ⱼ Eⱼ Eⱼᴴ = |nB| • 1`, not `1`.
+
+## Implementation notes
+
+The block inclusions are `def`s with concrete `Matrix` types rather than lambdas, which resolves
+the `CStarMatrix` / `Matrix` `HMul` elaboration ambiguity (a lambda does not elaborate against
+`*`). -/
 
 open Matrix
 
@@ -35,7 +36,7 @@ variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq
 
 /-! ## Right factor (`Tr_B`) -/
 
-/-- Explicit block-inclusion Kraus matrix `E j : nA → (nA × nB)`, `E j a p = [p = (a,j)]`. -/
+/-- The block-inclusion Kraus matrix `E j : nA → (nA × nB)`, `E j a p = [p = (a,j)]`. -/
 def krausInclusionRight (j : nB) : Matrix nA (nA × nB) ℂ :=
   fun a p => if p = (a, j) then 1 else 0
 
@@ -49,7 +50,7 @@ theorem krausConjRight_eq_submatrix (M : Matrix (nA × nB) (nA × nB) ℂ) (j : 
     apply_ite star, star_one, star_zero, ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-/-- Literal explicit-Kraus form of the right partial trace. -/
+/-- Kraus form of the right partial trace: `Tr_B M = ∑ⱼ Eⱼ M Eⱼᴴ`. -/
 theorem partialTraceRight_eq_kraus (M : Matrix (nA × nB) (nA × nB) ℂ) :
     partialTraceRight M = ∑ j : nB, krausInclusionRight j * M * (krausInclusionRight j)ᴴ := by
   simp_rw [krausConjRight_eq_submatrix]
@@ -77,7 +78,7 @@ theorem sum_conjTranspose_mul_krausInclusionRight :
 
 /-! ## Left factor (`Tr_A`) -/
 
-/-- Explicit block-inclusion Kraus matrix `E i : nB → (nA × nB)`, `E i b p = [p = (i,b)]`. -/
+/-- The block-inclusion Kraus matrix `E i : nB → (nA × nB)`, `E i b p = [p = (i,b)]`. -/
 def krausInclusionLeft (i : nA) : Matrix nB (nA × nB) ℂ :=
   fun b p => if p = (i, b) then 1 else 0
 
@@ -91,7 +92,7 @@ theorem krausConjLeft_eq_submatrix (M : Matrix (nA × nB) (nA × nB) ℂ) (i : n
     apply_ite star, star_one, star_zero, ite_mul, one_mul, zero_mul, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
 
-/-- Literal explicit-Kraus form of the left partial trace. -/
+/-- Kraus form of the left partial trace: `Tr_A M = ∑ᵢ Eᵢ M Eᵢᴴ`. -/
 theorem partialTraceLeft_eq_kraus (M : Matrix (nA × nB) (nA × nB) ℂ) :
     partialTraceLeft M = ∑ i : nA, krausInclusionLeft i * M * (krausInclusionLeft i)ᴴ := by
   simp_rw [krausConjLeft_eq_submatrix]

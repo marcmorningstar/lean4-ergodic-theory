@@ -11,31 +11,36 @@ import Mathlib.MeasureTheory.Measure.Dirac.Def
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 /-!
-# The abelian corner: ALF dynamical entropy = Kolmogorov–Sinai entropy
+# Alicki–Fannes entropy of a finite permutation system for projection partitions
 
-This module shows: on the abelian (diagonal-subalgebra) corner the
-Alicki–Fannes (ALF) quantum dynamical entropy collapses to the classical
-Kolmogorov–Sinai entropy.
+For a permutation of a finite set, restricted to projection partitions in the diagonal
+subalgebra, the Alicki–Fannes (ALF) quantum dynamical entropy equals the Kolmogorov–Sinai
+entropy.
 
 Concretely, fix a finite probability vector `μ : Fin d → ℝ≥0∞` and a permutation `σ` of `Fin d`
 preserving `μ`. The associated classical system is the measure-preserving map `⇑σ` on
 `(Fin d, probMeasure μ)`. On the quantum side we take the dynamics `Φ = adPerm σ` (conjugation by
 the permutation matrix `P_σ`) acting on the state `ρ_μ = densityOfPMF μ` (the diagonal density
-matrix with entries `μ`). A cell map `c : Fin d → Fin k` gives a **projection operational
-partition** `projPartition c` (diagonal indicator projections) on the quantum side and the
-**classical partition** `projMeasurePartition μ c` on the classical side.
+matrix with entries `μ`). A cell map `c : Fin d → Fin k` gives a projection operational
+partition `projPartition c` (diagonal indicator projections) on the quantum side and the
+classical partition `projMeasurePartition μ c` on the classical side.
 
-The two key results are:
+## Main results
 
-* `alfEntropyPartition_eq_ksEntropyPartition`: per partition, the ALF correlation matrix is
-  diagonal with the join-cell masses on the diagonal, so its von Neumann entropy equals the
-  classical Shannon entropy of the corresponding join — hence the entropy rates coincide.
+
+* `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq`, `alfEntropyPartition_eq_ksEntropyPartition`:
+  the ALF correlation matrix is diagonal with the masses of the join cells on the diagonal, so its
+  von Neumann entropy equals the Shannon entropy of the corresponding join, and the entropy rates
+  coincide.
 * `alfDynamicalEntropyAbelian_eq_ksEntropy`: taking the supremum over all projection partitions
   recovers the full Kolmogorov–Sinai entropy `h(⇑σ)` of the classical system (using that, when
   every state has positive mass, an arbitrary measurable partition is realized by a cell map).
 
-A consolation lower bound `ksEntropy_le_alfDynamicalEntropy` records that the *full* ALF dynamical
-entropy (supremum over all operational partitions) dominates the classical entropy.
+* `ksEntropy_le_alfDynamicalEntropy`: the ALF dynamical entropy over all operational partitions
+  is at least the classical entropy.
+
+Since the Kolmogorov–Sinai entropy of a permutation of a finite set is `0`, the system-level
+statements are equalities of zeros; the identity at each resolution `n` is not.
 -/
 
 open Matrix MeasureTheory Function Real
@@ -164,9 +169,9 @@ def projMeasurePartition (μ : Fin d → ℝ≥0∞) (c : Fin d → Fin k) :
 @[simp] theorem projMeasurePartition_cells (μ : Fin d → ℝ≥0∞) (c : Fin d → Fin k) (i : Fin k) :
     (projMeasurePartition μ c).cells i = c ⁻¹' {i} := rfl
 
-/-! ## 4. THE DIAGONAL COLLAPSE -/
+/-! ## 4. The correlation matrix is diagonal -/
 
-/-- The product of indicators = the indicator of the n-fold join cell. -/
+/-- The product of the indicators along a word `f`: the indicator of the `n`-fold join cell. -/
 def joinInd (σ : Equiv.Perm (Fin d)) (c : Fin d → Fin k) (n : ℕ) (f : Fin n → Fin k)
     (j : Fin d) : ℂ :=
   ∏ l : Fin n, (if c ((σ ^ (l : ℕ)) j) = f l then (1 : ℂ) else 0)
@@ -212,13 +217,12 @@ theorem adPerm_refine (σ : Equiv.Perm (Fin d)) (c : Fin d → Fin k) :
       rw [refine_succ, adPerm_refine σ c n (Fin.tail f), projPartition_op, adPerm_diagonal,
         Matrix.diagonal_mul_diagonal, hfun]
 
-/-- **The per-resolution diagonal collapse (the substantive content).** On the abelian corner the
-ALF correlation matrix `corrMatrix (adPerm σ) ρ_μ (projPartition c) n` is diagonal with the
-classical join-cell masses on the diagonal, so its von Neumann entropy equals the `n`-fold
-iterated-join Shannon entropy `ksEntropySeq n` of the classical system. (On a finite state space
-the classical entropy `h(⇑σ)` of a permutation is `0`, so the system-level equality
-`alfDynamicalEntropyAbelian = ksEntropy` holds only at value `0`; this per-resolution identity
-`S(corrMatrix n) = ksEntropySeq n` has content beyond `0 = 0`.) -/
+/-- **The correlation entropy at resolution `n`.** The ALF correlation matrix
+`corrMatrix (adPerm σ) ρ_μ (projPartition c) n` is diagonal with the masses of the classical join
+cells on the diagonal, so its von Neumann entropy equals the Shannon entropy `ksEntropySeq n` of
+the `n`-fold join.  (The classical entropy `h(⇑σ)` of a permutation of a finite set is `0`, so the
+system-level equality `alfDynamicalEntropyAbelian = ksEntropy` is an equality of zeros; the
+identity at fixed `n` is not.) -/
 theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1) (σ : Equiv.Perm (Fin d))
     (hinv : ∀ i, μ (σ i) = μ i) (c : Fin d → Fin k) (nn : ℕ) :
@@ -284,7 +288,9 @@ theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
   rw [ErgodicTheory.Entropy.ksEntropySeq, ErgodicTheory.Entropy.ksJoin_cells,
     ErgodicTheory.Entropy.entropy_def]
 
-/-- **Per-partition collapse (the deliverable core).** -/
+/-- **Equality of entropy rates for a projection partition.** The ALF entropy rate of
+`projPartition c` equals the Kolmogorov–Sinai entropy rate of the classical partition
+`projMeasurePartition μ c`. -/
 theorem alfEntropyPartition_eq_ksEntropyPartition
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i)
@@ -301,19 +307,18 @@ theorem alfEntropyPartition_eq_ksEntropyPartition
 
 /-! ## 5. System-level statement -/
 
-/-- The abelian-corner ALF dynamical entropy: sup of the partition entropy rate over PROJECTION
-(diagonal-subalgebra) operational partitions. -/
+/-- The ALF dynamical entropy over projection partitions: the supremum of the partition entropy
+rate over the operational partitions `projPartition c` by diagonal projections. -/
 def alfDynamicalEntropyAbelian (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) : EReal :=
   ⨆ k : ℕ, ⨆ c : Fin d → Fin k,
     ((alfEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c) : ℝ) : EReal)
 
-/-- **System-level abelian-corner equality.** Over projection operational partitions, the ALF
+/-- **Equality over projection partitions.** Over projection operational partitions, the ALF
 dynamical entropy of `adPerm σ` in the diagonal state `densityOfPMF μ` equals the classical
-Kolmogorov–Sinai entropy of `⇑σ`, provided every state has positive mass. On a finite state
-space the KS entropy of a permutation is always `0`, so both sides here are `0` and this
-system-level identity is the trivial `0 = 0`. The statement with content beyond it lives one level
-down, in the per-resolution identity `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq`. -/
+Kolmogorov–Sinai entropy of `⇑σ`, provided every point has positive mass.  Both sides are `0`,
+since the KS entropy of a permutation of a finite set is `0`; compare the identity at fixed
+resolution `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq`. -/
 theorem alfDynamicalEntropyAbelian_eq_ksEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
@@ -364,8 +369,8 @@ theorem alfDynamicalEntropyAbelian_eq_ksEntropy
     unfold alfDynamicalEntropyAbelian
     exact le_iSup_of_le nP (le_iSup_of_le c le_rfl)
 
-/-- **System-level lower bound (consolation).** The full ALF dynamical entropy (supremum over ALL
-operational partitions) dominates the classical Kolmogorov–Sinai entropy of `⇑σ`. -/
+/-- **Lower bound.** The ALF dynamical entropy (supremum over all operational partitions) is at
+least the Kolmogorov–Sinai entropy of `⇑σ`, provided every point has positive mass. -/
 theorem ksEntropy_le_alfDynamicalEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) (hpos : ∀ i, 0 < μ i) :
@@ -381,17 +386,15 @@ theorem ksEntropy_le_alfDynamicalEntropy
   rw [← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv hpos]
   exact hle
 
-/-! ## 6. Non-vacuity of the per-resolution collapse -/
+/-! ## 6. Example: a positive correlation entropy -/
 
 /-- The uniform probability vector on two states sums to `1`. -/
 private theorem half_sum_eq_one : ∑ _i : Fin 2, (1 / 2 : ℝ≥0∞) = 1 := by
   rw [Fin.sum_univ_two]; exact ENNReal.add_halves 1
 
-/-- **Non-vacuity certificate for the per-resolution collapse.** On the two-level uniform diagonal
-state, with the identity dynamics and the identity cell map, the von Neumann entropy of the ALF
-correlation matrix at resolution `1` is strictly positive (it equals `log 2 > 0`). Hence the
-identity `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` is not vacuous: it relates a
-positive quantum entropy to a positive classical join entropy, not the trivial `0 = 0`. -/
+/-- Example: for the uniform diagonal state on two levels, the identity dynamics and the identity
+cell map, the von Neumann entropy of the ALF correlation matrix at resolution `1` is `log 2 > 0`,
+so `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq` relates positive entropies. -/
 example : 0 < vonNeumannEntropy (corrMatrix (adPerm (1 : Equiv.Perm (Fin 2)))
     (densityOfPMF (fun _ : Fin 2 => (1 / 2 : ℝ≥0∞)) half_sum_eq_one)
     (projPartition (id : Fin 2 → Fin 2)) 1) := by

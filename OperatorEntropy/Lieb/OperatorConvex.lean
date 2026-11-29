@@ -8,9 +8,9 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 
 /-!
-# Operator convexity of `-log` (Lieb foundations)
+# Operator convexity of `-log`
 
-This module proves that `x ↦ -Real.log x` is **operator convex** on `Set.Ioi 0`, i.e. its ℝ-cfc
+This file proves that `x ↦ -Real.log x` is operator convex on `Set.Ioi 0`, i.e. its ℝ-cfc
 is convex in the Loewner order on self-adjoint matrices with spectrum in `(0, ∞)`. The argument
 transports the computation onto the `C⋆`-algebra `CStarMatrix` (where `CFC.concaveOn_log` lives)
 via the `ℝ`-linear star-algebra equivalence `toCStar`, which preserves the order, self-adjointness,
@@ -18,8 +18,7 @@ and the continuous functional calculus.
 
 ## Main results
 
-* `OperatorEntropy.Lieb.operatorConvexOn_neg_log`: `-log` is operator convex
-  on `(0, ∞)`.
+* `OperatorEntropy.Lieb.operatorConvexOn_neg_log`: `-log` is operator convex on `(0, ∞)`.
 -/
 
 open scoped MatrixOrder ComplexOrder
@@ -29,7 +28,8 @@ noncomputable section
 
 namespace OperatorEntropy.Lieb
 
-/-- `f` is operator convex on `I`: its ℝ-cfc is convex (Loewner order) in every matrix order. -/
+/-- `f` is operator convex on `I`: for every `m`, `a ↦ cfc f a` is convex (for the Loewner order)
+on the self-adjoint `m × m` matrices with spectrum in `I`. -/
 def OperatorConvexOn (I : Set ℝ) (f : ℝ → ℝ) : Prop :=
   ∀ m : ℕ, ConvexOn ℝ {a : Matrix (Fin m) (Fin m) ℂ | IsSelfAdjoint a ∧ spectrum ℝ a ⊆ I}
     (fun a => cfc f a)
@@ -101,6 +101,9 @@ private lemma cfc_neg_log_eq {a : Matrix (Fin m) (Fin m) ℂ} (hsa : IsSelfAdjoi
 
 end Transport
 
+/-- **Operator convexity of `-log`.**  The function `x ↦ -log x` is operator convex on `(0, ∞)`:
+`-log(s x + t y) ≤ s (-log x) + t (-log y)` in the Loewner order for self-adjoint matrices `x, y`
+with positive spectrum and `s, t ≥ 0`, `s + t = 1`.  Transported from `CFC.concaveOn_log`. -/
 theorem operatorConvexOn_neg_log : OperatorConvexOn (Set.Ioi 0) (fun x => -Real.log x) := by
   intro m
   have hbase : ConvexOn ℝ {a : CStarMatrix (Fin m) (Fin m) ℂ | IsStrictlyPositive a}

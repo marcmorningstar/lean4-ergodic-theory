@@ -14,11 +14,13 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.SpecificCodomains.Pi
 
 /-!
-# Resolvent integral representation of `-log` (Petz equality)
+# Resolvent integral representation of `-log`
 
-The scalar resolvent identity `-log x = ∫₀^∞ ((x+t)⁻¹ - (1+t)⁻¹) dt` and its matrix
-continuous-functional-calculus lift, the integral-representation input to the Petz-equality
-strict-convexity analysis.
+The scalar identity `-log x = ∫₀^∞ ((x+t)⁻¹ - (1+t)⁻¹) dt` for `x > 0`
+(`neg_log_eq_integral_resIntegrand`) and its matrix form
+`cfc (-log) M = ∫₀^∞ cfc (resIntegrand t) M dt` for positive definite `M`
+(`cfc_neg_log_eq_integral`).  It is used in the equality case of the operator-Jensen inequality
+for `-log` (`OperatorEntropy.Petz.IsometryRigidity`).
 -/
 
 open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
@@ -148,7 +150,7 @@ lemma neg_log_eq_integral_resIntegrand {x : ℝ} (hx : 0 < x) :
 
 /-! ## Matrix integral representation via diagonalization -/
 
-/-- The `ℝ`-linear continuous "diagonalize–conjugate" map `w ↦ U · diag(w) · U⋆` on a real
+/-- The continuous `ℝ`-linear map `w ↦ U · diag(w) · U⋆` on a real
 vector, sending a real spectral vector to the corresponding matrix. -/
 noncomputable def diagConjCLM {N : ℕ} (U : Matrix (Fin N) (Fin N) ℂ) :
     (Fin N → ℝ) →L[ℝ] Matrix (Fin N) (Fin N) ℂ :=

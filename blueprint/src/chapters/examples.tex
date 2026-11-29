@@ -3,7 +3,7 @@
 
 The multiplicative ergodic theorem of Chapter~\ref{chap:met} is a statement about abstract
 measurable matrix cocycles. This chapter connects it to the setting it was invented for ---
-\emph{smooth dynamics} --- and then instantiates the whole chain on classical worked examples.
+\emph{smooth dynamics} --- and then applies it to classical examples.
 
 The bridge is the \emph{derivative (tangent) cocycle}: for a differentiable self-map \(T\) of
 \(E = \R^d\) (formalized as \(\operatorname{EuclideanSpace}\,\R\,(\Fin d)\)), the chain rule makes
@@ -13,28 +13,24 @@ bridge we prove the expanding-map results: every Lyapunov exponent of a uniforml
 at least \(\log K > 0\), and consequently the sum of the \emph{positive} exponents
 \(\sum\lambda^{+}\) (the Pesin / Margulis--Ruelle right-hand side) collapses onto the full exponent
 sum and hence, by the trace--determinant identity, onto \(\int\log\abs{\det D_xT}\,d\mu\) (the
-Rokhlin right-hand side). This is the \emph{foliation-free} expanding-case identity of the
-two right-hand sides --- no stable foliation, no SRB-density machinery, and \emph{not} a claim of
-the full Pesin entropy formula. The entropy-side companion, Rokhlin's formula
+Rokhlin right-hand side). This identity of the two right-hand sides in the expanding case uses
+no stable foliation and no SRB densities; it is not the Pesin entropy formula itself. The entropy-side companion, Rokhlin's formula
 \(h_\mu(T,\xi) = \int\log\abs{\det D_xT}\,d\mu\), is proved via a conditional-expectation /
 change-of-variables argument (Coud\`ene), and the two are chained into an expanding-map Pesin
-formula --- a correct implication whose hypothesis bundle is disclosed to be vacuous on the
-non-compact space \(\R^d\), the genuinely instantiated equality living on the compact circle.
+formula. Its hypotheses cannot be satisfied on the non-compact space \(\R^d\); the equality is
+instantiated on the circle.
 
-The worked examples then exercise every layer. The \emph{doubling map} \(y\mapsto 2y\) on the unit
-circle has top exponent \(\log 2\), positive-exponent sum \(\log 2\), a per-partition
-Margulis--Ruelle bound at exactly that rate, and --- the highlight --- the genuinely instantiated
-Rokhlin \emph{equality} \(h(\alpha,T) = \int\log\abs{\det DT}\,d\mu = \log 2\) for the binary
+The \emph{doubling map} \(y\mapsto 2y\) on the unit circle has top exponent \(\log 2\),
+positive-exponent sum \(\log 2\), a per-partition Margulis--Ruelle bound at that rate, and the
+Rokhlin equality \(h(\alpha,T) = \int\log\abs{\det DT}\,d\mu = \log 2\) for the binary
 partition. The \emph{Arnold cat map}, the hyperbolic automorphism of \(\mathbb{T}^2\) induced by
 the matrix
 \[
   M \;=\; \begin{pmatrix} 2 & 1 \\ 1 & 1 \end{pmatrix},
 \]
-is formalized as genuine toral dynamics: it
-is measure-preserving and ergodic for Haar measure (a Fourier-analytic proof on the multivariate
+is treated as a map of the torus: it is measure-preserving and ergodic for Haar measure (a Fourier-analytic proof on the multivariate
 character basis), its Lyapunov spectrum is \(\log\bigl((3\pm\sqrt5)/2\bigr)\), and the derivative
-cocycle of its linear lift to the universal cover has strictly positive top exponent --- the
-formalized hyperbolicity of the cat map. 
+cocycle of its linear lift to the universal cover has strictly positive top exponent. 
 
 \section{The derivative cocycle of a smooth self-map}
 
@@ -85,8 +81,8 @@ formalized hyperbolicity of the cat map.
   generator and its matrix inverse; by the isometry these are exactly the \(\operatorname{fderiv}\)
   conditions). Then:
   \begin{enumerate}
-    \item for every \(n\) and \(x\), the cocycle iterate represents \(D_x(T^{[n]})\) --- the
-      cocycle is the genuine tangent cocycle; and
+    \item for every \(n\) and \(x\), the cocycle iterate represents \(D_x(T^{[n]})\), i.e.\ the
+      cocycle is the tangent cocycle; and
     \item there exist \(k\le d\), strictly decreasing exponents
       \(\lambda_1 > \dots > \lambda_k\), and a measurable family of subspaces
       \(E = V_0(x) \supsetneq V_1(x) \supsetneq \dots \supsetneq V_k(x) = 0\), a.e.\
@@ -105,12 +101,11 @@ formalized hyperbolicity of the cat map.
   Mathlib's measurability of the Fr\'echet derivative in the base point.
 \end{proof}
 
-\section{Uniformly expanding maps: the foliation-free right-hand-side identity}
+\section{Uniformly expanding maps: the identity of the right-hand sides}
 
 A differentiable map \(T\) is \emph{uniformly expanding} with constant \(K > 1\) when
 \(K\norm{v}\le\norm{D_xT\,v}\) for every base point \(x\) and tangent vector \(v\). The results of
-this section are stated exactly as the module discloses them: they establish the
-\emph{all-positive-spectrum collapse} of \(\sum\lambda^{+}\) onto \(\int\log\abs{\det D_xT}\,d\mu\)
+this section establish the reduction, when all exponents are positive, of \(\sum\lambda^{+}\) onto \(\int\log\abs{\det D_xT}\,d\mu\)
 --- the foliation-free expanding-case identity of the Pesin and Rokhlin right-hand sides
 --- and no more.
 
@@ -235,7 +230,7 @@ conditional-expectation argument: the conditional entropy of a partition given t
 \end{theorem}
 \begin{proof}\leanok
   \uses{IsInjectivityPartition}
-  Per cell \(\xi_i\), the change-of-variables crux
+  Per cell \(\xi_i\), the change of variables
   (\texttt{measure\_cell\_inter\_preimage\_eq\_setLIntegral\_transfer})
   recovers \(\mu(\xi_i\cap T^{-1}B)\) as the integral over \(T(\xi_i)\cap B\) of the per-branch
   transfer density \(\rho(g_i^{-1}y)/\abs{\det DT}_{g_i^{-1}y}\), where \(g_i^{-1}\) is the branch
@@ -255,7 +250,7 @@ identifying that future with \(T^{-1}\mathcal{A}\) --- is the node
 \Cref{ksEntropyPartition_eq_integral_log_abs_det} of the classical-entropy chapter. Here we chain
 it with the expanding-case right-hand-side identity into the Pesin formula.
 
-\begin{theorem}[Expanding-map Pesin formula (vacuous on \(\R^d\), disclosed)]\label{pesin_formula_expanding}
+\begin{theorem}[Expanding-map Pesin formula on \(\R^d\)]\label{pesin_formula_expanding}
   \lean{ErgodicTheory.pesin_formula_expanding}\leanok
   \uses{ksEntropy, ksEntropyPartition_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
   For an ergodic, absolutely continuous (\(\mu\ll\operatorname{volume}\)), differentiable,
@@ -265,12 +260,11 @@ it with the expanding-case right-hand-side identity into the Pesin formula.
   \[
     h_\mu(T) \;=\; \sum\lambda^{+}.
   \]
-  \emph{Remark:} this is a correct implication whose hypothesis bundle has \emph{no
-  model} on the non-compact space \(\R^d\) --- a globally uniformly expanding map of \(\R^d\)
-  admits no ergodic absolutely continuous invariant probability measure (uniform expansion forces
-  mass to escape to infinity; for \(T = c\cdot\operatorname{id}\) the nested preimages of a ball
-  force an atom at the fixed point). The theorem is therefore vacuously true as stated on
-  \(\R^d\), and is disclosed as such. The general Pesin formula
+  \emph{Remark:} the hypotheses cannot be satisfied on the non-compact space \(\R^d\): a globally
+  uniformly expanding map of \(\R^d\) admits no ergodic absolutely continuous invariant probability
+  measure (uniform expansion forces mass to escape to infinity; for \(T = c\cdot\operatorname{id}\)
+  the nested preimages of a ball force an atom at the fixed point). So the theorem has no instances
+  on \(\R^d\). The general Pesin formula
   \Cref{pesin_entropy_formula_of_ae_eq}, which needs no expansion, has the instance
   \Cref{pesin_formula_cheb}.
 \end{theorem}
@@ -311,8 +305,8 @@ is the constant \(1\times 1\) matrix \((2)\), realized as a constant cocycle.
   \lean{ErgodicTheory.doublingMap_sumPosExp_eq_log_two}\leanok
   \uses{doublingMap_topExponent_eq_log_two}
   The sum of the strictly positive Lyapunov exponents of the doubling-map cocycle is \(\log 2\),
-  with every spectrum hypothesis (invertibility, measurability, both log-integrability conditions)
-  discharged unconditionally from the constant-cocycle API.
+  where all hypotheses of the spectrum theorem (invertibility, measurability, both
+  log-integrability conditions) hold for a constant cocycle.
 \end{corollary}
 \begin{proof}\leanok
   \uses{doublingMap_topExponent_eq_log_two}
@@ -370,7 +364,7 @@ is the constant \(1\times 1\) matrix \((2)\), realized as a constant cocycle.
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropyPartition_of_uniform}
-  The dynamical crux (\texttt{volume\_binJoinCell}) shows every cell
+  The main step (\texttt{volume\_binJoinCell}) shows every cell
   of the \(n\)-fold join is a dyadic arc of measure exactly \(2^{-n}\): the doubling map restricted
   to a half-arc is the affine two-fold magnification onto the whole circle, so
   \(\operatorname{vol}(\alpha_i\cap T^{-1}B) = \operatorname{vol}(B)/2\), and induction on \(n\)
@@ -385,14 +379,14 @@ is the constant \(1\times 1\) matrix \((2)\), realized as a constant cocycle.
   \[
     h(\alpha, T) \;=\; \int_{\mathbb{T}} \log\,\abs{\det DT}\;d\mu \;=\; \log 2 ,
   \]
-  the genuinely \emph{instantiated} Pesin/Rokhlin equality on a real expanding system (in contrast
-  to the vacuous-on-\(\R^d\) assembly \Cref{pesin_formula_expanding}). The integrand is the
+  the Pesin/Rokhlin equality for an expanding map of the circle (compare
+  \Cref{pesin_formula_expanding}, which has no instances on \(\R^d\)). The integrand is the
   log-Jacobian: the generator \((2)\) is proved to be the Fr\'echet derivative of the doubling
   map's linear lift \(x\mapsto 2x\) to the universal cover
   (\lean{ErgodicTheory.Examples.Rokhlin.derivativeCocycle_doublingLift}), and the covering
   projection \(\R\to\mathbb{T}\) intertwines that lift with the doubling map
-  (\lean{ErgodicTheory.Examples.Rokhlin.circleProj_comp_doublingLift}) --- so \((2)\) genuinely is
-  \(DT\), not an arbitrary constant of the right determinant.
+  (\lean{ErgodicTheory.Examples.Rokhlin.circleProj_comp_doublingLift}), so \((2)\) is the derivative
+  \(DT\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{ksEntropyPartition_doublingMap_eq_log_two, derivativeCocycle}
@@ -408,7 +402,7 @@ The Arnold cat map is the automorphism of the \(2\)-torus
 \(M\in\mathrm{SL}_2(\Z)\) displayed in the chapter introduction. Its eigenvalues are
 \(\lambda_{\pm} = (3\pm\sqrt5)/2\), with \(\lambda_+ > 1 > \lambda_- > 0\) and
 \(\lambda_+\lambda_- = 1\). We first read off the Lyapunov spectrum of the \emph{matrix} (as a
-constant cocycle), then formalize the genuine toral dynamics, and finally combine them.
+constant cocycle), then treat the map of the torus, and finally combine them.
 
 \begin{theorem}[Cat-map matrix: closed-form Lyapunov spectrum]\label{catMapMatrix_exponents}
   \lean{ErgodicTheory.catMapMatrix_exponents}\leanok
@@ -419,8 +413,8 @@ constant cocycle), then formalize the genuine toral dynamics, and finally combin
   \[
     \lambda_1 = \log\frac{3+\sqrt5}{2}, \qquad \lambda_2 = \log\frac{3-\sqrt5}{2}.
   \]
-  \emph{Caveat:} the cocycle here is the constant matrix, not
-  the derivative cocycle of the genuine toral automorphism; the genuine dynamics is treated below.
+  Here the cocycle is the constant matrix over an auxiliary base, not the derivative cocycle of
+  the toral automorphism, which is treated below.
 \end{theorem}
 \begin{proof}\leanok
   \uses{exponents}
@@ -487,14 +481,13 @@ constant cocycle), then formalize the genuine toral dynamics, and finally combin
   is a.e.\ constant, and \(s\) is a.e.\ empty or full.
 \end{proof}
 
-\begin{theorem}[Cat-map spectrum over the genuine ergodic base]\label{catTorus_constCocycle_exponents}
+\begin{theorem}[Cat-map spectrum over the cat map]\label{catTorus_constCocycle_exponents}
   \lean{ErgodicTheory.CatMapToral.catTorus_constCocycle_exponents}\leanok
   \uses{ergodic_catTorus, catMapMatrix_exponents, exponents}
-  Realized as a constant cocycle with generator \(M\) over the \emph{genuine} ergodic Arnold cat
-  map \(\operatorname{catTorus}\), the two Lyapunov exponents are
+  Realized as a constant cocycle with generator \(M\) over the ergodic Arnold cat map
+  \(\operatorname{catTorus}\), the two Lyapunov exponents are
   \(\log\bigl((3+\sqrt5)/2\bigr)\) and \(\log\bigl((3-\sqrt5)/2\bigr)\) --- the same spectrum as
-  \Cref{catMapMatrix_exponents}, now over the hyperbolic toral automorphism itself rather than a
-  surrogate base.
+  \Cref{catMapMatrix_exponents}, now over the toral automorphism itself.
 \end{theorem}
 \begin{proof}\leanok
   \uses{ergodic_catTorus, catMapMatrix_exponents}
@@ -508,21 +501,19 @@ constant cocycle), then formalize the genuine toral dynamics, and finally combin
   \uses{catTorus_constCocycle_exponents, derivativeCocycle}
   Let \(\operatorname{catLift}:\R^2\to\R^2\) (\lean{ErgodicTheory.CatMapToral.catLift}) be the
   linear lift of the cat map to the universal cover --- the continuous linear map with matrix
-  \(M\), which genuinely lifts \(\operatorname{catTorus}\): the covering projection
+  \(M\), which lifts \(\operatorname{catTorus}\): the covering projection
   \(\R^2\to\mathbb{T}^2\) satisfies
   \(\pi\circ\operatorname{catLift} = \operatorname{catTorus}\circ\pi\)
   (\lean{ErgodicTheory.CatMapToral.coverProj_comp_catLift}). Its derivative cocycle in the sense
   of \Cref{derivativeCocycle} is the constant matrix \(M\) at every point
   (\lean{ErgodicTheory.CatMapToral.derivativeCocycle_catLift}), and the top Lyapunov exponent of
-  this \emph{genuine derivative cocycle}, over the genuine ergodic base
-  \(\operatorname{catTorus}\), is
+  this derivative cocycle, over the ergodic base \(\operatorname{catTorus}\), is
   \[
     0 \;<\; \log\frac{3+\sqrt5}{2},
   \]
-  the formalized hyperbolicity of the Arnold cat map. (Reading the derivative on the torus
-  manifold itself via \(\texttt{mfderiv}\) is a documented gap: Mathlib has no manifold-derivative
-  API for \(\texttt{AddCircle}\) endomorphisms; the lift and the map share the same derivative
-  everywhere because the covering projection is a local diffeomorphism with identity derivative.)
+  (The derivative is taken on the cover, not via \(\texttt{mfderiv}\) on the torus, for which
+  Mathlib has no manifold-derivative API for \(\texttt{AddCircle}\) endomorphisms; the two agree
+  because the covering projection is a local diffeomorphism with identity derivative.)
 \end{theorem}
 \begin{proof}\leanok
   \uses{catTorus_constCocycle_exponents, derivativeCocycle}
@@ -543,17 +534,16 @@ constant cocycle), then formalize the genuine toral dynamics, and finally combin
     h(P, \operatorname{catTorus}) \;\le\; \log\lambda_+ .
   \]
   As in the doubling-map case this is the \emph{per-partition} bound, not the system inequality;
-  the rate \(\log\lambda_+\) is the genuine top Lyapunov exponent of the cat map
+  the rate \(\log\lambda_+\) is the top Lyapunov exponent of the cat map
   (\Cref{catLift_derivativeCocycle_topExponent_pos}), and the atom-count growth is the
   named geometric input. The system-level equality \(h_\mu = \log\lambda_+\) is proved separately, by a
   grid lower bound and an Adler--Weiss generating partition (\Cref{catTorus_ksEntropy_eq}).
 \end{theorem}
 \begin{proof}\leanok
   \uses{measurePreserving_catTorus}
-  A thin specialization of the abstract atom-count-growth entropy bound (the arithmetic backbone
-  of a per-partition counting argument; the system inequality is \Cref{margulisRuelle_sharp}) over
-  the
-  measure-preserving base \(\operatorname{catTorus}\) (\Cref{measurePreserving_catTorus}) at the
+  A specialization of the abstract entropy bound by atom-count growth (a per-partition counting
+  argument; the system inequality is \Cref{margulisRuelle_sharp}) over the measure-preserving
+  base \(\operatorname{catTorus}\) (\Cref{measurePreserving_catTorus}) at the
   rate \(R = \log\bigl((3+\sqrt5)/2\bigr)\).
 \end{proof}
 
@@ -561,9 +551,9 @@ constant cocycle), then formalize the genuine toral dynamics, and finally combin
 
 Ergodicity (\Cref{ergodic_catTorus}) says the Fourier coefficients of an invariant indicator are
 constant along the infinite index orbits; \emph{strong mixing} is the sharper spectral statement
-that \emph{all} correlations decay to the product of the means. The cat map is the library's
-smooth mixing example, and the proof is the same character machinery pushed one step further: exact
-decorrelation on characters, promoted to arbitrary \(L^2\) observables by density of their span.
+that all correlations converge to the product of the means. The proof uses the same characters:
+exact decorrelation on characters, extended to arbitrary \(L^2\) observables by density of their
+span.
 
 \begin{theorem}[\(L^2\) correlation decay]\label{tendsto_catCorr}
   \lean{ErgodicTheory.CatMapToral.tendsto_catCorr}\leanok
@@ -635,16 +625,16 @@ decorrelation on characters, promoted to arbitrary \(L^2\) observables by densit
 \end{corollary}
 \begin{proof}\leanok
   \uses{catTorus_mixing, eigenfunction_ae_zero_of_mixing}
-  Discharge \Cref{eigenfunction_ae_zero_of_mixing} with the strong mixing of the cat map
+  Apply \Cref{eigenfunction_ae_zero_of_mixing} with the strong mixing of the cat map
   (\Cref{catTorus_mixing}) as the correlation-decay hypothesis.
 \end{proof}
 
 \subsection{Eigenfunction rigidity and the ergodic time-one cat suspension}
 
 The cat map has no nontrivial measurable eigenfunctions with unimodular eigenvalue \(\ne 1\); this
-Fourier rigidity is exactly the spectral hypothesis of the abstract time-one ergodicity theorem
-(\Cref{thm:susp-timeOneErgodic}), so it upgrades the cat map to an ergodic time-one suspension in
-the same way the Bernoulli shift does (\Cref{thm:susp-bernTimeOne}).
+Fourier rigidity is the spectral hypothesis of the abstract time-one ergodicity theorem
+(\Cref{thm:susp-timeOneErgodic}), so the time-one map of the cat-map suspension is ergodic, as for
+the Bernoulli shift (\Cref{thm:susp-bernTimeOne}).
 
 \begin{theorem}[Cat-map eigenfunction rigidity]\label{thm:catTorus-eigZero}
   \lean{ErgodicTheory.CatMapToral.catTorus_eigenfunction_ae_zero}\leanok
@@ -671,12 +661,12 @@ the same way the Bernoulli shift does (\Cref{thm:susp-bernTimeOne}).
 \end{theorem}
 \begin{proof}\leanok
   \uses{thm:susp-timeOneErgodic, thm:catTorus-eigZero}
-  Discharge the abstract \Cref{thm:susp-timeOneErgodic} with base ergodicity
+  Apply \Cref{thm:susp-timeOneErgodic} with base ergodicity
   (\Cref{ergodic_catTorus}) and the no-nontrivial-eigenfunctions input
   (\Cref{thm:catTorus-eigZero}).
 \end{proof}
 
-\begin{theorem}[Concrete non-vacuity witness $r = \sqrt2$]\label{thm:catSusp-sqrt2}
+\begin{theorem}[Example: $r = \sqrt2$]\label{thm:catSusp-sqrt2}
   \lean{ErgodicTheory.CatMapToral.ergodic_catSuspension_timeOne_sqrtTwo}\leanok
   \uses{thm:catSusp-timeOne}
   The irrational roof \(r := \sqrt2\) yields an ergodic time-\(1\) map of the cat suspension.
@@ -778,7 +768,7 @@ inequalities are proved by structurally distinct geometric mechanisms and glued 
   \uses{catAWPartition, isGeneratingTwoSided_of_separating, awCell_zero_eq_empty, catTorus}
   \(\operatorname{catAWPartition}\) is two-sided generating for \(\operatorname{catTorus}\). Each
   point has a unique admissible two-sided itinerary (consecutive symbols satisfy
-  \(\operatorname{tgt} = \operatorname{src}\), by the geometric branch-step keystone and injectivity
+  \(\operatorname{tgt} = \operatorname{src}\), by the geometric branch-step lemma and injectivity
   of the covering projection on \(R_1 \cup R_2\)); two points with the same itinerary have
   difference propagating linearly, so the contraction estimate forces them equal. Separation then
   yields generation through \Cref{isGeneratingTwoSided_of_separating}.
@@ -813,9 +803,7 @@ inequalities are proved by structurally distinct geometric mechanisms and glued 
 \begin{theorem}[The sharp cat-map Kolmogorov--Sinai entropy]\label{catTorus_ksEntropy_eq}
   \lean{ErgodicTheory.CatMapToral.catTorus_ksEntropy_eq}\leanok
   \uses{catTorus_ksEntropy_ge, catTorus_ksEntropy_le}
-  \(h(\operatorname{catTorus}) = \log\!\big((3+\sqrt5)/2\big) = \log\lambda_+\). This is the exact
-  Kolmogorov--Sinai entropy of a hyperbolic system, formalized end-to-end; we have not located a
-  prior formalization.
+  \(h(\operatorname{catTorus}) = \log\!\big((3+\sqrt5)/2\big) = \log\lambda_+\).
 \end{theorem}
 \begin{proof}\leanok
   \uses{catTorus_ksEntropy_ge, catTorus_ksEntropy_le}
@@ -826,8 +814,7 @@ inequalities are proved by structurally distinct geometric mechanisms and glued 
 \section{Statistical laws for the cat map}\label{sec:catStatistics}
 
 The ergodicity (\Cref{ergodic_catTorus}) and strong mixing (\Cref{catTorus_mixing}) of the cat map
-are \emph{qualitative}. The following upgrades them to the \emph{quantitative} statistical package of a
-hyperbolic system: an explicit exponential \emph{rate} of decay of correlations, and the
+are qualitative. The following are quantitative statistical properties of a hyperbolic system: an explicit exponential \emph{rate} of decay of correlations, and the
 second-moment limit laws --- Green--Kubo variance asymptotics and finite-sample concentration --- that
 summable correlations entail. The observable regularity is measured not by a Hölder modulus (a
 purely metric \(2\)-torus Hölder coefficient decays too slowly to feed the lattice sums) but by the
@@ -999,10 +986,11 @@ for \(f\in\mathcal C_s\).
 \emph{Scope.} A full dynamical \emph{central limit theorem} is \emph{not} claimed: Mathlib
 carries no martingale/Gordin CLT, so only these second-moment laws follow from summable correlations.
 Likewise entropy-from-orbit estimation is out of scope --- it would need a Shannon--McMillan--Breiman
-theorem \emph{with rates}. The \(\mathcal C_s\) certificates given at compile time (trigonometric
-polynomials) have autocorrelations that vanish \emph{exactly} for large \(k\) (the dual index orbit
-escapes any finite frequency support); the geometric rate \(\theta^{k}\) is proved for the full class,
-which does contain infinite-frequency members with genuinely \(\theta^{k}\)-tight decay.
+theorem with rates. The explicit members of \(\mathcal C_s\) used as examples (trigonometric
+polynomials) have autocorrelations that vanish for large \(k\) (the dual index orbit escapes any
+finite frequency support); the geometric rate \(\theta^{k}\) is proved for the whole class, which
+also contains members with infinitely many frequencies whose decay is of exact order
+\(\theta^{k}\).
 
 \subsection{A finite-sample rate for the exponent estimator}
 
@@ -1066,11 +1054,10 @@ correlations to base correlations.)
 
 The sharp entropy computation of \Cref{sec:catEntropy} extracts a \emph{number} from the Adler--Weiss
 Markov partition; the following extracts the \emph{coding map} itself and stacks two of them into a
-flow tower. The two-box generator \Cref{catAWPartition} is upgraded from a generating partition to a
-genuine measure-theoretic factor map onto the golden subshift of finite type, and --- because the
+flow tower. The two-box generator \Cref{catAWPartition} gives a measure-theoretic factor map onto
+the golden subshift of finite type, and --- because the
 half-open golden tiling has an \emph{empty} (not merely null) junk cell (\Cref{awCell_zero_eq_empty})
---- the coding is exactly (everywhere) equivariant and injective on the nose, with no boundary null
-sets discarded. Instantiating the suspension functor (\Cref{isFactorMap_suspensionFactorMap}) twice
+--- the coding is equivariant and injective everywhere, not only off a null set. Instantiating the suspension functor (\Cref{isFactorMap_suspensionFactorMap}) twice
 lifts the picture to the two mapping-torus flows. (R.~L.\ Adler and B.~Weiss, \emph{Similarity of
 automorphisms of the torus}, Memoirs AMS \textbf{98} (1970); R.~L.\ Adler, \emph{Symbolic dynamics
 and Markov partitions}, Bull.\ AMS \textbf{35} (1998), 1--56; D.~Lind and B.~Marcus, \emph{An
@@ -1114,13 +1101,13 @@ Introduction to Symbolic Dynamics and Coding}, CUP (1995), Ch.~6; J.~G.\ Kemeny 
 
 \emph{Not formalized.} The pushforward \(\operatorname{Measure.map}\,\operatorname{awSymbFull}
 \,\mathrm{vol}\) is the Markov measure of the golden Adler--Weiss data; identifying its cylinder
-values with the explicit golden transition probabilities is a follow-up (the factor map and the
-conjugacy onto the range are complete without it).
+values with the explicit golden transition probabilities is not formalized (the factor map and
+the conjugacy onto the range do not depend on it).
 
 \subsection{The coarse two-box partition: a \(\log 2\) ceiling with strict positivity}
 
 Merging the five golden branches by their source rectangle \(\operatorname{src}\) leaves the two
-original Adler--Weiss golden rectangles \(R_1, R_2\), a genuine two-cell partition and a
+original Adler--Weiss golden rectangles \(R_1, R_2\), a two-cell partition and a
 \emph{factor} of the fine generator.
 
 \begin{definition}[The coarse Adler--Weiss partition]\label{coarseAWPartition}
@@ -1168,9 +1155,8 @@ original Adler--Weiss golden rectangles \(R_1, R_2\), a genuine two-cell partiti
   \uses{isFactorMap_awSymbFull, injective_awSymbFull, catTorus_ksEntropy_eq}
   The golden-SFT image system \(\operatorname{Measure.map}\,\operatorname{awSymbFull}\,\mathrm{vol}\)
   under the shift has Kolmogorov--Sinai entropy exactly \(\log\!\big((3+\sqrt5)/2\big)\): being an
-  injective factor, the Adler--Weiss coding is an \emph{entropy-preserving conjugacy}, so the
-  expectation of a strict drop at \emph{every} step is impossible on this stage and is disclosed as
-  such.
+  injective factor, the Adler--Weiss coding is an entropy-preserving conjugacy, so the entropy does
+  not drop at this stage.
 \end{theorem}
 
 \begin{theorem}[Stage 2 is a strict-drop lumping]\label{ksEntropy_mapCoarseSymb_le}
@@ -1181,8 +1167,8 @@ original Adler--Weiss golden rectangles \(R_1, R_2\), a genuine two-cell partiti
   \(y\mapsto(k\mapsto\operatorname{src}(y\,k))\), composed with the coding is the coarse itinerary
   \(\operatorname{coarseSymb}\); its image two-symbol system has entropy
   \(= h(\operatorname{catTorus}, \operatorname{coarseAWPartition})\le\log 2 < \log\lambda_+\)
-  (\lean{ErgodicTheory.CatMapToral.ksEntropy_mapCoarseSymb_eq} for the exact value): a genuine
-  lumping with a strict entropy drop.
+  (\lean{ErgodicTheory.CatMapToral.ksEntropy_mapCoarseSymb_eq} for the exact value): a lumping
+  with a strict entropy drop.
 \end{theorem}
 
 \subsection{The depth-two symbolic flow tower}
@@ -1193,17 +1179,16 @@ original Adler--Weiss golden rectangles \(R_1, R_2\), a genuine two-cell partiti
   Instantiating the suspension functor twice at time \(1\) yields two suspension-flow factor maps: the
   first (\lean{ErgodicTheory.CatMapToral.flowFactor1}) is \emph{injective} --- the conjugacy stage,
   cat suspension \(\cong\) SFT\(_5\) suspension --- and the second
-  (\lean{ErgodicTheory.CatMapToral.flowFactor2}) is a genuine non-injective flow factor onto the
+  (\lean{ErgodicTheory.CatMapToral.flowFactor2}) is a non-injective flow factor onto the
   two-symbol suspension with a \emph{strict} flow-entropy drop
   \(h(\zeta^{(2)}_1)\le\log 2 < \log\!\big((3+\sqrt5)/2\big) = h(\zeta^{\mathrm{cat}}_1)\). All three
-  levels are alive, with the merged level bracketed in \([\log\lambda_+ - \log 2, \log 2]\) by
+  levels have positive entropy, the merged level lying in \([\log\lambda_+ - \log 2, \log 2]\) by
   \Cref{coarseAW_ksEntropyPartition_pos}.
 \end{theorem}
 
-\emph{Remarks.} Stage 1 is a conjugacy, so a strict drop at \emph{each} step is impossible
-on this lineage (the strict drop lives at stage 2); the pushforward
-\(=\) explicit-Markov-measure cylinder identification is deferred; and the \(\sqrt2\)-roof
-tower object does not exist --- the unit roof is used throughout.
+\emph{Remarks.} Stage 1 is a conjugacy, so the entropy drops only at stage 2. The
+identification of the pushforward measure with the explicit Markov measure is not formalized, and
+the tower is built for the unit roof only.
 
 \section{A singular cocycle}\label{sec:singularDiagonal}
 

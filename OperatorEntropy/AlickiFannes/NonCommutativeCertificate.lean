@@ -7,53 +7,45 @@ import OperatorEntropy.AlickiFannes.Refinement
 import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 /-!
-# A canonical-MASA incompatibility certificate for ALF dynamics and the seal
+# A dynamics without a common invariant MASA with the dephasing
 
-This module records a concrete, fully computational obstruction for the finite-dimensional
-quantum dynamics used in the Alicki–Fannes construction: the "seal" (a fixed maximal abelian
-subalgebra, or MASA — here the diagonal) and the
-dynamics cannot share a *canonical* invariant MASA.
+For an explicit inner automorphism `Ad(U)` of `M₂(ℂ)` and the dephasing
+`E(M) = diagonal (diag M)` onto the diagonal maximal abelian subalgebra (MASA), neither of the two
+natural candidate MASAs (the diagonal and the eigenbasis of `U`) is invariant under both maps:
 
-Two structural facts, each verified by hand on an explicit `2 × 2` example, package the
-incompatibility:
+* The diagonal MASA is not `Ad(U)`-invariant: `qDynamics = Ad(U)` does not preserve the diagonal
+  subalgebra (`not_preservesDiag_qDynamics`); `U · diag(1,0) · Uᴴ` has a nonzero `(1,0)` entry.
+* The eigenbasis MASA of `U` is not invariant under the dephasing.  The only `Ad(U)`-invariant MASA
+  is the eigenbasis of `U`, i.e. the commutant of the eigenprojection `eigProj`, and
+  `E(eigProj)` does not commute with `eigProj` (`dephase_eigProj_not_commute`).
 
-* **The seal's MASA is not dynamics-invariant.** The dynamics `qDynamics = Ad(U)` does not
-  preserve the diagonal subalgebra: `not_preservesDiag_qDynamics`. Concretely `U · diag(1,0) · Uᴴ`
-  has a nonzero `(1,0)` entry.
-* **The dynamics' MASA is not seal-invariant.** The unique `Ad(U)`-invariant MASA is the eigenbasis
-  of `U`, i.e. the commutant of the eigenprojection `eigProj`. The seal's dephasing map
-  `E(M) = diagonal (diag M)` moves `eigProj` out of that MASA: `E(eigProj)` fails to commute with
-  `eigProj` (`dephase_eigProj_not_commute`).
-
-The dynamics unitary is a **Pythagorean** `(3,4,5)` rotation of the eigenbasis composed with the
+The unitary is a Pythagorean `(3,4,5)` rotation of the eigenbasis composed with the
 phase `diag(1, i)`; all entries lie in `ℚ(i)` (no square roots), so every claim reduces to
 `norm_num` over the rationals.  Explicitly `U = V · diag(1, i) · Vᵀ` with the real orthogonal
 `V = !![4/5, -3/5; 3/5, 4/5]`, and `eigProj = V · diag(1, 0) · Vᵀ = !![16/25, 12/25; 12/25, 9/25]`
 is the eigenprojection onto the first eigenvector of `U`.
 
-## Scope
+## Remarks
 
-* The genuinely strong statement — that there is **no** common invariant MASA over *all* unitary
-  conjugates of the diagonal — is *true* for this `U`, but its formalization over the full unitary
-  group is deferred (it is large). It rests on: (i) the dephasing-invariant MASAs of `M₂` are
-  exactly the diagonal MASA together with the mutually-unbiased ("circular") ones; (ii) the only
-  `Ad(U)`-invariant MASA is `U`'s eigenbasis (because `U²` is non-scalar, ruling out the swap-type
-  MASAs); and (iii) `U`'s eigenbasis is neither diagonal nor unbiased — indeed
-  `|V₀₀|² = 16/25 ≠ 1/2`. What is formalized here is the concrete pairwise failure on the two
-  canonical candidate MASAs (the seal's diagonal and the dynamics' eigenbasis), which is the precise
-  operational core of the obstruction.
-* **A documented landmine.** The natural Hadamard/rotation choices *fail* to witness this
-  certificate: the "circular" (mutually unbiased) basis is simultaneously dephasing-invariant *and*
-  swap-invariant, so it is a common MASA. The Pythagorean tilt above is chosen precisely to dodge
-  that degeneracy.
-* By Skolem–Noether every unital `⋆`-endomorphism of `Mₙ` is inner, hence conjugation by a unitary,
-  and therefore *always* preserves some MASA (the eigenbasis of that unitary). The certificate is
-  necessarily a statement about the **pair** (dynamics, seal), never about a single map.
+* The stronger statement that no MASA at all (among the unitary conjugates of the diagonal) is
+  invariant under both maps also holds for this `U`, but is not formalized.  It follows from:
+  (i) the dephasing-invariant MASAs of `M₂` are the diagonal MASA and the MASAs of bases mutually
+  unbiased to the standard one; (ii) the only `Ad(U)`-invariant MASA is the eigenbasis of `U`
+  (since `U²` is not scalar); and (iii) the eigenbasis of `U` is neither the standard basis nor
+  unbiased to it, as `|V₀₀|² = 16/25 ≠ 1/2`.  Only the failure for the two candidate MASAs above is
+  formalized here.
+* For the Hadamard rotation the statement fails: the mutually unbiased basis is invariant under both
+  the dephasing and the swap, so it is a common invariant MASA.  This is why a Pythagorean rotation
+  is used.
+* By Skolem–Noether every unital `⋆`-endomorphism of `Mₙ` is inner, hence preserves some MASA (the
+  eigenbasis of the unitary).  The statement is therefore about the pair (dynamics, dephasing), not
+  about a single map.
 
-References: Alicki–Fannes, *Quantum Dynamical Systems*, OUP (2001); and the mutually-unbiased-bases
-literature
-(e.g. Durt–Englert–Bengtsson–Życzkowski, *On mutually unbiased bases*, Int. J. Quantum Inf. **8**
-(2010)) for the characterization of dephasing-invariant MASAs.
+## References
+
+* Alicki–Fannes, *Quantum Dynamical Systems*, OUP (2001).
+* Durt–Englert–Bengtsson–Życzkowski, *On mutually unbiased bases*, Int. J. Quantum Inf. 8 (2010),
+  for mutually unbiased bases.
 -/
 
 open Matrix
@@ -62,7 +54,7 @@ noncomputable section
 
 namespace OperatorEntropy.AlickiFannes
 
-/-! ## 1. The concrete Pythagorean dynamics unitary -/
+/-! ## The unitary -/
 
 /-- The dynamics unitary `U = V · diag(1, i) · Vᵀ`, with `V = !![4/5, -3/5; 3/5, 4/5]` the
 Pythagorean `(3,4,5)` rotation.  All entries lie in `ℚ(i)`. -/
@@ -82,20 +74,19 @@ theorem dynU_star' : dynU * dynUᴴ = 1 := by
     simp [dynU, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
       Complex.ext_iff, Complex.normSq] <;> norm_num
 
-/-- The concrete ALF dynamics: conjugation by the Pythagorean unitary `dynU`. -/
+/-- The dynamics: conjugation by the unitary `dynU`. -/
 def qDynamics : MatStarEndo 2 := adUnitary dynU dynU_star dynU_star'
 
-/-! ## 2. The seal's diagonal MASA is not dynamics-invariant -/
+/-! ## The diagonal MASA is not invariant under the dynamics -/
 
-/-- A `*`-endomorphism preserves the diagonal MASA (the seal) if it maps every diagonal matrix to a
+/-- A `*`-endomorphism preserves the diagonal MASA if it maps every diagonal matrix to a
 diagonal matrix. -/
 def PreservesDiag (Φ : MatStarEndo 2) : Prop :=
   ∀ A : Matrix (Fin 2) (Fin 2) ℂ, A.IsDiag → (Φ A).IsDiag
 
-/-- **Non-commutativity.** The dynamics does not preserve the seal's diagonal MASA: `qDynamics`
-maps the diagonal projection `diag(1, 0)` to a matrix with a nonzero off-diagonal `(1,0)` entry,
-namely
-`U₁₀ · conj U₀₀ = (12 - 12i)(16 - 9i)/625 = (84 - 300i)/625 ≠ 0`. -/
+/-- The dynamics does not preserve the diagonal MASA: `qDynamics` maps the diagonal projection
+`diag(1, 0)` to a matrix with nonzero `(1,0)` entry
+`U₁₀ · conj U₀₀ = (12 - 12i)(16 - 9i)/625 = (84 - 300i)/625`. -/
 theorem not_preservesDiag_qDynamics : ¬ PreservesDiag qDynamics := by
   intro h
   have hd : (!![(1 : ℂ), 0; 0, 0]).IsDiag := by
@@ -107,18 +98,17 @@ theorem not_preservesDiag_qDynamics : ¬ PreservesDiag qDynamics := by
     Matrix.smul_apply, Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero,
     Matrix.cons_val_one, smul_eq_mul, Complex.ext_iff] at h10
 
-/-! ## 3. The dynamics' eigenbasis MASA is not seal-invariant -/
+/-! ## The eigenbasis MASA is not invariant under the dephasing -/
 
 /-- The eigenprojection of `dynU` onto its first eigenvector, `eigProj = V · diag(1,0) · Vᵀ`; a real
 rational symmetric idempotent.  Its commutant is the unique `Ad(dynU)`-invariant MASA. -/
 def eigProj : Matrix (Fin 2) (Fin 2) ℂ :=
   !![16 / 25, 12 / 25; 12 / 25, 9 / 25]
 
-/-- **Non-commutativity.** The seal's dephasing map `E(M) = diagonal (diag M)` sends the dynamics'
-eigenprojection out of its own MASA: `E(eigProj)` does not commute with `eigProj`.  The commutator's
-`(0,1)` entry is `eigProj₀₁ · (16/25 - 9/25) = (12/25)(7/25) ≠ 0`, so
-`E(eigProj) = diag(16/25, 9/25)` is not in the commutant of `eigProj`; the dynamics' invariant MASA
-is therefore not seal-invariant. -/
+/-- The dephasing `E(M) = diagonal (diag M)` does not map the eigenprojection `eigProj` of the
+dynamics into its commutant: `E(eigProj)` does not commute with `eigProj`.  The commutator's
+`(0,1)` entry is `eigProj₀₁ · (16/25 - 9/25) = (12/25)(7/25) ≠ 0`.  So the invariant MASA of the
+dynamics is not invariant under the dephasing. -/
 theorem dephase_eigProj_not_commute :
     ¬ (Matrix.diagonal (Matrix.diag eigProj) * eigProj
         = eigProj * Matrix.diagonal (Matrix.diag eigProj)) := by
@@ -127,26 +117,16 @@ theorem dephase_eigProj_not_commute :
   simp only [eigProj, Matrix.mul_apply, Matrix.diagonal, Matrix.diag, Matrix.of_apply] at h01
   norm_num [Fin.sum_univ_two, Complex.ext_iff] at h01
 
-/-! ## 4. The packaged incompatibility certificate -/
+/-! ## Both statements together -/
 
-/-- **Canonical-MASA incompatibility certificate** for the pair (`qDynamics`, seal).  Neither of the
-two canonical candidate MASAs is invariant for both maps:
+/-- For the pair (`qDynamics`, dephasing onto the diagonal), neither of the two candidate MASAs is
+invariant under both maps:
 
-* the seal's diagonal MASA is not preserved by the dynamics (`not_preservesDiag_qDynamics`), and
-* the dynamics' eigenbasis MASA (commutant of `eigProj`) is not preserved by the seal's dephasing
-  map (`dephase_eigProj_not_commute`).
+* the diagonal MASA is not preserved by the dynamics (`not_preservesDiag_qDynamics`), and
+* the eigenbasis MASA of the dynamics (commutant of `eigProj`) is not preserved by the dephasing
+  (`dephase_eigProj_not_commute`).
 
-The seal fixes the diagonal MASA once and for all, while the dynamics' only invariant MASA is its
-eigenbasis; the two disagree, and there is no canonical common invariant MASA.
-
-Scope (see the module docstring): the *full* `∀`-MASA statement (no common invariant MASA
-across all unitary conjugates of the diagonal) is true for this `U` — its eigenbasis is neither
-diagonal nor unbiased, `|V₀₀|² = 16/25 ≠ 1/2` — but its formalization over the whole unitary group
-is deferred as large.  Note the landmine: the natural Hadamard/rotation choices *fail* the
-certificate, because the circular (mutually unbiased) basis is simultaneously dephasing-invariant
-and swap-invariant; the Pythagorean tilt is chosen to avoid that degeneracy.  Finally, by
-Skolem–Noether every unital `⋆`-endomorphism of `Mₙ` is inner and hence preserves *some* MASA, so
-the certificate is necessarily about the pair, never a single map.  (ALF 1987.) -/
+See the module docstring for the stronger statement over all MASAs, which is not formalized. -/
 theorem qDynamics_seal_no_common_canonical_masa :
     ¬ PreservesDiag qDynamics ∧
       ¬ (Matrix.diagonal (Matrix.diag eigProj) * eigProj

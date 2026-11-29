@@ -18,7 +18,7 @@ isometries, so the faithful-reference Petz theorem gives the general one:
 
 * `petz_equality_recovery` — `ρ ≼ σ` and `D(Λρ‖Λσ) = D(ρ‖σ)` imply `petz σ Λ (Λρ) = ρ`;
 * `relEntropy_eq_of_petz_recovery` — `ρ ≼ σ` and `petz σ Λ (Λρ) = ρ` imply `D(Λρ‖Λσ) = D(ρ‖σ)`;
-* `petz_recovery_iff` — **Petz's theorem**: for every channel `Λ : M_n → M_m` and states with
+* `petz_recovery_iff` — Petz's theorem: for every channel `Λ : M_n → M_m` and states with
   `ρ ≼ σ`, `petz σ Λ (Λρ) = ρ ↔ D(Λρ‖Λσ) = D(ρ‖σ)`.
 -/
 

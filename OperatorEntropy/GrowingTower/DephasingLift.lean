@@ -9,16 +9,15 @@ import OperatorEntropy.DataProcessing.Channels
 import OperatorEntropy.Petz.RecoveryMap
 
 /-!
-# The Kronecker lift of the dephasing seal
+# No recovery from partial dephasing
 
-The single-qubit **dephasing** (pinching) seal of `OperatorEntropy/DephasingNoRecovery.lean` states
-that no Stinespring recovery channel undoes the coherence that dephasing erases (Petz recovery ⟺
-saturation of the data-processing inequality; Petz 1986, 2003; Ohya–Petz, *Quantum Entropy and Its
-Use*, Springer). This module lifts that seal from the single qubit `M₂` to the *partial-dephasing*
-channel on `M₂ ⊗ M_blk` for an **arbitrary block algebra** `blk` — dephase the first qubit, leave
-the block untouched — and shows the strict relative-entropy drop, hence the no-recovery obstruction,
-survives the tensoring **uniformly in the block**.  In particular it holds at every level `M_{2ⁿ}`
-of a growing tower (take `blk` to be that level), which is the intended application.
+`OperatorEntropy/DephasingNoRecovery.lean` shows that no Stinespring recovery channel undoes the
+dephasing of a coherent qubit state.  This file extends the statement from `M₂` to the partial
+dephasing channel on `M₂ ⊗ M_blk` for an arbitrary block `blk` (dephase the first qubit, leave the
+block unchanged): the strict relative-entropy drop, and hence the no-recovery statement, persist
+after tensoring with a faithful block state, for every `blk`.  Taking `blk` to be a level `M_{2ⁿ}`
+of the qubit tower gives the statement at every level of the chain.  It is also proved against
+every quantum channel, not only Stinespring channels with a faithful ancilla, and for the Petz map.
 
 ## Main definitions
 
@@ -29,25 +28,20 @@ of a growing tower (take `blk` to be that level), which is the intended applicat
 
 * `dephaseKronId_toDM_kron` — the channel factorizes on product states,
   `(Δ ⊗ id)(x ⊗ β) = (Δ x) ⊗ β`.
-* `relEntropy_drop_rhoR_diagState` — the qubit-level strict data-processing drop that
-  `quantum_seal_dephase_faithful` feeds to the Petz engine, factored out as a standalone lemma
-  (reference pair `(ρ_r, diagState s)`, whose dephasing images `I/2 ≠ diagState s` are distinct).
-* `relEntropy_strict_drop_dephasing_kron` — that strict drop, tensored with a faithful block `β`,
-  survives (via ancilla invariance of the relative entropy).
-* `quantum_seal_dephase_kron_faithful` — the headline: no Stinespring recovery of the partially
-  dephased faithful state `ρ_r ⊗ β`, **uniformly in the block** `β`.  A pure-input variant
-  `quantum_seal_dephase_kron` mirrors `quantum_seal_dephase`.
+* `relEntropy_drop_rhoR_diagState` — the strict data-processing drop on the qubit for the pair
+  `(ρ_r, diagState s)`, whose dephased images `I/2 ≠ diagState s` are distinct.
+* `relEntropy_strict_drop_dephasing_kron` — the strict drop persists after tensoring with a
+  faithful block state `β` (ancilla invariance of the relative entropy).
+* `quantum_seal_dephase_kron_faithful` — no Stinespring channel with a faithful ancilla recovers
+  the partially dephased faithful state `ρ_r ⊗ β`, for every block `β`; the pure-input variant is
+  `quantum_seal_dephase_kron`.
+* `quantum_seal_dephase_channel`, `quantum_seal_dephase_kron_channel` — the same against every
+  quantum channel, on `M₂` and on `M₂ ⊗ M_blk`.
+* `petz_dephase_rhoR_ne` — the Petz map does not recover `ρ_r`.
 
-## Scope
-
-This is a **channel-level (single-step) seal per stage**, not a flow seal — exactly the caveat of
-`OperatorEntropy/DephasingNoRecovery.lean`.  "Uniform in `n`" means the system-side block `blk` is
-arbitrary (in particular every tower level `M_{2ⁿ}`); `quantum_seal_dephase_kron_channel` quantifies
-the recovery over **every** quantum channel on `M₂ ⊗ M_blk` (the faithful-ancilla Stinespring
-versions are kept as special cases), and `petz_dephase_rhoR_ne` shows the Petz map itself fails.
-The reference pair `(ρ_r, diagState s)` has *distinct* dephasing images, so the no-common-recovery
-statement carries genuine content and is not the degenerate `Λρ = Λσ` collapse (see the note in
-`OperatorEntropy/DephasingNoRecovery.lean`).
+The statements concern one application of the channel.  The reference pair `(ρ_r, diagState s)`
+has distinct dephased images; for a pair with equal images the section hypotheses alone would
+force the two states to be equal (see `OperatorEntropy/DephasingNoRecovery.lean`).
 -/
 
 open Matrix Real
@@ -68,8 +62,8 @@ lemma sum_kronecker_right {ι' κ μ : Type*} [Fintype ι']
 
 /-! ## The partial-dephasing channel `Δ ⊗ id` -/
 
-/-- The **partial-dephasing (pinching) channel** `Δ ⊗ id_blk` on `M₂ ⊗ M_blk`: it dephases the
-first qubit (killing its coherences) and leaves the block algebra `M_blk` untouched.  Its Kraus
+/-- The partial dephasing (pinching) channel `Δ ⊗ id_blk` on `M₂ ⊗ M_blk`: it dephases the
+first qubit (erasing its coherences) and leaves the block algebra `M_blk` unchanged.  Its Kraus
 operators are `Kᵢ ⊗ 1` for the qubit-dephasing Kraus operators `Kᵢ` (the diagonal projections). -/
 def dephaseKronId (blk : Type*) [Fintype blk] [DecidableEq blk] :
     KrausChannel (Fin 2 × blk) (Fin 2 × blk) where
@@ -89,7 +83,7 @@ def dephaseKronId (blk : Type*) [Fintype blk] [DecidableEq blk] :
 /-! ## The channel factorizes on product states -/
 
 /-- **Partial dephasing factorizes on product states:** `(Δ ⊗ id)(x ⊗ β) = (Δ x) ⊗ β`.  The Kraus
-sum `∑ᵢ (Kᵢ ⊗ 1)(x ⊗ β)(Kᵢ ⊗ 1)ᴴ` splits over the tensor factors, leaving the block `β` inert. -/
+sum `∑ᵢ (Kᵢ ⊗ 1)(x ⊗ β)(Kᵢ ⊗ 1)ᴴ` splits over the tensor factors and leaves `β` unchanged. -/
 theorem dephaseKronId_toDM_kron {blk : Type*} [Fintype blk] [DecidableEq blk]
     (x : DensityMatrix (Fin 2)) (β : DensityMatrix blk) :
     (dephaseKronId blk).toDM (x.kron β) = (dephase.toDM x).kron β := by
@@ -107,15 +101,13 @@ theorem dephaseKronId_toDM_kron {blk : Type*} [Fintype blk] [DecidableEq blk]
   simp_rw [hstep]
   rw [sum_kronecker_right]
 
-/-! ## The qubit-level strict drops (reference pair `(·, diagState s)`) -/
+/-! ## Strict drops on the qubit (reference state `diagState s`) -/
 
 /-- **Strict data-processing drop for the faithful `ρ_r` against the fixed point `diagState s`.**
-This is the qubit-level strict drop that `quantum_seal_dephase_faithful` feeds to the Petz engine,
-factored out as a standalone lemma.  `ρ_r` and its dephasing image `I/2` share the
-computational-basis diagonal `(½, ½)`, so the cross terms against `diagState s` coincide and cancel
-in the difference; the drop is `log 2 − h₂((1+r)/2) > 0`.  The
-dephasing images are distinct (`Δρ_r = I/2 ≠ diagState s = Δ(diagState s)`), so the pair is
-non-degenerate. -/
+`ρ_r` and its dephased image `I/2` have the same computational-basis diagonal `(½, ½)`, so the
+cross terms against `diagState s` cancel in the difference, and the drop is
+`log 2 − h₂((1+r)/2) > 0`.  The dephased images are distinct
+(`Δρ_r = I/2 ≠ diagState s = Δ(diagState s)`). -/
 theorem relEntropy_drop_rhoR_diagState (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
     relEntropyReal (dephase.toDM (rhoR r hr0 hr1)) (dephase.toDM (diagState s hs0 hs1))
@@ -129,8 +121,7 @@ theorem relEntropy_drop_rhoR_diagState (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
   linarith
 
 /-- **Strict data-processing drop for the pure `|+⟩⟨+|` against the fixed point `diagState s`.**
-The qubit-level pure-input strict drop feeding `quantum_seal_dephase`.  The drop is
-`S(I/2) − S(|+⟩⟨+|) = log 2 > 0`. -/
+The drop is `S(I/2) − S(|+⟩⟨+|) = log 2 > 0`. -/
 theorem relEntropy_drop_plusState_diagState (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
     relEntropyReal (dephase.toDM plusState) (dephase.toDM (diagState s hs0 hs1))
       < relEntropyReal plusState (diagState s hs0 hs1) := by
@@ -141,12 +132,12 @@ theorem relEntropy_drop_plusState_diagState (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1
   rw [h2]
   linarith [Real.log_pos (show (1 : ℝ) < 2 by norm_num)]
 
-/-! ## The strict drop survives the block tensoring -/
+/-! ## The strict drop after tensoring with a block -/
 
-/-- **The strict drop survives `⊗ β`** (faithful family).  Partial dephasing of `ρ_r ⊗ β` against
-`diagState s ⊗ β` strictly lowers the relative entropy: the block `β` is a common faithful ancilla,
-so `relEntropyReal` is unchanged by it (ancilla invariance), and the qubit-level strict drop
-`relEntropy_drop_rhoR_diagState` carries through. -/
+/-- **The strict drop persists under `⊗ β`** (faithful family).  Partial dephasing of `ρ_r ⊗ β`
+against `diagState s ⊗ β` strictly lowers the relative entropy: `β` is a common faithful ancilla,
+so `relEntropyReal` is unchanged by it (ancilla invariance), and the strict drop
+`relEntropy_drop_rhoR_diagState` on the qubit applies. -/
 theorem relEntropy_strict_drop_dephasing_kron {blk : Type*} [Fintype blk] [DecidableEq blk]
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
     (β : DensityMatrix blk) (hβ : β.val.PosDef) :
@@ -160,8 +151,8 @@ theorem relEntropy_strict_drop_dephasing_kron {blk : Type*} [Fintype blk] [Decid
     relEntropy_ancilla_invariant _ _ β hβ (diagState_posDef s hs0 hs1)]
   exact relEntropy_drop_rhoR_diagState r hr0 hr1 s hs0 hs1
 
-/-- **The strict drop survives `⊗ β`** (pure family).  Partial dephasing of `|+⟩⟨+| ⊗ β` against
-`diagState s ⊗ β` strictly lowers the relative entropy. -/
+/-- **The strict drop persists under `⊗ β`** (pure family).  Partial dephasing of `|+⟩⟨+| ⊗ β`
+against `diagState s ⊗ β` strictly lowers the relative entropy. -/
 theorem relEntropy_strict_drop_dephasing_kron_pure {blk : Type*} [Fintype blk] [DecidableEq blk]
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) (β : DensityMatrix blk) (hβ : β.val.PosDef) :
     relEntropyReal ((dephaseKronId blk).toDM (plusState.kron β))
@@ -174,17 +165,17 @@ theorem relEntropy_strict_drop_dephasing_kron_pure {blk : Type*} [Fintype blk] [
     relEntropy_ancilla_invariant _ _ β hβ (diagState_posDef s hs0 hs1)]
   exact relEntropy_drop_plusState_diagState s hs0 hs1
 
-/-! ## The headline seals — uniform in the block -/
+/-! ## No recovery, for every block -/
 
-/-- **No Stinespring recovery of a partially dephased faithful state, uniform in the block.**
-For an *arbitrary* block `blk` (in particular every tower level `M_{2ⁿ}`) and a faithful block state
+/-- **No Stinespring recovery of a partially dephased faithful state.**
+For an arbitrary block `blk` (in particular every tower level `M_{2ⁿ}`) and a faithful block state
 `β`, the partial-dephasing channel `Δ ⊗ id_blk` sends the faithful coherent state `ρ_r ⊗ β` to
 `(I/2) ⊗ β`, whereas the diagonal reference `diagState s ⊗ β` is a fixed point.  The relative
 entropy against `diagState s ⊗ β` strictly drops (by `log 2 − h₂((1+r)/2) > 0`, unchanged by the
 block), so no faithful-ancilla Stinespring channel on the enlarged system `M₂ ⊗ M_blk` inverts the
 partial dephasing on `ρ_r ⊗ β` and `diagState s ⊗ β` simultaneously.  The reference pair has
-distinct dephasing images (`(I/2) ⊗ β ≠ diagState s ⊗ β`), so the obstruction is genuine (Petz
-1986/2003; Ohya–Petz, *Quantum Entropy and Its Use*, Springer). -/
+distinct dephased images (`(I/2) ⊗ β ≠ diagState s ⊗ β`).  (Petz 1986/2003; Ohya–Petz,
+*Quantum Entropy and Its Use*, Springer.) -/
 theorem quantum_seal_dephase_kron_faithful {blk : Type*} [Fintype blk] [DecidableEq blk]
     {e : Type*} [Fintype e] [DecidableEq e]
     (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
@@ -205,14 +196,13 @@ theorem quantum_seal_dephase_kron_faithful {blk : Type*} [Fintype blk] [Decidabl
     exact Matrix.PosDef.kronecker (diagState_posDef s hs0 hs1) hβ
   · exact relEntropy_strict_drop_dephasing_kron r hr0 hr1 s hs0 hs1 β hβ
 
-/-- **No Stinespring (pure variant) recovery of a partially dephased pure state, uniform in the
-block.**  Mirrors `quantum_seal_dephase` with the maximally coherent qubit `|+⟩⟨+|` tensored with an
-arbitrary faithful block `β`.
+/-- **No Stinespring recovery of a partially dephased pure state.**  The analogue of
+`quantum_seal_dephase` for the maximally coherent qubit `|+⟩⟨+|` tensored with an arbitrary
+faithful block state `β`.
 
-Note: for a pure input the section hypothesis `hsecρ` is already unsatisfiable on rank
-grounds alone — a faithful-ancilla Stinespring channel maps the faithful dephased input to a
-full-rank state, never the rank-deficient `plusState ⊗ β` — so the faithful variant
-`quantum_seal_dephase_kron_faithful` is the substantive no-recovery statement. -/
+For a pure input the section hypothesis `hsecρ` already fails for rank reasons: a Stinespring
+channel with a faithful ancilla maps the faithful dephased input to a full-rank state, never to the
+rank-deficient `plusState ⊗ β`.  The faithful variant is `quantum_seal_dephase_kron_faithful`. -/
 theorem quantum_seal_dephase_kron {blk : Type*} [Fintype blk] [DecidableEq blk]
     {e : Type*} [Fintype e] [DecidableEq e]
     (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1)
@@ -266,9 +256,9 @@ theorem petz_dephase_rhoR_ne (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1)
   have heq := petz_recovery_imp_relEntropy_eq dephase hpd h
   exact absurd heq (relEntropy_lt_dephase_rhoR_diagState r hr0 hr1 s hs0 hs1).ne
 
-/-- **The seal against every quantum channel, uniform in the block.**  For an arbitrary block `blk`
-with a faithful block state `β`, **no** CPTP map `R` on `M₂ ⊗ M_blk` (any Kraus channel — this
-contains every Stinespring recovery, faithful ancilla or not) inverts the partial dephasing
+/-- **No channel recovers a partially dephased faithful state.**  For an arbitrary block `blk`
+with a faithful block state `β`, no CPTP map `R` on `M₂ ⊗ M_blk` (any Kraus channel; this includes
+every Stinespring channel, with faithful ancilla or not) inverts the partial dephasing
 `Δ ⊗ id` simultaneously on `ρ_r ⊗ β` and on `diagState s ⊗ β`.  This is the strict drop
 `relEntropy_strict_drop_dephasing_kron` combined with the general data-processing inequality
 `KrausChannel.relEntropy_le`. -/

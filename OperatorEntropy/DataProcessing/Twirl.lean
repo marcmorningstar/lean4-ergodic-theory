@@ -11,12 +11,13 @@ import OperatorEntropy.Lieb.JointConvexity
 /-!
 # The data-processing inequality via the Weyl (Heisenberg–Weyl) twirl
 
-This module discharges the partial-trace monotonicity `Prop`
-`RelEntropyMonotoneUnderPartialTrace` (the partial-trace DPI isolated in
-`OperatorEntropy/DataProcessing/StinespringReduction.lean`)
-from Lieb's joint convexity (`JointConvexity.lean`).
+This file proves the partial-trace data-processing inequality for faithful states
+(`relEntropyMonotone_partialTrace_faithful`) from Lieb's joint convexity (`JointConvexity.lean`).
+The general case `RelEntropyMonotoneUnderPartialTrace`
+(`OperatorEntropy/DataProcessing/StinespringReduction.lean`) is deduced from it in
+`OperatorEntropy/DataProcessing/GeneralInput.lean`.
 
-The engine is the **Weyl 1-design twirl** on the traced-out factor `nE` (of dimension
+The main tool is the Weyl twirl (a unitary 1-design) on the traced-out factor `nE` (of dimension
 `d := Fintype.card nE`).  Fixing an equivalence `e : nE ≃ ZMod d`, the discrete clock and shift
 operators `Z, X` generate the `d²` Weyl unitaries `W a b = Xᵃ Zᵇ`, and
 
@@ -26,11 +27,11 @@ Combining this depolarising identity with the finite Jensen inequality for the (
 relative entropy (`relEntropyMat_convex_sum`) yields, for faithful states, the data-processing
 inequality `D(Tr_E ρ ‖ Tr_E σ) ≤ D(ρ ‖ σ)` (`relEntropyMonotone_partialTrace_faithful`).
 
-Key steps:
+Steps:
 * `pinch_char_sum` — orthogonality of the standard additive character (`ZMod.stdAddChar`);
 * `clock_pinch` — `∑_b Z^b M (Z^b)ᴴ = d • (E-diagonal pinch of M)`;
 * `shift_spread` — `∑_a X^a (pinch) (X^a)ᴴ = (Tr_E) ⊗ 1`;
-* `twirl_sum` — the assembled depolarising identity;
+* `twirl_sum` — the depolarising identity;
 * `relEntropyMat_convex_sum` — finite Jensen from the 2-point Lieb convexity via `ConvexOn`;
 * `posDef_partialTraceRight` — the partial trace of a faithful state is faithful.
 -/
@@ -339,7 +340,7 @@ end Convexity
 
 section PartialTrace
 
--- As in `Convexity`: the `Fintype`/`DecidableEq` instances are used by the proofs (`cfc`,
+-- As in section `Convexity`: the `Fintype`/`DecidableEq` instances are used by the proofs (`cfc`,
 -- `partialTraceRight`) but are inferred, not syntactic, in the statements.
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
@@ -367,7 +368,7 @@ section Faithful
 variable {nA nE : Type*} [Fintype nA] [DecidableEq nA] [Fintype nE] [DecidableEq nE]
 
 /-- **Data-processing inequality (faithful case).**  For positive-definite states `ρ, σ`, the
-partial trace never increases the Umegaki relative entropy. -/
+partial trace does not increase the Umegaki relative entropy. -/
 theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × nE))
     (hρ : ρ.val.PosDef) (hσ : σ.val.PosDef) :
     relEntropyReal (DensityMatrix.partialTraceRight ρ) (DensityMatrix.partialTraceRight σ)

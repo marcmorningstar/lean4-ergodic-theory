@@ -8,8 +8,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Klein's inequality (scalar / Peierls form)
 
-The scalar Klein–Peierls bound `p - s ≤ p·log p - p·log s` (for `0 ≤ p`, `0 < s`), the termwise
-core powering the subadditivity of the operator (von Neumann) entropy.
+The scalar Klein–Peierls bound `p - s ≤ p·log p - p·log s` (for `0 ≤ p`, `0 < s`) and its summed
+form `klein_scalar` for a doubly stochastic matrix, used for the subadditivity of the von Neumann
+entropy.
 -/
 
 open Real
@@ -19,7 +20,7 @@ noncomputable section
 namespace OperatorEntropy
 
 /-- Scalar Peierls bound: for `0 ≤ p` and `0 < s`,
-`p - s ≤ p * log p - p * log s`.  This is the termwise core of Klein's inequality.
+`p - s ≤ p * log p - p * log s`, the termwise form of Klein's inequality.
 (With the Mathlib convention `Real.log 0 = 0` this can fail when `s = 0` and `p > 0`,
 which is why the hypothesis `0 < s` is required here.) -/
 private lemma log_sub_bound {p s : ℝ} (hp : 0 ≤ p) (hs : 0 < s) :
@@ -46,7 +47,7 @@ vector on `K` and `s ≥ 0` one on `M` with equal total mass (`hsum`).  Writing
 (`s m = 0 ⟹ D k m * p k = 0`) handles the columns where `s m = 0` (there `a m = 0`).
 Then `∑ m, a m * log (s m) ≤ ∑ k, p k * log (p k)`.
 
-This is the finite, scalar analogue powering the matrix/operator Klein inequality
+This is the scalar form of the matrix Klein inequality
 (Carlen, *Trace Inequalities and Quantum Entropy*, Thm 2.11 / Peierls Thm 2.9). -/
 theorem klein_scalar {K M : Type*} [Fintype K] [Fintype M]
     (p : K → ℝ) (s : M → ℝ) (D : K → M → ℝ)

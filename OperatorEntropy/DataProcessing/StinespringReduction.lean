@@ -11,34 +11,28 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
-# The Stinespring reduction: isolating the DPI to ONE clean `Prop`
+# The Stinespring reduction of the data-processing inequality
 
-The data-processing inequality (DPI, monotonicity of Umegaki relative entropy under a quantum
-channel) reduces, via Stinespring dilation, to a single partial-trace step, which this module
-isolates as one explicit `Prop`
+The data-processing inequality (DPI, monotonicity of the Umegaki relative entropy under a quantum
+channel) reduces, via the Stinespring dilation, to the partial trace.  This file states that case
+as the proposition
 
-`RelEntropyMonotoneUnderPartialTrace` : partial-trace monotonicity of relative entropy.
+`RelEntropyMonotoneUnderPartialTrace` : partial-trace monotonicity of relative entropy,
 
-This `Prop` (Lieb's concavity / joint convexity, absent from Mathlib) is **proved
-unconditionally** by `relEntropyMonotone_partialTrace`
-(`OperatorEntropy/DataProcessing/GeneralInput.lean`).  This module keeps it as the clean interface
-and proves — **unconditionally** — the two elementary links that reduce a general
-Stinespring-dilated channel to that one partial-trace step:
+which is proved by `relEntropyMonotone_partialTrace`
+(`OperatorEntropy/DataProcessing/GeneralInput.lean`) using Lieb's joint convexity.  This file
+proves the two elementary steps that reduce a Stinespring channel to the partial trace:
 
-* `relEntropy_embed_invariant` — an **isometric embedding** `ρ ↦ (ρ ⊗ α)ᵁ` (adjoin a faithful
-  ancilla, then conjugate by a unitary dilation `U`) leaves relative entropy invariant.  This is a
-  one-line corollary of unitary invariance (`relEntropyReal_conj_invariant`) and ancilla invariance
+* `relEntropy_embed_invariant` — the isometric embedding `ρ ↦ (ρ ⊗ α)ᵁ` (adjoin a faithful
+  ancilla, then conjugate by a unitary `U`) leaves relative entropy invariant.  This follows from
+  unitary invariance (`relEntropyReal_conj_invariant`) and ancilla invariance
   (`relEntropy_ancilla_invariant`).
 * `partialTraceRight_kron` — tracing out an adjoined ancilla returns the input, so the trivial
-  dilation `U = 1` recovers the **identity channel** (`stinespring_trivial_dilation`); the
-  Stinespring channel family is therefore inhabited, and `stinespring_relEntropy_monotone` is not
-  vacuous.
+  dilation `U = 1` gives the identity channel (`stinespring_trivial_dilation`).
 
-The headline `stinespring_relEntropy_monotone` then reads: *given* the partial-trace DPI
-(`hwall`), every Stinespring-dilated channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` (with a faithful ancilla `α` and
-unitary dilation `U`) is relative-entropy monotone on faithful states.  Every non-trivial content
-is packed into the single `hwall` hypothesis, exactly as `IsRelEntropyMonotone` localizes the
-consumer corollary in `RelativeEntropy.lean`.
+`stinespring_relEntropy_monotone` then states: given the partial-trace DPI (hypothesis `hwall`),
+every Stinespring channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` (with a faithful ancilla `α` and a unitary `U`) is
+relative-entropy monotone on faithful states.
 -/
 
 open Matrix Real
@@ -50,13 +44,10 @@ namespace OperatorEntropy
 
 /-! ## The partial-trace DPI, as a single explicit `Prop` -/
 
-/-- **The partial-trace DPI (as a `Prop` interface).**  *Partial-trace monotonicity of Umegaki
-relative entropy*: tracing out a subsystem never increases the relative entropy of two states
-(faithful second argument).  This is equivalent to strong subadditivity / Lieb's joint convexity;
-it is absent from Mathlib, so here it is stated as an explicit `Prop` that downstream
-monotonicity results take as a hypothesis.  It is discharged **unconditionally** by
-`relEntropyMonotone_partialTrace`
-(`OperatorEntropy/DataProcessing/GeneralInput.lean`).
+/-- **The partial-trace data-processing inequality**, as a proposition: tracing out a subsystem
+does not increase the Umegaki relative entropy of two states (faithful second argument).  It is
+equivalent to strong subadditivity of the von Neumann entropy, and is proved by
+`relEntropyMonotone_partialTrace` (`OperatorEntropy/DataProcessing/GeneralInput.lean`).
 
 The `Prop` is universe-polymorphic: `RelEntropyMonotoneUnderPartialTrace.{u, v}` quantifies over
 subsystems `nA : Type u`, `nE : Type v`, and `relEntropyMonotone_partialTrace` proves it at every
@@ -73,9 +64,8 @@ section Reduction
 
 variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq nB]
 
-/-- **The partial trace of a product is the left factor.**  `Tr_B (ρ ⊗ α) = ρ` for any ancilla
-`α` (using only `Tr α = 1`).  Hence adjoining an ancilla and immediately tracing it out is the
-identity — the reduction underlying the trivial Stinespring dilation. -/
+/-- **The partial trace of a product is the left factor.**  `Tr_B (ρ ⊗ α) = ρ` for any state
+`α` (only `Tr α = 1` is used): adjoining an ancilla and tracing it out is the identity. -/
 theorem partialTraceRight_kron (ρ : DensityMatrix nA) (α : DensityMatrix nB) :
     (ρ.kron α).partialTraceRight = ρ := by
   ext i i'
@@ -105,18 +95,17 @@ section Stinespring
 variable {n e : Type*} [Fintype n] [DecidableEq n] [Fintype e] [DecidableEq e]
 
 /-- **Isometric-embedding invariance.**  Adjoining a faithful ancilla `α` and conjugating by a
-unitary dilation `U` (an isometric embedding of `n` into `n × e`) leaves relative entropy
-unchanged: `D((ρ ⊗ α)ᵁ ‖ (σ ⊗ α)ᵁ) = D(ρ ‖ σ)`.  Immediate from unitary invariance
-(`relEntropyReal_conj_invariant`) and ancilla invariance (`relEntropy_ancilla_invariant`). -/
+unitary `U` (an isometric embedding of `n` into `n × e`) leaves relative entropy
+unchanged: `D((ρ ⊗ α)ᵁ ‖ (σ ⊗ α)ᵁ) = D(ρ ‖ σ)`, for faithful `α` and `σ`.  Follows from unitary
+invariance (`relEntropyReal_conj_invariant`) and ancilla invariance
+(`relEntropy_ancilla_invariant`). -/
 theorem relEntropy_embed_invariant (ρ σ : DensityMatrix n) (α : DensityMatrix e)
     (U : Matrix.unitaryGroup (n × e) ℂ) (hα : α.val.PosDef) (hσ : σ.val.PosDef) :
     relEntropyReal ((ρ.kron α).conj U) ((σ.kron α).conj U) = relEntropyReal ρ σ := by
   rw [relEntropyReal_conj_invariant, relEntropy_ancilla_invariant ρ σ α hα hσ]
 
 /-- **The trivial dilation is the identity channel.**  With `U = 1` the Stinespring channel
-`ρ ↦ ((ρ ⊗ α)ᵁ)_A` reduces to `ρ` — so the channel family contains the identity, witnessing that
-`stinespring_relEntropy_monotone` is a statement about a non-empty class of channels (where its
-conclusion is the sharp equality `D(ρ‖σ) ≤ D(ρ‖σ)`). -/
+`ρ ↦ ((ρ ⊗ α)ᵁ)_A` is the identity. -/
 theorem stinespring_trivial_dilation (ρ : DensityMatrix n) (α : DensityMatrix e) :
     ((ρ.kron α).conj 1).partialTraceRight = ρ := by
   have hconj : (ρ.kron α).conj 1 = ρ.kron α := by
@@ -136,13 +125,13 @@ universe u v
 
 variable {n : Type u} {e : Type v} [Fintype n] [DecidableEq n] [Fintype e] [DecidableEq e]
 
-/-- **Stinespring reduction of the data-processing inequality.**  *Given* the partial-trace DPI
-hypothesis (`hwall`), every Stinespring-dilated channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` — adjoin a faithful
-ancilla `α`, conjugate by a unitary dilation `U`, then trace out the ancilla — is relative-entropy
-monotone on faithful states: `D(Λ ρ ‖ Λ σ) ≤ D(ρ ‖ σ)`.
+/-- **Stinespring reduction of the data-processing inequality.**  Given the partial-trace DPI
+(`hwall`), every Stinespring channel `Λ ρ = ((ρ ⊗ α)ᵁ)_A` (adjoin a faithful ancilla `α`,
+conjugate by a unitary `U`, trace out the ancilla) is relative-entropy monotone on faithful
+states: `D(Λ ρ ‖ Λ σ) ≤ D(ρ ‖ σ)`.
 
 The proof applies `hwall` to the two dilated states and rewrites the right-hand side with
-`relEntropy_embed_invariant`; the only non-elementary input is the single `hwall` hypothesis. -/
+`relEntropy_embed_invariant`. -/
 theorem stinespring_relEntropy_monotone
     (hwall : RelEntropyMonotoneUnderPartialTrace.{u, v})
     (α : DensityMatrix e) (U : Matrix.unitaryGroup (n × e) ℂ)

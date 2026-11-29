@@ -11,8 +11,8 @@ representation $\mathtt{toEuclideanCLM}(M)\colon v\mapsto M\cdot v$. Two
 abstract ingredients are imported: the Furstenberg--Kesten extremal exponents
 (the a.e.\ limits of $\tfrac1n\log\norm{A^{(n)}(x)}$ and
 $\tfrac1n\log\norm{A^{(n)}(x)^{-1}}$) and the subadditive ergodic theorem of
-Kingman (\uses{tendsto_kingman}). The headline statement assembled downstream
-from this material is \uses{oseledets_filtration}.
+Kingman (\uses{tendsto_kingman}). The main theorem built from this material is
+\uses{oseledets_filtration}.
 
 \section{Ultrametric growth functions}
 
@@ -141,7 +141,7 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
   two growth sequences differ by $\tfrac1n\log\abs{c}$, which $\to 0$. A
   $\limsup$ is unchanged under a perturbation tending to zero (a robust helper
   proved directly on the defining sets $\{a:\forall^{\infty} n,\ u_n\le a\}$, with
-  no boundedness hypothesis). The bound is unconditional.
+  no boundedness hypothesis).
   \end{proof}
 \end{lemma}
 
@@ -187,7 +187,7 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
   \uses{IsUltrametricGrowth, lambdaBar_smul, lambdaBar_add_le, lambdaBar_mem_Icc}
   Scaling-invariance is \ref{lambdaBar_smul} (trivial on $v=0$). The
   non-Archimedean axiom is \ref{lambdaBar_add_le}, whose boundedness hypotheses
-  are discharged on the full-measure Furstenberg--Kesten convergence set, where
+  hold on the full-measure Furstenberg--Kesten convergence set, where
   the growth sequence of every nonzero vector is bounded above and below by the
   two FK sandwich sequences.
   \end{proof}
@@ -262,7 +262,7 @@ data by a term tending to $0$. This yields both boundedness and finiteness.
 
 \begin{lemma}[Extremal levels]\label{vflag_zero}
   \lean{ErgodicTheory.vflag_zero}\leanok
-  On the good set, $\mathrm{vflag}(A,T,x)(0)=\top$; and unconditionally
+  On the good set, $\mathrm{vflag}(A,T,x)(0)=\top$; and for every $x$
   $\mathrm{vflag}(A,T,x)(\mathrm{last})=\bot$ (\texttt{vflag\_last}).
   \begin{proof}\leanok
   \uses{vflag, lyapunovSpectrum, specList}
@@ -403,7 +403,7 @@ orthogonal-projection matrix.
   hence in some $[-R,R]$, so $q_k\to f$ uniformly on $\mathrm{spectrum}(M x)$ and
   $\mathrm{cfc}\,q_k\,(M x)\to\mathrm{cfc}\,f\,(M x)$. Each
   $x\mapsto\mathrm{cfc}\,q_k\,(M x)=q_k(M x)$ is measurable, and matrix-entrywise
-  the metrizable limit upgrades to measurability of $x\mapsto\mathrm{cfc}\,f\,(M x)$.
+  the metrizable limit gives measurability of $x\mapsto\mathrm{cfc}\,f\,(M x)$.
   \end{proof}
 \end{theorem}
 

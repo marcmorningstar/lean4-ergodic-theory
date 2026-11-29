@@ -14,45 +14,35 @@ import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 /-!
 # The growing-finite qubit tower and its per-step entropy rate
 
-This module bundles the finite qubit blocks `M₂ ↪ M₄ ↪ M₈ ↪ ⋯` into a **growing tower**: at
-step `n` the carrier is the `n`-fold qubit index `Qbits n` (of cardinality `2 ^ n`), and the
-distinguished state is the product `ρ^{⊗ n}` of a fixed single-qubit state `ρ`.  Each step
-**enlarges the capacity** by adjoining one fresh qubit (`shiftAdjoinQubit`, the embedding
-`M_{2^n} ↪ M_{2^{n+1}}`, `A ↦ 1 ⊗ A`), and the family is a consistent family of finite
-marginals: tracing out the fresh qubit recovers the previous block
+This file arranges the finite qubit blocks `M₂ ↪ M₄ ↪ M₈ ↪ ⋯` into a tower: at step `n` the
+index type is the `n`-fold qubit index `Qbits n` (of cardinality `2 ^ n`), and the state is the
+product `ρ^{⊗ n}` of a fixed single-qubit state `ρ`.  Each step adjoins one qubit
+(`shiftAdjoinQubit`, the embedding `M_{2^n} ↪ M_{2^{n+1}}`, `A ↦ 1 ⊗ A`), and the states form a
+consistent family of finite marginals: tracing out the new qubit gives the previous block
 (`rhoPow_partialTraceLeft`).
 
-The main quantitative law is the exact block-entropy identity
+## Main results
 
-`blockEntropy ρ n = n · S(ρ)`     (`blockEntropy_eq`),
+* `blockEntropy_eq`: `blockEntropy ρ n = n · S(ρ)`, by additivity of the von Neumann entropy under
+  the tensor product (`vonNeumannEntropy_additive_kronecker`).
+* `tendsto_blockEntropy_div`: `blockEntropy ρ n / n → S(ρ)` (the sequence is eventually
+  constant).
+* `blockEntropy_maximallyMixed`: at the maximally mixed single-qubit state,
+  `blockEntropy = n · log 2`; for general `ρ`, `n · S(ρ) ≤ n · log 2`.
+* `blockEntropy_pos`, `blockEntropy_rate_pos`: if `ρ` is not pure, the block entropies and the
+  rate are positive; `blockEntropy_rhoR_pos` applies this to the faithful family `ρ_r`.
 
-an immediate consequence of additivity of the von Neumann entropy under the tensor product
-(`vonNeumannEntropy_additive_kronecker`).  From it:
+## Implementation notes
 
-* the per-step (spatial) rate converges: `blockEntropy ρ n / n → S(ρ)`
-  (`tendsto_blockEntropy_div`), as an eventually-constant sequence;
-* at the maximally mixed single-qubit state the law reads `blockEntropy = n · log 2`
-  (`blockEntropy_maximallyMixed`) — the `n · log 2` formula, holding here
-  as an *equality* at the maximally mixed state (where `S(ρ) = log 2` is maximal; for a general
-  `ρ` the law is `n · S(ρ) ≤ n · log 2`);
-* whenever `ρ` is not a pure state the rate is a *positive* constant (`blockEntropy_pos`,
-  `blockEntropy_rate_pos`), instantiated on the concrete faithful family `ρ_r`
-  (`blockEntropy_rhoR_pos`).
+The tower consists of finite levels only; the infinite chain algebra `⊗_ℕ M₂` is not
+constructed.  The rate above is a spatial rate (one qubit per step), as opposed to the temporal
+Alicki–Fannes rate of a fixed finite-dimensional system, which vanishes
+(`alfDynamicalEntropy_eq_zero`).
 
-## Scope and provenance
+## References
 
-This is deliberately **not** the completed (thermodynamic-limit) spin chain `⊗_{ℤ} M₂`; it is the
-*growing-finite* tower, and the rate above is a **spatial / per-step** growth rate (one fresh
-qubit per step).  It is complementary to — and consistent with — the *temporal* fixed-dimension
-statement `alfDynamicalEntropy_eq_zero` elsewhere in this cluster: there the algebra is fixed and
-the dynamics trivial, so the temporal rate vanishes; here the algebra grows and the spatial rate
-is `S(ρ)`.
-
-The standard ingredient (additivity of von Neumann entropy under tensor products, hence
-`S(ρ^{⊗n}) = n · S(ρ)`) is textbook (Nielsen–Chuang, *Quantum Computation and Quantum
-Information*, §11.3; Ohya–Petz, *Quantum Entropy and Its Use*).  The new content here is the
-tower bundling — the growing carrier `Qbits`, the capacity-enlargement embedding
-`shiftAdjoinQubit`, the marginal-consistency `rhoPow_partialTraceLeft`, and the packaged rate.
+* Nielsen–Chuang, *Quantum Computation and Quantum Information*, §11.3.
+* Ohya–Petz, *Quantum Entropy and Its Use*.
 -/
 
 open Matrix Real
@@ -121,10 +111,9 @@ theorem blockEntropy_eq (ρ : DensityMatrix (Fin 2)) (n : ℕ) :
       rw [hstep, ih, Nat.cast_succ]
       ring
 
-/-! ## Capacity enlargement: the embedding `M_{2^n} ↪ M_{2^{n+1}}` -/
+/-! ## The embedding `M_{2^n} ↪ M_{2^{n+1}}` -/
 
-/-- The capacity-enlargement step embedding `M_{2^n} ↪ M_{2^{n+1}}` by adjoining a fresh qubit
-on the left: `A ↦ 1 ⊗ A`. -/
+/-- The embedding `M_{2^n} ↪ M_{2^{n+1}}` that adjoins a qubit on the left: `A ↦ 1 ⊗ A`. -/
 def shiftAdjoinQubit {n : ℕ} (M : Matrix (Qbits n) (Qbits n) ℂ) :
     Matrix (Qbits (n + 1)) (Qbits (n + 1)) ℂ :=
   (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ M
@@ -164,7 +153,7 @@ theorem shiftAdjoinQubit_injective (n : ℕ) :
 
 /-! ## Marginal consistency (finite marginals form a consistent family) -/
 
-/-- **Marginal compatibility of the tower.** Tracing out the fresh qubit of the length-`(n+1)`
+/-- **Marginal compatibility of the tower.** Tracing out the new qubit of the length-`(n+1)`
 block recovers the length-`n` block, so the `rhoPow ρ` family is a consistent family of
 finite marginals. -/
 theorem rhoPow_partialTraceLeft (ρ : DensityMatrix (Fin 2)) (n : ℕ) :
@@ -174,8 +163,7 @@ theorem rhoPow_partialTraceLeft (ρ : DensityMatrix (Fin 2)) (n : ℕ) :
 /-! ## Positivity of the rate and a concrete witness -/
 
 /-- **Positivity of the block entropy for a non-pure state.** If `ρ` is not idempotent
-(`ρ² ≠ ρ`, i.e. `ρ` is a genuine mixture) then every nonempty block carries strictly positive
-entropy. -/
+(`ρ² ≠ ρ`, i.e. `ρ` is not pure) then every nonempty block has strictly positive entropy. -/
 theorem blockEntropy_pos (ρ : DensityMatrix (Fin 2)) (hρ : ρ.val * ρ.val ≠ ρ.val)
     {n : ℕ} (hn : 0 < n) : 0 < blockEntropy ρ n := by
   rw [blockEntropy_eq]
@@ -199,13 +187,13 @@ theorem blockEntropy_rhoR_pos (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) {n : ℕ} (h
 
 /-! ## The maximally mixed corollary and the per-step rate -/
 
-/-- At the maximally mixed single-qubit state the block-entropy law reads `n · log 2`, recovering
-the `n · log 2` formula as an equality (the maximal case, where `S(ρ) = log 2`). -/
+/-- At the maximally mixed single-qubit state, where `S(ρ) = log 2` is maximal, the block entropy
+is `n · log 2`. -/
 theorem blockEntropy_maximallyMixed (n : ℕ) :
     blockEntropy (DensityMatrix.maximallyMixed) n = n * Real.log 2 := by
   rw [blockEntropy_eq, vonNeumannEntropy_maximallyMixed, Fintype.card_fin, Nat.cast_ofNat]
 
-/-- **The per-step (spatial) entropy rate.** `blockEntropy ρ n / n → S(ρ)`: the sequence is
+/-- **The spatial entropy rate.** `blockEntropy ρ n / n → S(ρ)`: the sequence is
 eventually constant equal to `S(ρ)` (for `n ≥ 1`), hence converges to it. -/
 theorem tendsto_blockEntropy_div (ρ : DensityMatrix (Fin 2)) :
     Filter.Tendsto (fun n => blockEntropy ρ n / n) Filter.atTop
@@ -216,8 +204,7 @@ theorem tendsto_blockEntropy_div (ρ : DensityMatrix (Fin 2)) :
   rw [blockEntropy_eq, mul_comm, mul_div_assoc, div_self hn0, mul_one]
 
 /-- **The rate is a positive constant for a non-pure state.** If `ρ` is not idempotent then the
-per-step entropy rate `blockEntropy ρ n / n` converges to the *positive* constant `S(ρ)` — the
-a genuine limit, not only a `liminf`. -/
+entropy rate `blockEntropy ρ n / n` converges to the positive constant `S(ρ)`. -/
 theorem blockEntropy_rate_pos (ρ : DensityMatrix (Fin 2)) (hρ : ρ.val * ρ.val ≠ ρ.val) :
     0 < vonNeumannEntropy ρ ∧
       Filter.Tendsto (fun n => blockEntropy ρ n / n) Filter.atTop

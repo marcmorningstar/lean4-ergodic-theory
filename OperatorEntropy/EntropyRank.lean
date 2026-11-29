@@ -13,12 +13,12 @@ import OperatorEntropy.Basic
 
 The von Neumann entropy of a density matrix is bounded above by the logarithm of its rank, and
 hence by the logarithm of the ambient dimension.  This is the finite-dimensional maximum-entropy
-inequality: among all states supported on a `k`-dimensional subspace the maximally mixed state,
-with entropy `log k`, is the most disordered.
+inequality: among all states supported on a `k`-dimensional subspace the maximum `log k` is
+attained by the maximally mixed state.
 
 The proof restricts the entropy sum `S(ρ) = ∑ᵢ negMulLog(λᵢ)` to the support `s = {i | λᵢ ≠ 0}`
 (the off-support terms vanish because `negMulLog 0 = 0`), whose cardinality is the rank
-(`Matrix.IsHermitian.rank_eq_card_non_zero_eigs`), and applies the shared uniform-weight Jensen
+(`Matrix.IsHermitian.rank_eq_card_non_zero_eigs`), and applies the Jensen
 bound `OperatorEntropy.sum_negMulLog_le_log_card` (`OperatorEntropy.Analysis.NegMulLogBound`).
 
 ## Main results
@@ -75,7 +75,7 @@ theorem vonNeumannEntropy_le_log_rank (ρ : DensityMatrix n) :
     refine (Finset.sum_subset hsub ?_).symm
     intro i _ hi
     rw [hoff i (Finset.mem_univ i) hi, Real.negMulLog_zero]
-  -- the maximum-entropy Jensen bound, factored into `OperatorEntropy.sum_negMulLog_le_log_card`
+  -- the maximum-entropy Jensen bound `OperatorEntropy.sum_negMulLog_le_log_card`
   rw [hent, ← hcard]
   exact sum_negMulLog_le_log_card (Finset.card_pos.mp hcardpos) (fun i _ => hnn i) hsum_s
 

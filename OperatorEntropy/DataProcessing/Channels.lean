@@ -7,25 +7,26 @@ import OperatorEntropy.DataProcessing.StinespringReduction
 import OperatorEntropy.DataProcessing.Kraus
 
 /-!
-# Consumers of the data-processing inequality: Stinespring channels, no-recovery, Petz `⟸`
+# Consequences of the data-processing inequality
 
-Building on the general data-processing inequality `KrausChannel.relEntropy_le`
-(`OperatorEntropy/DataProcessing/Kraus.lean`, every CPTP map `M_n → M_m` in Kraus form, all states),
-this module proves:
+Stinespring channels, recovery maps, and the easy direction of Petz's theorem.  From the
+data-processing inequality `KrausChannel.relEntropy_le`
+(`OperatorEntropy/DataProcessing/Kraus.lean`, for every CPTP map `M_n → M_m` in Kraus form and
+all states) this file proves:
 
 * `KrausChannel.appendAncilla` — the channel `ρ ↦ ρ ⊗ α` (any ancilla state `α`) in Kraus form,
-  and `relEntropy_kron_ancilla`: `D(ρ ⊗ α ‖ σ ⊗ α) = D(ρ ‖ σ)` for **all** states (`≤` is the
+  and `relEntropy_kron_ancilla`: `D(ρ ⊗ α ‖ σ ⊗ α) = D(ρ ‖ σ)` for all states (`≤` is the
   data-processing inequality for `appendAncilla`, `≥` for the partial trace).
 * `relEntropy_stinespring_le` — monotonicity under every mixed-ancilla Stinespring channel
-  `ρ ↦ Tr_e(U (ρ ⊗ α) Uᴴ)`, for all `α, ρ, σ` (no faithfulness); and the real-valued,
-  faithful-state form `monotonicity_relEntropy_under_stinespring` used by older consumers.
+  `ρ ↦ Tr_e(U (ρ ⊗ α) Uᴴ)`, for all `α, ρ, σ`; and the real-valued form for faithful states,
+  `monotonicity_relEntropy_under_stinespring`.
 * `KrausChannel.no_recovery_of_strict_drop` — a strict relative-entropy drop under any map `Λ`
-  rules out *every* CPTP recovery channel `R` with `R (Λ ρ) = ρ`, `R (Λ σ) = σ`.
+  rules out every CPTP recovery channel `R` with `R (Λ ρ) = ρ`, `R (Λ σ) = σ`.
 * `KrausChannel.relEntropy_eq_of_recovery` — if a CPTP map `R` inverts a channel `Λ` on `ρ, σ`, the
   data-processing inequality is saturated.
 * `petzChannel`, `petzChannel_toMat` — for a channel `Λ : M_n → M_m` with `Λ σ` faithful, the Petz
   map `petz σ Λ` is itself a CPTP map `M_m → M_n` in Kraus form;
-  `petz_recovery_imp_relEntropy_eq` — **the `⟸` direction of Petz's theorem** for faithful `Λσ`
+  `petz_recovery_imp_relEntropy_eq` — the `⟸` direction of Petz's theorem for faithful `Λσ`
   (the support-condition-only version is `relEntropy_eq_of_petz_recovery`):
   `petz σ Λ (Λ ρ) = ρ` implies `D(Λ ρ ‖ Λ σ) = D(ρ ‖ σ)` for every Kraus channel `n → m` and all
   states `ρ, σ` with `Λ σ` faithful.
@@ -100,7 +101,7 @@ lemma sum_ancillaKraus (α : DensityMatrix e) :
   · simp only [hab, ite_true]; exact htr
   · simp [hab]
 
-/-- The **ancilla-appending channel** `ρ ↦ ρ ⊗ α`, a Kraus channel `M_n → M_{n×e}`, for any
+/-- The ancilla-appending channel `ρ ↦ ρ ⊗ α`, a Kraus channel `M_n → M_{n×e}`, for any
 ancilla state `α` (faithful or not). -/
 def KrausChannel.appendAncilla (n : Type*) [Fintype n] [DecidableEq n] (α : DensityMatrix e) :
     KrausChannel n (n × e) where
@@ -135,7 +136,7 @@ section Stinespring
 variable {n e : Type*} [Fintype n] [DecidableEq n] [Fintype e] [DecidableEq e]
 
 /-- **Data-processing inequality for a mixed-ancilla Stinespring channel**
-`Λ ρ = Tr_e(U (ρ ⊗ α) Uᴴ)`, for every ancilla state `α`, every unitary `U` and **all** states
+`Λ ρ = Tr_e(U (ρ ⊗ α) Uᴴ)`, for every ancilla state `α`, every unitary `U` and all states
 `ρ, σ`. -/
 theorem relEntropy_stinespring_le (α : DensityMatrix e) (U : Matrix.unitaryGroup (n × e) ℂ)
     (ρ σ : DensityMatrix n) :
@@ -146,7 +147,7 @@ theorem relEntropy_stinespring_le (α : DensityMatrix e) (U : Matrix.unitaryGrou
     _ = relEntropy ρ σ := by rw [relEntropy_conj_invariant, relEntropy_kron_ancilla]
 
 /-- The real-valued form of `relEntropy_stinespring_le` for a faithful second argument (both
-sides are then finite), as consumed by the seal modules. -/
+sides are then finite). -/
 theorem monotonicity_relEntropy_under_stinespring
     (α : DensityMatrix e) (U : Matrix.unitaryGroup (n × e) ℂ) (hα : α.val.PosDef)
     (ρ σ : DensityMatrix n) (hσ : σ.val.PosDef) :
@@ -167,7 +168,7 @@ section Recovery
 variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 
 /-- **No CPTP recovery under a strict relative-entropy drop.**  If an arbitrary map
-`Λ : states(n) → states(m)` strictly decreases the relative entropy of `ρ, σ`, then **no**
+`Λ : states(n) → states(m)` strictly decreases the relative entropy of `ρ, σ`, then no
 quantum channel `R : M_m → M_n` (Kraus form) recovers both states. -/
 theorem KrausChannel.no_recovery_of_strict_drop
     (Λ : DensityMatrix n → DensityMatrix m) (R : KrausChannel m n) (ρ σ : DensityMatrix n)
@@ -176,8 +177,8 @@ theorem KrausChannel.no_recovery_of_strict_drop
   no_monotone_section_of_strict_drop Λ R.toDM R.isRelEntropyMonotone ρ σ hρ hσ hstrict
 
 /-- **Recovery forces saturation of the data-processing inequality.**  If a channel `R : M_m → M_n`
-inverts the channel `Λ : M_n → M_m` on `ρ` and `σ`, then `D(Λ ρ ‖ Λ σ) = D(ρ ‖ σ)`.  No
-faithfulness or support hypothesis. -/
+inverts the channel `Λ : M_n → M_m` on `ρ` and `σ`, then `D(Λ ρ ‖ Λ σ) = D(ρ ‖ σ)`, without
+faithfulness or support hypotheses. -/
 theorem KrausChannel.relEntropy_eq_of_recovery (Λ : KrausChannel n m) (R : KrausChannel m n)
     {ρ σ : DensityMatrix n} (hρ : R.toDM (Λ.toDM ρ) = ρ) (hσ : R.toDM (Λ.toDM σ) = σ) :
     relEntropy (Λ.toDM ρ) (Λ.toDM σ) = relEntropy ρ σ := by
@@ -185,8 +186,9 @@ theorem KrausChannel.relEntropy_eq_of_recovery (Λ : KrausChannel n m) (R : Krau
   have h := R.relEntropy_le (Λ.toDM ρ) (Λ.toDM σ)
   rwa [hρ, hσ] at h
 
-/-- **No faithful-monotone section under a strict relative-entropy drop** (real-valued form, for
-maps that are only known to be monotone against a faithful second argument). -/
+/-- **No monotone section under a strict relative-entropy drop**, real-valued form: for a map `R`
+that is monotone against faithful second arguments, `R ∘ Λ` cannot fix `ρ` and `σ` when `Λ`
+strictly decreases their relative entropy and `Λ σ` is faithful. -/
 theorem no_section_of_strict_relEntropy_drop
     (Λ : DensityMatrix n → DensityMatrix m) (R : DensityMatrix m → DensityMatrix n)
     (hRmono : ∀ x y : DensityMatrix m, y.val.PosDef →
@@ -198,9 +200,8 @@ theorem no_section_of_strict_relEntropy_drop
   rw [hsecρ, hsecσ] at h
   linarith
 
-/-- **No Stinespring recovery section under a strict relative-entropy drop**, real-valued form
-with a faithful ancilla (a special case of `KrausChannel.no_recovery_of_strict_drop`, kept for the
-seal modules). -/
+/-- **No Stinespring recovery under a strict relative-entropy drop**, real-valued form with a
+faithful ancilla (a special case of `KrausChannel.no_recovery_of_strict_drop`). -/
 theorem no_stinespring_section_of_strict_relEntropy_drop {e : Type*} [Fintype e] [DecidableEq e]
     (Λ : DensityMatrix n → DensityMatrix n)
     (α : DensityMatrix e) (U : Matrix.unitaryGroup (n × e) ℂ) (hα : α.val.PosDef)
@@ -213,8 +214,8 @@ theorem no_stinespring_section_of_strict_relEntropy_drop {e : Type*} [Fintype e]
     ρ σ hΛσ hsecρ hsecσ hstrict
 
 /-- **Recovery implies equality** for abstract maps that are monotone against a faithful second
-argument (real-valued form).  For channels in Kraus form the unconditional statement is
-`KrausChannel.relEntropy_eq_of_recovery`. -/
+argument (real-valued form).  For channels in Kraus form the statement without faithfulness
+hypotheses is `KrausChannel.relEntropy_eq_of_recovery`. -/
 theorem petz_recovery_implies_equality
     (Λ : DensityMatrix n → DensityMatrix m) (R : DensityMatrix m → DensityMatrix n)
     (hΛmono : ∀ x y : DensityMatrix n, y.val.PosDef →
@@ -268,7 +269,7 @@ lemma sum_petzKraus (σ : DensityMatrix n) (Λ : KrausChannel n m) (hΛσ : (Λ.
     simp only [Matrix.mul_assoc]
   rw [Finset.sum_congr rfl fun i _ => hterm i, ← Finset.sum_mul, ← Finset.mul_sum, ← hΛ, hS]
 
-/-- For a channel `Λ` with faithful output `Λ σ`, the **Petz recovery map is a channel**
+/-- For a channel `Λ` with faithful output `Λ σ`, the Petz recovery map as a channel
 `M_m → M_n` in Kraus form. -/
 def petzChannel (σ : DensityMatrix n) (Λ : KrausChannel n m) (hΛσ : (Λ.toDM σ).val.PosDef) :
     KrausChannel m n where

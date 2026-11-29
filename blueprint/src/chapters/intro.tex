@@ -1,11 +1,11 @@
 \chapter{Introduction}
 
-This blueprint accompanies a Lean~4 + Mathlib formalization of the
-\textbf{Oseledets multiplicative ergodic theorem} (MET) and of further results in ergodic
-theory. It documents the mathematical content of the development and the dependency
+This blueprint accompanies a Lean~4 + Mathlib formalization of the Oseledets multiplicative
+ergodic theorem (MET) and of further results in ergodic theory, together with a separate library
+\texttt{OperatorEntropy} on finite-dimensional quantum entropy. It documents the mathematical content of the development and the dependency
 structure of its proof: every node carries a \texttt{\textbackslash lean} annotation recording
 the fully qualified name of the corresponding Lean declaration, and a green checkmark records
-that the statement (and, where shown, its proof) is fully formalized. The continuous
+that the statement (and, where shown, its proof) is formalized. The continuous
 integration deliberately does not build a \texttt{doc-gen4} API reference (doing so would
 regenerate documentation for the entire Mathlib import closure), so the annotations are names
 to be looked up in the Lean source repository linked from this blueprint.
@@ -141,5 +141,8 @@ inequality \(D(\Lambda\rho\|\Lambda\sigma)\le D(\rho\|\sigma)\) for every channe
 Petz map recovers \(\rho\) from \(\Lambda\rho\) if and only if the data-processing inequality is
 an equality. It also treats the Alicki--Fannes dynamical entropy \cite{alickiFannes1994}; in
 finite dimension this entropy is \(0\) for every dynamics, so its identification with the
-classical Kolmogorov--Sinai entropy of a permutation is an identity \(0 = 0\). The
+classical Kolmogorov--Sinai entropy of a permutation is an identity \(0 = 0\). For a
+measure-preserving map \(T\) of an arbitrary probability space, the Alicki--Fannes entropy of the
+abelian system \((L^\infty(\mu), f\mapsto f\circ T, \int\cdot\,d\mu)\) equals the Kolmogorov--Sinai
+entropy of \(T\). The
 Connes--Narnhofer--Thirring entropy \cite{connesNarnhoferThirring1987} is not formalized.

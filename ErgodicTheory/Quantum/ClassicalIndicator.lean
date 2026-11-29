@@ -54,7 +54,7 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {ι : Type*} [Fintype 
 
 namespace ClassicalOperationalPartition
 
-/-- The **indicator partition of unity** `(1_{P i})ᵢ` of a finite measurable partition `P`. -/
+/-- The indicator partition of unity `(1_{P i})ᵢ` of a finite measurable partition `P`. -/
 def ofMeasurePartition (P : MeasurePartition μ ι) : ClassicalOperationalPartition μ ι where
   toFun i := (P.cells i).indicator 1
   measurable i := measurable_one.indicator (P.measurable i)

@@ -12,7 +12,7 @@ The trace-form relative entropy of positive-definite matrices,
 
 `relEntropyMat ρ σ = (Tr (ρ · (log ρ − log σ))).re`,
 
-is **jointly convex** in `(ρ, σ)`.  This is Lieb's theorem, obtained here from Effros' joint
+is jointly convex in `(ρ, σ)`.  This is Lieb's theorem, obtained here from Effros' joint
 convexity of the operator perspective (`operatorPerspective_jointly_convex`) via the Effros
 realization: on the doubled index `n × n`, with the commuting positive-definite pair
 
@@ -30,7 +30,7 @@ Effros' joint convexity descends to the scalar joint convexity of `relEntropyMat
 
 * `OperatorEntropy.Lieb.relEntropyMat`: the trace-form relative entropy.
 * `OperatorEntropy.Lieb.relEntropyMat_jointly_convex`: Lieb's joint convexity.
-* `OperatorEntropy.Lieb.relEntropyMat_eq_relEntropy`: the bridge to the spectral
+* `OperatorEntropy.Lieb.relEntropyMat_eq_relEntropy`: agreement with the spectral formula
   `relEntropyReal` on `DensityMatrix`.
 -/
 
@@ -45,13 +45,14 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-! ## The trace-form relative entropy -/
 
-/-- **Trace-form relative entropy** `D(ρ‖σ) = (Tr (ρ (log ρ − log σ))).re` with the matrix
-logarithms supplied by the (generic) continuous functional calculus. -/
+/-- The trace-form relative entropy `(Tr (ρ (log ρ − log σ))).re`, with the matrix
+logarithms given by the continuous functional calculus. -/
 def relEntropyMat (ρ σ : Matrix n n ℂ) : ℝ :=
   (ρ * (cfc Real.log ρ - cfc Real.log σ)).trace.re
 
-/-- Bridge: the trace-form relative entropy agrees with the spectral `relEntropyReal` on density
-matrices (faithful `σ`), via `relEntropyReal_eq_traceLog` and `Matrix.IsHermitian.cfc_eq`. -/
+/-- The trace-form relative entropy agrees with the spectral `relEntropyReal` on density
+matrices, via `relEntropyReal_eq_traceLog` and `Matrix.IsHermitian.cfc_eq`.  (The faithfulness
+hypothesis on `σ` is not used by the proof.) -/
 theorem relEntropyMat_eq_relEntropy (ρ σ : DensityMatrix n) (_hσ : σ.val.PosDef) :
     relEntropyMat ρ.val σ.val = relEntropyReal ρ σ := by
   rw [relEntropyReal_eq_traceLog ρ σ, relEntropyMat,
@@ -504,7 +505,9 @@ lemma posDef_convex {A B : Matrix n n ℂ} (hA : A.PosDef) (hB : B.PosDef) {c : 
   · rw [← h]; simp only [zero_smul, zero_add, sub_zero, one_smul]; exact hB
   · exact (hA.smul h).add_posSemidef (hB.posSemidef.smul (by linarith [hc.2]))
 
-/-- **Lieb's theorem: joint convexity of the Umegaki relative entropy.** -/
+/-- **Lieb's theorem: joint convexity of the Umegaki relative entropy.**  For positive-definite
+`ρ₁, ρ₂, σ₁, σ₂` and `c ∈ [0, 1]`,
+`D(c ρ₁ + (1-c) ρ₂ ‖ c σ₁ + (1-c) σ₂) ≤ c D(ρ₁‖σ₁) + (1-c) D(ρ₂‖σ₂)` for `D = relEntropyMat`. -/
 theorem relEntropyMat_jointly_convex (ρ₁ ρ₂ σ₁ σ₂ : Matrix n n ℂ) (c : ℝ)
     (hc : c ∈ Set.Icc (0 : ℝ) 1) (hρ₁ : ρ₁.PosDef) (hρ₂ : ρ₂.PosDef)
     (hσ₁ : σ₁.PosDef) (hσ₂ : σ₂.PosDef) :
