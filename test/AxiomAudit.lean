@@ -127,6 +127,9 @@ import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
 import ErgodicTheory.Examples.Rokhlin.DoublingEquality
 import ErgodicTheory.Examples.Rokhlin.DoublingPesin
 import ErgodicTheory.Examples.ChebyshevPesin
+import ErgodicTheory.Examples.ChebyshevDegree
+import ErgodicTheory.Examples.ChebyshevProduct
+import ErgodicTheory.Lyapunov.Extensions.BottomExponent
 import ErgodicTheory.Entropy.Conditional.ChainRule
 import ErgodicTheory.Entropy.Conditional.Pullback
 import ErgodicTheory.Entropy.Conditional.JointPullback
@@ -2466,6 +2469,163 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.Examples.Chebyshev.ksEntropy_cheb
+
+-- Pesin's formula: the two-sided bound `∑ λᵢ ≤ h ≤ ∑ λᵢ⁺`, conditions for a nonnegative
+-- spectrum, and the one-sided density condition.
+
+/-- info: 'ErgodicTheory.sumAllExp_eq_sumPosExp_add_sumNegExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.sumAllExp_eq_sumPosExp_add_sumNegExp
+
+/-- info: 'ErgodicTheory.tendsto_log_norm_inv_cocycle' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.tendsto_log_norm_inv_cocycle
+
+/-- info: 'ErgodicTheory.exponents_bot_eq_neg_iInf' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.exponents_bot_eq_neg_iInf
+
+/-- info: 'ErgodicTheory.exponents_nonneg_iff_iInf_nonpos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.exponents_nonneg_iff_iInf_nonpos
+
+/-- info: 'ErgodicTheory.exponents_nonneg_of_integral_logNorm_inv_cocycle_nonpos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.exponents_nonneg_of_integral_logNorm_inv_cocycle_nonpos
+
+/-- info: 'ErgodicTheory.exponents_nonneg_of_integral_logNorm_inv_nonpos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.exponents_nonneg_of_integral_logNorm_inv_nonpos
+
+/-- info: 'ErgodicTheory.exponents_nonneg_of_ae_norm_inv_le_one' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.exponents_nonneg_of_ae_norm_inv_le_one
+
+/-- info: 'ErgodicTheory.exponents_nonneg_iff_of_dim_one' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.exponents_nonneg_iff_of_dim_one
+
+/-- info: 'ErgodicTheory.integrable_log_rnDeriv_of_integrable_posLog' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.integrable_log_rnDeriv_of_integrable_posLog
+
+/-- info: 'ErgodicTheory.integral_log_abs_det_le_ksEntropy_of_posLog' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.integral_log_abs_det_le_ksEntropy_of_posLog
+
+/-- info: 'ErgodicTheory.sumAllExp_le_ksEntropy_of_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.sumAllExp_le_ksEntropy_of_ae_eq
+
+/-- info: 'ErgodicTheory.sumAllExp_le_ksEntropy_le_sumPosExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.sumAllExp_le_ksEntropy_le_sumPosExp
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_of_exponents_nonpos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_of_exponents_nonpos
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_of_sign' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_of_sign
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_of_iInf_logNorm_inv_nonpos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_of_iInf_logNorm_inv_nonpos
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_of_integral_logNorm_inv_nonpos' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_of_integral_logNorm_inv_nonpos
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_of_noncontracting' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_of_noncontracting
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_one_dim' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_one_dim
+
+-- The Chebyshev maps of every degree `n ≥ 2`: instances of the abstract Pesin formula.
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.ergodic_chebN' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.ergodic_chebN
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.integral_log_abs_chebPolyDeriv' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.integral_log_abs_chebPolyDeriv
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.sumPosExp_chebN' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.sumPosExp_chebN
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.pesin_formula_chebN' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.pesin_formula_chebN
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.ksEntropy_chebN' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.ksEntropy_chebN
+
+-- The product Chebyshev map `(x, y) ↦ (Tₘ(x), Tₙ(y))` on `ℝ²`: a two-dimensional instance.
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.ergodic_torusMul' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.ergodic_torusMul
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.arcsineMeasure2_eq_withDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.arcsineMeasure2_eq_withDensity
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.ergodic_chebProd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.ergodic_chebProd
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.exponents_chebProd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.exponents_chebProd
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.sumPosExp_chebProd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.sumPosExp_chebProd
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.pesin_formula_chebProd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.pesin_formula_chebProd
+
+/-- info: 'ErgodicTheory.Examples.Chebyshev.ksEntropy_chebProd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Examples.Chebyshev.ksEntropy_chebProd
 
 /-- info: 'ErgodicTheory.Multifractal.dimH_eq_ksEntropyPartition_div_log_two' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

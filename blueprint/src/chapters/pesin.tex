@@ -8,11 +8,20 @@ Pesin's theorem asserts that for SRB (Sinai--Ruelle--Bowen) measures this bound 
 \[
   h_\mu(T) \;=\; \sum_{\lambda_i>0}\lambda_i .
 \]
-This chapter proves the reverse inequality \(\sum_{\lambda_i>0}\lambda_i\le h_\mu(T)\), and hence
-the equality, in the \emph{absolutely continuous case} \(\mu\ll\mathrm{vol}\) with nonnegative
-Lyapunov spectrum, and exhibits a positive-entropy instance of the abstract formula: the Chebyshev
-map \(x\mapsto 2x^2-1\) with the arcsine law, where \(h_\mu(T)=\sum\lambda^{+}=\log 2\). The general
-reverse inequality for measures with negative exponents (Ledrappier--Young) is not formalized.
+This chapter proves, in the \emph{absolutely continuous case} \(\mu\ll\mathrm{vol}\), the
+two-sided bound
+\[
+  \sum_i\lambda_i \;\le\; h_\mu(T) \;\le\; \sum_{\lambda_i>0}\lambda_i
+\]
+with no sign condition on the spectrum (\Cref{sumAllExp_le_ksEntropy_le_sumPosExp}). The gap
+between the bounds is \(-\sum_{\lambda_i<0}\lambda_i\), so Pesin's formula holds whenever no
+exponent is negative, and also whenever no exponent is positive; in dimension one it holds with no
+spectral hypothesis. Nonnegativity of the spectrum is characterised by the top exponent of the
+inverse cocycle, \(\inf_n\frac1n\int\log\|(A^{(n)})^{-1}\|\,d\mu\le 0\), which yields checkable
+sufficient conditions such as \(\|v\|\le\|D_xT\,v\|\) almost everywhere. Instances of the abstract
+formula are the Chebyshev maps of every degree with the arcsine law and, in dimension two, products
+of two Chebyshev maps (Chapter~\ref{chap:examples}). The general reverse inequality for measures
+with exponents of both signs (Ledrappier--Young) is not formalized.
 
 The upper bound is the Margulis--Ruelle inequality \Cref{margulisRuelle_sharp}, which needs no
 absolute continuity and is developed in the classical-entropy chapter. The reverse inequality is
@@ -90,6 +99,34 @@ comap of \(T\).
   system entropy, and the fixed left-hand side survives all three monotone steps.
 \end{proof}
 
+The integrability of \(\log\rho\) can be weakened to that of its positive part when \(\mu\) is
+concentrated on a set of finite volume: the negative part is then integrable automatically.
+
+\begin{lemma}[One-sided density condition]\label{integrable_log_rnDeriv_of_integrable_posLog}
+  \lean{ErgodicTheory.integrable_log_rnDeriv_of_integrable_posLog}\leanok
+  Let \(\mu\ll\operatorname{volume}\) be a probability measure with \(\mu(K^c)=0\) for a
+  measurable set \(K\) of finite volume, and let \(\rho=d\mu/d\operatorname{vol}\). If
+  \(\log^+\rho\in L^1(\mu)\), then \(\log\rho\in L^1(\mu)\).
+\end{lemma}
+\begin{proof}\leanok
+  Write \(\log\rho=\log^+\rho-\log^+\rho^{-1}\). Then
+  \(\int\log^+\rho^{-1}\,d\mu=\int\rho\log^+\rho^{-1}\,d\mathrm{vol}\), and
+  \(\rho\log^+\rho^{-1}\le\rho\cdot\rho^{-1}\le 1\) on \(K\), while \(\rho=0\) almost everywhere
+  off \(K\); so the integral is at most \(\mathrm{vol}(K)<\infty\).
+\end{proof}
+
+\begin{corollary}[Rokhlin's inequality, one-sided density condition]\label{integral_log_abs_det_le_ksEntropy_of_posLog}
+  \lean{ErgodicTheory.integral_log_abs_det_le_ksEntropy_of_posLog}\leanok
+  \uses{integral_log_abs_det_le_ksEntropy, integrable_log_rnDeriv_of_integrable_posLog}
+  \Cref{integral_log_abs_det_le_ksEntropy} holds with \(\log\rho\in L^1(\mu)\) replaced by
+  \(\log^+\rho\in L^1(\mu)\), for \(\mu\) concentrated on a measurable set of finite volume.
+\end{corollary}
+\begin{proof}\leanok
+  \uses{integral_log_abs_det_le_ksEntropy, integrable_log_rnDeriv_of_integrable_posLog}
+  Combine \Cref{integrable_log_rnDeriv_of_integrable_posLog} with
+  \Cref{integral_log_abs_det_le_ksEntropy}.
+\end{proof}
+
 \section{The SRB property and the unstable-Jacobian bridge}
 
 Pesin's formula holds \emph{exactly} for SRB measures: those whose conditional measures on unstable
@@ -128,8 +165,27 @@ is ambient volume and the SRB condition collapses to \(\mu\ll\operatorname{volum
 
 \section{The reverse inequality and the spectrum gate}
 
-The reverse inequality chains Rokhlin's inequality with the trace--determinant identity, under the
-hypothesis of a nonnegative Lyapunov spectrum.
+Rokhlin's inequality and the trace--determinant identity give a lower bound by the sum of all
+exponents, with no sign condition; under a nonnegative spectrum this is the reverse of the
+Margulis--Ruelle inequality.
+
+\begin{theorem}[Lower bound by the sum of all exponents]\label{sumAllExp_le_ksEntropy_of_ae_eq}
+  \lean{ErgodicTheory.sumAllExp_le_ksEntropy_of_ae_eq}\leanok
+  \uses{integral_log_abs_det_le_ksEntropy, sumAllExp_eq_integral_log_abs_det, SRBProperty, exponents, IsInjectivityPartition}
+  Let \(T\) be an ergodic differentiable self-map of \(\R^d\) preserving \(\mu\ll\mathrm{vol}\) with
+  \(\log\rho\in L^1(\mu)\), with a nonempty finite injectivity partition, and let \(A\) be a
+  measurable invertible cocycle with \(\log^+\|A\|,\log^+\|A^{-1}\|\in L^1(\mu)\) and \(A=DT\)
+  \(\mu\)-a.e. Then
+  \[
+    \sum_i\lambda_i \;\le\; h_\mu(T).
+  \]
+\end{theorem}
+\begin{proof}\leanok
+  \uses{integral_log_abs_det_le_ksEntropy, sumAllExp_eq_integral_log_abs_det}
+  \(\sum_i\lambda_i=\int\log\abs{\det A}\,d\mu=\int\log\abs{\det DT}\,d\mu\)
+  (\Cref{sumAllExp_eq_integral_log_abs_det}), and Rokhlin's inequality
+  (\Cref{integral_log_abs_det_le_ksEntropy}).
+\end{proof}
 
 \begin{lemma}[Nonnegative spectrum collapses the positive-part sum]\label{sumPosExp_eq_sumAllExp_of_nonneg}
   \lean{ErgodicTheory.sumPosExp_eq_sumAllExp_of_nonneg}\leanok
@@ -171,22 +227,94 @@ hypothesis of a nonnegative Lyapunov spectrum.
   (\Cref{integral_log_abs_det_le_ksEntropy}).
 \end{proof}
 
-The hypothesis \texttt{hspec} is not derivable from \(\mu\ll\operatorname{volume}\). With no
-negative exponents, \(\int\log\abs{\det DT}\,d\mu=\sum\lambda^{+}\) and the chain closes. For a
+The hypothesis \texttt{hspec} is not derivable from \(\mu\ll\operatorname{volume}\)
+(volume-preserving hyperbolic maps have \(\int\log\abs{\det}=0\) with negative exponents). For a
 measure with negative exponents,
 \(\int\log\abs{\det DT}\,d\mu=\sum\lambda^{+}+\sum\lambda^{-}<\sum\lambda^{+}\), so Rokhlin's
-inequality yields only the weaker \(\sum\lambda^{+}+\sum\lambda^{-}\le h_\mu(T)\); the full reverse
-inequality then requires the Ledrappier--Young theory, which is not formalized.
-(Volume-preserving hyperbolic maps have \(\int\log\abs{\det}=0\) with negative exponents.)
+inequality yields only \(\sum\lambda^{+}+\sum\lambda^{-}\le h_\mu(T)\)
+(\Cref{sumAllExp_le_ksEntropy_of_ae_eq}); the full reverse inequality then requires the
+Ledrappier--Young theory, which is not formalized.
+
+\section{The two-sided bound}
+
+\begin{lemma}[Splitting the exponent sum]\label{sumAllExp_eq_sumPosExp_add_sumNegExp}
+  \lean{ErgodicTheory.sumAllExp_eq_sumPosExp_add_sumNegExp}\leanok
+  \uses{exponents}
+  \(\sum_i\lambda_i=\sum_{\lambda_i>0}\lambda_i+\sum_{\lambda_i<0}\lambda_i\).
+\end{lemma}
+\begin{proof}\leanok
+  Split the sum over the exponents by sign; the zero exponents contribute nothing.
+\end{proof}
+
+\begin{theorem}[Two-sided entropy bound]\label{sumAllExp_le_ksEntropy_le_sumPosExp}
+  \lean{ErgodicTheory.sumAllExp_le_ksEntropy_le_sumPosExp}\leanok
+  \uses{sumAllExp_le_ksEntropy_of_ae_eq, margulisRuelle_sharp, integrable_log_rnDeriv_of_integrable_posLog, sumAllExp_eq_sumPosExp_add_sumNegExp}
+  Let \(T\) be a \(C^1\) self-map of \(\R^d\) and \(\mu\) an ergodic \(T\)-invariant probability
+  measure with \(\mu(K^c)=0\) for a compact \(K\), \(\mu\ll\mathrm{vol}\) with
+  \(\log^+\rho\in L^1(\mu)\), and a nonempty finite partition into injectivity domains of \(T\).
+  Let \(A\) be a measurable invertible cocycle with \(\log^+\|A\|,\log^+\|A^{-1}\|\in L^1(\mu)\)
+  and \(A=DT\) \(\mu\)-a.e. Then, with no condition on the signs of the exponents,
+  \[
+    \sum_i\lambda_i \;\le\; h_\mu(T) \;\le\; \sum_{\lambda_i>0}\lambda_i .
+  \]
+  By \Cref{sumAllExp_eq_sumPosExp_add_sumNegExp} the two bounds differ by
+  \(-\sum_{\lambda_i<0}\lambda_i\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{sumAllExp_le_ksEntropy_of_ae_eq, margulisRuelle_sharp, integrable_log_rnDeriv_of_integrable_posLog}
+  The lower bound is \Cref{sumAllExp_le_ksEntropy_of_ae_eq}, with \(\log\rho\in L^1(\mu)\) from
+  \Cref{integrable_log_rnDeriv_of_integrable_posLog} (a compact set has finite volume); the upper
+  bound is the Margulis--Ruelle inequality for \(A\)
+  (\lean{ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle}, \Cref{margulisRuelle_sharp}).
+\end{proof}
 
 \section{Pesin's entropy formula}
 
-Combining the Margulis--Ruelle upper bound with the reverse inequality by antisymmetry gives
-Pesin's formula in the absolutely continuous case.
+Pesin's formula is the case of \Cref{sumAllExp_le_ksEntropy_le_sumPosExp} in which the two bounds
+coincide.
+
+\begin{theorem}[Pesin's formula for a spectrum of constant sign]\label{pesin_entropy_formula_of_sign}
+  \lean{ErgodicTheory.pesin_entropy_formula_of_sign}\leanok
+  \uses{sumAllExp_le_ksEntropy_le_sumPosExp, sumPosExp_eq_sumAllExp_of_nonneg, pesin_entropy_formula_of_exponents_nonpos}
+  Under the hypotheses of \Cref{sumAllExp_le_ksEntropy_le_sumPosExp}, if either all exponents of
+  \(A\) are \(\ge 0\) or all are \(\le 0\), then \(h_\mu(T)=\sum_{\lambda_i>0}\lambda_i\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{sumAllExp_le_ksEntropy_le_sumPosExp, sumPosExp_eq_sumAllExp_of_nonneg, pesin_entropy_formula_of_exponents_nonpos}
+  For a nonnegative spectrum \(\sum_i\lambda_i=\sum_{\lambda_i>0}\lambda_i\)
+  (\Cref{sumPosExp_eq_sumAllExp_of_nonneg}) and the two bounds of
+  \Cref{sumAllExp_le_ksEntropy_le_sumPosExp} coincide. For a nonpositive spectrum use
+  \Cref{pesin_entropy_formula_of_exponents_nonpos}.
+\end{proof}
+
+\begin{theorem}[Nonpositive spectrum]\label{pesin_entropy_formula_of_exponents_nonpos}
+  \lean{ErgodicTheory.pesin_entropy_formula_of_exponents_nonpos}\leanok
+  \uses{margulisRuelle_sharp, ksEntropy}
+  Let \(T\) be \(C^1\), \(\mu\) ergodic with compact support and \(A=DT\) \(\mu\)-a.e. as above. If
+  all exponents of \(A\) are \(\le 0\), then \(h_\mu(T)=\sum_{\lambda_i>0}\lambda_i=0\). No absolute
+  continuity is assumed.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{margulisRuelle_sharp}
+  \(\sum_{\lambda_i>0}\lambda_i=0\), so the Margulis--Ruelle inequality gives \(h_\mu(T)\le 0\),
+  and entropy is nonnegative.
+\end{proof}
+
+\begin{theorem}[Pesin's formula in dimension one]\label{pesin_entropy_formula_one_dim}
+  \lean{ErgodicTheory.pesin_entropy_formula_one_dim}\leanok
+  \uses{pesin_entropy_formula_of_sign}
+  For \(d=1\), under the hypotheses of \Cref{sumAllExp_le_ksEntropy_le_sumPosExp},
+  \(h_\mu(T)=\lambda^{+}\), where \(\lambda=\int\log\abs{T'}\,d\mu\). No spectral hypothesis is
+  assumed.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{pesin_entropy_formula_of_sign}
+  A single exponent is either \(\ge 0\) or \(\le 0\); apply \Cref{pesin_entropy_formula_of_sign}.
+\end{proof}
 
 \begin{theorem}[Pesin's entropy formula, cocycle form]\label{pesin_entropy_formula_of_ae_eq}
   \lean{ErgodicTheory.pesin_entropy_formula_of_ae_eq}\leanok
-  \uses{margulisRuelle_sharp, sumPosExp_le_ksEntropy_of_SRB, SRBProperty, ksEntropy, exponents}
+  \uses{pesin_entropy_formula_of_sign, margulisRuelle_sharp, sumPosExp_le_ksEntropy_of_SRB, SRBProperty, ksEntropy, exponents}
   Let \(T\) be a \(C^1\) self-map of \(\R^d\) and \(\mu\) an ergodic \(T\)-invariant probability
   measure with \(\mu(K^c)=0\) for a compact \(K\), \(\mu\ll\mathrm{vol}\) with \(\mu\)-integrable
   \(\log\) density, and a finite partition into injectivity domains of \(T\). Let \(A\) be a
@@ -195,10 +323,11 @@ Pesin's formula in the absolutely continuous case.
   \(h_\mu(T)=\sum_{\lambda_i>0}\lambda_i\).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{margulisRuelle_sharp, sumPosExp_le_ksEntropy_of_SRB}
-  Antisymmetry of the Margulis--Ruelle inequality for \(A\)
-  (\lean{ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle}) and the reverse inequality for
-  \(A\) (\lean{ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq}).
+  \uses{pesin_entropy_formula_of_sign}
+  The case of a nonnegative spectrum of \Cref{pesin_entropy_formula_of_sign}; integrability of
+  \(\log\rho\) implies that of \(\log^+\rho\). Equivalently, antisymmetry of the Margulis--Ruelle
+  inequality for \(A\) (\lean{ErgodicTheory.margulisRuelle_of_ae_eq_derivativeCocycle}) and the
+  reverse inequality for \(A\) (\lean{ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq}).
 \end{proof}
 
 \begin{theorem}[Pesin's entropy formula, spectral form]\label{pesin_entropy_formula_spectral}
@@ -240,6 +369,91 @@ Pesin's formula in the absolutely continuous case.
   via \texttt{integral\_congr\_ae}; no integrability hypothesis on \(\chi\) is needed. Rewriting
   through this bridge reduces the claim to the spectral form
   (\Cref{pesin_entropy_formula_spectral}).
+\end{proof}
+
+\section{Conditions for a nonnegative spectrum}
+
+The spectral hypothesis of \Cref{pesin_entropy_formula_of_ae_eq} concerns only the smallest
+exponent \(\lambda_d\), which is minus the top exponent of the inverse cocycle
+(\Cref{topExponent_inv_eq_neg_bot}); the Furstenberg--Kesten theorem identifies the latter with an
+infimum of integrals. Here \(A\) is any ergodic, invertible, log-integrable cocycle.
+
+\begin{lemma}[The bottom exponent as a pointwise limit]\label{tendsto_log_norm_inv_cocycle}
+  \lean{ErgodicTheory.tendsto_log_norm_inv_cocycle}\leanok
+  \uses{topExponent_inv_eq_neg_bot}
+  For \(\mu\)-a.e.\ \(x\), \(\frac1n\log\|(A^{(n)}(x))^{-1}\|\to-\lambda_d\).
+\end{lemma}
+\begin{proof}\leanok
+  \uses{topExponent_inv_eq_neg_bot}
+  \Cref{topExponent_inv_eq_neg_bot}, with the top singular value written as the operator norm.
+\end{proof}
+
+\begin{theorem}[The bottom exponent]\label{exponents_bot_eq_neg_iInf}
+  \lean{ErgodicTheory.exponents_bot_eq_neg_iInf}\leanok
+  \uses{tendsto_log_norm_inv_cocycle, furstenbergKesten_norm_eq_iInf}
+  \[
+    \lambda_d \;=\; -\inf_{n\ge 1}\frac1n\int\log\|(A^{(n)})^{-1}\|\,d\mu .
+  \]
+\end{theorem}
+\begin{proof}\leanok
+  \uses{tendsto_log_norm_inv_cocycle, furstenbergKesten_norm_eq_iInf}
+  Both sides are a.e.\ limits of \(\frac1n\log\|(A^{(n)})^{-1}\|\)
+  (\Cref{tendsto_log_norm_inv_cocycle}, \Cref{furstenbergKesten_norm_eq_iInf}).
+\end{proof}
+
+\begin{corollary}[Nonnegative spectrum, characterised]\label{exponents_nonneg_iff_iInf_nonpos}
+  \lean{ErgodicTheory.exponents_nonneg_iff_iInf_nonpos}\leanok
+  \uses{exponents_bot_eq_neg_iInf}
+  All exponents are \(\ge 0\) if and only if
+  \(\inf_{n\ge 1}\frac1n\int\log\|(A^{(n)})^{-1}\|\,d\mu\le 0\), that is, the top exponent of the
+  inverse cocycle is \(\le 0\).
+\end{corollary}
+\begin{proof}\leanok
+  \uses{exponents_bot_eq_neg_iInf}
+  The exponents are sorted, so all are \(\ge 0\) iff \(\lambda_d\ge 0\).
+\end{proof}
+
+\begin{corollary}[Sufficient conditions]\label{exponents_nonneg_of_integral_logNorm_inv_nonpos}
+  \lean{ErgodicTheory.exponents_nonneg_of_integral_logNorm_inv_cocycle_nonpos, ErgodicTheory.exponents_nonneg_of_integral_logNorm_inv_nonpos, ErgodicTheory.exponents_nonneg_of_ae_norm_inv_le_one}\leanok
+  \uses{exponents_nonneg_iff_iInf_nonpos}
+  Each of the following implies that all exponents are \(\ge 0\):
+  \(\int\log\|(A^{(n)})^{-1}\|\,d\mu\le 0\) for some \(n\ge 1\);
+  \(\int\log\|A^{-1}\|\,d\mu\le 0\); \(\|A(x)^{-1}\|\le 1\) for \(\mu\)-a.e.\ \(x\).
+\end{corollary}
+\begin{proof}\leanok
+  \uses{exponents_nonneg_iff_iInf_nonpos}
+  The infimum in \Cref{exponents_nonneg_iff_iInf_nonpos} is at most each of its terms; the
+  sequence of normalised integrals converges, hence is bounded below. The last condition gives
+  \(\log\|A^{-1}\|\le 0\) pointwise.
+\end{proof}
+
+\begin{lemma}[Dimension one]\label{exponents_nonneg_iff_of_dim_one}
+  \lean{ErgodicTheory.exponents_nonneg_iff_of_dim_one}\leanok
+  \uses{sumAllExp_eq_integral_log_abs_det}
+  For \(d=1\) the exponent is \(\ge 0\) if and only if \(\int\log\abs{\det A}\,d\mu\ge 0\).
+\end{lemma}
+\begin{proof}\leanok
+  \uses{sumAllExp_eq_integral_log_abs_det}
+  The single exponent is \(\int\log\abs{\det A}\,d\mu\) (\Cref{sumAllExp_eq_integral_log_abs_det}).
+\end{proof}
+
+\begin{theorem}[Pesin's formula under non-contraction conditions]\label{pesin_entropy_formula_of_noncontracting}
+  \lean{ErgodicTheory.pesin_entropy_formula_of_iInf_logNorm_inv_nonpos, ErgodicTheory.pesin_entropy_formula_of_integral_logNorm_inv_nonpos, ErgodicTheory.pesin_entropy_formula_of_noncontracting}\leanok
+  \uses{pesin_entropy_formula_of_sign, exponents_nonneg_iff_iInf_nonpos, exponents_nonneg_of_integral_logNorm_inv_nonpos}
+  Under the hypotheses of \Cref{sumAllExp_le_ksEntropy_le_sumPosExp}, each of
+  \[
+    \inf_{n\ge 1}\tfrac1n\int\log\|(A^{(n)})^{-1}\|\,d\mu\le 0,\qquad
+    \int\log\|A^{-1}\|\,d\mu\le 0,\qquad
+    \|v\|\le\|D_xT\,v\|\ \text{for all }v\text{, for }\mu\text{-a.e.\ }x
+  \]
+  implies \(h_\mu(T)=\sum_{\lambda_i>0}\lambda_i\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{pesin_entropy_formula_of_sign, exponents_nonneg_iff_iInf_nonpos, exponents_nonneg_of_integral_logNorm_inv_nonpos}
+  Each condition gives a nonnegative spectrum
+  (\Cref{exponents_nonneg_iff_iInf_nonpos}, \Cref{exponents_nonneg_of_integral_logNorm_inv_nonpos};
+  for the last, \(\|v\|\le\|A(x)v\|\) for all \(v\) means \(\|A(x)^{-1}\|\le 1\)); apply
+  \Cref{pesin_entropy_formula_of_sign}.
 \end{proof}
 
 \section{An instance: the Chebyshev map}

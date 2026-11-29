@@ -160,7 +160,9 @@ import ErgodicTheory.Examples.CatMap.SymbolicTower
 import ErgodicTheory.Examples.CatMap.Telescope
 import ErgodicTheory.Examples.CatMap.Toral
 import ErgodicTheory.Examples.CatMap.TowerPositivity
+import ErgodicTheory.Examples.ChebyshevDegree
 import ErgodicTheory.Examples.ChebyshevPesin
+import ErgodicTheory.Examples.ChebyshevProduct
 import ErgodicTheory.Examples.Elementary
 import ErgodicTheory.Examples.Rokhlin.DoublingEquality
 import ErgodicTheory.Examples.Rokhlin.DoublingJoinCells
@@ -201,6 +203,7 @@ import ErgodicTheory.Krieger.ZIterate
 import ErgodicTheory.Livsic
 import ErgodicTheory.Lyapunov.ChainRecursion
 import ErgodicTheory.Lyapunov.DimZero
+import ErgodicTheory.Lyapunov.Extensions.BottomExponent
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycle
 import ErgodicTheory.Lyapunov.Extensions.ConstantCocycleSpectralRadius
 import ErgodicTheory.Lyapunov.Extensions.Corollaries

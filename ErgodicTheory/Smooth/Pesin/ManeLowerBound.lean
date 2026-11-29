@@ -25,7 +25,8 @@ inequality**, which is proved here.
 2. `integral_log_abs_det_le_ksEntropy` — **Rokhlin's inequality** `∫ log|det DT| dμ ≤ h_μ(T)`
    for `μ ≪ volume` and a finite partition into injectivity domains (no generator, no ergodicity,
    no expansion); the derivative only needs to be nonsingular `μ`-almost everywhere.
-3. `sumPosExp_le_ksEntropy_of_SRB` / `sumPosExp_le_ksEntropy_of_ae_eq` — chaining them:
+3. `sumAllExp_le_ksEntropy_of_ae_eq` — `∑ λᵢ = ∫ log|det DT| dμ ≤ h` for any spectrum;
+   `sumPosExp_le_ksEntropy_of_SRB` / `sumPosExp_le_ksEntropy_of_ae_eq` — chaining them:
    `∑ λ⁺ =` (nonnegative spectrum) `∑ λ = ∫ log|det DT| dμ ≤ h`, using
    `sumPosExp_eq_sumAllExp_of_nonneg` and the trace–determinant identity
    `sumAllExp = ∫ log|det A|`. The second form allows any invertible cocycle `A` that agrees with
@@ -39,6 +40,12 @@ reverse inequality.
 
 * `ErgodicTheory.strictFuture_le_comap` — strict-future σ-algebra `≤ comap T`.
 * `ErgodicTheory.integral_log_abs_det_le_ksEntropy` — **Rokhlin's inequality**.
+* `ErgodicTheory.integrable_log_rnDeriv_of_integrable_posLog` — for `μ` concentrated on a set of
+  finite volume, `log⁺ ρ ∈ L¹(μ)` implies `log ρ ∈ L¹(μ)`;
+  `ErgodicTheory.integral_log_abs_det_le_ksEntropy_of_posLog` is Rokhlin's inequality with this
+  one-sided hypothesis.
+* `ErgodicTheory.sumAllExp_le_ksEntropy_of_ae_eq` — the lower bound `∑ λᵢ ≤ h_μ(T)`, with no sign
+  condition on the spectrum.
 * `ErgodicTheory.sumPosExp_le_ksEntropy_of_SRB` — the reverse inequality for the derivative
   cocycle.
 * `ErgodicTheory.sumPosExp_le_ksEntropy_of_ae_eq` — the reverse inequality for a cocycle agreeing
@@ -141,6 +148,79 @@ theorem integral_log_abs_det_le_ksEntropy (hT : MeasurePreserving T μ μ) (hac 
       ≤ ((Entropy.ksEntropyPartition hT ξ : ℝ) : EReal) := by exact_mod_cast hR
     _ ≤ Entropy.ksEntropy hT := Entropy.le_ksEntropy hT ξ
 
+/-- **One-sided integrability of the log density suffices.** If `μ ≪ volume` is concentrated on a
+measurable set `K` of finite volume, then `log ρ ∈ L¹(μ)` (`ρ = μ.rnDeriv volume`) follows from
+`log⁺ ρ ∈ L¹(μ)`.
+
+The negative part is automatically integrable: `∫ log⁺ ρ⁻¹ dμ = ∫ ρ log⁺ ρ⁻¹ d(volume)`, and
+`ρ log⁺ ρ⁻¹ ≤ ρ ρ⁻¹ ≤ 1` on `K` while `ρ = 0` almost everywhere off `K`, so the integral is at
+most `volume K`. -/
+theorem integrable_log_rnDeriv_of_integrable_posLog (hac : μ ≪ volume)
+    {K : Set (EuclideanSpace ℝ (Fin d))} (hKm : MeasurableSet K) (hKv : volume K ≠ ∞)
+    (hμK : μ Kᶜ = 0)
+    (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
+    Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ := by
+  set ρ := μ.rnDeriv volume with hρ
+  have hρm : Measurable ρ := Measure.measurable_rnDeriv μ volume
+  set g : EuclideanSpace ℝ (Fin d) → ℝ := fun x => Real.posLog ((ρ x).toReal)⁻¹ with hg
+  have hgm : Measurable g :=
+    Real.continuous_posLog.measurable.comp (hρm.ennreal_toReal.inv)
+  have hg0 : ∀ x, 0 ≤ g x := fun x => Real.posLog_nonneg
+  -- `ρ = 0` volume-a.e. off `K`.
+  have hoff : ∀ᵐ x ∂volume, x ∈ Kᶜ → ρ x = 0 := by
+    have h0 : ∫⁻ x in Kᶜ, ρ x ∂volume = 0 := by
+      rw [← withDensity_apply _ hKm.compl, withDensity_rnDeriv_volume_eq hac, hμK]
+    rw [lintegral_eq_zero_iff hρm, Filter.EventuallyEq, ae_restrict_iff' hKm.compl] at h0
+    exact h0
+  -- the pointwise bound `ρ · log⁺ ρ⁻¹ ≤ 1_K`.
+  have hbound : ∀ᵐ x ∂volume, ρ x * ENNReal.ofReal (g x) ≤ K.indicator 1 x := by
+    filter_upwards [hoff] with x hx
+    by_cases hxK : x ∈ K
+    · rw [Set.indicator_of_mem hxK, Pi.one_apply]
+      rcases eq_or_ne (ρ x) ∞ with htop | htop
+      · simp [hg, htop]
+      rw [← ENNReal.ofReal_toReal htop, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg]
+      refine ENNReal.ofReal_le_one.2 ?_
+      set r := (ρ x).toReal
+      have hr : 0 ≤ r := ENNReal.toReal_nonneg
+      rcases hr.eq_or_lt with hr0 | hr0
+      · rw [← hr0, zero_mul]; exact zero_le_one
+      calc r * g x ≤ r * r⁻¹ := by
+            refine mul_le_mul_of_nonneg_left ?_ hr
+            exact (Real.posLog_le_abs _).trans (abs_of_pos (inv_pos.2 hr0)).le
+        _ = 1 := mul_inv_cancel₀ hr0.ne'
+    · rw [hx hxK, zero_mul]; exact zero_le
+  have hgint : Integrable g μ := by
+    refine ⟨hgm.aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_ofReal (Eventually.of_forall hg0)]
+    conv_lhs => rw [← withDensity_rnDeriv_volume_eq hac]
+    rw [← hρ, lintegral_withDensity_eq_lintegral_mul _ hρm
+      (g := fun x => ENNReal.ofReal (g x)) (ENNReal.measurable_ofReal.comp hgm)]
+    simp only [Pi.mul_apply]
+    refine lt_of_le_of_lt (lintegral_mono_ae hbound) ?_
+    rw [lintegral_indicator hKm, Pi.one_def, setLIntegral_const, one_mul]
+    exact hKv.lt_top
+  refine (hlogρ.sub hgint).congr (Eventually.of_forall fun x => ?_)
+  exact Real.posLog_sub_posLog_inv
+
+/-- **Rokhlin's inequality with a one-sided density condition.**
+`∫ log|det DT| dμ ≤ h_μ(T)`.
+
+This is `integral_log_abs_det_le_ksEntropy` with the integrability of `log ρ`
+(`ρ = μ.rnDeriv volume`) replaced by the integrability of `log⁺ ρ`, for a measure concentrated on
+a measurable set of finite volume (`integrable_log_rnDeriv_of_integrable_posLog`). -/
+theorem integral_log_abs_det_le_ksEntropy_of_posLog (hT : MeasurePreserving T μ μ)
+    (hac : μ ≪ volume) (hdiff : Differentiable ℝ T) {ξ : Entropy.MeasurePartition μ (Fin m)}
+    [Nonempty (Fin m)] (hξ : IsInjectivityPartition μ T ξ)
+    (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
+    {K : Set (EuclideanSpace ℝ (Fin d))} (hKm : MeasurableSet K) (hKv : volume K ≠ ∞)
+    (hμK : μ Kᶜ = 0)
+    (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ)
+    (hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ) :
+    ((∫ x, Real.log |(fderiv ℝ T x).det| ∂μ : ℝ) : EReal) ≤ Entropy.ksEntropy hT :=
+  integral_log_abs_det_le_ksEntropy hT hac hdiff hξ hdet
+    (integrable_log_rnDeriv_of_integrable_posLog hac hKm hKv hμK hlogρ) hlogdet
+
 end Rokhlin
 
 /-! ## (3) The reverse inequality `∑ λ⁺ ≤ h_μ(T)` (absolutely continuous case) -/
@@ -195,13 +275,51 @@ theorem sumPosExp_le_ksEntropy_of_SRB (hT : Ergodic T μ)
   exact integral_log_abs_det_le_ksEntropy hT.toMeasurePreserving hSRB.absolutelyContinuous
     hdiff hξ (Eventually.of_forall hdet') hlogρ hlogdet
 
+/-- **The lower bound `∑ λᵢ ≤ h_μ(T)`** (no sign condition on the spectrum).
+
+For an ergodic differentiable self-map `T` of `EuclideanSpace ℝ (Fin d)` preserving `μ ≪ volume`
+(`hSRB`) with integrable `log` density (`hlogρ`), a finite measurable partition `ξ` into
+injectivity domains (`hξ`), and a measurable invertible cocycle `A` with log-integrable `‖A‖` and
+`‖A⁻¹‖` agreeing with the derivative matrix `μ`-almost everywhere (`hAT`), the sum of *all*
+Lyapunov exponents of `A` is at most the Kolmogorov–Sinai entropy.
+
+Proof: `∑ λᵢ = ∫ log |det A| dμ = ∫ log |det DT| dμ` (`sumAllExp_eq_integral_log_abs_det`), and
+Rokhlin's inequality `integral_log_abs_det_le_ksEntropy`. -/
+theorem sumAllExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
+    {A : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
+    (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
+    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
+    (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x)
+    (hdiff : Differentiable ℝ T) (hSRB : SRBProperty T μ)
+    {ξ : Entropy.MeasurePartition μ (Fin m)} [Nonempty (Fin m)]
+    (hξ : IsInjectivityPartition μ T ξ)
+    (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
+    ((sumAllExp hT hA hAm hint hint' : ℝ) : EReal)
+      ≤ Entropy.ksEntropy hT.toMeasurePreserving := by
+  have hdetae : ∀ᵐ x ∂μ, |(A x).det| = |(fderiv ℝ T x).det| := by
+    filter_upwards [hAT] with x hx
+    rw [hx, det_fderiv_eq_det_derivativeCocycle]
+  have hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ :=
+    (integrable_log_abs_det hT.toMeasurePreserving hA hAm hint hint').congr
+      (hdetae.mono fun x hx => by simp only [hx])
+  have hdet' : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0 := by
+    filter_upwards [hAT] with x hx
+    rw [det_fderiv_eq_det_derivativeCocycle, ← hx]; exact hA x
+  have hsE : sumAllExp hT hA hAm hint hint' = ∫ x, Real.log |(fderiv ℝ T x).det| ∂μ := by
+    rw [sumAllExp_eq_integral_log_abs_det hT hA hAm hint hint']
+    exact integral_congr_ae (hdetae.mono fun x hx => by simp only [hx])
+  rw [hsE]
+  exact integral_log_abs_det_le_ksEntropy hT.toMeasurePreserving hSRB.absolutelyContinuous
+    hdiff hξ hdet' hlogρ hlogdet
+
 /-- **The reverse inequality for a cocycle agreeing a.e. with the derivative.**
 `(sumPosExp A : EReal) ≤ h_μ(T)`.
 
 This is `sumPosExp_le_ksEntropy_of_SRB` with the derivative cocycle replaced by any measurable
 invertible cocycle `A` with log-integrable norms of `A` and `A⁻¹` that agrees with the derivative
 matrix `μ`-almost everywhere. Thus `T` may have critical points on a `μ`-null set. The integrability
-of `log |det DT|` is not assumed: it follows from that of `log |det A|`. -/
+of `log |det DT|` is not assumed: it follows from that of `log |det A|`. Under `hspec`,
+`∑ λᵢ⁺ = ∑ λᵢ`, so this is `sumAllExp_le_ksEntropy_of_ae_eq`. -/
 theorem sumPosExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
     {A : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0)
     (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
@@ -214,22 +332,8 @@ theorem sumPosExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
     ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal)
       ≤ Entropy.ksEntropy hT.toMeasurePreserving := by
-  have hdetae : ∀ᵐ x ∂μ, |(A x).det| = |(fderiv ℝ T x).det| := by
-    filter_upwards [hAT] with x hx
-    rw [hx, det_fderiv_eq_det_derivativeCocycle]
-  have hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ :=
-    (integrable_log_abs_det hT.toMeasurePreserving hA hAm hint hint').congr
-      (hdetae.mono fun x hx => by simp only [hx])
-  have hdet' : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0 := by
-    filter_upwards [hAT] with x hx
-    rw [det_fderiv_eq_det_derivativeCocycle, ← hx]; exact hA x
-  have hspE : sumPosExp hT hA hAm hint hint' = ∫ x, Real.log |(fderiv ℝ T x).det| ∂μ := by
-    rw [sumPosExp_eq_sumAllExp_of_nonneg hT hA hAm hint hint' hspec,
-      sumAllExp_eq_integral_log_abs_det hT hA hAm hint hint']
-    exact integral_congr_ae (hdetae.mono fun x hx => by simp only [hx])
-  rw [hspE]
-  exact integral_log_abs_det_le_ksEntropy hT.toMeasurePreserving hSRB.absolutelyContinuous
-    hdiff hξ hdet' hlogρ hlogdet
+  rw [sumPosExp_eq_sumAllExp_of_nonneg hT hA hAm hint hint' hspec]
+  exact sumAllExp_le_ksEntropy_of_ae_eq hT hA hAm hint hint' hAT hdiff hSRB hξ hlogρ
 
 end Reverse
 

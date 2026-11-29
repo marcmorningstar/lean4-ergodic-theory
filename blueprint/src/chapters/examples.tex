@@ -1200,3 +1200,104 @@ the tower is built for the unit roof only.
   \uses{oseledets_filtration_singular}
   The iterates are $\mathrm{diag}(2^{-n}, 0)$, so $\norm{A^{(n)}v} = 2^{-n}\abs{v_0}$ for $n \ge 1$: the growth is $-\log 2$ if $v_0 \ne 0$ and $-\infty$ otherwise. Every exponent is the growth of a vector of its stratum, and $e_0$, $e_1$ each lie in some stratum.
 \end{proof}
+
+\section{Chebyshev maps and their products: instances of Pesin's formula}\label{sec:chebyshevPesin}
+
+The abstract Pesin formula \Cref{pesin_entropy_formula_of_ae_eq} is stated on \(\R^d\). Besides
+the Chebyshev map \(x\mapsto 2x^2-1\) (\Cref{pesin_formula_cheb}), its instances are the Chebyshev
+polynomials \(T_n\) of every degree \(n\ge 2\), \(T_n(\cos\theta)=\cos n\theta\), with the arcsine
+law \(\mu=dx/(\pi\sqrt{1-x^2})\), and the products \((x,y)\mapsto(T_m(x),T_n(y))\) on \(\R^2\)
+with the product of two arcsine laws. The measure-theoretic input (the arcsine law as the image of
+Haar measure under \(\theta\mapsto\cos 2\pi\theta\), its density) is shared with the degree-two
+case.
+
+\begin{lemma}[Ergodicity of \(T_n\)]\label{ergodic_chebN}
+  \lean{ErgodicTheory.Examples.Chebyshev.ergodic_chebN}\leanok
+  \uses{ergodic_cheb}
+  For \(n\ge 2\), \(T_n\) is ergodic for the arcsine law.
+\end{lemma}
+\begin{proof}\leanok
+  \(\theta\mapsto\cos 2\pi\theta\) carries Haar measure to \(\mu\) and intertwines
+  \(\theta\mapsto n\theta\), which is ergodic, with \(T_n\).
+\end{proof}
+
+\begin{lemma}[The exponent of \(T_n\)]\label{integral_log_abs_chebPolyDeriv}
+  \lean{ErgodicTheory.Examples.Chebyshev.integral_log_abs_chebPolyDeriv, ErgodicTheory.Examples.Chebyshev.sumPosExp_chebN}\leanok
+  \uses{sumAllExp_eq_integral_log_abs_det}
+  \(\int\log\abs{T_n'}\,d\mu=\log n\); hence the single Lyapunov exponent of \(T_n\) is \(\log n\).
+\end{lemma}
+\begin{proof}\leanok
+  \uses{sumAllExp_eq_integral_log_abs_det}
+  \(T_n'=nU_{n-1}\) and \(U_{n-1}(\cos t)\sin t=\sin nt\), so for almost every \(r\),
+  \(\log\abs{T_n'(\cos 2\pi r)}=\log n+\log\abs{\sin 2\pi nr}-\log\abs{\sin 2\pi r}\); the critical
+  points form a \(\mu\)-null set. By periodicity
+  \(\int_0^1\log\abs{\sin 2\pi nr}\,dr=\int_0^1\log\abs{\sin 2\pi r}\,dr\).
+\end{proof}
+
+\begin{theorem}[Pesin's formula for \(T_n\)]\label{pesin_formula_chebN}
+  \lean{ErgodicTheory.Examples.Chebyshev.pesin_formula_chebN, ErgodicTheory.Examples.Chebyshev.ksEntropy_chebN}\leanok
+  \uses{pesin_entropy_formula_of_ae_eq, ergodic_chebN, integral_log_abs_chebPolyDeriv}
+  For \(n\ge 2\), \(h_\mu(T_n)=\sum\lambda^{+}=\log n\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{pesin_entropy_formula_of_ae_eq, ergodic_chebN, integral_log_abs_chebPolyDeriv}
+  The hypotheses of \Cref{pesin_entropy_formula_of_ae_eq} are verified with the cocycle \(T_n'\),
+  corrected to \(1\) at the critical points, and the \(n\) injectivity domains
+  \(\{x:\arccos x\in[k\pi/n,(k+1)\pi/n]\}\), \(k<n\): inside \([-1,1]\), \(\cos(n\,\cdot)\) is
+  injective on \([k\pi,(k+1)\pi]\); for \(\abs{x}>1\), \(T_n(\cosh s)=\cosh ns\) and
+  \(\abs{T_n(x)}>1\ge\abs{T_n(y)}\) for \(\abs{y}\le 1\).
+\end{proof}
+
+\begin{lemma}[Ergodicity of the toral endomorphism]\label{ergodic_torusMul}
+  \lean{ErgodicTheory.Examples.Chebyshev.ergodic_torusMul}\leanok
+  For \(m,n\ge 2\), \((\theta_1,\theta_2)\mapsto(m\theta_1,n\theta_2)\) is ergodic for Haar measure
+  on \(\mathbb T^2\).
+\end{lemma}
+\begin{proof}\leanok
+  The points killed by an iterate, \(\{(\theta_1,\theta_2):m^k\theta_1=0,\ n^k\theta_2=0\}\), are
+  dense; a continuous surjective endomorphism of a compact group with this property is ergodic for
+  Haar measure (\texttt{AddMonoidHom.ergodic\_of\_dense\_iUnion\_preimage\_zero}).
+\end{proof}
+
+\begin{lemma}[The product arcsine law]\label{arcsineMeasure2_eq_withDensity}
+  \lean{ErgodicTheory.Examples.Chebyshev.arcsineMeasure2_eq_withDensity, ErgodicTheory.Examples.Chebyshev.ergodic_chebProd}\leanok
+  \uses{ergodic_torusMul, map_cos_volume}
+  The image \(\nu\) of Haar measure on \(\mathbb T^2\) under
+  \((\theta_1,\theta_2)\mapsto(\cos 2\pi\theta_1,\cos 2\pi\theta_2)\) has density
+  \(\rho(x)\rho(y)\), \(\rho(x)=1/(\pi\sqrt{1-x^2})\), and
+  \(F(x,y)=(T_m(x),T_n(y))\) is ergodic for \(\nu\).
+\end{lemma}
+\begin{proof}\leanok
+  \uses{ergodic_torusMul, map_cos_volume}
+  The density is the product of the one-dimensional densities (\Cref{map_cos_volume}); \(F\) is a
+  factor of the toral endomorphism of \Cref{ergodic_torusMul}.
+\end{proof}
+
+\begin{theorem}[The spectrum of the product]\label{exponents_chebProd}
+  \lean{ErgodicTheory.Examples.Chebyshev.exponents_chebProd, ErgodicTheory.Examples.Chebyshev.sumPosExp_chebProd}\leanok
+  \uses{arcsineMeasure2_eq_withDensity, integral_log_abs_chebPolyDeriv, tendsto_log_norm_inv_cocycle, tendsto_birkhoffAverage_ae_integral, sumAllExp_eq_integral_log_abs_det}
+  The Lyapunov exponents of \(F\) are \(\lambda_1=\max(\log m,\log n)\) and
+  \(\lambda_2=\min(\log m,\log n)\); in particular \(\sum\lambda^{+}=\log m+\log n\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{integral_log_abs_chebPolyDeriv, tendsto_log_norm_inv_cocycle, tendsto_birkhoffAverage_ae_integral, sumAllExp_eq_integral_log_abs_det}
+  The coordinate projections carry \(\nu\) to the arcsine law, so
+  \(\lambda_1+\lambda_2=\int\log\abs{T_m'(x)}+\log\abs{T_n'(y)}\,d\nu=\log m+\log n\). The
+  derivative cocycle is diagonal, and
+  \(\frac1k\log\|(A^{(k)})^{-1}\|=\max(-\frac1k S_k^{(1)},-\frac1k S_k^{(2)})\) for the Birkhoff
+  sums \(S_k^{(i)}\) of the two log-derivatives; by Birkhoff's theorem the limit is
+  \(\max(-\log m,-\log n)\), which is \(-\lambda_2\) by \Cref{tendsto_log_norm_inv_cocycle}.
+\end{proof}
+
+\begin{theorem}[Pesin's formula for the product]\label{pesin_formula_chebProd}
+  \lean{ErgodicTheory.Examples.Chebyshev.pesin_formula_chebProd, ErgodicTheory.Examples.Chebyshev.ksEntropy_chebProd}\leanok
+  \uses{pesin_entropy_formula_of_ae_eq, arcsineMeasure2_eq_withDensity, exponents_chebProd, pesin_formula_chebN}
+  For \(m,n\ge 2\), \(h_\nu(F)=\sum\lambda^{+}=\log m+\log n\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{pesin_entropy_formula_of_ae_eq, exponents_chebProd}
+  The hypotheses of \Cref{pesin_entropy_formula_of_ae_eq} are verified on \(\R^2\): \(F\) is a
+  polynomial map, \(\nu\) is supported in the closed ball of radius \(2\), \(\log(\rho(x)\rho(y))\)
+  is integrable, the \(mn\) products of the one-dimensional injectivity domains form an injectivity
+  partition, and the spectrum is nonnegative (\Cref{exponents_chebProd}).
+\end{proof}

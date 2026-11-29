@@ -6,6 +6,31 @@ semantic version.
 
 ## Unreleased
 
+- Pesin's entropy formula (`ErgodicTheory/Smooth/Pesin/`): the two-sided bound
+  `sumAllExp_le_ksEntropy_le_sumPosExp` (`∑ λᵢ ≤ h_μ(T) ≤ ∑ λᵢ⁺` with no sign condition on the
+  spectrum), from the new lower bound `sumAllExp_le_ksEntropy_of_ae_eq`; Pesin's formula for a
+  spectrum of constant sign (`pesin_entropy_formula_of_sign`), for a nonpositive spectrum
+  (`pesin_entropy_formula_of_exponents_nonpos`) and in dimension one with no spectral hypothesis
+  (`pesin_entropy_formula_one_dim`); and versions with the spectral hypothesis replaced by
+  `⨅ n, (1/(n+1)) ∫ log ‖(A⁽ⁿ⁺¹⁾)⁻¹‖ dμ ≤ 0` (`pesin_entropy_formula_of_iInf_logNorm_inv_nonpos`),
+  `∫ log ‖A⁻¹‖ dμ ≤ 0` (`pesin_entropy_formula_of_integral_logNorm_inv_nonpos`) or
+  `‖v‖ ≤ ‖DₓT v‖` a.e. (`pesin_entropy_formula_of_noncontracting`). The new statements need only
+  `log⁺ ρ ∈ L¹(μ)` for the density (`integrable_log_rnDeriv_of_integrable_posLog`,
+  `integral_log_abs_det_le_ksEntropy_of_posLog`). `pesin_entropy_formula_of_ae_eq`,
+  `pesin_entropy_formula_spectral` and `pesin_entropy_formula` keep their statements and are now
+  corollaries of `pesin_entropy_formula_of_sign`.
+- New module `ErgodicTheory.Lyapunov.Extensions.BottomExponent`: the bottom exponent as a pointwise
+  limit and as `- ⨅ n, (1/(n+1)) ∫ log ‖(A⁽ⁿ⁺¹⁾)⁻¹‖ dμ` (`tendsto_log_norm_inv_cocycle`,
+  `exponents_bot_eq_neg_iInf`), the characterisation `exponents_nonneg_iff_iInf_nonpos` with its
+  sufficient conditions, `exponents_nonneg_iff_of_dim_one`, and
+  `sumAllExp_eq_sumPosExp_add_sumNegExp`.
+- New instances of `pesin_entropy_formula_of_ae_eq`: the Chebyshev polynomials of every degree
+  `n ≥ 2` with the arcsine law (`ErgodicTheory.Examples.ChebyshevDegree`, `ksEntropy_chebN`:
+  `h = log n`; `chebN 2 = cheb`), and the products `(x, y) ↦ (Tₘ(x), Tₙ(y))` on `ℝ²` with the
+  product arcsine law (`ErgodicTheory.Examples.ChebyshevProduct`, `exponents_chebProd`: exponents
+  `max (log m) (log n)` and `min (log m) (log n)`; `ksEntropy_chebProd`: `h = log m + log n`), with
+  the ergodicity of `(θ₁, θ₂) ↦ (mθ₁, nθ₂)` on the two-torus (`ergodic_torusMul`).
+  `Examples.Chebyshev.integrable_log_arcsineDensity` is split out of `integrable_log_rnDeriv`.
 - The finite-dimensional quantum layer is now a separate Lean library `OperatorEntropy` in the
   same repository (sources in `OperatorEntropy/`, root module `OperatorEntropy`, a default build
   target with the same lint flags). Declarations `ErgodicTheory.OperatorEntropy.*` are renamed to

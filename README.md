@@ -43,7 +43,7 @@ respect to the invariant measure; `log⁺‖A‖ ∈ L¹` abbreviates `Integrabl
 | Abramov–Rokhlin formula | [`Entropy.abramov_rokhlin`](ErgodicTheory/Entropy/AbramovRokhlin.lean) | factor map `π` from a measure-preserving system on a standard Borel probability space onto one on a countably generated probability space. `h(T) = h(S) + h(T ∣ π⁻¹𝓑)` in `[0, ∞]` |
 | Krieger's finite generator theorem | [`Krieger.krieger_finite_generator`](ErgodicTheory/Krieger/FiniteGenerator.lean) | measure-preserving automorphism of a standard Borel probability space, ergodic, aperiodic, `h(e) < log k` (in `EReal`, so `h(e)` is finite). There is a two-sided generator mod 0 with `k` cells |
 | Margulis–Ruelle inequality | [`margulisRuelle_sharp`](ErgodicTheory/Entropy/Ruelle/MargulisRuelleSharp.lean) | `T : ℝᵈ → ℝᵈ` of class `C¹`, `d ≥ 1`, `DT(x)` invertible for all `x`; `μ` ergodic invariant probability with `μ(Kᶜ) = 0` for a compact `K`; `log⁺‖DT‖, log⁺‖DT⁻¹‖ ∈ L¹`. `h_μ(T) ≤ ∑ λᵢ⁺` |
-| Pesin entropy formula (special case) | [`pesin_entropy_formula_of_ae_eq`](ErgodicTheory/Smooth/Pesin/PesinFormula.lean) | `T : ℝᵈ → ℝᵈ` `C¹`, `μ` ergodic invariant probability, compact support, `μ ≪ Lebesgue` with `log(dμ/dx) ∈ L¹(μ)`; a finite partition on whose cells `T` is injective; a measurable invertible cocycle `A` with `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹` and `A = DT` μ-a.e.; **all Lyapunov exponents of `A` nonnegative (`hspec`)**. `h_μ(T) = ∑ λᵢ⁺`. Instance: [`Examples.Chebyshev.ksEntropy_cheb`](ErgodicTheory/Examples/ChebyshevPesin.lean), `h = log 2` for `x ↦ 2x² − 1` with the arcsine law |
+| Pesin entropy formula, absolutely continuous case | [`sumAllExp_le_ksEntropy_le_sumPosExp`](ErgodicTheory/Smooth/Pesin/PesinFormula.lean), [`pesin_entropy_formula_of_ae_eq`](ErgodicTheory/Smooth/Pesin/PesinFormula.lean) | `T : ℝᵈ → ℝᵈ` `C¹`, `μ` ergodic invariant probability, compact support, `μ ≪ Lebesgue` with `log⁺(dμ/dx) ∈ L¹(μ)`; a finite partition on whose cells `T` is injective; a measurable invertible cocycle `A` with `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹` and `A = DT` μ-a.e. Then `∑ λᵢ ≤ h_μ(T) ≤ ∑ λᵢ⁺` for any spectrum. `h_μ(T) = ∑ λᵢ⁺` **if all Lyapunov exponents of `A` are nonnegative (`hspec`)** (`pesin_entropy_formula_of_sign`; `pesin_entropy_formula_of_ae_eq` is this case with `log(dμ/dx) ∈ L¹(μ)`) or all nonpositive; `hspec` holds iff `inf_n (1/n) ∫ log‖(A⁽ⁿ⁾)⁻¹‖ dμ ≤ 0` (`exponents_nonneg_iff_iInf_nonpos`), e.g. if `‖v‖ ≤ ‖DₓT v‖` a.e. (`pesin_entropy_formula_of_noncontracting`); for `d = 1` no spectral hypothesis is needed (`pesin_entropy_formula_one_dim`). Instances: [`Examples.Chebyshev.ksEntropy_chebN`](ErgodicTheory/Examples/ChebyshevDegree.lean), `h = log n` for the Chebyshev polynomial `Tₙ`, `n ≥ 2`, with the arcsine law; [`Examples.Chebyshev.ksEntropy_chebProd`](ErgodicTheory/Examples/ChebyshevProduct.lean), `h = log m + log n` for `(x, y) ↦ (Tₘ(x), Tₙ(y))` on `ℝ²` (exponents `log m`, `log n`) |
 | Arnold cat map | [`CatMapToral.catTorus_ksEntropy_eq`](ErgodicTheory/Examples/CatMap/Entropy.lean), [`CatMapToral.catTorus_mixing`](ErgodicTheory/Examples/CatMap/Mixing.lean) | no hypotheses: `h(cat) = log((3+√5)/2)` for Haar measure on `𝕋²` (direct computation: grid lower bound, Adler–Weiss partition upper bound); strong mixing for Haar measure |
 | Livšic theorem, abstract | [`isHolderCoboundary_iff`](ErgodicTheory/Livsic/Abstract.lean) | compact metric `X`, `T` continuous with a dense forward orbit and an exponential closing property (a hypothesis, verified for the full shifts, subshifts of finite type, the doubling map and the cat map), `φ` `r`-Hölder, `0 < r ≤ 1`. `φ` is a Hölder coboundary iff all periodic sums vanish |
 | Livšic: measurable rigidity, suspension flows | [`Livsic.livsic_measurable_rigidity_biShift`](ErgodicTheory/Livsic/Rigidity/MeasurableBernoulli.lean), [`livsic_holderFlow_constRoof`](ErgodicTheory/Livsic/Flow/HolderConstRoof.lean) | two-sided full shift on a finite alphabet with a fully supported Bernoulli measure, `φ` Hölder: a measurable a.e. solution exists iff periodic sums vanish. Suspension flow with roof `1` over a Lipschitz measurable automorphism `T : X ≃ᵐ X` of a compact metric space of diameter `≤ 1`, with closing property and dense orbit, `F` Hölder for the Bowen–Walters metric: `F` is a Hölder flow coboundary iff the induced base observable has vanishing periodic sums |
@@ -61,14 +61,21 @@ Every declaration in this table is guarded in the axiom audit described below.
   formula are stated for `C¹` self-maps of `EuclideanSpace ℝ (Fin d)` and invariant measures with
   compact support. Maps of the circle or the torus are therefore not instances: the doubling map
   and the cat map are treated by separate direct computations
-  (`Examples.Rokhlin.pesin_formula_doublingMap`, `CatMapToral.catTorus_ksEntropy_eq`). The only
-  instance of the abstract Pesin theorem in the library is the Chebyshev map `x ↦ 2x² − 1` on
-  `ℝ¹` with the arcsine law on `[−1, 1]`.
-- **The Pesin formula is not the general theorem.** `pesin_entropy_formula_of_ae_eq` assumes that
-  every Lyapunov exponent is nonnegative (`hspec`); the general case of an absolutely continuous
-  measure with mixed-sign spectrum requires Ledrappier–Young theory, which is not formalized. It
-  also assumes `μ ≪ Lebesgue` with integrable log-density and a finite partition into injectivity
-  domains of `T`. Read the statement before quoting it.
+  (`Examples.Rokhlin.pesin_formula_doublingMap`, `CatMapToral.catTorus_ksEntropy_eq`). The
+  instances of the abstract Pesin theorem in the library are the Chebyshev polynomials `Tₙ`
+  (`n ≥ 2`) on `ℝ¹` with the arcsine law on `[−1, 1]`, and the products `(x, y) ↦ (Tₘ(x), Tₙ(y))`
+  on `ℝ²` with the product arcsine law; all are polynomial maps, factors of toral endomorphisms
+  through `θ ↦ cos 2πθ`.
+- **The Pesin formula is not the general theorem.** Without a sign condition the library proves
+  only the two bounds `∑ λᵢ ≤ h_μ(T) ≤ ∑ λᵢ⁺` (`sumAllExp_le_ksEntropy_le_sumPosExp`), which differ
+  by `−∑ λᵢ⁻`. The equality `pesin_entropy_formula_of_ae_eq` assumes that every Lyapunov exponent
+  is nonnegative (`hspec`, equivalently `inf_n (1/n) ∫ log‖(A⁽ⁿ⁾)⁻¹‖ dμ ≤ 0`); the variants
+  replace `hspec` by sufficient conditions or cover a nonpositive spectrum and dimension one. The
+  general case of an absolutely continuous measure with exponents of both signs requires
+  Ledrappier–Young theory, which is not formalized. All versions also assume `μ ≪ Lebesgue` with
+  `log⁺` of the density integrable (the original `pesin_entropy_formula_of_ae_eq` asks for `log`
+  integrable), compact support, and a finite partition into injectivity domains of `T`. Read the
+  statement before quoting it.
 - **Krieger's theorem** is proved for ergodic, aperiodic automorphisms of standard Borel
   probability spaces with `h < log k` (strict, hence finite entropy). The countable-generator
   theorem (Krieger, Keane–Serafin) is not formalized.
@@ -97,7 +104,7 @@ Every declaration in this table is guarded in the axiom audit described below.
 
 | Library | Modules | Lines | `theorem`/`lemma` | `def`/`abbrev` | structures and classes |
 |---|---|---|---|---|---|
-| `ErgodicTheory` | 382 | about 109,100 | 3,686 | 629 | 28 |
+| `ErgodicTheory` | 385 | about 111,000 | 3,823 | 651 | 28 |
 | `OperatorEntropy` | 65 | about 15,600 | 664 | 130 | 5 |
 
 Root files (`ErgodicTheory.lean`, `OperatorEntropy.lean`) are not counted. Module renames since
