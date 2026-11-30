@@ -68,14 +68,11 @@ theorem tendsto_condEntropy_genJoin_seq_zero {α' : Type*} [mα' : MeasurableSpa
     (hmono : Monotone (fun n => generatedSigmaAlgebra μ' (B n).2))
     (hsat : (⨆ n, generatedSigmaAlgebra μ' (B n).2) = mα') :
     Tendsto (fun n => condEntropy μ' (generatedSigmaAlgebra μ' (B n).2) P.cells) atTop (𝓝 0) := by
-  -- Each conditioning σ-algebra sits below the ambient one.
   have hle : ∀ n, generatedSigmaAlgebra μ' (B n).2 ≤ mα' :=
     fun n => generatedSigmaAlgebra_le (B n).2
-  -- Lévy-upward continuity: the conditional entropies converge to `H(P | ⨆ n σ(B n))`.
   have key : Tendsto (fun n => condEntropy μ' (generatedSigmaAlgebra μ' (B n).2) P.cells) atTop
       (𝓝 (condEntropy μ' (⨆ n, generatedSigmaAlgebra μ' (B n).2) P.cells)) :=
     condEntropy_tendsto_iSup (fun n => generatedSigmaAlgebra μ' (B n).2) hmono hle P
-  -- Saturate the limiting σ-algebra to the full one, where the conditional entropy vanishes.
   rwa [hsat, condEntropy_full_eq_zero P] at key
 
 end ErgodicTheory.Entropy

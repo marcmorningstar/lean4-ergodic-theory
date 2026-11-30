@@ -118,7 +118,6 @@ theorem exteriorOpNorm_comp_le (k : ℕ)
     exteriorOpNorm k εE εG (g ∘ₗ f)
       ≤ exteriorOpNorm k εF εG g * exteriorOpNorm k εE εF f := by
   unfold exteriorOpNorm
-  -- `⋀^k (g ∘ f)` conjugated telescopes: the inner `εF⁻¹ ∘ εF` cancels.
   have hcomp : conjExteriorMap k εE εG (g ∘ₗ f)
       = (conjExteriorMap k εF εG g) ∘ₗ (conjExteriorMap k εE εF f) := by
     unfold conjExteriorMap
@@ -628,18 +627,14 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
   set hT := f.isSymmetric_adjoint_comp_self with hThT
   set u := hT.eigenvectorBasis (hnE.symm : Module.finrank ℝ E = nE) with hu
   set wF := stdOrthonormalBasis ℝ F with hwF
-  -- Step A: the Hodge trivialization is the o.n.-basis trivialization of the standard basis.
   have hStdE : hodgeTrivialization (E := E) k = onbTriv (stdOrthonormalBasis ℝ E) k := by
     unfold hodgeTrivialization onbTriv wedgeBasis wedgeIndexEquiv wIndexEquiv
     rfl
   have hStdF : hodgeTrivialization (E := F) k = onbTriv wF k := by
     unfold hodgeTrivialization onbTriv wedgeBasis wedgeIndexEquiv wIndexEquiv
     rfl
-  -- Step B: change source o.n. basis to the SVD basis `u`.
   rw [hStdE, hStdF, exteriorOpNorm_onbTriv_eq (stdOrthonormalBasis ℝ E) u wF wF k f]
-  -- Abbreviations.
   set σ : Fin nE → ℝ := fun a => f.singularValues (a : ℕ) with hσdef
-  -- the Gram orthogonality of `f uᵢ`.
   have hGram : ∀ a b : Fin nE, (inner ℝ (f (u a)) (f (u b)) : ℝ)
       = if a = b then σ a ^ 2 else 0 := by
     intro a b
@@ -647,10 +642,8 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
     exact inner_apply_eigenvectorBasis_eq f (hnE.symm : Module.finrank ℝ E = nE) a b
   unfold exteriorOpNorm
   set N := Module.finrank ℝ (⋀[ℝ]^k E) with hN
-  -- the diagonal weight for the op-norm lemma.
   set c : Fin N → ℝ := fun i =>
     ∏ a ∈ ((wIndexEquiv u k).symm i : Set.powersetCard (Fin nE) k).val, σ a ^ 2 with hcdef
-  -- `g (basisFun i) = onbTriv wF (⋀^k f (u-wedge basis at (wIndexEquiv u).symm i))`.
   have hgbasis : ∀ i : Fin N,
       conjExteriorMap k (onbTriv u k) (onbTriv wF k) f (EuclideanSpace.basisFun (Fin N) ℝ i)
       = onbTriv wF k (exteriorPower.map k f
@@ -665,7 +658,6 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
       Basis.repr_reindex_apply, Basis.repr_self, Pi.single_apply, Finsupp.single_apply]
     simp only [eq_comm]
     by_cases hij : i = j <;> simp [hij]
-  -- orthogonality of the basis images, with weights `c`.
   have hortho : ∀ i j : Fin N,
       (inner ℝ
         (conjExteriorMap k (onbTriv u k) (onbTriv wF k) f (EuclideanSpace.basisFun (Fin N) ℝ i))
@@ -673,11 +665,9 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
         : ℝ) = if i = j then c i else 0 := by
     intro i j
     rw [hgbasis i, hgbasis j, inner_onbTriv]
-    -- map f (wedge_S) = ιMulti_family (f ∘ u.toBasis) S
     rw [exteriorPower.basis_apply, exteriorPower.basis_apply,
       exteriorPower.map_apply_ιMulti_family, exteriorPower.map_apply_ιMulti_family,
       exteriorPower.ιMulti_family, exteriorPower.ιMulti_family, hodgeForm_ιMulti]
-    -- the Gram matrix matches `gram_det` with weight `σ²`.
     have hfu : (f ∘ ⇑u.toBasis) = fun a => f (u a) := by funext a; simp [u.coe_toBasis]
     rw [hfu]
     simp only [Function.comp_apply]
@@ -693,23 +683,18 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
       simp only [Matrix.of_apply]
       exact hGram _ _
     rw [hmat, gram_det (fun a => σ a ^ 2)]
-    -- `Si = Sj ↔ i = j`, and the diagonal product is `c i`.
     have hiff : (((wIndexEquiv u k).symm i) = ((wIndexEquiv u k).symm j)) ↔ (i = j) :=
       (wIndexEquiv u k).symm.injective.eq_iff
     by_cases hij : i = j
     · rw [ite_eq_left hij, ite_eq_left (hiff.mpr hij), hcdef]
     · rw [ite_eq_right hij, ite_eq_right (fun h => hij (hiff.mp h))]
-  -- nonnegativity of the weights.
   have hcnonneg : ∀ i, 0 ≤ c i := fun i => Finset.prod_nonneg (fun a _ => sq_nonneg _)
-  -- σ is antitone and nonnegative.
   have hσanti : Antitone σ := fun a b hab => by
     simp only [hσdef]
     exact f.singularValues_antitone (by exact_mod_cast hab)
   have hσpos : ∀ a, 0 ≤ σ a := fun a => f.singularValues_nonneg _
   by_cases hkn : k ≤ nE
-  · -- main case: the maximum is attained at the top-`k` prefix set.
-    -- the order embedding `i ↦ ⟨i⟩ : Fin k ↪o Fin nE` and its `powersetCard` image.
-    set topEmb : Fin k ↪o Fin nE :=
+  · set topEmb : Fin k ↪o Fin nE :=
       { toFun := fun i => ⟨i, lt_of_lt_of_le i.2 hkn⟩
         inj' := fun i j h => by
           apply Fin.ext
@@ -722,7 +707,6 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
     have htopval : ∀ i : Fin k, (topEmb i : Fin nE).val = (i : ℕ) := fun i => rfl
     set i₀ : Fin N := wIndexEquiv u k topSet with hi₀def
     have hS₀ : (wIndexEquiv u k).symm i₀ = topSet := by rw [hi₀def, Equiv.symm_apply_apply]
-    -- `∏_{a ∈ topSet} g a = ∏_{i} g (topEmb i)` for any `g`.
     have htopprod : ∀ g : Fin nE → ℝ,
         ∏ a ∈ topSet.val, g a = ∏ j, g (topEmb j) := by
       intro g
@@ -735,7 +719,6 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
         · rintro ⟨j, hj⟩; exact ⟨j, Finset.mem_univ _, hj⟩
         · rintro ⟨j, _, hj⟩; exact ⟨j, hj⟩
       rw [hval, Finset.prod_image (fun x _ y _ h => topEmb.injective h)]
-    -- maximality of `c i₀`.
     have hmax : ∀ i, c i ≤ c i₀ := by
       intro i
       rw [hcdef]
@@ -745,7 +728,6 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
         (fun a b hab => pow_le_pow_left₀ (hσpos b) (hσanti hab) 2)
         (fun a => sq_nonneg _) ((wIndexEquiv u k).symm i) topEmb htopval
     rw [opNorm_eq_of_ortho _ c hortho hcnonneg i₀ hmax]
-    -- compute `√(c i₀) = ∏_{i<k} σ ⟨i⟩ = ∏_{i<k} singularValues i`.
     rw [hcdef]
     simp only
     rw [hS₀, htopprod (fun a => σ a ^ 2), Finset.prod_pow,
@@ -755,8 +737,7 @@ theorem exteriorOpNorm_hodge_eq_prod_singularValues (k : ℕ) (f : E →ₗ[ℝ]
     intro j _
     rw [hσdef]
     rfl
-  · -- edge case: `k > nE`, so `⋀^k E = 0` and both sides vanish.
-    have hNzero : N = 0 := by
+  · have hNzero : N = 0 := by
       have heq : N = (Module.finrank ℝ E).choose k := by
         rw [hN, exteriorPower.finrank_eq]
       rw [heq]
@@ -868,13 +849,11 @@ private lemma conjExteriorMap_basisFun_coord {ι : Type*} [Fintype ι] [LinearOr
         (EuclideanSpace.basisFun (Fin (Module.finrank ℝ (⋀[ℝ]^k E))) ℝ s) t
       = hodgeForm k ((bF.toBasis.exteriorPower k) ((wIndexEquiv bF k).symm t))
           (exteriorPower.map k f ((bE.toBasis.exteriorPower k) ((wIndexEquiv bE k).symm s))) := by
-  -- Reduce the standard basis vector to the wedge basis through `onbTriv`.
   have hsource : (EuclideanSpace.basisFun (Fin (Module.finrank ℝ (⋀[ℝ]^k E))) ℝ s)
       = onbTriv bE k ((bE.toBasis.exteriorPower k) ((wIndexEquiv bE k).symm s)) :=
     (onbTriv_wedge_eq_basisFun bE k s).symm
   rw [hsource, conjExteriorMap]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
-  -- The `t`-coordinate is an inner product with the `t`-th standard basis vector.
   have hcoord : ∀ Y : ⋀[ℝ]^k F, (onbTriv bF k Y) t
       = (inner ℝ (EuclideanSpace.basisFun (Fin (Module.finrank ℝ (⋀[ℝ]^k F))) ℝ t)
           (onbTriv bF k Y) : ℝ) := by
@@ -924,30 +903,24 @@ theorem conjExteriorMap_eq_toEuclideanLin_compound (k : ℕ) (M : Matrix (Fin d)
     conjExteriorMap k (onbTriv (EuclideanSpace.basisFun (Fin d) ℝ) k)
         (onbTriv (EuclideanSpace.basisFun (Fin d) ℝ) k) (Matrix.toEuclideanLin M)
       = Matrix.toEuclideanLin (compoundMatrix k M) := by
-  -- It suffices to agree on each standard basis vector, coordinatewise.
   refine Basis.ext (EuclideanSpace.basisFun _ ℝ).toBasis (fun s => ?_)
   rw [OrthonormalBasis.coe_toBasis]
   ext t
-  -- LHS coordinate is the Hodge form of the wedge basis vectors.
   rw [conjExteriorMap_basisFun_coord (EuclideanSpace.basisFun (Fin d) ℝ)
     (EuclideanSpace.basisFun (Fin d) ℝ) k (Matrix.toEuclideanLin M)]
-  -- RHS coordinate is the compound entry `compoundMatrix k M t s`.
   have hRHS : (Matrix.toEuclideanLin (compoundMatrix k M)
       (EuclideanSpace.basisFun (Fin (Module.finrank ℝ (⋀[ℝ]^k (EuclideanSpace ℝ (Fin d))))) ℝ s)) t
       = compoundMatrix k M t s := by
     rw [EuclideanSpace.basisFun_apply, toEuclideanLin_single_apply]
   rw [hRHS, compoundMatrix]
   simp only [Matrix.of_apply]
-  -- Expand the Hodge form to a determinant of inner products, then identify with the minor.
   rw [exteriorPower.basis_apply, exteriorPower.basis_apply,
     exteriorPower.map_apply_ιMulti_family, exteriorPower.ιMulti_family,
     exteriorPower.ιMulti_family, hodgeForm_ιMulti]
-  -- The Gram entry is `M (row) (col)`; det is invariant under transpose.
   rw [← Matrix.det_transpose]
   congr 1
   ext i j
   rw [Matrix.transpose_apply, Matrix.of_apply, Matrix.submatrix_apply]
-  -- Both sides reduce to `M (rowEnum i) (colEnum j)` via `inner_basisFun_toEuclideanLin`.
   simp only [Function.comp_apply, OrthonormalBasis.coe_toBasis]
   exact inner_basisFun_toEuclideanLin M _ _
 
@@ -966,12 +939,9 @@ compound matrix, proved via the functoriality `⋀^k(B ∘ M) = ⋀^k B ∘ ⋀^
 `conjExteriorMap_eq_toEuclideanLin_compound`. -/
 theorem compoundMatrix_mul (k : ℕ) (B M : Matrix (Fin d) (Fin d) ℝ) :
     compoundMatrix k (B * M) = compoundMatrix k B * compoundMatrix k M := by
-  -- Work through the injective `toEuclideanLin` linear equiv.
   apply (Matrix.toEuclideanLin (n := Fin _) (m := Fin _)).injective
   rw [toEuclideanLin_mul, ← conjExteriorMap_eq_toEuclideanLin_compound,
     ← conjExteriorMap_eq_toEuclideanLin_compound, ← conjExteriorMap_eq_toEuclideanLin_compound]
-  -- `toEuclideanLin (B * M) = toEuclideanLin B ∘ₗ toEuclideanLin M`,
-  -- then telescope the trivializations.
   rw [toEuclideanLin_mul]
   unfold conjExteriorMap
   rw [exteriorPower.map_comp]
@@ -1027,7 +997,6 @@ theorem l2_opNorm_sq_le_sum_singularValues (M : Matrix (Fin d) (Fin d) ℝ) :
   have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
   set hT := f.isSymmetric_adjoint_comp_self with hhT
   set u := hT.eigenvectorBasis hfin with hu
-  -- pointwise bound `‖f v‖² ≤ S ‖v‖²`
   have hpt : ∀ v : EuclideanSpace ℝ (Fin d), ‖f v‖ ^ 2 ≤ S * ‖v‖ ^ 2 := by
     intro v
     have hexp : f v = ∑ j, (inner ℝ (u j) v : ℝ) • f (u j) := by
@@ -1080,7 +1049,6 @@ theorem l2_opNorm_sq_le_sum_singularValues (M : Matrix (Fin d) (Fin d) ℝ) :
             (f := fun i : Fin d => f.singularValues i ^ 2)
             (fun i _ => sq_nonneg _) (Finset.mem_univ j)
       _ = S * ‖v‖ ^ 2 := by rw [← Finset.sum_mul, hpars]; ring
-  -- bound the operator norm by `√S`
   have hnorm_le : ‖M‖ ≤ Real.sqrt S := by
     rw [Matrix.l2_opNorm_def]
     apply ContinuousLinearMap.opNorm_le_bound _ (Real.sqrt_nonneg S)
@@ -1102,7 +1070,6 @@ theorem sum_sq_singularValues_eq_trace (N : Matrix (Fin d) (Fin d) ℝ) :
   have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
   set hT := f.isSymmetric_adjoint_comp_self with hhT
   set u := hT.eigenvectorBasis hfin with hu
-  -- `∑ σᵢ² = trace (adjoint f ∘ₗ f)`, computed in the eigenbasis `u`.
   have h1 : ∑ i : Fin d, f.singularValues i ^ 2
       = LinearMap.trace ℝ _ (LinearMap.adjoint f ∘ₗ f) := by
     rw [LinearMap.trace_eq_matrix_trace ℝ u.toBasis (LinearMap.adjoint f ∘ₗ f), Matrix.trace]
@@ -1113,11 +1080,9 @@ theorem sum_sq_singularValues_eq_trace (N : Matrix (Fin d) (Fin d) ℝ) :
         hT.apply_eigenvectorBasis hfin i, map_smul, Finsupp.smul_apply, smul_eq_mul,
       OrthonormalBasis.coe_toBasis_repr_apply, u.repr_self, f.sq_singularValues_fin hfin i]
     simp
-  -- `adjoint f ∘ₗ f = toEuclideanLin (Nᵀ N)`.
   have h2 : LinearMap.adjoint f ∘ₗ f = Matrix.toEuclideanLin (Nᵀ * N) := by
     rw [toEuclideanLin_mul, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
       Matrix.conjTranspose_eq_transpose_of_trivial]
-  -- `trace (toEuclideanLin G) = tr G`.
   rw [h1, h2, Matrix.toEuclideanLin_eq_toLin_orthonormal, Matrix.trace_toLin_eq]
 
 /-- `toEuclideanLin` of a (rectangular) matrix product is the composition of the linear maps. -/
@@ -1190,7 +1155,6 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
     ‖U * Uᵀ - V * Vᵀ‖ ^ 2 ≤ 2 * k * (1 - (Uᵀ * V).det ^ 2) := by
   set P := U * Uᵀ with hP
   set P' := V * Vᵀ with hP'
-  -- self-adjoint idempotents of trace `k`
   have hPidem : P * P = P := by
     rw [hP, show U * Uᵀ * (U * Uᵀ) = U * (Uᵀ * U) * Uᵀ by simp only [Matrix.mul_assoc], hU,
       Matrix.mul_one]
@@ -1203,12 +1167,10 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
     rw [hP, Matrix.trace_mul_comm, hU, Matrix.trace_one, Fintype.card_fin]
   have hP'trace : P'.trace = (k : ℝ) := by
     rw [hP', Matrix.trace_mul_comm, hV, Matrix.trace_one, Fintype.card_fin]
-  -- `‖P − P'‖²_op ≤ ∑σᵢ(P−P')² = tr((P−P')ᵀ(P−P')) = tr((P−P')²)`
   have hsymm : (P - P')ᵀ = P - P' := by rw [Matrix.transpose_sub, hPsymm, hP'symm]
   have hnorm : ‖P - P'‖ ^ 2 ≤ ((P - P')ᵀ * (P - P')).trace :=
     le_trans (l2_opNorm_sq_le_sum_singularValues _) (le_of_eq (sum_sq_singularValues_eq_trace _))
   rw [hsymm] at hnorm
-  -- `tr((P−P')²) = 2k − 2 tr(P P')`
   have htrid : ((P - P') * (P - P')).trace = 2 * (k : ℝ) - 2 * (P * P').trace := by
     have hexp : (P - P') * (P - P') = P * P - P * P' - P' * P + P' * P' := by
       rw [sub_mul, mul_sub, mul_sub]; abel
@@ -1216,7 +1178,6 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
       hPtrace, hP'trace, Matrix.trace_mul_comm P' P]
     ring
   rw [htrid] at hnorm
-  -- `tr(P P') = tr((Uᵀ V)ᵀ (Uᵀ V))`
   have htrPP' : (P * P').trace = ((Uᵀ * V)ᵀ * (Uᵀ * V)).trace := by
     have step1 : (P * P').trace = ((Uᵀ * V) * (Uᵀ * V)ᵀ).trace := by
       rw [hP, hP', show U * Uᵀ * (V * Vᵀ) = U * (Uᵀ * V * Vᵀ) by simp only [Matrix.mul_assoc],
@@ -1224,7 +1185,6 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
       congr 1
       simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
     rw [step1, Matrix.trace_mul_comm]
-  -- the Gram `G = (Uᵀ V)ᵀ (Uᵀ V)`: PosSemidef Hermitian, eigenvalues in `[0, 1]`
   set W := Uᵀ * V with hW
   have hWconj : Wᴴ = Wᵀ := Matrix.conjTranspose_eq_transpose_of_trivial _
   have hPSD : (Wᵀ * W).PosSemidef := by
@@ -1254,7 +1214,6 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
   have hdetG : G.det = ∏ i, t i := by
     rw [ht, hGhermdef, hGherm.det_eq_prod_eigenvalues]; simp
   have hdetGW : G.det = W.det ^ 2 := by rw [hG, Matrix.det_mul, Matrix.det_transpose]; ring
-  -- AM-GM: `k ∏ tᵢ ≤ ∑ tᵢ` (each `tᵢ ∈ [0, 1]`)
   have hAMGM : (k : ℝ) * ∏ i, t i ≤ ∑ i, t i := by
     have hprod_le : ∀ j : Fin k, ∏ i, t i ≤ t j := by
       intro j
@@ -1268,7 +1227,6 @@ theorem norm_proj_sub_le_wedge {k : ℕ} (U V : Matrix (Fin d) (Fin k) ℝ)
         = ∑ _j : Fin k, ∏ i, t i := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       _ ≤ ∑ j, t j := Finset.sum_le_sum (fun j _ => hprod_le j)
-  -- assemble
   have hPP'trace : (P * P').trace = ∑ i, t i := htrPP'.trans htrG
   rw [hPP'trace] at hnorm
   have hprodeq : ∏ i, t i = (Uᵀ * V).det ^ 2 := by rw [← hdetG, hdetGW, hW]
@@ -1283,13 +1241,10 @@ theorem prod_singularValues_eq_l2_opNorm_compound (k : ℕ) (M : Matrix (Fin d) 
     ∏ i ∈ Finset.range k, (Matrix.toEuclideanLin M).singularValues i
       = ‖compoundMatrix k M‖ := by
   classical
-  -- The Hodge trivialization on `EuclideanSpace ℝ (Fin d)` is the standard-basis wedge
-  -- trivialization, so the singular-value bridge is the standard-basis exterior operator norm.
   have hStd : hodgeTrivialization (E := EuclideanSpace ℝ (Fin d)) k
       = onbTriv (stdOrthonormalBasis ℝ (EuclideanSpace ℝ (Fin d))) k := by
     unfold hodgeTrivialization onbTriv wedgeBasis wedgeIndexEquiv wIndexEquiv
     rfl
-  -- Pass from the Hodge trivialization to the standard-basis (`basisFun`) trivialization.
   rw [← exteriorOpNorm_hodge_eq_prod_singularValues k (Matrix.toEuclideanLin M)]
   rw [show exteriorOpNorm k (hodgeTrivialization (E := EuclideanSpace ℝ (Fin d)) k)
         (hodgeTrivialization (E := EuclideanSpace ℝ (Fin d)) k) (Matrix.toEuclideanLin M)
@@ -1299,7 +1254,6 @@ theorem prod_singularValues_eq_l2_opNorm_compound (k : ℕ) (M : Matrix (Fin d) 
     exact exteriorOpNorm_onbTriv_eq (stdOrthonormalBasis ℝ (EuclideanSpace ℝ (Fin d)))
       (EuclideanSpace.basisFun (Fin d) ℝ) (stdOrthonormalBasis ℝ (EuclideanSpace ℝ (Fin d)))
       (EuclideanSpace.basisFun (Fin d) ℝ) k (Matrix.toEuclideanLin M)]
-  -- Now identify the conjugated exterior map with `toEuclideanLin` of the compound matrix.
   rw [exteriorOpNorm, conjExteriorMap_eq_toEuclideanLin_compound k M]
   rw [Matrix.l2_opNorm_def]
   rfl

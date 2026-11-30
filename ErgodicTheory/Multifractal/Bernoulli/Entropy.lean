@@ -87,14 +87,11 @@ theorem sum_prod_mul_neg_log_eq_sum_negMulLog {β : Type*} [Fintype β] (p : β 
     (hp : ∑ a, p a = 1) (n : ℕ) (k : Fin n) :
     ∑ f : Fin n → β, (∏ j, p (f j)) * (-Real.log (p (f k))) = ∑ a, Real.negMulLog (p a) := by
   classical
-  -- The per-coordinate factor: `g k = negMulLog ∘ p`, `g j = p` for `j ≠ k`.
   set g : Fin n → β → ℝ :=
     fun j a => if j = k then Real.negMulLog (p a) else p a with hg
-  -- Rewrite each summand as a product `∏ j, g j (f j)`.
   have hrw : ∀ f : Fin n → β,
       (∏ j, p (f j)) * (-Real.log (p (f k))) = ∏ j, g j (f j) := by
     intro f
-    -- Split the `k`-factor off both products.
     rw [← Finset.mul_prod_erase Finset.univ (fun j => g j (f j)) (Finset.mem_univ k),
       ← Finset.mul_prod_erase Finset.univ (fun j => p (f j)) (Finset.mem_univ k)]
     have hgk : g k (f k) = Real.negMulLog (p (f k)) := by rw [hg]; simp
@@ -105,13 +102,10 @@ theorem sum_prod_mul_neg_log_eq_sum_negMulLog {β : Type*} [Fintype β] (p : β 
     rw [hgk, hgerase, Real.negMulLog_eq_neg]
     ring
   simp_rw [hrw]
-  -- Swap sum over `f : Fin n → β` and product over coordinates:
-  -- `∑ f, ∏ j, g j (f j) = ∏ j, ∑ a, g j a`.
   have hswap : ∑ f : Fin n → β, ∏ j, g j (f j) = ∏ j, ∑ a, g j a := by
     rw [← Fintype.piFinset_univ (α := Fin n) (β := fun _ => β)]
     exact Finset.sum_prod_piFinset Finset.univ g
   rw [hswap]
-  -- `∏ j, ∑ a, g j a = ∏ j, (if j = k then ∑ a, negMulLog (p a) else 1) = ∑ a, negMulLog (p a)`.
   have hsumg : ∀ j : Fin n, ∑ a, g j a = if j = k then ∑ a, Real.negMulLog (p a) else 1 := by
     intro j
     rw [hg]
@@ -167,12 +161,10 @@ theorem bern_ksJoinCells_eq (n : ℕ) (f : Fin n → α₀) :
       = ∏ k : Fin n, ν {f k} := by
   rw [ksJoinCells_coordPartition_eq, cylinder_eq_pi, bern,
     Measure.infinitePi_pi (μ := fun _ : ℕ => ν) ?_]
-  · -- The product over `Finset.range n` of `ν (box i)` equals `∏ k : Fin n, ν {f k}`.
-    rw [Finset.prod_range fun i => ν (if hi : i < n then {f ⟨i, hi⟩} else Set.univ)]
+  · rw [Finset.prod_range fun i => ν (if hi : i < n then {f ⟨i, hi⟩} else Set.univ)]
     refine Finset.prod_congr rfl (fun k _ => ?_)
     rw [dite_eq_left k.2]
-  · -- Measurability of the box sets.
-    intro i _
+  · intro i _
     by_cases hi : i < n
     · rw [dite_eq_left hi]; exact measurableSet_singleton _
     · rw [dite_eq_right hi]; exact MeasurableSet.univ
@@ -194,7 +186,6 @@ theorem ksEntropySeq_coordPartition_bern_eq (n : ℕ) :
     ksEntropySeq (measurePreserving_shiftMap_bern ν) (coordPartition (bern ν)) n
       = (n : ℝ) * Hnu ν := by
   set p : α₀ → ℝ := fun a => (ν {a}).toReal with hp
-  -- Unfold to `∑ f, negMulLog (∏ k, p (f k))`.
   rw [ksEntropySeq, ksJoin_cells, entropy_def]
   have hcell : ∀ f : Fin n → α₀,
       Real.negMulLog
@@ -203,11 +194,8 @@ theorem ksEntropySeq_coordPartition_bern_eq (n : ℕ) :
     intro f
     rw [bern_ksJoinCells_eq, ENNReal.toReal_prod]
   simp_rw [hcell]
-  -- Factorize each `negMulLog` term across coordinates.
   simp_rw [negMulLog_prod_eq_sum]
-  -- Swap the order: sum over `f` then `k`  →  sum over `k` then `f`.
   rw [Finset.sum_comm]
-  -- For each fixed `k`, the inner sum over `f` is `Hnu ν` (the shared marginalization lemma).
   have hinner : ∀ k : Fin n,
       ∑ f : Fin n → α₀, (∏ j, p (f j)) * (-Real.log (p (f k))) = Hnu ν :=
     fun k => sum_prod_mul_neg_log_eq_sum_negMulLog p (sum_measureReal_singleton_eq_one ν) n k
@@ -221,7 +209,6 @@ omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
 partition for the Bernoulli measure `bern ν` equals the single-symbol Shannon entropy `Hnu ν`. -/
 theorem ksEntropyPartition_coordPartition_bern_eq :
     ksEntropyPartition (measurePreserving_shiftMap_bern ν) (coordPartition (bern ν)) = Hnu ν := by
-  -- The averaged sequence is eventually constant `Hnu ν`; the Fekete limit is `Hnu ν`.
   have hconst : Tendsto
       (fun n => ksEntropySeq (measurePreserving_shiftMap_bern ν) (coordPartition (bern ν)) n / n)
       atTop (𝓝 (Hnu ν)) := by
@@ -244,7 +231,6 @@ identity ties to `Hnu ν`. No ergodicity is needed: the generator theorem uses o
 property and the standard-Borel structure. -/
 theorem ksEntropy_bern_eq :
     (ErgodicTheory.Entropy.ksEntropy (measurePreserving_shiftMap_bern ν)).toReal = Hnu ν := by
-  -- The generator theorem on the `Fin`-reindexed coordinate partition.
   have hgenFin : IsGenerating (bern ν) (shiftMap (α₀ := α₀)) (coordPartitionFin (bern ν)) := by
     unfold IsGenerating
     rw [generatedSigmaAlgebra_coordPartitionFin_eq]

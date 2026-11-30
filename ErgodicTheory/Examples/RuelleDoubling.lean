@@ -81,13 +81,10 @@ theorem doublingMap_exponents_eq_log_two
         (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
         (const_integrableLogNorm_inv doublingGen) i
       = Real.log 2 := by
-  -- `exponents_const_of_symm` evaluates the spectrum at the (only) sorted index to `log` of the
-  -- eigenvalue.
   have key :=
     exponents_const_of_symm ergodic_doublingMap doublingGen_transpose doublingGen_det_ne_zero
     (i : Fin (Fintype.card (Fin 1)))
   rw [eigenvalues₀_absMatrix_of_posSemidef doublingGen_posSemidef, doublingGen_eigenvalue] at key
-  -- The reindexing `⟨(i : ℕ), …⟩ : Fin 1` is the index `i` itself.
   rwa [show (⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin 1)⟩ : Fin 1) = i from
     Fin.ext rfl] at key
 
@@ -103,15 +100,12 @@ theorem doublingMap_sumPosExp_eq_log_two :
         (const_integrableLogNorm_inv doublingGen)
       = Real.log 2 := by
   classical
-  -- Abbreviate the exponent function; every entry is `log 2 > 0`, so the positive filter is all of
-  -- `Finset.univ`, and the sum over the single index `Fin 1` is `log 2`.
   rw [sumPosExp]
   have hval : ∀ i, exponents ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
       (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
       (const_integrableLogNorm_inv doublingGen) i = Real.log 2 :=
     doublingMap_exponents_eq_log_two
   have hpos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
-  -- The positive-exponent filter is the full `Finset.univ` (every exponent is `log 2 > 0`).
   have hfilter : (Finset.univ.filter fun i =>
       0 < exponents ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
         (const_measurable doublingGen) (const_integrableLogNorm doublingGen)

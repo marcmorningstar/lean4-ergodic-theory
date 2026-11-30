@@ -66,7 +66,6 @@ theorem nullSingletonClass_of_aperiodic [IsProbabilityMeasure μ] [MeasurableSin
       simp only [hsing, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     exact absurd (hsum ▸ hM) (not_lt.mpr (measure_mono (Set.subset_univ _)))
 
-
 lemma cnt_actWord_eq_visitCount (e : α ≃ᵐ α) (F₀ : Set α) (N : ℕ) (b : α) :
     cnt (actWord e F₀ b) 0 N = visitCount e F₀ N b := by
   classical

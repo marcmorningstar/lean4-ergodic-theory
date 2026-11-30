@@ -95,7 +95,6 @@ theorem hasVanishingPeriodicSums_of_continuous_coboundary {T : X → X} {φ u : 
     (hT : Continuous T) (hu : Continuous u) (hφ : Continuous φ)
     (hcob : IsAeCoboundaryOf μ T φ u) :
     HasVanishingPeriodicSums T φ := by
-  -- Upgrade the a.e. equation to a pointwise (everywhere) equation, then use the easy direction.
   have hpt : ∀ x, φ x = u (T x) - u x :=
     fun x => congrFun ((Continuous.ae_eq_iff_eq μ hφ ((hu.comp hT).sub hu)).1 hcob) x
   exact IsCoboundary.hasVanishingPeriodicSums ⟨u, hpt⟩

@@ -108,10 +108,8 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
     condKsEntropy hm ((bernSuspensionFlow ν).measurePreserving 1) hinv = 0 := by
   have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   set e := suspensionUnitMeasurableEquiv (biShiftEquiv (α₀ := α₀)) measurable_oneRoof rfl
-  -- `suspensionBaseProj = fst ∘ e`, phrased with the abbreviation `e`.
   have hsb : suspensionBaseProj (α₀ := α₀) = Prod.fst ∘ ⇑e :=
     suspensionBaseProj_eq_fst_comp_unitEquiv
-  -- The two conditioning σ-algebras coincide: `comap π mβ = comap e (comap fst mβ)`.
   have key : MeasurableSpace.comap (suspensionBaseProj (α₀ := α₀))
         (inferInstance : MeasurableSpace (BiShift α₀))
       = MeasurableSpace.comap (⇑e)
@@ -119,7 +117,6 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
     have hbf : (baseFactor (X := BiShift α₀) (Y := ↥(Set.Ico (0 : ℝ) 1)))
         = MeasurableSpace.comap Prod.fst (inferInstance : MeasurableSpace (BiShift α₀)) := rfl
     rw [hsb, hbf, MeasurableSpace.comap_comp]
-  -- The product-side conditioning hypotheses (over `comap e baseFactor`).
   have hm_e : MeasurableSpace.comap (⇑e)
         (baseFactor (X := BiShift α₀) (Y := ↥(Set.Ico (0 : ℝ) 1)))
       ≤ (inferInstance : MeasurableSpace (SuspensionSpace biShiftEquiv measurable_oneRoof)) := by
@@ -130,7 +127,6 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
       ≤ MeasurableSpace.comap (⇑e)
           (baseFactor (X := BiShift α₀) (Y := ↥(Set.Ico (0 : ℝ) 1))) := by
     rw [← key]; exact hinv
-  -- The conditioning hypotheses over `baseFactor` on the product.
   have hm_D : (baseFactor (X := BiShift α₀) (Y := ↥(Set.Ico (0 : ℝ) 1)))
       ≤ (inferInstance : MeasurableSpace (BiShift α₀ × ↥(Set.Ico (0 : ℝ) 1))) :=
     measurable_iff_comap_le.mp measurable_fst
@@ -149,8 +145,6 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
     rw [hfun, ← MeasurableSpace.comap_comp]
     exact MeasurableSpace.comap_mono
       (measurable_iff_comap_le.mp (biShiftEquiv (α₀ := α₀)).measurable)
-  -- Transport the conditioning σ-algebra, then apply the conjugacy invariance and the
-  -- frozen-product vanishing `condKsEntropy_prod_id_eq_zero`.
   rw [condKsEntropy_congr_sigma key ((bernSuspensionFlow ν).measurePreserving 1)
         hm hinv hm_e hinv_e,
     condKsEntropy_congr_of_conjugacy ((bernSuspensionFlow ν).measurePreserving 1)

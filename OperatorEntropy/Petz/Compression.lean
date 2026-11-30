@@ -43,11 +43,11 @@ variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 /-- The index set of the support of `σ`: eigenvalue indices with nonzero eigenvalue. -/
 def DensityMatrix.Supp (σ : DensityMatrix n) := {i : n // σ.eig i ≠ 0}
 
-noncomputable instance (σ : DensityMatrix n) : Fintype σ.Supp := by
-  unfold DensityMatrix.Supp; classical exact inferInstance
+noncomputable instance (σ : DensityMatrix n) : Fintype σ.Supp :=
+  inferInstanceAs (Fintype {i : n // σ.eig i ≠ 0})
 
-instance (σ : DensityMatrix n) : DecidableEq σ.Supp := by
-  unfold DensityMatrix.Supp; exact inferInstance
+instance (σ : DensityMatrix n) : DecidableEq σ.Supp :=
+  inferInstanceAs (DecidableEq {i : n // σ.eig i ≠ 0})
 
 /-- The isometry `V_σ` onto the support of `σ` (the eigenvectors with nonzero eigenvalue). -/
 def DensityMatrix.suppIso (σ : DensityMatrix n) : Matrix n σ.Supp ℂ :=

@@ -529,7 +529,6 @@ lemma injOn_chebPoly_cell {n : ℕ} (hn : 1 < n) (k : ℕ) (hk : k < n) {x y : �
   have hn' : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn0
   have hpi := pi_pos
   have hnz : (n : ℤ) ≠ 0 := by exact_mod_cast hn0
-  -- both points in `[-1, 1]`
   have hin : ∀ {x y : ℝ}, |x| ≤ 1 → |y| ≤ 1 →
       arccos x ∈ Icc (k * π / n) ((k + 1) * π / n) →
       arccos y ∈ Icc (k * π / n) ((k + 1) * π / n) → chebPoly n x = chebPoly n y → x = y := by
@@ -545,7 +544,6 @@ lemma injOn_chebPoly_cell {n : ℕ} (hn : 1 < n) (k : ℕ) (hk : k < n) {x y : �
       · have := ha.2; rw [le_div_iff₀ hn'] at this; linarith
     have h := injOn_cos_Icc_nat_mul_pi k (hmem hx) (hmem hy) hxy
     rw [← cos_arccos hx1 hx2, ← cos_arccos hy1 hy2, mul_left_cancel₀ hn'.ne' h]
-  -- a point in `[-1, 1]` and a point outside cannot have the same image
   have hmix : ∀ {x y : ℝ}, |x| ≤ 1 → 1 < |y| → chebPoly n x ≠ chebPoly n y := by
     intro x y hx hy h
     have h1 := Polynomial.Chebyshev.abs_eval_T_real_le_one (n : ℤ) hx
@@ -558,7 +556,6 @@ lemma injOn_chebPoly_cell {n : ℕ} (hn : 1 < n) (k : ℕ) (hk : k < n) {x y : �
   · exact absurd hxy (hmix hx1 (not_le.1 hy1))
   · exact absurd hxy.symm (hmix hy1 (not_le.1 hx1))
   push Not at hx1 hy1
-  -- both outside: they lie on the same side of `[-1, 1]`
   have hpos : ∀ {z : ℝ}, 1 < z → arccos z ∈ Icc (k * π / n) ((k + 1) * π / n) → k = 0 := by
     intro z hz hzc
     have h0 : arccos z = 0 := arccos_eq_zero.2 hz.le
@@ -589,7 +586,6 @@ lemma chebNCell_inter_subset {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
   rintro v ⟨hvi, hvj⟩
   simp only [chebNCell, mem_ofPred_eq] at hvi hvj
   set a := arccos (v 0)
-  -- the common value is the larger lower endpoint
   have ha : a = max (i : ℕ) (j : ℕ) * π / n := by
     rcases lt_or_gt_of_ne (Fin.val_injective.ne hij) with h | h
     · have hle : ((i : ℕ) : ℝ) + 1 ≤ (j : ℕ) := by exact_mod_cast h
@@ -600,7 +596,6 @@ lemma chebNCell_inter_subset {n : ℕ} {i j : Fin n} (hij : i ≠ j) :
       rw [max_eq_left h.le]
       refine le_antisymm (hvj.2.trans ?_) hvi.1
       exact div_le_div_of_nonneg_right (by nlinarith) hn'.le
-  -- the node lies strictly inside `(0, π)`, so `v₀ ∈ (-1, 1)` and `v₀ = cos a`
   have hmax_pos : 0 < max (i : ℕ) (j : ℕ) := by
     rcases Nat.eq_zero_or_pos (i : ℕ) with h | h
     · have : (j : ℕ) ≠ 0 := fun hj => hij (Fin.ext (h.trans hj.symm))
@@ -639,14 +634,12 @@ noncomputable def chebNPartition {n : ℕ} (hn : 1 < n) :
     have han : a ≤ n := by
       rw [ha, div_le_iff₀ hpi]; nlinarith [arccos_le_pi (v 0)]
     refine ⟨⟨min ⌊a⌋₊ (n - 1), by omega⟩, ?_, ?_⟩
-    · -- `kπ/n ≤ arccos v₀`
-      rw [div_le_iff₀ hn']
+    · rw [div_le_iff₀ hn']
       have hk : ((min ⌊a⌋₊ (n - 1) : ℕ) : ℝ) ≤ a :=
         (Nat.cast_le.2 (min_le_left _ _)).trans (Nat.floor_le ha0)
       rw [ha, le_div_iff₀ hpi] at hk
       nlinarith
-    · -- `arccos v₀ ≤ (k+1)π/n`
-      rw [le_div_iff₀ hn']
+    · rw [le_div_iff₀ hn']
       have hk : a ≤ ((min ⌊a⌋₊ (n - 1) : ℕ) : ℝ) + 1 := by
         rcases le_total ⌊a⌋₊ (n - 1) with h | h
         · rw [min_eq_left h]; exact (Nat.lt_floor_add_one a).le

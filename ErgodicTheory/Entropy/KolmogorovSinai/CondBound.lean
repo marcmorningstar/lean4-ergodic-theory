@@ -117,7 +117,6 @@ lemma condEntropy_ksJoin_le_sum [Fintype ι] {μ : Measure α} [IsProbabilityMea
       Real.negMulLog_one]
   | succ n IH =>
     have happ := condEntropy_ksJoin_append_le h𝒞 hT P n 1
-    -- Identify the length-`1` final block `T⁻ⁿ(⋁ₖ₌₀⁰ T⁻ᵏα)` with the single pullback `T⁻ⁿα`.
     have hblock : condEntropy μ 𝒞 ((ksJoin hT P 1).pullback (hT.iterate n)).cells
         = condEntropy μ 𝒞 (P.pullback (hT.iterate n)).cells := by
       have hfam : ((ksJoin hT P 1).pullback (hT.iterate n)).cells
@@ -161,17 +160,14 @@ lemma ksEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ] {μ : Measure α
         + (n : ℝ) * condEntropy μ (generatedSigmaAlgebra μ P') P.cells := by
   have hCnle : generatedSigmaAlgebra μ (ksJoin hT P' n) ≤ mα := generatedSigmaAlgebra_le _
   set C : ℝ := condEntropy μ (generatedSigmaAlgebra μ P') P.cells with hC
-  -- σ-algebra bridge: the static conditional entropy of `A_n` given `B_n` is `H(A_n | σ(B_n))`.
   have hbridge : condEntropyGivenPartition μ (ksJoin hT P' n).cells (ksJoin hT P n).cells
       = condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n)) (ksJoin hT P n).cells :=
     condEntropyGivenPartition_eq_condEntropy_generated (ksJoin hT P' n)
       (ksJoin hT P n).cells (fun f => (ksJoin hT P n).measurable f)
-  -- Finite conditional subadditivity.
   have hsub : condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n)) (ksJoin hT P n).cells
       ≤ ∑ k : Fin n, condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n))
           (P.pullback (hT.iterate (k : ℕ))).cells :=
     condEntropy_ksJoin_le_sum hCnle hT P n
-  -- Each single-coordinate conditional entropy collapses to `C = H(α | σ(β))`.
   have hterm : ∀ k : Fin n,
       condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n))
         (P.pullback (hT.iterate (k : ℕ))).cells ≤ C := by
@@ -190,7 +186,6 @@ lemma ksEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ] {μ : Measure α
       _ = C := by
           rw [hC, MeasurePartition.pullback_cells]
           exact condEntropy_comap_pullback (generatedSigmaAlgebra_le P') hT (k : ℕ) P
-  -- Sum the per-coordinate bounds.
   have hsum : (∑ k : Fin n, condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n))
         (P.pullback (hT.iterate (k : ℕ))).cells) ≤ (n : ℝ) * C := by
     calc (∑ k : Fin n, condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n))

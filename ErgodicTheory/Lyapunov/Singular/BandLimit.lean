@@ -186,7 +186,6 @@ theorem norm_bandProjector_succ_mul_one_sub_le (A : X → Matrix (Fin d) (Fin d)
   rw [Matrix.l2_opNorm_def]
   refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v => ?_
   change ‖Matrix.toEuclideanLin (P₁ * (1 - P₀)) v‖ ≤ _
-  -- the slow part of `v` at time `t`
   set u := S.slowProj t (hiBand A T t x c) v with hu
   have hslowv : Matrix.toEuclideanLin (1 - P₀) v = u := by
     rw [map_sub, Matrix.toLpLin_one, LinearMap.sub_apply, LinearMap.id_apply, hP₀,
@@ -229,7 +228,6 @@ theorem eventually_norm_bandProjector_succ_sub_le
           - bandProjector A T (Set.indicator (Set.Ioi c) 1) n x‖
         ≤ Real.sqrt (2 * d) / c * (ρ * θ / c) ^ n := by
   have hρc : ρ ≤ c := le_of_lt (lt_of_le_of_lt (le_mul_of_one_le_right hρ hθ) hρθ)
-  -- band localization at `n` and `n + 1`
   have hband : ∀ᶠ n in atTop, hiBand A T n x c
       = (Finset.univ : Finset (Fin (Fintype.card (Fin d)))).filter
           (fun j : Fin (Fintype.card (Fin d)) => (j : ℕ) < k) := by
@@ -335,7 +333,6 @@ theorem exists_windows_of_exponents (A : X → Matrix (Fin d) (Fin d) ℝ) (x : 
     refine ⟨fun h => (hbelow j h).2, fun h => ?_⟩
     by_contra hkj
     exact absurd (habove j (not_lt.mp hkj) hjd) (not_lt.mpr h.le)
-  -- the slow exponent cap
   obtain ⟨r, hrc, hr⟩ : ∃ r : ℝ, r < Real.log c ∧ (k < d → lam k < r) := by
     by_cases hk : k < d
     · obtain ⟨r, h1, h2⟩ := EReal.lt_iff_exists_real_btwn.mp (habove k le_rfl hk)

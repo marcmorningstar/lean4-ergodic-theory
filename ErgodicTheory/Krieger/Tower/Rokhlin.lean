@@ -58,27 +58,20 @@ theorem rokhlin_tower_aux [NullSingletonClass μ] (e : α ≃ᵐ α)
     ∃ B : Set α, MeasurableSet B ∧
       Pairwise (Function.onFun Disjoint (fun i : Fin N => (e : α → α)^[i] '' B)) ∧
       1 - ENNReal.ofReal ε < μ (⋃ i : Fin N, (e : α → α)^[i] '' B) := by
-  -- A small positive base `A` with `μ A < ofReal (ε/N)`.
   have hδpos : (0 : ℝ≥0∞) < ENNReal.ofReal (ε / N) := by
     rw [ENNReal.ofReal_pos]; positivity
   obtain ⟨A, hA, hApos, hAsmall⟩ :=
     exists_small_pos_measurableSet (μ := μ) (δ := ENNReal.ofReal (ε / N)) hδpos
-  -- The tower base `B := towerBase e A N`.
   refine ⟨towerBase e A N, measurableSet_towerBase e hA N, ?_, ?_⟩
-  · -- Level disjointness.
-    exact pairwise_disjoint_levels e A N
-  · -- Measure bound on `C := ⋃ i, eⁱ '' B = coveredSet e A N`.
-    set C : Set α := ⋃ i : Fin N, (e : α → α)^[i] '' towerBase e A N with hCdef
+  · exact pairwise_disjoint_levels e A N
+  · set C : Set α := ⋃ i : Fin N, (e : α → α)^[i] '' towerBase e A N with hCdef
     have hCmeas : MeasurableSet C := by
       refine MeasurableSet.iUnion fun i => ?_
       exact measurableSet_iterate_image e (i : ℕ) (measurableSet_towerBase e hA N)
-    -- Via `measure_gt_of_compl_lt`, reduce to `μ Cᶜ < ofReal ε` and `ofReal ε ≤ 1`.
     apply measure_gt_of_compl_lt hCmeas
     · rw [← ENNReal.ofReal_one]; exact ENNReal.ofReal_le_ofReal hε1
-    · -- `μ Cᶜ < ofReal ε`: `Cᶜ ⊆ (Cᶜ ∩ skyscraper) ∪ skyscraperᶜ`, the latter null.
-      have htile : skyscraper e A =ᵐ[μ] (univ : Set α) :=
+    · have htile : skyscraper e A =ᵐ[μ] (univ : Set α) :=
         skyscraper_ae_univ e he herg hA hApos
-      -- `C` is defeq to `coveredSet e A N`.
       have hcover : Cᶜ ∩ skyscraper e A ⊆ topFloors e A N :=
         compl_inter_skyscraper_subset_topFloors e A (N := N) hN
       have htopmeas : μ (topFloors e A N)
@@ -120,7 +113,6 @@ theorem rokhlin_tower [NullSingletonClass μ] (e : α ≃ᵐ α)
   obtain ⟨B, hBmeas, hBdisj, hBbound⟩ :=
     rokhlin_tower_aux e he herg N hN (min ε 1) (lt_min hε one_pos) (min_le_right _ _)
   refine ⟨B, hBmeas, hBdisj, lt_of_le_of_lt ?_ hBbound⟩
-  -- `1 - ofReal ε ≤ 1 - ofReal (min ε 1)` since `min ε 1 ≤ ε`.
   gcongr
   exact min_le_left _ _
 

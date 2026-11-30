@@ -56,21 +56,17 @@ theorem vonNeumannEntropy_le_log_rank (ρ : DensityMatrix n) :
   classical
   set lam : n → ℝ := ρ.posSemidef.1.eigenvalues with hlam
   set s : Finset n := Finset.univ.filter (fun i => lam i ≠ 0) with hs
-  -- eigenvalues are nonnegative and sum to one
   have hnn : ∀ i, 0 ≤ lam i := fun i => ρ.eigenvalues_nonneg i
   have hsum : ∑ i, lam i = 1 := ρ.sum_eigenvalues_eq_one
-  -- off-support eigenvalues vanish
   have hsub : s ⊆ Finset.univ := by rw [hs]; exact Finset.filter_subset _ _
   have hoff : ∀ i ∈ Finset.univ, i ∉ s → lam i = 0 := by
     intro i _ hi
     by_contra h
     exact hi (Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩)
-  -- the support has cardinality equal to the rank
   have hcardnat : s.card = ρ.val.rank := by
     rw [ρ.posSemidef.1.rank_eq_card_non_zero_eigs, Fintype.card_subtype, hs]
   have hcardpos : 0 < s.card := by rw [hcardnat]; exact ρ.rank_pos
   have hcard : (s.card : ℝ) = (ρ.val.rank : ℝ) := by exact_mod_cast hcardnat
-  -- restrict the eigenvalue sum and the entropy sum to the support
   have hsum_s : ∑ i ∈ s, lam i = 1 := by
     rw [Finset.sum_subset hsub hoff]; exact hsum
   have hent : vonNeumannEntropy ρ = ∑ i ∈ s, Real.negMulLog (lam i) := by
@@ -79,7 +75,6 @@ theorem vonNeumannEntropy_le_log_rank (ρ : DensityMatrix n) :
     refine (Finset.sum_subset hsub ?_).symm
     intro i _ hi
     rw [hoff i (Finset.mem_univ i) hi, Real.negMulLog_zero]
-  -- the maximum-entropy Jensen bound `OperatorEntropy.sum_negMulLog_le_log_card`
   rw [hent, ← hcard]
   exact sum_negMulLog_le_log_card (Finset.card_pos.mp hcardpos) (fun i _ => hnn i) hsum_s
 

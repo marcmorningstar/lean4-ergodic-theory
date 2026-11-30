@@ -142,25 +142,21 @@ theorem dist_le_of_coordDiff (x y : T2) (m : ℕ) (d : Fin 2 → ℝ) (hxy : cat
     dist x y ≤ 2 * phiAW * mu ^ m := by
   have hmupos : (0 : ℝ) ≤ mu ^ m := pow_nonneg mu_pos.le m
   have hlm : mu ^ m * lam ^ m = 1 := by rw [← mul_pow, mul_comm, lam_mul_mu, one_pow]
-  -- Unstable coordinate at time 0: `pC d = μ^m · pC (catℝ^m *ᵥ d)`, hence `|pC d| ≤ φ · μ^m`.
   have hpd0 : pC d = mu ^ m * pC ((catℝ ^ m) *ᵥ d) := by
     rw [pC_pow_mulVec, ← mul_assoc, hlm, one_mul]
   have hpd : |pC d| ≤ phiAW * mu ^ m := by
     rw [hpd0, abs_mul, abs_of_nonneg hmupos]
     nlinarith [hpm, hmupos, phiAW_pos, abs_nonneg (pC ((catℝ ^ m) *ᵥ d))]
-  -- Stable coordinate at time 0: `qC d = μ^m · qC dq`, hence `|qC d| ≤ φ · μ^m`.
   have hqd0 : qC d = mu ^ m * qC dq := by rw [← hdq, qC_pow_mulVec]
   have hqd : |qC d| ≤ phiAW * mu ^ m := by
     rw [hqd0, abs_mul, abs_of_nonneg hmupos]
     nlinarith [hqm, hmupos, phiAW_pos, abs_nonneg (qC dq)]
-  -- `dist x y ≤ ‖d‖`, because `catProj` is nonexpanding and `catProj d = x − y`.
   have hcp0 : catProj (0 : Fin 2 → ℝ) = 0 := by funext i; simp [catProj]
   have hdist : dist x y ≤ ‖d‖ := by
     calc dist x y = ‖x - y‖ := dist_eq_norm x y
       _ = ‖catProj d‖ := by rw [hxy]
       _ = dist (catProj d) 0 := by rw [dist_eq_norm, sub_zero]
       _ ≤ ‖d‖ := by have h := dist_catProj_le d 0; rwa [hcp0, sub_zero] at h
-  -- Combine: `‖d‖ ≤ |pC d| + |qC d| ≤ 2·φ·μ^m`.
   have hsum : 2 * phiAW * mu ^ m = phiAW * mu ^ m + phiAW * mu ^ m := by ring
   calc dist x y ≤ ‖d‖ := hdist
     _ ≤ |pC d| + |qC d| := norm_le_of_coords d

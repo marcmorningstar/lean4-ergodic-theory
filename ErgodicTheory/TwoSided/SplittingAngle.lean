@@ -317,8 +317,7 @@ private theorem sinMinAngle_eq_angleAux {U W : Submodule ℝ (EuclideanSpace ℝ
       Metric.sphere 0 1) :=
     ⟨0, by rintro _ ⟨v, -, rfl⟩; exact angleIntegrand_nonneg _ _ v⟩
   apply le_antisymm
-  · -- `s ≤ G v` for every unit `v`.
-    refine le_csInf ⟨_, u, (hsph u).2 h1, rfl⟩ ?_
+  · refine le_csInf ⟨_, u, (hsph u).2 h1, rfl⟩ ?_
     rintro _ ⟨v, hv, rfl⟩
     rw [hint]
     set a := U.starProjection v
@@ -330,8 +329,7 @@ private theorem sinMinAngle_eq_angleAux {U W : Submodule ℝ (EuclideanSpace ℝ
     rw [(hsph v).1 hv] at htri
     have hb := norm_nonneg (v - a)
     nlinarith
-  · -- `G u ≤ dist(u, W)` for every unit `u ∈ U`.
-    refine le_csInf ⟨_, u, ⟨hu, h1⟩, rfl⟩ ?_
+  · refine le_csInf ⟨_, u, ⟨hu, h1⟩, rfl⟩ ?_
     rintro _ ⟨v, ⟨hv, hv1⟩, rfl⟩
     refine (csInf_le hbdd ⟨v, (hsph v).2 hv1, rfl⟩).trans ?_
     rw [hint, Submodule.starProjection_eq_self_iff.mpr hv, sub_self, norm_zero, add_zero,
@@ -424,7 +422,6 @@ otherwise `|φ(Tⁿx)| → ∞` a.e., while `μ {|φ ∘ Tⁿ| ≤ M} = μ {|φ|
 private theorem false_of_tendsto_ne_zero [IsProbabilityMeasure μ]
     (hmp : MeasurePreserving T μ μ) {φ : X → ℝ} (hφ : Measurable φ) {c : ℝ} (hc : c ≠ 0)
     (h : ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * φ (T^[n] x)) atTop (𝓝 c)) : False := by
-  -- A sublevel set of positive measure.
   obtain ⟨M, hM⟩ : ∃ M : ℕ, 0 < μ {x | |φ x| ≤ M} := by
     by_contra hcon
     simp only [not_exists, not_lt, nonpos_iff_eq_zero] at hcon
@@ -433,7 +430,6 @@ private theorem false_of_tendsto_ne_zero [IsProbabilityMeasure μ]
       Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 (exists_nat_ge |φ x|)
     rw [hcover, measure_univ] at hnull
     exact one_ne_zero hnull
-  -- Along a.e. orbit, `|φ(Tⁿx)|` eventually exceeds `M`.
   have hdiv : ∀ᵐ x ∂μ, ∃ N : ℕ, ∀ n ≥ N, (M : ℝ) < |φ (T^[n] x)| := by
     filter_upwards [h] with x hx
     have hprod : Tendsto (fun n : ℕ => (n : ℝ) * |(n : ℝ)⁻¹ * φ (T^[n] x)|) atTop atTop :=
@@ -444,7 +440,6 @@ private theorem false_of_tendsto_ne_zero [IsProbabilityMeasure μ]
     obtain ⟨h1, h2⟩ := hN n hn
     have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 h2
     rwa [abs_mul, abs_inv, Nat.abs_cast, ← mul_assoc, mul_inv_cancel₀ hn0, one_mul] at h1
-  -- The sets where the escape has happened from time `N` on.
   let B : ℕ → Set X := fun N => ⋂ n, ⋂ (_ : N ≤ n), {x | (M : ℝ) < |φ (T^[n] x)|}
   have hBmeas : ∀ N, MeasurableSet (B N) := fun N =>
     MeasurableSet.iInter fun n => MeasurableSet.iInter fun _ =>
@@ -464,7 +459,6 @@ private theorem false_of_tendsto_ne_zero [IsProbabilityMeasure μ]
     (fun N => (hBmeas N).compl.nullMeasurableSet) hanti ⟨0, measure_ne_top _ _⟩
   rw [hInter] at hlim
   obtain ⟨N, hN⟩ := ((tendsto_order.1 hlim).2 _ hM).exists
-  -- The `N`-th preimage of the sublevel set lies in the complement of `B N`.
   have hS : MeasurableSet {x | |φ x| ≤ (M : ℝ)} :=
     measurableSet_le (continuous_abs.measurable.comp hφ) measurable_const
   have hpre : T^[N] ⁻¹' {x | |φ x| ≤ (M : ℝ)} ⊆ (B N)ᶜ := by

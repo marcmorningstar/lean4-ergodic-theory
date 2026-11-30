@@ -584,11 +584,9 @@ theorem hpj_affine (f : ℝ → ℝ) (I : Set ℝ) (hf : OperatorConvexOn I f)
     have h := spectrum_conj_left (W := blockDiag2 (1 : Matrix (Fin N) (Fin N) ℂ) (-1)) (a := M)
       (by rw [hstarV]; exact hVV) (by rw [hstarV]; exact hVV)
     rw [hstarV] at h; rw [h]; exact hMsp
-  -- convexity inequality
   have hconv := operatorConvex_prod hf M
     (blockDiag2 (1 : Matrix (Fin N) (Fin N) ℂ) (-1) * M * blockDiag2 1 (-1))
     ⟨hMsa, hMsp⟩ ⟨hVMVsa, hVMVsp⟩
-  -- self-adjointness of the corner blocks of `M`
   have hMh : M.IsHermitian := hMsa
   have hM00sa : IsSelfAdjoint (M.submatrix (fun j : Fin N => ((0 : Fin 2), j))
       (fun j : Fin N => ((0 : Fin 2), j))) :=
@@ -599,14 +597,12 @@ theorem hpj_affine (f : ℝ → ℝ) (I : Set ℝ) (hf : OperatorConvexOn I f)
   have hM00 : M.submatrix (fun j : Fin N => ((0 : Fin 2), j))
       (fun j : Fin N => ((0 : Fin 2), j)) = star A * X * A + star B * Y * B := by
     rw [hMdef]; exact blockCorner Uc A B hU X Y
-  -- LHS block
   have hLHS : (cfc f ((1 / 2 : ℝ) • M + (1 / 2 : ℝ)
         • (blockDiag2 (1 : Matrix (Fin N) (Fin N) ℂ) (-1) * M
           * blockDiag2 1 (-1)))).submatrix (fun j : Fin N => ((0 : Fin 2), j))
         (fun j : Fin N => ((0 : Fin 2), j))
       = cfc f (star A * X * A + star B * Y * B) := by
     rw [pinch_eq, cfc_blockDiag2 hM00sa hM11sa f, blockDiag2_submatrix₀₀, hM00]
-  -- `cfc f M`
   have hcfcM : cfc f M = star Uc * blockDiag2 (cfc f X) (cfc f Y) * Uc := by
     rw [hMdef]
     have h := OperatorEntropy.cfc_conj (star Uc) (blockDiag2 X Y)
@@ -616,14 +612,12 @@ theorem hpj_affine (f : ℝ → ℝ) (I : Set ℝ) (hf : OperatorConvexOn I f)
   have hcfcM00 : (cfc f M).submatrix (fun j : Fin N => ((0 : Fin 2), j))
       (fun j : Fin N => ((0 : Fin 2), j)) = star A * cfc f X * A + star B * cfc f Y * B := by
     rw [hcfcM]; exact blockCorner Uc A B hU (cfc f X) (cfc f Y)
-  -- `cfc f (V M V) = V (cfc f M) V`
   have hcfcVMV : cfc f (blockDiag2 (1 : Matrix (Fin N) (Fin N) ℂ) (-1) * M * blockDiag2 1 (-1))
       = blockDiag2 1 (-1) * cfc f M * blockDiag2 1 (-1) := by
     have h := OperatorEntropy.cfc_conj
       (blockDiag2 (1 : Matrix (Fin N) (Fin N) ℂ) (-1))
       M (by rw [hstarV]; exact hVV) (by rw [hstarV]; exact hVV) hMsa f
     rw [hstarV] at h; exact h
-  -- RHS block
   have hRHS : ((1 / 2 : ℝ) • cfc f M + (1 / 2 : ℝ)
         • cfc f (blockDiag2 (1 : Matrix (Fin N) (Fin N) ℂ) (-1) * M
           * blockDiag2 1 (-1))).submatrix (fun j : Fin N => ((0 : Fin 2), j))

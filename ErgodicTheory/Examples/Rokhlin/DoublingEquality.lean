@@ -65,8 +65,6 @@ lemma disjoint_binCell {i j : Fin 2} (hij : i ≠ j) : Disjoint (binCell i) (bin
   rw [Set.disjoint_left]
   intro y hi hj
   rw [mem_binCell_iff] at hi hj
-  -- `rep y` lies in both `binLift i` and `binLift j`; but for `i ≠ j` these half-intervals are
-  -- disjoint, a contradiction.
   fin_cases i <;> fin_cases j <;> simp_all only [ne_eq, not_true_eq_false] <;>
     · simp only [binLift, mem_Ico] at hi hj
       norm_num at hi hj

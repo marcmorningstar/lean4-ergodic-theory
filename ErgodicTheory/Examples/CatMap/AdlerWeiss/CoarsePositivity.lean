@@ -177,8 +177,7 @@ lemma awBox_eq_iUnion_src (i : Fin 2) :
   apply Set.Subset.antisymm
   · intro v hv
     fin_cases i
-    · -- R₁: pC ∈ [0,φ) splits into [0,φ−1) ∪ [φ−1,1) ∪ [1,φ)
-      simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
+    · simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
       obtain ⟨⟨hp0, hp1⟩, hq0, hq1⟩ := hv
       rcases lt_or_ge (pC v) (phiAW - 1) with h | h
       · refine Set.mem_iUnion.2 ⟨0, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
@@ -197,8 +196,7 @@ lemma awBox_eq_iUnion_src (i : Fin 2) :
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons,
           Matrix.head_cons]
           refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
-    · -- R₂: pC ∈ [φ,φ²) splits into [φ,2) ∪ [2,φ²)
-      simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
+    · simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
       obtain ⟨⟨hp0, hp1⟩, hq0, hq1⟩ := hv
       rcases lt_or_ge (pC v) 2 with h | h
       · refine Set.mem_iUnion.2 ⟨3, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
@@ -555,7 +553,6 @@ lemma volume_coarseAtom_le (N : ℕ) (f : Fin N → Fin 2) :
   | succ n =>
     have hlam0 : lam ≠ 0 := lam_pos.ne'
     have hphi2 : (0 : ℝ) < phiAW + 2 := by linarith [phiAW_pos]
-    -- coarse atom ⊆ clean atom ∪ (null junk union)
     have hjunk : MeasurableSet (awCell 0) := by
       rw [awCell_zero]
       exact (MeasurableSet.iUnion fun e => measurableSet_catProj_image_branchBox e).compl

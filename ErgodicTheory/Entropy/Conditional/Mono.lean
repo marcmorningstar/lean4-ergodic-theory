@@ -78,41 +78,33 @@ lemma condEntropy_mono_of_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasur
   have : SigmaFinite (μ.trim h𝒜) := inferInstance
   have : SigmaFinite (μ.trim hℬ) := inferInstance
   rw [condEntropy_def, condEntropy_def]
-  -- Move both integrals inside the finite sum.
   rw [integral_finsetSum _
       (fun i _ => integrable_negMulLog_condExpKernel hℬ (P.measurable i)),
     integral_finsetSum _
       (fun i _ => integrable_negMulLog_condExpKernel h𝒜 (P.measurable i))]
   refine Finset.sum_le_sum fun i _ => ?_
-  -- Abbreviations for the two kernel-mass functions of the cell `Pᵢ`.
   set fℬ : α → ℝ := fun ω => (@condExpKernel α mα _ μ _ ℬ ω (P.cells i)).toReal with hfℬ
   set f𝒜 : α → ℝ := fun ω => (@condExpKernel α mα _ μ _ 𝒜 ω (P.cells i)).toReal with hf𝒜
-  -- Integrability of the relevant functions.
   have hint_fℬ : Integrable fℬ μ := integrable_toReal_condExpKernel (P.measurable i)
   have hint_gℬ : Integrable (Real.negMulLog ∘ fℬ) μ :=
     integrable_negMulLog_condExpKernel hℬ (P.measurable i)
-  -- The two kernel masses are a.e. the corresponding conditional expectations.
   have hae_ℬ : fℬ =ᵐ[μ] μ⟦P.cells i | ℬ⟧ := by
     simpa only [hfℬ, measureReal_def] using condExpKernel_ae_eq_condExp hℬ (P.measurable i)
   have hae_𝒜 : f𝒜 =ᵐ[μ] μ⟦P.cells i | 𝒜⟧ := by
     simpa only [hf𝒜, measureReal_def] using condExpKernel_ae_eq_condExp h𝒜 (P.measurable i)
-  -- Tower property: `μ[fℬ | 𝒜] =ᵐ f𝒜`.
   have htower : μ[fℬ | 𝒜] =ᵐ[μ] f𝒜 := by
     calc μ[fℬ | 𝒜] =ᵐ[μ] μ[μ⟦P.cells i | ℬ⟧ | 𝒜] := condExp_congr_ae hae_ℬ
       _ =ᵐ[μ] μ⟦P.cells i | 𝒜⟧ := condExp_condExp_of_le h𝒜ℬ hℬ
       _ =ᵐ[μ] f𝒜 := hae_𝒜.symm
-  -- Conditional Jensen for the concave `negMulLog` over `Set.Ici 0`, against `𝒜`.
   have hmem : ∀ᵐ ω ∂μ, fℬ ω ∈ Set.Ici (0 : ℝ) :=
     Eventually.of_forall fun ω => Set.mem_Ici.mpr ENNReal.toReal_nonneg
   have hjensen : μ[Real.negMulLog ∘ fℬ | 𝒜] ≤ᵐ[μ] Real.negMulLog ∘ μ[fℬ | 𝒜] :=
     Real.concaveOn_negMulLog.condExp_map_le h𝒜
       Real.continuous_negMulLog.continuousOn.upperSemicontinuousOn hmem isClosed_Ici
       hint_fℬ hint_gℬ
-  -- Rewrite the right-hand bound via the tower identity.
   have hjensen' : μ[Real.negMulLog ∘ fℬ | 𝒜] ≤ᵐ[μ] Real.negMulLog ∘ f𝒜 := by
     filter_upwards [hjensen, htower] with ω hω htw
     simpa only [Function.comp_apply, htw] using hω
-  -- Integrate the a.e. inequality; the left side recovers `∫ negMulLog ∘ fℬ ∂μ`.
   calc ∫ ω, Real.negMulLog (fℬ ω) ∂μ
       = ∫ ω, (μ[Real.negMulLog ∘ fℬ | 𝒜]) ω ∂μ := (integral_condExp h𝒜).symm
     _ ≤ ∫ ω, Real.negMulLog (f𝒜 ω) ∂μ :=

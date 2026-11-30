@@ -97,13 +97,10 @@ theorem limsup_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
       = Filter.limsup (fun k => usub g x (k * M)) atTop := by
   rw [limsup_ecdiv_eq_usub]
   apply le_antisymm
-  · -- `full ≤ subseq` via block_sandwich + the `c ≤ 1` ratio squeeze.
-    -- `c j := (j/M)*M / j ≤ 1`, `z j := usub g x ((j/M)*M)`.
-    set c : ℕ → ℝ := fun j => (((j / M) * M : ℕ) : ℝ) / (j : ℝ) with hcdef
+  · set c : ℕ → ℝ := fun j => (((j / M) * M : ℕ) : ℝ) / (j : ℝ) with hcdef
     set z : ℕ → ℝ := fun j => g ((j / M) * M) x / (((j / M) * M : ℕ) : ℝ) with hzdef
     have hnp : ∀ i, 1 ≤ i → g i x ≤ 0 := by
       intro i hi; obtain ⟨p, rfl⟩ : ∃ p, i = p + 1 := ⟨i - 1, by omega⟩; exact hnonpos p x
-    -- `z j ≤ 0` for `j ≥ M` (so `j/M ≥ 1`, hence `(j/M)*M ≥ M ≥ 1`).
     have hzle : ∀ j, z j ≤ 0 := by
       intro j
       simp only [hzdef]
@@ -120,9 +117,7 @@ theorem limsup_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
       · simp [h0]
       · rw [div_le_one (by positivity)]
         exact_mod_cast Nat.div_mul_le_self j M
-    -- `c j → 1`.
     have hctend : Tendsto c atTop (𝓝 1) := by
-      -- squeeze: `(j/M)/((j/M)+1) ≤ c j ≤ 1`, and `j/M → ∞`.
       have hkdiv : Tendsto (fun j : ℕ => j / M) atTop atTop := tendsto_div_const_atTop_nat hM
       have hlow : Tendsto (fun j : ℕ ↦ ((j / M : ℕ) : ℝ) / (((j / M : ℕ) : ℝ) + 1)) atTop
           (𝓝 1) := by
@@ -152,7 +147,6 @@ theorem limsup_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
         have h2 : (j : ℝ) < (((j / M : ℕ) : ℝ) + 1) * (M : ℝ) := by exact_mod_cast hjbound
         nlinarith [Nat.cast_nonneg (α := ℝ) (j / M), (by positivity : (0:ℝ) < (M:ℝ)),
           (Nat.cast_pos (α := ℝ)).2 hjpos]
-    -- chain.
     calc Filter.limsup (fun j => usub g x j) atTop
         ≤ Filter.limsup (fun j => ((c j * z j : ℝ) : EReal)) atTop := by
           refine Filter.limsup_le_limsup ?_ (Filter.isCobounded_le_of_bot)
@@ -181,8 +175,7 @@ theorem limsup_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
             funext j; simp only [hzdef, usub, Function.comp]
           rw [hzeq]
           exact hkdiv.limsup_comp_le_limsup
-  · -- `subseq ≤ full`.
-    have hmul : Tendsto (fun k : ℕ => k * M) atTop atTop := tendsto_mul_const_atTop_nat hM
+  · have hmul : Tendsto (fun k : ℕ => k * M) atTop atTop := tendsto_mul_const_atTop_nat hM
     exact hmul.limsup_comp_le_limsup (u := fun j => usub g x j)
       (Filter.isCobounded_le_of_bot) (Filter.isBounded_le_of_top)
 
@@ -195,12 +188,10 @@ theorem liminf_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
       = Filter.liminf (fun k => usub g x (k * M)) atTop := by
   rw [liminf_ecdiv_eq_usub]
   apply le_antisymm
-  · -- `full ≤ subseq` (easy): `liminf` along the subsequence `(·*M)`.
-    have hmul : Tendsto (fun k : ℕ => k * M) atTop atTop := tendsto_mul_const_atTop_nat hM
+  · have hmul : Tendsto (fun k : ℕ => k * M) atTop atTop := tendsto_mul_const_atTop_nat hM
     exact hmul.liminf_le_liminf_comp (u := fun j => usub g x j)
       (Filter.isCobounded_ge_of_top) (Filter.isBounded_ge_of_bot)
-  · -- `subseq ≤ full` (hard): lower sandwich `g ((k+1)M) x ≤ g j x` + the `c ≥ 1` ratio squeeze.
-    set c' : ℕ → ℝ := fun j => if j = 0 then 1 else (((j / M + 1) * M : ℕ) : ℝ) / (j : ℝ)
+  · set c' : ℕ → ℝ := fun j => if j = 0 then 1 else (((j / M + 1) * M : ℕ) : ℝ) / (j : ℝ)
       with hc'def
     set w' : ℕ → ℝ := fun j => g ((j / M + 1) * M) x / (((j / M + 1) * M : ℕ) : ℝ) with hw'def
     have hMpos : 0 < M := by omega
@@ -224,7 +215,6 @@ theorem liminf_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
         rw [one_mul]
         exact_mod_cast this.le
     have hc'tend : Tendsto c' atTop (𝓝 1) := by
-      -- `1 ≤ c' j ≤ ((j/M)+1)/(j/M)` (for `j ≥ M`), and `j/M → ∞`.
       have hkdiv : Tendsto (fun j : ℕ => j / M) atTop atTop := tendsto_div_const_atTop_nat hM
       have hupp : Tendsto (fun j : ℕ ↦ (((j / M : ℕ) : ℝ) + 1) / ((j / M : ℕ) : ℝ)) atTop
           (𝓝 1) := by
@@ -255,7 +245,6 @@ theorem liminf_ecdiv_eq_block {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocyc
       have hkpos' : (1 : ℝ) ≤ ((j / M : ℕ) : ℝ) := by exact_mod_cast hkpos
       nlinarith [hjbd, (by positivity : (0:ℝ) < (M:ℝ)), hkpos',
         (Nat.cast_pos (α := ℝ)).2 hjpos]
-    -- `liminf(subseq) ≤ liminf ↑w' ≤ liminf ↑(c'·w') ≤ liminf(full)`.
     calc Filter.liminf (fun k => usub g x (k * M)) atTop
         ≤ Filter.liminf (fun j => ((w' j : ℝ) : EReal)) atTop := by
           have hφ : Tendsto (fun j : ℕ => j / M + 1) atTop atTop :=
@@ -304,7 +293,6 @@ theorem block_decomp {g : ℕ → X → ℝ} {M : ℕ} (hM : 1 ≤ M) (n : ℕ) 
         + (1 / (M : ℝ)) * birkhoffAverage ℝ (T^[M]) (g M) n x := by
   have hMpos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (by omega : 0 < M)
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
-  -- `∑_{i<n} g M (T^[i*M] x) = n · birkhoffAverage`.
   have hsumeq : ∑ i ∈ Finset.range n, g M (T^[i * M] x)
       = ∑ i ∈ Finset.range n, g M ((T^[M])^[i] x) := by
     refine Finset.sum_congr rfl (fun i _ => ?_)
@@ -314,7 +302,6 @@ theorem block_decomp {g : ℕ → X → ℝ} {M : ℕ} (hM : 1 ≤ M) (n : ℕ) 
       = (n : ℝ) * birkhoffAverage ℝ (T^[M]) (g M) n x := by
     rw [hsumeq, birkhoffAverage, birkhoffSum, smul_eq_mul, ← mul_assoc,
       mul_inv_cancel₀ (ne_of_gt hnpos), one_mul]
-  -- `g (n*M) x = vM g M n x + ∑`.
   have hvM : g (n * M) x = vM (T := T) g M n x + ∑ i ∈ Finset.range n, g M (T^[i * M] x) := by
     simp only [vM]; ring
   rw [hvM, hsum]
@@ -337,17 +324,14 @@ theorem limsup_block_eq {g : ℕ → X → ℝ} {M : ℕ} (hM : 1 ≤ M) (x : X)
         + (((1 / (M : ℝ)) * c : ℝ) : EReal) := by
   set b : ℕ → ℝ := fun n => (1 / (M : ℝ)) * (vM (T := T) g M n x / (n : ℝ)) with hbdef
   set s : ℕ → ℝ := fun n => (1 / (M : ℝ)) * birkhoffAverage ℝ (T^[M]) (g M) n x with hsdef
-  -- Eventually `usub g x (k*M) = ↑(b k + s k)`.
   have hev : (fun k => usub g x (k * M)) =ᶠ[atTop] fun k => ((b k + s k : ℝ) : EReal) := by
     filter_upwards [eventually_ge_atTop 1] with k hk
     simp only [usub, hbdef, hsdef]
     rw [block_decomp (T := T) hM k hk x]
   rw [Filter.limsup_congr hev]
-  -- `s n → (1/M)·c`.
   have hstend : Tendsto s atTop (𝓝 ((1 / (M : ℝ)) * c)) := by
     simp only [hsdef]; exact hc.const_mul _
   rw [ereal_limsup_add_tendsto hstend]
-  -- `limsup ↑(b n) = ↑(1/M)·limsup ↑(vM/n)`.
   have hbeq : Filter.limsup (fun n => ((b n : ℝ) : EReal)) atTop
       = ((1 / (M : ℝ) : ℝ) : EReal)
         * Filter.limsup (fun n ↦ usub (vM (T := T) g M) x n) atTop := by
@@ -388,17 +372,14 @@ if `↑r·Lm + ↑c + ↑α < ↑r·Lp + ↑c` then `Lm < ↑(−α/r)`. -/
 theorem ereal_gap_to_liminf {r c α : ℝ} (hr : 0 < r) (_hα : 0 < α) {Lm Lp : EReal}
     (hLp : Lp ≤ 0) (h : (r : EReal) * Lm + (c : EReal) + (α : EReal)
       < (r : EReal) * Lp + (c : EReal)) : Lm < ((-α / r : ℝ) : EReal) := by
-  -- `↑r·Lp ≤ 0`.
   have hrLp : (r : EReal) * Lp ≤ 0 := by
     calc (r : EReal) * Lp ≤ (r : EReal) * 0 :=
           mul_le_mul_of_nonneg_left hLp (le_of_lt (EReal.coe_pos.2 hr))
       _ = 0 := by rw [mul_zero]
-  -- iso `· + ↑c` reflects order.
   have hisoc : ∀ a b : EReal, a + (c : EReal) < b + (c : EReal) ↔ a < b := by
     intro a b
     have h := (erealAddCoeIso c).lt_iff_lt (x := a) (y := b)
     simpa only [erealAddCoeIso, RelIso.coe_fn_mk, Equiv.coe_fn_mk] using h
-  -- RHS `↑r·Lp + ↑c ≤ ↑c`, hence `↑r·Lm + ↑α + ↑c < ↑c`.
   have hrhs : (r : EReal) * Lp + (c : EReal) ≤ (c : EReal) := by
     have : (r : EReal) * Lp + (c : EReal) ≤ (0 : EReal) + (c : EReal) := by
       have hh := (erealAddCoeIso c).le_iff_le (x := (r : EReal) * Lp) (y := (0 : EReal))
@@ -409,12 +390,10 @@ theorem ereal_gap_to_liminf {r c α : ℝ} (hr : 0 < r) (_hα : 0 < α) {Lm Lp :
         = (r : EReal) * Lm + (c : EReal) + (α : EReal) := by
       rw [add_right_comm]
     rw [heq]; exact lt_of_lt_of_le h hrhs
-  -- cancel `↑c`.
   have h3 : (r : EReal) * Lm + (α : EReal) < 0 := by
     have := (hisoc ((r : EReal) * Lm + (α : EReal)) 0).1
     rw [zero_add] at this
     exact this h2
-  -- subtract `↑α`: `↑r·Lm < ↑(−α)`.
   have h5 : (r : EReal) * Lm < ((-α : ℝ) : EReal) := by
     have hisoα : ∀ a b : EReal, a + (α : EReal) < b + (α : EReal) ↔ a < b := by
       intro a b
@@ -424,7 +403,6 @@ theorem ereal_gap_to_liminf {r c α : ℝ} (hr : 0 < r) (_hα : 0 < α) {Lm Lp :
       rw [← EReal.coe_add, neg_add_cancel, EReal.coe_zero]
       exact h3
     exact (hisoα _ _).1 hgoal
-  -- divide by `↑r`.
   rw [EReal.coe_div, EReal.lt_div_iff (EReal.coe_pos.2 hr) (EReal.coe_ne_top r), mul_comm]
   exact h5
 
@@ -454,7 +432,6 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
   classical
   set Bα : Set X := {x | Filter.liminf (fun n => ecdiv g n x) atTop + (α : EReal)
     < Filter.limsup (fun n => ecdiv g n x) atTop} with hBαdef
-  -- `Bα` is null-measurable and a.e. `T`-invariant; extract a strictly invariant `E =ᵐ Bα`.
   have hBαnull : NullMeasurableSet Bα μ := by
     have h1 := aemeasurable_ereal_liminf (μ := μ) hint
     have h2 := aemeasurable_ereal_limsup (μ := μ) hint
@@ -469,26 +446,21 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
     hT.quasiMeasurePreserving.exists_preimage_eq_of_preimage_ae hT.measurable hBαnull hBαinv
   have hμEB : μ E = μ Bα := measure_congr hEeq
   rw [← hμEB]
-  -- `T^[M]`-invariance of `E`.
   have hEinvM : ∀ M : ℕ, (T^[M]) ⁻¹' E = E := by
     intro M
     induction M with
     | zero => simp
     | succ M ih =>
         rw [Function.iterate_succ, Set.preimage_comp, ih, hEinv]
-  -- Birkhoff convergence of `g M` along `T^[M]`, finite limit `cM x`.
   set I : ∀ M : ℕ, MeasurableSpace X := fun M => MeasurableSpace.invariants (T^[M]) with hIdef
   have hbirk : ∀ M : ℕ, ∀ᵐ x ∂μ, Tendsto
       (fun n => birkhoffAverage ℝ (T^[M]) (g M) n x) atTop
       (𝓝 ((μ[g M | MeasurableSpace.invariants (T^[M])]) x)) :=
     fun M => tendsto_birkhoffAverage_ae (vM_measurePreserving hT M) (hint M)
-  -- `(μ E).toReal`.
   set m : ℝ := (μ E).toReal with hmdef
   have hmnn : 0 ≤ m := ENNReal.toReal_nonneg
-  -- The key bound: for every `ε > 0`, `α · m ≤ ε`.
   have hkey : ∀ ε : ℝ, 0 < ε → α * m ≤ ε := by
     intro ε hε
-    -- Choose `M ≥ 1` with `(∫ g M)/M ≤ Λ + ε`.
     have hMexists : ∃ M : ℕ, 1 ≤ M ∧ (∫ x, g M x ∂μ) / (M : ℝ) ≤ Λ + ε := by
       have := (hΛ.eventually (eventually_lt_nhds (show Λ < Λ + ε by linarith))).exists
       obtain ⟨m₀, hm₀⟩ := this
@@ -497,12 +469,10 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
         rwa [show ((m₀ + 1 : ℕ) : ℝ) = (m₀ : ℝ) + 1 by push_cast; ring]⟩
     obtain ⟨M, hM1, hMle⟩ := hMexists
     have hMpos : (0 : ℝ) < (M : ℝ) := by exact_mod_cast (by omega : 0 < M)
-    -- `hBneg` for `setIntegral_div_le_level`: on `E`, `∃ k, vM g M (k+1) x < (k+1)·(−Mα)`.
     have hBneg : ∀ᵐ x ∂μ, x ∈ E →
         ∃ k, vM (T := T) g M (k + 1) x < (k + 1 : ℝ) * (-(M : ℝ) * α) := by
       filter_upwards [hbirk M, Filter.eventuallyEqSet_iff.1 hEeq] with x hxbirk hxmem
       intro hxE
-      -- Block envelopes via the squeeze and assembly identities.
       set cM : ℝ := (μ[g M | MeasurableSpace.invariants (T^[M])]) x with hcMdef
       have hLU : Filter.liminf (fun n => ecdiv g n x) atTop + (α : EReal)
           < Filter.limsup (fun n => ecdiv g n x) atTop := by
@@ -511,7 +481,6 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
       rw [limsup_ecdiv_eq_block hsub hnonpos hM1 x,
         liminf_ecdiv_eq_block hsub hnonpos hM1 x,
         limsup_block_eq (T := T) hM1 x hxbirk, liminf_block_eq (T := T) hM1 x hxbirk] at hLU
-      -- Companion envelopes `L⁻ ≤ L⁺ ≤ 0`.
       set Lm : EReal := Filter.liminf (fun n => usub (vM (T := T) g M) x n) atTop with hLmdef
       set Lp : EReal := Filter.limsup (fun n => usub (vM (T := T) g M) x n) atTop with hLpdef
       have husubnp : ∀ n, usub (vM (T := T) g M) x n ≤ ((0 : ℝ) : EReal) := by
@@ -530,16 +499,13 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
             (by isBoundedDefault) (by isBoundedDefault)
         refine hmono.trans ?_
         simp [Filter.limsup_const]
-      -- Apply the gap-algebra lemma with `r = 1/M`, `c = (1/M)·cM`.
       have hgap := ereal_gap_to_liminf (r := 1 / (M : ℝ)) (c := (1 / (M : ℝ)) * cM)
         (α := α) (by positivity) hα hLp0 hLU
-      -- `−α / (1/M) = −Mα`.
       have hrw : ((-α / (1 / (M : ℝ)) : ℝ) : EReal) = (((-(M : ℝ)) * α : ℝ) : EReal) := by
         congr 1
         rw [div_div_eq_mul_div, div_one]
         ring
       rw [hrw] at hgap
-      -- `liminf (usub vM) < ↑(−Mα)` ⟹ frequently a real term below ⟹ pick `n ≥ 1`.
       have hfreq : ∃ᶠ n in atTop, usub (vM (T := T) g M) x n < (((-(M : ℝ)) * α : ℝ) : EReal) :=
         Filter.frequently_lt_of_liminf_lt (Filter.isCobounded_ge_of_top) hgap
       obtain ⟨n, hn1, hnlt⟩ := ((hfreq.and_eventually (eventually_ge_atTop 1)).exists)
@@ -554,13 +520,10 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
         rw [Nat.cast_sub hn1']; push_cast; ring]
       rw [div_lt_iff₀ (by positivity)] at this
       linarith [this]
-    -- The `β`-maximal inequality (Prop 3.5): `limsup ↑((∫_E vM(n+1))/(n+1)) ≤ ↑((−Mα)·m)`.
     have hUpper := setIntegral_div_le_level (vM_measurePreserving hT M)
       (vM_subadditive hsub M) (vM_integrable hT hint M) hEm (hEinvM M) (-(M : ℝ) * α) hBneg
-    -- Lower bound: `(∫_X vM(n+1))/(n+1) → M·Λ − ∫ g M ≥ −Mε`, and `∫_E ≥ ∫_X` (since `vM ≤ 0`).
     have hlower_tendsto : Tendsto (fun n : ℕ => (∫ x, vM (T := T) g M (n + 1) x ∂μ) / (n + 1))
         atTop (𝓝 ((M : ℝ) * Λ - ∫ x, g M x ∂μ)) := by
-      -- `(∫ vM(n+1))/(n+1) = M·(∫ g((n+1)M))/((n+1)M) − ∫ g M`.
       have hform : ∀ n : ℕ, (∫ x, vM (T := T) g M (n + 1) x ∂μ) / ((n : ℝ) + 1)
           = (M : ℝ) * ((∫ x, g ((n + 1) * M) x ∂μ) / (((n + 1) * M : ℕ) : ℝ)) - ∫ x, g M x ∂μ := by
         intro n
@@ -570,7 +533,6 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
         push_cast
         field_simp
       rw [tendsto_congr hform]
-      -- `(∫ g((n+1)M))/((n+1)M) → Λ` (Fekete subsequence).
       have hsubseq : Tendsto (fun n : ℕ => (∫ x, g ((n + 1) * M) x ∂μ) / (((n + 1) * M : ℕ) : ℝ))
           atTop (𝓝 Λ) := by
         have hcomp : (fun n : ℕ => (∫ x, g ((n + 1) * M) x ∂μ) / (((n + 1) * M : ℕ) : ℝ))
@@ -596,7 +558,6 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
       have : (∫ x, g M x ∂μ) ≤ (M : ℝ) * (Λ + ε) := by
         rw [div_le_iff₀ hMpos] at hMle; linarith [hMle]
       nlinarith [this]
-    -- `∫_E vM(n+1) ≥ ∫_X vM(n+1)` (since `vM ≤ 0` and `E ⊆ univ`).
     have hsetint_ge : ∀ n : ℕ, (∫ x, vM (T := T) g M (n + 1) x ∂μ)
         ≤ ∫ x in E, vM (T := T) g M (n + 1) x ∂μ := by
       intro n
@@ -610,11 +571,9 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
       have hEcle : ∫ x in Eᶜ, vM (T := T) g M (n + 1) x ∂μ ≤ 0 :=
         integral_nonpos (fun x => hvMnp x)
       rw [hsplit]; linarith
-    -- Combine into an `EReal` `limsup` lower bound `≥ ↑(−Mε)`.
     have hlimsup_ge : ((-(M : ℝ) * ε : ℝ) : EReal)
         ≤ Filter.limsup (fun n : ℕ =>
           (((∫ x in E, vM (T := T) g M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)) atTop := by
-      -- `liminf ↑((∫_X)/(n+1)) = ↑(MΛ − ∫gM)` (convergent).
       have hXtend : Tendsto (fun n : ℕ =>
           (((∫ x, vM (T := T) g M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)) atTop
           (𝓝 (((M : ℝ) * Λ - ∫ x, g M x ∂μ : ℝ) : EReal)) := by
@@ -624,7 +583,6 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
       have hXliminf : Filter.liminf (fun n : ℕ =>
           (((∫ x, vM (T := T) g M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)) atTop
           = (((M : ℝ) * Λ - ∫ x, g M x ∂μ : ℝ) : EReal) := hXtend.liminf_eq
-      -- `liminf ↑((∫_X)/(n+1)) ≤ liminf ↑((∫_E)/(n+1)) ≤ limsup ↑((∫_E)/(n+1))`.
       have hmono : Filter.liminf (fun n : ℕ =>
           (((∫ x, vM (T := T) g M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)) atTop
           ≤ Filter.liminf (fun n : ℕ =>
@@ -644,19 +602,16 @@ theorem measure_gap_set_eq_zero [IsFiniteMeasure μ]
         _ = _ := hXliminf.symm
         _ ≤ _ := hmono
         _ ≤ _ := hLELS
-    -- `↑(−Mε) ≤ limsup(∫_E …) ≤ ↑((−Mα)·m)`, hence `α·m ≤ ε`.
     have hchain : ((-(M : ℝ) * ε : ℝ) : EReal) ≤ ((((-(M : ℝ)) * α) * m : ℝ) : EReal) :=
       le_trans hlimsup_ge hUpper
     have hreal : -(M : ℝ) * ε ≤ ((-(M : ℝ)) * α) * m := by exact_mod_cast hchain
     nlinarith [hreal, hMpos]
-  -- Let `ε → 0`: `α·m ≤ 0`, so `m = 0`, so `μ E = 0`.
   have hαm0 : α * m ≤ 0 := by
     by_contra hpos
     rw [not_le] at hpos
     have := hkey (α * m / 2) (by linarith)
     linarith
   have hm0 : m = 0 := le_antisymm (by nlinarith [hmnn, hα]) hmnn
-  -- `μ E = 0` from `(μ E).toReal = 0` and finiteness.
   rwa [hmdef, ENNReal.toReal_eq_zero_iff, or_iff_left (measure_ne_top μ E)] at hm0
 
 /-- **Stopping-time direction of Kingman's theorem, non-positive case.** A.e. the `EReal`
@@ -673,25 +628,20 @@ theorem ae_ereal_liminf_eq_limsup_nonpos [IsFiniteMeasure μ]
     ∀ᵐ x ∂μ, Filter.liminf (fun n => ecdiv g n x) atTop
       = Filter.limsup (fun n => ecdiv g n x) atTop := by
   classical
-  -- Fekete constant `Λ`.
   obtain ⟨Λ, hΛ⟩ := exists_fekete hT hsub hint hbdd
-  -- The gap set for `α > 0` has measure zero (the `E_α` contradiction).
   have hgap : ∀ α : ℝ, 0 < α →
       μ {x | Filter.liminf (fun n => ecdiv g n x) atTop + (α : EReal)
         < Filter.limsup (fun n => ecdiv g n x) atTop} = 0 :=
     fun α hα => measure_gap_set_eq_zero hT hsub hint hnonpos hΛ hα
-  -- The bad set `{liminf < limsup}` is a countable union of null gap sets over `ℚ⁺`.
   set L : X → EReal := fun x => Filter.liminf (fun n => ecdiv g n x) atTop with hLdef
   set U : X → EReal := fun x => Filter.limsup (fun n => ecdiv g n x) atTop with hUdef
   have hmem : ∀ x, L x < U x → ∃ q : ℚ, 0 < q ∧ L x + ((q : ℝ) : EReal) < U x := by
     intro x hx
     rcases eq_or_ne (L x) ⊥ with hLbot | hLbot
-    · -- `L x = ⊥`: `⊥ + ↑1 = ⊥ < U x`.
-      refine ⟨1, by norm_num, ?_⟩
+    · refine ⟨1, by norm_num, ?_⟩
       rw [hLbot, EReal.bot_add]
       rw [hLbot] at hx; exact hx
-    · -- `L x` finite: `L x < ↑c < U x`; pick rational `q ∈ (0, c − a)`.
-      have hLtop : L x ≠ ⊤ := by
+    · have hLtop : L x ≠ ⊤ := by
         intro htop; rw [htop] at hx; exact absurd hx (not_top_lt)
       obtain ⟨c, hc1, hc2⟩ := EReal.exists_rat_btwn_of_lt hx
       set a : ℝ := (L x).toReal with hadef
@@ -705,7 +655,6 @@ theorem ae_ereal_liminf_eq_limsup_nonpos [IsFiniteMeasure μ]
         rw [← ha, ← EReal.coe_add]
         exact EReal.coe_lt_coe_iff.2 (by linarith)
       exact lt_trans hstep hc2
-  -- The bad set is contained in the countable union over `ℚ⁺` of the (null) gap sets.
   have hbad : μ {x | L x < U x} = 0 := by
     have hsub_union : {x | L x < U x}
         ⊆ ⋃ q : {q : ℚ // 0 < q}, {x | L x + (((q : ℚ) : ℝ) : EReal) < U x} := by
@@ -716,7 +665,6 @@ theorem ae_ereal_liminf_eq_limsup_nonpos [IsFiniteMeasure μ]
     rw [measure_iUnion_null_iff]
     rintro ⟨q, hq0⟩
     exact hgap (q : ℝ) (by exact_mod_cast hq0)
-  -- Conclude `liminf = limsup` a.e.: the bad set `{L ≠ U}` equals `{L < U}` (null).
   have hle : ∀ x, L x ≤ U x := fun x =>
     Filter.liminf_le_limsup (by isBoundedDefault) (by isBoundedDefault)
   rw [ae_iff]
@@ -747,7 +695,6 @@ theorem ae_ereal_liminf_eq_limsup [IsFiniteMeasure μ]
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∀ᵐ x ∂μ, Filter.liminf (fun n => ecdiv g n x) atTop
       = Filter.limsup (fun n => ecdiv g n x) atTop := by
-  -- Non-positive companion `v := vcoc g` and its `liminf = limsup`.
   set v : ℕ → X → ℝ := vcoc (T := T) g with hvdef
   have hvsub : IsSubadditiveCocycle T v := vcoc_subadditive hsub
   have hvint : ∀ n, Integrable (v n) μ := fun n => vcoc_integrable hT hint n
@@ -755,21 +702,17 @@ theorem ae_ereal_liminf_eq_limsup [IsFiniteMeasure μ]
   have hvbdd : BddBelow (Set.range fun n : ℕ => (∫ x, v (n + 1) x ∂μ) / (n + 1)) :=
     vcoc_bddBelow hT hint hbdd
   have hveq := ae_ereal_liminf_eq_limsup_nonpos hT hvsub hvint hvnonpos hvbdd
-  -- Birkhoff: `birkhoffAverage (g 1) (·+1) x → B x := μ[g 1 | I] x` a.e. (reindexed).
   have hbirk : ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop
       (𝓝 ((μ[g 1 | MeasurableSpace.invariants T]) x)) := by
     filter_upwards [tendsto_birkhoffAverage_ae hT (hint 1)] with x hx
     exact hx.comp (tendsto_add_atTop_nat 1)
   filter_upwards [hveq, hbirk] with x hxeq hxbirk
-  -- Common EReal limit of `ecdiv v`.
   set e : EReal := Filter.limsup (fun n => ecdiv v n x) atTop with hedef
   have htend_v : Tendsto (fun n => ecdiv v n x) atTop (𝓝 e) :=
     tendsto_of_liminf_eq_limsup hxeq rfl
-  -- `↑birkhoffAverage → ↑(B x)` in EReal.
   set c : ℝ := (μ[g 1 | MeasurableSpace.invariants T]) x with hcdef
   have htend_b : Tendsto (fun n : ℕ => ((birkhoffAverage ℝ T (g 1) (n + 1) x : ℝ) : EReal))
       atTop (𝓝 ((c : ℝ) : EReal)) := (continuous_coe_real_ereal.tendsto _).comp hxbirk
-  -- Sum tends to `e + ↑c` (addition by a finite EReal is continuous).
   have hcont : ContinuousAt (fun p : EReal × EReal => p.1 + p.2) (e, ((c : ℝ) : EReal)) :=
     EReal.continuousAt_add (Or.inr (EReal.coe_ne_bot c)) (Or.inr (EReal.coe_ne_top c))
   have htend_g : Tendsto (fun n => ecdiv g n x) atTop (𝓝 (e + ((c : ℝ) : EReal))) := by
@@ -781,6 +724,5 @@ theorem ae_ereal_liminf_eq_limsup [IsFiniteMeasure μ]
     simp only [Function.comp]
     exact (ecdiv_eq_ecdiv_vcoc_add n x).symm
   rw [htend_g.liminf_eq, htend_g.limsup_eq]
-
 
 end ErgodicTheory.Kingman

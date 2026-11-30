@@ -69,15 +69,13 @@ def joinPartition [Fintype ι] [Fintype κ] {μ : Measure α}
     rintro ⟨i, j⟩ ⟨i', j'⟩ hpq
     simp only [onFun, joinCells_apply]
     rcases eq_or_ne i i' with hi | hi
-    · -- Same `P`-coordinate, so `j ≠ j'`; the `Q`-coordinate separates the cells.
-      subst hi
+    · subst hi
       have hj : j ≠ j' := fun h => hpq (by rw [h])
       exact AEDisjoint.mono (Q.aedisjoint hj) Set.inter_subset_right Set.inter_subset_right
-    · -- Distinct `P`-coordinates; the `P`-coordinate separates the cells.
-      exact AEDisjoint.mono (P.aedisjoint hi) Set.inter_subset_left Set.inter_subset_left
+    · exact AEDisjoint.mono (P.aedisjoint hi) Set.inter_subset_left Set.inter_subset_left
   cover := by
     rw [Set.eq_univ_iff_forall]
-    intro x -- cover via per-coordinate membership
+    intro x
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (P.cover ▸ Set.mem_univ x)
     obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (Q.cover ▸ Set.mem_univ x)
     exact Set.mem_iUnion.mpr ⟨(i, j), hi, hj⟩
@@ -113,10 +111,8 @@ lemma ksEntropySeq_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbab
     (Q : MeasurePartition μ κ) (n : ℕ) :
     ksEntropySeq hT (joinPartition P Q) n
       ≤ ksEntropySeq hT P n + ksEntropySeq hT Q n := by
-  -- The `n`-fold joins of `α` and `β`, as the two factors of a static join.
   set A : MeasurePartition μ (Fin n → ι) := ksJoin hT P n with hA
   set B : MeasurePartition μ (Fin n → κ) := ksJoin hT Q n with hB
-  -- Rewrite the `(α ∨ β)`-join entropy as a static join entropy via the product reindexing.
   have hreindex : ksEntropySeq hT (joinPartition P Q) n
       = entropy μ (joinCells A.cells B.cells) := by
     rw [ksEntropySeq, ksJoin_cells, joinPartition_cells,

@@ -69,18 +69,14 @@ theorem dimH_bern_eq_Hnu_div_log_two (ν : Measure α₀) [IsProbabilityMeasure 
     (hij : i ≠ j) (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
     ∃ s : Set (Shift α₀), bern ν sᶜ = 0 ∧
       dimH s = ENNReal.ofReal (Hnu ν / Real.log 2) := by
-  -- Ergodicity (Kolmogorov 0–1).
   have hσ := ergodic_shiftMap_bern ν
-  -- Positive entropy: `ksEntropyPartition (coordPartition) = Hnu ν > 0`.
   have hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition (bern ν)) := by
     have hE : ksEntropyPartition hσ.toMeasurePreserving (coordPartition (bern ν)) = Hnu ν :=
       ksEntropyPartition_coordPartition_bern_eq ν
     rw [hE]
     exact Hnu_pos ν hij hi hj
-  -- Apply the abstract identity.
   obtain ⟨s, hconull, hdim⟩ := dimH_eq_ksEntropy_div_log_two hσ hpos
   refine ⟨s, hconull, ?_⟩
-  -- The system entropy `ksEntropy` is the single-symbol Shannon entropy `Hnu ν`.
   have hkse : (ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal = Hnu ν :=
     ksEntropy_bern_eq ν
   rw [hdim, hkse]

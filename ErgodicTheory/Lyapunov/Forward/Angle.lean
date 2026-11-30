@@ -115,13 +115,11 @@ theorem abs_inner_sortedGramEigenbasis_le_cocycle
   set f := Matrix.toEuclideanLin (cocycle A T n x) with hf
   set u := sortedGramEigenbasis A T n x j with hu
   set μ := (gram_posSemidef A T n x).isHermitian.eigenvalues₀ j with hμ
-  -- `μ = σⱼ²` and `√μ = σⱼ`.
   have hμsq : μ = f.singularValues j ^ 2 := by
     rw [hμ, hf]; exact gram_eigenvalues₀_eq_sq_singularValues A T n x j
   have hμpos : 0 < μ := by rw [hμsq]; positivity
   have hsqrtμ : Real.sqrt μ = f.singularValues j := by
     rw [hμsq, Real.sqrt_sq (le_of_lt hσpos)]
-  -- the gram eigenpair: `adjoint f (f u) = μ • u`.
   have hadj : LinearMap.adjoint f = Matrix.toEuclideanLin (cocycle A T n x)ᵀ := by
     rw [hf, ← Matrix.toEuclideanLin_conjTranspose_eq_adjoint,
       Matrix.conjTranspose_eq_transpose_of_trivial]
@@ -160,7 +158,6 @@ theorem limsup_log_div_le_of_limsup_le_of_tendsto
   set la : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (a n) with hla
   set lp : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (p n) with hlp
   set lq : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (q n) with hlq
-  -- `la n ≤ lp n - lq n` eventually.
   have hev : la ≤ᶠ[atTop] (fun n => lp n - lq n) := by
     filter_upwards [hbound, hapos, hppos, hqpos, eventually_ge_atTop 1] with n hb ha hp hq hn1
     have hninv : (0 : ℝ) ≤ (n : ℝ)⁻¹ := by positivity
@@ -171,13 +168,8 @@ theorem limsup_log_div_le_of_limsup_le_of_tendsto
       _ ≤ (n : ℝ)⁻¹ * (Real.log (p n) - Real.log (q n)) :=
           mul_le_mul_of_nonneg_left hlogle hninv
       _ = lp n - lq n := by rw [mul_sub]
-  -- We avoid any lower bound on `lp` by an `ε`-argument: for every `ε > 0`, eventually
-  -- `lq n > Q - ε`, hence `la n ≤ lp n - lq n < lp n - (Q - ε) = lp n + (ε - Q)`, and
-  -- `limsup (lp + const) = limsup lp + const ≤ P + (ε - Q)`. Then `ε → 0` gives
-  -- `limsup la ≤ P - Q`.
   rw [show P - Q = P + (- Q) by ring]
   refine le_of_forall_pos_le_add (fun ε hε => ?_)
-  -- eventually `la n ≤ lp n + (ε - Q)`.
   have hqlow : ∀ᶠ n : ℕ in atTop, Q - ε ≤ lq n :=
     hQtend.eventually (eventually_ge_nhds (show Q - ε < Q by linarith))
   have hev2 : la ≤ᶠ[atTop] (fun n => lp n + (ε - Q)) := by
@@ -185,7 +177,6 @@ theorem limsup_log_div_le_of_limsup_le_of_tendsto
     calc la n ≤ lp n - lq n := hn
       _ ≤ lp n - (Q - ε) := by linarith
       _ = lp n + (ε - Q) := by ring
-  -- limsup of `lp + const`.
   have hbdd_const : IsBoundedUnder (· ≤ ·) atTop (fun n => lp n + (ε - Q)) := by
     obtain ⟨B, hB⟩ := hPbdd
     rw [eventually_map] at hB
@@ -237,7 +228,6 @@ theorem overlap_limsup_le_of_slow_growth
     limsup (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log |(inner ℝ v (sortedGramEigenbasis A T n x j) : ℝ)|) atTop
       ≤ lamI - lamL := by
-  -- the per-`n` bound `|⟪v, uⱼ⟫| ≤ ‖A⁽ⁿ⁾v‖ / σⱼ`.
   have hbound : ∀ᶠ n : ℕ in atTop,
       |(inner ℝ v (sortedGramEigenbasis A T n x j) : ℝ)|
         ≤ ‖Matrix.toEuclideanLin (cocycle A T n x) v‖

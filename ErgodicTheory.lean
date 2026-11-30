@@ -310,6 +310,7 @@ public import ErgodicTheory.Smooth.Expanding
 public import ErgodicTheory.Smooth.Pesin.ManeLowerBound
 public import ErgodicTheory.Smooth.Pesin.PesinFormula
 public import ErgodicTheory.Smooth.Pesin.SRBData
+public import ErgodicTheory.Smooth.Pesin.UnstableJacobian
 public import ErgodicTheory.Smooth.RokhlinExpanding
 public import ErgodicTheory.TwoSided.CocycleZ
 public import ErgodicTheory.TwoSided.ForwardFiltration

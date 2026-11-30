@@ -83,7 +83,6 @@ lemma measurable_of_window {β γ : Type*} [MeasurableSpace β] [Finite β] [Non
 
 end Helpers
 
-
 /-! ### The stage code -/
 
 section Stage
@@ -198,7 +197,6 @@ theorem columnWord_of_agree (htower : TowerDisjoint e B N)
   classical
   have hF₀ : ∀ j, actWord e F₀ x j = true → ziter e j x ∈ F₀ := fun j h => by
     simpa [actWord] using h
-  -- the symbol at an active position with a known role
   have hsym : ∀ j, actWord e F₀ x j = true →
       ∀ ρ, roleAt e F₀ B N r (ziter e j x) = ρ → (∀ i, D ≤ i → ρ ≠ .slot i) →
       symWord e c' x j = roleSym z o (data (colBase e B N (ziter e j x))) ρ := by

@@ -91,12 +91,10 @@ theorem ergodic_suspensionFlow_timeOne_const_irrational
         (measurable_const : Measurable (fun _ : BiShift α₀ => r)) (bernZ ν)) := by
   refine ergodic_suspensionFlowMap_one_const_roof (biShiftEquiv (α₀ := α₀)) hr0 hr
     (measurePreserving_biShiftEquiv_bernZ ν) (ergodic_biShiftEquiv_bernZ ν) ?_
-  -- Spectral rigidity: no nontrivial unimodular eigenfunctions, from base mixing.
   intro g l hg heig hl hl1
   refine eigenfunction_ae_zero_of_mixing
     (f := (⇑(biShiftEquiv (α₀ := α₀)) : BiShift α₀ → BiShift α₀)) ?_
     hg heig hl hl1
-  -- The mixing input; `⇑biShiftEquiv` and `biShiftMap` are defeq (`coe_biShiftEquiv`).
   intro A hA
   exact tendsto_measureReal_inter_preimage_iterate ν hA hA
 

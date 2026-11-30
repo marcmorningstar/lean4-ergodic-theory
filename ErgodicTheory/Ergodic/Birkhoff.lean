@@ -67,7 +67,6 @@ private theorem setIntegral_comp_of_invariants
     ∫ x in s, (h ∘ T) x ∂μ = ∫ x in s, h x ∂μ := by
   have hmap : Measure.map T μ = μ := hT.map_eq
   have hhmap : AEStronglyMeasurable h (Measure.map T μ) := by rw [hmap]; exact hh
-  -- `∫_s (h ∘ T) ∂μ = ∫_{T⁻¹'s} h(T·) ∂μ = ∫_s h ∂(map T μ) = ∫_s h ∂μ`.
   calc ∫ x in s, (h ∘ T) x ∂μ
       = ∫ x in T ⁻¹' s, h (T x) ∂μ := by rw [hsinv]; rfl
     _ = ∫ y in s, h y ∂(Measure.map T μ) := (setIntegral_map hs hhmap hT.aemeasurable).symm
@@ -82,20 +81,15 @@ theorem condExp_invariants_comp
   have hTm : Measurable T := hT.measurable
   have hI : MeasurableSpace.invariants T ≤ ‹MeasurableSpace X› :=
     MeasurableSpace.invariants_le T
-  -- It suffices to prove the symmetric statement `(μ[g | I]) ∘ T =ᵐ μ[g ∘ T | I]`.
   symm
   by_cases hσ : SigmaFinite (μ.trim hI)
-  · -- The substantive σ-finite branch: use uniqueness of `condExp`.
-    -- `T` is `(I, I)`-measurable, as `T` semiconjugates itself.
-    have hTI : @Measurable _ _ (MeasurableSpace.invariants T) (MeasurableSpace.invariants T) T :=
+  · have hTI : @Measurable _ _ (MeasurableSpace.invariants T) (MeasurableSpace.invariants T) T :=
       MeasurableSpace.measurable_invariants_of_semiconj hTm (fun _ => rfl)
     refine ae_eq_condExp_of_forall_setIntegral_eq (f := g ∘ T)
       (g := (μ[g | MeasurableSpace.invariants T]) ∘ T) hI
       (hT.integrable_comp_of_integrable hg) (fun s _ _ => ?_) (fun s hs _ => ?_) ?_
-    · -- `(μ[g | I]) ∘ T` is integrable, hence integrable on `s`.
-      exact (hT.integrable_comp_of_integrable integrable_condExp).integrableOn
-    · -- The set-integral identity.
-      obtain ⟨hsm, hsinv⟩ := (MeasurableSpace.measurableSet_invariants).1 hs
+    · exact (hT.integrable_comp_of_integrable integrable_condExp).integrableOn
+    · obtain ⟨hsm, hsinv⟩ := (MeasurableSpace.measurableSet_invariants).1 hs
       calc ∫ x in s, ((μ[g | MeasurableSpace.invariants T]) ∘ T) x ∂μ
           = ∫ x in s, (μ[g | MeasurableSpace.invariants T]) x ∂μ :=
             setIntegral_comp_of_invariants hT
@@ -103,10 +97,8 @@ theorem condExp_invariants_comp
         _ = ∫ x in s, g x ∂μ := setIntegral_condExp hI hg hs
         _ = ∫ x in s, (g ∘ T) x ∂μ :=
             (setIntegral_comp_of_invariants hT hg.aestronglyMeasurable hsm hsinv).symm
-    · -- `(μ[g | I]) ∘ T` is `I`-strongly-measurable.
-      exact (stronglyMeasurable_condExp.comp_measurable hTI).aestronglyMeasurable
-  · -- Degenerate branch: both sides reduce to `0`.
-    rw [condExp_of_not_sigmaFinite hI hσ, condExp_of_not_sigmaFinite hI hσ]
+    · exact (stronglyMeasurable_condExp.comp_measurable hTI).aestronglyMeasurable
+  · rw [condExp_of_not_sigmaFinite hI hσ, condExp_of_not_sigmaFinite hI hσ]
     rfl
 
 /-! ### The tail estimate `n⁻¹ · g (T^[n] x) → 0` a.e.
@@ -125,7 +117,6 @@ The sum counts the integers `n` with `(n+1)·δ ≤ a`, which is at most `a / δ
 private theorem tsum_indicator_threshold_le {δ : ℝ} (hδ : 0 < δ) (a : ℝ) (ha : 0 ≤ a) :
     ∑' n : ℕ, (if ((n : ℝ) + 1) * δ ≤ a then (1 : ℝ≥0∞) else 0)
       ≤ ENNReal.ofReal (a / δ) := by
-  -- Every contributing `n` satisfies `n + 1 ≤ a / δ`, hence lies in `range ⌊a/δ⌋₊`.
   have hdiv : 0 ≤ a / δ := div_nonneg ha hδ.le
   have hsupp : (Function.support fun n : ℕ =>
       (if ((n : ℝ) + 1) * δ ≤ a then (1 : ℝ≥0∞) else 0))
@@ -159,11 +150,8 @@ private theorem tsum_measure_threshold_ne_top {δ : ℝ} (hδ : 0 < δ) {g : X �
   have hgm : AEStronglyMeasurable g μ := hg.1
   have hgabs : AEMeasurable (fun x => |g x|) μ :=
     _root_.continuous_abs.measurable.comp_aemeasurable hg.aemeasurable
-  -- Each threshold set is null-measurable.
   have hmeas : ∀ n : ℕ, NullMeasurableSet {x | ((n : ℝ) + 1) * δ ≤ |g x|} μ := fun n =>
     nullMeasurableSet_le measurable_const.aemeasurable hgabs
-  -- `μ s = ∫⁻ indicator`, and Tonelli swaps the sum with the integral.
-  -- The indicator of each threshold set, written pointwise as an `if`.
   have hind : ∀ n : ℕ, (fun x =>
         (if ((n : ℝ) + 1) * δ ≤ |g x| then (1 : ℝ≥0∞) else 0))
       = {x | ((n : ℝ) + 1) * δ ≤ |g x|}.indicator (fun _ => (1 : ℝ≥0∞)) := by
@@ -185,7 +173,6 @@ private theorem tsum_measure_threshold_ne_top {δ : ℝ} (hδ : 0 < δ) {g : X �
     rw [lintegral_tsum hae]
     exact tsum_congr hterm
   rw [key]
-  -- Bound the inner tsum pointwise by `|g x| / δ`, then by `(1/δ)·∫⁻ |g|`.
   have hbound : ∫⁻ x, ∑' n : ℕ,
         (if ((n : ℝ) + 1) * δ ≤ |g x| then (1 : ℝ≥0∞) else 0) ∂μ
       ≤ ∫⁻ x, ENNReal.ofReal (|g x| / δ) ∂μ := by
@@ -193,7 +180,6 @@ private theorem tsum_measure_threshold_ne_top {δ : ℝ} (hδ : 0 < δ) {g : X �
     intro x
     exact tsum_indicator_threshold_le hδ (|g x|) (abs_nonneg _)
   refine ne_top_of_le_ne_top ?_ hbound
-  -- `∫⁻ |g|/δ = (1/δ) ∫⁻ |g| < ∞` since `g` is integrable.
   have hglt : ∫⁻ x, ENNReal.ofReal (|g x|) ∂μ ≠ ∞ := by
     have hfin := hg.2
     rw [hasFiniteIntegral_iff_norm] at hfin
@@ -215,13 +201,11 @@ This estimate is what makes the one-step log-norm factor of a cocycle subexponen
 theorem ae_tendsto_orbit_div_atTop_zero
     (hT : MeasurePreserving T μ μ) {g : X → ℝ} (hg : Integrable g μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * g (T^[n] x)) atTop (𝓝 0) := by
-  -- For each `k`, a.e. `x` eventually has `|g (T^[n] x)| < (n+1)/(k+1)`.
   set δ : ℕ → ℝ := fun k => (k + 1 : ℝ)⁻¹ with hδdef
   have hδpos : ∀ k, 0 < δ k := fun k => by positivity
   have hbc : ∀ k : ℕ, ∀ᵐ x ∂μ,
       ∀ᶠ n : ℕ in atTop, ¬ (((n : ℝ) + 1) * δ k ≤ |g (T^[n] x)|) := by
     intro k
-    -- The threshold sets for the shifted orbit, transferred by measure-preservation.
     have hsummable : (∑' n : ℕ, μ {x | ((n : ℝ) + 1) * δ k ≤ |g (T^[n] x)|}) ≠ ∞ := by
       have htrans : ∀ n : ℕ, μ {x | ((n : ℝ) + 1) * δ k ≤ |g (T^[n] x)|}
           = μ {x | ((n : ℝ) + 1) * δ k ≤ |g x|} := by
@@ -236,28 +220,22 @@ theorem ae_tendsto_orbit_div_atTop_zero
           = (fun n : ℕ => μ {x | ((n : ℝ) + 1) * δ k ≤ |g x|}) from funext htrans]
       exact tsum_measure_threshold_ne_top (hδpos k) hg
     exact ae_eventually_notMem hsummable
-  -- Collect over all `k`.
   rw [← ae_all_iff] at hbc
   filter_upwards [hbc] with x hx
-  -- From the threshold bounds, the tail tends to `0`.
   rw [Metric.tendsto_atTop]
   intro ε hε
-  -- Choose `k` with `2/(k+1) < ε`.
   obtain ⟨k, hk⟩ := exists_nat_gt (2 / ε)
   have hkε : 2 / ((k : ℝ) + 1) < ε := by
     rw [div_lt_iff₀ (by positivity)]
     rw [div_lt_iff₀ hε] at hk
     nlinarith [hk]
-  -- Beyond the threshold index for this `k`, and for `n ≥ 1`, the orbital tail is small.
   obtain ⟨N, hN⟩ := (hx k).exists_forall_of_atTop
   refine ⟨max N 1, fun n hn => ?_⟩
   have hnN : N ≤ n := le_trans (le_max_left _ _) hn
   have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
-  -- `|g (T^[n] x)| < (n+1)·δ k = (n+1)/(k+1)`.
   have hbound : |g (T^[n] x)| < ((n : ℝ) + 1) * δ k := lt_of_not_ge (hN n hnN)
   rw [Real.dist_eq, sub_zero, abs_mul, abs_inv, abs_of_nonneg (by positivity : (0:ℝ) ≤ (n:ℝ))]
-  -- `|n⁻¹| · |g(T^n x)| < n⁻¹·(n+1)/(k+1) ≤ 2/(k+1) < ε`.
   rw [hδdef] at hbound
   have hkpos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   have hn1' : (1 : ℝ) ≤ n := by exact_mod_cast hn1
@@ -267,7 +245,6 @@ theorem ae_tendsto_orbit_div_atTop_zero
     rw [inv_mul_lt_iff₀ hnpos]
     have hb : |g (T^[n] x)| < ((n : ℝ) + 1) * ((k : ℝ) + 1)⁻¹ := hbound'
     rw [div_eq_mul_inv]
-    -- `(n+1)/(k+1) ≤ n · 2 / (k+1)` because `n+1 ≤ 2n`.
     have hstep :
         ((n : ℝ) + 1) * ((k : ℝ) + 1)⁻¹ ≤ (n : ℝ) * (2 * ((k : ℝ) + 1)⁻¹) := by
       have hinv : (0 : ℝ) < ((k : ℝ) + 1)⁻¹ := by positivity
@@ -282,13 +259,11 @@ theorem ae_tendsto_orbit_div_atTop_zero
 measure-preserving iterate `T^[j]`, and a countable family of a.e. statements holds a.e. -/
 theorem ae_forall_orbit_eq (hT : MeasurePreserving T μ μ) {h : X → ℝ}
     (hh : h ∘ T =ᵐ[μ] h) : ∀ᵐ x ∂μ, ∀ j : ℕ, h (T^[j] x) = h x := by
-  -- For each `j`, `h (T^[j] x) = h x` a.e. (induction on `j`).
   have hstep : ∀ j : ℕ, (fun x => h (T^[j] x)) =ᵐ[μ] h := by
     intro j
     induction j with
     | zero => simp
     | succ j ih =>
-        -- `h (T^[j+1] x) = h (T^[j] (T x))`; use `T`-invariance on the orbit.
         have h1 : (fun x => h (T^[j] (T x))) =ᵐ[μ] (fun x => h (T x)) :=
           (hT.quasiMeasurePreserving).ae_eq_comp ih
         have h2 : (fun x => h (T x)) =ᵐ[μ] h := hh
@@ -366,7 +341,6 @@ private theorem mul_measure_le_setIntegral_maximal [IsFiniteMeasure μ]
     c * (μ {x | ∃ n : ℕ, c < birkhoffAverage ℝ T g (n + 1) x}).toReal
       ≤ ∫ x in {x | ∃ n : ℕ, c < birkhoffAverage ℝ T g (n + 1) x}, g x ∂μ := by
   set B : Set X := {x | ∃ n : ℕ, c < birkhoffAverage ℝ T g (n + 1) x} with hBdef
-  -- The maximal set for `g - c` equals `B`.
   have hset : {x | ∃ n : ℕ, 0 < birkhoffSum T (fun y => g y - c) (n + 1) x} = B := by
     ext x
     simp only [Set.mem_ofPred_eq, hBdef]
@@ -374,7 +348,6 @@ private theorem mul_measure_le_setIntegral_maximal [IsFiniteMeasure μ]
   have hgc : Integrable (fun y => g y - c) μ := hg.sub (integrable_const c)
   have hM1 := setIntegral_birkhoffSum_pos_nonneg hT hgc
   rw [hset] at hM1
-  -- `∫_B (g - c) = ∫_B g - c·μB` (`setIntegral_const` needs no measurability of `B`).
   have hsplit : ∫ x in B, (g x - c) ∂μ = (∫ x in B, g x ∂μ) - c * (μ B).toReal := by
     rw [integral_sub hg.integrableOn (integrable_const c).integrableOn, setIntegral_const]
     simp only [Measure.real, smul_eq_mul, mul_comm]
@@ -406,28 +379,24 @@ theorem ae_bddAbove_birkhoffAverage [IsFiniteMeasure μ]
     with hBdef
   set C : ℝ := ∫ x, |g x| ∂μ with hCdef
   have hCnn : 0 ≤ C := integral_nonneg (fun x => abs_nonneg _)
-  -- `(μ Bₖ).toReal ≤ C / k`.
   have hμBk : ∀ k : ℕ, 0 < k → (μ (B k)).toReal ≤ C / k := by
     intro k hk
     have := natCast_mul_measure_maximal_le hT hg k
     have hkpos : (0 : ℝ) < k := by exact_mod_cast hk
     rw [le_div_iff₀ hkpos, mul_comm]
     exact this
-  -- The intersection has measure zero.
   have hmeasInter : μ (⋂ k, B k) = 0 := by
     have hle : ∀ k : ℕ, 0 < k → (μ (⋂ k, B k)).toReal ≤ C / k := by
       intro k hk
       refine le_trans ?_ (hμBk k hk)
       apply ENNReal.toReal_mono (measure_ne_top μ _)
       exact measure_mono (Set.iInter_subset _ k)
-    -- `C/k → 0`, and `(μ⋂).toReal ≤ C/k` eventually, so `(μ⋂).toReal ≤ 0`.
     have hCk : Tendsto (fun k : ℕ => C / k) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
     have ht0 : (μ (⋂ k, B k)).toReal ≤ 0 :=
       ge_of_tendsto hCk (eventually_atTop.2 ⟨1, fun k hk => hle k hk⟩)
     have : (μ (⋂ k, B k)).toReal = 0 := le_antisymm ht0 ENNReal.toReal_nonneg
     exact (ENNReal.toReal_eq_zero_iff _).1 this |>.resolve_right (measure_ne_top μ _)
-  -- Off the intersection, the range is bounded above.
   rw [ae_iff]
   refine measure_mono_null (fun x hx => ?_) hmeasInter
   simp only [Set.mem_ofPred_eq] at hx
@@ -456,7 +425,6 @@ theorem limsup_eq_of_sub_tendsto_zero {u v : ℕ → ℝ}
   have bbv : IsBoundedUnder (· ≥ ·) atTop v := hbv.isBoundedUnder_of_range
   have cou : IsCoboundedUnder (· ≤ ·) atTop u := bbu.isCoboundedUnder_le
   have cov : IsCoboundedUnder (· ≤ ·) atTop v := bbv.isCoboundedUnder_le
-  -- One direction (then apply symmetrically).
   have key : ∀ (a b : ℕ → ℝ), BddBelow (Set.range a) →
       IsBoundedUnder (· ≤ ·) atTop b → IsCoboundedUnder (· ≤ ·) atTop b →
       Tendsto (fun n => a n - b n) atTop (𝓝 0) →
@@ -476,7 +444,6 @@ theorem limsup_eq_of_sub_tendsto_zero {u v : ℕ → ℝ}
         filter_upwards [hM] with n hn
         exact by linarith
       refine Filter.limsup_le_limsup ?_ coa hbab'
-      -- eventually `a n ≤ b n + δ`, since `a n - b n → 0`.
       have hev : ∀ᶠ n in atTop, a n - b n < δ := by
         obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.1 hab) δ hδ
         filter_upwards [eventually_atTop.2 ⟨N, fun n hn => hN n hn⟩] with n hn
@@ -485,7 +452,6 @@ theorem limsup_eq_of_sub_tendsto_zero {u v : ℕ → ℝ}
       filter_upwards [hev] with n hn
       change a n ≤ b n + δ
       linarith
-    -- Let δ ↓ 0.
     by_contra hcon
     rw [not_le] at hcon
     have := hle ((Filter.limsup a atTop - Filter.limsup b atTop) / 2) (by linarith)
@@ -502,7 +468,6 @@ theorem ae_bddBelow_birkhoffAverage [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {g : X → ℝ} (hg : Integrable g μ) :
     ∀ᵐ x ∂μ, BddBelow (Set.range (fun n : ℕ => birkhoffAverage ℝ T g (n + 1) x)) := by
   filter_upwards [ae_bddAbove_birkhoffAverage hT hg.neg] with x hx
-  -- `birkhoffAverage T (-g) = -birkhoffAverage T g`, so bounded above becomes bounded below.
   obtain ⟨M, hM⟩ := hx
   refine ⟨-M, ?_⟩
   rintro y ⟨n, rfl⟩
@@ -525,24 +490,20 @@ private theorem limsup_birkhoffAverage_comp_ae [IsFiniteMeasure μ]
   have hbddA := ae_bddAbove_birkhoffAverage hT hg
   have hbddB := ae_bddBelow_birkhoffAverage hT hg
   have htail := ae_tendsto_orbit_div_atTop_zero hT hg
-  -- The same boundedness facts along the shifted orbit `T x`.
   have hbddAT := hT.quasiMeasurePreserving.tendsto_ae hbddA
   have hbddBT := hT.quasiMeasurePreserving.tendsto_ae hbddB
   filter_upwards [hbddA, hbddB, htail, hbddAT, hbddBT] with x hbA hbB htl hbAT hbBT
   change Filter.limsup (fun n ↦ birkhoffAverage ℝ T g n (T x)) atTop
       = Filter.limsup (fun n ↦ birkhoffAverage ℝ T g n x) atTop
-  -- Reduce to limsup of the shifted (n+1) sequences.
   rw [← limsup_nat_add (fun n => birkhoffAverage ℝ T g n (T x)) 1,
     ← limsup_nat_add (fun n => birkhoffAverage ℝ T g n x) 1]
   apply limsup_eq_of_sub_tendsto_zero hbAT hbBT hbA hbB
-  -- The difference of the two (n+1) sequences tends to `0`.
   have hdiff : (fun n : ℕ => birkhoffAverage ℝ T g (n + 1) (T x)
       - birkhoffAverage ℝ T g (n + 1) x)
       = fun n : ℕ => ((n + 1 : ℕ) : ℝ)⁻¹ • (g (T^[n + 1] x) - g x) := by
     funext n
     exact birkhoffAverage_apply_sub_birkhoffAverage T g (n + 1) x
   rw [hdiff]
-  -- `((n+1))⁻¹ (g(T^{n+1} x) - g x) → 0`.
   have h1 : Tendsto (fun n : ℕ => ((n + 1 : ℕ) : ℝ)⁻¹ * g (T^[n + 1] x)) atTop (𝓝 0) :=
     htl.comp (tendsto_add_atTop_nat 1)
   have hinv0 : Tendsto (fun n : ℕ => ((n + 1 : ℕ) : ℝ)⁻¹) atTop (𝓝 0) :=
@@ -578,12 +539,9 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
   set Ls : X → ℝ := fun x => Filter.limsup (fun n => birkhoffAverage ℝ T g n x) atTop
     with hLsdef
   set E : Set X := {x | L x + ε < Ls x} with hEdef
-  -- Invariance facts.
   have hLinv : L ∘ T =ᵐ[μ] L := condExp_invariants_comp_self hT hg
   have hLsinv : Ls ∘ T =ᵐ[μ] Ls := limsup_birkhoffAverage_comp_ae hT hg
-  -- `L` is `StronglyMeasurable[I]` hence measurable.
   have hLmeas : Measurable L := (stronglyMeasurable_condExp.mono hI).measurable
-  -- `Ls` is a.e. measurable: it agrees a.e. with the limsup of measurable representatives.
   set g₀ : X → ℝ := hg.1.mk with hg₀def
   have hg₀m : Measurable g₀ := hg.1.measurable_mk
   have hgg₀ : g =ᵐ[μ] g₀ := hg.1.ae_eq_mk
@@ -596,28 +554,23 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
       exact (measurable_birkhoffSum (n := n) hTm hg₀m).const_mul _
     exact Measurable.limsup hfm
   have hLseq : Ls =ᵐ[μ] Ls₀ := by
-    -- The birkhoff sums of `g` and `g₀` agree a.e. for all `n` simultaneously.
     have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, birkhoffSum T g n x = birkhoffSum T g₀ n x :=
       ae_all_iff.2 (fun n => hT.quasiMeasurePreserving.birkhoffSum_ae_eq_of_ae_eq hgg₀ n)
     filter_upwards [hall] with x hx
     simp only [hLsdef, hLs₀def, birkhoffAverage]
     congr 1; funext n; rw [hx n]
   have hLsaem : AEMeasurable Ls μ := ⟨Ls₀, hLs₀m, hLseq⟩
-  -- `E` is null-measurable.
   have hEnull : NullMeasurableSet E μ :=
     nullMeasurableSet_lt (hLmeas.aemeasurable.add_const ε) hLsaem
-  -- `E` is a.e. `T`-invariant.
   have hEinv : T ⁻¹' E =ᵐ[μ] E := by
     rw [Filter.eventuallyEqSet_iff]
     filter_upwards [hLinv, hLsinv] with x hLx hLsx
     simp only [Function.comp] at hLx hLsx
     simp only [Set.mem_preimage, hEdef, Set.mem_ofPred_eq, hLx, hLsx]
-  -- Extract a strictly invariant `I`-measurable set `E'` with `E' =ᵐ E`.
   obtain ⟨E', hE'm, hE'eq, hE'inv⟩ :=
     hT.quasiMeasurePreserving.exists_preimage_eq_of_preimage_ae hT.measurable hEnull hEinv
   have hE'I : MeasurableSet[MeasurableSpace.invariants T] E' :=
     MeasurableSpace.measurableSet_invariants.2 ⟨hE'm, hE'inv⟩
-  -- Orbit stays in/out of `E'`: `T^[k] x ∈ E' ↔ x ∈ E'`.
   have horbit : ∀ (k : ℕ) (x : X), (T^[k] x ∈ E') ↔ (x ∈ E') := by
     intro k x
     induction k with
@@ -627,19 +580,15 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
         have : T (T^[k] x) ∈ E' ↔ T^[k] x ∈ E' := by
           rw [← Set.mem_preimage, hE'inv]
         rw [this, ih]
-  -- The localized function `φ`.
   set φ : X → ℝ := E'.indicator (fun y => g y - L y - ε) with hφdef
   have hφint : Integrable φ μ :=
     ((hg.sub integrable_condExp).sub (integrable_const ε)).indicator hE'm
-  -- Maximal ergodic inequality on `φ`.
   have hM1 := setIntegral_birkhoffSum_pos_nonneg hT hφint
   set Bφ : Set X := {x | ∃ n : ℕ, 0 < birkhoffSum T φ (n + 1) x} with hBφdef
-  -- For `x ∈ E'`, the partial sums of `φ` are `S_{n+1}(g) - (n+1)(L x + ε)` (a.e.).
   have hSφ : ∀ᵐ x ∂μ, ∀ n : ℕ, x ∈ E' →
       birkhoffSum T φ (n + 1) x
         = birkhoffSum T g (n + 1) x - ((n : ℝ) + 1) * (L x + ε) := by
     filter_upwards [ae_forall_orbit_eq hT hLinv] with x hx n hxE'
-    -- On the orbit, `φ (T^[k] x) = g (T^[k] x) - L x - ε`.
     have hval : ∀ k : ℕ, φ (T^[k] x) = g (T^[k] x) - L x - ε := by
       intro k
       have hmem : T^[k] x ∈ E' := (horbit k x).2 hxE'
@@ -654,14 +603,12 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     simp only [birkhoffSum, nsmul_eq_mul]
     push_cast
     ring
-  -- `Bφ =ᵐ E'`.
   have hBφE' : Bφ =ᵐ[μ] E' := by
     rw [Filter.eventuallyEqSet_iff]
     filter_upwards [hSφ, hE'eq, hLseq, ae_bddBelow_birkhoffAverage hT hg]
       with x hSφx hE'x hLsx hbb
     constructor
-    · -- `Bφ ⊆ E'` (everywhere): off `E'`, all partial sums vanish.
-      intro hxB
+    · intro hxB
       by_contra hxE'
       simp only [hBφdef, Set.mem_ofPred_eq] at hxB
       obtain ⟨n, hn⟩ := hxB
@@ -671,11 +618,9 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
         have hmem : T^[k] x ∉ E' := fun h => hxE' ((horbit k x).1 h)
         simp only [hφdef, Set.indicator_of_notMem hmem]
       rw [hzero] at hn; exact lt_irrefl 0 hn
-    · -- `E' ⊆ Bφ` (a.e.): `limsup > L + ε` gives a positive partial sum.
-      intro hxE'
+    · intro hxE'
       have hxE : x ∈ E := hE'x.mp hxE'
       have hlt : L x + ε < Ls x := hxE
-      -- frequently, `A_{n}(g) x > L x + ε`; pick `n = m+1 ≥ 1`.
       have hcobdd : IsCoboundedUnder (· ≤ ·) atTop (fun n => birkhoffAverage ℝ T g n x) := by
         obtain ⟨m, hm⟩ := hbb
         refine IsBoundedUnder.isCoboundedUnder_le ⟨m, ?_⟩
@@ -691,22 +636,18 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
       simp only [hBφdef, Set.mem_ofPred_eq]
       refine ⟨p, ?_⟩
       rw [hSφx p hxE']
-      -- `A_{p+1}(g) x > L x + ε ⟺ S_{p+1}(g) x > (p+1)(L x + ε)`.
       have hpos : (0 : ℝ) < (p : ℝ) + 1 := by positivity
       rw [birkhoffAverage, smul_eq_mul] at hmg
       have hcast : (((p + 1 : ℕ)) : ℝ) = (p : ℝ) + 1 := by push_cast; ring
       rw [hcast] at hmg
       rw [lt_inv_mul_iff₀ hpos] at hmg
       nlinarith [hmg]
-  -- Conclude: `0 ≤ ∫_{E'} (g - L - ε) = -ε · μ E'`, forcing `μ E' = 0`.
   rw [hBφdef] at hM1
   rw [show {x | ∃ n : ℕ, 0 < birkhoffSum T φ (n + 1) x} = Bφ from rfl] at hM1
   rw [setIntegral_congr_set hBφE'] at hM1
-  -- `∫_{E'} φ = ∫_{E'} (g - L - ε)`.
   have hφE' : ∫ x in E', φ x ∂μ = ∫ x in E', (g x - L x - ε) ∂μ := by
     rw [hφdef, setIntegral_indicator hE'm, Set.inter_self]
   rw [hφE'] at hM1
-  -- Split and use `∫_{E'} g = ∫_{E'} L`.
   have hcondExp : ∫ x in E', g x ∂μ = ∫ x in E', L x ∂μ :=
     (setIntegral_condExp hI hg hE'I).symm
   have hsplit : ∫ x in E', (g x - L x - ε) ∂μ = - (ε * (μ E').toReal) := by
@@ -719,13 +660,11 @@ theorem measure_setOf_lt_limsup_eq_zero [IsFiniteMeasure μ]
     simp only [Measure.real, smul_eq_mul]
     ring
   rw [hsplit] at hM1
-  -- `0 ≤ -ε μE'` with `ε > 0` ⟹ `μ E' = 0`.
   have hμE'real : (μ E').toReal = 0 := by
     have : ε * (μ E').toReal ≤ 0 := by linarith [hM1]
     nlinarith [ENNReal.toReal_nonneg (a := μ E'), this, hε]
   have hμE'zero : μ E' = 0 :=
     (ENNReal.toReal_eq_zero_iff _).1 hμE'real |>.resolve_right (measure_ne_top μ _)
-  -- `μ E = μ E' = 0`.
   have : μ E' = μ E := measure_congr hE'eq
   rw [hEdef] at this
   rw [← this]
@@ -740,15 +679,12 @@ private theorem limsup_le_condExp_ae [IsFiniteMeasure μ]
   set L : X → ℝ := μ[g | MeasurableSpace.invariants T] with hLdef
   set Ls : X → ℝ := fun x => Filter.limsup (fun n => birkhoffAverage ℝ T g n x) atTop
     with hLsdef
-  -- Each superlevel set `{L + 1/(k+1) < Ls}` is null.
   have hnull : ∀ k : ℕ, μ {x | L x + (1 / (k + 1) : ℝ) < Ls x} = 0 := fun k =>
     measure_setOf_lt_limsup_eq_zero hT hg (by positivity)
-  -- The set where `Ls > L` is contained in their union, hence null.
   rw [ae_iff]
   refine measure_mono_null (fun x hx => ?_) (measure_iUnion_null hnull)
   simp only [Set.mem_ofPred_eq, not_le] at hx
   rw [Set.mem_iUnion]
-  -- `L x < Ls x` gives some `k` with `L x + 1/(k+1) < Ls x`.
   obtain ⟨k, hk⟩ := exists_nat_gt (1 / (Ls x - L x))
   have hkpos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   refine ⟨k, ?_⟩
@@ -772,11 +708,9 @@ private theorem condExp_le_liminf_ae [IsFiniteMeasure μ]
   have hbb := ae_bddBelow_birkhoffAverage hT hg
   have hba := ae_bddAbove_birkhoffAverage hT hg
   filter_upwards [hneg, hcondneg, hbb, hba] with x hx hcn hbbx hbax
-  -- `limsup A_·(-g) x = - liminf A_·(g) x`.
   have hbav : (fun n => birkhoffAverage ℝ T (-g) n x)
       = fun n => -birkhoffAverage ℝ T g n x := by
     funext n; rw [birkhoffAverage_neg]; rfl
-  -- boundedness for the antitone-map lemma.
   have hbddAbove : IsBoundedUnder (· ≤ ·) atTop (fun n => birkhoffAverage ℝ T g n x) := by
     obtain ⟨M, hM⟩ := hbax
     refine ⟨M, ?_⟩
@@ -800,7 +734,6 @@ private theorem condExp_le_liminf_ae [IsFiniteMeasure μ]
     have := hanti.map_liminf_of_continuousAt (fun n => birkhoffAverage ℝ T g n x)
       (continuousAt_neg) hcobdd hbdd
     simpa [Function.comp_def] using this
-  -- Now `limsup A_·(-g) x ≤ μ[-g|I] x = -L x`, so `-liminf ≤ -L`, i.e. `L ≤ liminf`.
   rw [hcn] at hx
   rw [← hmap] at hx
   simp only [Pi.neg_apply] at hx
@@ -822,7 +755,6 @@ theorem tendsto_birkhoffAverage_ae [IsFiniteMeasure μ]
   filter_upwards [limsup_le_condExp_ae hT hg, condExp_le_liminf_ae hT hg,
     ae_bddAbove_birkhoffAverage hT hg, ae_bddBelow_birkhoffAverage hT hg]
     with x hsup hinf hba hbb
-  -- Boundedness over `atTop` of the full sequence `n ↦ A_n(g) x`.
   have hbddAbove : IsBoundedUnder (· ≤ ·) atTop (fun n => birkhoffAverage ℝ T g n x) := by
     obtain ⟨M, hM⟩ := hba
     refine ⟨M, ?_⟩
@@ -848,9 +780,7 @@ theorem tendsto_birkhoffAverage_ae_integral
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
   have hI : MeasurableSpace.invariants T ≤ ‹MeasurableSpace X› :=
     MeasurableSpace.invariants_le T
-  -- The a.e. limit is `μ[g | I]`.
   have hbirk := tendsto_birkhoffAverage_ae hmp hg
-  -- `μ[g | I]` is a.e. `T`-invariant, hence (ergodicity) a.e. constant.
   have hcomp : (μ[g | MeasurableSpace.invariants T]) ∘ T
       =ᵐ[μ] μ[g | MeasurableSpace.invariants T] :=
     condExp_invariants_comp_self hmp hg
@@ -858,7 +788,6 @@ theorem tendsto_birkhoffAverage_ae_integral
     (stronglyMeasurable_condExp.mono hI).aestronglyMeasurable
   obtain ⟨c, hc⟩ := hT.ae_eq_const_of_ae_eq_comp_ae
     (g := μ[g | MeasurableSpace.invariants T]) haesm hcomp
-  -- The constant is `∫ g`, since `∫ μ[g|I] = ∫ g` and `∫ (const c) = c`.
   have hcval : c = ∫ y, g y ∂μ := by
     have h1 : ∫ x, (μ[g | MeasurableSpace.invariants T]) x ∂μ = ∫ y, g y ∂μ :=
       integral_condExp hI
@@ -866,7 +795,6 @@ theorem tendsto_birkhoffAverage_ae_integral
       integral_congr_ae hc
     rw [h2, integral_const, probReal_univ, one_smul] at h1
     exact h1
-  -- Rewrite the limit.
   filter_upwards [hbirk, hc] with x hx hcx
   rw [hcx, hcval] at hx
   exact hx

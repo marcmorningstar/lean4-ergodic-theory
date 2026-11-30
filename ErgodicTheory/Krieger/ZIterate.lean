@@ -123,9 +123,7 @@ lemma ziter_eq_perm_zpow (e : α ≃ᵐ α) (n : ℤ) :
       MeasurableEquiv.coe_toEquiv]
   | negSucc k =>
     rw [ziter_negSucc, zpow_negSucc]
-    -- `((e.toEquiv) ^ (k+1))⁻¹ = (e.toEquiv⁻¹) ^ (k+1)`, whose coercion iterates `e.symm`.
     rw [← inv_pow, Equiv.Perm.coe_pow]
-    -- `⇑(e.toEquiv⁻¹) = ⇑(e.toEquiv.symm) = (e.symm : α → α)`.
     rw [Equiv.Perm.coe_inv, MeasurableEquiv.coe_toEquiv_symm]
 
 /-- **The cocycle / group law.** `ziter e (m + n) = ziter e m ∘ ziter e n`. Transported from
@@ -153,8 +151,6 @@ lemma measurable_ziter (e : α ≃ᵐ α) (n : ℤ) : Measurable (ziter e n) := 
 from `he` via `MeasurePreserving.symm`. -/
 lemma measurePreserving_ziter (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ) (n : ℤ) :
     MeasurePreserving (ziter e n) μ μ := by
-  -- The inverse `e.symm` is measure preserving: `he.symm e` gives `MeasurePreserving e.symm μ μ`
-  -- directly (with `μa = μb = μ`, `MeasurePreserving.symm` swaps to `μ μ`).
   have hsymm : MeasurePreserving (e.symm : α → α) μ μ := he.symm e
   cases n with
   | ofNat k => rw [ziter_ofNat]; exact he.iterate k

@@ -210,14 +210,12 @@ lemma sum_braket_htp (α : DensityMatrix e) (hα : α.val.PosDef)
       = ∑ c : e, ∑ c' : e, ((Umᴴ * Um) (j0, c) (j0', c')) * α.val c' c := by
     rw [Fintype.sum_prod_type_right]
     simp only [hent]
-    -- reorder ∑ b ∑ a ∑ i → ∑ b ∑ i ∑ a, then contract the ancilla index
     have hswap : ∀ b : e,
         (∑ a : e, ∑ i : n, star (mixedKraus α Um a b i j0) * mixedKraus α Um a b i j0')
           = ∑ i : n, ∑ a : e, star (mixedKraus α Um a b i j0) * mixedKraus α Um a b i j0' :=
       fun b => Finset.sum_comm
     simp only [hswap]
     simp only [mixedKraus_contract_left α hα Um]
-    -- now ∑ b, ∑ i, ∑ c, ∑ c', star(Um) * Um * α c' c
     rw [reorder_bicc (fun b i c c' =>
       star (Um (i, b) (j0, c)) * Um (i, b) (j0', c') * α.val c' c)]
     refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun c' _ => ?_
@@ -254,7 +252,6 @@ lemma mixedAncilla_toMat (α : DensityMatrix e) (hα : α.val.PosDef)
       = partialTraceRight (Um * (X ⊗ₖ α.val) * Umᴴ) := by
   ext i0 i0'
   rw [partialTraceRight_apply]
-  -- RHS entry expansion
   have hin : ∀ (f : e) (j2 : n) (c' : e),
       (Um * (X ⊗ₖ α.val)) (i0, f) (j2, c') * Umᴴ (j2, c') (i0', f)
         = ∑ j1 : n, ∑ c : e,
@@ -329,7 +326,6 @@ lemma mixedAncilla_adj (α : DensityMatrix e) (hα : α.val.PosDef)
           (Umᴴ * (Y ⊗ₖ (1 : Matrix e e ℂ)) * Um * ((1 : Matrix n n ℂ) ⊗ₖ α.val)) := by
   ext j0 j0'
   rw [partialTraceRight_apply]
-  -- RHS entry expansion of the three-factor core `Umᴴ (Y⊗1) Um`.
   have hA3 : ∀ (f : e) (r : n) (s : e),
       (Umᴴ * (Y ⊗ₖ (1 : Matrix e e ℂ)) * Um) (j0, f) (r, s)
         = ∑ b : e, ∑ i : n, ∑ i' : n,
@@ -374,7 +370,6 @@ lemma mixedAncilla_adj (α : DensityMatrix e) (hα : α.val.PosDef)
       simp only [Finset.sum_mul]
     · intro r _ hr; rw [ite_eq_right hr, zero_mul]
     · intro h; exact absurd (Finset.mem_univ j0') h
-  -- LHS entry expansion
   have hent : ∀ b a : e, ((mixedKraus α Um a b)ᴴ * Y * (mixedKraus α Um a b)) j0 j0'
       = ∑ i' : n, ∑ i : n,
           star (mixedKraus α Um a b i j0) * Y i i' * mixedKraus α Um a b i' j0' := by
@@ -564,4 +559,3 @@ theorem petz_equality_recovery (α : DensityMatrix e) (hα : α.val.PosDef)
     (stinespring_intertwinesIt α hα U ρ σ hρ hσ hΛρ hΛσ hEq)
 
 end OperatorEntropy.Lieb
-

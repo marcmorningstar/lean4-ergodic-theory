@@ -86,12 +86,10 @@ private theorem descend_vanishing {φ : Shift α₀ → ℝ}
   intro n p hp
   rcases Nat.eq_zero_or_pos n with hn0 | hnpos
   · subst hn0; simp [birkhoffSum]
-  · -- `p` is `n`-periodic on `ℕ`
-    have hpper : ∀ m : ℕ, p (m + n) = p m := by
+  · have hpper : ∀ m : ℕ, p (m + n) = p m := by
       intro m
       have h := congrFun hp m
       rwa [shiftMap_iterate_apply] at h
-    -- hence `p` is invariant under reduction mod `n`
     have hpmod : ∀ m : ℕ, p (m % n) = p m := by
       intro m
       have haux : ∀ t a : ℕ, p (a + n * t) = p a := by
@@ -104,7 +102,6 @@ private theorem descend_vanishing {φ : Shift α₀ → ℝ}
           rw [hstep, hpper, ih a]
       calc p (m % n) = p (m % n + n * (m / n)) := (haux (m / n) (m % n)).symm
         _ = p m := by rw [Nat.mod_add_div]
-    -- the bi-infinite `n`-periodization
     set pZ : BiShift α₀ := fun j : ℤ => p ((j % (n : ℤ)).toNat) with hpZdef
     have htoShiftpZ : toShift pZ = p := by
       funext m
@@ -119,7 +116,6 @@ private theorem descend_vanishing {φ : Shift α₀ → ℝ}
         have hrw : j + (n : ℤ) = j + n * 1 := by ring
         rw [hrw, Int.add_mul_emod_self_left]
       rw [hemod]
-    -- the lifted Birkhoff sum along `pZ` equals the Birkhoff sum along `p`
     have hsc : Function.Semiconj (toShift (α₀ := α₀)) biShiftMap shiftMap := toShift_biShiftMap
     have hsum_eq : birkhoffSum biShiftMap (φ ∘ toShift) n pZ = birkhoffSum shiftMap φ n p := by
       simp only [birkhoffSum]

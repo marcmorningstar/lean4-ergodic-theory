@@ -51,7 +51,6 @@ theorem IsOseledetsFiltration.returnTime_tendsto_topExponent
     ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => Real.log ‖cocycle A (⇑T) n x‖ / roofSum T hτ (n : ℤ) x) atTop
       (𝓝 (lam ⟨0, hk⟩ / ∫ y, τ y ∂μ)) := by
-  -- the MET top-exponent limit discharges the base-growth hypothesis (rate `lam ⟨0, hk⟩`)
   have hgrow := hV.tendsto_log_opNorm_cocycle hA hk
   have hroof := tendsto_roofAverage_ae T hτ hT hτint
   have hτne : (∫ y, τ y ∂μ) ≠ 0 :=

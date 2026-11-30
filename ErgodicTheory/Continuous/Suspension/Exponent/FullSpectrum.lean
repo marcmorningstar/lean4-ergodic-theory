@@ -81,14 +81,11 @@ theorem measurable_compoundMatrix (k : ℕ) :
     Measurable
       (fun M : Matrix (Fin d) (Fin d) ℝ => ExteriorNorm.compoundMatrix k M) := by
   refine measurable_pi_iff.2 fun t => measurable_pi_iff.2 fun s => ?_
-  -- The `(t, s)` entry is `(M.submatrix rowsel colsel).det`, a `k × k` determinant.
   simp only [ExteriorNorm.compoundMatrix, Matrix.of_apply]
-  -- Unfold the determinant as a polynomial in the submatrix entries, which are entries of `M`.
   simp only [Matrix.det_apply]
   refine Finset.measurable_sum _ fun σ _ => ?_
   refine Measurable.const_smul ?_ _
   refine Finset.measurable_prod _ fun i _ => ?_
-  -- The factor is `M.submatrix _ _ (σ i) i = M (rowsel (σ i)) (colsel i)`, a single entry of `M`.
   simp only [Matrix.submatrix_apply]
   exact (measurable_pi_apply _).comp (measurable_pi_apply _)
 
@@ -192,11 +189,9 @@ theorem gammaK_succ_sub_gammaK (i : Fin d) :
     gammaK hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt)
         - gammaK hT hA hAmeas hint hint' (le_of_lt i.isLt)
       = exponents hT hA hAmeas hint hint' i := by
-  -- Telescope the partial sums: `Γ_{i+1} − Γ_i = exponents i`.
   have hsucc := gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt)
   have hi := gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (le_of_lt i.isLt)
   rw [hsucc, hi]
-  -- `∑_{j < i+1} exponents (castLE j) − ∑_{j < i} exponents (castLE j) = exponents i`.
   rw [Fin.sum_univ_castSucc]
   have hcong : ∀ j : Fin (i : ℕ),
       exponents hT hA hAmeas hint hint'
@@ -236,12 +231,10 @@ theorem suspension_perExponent_scaling (i : Fin d)
         (gammaK hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt) / ∫ y, τ y ∂μ)
             - gammaK hT hA hAmeas hint hint' (le_of_lt i.isLt) / ∫ y, τ y ∂μ
           = exponents hT hA hAmeas hint hint' i / ∫ y, τ y ∂μ := by
-  -- The two consecutive partial-sum flow exponents, realized a.e. on the suspension.
   have hsucc := ae_suspensionMeasure_hasFlowExponent_extGen hT hA hAmeas hint hint' hτ
     (Nat.succ_le_of_lt i.isLt) hc hcpos hC hroof hτ_pos
   have hi := ae_suspensionMeasure_hasFlowExponent_extGen hT hA hAmeas hint hint' hτ
     (le_of_lt i.isLt) hc hcpos hC hroof hτ_pos
-  -- The increment identity is the base telescoping divided by `∫τ`.
   have hincr :
       (gammaK hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt) / ∫ y, τ y ∂μ)
           - gammaK hT hA hAmeas hint hint' (le_of_lt i.isLt) / ∫ y, τ y ∂μ

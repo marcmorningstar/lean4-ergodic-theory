@@ -307,7 +307,6 @@ theorem cat_flag_length {k : ℕ} {ν : Fin k → ℝ} (hν : StrictAnti ν)
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (catℝ ^ n) v‖) atTop (𝓝 (a * ν i))) :
     k = 2 := by
-  -- every exponent is `log λ` or `log μ`
   have hval : ∀ i : Fin k, a * ν i = Real.log lam ∨ a * ν i = Real.log mu := by
     intro i
     obtain ⟨v, hv, hv'⟩ := IsConcreteLE.exists_of_lt (hstrict i)
@@ -319,7 +318,6 @@ theorem cat_flag_length {k : ℕ} {ν : Fin k → ℝ} (hν : StrictAnti ν)
     rcases catVec_rate_cases hv0' hg with h | h
     · exact Or.inl h.2
     · exact Or.inr h.2
-  -- the expanding and the contracting eigenvectors realise both values
   have hreal : ∀ w : Fin 2 → ℝ, w ≠ 0 → ∀ L, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ *
       Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (catℝ ^ n) (WithLp.toLp 2 w)‖) atTop (𝓝 L) →
       ∃ i : Fin k, a * ν i = L := by
@@ -332,7 +330,6 @@ theorem cat_flag_length {k : ℕ} {ν : Fin k → ℝ} (hν : StrictAnti ν)
     aplus_stable)
   have hne : i₁ ≠ i₂ := by
     rintro rfl; rw [hi₁] at hi₂; exact log_mu_lt_log_lam.ne' hi₂
-  -- an exponent strictly between two others would have to differ from both values
   have ha : a ≠ 0 := by
     rintro rfl; rw [zero_mul] at hi₁ hi₂; exact log_mu_lt_log_lam.ne' (hi₁.symm.trans hi₂)
   by_contra hk2
@@ -360,14 +357,12 @@ theorem cat_flag_two {ν : Fin 2 → ℝ} (hν : StrictAnti ν)
     a * ν 0 = Real.log lam ∧ a * ν 1 = Real.log mu ∧
       W 1 = Submodule.span ℝ {catStableVec} := by
   have hl := log_mu_lt_log_lam
-  -- the stable eigenvector realises `log μ` on its stratum
   have hs0 : catStableVec ≠ 0 := by
     rw [catStableVec, Ne, WithLp.toLp_eq_zero]; exact ne_zero_of_first_one
   obtain ⟨i, hi, hi'⟩ := exists_stratum h0 h2 hs0
   have hsi : a * ν i = Real.log mu :=
     tendsto_nhds_unique (hgrow i _ hi hi')
       (catVec_growth_stable ne_zero_of_first_one aplus_stable)
-  -- the expanding eigenvector realises `log λ` on its stratum
   have hu0 : catUnstableVec ≠ 0 := by
     rw [catUnstableVec, Ne, WithLp.toLp_eq_zero]; exact ne_zero_of_first_one
   obtain ⟨j, hj, hj'⟩ := exists_stratum h0 h2 hu0
@@ -587,7 +582,6 @@ theorem catQuotientFlowCocycle_oseledets :
     (integrable_const _) (integrable_const _)
     (fun s hs q => posLog_catQuotientFlowCocycle_le hs q)
     (fun s hs q => posLog_inv_catQuotientFlowCocycle_le hs q)
-  -- the length of the flag, read off at one typical point
   obtain ⟨q₀, h0, hk, hstrict, hgrow⟩ := hae.exists
   have hk2 : k = 2 := cat_flag_length (W := fun i => V i q₀) hν h0 hk hstrict
     (fun i v hv hv' => tendsto_catPow_of_flow (hgrow i v hv hv'))

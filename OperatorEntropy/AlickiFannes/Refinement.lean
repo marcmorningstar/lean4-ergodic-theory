@@ -77,7 +77,6 @@ structure OperationalPartition (d k : ℕ) where
   /-- The partition-of-unity relation. -/
   partUnity : ∑ i, (op i)ᴴ * (op i) = 1
 
-
 /-- The time-ordered refinement of an operational partition `X` along the dynamics `Φ`:
 `refine Φ X (n+1) f = x_{f 0} · Φ(refine Φ X n (tail f))`, with `refine Φ X 0 _ = 1`.  This
 telescopes to `x_{f 0} · Φ(x_{f 1}) ⋯ Φⁿ⁻¹(x_{f (n-1)})`. -/

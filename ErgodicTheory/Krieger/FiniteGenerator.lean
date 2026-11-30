@@ -192,7 +192,6 @@ lemma decPair_dataOf {b : α} (hb : b ∈ S.B) :
   unfold decPair dataOf
   rw [dite_eq_left h, Function.leftInverse_invFun S.enc.injective]
 
-
 lemma hroom : ∀ b ∈ S.B, slotPos S.r S.D ≤ cnt (actWord e F₀ b) 0 S.N :=
   fun b hb => (S.hJ b hb S.D S.hDJ).le
 
@@ -541,7 +540,6 @@ theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
   have hε'pos : 0 < ε' := lt_min hε hApos
   have hε'ε : ε' ≤ ε := min_le_left _ _
   have hε'A : ε' ≤ A := min_le_right _ _
-  -- the parameters `r`, `η`, `δ₁`
   set r := ⌈8 * θ * L / ε'⌉₊ + 2 with hr_def
   have hr : 2 ≤ r := by omega
   have hrpos : (0 : ℝ) < r := by positivity
@@ -560,7 +558,6 @@ theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
   have hδ₁L : 2 * δ₁ * L < ε' / 8 := by nlinarith
   have hδ₁ε : 2 * δ₁ < ε' := by nlinarith
   have hδ₁1 : 2 * δ₁ < 1 := by nlinarith
-  -- choice of `N`
   have hT1 := tendsto_measure_compl_typicalSet (μ := μ) herg hp hm₀ hF₀ hηpos
   have hT2 : Tendsto (fun N : ℕ => (((r : ℝ) + 5) * L + Real.log N) / N) atTop (nhds 0) := by
     have h1 := tendsto_const_div_atTop_nhds_zero_nat (((r : ℝ) + 5) * L)
@@ -575,7 +572,6 @@ theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
         ENNReal.ofReal δ₁ ∧ (((r : ℝ) + 5) * L + Real.log N) / N < ε' / 8 :=
     ((eventually_ge_atTop 1).and (((tendsto_order.1 hT1).2 _ (ENNReal.ofReal_pos.mpr hδ₁pos)).and
       ((tendsto_order.1 hT2).2 _ (by positivity)))).exists.imp fun N h => ⟨h.1, h.2.1, h.2.2⟩
-  -- the typical set and the tower
   set p := pairCode q (markedCode c₀ F₀) with hp_def
   set m₀ := markedCode c₀ F₀ with hm₀_def
   set G := typicalSet e μ p m₀ F₀ N H₁ H₂ η with hG_def
@@ -646,7 +642,6 @@ theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
         (Nat.div_mul_le_self X r)
       nlinarith
     exact (slotPos_lt_of_mul_le hr hν hjr).trans_le (hvis b hb)
-  -- numeric estimates
   have hXreal : ((N : ℝ) * (θ - η) - (r + 3)) * (r - 1) ≤ X := by
     have h1 : (N : ℝ) * (θ - η) - (r + 3) ≤ ((ν₀ - (r + 3) : ℕ) : ℝ) := by
       have hc := Nat.le_ceil ((N : ℝ) * (θ - η))
@@ -692,12 +687,10 @@ theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
       lt_of_lt_of_le (mul_pos hNpos (by linarith)) hkey
     have : (0 : ℝ) < (J : ℝ) - D := (mul_pos_iff_of_pos_right hL).mp h1
     exact_mod_cast (show (D : ℝ) < J by linarith)
-  -- the setup
   let S : CodingSetup μ e k c₀ F₀ q :=
     { N := N, r := r, D := D, K := K, J := J, a := a, B := B, hk := hk, hn := hn,
       hN := hN1, hK := hK1, hr := hr, hB := hBm, htower := htowB, enc := enc,
       htyp := fun b hb => (htyp b hb.2).1, hcard := hcard, hJ := hJslot, hDJ := hJD }
-  -- the measure of the tower
   set T := {x | ∃ i : ℕ, i < N ∧ ziter e (-(i : ℤ)) x ∈ B} with hT_def
   have hTm : MeasurableSet T := by
     rw [hT_def, tower_eq_iUnion]

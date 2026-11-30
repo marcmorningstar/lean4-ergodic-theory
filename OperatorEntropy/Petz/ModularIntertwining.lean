@@ -136,6 +136,3 @@ def IntertwinesIt {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : DensityMatrix
 end OperatorEntropy.Lieb
 
 end
-
-
-

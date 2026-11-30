@@ -78,7 +78,6 @@ theorem sum_lam0_eq_integral_log_abs_det
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
       atTop (𝓝 (lam0 i))) :
     ∑ j ∈ Finset.range d, lam0 j = ∫ x, Real.log |(A x).det| ∂μ := by
-  -- Identify `lam0 j = exponents j` for each `j < d` via uniqueness of a.e. limits.
   have hpoint : ∀ j : ℕ, (hj : j < d) →
       lam0 j = exponents hT hA hAmeas hint hint' ⟨j, hj⟩ := by
     intro j hj
@@ -86,7 +85,6 @@ theorem sum_lam0_eq_integral_log_abs_det
       (Filter.Eventually.and (hlam0 j hj)
         (exponents_tendsto_log_singularValue hT hA hAmeas hint hint' ⟨j, hj⟩)).exists
     exact tendsto_nhds_unique hx1 hx2
-  -- Rewrite the range sum as a `Fin d` sum and conclude via the determinant identity.
   rw [← sumAllExp_eq_integral_log_abs_det hT hA hAmeas hint hint', sumAllExp]
   rw [Finset.sum_range fun j => lam0 j]
   exact Finset.sum_congr rfl fun i _ => hpoint (i : ℕ) i.isLt
@@ -142,12 +140,10 @@ theorem sum_mu0_eq_neg_sum_lam0
     ∑ j ∈ Finset.range d, mu0 j = - ∑ j ∈ Finset.range d, lam0 j := by
   have hTm : MeasurePreserving T μ μ := hT.toMeasurePreserving
   have hbd : BackwardData μ A T := backwardData_of hA hAmeas hTm hint hint'
-  -- Backward sum identity from the general forward identity applied to the backward system.
   have hback : ∑ j ∈ Finset.range d, mu0 j
       = ∫ x, Real.log |(backwardGen A T x).det| ∂μ :=
     sum_lam0_eq_integral_log_abs_det (T := ⇑T.symm) hT.symm
       hbd.det_ne_zero hbd.measurable hbd.integrableLogNorm hbd.integrableLogNorm_inv mu0 hmu0
-  -- Forward sum identity.
   have hfwd : ∑ j ∈ Finset.range d, lam0 j = ∫ x, Real.log |(A x).det| ∂μ :=
     sum_lam0_eq_integral_log_abs_det hT hA hAmeas hint hint' lam0 hlam0
   rw [hback, integral_log_abs_det_backwardGen_eq_neg (A := A) hT, hfwd]
@@ -193,17 +189,13 @@ private theorem neg_p_rev_le_q {p q : ℕ → ℝ} {d : ℕ}
     - p (d - 1 - j) ≤ q j := by
   by_contra hlt
   rw [not_le] at hlt
-  -- `hlt : q j < - p (d - 1 - j)`, i.e. `p (d-1-j) + q j < 0`.
   have hkrev : d - 1 - j < d := by omega
   have hsum : p (d - 1 - j) + q j < 0 := by linarith
   have hb := hcount (p (d - 1 - j)) (q j) hsum
-  -- `countLe p (p (d-1-j)) ≥ d - (d-1-j) = j + 1`.
   have hp1 : d - (d - 1 - j) ≤ countLe p d (p (d - 1 - j)) :=
     le_countLe_of_antitone hp le_rfl
-  -- `countLe q (q j) ≥ d - j`.
   have hq1 : d - j ≤ countLe q d (q j) :=
     le_countLe_of_antitone hq le_rfl
-  -- `(d - (d-1-j)) + (d - j) = (j+1) + (d-j) = d+1 > d`, contradiction.
   omega
 
 /-- **Reflection from counting bound and sum.** Let `p, q : ℕ → ℝ` be antitone on `[0, d)`.
@@ -223,16 +215,13 @@ theorem reflect_of_counting_and_sum {p q : ℕ → ℝ} {d : ℕ}
         + ((Finset.range d).filter (fun j => q j ≤ b)).card ≤ d)
     (hsum : ∑ j ∈ Finset.range d, q j = - ∑ j ∈ Finset.range d, p j) :
     ∀ j : ℕ, j < d → q j = - p (d - 1 - j) := by
-  -- The pointwise lower bound.
   have hle : ∀ j ∈ Finset.range d, - p (d - 1 - j) ≤ q j := by
     intro j hj
     exact neg_p_rev_le_q hp hq hcount (Finset.mem_range.mp hj)
-  -- The sum of the lower bounds equals `∑ q` (via reindexing `j ↦ d - 1 - j`).
   have hreindex : ∑ j ∈ Finset.range d, (- p (d - 1 - j)) = - ∑ j ∈ Finset.range d, p j := by
     rw [Finset.sum_range_reflect (fun j => - p j) d, ← Finset.sum_neg_distrib]
   have hsumeq : ∑ j ∈ Finset.range d, (- p (d - 1 - j)) = ∑ j ∈ Finset.range d, q j := by
     rw [hreindex, ← hsum]
-  -- The slacks `q j - (- p (d-1-j)) ≥ 0` sum to zero, hence each is zero.
   have hslack : ∀ j ∈ Finset.range d, 0 ≤ q j - (- p (d - 1 - j)) :=
     fun j hj => by linarith [hle j hj]
   have hslacksum : ∑ j ∈ Finset.range d, (q j - (- p (d - 1 - j))) = 0 := by
@@ -284,26 +273,21 @@ theorem expEnum_eq_neg_rev_of_counting {p q : ℕ → ℝ} {d : ℕ}
   have hset : distinctExp q d = (distinctExp p d).image Neg.neg :=
     distinctExp_eq_image_neg hrefl
   have hcard : numExp q d = numExp p d := numExp_eq_of_counting hrefl
-  -- The candidate strictly monotone enumeration of `distinctExp q d`.
   set g : Fin (numExp q d) → ℝ :=
     fun i => - (distinctExp p d).orderEmbOfFin rfl (Fin.cast hcard i).rev with hg
-  -- `g` is strictly monotone.
   have hmono : StrictMono g := by
     intro x y hxy
     simp only [hg]
     rw [neg_lt_neg_iff]
     exact ((distinctExp p d).orderEmbOfFin rfl).strictMono
       (Fin.rev_lt_rev.mpr (by rwa [Fin.cast_lt_cast]))
-  -- `g` lands in `distinctExp q d`.
   have hrange : ∀ i, g i ∈ distinctExp q d := by
     intro i
     rw [hset, Finset.mem_image, hg]
     exact ⟨(distinctExp p d).orderEmbOfFin rfl (Fin.cast hcard i).rev,
       (distinctExp p d).orderEmbOfFin_mem rfl _, rfl⟩
-  -- Hence `g` is the ascending enumeration of `distinctExp q d`.
   have huniq : g = (distinctExp q d).orderEmbOfFin rfl :=
     Finset.orderEmbOfFin_unique rfl hrange hmono
-  -- Read off both sides as evaluations of `orderEmbOfFin`.
   rw [expEnum, expEnum, ← huniq, hg]
 
 /-- **Backward sublevel count = forward strict-superlevel count.** With the reflection
@@ -315,7 +299,6 @@ theorem backward_count_eq_of_counting {p q : ℕ → ℝ} {d : ℕ}
     (hrefl : ∀ j : ℕ, j < d → q j = - p (d - 1 - j)) (t : ℝ) :
     ((Finset.range d).filter (fun j => q j ≤ - t)).card
       = d - ((Finset.range d).filter (fun j => p j < t)).card := by
-  -- `q j ≤ -t ↔ t ≤ p (d-1-j)`; reindex `j ↦ d-1-j` to a forward superlevel count.
   have hsuper : ((Finset.range d).filter (fun j => q j ≤ - t)).card
       = ((Finset.range d).filter (fun i => t ≤ p i)).card := by
     apply Finset.card_nbij' (fun j => d - 1 - j) (fun i => d - 1 - i)
@@ -335,7 +318,6 @@ theorem backward_count_eq_of_counting {p q : ℕ → ℝ} {d : ℕ}
     · intro i hi
       simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi
       change d - 1 - (d - 1 - i) = i; omega
-  -- Superlevel = complement of strict sublevel within `range d`.
   rw [hsuper]
   have hcompl : (Finset.range d).filter (fun i => t ≤ p i)
       = (Finset.range d) \ (Finset.range d).filter (fun i => p i < t) := by
@@ -361,11 +343,8 @@ theorem forward_strict_count_eq_succ {p : ℕ → ℝ} {d : ℕ}
   intro hj
   constructor
   · intro hlt
-    -- `p j` is a distinct value `< λᵢ`, so `p j ≤ λ_{i+1}` (the largest distinct below `λᵢ`).
     obtain ⟨k, hk⟩ := exists_expEnum_eq p hj
     rw [← hk] at hlt ⊢
-    -- `expEnum p d k < expEnum p d i` ⟹ `i < k` (strict antitone) ⟹ `i+1 ≤ k`
-    -- ⟹ `expEnum p d k ≤ expEnum p d (i+1)` (antitone).
     have hik : i < k := by
       by_contra hle
       rw [not_lt] at hle
@@ -374,7 +353,6 @@ theorem forward_strict_count_eq_succ {p : ℕ → ℝ} {d : ℕ}
       rw [Fin.le_def]; simp only; omega
     exact (expEnum_strictAnti p d).antitone this
   · intro hle
-    -- `p j ≤ λ_{i+1} < λᵢ`.
     exact lt_of_le_of_lt hle (expEnum_strictAnti p d (by rw [Fin.lt_def]; simp))
 
 end Corollaries

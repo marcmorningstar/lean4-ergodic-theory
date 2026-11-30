@@ -50,23 +50,16 @@ theorem orthProjMatrix_range_toEuclideanCLM
     (P : Matrix (Fin d) (Fin d) ℝ) (hsa : IsSelfAdjoint P) (hidem : P * P = P) :
     orthProjMatrix (LinearMap.range (Matrix.toEuclideanCLM (𝕜 := ℝ) P).toLinearMap) = P := by
   set E := EuclideanSpace ℝ (Fin d)
-  -- The continuous linear map associated to `P`.
   set L : E →L[ℝ] E := Matrix.toEuclideanCLM (𝕜 := ℝ) P with hL
-  -- `L` is a star projection: self-adjoint and idempotent, transported through the
-  -- star-algebra equivalence `toEuclideanCLM`.
   have hLsa : IsSelfAdjoint L := hsa.map (Matrix.toEuclideanCLM (𝕜 := ℝ))
   have hLidem : IsIdempotentElem L := by
     have : L * L = L := by
       rw [hL, ← map_mul, hidem]
     exact this
   have hsp : IsStarProjection L := ⟨hLidem, hLsa⟩
-  -- A star projection equals the orthogonal projection onto its own range.
   obtain ⟨_, hLeq⟩ :=
     isStarProjection_iff_eq_starProjection_range.mp hsp
-  -- `L.range` (as a `ContinuousLinearMap`) is the same submodule as
-  -- `LinearMap.range L.toLinearMap`.
   have hrange : (L.range) = LinearMap.range L.toLinearMap := rfl
-  -- Unfold `orthProjMatrix` and rewrite the projection as `L`.
   rw [orthProjMatrix, ← hrange, ← hLeq, hL, StarAlgEquiv.symm_apply_apply]
 
 variable {X : Type*} [MeasurableSpace X]

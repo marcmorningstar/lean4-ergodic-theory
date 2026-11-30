@@ -69,7 +69,6 @@ theorem image_towerBase (e : α ≃ᵐ α) (A : Set α) (N : ℕ) (i : ℕ) :
         (e : α → α)^[m * N + i] '' (returnLevel e A (k + 1)) := by
   simp only [towerBase, Set.image_iUnion]
   refine iUnion_congr fun k => iUnion_congr fun m => iUnion_congr fun _ => ?_
-  -- `eⁱ '' (e^[m·N] '' rl) = e^[i + m·N] '' rl = e^[m·N + i] '' rl`.
   rw [← Set.image_comp, ← Function.iterate_add]
   rw [show i + m * N = m * N + i by ring]
 
@@ -81,7 +80,6 @@ theorem pairwise_disjoint_levels (e : α ≃ᵐ α) (A : Set α) (N : ℕ) :
   intro i₁ i₂ hne
   simp only [Function.onFun]
   rw [image_towerBase, image_towerBase]
-  -- Each floor of level `i₁` is disjoint from each floor of level `i₂`.
   rw [Set.disjoint_iUnion_left]
   intro k₁
   rw [Set.disjoint_iUnion_left]
@@ -94,7 +92,6 @@ theorem pairwise_disjoint_levels (e : α ≃ᵐ α) (A : Set α) (N : ℕ) :
   intro m₂
   rw [Set.disjoint_iUnion_right]
   intro hguard₂
-  -- Apply `disjoint_skyscraper_floors` with heights `j₁ = m₁·N + i₁ ≤ k₁`, `j₂ = m₂·N + i₂ ≤ k₂`.
   have hi₁ : (i₁ : ℕ) < N := i₁.isLt
   have hi₂ : (i₂ : ℕ) < N := i₂.isLt
   have hj₁k₁ : m₁ * N + (i₁ : ℕ) ≤ k₁ := by
@@ -103,7 +100,6 @@ theorem pairwise_disjoint_levels (e : α ≃ᵐ α) (A : Set α) (N : ℕ) :
   have hj₂k₂ : m₂ * N + (i₂ : ℕ) ≤ k₂ := by
     have : (m₂ + 1) * N ≤ k₂ + 1 := hguard₂
     nlinarith [hi₂, this]
-  -- Heights differ: they are `≢ mod N` since `i₁ ≠ i₂` are both `< N`.
   have hheights : m₁ * N + (i₁ : ℕ) ≠ m₂ * N + (i₂ : ℕ) := by
     intro h
     have hmodgen : ∀ (m i : ℕ), i < N → (m * N + i) % N = i := by
@@ -178,18 +174,16 @@ theorem nonTop_covered {N : ℕ} (hN : 1 ≤ N) {j k : ℕ}
     (hnotTop : j < ((k + 1) / N) * N) :
     ∃ m : ℕ, (m + 1) * N ≤ k + 1 ∧ ∃ i : ℕ, i < N ∧ j = m * N + i := by
   refine ⟨j / N, ?_, j % N, Nat.mod_lt _ (by omega), ?_⟩
-  · -- `(j/N + 1)·N ≤ k+1` from `j < ⌊(k+1)/N⌋·N`.
-    have h1 : j / N < (k + 1) / N := by
+  · have h1 : j / N < (k + 1) / N := by
       by_contra h
-      push Not at h  -- `(k+1)/N ≤ j/N`
+      push Not at h
       have hmul : ((k + 1) / N) * N ≤ (j / N) * N := by gcongr
       have hle : (j / N) * N ≤ j := Nat.div_mul_le_self j N
       omega
     have h2 : j / N + 1 ≤ (k + 1) / N := h1
     calc (j / N + 1) * N ≤ ((k + 1) / N) * N := by gcongr
       _ ≤ k + 1 := Nat.div_mul_le_self (k + 1) N
-  · -- `j = (j/N)·N + j%N`.
-    have h := Nat.div_add_mod j N  -- `N · (j / N) + j % N = j`
+  · have h := Nat.div_add_mod j N
     have hc : N * (j / N) = (j / N) * N := Nat.mul_comm _ _
     omega
 
@@ -197,7 +191,7 @@ theorem nonTop_covered {N : ℕ} (hN : 1 ≤ N) {j k : ℕ}
 `⌊(k+1)/N⌋·N ≤ j ≤ k` is exactly `(k+1) mod N`. -/
 theorem topBlock_count (N k : ℕ) :
     k + 1 - ((k + 1) / N) * N = (k + 1) % N := by
-  have h := Nat.div_add_mod (k + 1) N  -- `N · ((k+1)/N) + (k+1)%N = k+1`
+  have h := Nat.div_add_mod (k + 1) N
   have hc : N * ((k + 1) / N) = ((k + 1) / N) * N := Nat.mul_comm _ _
   omega
 
@@ -222,7 +216,6 @@ theorem floor_subset_coveredSet (e : α ≃ᵐ α) (A : Set α) {N : ℕ} (hN : 
   rintro y ⟨x, hx, rfl⟩
   rw [coveredSet, mem_iUnion]
   refine ⟨⟨i, hiN⟩, ?_⟩
-  -- `y = eʲ x = e^[m·N + i] x = eⁱ (e^[m·N] x)`, and `e^[m·N] x ∈ towerBase`.
   refine ⟨(e : α → α)^[m * N] x, ?_, ?_⟩
   · rw [towerBase, mem_iUnion]
     refine ⟨k, ?_⟩
@@ -239,13 +232,11 @@ theorem compl_inter_skyscraper_subset_topFloors (e : α ≃ᵐ α) (A : Set α) 
   rw [mem_skyscraper_iff] at hysky
   obtain ⟨k, j, hjk, x, hx, hxy⟩ := hysky
   by_cases htop : ((k + 1) / N) * N ≤ j
-  · -- Top floor.
-    rw [topFloors, mem_iUnion]
+  · rw [topFloors, mem_iUnion]
     refine ⟨k, ?_⟩
     rw [mem_iUnion]; refine ⟨j, ?_⟩
     rw [mem_iUnion]; exact ⟨⟨htop, hjk⟩, ⟨x, hx, hxy⟩⟩
-  · -- Not top: `j < ⌊(k+1)/N⌋·N ⟹ y ∈ C`, contradicting `y ∈ Cᶜ`.
-    push Not at htop
+  · push Not at htop
     exact absurd (floor_subset_coveredSet e A hN htop ⟨x, hx, hxy⟩) hyC
 
 /-! ## The residual measure bound -/

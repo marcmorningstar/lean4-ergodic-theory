@@ -55,12 +55,10 @@ namespace ErgodicTheory
 theorem parseval_bridge (f : ℝ → ℂ) (hf : Measurable f) (hbd : ∀ s, ‖f s‖ ≤ 1) :
     ∑' n : ℤ, ‖∫ s in (0 : ℝ)..1, fourier (-n) (s : AddCircle (1 : ℝ)) • f s‖ ^ 2
       = ∫ s in (0 : ℝ)..1, ‖f s‖ ^ 2 := by
-  -- the lift to the circle
   set g : AddCircle (1 : ℝ) → ℂ := liftIoc (1 : ℝ) 0 f with hg
   have hvol : (volume : Measure (AddCircle (1 : ℝ))) = haarAddCircle := by
     rw [AddCircle.volume_eq_smul_haarAddCircle]
     simp
-  -- MemLp 2 for the lift
   have hmem : MemLp g 2 (haarAddCircle : Measure (AddCircle (1 : ℝ))) := by
     rw [← hvol]
     refine MemLp.memLp_liftIoc ?_
@@ -68,7 +66,6 @@ theorem parseval_bridge (f : ℝ → ℂ) (hf : Measurable f) (hbd : ∀ s, ‖f
     exact Filter.Eventually.of_forall hbd
   set gL : Lp ℂ 2 (haarAddCircle : Measure (AddCircle (1 : ℝ))) := hmem.toLp g with hgL
   have hcoe : (gL : AddCircle (1 : ℝ) → ℂ) =ᵐ[haarAddCircle] g := MemLp.coeFn_toLp hmem
-  -- coefficients agree with the interval integrals
   have hcoeff : ∀ n : ℤ, fourierCoeff (gL : AddCircle (1 : ℝ) → ℂ) n
       = ∫ s in (0 : ℝ)..1, fourier (-n) (s : AddCircle (1 : ℝ)) • f s := by
     intro n
@@ -86,13 +83,11 @@ theorem parseval_bridge (f : ℝ → ℂ) (hf : Measurable f) (hbd : ∀ s, ‖f
       rwa [uIoc_of_le zero_le_one, ← zero_add (1 : ℝ)] at hs
     filter_upwards [hIoc] with s hs hsmem
     rw [hg, liftIoc_coe_apply (hs hsmem)]
-  -- Parseval on the circle
   have hpars := tsum_sq_fourierCoeff gL
   have hLHS : ∑' n : ℤ, ‖∫ s in (0 : ℝ)..1, fourier (-n) (s : AddCircle (1 : ℝ)) • f s‖ ^ 2
       = ∑' n : ℤ, ‖fourierCoeff (gL : AddCircle (1 : ℝ) → ℂ) n‖ ^ 2 := by
     refine tsum_congr fun n => ?_
     rw [hcoeff n]
-  -- the L² norm integral transfers to the interval
   have hRHS : (∫ θ : AddCircle (1 : ℝ), ‖(gL : AddCircle (1 : ℝ) → ℂ) θ‖ ^ 2 ∂haarAddCircle)
       = ∫ s in (0 : ℝ)..1, ‖f s‖ ^ 2 := by
     have e1 : (∫ θ : AddCircle (1 : ℝ), ‖(gL : AddCircle (1 : ℝ) → ℂ) θ‖ ^ 2 ∂haarAddCircle)
@@ -143,20 +138,17 @@ theorem fibre_indicator_dichotomy (g : ℝ → ℝ) (hg : Measurable g)
       (∫ s in (0 : ℝ)..1, Complex.exp (-(2 * ↑Real.pi * Complex.I * ↑n * ↑s)) * (g s : ℂ)) = 0) :
     (∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), g s = 0) ∨
     (∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), g s = 1) := by
-  -- elementary pointwise bounds coming from `g ∈ {0,1}`
   have gnn : ∀ s, 0 ≤ g s := fun s => by rcases hval s with h | h <;> norm_num [h]
   have onegnn : ∀ s, 0 ≤ 1 - g s := fun s => by rcases hval s with h | h <;> norm_num [h]
   have gbd : ∀ s, ‖g s‖ ≤ 1 := fun s => by
     rcases hval s with h | h <;> norm_num [h, Real.norm_eq_abs]
   have onegbd : ∀ s, ‖1 - g s‖ ≤ 1 := fun s => by
     rcases hval s with h | h <;> norm_num [h, Real.norm_eq_abs]
-  -- the complexified fibre function
   set f : ℝ → ℂ := fun s => (g s : ℂ) with hfdef
   have hf : Measurable f := by rw [hfdef]; exact Complex.continuous_ofReal.measurable.comp hg
   have hbd : ∀ s, ‖f s‖ ≤ 1 := fun s => by
     simp only [hfdef]
     rcases hval s with h | h <;> norm_num [h, Complex.norm_real, Real.norm_eq_abs]
-  -- character matching: the abstract Fourier symbol equals the concrete exponential
   have hfourier : ∀ (n : ℤ) (s : ℝ),
       fourier (-n) (↑s : AddCircle (1 : ℝ)) • f s
         = Complex.exp (-(2 * ↑Real.pi * Complex.I * ↑n * ↑s)) * (g s : ℂ) := by
@@ -167,39 +159,31 @@ theorem fibre_indicator_dichotomy (g : ℝ → ℝ) (hg : Measurable g)
     congr 1
     push_cast
     ring
-  -- the squared-norm-of-`ℂ`-cast identity
   have hnormsq : ∀ x : ℝ, ‖(x : ℂ)‖ ^ 2 = x ^ 2 := fun x => by
     rw [Complex.norm_real, Real.norm_eq_abs, sq_abs]
-  -- Parseval, applied to `f`
   have hpars := parseval_bridge f hf hbd
-  -- the zero-mode coefficient equals the real interval integral of `g`
   have hc0 : (∫ s in (0 : ℝ)..1, fourier (-(0 : ℤ)) (↑s : AddCircle (1 : ℝ)) • f s)
       = ((∫ s in (0 : ℝ)..1, g s : ℝ) : ℂ) := by
     rw [intervalIntegral.integral_congr (fun s _ => hfourier 0 s),
       ← intervalIntegral.integral_ofReal]
     refine intervalIntegral.integral_congr (fun s _ => ?_)
     simp only [Int.cast_zero, mul_zero, zero_mul, neg_zero, Complex.exp_zero, one_mul]
-  -- every nonzero mode contributes `0`
   have hzero_terms : ∀ n : ℤ, n ≠ 0 →
       ‖∫ s in (0 : ℝ)..1, fourier (-n) (↑s : AddCircle (1 : ℝ)) • f s‖ ^ 2 = 0 := by
     intro n hn
     rw [intervalIntegral.integral_congr (fun s _ => hfourier n s), hmodes n hn, norm_zero]
     norm_num
-  -- collapse the Parseval sum to the zero mode
   have h1 : (∑' n : ℤ, ‖∫ s in (0 : ℝ)..1, fourier (-n) (↑s : AddCircle (1 : ℝ)) • f s‖ ^ 2)
       = (∫ s in (0 : ℝ)..1, g s) ^ 2 := by
     rw [tsum_eq_single 0 hzero_terms, hc0, hnormsq]
-  -- the right-hand `L²` integral collapses too, because `‖g‖² = g` on `{0,1}`
   have hRHS : (∫ s in (0 : ℝ)..1, ‖f s‖ ^ 2) = ∫ s in (0 : ℝ)..1, g s := by
     refine intervalIntegral.integral_congr (fun s _ => ?_)
     simp only [hfdef]
     rcases hval s with h | h <;> simp [h]
-  -- hence `(∫₀¹ g)² = ∫₀¹ g`, so `∫₀¹ g ∈ {0, 1}`
   have hmain : (∫ s in (0 : ℝ)..1, g s) ^ 2 = ∫ s in (0 : ℝ)..1, g s :=
     h1.symm.trans (hpars.trans hRHS)
   have hfac : (∫ s in (0 : ℝ)..1, g s) * ((∫ s in (0 : ℝ)..1, g s) - 1) = 0 := by
     linear_combination hmain
-  -- infrastructure to convert interval integrals to restricted integrals
   have : IsFiniteMeasure (volume.restrict (Set.Ioc (0 : ℝ) 1)) :=
     ⟨by rw [Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Ioc]
         exact ENNReal.ofReal_lt_top⟩
@@ -209,10 +193,8 @@ theorem fibre_indicator_dichotomy (g : ℝ → ℝ) (hg : Measurable g)
   have hJg : ∫ s, g s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)) = ∫ s in (0 : ℝ)..1, g s := by
     rw [intervalIntegral.integral_of_le zero_le_one]
   rcases mul_eq_zero.mp hfac with hI0 | hI1
-  · -- `∫₀¹ g = 0`, so `g = 0` a.e.
-    exact Or.inl (ae_zero_of_integral_zero hg gbd gnn (hJg.trans hI0))
-  · -- `∫₀¹ g = 1`, so `1 - g = 0` a.e., i.e. `g = 1` a.e.
-    have hI1' : (∫ s in (0 : ℝ)..1, g s) = 1 := sub_eq_zero.mp hI1
+  · exact Or.inl (ae_zero_of_integral_zero hg gbd gnn (hJg.trans hI0))
+  · have hI1' : (∫ s in (0 : ℝ)..1, g s) = 1 := sub_eq_zero.mp hI1
     have hconst : ∫ _s : ℝ, (1 : ℝ) ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)) = 1 := by
       rw [integral_const, measureReal_restrict_apply_univ, Real.volume_real_Ioc_of_le zero_le_one]
       simp
@@ -237,7 +219,6 @@ theorem measure_periodic_ae_zero_spread {g : ℝ → ℝ} (hper : ∀ s, g (s + 
     ∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) r)), g s = 0 := by
   rw [ae_iff, Measure.restrict_apply' measurableSet_Ioc]
   rw [ae_iff, Measure.restrict_apply' measurableSet_Ioc] at hnull
-  -- `k`-fold periodicity of `g`
   have hkper : ∀ (k : ℕ) (s : ℝ), g (s + k) = g s := by
     intro k
     induction k with
@@ -246,9 +227,7 @@ theorem measure_periodic_ae_zero_spread {g : ℝ → ℝ} (hper : ∀ s, g (s + 
         intro s
         have hreassoc : s + ((n : ℝ) + 1) = (s + n) + 1 := by ring
         rw [Nat.cast_succ, hreassoc, hper (s + n), ih s]
-  -- reduce the goal `volume (…) = 0` to `volume (…) ≤ 0`
   refine le_antisymm ?_ (zero_le )
-  -- every unit cell `Ioc k (k+1)` carries the same null mass as `Ioc 0 1`
   · have htrans : ∀ k : ℕ, volume ({s : ℝ | ¬ g s = 0} ∩ Set.Ioc (k : ℝ) ((k : ℝ) + 1))
         = volume ({s : ℝ | ¬ g s = 0} ∩ Set.Ioc (0 : ℝ) 1) := by
       intro k
@@ -266,7 +245,6 @@ theorem measure_periodic_ae_zero_spread {g : ℝ → ℝ} (hper : ∀ s, g (s + 
             (measure_preimage_add_right volume (k : ℝ) _).symm
         _ = volume ({s : ℝ | ¬ g s = 0} ∩ Set.Ioc (0 : ℝ) 1) := by rw [hpre]
     set N := ⌈r⌉₊ with hN
-    -- the punctured strip `Ioc 0 r` is covered by the first `N` unit cells
     have hcover : {s : ℝ | ¬ g s = 0} ∩ Set.Ioc (0 : ℝ) r
         ⊆ ⋃ k ∈ Finset.range N, ({s : ℝ | ¬ g s = 0} ∩ Set.Ioc (k : ℝ) ((k : ℝ) + 1)) := by
       rintro x ⟨hz, hx0, hxr⟩

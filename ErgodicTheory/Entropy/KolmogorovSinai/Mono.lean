@@ -66,7 +66,6 @@ term obeys `x j · log (x j) ≤ x j · log s` by monotonicity of `log` on `0 < 
 lemma negMulLog_sum_le_sum_negMulLog {ω : Type*} [Fintype ω] (x : ω → ℝ)
     (hx : ∀ j, 0 ≤ x j) :
     Real.negMulLog (∑ j, x j) ≤ ∑ j, Real.negMulLog (x j) := by
-  -- It suffices to show `(∑ⱼ x j) · log (∑ⱼ x j) ≤ ∑ⱼ x j · log (x j)`, then negate.
   have hterm : ∀ j, x j * Real.log (x j) ≤ x j * Real.log (∑ i, x i) := by
     intro j
     rcases eq_or_lt_of_le (hx j) with hxj | hxj
@@ -91,15 +90,12 @@ the product index `ι × κ` by `Fintype.sum_prod_type`) gives the claim. -/
 lemma entropy_le_entropy_join [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabilityMeasure μ]
     (P : MeasurePartition μ ι) (Q : MeasurePartition μ κ) :
     entropy μ P.cells ≤ entropy μ (joinCells P.cells Q.cells) := by
-  -- Real-valued joint cell measures.
   set p : ι × κ → ℝ := fun x => (μ (P.cells x.1 ∩ Q.cells x.2)).toReal with hp
   have hpnn : ∀ x, 0 ≤ p x := fun _ => ENNReal.toReal_nonneg
-  -- Row marginal: the `β`-sum of the `i`-th row recovers `μ(Aᵢ).toReal`.
   have hrow : ∀ i, ∑ j, p (i, j) = (μ (P.cells i)).toReal := by
     intro i
     rw [Q.measure_eq_sum_inter (P.measurable i),
       ENNReal.toReal_sum (fun j _ => measure_ne_top μ _)]
-  -- Rewrite both entropies as sums over the product index and bound row by row.
   rw [entropy_def, entropy_def, Fintype.sum_prod_type]
   refine Finset.sum_le_sum fun i _ => ?_
   rw [← hrow i]
@@ -116,10 +112,8 @@ lemma ksEntropySeq_le_join [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbab
     {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι)
     (Q : MeasurePartition μ κ) (n : ℕ) :
     ksEntropySeq hT P n ≤ ksEntropySeq hT (joinPartition P Q) n := by
-  -- The `n`-fold joins of `α` and `β`, as the two factors of a static join.
   set A : MeasurePartition μ (Fin n → ι) := ksJoin hT P n with hA
   set B : MeasurePartition μ (Fin n → κ) := ksJoin hT Q n with hB
-  -- Rewrite the `(α ∨ β)`-join entropy as the static join entropy via the product reindexing.
   have hreindex : ksEntropySeq hT (joinPartition P Q) n
       = entropy μ (joinCells A.cells B.cells) := by
     rw [ksEntropySeq, ksJoin_cells, joinPartition_cells,

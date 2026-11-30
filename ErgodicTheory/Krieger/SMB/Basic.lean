@@ -89,8 +89,6 @@ theorem lintegral_exp_infoFun_sub_log_card_le_one :
     ∫⁻ x, ENNReal.ofReal (Real.exp (infoFun hT P n x - n * Real.log (Fintype.card ι))) ∂μ ≤ 1 := by
   classical
   have := P.index_nonempty
-  -- Per-fiber bound. On the fiber `Fₘ = {itinerary = g}` the integrand is the constant
-  -- `ofReal (exp (infoWeight g − n·log N))`; multiplied by `μ(Fₘ) = μ(cell g)` it is `≤ N⁻ⁿ`.
   have perfiber : ∀ g : Fin n → ι,
       ENNReal.ofReal (Real.exp (infoWeight hT P n g - n * Real.log (Fintype.card ι)))
           * μ {x | itinerary hT P n x = g}
@@ -100,15 +98,13 @@ theorem lintegral_exp_infoFun_sub_log_card_le_one :
     set p : ℝ := (μ ((ksJoin hT P n).cells g)).toReal with hp
     have hp0 : 0 ≤ p := ENNReal.toReal_nonneg
     rcases eq_or_lt_of_le hp0 with hpz | hppos
-    · -- `μ(cell g) = 0`: the second factor vanishes.
-      have hmz : μ ((ksJoin hT P n).cells g) = 0 := by
+    · have hmz : μ ((ksJoin hT P n).cells g) = 0 := by
         have ht0 : (μ ((ksJoin hT P n).cells g)).toReal = 0 := by rw [← hp, ← hpz]
         rcases (ENNReal.toReal_eq_zero_iff _).mp ht0 with h | h
         · exact h
         · exact absurd h (measure_ne_top μ _)
       rw [hmz, mul_zero]; positivity
-    · -- `μ(cell g) > 0`: `exp (infoWeight g) = p⁻¹`, so the product collapses to `exp(−n·log N)`.
-      have hexp : Real.exp (infoWeight hT P n g) = p⁻¹ := by
+    · have hexp : Real.exp (infoWeight hT P n g) = p⁻¹ := by
         rw [infoWeight, ← hp, Real.exp_neg, Real.exp_log hppos]
       have hmu : μ ((ksJoin hT P n).cells g) = ENNReal.ofReal p := by
         rw [hp, ENNReal.ofReal_toReal]; exact measure_ne_top μ _
@@ -118,7 +114,6 @@ theorem lintegral_exp_infoFun_sub_log_card_le_one :
       apply le_of_eq
       congr 1
       rw [mul_right_comm, inv_mul_cancel₀ (ne_of_gt hppos), one_mul]
-  -- Integrand as a fiber-indexed sum of constant indicators (one summand survives per `x`).
   have hint_eq : (fun x => ENNReal.ofReal
         (Real.exp (infoFun hT P n x - n * Real.log (Fintype.card ι))))
       = fun x => ∑ g : Fin n → ι, Set.indicator {x | itinerary hT P n x = g}
@@ -132,7 +127,6 @@ theorem lintegral_exp_infoFun_sub_log_card_le_one :
     · intro h; exact absurd (Finset.mem_univ _) h
   rw [hint_eq, lintegral_finsetSum _
     (fun g _ => (measurable_const).indicator (measurableSet_itinerary_eq hT P n g))]
-  -- Sum the per-fiber bounds, then `Nⁿ · N⁻ⁿ = 1`.
   have hbd : ∀ g : Fin n → ι, (∫⁻ a, Set.indicator {x | itinerary hT P n x = g}
         (fun _ => ENNReal.ofReal
           (Real.exp (infoWeight hT P n g - n * Real.log (Fintype.card ι)))) a ∂μ)
@@ -163,14 +157,12 @@ rate `R = log (card ι)`, with the uniform partition-function bound
 theorem ae_limsup_div_infoFun_le_log_card :
     ∀ᵐ x ∂μ, Filter.limsup (fun n : ℕ => (1 / (n : ℝ)) * infoFun hT P n x) atTop
       ≤ Real.log (Fintype.card ι) := by
-  -- The Algoet–Cover lemma, at rate `R = log (card ι)`, in the `eventually` form.
   have hbound := ae_forall_eventually_div_infoFun_le
     (f := fun n => infoFun hT P n) (μ := μ)
     (fun n => measurable_infoFun hT P n)
     (R := Real.log (Fintype.card ι))
     (fun n => lintegral_exp_infoFun_sub_log_card_le_one hT P n)
   filter_upwards [hbound] with x hx
-  -- Bounded below by `0` (`infoFun_nonneg`), eventually `≤ R + ε` for every `ε`; so `limsup ≤ R`.
   have hlb : ∀ n : ℕ, (0 : ℝ) ≤ (1 / (n : ℝ)) * infoFun hT P n x := fun n => by
     have := infoFun_nonneg hT P n x; positivity
   refine le_of_forall_pos_le_add (fun ε hε => ?_)

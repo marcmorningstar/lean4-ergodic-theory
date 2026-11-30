@@ -83,33 +83,26 @@ theorem entropy_joinCells_of_refines [Fintype ι] [Fintype κ] {μ : Measure α}
     (g : κ → ι) (hrefine : ∀ j, t j ≤ᵐ[μ] s (g j)) :
     entropy μ (joinCells s t) = entropy μ t := by
   rw [entropy_def, entropy_def]
-  -- Group the join sum over `ι × κ` by the `κ`-coordinate.
   rw [show (∑ x, Real.negMulLog (μ (joinCells s t x)).toReal)
       = ∑ j, ∑ i, Real.negMulLog (μ (s i ∩ t j)).toReal from by
         rw [Fintype.sum_prod_type_right]; rfl]
   refine Finset.sum_congr rfl fun j _ => ?_
-  -- For this `j`: the diagonal term `i = g j` survives, all others vanish.
-  -- The a.e.-containment `t j ⊆ᵐ s (g j)`, as a measure-zero statement on `t j \ s (g j)`.
   have hdiff : μ (t j \ s (g j)) = 0 := by
     have := (hrefine j)
     rwa [ae_subset] at this
   have hdiag : μ (s (g j) ∩ t j) = μ (t j) := by
-    -- `μ (t j ∩ s (g j)) + μ (t j \ s (g j)) = μ (t j)`, with the second piece null.
     have hsplit := measure_inter_add_sdiff (μ := μ) (t j) (hs_meas (g j))
     rw [hdiff, add_zero] at hsplit
     rw [Set.inter_comm]; exact hsplit
   have hoff : ∀ i, i ≠ g j → μ (s i ∩ t j) = 0 := by
     intro i hi
-    -- `s i ∩ t j ⊆ᵐ s i ∩ s (g j)`, which is null since `s i, s (g j)` are a.e. disjoint.
     have hnull : μ (s i ∩ s (g j)) = 0 := hs_disj hi
-    -- `s i ∩ t j ⊆ (s i ∩ s (g j)) ∪ (t j \ s (g j))`, both pieces null.
     have hsub : (s i ∩ t j : Set α) ⊆ (s i ∩ s (g j)) ∪ (t j \ s (g j)) := by
       intro x hx
       by_cases hmem : x ∈ s (g j)
       · exact Or.inl ⟨hx.1, hmem⟩
       · exact Or.inr ⟨hx.2, hmem⟩
     exact measure_mono_null hsub (measure_union_null hnull hdiff)
-  -- Collapse the inner sum to the single diagonal term.
   rw [show (∑ i, Real.negMulLog (μ (s i ∩ t j)).toReal)
       = Real.negMulLog (μ (s (g j) ∩ t j)).toReal from ?_]
   · rw [hdiag]
@@ -185,21 +178,16 @@ theorem abramovRokhlin_partition_of_tendsto_condCellSeq [Fintype ι] [Fintype κ
         (𝓝 (condKsEntropyPartition hm hT hinv P))) :
     ksEntropyPartition hT P
       = ksEntropyPartition hT Q + condKsEntropyPartition hm hT hinv P := by
-  -- Per-`n`: `H(A_n) = H(B_n) + condCellSeq n`, hence `(1/n)H(A_n) = (1/n)H(B_n) + (1/n)cellSeq`.
   have hpern : ∀ n, ksEntropySeq hT P n = ksEntropySeq hT Q n + condCellSeq hT Q P n := fun n =>
     entropy_join_eq_of_refines (ksJoin hT Q n) (ksJoin hT P n) (g n) (hrefine n)
-  -- Divide each per-`n` identity by `n`.
   have hdiv : (fun n => ksEntropySeq hT P n / n)
       = fun n => ksEntropySeq hT Q n / n + condCellSeq hT Q P n / n := by
     funext n; rw [hpern n, add_div]
-  -- The averaged `A_n`-sequence converges to `h(P, T)`.
   have hA : Tendsto (fun n => ksEntropySeq hT P n / n) atTop (𝓝 (ksEntropyPartition hT P)) :=
     tendsto_ksEntropySeq hT P
-  -- The RHS converges to `h(Q, T) + h(P, T | 𝒜)`.
   have hRHS : Tendsto (fun n => ksEntropySeq hT Q n / n + condCellSeq hT Q P n / n) atTop
       (𝓝 (ksEntropyPartition hT Q + condKsEntropyPartition hm hT hinv P)) :=
     (tendsto_ksEntropySeq hT Q).add hlim
-  -- Both sides are limits of the same sequence; uniqueness pins the equality.
   exact tendsto_nhds_unique (hdiv ▸ hA) hRHS
 
 end ErgodicTheory.Entropy

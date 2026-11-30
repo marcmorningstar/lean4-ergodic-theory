@@ -405,7 +405,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     intro i
     exact_mod_cast inv_pos.mpr hdpos
   have hptrσ : (DensityMatrix.partialTraceRight σ).val.PosDef := posDef_partialTraceRight hσ
-  -- unitarity of the Weyl operators on the whole system
   have hstar : ∀ ab : ZMod d × ZMod d,
       star ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e ab.1 ab.2)
           * ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e ab.1 ab.2) = 1 :=
@@ -420,7 +419,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
         * star ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e ab.1 ab.2) = 1 :=
       (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _)).mp (hstar ab)
     exact ⟨⟨_, _, h2, hstar ab⟩, rfl⟩
-  -- the twirled families and weights
   set Wg : ZMod d × ZMod d → Matrix.unitaryGroup (nA × nE) ℂ :=
     fun ab => ⟨(1 : Matrix nA nA ℂ) ⊗ₖ Wmat e ab.1 ab.2, hunit ab⟩ with hWg
   set w : ZMod d × ZMod d → ℝ := fun _ => ((d : ℝ) ^ 2)⁻¹ with hw
@@ -428,7 +426,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     fun ab => (ρ.conj (Wg ab)).val with hR
   set S : ZMod d × ZMod d → Matrix (nA × nE) (nA × nE) ℂ :=
     fun ab => (σ.conj (Wg ab)).val with hS
-  -- Rab, Sab are positive definite
   have hRpd : ∀ ab, (R ab).PosDef := by
     intro ab
     rw [hR]
@@ -437,7 +434,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     intro ab
     rw [hS]
     exact (Matrix.IsUnit.posDef_star_right_conjugate_iff (hIsUnit ab)).mpr hσ
-  -- scalar identity used in the twirl-to-density bridge
   have hscal : ∀ Y : Matrix (nA × nE) (nA × nE) ℂ,
       ((d : ℝ) ^ 2)⁻¹ • ((d : ℂ) • Y) = (d : ℝ)⁻¹ • Y := by
     intro Y
@@ -445,7 +441,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     rw [hce, smul_smul]
     congr 1
     field_simp
-  -- twirl bridge: ∑ w • R = ((Tr_E ρ) ⊗ τ).val
   have hRsum : (∑ ab : ZMod d × ZMod d, w ab • R ab)
       = ((DensityMatrix.partialTraceRight ρ).kron τ).val := by
     have h1 : (∑ ab : ZMod d × ZMod d, R ab)
@@ -466,7 +461,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     simp only [hw, ← Finset.smul_sum, h1, hscal]
     change (d : ℝ)⁻¹ • _ = partialTraceRight σ.val ⊗ₖ τ.val
     rw [hτval, Matrix.kronecker_smul]
-  -- LHS equals the relEntropyReal of the twirled density matrices
   have hσkron : ((DensityMatrix.partialTraceRight σ).kron τ).val.PosDef :=
     Matrix.PosDef.kronecker hptrσ hτpd
   have hLHS : relEntropyMat (∑ ab, w ab • R ab) (∑ ab, w ab • S ab)
@@ -475,19 +469,16 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
       relEntropyMat_eq_relEntropyReal ((DensityMatrix.partialTraceRight ρ).kron τ)
         ((DensityMatrix.partialTraceRight σ).kron τ),
       relEntropy_ancilla_invariant _ _ τ hτpd hptrσ]
-  -- each twirled term has the same relative entropy as the original
   have hterm : ∀ ab, relEntropyMat (R ab) (S ab) = relEntropyReal ρ σ := by
     intro ab
     rw [hR, hS,
       relEntropyMat_eq_relEntropyReal (ρ.conj (Wg ab)) (σ.conj (Wg ab)),
       relEntropyReal_conj_invariant]
-  -- weights sum to one
   have hwsum : (∑ ab : ZMod d × ZMod d, w ab) = 1 := by
     simp only [hw, Finset.sum_const, Finset.card_univ, Fintype.card_prod, ZMod.card,
       nsmul_eq_mul]
     rw [Nat.cast_mul]
     field_simp
-  -- assemble
   rw [← hLHS]
   have hconv := relEntropyMat_convex_sum (Finset.univ : Finset (ZMod d × ZMod d)) w R S
     (fun _ _ => by rw [hw]; positivity) hwsum (fun ab _ => hRpd ab) (fun ab _ => hSpd ab)

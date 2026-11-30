@@ -79,7 +79,6 @@ theorem integral_vcoc (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
   simp only [vcoc]
   rw [integral_sub (hint (n + 1)) (integrable_birkhoffSum (n := n + 1) hT (hint 1))]
   congr 1
-  -- `∫ birkhoffSum T (g 1) (n+1) = (n+1) * ∫ g 1`.
   simp only [birkhoffSum]
   rw [integral_finsetSum (f := fun k x => g 1 (T^[k] x)) _
     (fun j _ => (hT.iterate j).integrable_comp_of_integrable (hint 1))]
@@ -140,15 +139,12 @@ theorem vM_subadditive {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g)
     IsSubadditiveCocycle (T^[M]) (vM (T := T) g M) := by
   refine ⟨fun n p x => ?_⟩
   simp only [vM]
-  -- frontier identity `T^[n*M] x = (T^[M])^[n] x`.
   have hfront : T^[n * M] x = (T^[M])^[n] x := by
     rw [← Function.iterate_mul]; congr 1; ring
-  -- `g`-term: `g ((n+p)*M) x ≤ g (n*M) x + g (p*M) ((T^[M])^[n] x)`.
   have hgsplit : g ((n + p) * M) x ≤ g (n * M) x + g (p * M) ((T^[M])^[n] x) := by
     have := hsub.apply_add_le (n * M) (p * M) x
     rw [← Nat.add_mul, hfront] at this
     exact this
-  -- sum split: `range (n+p) = range n ∪ (shifted range p)`, tail reindexed to the orbit frontier.
   have hsum : ∑ i ∈ Finset.range (n + p), g M (T^[i * M] x)
       = (∑ i ∈ Finset.range n, g M (T^[i * M] x))
         + ∑ i ∈ Finset.range p, g M (T^[i * M] ((T^[M])^[n] x)) := by
@@ -160,7 +156,6 @@ theorem vM_subadditive {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g)
     congr 1
     ring
   rw [hsum]
-  -- linear arithmetic on the three sums.
   set Sn := ∑ i ∈ Finset.range n, g M (T^[i * M] x)
   set Sp := ∑ i ∈ Finset.range p, g M (T^[i * M] ((T^[M])^[n] x))
   linarith
@@ -172,7 +167,6 @@ theorem vM_nonpos {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g) (M n
     (hn : 1 ≤ n) (x : X) : vM (T := T) g M n x ≤ 0 := by
   simp only [vM, sub_nonpos]
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  -- `le_sum_blocks` with constant block-length `ℓ = fun _ => M` and `k+1` blocks.
   have hblk := hsub.le_sum_blocks (fun _ => M) k x
   simp only [Finset.sum_const, Finset.card_range, smul_eq_mul] at hblk
   exact hblk
@@ -225,8 +219,7 @@ theorem block_sandwich {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g)
   have hnp : ∀ j, 1 ≤ j → ∀ y, g j y ≤ 0 := by
     intro j hj y; obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩; exact hnonpos i y
   constructor
-  · -- `g ((k+1)*M) x ≤ g m x`: split `(k+1)*M = m + s`, `s = (k+1)*M − m`.
-    set s : ℕ := (k + 1) * M - m with hs
+  · set s : ℕ := (k + 1) * M - m with hs
     rcases Nat.eq_zero_or_pos s with hs0 | hspos
     · have : (k + 1) * M = m := by omega
       rw [this]
@@ -234,8 +227,7 @@ theorem block_sandwich {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle T g)
       calc g ((k + 1) * M) x = g (m + s) x := by rw [hsplit]
         _ ≤ g m x + g s (T^[m] x) := hsub.apply_add_le m s x
         _ ≤ g m x := by linarith [hnp s hspos (T^[m] x)]
-  · -- `g m x ≤ g (k*M) x`: split `m = k*M + r`, `r = m − k*M`.
-    set r : ℕ := m - k * M with hr
+  · set r : ℕ := m - k * M with hr
     rcases Nat.eq_zero_or_pos r with hr0 | hrpos
     · have : m = k * M := by omega
       rw [this]
@@ -281,12 +273,10 @@ theorem ereal_liminf_le_of_sub_tendsto_zero {a b : ℕ → ℝ}
     (hab : Tendsto (fun n => a n - b n) atTop (𝓝 0)) :
     Filter.liminf (fun n => ((b n : ℝ) : EReal)) atTop
       ≤ Filter.liminf (fun n => ((a n : ℝ) : EReal)) atTop := by
-  -- The perturbation `e n := ↑(a n − b n)` tends to `0`, so `liminf e = 0`.
   have hetend : Tendsto (fun n => ((a n - b n : ℝ) : EReal)) atTop (𝓝 ((0 : ℝ) : EReal)) :=
     (continuous_coe_real_ereal.tendsto _).comp hab
   have heliminf : Filter.liminf (fun n => ((a n - b n : ℝ) : EReal)) atTop = 0 := by
     rw [hetend.liminf_eq]; norm_num
-  -- `↑a = ↑b + ↑(a − b)` pointwise.
   have hsplit : (fun n => ((a n : ℝ) : EReal))
       = (fun n => ((b n : ℝ) : EReal)) + (fun n => ((a n - b n : ℝ) : EReal)) := by
     funext n
@@ -294,7 +284,6 @@ theorem ereal_liminf_le_of_sub_tendsto_zero {a b : ℕ → ℝ}
     rw [← EReal.coe_add]
     congr 1
     ring
-  -- `liminf ↑b + liminf e ≤ liminf (↑b + e) = liminf ↑a`.
   have hadd := EReal.le_liminf_add (f := atTop)
     (u := fun n => ((b n : ℝ) : EReal)) (v := fun n => ((a n - b n : ℝ) : EReal))
   rw [heliminf, add_zero] at hadd
@@ -320,7 +309,6 @@ theorem ereal_limsup_eq_of_sub_tendsto_zero {u v : ℕ → ℝ}
     (h : Tendsto (fun n => u n - v n) atTop (𝓝 0)) :
     Filter.limsup (fun n => ((u n : ℝ) : EReal)) atTop
       = Filter.limsup (fun n => ((v n : ℝ) : EReal)) atTop := by
-  -- `limsup ↑u = -liminf (-↑u) = -liminf ↑(-u)`, and `(-u) − (-v) = -(u − v) → 0`.
   have hneg : Tendsto (fun n => (-u n) - (-v n)) atTop (𝓝 0) := by
     have : (fun n => (-u n) - (-v n)) = (fun n => -(u n - v n)) := by funext n; ring
     rw [this]; simpa using h.neg
@@ -346,16 +334,13 @@ theorem ereal_liminf_le_ratio {c z : ℕ → ℝ} (hz : ∀ n, z n ≤ 0)
       ≤ Filter.liminf (fun n => ((c n * z n : ℝ) : EReal)) atTop := by
   set Lz : EReal := Filter.liminf (fun n => ((z n : ℝ) : EReal)) atTop with hLz
   set Lcz : EReal := Filter.liminf (fun n => ((c n * z n : ℝ) : EReal)) atTop with hLcz
-  -- `Lz ≤ 0`.
   have hLz0 : Lz ≤ 0 := by
     rw [hLz]
     refine le_trans (Filter.liminf_le_liminf (Eventually.of_forall fun n =>
       (EReal.coe_le_coe_iff.2 (hz n) : ((z n : ℝ) : EReal) ≤ ((0 : ℝ) : EReal)))) ?_
     simp [Filter.liminf_const]
-  -- For every real `ε > 0`: `↑(1+ε) * Lz ≤ Lcz`.
   have hkey : ∀ ε : ℝ, 0 < ε → (((1 + ε : ℝ) : EReal)) * Lz ≤ Lcz := by
     intro ε hε
-    -- eventually `c n ≤ 1 + ε`, hence `(1+ε) * z n ≤ c n * z n` (as `z n ≤ 0`).
     have hev : ∀ᶠ n in atTop, ((((1 + ε) * z n : ℝ)) : EReal) ≤ ((c n * z n : ℝ) : EReal) := by
       have : ∀ᶠ n in atTop, c n ≤ 1 + ε := by
         have := (Metric.tendsto_atTop.1 hctend) ε hε
@@ -369,7 +354,6 @@ theorem ereal_liminf_le_ratio {c z : ℕ → ℝ} (hz : ∀ n, z n ≤ 0)
       exact mul_le_mul_of_nonpos_right hcn (hz n)
     have hmono : Filter.liminf (fun n => ((((1 + ε) * z n : ℝ)) : EReal)) atTop ≤ Lcz :=
       Filter.liminf_le_liminf hev
-    -- `liminf ↑((1+ε)·z) = ↑(1+ε) * liminf ↑z = ↑(1+ε) * Lz`.
     have hscalar : Filter.liminf (fun n => ((((1 + ε) * z n : ℝ)) : EReal)) atTop
         = (((1 + ε : ℝ) : EReal)) * Lz := by
       have hfun : (fun n => ((((1 + ε) * z n : ℝ)) : EReal))
@@ -378,22 +362,18 @@ theorem ereal_liminf_le_ratio {c z : ℕ → ℝ} (hz : ∀ n, z n ≤ 0)
       rw [hfun, hLz, EReal.liminf_const_mul_of_nonneg_of_ne_top (by positivity)
         (EReal.coe_ne_top _)]
     rwa [hscalar] at hmono
-  -- Pass `ε → 0⁺`.  `Lz ≤ 0`, so either `Lz = ⊥` or `Lz` is finite.
   rcases eq_bot_or_bot_lt Lz with hbot | hfin
   · rw [hbot]; exact bot_le
-  · -- finite case: `Lz = ↑a` with `a := Lz.toReal`.
-    have hne_bot : Lz ≠ ⊥ := hfin.ne'
+  · have hne_bot : Lz ≠ ⊥ := hfin.ne'
     have hne_top : Lz ≠ ⊤ := (hLz0.trans_lt (by norm_num : (0 : EReal) < ⊤)).ne
     set a : ℝ := Lz.toReal with hadef
     have ha : ((a : ℝ) : EReal) = Lz := EReal.coe_toReal hne_top hne_bot
     rw [← ha]
-    -- `↑((1+ε)·a) ≤ Lcz` for all `ε > 0`; `(1+ε)·a → a`; conclude `↑a ≤ Lcz`.
     have hreal : ∀ ε : ℝ, 0 < ε → ((((1 + ε) * a : ℝ)) : EReal) ≤ Lcz := by
       intro ε hε
       have := hkey ε hε
       rw [← ha, ← EReal.coe_mul] at this
       exact this
-    -- `Tendsto (fun ε => ↑((1+ε)·a)) (𝓝[>] 0) (𝓝 ↑a)`, and `Lcz` closed-above bound.
     have htend : Tendsto (fun ε : ℝ => ((((1 + ε) * a : ℝ)) : EReal)) (𝓝[>] 0)
         (𝓝 ((a : ℝ) : EReal)) := by
       apply (continuous_coe_real_ereal.tendsto _).comp
@@ -479,7 +459,6 @@ theorem ereal_ratio_le_limsup {c z : ℕ → ℝ} (hz : ∀ n, z n ≤ 0)
     refine le_trans (Filter.limsup_le_limsup (Eventually.of_forall fun n =>
       (EReal.coe_le_coe_iff.2 (hz n) : ((z n : ℝ) : EReal) ≤ ((0 : ℝ) : EReal)))) ?_
     simp [Filter.limsup_const]
-  -- For every `ε ∈ (0,1)`: `Lcz ≤ ↑(1−ε) * Lz`.
   have hkey : ∀ ε : ℝ, 0 < ε → ε < 1 → Lcz ≤ (((1 - ε : ℝ) : EReal)) * Lz := by
     intro ε hε hε1
     have hev : ∀ᶠ n in atTop, ((c n * z n : ℝ) : EReal) ≤ ((((1 - ε) * z n : ℝ)) : EReal) := by
@@ -502,8 +481,7 @@ theorem ereal_ratio_le_limsup {c z : ℕ → ℝ} (hz : ∀ n, z n ≤ 0)
         (EReal.coe_nonneg.2 (by linarith)) (EReal.coe_ne_top _)]
     rwa [hscalar] at hmono
   rcases eq_bot_or_bot_lt Lz with hbot | hfin
-  · -- `Lz = ⊥`: then `↑(1−ε)·⊥ = ⊥` for `1−ε > 0`, so `Lcz ≤ ⊥ = Lz`.
-    rw [hbot]
+  · rw [hbot]
     have := hkey (1/2) (by norm_num) (by norm_num)
     rw [hbot] at this
     rwa [EReal.mul_bot_of_pos
@@ -627,14 +605,11 @@ theorem cdiv_comp_ge_ratio {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycle 
       ≤ cdiv g k (T x) := by
   have h := hsub.apply_add_le 1 (k + 1) x
   rw [show (1 + (k + 1)) = k + 2 from by ring, Function.iterate_one] at h
-  -- `g (k+2) x ≤ g 1 x + g (k+1) (T x)`, so `g (k+1) (T x) ≥ g (k+2) x − g 1 x`.
   have hge : g (k + 2) x - g 1 x ≤ g (k + 1) (T x) := by linarith
   have hk1 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
   have hk2 : ((k : ℝ) + 2) ≠ 0 := by positivity
-  -- Divide by `k+1`.
   have hdiv : (g (k + 2) x - g 1 x) / ((k : ℝ) + 1) ≤ g (k + 1) (T x) / ((k : ℝ) + 1) :=
     div_le_div_of_nonneg_right hge hk1.le
-  -- Rewrite both sides to the target form.
   have hlhs : ((k : ℝ) + 2) / ((k : ℝ) + 1) * cdiv g (k + 1) x - g 1 x / ((k : ℝ) + 1)
       = (g (k + 2) x - g 1 x) / ((k : ℝ) + 1) := by
     simp only [cdiv]
@@ -671,17 +646,14 @@ theorem ereal_liminf_le_comp {g : ℕ → X → ℝ} (hsub : IsSubadditiveCocycl
     (hnonpos : ∀ n x, g (n + 1) x ≤ 0) (x : X) :
     Filter.liminf (fun n => ecdiv g n x) atTop
       ≤ Filter.liminf (fun n => ecdiv g n (T x)) atTop := by
-  -- `z k := cdiv g (k+1) x ≤ 0`, `c k := (k+2)/(k+1)`, lower bound `y k := c k · z k − g1x/(k+1)`.
   set z : ℕ → ℝ := fun k => cdiv g (k + 1) x with hzdef
   set c : ℕ → ℝ := fun k => ((k : ℝ) + 2) / ((k : ℝ) + 1) with hcdef
   have hz : ∀ k, z k ≤ 0 := fun k => by
     simp only [hzdef, cdiv]
     apply div_nonpos_of_nonpos_of_nonneg _ (by positivity)
     rw [show (k + 1 + 1) = (k + 1) + 1 from rfl]; exact hnonpos (k + 1) x
-  -- bound `cdiv g k (T x) ≥ c k · z k − g1x/(k+1)`.
   have hbound : ∀ k, c k * z k - g 1 x / ((k : ℝ) + 1) ≤ cdiv g k (T x) :=
     fun k => cdiv_comp_ge_ratio hsub k x
-  -- chain of EReal inequalities.
   calc Filter.liminf (fun n => ecdiv g n x) atTop
       = Filter.liminf (fun k => ((z k : ℝ) : EReal)) atTop := by
         rw [hzdef]
@@ -784,13 +756,11 @@ theorem ereal_ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
   change F (T x) = F x
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
-  · -- `F (T x) < F x`: pick rational `c` with `F (T x) < ↑c < F x`.
-    obtain ⟨c, hc1, hc2⟩ := EReal.exists_rat_btwn_of_lt hlt
+  · obtain ⟨c, hc1, hc2⟩ := EReal.exists_rat_btwn_of_lt hlt
     have := (hx c).symm
     simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
-  · -- `F x < F (T x)`: pick rational `c` with `F x < ↑c < F (T x)`.
-    obtain ⟨c, hc1, hc2⟩ := EReal.exists_rat_btwn_of_lt hgt
+  · obtain ⟨c, hc1, hc2⟩ := EReal.exists_rat_btwn_of_lt hgt
     have := hx c
     simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
@@ -816,6 +786,5 @@ theorem limsup_ecdiv_comp_ae [IsFiniteMeasure μ]
       =ᵐ[μ] fun x => Filter.limsup (fun n => ecdiv g n x) atTop :=
   ereal_ae_eq_comp_of_le_comp hT (aemeasurable_ereal_limsup hint)
     (Eventually.of_forall (fun x => ereal_limsup_le_comp hsub hnonpos x))
-
 
 end ErgodicTheory.Kingman

@@ -121,8 +121,7 @@ theorem periodize_agree {x : BiShift α₀} {n : ℕ} (hn : 0 < n) {N : ℕ}
   | ind m ih =>
     intro k hkm hlo' hhi'
     rcases lt_trichotomy k 0 with hkneg | hkzero | hkpos
-    · -- `k < 0`: step up one period to `k + n`.
-      have hqneg : k / (n : ℤ) ≤ -1 := by
+    · have hqneg : k / (n : ℤ) ≤ -1 := by
         by_contra h
         rw [not_le] at h
         have h0 : (0 : ℤ) ≤ k / n := by omega
@@ -141,13 +140,10 @@ theorem periodize_agree {x : BiShift α₀} {n : ℕ} (hn : 0 < n) {N : ℕ}
         rw [hrw, Int.add_mul_emod_self_left]
       have hstep : x k = x (k + n) := hagree k (by omega)
       rw [← hemod, hrec, hstep]
-    · -- `k = 0`: base case.
-      subst hkzero
+    · subst hkzero
       rw [Int.zero_emod]
-    · -- `k > 0`.
-      by_cases hkge : (n : ℤ) ≤ k
-      · -- `k ≥ n`: step down one period to `k - n`.
-        have hshift : (k - n) / (n : ℤ) = k / n - 1 := by
+    · by_cases hkge : (n : ℤ) ≤ k
+      · have hshift : (k - n) / (n : ℤ) = k / n - 1 := by
           have hrw : k - (n : ℤ) = k + (-1) * n := by ring
           rw [hrw, Int.add_mul_ediv_right k (-1) hn']
           ring
@@ -164,8 +160,7 @@ theorem periodize_agree {x : BiShift α₀} {n : ℕ} (hn : 0 < n) {N : ℕ}
           have h := hagree (k - n) (by omega)
           simpa using h
         rw [← hemod, hrec, hstep]
-      · -- `0 < k < n`: base case.
-        have hklt : k < (n : ℤ) := not_le.mp hkge
+      · have hklt : k < (n : ℤ) := not_le.mp hkge
         rw [Int.emod_eq_of_lt (le_of_lt hkpos) hklt]
 
 /-- The central periodization `j ↦ x (j % n)` is `n`-periodic: applying the `n`-th shift
@@ -200,16 +195,14 @@ theorem expClosing_biShiftMap {α : ℝ} (hα : 0 < α) :
     ExpClosing (biShiftMap (α₀ := α₀)) α 1 (2 / (1 - (1 / 2) ^ α)) := by
   intro n x _hx
   rcases eq_or_ne x (biShiftMap^[n] x) with hxeq | hne_x
-  · -- `x` is already `n`-periodic: it shadows itself with zero cost.
-    refine ⟨x, hxeq.symm, ?_⟩
+  · refine ⟨x, hxeq.symm, ?_⟩
     have hz : ∀ i ∈ Finset.range n,
         dist (biShiftMap^[i] x) (biShiftMap^[i] x) ^ α = 0 :=
       fun i _ => by rw [dist_self, Real.zero_rpow (ne_of_gt hα)]
     refine le_of_eq ?_
     rw [Finset.sum_congr rfl hz, Finset.sum_const_zero, ← hxeq, dist_self,
       Real.zero_rpow (ne_of_gt hα), mul_zero]
-  · -- Main case: `x ≠ σ^n x`, so `n ≥ 1` and the first-difference index `N` is well defined.
-    set N := firstDiffZ x (biShiftMap^[n] x) with hN
+  · set N := firstDiffZ x (biShiftMap^[n] x) with hN
     have hn : 0 < n :=
       Nat.pos_of_ne_zero (by rintro rfl; exact hne_x (Function.iterate_zero_apply _ _).symm)
     have hdist : dist x (biShiftMap^[n] x) = (1 / 2 : ℝ) ^ N := by
@@ -221,16 +214,13 @@ theorem expClosing_biShiftMap {α : ℝ} (hα : 0 < α) :
       rw [hθdef]; exact half_pow_rpow α m
     have hmin_sum : ∑ i ∈ Finset.range n, θ ^ min i (n - i) ≤ 2 * (1 - θ)⁻¹ :=
       min_regime_sum_le hθ0.le hθ1 n
-    -- `x` is `n`-periodic on the reach `|j| < N` because `x` and `σ^n x` agree there.
     have hagree : ∀ j : ℤ, j.natAbs < N → x j = x (j + n) := by
       intro j hj
       have hjfd : j.natAbs < firstDiffZ x (biShiftMap^[n] x) := by rw [← hN]; exact hj
       have h1 : x j = (biShiftMap^[n] x) j := apply_eq_of_natAbs_lt_firstDiffZ hjfd
       rwa [biShiftMap_iterate_apply] at h1
-    -- The central periodic shadow.
     set p : BiShift α₀ := fun j => x (j % (n : ℤ)) with hp
     have hper_p : biShiftMap^[n] p = p := biShiftMap_iterate_periodize x n
-    -- Per-step shadowing bound with the two-sided profile `(1/2)^min(N+i, N+n-i)`.
     have hshadow : ∀ i, i < n →
         dist (biShiftMap^[i] x) (biShiftMap^[i] p)
           ≤ (1 / 2 : ℝ) ^ min (N + i) (N + n - i) := by
@@ -240,7 +230,6 @@ theorem expClosing_biShiftMap {α : ℝ} (hα : 0 < α) :
       rw [biShiftMap_iterate_apply, biShiftMap_iterate_apply]
       simp only [hp]
       exact (periodize_agree hn hagree (j + i) (by omega) (by omega)).symm
-    -- The `α`-th power of each shadowing distance is `≤ θ^min(N+i, N+n-i)`.
     have hterm : ∀ i ∈ Finset.range n,
         dist (biShiftMap^[i] x) (biShiftMap^[i] p) ^ α
           ≤ θ ^ min (N + i) (N + n - i) := by
@@ -252,7 +241,6 @@ theorem expClosing_biShiftMap {α : ℝ} (hα : 0 < α) :
         _ = θ ^ min (N + i) (N + n - i) := hpow _
     have hsum1 : ∑ i ∈ Finset.range n, dist (biShiftMap^[i] x) (biShiftMap^[i] p) ^ α
         ≤ ∑ i ∈ Finset.range n, θ ^ min (N + i) (N + n - i) := Finset.sum_le_sum hterm
-    -- Factor the shift `N` out of the two-sided profile: `min(N+i,N+n-i) = N + min(i,n-i)`.
     have hmineq : ∀ i ∈ Finset.range n,
         θ ^ min (N + i) (N + n - i) = θ ^ N * θ ^ min i (n - i) := by
       intro i hi

@@ -130,7 +130,6 @@ nonnegative (the mass lies in `[0, 1]`), and the `i`-summand is strictly positiv
 `ν {i} + ν {j} ≤ ν univ = 1` (disjoint singletons) together with `0 < (ν {j}).toReal`. -/
 theorem Hnu_pos (ν : Measure α₀) [IsProbabilityMeasure ν] {i j : α₀} (hij : i ≠ j)
     (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) : 0 < Hnu ν := by
-  -- Upper bound `(ν {i}).toReal < 1` via the disjoint pair `{i} ∪ {j}`.
   have hdisj : Disjoint ({i} : Set α₀) {j} := by
     simp [hij]
   have hsum_le : ν {i} + ν {j} ≤ 1 := by
@@ -142,10 +141,8 @@ theorem Hnu_pos (ν : Measure α₀) [IsProbabilityMeasure ν] {i j : α₀} (hi
     have := ENNReal.toReal_mono ENNReal.one_ne_top hsum_le
     rwa [ENNReal.toReal_add hi_top hj_top, ENNReal.toReal_one] at this
   have hi_lt_one : (ν {i}).toReal < 1 := by linarith
-  -- Each summand is nonnegative; the `i`-summand is strictly positive.
   refine Finset.sum_pos' (fun a _ => ?_) ⟨i, Finset.mem_univ i, ?_⟩
   · exact Real.negMulLog_nonneg ENNReal.toReal_nonneg (measureReal_singleton_le_one ν a)
   · exact negMulLog_pos_of_lt_one hi hi_lt_one
 
 end ErgodicTheory.Multifractal
-

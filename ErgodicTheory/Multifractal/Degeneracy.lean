@@ -42,13 +42,11 @@ lemma partitionFunction_equalMeasure [Nonempty ι] {p : ι → ℝ}
   have hNpos : 0 < (Fintype.card ι : ℝ) := by
     exact_mod_cast Fintype.card_pos
   have hNinv_pos : 0 < (Fintype.card ι : ℝ)⁻¹ := inv_pos.2 hNpos
-  -- every guard `0 < p i` holds, so the partition function is a constant sum
   have hterm : ∀ i, (if 0 < p i then (p i) ^ q else 0) = ((Fintype.card ι : ℝ)⁻¹) ^ q := by
     intro i
     rw [hp i, ite_eq_left hNinv_pos]
   rw [partitionFunction]
   simp_rw [hterm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  -- now: N * (N⁻¹) ^ q = N ^ (1 - q)
   rw [Real.rpow_sub hNpos, Real.rpow_one, Real.inv_rpow hNpos.le, div_eq_mul_inv]
 
 /-- For the uniform (equal-measure) family `p i = (Fintype.card ι)⁻¹` and `0 < ε < 1`, the
@@ -65,21 +63,17 @@ lemma renyiDim_equalMeasure [Nonempty ι] {p : ι → ℝ}
   have hlogε_ne : Real.log ε ≠ 0 := ne_of_lt hlogε_neg
   rw [renyiDim]
   split
-  · -- q = 1 branch: (∑ i, p i * log (p i)) / log ε
-    rename_i hq1
+  · rename_i hq1
     have hterm : ∀ i, p i * Real.log (p i)
         = (Fintype.card ι : ℝ)⁻¹ * Real.log ((Fintype.card ι : ℝ)⁻¹) := by
       intro i; rw [hp i]
     simp_rw [hterm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    -- N * (N⁻¹ * log (N⁻¹)) = log (N⁻¹) = - log N
     rw [Real.log_inv, ← mul_assoc, mul_inv_cancel₀ (ne_of_gt hNpos), one_mul,
       neg_div, div_neg]
-  · -- q ≠ 1 branch: massExponent p ε q / (q - 1)
-    rename_i hq1
+  · rename_i hq1
     have hq1' : q - 1 ≠ 0 := sub_ne_zero.2 hq1
     have hnegε_ne : -Real.log ε ≠ 0 := neg_ne_zero.2 hlogε_ne
     rw [massExponent, partitionFunction_equalMeasure hp q, Real.log_rpow hNpos]
-    -- ((1 - q) * log N / log ε) / (q - 1) = log N / (- log ε)
     rw [div_div, div_eq_div_iff (mul_ne_zero hlogε_ne hq1') hnegε_ne]
     ring
 

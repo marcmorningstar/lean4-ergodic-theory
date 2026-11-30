@@ -221,14 +221,12 @@ lemma ksEntropyPartition_le_add_condKsEntropyPartition (hfac : IsFactorMap π T 
   have hm := hfac.measurable_comap_le
   have hinv := hfac.invariant_comap
   set c := condKsEntropyPartition hm hT hinv P with hc
-  -- Step 1: a Fekete level `n`.
   obtain ⟨n, hn0, hn⟩ : ∃ n : ℕ, n ≠ 0 ∧
       condEntropy μ (MeasurableSpace.comap π mβ) (ksJoin hT P n).cells / n < c + ε / 2 := by
     have hev := (tendsto_condKsEntropySeq hm hT hinv P).eventually_lt_const
       (show c < c + ε / 2 by linarith)
     exact ((eventually_ne_atTop 0).and hev).exists
   have hnpos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn0)
-  -- Step 2: a level `k` of the generating partitions, by Lévy's upward theorem.
   set 𝒞 : ℕ → MeasurableSpace α := fun k =>
     MeasurableSpace.comap π (MeasurableSpace.generateFrom (MeasurableSpace.countablePartition β k))
     with h𝒞
@@ -245,7 +243,6 @@ lemma ksEntropyPartition_le_add_condKsEntropyPartition (hfac : IsFactorMap π T 
         < condEntropy μ (MeasurableSpace.comap π mβ) (ksJoin hT P n).cells + n * (ε / 2) by
       have : 0 < (n : ℝ) * (ε / 2) := by positivity
       linarith)).exists
-  -- Step 3: compare with the forward saturation of `π⁻¹Rₖ`.
   set Q := (cgFin β ν k).pulledBack hfac.1
   have h𝒞Q : 𝒞 k ≤ fwdSat hT Q := by
     have : 𝒞 k = generatedSigmaAlgebra μ Q := by

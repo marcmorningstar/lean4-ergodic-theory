@@ -220,7 +220,6 @@ theorem map_cos_volume :
     (fun r hr => sin_ne_zero_of_mem_Ioo hr) image_cosParam_inter hB
   have h2 := setLIntegral_arcsineDensity_eq measurableSet_Ioo injOn_cosParam'
     (fun r hr => sin_ne_zero_of_mem_Ioo' hr) image_cosParam_inter' hB
-  -- The two branches carry equal mass, each half of the density integral.
   have heq : volume s1 = volume s2 := by
     rw [h1] at h2
     exact (ENNReal.mul_right_inj two_ne_zero ENNReal.ofNat_ne_top).1 h2
@@ -230,7 +229,6 @@ theorem map_cos_volume :
     rw [hfun, lintegral_indicator measurableSet_Ioo, lintegral_indicator measurableSet_Ioo,
       Measure.restrict_restrict measurableSet_Ioo, Measure.restrict_restrict measurableSet_Ioo,
       ← inter_assoc, inter_self]
-  -- `Ioc 0 1 ∩ cos⁻¹ B` is the disjoint union of the branches up to the null set `{1/2, 1}`.
   have hdisj : Disjoint s1 s2 :=
     Set.disjoint_left.2 fun r h1 h2 => by linarith [h1.1.2, h2.1.1]
   have hs2 : MeasurableSet s2 := measurableSet_Ioo.inter (continuous_cosParam.measurable hB)

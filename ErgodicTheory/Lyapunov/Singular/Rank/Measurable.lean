@@ -50,7 +50,6 @@ theorem rank_eq_card_iff_det_ne_zero (A : Matrix n n R) :
     A.rank = Fintype.card n ↔ A.det ≠ 0 := by
   constructor
   · intro hrank hdet
-    -- full rank ⇒ `range A.mulVecLin = ⊤` ⇒ `A.mulVecLin` injective ⇒ `det ≠ 0`.
     have htop : LinearMap.range A.mulVecLin = ⊤ := by
       apply Submodule.eq_top_of_finrank_eq
       rw [Module.finrank_pi (R := R)]

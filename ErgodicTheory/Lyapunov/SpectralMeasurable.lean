@@ -52,7 +52,6 @@ theorem gApprox_of_le (t : ℝ) (m : ℕ) {s : ℝ} (hs : s ≤ t) : gApprox t m
 indicator. -/
 theorem gApprox_eventually_zero (t : ℝ) {s : ℝ} (hs : t < s) :
     ∀ᶠ m in atTop, gApprox t m s = 0 := by
-  -- need 1/(m+1) ≤ s - t, i.e. m+1 ≥ 1/(s-t)
   obtain ⟨N, hN⟩ := exists_nat_gt (1 / (s - t))
   filter_upwards [eventually_ge_atTop N] with m hm
   unfold gApprox
@@ -85,7 +84,6 @@ theorem tendstoUniformlyOn_gApprox (t : ℝ) {S : Set ℝ} (hS : S.Finite) :
     TendstoUniformlyOn (gApprox t) (Set.indicator (Set.Iic t) (1 : ℝ → ℝ)) atTop S := by
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
-  -- For each s ∈ S, eventually gApprox t m s = indicator s; take the finite intersection.
   have hev : ∀ s ∈ S, ∀ᶠ m in atTop,
       dist (Set.indicator (Set.Iic t) (1 : ℝ → ℝ) s) (gApprox t m s) < ε := by
     intro s _
@@ -113,15 +111,12 @@ theorem measurable_spectralProjector
     (t : ℝ) (M : X → Matrix (Fin d) (Fin d) ℝ)
     (hM : Measurable M) (hMsa : ∀ x, IsSelfAdjoint (M x)) :
     Measurable (fun x => cfc (Set.indicator (Set.Iic t) (1 : ℝ → ℝ)) (M x)) := by
-  -- entrywise: it suffices to prove each (i,j) entry is measurable
   refine measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => ?_
-  -- each ramp's entry is measurable (continuous CFC of a measurable self-adjoint family)
   have hentry : ∀ m, Measurable (fun x => (cfc (gApprox t m) (M x)) i j) := by
     intro m
     have hcfc : Measurable (fun x => cfc (gApprox t m) (M x)) :=
       measurable_cfc_continuous (gApprox t m) (continuous_gApprox t m) M hM hMsa
     exact ((measurable_pi_apply j).comp (measurable_pi_apply i)).comp hcfc
-  -- pointwise (entrywise) convergence to the indicator CFC
   refine measurable_of_tendsto_metrizable hentry ?_
   rw [tendsto_pi_nhds]; intro x
   exact ((continuous_matrix_entry i j).tendsto _).comp (tendsto_cfc_gApprox t (M x))

@@ -89,13 +89,10 @@ theorem oseledets_filtration_dims
               = ((Finset.range d).filter (fun j => lam0 j ≤ expEnum lam0 d i)).card) := by
   classical
   have hTmeas : Measurable T := hT.toMeasurePreserving.measurable
-  -- The deterministic singular-value exponents.
   obtain ⟨lam0, hmono, hlam0⟩ :=
     exists_lam_tendsto_singularValue hT hA hAmeas hint hint'
-  -- The top-gap fast-band-mass envelope.
   have htopgap : ∀ᵐ x ∂μ, TopGapMassEnvelope A T lam0 x :=
     topGapMassEnvelope_ae hT hA hAmeas hint hint' lam0 hlam0
-  -- The limit eigenbasis and its eigenpair / slow-orthogonality data.
   set b' : X → OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d)) :=
     fun x => limitEigenbasis A T x with hb'def
   have hb' : ∀ᵐ x ∂μ, ∀ e : Fin d,
@@ -105,34 +102,27 @@ theorem oseledets_filtration_dims
   have hslowperp : ∀ᵐ x ∂μ, ∀ t : ℝ, ∀ v ∈ vslow A T (Real.exp t) x, ∀ e : Fin d,
       t < lam0 (e : ℕ) → inner ℝ (b' x e) v = 0 :=
     inner_limitEigenbasis_eq_zero_of_slow hT hA hAmeas hint hint' lam0 hlam0
-  -- The spectral-identification band-projector datum.
   have hident : ∀ᵐ x ∂μ, ∀ c : ℝ, 0 < c →
       (∀ i : Fin d, Real.exp (lamSing A T x (i : ℕ)) ≠ c) →
       Filter.Tendsto (fun n : ℕ => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
         Filter.atTop (𝓝 (cfc (Set.indicator (Set.Ioi c) (1 : ℝ → ℝ)) (lambdaHat A T x))) :=
     ae_tendsto_bandProjector_cfc_indicator hT hA hAmeas hint hint'
-  -- The forward graded overlap bound, consuming the top-gap envelope.
   have hfwdN :=
     forward_graded_overlap_of_topGapEnvelope lam0 hlam0 b' hb' hident
       htopgap
-  -- The band-limit bridge.
   have hbridge := vslow_bridge_bound_of_forward_graded (A := A) lam0 hlam0 b' hslowperp hfwdN
-  -- The per-vector spectral upper bound on the limit slow space.
   have hupper := limsup_le_of_mem_vslow hT hA hAmeas hint hint'
     lam0 hlam0 hbridge
-  -- The reverse slow-flag inclusion and the slow flag identification.
   have hslowrev : ∀ᵐ x ∂μ, ∀ t : ℝ, lambdaSublevel A T x t ≤ vslow A T (Real.exp t) x :=
     ae_lambdaSublevel_le_vslow hT hA hAmeas hint hint'
   have hslowflag : ∀ᵐ x ∂μ, ∀ t : ℝ, vslow A T (Real.exp t) x = lambdaSublevel A T x t :=
     vslow_eq_lambdaSublevel_of_upper hT hA hAmeas hint hint' hupper hslowrev
-  -- The spectrum-identification residuals and the `hspec` interface.
   have hub_spec : ∀ᵐ x ∂μ, lyapunovSpectrum A T x ⊆ distinctExp lam0 d :=
     lyapunovSpectrum_subset_distinctExp_of_slowflag hT hA hAmeas hint hint' hslowflag lam0 hlam0
   have hlb_spec : ∀ᵐ x ∂μ, distinctExp lam0 d ⊆ lyapunovSpectrum A T x :=
     distinctExp_subset_lyapunovSpectrum_of_slowflag hT hA hAmeas hint hint' hslowflag lam0 hlam0
   have hspec :=
     specList_eq_expEnum_of_subsets_ae A lam0 hub_spec hlb_spec
-  -- The per-vector exact-growth interface.
   have hbdd :=
     isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum hT A hA hAmeas hint hint'
   have hub := limsup_log_norm_cocycle_apply_le_specList_of_mem_stratum hT hA hAmeas hint hint'
@@ -140,13 +130,10 @@ theorem oseledets_filtration_dims
     specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_slowflag hT hA hAmeas hint hint' hident
       hslowflag
   have hgrowth := tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower A hub hlb hbdd
-  -- The structural a.e. block on `vassembled` and its transport through `hae`.
   have hstruct := vassembled_structure_ae hT A hA hAmeas hint hint' lam0 hspec hgrowth
   have hae := vprime_eq_vassembled_of_slowflag A lam0 hspec hslowflag
   have haeT := hT.toMeasurePreserving.quasiMeasurePreserving.ae hae
-  -- The a.e. forward dimension formula (`ae_finrank_vslow`).
   have hdims := ae_finrank_vslow hT hA hAmeas hint hint' lam0 hlam0
-  -- Assemble the result with the witness `V := vprime A T lam0`.
   refine ⟨lam0, hmono, hlam0, vprime A T lam0,
     measurableSubspace_vprime A T hAmeas hTmeas lam0, ?_⟩
   filter_upwards [hstruct, hae, haeT, hdims] with x hsx haex haeTx hdimx
@@ -160,8 +147,7 @@ theorem oseledets_filtration_dims
     rw [haex i.castSucc] at hv
     rw [haex i.succ] at hvnot
     exact hgrow i v hv hvnot
-  · -- The dimension clause: on the interior, `vprime i.castSucc` is `vslow` at `expEnum lam0 d i`.
-    intro i
+  · intro i
     have hVeq : vprime A T lam0 i.castSucc x
         = vslow A T (Real.exp (expEnum lam0 d i)) x := by
       have hlt : (i.castSucc : ℕ) < numExp lam0 d := by

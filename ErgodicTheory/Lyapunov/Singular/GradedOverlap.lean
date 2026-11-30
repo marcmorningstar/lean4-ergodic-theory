@@ -369,7 +369,6 @@ theorem exists_abs_inner_le_of_limit_slow [NeZero d] {A : X → Matrix (Fin d) (
     filter_upwards [hfast, hslow, eventually_ge_atTop 1] with m hf hsl hm
     exact hiBand_eq_of_windows A hc hm x hf
       fun j hj => (hsl j hj).trans (pow_le_pow_left₀ hρ hρc m)
-  -- slow indices have surrogate exponent at most `τ`
   have hslowτ : ∀ j : Fin D, ¬ (j : ℕ) < k → s j ≤ τ := by
     intro j hj
     have hjd : (j : ℕ) < d := lt_of_lt_of_eq j.isLt (Fintype.card_fin d)
@@ -380,7 +379,6 @@ theorem exists_abs_inner_le_of_limit_slow [NeZero d] {A : X → Matrix (Fin d) (
   refine ⟨K, hK, ?_⟩
   filter_upwards [hrev] with n hn i
   set u := sortedGramEigenbasis A T n x i
-  -- the slow parts `v − Pₘ v` converge to `v`
   have hlim : Tendsto (fun m => ⟪u, v - Matrix.toEuclideanLin
       (bandProjector A T (Set.indicator (Set.Ioi c) 1) m x) v⟫) atTop (𝓝 ⟪u, v⟫) := by
     have h := (tendsto_toEuclideanLin_apply hP v).const_sub v
@@ -435,7 +433,6 @@ theorem lambdaBarE_le_of_limit_slow [NeZero d] {A : X → Matrix (Fin d) (Fin d)
   have hr' : τ < r := EReal.coe_lt_coe_iff.1 hr
   set ε := (r - τ) / (2 * (D + 1)) with hε
   have hεpos : 0 < ε := by rw [hε]; apply div_pos <;> linarith
-  -- the floor below every finite exponent and below `τ`
   set L : ℝ := min (τ - 1)
     (Finset.univ.inf' Finset.univ_nonempty (fun j : Fin d => (lam j).toReal) - 1) with hLdef
   have hL : ∀ j < d, lam j ≠ ⊥ → (L : EReal) < lam j := by

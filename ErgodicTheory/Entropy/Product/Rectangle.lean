@@ -66,7 +66,6 @@ lemma ksEntropySeq_id_of_pos {ν : Measure Y}
   classical
   have hpos : 0 < n := hn
   have : Nonempty (Fin n) := ⟨⟨0, hpos⟩⟩
-  -- The id-iterated-join cell at `f` is `⋂ₖ η_{f k}`.
   have hcell : ∀ f : Fin n → κ,
       ksJoinCells η.cells id n f = ⋂ k : Fin n, η.cells (f k) := by
     intro f
@@ -75,9 +74,7 @@ lemma ksEntropySeq_id_of_pos {ν : Measure Y}
     rw [Function.iterate_id, Set.preimage_id]
   rw [ksEntropySeq, ksJoin_cells, entropy_def, entropy_def]
   simp only [hcell]
-  -- `c j` is the constant index `≡ j`.
   set c : κ → (Fin n → κ) := fun j _ => j with hc
-  -- Non-constant indices contribute zero.
   have hvanish : ∀ f ∈ (Finset.univ : Finset (Fin n → κ)),
       f ∉ Finset.image c Finset.univ →
       Real.negMulLog (ν (⋂ k : Fin n, η.cells (f k))).toReal = 0 := by
@@ -95,7 +92,6 @@ lemma ksEntropySeq_id_of_pos {ν : Measure Y}
     have hzero : ν (η.cells (f k₁) ∩ η.cells (f k₂)) = 0 := η.aedisjoint hk
     rw [measure_mono_null hsub hzero]
     simp
-  -- Injectivity of the constant-index embedding (using `n ≥ 1`).
   have hinj : Set.InjOn c (↑(Finset.univ : Finset κ)) := by
     intro x _ y _ hxy
     simpa [hc] using congrFun hxy ⟨0, hpos⟩
@@ -145,15 +141,12 @@ theorem ksEntropyPartition_rectangle_eq {X : Type*} [MeasurableSpace X]
   set hTν := hT.prod hidν with hTν_def
   set ξpb := ξ.pulledBack hfst with hξpb
   set ηpb := η.pulledBack hsnd with hηpb
-  -- `fst` is a factor map `(T × id) → T`, giving `h(fst⁻¹ ξ, T × id) = h(ξ, T)`.
   have hξ : ksEntropyPartition hTν ξpb = ksEntropyPartition hT ξ := by
     rw [hξpb]
     exact factor_relative_eq hTν hT hfst (funext fun p => rfl) ξ
-  -- `snd` is a factor map `(T × id) → id`, giving `h(snd⁻¹ η, T × id) = h(η, id) = 0`.
   have hη : ksEntropyPartition hTν ηpb = 0 := by
     rw [hηpb, factor_relative_eq hTν hidν hsnd (funext fun p => rfl) η, hidν_def]
     exact ksEntropyPartition_id_eq_zero η
-  -- Sandwich: refinement ≥, subadditivity ≤.
   have hlow : ksEntropyPartition hTν ξpb
       ≤ ksEntropyPartition hTν (joinPartition ξpb ηpb) :=
     ksEntropyPartition_le_join hTν ξpb ηpb

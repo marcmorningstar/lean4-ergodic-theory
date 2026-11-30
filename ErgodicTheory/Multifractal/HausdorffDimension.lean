@@ -76,7 +76,6 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
     {A : Set E} (hA : MeasurableSet A) {δ : ℝ} (hδ : 0 < δ)
     (hbound : ∀ x ∈ A, ∀ r : ℝ, 0 < r → r ≤ δ → μ.real (closedBall x r) ≤ r ^ (a : ℝ))
     {t : Set E} (hts : t ⊆ A) (hpos : 0 < μ t) : (a : ℝ≥0∞) ≤ dimH t := by
-  -- Single points of `A` are null: `μ {x} ≤ μ (closedBall x r) ≤ ofReal (r^a) → 0`.
   have hatom : ∀ x ∈ A, μ {x} = 0 := by
     intro x hxA
     have hle : ∀ r : ℝ, 0 < r → r ≤ δ → μ {x} ≤ ENNReal.ofReal (r ^ (a : ℝ)) := by
@@ -85,7 +84,6 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
             measure_mono (singleton_subset_iff.mpr (mem_closedBall_self hr0.le))
         _ = ENNReal.ofReal (μ.real (closedBall x r)) := (ofReal_measureReal (by finiteness)).symm
         _ ≤ ENNReal.ofReal (r ^ (a : ℝ)) := ENNReal.ofReal_le_ofReal (hbound x hxA r hr0 hrδ)
-    -- Let `r → 0⁺`; `ofReal (r^a) → 0` since `a > 0`.
     have ha0 : (0 : ℝ) < (a : ℝ) := by exact_mod_cast ha
     have htend : Tendsto (fun r : ℝ => ENNReal.ofReal (r ^ (a : ℝ))) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
       have h1 : Tendsto (fun r : ℝ => r ^ (a : ℝ)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
@@ -98,12 +96,10 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
       exact this.comp h1
     refine le_antisymm (ge_of_tendsto htend ?_) (zero_le)
     filter_upwards [Ioo_mem_nhdsGT hδ] with r hr using hle r hr.1 hr.2.le
-  -- The mass-distribution domination: `μ.restrict A ≤ μH[a]`.
   have hdom : μ.restrict A ≤ μH[(a : ℝ)] := by
     refine Measure.le_hausdorffMeasure (a : ℝ) _ (ENNReal.ofReal δ) (by positivity) (fun s hs => ?_)
     by_cases hsA : (s ∩ A).Nonempty
     · obtain ⟨x, hxs, hxA⟩ := hsA
-      -- `s` lies in a small closed ball around `x ∈ A`; bound its `μ`-mass.
       set δ' : ℝ := (ediam s).toReal with hδ'_def
       have hdiam_ne : ediam s ≠ ∞ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top hs
       have hsub : s ⊆ closedBall x δ' := by
@@ -116,11 +112,9 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
       have hδ'_le : δ' ≤ δ := by
         rw [hδ'_def, ← ENNReal.toReal_ofReal hδ.le]
         exact ENNReal.toReal_mono ENNReal.ofReal_ne_top hs
-      -- `μ.restrict A s ≤ μ (closedBall x δ') ≤ ofReal (δ'^a) = ediam s ^ a`.
       have hmass : μ.restrict A s ≤ ENNReal.ofReal (δ' ^ (a : ℝ)) := by
         rcases eq_or_lt_of_le hδ'_nonneg with hδ'0 | hδ'0
-        · -- `ediam s = 0`: `s` is a subsingleton inside `{x}`, hence `μ`-null.
-          have hsing : s ⊆ {x} := by
+        · have hsing : s ⊆ {x} := by
             intro y hys
             have hz : ediam s = 0 := by
               rw [← ENNReal.ofReal_toReal hdiam_ne, ← hδ'_def, ← hδ'0, ENNReal.ofReal_zero]
@@ -136,17 +130,14 @@ theorem le_dimH_of_uniform_ball_bound {μ : Measure E} [IsFiniteMeasure μ] {a :
               (ofReal_measureReal (by finiteness)).symm
             _ ≤ ENNReal.ofReal (δ' ^ (a : ℝ)) :=
               ENNReal.ofReal_le_ofReal (hbound x hxA δ' hδ'0 hδ'_le)
-      -- Convert the real `ofReal (δ'^a)` to the `ℝ≥0∞`-rpow `ediam s ^ a`.
       calc μ.restrict A s ≤ ENNReal.ofReal (δ' ^ (a : ℝ)) := hmass
         _ = (ENNReal.ofReal δ') ^ (a : ℝ) :=
           (ENNReal.ofReal_rpow_of_nonneg hδ'_nonneg a.coe_nonneg).symm
         _ = ediam s ^ (a : ℝ) := by rw [ENNReal.ofReal_toReal hdiam_ne]
-    · -- `s` misses `A`: the restricted measure assigns it zero.
-      rw [not_nonempty_iff_eq_empty] at hsA
+    · rw [not_nonempty_iff_eq_empty] at hsA
       have : μ.restrict A s = 0 := by
         rw [Measure.restrict_apply' hA, hsA, measure_empty]
       rw [this]; exact zero_le
-  -- Evaluate the domination at `t ⊆ A`: `μ t ≤ μH[a] t`, so `μH[a] t ≠ 0`, hence `a ≤ dimH t`.
   have hHt : 0 < μH[(a : ℝ)] t := by
     have hμt : μ.restrict A t = μ t := by
       rw [Measure.restrict_apply' hA, inter_eq_self_of_subset_left hts]
@@ -164,12 +155,10 @@ theorem exists_uniform_ball_bound_of_tendsto {μ : Measure E} {x : E} {a d : ℝ
     (hx : Tendsto (fun r => Real.log (μ.real (closedBall x r)) / Real.log r)
       (𝓝[>] (0 : ℝ)) (𝓝 d)) :
     ∃ δ > 0, ∀ r : ℝ, 0 < r → r ≤ δ → μ.real (closedBall x r) ≤ r ^ a := by
-  -- Eventually the quotient exceeds `a` and `r < 1`.
   have hev : ∀ᶠ r in 𝓝[>] (0 : ℝ),
       a < Real.log (μ.real (closedBall x r)) / Real.log r ∧ r < 1 :=
     (hx.eventually (eventually_gt_nhds had)).and (eventually_nhdsWithin_of_eventually_nhds
       (eventually_lt_nhds one_pos))
-  -- Extract a radius `δ` with `Ioo 0 δ` inside the good set.
   rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hev
   obtain ⟨δ, hδ0, hδ⟩ := hev
   refine ⟨δ / 2, by positivity, fun r hr0 hrδ => ?_⟩
@@ -178,16 +167,13 @@ theorem exists_uniform_ball_bound_of_tendsto {μ : Measure E} {x : E} {a d : ℝ
     linarith
   have hgood := hδ (by rw [Real.dist_eq, sub_zero, abs_of_pos hr0]; linarith) hr0
   obtain ⟨hquot, hr1⟩ := hgood
-  -- Translate the quotient bound into the ball bound.
   set m : ℝ := μ.real (closedBall x r) with hm_def
   have hm_nonneg : 0 ≤ m := measureReal_nonneg
   have hlogr : Real.log r < 0 := Real.log_neg hr0 hr1
   rcases eq_or_lt_of_le hm_nonneg with hm0 | hm0
-  · -- `μ.real(B) = 0`: bound is immediate since `r ^ a > 0`.
-    rw [← hm0]
+  · rw [← hm0]
     positivity
-  · -- `μ.real(B) > 0`: pass through `log`/`exp`.
-    have hlogm : Real.log m < a * Real.log r := (lt_div_iff_of_neg hlogr).mp hquot
+  · have hlogm : Real.log m < a * Real.log r := (lt_div_iff_of_neg hlogr).mp hquot
     have hrpow : r ^ a = Real.exp (a * Real.log r) := by
       rw [Real.rpow_def_of_pos hr0, mul_comm]
     rw [hrpow, ← Real.exp_log hm0]
@@ -222,27 +208,20 @@ theorem le_dimH_of_ae_tendsto_quotient_of_ne_zero {μ : Measure E} [IsFiniteMeas
     (hae : ∀ᵐ x ∂μ, Tendsto
       (fun r => Real.log (μ.real (closedBall x r)) / Real.log r) (𝓝[>] (0 : ℝ)) (𝓝 d)) :
     ENNReal.ofReal d ≤ dimH s := by
-  -- Reduce to `↑a ≤ dimH s` for every `a : ℝ≥0` with `↑a < ofReal d`.
   refine ENNReal.le_of_forall_nnreal_lt (fun a ha => ?_)
   rcases eq_or_ne a 0 with rfl | ha0
   · simp
   have hapos : 0 < a := pos_iff_ne_zero.mpr ha0
-  -- `↑a < ofReal d` ⇒ `(a : ℝ) < d` (as `a ≥ 0`).
   have had : (a : ℝ) < d := by
     rw [← ENNReal.ofReal_coe_nnreal] at ha
     exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg a.coe_nonneg).mp ha
-  -- The measurable uniform sets, indexed by `n` (radius `≤ 1/(n+1)`), via rational radii.
   set Bset : ℕ → Set E := fun n => ⋂ (q : ℚ) (_ : 0 < (q : ℝ)) (_ : (q : ℝ) ≤ 1 / ((n : ℝ) + 1)),
     {x : E | μ (closedBall x q) ≤ ENNReal.ofReal ((q : ℝ) ^ (a : ℝ))} with hBset_def
-  -- Each `Bset n` is measurable.
   have hBmeas : ∀ n, MeasurableSet (Bset n) := by
     intro n
     refine MeasurableSet.iInter (fun q => MeasurableSet.iInter (fun _ =>
       MeasurableSet.iInter (fun _ => ?_)))
     exact measurable_measure_closedBall E (q : ℝ) measurableSet_Iic
-  -- On `Bset n`, the rational bound upgrades to the real bound for all `r ≤ 1/(n+2)` (with a small
-  -- margin to `1/(n+1)`, the radius covered by the rational intersection, so the limit `ε ↓ r` can
-  -- approach `r` from above while staying within range).
   have hBbound : ∀ n, ∀ x ∈ Bset n, ∀ r : ℝ, 0 < r → r ≤ 1 / ((n : ℝ) + 2) →
       μ.real (closedBall x r) ≤ r ^ (a : ℝ) := by
     intro n x hx r hr0 hr
@@ -250,7 +229,6 @@ theorem le_dimH_of_ae_tendsto_quotient_of_ne_zero {μ : Measure E} [IsFiniteMeas
       have h1 : (1 : ℝ) / ((n : ℝ) + 2) < 1 / ((n : ℝ) + 1) :=
         one_div_lt_one_div_of_lt (by positivity) (by linarith)
       linarith
-    -- Bound at any rational `q ∈ (r, 1/(n+1)]` and let `q → r⁺`.
     have hmono : ∀ q : ℚ, r ≤ (q : ℝ) → (q : ℝ) ≤ 1 / ((n : ℝ) + 1) →
         μ.real (closedBall x r) ≤ (q : ℝ) ^ (a : ℝ) := by
       intro q hrq hq1
@@ -268,8 +246,6 @@ theorem le_dimH_of_ae_tendsto_quotient_of_ne_zero {μ : Measure E} [IsFiniteMeas
             ENNReal.toReal_mono ENNReal.ofReal_ne_top this
           _ = (q : ℝ) ^ (a : ℝ) := ENNReal.toReal_ofReal (by positivity)
       linarith
-    -- For every real `ε ∈ (r, 1/(n+1)]` the bound `μ.real(B(x,r)) ≤ ε^a` holds (via a rational
-    -- `q ∈ (r, ε)`), then let `ε ↓ r`.
     have hreal : ∀ ε : ℝ, r < ε → ε ≤ 1 / ((n : ℝ) + 1) →
         μ.real (closedBall x r) ≤ ε ^ (a : ℝ) := by
       intro ε hrε hε1
@@ -278,13 +254,11 @@ theorem le_dimH_of_ae_tendsto_quotient_of_ne_zero {μ : Measure E} [IsFiniteMeas
             hmono q hrq.le (hqε.le.trans hε1)
         _ ≤ ε ^ (a : ℝ) :=
             Real.rpow_le_rpow (le_of_lt (lt_of_lt_of_le hr0 hrq.le)) hqε.le a.coe_nonneg
-    -- Limit `ε ↓ r`: `ε ^ a → r ^ a`.
     have htend : Tendsto (fun ε : ℝ => ε ^ (a : ℝ)) (𝓝[>] r) (𝓝 (r ^ (a : ℝ))) :=
       (Real.continuousAt_rpow_const r (a : ℝ) (Or.inl hr0.ne')).tendsto.mono_left
         nhdsWithin_le_nhds
     refine ge_of_tendsto htend ?_
     filter_upwards [Ioo_mem_nhdsGT hr'] with ε hε using hreal ε hε.1 hε.2.le
-  -- Pointwise: a.e. `x` lies in some `Bset n` (where the eventual bound kicks in).
   have hmem_ae : ∀ᵐ x ∂μ, ∃ n, x ∈ Bset n := by
     filter_upwards [hae] with x hx
     obtain ⟨δ, hδ0, hδ⟩ := exists_uniform_ball_bound_of_tendsto had hx
@@ -301,17 +275,14 @@ theorem le_dimH_of_ae_tendsto_quotient_of_ne_zero {μ : Measure E} [IsFiniteMeas
     calc μ (closedBall x q) = ENNReal.ofReal (μ.real (closedBall x q)) :=
           (ofReal_measureReal (measure_ne_top μ _)).symm
       _ ≤ ENNReal.ofReal ((q : ℝ) ^ (a : ℝ)) := ENNReal.ofReal_le_ofReal this
-  -- The union `⋃ n, Bset n` is `μ`-conull (every a.e. point lies in some `Bset n`).
   have hUnull : μ ((⋃ n, Bset n)ᶜ) = 0 := by
     have hz : μ {x | ¬ ∃ n, x ∈ Bset n} = 0 := ae_iff.mp hmem_ae
     rwa [show {x | ¬ ∃ n, x ∈ Bset n} = (⋃ n, Bset n)ᶜ by
       ext x; simp only [mem_compl_iff, mem_iUnion, mem_ofPred_eq]] at hz
-  -- Combine with `μ s ≠ 0`: `(⋃ Bset n) ∩ s` has the full mass `μ s > 0`.
   have hpos_union : 0 < μ (⋃ n, Bset n ∩ s) := by
     rw [← iUnion_inter, inter_comm, measure_inter_conull hUnull]
     exact pos_iff_ne_zero.mpr hs
   obtain ⟨n, hn⟩ := exists_measure_pos_of_not_measure_iUnion_null hpos_union.ne'
-  -- Apply the Frostman principle on `A = Bset n`, target `t = Bset n ∩ s ⊆ Bset n`.
   have hδn : (0 : ℝ) < 1 / ((n : ℝ) + 2) := by positivity
   refine le_dimH_of_uniform_ball_bound hapos (hBmeas n) hδn (hBbound n) inter_subset_left hn
     |>.trans (dimH_mono inter_subset_right)
@@ -353,64 +324,45 @@ theorem dimH_le_of_fine_cover_mass_lower {μ : Measure E} [IsFiniteMeasure μ] {
     (hfine : ∀ x ∈ A, ∀ ε : ℝ, 0 < ε →
       ∃ r : ℝ, 0 < r ∧ r ≤ ε ∧ ENNReal.ofReal (r ^ a) ≤ μ (closedBall x r)) :
     dimH A ≤ ENNReal.ofReal a := by
-  -- Reduce to `μH[a] A < ∞`, working with the `ℝ≥0`-valued exponent `a.toNNReal`.
   rw [show ENNReal.ofReal a = ((a.toNNReal : ℝ≥0) : ℝ≥0∞) from rfl]
   refine dimH_le_of_hausdorffMeasure_ne_top (d := a.toNNReal) ?_
   rw [Real.coe_toNNReal a ha]
-  -- The constant multiplier `K = (2 * τ) ^ a` for the chosen enlargement factor `τ = 4`.
   set τ : ℝ := 4 with hτ_def
   have hτ3 : (3 : ℝ) < τ := by norm_num [hτ_def]
   have hτ0 : (0 : ℝ) < τ := by norm_num [hτ_def]
   set K : ℝ≥0∞ := ENNReal.ofReal ((2 * τ) ^ a) with hK_def
   have hK_lt_top : K ≠ ∞ := by rw [hK_def]; exact ENNReal.ofReal_ne_top
-  -- Each scale `n` produces a countable Vitali subfamily covering `A`.
-  -- We package, for each `n : ℕ`, a covering of `A` by enlarged balls of diameter `≤ 2 τ /(n+1)`.
-  -- Abbreviation: at scale `n` the requested fineness is `ε = 1 / (n+1)`.
-  -- For each `x ∈ A` choose such a radius and ball.
-  -- We build the indexed family via the Vitali enlargement theorem, applied to the fine family.
-  -- Define, for a scale parameter `δ > 0`, the cover.
   have key : ∀ δ : ℝ, 0 < δ → ∃ (ι : Type _) (_ : Countable ι) (c : ι → E) (ρ : ι → ℝ),
       (A ⊆ ⋃ i, closedBall (c i) (τ * ρ i)) ∧ (∀ i, ρ i ≤ δ) ∧ (∀ i, 0 ≤ ρ i) ∧
       ∑' i, ediam (closedBall (c i) (τ * ρ i)) ^ a ≤ K * μ (univ : Set E) := by
     intro δ hδ
-    -- The fine family of admissible (center, radius) pairs at scales `≤ δ`.
     classical
-    -- Index set: points `x ∈ A`, each with a chosen good radius `≤ δ`.
-    -- Use the choice function from `hfine`.
     have hchoice : ∀ x : A, ∃ r : ℝ, 0 < r ∧ r ≤ δ ∧
         ENNReal.ofReal (r ^ a) ≤ μ (closedBall (x : E) r) := by
       intro x
       obtain ⟨r, hr0, hrδ, hrμ⟩ := hfine (x : E) x.2 δ hδ
       exact ⟨r, hr0, hrδ, hrμ⟩
     choose rad hrad0 hradδ hradμ using hchoice
-    -- Vitali enlargement on the index `A`.
     obtain ⟨u, hu_sub, hu_disj, hu_cov⟩ :=
       Vitali.exists_disjoint_subfamily_covering_enlargement_closedBall (ι := A) (Set.univ)
         (fun x => (x : E)) rad δ (fun x _ => hradδ x) τ hτ3
-    -- `u : Set A` countable (disjoint balls of positive measure in a finite measure space).
     have hu_count : u.Countable := by
-      -- A pairwise-disjoint family of open balls (with positive radius) is countable in a
-      -- separable space.
       have hopen : u.PairwiseDisjoint (fun x : A => ball ((x : E)) (rad x)) :=
         hu_disj.mono (fun x => ball_subset_closedBall)
       exact hopen.countable_of_isOpen (fun x _ => isOpen_ball)
         (fun x _ => ⟨(x : E), mem_ball_self (hrad0 x)⟩)
     refine ⟨u, hu_count.to_subtype, fun i => ((i : A) : E), fun i => rad (i : A), ?_, ?_, ?_, ?_⟩
-    · -- `A ⊆ ⋃ enlarged balls`.
-      intro y hy
+    · intro y hy
       have hyA : (⟨y, hy⟩ : A) ∈ (Set.univ : Set A) := mem_univ _
       obtain ⟨b, hbu, hb_sub⟩ := hu_cov ⟨y, hy⟩ hyA
       rw [mem_iUnion]
       exact ⟨⟨b, hbu⟩, hb_sub (mem_closedBall_self (hrad0 _).le)⟩
     · exact fun i => hradδ (i : A)
     · exact fun i => (hrad0 (i : A)).le
-    · -- The Hausdorff sum bound.
-      -- Bound each term by `K * μ (closedBall (c i) (rad i))`.
-      have hterm : ∀ i : u, ediam (closedBall ((i : A) : E) (τ * rad (i : A))) ^ a ≤
+    · have hterm : ∀ i : u, ediam (closedBall ((i : A) : E) (τ * rad (i : A))) ^ a ≤
           K * μ (closedBall ((i : A) : E) (rad (i : A))) := by
         rintro ⟨x, hx⟩
         have hr0 : 0 < rad x := hrad0 x
-        -- `ediam (closedBall c (τ r)) ≤ ofReal (2 τ r)`.
         have hediam : ediam (closedBall ((x : E)) (τ * rad x)) ≤
             ENNReal.ofReal (2 * (τ * rad x)) := by
           refine ediam_le_of_forall_dist_le (fun p hp q hq => ?_)
@@ -418,25 +370,21 @@ theorem dimH_le_of_fine_cover_mass_lower {μ : Measure E} [IsFiniteMeasure μ] {
             _ ≤ (τ * rad x) + (τ * rad x) := by
                 exact add_le_add (mem_closedBall.mp hp) (mem_closedBall'.mp hq)
             _ = 2 * (τ * rad x) := by ring
-        -- Raise to power `a`.
         have hpow : ediam (closedBall ((x : E)) (τ * rad x)) ^ a ≤
             ENNReal.ofReal (2 * (τ * rad x)) ^ a :=
           ENNReal.rpow_le_rpow hediam ha
-        -- `ofReal(2 τ r)^a = ofReal((2τ)^a) * ofReal(r^a) = K * ofReal(r^a)`.
         have hsplit : ENNReal.ofReal (2 * (τ * rad x)) ^ a = K * ENNReal.ofReal (rad x ^ a) := by
           rw [hK_def, ← ENNReal.ofReal_mul (by positivity)]
           rw [ENNReal.ofReal_rpow_of_pos (by positivity)]
           congr 1
           rw [show 2 * (τ * rad x) = (2 * τ) * rad x by ring,
             Real.mul_rpow (by positivity) (by positivity)]
-        -- `ofReal(r^a) ≤ μ (closedBall c r)`.
         calc ediam (closedBall ((x : E)) (τ * rad x)) ^ a
             ≤ ENNReal.ofReal (2 * (τ * rad x)) ^ a := hpow
           _ = K * ENNReal.ofReal (rad x ^ a) := hsplit
           _ ≤ K * μ (closedBall ((x : E)) (rad x)) := by
               gcongr
               exact hradμ x
-      -- Sum and use disjointness: `∑ μ(B_i) ≤ μ (univ)`.
       calc ∑' i : u, ediam (closedBall ((i : A) : E) (τ * rad (i : A))) ^ a
           ≤ ∑' i : u, K * μ (closedBall ((i : A) : E) (rad (i : A))) :=
             tsum_le_tsum hterm
@@ -445,23 +393,16 @@ theorem dimH_le_of_fine_cover_mass_lower {μ : Measure E} [IsFiniteMeasure μ] {
             gcongr
             refine tsum_measure_le_measure_univ
               (fun i => (measurableSet_closedBall).nullMeasurableSet) ?_
-            -- Pairwise disjoint balls.
             intro i j hij
             have hne : (i : ↥A) ≠ (j : ↥A) := fun h => hij (Subtype.ext h)
             exact (hu_disj i.2 j.2 hne).aedisjoint
-  -- Feed the family into `hausdorffMeasure_le_liminf_tsum` along `δ = 1/(n+1) → 0`.
-  -- `key` produces a different `ι` at each `n`; choose a sequence `n ↦ (ι n, c n, ρ n)` and feed
-  -- the resulting per-scale coverings into the liminf Hausdorff bound.
   classical
-  -- Choose, for each `n`, the cover at scale `1/(n+1)`.
   have hkey : ∀ n : ℕ, ∃ (ι : Type _) (_ : Countable ι) (c : ι → E) (ρ : ι → ℝ),
       (A ⊆ ⋃ i, closedBall (c i) (τ * ρ i)) ∧ (∀ i, ρ i ≤ 1 / ((n : ℝ) + 1)) ∧ (∀ i, 0 ≤ ρ i) ∧
       ∑' i, ediam (closedBall (c i) (τ * ρ i)) ^ a ≤ K * μ (univ : Set E) :=
     fun n => key (1 / ((n : ℝ) + 1)) (by positivity)
   choose ι hιcount cen ρ hcov hρδ hρ0 hsum using hkey
-  -- The covering sets `t n i = closedBall (cen n i) (τ * ρ n i)`.
   set t : ∀ n : ℕ, ι n → Set E := fun n i => closedBall (cen n i) (τ * ρ n i) with ht_def
-  -- The diameter bound `r n = ofReal (2 τ /(n+1)) → 0`.
   set rseq : ℕ → ℝ≥0∞ := fun n => ENNReal.ofReal (2 * τ / ((n : ℝ) + 1)) with hrseq_def
   have hr_tendsto : Tendsto rseq atTop (𝓝 0) := by
     rw [hrseq_def]
@@ -471,7 +412,6 @@ theorem dimH_le_of_fine_cover_mass_lower {μ : Measure E} [IsFiniteMeasure μ] {
       tendsto_const_nhds.mul tendsto_one_div_add_atTop_nhds_zero_nat
     rw [mul_zero] at this
     refine this.congr (fun n => by ring)
-  -- Each covering set has `ediam ≤ rseq n`.
   have ht_diam : ∀ n, ∀ i, ediam (t n i) ≤ rseq n := by
     intro n i
     rw [ht_def, hrseq_def]
@@ -487,14 +427,11 @@ theorem dimH_le_of_fine_cover_mass_lower {μ : Measure E} [IsFiniteMeasure μ] {
       calc 2 * τ * ρ n i ≤ 2 * τ * (1 / ((n : ℝ) + 1)) := by
             exact mul_le_mul_of_nonneg_left this hτ0'
         _ = 2 * τ / ((n : ℝ) + 1) := by ring
-  -- `A ⊆ ⋃ i, t n i` for every `n`.
   have ht_cov : ∀ n, A ⊆ ⋃ i, t n i := fun n => hcov n
-  -- Apply the liminf Hausdorff bound.
   have hmeasure_le : μH[a] A ≤ liminf (fun n => ∑' i, ediam (t n i) ^ a) atTop :=
     Measure.hausdorffMeasure_le_liminf_tsum a A rseq hr_tendsto t
       (Eventually.of_forall (fun n i => ht_diam n i))
       (Eventually.of_forall ht_cov)
-  -- The liminf is bounded by the fixed finite constant `K * μ univ`.
   have hliminf_le : liminf (fun n => ∑' i, ediam (t n i) ^ a) atTop ≤ K * μ (univ : Set E) := by
     refine liminf_le_of_frequently_le' ?_
     refine Frequently.of_forall (fun n => ?_)
@@ -518,13 +455,11 @@ theorem exists_fine_ball_lower_of_tendsto {μ : Measure E} [IsFiniteMeasure μ] 
     (hx : Tendsto (fun r => Real.log (μ.real (closedBall x r)) / Real.log r)
       (𝓝[>] (0 : ℝ)) (𝓝 d)) :
     ∀ ε : ℝ, 0 < ε → ∃ r : ℝ, 0 < r ∧ r ≤ ε ∧ ENNReal.ofReal (r ^ a) ≤ μ (closedBall x r) := by
-  -- Eventually the quotient is below `a`, and `r < 1`.
   have hev : ∀ᶠ r in 𝓝[>] (0 : ℝ),
       Real.log (μ.real (closedBall x r)) / Real.log r < a ∧ r < 1 :=
     (hx.eventually (eventually_lt_nhds had)).and (eventually_nhdsWithin_of_eventually_nhds
       (eventually_lt_nhds one_pos))
   intro ε hε
-  -- Pick a radius `r ∈ (0, ε]` in the eventual good set.
   obtain ⟨r, hgood, hr0, hrε⟩ :
       ∃ r, (Real.log (μ.real (closedBall x r)) / Real.log r < a ∧ r < 1) ∧ 0 < r ∧ r ≤ ε := by
     have hmem : {r : ℝ | (Real.log (μ.real (closedBall x r)) / Real.log r < a ∧ r < 1)
@@ -535,10 +470,8 @@ theorem exists_fine_ball_lower_of_tendsto {μ : Measure E} [IsFiniteMeasure μ] 
     exact ⟨r, hr⟩
   obtain ⟨hquot, hr1⟩ := hgood
   refine ⟨r, hr0, hrε, ?_⟩
-  -- Translate the quotient bound into the lower ball bound: `r ^ a ≤ μ.real (B(x,r))`.
   set m : ℝ := μ.real (closedBall x r) with hm_def
   have hlogr : Real.log r < 0 := Real.log_neg hr0 hr1
-  -- `m > 0` because `x` is in the support.
   have hm0 : 0 < m := by
     rw [hm_def, measureReal_def]
     exact ENNReal.toReal_pos (hxsupp r hr0).ne' (measure_ne_top μ _)
@@ -564,7 +497,6 @@ theorem ball_mass_pos_of_tendsto_pos {μ : Measure E} {x : E} {d : ℝ} (hd : 0 
   intro r hr
   by_contra hcon
   rw [not_lt, nonpos_iff_eq_zero] at hcon
-  -- The quotient is `0` on `(0, r]`, so its limit is `0`.
   have hq0 : ∀ᶠ s in 𝓝[>] (0 : ℝ),
       Real.log (μ.real (closedBall x s)) / Real.log s = 0 := by
     filter_upwards [self_mem_nhdsWithin, Ioc_mem_nhdsGT hr] with s _ hsr
@@ -598,17 +530,14 @@ theorem dimH_eq_of_localDimension_eq {μ : Measure E} [IsProbabilityMeasure μ] 
       (𝓝[>] (0 : ℝ)) (𝓝 (α : ℝ))) :
     dimH s = (α : ℝ≥0∞) := by
   have hαR : (0 : ℝ) < (α : ℝ) := by exact_mod_cast hα
-  -- Ball masses are positive at every `x ∈ s` (from the positive limit `α`).
   have hsupp : ∀ x ∈ s, ∀ r : ℝ, 0 < r → 0 < μ (closedBall x r) :=
     fun x hxs => ball_mass_pos_of_tendsto_pos hαR (h x hxs)
   refine le_antisymm ?_ ?_
-  · -- Upper (Billingsley): `dimH s ≤ ofReal a` for every real `a > α`, then `a ↓ α`.
-    have H : ∀ a : ℝ, (α : ℝ) < a → dimH s ≤ ENNReal.ofReal a := by
+  · have H : ∀ a : ℝ, (α : ℝ) < a → dimH s ≤ ENNReal.ofReal a := by
       intro a haα
       have ha0 : 0 ≤ a := le_of_lt (lt_trans hαR haα)
       refine dimH_le_of_fine_cover_mass_lower (μ := μ) ha0 (fun x hxs => ?_)
       exact exists_fine_ball_lower_of_tendsto haα (hsupp x hxs) (h x hxs)
-    -- Take the infimum over `a > α`: `dimH s ≤ ofReal α = α`.
     refine le_of_forall_gt_imp_ge_of_dense (fun b hb => ?_)
     rcases eq_or_ne b ∞ with rfl | hbtop
     · exact le_top
@@ -617,8 +546,7 @@ theorem dimH_eq_of_localDimension_eq {μ : Measure E} [IsProbabilityMeasure μ] 
         exact (ENNReal.ofReal_lt_iff_lt_toReal α.coe_nonneg hbtop).mp hb
       calc dimH s ≤ ENNReal.ofReal b.toReal := H b.toReal hbR
         _ = b := ENNReal.ofReal_toReal hbtop
-  · -- Lower (Frostman): the limit holds `μ`-a.e. on `s` (it holds everywhere on the conull `s`).
-    have hae : ∀ᵐ x ∂μ, Tendsto
+  · have hae : ∀ᵐ x ∂μ, Tendsto
         (fun r => Real.log (μ.real (closedBall x r)) / Real.log r)
         (𝓝[>] (0 : ℝ)) (𝓝 (α : ℝ)) := by
       rw [ae_iff]
@@ -740,14 +668,12 @@ theorem dimH_eq_finrank_carrier_of_absolutelyContinuous {μ ν : Measure E} [IsP
       (𝓝[>] (0 : ℝ)) (𝓝 (finrank ℝ E : ℝ))} = (finrank ℝ E : ℝ≥0∞) := by
   set s₀ : Set E := {x : E | Tendsto (fun r => Real.log (μ.real (closedBall x r)) / Real.log r)
     (𝓝[>] (0 : ℝ)) (𝓝 (finrank ℝ E : ℝ))} with hs₀_def
-  -- `s₀` is conull: the a.e. limit lands exactly in `s₀`.
   have hs₀ : μ s₀ᶜ = 0 := by
     have hae := ae_tendsto_localDimension_of_absolutelyContinuous hμν
     rw [ae_iff] at hae
     rwa [show s₀ᶜ = {x : E | ¬ Tendsto
         (fun r => Real.log (μ.real (closedBall x r)) / Real.log r)
         (𝓝[>] (0 : ℝ)) (𝓝 (finrank ℝ E : ℝ))} from rfl]
-  -- Apply the general bridge with `α = finrank` (a positive `ℝ≥0`).
   have hαpos : (0 : ℝ≥0) < (finrank ℝ E : ℝ≥0) := by exact_mod_cast hpos
   have hbridge := dimH_eq_of_localDimension_eq (μ := μ) (α := (finrank ℝ E : ℝ≥0)) hαpos hs₀
     (fun x hx => by

@@ -70,11 +70,8 @@ lemma entropy_le_log_card_filter [Fintype ι] (μ : Measure α) (s : ι → Set 
     (hS : S.Nonempty) (hnull : ∀ i ∉ S, μ (s i) = 0)
     (hsum : ∑ i, (μ (s i)).toReal = 1) :
     entropy μ s ≤ Real.log S.card := by
-  -- Cells outside `S` are null, hence their `toReal`-measure is `0`.
   have hp_zero : ∀ i ∉ S, (μ (s i)).toReal = 0 := fun i hi => by
     rw [hnull i hi, ENNReal.toReal_zero]
-  -- The entropy and the cell-measure sum localize to `S`: the omitted terms are `negMulLog 0 = 0`
-  -- and `0` respectively.
   have hH : entropy μ s = ∑ i ∈ S, Real.negMulLog (μ (s i)).toReal := by
     rw [entropy_def]
     refine (Finset.sum_subset S.subset_univ fun i _ hi => ?_).symm
@@ -82,18 +79,15 @@ lemma entropy_le_log_card_filter [Fintype ι] (μ : Measure α) (s : ι → Set 
   have hsumS : ∑ i ∈ S, (μ (s i)).toReal = 1 := by
     rw [← hsum]
     exact Finset.sum_subset S.subset_univ fun i _ hi => hp_zero i hi
-  -- Cardinality data for the Jensen weights.
   set k : ℝ := (S.card : ℝ) with hk
   have hk_pos : 0 < k := by rw [hk]; exact_mod_cast Finset.card_pos.mpr hS
   have hk_ne : k ≠ 0 := ne_of_gt hk_pos
-  -- Jensen for the concave `negMulLog` over `Set.Ici 0` with equal weights `k⁻¹`.
   have hjensen :
       (∑ i ∈ S, k⁻¹ • Real.negMulLog (μ (s i)).toReal)
         ≤ Real.negMulLog (∑ i ∈ S, k⁻¹ • (μ (s i)).toReal) := by
     refine Real.concaveOn_negMulLog.le_map_sum (fun i _ => le_of_lt (inv_pos.mpr hk_pos)) ?_
       (fun i _ => Set.mem_Ici.mpr ENNReal.toReal_nonneg)
     rw [Finset.sum_const, nsmul_eq_mul, ← hk, mul_inv_cancel₀ hk_ne]
-  -- Simplify both sides of the Jensen inequality.
   have hLHS : (∑ i ∈ S, k⁻¹ • Real.negMulLog (μ (s i)).toReal) = k⁻¹ * entropy μ s := by
     rw [hH, Finset.mul_sum]; simp only [smul_eq_mul]
   have harg : (∑ i ∈ S, k⁻¹ • (μ (s i)).toReal) = k⁻¹ := by
@@ -101,7 +95,6 @@ lemma entropy_le_log_card_filter [Fintype ι] (μ : Measure α) (s : ι → Set 
   have hRHS : Real.negMulLog (∑ i ∈ S, k⁻¹ • (μ (s i)).toReal) = k⁻¹ * Real.log k := by
     rw [harg, Real.negMulLog, Real.log_inv]; ring
   rw [hLHS, hRHS] at hjensen
-  -- Cancel the positive factor `k⁻¹`.
   have hcancel := le_of_mul_le_mul_left hjensen (inv_pos.mpr hk_pos)
   rwa [hk] at hcancel
 
@@ -120,8 +113,6 @@ lemma atomCount_pos [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T 
     0 < atomCount hT P n := by
   classical
   rw [atomCount, Finset.card_pos, Finset.filter_nonempty_iff]
-  -- The whole space is non-empty (its measure is `1 ≠ 0`) and is covered by the cells, so the cell
-  -- containing any point is a non-empty atom.
   have huniv_ne : μ (Set.univ : Set α) ≠ 0 := by rw [measure_univ]; exact one_ne_zero
   obtain ⟨x, -⟩ : (Set.univ : Set α).Nonempty := nonempty_of_measure_ne_zero huniv_ne
   have hx : x ∈ ⋃ f, (ksJoin hT P n).cells f := (ksJoin hT P n).cover ▸ Set.mem_univ x
@@ -139,11 +130,9 @@ lemma entropy_le_log_atomCount [Fintype ι] {μ : Measure α} [IsProbabilityMeas
   rw [ksEntropySeq, atomCount]
   refine entropy_le_log_card_filter μ (ksJoin hT P n).cells _ ?_ ?_
     (ksJoin hT P n).sum_toReal_measure_eq_one
-  · -- The filter is non-empty: some atom is non-empty (probability mass `1` is somewhere).
-    have := atomCount_pos hT P n
+  · have := atomCount_pos hT P n
     rwa [atomCount, Finset.card_pos] at this
-  · -- An atom outside the filter is empty, hence null.
-    intro f hf
+  · intro f hf
     rw [Finset.mem_filter, not_and] at hf
     have hempty : ¬ ((ksJoin hT P n).cells f).Nonempty := hf (Finset.mem_univ f)
     rw [Set.not_nonempty_iff_eq_empty] at hempty
@@ -169,23 +158,18 @@ theorem ksEntropyPartition_le_limsup_log_atomCount [Fintype ι] {μ : Measure α
       ≤ limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (atomCount hT P n)) atTop := by
   classical
   have := P.index_nonempty
-  -- The averaged entropy sequence and the averaged log-atom-count.
   set u : ℕ → ℝ := fun n => ksEntropySeq hT P n / n with hu
   set v : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (atomCount hT P n) with hv
-  -- `h(α, T)` is the limit, hence the `limsup`, of `u`.
   have htends : Tendsto u atTop (𝓝 (ksEntropyPartition hT P)) := tendsto_ksEntropySeq hT P
-  -- Eventually `u n ≤ v n`: divide the single-`n` bound by `n ≥ 1`.
   have hle : u ≤ᶠ[atTop] v := by
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
     simp only [hu, hv, div_eq_inv_mul]
     exact mul_le_mul_of_nonneg_left (entropy_le_log_atomCount hT P n) (le_of_lt (inv_pos.mpr hn0))
-  -- `v` is bounded above by `log #ι`, uniformly in `n` (needed for the `limsup` comparison).
   have hv_bdd : IsBoundedUnder (· ≤ ·) atTop v := by
     refine isBoundedUnder_of_eventually_le (a := Real.log (Fintype.card ι)) ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-    -- `atomCount ≤ #(Fin n → ι) = (#ι)ⁿ`, so `log (atomCount) ≤ n · log #ι`.
     have hcard_le : atomCount hT P n ≤ Fintype.card (Fin n → ι) := by
       rw [atomCount]
       exact (Finset.card_filter_le _ _).trans (by rw [Finset.card_univ])
@@ -204,7 +188,6 @@ theorem ksEntropyPartition_le_limsup_log_atomCount [Fintype ι] {μ : Measure α
           exact mul_le_mul_of_nonneg_left hlog_le (le_of_lt (inv_pos.mpr hn0))
       _ = Real.log (Fintype.card ι) := by
           rw [← mul_assoc, inv_mul_cancel₀ (ne_of_gt hn0), one_mul]
-  -- Compare the two `limsup`s and identify the left one with `h(α, T)`.
   calc ksEntropyPartition hT P = limsup u atTop := htends.limsup_eq.symm
     _ ≤ limsup v atTop := limsup_le_limsup hle htends.isCoboundedUnder_le hv_bdd
 

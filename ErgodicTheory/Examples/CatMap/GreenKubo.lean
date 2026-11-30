@@ -71,7 +71,6 @@ local instance instIsProbabilityMeasureVolume_catGreenKubo :
 
 namespace ErgodicTheory.CatMapToral
 
-
 variable (f : T2 → ℝ) {M : ℝ}
 
 /-! ## The autocovariance -/

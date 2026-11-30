@@ -92,6 +92,7 @@ import ErgodicTheory.Smooth.DerivativeCocycle
 import ErgodicTheory.Smooth.Expanding
 import ErgodicTheory.Smooth.RokhlinExpanding
 import ErgodicTheory.Smooth.Pesin.SRBData
+import ErgodicTheory.Smooth.Pesin.UnstableJacobian
 import ErgodicTheory.Smooth.Pesin.ManeLowerBound
 import ErgodicTheory.Smooth.Pesin.PesinFormula
 import ErgodicTheory.Examples.Elementary
@@ -2508,6 +2509,41 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.pesin_entropy_formula
+
+/-- info: 'ErgodicTheory.sumPosExp_eq_sum_max' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.sumPosExp_eq_sum_max
+
+/-- info: 'ErgodicTheory.ae_tendsto_sum_posLog_singularValues' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_tendsto_sum_posLog_singularValues
+
+/-- info: 'ErgodicTheory.ae_unstableJacobianGrowthRate_eq_sumPosExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_unstableJacobianGrowthRate_eq_sumPosExp
+
+/-- info: 'ErgodicTheory.integral_unstableJacobianGrowthRate' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.integral_unstableJacobianGrowthRate
+
+/-- info: 'ErgodicTheory.unstableJacobianRate_unstableJacobianGrowthRate' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.unstableJacobianRate_unstableJacobianGrowthRate
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate_of_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate_of_ae_eq
 
 /-- info: 'ErgodicTheory.pesin_entropy_formula_of_ae_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

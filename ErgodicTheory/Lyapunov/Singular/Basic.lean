@@ -106,7 +106,6 @@ invertible. -/
 theorem isSubadditiveCocycle_posLogNorm (A : X → Matrix (Fin d) (Fin d) ℝ) :
     IsSubadditiveCocycle T (fun n x => Real.posLog ‖cocycle A T n x‖) := by
   refine ⟨fun m n x => ?_⟩
-  -- symmetric split `cocycle (m+n) x = cocycle n (T^[m] x) * cocycle m x`.
   have hcoc : cocycle A T (m + n) x = cocycle A T n (T^[m] x) * cocycle A T m x := by
     rw [show m + n = n + m by ring, cocycle_add]
   have hmono : Real.posLog ‖cocycle A T (m + n) x‖
@@ -182,7 +181,6 @@ theorem limsup_logNorm_le_top [IsProbabilityMeasure μ] (hT : Ergodic T μ)
   obtain ⟨lam, hlam⟩ := tendsto_top_posLogNorm hT hAmeas hint
   refine ⟨lam, ?_⟩
   filter_upwards [hlam] with x hx
-  -- Termwise domination `(1/n) log ≤ (1/n) log⁺`, then `EReal`-limsup transfer.
   refine ereal_limsup_le_of_tendsto_dom hx (fun n => ?_)
   rcases Nat.eq_zero_or_pos n with hn | hn
   · simp [hn]
@@ -208,7 +206,6 @@ top-`k` singular-value product) and `Real.posLog_mul`. -/
 theorem isSubadditiveCocycle_posLogSprod (A : X → Matrix (Fin d) (Fin d) ℝ) (k : ℕ) :
     IsSubadditiveCocycle T (fun n x => Real.posLog (sprod A T k n x)) := by
   refine ⟨fun m n x => ?_⟩
-  -- symmetric submultiplicative split `sprod (m+n) x ≤ sprod n (T^[m] x) * sprod m x`.
   have hsub : sprod A T k (m + n) x ≤ sprod A T k n (T^[m] x) * sprod A T k m x := by
     have := sprod_submul A T k n m x
     rwa [show n + m = m + n by ring] at this
@@ -227,7 +224,6 @@ Each singular value is `≤ ‖A⁽ⁿ⁾‖`, so `sprod_k ≤ ‖A⁽ⁿ⁾‖^
 theorem posLogSprod_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (k n : ℕ) (x : X) :
     Real.posLog (sprod A T k n x)
       ≤ (k : ℝ) * birkhoffSum T (fun y => Real.posLog ‖A y‖) n x := by
-  -- `sprod_k ≤ ‖A⁽ⁿ⁾‖^k`.
   have hle : sprod A T k n x ≤ ‖cocycle A T n x‖ ^ k := by
     rw [sprod]
     calc ∏ i ∈ Finset.range k,
@@ -237,7 +233,6 @@ theorem posLogSprod_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ) (k n :
             (fun i _ => (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg i)
             (fun i _ => sigma_le_opNorm _ i)
       _ = ‖cocycle A T n x‖ ^ k := by rw [Finset.prod_const, Finset.card_range]
-  -- `log⁺ sprod_k ≤ log⁺ (‖A⁽ⁿ⁾‖^k) = k · log⁺‖A⁽ⁿ⁾‖`.
   calc Real.posLog (sprod A T k n x)
       ≤ Real.posLog (‖cocycle A T n x‖ ^ k) :=
         Real.posLog_le_posLog (neg_one_lt_zero.le.trans (sprod_nonneg A k n x)) hle
@@ -378,7 +373,6 @@ theorem limsup_logNorm_eq_top_of_pos [IsProbabilityMeasure μ] (hT : Ergodic T �
   obtain ⟨lam, hlam⟩ := tendsto_top_posLogNorm hT hAmeas hint
   refine ⟨lam, hlam, fun hpos => ?_⟩
   filter_upwards [hlam] with x hx
-  -- the `EReal`-coerced `log⁺` sequence; its `limsup` is `(lam : EReal)`.
   have hxE : Tendsto (fun n : ℕ => (((n : ℝ)⁻¹ * Real.posLog ‖cocycle A T n x‖ : ℝ) : EReal))
       atTop (𝓝 (lam : EReal)) := (continuous_coe_real_ereal.tendsto _).comp hx
   have hlamLimsup :
@@ -386,35 +380,28 @@ theorem limsup_logNorm_eq_top_of_pos [IsProbabilityMeasure μ] (hT : Ergodic T �
         (fun n : ℕ => (((n : ℝ)⁻¹ * Real.posLog ‖cocycle A T n x‖ : ℝ) : EReal)) atTop
         = (lam : EReal) := hxE.limsup_eq
   refine le_antisymm ?_ ?_
-  · -- `≤`: `limsup (log) ≤ limsup (log⁺) = lam` (body of `limsup_logNorm_le_top`).
-    rw [← hlamLimsup]
+  · rw [← hlamLimsup]
     refine Filter.limsup_le_limsup (Filter.Eventually.of_forall fun n => ?_)
     refine EReal.coe_le_coe_iff.2 ?_
     rcases Nat.eq_zero_or_pos n with hn | hn
     · simp [hn]
     · exact mul_le_mul_of_nonneg_left (log_le_posLog _) (by positivity)
-  · -- `≥`: the two `EReal` sequences are eventually equal, so their `limsup`s agree `= lam`.
-    -- Step 1: eventually `(1/n) log⁺‖A⁽ⁿ⁾‖ > 0`, since the real limit `lam > 0`.
-    have hev_pos : ∀ᶠ n : ℕ in atTop,
+  · have hev_pos : ∀ᶠ n : ℕ in atTop,
         0 < (n : ℝ)⁻¹ * Real.posLog ‖cocycle A T n x‖ :=
       hx.eventually (eventually_gt_nhds hpos)
-    -- Step 2: from positivity of the normalized term, deduce `log⁺‖A⁽ⁿ⁾‖ = log‖A⁽ⁿ⁾‖`.
     have hev_eq : ∀ᶠ n : ℕ in atTop,
         (((n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖ : ℝ) : EReal)
           = (((n : ℝ)⁻¹ * Real.posLog ‖cocycle A T n x‖ : ℝ) : EReal) := by
       filter_upwards [hev_pos, eventually_gt_atTop 0] with n hn hn0
       have hninv : (0 : ℝ) < (n : ℝ)⁻¹ := by positivity
-      -- `0 < (1/n) log⁺‖A⁽ⁿ⁾‖` and `0 < 1/n` give `0 < log⁺‖A⁽ⁿ⁾‖`.
       have hposLog_pos : 0 < Real.posLog ‖cocycle A T n x‖ :=
         (mul_pos_iff_of_pos_left hninv).1 hn
-      -- `0 < max 0 (log ‖…‖)` forces `0 < log ‖…‖` (else the max is `0`).
       have hlog_pos : 0 < Real.log ‖cocycle A T n x‖ := by
         rw [Real.posLog_apply] at hposLog_pos
         rcases max_cases (0 : ℝ) (Real.log ‖cocycle A T n x‖) with ⟨he, _⟩ | ⟨he, _⟩
         · rw [he] at hposLog_pos; exact absurd hposLog_pos (lt_irrefl 0)
         · rwa [he] at hposLog_pos
       rw [posLog_eq_log_of_log_nonneg hlog_pos.le]
-    -- Step 3: equal eventually ⟹ equal `limsup`; the `log⁺`-limsup is `lam`.
     refine le_of_eq ?_
     calc (lam : EReal)
         = Filter.limsup
@@ -475,15 +462,13 @@ theorem limsup_logSprod_eq_top_of_pos [IsProbabilityMeasure μ] (hT : Ergodic T 
         (fun n : ℕ => (((n : ℝ)⁻¹ * Real.posLog (sprod A T k n x) : ℝ) : EReal)) atTop
         = (gam : EReal) := hxE.limsup_eq
   refine le_antisymm ?_ ?_
-  · -- `≤`: `limsup (log) ≤ limsup (log⁺) = gam` (body of `limsup_logSprod_le_top`).
-    rw [← hgamLimsup]
+  · rw [← hgamLimsup]
     refine Filter.limsup_le_limsup (Filter.Eventually.of_forall fun n => ?_)
     refine EReal.coe_le_coe_iff.2 ?_
     rcases Nat.eq_zero_or_pos n with hn | hn
     · simp [hn]
     · exact mul_le_mul_of_nonneg_left (log_le_posLog _) (by positivity)
-  · -- `≥`: the two `EReal` sequences are eventually equal, so their `limsup`s agree `= gam`.
-    have hev_pos : ∀ᶠ n : ℕ in atTop,
+  · have hev_pos : ∀ᶠ n : ℕ in atTop,
         0 < (n : ℝ)⁻¹ * Real.posLog (sprod A T k n x) :=
       hx.eventually (eventually_gt_nhds hpos)
     have hev_eq : ∀ᶠ n : ℕ in atTop,

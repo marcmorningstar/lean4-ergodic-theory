@@ -81,11 +81,9 @@ of the cell at `f` of the iterated join of `R`:
 lemma ksJoinCells_pulledBack {T : α → α} {S : β → β} {π : α → β}
     (hπS : π ∘ T = S ∘ π) (R : ι → Set β) (n : ℕ) (f : Fin n → ι) :
     ksJoinCells (fun i => π ⁻¹' R i) T n f = π ⁻¹' ksJoinCells R S n f := by
-  -- `π ∘ T^[k] = S^[k] ∘ π` for all `k`, via `Semiconj.iterate_right`.
   have hsemi : Function.Semiconj π T S := Function.semiconj_iff_comp_eq.mpr hπS
   rw [ksJoinCells_apply, ksJoinCells_apply, Set.preimage_iInter]
   refine Set.iInter_congr fun k => ?_
-  -- `T^[k] ⁻¹' (π ⁻¹' R (f k)) = π ⁻¹' (S^[k] ⁻¹' R (f k))`.
   rw [← Set.preimage_comp, ← Set.preimage_comp, (hsemi.iterate_right (k : ℕ)).comp_eq]
 
 variable [Fintype ι]
@@ -109,10 +107,8 @@ theorem factor_relative_eq {μ : Measure α} {ν : Measure β} [IsProbabilityMea
     ksEntropyPartition hT (R.pulledBack hπ) = ksEntropyPartition hS R := by
   rw [ksEntropyPartition, ksEntropyPartition]
   refine Subadditive.lim_eq_of_eq _ _ (funext fun n => ?_)
-  -- The two iterated-join entropy sequences coincide at `n`.
   rw [ksEntropySeq, ksEntropySeq, ksJoin_cells, ksJoin_cells, entropy_def, entropy_def]
   refine Finset.sum_congr rfl fun f _ => ?_
-  -- Cells coincide under `π`-preimage, and `μ(π⁻¹E) = ν(E)`.
   rw [MeasurePartition.pulledBack_cells, ksJoinCells_pulledBack hπS R.cells n f]
   rw [hπ.measure_preimage]
   exact ((ksJoin hS R n).measurable f).nullMeasurableSet

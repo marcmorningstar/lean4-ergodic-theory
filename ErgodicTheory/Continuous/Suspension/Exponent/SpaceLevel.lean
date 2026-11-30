@@ -117,10 +117,8 @@ theorem ae_suspensionMeasure_hasFlowExponent_flowOrbit (hT : MeasurePreserving T
   have hae := ae_suspensionMeasure_hasFlowExponent_of_measurableSet A T hτ hc hcpos hC hPmeas
     hgrow hroof hτ_pos
   filter_upwards [hae] with q hq
-  -- Unpack the `HasFlowExponent` witness `(x, s)` of `q` (keeping `hq` for the exponent field).
   obtain ⟨x, s, hmk, _⟩ := id hq
   refine ⟨x, s, ?_, hq⟩
-  -- `suspensionFlow s (suspensionSection x) = ζ_s [x, 0] = [x, s] = q`.
   rw [show suspensionFlow T hτ hT hc hcpos s (suspensionSection T hτ x)
       = suspensionFlowMap T hτ s (suspensionSection T hτ x) from rfl,
     suspensionFlowMap_section T hτ s x, hmk]

@@ -152,7 +152,6 @@ theorem exp_exponents_eq_eigenvalues₀_oseledetsLimit :
       Real.exp (exponents hT hA hAmeas hint hint'
           ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin d)⟩)
         = hH.eigenvalues₀ i := by
-  -- a.e., the σ-limit holds at every index, so `lamSing A T x i = exponents … i`
   have hlam : ∀ᵐ x ∂μ, ∀ i : Fin d,
       lamSing A T x (i : ℕ) = exponents hT hA hAmeas hint hint' i := by
     rw [ae_all_iff]

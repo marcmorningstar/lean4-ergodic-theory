@@ -80,7 +80,6 @@ theorem exists_unitary_firstBlockCol (A B : Matrix (Fin N) (Fin N) ℂ)
         (U : Matrix (Fin 2 × Fin N) (Fin 2 × Fin N) ℂ) i (0, j) = stacked A B i j := by
   classical
   have hcol : Orthonormal ℂ (stackedCol A B) := orthonormal_stackedCol A B hAB
-  -- Extend the orthonormal columns to an orthonormal basis of `ℂ^{2N}`.
   have hcard : Module.finrank ℂ (EuclideanSpace ℂ (Fin 2 × Fin N)) =
       Fintype.card (Fin 2 × Fin N) := finrank_euclideanSpace
   have hrestr : Orthonormal ℂ
@@ -95,7 +94,6 @@ theorem exists_unitary_firstBlockCol (A B : Matrix (Fin N) (Fin N) ℂ)
       rfl
     exact hcol.comp _ he
   obtain ⟨bas, hbas⟩ := hrestr.exists_orthonormalBasis_extension_of_card_eq hcard
-  -- The coordinate matrix of `bas` is unitary and its first block-column is `[A; B]`.
   refine ⟨⟨Matrix.of fun i k => bas k i, ?_⟩, ?_⟩
   · rw [Matrix.mem_unitaryGroup_iff']
     ext k l

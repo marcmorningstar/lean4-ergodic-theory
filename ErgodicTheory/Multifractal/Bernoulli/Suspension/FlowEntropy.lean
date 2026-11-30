@@ -211,7 +211,6 @@ noncomputable def suspensionBaseProj :
       obtain ⟨n, hn⟩ := h
       have hn' : suspensionAct 𝕋 𝕞 n q = p :=
         hn
-      -- The raw projection is invariant under the generator, hence under every power.
       have hgen : ∀ (r : BiShift α₀ × ℝ),
           suspensionBaseProjRaw 𝕋 𝕞
             (suspensionGen 𝕋 𝕞 r)
@@ -275,12 +274,10 @@ theorem measurePreserving_suspensionBaseProj :
   refine ⟨measurable_suspensionBaseProj, ?_⟩
   refine Measure.ext fun E hE => ?_
   rw [Measure.map_apply measurable_suspensionBaseProj hE]
-  -- Reduce to the raw measure and unfold the pushforward through `suspensionMk`.
   rw [suspensionMeasure_oneRoof_eq, suspensionMeasure₀,
     Measure.map_apply (measurable_suspensionMk _ _)
       (measurable_suspensionBaseProj hE)]
   rw [Measure.restrict_apply (measurable_suspensionMk _ _ (measurable_suspensionBaseProj hE))]
-  -- On the box, `π ∘ suspensionMk = fst`, so the preimage box equals `(fst⁻¹ E) ∩ box`.
   have hbox : (suspensionMk 𝕋 𝕞
       ⁻¹' (suspensionBaseProj ⁻¹' E)) ∩ suspensionDomain (oneRoof (α₀ := α₀))
       = ((fun p : BiShift α₀ × ℝ => p.1) ⁻¹' E) ∩ suspensionDomain (oneRoof (α₀ := α₀)) := by
@@ -289,7 +286,6 @@ theorem measurePreserving_suspensionBaseProj :
     intro hp
     rw [suspensionBaseProj_comp_mk_on_domain hp]
   rw [hbox]
-  -- `(fst⁻¹ E) ∩ box = E ×ˢ Ico 0 1`, of product mass `bernZ ν E · 1 = bernZ ν E`.
   have hprod : ((fun p : BiShift α₀ × ℝ => p.1) ⁻¹' E) ∩ suspensionDomain (oneRoof (α₀ := α₀))
       = E ×ˢ Set.Ico (0 : ℝ) 1 := by
     ext p
@@ -346,31 +342,25 @@ the pulled-back partition for the flow, which is bounded above by the flow's met
 theorem suspensionFlow_bernZ_ksEntropy_pos {i j : α₀} (hij : i ≠ j)
     (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
     0 < (bernSuspensionFlow ν).ksEntropy := by
-  -- The base coordinate-partition entropy equals `Hnu ν`.
   have hbase : ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν)
       (coordPartitionZFin (bernZ ν)) = Hnu ν :=
     ksEntropyPartition_coordPartitionZFin_bernZ_eq ν
-  -- The time-`1` flow map and its measure-preservation.
   set φ := bernSuspensionFlow ν with hφ
   have hT1 : MeasurePreserving (φ 1)
       (suspensionMeasure 𝕋 𝕞 (bernZ ν))
       (suspensionMeasure 𝕋 𝕞 (bernZ ν)) :=
     φ.measurePreserving 1
-  -- The base projection is a factor map.
   have hπ := measurePreserving_suspensionBaseProj ν
   have hπS : suspensionBaseProj ∘ (φ 1) = biShiftEquiv ∘ suspensionBaseProj :=
     suspensionBaseProj_comp_flow ν
-  -- Pull the base coordinate partition back along `π`.
   set Q : MeasurePartition _ (Fin (Fintype.card α₀)) :=
     (coordPartitionZFin (bernZ ν)).pulledBack hπ with hQ
-  -- Factor-relative entropy invariance: `h(π⁻¹ R, φ 1) = h(R, T)`.
   have hfac : ksEntropyPartition hT1 Q
       = ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν)
           (coordPartitionZFin (bernZ ν)) := by
     rw [hQ]
     exact factor_relative_eq hT1 (measurePreserving_biShiftEquiv_bernZ ν) hπ hπS
       (coordPartitionZFin (bernZ ν))
-  -- Chain the (real) entropy positivity through to the (EReal) system entropy.
   have hHpos : 0 < Hnu ν := Hnu_pos ν hij hi hj
   have hQpos : 0 < ksEntropyPartition hT1 Q := by rw [hfac, hbase]; exact hHpos
   have hle : ((ksEntropyPartition hT1 Q : ℝ) : EReal) ≤ Entropy.ksEntropy hT1 :=

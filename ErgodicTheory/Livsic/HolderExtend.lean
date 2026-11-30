@@ -73,16 +73,13 @@ theorem exists_holderWith_extension {X : Type*} [MetricSpace X] {C r : ℝ≥0} 
   · exact ⟨fun _ => 0, holderWith_of_dist_le fun x y => by
       simp only [dist_self]; positivity, eqOn_empty _ _⟩
   have : Nonempty s := hs.to_subtype
-  -- The infimal-convolution extension.
   let v : X → ℝ := fun y => ⨅ x : s, u ↑x + (C : ℝ) * dist y ↑x ^ (r : ℝ)
-  -- One-sided Hölder bound coming from the hypothesis, in `ℝ`.
   have hub : ∀ p : X, p ∈ s → ∀ q : X, q ∈ s →
       u p - u q ≤ (C : ℝ) * dist p q ^ (r : ℝ) := by
     intro p hp q hq
     have hd := hu.dist_le hp hq
     rw [Real.dist_eq] at hd
     exact (le_abs_self _).trans hd
-  -- Subadditive triangle inequality for `dist ^ r` (uses `r ≤ 1`).
   have hpow : ∀ p q t : X,
       dist p q ^ (r : ℝ) ≤ dist p t ^ (r : ℝ) + dist t q ^ (r : ℝ) := by
     intro p q t
@@ -91,7 +88,6 @@ theorem exists_holderWith_extension {X : Type*} [MetricSpace X] {C r : ℝ≥0} 
           Real.rpow_le_rpow dist_nonneg (dist_triangle p t q) r.coe_nonneg
       _ ≤ dist p t ^ (r : ℝ) + dist t q ^ (r : ℝ) :=
           Real.rpow_add_le_add_rpow dist_nonneg dist_nonneg r.coe_nonneg hr1'
-  -- The infimum defining `v` is bounded below.
   have B : ∀ a : X, BddBelow (range fun x : s => u ↑x + (C : ℝ) * dist a ↑x ^ (r : ℝ)) := by
     intro a
     obtain ⟨z, hz⟩ := hs
@@ -102,7 +98,6 @@ theorem exists_holderWith_extension {X : Type*} [MetricSpace X] {C r : ℝ≥0} 
     rw [mul_add] at hmul
     have := hub z hz ↑t t.2
     linarith
-  -- `v` agrees with `u` on `s`.
   have E : Set.EqOn u v s := by
     intro x hx
     refine le_antisymm (le_ciInf fun z => ?_) ?_
@@ -110,7 +105,6 @@ theorem exists_holderWith_extension {X : Type*} [MetricSpace X] {C r : ℝ≥0} 
       linarith
     · refine (ciInf_le (B x) ⟨x, hx⟩).trans_eq ?_
       rw [dist_self, Real.zero_rpow hr0'.ne', mul_zero, add_zero]
-  -- `v` is `HolderWith C r`.
   refine ⟨v, holderWith_of_dist_le fun a b => ?_, E⟩
   rw [Real.dist_eq, abs_sub_le_iff]
   have key : ∀ p q : X, v p ≤ v q + (C : ℝ) * dist p q ^ (r : ℝ) := by

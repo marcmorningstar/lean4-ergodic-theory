@@ -80,28 +80,21 @@ lemma condEntropy_full_eq_zero {μ : Measure α} [IsProbabilityMeasure μ]
     condEntropy μ mα R.cells = 0 := by
   have hσ : SigmaFinite (μ.trim (le_refl mα)) := by rw [trim_eq_self]; infer_instance
   rw [condEntropy_def]
-  -- The integrand is `μ`-a.e. zero.
   refine integral_eq_zero_of_ae ?_
-  -- For each cell `i`, the kernel mass equals the indicator `μ`-a.e.
   have hcell : ∀ i : ι, (fun ω => (@condExpKernel α mα _ μ _ mα ω (R.cells i)).toReal)
       =ᵐ[μ] (R.cells i).indicator (fun _ => (1 : ℝ)) := by
     intro i
-    -- `(condExpKernel μ mα ω).real (R.cells i) =ᵐ μ⟦R.cells i | mα⟧`.
     have h1 : (fun ω => (@condExpKernel α mα _ μ _ mα ω (R.cells i)).toReal)
         =ᵐ[μ] μ⟦R.cells i | mα⟧ := condExpKernel_ae_eq_condExp le_rfl (R.measurable i)
-    -- `μ⟦R.cells i | mα⟧ = 𝟙_{R.cells i}` (a measurable function is its own conditional
-    -- expectation w.r.t. the full σ-algebra).
     have h2 : μ⟦R.cells i | mα⟧ = (R.cells i).indicator (fun _ => (1 : ℝ)) :=
       condExp_of_stronglyMeasurable le_rfl
         ((stronglyMeasurable_const.indicator (R.measurable i)))
         ((integrable_const (1 : ℝ)).indicator (R.measurable i))
     rw [h2] at h1
     exact h1
-  -- The pointwise sum of `negMulLog` of `{0, 1}`-valued indicators is `0`, `μ`-a.e.
   filter_upwards [ae_all_iff.mpr hcell] with ω hω
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [hω i]
-  -- `negMulLog` of an indicator value (`0` or `1`) is `0`.
   by_cases hmem : ω ∈ R.cells i
   · rw [Set.indicator_of_mem hmem, Real.negMulLog_one]
   · rw [Set.indicator_of_notMem hmem, Real.negMulLog_zero]
@@ -121,7 +114,6 @@ lemma ksJoin_joinPartition_subset {κ : Type*} [Fintype κ] {μ : Measure α} {T
       (ksJoin hT P n).cells (fun k => (f k).2) := by
   rw [ksJoin_cells, ksJoin_cells, ksJoinCells_apply, ksJoinCells_apply]
   refine Set.iInter_mono fun k => ?_
-  -- `T⁻ᵏ((Q ∨ P)_{f k}) = T⁻ᵏ(Q_{(f k).1} ∩ P_{(f k).2}) ⊆ T⁻ᵏ(P_{(f k).2})`.
   rw [joinPartition_cells, joinCells_apply]
   exact Set.preimage_mono Set.inter_subset_right
 
@@ -199,7 +191,6 @@ lemma ksEntropyPartition_le_of_generatingMod0 {μ : Measure α} [IsProbabilityMe
     intro k f
     exact LE.le.eventuallySubset (hR ▸ ksJoin_joinPartition_subset hT Q P k f)
   have hAR := abramovRokhlin_partition hm hT hinv P R (fun _ f j => (f j).2) hrefine rfl
-  -- Every cell of `R` is measurable for the completion of the saturation.
   have hgen' : mα ≤ eventuallyMeasurableSpace
       (⨆ k, generatedSigmaAlgebra μ (ksJoin hT P k)) (ae μ) := by
     rw [iSup_generatedSigmaAlgebra_ksJoin_eq hT P]; exact hgen

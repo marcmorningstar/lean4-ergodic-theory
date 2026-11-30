@@ -31,7 +31,6 @@ classical partition `projMeasurePartition μ c` on the classical side.
 
 ## Main results
 
-
 * `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq`, `alfEntropyPartition_eq_ksEntropyPartition`:
   the ALF correlation matrix is diagonal with the masses of the join cells on the diagonal, so its
   von Neumann entropy equals the Shannon entropy of the corresponding join, and the entropy rates

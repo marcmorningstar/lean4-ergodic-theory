@@ -66,7 +66,6 @@ open scoped NNReal
 
 namespace ErgodicTheory
 
-
 noncomputable section
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -426,13 +425,11 @@ theorem holder_uCover_core (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
       = u₀ x + ∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)) := rfl
   have hucy : uCover T hτ F u₀ (y, t)
       = u₀ y + ∫ σ in (0 : ℝ)..t, F (suspensionMk T hτ (y, σ)) := rfl
-  -- The final coefficient-domination step, shared by all branches.
   have hfin : ∀ c : ℝ, c ≤ 300 * (Cu + M + (CF : ℝ) + 1) →
       c * ε ^ (rr : ℝ) ≤ 300 * (Cu + M + (CF : ℝ) + 1) * ε ^ (rr : ℝ) :=
     fun c hc => mul_le_mul_of_nonneg_right hc hεrnn
   rcases le_or_gt (1 / 8 : ℝ) ε with hbig | hsmall
-  · -- Crude oscillation bound for large ε.
-    have hεr18 : (1 / 8 : ℝ) ≤ ε ^ (rr : ℝ) := by
+  · have hεr18 : (1 / 8 : ℝ) ≤ ε ^ (rr : ℝ) := by
       have h1 : (1 / 8 : ℝ) ≤ (1 / 8 : ℝ) ^ (rr : ℝ) :=
         Real.self_le_rpow_of_le_one (by norm_num) (by norm_num) hrr1'
       have h2 : (1 / 8 : ℝ) ^ (rr : ℝ) ≤ ε ^ (rr : ℝ) :=
@@ -467,20 +464,17 @@ theorem holder_uCover_core (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
     have hstep2 : (Cu + 2 * M) * (8 * ε ^ (rr : ℝ)) = (8 * Cu + 16 * M) * ε ^ (rr : ℝ) := by ring
     refine hstep.trans (hstep2.le.trans ?_)
     exact hfin _ (by nlinarith [hCu0, hM0, CF.coe_nonneg])
-  · -- Small ε: split on the height gap.
-    have hε1 : ε ≤ 1 := by linarith
+  · have hε1 : ε ≤ 1 := by linarith
     have hεr : ε ≤ ε ^ (rr : ℝ) := Real.self_le_rpow_of_le_one hε0 hε1 hrr1'
     have hHGT : hgt s t ≤ ε := by
       have h := hgt_le_embDist T hτ hτ1 hdiam (suspensionMk T hτ (x, s)) (suspensionMk T hτ (y, t))
       rwa [suspensionRep_mk T hτ hτ1 x hs, suspensionRep_mk T hτ hτ1 y ht] at h
     have hmin : min |s - t| (1 - |s - t|) < 1 / 8 := lt_of_le_of_lt hHGT hsmall
     rcases min_lt_iff.mp hmin with hnw | hw
-    · -- No-wrap: |s - t| ≤ ε.
-      have habsε : t - s ≤ ε := by
+    · have habsε : t - s ≤ ε := by
         have : hgt s t = |s - t| := by
           rw [hgt, min_eq_left (by rw [habs_ts]; linarith [hnw, habs_ts])]
         rw [this, habs_ts] at hHGT; linarith
-      -- Common-height Kuratowski parts, then the two recoveries.
       have hMμ : dist (muFun T hdiam (x, t)) (muFun T hdiam (y, t)) ≤ 2 * ε := by
         have := dist_muFun_common_le T hτ hτ1 hdiam hs ht x y
         rw [habs_ts] at this; linarith
@@ -497,8 +491,7 @@ theorem holder_uCover_core (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
         linarith
       have htd : (1 - t) * dist x y ≤ 7 * ε := by linarith
       rcases le_or_gt t (7 / 8) with hlow | hhigh
-      · -- From-below representation.
-        have hd56 : dist x y ≤ 56 * ε := by
+      · have hd56 : dist x y ≤ 56 * ε := by
           have h18 : (1 : ℝ) / 8 ≤ 1 - t := by linarith
           nlinarith [htd, mul_le_mul_of_nonneg_right h18 hd0, hd0]
         have hHfb : ∀ σ, (0 : ℝ) ≤ σ → σ ≤ s → hlen T σ x y ≤ 61 * ε := by
@@ -549,8 +542,7 @@ theorem holder_uCover_core (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
           ((∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)))
             - ∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (y, σ)))
         linarith [hAle, hBle, hCle, htri]
-      · -- From-above representation.
-        have hD6 : dist (T x) (T y) ≤ 6 * ε := by
+      · have hD6 : dist (T x) (T y) ≤ 6 * ε := by
           nlinarith [htD, mul_le_mul_of_nonneg_right (by linarith : (7 : ℝ) / 8 ≤ t) hD0, hε0]
         have hHfa : ∀ σ, t ≤ σ → σ ≤ 1 → hlen T σ x y ≤ 13 * ε := by
           intro σ hσt hσ1
@@ -602,8 +594,7 @@ theorem holder_uCover_core (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
         have htri := abs_sub_le_abs_add (u₀ (T x) - u₀ (T y))
           (∫ σ in s..t, F (suspensionMk T hτ (x, σ)))
         linarith [hAle, hBle, hCle, htri]
-    · -- Wrap regime: |s − t| ≥ 7/8, so (1 − t) + s ≤ ε.
-      have hmin_eq : min |s - t| (1 - |s - t|) = 1 - |s - t| :=
+    · have hmin_eq : min |s - t| (1 - |s - t|) = 1 - |s - t| :=
         min_eq_right (by linarith [hw])
       have hsum : (1 - t) + s ≤ ε := by
         have h := hHGT

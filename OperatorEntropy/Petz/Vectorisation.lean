@@ -290,4 +290,3 @@ theorem petzWvec_modular_compression (τ ω : Matrix (nA × nB) (nA × nB) ℂ) 
 end OperatorEntropy.Lieb
 
 end
-

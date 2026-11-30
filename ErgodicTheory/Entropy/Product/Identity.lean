@@ -231,13 +231,11 @@ lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (F
   have hbot : ksEntropy hT ≠ ⊥ := (lt_of_lt_of_le EReal.bot_lt_zero hpos).ne'
   set hR : ℝ := (ksEntropy hT).toReal with hRdef
   have hRcoe : ((hR : ℝ) : EReal) = ksEntropy hT := EReal.coe_toReal htop hbot
-  -- The conditional entropies along the rectangle sequence tend to `0`.
   have hc : Tendsto (fun m => condEntropy (μ.prod ν)
       (generatedSigmaAlgebra (μ.prod ν) (prodBPart μ ν m)) P.cells) atTop (𝓝 0) :=
     tendsto_condEntropy_genJoin_seq_zero P (fun m => ⟨_, prodBPart μ ν m⟩)
       (generatedSigmaAlgebra_prodBPart_mono μ ν) (generatedSigmaAlgebra_prodBPart_iSup μ ν)
   simp only [generatedSigmaAlgebra_prodBPart] at hc
-  -- Per-`m` real bound: `h(P, T × id) ≤ hR + H(P | σ(rectₘ))`.
   have hbound : ∀ m, ksEntropyPartition (hT.prod (MeasurePreserving.id ν)) P ≤ hR
       + condEntropy (μ.prod ν) (generatedSigmaAlgebra (μ.prod ν)
           (joinPartition ((cgFin X μ m).pulledBack (measurePreserving_fst (μ := μ) (ν := ν)))
@@ -252,7 +250,6 @@ lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (F
       rw [← hRcoe, EReal.coe_le_coe_iff] at hle
       exact hle
     exact hsl1.trans (by gcongr)
-  -- Take the limit on `ℝ`, then lift the coercion.
   have hlim : Tendsto (fun m => hR + condEntropy (μ.prod ν)
       (generatedSigmaAlgebra (μ.prod ν)
         (joinPartition ((cgFin X μ m).pulledBack (measurePreserving_fst (μ := μ) (ν := ν)))

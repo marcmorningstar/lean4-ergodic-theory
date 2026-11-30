@@ -97,7 +97,6 @@ theorem map_joinPF_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν] :
   intro s t ht
   have hbox : MeasurableSet (Set.pi (↑s) t) :=
     MeasurableSet.pi s.countable_toSet (fun i _ => ht i)
-  -- the preimage of a box splits into a rectangle of sub-boxes
   have hpre : joinPF (α₀ := α₀) ⁻¹' (Set.pi (↑s) t)
       = (Set.pi (↑(s.subtype (fun j => j < 0))) (fun j => t j.val)) ×ˢ
         (Set.pi (↑(s.subtype (fun j => ¬ j < 0))) (fun j => t j.val)) := by
@@ -121,7 +120,6 @@ theorem map_joinPF_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν] :
   rw [Measure.map_apply hmeas hbox, hpre, Measure.prod_prod, bernPast, bernFuture,
     Measure.infinitePi_pi (μ := fun _ : NegZ => ν) (fun j _ => ht j.val),
     Measure.infinitePi_pi (μ := fun _ : NonnegZ => ν) (fun j _ => ht j.val)]
-  -- recombine the two subtype products into the product over `s`
   have h1 : (∏ x ∈ s.subtype (fun j : ℤ => j < 0), ν (t ↑x))
       = ∏ j ∈ s.filter (fun j : ℤ => j < 0), ν (t j) := by
     rw [← Finset.subtype_map, Finset.prod_map]

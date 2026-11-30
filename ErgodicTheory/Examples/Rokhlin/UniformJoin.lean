@@ -56,10 +56,8 @@ theorem entropy_uniform_join {μ : Measure α} {T : α → α}
       μ ((ksJoin hT P n).cells f) = ((Fintype.card ι : ℝ≥0∞) ^ n)⁻¹) :
     ksEntropySeq hT P n = n * Real.log (Fintype.card ι) := by
   set b : ℕ := Fintype.card ι with hb
-  -- The index type `Fin n → ι` has `b ^ n` elements.
   have hcard : Fintype.card (Fin n → ι) = b ^ n := by
     rw [Fintype.card_fun, Fintype.card_fin]
-  -- Each cell contributes the same value `negMulLog ((b : ℝ) ^ n)⁻¹`.
   have hterm : ∀ f : Fin n → ι,
       Real.negMulLog (μ ((ksJoin hT P n).cells f)).toReal
         = Real.negMulLog (((b : ℝ) ^ n)⁻¹) := by
@@ -70,7 +68,6 @@ theorem entropy_uniform_join {μ : Measure α} {T : α → α}
     norm_cast
   rw [ksEntropySeq, entropy_def, Finset.sum_congr rfl (fun f _ => hterm f),
     Finset.sum_const, Finset.card_univ, hcard]
-  -- `(b ^ n) • negMulLog ((b ^ n)⁻¹) = (b ^ n) · ((b ^ n)⁻¹ · n · log b) = n · log b`.
   have hbpos : (0 : ℝ) < (b : ℝ) ^ n := by
     have : (0 : ℝ) < b := by
       rw [hb]; exact_mod_cast Fintype.card_pos
@@ -90,7 +87,6 @@ theorem ksEntropyPartition_of_uniform {μ : Measure α} [IsProbabilityMeasure μ
     (huniform : ∀ n : ℕ, ∀ f : Fin n → ι,
       μ ((ksJoin hT P n).cells f) = ((Fintype.card ι : ℝ≥0∞) ^ n)⁻¹) :
     ksEntropyPartition hT P = Real.log (Fintype.card ι) := by
-  -- The averaged sequence `ksEntropySeq n / n` is eventually the constant `log b`.
   have hconst : (fun _ : ℕ => Real.log (Fintype.card ι))
       =ᶠ[atTop] fun n => ksEntropySeq hT P n / n := by
     refine eventually_atTop.mpr ⟨1, fun n hn => ?_⟩
@@ -99,7 +95,6 @@ theorem ksEntropyPartition_of_uniform {μ : Measure α} [IsProbabilityMeasure μ
       positivity
     simp only []
     rw [entropy_uniform_join hT P n (huniform n), mul_comm, mul_div_assoc, div_self hn0, mul_one]
-  -- This eventual-equality forces the limit of `ksEntropySeq n / n` to be `log b`.
   have htends_const : Tendsto (fun n => ksEntropySeq hT P n / n) atTop
       (𝓝 (Real.log (Fintype.card ι))) :=
     Tendsto.congr' hconst tendsto_const_nhds

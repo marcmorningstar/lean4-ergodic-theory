@@ -70,7 +70,6 @@ open scoped BoundedContinuousFunction
 
 namespace ErgodicTheory
 
-
 noncomputable section
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -326,7 +325,6 @@ theorem embDist_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : SuspensionS
   have hμ0 : dist (muFun T hdiam a) (muFun T hdiam b) = 0 := by linarith
   have hν0 : dist (nuFun T hdiam a) (nuFun T hdiam b) = 0 := by linarith
   have hh0 : hgt a.2 b.2 = 0 := by linarith
-  -- heights agree
   have hheq : a.2 = b.2 := by
     have hpos : (0 : ℝ) < 1 - |a.2 - b.2| := by
       have : |a.2 - b.2| < 1 := by rw [abs_lt]; constructor <;> linarith
@@ -337,7 +335,6 @@ theorem embDist_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : SuspensionS
       · exact e
       · linarith
     have := abs_eq_zero.mp habs0; linarith
-  -- Kuratowski equalities at the common height
   have hmu' : muFun T hdiam a = muFun T hdiam b := dist_eq_zero.mp hμ0
   have hnu' : nuFun T hdiam a = nuFun T hdiam b := dist_eq_zero.mp hν0
   simp only [muFun, nuFun] at hmu' hnu'
@@ -345,14 +342,11 @@ theorem embDist_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : SuspensionS
   set s := a.2 with hs
   set x := a.1 with hx
   set y := b.1 with hy
-  -- recover the base equality kur x = kur y
   have hbase : kur hdiam x = kur hdiam y := by
     rcases eq_or_lt_of_le ha0 with hs0 | hspos
-    · -- s = 0
-      rw [← hs0] at hmu'
+    · rw [← hs0] at hmu'
       simpa using hmu'
-    · -- 0 < s < 1
-      have hspos' : (0 : ℝ) < s := hspos
+    · have hspos' : (0 : ℝ) < s := hspos
       have hs1 : s < 1 := ha1
       have expand : ((1 - s) * s) • kur hdiam x
           = (1 - (1 - s) ^ 2) • ((1 - s) • kur hdiam x + s • kur hdiam (T x))
@@ -572,14 +566,12 @@ theorem dist_base_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ}
   have hs1 : s ≤ 1 := by linarith [hs.2]
   set E := embDist T hτ hτ1 hdiam (suspensionMk T hτ (x, s)) (suspensionMk T hτ (y, s))
     with hEdef
-  -- the sum of the two parts is exactly `E` (the height part vanishes)
   have hsum : dist (muFun T hdiam (x, s)) (muFun T hdiam (y, s))
       + dist (nuFun T hdiam (x, s)) (nuFun T hdiam (y, s)) = E := by
     rw [hEdef]; unfold embDist
     rw [suspensionRep_mk T hτ hτ1 x hs01, suspensionRep_mk T hτ hτ1 y hs01]
     have hz : hgt (x, s).2 (y, s).2 = 0 := hgt_self s
     rw [hz, add_zero]
-  -- eliminate the second weighting
   have hkey : ((1 - s) * s) • (kur hdiam x - kur hdiam y)
       = (1 - (1 - s) ^ 2) • (muFun T hdiam (x, s) - muFun T hdiam (y, s))
         - s • (nuFun T hdiam (x, s) - nuFun T hdiam (y, s)) := by
@@ -600,12 +592,10 @@ theorem dist_base_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ}
           + s * dist (nuFun T hdiam (x, s)) (nuFun T hdiam (y, s)) := by
           rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hc1,
             abs_of_nonneg hs0, ← dist_eq_norm, ← dist_eq_norm]
-  -- combine: (1-s)*s ≥ 3/16, and the weighted sum is ≤ E
   have hcoeff : (3 : ℝ) / 16 ≤ (1 - s) * s := by nlinarith [hs.1, hs.2]
   have hdxy : (0 : ℝ) ≤ dist x y := dist_nonneg
   have hμnn : (0 : ℝ) ≤ dist (muFun T hdiam (x, s)) (muFun T hdiam (y, s)) := dist_nonneg
   have hνnn : (0 : ℝ) ≤ dist (nuFun T hdiam (x, s)) (nuFun T hdiam (y, s)) := dist_nonneg
-  -- weighted sum ≤ μpart + νpart = E
   have hwle : (1 - (1 - s) ^ 2) * dist (muFun T hdiam (x, s)) (muFun T hdiam (y, s))
       + s * dist (nuFun T hdiam (x, s)) (nuFun T hdiam (y, s)) ≤ E := by
     have h1 : (1 - (1 - s) ^ 2) * dist (muFun T hdiam (x, s)) (muFun T hdiam (y, s))
@@ -733,7 +723,6 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
   set hq := (suspensionRep T hτ hτ1 q).2 with hhq
   have hq0 : 0 ≤ hq := suspensionRep_nonneg T hτ hτ1 q
   have hq1 : hq < 1 := suspensionRep_lt_one T hτ hτ1 q
-  -- continuity of the strip formula at each integer index `m`
   have hcontg : ∀ m : ℤ, Continuous (fun a : X × ℝ =>
       dist (muFun T hdiam (baseIter T hτ m a.1, a.2 - (m : ℝ))) Mq
         + dist (nuFun T hdiam (baseIter T hτ m a.1, a.2 - (m : ℝ))) Nq
@@ -751,11 +740,9 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
     have hht : Continuous (fun a : X × ℝ => hgt (a.2 - (m : ℝ)) hq) :=
       (continuous_hgt_left hq).comp (continuous_snd.sub continuous_const)
     exact (hmu.add hnu).add hht
-  -- reduce to continuity at each point
   rw [continuous_iff_continuousAt]
   rintro ⟨x₀, s₀⟩
   set n : ℤ := ⌊s₀⌋ with hn
-  -- seam agreement of the two adjacent strip formulas at the integer `n`
   have hagree : ∀ a : X × ℝ, a.2 = (n : ℝ) →
       dist (muFun T hdiam (baseIter T hτ (n - 1) a.1, a.2 - ((n - 1 : ℤ) : ℝ))) Mq
           + dist (nuFun T hdiam (baseIter T hτ (n - 1) a.1, a.2 - ((n - 1 : ℤ) : ℝ))) Nq
@@ -771,7 +758,6 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
       rw [show (n - 1) + 1 = n by ring] at h
       exact h.symm
     rw [e1, e0, muFun_seam, nuFun_seam, hb, hgt_one_eq_zero_height hq0 hq1]
-  -- the two-strip gluing is continuous
   have hH : Continuous (fun a : X × ℝ =>
       if a.2 ≤ (n : ℝ) then
         dist (muFun T hdiam (baseIter T hτ (n - 1) a.1, a.2 - ((n - 1 : ℤ) : ℝ))) Mq
@@ -782,7 +768,6 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
           + dist (nuFun T hdiam (baseIter T hτ n a.1, a.2 - (n : ℝ))) Nq
           + hgt (a.2 - (n : ℝ)) hq) :=
     Continuous.if_le (hcontg (n - 1)) (hcontg n) continuous_snd continuous_const hagree
-  -- near `(x₀, s₀)` the composite agrees with this gluing
   have hUmem : {a : X × ℝ | (n : ℝ) - 1 < a.2 ∧ a.2 < (n : ℝ) + 1} ∈ nhds ((x₀, s₀) : X × ℝ) := by
     refine IsOpen.mem_nhds ?_ ?_
     · rw [Set.ofPred_and]
@@ -801,20 +786,17 @@ theorem embDist_continuous (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuou
     unfold embDist
     rw [suspensionRep_mk' T hτ hτ1 x s, ← hMq, ← hNq, ← hhq]
   rcases lt_or_ge s (n : ℝ) with hsn | hsn
-  · -- left strip: ⌊s⌋ = n − 1
-    have hfl : ⌊s⌋ = n - 1 := by
+  · have hfl : ⌊s⌋ = n - 1 := by
       rw [Int.floor_eq_iff]; push_cast; exact ⟨by linarith, by linarith⟩
     have hfr : Int.fract s = s - ((n - 1 : ℤ) : ℝ) := by
       rw [show Int.fract s = s - ((⌊s⌋ : ℤ) : ℝ) from rfl, hfl]
     rw [ite_eq_left hsn.le, key, hfl, hfr]
-  · -- right strip: ⌊s⌋ = n
-    have hfl : ⌊s⌋ = n := by
+  · have hfl : ⌊s⌋ = n := by
       rw [Int.floor_eq_iff]; exact ⟨hsn, by linarith⟩
     have hfr : Int.fract s = s - (n : ℝ) := by
       rw [show Int.fract s = s - ((⌊s⌋ : ℤ) : ℝ) from rfl, hfl]
     rcases eq_or_lt_of_le hsn with hse | hslt
-    · -- s = n : both `if` and the floor formula use the seam agreement
-      rw [ite_eq_left hse.ge, key, hfl, hfr]
+    · rw [ite_eq_left hse.ge, key, hfl, hfr]
       exact hagree (x, s) hse.symm
     · rw [ite_eq_right (not_le.mpr hslt), key, hfl, hfr]
 

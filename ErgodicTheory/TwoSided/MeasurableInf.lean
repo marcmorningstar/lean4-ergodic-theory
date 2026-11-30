@@ -77,16 +77,13 @@ theorem one_eigenspace_projComp (K L : Submodule ℝ (EuclideanSpace ℝ (Fin d)
     K.starProjection (L.starProjection (K.starProjection v)) = v ↔ v ∈ K ⊓ L := by
   constructor
   · intro hS
-    -- `‖v‖² = ⟪v, S v⟫ = ‖P_L (P_K v)‖²`.
     have hquad : ‖v‖ ^ 2 = ‖L.starProjection (K.starProjection v)‖ ^ 2 := by
       have := inner_projComp_eq K L v
       rw [hS, real_inner_self_eq_norm_sq] at this
       exact this
-    -- The two contraction steps.
     have h1 : ‖L.starProjection (K.starProjection v)‖ ≤ ‖K.starProjection v‖ :=
       L.norm_starProjection_apply_le (K.starProjection v)
     have h2 : ‖K.starProjection v‖ ≤ ‖v‖ := K.norm_starProjection_apply_le v
-    -- Both inequalities are equalities.
     have hnn1 : (0 : ℝ) ≤ ‖L.starProjection (K.starProjection v)‖ := norm_nonneg _
     have hnn2 : (0 : ℝ) ≤ ‖K.starProjection v‖ := norm_nonneg _
     have hnn3 : (0 : ℝ) ≤ ‖v‖ := norm_nonneg _
@@ -97,10 +94,8 @@ theorem one_eigenspace_projComp (K L : Submodule ℝ (EuclideanSpace ℝ (Fin d)
       nlinarith [h1, h2, hquad, hnn1, hnn2, hnn3]
     have heqK : ‖K.starProjection v‖ = ‖v‖ := by
       nlinarith [h1, h2, hquad, hnn1, hnn2, hnn3]
-    -- `‖P_K v‖ = ‖v‖ ⟹ v ∈ K`.
     have hvK : v ∈ K := (K.mem_iff_norm_starProjection v).2 heqK
     have hPKv : K.starProjection v = v := Submodule.starProjection_eq_self_iff.mpr hvK
-    -- `‖P_L (P_K v)‖ = ‖P_K v‖`, and `P_K v = v`, so `‖P_L v‖ = ‖v‖ ⟹ v ∈ L`.
     have hvL : v ∈ L := by
       apply (L.mem_iff_norm_starProjection v).2
       rw [← hPKv]
@@ -137,7 +132,6 @@ Proved by transporting through the injective star-algebra equivalence `toEuclide
 private theorem isHermitian_projComp (K L : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
     (projComp K L).IsHermitian := by
   rw [Matrix.isHermitian_iff_isSelfAdjoint, IsSelfAdjoint]
-  -- `toEuclideanCLM (projComp K L) = P_K ∘ P_L ∘ P_K`, which is self-adjoint.
   have hQ : Matrix.toEuclideanCLM (𝕜 := ℝ) (projComp K L)
       = K.starProjection.comp (L.starProjection.comp K.starProjection) := by
     have hK : Matrix.toEuclideanCLM (𝕜 := ℝ) (orthProjMatrix K) = K.starProjection := by
@@ -148,13 +142,11 @@ private theorem isHermitian_projComp (K L : Submodule ℝ (EuclideanSpace ℝ (F
     rfl
   have hKsa : IsSelfAdjoint K.starProjection := K.starProjection_isSymmetric.isSelfAdjoint
   have hLsa : IsSelfAdjoint L.starProjection := L.starProjection_isSymmetric.isSelfAdjoint
-  -- The operator `P_K ∘ P_L ∘ P_K` is self-adjoint.
   have hQsa : star (Matrix.toEuclideanCLM (𝕜 := ℝ) (projComp K L))
       = Matrix.toEuclideanCLM (𝕜 := ℝ) (projComp K L) := by
     rw [hQ, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_comp,
       ContinuousLinearMap.adjoint_comp, ← ContinuousLinearMap.star_eq_adjoint,
       ← ContinuousLinearMap.star_eq_adjoint, hKsa, hLsa, ContinuousLinearMap.comp_assoc]
-  -- Transport back: `toEuclideanCLM (star (projComp)) = star (toEuclideanCLM (projComp))`.
   have himg : Matrix.toEuclideanCLM (𝕜 := ℝ) (star (projComp K L))
       = Matrix.toEuclideanCLM (𝕜 := ℝ) (projComp K L) := by
     rw [map_star, hQsa]
@@ -182,7 +174,6 @@ private theorem eigenvalues_projComp_mem_Icc
     (isHermitian_projComp K L).eigenvalues e ∈ Set.Icc (0 : ℝ) 1 := by
   set b := (isHermitian_projComp K L).eigenvectorBasis with hb
   set μ := (isHermitian_projComp K L).eigenvalues with hμ
-  -- `μ e = ⟪b e, S (b e)⟫ = ‖P_L (P_K (b e))‖²`.
   have hnorm1 : ‖b e‖ = 1 := b.orthonormal.1 e
   have heig : Matrix.toEuclideanCLM (𝕜 := ℝ) (projComp K L) (b e) = μ e • b e :=
     toEuclideanCLM_projComp_eigenvectorBasis K L e
@@ -195,8 +186,7 @@ private theorem eigenvalues_projComp_mem_Icc
     simpa using hinner
   refine ⟨?_, ?_⟩
   · rw [hquad]; positivity
-  · -- `‖P_L (P_K (b e))‖ ≤ ‖P_K (b e)‖ ≤ ‖b e‖ = 1`.
-    have h1 : ‖L.starProjection (K.starProjection (b e))‖ ≤ ‖K.starProjection (b e)‖ :=
+  · have h1 : ‖L.starProjection (K.starProjection (b e))‖ ≤ ‖K.starProjection (b e)‖ :=
       L.norm_starProjection_apply_le (K.starProjection (b e))
     have h2 : ‖K.starProjection (b e)‖ ≤ ‖b e‖ := K.norm_starProjection_apply_le (b e)
     rw [hquad, ← hnorm1]
@@ -215,7 +205,6 @@ private theorem eigenvalue_eq_one_iff
     intro h; rw [h, norm_zero] at this; exact one_ne_zero this.symm
   have heig : Matrix.toEuclideanCLM (𝕜 := ℝ) (projComp K L) (b e) = μ e • b e :=
     toEuclideanCLM_projComp_eigenvectorBasis K L e
-  -- `S (b e) = b e ↔ μ e = 1`, and `S (b e) = b e ↔ b e ∈ K ⊓ L`.
   rw [← one_eigenspace_projComp K L (b e), ← toEuclideanCLM_projComp_apply, heig]
   constructor
   · intro h; rw [h, one_smul]
@@ -263,14 +252,12 @@ private theorem starProjection_inf_eq_sum
   set μ := (isHermitian_projComp K L).eigenvalues with hμ
   set s := Finset.univ.filter (fun e => μ e = 1) with hs
   set w := ∑ e ∈ s, ⟪b e, v⟫ • b e with hw
-  -- `w ∈ K ⊓ L`.
   have hwmem : w ∈ K ⊓ L := by
     rw [hw]
     refine Submodule.sum_mem _ fun e he => Submodule.smul_mem _ _ ?_
     rw [hs, Finset.mem_filter] at he
     exact (eigenvalue_eq_one_iff K L e).1 he.2
   refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero hwmem fun u hu => ?_
-  -- For `u ∈ K ⊓ L`: `Q u = u`, hence `⟪b e, u⟫ = 0` whenever `μ e ≠ 1`.
   have hQu : Matrix.toEuclideanCLM (𝕜 := ℝ) (projComp K L) u = u := by
     rw [toEuclideanCLM_projComp_apply]
     exact (one_eigenspace_projComp K L u).2 hu
@@ -289,7 +276,6 @@ private theorem starProjection_inf_eq_sum
     rcases mul_eq_zero.1 this with h0 | h0
     · exact absurd (by linarith [sub_eq_zero.1 h0] : μ e = 1) he
     · exact h0
-  -- Expand `⟪v, u⟫` and `⟪w, u⟫` over the orthonormal basis; only `e ∈ s` survive.
   have hvu : ⟪v, u⟫ = ∑ e ∈ s, ⟪b e, u⟫ * ⟪b e, v⟫ := by
     conv_lhs => rw [← b.sum_repr' u, inner_sum]
     rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun e => μ e = 1)]
@@ -333,7 +319,6 @@ private theorem tendsto_pow_projComp_apply
       atTop (𝓝 ((K ⊓ L).starProjection v)) := by
   set b := (isHermitian_projComp K L).eigenvectorBasis with hb
   set μ := (isHermitian_projComp K L).eigenvalues with hμ
-  -- `Sⁿ v = ∑ e, ⟪b e, v⟫ • (μ e)ⁿ • b e`.
   have hexpand : ∀ n : ℕ, Matrix.toEuclideanCLM (𝕜 := ℝ) ((projComp K L) ^ n) v
       = ∑ e, ⟪b e, v⟫ • (μ e ^ n • b e) := by
     intro n
@@ -342,7 +327,6 @@ private theorem tendsto_pow_projComp_apply
     refine Finset.sum_congr rfl fun e _ => ?_
     rw [ContinuousLinearMap.map_smul, toEuclideanCLM_projComp_pow_eigenvectorBasis]
   simp only [hexpand]
-  -- The projection equals `∑ e, ⟪b e, v⟫ • (if μ e = 1 then 1 else 0) • b e`.
   have hlim : (K ⊓ L).starProjection v
       = ∑ e, ⟪b e, v⟫ • ((if μ e = 1 then (1 : ℝ) else 0) • b e) := by
     rw [starProjection_inf_eq_sum K L v, ← hb, ← hμ]
@@ -357,9 +341,7 @@ private theorem tendsto_pow_projComp_apply
     rw [Finset.mem_filter] at he
     rw [ite_eq_left he.2, one_smul]
   rw [hlim]
-  -- Termwise convergence and finite sum.
   refine tendsto_finsetSum _ fun e _ => ?_
-  -- `(μ e)ⁿ → if μ e = 1 then 1 else 0`.
   have hsc : Tendsto (fun n : ℕ => μ e ^ n) atTop
       (𝓝 (if μ e = 1 then (1 : ℝ) else 0)) := by
     obtain ⟨h0, h1⟩ := eigenvalues_projComp_mem_Icc K L e
@@ -380,9 +362,7 @@ This is the von Neumann alternating-projection limit, obtained from the operator
 theorem tendsto_pow_orthProj_inf (K L : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :
     Tendsto (fun n : ℕ => (orthProjMatrix K * orthProjMatrix L * orthProjMatrix K) ^ n)
       atTop (𝓝 (orthProjMatrix (K ⊓ L))) := by
-  -- It suffices to prove entrywise convergence.
   refine tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => ?_
-  -- Entry `(i, j)` of `Sⁿ` is the `i`-th coordinate of `toEuclideanCLM (Sⁿ) (single j 1)`.
   have hentry : ∀ n : ℕ,
       ((orthProjMatrix K * orthProjMatrix L * orthProjMatrix K) ^ n) i j
       = Matrix.toEuclideanCLM (𝕜 := ℝ) ((projComp K L) ^ n)
@@ -392,12 +372,10 @@ theorem tendsto_pow_orthProj_inf (K L : Submodule ℝ (EuclideanSpace ℝ (Fin d
       show WithLp.ofLp (EuclideanSpace.single j (1 : ℝ)) = Pi.single j (1 : ℝ) from rfl,
       Matrix.mulVec_single_one]
     simp [projComp, Matrix.col_apply]
-  -- The limit entry is `((K ⊓ L).starProjection (single j 1)) i = orthProjMatrix (K ⊓ L) i j`.
   have hlimit : orthProjMatrix (K ⊓ L) i j
       = (K ⊓ L).starProjection (EuclideanSpace.single j (1 : ℝ)) i := orthProjMatrix_apply _ i j
   rw [hlimit]
   simp only [hentry]
-  -- Take the `i`-th coordinate of the operator-power convergence.
   have hcoord : Continuous fun w : EuclideanSpace ℝ (Fin d) => w i :=
     PiLp.continuous_apply (β := fun _ : Fin d => ℝ) 2 i
   exact (hcoord.tendsto _).comp (tendsto_pow_projComp_apply K L (EuclideanSpace.single j (1 : ℝ)))
@@ -413,7 +391,6 @@ theorem MeasurableSubspace.inf
     {K L : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))}
     (hK : MeasurableSubspace K) (hL : MeasurableSubspace L) :
     MeasurableSubspace fun x => K x ⊓ L x := by
-  -- The `n`-th power `x ↦ Sⁿ` is measurable.
   have hpow : ∀ n : ℕ, Measurable fun x =>
       (orthProjMatrix (K x) * orthProjMatrix (L x) * orthProjMatrix (K x)) ^ n := by
     intro n
@@ -421,7 +398,6 @@ theorem MeasurableSubspace.inf
         orthProjMatrix (K x) * orthProjMatrix (L x) * orthProjMatrix (K x) :=
       (hK.mul hL).mul hK
     exact (measurable_matrix_pow n).comp hbase
-  -- Entrywise: pointwise limit of measurable functions is measurable.
   refine measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => ?_
   have hentry : ∀ n : ℕ, Measurable fun x =>
       ((orthProjMatrix (K x) * orthProjMatrix (L x) * orthProjMatrix (K x)) ^ n) i j :=

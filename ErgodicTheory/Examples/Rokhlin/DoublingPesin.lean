@@ -299,8 +299,7 @@ theorem binPartition_isGenerating :
   refine le_antisymm (iSup_le fun n => ?_) ?_
   · exact le_trans (MeasurableSpace.comap_mono hσle)
       (measurable_iff_comap_le.mp (hTmeas.iterate n))
-  · -- Each digit set `Tⁿ⁻¹(binCell i)` is measurable for the saturated σ-algebra `G`.
-    have hdigit : ∀ (n : ℕ) (i : Fin 2),
+  · have hdigit : ∀ (n : ℕ) (i : Fin 2),
         MeasurableSet[⨆ m : ℕ, MeasurableSpace.comap (doublingMap^[m])
           (generatedSigmaAlgebra (volume : Measure UnitAddCircle) binPartition)]
           ((doublingMap^[n]) ⁻¹' binCell i) := by
@@ -311,7 +310,6 @@ theorem binPartition_isGenerating :
         ⟨binCell i, MeasurableSpace.measurableSet_generateFrom ⟨i, rfl⟩, rfl⟩
       exact (le_iSup (fun m : ℕ => MeasurableSpace.comap (doublingMap^[m])
         (generatedSigmaAlgebra (volume : Measure UnitAddCircle) binPartition)) n) _ h1
-    -- Each dyadic arc is a finite intersection of digit sets, hence `G`-measurable.
     have harc : ∀ (n : ℕ) (f : Fin n → Fin 2),
         MeasurableSet[⨆ m : ℕ, MeasurableSpace.comap (doublingMap^[m])
           (generatedSigmaAlgebra (volume : Measure UnitAddCircle) binPartition)]
@@ -319,7 +317,6 @@ theorem binPartition_isGenerating :
       intro n f
       rw [ksJoinCells_apply]
       exact MeasurableSet.iInter (fun k => hdigit (k : ℕ) (f k))
-    -- Reduce Borel ≤ G to the dyadic-arc family.
     refine le_trans borel_le_generateFrom_dyadicArcs (MeasurableSpace.generateFrom_le ?_)
     rintro A ⟨n, f, rfl⟩
     exact harc n f

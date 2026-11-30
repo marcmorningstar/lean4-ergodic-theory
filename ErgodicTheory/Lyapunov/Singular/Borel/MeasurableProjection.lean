@@ -140,12 +140,9 @@ theorem aemeasurable_infDist_of_measurableGraph (μ : Measure X) [SFinite μ]
     (hgraph : MeasurableSet {p : X × EuclideanSpace ℝ (Fin d) | p.2 ∈ V p.1})
     (c : EuclideanSpace ℝ (Fin d)) :
     AEMeasurable (fun x => infDist c (V x)) μ := by
-  -- `NullMeasurable` of the distance map into ℝ, via the `Iio` preimages: `NullMeasurable f μ` is
-  -- by definition measurability into the `NullMeasurableSpace X μ` σ-algebra.
   have hnull : NullMeasurable (fun x => infDist c (V x)) μ := by
     change @Measurable (NullMeasurableSpace X μ) ℝ _ _ (fun x => infDist c (V x))
     refine measurable_of_Iio fun r => ?_
-    -- The `Iio` preimage equals the sublevel set; the goal is `NullMeasurableSet` by definition.
     change NullMeasurableSet ((fun x => infDist c (V x)) ⁻¹' Set.Iio r) μ
     have hpre : (fun x => infDist c (V x)) ⁻¹' Set.Iio r = {x | infDist c (V x) < r} := by
       ext x; simp [Set.mem_Iio]

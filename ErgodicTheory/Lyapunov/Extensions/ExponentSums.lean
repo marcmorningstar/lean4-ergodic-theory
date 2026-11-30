@@ -213,11 +213,9 @@ limits against `gammaK_tendsto`. -/
 theorem gammaK_eq_sum_top_exponents {k : ℕ} (hk : k ≤ d) :
     gammaK hT hA hAmeas hint hint' hk
       = ∑ i : Fin k, exponents hT hA hAmeas hint hint' (Fin.castLE hk i) := by
-  -- a.e., `(1/n) log sprod_k → ∑_{i<k} exponents i`.
   have hsum : ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x)) atTop
       (𝓝 (∑ i : Fin k, exponents hT hA hAmeas hint hint' (Fin.castLE hk i))) := by
-    -- the per-index σ-limits, gathered over the finite index set `Fin k`
     have hσ : ∀ᵐ x ∂μ, ∀ i : Fin k, Tendsto
         (fun n : ℕ => (n : ℝ)⁻¹ *
           Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ))) atTop
@@ -226,7 +224,6 @@ theorem gammaK_eq_sum_top_exponents {k : ℕ} (hk : k ≤ d) :
       intro i
       exact exponents_tendsto_log_singularValue hT hA hAmeas hint hint' (Fin.castLE hk i)
     filter_upwards [hσ] with x hx
-    -- rewrite `(1/n) log sprod_k` as a finite sum of `(1/n) log σᵢ`
     have hrw : ∀ n : ℕ, (n : ℝ)⁻¹ * Real.log (sprod A T k n x)
         = ∑ i : Fin k, (n : ℝ)⁻¹ *
             Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ)) := by

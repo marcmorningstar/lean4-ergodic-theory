@@ -134,7 +134,6 @@ theorem eventually_qpow_eigenvalue_localized {A : X → Matrix (Fin d) (Fin d) �
           < (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j ^ ((t : ℝ)⁻¹)
         ∧ (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j ^ ((t : ℝ)⁻¹)
           < Real.exp (lam0 j + η) := by
-  -- For each j < d, eventually |(1/t)logσ_j − λ_j| < η.
   have hloc : ∀ j : ℕ, j < d → ∀ᶠ t : ℕ in Filter.atTop,
       lam0 j - η < (t : ℝ)⁻¹ *
           Real.log ((Matrix.toEuclideanLin (cocycle A T t x)).singularValues j)
@@ -146,7 +145,6 @@ theorem eventually_qpow_eigenvalue_localized {A : X → Matrix (Fin d) (Fin d) �
     filter_upwards [this] with t ht
     rw [abs_sub_lt_iff] at ht
     constructor <;> [linarith [ht.2]; linarith [ht.1]]
-  -- Combine over the finitely many j < d, plus t ≥ 1.
   have hfin : ∀ᶠ t : ℕ in Filter.atTop, ∀ j : ℕ, (hj : j < d) →
       lam0 j - η < (t : ℝ)⁻¹ *
           Real.log ((Matrix.toEuclideanLin (cocycle A T t x)).singularValues j)
@@ -302,8 +300,7 @@ theorem forward_graded_overlap_of_topGapEnvelope
         ≤ C * Real.exp (-(n : ℝ) * (max (lam0 (p.2 : ℕ) - lam0 (p.1 : ℕ)) 0 - δ)) := by
     rintro ⟨a, e⟩
     by_cases hgap : lam0 (a : ℕ) < lam0 (e : ℕ)
-    · -- Gap pair: top-gap cut, then chain + limit transfer.
-      obtain ⟨c₀, hc₀lo, hc₀hi, hc₀gap, hc₀avoid⟩ := exists_topgap_cut lam0 hgap
+    · obtain ⟨c₀, hc₀lo, hc₀hi, hc₀gap, hc₀avoid⟩ := exists_topgap_cut lam0 hgap
       have hc₀pos : 0 < c₀ := lt_trans (Real.exp_pos _) hc₀lo
       have hc₀spec : ∀ i : Fin d, Real.exp (lamSing A T x (i : ℕ)) ≠ c₀ := by
         intro i; rw [hlameq i]; exact hc₀avoid i
@@ -326,8 +323,7 @@ theorem forward_graded_overlap_of_topGapEnvelope
           ⟨(a : ℕ), lt_of_lt_of_eq a.isLt (Fintype.card_fin d).symm⟩)
         (le_of_eq ((b' x).orthonormal.1 e)) hfix
         (Filter.eventually_atTop.2 ⟨n, hmassn⟩)
-    · -- Trivial pair.
-      have hmaxeq : max (lam0 (e : ℕ) - lam0 (a : ℕ)) 0 = 0 :=
+    · have hmaxeq : max (lam0 (e : ℕ) - lam0 (a : ℕ)) 0 = 0 :=
         max_eq_right (by linarith [not_lt.mp hgap])
       filter_upwards with n
       rw [hmaxeq]
@@ -398,7 +394,6 @@ theorem bandMass_oneStep_recursion (A : X → Matrix (Fin d) (Fin d) ℝ) {c₀ 
     (by intro j hj; simpa [hS, chainSVD_σ] using fast_sigma_floor A hc₀ x j hj)
     u
     (by
-      -- step bound on the slow part
       simpa [hS, chainSVD_apply] using
         chain_oneStep_opNorm A t x (S.slowProj t (hiBand A T t x c₀) u))
   rw [toEuclideanLin_bandProjector_eq_fastProj, toEuclideanLin_bandProjector_eq_fastProj]

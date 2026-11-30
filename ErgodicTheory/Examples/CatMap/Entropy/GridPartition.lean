@@ -209,7 +209,6 @@ theorem catTorus_ksEntropy_ge_of_gridAtom_bound
   have hC_pos : (0 : ℝ) < 9 * Real.sqrt 5 / 25 * ((3 + Real.sqrt 5) / 2) := by
     have h5 : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
     positivity
-  -- `λμ = 1`, hence `-log μ = log λ`.
   have hprod : (3 + Real.sqrt 5) / 2 * ((3 - Real.sqrt 5) / 2) = 1 := by
     have h := sqrt5_sq; nlinarith [h]
   have hlam_pos : (0 : ℝ) < (3 + Real.sqrt 5) / 2 := by

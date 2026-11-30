@@ -274,8 +274,7 @@ theorem ksEntropy_iterate (hT : MeasurePreserving T μ μ) (n : ℕ) :
     have h0 : ksEntropyPartition (hT.iterate 0) Q = 0 := ksEntropyPartition_id_eq_zero Q
     rw [h0]; simp
   · refine le_antisymm ?_ ?_
-    · -- `h(Tⁿ) ≤ n · h(T)`
-      refine iSup_le fun m => iSup_le fun Q => ?_
+    · refine iSup_le fun m => iSup_le fun Q => ?_
       have hrefine : ∀ f : Fin n → Fin m,
           (ksJoin hT Q n).cells f ≤ᵐ[μ] Q.cells (f ⟨0, hn⟩) := by
         intro f
@@ -293,8 +292,7 @@ theorem ksEntropy_iterate (hT : MeasurePreserving T μ μ) (n : ℕ) :
         _ = n • ((ksEntropyPartition hT Q : ℝ) : EReal) := by
             rw [← EReal.coe_nsmul, nsmul_eq_mul]
         _ ≤ n • ksEntropy hT := monotone_nsmul_ereal n (le_ksEntropy hT Q)
-    · -- `n · h(T) ≤ h(Tⁿ)`
-      have hSdef : ksEntropy hT
+    · have hSdef : ksEntropy hT
           = ⨆ m : ℕ, ⨆ P : MeasurePartition μ (Fin m),
               ((ksEntropyPartition hT P : ℝ) : EReal) := rfl
       have hexpand : n • ksEntropy hT

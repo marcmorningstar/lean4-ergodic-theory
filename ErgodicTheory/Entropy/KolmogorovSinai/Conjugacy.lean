@@ -61,7 +61,6 @@ through `e.symm` gives `h(T) ≤ h(S)` and through `e` gives `h(S) ≤ h(T)`. -/
 theorem ksEntropy_congr_of_conjugacy (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν)
     (e : α ≃ᵐ β) (he : MeasurePreserving e μ ν) (hconj : e ∘ T = S ∘ e) :
     ksEntropy hT = ksEntropy hS := by
-  -- The inverse `e.symm` is measure-preserving and intertwines `S` with `T`.
   have he' : MeasurePreserving (⇑e.symm) ν μ := MeasurePreserving.symm e he
   have hconj' : ⇑e.symm ∘ S = T ∘ ⇑e.symm := by
     funext y
@@ -72,12 +71,10 @@ theorem ksEntropy_congr_of_conjugacy (hT : MeasurePreserving T μ μ) (hS : Meas
     simp only [Function.comp_apply, e.apply_symm_apply] at h
     rw [h]
   refine le_antisymm ?_ ?_
-  · -- `h(T) ≤ h(S)`: pull each partition `P` of `α` back through `e.symm`.
-    refine iSup_le fun n => iSup_le fun P => ?_
+  · refine iSup_le fun n => iSup_le fun P => ?_
     rw [← factor_relative_eq hS hT he' hconj' P]
     exact le_ksEntropy hS (P.pulledBack he')
-  · -- `h(S) ≤ h(T)`: pull each partition `R` of `β` back through `e`.
-    refine iSup_le fun n => iSup_le fun R => ?_
+  · refine iSup_le fun n => iSup_le fun R => ?_
     rw [← factor_relative_eq hT hS he hconj R]
     exact le_ksEntropy hT (R.pulledBack he)
 

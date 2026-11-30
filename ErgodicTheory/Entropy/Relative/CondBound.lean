@@ -123,12 +123,10 @@ theorem condKsEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ]
     sup_le (generatedSigmaAlgebra_le _) hm
   have hm' : generatedSigmaAlgebra μ P' ⊔ 𝒜 ≤ mα := sup_le (generatedSigmaAlgebra_le P') hm
   set C : ℝ := condEntropy μ (generatedSigmaAlgebra μ P' ⊔ 𝒜) P.cells with hC
-  -- Finite conditional subadditivity against the conditioning σ-algebra `σ(B_n) ⊔ 𝒜`.
   have hsub : condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n) ⊔ 𝒜) (ksJoin hT P n).cells
       ≤ ∑ k : Fin n, condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n) ⊔ 𝒜)
           (P.pullback (hT.iterate (k : ℕ))).cells :=
     condEntropy_ksJoin_le_sum hCnle hT P n
-  -- Each single-coordinate conditional entropy collapses to `C = H(α | σ(β) ⊔ 𝒜)`.
   have hterm : ∀ k : Fin n,
       condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n) ⊔ 𝒜)
         (P.pullback (hT.iterate (k : ℕ))).cells ≤ C := by
@@ -149,7 +147,6 @@ theorem condKsEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ]
       _ = C := by
           rw [hC, MeasurePartition.pullback_cells]
           exact condEntropy_comap_pullback hm' hT (k : ℕ) P
-  -- Sum the per-coordinate bounds.
   have hsum : (∑ k : Fin n, condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n) ⊔ 𝒜)
         (P.pullback (hT.iterate (k : ℕ))).cells) ≤ (n : ℝ) * C := by
     calc (∑ k : Fin n, condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n) ⊔ 𝒜)

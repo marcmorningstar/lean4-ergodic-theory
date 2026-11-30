@@ -285,7 +285,6 @@ theorem relEntropyReal_mix_eq_of_eq (Λ : KrausChannel n m) (ρ σ : DensityMatr
   have hΛhpd : (Λ.toDM h).val.PosDef := by
     rw [hΛval, Complex.coe_smul, Complex.coe_smul]
     exact Matrix.PosDef.posSemidef_add ((Λ.toDM ρ).posSemidef.smul hc0.le) (hΛσ.smul hc0)
-  -- the flagged states
   let τ : DensityMatrix (Fin 2 × n) :=
     { val := (c : ℂ) • blk ρ.val σ.val
       posSemidef := by

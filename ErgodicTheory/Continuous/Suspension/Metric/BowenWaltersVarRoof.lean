@@ -86,7 +86,6 @@ open scoped BoundedContinuousFunction
 
 namespace ErgodicTheory
 
-
 noncomputable section
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -422,7 +421,6 @@ theorem embDistVar_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : Suspensi
   have hμ0 : dist (muFun T hdiam (x, up)) (muFun T hdiam (y, uq)) = 0 := by linarith
   have hν0 : dist (nuFun T hdiam (x, up)) (nuFun T hdiam (y, uq)) = 0 := by linarith
   have hh0 : hgt up uq = 0 := by linarith
-  -- normalized heights agree
   have hheq : up = uq := by
     have hpos : (0 : ℝ) < 1 - |up - uq| := by
       have : |up - uq| < 1 := by rw [abs_lt]; constructor <;> linarith [hupI.1, hupI.2, huqI.1,
@@ -438,7 +436,6 @@ theorem embDistVar_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : Suspensi
   have hnu' : nuFun T hdiam (x, up) = nuFun T hdiam (y, uq) := dist_eq_zero.mp hν0
   rw [hheq] at hmu' hnu'
   simp only [muFun, nuFun] at hmu' hnu'
-  -- recover the base equality
   have hbase : kur hdiam x = kur hdiam y := by
     rcases eq_or_lt_of_le huqI.1 with hs0 | hspos
     · rw [← hs0] at hmu'; simpa using hmu'
@@ -463,7 +460,6 @@ theorem embDistVar_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : Suspensi
     have hd := (dist_kur hdiam x y).symm
     rw [hbase, dist_self] at hd
     exact dist_eq_zero.mp hd
-  -- equal normalized heights + equal base ⇒ equal raw heights ⇒ equal representatives
   have hpospx : 0 < τ x := by rw [hx]; exact roof_rep_pos T hτ hρpos hρ0 p
   have e1 : up = (suspensionRepVar T hτ hρpos hρ0 p).2 / τ x := by
     rw [hup]; unfold normHeightVar; rw [hx]
@@ -709,8 +705,7 @@ theorem embDistVar_step_le (hdiam : ∀ a b : X, dist a b ≤ 1) {δ : ℝ} (hδ
     rw [hq0, suspensionFlowMap_mk, suspensionTranslate_apply]
   rw [hflow, hq0]
   by_cases hcross : s + δ < τ x
-  · -- no seam crossed: pure vertical move on fibre `x`
-    have hsd : (s + δ) ∈ Set.Ico (0 : ℝ) (τ x) := ⟨by linarith, hcross⟩
+  · have hsd : (s + δ) ∈ Set.Ico (0 : ℝ) (τ x) := ⟨by linarith, hcross⟩
     have hsp : s ∈ Set.Ico (0 : ℝ) (τ x) := ⟨hs0, hslt⟩
     have hv := embDistVar_vertical_le T hτ hρpos hρ0 hdiam x hsp hsd
     refine hv.trans ?_
@@ -718,8 +713,7 @@ theorem embDistVar_step_le (hdiam : ∀ a b : X, dist a b ≤ 1) {δ : ℝ} (hδ
     have hval1 : |s - (s + δ)| = δ := by
       rw [show s - (s + δ) = -δ by ring, abs_neg, abs_of_nonneg hδ0]
     rw [hval1]
-  · -- one seam crossed: route through the seam class `[T x, 0]`
-    rw [not_lt] at hcross
+  · rw [not_lt] at hcross
     have hTpos : 0 < τ (T x) := lt_of_lt_of_le hρpos (hρ0 (T x))
     have hseam : suspensionMk T hτ (x, s + δ) = suspensionMk T hτ (T x, s + δ - τ x) := by
       have hact : (T x, s + δ - τ x) = suspensionAct T hτ 1 (x, s + δ) := by
@@ -738,7 +732,6 @@ theorem embDistVar_step_le (hdiam : ∀ a b : X, dist a b ≤ 1) {δ : ℝ} (hδ
     have hval : |(0 : ℝ) - (s + δ - τ x)| = s + δ - τ x := by
       rw [show (0 : ℝ) - (s + δ - τ x) = -(s + δ - τ x) by ring, abs_neg, abs_of_nonneg hge2]
     rw [hval] at hvertB
-    -- combine seam + vertical, then bound by `4 δ / ρmin`
     have hbound : 3 * (1 - s / τ x) + 4 * (s + δ - τ x) / ρmin ≤ 4 * δ / ρmin := by
       have hAeq : 3 * (1 - s / τ x) = 3 * (τ x - s) / τ x := by
         rw [mul_div_assoc, sub_div, div_self (ne_of_gt hxpos)]
@@ -766,7 +759,6 @@ large steps the global bound `embDistVar_le_five`. -/
 theorem embDistVar_flow_le (hdiam : ∀ a b : X, dist a b ≤ 1) (a b : ℝ) (q : SuspensionSpace T hτ) :
     embDistVar T hτ hρpos hρ0 hdiam
         (suspensionFlowMap T hτ a q) (suspensionFlowMap T hτ b q) ≤ 5 * |a - b| / ρmin := by
-  -- reduce to a single flow step from a common base class
   have hmono : ∀ c d : ℝ, d ≤ c →
       embDistVar T hτ hρpos hρ0 hdiam
         (suspensionFlowMap T hτ c q) (suspensionFlowMap T hτ d q) ≤ 5 * |c - d| / ρmin := by

@@ -132,24 +132,20 @@ theorem exists_submatrix_id_rank_eq [Finite m] [Fintype n] {r : ℕ}
   classical
   let := Fintype.ofFinite m
   obtain ⟨κ, a, ha_inj, hspan, hli⟩ := exists_linearIndependent' R M.col
-  -- `κ` is finite: `a : κ → n` is injective into the finite `n`.
   have : Finite κ := Finite.of_injective a ha_inj
   cases nonempty_fintype κ
-  -- The selected columns are independent, so their span has dimension `card κ`.
   have hcard : Fintype.card κ = M.rank := by
     have h1 : finrank R (Submodule.span R (Set.range (M.col ∘ a))) = Fintype.card κ :=
       finrank_span_eq_card hli
     rw [hspan, ← rank_eq_finrank_span_cols] at h1
     exact h1.symm
   have hrκ : r ≤ Fintype.card κ := hcard ▸ hr
-  -- Pick an injective `Fin r → κ` from a `Fin r ↪ κ` embedding.
   obtain ⟨e⟩ : Nonempty (Fin r ↪ κ) :=
     Function.Embedding.nonempty_of_card_le (by simpa using hrκ)
   refine ⟨a ∘ e, ?_⟩
   have hli' : LinearIndependent R (M.col ∘ (a ∘ ⇑e)) := by
     have : LinearIndependent R ((M.col ∘ a) ∘ ⇑e) := hli.comp e e.injective
     simpa [Function.comp_assoc] using this
-  -- The columns of the tall submatrix are exactly `M.col ∘ (a ∘ e)`.
   have hcol : (M.submatrix id (a ∘ e)).col = M.col ∘ (a ∘ e) := by
     funext k; funext i; rfl
   rw [rank_eq_finrank_span_cols, hcol, finrank_span_eq_card hli', Fintype.card_fin]
@@ -172,11 +168,9 @@ theorem exists_submatrix_det_ne_zero_of_le_rank [Finite m] [Fintype n] {r : ℕ}
   classical
   let := Fintype.ofFinite m
   obtain ⟨t, ht⟩ := exists_submatrix_id_rank_eq M hr
-  -- The tall submatrix `N` has rank `r`; pass to its transpose to pick rows.
   set N : Matrix m (Fin r) R := M.submatrix id t with hN
   have hNrank : Nᵀ.rank = r := by rw [rank_transpose, hN, ht]
   obtain ⟨s, hs⟩ := exists_submatrix_id_rank_eq Nᵀ hNrank.ge
-  -- `Nᵀ.submatrix id s` is the square `r × r` minor `(M.submatrix s t)ᵀ`.
   have hsq : Nᵀ.submatrix id s = (M.submatrix s t)ᵀ := by
     rw [hN, transpose_submatrix, submatrix_submatrix, transpose_submatrix]
     rfl

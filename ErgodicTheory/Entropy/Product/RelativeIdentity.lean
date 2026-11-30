@@ -112,7 +112,6 @@ theorem condKsEntropyPartition_prodBPart_eq_zero
   set P' := (cgPart Y ν m).pulledBack hsnd with hP'_def
   refine le_antisymm ?_
     (condKsEntropyPartition_nonneg hm (hT.prod (MeasurePreserving.id ν)) hinv (prodBPart μ ν m))
-  -- The frozen factor `snd⁻¹ ηₘ` has zero relative conditional entropy.
   have hfrozen : condKsEntropyPartition hm (hT.prod (MeasurePreserving.id ν)) hinv P' = 0 := by
     refine le_antisymm ?_
       (condKsEntropyPartition_nonneg hm (hT.prod (MeasurePreserving.id ν)) hinv P')
@@ -125,7 +124,6 @@ theorem condKsEntropyPartition_prodBPart_eq_zero
           exact factor_relative_eq (hT.prod (MeasurePreserving.id ν)) (MeasurePreserving.id ν)
             hsnd (funext fun p => rfl) (cgPart Y ν m)
       _ = 0 := ksEntropyPartition_id_eq_zero (cgPart Y ν m)
-  -- The defect `H(rectₘ | σ(snd⁻¹ ηₘ) ⊔ baseFactor)` vanishes by measurability.
   have hdefect : condEntropy (μ.prod ν)
       (generatedSigmaAlgebra (μ.prod ν) P' ⊔ baseFactor) (prodBPart μ ν m).cells = 0 := by
     have hσY : generatedSigmaAlgebra (μ.prod ν) P'
@@ -147,7 +145,6 @@ theorem condKsEntropyPartition_prodBPart_eq_zero
     refine condEntropy_eq_zero_of_measurable (sup_le (generatedSigmaAlgebra_le P') hm)
       (prodBPart μ ν m) (fun i => ?_)
     exact hle _ (measurableSet_generatedSigmaAlgebra_cell (prodBPart μ ν m) i)
-  -- Assemble through the conditional Le Maître inequality.
   have hA2 := condKsEntropyPartition_le_add_condEntropy hm (hT.prod (MeasurePreserving.id ν)) hinv
     (prodBPart μ ν m) P'
   rwa [hfrozen, hdefect, zero_add] at hA2

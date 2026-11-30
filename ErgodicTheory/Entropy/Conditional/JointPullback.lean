@@ -76,15 +76,12 @@ theorem condExp_indicator_preimage_comap {μ : Measure α} [IsProbabilityMeasure
     {B : Set α} (hB : @MeasurableSet α mα B) :
     (μ⟦T ⁻¹' B | MeasurableSpace.comap T 𝒜⟧) =ᵐ[μ] fun ω => (μ⟦B | 𝒜⟧) (T ω) := by
   classical
-  -- The comap σ-algebra is dominated by the ambient one (`S` is measurable).
   have hcm : MeasurableSpace.comap T 𝒜 ≤ mα := fun s ⟨A', hA', hA'eq⟩ =>
     hA'eq ▸ hS.measurable (hm A' hA')
-  -- `S` is `comap S 𝒜 / 𝒜`-measurable: every `𝒜`-set pulls back into `comap S 𝒜`.
   have hSA : @Measurable α α (MeasurableSpace.comap T 𝒜) 𝒜 T :=
     fun A' hA' => ⟨A', hA', rfl⟩
   have hTB : @MeasurableSet α mα (T ⁻¹' B) :=
     measurableSet_preimage_of_measurePreserving (mΩ := mα) hS hB
-  -- `𝟙_{S⁻¹B} = 𝟙_B ∘ S`
   have hind : Set.indicator (T ⁻¹' B) (fun _ => (1 : ℝ))
       = fun ω => Set.indicator B (fun _ => (1 : ℝ)) (T ω) := by
     funext ω
@@ -95,7 +92,6 @@ theorem condExp_indicator_preimage_comap {μ : Measure α} [IsProbabilityMeasure
     (integrable_const (1 : ℝ)).indicator hB
   have hfintTB : Integrable (Set.indicator (T ⁻¹' B) (fun _ => (1 : ℝ))) μ :=
     (integrable_const (1 : ℝ)).indicator hTB
-  -- `g := (μ⟦B | 𝒜⟧) ∘ S` is the candidate.
   set g : α → ℝ := fun ω => (μ⟦B | 𝒜⟧) (T ω) with hg
   have hgSM : StronglyMeasurable[MeasurableSpace.comap T 𝒜] g :=
     (stronglyMeasurable_condExp).comp_measurable hSA
@@ -104,19 +100,15 @@ theorem condExp_indicator_preimage_comap {μ : Measure α} [IsProbabilityMeasure
   symm
   refine ae_eq_condExp_of_forall_setIntegral_eq hcm hfintTB
     (fun s _ _ => hgint.integrableOn) (fun s hs _ => ?_) hgSM.aestronglyMeasurable
-  -- A `comap S 𝒜`-set `s` is literally `S ⁻¹' A'` for an `𝒜`-set `A'`.
   obtain ⟨A', hA'mem, hA'eq⟩ := hs
   have hA'meas : @MeasurableSet α mα A' := hm A' hA'mem
-  -- LHS: ∫_{S⁻¹A'} g = ∫_{A'} μ⟦B|𝒜⟧  (change of variables on the preimage).
   have hL : ∫ ω in s, g ω ∂μ = ∫ ω in A', (μ⟦B | 𝒜⟧) ω ∂μ := by
     rw [← hA'eq, hg]
     exact setIntegral_comp_preimage (mΩ := mα) hS
       integrable_condExp.aestronglyMeasurable hA'meas
-  -- ∫_{A'} μ⟦B|𝒜⟧ = ∫_{A'} 𝟙_B   (defining property of condExp on 𝒜-sets).
   have hcond : ∫ ω in A', (μ⟦B | 𝒜⟧) ω ∂μ
       = ∫ ω in A', Set.indicator B (fun _ => (1 : ℝ)) ω ∂μ :=
     setIntegral_condExp hm hfintB hA'mem
-  -- RHS: ∫_{S⁻¹A'} 𝟙_{S⁻¹B} = ∫_{S⁻¹A'} (𝟙_B ∘ S) = ∫_{A'} 𝟙_B.
   have hR : ∫ ω in s, Set.indicator (T ⁻¹' B) (fun _ => (1 : ℝ)) ω ∂μ
       = ∫ ω in A', Set.indicator B (fun _ => (1 : ℝ)) ω ∂μ := by
     rw [← hA'eq, hind]
@@ -141,14 +133,11 @@ theorem condExpKernel_preimage_comap_toReal_ae_eq {μ : Measure α} [IsProbabili
     hA'eq ▸ hS.measurable (hm A' hA')
   have hTB : @MeasurableSet α mα (T ⁻¹' B) :=
     measurableSet_preimage_of_measurePreserving (mΩ := mα) hS hB
-  -- κ_{comap S 𝒜}(·, S⁻¹B).toReal =ᵐ μ⟦S⁻¹B | comap S 𝒜⟧
   have h1 : (fun ω => (@condExpKernel α mα _ μ _ (MeasurableSpace.comap T 𝒜) ω (T ⁻¹' B)).toReal)
       =ᵐ[μ] μ⟦T ⁻¹' B | MeasurableSpace.comap T 𝒜⟧ := by
     simpa only [measureReal_def] using condExpKernel_ae_eq_condExp hcm hTB
-  -- μ⟦S⁻¹B | comap S 𝒜⟧ =ᵐ (μ⟦B | 𝒜⟧) ∘ S   (the comap equivariance)
   have h2 : (μ⟦T ⁻¹' B | MeasurableSpace.comap T 𝒜⟧) =ᵐ[μ] fun ω => (μ⟦B | 𝒜⟧) (T ω) :=
     condExp_indicator_preimage_comap hm hS hB
-  -- κ_𝒜(·, B).toReal =ᵐ μ⟦B | 𝒜⟧, transported through `S`.
   have h3 : (fun ω => (@condExpKernel α mα _ μ _ 𝒜 ω B).toReal) =ᵐ[μ] μ⟦B | 𝒜⟧ := by
     simpa only [measureReal_def] using condExpKernel_ae_eq_condExp hm hB
   have h4 : (fun ω => (@condExpKernel α mα _ μ _ 𝒜 (T ω) B).toReal)
@@ -172,7 +161,6 @@ theorem condEntropy_comap_preimage [Fintype ι] {μ : Measure α} [IsProbability
     condEntropy μ (MeasurableSpace.comap T 𝒜) (fun i => T ⁻¹' P.cells i)
       = condEntropy μ 𝒜 P.cells := by
   rw [condEntropy_def, condEntropy_def]
-  -- The pulled-back integrand is a.e. the original integrand precomposed with `S`.
   have hae : (fun ω => ∑ i, Real.negMulLog
         (@condExpKernel α mα _ μ _ (MeasurableSpace.comap T 𝒜) ω (T ⁻¹' P.cells i)).toReal)
       =ᵐ[μ] fun ω => (fun ω' => ∑ i, Real.negMulLog
@@ -188,7 +176,6 @@ theorem condEntropy_comap_preimage [Fintype ι] {μ : Measure α} [IsProbability
     filter_upwards [ae_all_iff.2 hcell] with ω hω
     exact Finset.sum_congr rfl fun i _ => hω i
   rw [integral_congr_ae hae]
-  -- Change of variables: `∫ g(S ω) dμ = ∫ g dμ`.
   exact integral_comp_self (mΩ := mα) hS
     (integrable_condEntropy_integrand hm P.cells (fun i => P.measurable i)).aestronglyMeasurable
 

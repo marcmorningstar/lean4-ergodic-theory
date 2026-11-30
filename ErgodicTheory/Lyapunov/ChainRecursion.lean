@@ -175,9 +175,7 @@ theorem oneStep_recursion (t : ℕ) (hiT hiT1 : Finset (Fin D)) (s tt b : ℝ)
   classical
   set w := S.slowProj t hiT u with hw
   set z := S.fastProj t hiT u with hz
-  -- u = z + w
   have hdecomp : u = z + w := (S.fastProj_add_slowProj t hiT u).symm
-  -- fastProj(t+1) u = fastProj(t+1) z + fastProj(t+1) w
   have hsplit : S.fastProj (t + 1) hiT1 u
       = S.fastProj (t + 1) hiT1 z + S.fastProj (t + 1) hiT1 w := by
     conv_lhs => rw [hdecomp]
@@ -185,10 +183,8 @@ theorem oneStep_recursion (t : ℕ) (hiT hiT1 : Finset (Fin D)) (s tt b : ℝ)
   rw [hsplit]
   refine (norm_add_le _ _).trans ?_
   gcongr
-  · -- ‖fastProj(t+1) z‖ ≤ ‖z‖
-    exact S.norm_fastProj_le (t + 1) hiT1 z
-  · -- ‖fastProj(t+1) w‖ ≤ (b s / tt) ‖w‖ via oneStep_sandwich
-    have hsand : tt * ‖S.fastProj (t + 1) hiT1 w‖ ≤ b * s * ‖w‖ :=
+  · exact S.norm_fastProj_le (t + 1) hiT1 z
+  · have hsand : tt * ‖S.fastProj (t + 1) hiT1 w‖ ≤ b * s * ‖w‖ :=
       S.oneStep_sandwich t hiTᶜ hiT1 s tt b hs htt.le hb hσlo hσhi w
         (S.slowProj_mem_span t hiT u) hstep
     rw [div_mul_eq_mul_div, le_div_iff₀ htt]
@@ -221,30 +217,24 @@ theorem toEuclideanLin_bandProjector_sortedGramEigenbasis
       = χ ((qpow_isSelfAdjoint A T m x).isHermitian.eigenvalues₀ j)
           • sortedGramEigenbasis A T m x j := by
   classical
-  -- `sortedGramEigenbasis = (gram).eigenvectorBasis.reindex e.symm`; unfold to gram eigenbasis.
   set hG := (gram_posSemidef A T m x).isHermitian with hGdef
   set e : Fin d ≃ Fin (Fintype.card (Fin d)) :=
     (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))).symm with he
   have hbase : sortedGramEigenbasis A T m x j = hG.eigenvectorBasis (e.symm j) := by
     rw [sortedGramEigenbasis, OrthonormalBasis.reindex_apply]
-  -- bandProjector = cfc (χ ∘ (·^{1/2m})) (gram)
   set p : ℝ → ℝ := fun t : ℝ => t ^ ((2 * (m : ℝ))⁻¹) with hp
   have hgsa : IsSelfAdjoint (gram A T m x) := gram_isSelfAdjoint A T m x
   have hcontp : ContinuousOn p (_root_.spectrum ℝ (gram A T m x)) :=
     (Real.continuous_rpow_const (by positivity)).continuousOn
-  -- χ is continuous on the (finite) image `p '' spectrum(gram) = spectrum(qpow)`.
   have hcontχ : ContinuousOn χ (p '' _root_.spectrum ℝ (gram A T m x)) :=
     ((Matrix.finite_real_spectrum (A := gram A T m x)).image p).continuousOn _
-  -- bandProjector = cfc χ (qpow) = cfc χ (cfc p gram) = cfc (χ ∘ p) gram.
   have hbp : bandProjector A T χ m x = cfc (χ ∘ p) (gram A T m x) := by
     rw [bandProjector, qpow, cfc_comp χ p (gram A T m x) hgsa hcontχ hcontp]
   rw [hbp, hbase, toEuclideanLin_cfc_eigenvectorBasis (gram A T m x) hG (χ ∘ p) (e.symm j)]
-  -- (χ∘p)(gram_eig (e.symm j)) = χ(p(eigenvalues₀ j)) = χ(qpow_eigenvalues₀ j).
   have heval : (χ ∘ p) (hG.eigenvalues (e.symm j))
       = χ ((qpow_isSelfAdjoint A T m x).isHermitian.eigenvalues₀ j) := by
     simp only [Function.comp_apply]
     congr 1
-    -- p(gram_eigenvalues (e.symm j)) = p(gram_eigenvalues₀ j) = qpow_eigenvalues₀ j
     have h1 : hG.eigenvalues (e.symm j) = hG.eigenvalues₀ j := by
       rw [Matrix.IsHermitian.eigenvalues, he]
       congr 1
@@ -302,12 +292,10 @@ theorem toEuclideanLin_bandProjector_eq_fastProj
   set b := sortedGramEigenbasis A T m x with hb
   set ev : Fin (Fintype.card (Fin d)) → ℝ :=
     fun j => (qpow_isSelfAdjoint A T m x).isHermitian.eigenvalues₀ j with hev
-  -- Expand `u` in the orthonormal basis `b` and apply the diagonal action.
   have hu : u = ∑ j, (inner ℝ (b j) u : ℝ) • b j := by
     conv_lhs => rw [← b.sum_repr u]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     rw [b.repr_apply_apply]
-  -- `bandProjector u = Σ_j χ(ev j) • (⟪b j, u⟫ • b j)`.
   have hLHS : Matrix.toEuclideanLin (bandProjector A T χ m x) u
       = ∑ j, χ (ev j) • ((inner ℝ (b j) u : ℝ) • b j) := by
     conv_lhs => rw [hu]
@@ -316,7 +304,6 @@ theorem toEuclideanLin_bandProjector_eq_fastProj
     rw [map_smul, toEuclideanLin_bandProjector_sortedGramEigenbasis A m x χ j, smul_comm]
   rw [hLHS, ErgodicTheory.RuelleCofactor.SVDData.fastProj, hiBand]
   simp only [chainSVD_e]
-  -- Split univ into fast / slow and discard slow.
   rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun j => c₀ < ev j)]
   have hslow : ∑ j ∈ Finset.univ.filter (fun j => ¬ c₀ < ev j),
         χ (ev j) • ((inner ℝ (b j) u : ℝ) • b j) = 0 := by

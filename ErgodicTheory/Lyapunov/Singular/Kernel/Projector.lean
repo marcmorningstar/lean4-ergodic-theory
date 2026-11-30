@@ -129,7 +129,6 @@ theorem ker_toEuclideanCLM_cocycleGram (A : X → Matrix (Fin d) (Fin d) ℝ) (T
   simp only [cocycleKerEuclid, LinearMap.mem_ker, ContinuousLinearMap.coe_coe]
   constructor
   · intro hv
-    -- `0 = ⟪v, (Mᵀ M) v⟫ = ⟪M v, M v⟫`, so `M v = 0`.
     have hinner : ⟪v, Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycleGram A T n x) v⟫ = 0 := by
       rw [hv, inner_zero_right]
     rw [Matrix.inner_toEuclideanCLM] at hinner
@@ -192,13 +191,11 @@ private theorem cocycleGram_mul_kerProj (A : X → Matrix (Fin d) (Fin d) ℝ) (
   have hcontId : ContinuousOn (id : ℝ → ℝ) (spectrum ℝ (cocycleGram A T n x)) :=
     continuousOn_id
   have hself : IsSelfAdjoint (cocycleGram A T n x) := isSelfAdjoint_cocycleGram A T n x
-  -- `S = cfc id S`, so `S * P = cfc (id · indicator) S`.
   have hmul : cocycleGram A T n x
       * cfc (Set.indicator (Set.Iic 0) (1 : ℝ → ℝ)) (cocycleGram A T n x)
       = cfc (fun s => id s * Set.indicator (Set.Iic 0) (1 : ℝ → ℝ) s) (cocycleGram A T n x) := by
     rw [cfc_mul _ _ _ hcontId hcontInd, cfc_id ℝ (cocycleGram A T n x)]
   rw [hmul]
-  -- on the spectrum `id · indicator (Iic 0) 1 = 0`.
   have hspec : (spectrum ℝ (cocycleGram A T n x)).EqOn
       (fun s => id s * Set.indicator (Set.Iic 0) (1 : ℝ → ℝ) s) (fun _ => 0) := by
     intro s hs
@@ -223,35 +220,25 @@ private theorem range_toEuclideanCLM_kerProj (A : X → Matrix (Fin d) (Fin d) �
   set P := cfc (Set.indicator (Set.Iic 0) (1 : ℝ → ℝ)) S with hP
   have hfin := S.finite_real_spectrum
   apply le_antisymm
-  · -- range P ⊆ ker S, from S * P = 0.
-    rintro - ⟨w, rfl⟩
+  · rintro - ⟨w, rfl⟩
     simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe]
     have hSP : S * P = 0 := cocycleGram_mul_kerProj A T n x
     have : Matrix.toEuclideanCLM (𝕜 := ℝ) S (Matrix.toEuclideanCLM (𝕜 := ℝ) P w)
         = Matrix.toEuclideanCLM (𝕜 := ℝ) (S * P) w := by rw [map_mul]; rfl
     rw [this, hSP, map_zero, zero_apply]
-  · -- ker S ⊆ range P: for v ∈ ker S, P v = v.
-    intro v hv
+  · intro v hv
     simp only [LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at hv
-    -- `h s := if s = 0 then 1 else 0` is `1` on `{0}` and `0` elsewhere; on the spectrum
-    -- `id s * h s = 0 = indicator (Ioi 0) 1 - 0`... we instead show `(1 - P) v = 0`.
-    -- Define `g s := indicator (Ioi 0) 1 s / s` continuously: use `h s = if s ≤ 0 then 0 else 1/s`.
-    -- On the finite spectrum every function is `ContinuousOn`, so pick `h := fun s => if s ≤ 0 then
-    -- 0 else 1 / s` and verify `id · h = (1 - indicator (Iic 0) 1)` on the spectrum.
     set h : ℝ → ℝ := fun s => if s ≤ 0 then 0 else 1 / s with hh
     have hcontH : ContinuousOn h (spectrum ℝ S) := hfin.continuousOn _
     have hcontId : ContinuousOn (id : ℝ → ℝ) (spectrum ℝ S) := continuousOn_id
     have hcontInd : ContinuousOn (Set.indicator (Set.Iic 0) (1 : ℝ → ℝ)) (spectrum ℝ S) :=
       hfin.continuousOn _
-    -- `1 - P = cfc (1 - indicator) S = cfc (id · h) S = cfc h S * S`.
     have hself : IsSelfAdjoint S := isSelfAdjoint_cocycleGram A T n x
     have hkey : (1 : Matrix (Fin d) (Fin d) ℝ) - P = cfc h S * S := by
-      -- LHS as a single CFC: `1 - P = cfc (fun s => 1 - indicator s) S`.
       have hcontOne : ContinuousOn (1 : ℝ → ℝ) (spectrum ℝ S) := hfin.continuousOn _
       have hLHS : (1 : Matrix (Fin d) (Fin d) ℝ) - P
           = cfc (fun s => (1 : ℝ → ℝ) s - Set.indicator (Set.Iic 0) (1 : ℝ → ℝ) s) S := by
         rw [cfc_sub (1 : ℝ → ℝ) _ S hcontOne hcontInd, cfc_one ℝ S, hP]
-      -- RHS as a single CFC: `cfc h S * S = cfc (fun s => h s * id s) S`.
       have hRHS : cfc h S * S = cfc (fun s => h s * id s) S := by
         rw [cfc_mul _ _ _ hcontH hcontId, cfc_id ℝ S]
       rw [hLHS, hRHS]
@@ -264,7 +251,6 @@ private theorem range_toEuclideanCLM_kerProj (A : X → Matrix (Fin d) (Fin d) �
       · have hpos : 0 < s := lt_of_le_of_ne hnonneg (Ne.symm hs0)
         rw [Set.indicator_of_notMem (by simpa using hpos), ite_eq_right (by linarith)]
         rw [one_div_mul_cancel (ne_of_gt hpos)]; norm_num
-    -- apply `(1 - P)` to `v` through `toEuclideanCLM`.
     have hPv : Matrix.toEuclideanCLM (𝕜 := ℝ) P v = v := by
       have happly : Matrix.toEuclideanCLM (𝕜 := ℝ) ((1 : Matrix (Fin d) (Fin d) ℝ) - P) v
           = Matrix.toEuclideanCLM (𝕜 := ℝ) (cfc h S * S) v := by rw [hkey]
@@ -292,7 +278,6 @@ theorem orthProjMatrix_cocycleKerEuclid_eq_spectralProjector
       = cfc (Set.indicator (Set.Iic 0) (1 : ℝ → ℝ)) (cocycleGram A T n x) := by
   set S := cocycleGram A T n x with hS
   set P := cfc (Set.indicator (Set.Iic 0) (1 : ℝ → ℝ)) S with hP
-  -- `toEuclideanCLM P` is a star projection.
   have hidem : IsIdempotentElem (Matrix.toEuclideanCLM (𝕜 := ℝ) P) := by
     have := kerProj_idempotent A T n x
     unfold IsIdempotentElem at this ⊢
@@ -302,13 +287,10 @@ theorem orthProjMatrix_cocycleKerEuclid_eq_spectralProjector
     rw [isSelfAdjoint_iff] at this ⊢
     rw [← map_star, this]
   have hstar : IsStarProjection (Matrix.toEuclideanCLM (𝕜 := ℝ) P) := ⟨hidem, hsa⟩
-  -- a star projection equals the orthogonal projection onto its range.
   obtain ⟨_, hpeq⟩ := isStarProjection_iff_eq_starProjection_range.mp hstar
-  -- the range is the cocycle kernel.
   have hrange : LinearMap.range (Matrix.toEuclideanCLM (𝕜 := ℝ) P).toLinearMap
       = cocycleKerEuclid A T n x := by
     rw [range_toEuclideanCLM_kerProj A T n x, ker_toEuclideanCLM_cocycleGram A T n x]
-  -- assemble: `toEuclideanCLM (orthProjMatrix K) = K.starProjection = toEuclideanCLM P`.
   have hcoe : Matrix.toEuclideanCLM (𝕜 := ℝ) (orthProjMatrix (cocycleKerEuclid A T n x))
       = (cocycleKerEuclid A T n x).starProjection := by
     rw [orthProjMatrix, StarAlgEquiv.apply_symm_apply]

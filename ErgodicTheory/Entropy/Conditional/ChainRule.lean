@@ -42,7 +42,6 @@ lemma sum_negMulLog_row [Fintype κ] (r : κ → ℝ) (a : ℝ) (ha : a ≠ 0)
     (hrow : ∑ j, r j = a) :
     ∑ j, Real.negMulLog (r j)
       = Real.negMulLog a + a * ∑ j, Real.negMulLog (r j / a) := by
-  -- rewrite each `r j = a * (r j / a)` and expand by `negMulLog_mul`
   have hcsum : ∑ j, (r j / a) = 1 := by
     rw [← Finset.sum_div, hrow, div_self ha]
   have hstep : ∀ j, Real.negMulLog (r j)
@@ -93,19 +92,15 @@ theorem entropy_join_eq_add_condEntropyGivenPartition [Fintype ι] [Fintype κ] 
     entropy μ (joinCells P.cells Q.cells)
       = entropy μ P.cells + condEntropyGivenPartition μ P.cells Q.cells := by
   rw [entropy_def, entropy_def, condEntropyGivenPartition]
-  -- Group the join sum over `ι × κ` by the `ι`-coordinate.
   rw [show (∑ x, Real.negMulLog (μ (joinCells P.cells Q.cells x)).toReal)
       = ∑ i, ∑ j, Real.negMulLog (μ (P.cells i ∩ Q.cells j)).toReal from by
         rw [Fintype.sum_prod_type]; rfl]
-  -- Combine the two `∑ i` sums on the RHS.
   rw [← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
-  -- Per-row identity. Two cases on whether `μ (Pᵢ) = 0`.
   set a : ℝ := (μ (P.cells i)).toReal with ha
   set r : κ → ℝ := fun j => (μ (P.cells i ∩ Q.cells j)).toReal with hr
   rcases eq_or_ne a 0 with ha0 | ha0
-  · -- `μ (Pᵢ) = 0`: each `μ (Pᵢ ∩ Qⱼ) = 0`, both sides vanish.
-    have ha0' : (μ (P.cells i)).toReal = 0 := by rw [← ha]; exact ha0
+  · have ha0' : (μ (P.cells i)).toReal = 0 := by rw [← ha]; exact ha0
     have hμ0 : μ (P.cells i) = 0 := by
       rcases (ENNReal.toReal_eq_zero_iff (μ (P.cells i))).mp ha0' with h | h
       · exact h
@@ -119,8 +114,7 @@ theorem entropy_join_eq_add_condEntropyGivenPartition [Fintype ι] [Fintype κ] 
     rw [show (∑ j, Real.negMulLog (μ (P.cells i ∩ Q.cells j)).toReal)
         = ∑ j, Real.negMulLog (r j) from rfl, hLHS, ha0]
     simp only [Real.negMulLog_zero, zero_mul, add_zero]
-  · -- `μ (Pᵢ) > 0`: the single-row scalar chain rule.
-    have hrow : ∑ j, r j = a := by
+  · have hrow : ∑ j, r j = a := by
       simp only [hr, ha]
       rw [Q.measure_eq_sum_inter (P.measurable i),
         ENNReal.toReal_sum (fun j _ => measure_ne_top μ _)]
@@ -167,10 +161,7 @@ theorem condEntropy_join_eq [Fintype ι] [Fintype κ]
     (P : MeasurePartition μ ι) (Q : MeasurePartition μ κ) :
     condEntropy μ 𝒜 (joinCells P.cells Q.cells)
       = condEntropy μ 𝒜 P.cells + condEntropyGivenPartitionCond μ 𝒜 P.cells Q.cells := by
-  -- Abbreviation for the conditional kernel measure at `ω`.
   set κω : α → Measure α := fun ω => @condExpKernel α mα _ μ _ 𝒜 ω with hκω
-  -- The pointwise absolute chain rule: for a.e. `ω`, `κ ω` is a probability measure with `P`, `Q`
-  -- partitions, so the absolute equality holds against `κ ω`.
   have hpt : ∀ᵐ ω ∂μ,
       entropy (κω ω) (joinCells P.cells Q.cells)
         = entropy (κω ω) P.cells + condEntropyGivenPartition (κω ω) P.cells Q.cells := by
@@ -182,8 +173,6 @@ theorem condEntropy_join_eq [Fintype ι] [Fintype κ]
     let Qω : MeasurePartition (κω ω) κ :=
       { cells := Q.cells, measurable := Q.measurable, aedisjoint := hQd, cover := Q.cover }
     exact entropy_join_eq_add_condEntropyGivenPartition Pω Qω
-  -- Integrability of the per-cell conditional-entropy term: a.e. it is the difference of the two
-  -- (integrable) `condEntropy` integrands.
   have hdiff : (fun ω => condEntropyGivenPartition (κω ω) P.cells Q.cells)
       =ᵐ[μ] fun ω =>
         entropy (κω ω) (joinCells P.cells Q.cells) - entropy (κω ω) P.cells := by
@@ -197,8 +186,6 @@ theorem condEntropy_join_eq [Fintype ι] [Fintype κ]
     exact integrable_condEntropy_integrand h𝒜 P.cells (fun i => P.measurable i)
   have hintC : Integrable (fun ω => condEntropyGivenPartition (κω ω) P.cells Q.cells) μ :=
     (hintJ.sub hintP).congr hdiff.symm
-  -- Now assemble. Rewrite the three quantities as integrals of pointwise `entropy` /
-  -- `condEntropyGivenPartition`, combine the two RHS integrals, and integrate the a.e. equality.
   have eJ : condEntropy μ 𝒜 (joinCells P.cells Q.cells)
       = ∫ ω, entropy (κω ω) (joinCells P.cells Q.cells) ∂μ := by
     rw [condEntropy_def]

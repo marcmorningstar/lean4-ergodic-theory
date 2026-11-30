@@ -198,7 +198,6 @@ lemma ksEntropyPartition_flow_ratio_le [StandardBorelSpace X] (φ : MeasurePrese
   refine ⟨δ, hδ0, fun t ht0 htδ => ?_⟩
   have htne : t ≠ 0 := ht0.ne'
   have ht'ne : t' ≠ 0 := ht'.ne'
-  -- the alignment sequence and its elementary properties
   have hmono : ∀ a b : ℕ, a ≤ b →
       ⌊(a : ℝ) * t' / t + 1 / 2⌋₊ ≤ ⌊(b : ℝ) * t' / t + 1 / 2⌋₊ := by
     intro a b hab
@@ -229,9 +228,7 @@ lemma ksEntropyPartition_flow_ratio_le [StandardBorelSpace X] (φ : MeasurePrese
       linarith
     rw [abs_lt]
     constructor <;> linarith
-  -- the fine-grid length
   set Mf : ℕ → ℕ := fun n => ⌊((n - 1 : ℕ) : ℝ) * t' / t + 1 / 2⌋₊ + 1 with hMf
-  -- the per-`n` chain (Fekete bound, grid comparison, refinement)
   have key : ∀ n : ℕ, n ≠ 0 →
       ksEntropyPartition (φ.measurePreserving t') P
         ≤ ksEntropySeq (φ.measurePreserving t) P (Mf n) / n + ε := by
@@ -257,7 +254,6 @@ lemma ksEntropyPartition_flow_ratio_le [StandardBorelSpace X] (φ : MeasurePrese
           (div_le_div_iff_of_pos_right hn0).mpr h23
       _ = ksEntropySeq (φ.measurePreserving t) P (Mf n) / n + ε := by
           rw [add_div, mul_div_cancel_left₀ ε hn0.ne']
-  -- limit bookkeeping: `Mf n / n → t'/t` and `Mf n → ∞`
   have hMf_gt : ∀ n : ℕ, 1 ≤ n → ((n : ℝ) - 1) * t' / t + 1 / 2 < (Mf n : ℝ) := by
     intro n hn
     have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
@@ -355,8 +351,7 @@ theorem exists_isLUB_ksEntropyPartition_flow_ratio [StandardBorelSpace X]
     ((ksEntropyPartition (φ.measurePreserving t'.1) P / t'.1 : ℝ) : EReal), ?_, isLUB_iSup⟩
   rw [tendsto_order]
   refine ⟨fun b hb => ?_, fun b hb => ?_⟩
-  · -- eventually below: use the alignment inequality at a witness `u` with `b < slope(u)`
-    obtain ⟨⟨u, hu⟩, hbu⟩ := lt_iSup_iff.mp hb
+  · obtain ⟨⟨u, hu⟩, hbu⟩ := lt_iSup_iff.mp hb
     obtain ⟨c, hbc, hcu⟩ := EReal.lt_iff_exists_real_btwn.mp hbu
     have hclt : c < ksEntropyPartition (φ.measurePreserving u) P / u :=
       EReal.coe_lt_coe_iff.mp hcu
@@ -370,8 +365,7 @@ theorem exists_isLUB_ksEntropyPartition_flow_ratio [StandardBorelSpace X]
       mul_div_cancel_right₀ _ hu.ne'
     rw [hεu] at hle
     exact lt_of_lt_of_le hbc (EReal.coe_le_coe_iff.mpr (by linarith))
-  · -- eventually above: every slope is below the supremum
-    filter_upwards [self_mem_nhdsWithin] with s hs
+  · filter_upwards [self_mem_nhdsWithin] with s hs
     exact lt_of_le_of_lt
       (le_iSup (fun t' : {t' : ℝ // 0 < t'} =>
         ((ksEntropyPartition (φ.measurePreserving t'.1) P / t'.1 : ℝ) : EReal)) ⟨s, hs⟩) hb

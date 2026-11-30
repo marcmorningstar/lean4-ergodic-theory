@@ -189,7 +189,6 @@ theorem exists_shift_into_boxIoc_zero {K : Set (Fin 2 → ℝ)} (hK : Measurable
       catProj '' D = catProj '' (K ∩ boxIoc m) ∧ volume D = volume (K ∩ boxIoc m) := by
   set t : Fin 2 → ℝ := fun i => (-(m i) : ℝ) with ht
   set S : Set (Fin 2 → ℝ) := K ∩ boxIoc m with hS
-  -- `catProj` is invariant under the integer shift by `t`.
   have hcomp : ∀ x : Fin 2 → ℝ, catProj (t + x) = catProj x := by
     intro x; funext i
     simp only [catProj, Pi.add_apply, AddCircle.coe_add]
@@ -198,21 +197,17 @@ theorem exists_shift_into_boxIoc_zero {K : Set (Fin 2 → ℝ)} (hK : Measurable
       exact coe_intCast_eq_zero (-(m i))
     rw [ht0, zero_add]
   refine ⟨(fun x => t + x) '' S, ?_, ?_, ?_, ?_⟩
-  · -- Measurable, as the homeomorphic image of a measurable set.
-    exact (Homeomorph.addLeft t).measurableEmbedding.measurableSet_image.2
+  · exact (Homeomorph.addLeft t).measurableEmbedding.measurableSet_image.2
       (hK.inter (measurableSet_boxIoc m))
-  · -- The shifted tile lands in `boxIoc 0`.
-    rintro y ⟨x, hxS, rfl⟩
+  · rintro y ⟨x, hxS, rfl⟩
     rw [boxIoc, Set.mem_univ_pi]
     intro i
     obtain ⟨h1, h2⟩ := (Set.mem_univ_pi.1 hxS.2) i
     refine ⟨?_, ?_⟩
     · simp only [ht, Pi.add_apply, Pi.zero_apply, Int.cast_zero]; linarith
     · simp only [ht, Pi.add_apply, Pi.zero_apply, Int.cast_zero]; linarith
-  · -- Image of the shifted tile equals image of the tile.
-    rw [← Set.image_comp]; exact Set.image_congr' hcomp
-  · -- Equal volume, by translation invariance.
-    exact volume_addLeft_image t S
+  · rw [← Set.image_comp]; exact Set.image_congr' hcomp
+  · exact volume_addLeft_image t S
 
 /-- **Per-tile image measurability (translated).**  For measurable `K` and any integer box, the
 projected slice `catProj '' (K ∩ boxIoc m)` is measurable: shift the tile into `boxIoc 0`, where the

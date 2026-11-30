@@ -207,7 +207,6 @@ theorem abs_eigenvalues₀_sub_le {A B : Matrix (Fin d) (Fin d) ℝ}
   have key := abs_eigenvalues_sub_le (T := Matrix.toEuclideanLin A) (S := Matrix.toEuclideanLin B)
     hTA finrank_euclideanSpace hTB (C := ‖A - B‖) (i := i)
     (fun v => by simpa using matrix_quad_le_opNorm A B v)
-  -- `eigenvalues₀` is *by definition* the symmetric-map `eigenvalues` at `finrank_euclideanSpace`
   have eA : hTA.eigenvalues finrank_euclideanSpace i = hA.eigenvalues₀ i := rfl
   have eB : hTB.eigenvalues finrank_euclideanSpace i = hB.eigenvalues₀ i := rfl
   rwa [eA, eB] at key

@@ -71,16 +71,13 @@ lemma condEntropy_ksJoin_append_le [Fintype ι] {μ : Measure α} [IsProbability
     condEntropy μ ℱ (ksJoin hT P (a + b)).cells
       ≤ condEntropy μ ℱ (ksJoin hT P a).cells
         + condEntropy μ ℱ ((ksJoin hT P b).pullback (hT.iterate a)).cells := by
-  -- The `Tᵃ`-pullback of the `b`-fold join.
   set Q : MeasurePartition μ (Fin b → ι) := (ksJoin hT P b).pullback (hT.iterate a) with hQ
-  -- Cell identity: the `(a + b)`-join cell at `appendEquiv (x, y)` is the join cell at `(x, y)`.
   have hcell : ∀ p : (Fin a → ι) × (Fin b → ι),
       (ksJoin hT P (a + b)).cells (Fin.appendEquiv a b p)
         = joinCells (ksJoin hT P a).cells Q.cells p := by
     rintro ⟨x, y⟩
     simp only [ksJoin_cells, joinCells_apply, hQ, MeasurePartition.pullback_cells]
     exact ksJoinCells_append P.cells T a b x y
-  -- Reindex the `(a + b)`-entropy as the conditional join entropy. Uses no invariance.
   have hreindex : condEntropy μ ℱ (ksJoin hT P (a + b)).cells
       = condEntropy μ ℱ (joinCells (ksJoin hT P a).cells Q.cells) := by
     rw [condEntropy_def, condEntropy_def]

@@ -79,19 +79,14 @@ omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 coordinates `≥ n`: its `k`-th output coordinate is the input coordinate `k + n ≥ n`. -/
 theorem measurable_shiftMap_iterate_tail (n : ℕ) :
     Measurable[⨆ i ≥ n, coordSigma (α₀ := α₀) i] (shiftMap^[n]) := by
-  -- It suffices to bound the pulled-back ambient σ-algebra by `⨆ i ≥ n, coordSigma i`.
   refine Measurable.of_comap_le ?_
-  -- The ambient σ-algebra on `Shift α₀` is `⨆ k, comap (eval k) _`; pulling back along
-  -- `shiftMap^[n]` reindexes coordinate `k ↦ k + n`.
   show (MeasurableSpace.pi).comap ((shiftMap (α₀ := α₀))^[n]) ≤ ⨆ i ≥ n, coordSigma (α₀ := α₀) i
   rw [MeasurableSpace.pi, MeasurableSpace.comap_iSup]
   refine iSup_le fun k => ?_
-  -- `comap (eval k) ∘ comap (shiftMap^[n]) = comap (eval (k+n))`.
   rw [MeasurableSpace.comap_comp]
   have hcomp : (fun x : Shift α₀ => x k) ∘ (shiftMap^[n]) = fun x : Shift α₀ => x (k + n) := by
     funext x; exact shiftMap_iterate_apply n x k
   rw [hcomp]
-  -- `comap (eval (k+n)) _ = coordSigma (k+n) ≤ ⨆ i ≥ n, coordSigma i` since `k + n ≥ n`.
   exact le_iSup₂ (f := fun i (_ : n ≤ i) => coordSigma (α₀ := α₀) i) (k + n) (Nat.le_add_left n k)
 
 omit [Fintype α₀] [MeasurableSingletonClass α₀] in
@@ -102,7 +97,6 @@ theorem measurableSet_limsup_of_invariant {s : Set (Shift α₀)} (hs : Measurab
     MeasurableSet[limsup (coordSigma (α₀ := α₀)) atTop] s := by
   rw [limsup_eq_iInf_iSup_of_nat, measurableSet_iInf]
   intro n
-  -- `s = (shiftMap^[n]) ⁻¹' s` by iterating the invariance, then preimage is tail-measurable.
   have hiter : (shiftMap^[n]) ⁻¹' s = s := IsFixedPt.preimage_iterate hinv n
   rw [← hiter]
   exact (measurable_shiftMap_iterate_tail n) hs
@@ -136,4 +130,3 @@ theorem ergodic_shiftMap_bern (ν : Measure α₀) [IsProbabilityMeasure ν] :
     rw [this, h1, tsub_self]
 
 end ErgodicTheory.Multifractal
-

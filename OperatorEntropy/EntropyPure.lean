@@ -143,7 +143,6 @@ theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
     relEntropyReal ρ DensityMatrix.maximallyMixed
       = Real.log (Fintype.card n) - vonNeumannEntropy ρ := by
   set mm := (DensityMatrix.maximallyMixed : DensityMatrix n) with hmm
-  -- row sums of the overlap matrix are 1 (doubly stochastic)
   set Q : Matrix n n ℂ := star ρ.eigVec * mm.eigVec with hQ_def
   have hρss : star ρ.eigVec * ρ.eigVec = 1 := by
     unfold DensityMatrix.eigVec; exact Unitary.coe_star_mul_self _
@@ -165,11 +164,9 @@ theorem relEntropy_maximallyMixed [Nonempty n] (ρ : DensityMatrix n) :
         rw [Matrix.star_apply, Complex.star_def, Complex.mul_conj]
       rw [he, hQss', Matrix.one_apply_eq]
     exact_mod_cast hc
-  -- log of every eigenvalue of mm is −log d
   have hlog : ∀ m, Real.log (mm.eig m) = - Real.log (Fintype.card n) := by
     intro m
     rw [hmm, DensityMatrix.maximallyMixed_eig m, Real.log_inv]
-  -- assemble
   have hcross : (∑ k, ∑ m, crossOverlap ρ mm k m * ρ.eig k * Real.log (mm.eig m))
       = - Real.log (Fintype.card n) := by
     have hstep : ∀ k, (∑ m, crossOverlap ρ mm k m * ρ.eig k * Real.log (mm.eig m))

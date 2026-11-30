@@ -96,8 +96,7 @@ lemma exists_intPair_mem_awUnion {v : Fin 2 → ℝ} (h00 : 0 ≤ v 0) (h01 : v 
   have hqu : qC v < 1 := by
     simp only [qC]; nlinarith [mul_nonneg phiAW_pos.le h10]
   rcases le_or_gt 0 (qC v) with hq | hq
-  · -- `q ∈ [0, 1)`: no translation needed; the box is decided by `p` against `φ`.
-    refine ⟨0, 0, ?_⟩
+  · refine ⟨0, 0, ?_⟩
     have hpw : pC (v - ![((0 : ℤ) : ℝ), ((0 : ℤ) : ℝ)]) = pC v := by
       rw [pC_sub, pC_cons]; push_cast; ring
     have hqw : qC (v - ![((0 : ℤ) : ℝ), ((0 : ℤ) : ℝ)]) = qC v := by
@@ -110,8 +109,7 @@ lemma exists_intPair_mem_awUnion {v : Fin 2 → ℝ} (h00 : 0 ≤ v 0) (h01 : v 
       rw [mem_awBox_one, hpw, hqw]
       exact ⟨⟨hpφ, by linarith⟩, hq, hqu⟩
   · rcases le_or_gt 1 (pC v) with hp1 | hp1
-    · -- `q < 0 ≤ p − 1`: translate by `(0, 1)`; lands in `R₁`.
-      refine ⟨0, 1, ?_⟩
+    · refine ⟨0, 1, ?_⟩
       have hpw : pC (v - ![((0 : ℤ) : ℝ), ((1 : ℤ) : ℝ)]) = pC v - 1 := by
         rw [pC_sub, pC_cons]; push_cast; ring
       have hqw : qC (v - ![((0 : ℤ) : ℝ), ((1 : ℤ) : ℝ)]) = qC v + phiAW := by
@@ -120,8 +118,7 @@ lemma exists_intPair_mem_awUnion {v : Fin 2 → ℝ} (h00 : 0 ≤ v 0) (h01 : v 
       rw [mem_awBox_zero, hpw, hqw]
       exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
     · rcases le_or_gt (-1) (qC v) with hqm | hqm
-      · -- `p < 1`, `q ∈ [−1, 0)`: translate by `(−1, 0)`; lands in `R₂`.
-        refine ⟨-1, 0, ?_⟩
+      · refine ⟨-1, 0, ?_⟩
         have hpw : pC (v - ![((-1 : ℤ) : ℝ), ((0 : ℤ) : ℝ)]) = pC v + phiAW := by
           rw [pC_sub, pC_cons]; push_cast; ring
         have hqw : qC (v - ![((-1 : ℤ) : ℝ), ((0 : ℤ) : ℝ)]) = qC v + 1 := by
@@ -129,8 +126,7 @@ lemma exists_intPair_mem_awUnion {v : Fin 2 → ℝ} (h00 : 0 ≤ v 0) (h01 : v 
         right
         rw [mem_awBox_one, hpw, hqw]
         exact ⟨⟨by linarith, by linarith⟩, by linarith, by linarith⟩
-      · -- `p < 1`, `q < −1`: translate by `(−1, 1)`; lands in `R₁`.
-        refine ⟨-1, 1, ?_⟩
+      · refine ⟨-1, 1, ?_⟩
         have hpw : pC (v - ![((-1 : ℤ) : ℝ), ((1 : ℤ) : ℝ)]) = pC v + phiAW - 1 := by
           rw [pC_sub, pC_cons]; push_cast; ring
         have hqw : qC (v - ![((-1 : ℤ) : ℝ), ((1 : ℤ) : ℝ)]) = qC v + phiAW + 1 := by
@@ -291,7 +287,6 @@ theorem dist_le_of_matching_awCells {x y : T2}
     (h : ∀ (k : ℤ) (e : Fin 5), Krieger.ziter catTorusEquiv k x ∈ awCell e.succ →
       Krieger.ziter catTorusEquiv k y ∈ awCell e.succ) (m : ℕ) :
     dist x y ≤ 2 * phiAW * mu ^ m := by
-  -- Choose, at every time, a common branch and lifts of the two orbit points.
   have H : ∀ k : ℤ, ∃ (e : Fin 5) (r s : Fin 2 → ℝ),
       r ∈ branchBox e ∧ s ∈ branchBox e ∧
       catProj r = Krieger.ziter catTorusEquiv k x ∧
@@ -304,7 +299,6 @@ theorem dist_le_of_matching_awCells {x y : T2}
     obtain ⟨s, hs, hsp⟩ := hy
     exact ⟨e, r, s, hr, hs, hrp, hsp⟩
   choose e r s hr hs hrx hsy using H
-  -- The one-step affine identities for both representative sequences.
   have hadm : ∀ k : ℤ, tgt (e k) = src (e (k + 1)) := by
     intro k
     refine tgt_eq_src_of_step (hr k) (hr (k + 1)) ?_
@@ -320,7 +314,6 @@ theorem dist_le_of_matching_awCells {x y : T2}
     refine awRep_step (hadm k) (hs k) (hs (k + 1)) ?_
     rw [hsy, hsy]
     exact ziter_succ_apply k y
-  -- Differences propagate linearly: the integer offsets cancel.
   have hiter : ∀ (j : ℕ) (k : ℤ), r (k + j) - s (k + j) = (catℝ ^ j) *ᵥ (r k - s k) := by
     intro j
     induction j with
@@ -330,17 +323,14 @@ theorem dist_le_of_matching_awCells {x y : T2}
       have hidx : (k + ((i + 1 : ℕ) : ℤ)) = (k + (i : ℕ)) + 1 := by push_cast; ring
       rw [hidx, hstepr, hsteps, sub_sub_sub_cancel_right, ← Matrix.mulVec_sub, ih,
         Matrix.mulVec_mulVec, pow_succ']
-  -- The time-0 difference lifts `x − y`.
   have hx0 : catProj (r 0) = x := by rw [hrx 0, Krieger.ziter_zero, id_eq]
   have hy0 : catProj (s 0) = y := by rw [hsy 0, Krieger.ziter_zero, id_eq]
   have hxy : catProj (r 0 - s 0) = x - y := by rw [catProj_sub, hx0, hy0]
-  -- Unstable control at the forward end of the window.
   have hfor := hiter m 0
   rw [zero_add] at hfor
   have hpm : |pC ((catℝ ^ m) *ᵥ (r 0 - s 0))| < phiAW := by
     rw [← hfor]
     exact abs_pC_sub_lt_of_mem_branchBox (hr _) (hs _)
-  -- Stable control at the backward end of the window.
   have hbwd := hiter m (-(m : ℤ))
   rw [neg_add_cancel] at hbwd
   have hqm : |qC (r (-(m : ℤ)) - s (-(m : ℤ)))| < phiAW :=

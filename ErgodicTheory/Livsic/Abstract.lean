@@ -173,14 +173,12 @@ theorem exists_bound_of_closePairHolder [CompactSpace X] {s : Set X} (hs : Dense
   obtain ⟨t, htfin, hcov⟩ :=
     Metric.totallyBounded_iff.1
       (isCompact_univ : IsCompact (Set.univ : Set X)).totallyBounded (δ / 2) (by linarith)
-  -- A representative of `s` inside each `δ/2`-ball (density meets every nonempty open set).
   have hrep : ∀ y : X, ∃ z, z ∈ s ∧ dist z y < δ / 2 := by
     intro y
     obtain ⟨z, hzs, hzU⟩ :=
       hs.exists_mem_open Metric.isOpen_ball (Metric.nonempty_ball.2 (by linarith : (0 : ℝ) < δ / 2))
     exact ⟨z, hzs, Metric.mem_ball.1 hzU⟩
   choose z hz_s hz_dist using hrep
-  -- `|u|` is bounded over the finite set of representative values.
   obtain ⟨M₀, hM₀⟩ := (htfin.image fun y => |u (z y)|).bddAbove
   refine ⟨M₀ + C * δ ^ (r : ℝ), fun x hx => ?_⟩
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (hcov (Set.mem_univ x))
@@ -268,25 +266,19 @@ theorem exists_holderCoboundary_of_denseOrbit {T : X → X} (hT : Continuous T)
     {x₀ : X} (hdense : DenseRange fun n : ℕ => T^[n] x₀) :
     IsHolderCoboundary T φ := by
   classical
-  -- The orbit enumeration and the raw transfer values along `ℕ`.
   set e : ℕ → X := fun n => T^[n] x₀ with he
   set w : ℕ → ℝ := fun n => birkhoffSum T φ n x₀ with hw
-  -- The transfer function on the orbit, via a chosen preimage index.
   set u₀ : X → ℝ := fun y => w (Function.invFun e y) with hu₀def
-  -- `u₀` reads off the Birkhoff sum at any index landing on the given orbit point.
   have hu₀ : ∀ m, u₀ (e m) = w m := by
     intro m
     have hpre : e (Function.invFun e (e m)) = e m :=
       Function.invFun_eq ⟨m, rfl⟩
     simp only [hu₀def]
     exact birkhoffSum_eq_of_orbit_eq' hvps hpre
-  -- The successor step of the orbit: `e (m+1) = T (e m)`.
   have he_succ : ∀ m, e (m + 1) = T (e m) := by
     intro m; simp only [he, Function.iterate_succ_apply']
-  -- The Birkhoff successor identity, in `w`-form.
   have hw_succ : ∀ m, w (m + 1) = w m + φ (e m) := by
     intro m; simp only [hw, he, birkhoffSum_succ_apply]
-  -- The close-pair Hölder modulus on the orbit, from `abs_birkhoffSum_orbit_sub_le`.
   have hCK : (0 : ℝ) ≤ (Cφ : ℝ) * K := mul_nonneg Cφ.coe_nonneg hK
   have hclose_orbit : ∀ x ∈ Set.range e, ∀ y ∈ Set.range e, dist x y ≤ δ →
       |u₀ x - u₀ y| ≤ (Cφ : ℝ) * K * dist x y ^ (r : ℝ) := by
@@ -298,23 +290,19 @@ theorem exists_holderCoboundary_of_denseOrbit {T : X → X} (hT : Continuous T)
     · have hd' : dist (e b) (e a) ≤ δ := by rw [dist_comm]; exact hd
       rw [dist_comm (e a) (e b)]
       exact abs_birkhoffSum_orbit_sub_le hφ hclosing hvps hba hd'
-  -- Boundedness of `u₀` on the orbit (compactness), then `HolderOnWith`.
   obtain ⟨M, hM⟩ := exists_bound_of_closePairHolder hdense hδ hCK hclose_orbit
   have hM'0 : (0 : ℝ) ≤ max M 0 := le_max_right _ _
   have hM' : ∀ x ∈ Set.range e, |u₀ x| ≤ max M 0 :=
     fun x hx => le_trans (hM x hx) (le_max_left _ _)
   obtain ⟨C', horbit_holder⟩ :=
     holderOnWith_of_closePairHolder_bounded hδ hCK hM'0 hclose_orbit hM'
-  -- Extend to a global Hölder function agreeing with `u₀` on the orbit.
   obtain ⟨v, hv_holder, hv_eqon⟩ :=
     exists_holderWith_extension hr0 hr1 horbit_holder
-  -- On-orbit cohomology: `φ (e m) = v (e (m+1)) - v (e m)`.
   have hv_orbit : ∀ m, v (e m) = w m := fun m => (hv_eqon ⟨m, rfl⟩).symm.trans (hu₀ m)
   have hcohom_orbit : ∀ m, φ (e m) = v (T (e m)) - v (e m) := by
     intro m
     rw [← he_succ, hv_orbit (m + 1), hv_orbit m, hw_succ]
     ring
-  -- Transport the cohomology identity to all of `X` by density + continuity.
   have hφc : Continuous φ := hφ.continuous hr0
   have hvc : Continuous v := hv_holder.continuous hr0
   have hgc : Continuous fun x => v (T x) - v x := (hvc.comp hT).sub hvc

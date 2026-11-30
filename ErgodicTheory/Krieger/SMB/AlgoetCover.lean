@@ -122,9 +122,7 @@ outside every `Aₙ`; there `(gₙ x).toReal < exp (n·ε)`, hence `(1/n)·log (
 private theorem ae_eventually_div_log_le {g : ℕ → α → ℝ≥0∞} (hg : ∀ n, AEMeasurable (g n) μ)
     (hint : ∀ n, ∫⁻ x, g n x ∂μ ≤ 1) {ε : ℝ} (hε : 0 < ε) :
     ∀ᵐ x ∂μ, ∀ᶠ n : ℕ in atTop, (1 / (n : ℝ)) * Real.log (g n x).toReal ≤ ε := by
-  -- The bad sets.
   set A : ℕ → Set α := fun n => {x | ENNReal.ofReal (Real.exp ((n : ℝ) * ε)) ≤ g n x} with hA
-  -- Measure bound via Markov.
   have hμA : ∀ n, μ (A n) ≤ ENNReal.ofReal (Real.exp (-((n : ℝ) * ε))) := by
     intro n
     set c : ℝ≥0∞ := ENNReal.ofReal (Real.exp ((n : ℝ) * ε)) with hc
@@ -137,7 +135,6 @@ private theorem ae_eventually_div_log_le {g : ℕ → α → ℝ≥0∞} (hg : �
     have hinv : μ (A n) ≤ c⁻¹ := meas_le_inv_of_mul_le_one hcpos hcne hmark1
     refine hinv.trans (le_of_eq ?_)
     rw [hc, ← ENNReal.ofReal_inv_of_pos (Real.exp_pos _), ← Real.exp_neg]
-  -- Summability of the measures (geometric).
   have hsumm : ∑' n, μ (A n) ≠ ⊤ := by
     have hr1 : ENNReal.ofReal (Real.exp (-ε)) < 1 := by
       rw [ENNReal.ofReal_lt_one]; rw [Real.exp_lt_one_iff]; linarith
@@ -151,10 +148,8 @@ private theorem ae_eventually_div_log_le {g : ℕ → α → ℝ≥0∞} (hg : �
       ring
     refine ne_top_of_le_ne_top (tsum_geometric_ne_top hr1) ?_
     exact tsum_le_tsum hcomp
-  -- Borel–Cantelli: a.e. eventually outside `A n`.
   filter_upwards [ae_eventually_notMem hsumm] with x hx
   filter_upwards [hx, eventually_ge_atTop 1] with n hxn (hn : 1 ≤ n)
-  -- `x ∉ A n` means `g n x < ofReal (exp (n ε))`.
   have hlt : g n x < ENNReal.ofReal (Real.exp ((n : ℝ) * ε)) := by
     have : x ∉ A n := hxn
     rw [hA] at this
@@ -177,7 +172,6 @@ theorem ae_forall_eventually_div_log_le {g : ℕ → α → ℝ≥0∞} (hg : �
     (hint : ∀ n, ∫⁻ x, g n x ∂μ ≤ 1) :
     ∀ᵐ x ∂μ, ∀ ε : ℝ, 0 < ε →
       ∀ᶠ n : ℕ in atTop, (1 / (n : ℝ)) * Real.log (g n x).toReal ≤ ε := by
-  -- Intersect the a.e. statements over `ε = 1/(k+1)`.
   have hcount : ∀ k : ℕ, ∀ᵐ x ∂μ,
       ∀ᶠ n : ℕ in atTop, (1 / (n : ℝ)) * Real.log (g n x).toReal ≤ (1 / (k + 1 : ℝ)) := by
     intro k
@@ -205,7 +199,6 @@ theorem ae_limsup_div_log_toReal_le_zero {g : ℕ → α → ℝ≥0∞} (hg : �
     ∀ᵐ x ∂μ,
       Filter.limsup (fun n : ℕ => (1 / (n : ℝ)) * Real.log (g n x).toReal) atTop ≤ 0 := by
   filter_upwards [ae_forall_eventually_div_log_le hg hint] with x hx
-  -- The sequence is bounded below by `0`: `g n x ≥ 1 ⇒ (g n x).toReal ≥ 1 ⇒ log ≥ 0`.
   have hlb : ∀ n : ℕ, (0 : ℝ) ≤ (1 / (n : ℝ)) * Real.log (g n x).toReal := by
     intro n
     have hlog : 0 ≤ Real.log (g n x).toReal := by
@@ -215,7 +208,6 @@ theorem ae_limsup_div_log_toReal_le_zero {g : ℕ → α → ℝ≥0∞} (hg : �
         have := ENNReal.toReal_mono htop (hge n x)
         simpa using this
     positivity
-  -- Each `ε > 0` gives an eventual upper bound; conclude `limsup ≤ 0`.
   refine le_of_forall_pos_le_add (fun ε hε => ?_)
   have hevent : ∀ᶠ n : ℕ in atTop, (1 / (n : ℝ)) * Real.log (g n x).toReal ≤ 0 + ε := by
     filter_upwards [hx ε hε] with n hn; linarith
@@ -237,19 +229,16 @@ theorem ae_forall_eventually_div_infoFun_le {f : ℕ → α → ℝ} (hf : ∀ n
     {R : ℝ} (hbound : ∀ n, ∫⁻ x, ENNReal.ofReal (Real.exp (f n x - n * R)) ∂μ ≤ 1) :
     ∀ᵐ x ∂μ, ∀ ε : ℝ, 0 < ε →
       ∀ᶠ n : ℕ in atTop, (1 / (n : ℝ)) * f n x ≤ R + ε := by
-  -- The likelihood ratio to which the lemma is applied.
   set g : ℕ → α → ℝ≥0∞ := fun n x => ENNReal.ofReal (Real.exp (f n x - n * R)) with hg_def
   have hg : ∀ n, AEMeasurable (g n) μ := fun n =>
     (ENNReal.measurable_ofReal.comp
       (Real.measurable_exp.comp ((hf n).sub measurable_const))).aemeasurable
-  -- Pointwise: `log (g n x).toReal = f n x - n R`.
   have hlogeq : ∀ n x, Real.log (g n x).toReal = f n x - n * R := by
     intro n x
     rw [hg_def, ENNReal.toReal_ofReal (Real.exp_pos _).le, Real.log_exp]
   filter_upwards [ae_forall_eventually_div_log_le hg hbound] with x hx
   intro ε hε
   filter_upwards [hx ε hε, eventually_ge_atTop 1] with n hn (hn1 : 1 ≤ n)
-  -- `(1/n)·(f n x − n R) ≤ ε`  ⇒  `(1/n)·f n x ≤ R + ε`.
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hn1
   have hnne : (n : ℝ) ≠ 0 := hnpos.ne'
   rw [hlogeq] at hn

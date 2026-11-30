@@ -148,12 +148,10 @@ theorem base_set_shift_invariant {A : Set (SuspensionSpace 𝕋 𝕞)}
     𝕋 ⁻¹' (flowInvariantBase A) = flowInvariantBase A := by
   ext x
   simp only [mem_preimage, mem_flowInvariantBase]
-  -- `[T x, -1] = [x, 0]` because the orbit generator fixes the quotient projection.
   have horbit : suspensionMk 𝕋 𝕞 (𝕋 x, (-1 : ℝ)) = suspensionMk 𝕋 𝕞 (x, (0 : ℝ)) := by
     have hgen : suspensionGen 𝕋 𝕞 (x, (0 : ℝ)) = (𝕋 x, (-1 : ℝ)) := by
       rw [suspensionGen_apply]; simp [oneRoof]
     rw [← hgen, suspensionMk_suspensionGen]
-  -- Membership of `[T x, -1]` reduces both ways through the cylinder identity.
   have h1 : suspensionMk 𝕋 𝕞 (𝕋 x, (-1 : ℝ)) ∈ A ↔ 𝕋 x ∈ flowInvariantBase A :=
     mem_suspensionMk_iff_mem_base ν hinv (𝕋 x) (-1)
   rw [mem_flowInvariantBase] at h1
@@ -174,11 +172,9 @@ theorem suspensionMeasure_eq_bernZ_base_of_flowInvariant {A : Set (SuspensionSpa
     suspensionMeasure 𝕋 𝕞 (bernZ ν) A = bernZ ν (flowInvariantBase A) := by
   set B := flowInvariantBase A with hB
   have hBmeas : MeasurableSet B := measurableSet_flowInvariantBase hA
-  -- Reduce to the raw measure and unfold the pushforward through `suspensionMk`.
   rw [suspensionMeasure_oneRoof_eq, suspensionMeasure₀,
     Measure.map_apply (measurable_suspensionMk _ _) hA,
     Measure.restrict_apply (measurable_suspensionMk _ _ hA)]
-  -- The pulled-back set, intersected with the box, is the cylinder `B ×ˢ Ico 0 1`.
   have hbox : (suspensionMk 𝕋 𝕞 ⁻¹' A) ∩ suspensionDomain (oneRoof (α₀ := α₀))
       = B ×ˢ Set.Ico (0 : ℝ) 1 := by
     ext p
@@ -187,7 +183,6 @@ theorem suspensionMeasure_eq_bernZ_base_of_flowInvariant {A : Set (SuspensionSpa
       oneRoof]
     rw [mem_suspensionMk_iff_mem_base ν hinv x s, ← hB]
   rw [hbox, Measure.prod_apply (hBmeas.prod measurableSet_Ico)]
-  -- The product mass: `bernZ ν B · volume (Ico 0 1) = bernZ ν B · 1`.
   have hfiber : ∀ x : BiShift α₀,
       volume (Prod.mk x ⁻¹' (B ×ˢ Set.Ico (0 : ℝ) 1))
         = Set.indicator B (fun _ => (1 : ℝ≥0∞)) x := by
@@ -299,7 +294,6 @@ theorem suspensionMeasure_sectionHalf :
   rw [suspensionMeasure_oneRoof_eq, suspensionMeasure₀,
     Measure.map_apply (measurable_suspensionMk _ _) measurableSet_sectionHalf,
     Measure.restrict_apply (measurable_suspensionMk _ _ measurableSet_sectionHalf)]
-  -- On the box `s ∈ [0,1)`, `Int.fract s = s`, so the slab is `univ ×ˢ Ico 0 (1/2)`.
   have hbox : (suspensionMk 𝕋 𝕞 ⁻¹' sectionHalf) ∩ suspensionDomain (oneRoof (α₀ := α₀))
       = (Set.univ : Set (BiShift α₀)) ×ˢ Set.Ico (0 : ℝ) (1 / 2) := by
     ext p
@@ -315,7 +309,6 @@ theorem suspensionMeasure_sectionHalf :
       rw [Int.fract_eq_self.2 ⟨h0, hs1⟩]
       exact ⟨hlt, h0, hs1⟩
   rw [hbox, Measure.prod_apply (MeasurableSet.univ.prod measurableSet_Ico)]
-  -- `∫⁻ x, volume (fiber) ∂bernZ ν = ofReal (1/2) · bernZ ν univ = 1/2`.
   have hfiber : ∀ x : BiShift α₀,
       volume (Prod.mk x ⁻¹' ((Set.univ : Set (BiShift α₀)) ×ˢ Set.Ico (0 : ℝ) (1 / 2)))
         = ENNReal.ofReal (1 / 2) := by

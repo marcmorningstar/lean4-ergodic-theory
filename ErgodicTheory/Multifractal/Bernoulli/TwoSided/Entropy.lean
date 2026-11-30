@@ -160,7 +160,6 @@ theorem ksEntropySeq_coordPartitionZ_bernZ_eq (n : ℕ) :
     ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)) n
       = (n : ℝ) * Hnu ν := by
   set p : α₀ → ℝ := fun a => (ν {a}).toReal with hp
-  -- Unfold to `∑ f, negMulLog (∏ k, p (f k))`.
   rw [ksEntropySeq, ksJoin_cells, entropy_def]
   simp only [coe_biShiftEquiv]
   have hcell : ∀ f : Fin n → α₀,
@@ -171,12 +170,8 @@ theorem ksEntropySeq_coordPartitionZ_bernZ_eq (n : ℕ) :
     intro f
     rw [bernZ_ksJoinCells_eq, ENNReal.toReal_prod]
   simp_rw [hcell]
-  -- Factorize each `negMulLog` term across coordinates.
   simp_rw [negMulLog_prod_eq_sum]
-  -- Swap the order: sum over `f` then `k`  →  sum over `k` then `f`.
   rw [Finset.sum_comm]
-  -- For each fixed `k`, the inner sum over `f` is `Hnu ν` (the marginalization lemma
-  -- `sum_prod_mul_neg_log_eq_sum_negMulLog`).
   have hinner : ∀ k : Fin n,
       ∑ f : Fin n → α₀, (∏ j, p (f j)) * (-Real.log (p (f k))) = Hnu ν :=
     fun k => sum_prod_mul_neg_log_eq_sum_negMulLog p (sum_measureReal_singleton_eq_one ν) n k
@@ -194,7 +189,6 @@ constant `Hnu ν`, so the Fekete limit is `Hnu ν`. -/
 theorem ksEntropyPartition_coordPartitionZ_bernZ_eq :
     ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν))
       = Hnu ν := by
-  -- The averaged sequence is eventually constant `Hnu ν`; the Fekete limit is `Hnu ν`.
   have hconst : Tendsto
       (fun n => ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)) n
         / n) atTop (𝓝 (Hnu ν)) := by
@@ -227,7 +221,6 @@ theorem ksEntropyPartition_coordPartitionZFin_eq :
     ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZFin (bernZ ν))
       = ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν)
           (coordPartitionZ (bernZ ν)) := by
-  -- The two iterated-join entropy sequences coincide.
   have hseq : ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZFin (bernZ ν))
       = ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)) := by
     funext n
@@ -244,7 +237,6 @@ theorem ksEntropyPartition_coordPartitionZFin_eq :
       simp only [Equiv.piCongrRight_apply, Pi.map_apply]
       rfl
     rw [hcell]
-  -- The Fekete limit is determined by the entropy sequence (uniqueness of limits).
   have h1 := tendsto_ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν)
     (coordPartitionZFin (bernZ ν))
   rw [hseq] at h1

@@ -62,12 +62,9 @@ theorem ksEntropy_le_prod {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasur
     [IsProbabilityMeasure ν] {T : X → X} (hT : MeasurePreserving T μ μ) :
     ksEntropy hT ≤ ksEntropy (hT.prod (MeasurePreserving.id ν)) := by
   refine iSup_le fun n => iSup_le fun R => ?_
-  -- The first projection is a measure-preserving factor map intertwining the dynamics.
   have hπ : MeasurePreserving (Prod.fst : X × Y → X) (μ.prod ν) μ := measurePreserving_fst
   have hπS : (Prod.fst : X × Y → X) ∘ Prod.map T id = T ∘ Prod.fst := rfl
-  -- Replace the base relative entropy by that of the pulled-back partition on the product.
   rw [← factor_relative_eq (hT.prod (MeasurePreserving.id ν)) hT hπ hπS R]
-  -- The pulled-back partition's relative entropy is dominated by the product system's entropy.
   exact le_ksEntropy (hT.prod (MeasurePreserving.id ν)) (R.pulledBack hπ)
 
 end ErgodicTheory.Entropy

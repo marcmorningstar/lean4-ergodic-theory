@@ -143,30 +143,24 @@ noncomputable def quotientFlowCocycle {μ : Measure X} [SFinite μ]
     exact cocycleZ_zero _
   det_ne_zero' t q := cocycleZ_det_ne_zero hA _ _
   cocycle' s t q := by
-    -- `P` is the fundamental-domain coordinate of `q`
     set P := unitFwd T q with hP
-    -- `q` is the class of `(P.1, ↑P.2)`
     have hq : q = suspensionMk T (measurable_unitRoof (X := X)) (P.1, (P.2 : ℝ)) :=
       (suspensionUnitInv_fwd T (measurable_unitRoof (X := X)) rfl q).symm
-    -- the flow map is the descended vertical translation
     have hflow : (suspensionFlow T (measurable_unitRoof (X := X)) hT
         (fun _ => le_refl (1 : ℝ)) one_pos).toFun s q
         = suspensionMk T (measurable_unitRoof (X := X)) (P.1, (P.2 : ℝ) + s) := by
       change suspensionFlowMap T (measurable_unitRoof (X := X)) s q = _
       rw [hq, suspensionFlowMap_mk, suspensionTranslate_apply]
-    -- base coordinate of the flowed point
     have hfwd1 : (unitFwd T ((suspensionFlow T (measurable_unitRoof (X := X)) hT
         (fun _ => le_refl (1 : ℝ)) one_pos).toFun s q)).1
         = baseIter T (measurable_unitRoof (X := X)) ⌊(P.2 : ℝ) + s⌋ P.1 := by
       unfold unitFwd
       rw [hflow, suspensionUnitFwd_mk]; rfl
-    -- height coordinate of the flowed point
     have hfwd2 : ((unitFwd T ((suspensionFlow T (measurable_unitRoof (X := X)) hT
         (fun _ => le_refl (1 : ℝ)) one_pos).toFun s q)).2 : ℝ)
         = Int.fract ((P.2 : ℝ) + s) := by
       unfold unitFwd
       rw [hflow, suspensionUnitFwd_mk]; rfl
-    -- reduce to the floor split + the ℤ-cocycle identity
     change cocycleZ A T ⌊(P.2 : ℝ) + (t + s)⌋ P.1
         = cocycleZ A T ⌊((unitFwd T ((suspensionFlow T (measurable_unitRoof (X := X)) hT
             (fun _ => le_refl (1 : ℝ)) one_pos).toFun s q)).2 : ℝ) + t⌋

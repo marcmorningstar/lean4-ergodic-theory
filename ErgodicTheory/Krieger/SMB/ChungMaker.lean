@@ -175,17 +175,14 @@ private lemma measure_inter_firstPass_le_real {A : Set α} (hA : MeasurableSet A
   have hSmeas : MeasurableSet S := h𝒞le _ hSmeas𝒞
   have hind_int : Integrable (A.indicator (fun _ => (1 : ℝ))) μ :=
     (integrable_const (1 : ℝ)).indicator hA
-  -- Step 1: `μ.real(A ∩ S) = ∫_S 𝟙_A`.
   have hμAS : (μ (A ∩ S)).toReal = ∫ x in S, A.indicator (fun _ => (1 : ℝ)) x ∂μ := by
     rw [setIntegral_indicator hA, setIntegral_const, smul_eq_mul, mul_one, ← measureReal_def,
       Set.inter_comm S A]
-  -- Step 2: `∫_S 𝟙_A = ∫_S pₖ` (condExp on `S ∈ 𝒞ₖ`).
   have hμAS2 : ∫ x in S, A.indicator (fun _ => (1 : ℝ)) x ∂μ
       = ∫ x in S, cprob hT P A k x ∂μ := by
     rw [← setIntegral_condExp h𝒞le hind_int hSmeas𝒞]
     exact setIntegral_congr_ae (h𝒞le _ hSmeas𝒞)
       ((cprob_ae_eq_condExp hT P hA k).mono fun x hx _ => hx.symm)
-  -- Step 3: `∫_S pₖ ≤ ∫_S exp(-lam) = exp(-lam)·μ.real(S)` (since `pₖ < exp(-lam)` on `S`).
   have hpint : IntegrableOn (cprob hT P A k) S μ := by
     refine Integrable.integrableOn ?_
     refine Integrable.mono' (integrable_const (1 : ℝ))
@@ -254,24 +251,19 @@ theorem chungTail (i₀ : ι) {lam : ℝ} (hlam : 0 < lam) :
   classical
   set A := P.cells i₀ with hA
   have hAmeas : MeasurableSet A := P.measurable i₀
-  -- The level set sits (a.e.) inside `A ∩ ⋃ₖ {τ=k}`.
   refine le_trans (measure_mono_ae ?_) (measure_inter_firstPass_iUnion_le hT P hAmeas lam)
   filter_upwards [ae_mem_unique_cell P] with x hxu
   rintro ⟨hxA, hxgt⟩
   refine ⟨hxA, ?_⟩
-  -- `g* x > ofReal λ` ⟹ `∃ k, gₖ x > λ`.
   rw [condInfoMaxFun, lt_iSup_iff] at hxgt
   obtain ⟨k, hk⟩ := hxgt
-  -- On `A` (unique cell), `gₖ x = -log (pₖ x)`.
   have hcell : condInfoFun (𝒜 := condLevelSigma hT P k) P x
       = -Real.log (cprob hT P A k x) :=
     condInfoFun_eq_neg_log_of_mem_unique P hxA (hxu i₀ hxA)
   rw [hcell] at hk
-  -- `ofReal λ < ofReal (-log pₖ)` ⟹ `λ < -log pₖ` (both nonneg).
   have hlt : lam < -Real.log (cprob hT P A k x) := by
     have h := (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hlam.le).1 hk
     exact h
-  -- Hence `log pₖ < -λ`, and `pₖ > 0` (else `-log 0 = 0 ≤ λ`), so `pₖ < e^{-λ}`.
   have hpk_nonneg : 0 ≤ cprob hT P A k x := cprob_nonneg hT P A k x
   have hpk_pos : 0 < cprob hT P A k x := by
     rcases eq_or_lt_of_le hpk_nonneg with h0 | hpos
@@ -281,7 +273,6 @@ theorem chungTail (i₀ : ι) {lam : ℝ} (hlam : 0 < lam) :
   have hpk_lt : cprob hT P A k x < Real.exp (-lam) := by
     have := Real.exp_lt_exp.2 hlogpk
     rwa [Real.exp_log hpk_pos] at this
-  -- Membership in `⋃ₖ {τ=k}` via `Nat.find` of the first passage.
   refine Set.mem_iUnion.2 ?_
   by_cases hex : ∃ m, cprob hT P A m x < Real.exp (-lam)
   · refine ⟨Nat.find hex, ?_, Nat.find_spec hex⟩
@@ -296,7 +287,6 @@ private lemma measure_superlevel_le {t : ℝ} (ht : 0 < t) :
     μ {x | ENNReal.ofReal t < condInfoMaxFun hT P x}
       ≤ ∑ i, min (μ (P.cells i)) (ENNReal.ofReal (Real.exp (-t))) := by
   classical
-  -- Decompose the superlevel set over the cells (which a.e.-cover the space).
   have hcover : {x | ENNReal.ofReal t < condInfoMaxFun hT P x}
       ⊆ ⋃ i, {x | x ∈ P.cells i ∧ ENNReal.ofReal t < condInfoMaxFun hT P x} := by
     intro x hx
@@ -366,7 +356,6 @@ bounded by `μ{ofReal t < g*} ≤ ∑ᵢ min(μ Pᵢ, e^{−t})` (`measure_super
 theorem condInfoMaxFun_layer_le :
     ∫⁻ x, condInfoMaxFun hT P x ∂μ
       ≤ ∫⁻ t in Set.Ioi (0 : ℝ), ∑ i, min (μ (P.cells i)) (ENNReal.ofReal (Real.exp (-t))) := by
-  -- `∫⁻ g* = ⨆ₙ ∫⁻ ofReal Gₙ` by monotone convergence.
   have hmono : Monotone fun n => fun x => ENNReal.ofReal (Gpart hT P n x) := by
     intro m n hmn x
     simp only [Gpart_apply]
@@ -380,12 +369,9 @@ theorem condInfoMaxFun_layer_le :
     refine lintegral_congr fun x => (ofReal_Gpart_tendsto_condInfoMaxFun hT P x).symm
   rw [hlim]
   refine iSup_le fun n => ?_
-  -- Real layer cake for `Gₙ ≥ 0`.
   rw [lintegral_eq_lintegral_meas_lt μ (Eventually.of_forall (Gpart_nonneg hT P n))
     (measurable_Gpart hT P n).aemeasurable]
-  -- Bound the integrand: `μ{t < Gₙ} ≤ ∑ᵢ min(...)` for `t > 0`.
   refine setLIntegral_mono_ae' measurableSet_Ioi (Eventually.of_forall fun t ht => ?_)
-  -- `{x | t < Gₙ x} ⊆ {x | ofReal t < g* x}`.
   refine le_trans (measure_mono ?_) (measure_superlevel_le hT P (Set.mem_Ioi.1 ht))
   intro x hx
   simp only [Set.mem_ofPred_eq] at hx ⊢
@@ -451,7 +437,6 @@ private lemma ae_condExpKernel_futureSigma_pos :
   rw [ae_all_iff]
   intro i
   have h𝒞le : futureSigma hT P ≤ mα := futureSigma_le hT P
-  -- `p∞ = (condExpKernel μ 𝒞∞ · Pᵢ).toReal`, `𝒞∞`-measurable.
   have hpinf_meas : Measurable[futureSigma hT P]
       (fun x => (@condExpKernel α mα _ μ _ (futureSigma hT P) x (P.cells i)).toReal) :=
     (measurable_condExpKernel (P.measurable i)).ennreal_toReal
@@ -462,7 +447,6 @@ private lemma ae_condExpKernel_futureSigma_pos :
     with hZdef
   have hind_int : Integrable ((P.cells i).indicator (fun _ => (1 : ℝ))) μ :=
     (integrable_const (1 : ℝ)).indicator (P.measurable i)
-  -- The bad set `Pᵢ ∩ Z` is null.
   have hnull : μ (P.cells i ∩ Z) = 0 := by
     have hμreal : (μ (P.cells i ∩ Z)).toReal
         = ∫ x in Z, (P.cells i).indicator (fun _ => (1 : ℝ)) x ∂μ := by
@@ -494,7 +478,6 @@ private lemma gk_tendsto_ginf :
     ∀ᵐ x ∂μ, Tendsto (fun k => gk hT P k x) atTop (𝓝 (ginf hT P x)) := by
   classical
   set ℱ : Filtration ℕ mα := condFiltration hT P with hℱ
-  -- Per cell, the kernel masses converge a.e. (Lévy upward).
   have hcell : ∀ i, ∀ᵐ x ∂μ, Tendsto
       (fun k => (@condExpKernel α mα _ μ _ (condLevelSigma hT P k) x (P.cells i)).toReal) atTop
       (𝓝 (@condExpKernel α mα _ μ _ (futureSigma hT P) x (P.cells i)).toReal) := by
@@ -517,14 +500,12 @@ private lemma gk_tendsto_ginf :
     filter_upwards [hlevy, ae_all_iff.2 haen, haelim] with x hx hxk hxlim
     rw [hxlim]
     exact hx.congr fun k => (hxk k).symm
-  -- Combine over cells: at a.e. `x` (in unique cell, with positive own-cell limit mass).
   have hcov : ∀ᵐ x ∂μ, x ∈ ⋃ i, P.cells i :=
     Filter.Eventually.of_forall fun x => P.cover ▸ Set.mem_univ x
   filter_upwards [ae_all_iff.2 hcell, ae_mem_unique_cell P, ae_condExpKernel_futureSigma_pos hT P,
     hcov] with x hxc hxu hxpos hxcov
   obtain ⟨i₀, hi₀⟩ := Set.mem_iUnion.1 hxcov
   have hxu' : ∀ j, j ≠ i₀ → x ∉ P.cells j := hxu i₀ hi₀
-  -- `gₖ x = -log (pₖᵢ₀ x)`, `g∞ x = -log (p∞ᵢ₀ x)`, and `pₖᵢ₀ → p∞ᵢ₀` with `p∞ᵢ₀ > 0`.
   have hgkeq : ∀ k, gk hT P k x
       = -Real.log (@condExpKernel α mα _ μ _ (condLevelSigma hT P k) x (P.cells i₀)).toReal :=
     fun k => condInfoFun_eq_neg_log_of_mem_unique P hi₀ hxu'
@@ -643,13 +624,11 @@ private lemma PsiE_antitone (x : α) : Antitone (fun n => PsiE hT P n x) := by
 private lemma tendsto_PsiE_zero :
     ∀ᵐ x ∂μ, Tendsto (fun n => PsiE hT P n x) atTop (𝓝 0) := by
   filter_upwards [Fk_tendsto_zero hT P] with x hx
-  -- antitone, so converges to its infimum; show the infimum is `0`.
   have hanti := PsiE_antitone hT P x
   have hinf : ⨅ n, PsiE hT P n x = 0 := by
     rw [← bot_eq_zero]
     refine iInf_eq_bot.2 fun b hb => ?_
     rw [bot_eq_zero] at hb
-    -- pick `N` with `|Fₖ x| < (b.toReal)/2` for `k ≥ N`, so `ΨE_N x ≤ ofReal(b.toReal/2) < b`.
     obtain ⟨c, hc0, hcb⟩ : ∃ c : ℝ, 0 < c ∧ ENNReal.ofReal c < b := by
       rcases eq_or_ne b ∞ with rfl | hbne
       · exact ⟨1, one_pos, ENNReal.ofReal_lt_top⟩
@@ -724,7 +703,6 @@ private lemma abs_makerSum_le {x : α}
       ≤ (∑ j ∈ Finset.range n, Psi hT P (N + 1) (T^[j] x))
         + ∑ j ∈ Finset.Ico (n - N) n, dom hT P (T^[j] x) := by
   classical
-  -- Split the LHS sum `∑_{range n}|Fk| = ∑_{Ico 0 (n-N)}|Fk| + ∑_{Ico(n-N) n}|Fk|`.
   have hsplitLHS : ∑ j ∈ Finset.range n, |Fk hT P (n - j) (T^[j] x)|
       = (∑ j ∈ Finset.Ico 0 (n - N), |Fk hT P (n - j) (T^[j] x)|)
         + ∑ j ∈ Finset.Ico (n - N) n, |Fk hT P (n - j) (T^[j] x)| := by
@@ -733,8 +711,7 @@ private lemma abs_makerSum_le {x : α}
   refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
   rw [hsplitLHS]
   refine add_le_add ?_ ?_
-  · -- Large lag `j < n - N` ⟹ `n - j ≥ N + 1`; bound by `Ψ_{N+1}(Tʲx)`, then extend to all `j < n`.
-    calc ∑ j ∈ Finset.Ico 0 (n - N), |Fk hT P (n - j) (T^[j] x)|
+  · calc ∑ j ∈ Finset.Ico 0 (n - N), |Fk hT P (n - j) (T^[j] x)|
         ≤ ∑ j ∈ Finset.Ico 0 (n - N), Psi hT P (N + 1) (T^[j] x) := by
           refine Finset.sum_le_sum fun j hj => ?_
           have hjlt : j < n - N := (Finset.mem_Ico.1 hj).2
@@ -743,8 +720,7 @@ private lemma abs_makerSum_le {x : α}
           refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun j _ _ => Psi_nonneg hT P (N + 1) _)
           rw [Finset.range_eq_Ico]
           exact Finset.Ico_subset_Ico (le_refl 0) (Nat.sub_le n N)
-  · -- Small lag (last `N` terms): bound each `|F_{n-j}(Tʲx)| ≤ D(Tʲx)`.
-    exact Finset.sum_le_sum fun j _ => hD j (n - j)
+  · exact Finset.sum_le_sum fun j _ => hD j (n - j)
 
 omit mα [StandardBorelSpace α] [IsProbabilityMeasure μ] in
 /-- `∑_{j ∈ Ico(n−N) n} f(Tʲx) = Sₙ(f) − S_{n−N}(f)` (a `birkhoffSum` difference). -/
@@ -759,7 +735,6 @@ omit mα [StandardBorelSpace α] in
 private lemma tendsto_birkhoffSum_shift_div {f : α → ℝ} (L : ℝ) (N : ℕ) (x : α)
     (hf : Tendsto (fun n => birkhoffAverage ℝ T f n x) atTop (𝓝 L)) :
     Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * birkhoffSum T f (n - N) x) atTop (𝓝 L) := by
-  -- `(1/n)·S_{n-N} = ((n-N)/n)·A_{n-N}` and `A_{n-N} → L`, `(n-N)/n → 1`.
   have hAshift : Tendsto (fun n => birkhoffAverage ℝ T f (n - N) x) atTop (𝓝 L) :=
     hf.comp (tendsto_sub_atTop_nat N)
   have hratio : Tendsto (fun n : ℕ => ((n : ℝ) - N) / n) atTop (𝓝 1) := by
@@ -794,7 +769,6 @@ telescoping vanishes a.e.:
 theorem makerTail (herg : Ergodic T μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * makerSum hT P n x) atTop (𝓝 0) := by
   classical
-  -- The dominator's Birkhoff average and the per-`M` sup-tail Birkhoff averages converge a.e.
   have hbD : ∀ᵐ x ∂μ, Tendsto (fun n => birkhoffAverage ℝ T (dom hT P) n x) atTop
       (𝓝 (∫ y, dom hT P y ∂μ)) :=
     tendsto_birkhoffAverage_ae_integral herg (integrable_dom hT P)
@@ -807,14 +781,11 @@ theorem makerTail (herg : Ergodic T μ) :
             calc (PsiE hT P M x).toReal ≤ (ENNReal.ofReal (dom hT P x)).toReal :=
                   ENNReal.toReal_mono ENNReal.ofReal_ne_top (hx M)
               _ = dom hT P x := ENNReal.toReal_ofReal (dom_nonneg hT P x)))
-  -- Orbit-a.e. bounds.
   have hΨorb := ae_forall_orbit hT (abs_Fk_le_Psi_of_le hT P)
   have hDorb := ae_forall_orbit hT (abs_Fk_le_dom hT P)
   filter_upwards [hbD, ae_all_iff.2 hbΨ, hΨorb, hDorb] with x hbDx hbΨx hΨorbx hDorbx
-  -- Tendsto to 0 via the `ε`-`N` characterization.
   rw [Metric.tendsto_atTop]
   intro ε hε
-  -- pick `N` with `∫ Ψ_{N+1} < ε/2`.
   have hIΨ : Tendsto (fun M => ∫ y, Psi hT P M y ∂μ) atTop (𝓝 0) := tendsto_integral_Psi_zero hT P
   rw [Metric.tendsto_atTop] at hIΨ
   obtain ⟨N, hN⟩ := hIΨ (ε / 2) (by linarith)
@@ -824,7 +795,6 @@ theorem makerTail (herg : Ergodic T μ) :
     have hnn : 0 ≤ ∫ y, Psi hT P (N + 1) y ∂μ := integral_nonneg fun y => Psi_nonneg hT P (N + 1) y
     rw [abs_of_nonneg hnn] at this
     exact this
-  -- The bounding RHS `→ ∫ Ψ_{N+1} < ε/2`, hence eventually `< ε`.
   set L := ∫ y, Psi hT P (N + 1) y ∂μ with hL
   have hRHStend : Tendsto (fun n => birkhoffAverage ℝ T (Psi hT P (N + 1)) n x
       + (birkhoffAverage ℝ T (dom hT P) n x
@@ -839,7 +809,6 @@ theorem makerTail (herg : Ergodic T μ) :
   have hNn : N ≤ n := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hn
   have hN₂n : N₂ ≤ n := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hn
   have hn0 : 0 < n := lt_of_lt_of_le Nat.one_pos (le_trans (le_max_right _ _) hn)
-  -- `|(1/n)·makerSum| ≤ RHS_N(n) < ε`.
   rw [Real.dist_eq, sub_zero]
   have hncast : (0 : ℝ) < n := by exact_mod_cast hn0
   have hRHS_lt : birkhoffAverage ℝ T (Psi hT P (N + 1)) n x
@@ -849,7 +818,6 @@ theorem makerTail (herg : Ergodic T μ) :
     rw [Real.dist_eq] at hd
     have := (abs_lt.1 hd).2
     linarith
-  -- The pointwise bound.
   have hbound : |(n : ℝ)⁻¹ * makerSum hT P n x|
       ≤ birkhoffAverage ℝ T (Psi hT P (N + 1)) n x
         + (birkhoffAverage ℝ T (dom hT P) n x
@@ -904,7 +872,6 @@ theorem ae_tendsto_breiman_tail (herg : Ergodic T μ) (P : MeasurePartition μ �
   have hmp := herg.toMeasurePreserving
   filter_upwards [makerTail hmp P herg] with x hx
   refine hx.congr fun n => ?_
-  -- `(1/n)·makerSum = (1/n)∑ g_{n-j}(Tʲx) − A_n(g∞)`.
   simp only [makerSum, Fk, gk, ginf, Finset.sum_sub_distrib, mul_sub, birkhoffAverage,
     birkhoffSum, smul_eq_mul]
 
@@ -950,7 +917,6 @@ theorem tendsto_measure_div_gt_of_breiman_telescoping (herg : Ergodic T μ)
   set A : ℕ → Set α := fun n => {x | h + δ < infoFun_n n x / n} with hA
   have hmeasSet : ∀ n, MeasurableSet (A n) := fun n =>
     measurableSet_lt measurable_const ((hmeas n).div measurable_const)
-  -- a.e. convergence ⟹ for a.e. `x`, eventually `x ∉ Aₙ` (the limit deviation set is empty).
   have hlim : ∀ᵐ x ∂μ, ∀ᶠ n in atTop, (x ∈ A n ↔ x ∈ (∅ : Set α)) := by
     filter_upwards [ae_tendsto_div_of_breiman_telescoping herg P infoFun_n hbreiman] with x hx
     rw [Metric.tendsto_atTop] at hx

@@ -74,13 +74,9 @@ theorem coverCocycle_section_returnTime (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c)
     (hr : 0 ≤ r) (x : X) :
     coverCocycle A T hτ hc hcpos (x, 0) (returnTime T hτ n x + r)
       = coverCocycle A T hτ hc hcpos ((⇑T)^[n] x, 0) r * cocycle A (⇑T) n x := by
-  -- Reduce both cover cocycles to the cross-section flow cocycle (heights are `0`).
   rw [coverCocycle_base, coverCocycle_base]
-  -- Unfold the section cocycle and split the lap counter at the return boundary.
   simp only [flowCocycleSection,
     lapCount_returnTime_add T hτ hc hcpos n hr x]
-  -- The return cocycle is multiplicative across `n + (lapCount r (Tⁿ x))` laps; reorder so that the
-  -- first `n` laps sit on the right and the residual laps on the left.
   rw [Nat.add_comm n (lapCount T hτ hc hcpos r ((⇑T)^[n] x)),
     suspensionCocycleReturn_add A (⇑T) (lapCount T hτ hc hcpos r ((⇑T)^[n] x)) n x,
     suspensionCocycleReturn_returnTime T A n x]

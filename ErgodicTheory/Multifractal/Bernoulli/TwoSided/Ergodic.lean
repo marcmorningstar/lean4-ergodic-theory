@@ -161,14 +161,11 @@ the generated σ-algebra is exactly `MeasurableSpace.pi`. -/
 theorem generateFrom_blockAlg :
     (inferInstance : MeasurableSpace (BiShift α₀)) = generateFrom (blockAlg (α₀ := α₀)) := by
   refine le_antisymm ?_ ?_
-  · -- `pi = ⨆ i, coordSigmaZ i`, and each coordinate σ-algebra lands in the generated σ-algebra.
-    rw [pi_eq_iSup_coordSigmaZ]
+  · rw [pi_eq_iSup_coordSigmaZ]
     refine iSup_le fun i => le_trans (coordSigmaZ_le_piBlock_singleton i) ?_
-    -- the singleton block sits below the generated σ-algebra (each of its sets is in the ring).
     intro s hs
     exact measurableSet_generateFrom (mem_blockAlg_of_piBlock hs)
-  · -- every generator is block-measurable, hence ambient-measurable.
-    rw [← generateFrom_measurableSet (α := BiShift α₀)]
+  · rw [← generateFrom_measurableSet (α := BiShift α₀)]
     refine generateFrom_mono ?_
     rintro s ⟨J, hsJ⟩
     exact piBlock_le J _ hsJ
@@ -234,9 +231,7 @@ re-indexes the coordinate to `i + k`. -/
 theorem comap_iterate_piBlock (k : ℕ) (J : Finset ℤ) :
     (piBlock (α₀ := α₀) J).comap (biShiftMap^[k])
       = piBlock (α₀ := α₀) (J.map (blockShiftEmb k)) := by
-  -- Push the `comap` through both suprema, so the LHS is `⨆ i ∈ J, comap g (coordSigmaZ i)`.
   simp only [piBlock, MeasurableSpace.comap_iSup, comap_iterate_coordSigmaZ]
-  -- Now both sides are `⨆`-over-a-block of `coordSigmaZ`; match termwise via the embedding.
   apply le_antisymm
   · refine iSup₂_le fun i hi => le_iSup₂_of_le (i + (k : ℤ)) ?_ le_rfl
     rw [Finset.mem_map]
@@ -291,7 +286,6 @@ theorem exists_disjoint_shifted_block (J : Finset ℤ) :
     ∃ N : ℕ, ∀ k : ℕ, N ≤ k → Disjoint J (J.map (blockShiftEmb k)) := by
   rcases J.eq_empty_or_nonempty with hJ | hJ
   · exact ⟨0, fun k _ => by simp [hJ]⟩
-  -- `M = max J`, `m = min J`; beyond `M - m` the shifted block starts past `M`.
   obtain ⟨M, hM⟩ : ∃ M : ℤ, ∀ i ∈ J, i ≤ M := ⟨J.max' hJ, fun i hi => J.le_max' i hi⟩
   obtain ⟨m, hm⟩ : ∃ m : ℤ, ∀ i ∈ J, m ≤ i := ⟨J.min' hJ, fun i hi => J.min'_le i hi⟩
   refine ⟨(M - m).toNat + 1, fun k hk => ?_⟩
@@ -300,7 +294,6 @@ theorem exists_disjoint_shifted_block (J : Finset ℤ) :
   rw [Finset.mem_map] at haShift
   obtain ⟨b, hbJ, rfl⟩ := haShift
   rw [blockShiftEmb_apply] at haJ
-  -- `b + k ∈ J` and `b ∈ J`, but `b + k ≥ m + k > M ≥ b + k` — contradiction.
   have h1 : b + (k : ℤ) ≤ M := hM _ haJ
   have h2 : m ≤ b := hm _ hbJ
   have h4 : (M : ℤ) - m < k := by
@@ -332,50 +325,39 @@ theorem measureReal_invariant_sq (ν : Measure α₀) [IsProbabilityMeasure ν]
     (bernZ ν).real A * (bernZ ν).real A = (bernZ ν).real A := by
   set μ := bernZ ν with hμ
   set a := μ.real A with ha
-  -- It suffices to bound `|a*a - a|` by `4 ε` for every positive real `ε`.
   have hsq : ∀ ε : ℝ, 0 < ε → |a * a - a| ≤ 4 * ε := by
     intro ε hε
-    -- Approximate `A` by a finite-block cylinder `C` with `μ (C ∆ A) < ε`.
     obtain ⟨C, ⟨J, hCJ⟩, hCA⟩ :=
       exists_blockAlg_symmDiff_lt ν hA (ε := ENNReal.ofReal ε) (by positivity)
     have hCmeas : MeasurableSet C := piBlock_le J _ hCJ
-    -- A large forward shift `k` makes the block of `C` disjoint from the block of `shift⁻¹ C`.
     obtain ⟨N, hN⟩ := exists_disjoint_shifted_block J
     set k := N with hk
     have hdisj : Disjoint J (J.map (blockShiftEmb k)) := hN k le_rfl
     set D := biShiftMap^[k] ⁻¹' C with hD
     have hDmeas : MeasurableSet D :=
       piBlock_le _ _ (measurableSet_preimage_iterate_piBlock k hCJ)
-    -- `shift^[k]` preserves `μ`, and `biShiftEquiv^[k] = biShiftMap^[k]`.
     have hmp : MeasurePreserving ((biShiftMap (α₀ := α₀))^[k]) μ μ := by
       have h := (measurePreserving_biShiftEquiv_bernZ (α₀ := α₀) ν).iterate k
       rw [coe_biShiftEquiv, ← hμ] at h
       exact h
-    -- `μ.real D = μ.real C`.
     have hDC : μ.real D = μ.real C := by
       rw [hD]; exact hmp.measureReal_preimage hCmeas.nullMeasurableSet
-    -- Independence of disjoint blocks: `μ.real (C ∩ D) = μ.real C * μ.real C`.
     have hCD : μ.real (C ∩ D) = μ.real C * μ.real C := by
       have hmul := measure_inter_of_disjoint_blocks ν hdisj hCJ
         (measurableSet_preimage_iterate_piBlock k hCJ)
       rw [← hμ, ← hD] at hmul
       rw [Measure.real, hmul, ENNReal.toReal_mul, ← Measure.real, ← Measure.real, hDC]
-    -- The shifted invariant set `B = shift^[k] ⁻¹' A` equals `A`.
     have hBA : biShiftMap^[k] ⁻¹' A = A := by
       have : (biShiftEquiv (α₀ := α₀))^[k] ⁻¹' A = A := IsFixedPt.preimage_iterate hinv k
       rwa [coe_biShiftEquiv] at this
-    -- `μ.real (A ∩ B) = a` since `B = A`.
     have hAB : μ.real (A ∩ (biShiftMap^[k] ⁻¹' A)) = a := by rw [hBA, Set.inter_self]
-    -- `μ.real (C ∆ A) < ε`.
     have hCAreal : μ.real (C ∆ A) < ε := by
       have hlt : (μ (C ∆ A)).toReal < (ENNReal.ofReal ε).toReal :=
         (ENNReal.toReal_lt_toReal (by finiteness) (by finiteness)).mpr hCA
       rwa [ENNReal.toReal_ofReal hε.le, ← Measure.real] at hlt
-    -- `μ.real (D ∆ (shift^[k] ⁻¹' A)) = μ.real (C ∆ A)` by preservation.
     have hDB : μ.real (D ∆ (biShiftMap^[k] ⁻¹' A)) = μ.real (C ∆ A) := by
       rw [hD, ← Set.preimage_symmDiff]
       exact hmp.measureReal_preimage (hCmeas.symmDiff hA).nullMeasurableSet
-    -- The two intersections are close: `|μ.real (C ∩ D) - μ.real (A ∩ B)| ≤ 2 ε`.
     have hclose : |μ.real (C ∩ D) - μ.real (A ∩ (biShiftMap^[k] ⁻¹' A))| ≤ 2 * ε := by
       have hABmeas : MeasurableSet (A ∩ (biShiftMap^[k] ⁻¹' A)) :=
         hA.inter (hA.preimage hmp.measurable)
@@ -390,22 +372,18 @@ theorem measureReal_invariant_sq (ν : Measure α₀) [IsProbabilityMeasure ν]
       rw [hDB]
       have := hCAreal.le
       linarith
-    -- `|μ.real C - a| ≤ ε`.
     have hca : |μ.real C - a| ≤ ε := by
       have := abs_measureReal_sub_le_measureReal_symmDiff (μ := μ)
         hCmeas.nullMeasurableSet hA.nullMeasurableSet
       calc |μ.real C - a| = |μ.real C - μ.real A| := by rw [ha]
         _ ≤ μ.real (C ∆ A) := this
         _ ≤ ε := hCAreal.le
-    -- Bounds on the masses (probabilities lie in `[0,1]`).
     have ha01 : a ≤ 1 := by rw [ha]; exact measureReal_le_one
     have hc01 : μ.real C ≤ 1 := measureReal_le_one
     have ha0 : 0 ≤ a := measureReal_nonneg
     have hc0 : 0 ≤ μ.real C := measureReal_nonneg
-    -- `|c² - a| ≤ 2 ε` from `hclose`, `hCD`, `hAB`.
     have hc2a : |μ.real C * μ.real C - a| ≤ 2 * ε := by
       rw [← hCD, ← hAB]; exact hclose
-    -- Combine: `|a*a - a| ≤ |a*a - c²| + |c² - a| ≤ |a-c|*(a+c) + 2 ε ≤ 2 ε + 2 ε`.
     have hac : |a - μ.real C| ≤ ε := by rw [abs_sub_comm]; exact hca
     have hquad : |a * a - μ.real C * μ.real C| ≤ 2 * ε := by
       have hfac : a * a - μ.real C * μ.real C = (a - μ.real C) * (a + μ.real C) := by ring
@@ -420,7 +398,6 @@ theorem measureReal_invariant_sq (ν : Measure α₀) [IsProbabilityMeasure ν]
           have := abs_sub_le (a * a) (μ.real C * μ.real C) a; linarith [this]
       _ ≤ 2 * ε + 2 * ε := add_le_add hquad hc2a
       _ = 4 * ε := by ring
-  -- From `|a*a - a| ≤ 4 ε` for all `ε > 0` conclude `a*a = a`.
   have : a * a - a = 0 := by
     by_contra h
     have hpos : 0 < |a * a - a| := abs_pos.mpr h
@@ -439,7 +416,6 @@ theorem measure_invariant_eq_zero_or_one_bernZ (ν : Measure α₀) [IsProbabili
     {A : Set (BiShift α₀)} (hA : MeasurableSet A) (hinv : biShiftEquiv ⁻¹' A = A) :
     bernZ ν A = 0 ∨ bernZ ν A = 1 := by
   have hsq := measureReal_invariant_sq ν hA hinv
-  -- `a * a = a` with `a = (bernZ ν A).real ∈ [0,1]` forces `a = 0` or `a = 1`.
   have ha01 : (bernZ ν).real A ≤ 1 := measureReal_le_one
   have ha0 : 0 ≤ (bernZ ν).real A := measureReal_nonneg
   have hzo : (bernZ ν).real A = 0 ∨ (bernZ ν).real A = 1 := by
@@ -447,7 +423,6 @@ theorem measure_invariant_eq_zero_or_one_bernZ (ν : Measure α₀) [IsProbabili
     rcases mul_eq_zero.mp hfac with h | h
     · exact Or.inl h
     · exact Or.inr (by linarith [h])
-  -- Lift the real equality back to the `ENNReal`-valued measure.
   rcases hzo with h | h
   · left
     have : ENNReal.ofReal ((bernZ ν).real A) = ENNReal.ofReal 0 := by rw [h]
@@ -466,7 +441,6 @@ theorem ergodic_biShiftEquiv_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν
     Ergodic (biShiftEquiv (α₀ := α₀)) (bernZ ν) := by
   refine Ergodic.of_preimage_eq (measurePreserving_biShiftEquiv_bernZ ν) fun s hs hinv => ?_
   rw [eventuallyEmptyOrUniv_iff']
-  -- `hinv : biShiftEquiv ⁻¹' s = s` is the strict preimage equality used by the mixing argument.
   rcases measure_invariant_eq_zero_or_one_bernZ ν hs hinv with h0 | h1
   · exact Or.inl (ae_eq_empty.mpr h0)
   · refine Or.inr (ae_eq_univ.mpr ?_)

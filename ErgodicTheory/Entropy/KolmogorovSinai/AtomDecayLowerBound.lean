@@ -117,11 +117,9 @@ theorem ksEntropy_ge_of_atom_measure_le {ι : Type*} [Fintype ι] {μ : Measure 
   intro n
   have hθn : (0 : ℝ) < θ ^ n := pow_pos hθ n
   have hε : (0 : ℝ) < C * θ ^ n := mul_pos hC hθn
-  -- Each atom's real measure is at most `C · θⁿ`.
   have hle : ∀ f : Fin n → ι, (μ ((ksJoin hT P n).cells f)).toReal ≤ C * θ ^ n := by
     intro f
     exact ENNReal.toReal_le_of_le_ofReal hε.le (hatom n f)
-  -- Shannon lower bound for the join partition, then rewrite the log.
   have hlb : ksEntropySeq hT P n ≥ -Real.log (C * θ ^ n) :=
     entropy_ge_neg_log_of_forall_le (ksJoin hT P n) hle
   have hlog : Real.log (C * θ ^ n) = Real.log C + n * Real.log θ := by

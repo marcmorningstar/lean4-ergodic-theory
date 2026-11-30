@@ -78,7 +78,6 @@ open scoped BoundedContinuousFunction
 
 namespace ErgodicTheory
 
-
 noncomputable section
 
 variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
@@ -399,7 +398,6 @@ theorem suspensionDist_eq_zero {p q : SuspensionSpace T hτ}
   have hzero : routeDist T a b = 0 := h
   have hR : 0 < min (routeHigh T a b) (min (routeUp T a b) (routeDown T a b)) :=
     lt_min hhi (lt_min hup hdown)
-  -- the last three routes are strictly positive ⇒ direct or low route is zero
   have hcase : routeDirect T a b = 0 ∨ routeLow T a b = 0 := by
     by_contra hcon
     push Not at hcon

@@ -101,7 +101,6 @@ theorem inf_eq_bot_of_neg_sum
   rw [Submodule.eq_bot_iff]
   intro v hvmem
   by_contra hv0
-  -- Abbreviations for the two normalized-log sequences.
   set env : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log
     ‖cocycle A (⇑T) n ((⇑T.symm)^[n] x) * orthProjMatrix (Vfam ((⇑T.symm)^[n] x))‖ with henvdef
   set wseq : ℕ → EuclideanSpace ℝ (Fin d) :=
@@ -109,9 +108,7 @@ theorem inf_eq_bot_of_neg_sum
   set dec : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log ‖wseq n‖ with hdecdef
   have hdecbdd' := hdecbdd v hvmem hv0
   have hdec' := hdec v hvmem hv0
-  -- The decay sequence value at each `n`.
   have hmemv : ∀ n : ℕ, wseq n ∈ Vfam ((⇑T.symm)^[n] x) := fun n => hmem v hvmem n
-  -- `A⁽ⁿ⁾(Sⁿx) · B⁽ⁿ⁾(x) = 1`, so `v = A⁽ⁿ⁾(Sⁿx) · (B⁽ⁿ⁾(x) v)`.
   have hrecon : ∀ n : ℕ,
       Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A (⇑T) n ((⇑T.symm)^[n] x)) (wseq n) = v := by
     intro n
@@ -123,18 +120,15 @@ theorem inf_eq_bot_of_neg_sum
       rw [cocycle_backwardGen]
       exact Matrix.mul_nonsing_inv _ (Ne.isUnit (det_cocycle_ne_zero hA n _))
     rw [hmuleq, map_one, one_apply_eq_self]
-  -- The key per-`n` bound: `‖v‖ ≤ ‖A⁽ⁿ⁾(Sⁿx)·P‖ · ‖wseq n‖`.
   have hkey : ∀ n : ℕ, ‖v‖ ≤
       ‖cocycle A (⇑T) n ((⇑T.symm)^[n] x) * orthProjMatrix (Vfam ((⇑T.symm)^[n] x))‖
         * ‖wseq n‖ := by
     intro n
     set P := orthProjMatrix (Vfam ((⇑T.symm)^[n] x)) with hP
     set N := cocycle A (⇑T) n ((⇑T.symm)^[n] x) with hNdef
-    -- `P (wseq n) = wseq n`.
     have hPw : Matrix.toEuclideanCLM (𝕜 := ℝ) P (wseq n) = wseq n := by
       rw [hP, orthProjMatrix, StarAlgEquiv.apply_symm_apply]
       exact Submodule.starProjection_eq_self_iff.mpr (hmemv n)
-    -- `v = (N · P) (wseq n)`.
     have hvNP : v = Matrix.toEuclideanCLM (𝕜 := ℝ) (N * P) (wseq n) := by
       rw [map_mul, mul_apply_eq_comp, hPw, hrecon n]
     rw [hvNP]
@@ -142,7 +136,6 @@ theorem inf_eq_bot_of_neg_sum
         ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (N * P)‖ * ‖wseq n‖ :=
           (Matrix.toEuclideanCLM (𝕜 := ℝ) (N * P)).le_opNorm (wseq n)
       _ = ‖N * P‖ * ‖wseq n‖ := by rw [Matrix.l2_opNorm_toEuclideanCLM]
-  -- `wseq n ≠ 0`, so `log‖wseq n‖` is defined and `‖v‖ > 0`.
   have hvpos : 0 < ‖v‖ := norm_pos_iff.mpr hv0
   have hB : ∀ y, (backwardGen A T y).det ≠ 0 := backwardGen_det_ne_zero hA T
   have hwpos : ∀ n : ℕ, 0 < ‖wseq n‖ := by
@@ -151,25 +144,19 @@ theorem inf_eq_bot_of_neg_sum
     intro h
     refine cocycle_apply_ne_zero (T := (⇑T.symm)) hB n x hv0 ?_
     rwa [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]
-  -- Conclude `0 ≤ a + b`, contradicting `hsum`.
   have hfinal : (0 : ℝ) ≤ a + b := by
-    -- For each `ε > 0`, eventually `(1/n) log‖v‖ ≤ env n + dec n ≤ (a+ε) + (b+ε)`.
     refine le_of_forall_pos_le_add (fun ε hε => ?_)
     have hε2 : (0 : ℝ) < ε / 2 := by linarith
-    -- Eventual envelope bound.
     have henvle : ∀ᶠ n : ℕ in atTop, env n ≤ a + ε / 2 :=
       eventually_lt_of_limsup_lt (lt_of_le_of_lt henv (by linarith)) henvbdd |>.mono
         fun n hn => hn.le
-    -- Eventual decay bound.
     have hdecle : ∀ᶠ n : ℕ in atTop, dec n ≤ b + ε / 2 :=
       eventually_lt_of_limsup_lt (lt_of_le_of_lt hdec' (by linarith)) hdecbdd' |>.mono
         fun n hn => hn.le
-    -- The normalized log of `‖v‖` tends to `0`.
     have hlogv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 0) := by
       have hinv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (𝓝 0) :=
         tendsto_natCast_atTop_atTop.inv_tendsto_atTop
       simpa using hinv.mul_const (Real.log ‖v‖)
-    -- Eventually `(1/n) log‖v‖ ≤ env n + dec n`.
     have hsplit : ∀ᶠ n : ℕ in atTop,
         (n : ℝ)⁻¹ * Real.log ‖v‖ ≤ env n + dec n := by
       filter_upwards [eventually_ge_atTop 1] with n hn
@@ -192,14 +179,12 @@ theorem inf_eq_bot_of_neg_sum
       simp only
       rw [← mul_add]
       exact mul_le_mul_of_nonneg_left hloglev hninv
-    -- Combine: eventually `(1/n) log‖v‖ ≤ (a+b) + ε`.
     have hcomb : ∀ᶠ n : ℕ in atTop,
         (n : ℝ)⁻¹ * Real.log ‖v‖ ≤ (a + b) + ε := by
       filter_upwards [hsplit, henvle, hdecle] with n h1 h2 h3
       calc (n : ℝ)⁻¹ * Real.log ‖v‖ ≤ env n + dec n := h1
         _ ≤ (a + ε / 2) + (b + ε / 2) := add_le_add h2 h3
         _ = (a + b) + ε := by ring
-    -- Take the limit on the left.
     have hle0 : (0 : ℝ) ≤ (a + b) + ε :=
       le_of_tendsto_of_tendsto hlogv tendsto_const_nhds hcomb
     linarith
@@ -230,24 +215,16 @@ theorem mem_iterate_backward_of_orbit
   induction n with
   | zero => simpa using hv
   | succ n ih =>
-    -- `B⁽ⁿ⁺¹⁾(x) = B(Sⁿx) · B⁽ⁿ⁾(x)`; the new factor `B(Sⁿx) = (A(S^{n+1}x))⁻¹` carries
-    -- `Vfam(Sⁿx)` into `Vfam(S^{n+1}x)`.
     rw [cocycle_succ' (backwardGen A T) (⇑T.symm) n x, map_mul, mul_apply_eq_comp]
     set w := Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (backwardGen A T) (⇑T.symm) n x) v with hw
     have hwmem : w ∈ Vfam ((⇑T.symm)^[n] x) := ih
-    -- `B(Sⁿx) = (A(S^{n+1}x))⁻¹` and `A(S^{n+1}x) · Vfam(S^{n+1}x) = Vfam(Sⁿx)`,
-    -- so `(A(S^{n+1}x))⁻¹ · Vfam(Sⁿx) = Vfam(S^{n+1}x)`.
     have hBeq : backwardGen A T ((⇑T.symm)^[n] x) = (A ((⇑T.symm)^[n + 1] x))⁻¹ := by
       rw [backwardGen, ← Function.iterate_succ_apply' (⇑T.symm) n x]
-    -- The image of `w` under `(A(S^{n+1}x))⁻¹` lies in `Vfam(S^{n+1}x)`.
     rw [hBeq]
     set M := A ((⇑T.symm)^[n + 1] x) with hM
     have hMdet : M.det ≠ 0 := hA ((⇑T.symm)^[n + 1] x)
-    -- `M` maps `Vfam(S^{n+1}x)` onto `Vfam(Sⁿx)`; pull `w` back.
     have hmapn := hmap n
     rw [← hM] at hmapn
-    -- `w ∈ Vfam(Sⁿx) = M · Vfam(S^{n+1}x)`, so `w = M u` for some `u ∈ Vfam(S^{n+1}x)`,
-    -- hence `M⁻¹ w = u ∈ Vfam(S^{n+1}x)`.
     rw [← hmapn] at hwmem
     obtain ⟨u, hu, hMu⟩ := hwmem
     rw [ContinuousLinearMap.coe_coe] at hMu
@@ -379,7 +356,6 @@ theorem ae_inf_eq_bot_of_neg_sum
       V i.castSucc x ⊓ W s.castSucc x = ⊥ := by
   classical
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  -- The backward-orbit envelope convergence for every forward level, bundled a.e.
   have henvT : ∀ᵐ x ∂μ, ∀ i : Fin (numExp lam0 d),
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log
         ‖cocycle A (⇑T) n ((⇑T.symm)^[n] x)
@@ -387,12 +363,10 @@ theorem ae_inf_eq_bot_of_neg_sum
         atTop (𝓝 (expEnum lam0 d i)) := by
     rw [ae_all_iff]
     exact fun i => ae_tendsto_restricted_backward hT hA hAmeas hint hint' lam0 V hVmeas hVae i
-  -- The forward equivariance along the backward orbit, bundled a.e.
   have hmapAll_ae : ∀ᵐ x ∂μ, ∀ (i : Fin (numExp lam0 d)) (m : ℕ),
       Submodule.map
         (Matrix.toEuclideanCLM (𝕜 := ℝ) (A ((⇑T.symm)^[m + 1] x))).toLinearMap
         (V i.castSucc ((⇑T.symm)^[m + 1] x)) = V i.castSucc ((⇑T.symm)^[m] x) := by
-    -- One-step equivariance a.e.; transport along the backward orbit.
     have hstep : ∀ᵐ x ∂μ, ∀ i : Fin (numExp lam0 d),
         Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A (T.symm x))).toLinearMap
           (V i.castSucc (T.symm x)) = V i.castSucc x := by
@@ -404,7 +378,6 @@ theorem ae_inf_eq_bot_of_neg_sum
       filter_upwards [hSmp.quasiMeasurePreserving.ae hmap_ae] with x hx i
       have := hx i
       rwa [T.apply_symm_apply] at this
-    -- Iterate the one-step fact along the backward orbit.
     have hSmp : MeasurePreserving (⇑T.symm) μ μ := hmp.symm T
     have hiter : ∀ᵐ x ∂μ, ∀ (m : ℕ) (i : Fin (numExp lam0 d)),
         Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A (T.symm ((⇑T.symm)^[m] x)))).toLinearMap
@@ -413,15 +386,11 @@ theorem ae_inf_eq_bot_of_neg_sum
     filter_upwards [hiter] with x hx i m
     have h := hx m i
     rwa [← Function.iterate_succ_apply' (⇑T.symm) m x] at h
-  -- Apply the pointwise statement on the common conull set.
   filter_upwards [henvT, hmapAll_ae, hWae] with x hxenv hxmap hxW i s hsum
-  -- The backward decay rate for `Wₛ` is `μₛ`, attained on the relevant stratum.
   obtain ⟨_hW0, _hWlast, hWstrict, hWgrow⟩ := hxW
   have hWanti : Antitone fun j => W j x :=
     (Fin.strictAnti_iff_succ_lt.mpr hWstrict).antitone
-  -- The hypotheses of the pointwise statement.
   set Vfam : X → Submodule ℝ (EuclideanSpace ℝ (Fin d)) := fun y => V i.castSucc y with hVfam
-  -- Envelope at rate `λᵢ`.
   have henv_t := hxenv i
   have henvbdd : IsBoundedUnder (· ≤ ·) atTop
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log
@@ -430,14 +399,12 @@ theorem ae_inf_eq_bot_of_neg_sum
   have henv : limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log
       ‖cocycle A (⇑T) n ((⇑T.symm)^[n] x) * orthProjMatrix (Vfam ((⇑T.symm)^[n] x))‖)
       atTop ≤ expEnum lam0 d i := le_of_eq henv_t.limsup_eq
-  -- Membership equivariance along the backward orbit.
   have hmem : ∀ v ∈ Vfam x ⊓ W s.castSucc x, ∀ n : ℕ,
       Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (backwardGen A T) (⇑T.symm) n x) v
         ∈ Vfam ((⇑T.symm)^[n] x) := by
     intro v hv n
     exact mem_iterate_backward_of_orbit (T := T) hA (fun m => hxmap i m)
       (Submodule.mem_inf.mp hv).1 n
-  -- Backward decay limit (Tendsto to a stratum value `≤ μₛ`).
   have hdecdata : ∀ v ∈ Vfam x ⊓ W s.castSucc x, v ≠ 0 →
       ∃ t : ℝ, t ≤ expEnum mu0 d s ∧ Tendsto
         (fun n : ℕ => (n : ℝ)⁻¹ * Real.log
@@ -450,7 +417,6 @@ theorem ae_inf_eq_bot_of_neg_sum
     have hunot : v ∉ W u.succ x := fun h => by
       have h' := (hu u.succ).mp h; rw [Fin.val_succ] at h'; omega
     refine ⟨expEnum mu0 d u, ?_, hWgrow u v huW hunot⟩
-    -- `v ∈ Wₛ` ⟹ stratum `u ≥ s` ⟹ `μᵤ ≤ μₛ`.
     have hsu : (s : ℕ) ≤ (u : ℕ) := by
       have h' := (hu s.castSucc).mp hvW; simpa using h'
     exact (expEnum_strictAnti mu0 d).antitone (by exact_mod_cast hsu)
@@ -485,11 +451,9 @@ theorem exists_level_eq_countLe {p : ℕ → ℝ} {a : ℝ}
       ((Finset.range d).filter (fun j => p j ≤ a)).card
         = ((Finset.range d).filter (fun j => p j ≤ expEnum p d i)).card := by
   classical
-  -- Some `p j ≤ a` with `j < d`.
   obtain ⟨j, hjmem⟩ := Finset.card_pos.mp hpos
   rw [Finset.mem_filter, Finset.mem_range] at hjmem
   obtain ⟨hjd, hja⟩ := hjmem
-  -- The nonempty set of realized values `≤ a`.
   set D : Finset ℝ := (distinctExp p d).filter (fun r => r ≤ a) with hD
   have hpj : p j ∈ D := by
     rw [hD, Finset.mem_filter]
@@ -499,12 +463,10 @@ theorem exists_level_eq_countLe {p : ℕ → ℝ} {a : ℝ}
   have hmmem : m ∈ D := D.max'_mem hDne
   rw [hD, Finset.mem_filter] at hmmem
   obtain ⟨hmdist, hma⟩ := hmmem
-  -- `m = p j'` for some `j' < d`, giving a level `i` with `expEnum p d i = m`.
   obtain ⟨j', hj'd, hj'm⟩ := (mem_distinctExp p d).mp hmdist
   obtain ⟨i, hi⟩ := exists_expEnum_eq p hj'd
   rw [hj'm] at hi
   refine ⟨i, by rw [hi]; exact hma, ?_⟩
-  -- The two filters coincide.
   rw [hi]
   congr 1
   ext k
@@ -512,7 +474,6 @@ theorem exists_level_eq_countLe {p : ℕ → ℝ} {a : ℝ}
   intro hkd
   constructor
   · intro hka
-    -- `p k ≤ a` ⟹ `p k` is a realized value `≤ a` ⟹ `p k ≤ m`.
     have hpkD : p k ∈ D := by
       rw [hD, Finset.mem_filter]
       exact ⟨(mem_distinctExp p d).mpr ⟨k, hkd, rfl⟩, hka⟩
@@ -550,7 +511,6 @@ theorem ae_counting
       ((Finset.range d).filter (fun j => lam0 j ≤ a)).card
         + ((Finset.range d).filter (fun j => mu0 j ≤ b)).card ≤ d := by
   classical
-  -- Extract a single conull point at which the three a.e. facts hold.
   obtain ⟨x, hVx, hWx, hcx⟩ : ∃ x, (∀ i : Fin (numExp lam0 d),
       Module.finrank ℝ (V i.castSucc x)
         = ((Finset.range d).filter (fun j => lam0 j ≤ expEnum lam0 d i)).card)
@@ -564,7 +524,6 @@ theorem ae_counting
   intro a b hab
   set cntA := ((Finset.range d).filter (fun j => lam0 j ≤ a)).card with hcntA
   set cntB := ((Finset.range d).filter (fun j => mu0 j ≤ b)).card with hcntB
-  -- The two counts are always `≤ d`.
   have hcntBle : cntB ≤ d := by
     rw [hcntB]
     calc ((Finset.range d).filter (fun j => mu0 j ≤ b)).card
@@ -579,7 +538,6 @@ theorem ae_counting
   · rw [hA0]; simpa using hcntBle
   rcases Nat.eq_zero_or_pos cntB with hB0 | hBpos
   · rw [hB0]; simpa using hcntAle
-  -- Both counts positive: convert to levels.
   obtain ⟨i, hila, hicount⟩ := exists_level_eq_countLe (p := lam0) (a := a) (d := d) hApos
   obtain ⟨s, hsmu, hscount⟩ := exists_level_eq_countLe (p := mu0) (a := b) (d := d) hBpos
   have hsumlt : expEnum lam0 d i + expEnum mu0 d s < 0 := by
@@ -587,19 +545,16 @@ theorem ae_counting
     linarith
   have hbot : (V i.castSucc x ⊓ W s.castSucc x : Submodule ℝ (EuclideanSpace ℝ (Fin d))) = ⊥ :=
     hcx i s hsumlt
-  -- Grassmann: `finrank V + finrank W = finrank (V ⊔ W) + finrank (V ⊓ W) ≤ d + 0`.
   have hgrass := Submodule.finrank_sup_add_finrank_inf_eq (V i.castSucc x) (W s.castSucc x)
   rw [hbot, finrank_bot] at hgrass
   have hsuple : Module.finrank ℝ (V i.castSucc x) + Module.finrank ℝ (W s.castSucc x) ≤ d := by
     rw [← hgrass, add_zero]
     refine le_trans (Submodule.finrank_le _) ?_
     rw [finrank_euclideanSpace_fin]
-  -- Identify the counts with the filtration finranks.
   have hicount' : cntA = Module.finrank ℝ (V i.castSucc x) := by
     rw [hcntA, hicount, hVx i]
   have hscount' : cntB = Module.finrank ℝ (W s.castSucc x) := by
     rw [hcntB, hscount, hWx s]
-  -- `cntA + cntB = finrank V + finrank W ≤ d`.
   rw [hicount', hscount']
   exact hsuple
 

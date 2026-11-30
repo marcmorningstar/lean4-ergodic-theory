@@ -5,6 +5,24 @@ Mathlib v4.36.0), as in Mathlib and Batteries. There is no separate package vers
 
 ## Unreleased
 
+- New module `ErgodicTheory.Smooth.Pesin.UnstableJacobian`: the unstable-Jacobian growth rate
+  `unstableJacobianGrowthRate A T x = limsup (1/n) ∑ᵢ log⁺ σᵢ(A⁽ⁿ⁾(x))`, defined for every
+  cocycle; it is a.e. a limit and equals `∑ λᵢ⁺` (`ae_tendsto_sum_posLog_singularValues`,
+  `ae_unstableJacobianGrowthRate_eq_sumPosExp`, `integral_unstableJacobianGrowthRate`,
+  `sumPosExp_eq_sum_max`). By `unstableJacobianRate_unstableJacobianGrowthRate` the predicate
+  `UnstableJacobianRate` has a concrete witness, and
+  `pesin_entropy_formula_unstableJacobianGrowthRate` states the integral form of Pesin's formula
+  with that integrand instead of an assumed one;
+  `pesin_entropy_formula_unstableJacobianGrowthRate_of_ae_eq` is the version for a cocycle equal
+  to the derivative a.e. (critical points allowed, so it applies to the Chebyshev maps).
+- The docstring of `pesin_entropy_formula_spectral` records that its hypotheses cannot be met for
+  `d = 1`; the docstrings of `pesin_entropy_formula` and `UnstableJacobianRate` point to the new
+  results.
+- Explanatory `--` comments inside proofs are removed (about 3,400 lines); all other docstrings,
+  module docstrings and section notes are unchanged. No declaration is removed or renamed.
+- The `Build` workflow runs Mathlib's environment linter. Design deviations from Mathlib are listed
+  in [docs/mathlib-conventions.md](docs/mathlib-conventions.md).
+
 - Migration of `ErgodicTheory` and `OperatorEntropy` to the Lean module system (Mathlib's file
   layout: `module`, `public import`, `@[expose] public section`); `lake build` no longer warns that
   the files import Mathlib without a `module` header. No declaration is renamed or restated; the

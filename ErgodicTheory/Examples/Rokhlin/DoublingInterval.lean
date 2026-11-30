@@ -65,7 +65,6 @@ theorem isGeneratingMod0_of_semiconj {X Y : Type*} [MeasurableSpace X] [Measurab
       ≤ (inferInstance : MeasurableSpace X) :=
     iSup_le fun n => (MeasurableSpace.comap_mono (generatedSigmaAlgebra_le P)).trans
       (hT.iterate n).comap_le
-  -- Every measurable set of `Y` is the `φ`-preimage of a set of the forward `P`-saturation.
   have hkey : (inferInstance : MeasurableSpace Y) ≤ MeasurableSpace.comap φ
       (⨆ n : ℕ, MeasurableSpace.comap (T^[n]) (generatedSigmaAlgebra μ P)) := by
     rw [← hQ.le]

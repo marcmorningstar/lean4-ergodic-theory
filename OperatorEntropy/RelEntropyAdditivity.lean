@@ -188,7 +188,6 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     (Matrix.IsHermitian.cfc_eq σ₂.posSemidef.1 Real.log).symm
   have hval : (σ₁.kron σ₂).val = σ₁.val ⊗ₖ σ₂.val := rfl
   rw [e0, e1, e2, hval]
-  -- spectral decompositions
   have hσ1 : σ₁.val = σ₁.eigVec * diagonal (fun i => (σ₁.eig i : ℂ)) * star σ₁.eigVec := by
     have h := σ₁.posSemidef.1.spectral_theorem
     rw [Unitary.conjStarAlgAut_apply] at h
@@ -231,7 +230,6 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     rw [hRC] at h
     unfold DensityMatrix.eigVec
     convert h using 2
-  -- unitary facts
   have hU1s' : σ₁.eigVec * star σ₁.eigVec = 1 := by
     unfold DensityMatrix.eigVec; exact Unitary.coe_mul_star_self _
   have hU2s' : σ₂.eigVec * star σ₂.eigVec = 1 := by
@@ -247,7 +245,6 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     rw [hWstar, ← Matrix.mul_kronecker_mul, hU1s, hU2s, Matrix.one_kronecker_one]
   have hW2 : (σ₁.eigVec ⊗ₖ σ₂.eigVec) * star (σ₁.eigVec ⊗ₖ σ₂.eigVec) = 1 := by
     rw [hWstar, ← Matrix.mul_kronecker_mul, hU1s', hU2s', Matrix.one_kronecker_one]
-  -- self-adjointness of the diagonal factors
   have hD1sa : IsSelfAdjoint (diagonal (fun i => (σ₁.eig i : ℂ))) := by
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose]
     congr 1
@@ -263,13 +260,11 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     rw [isSelfAdjoint_iff, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
       ← Matrix.star_eq_conjTranspose, ← Matrix.star_eq_conjTranspose,
       isSelfAdjoint_iff.mp hD1sa, isSelfAdjoint_iff.mp hD2sa]
-  -- σ tensor spectral decomposition
   have hAB : σ₁.val ⊗ₖ σ₂.val
       = (σ₁.eigVec ⊗ₖ σ₂.eigVec)
         * (diagonal (fun i => (σ₁.eig i : ℂ)) ⊗ₖ diagonal (fun j => (σ₂.eig j : ℂ)))
         * star (σ₁.eigVec ⊗ₖ σ₂.eigVec) := by
     rw [hσ1, hσ2, hWstar, Matrix.mul_kronecker_mul, Matrix.mul_kronecker_mul]
-  -- product of the two diagonal factors
   have hDkron : diagonal (fun i => (σ₁.eig i : ℂ)) ⊗ₖ diagonal (fun j => (σ₂.eig j : ℂ))
       = diagonal (fun q : nA × nB => ((σ₁.eig q.1 * σ₂.eig q.2 : ℝ) : ℂ)) := by
     rw [Matrix.diagonal_kronecker_diagonal]
@@ -277,7 +272,6 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     funext q
     push_cast
     ring
-  -- the log of the product diagonal splits
   have hdiagsplit : diagonal (fun q : nA × nB => (Real.log (σ₁.eig q.1 * σ₂.eig q.2) : ℂ))
       = diagonal (fun i => (Real.log (σ₁.eig i) : ℂ)) ⊗ₖ (1 : Matrix nB nB ℂ)
         + (1 : Matrix nA nA ℂ) ⊗ₖ diagonal (fun j => (Real.log (σ₂.eig j) : ℂ)) := by
@@ -291,7 +285,6 @@ lemma op_log_tensor (σ₁ : DensityMatrix nA) (σ₂ : DensityMatrix nB)
     rw [Real.log_mul hne1 hne2]
     push_cast
     ring
-  -- conjugating each summand
   have hWX : (σ₁.eigVec ⊗ₖ σ₂.eigVec)
         * (diagonal (fun i => (Real.log (σ₁.eig i) : ℂ)) ⊗ₖ (1 : Matrix nB nB ℂ))
         * star (σ₁.eigVec ⊗ₖ σ₂.eigVec)

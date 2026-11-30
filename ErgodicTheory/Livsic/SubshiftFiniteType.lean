@@ -189,16 +189,14 @@ theorem expClosing_sftShiftMap {α : ℝ} (hα : 0 < α) :
     ExpClosing (sftShiftMap M) α (1 / 2) ((1 / 2) ^ α / (1 - (1 / 2) ^ α)) := by
   intro n x hx
   rcases eq_or_ne x ((sftShiftMap M)^[n] x) with hxeq | hne_x
-  · -- `x` is already `n`-periodic: it shadows itself with zero cost.
-    refine ⟨x, hxeq.symm, ?_⟩
+  · refine ⟨x, hxeq.symm, ?_⟩
     have hz : ∀ i ∈ Finset.range n,
         dist ((sftShiftMap M)^[i] x) ((sftShiftMap M)^[i] x) ^ α = 0 :=
       fun i _ => by rw [dist_self, Real.zero_rpow (ne_of_gt hα)]
     refine le_of_eq ?_
     rw [Finset.sum_congr rfl hz, Finset.sum_const_zero, ← hxeq, dist_self,
       Real.zero_rpow (ne_of_gt hα), mul_zero]
-  · -- Main case: `x ≠ σ^n x`, so `n ≥ 1` and the periodization is the periodic shadow.
-    have hn : 0 < n :=
+  · have hn : 0 < n :=
       Nat.pos_of_ne_zero (by rintro rfl; exact hne_x (Function.iterate_zero_apply _ _).symm)
     have hhead : (x : Shift (Fin k)) 0 = (x : Shift (Fin k)) n :=
       sft_head_eq_of_dist_le_half x n hx
@@ -211,15 +209,13 @@ theorem expClosing_sftShiftMap {α : ℝ} (hα : 0 < α) :
       rw [coe_sftShiftMap_iterate]
       exact h
     refine ⟨⟨fun i => (x : Shift (Fin k)) (i % n), hp_mem⟩, ?_, ?_⟩
-    · -- The periodization is `n`-periodic.
-      apply Subtype.ext
+    · apply Subtype.ext
       rw [coe_sftShiftMap_iterate]
       funext i
       rw [shiftMap_iterate_apply]
       change (x : Shift (Fin k)) ((i + n) % n) = (x : Shift (Fin k)) (i % n)
       rw [Nat.add_mod_right]
-    · -- The shadow bound: transport `sum_shadow_le` through `Subtype.dist_eq`.
-      have hbound := sum_shadow_le hα n hn (x : Shift (Fin k)) hne_y
+    · have hbound := sum_shadow_le hα n hn (x : Shift (Fin k)) hne_y
       have hterm_eq : ∀ i, dist ((sftShiftMap M)^[i] x)
           ((sftShiftMap M)^[i] ⟨fun j => (x : Shift (Fin k)) (j % n), hp_mem⟩)
           = dist (shiftMap^[i] (x : Shift (Fin k)))

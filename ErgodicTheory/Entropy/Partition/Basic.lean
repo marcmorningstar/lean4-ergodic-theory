@@ -126,7 +126,6 @@ lemma entropy_le_log_card [Fintype ι] [Nonempty ι] (μ : Measure α) (s : ι �
   have hk_pos : 0 < k := by
     rw [hk]; exact_mod_cast Fintype.card_pos
   have hk_ne : k ≠ 0 := ne_of_gt hk_pos
-  -- Jensen for the concave `negMulLog` over `Set.Ici 0` with equal weights `k⁻¹`.
   have hjensen :
       (∑ i, k⁻¹ • Real.negMulLog (μ (s i)).toReal) ≤
         Real.negMulLog (∑ i, k⁻¹ • (μ (s i)).toReal) := by
@@ -134,7 +133,6 @@ lemma entropy_le_log_card [Fintype ι] [Nonempty ι] (μ : Measure α) (s : ι �
       (fun i _ => le_of_lt (inv_pos.mpr hk_pos)) ?_
       (fun i _ => Set.mem_Ici.mpr ENNReal.toReal_nonneg)
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← hk, mul_inv_cancel₀ hk_ne]
-  -- Simplify both sides of the Jensen inequality.
   have hLHS : (∑ i, k⁻¹ • Real.negMulLog (μ (s i)).toReal) = k⁻¹ * entropy μ s := by
     rw [entropy_def, Finset.mul_sum]; simp only [smul_eq_mul]
   have harg : (∑ i, k⁻¹ • (μ (s i)).toReal) = k⁻¹ := by
@@ -142,7 +140,6 @@ lemma entropy_le_log_card [Fintype ι] [Nonempty ι] (μ : Measure α) (s : ι �
   have hRHS : Real.negMulLog (∑ i, k⁻¹ • (μ (s i)).toReal) = k⁻¹ * Real.log k := by
     rw [harg, Real.negMulLog, Real.log_inv]; ring
   rw [hLHS, hRHS] at hjensen
-  -- Cancel the positive factor `k⁻¹`.
   have hcancel := le_of_mul_le_mul_left hjensen (inv_pos.mpr hk_pos)
   rwa [hk] at hcancel
 

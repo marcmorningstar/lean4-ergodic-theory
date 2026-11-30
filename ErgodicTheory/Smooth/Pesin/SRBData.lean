@@ -89,7 +89,12 @@ log-integrable derivative cocycle, `UnstableJacobianRate hT hdet hint hint' χ` 
 In Pesin theory `χ(x)` is the growth rate of the unstable Jacobian `log|det (D_x T^[n])|Eᵘ(x)|`,
 which is a.e. equal to `∑_i λ_i⁺`; this predicate records only the resulting a.e. identity. It is
 used to state the integral form `pesin_entropy_formula`, `h_μ(T) = ∫ χ dμ`, since a probability
-measure integrates the a.e.-constant `χ` to `sumPosExp`. -/
+measure integrates the a.e.-constant `χ` to `sumPosExp`.
+
+The predicate is satisfied by `unstableJacobianGrowthRate (derivativeCocycle T) T`, the growth
+rate of the volume expansion `∑ᵢ log⁺ σᵢ(D T^[n])`
+(`unstableJacobianRate_unstableJacobianGrowthRate` in
+`ErgodicTheory.Smooth.Pesin.UnstableJacobian`). -/
 def UnstableJacobianRate {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hT : Ergodic T μ)
     (hdet : ∀ x, (derivativeCocycle T x).det ≠ 0)

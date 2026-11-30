@@ -85,20 +85,16 @@ theorem tendsto_condCellSeq_of_defect [Fintype ι] [Fintype κ]
         (ksJoin hT P n).cells - condKsEntropySeq 𝒜 hT P n) / n) atTop (𝓝 0)) :
     Tendsto (fun n => condCellSeq hT Q P n / n) atTop
       (𝓝 (condKsEntropyPartition hm hT hinv P)) := by
-  -- Bridge: the cell-form conditional entropy is the σ-algebra conditional entropy against the
-  -- moving generated σ-algebra `σ(B_n)`.
   have hbridge : ∀ n, condCellSeq hT Q P n
       = condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n)) (ksJoin hT P n).cells := fun n =>
     condEntropyGivenPartition_eq_condEntropy_generated (ksJoin hT Q n) (ksJoin hT P n).cells
       (ksJoin hT P n).measurable
-  -- Split `condCellSeq / n = condKsEntropySeq / n + defect / n` pointwise.
   have hsplit : (fun n => condCellSeq hT Q P n / n)
       = fun n => condKsEntropySeq 𝒜 hT P n / n
         + (condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n)) (ksJoin hT P n).cells
             - condKsEntropySeq 𝒜 hT P n) / n := by
     funext n
     rw [hbridge n, ← add_div, add_sub_cancel]
-  -- The first summand converges to `condKsEntropyPartition` (Fekete); the second to `0`.
   have hsum : Tendsto (fun n => condKsEntropySeq 𝒜 hT P n / n
         + (condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n)) (ksJoin hT P n).cells
             - condKsEntropySeq 𝒜 hT P n) / n) atTop

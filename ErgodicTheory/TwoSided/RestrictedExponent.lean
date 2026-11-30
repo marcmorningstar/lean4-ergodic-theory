@@ -428,7 +428,6 @@ theorem restricted_const_eq
       fun k => orthProj_equivariant_of_map (T := (⇑T)) (V := Vi) (hxorbit k)
     have hw := restLog_tendsto_absorbed hA hVx hequiv hxc
     have hanti : Antitone fun j => V j x := (Fin.strictAnti_iff_succ_lt.mpr hstrict).antitone
-    -- lower bound: a unit stratum witness
     obtain ⟨v0, hv0mem, hv0not⟩ := IsConcreteLE.exists_of_lt (hstrict i)
     have hv00 : v0 ≠ 0 := fun h => hv0not (h ▸ Submodule.zero_mem _)
     set v := (‖v0‖)⁻¹ • v0 with hvdef
@@ -443,7 +442,6 @@ theorem restricted_const_eq
       rw [hv0]; exact (V i.succ x).smul_mem _ hmem
     have hge : expEnum lam0 d i ≤ c :=
       restricted_const_ge_aux hA hw v hvmemVi hvnorm (hgrow i v hvmemVi hvnot)
-    -- upper bound: per-basis growths
     have hbasis : ∀ j : Fin (Module.finrank ℝ (Vi x)),
         ∃ Lj : ℝ, Lj ≤ expEnum lam0 d i ∧
           Tendsto (fun n : ℕ => (n : ℝ)⁻¹ *

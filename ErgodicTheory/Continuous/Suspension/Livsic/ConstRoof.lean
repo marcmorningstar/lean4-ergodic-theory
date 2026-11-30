@@ -91,7 +91,6 @@ theorem uCover_gen (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
     (x : X) (s : ℝ) :
     uCover T hτ F u₀ (T x, s - c) = uCover T hτ F u₀ (x, s) := by
   simp only [uCover]
-  -- rewrite the fibre integrand over the `T x` fibre into the `x` fibre
   have hInt : (∫ σ in (0 : ℝ)..(s - c), F (suspensionMk T hτ (T x, σ)))
       = ∫ σ in (c : ℝ)..s, F (suspensionMk T hτ (x, σ)) := by
     have hshift : (fun σ => F (suspensionMk T hτ (T x, σ)))
@@ -102,7 +101,6 @@ theorem uCover_gen (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
         (fun σ => F (suspensionMk T hτ (x, σ))) c]
     congr 1 <;> ring
   rw [hInt]
-  -- base transfer identity, with `inducedBaseCocycle` unfolded and roof `= c`
   have hu : u₀ (T x) = u₀ x + ∫ σ in (0 : ℝ)..c, F (suspensionMk T hτ (x, σ)) := by
     have hcx : τ x = c := by rw [hconst]
     have hval := hu₀ x

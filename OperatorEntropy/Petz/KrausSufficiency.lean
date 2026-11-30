@@ -86,7 +86,6 @@ lemma contraction_gap_decomp (W : Matrix (Fin M) (Fin N) ℂ)
             ⬝ᵥ (X *ᵥ (X⁻¹ *ᵥ (W *ᵥ ξ) - W *ᵥ (Out⁻¹ *ᵥ ξ)))
         + star (Out⁻¹ *ᵥ ξ) ⬝ᵥ ((Out - Wᴴ * X * W) *ᵥ (Out⁻¹ *ᵥ ξ)) := by
   set Y := Wᴴ * X * W with hYdef
-  -- unit/hermitian facts
   have hXdet : IsUnit X.det := (Matrix.isUnit_iff_isUnit_det X).mp hX.isUnit
   have hOutdet : IsUnit Out.det := (Matrix.isUnit_iff_isUnit_det Out).mp hOut.isUnit
   have hX1 : X⁻¹ * X = 1 := nonsing_inv_mul X hXdet
@@ -100,15 +99,12 @@ lemma contraction_gap_decomp (W : Matrix (Fin M) (Fin N) ℂ)
     have h := hdefect
     rw [Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at h
     exact h.symm
-  -- `b = P *ᵥ ξ` with `P := X⁻¹ * W − W * Out⁻¹`.
   set P : Matrix (Fin M) (Fin N) ℂ := X⁻¹ * W - W * Out⁻¹ with hPdef
   have hb_eq : X⁻¹ *ᵥ (W *ᵥ ξ) - W *ᵥ (Out⁻¹ *ᵥ ξ) = P *ᵥ ξ := by
     rw [hPdef, sub_mulVec, mulVec_mulVec, mulVec_mulVec]
-  -- `Pᴴ = Wᴴ X⁻¹ − Out⁻¹ Wᴴ`.
   have hPH : Pᴴ = Wᴴ * X⁻¹ - Out⁻¹ * Wᴴ := by
     rw [hPdef]
     simp only [conjTranspose_sub, conjTranspose_mul, hXinvH, hOutinvH]
-  -- the pure matrix identity for the `X`-square (no defect, no `Y⁻¹`).
   have hPXP : Pᴴ * X * P
       = Wᴴ * X⁻¹ * W - Wᴴ * W * Out⁻¹ - Out⁻¹ * (Wᴴ * W) + Out⁻¹ * Y * Out⁻¹ := by
     have hPXe : Pᴴ * X = Wᴴ - Out⁻¹ * Wᴴ * X := by
@@ -124,10 +120,8 @@ lemma contraction_gap_decomp (W : Matrix (Fin M) (Fin N) ℂ)
       simp only [Matrix.mul_assoc]
     rw [t1, t2, t3, t4]
     abel
-  -- the output-conjugation identity for the `(Out − Y)` piece (no defect).
   have hOutconj : Out⁻¹ * (Out - Y) * Out⁻¹ = Out⁻¹ - Out⁻¹ * Y * Out⁻¹ := by
     rw [Matrix.mul_sub, Matrix.sub_mul, hOut1, Matrix.one_mul]
-  -- rewrite the two summands as `star ξ ⬝ᵥ (· *ᵥ ξ)`.
   have hAterm : star (P *ᵥ ξ) ⬝ᵥ (X *ᵥ (P *ᵥ ξ))
       = star ξ ⬝ᵥ ((Pᴴ * X * P) *ᵥ ξ) := by
     calc star (P *ᵥ ξ) ⬝ᵥ (X *ᵥ (P *ᵥ ξ))
@@ -144,12 +138,10 @@ lemma contraction_gap_decomp (W : Matrix (Fin M) (Fin N) ℂ)
       _ = star ξ ⬝ᵥ ((Out⁻¹ * (Out - Y) * Out⁻¹) *ᵥ ξ) := by
           rw [mulVec_mulVec, mulVec_mulVec, Matrix.mul_assoc]
       _ = star ξ ⬝ᵥ ((Out⁻¹ - Out⁻¹ * Y * Out⁻¹) *ᵥ ξ) := by rw [hOutconj]
-  -- the two defect collapses.
   have hD1 : star ξ ⬝ᵥ ((Wᴴ * W * Out⁻¹) *ᵥ ξ) = star ξ ⬝ᵥ (Out⁻¹ *ᵥ ξ) := by
     rw [← Matrix.mulVec_mulVec, ← hWWH, ← star_mulVec_dotProduct, hWWξ]
   have hD2 : star ξ ⬝ᵥ ((Out⁻¹ * (Wᴴ * W)) *ᵥ ξ) = star ξ ⬝ᵥ (Out⁻¹ *ᵥ ξ) := by
     rw [← Matrix.mulVec_mulVec, hWWξ]
-  -- assemble.
   rw [hb_eq, hAterm, hBterm, hPXP]
   simp only [Matrix.sub_mulVec, Matrix.add_mulVec, dotProduct_sub, dotProduct_add]
   rw [hD1, hD2]
@@ -184,7 +176,6 @@ lemma contraction_perT_intertwine_of_gap_zero (W : Matrix (Fin M) (Fin N) ℂ)
     (hGzero : (star ξ ⬝ᵥ ((Wᴴ * X⁻¹ * W - Out⁻¹) *ᵥ ξ)).re = 0) :
     X⁻¹ *ᵥ (W *ᵥ ξ) = W *ᵥ (Out⁻¹ *ᵥ ξ) := by
   set b := X⁻¹ *ᵥ (W *ᵥ ξ) - W *ᵥ (Out⁻¹ *ᵥ ξ)
-  -- the two summands are each ≥ 0 and sum (in `.re`) to 0, hence each is 0.
   have hBps : (Out - Wᴴ * X * W).PosSemidef := Matrix.le_iff.mp hYle
   have hApos : 0 ≤ (star b ⬝ᵥ (X *ᵥ b)).re :=
     (Complex.nonneg_iff.mp (hX.posSemidef.dotProduct_mulVec_nonneg b)).1
@@ -194,7 +185,6 @@ lemma contraction_perT_intertwine_of_gap_zero (W : Matrix (Fin M) (Fin N) ℂ)
       + (star (Out⁻¹ *ᵥ ξ) ⬝ᵥ ((Out - Wᴴ * X * W) *ᵥ (Out⁻¹ *ᵥ ξ))).re = 0 := by
     rw [← Complex.add_re, ← contraction_gap_decomp W ξ hX hOut hdefect]; exact hGzero
   have hAzero : (star b ⬝ᵥ (X *ᵥ b)).re = 0 := by linarith
-  -- `X.PosDef` ⟹ `b = 0`.
   by_contra hne
   have hb0 : b ≠ 0 := sub_ne_zero.mpr hne
   have hpos : 0 < star b ⬝ᵥ (X *ᵥ b) := hX.dotProduct_mulVec_pos hb0
@@ -589,7 +579,6 @@ theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n m) (ρ σ : Dens
     intro i j
     have := congrFun hstar (i, j)
     simpa only [vec_apply] using this
-  -- collapse the `(Λρ)^{±1/2}` twist on the input column and commute `ρ^{1/2}`
   have hΛρcol : upow hΛσ t * (Λ.toDM ρ).val ^ (1 / 2 : ℝ) * upow hΛρ (-t)
           * (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ)
         = upow hΛσ t * upow hΛρ (-t) := by
@@ -611,7 +600,6 @@ theorem channel_equality_imp_intertwinesIt (Λ : KrausChannel n m) (ρ σ : Dens
     push_cast; ring
   unfold petzWChan at hbase
   rw [hΛρcol, hRHScol] at hbase
-  -- cancel `ρ^{1/2}`
   have hsqrtInv : ρ.val ^ (1 / 2 : ℝ) * ρ.val ^ (-(1 / 2) : ℝ) = 1 :=
     CFC.rpow_mul_rpow_neg (1 / 2) hρ.isStrictlyPositive
   have hcancel : Λ.adj (upow hΛσ t * upow hΛρ (-t)) = upow hσ t * upow hρ (-t) :=
@@ -646,4 +634,3 @@ theorem petz_equality_recovery_general (Λ : KrausChannel n m) (ρ σ : DensityM
 end OperatorEntropy.Lieb
 
 end
-

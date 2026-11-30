@@ -85,7 +85,6 @@ variable (S : SVDData E d)
 /-- Parseval for the orthonormal basis: `‖u‖² = Σ_j ⟪e n j, u⟫²`. -/
 lemma normSq_eq (n : ℕ) (u : E) : ‖u‖ ^ 2 = ∑ j, ⟪S.e n j, u⟫ ^ 2 := by
   have := (S.e n).sum_inner_mul_inner u u
-  -- `(e n).sum_inner_mul_inner` : `∑ i, ⟪u, e i⟫ * ⟪e i, u⟫ = ⟪u, u⟫`
   rw [← real_inner_self_eq_norm_sq]
   rw [← (S.e n).sum_inner_mul_inner u u]
   apply Finset.sum_congr rfl
@@ -101,10 +100,8 @@ lemma normSq_apply_le_of_mem_span (n : ℕ) (lo : Finset (Fin d)) (s : ℝ) (hs 
     (hσ : ∀ j ∈ lo, S.σ n j ≤ s) (u : E)
     (hu : u ∈ Submodule.span ℝ (Set.range (fun j : lo => S.e n (j : Fin d)))) :
     ‖S.apply n u‖ ^ 2 ≤ s ^ 2 * ‖u‖ ^ 2 := by
-  -- Components outside `lo` vanish.
   have hzero : ∀ j ∉ lo, ⟪S.e n j, u⟫ = 0 := by
     intro j hj
-    -- `u` is in the span of `e n i, i ∈ lo`; `e n j` is orthogonal to each.
     refine Submodule.span_induction
       (p := fun w _ => ⟪S.e n j, w⟫ = 0) ?_ ?_ ?_ ?_ hu
     · rintro _ ⟨i, rfl⟩
@@ -116,7 +113,6 @@ lemma normSq_apply_le_of_mem_span (n : ℕ) (lo : Finset (Fin d)) (s : ℝ) (hs 
     · intro a x _ hx; rw [inner_smul_right, hx, mul_zero]
   rw [S.normSq_apply, S.normSq_eq n u]
   rw [Finset.mul_sum]
-  -- Split the LHS sum over `lo` and its complement; complement terms are 0.
   have hsplit : ∑ j, (S.σ n j) ^ 2 * ⟪S.e n j, u⟫ ^ 2
       = ∑ j ∈ lo, (S.σ n j) ^ 2 * ⟪S.e n j, u⟫ ^ 2 := by
     rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (· ∈ lo)]
@@ -130,7 +126,6 @@ lemma normSq_apply_le_of_mem_span (n : ℕ) (lo : Finset (Fin d)) (s : ℝ) (hs 
     apply Finset.sum_congr _ (fun _ _ => rfl)
     ext j; simp
   rw [hsplit]
-  -- Bound each `lo`-term, and embed RHS over univ ⊇ lo.
   have hsub : ∑ j ∈ lo, (S.σ n j) ^ 2 * ⟪S.e n j, u⟫ ^ 2
       ≤ ∑ j ∈ lo, s ^ 2 * ⟪S.e n j, u⟫ ^ 2 := by
     apply Finset.sum_le_sum
@@ -150,7 +145,6 @@ projection of `u` onto the fast span.  Then `t · ‖w‖ ≤ ‖f n u‖`. -/
 lemma singularValue_norm_proj_le_norm_apply (n : ℕ) (hi : Finset (Fin d)) (t : ℝ) (ht : 0 ≤ t)
     (hσ : ∀ j ∈ hi, t ≤ S.σ n j) (u : E) :
     (t * ‖∑ j ∈ hi, ⟪S.e n j, u⟫ • S.e n j‖) ^ 2 ≤ ‖S.apply n u‖ ^ 2 := by
-  -- `‖w‖² = Σ_{j ∈ hi} ⟪e n j, u⟫²` (orthonormality).
   have hwSq : ‖∑ j ∈ hi, ⟪S.e n j, u⟫ • S.e n j‖ ^ 2
       = ∑ j ∈ hi, ⟪S.e n j, u⟫ ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, sum_inner]
@@ -166,7 +160,6 @@ lemma singularValue_norm_proj_le_norm_apply (n : ℕ) (hi : Finset (Fin d)) (t :
         (S.e n).orthonormal.2 (by simpa using hji.symm)]
       ring
     · intro h; exact absurd hi' h
-  -- Bound `t² ‖w‖²` against the `hi`-part of the Parseval sum, which is ≤ the full sum.
   rw [mul_pow, hwSq, S.normSq_apply]
   rw [Finset.mul_sum]
   calc ∑ j ∈ hi, t ^ 2 * ⟪S.e n j, u⟫ ^ 2
@@ -228,8 +221,6 @@ theorem oneStep_sandwich (n : ℕ) (lo hi : Finset (Fin d)) (s t b : ℝ)
     (u : E) (hu : u ∈ Submodule.span ℝ (Set.range (fun j : lo => S.e n (j : Fin d))))
     (hstep : ‖S.apply (n + 1) u‖ ≤ b * ‖S.apply n u‖) :
     t * ‖S.fastProj (n + 1) hi u‖ ≤ b * s * ‖u‖ := by
-  -- The chain of squared inequalities:
-  --   (t‖w‖)² ≤ ‖f(n+1)u‖² ≤ (b‖f n u‖)² ≤ (b·s·‖u‖)².
   have hlower : (t * ‖S.fastProj (n + 1) hi u‖) ^ 2 ≤ ‖S.apply (n + 1) u‖ ^ 2 :=
     S.singularValue_norm_fastProj_le_norm_apply (n + 1) hi t ht hσhi u
   have hstep2 : ‖S.apply (n + 1) u‖ ^ 2 ≤ (b * ‖S.apply n u‖) ^ 2 := by
@@ -246,7 +237,6 @@ theorem oneStep_sandwich (n : ℕ) (lo hi : Finset (Fin d)) (s t b : ℝ)
         ≤ b ^ 2 * (s ^ 2 * ‖u‖ ^ 2) := by
           apply mul_le_mul_of_nonneg_left hupper (sq_nonneg b)
       _ = (b * s * ‖u‖) ^ 2 := by ring
-  -- Take square roots: both sides nonneg.
   have hL : 0 ≤ t * ‖S.fastProj (n + 1) hi u‖ := by positivity
   have hR : 0 ≤ b * s * ‖u‖ := by positivity
   nlinarith [hchain, hL, hR]
@@ -280,7 +270,6 @@ theorem geometric_recursion (a c : ℕ → ℝ) (q : ℝ) (hq : 0 ≤ q)
   induction k with
   | zero => simp
   | succ k ih =>
-    -- a (k+1) ≤ q·a k + c k ≤ q·(envelope k) + c k = envelope (k+1).
     refine (hrec k).trans ?_
     have hstep : q * a k + c k
         ≤ q * (q ^ k * a 0 + ∑ i ∈ Finset.range k, q ^ (k - 1 - i) * c i) + c k := by
@@ -288,8 +277,6 @@ theorem geometric_recursion (a c : ℕ → ℝ) (q : ℝ) (hq : 0 ≤ q)
       linarith
     refine hstep.trans (le_of_eq ?_)
     rw [Finset.sum_range_succ]
-    -- Reindex the surviving terms: each `q^{k-1-i}` gains one factor of `q`, becoming
-    -- `q^{(k+1)-1-i}`.
     have hpow : ∀ i ∈ Finset.range k,
         q * (q ^ (k - 1 - i) * c i) = q ^ (k + 1 - 1 - i) * c i := by
       intro i hi

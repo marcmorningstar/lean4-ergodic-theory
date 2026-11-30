@@ -55,9 +55,7 @@ This is the a.e. analogue of `ErgodicTheory.MeasurableSubspace`. -/
 theorem aemeasurable_orthProjMatrix_of_measurableGraph (μ : Measure X) [SFinite μ]
     (hgraph : MeasurableSet {p : X × EuclideanSpace ℝ (Fin d) | p.2 ∈ V p.1}) :
     AEMeasurable (fun x => orthProjMatrix (V x)) μ := by
-  -- Reduce to entrywise `AEMeasurable` (Matrix carries the Pi structure, defeq to `m → n → ℝ`).
   refine AEMeasurable.of_eval fun a => AEMeasurable.of_eval fun b => ?_
-  -- Rewrite the entry via the projected-basis coordinate and the polarisation identity.
   have hcoord : (fun x => orthProjMatrix (V x) a b)
       = fun x => ((‖(EuclideanSpace.single a (1 : ℝ))‖ ^ 2
             - infDist (EuclideanSpace.single a (1 : ℝ)) (V x : Set _) ^ 2)
@@ -70,7 +68,6 @@ theorem aemeasurable_orthProjMatrix_of_measurableGraph (μ : Measure X) [SFinite
     rw [orthProjMatrix_apply]
     exact starProjection_apply_coord (V x) (EuclideanSpace.single b (1 : ℝ)) a
   rw [hcoord]
-  -- Each `infDist c (V ·)` is `AEMeasurable`; constants and arithmetic preserve it.
   have ha : AEMeasurable (fun x => infDist (EuclideanSpace.single a (1 : ℝ)) (V x : Set _)) μ :=
     aemeasurable_infDist_of_measurableGraph μ hgraph _
   have hb : AEMeasurable (fun x => infDist (EuclideanSpace.single b (1 : ℝ)) (V x : Set _)) μ :=

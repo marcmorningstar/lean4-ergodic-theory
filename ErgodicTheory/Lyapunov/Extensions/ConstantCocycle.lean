@@ -110,18 +110,13 @@ theorem qpow_const {M : Matrix (Fin d) (Fin d) ℝ} (hM : Mᵀ = M) (T : X → X
     have : (1 : ℝ) ≤ n := by exact_mod_cast hn
     linarith
   have hn0 : (2 * (n : ℝ)) ≠ 0 := by positivity
-  -- `qpow = cfc (·^{1/(2n)}) (gram) = cfc (·^{1/(2n)}) (M^{2n})`.
   rw [qpow, gram_const hM]
-  -- Pull the `(2n)`-th power inside: `cfc f (M^{2n}) = cfc (fun t => f (t^{2n})) M`.
   have hcont : Continuous (fun t : ℝ => t ^ ((2 * (n : ℝ))⁻¹)) :=
     Real.continuous_rpow_const (by positivity)
   rw [← cfc_comp_pow (fun t : ℝ => t ^ ((2 * (n : ℝ))⁻¹)) (2 * n) M hcont.continuousOn hsa]
-  -- The composite function equals `|·|` on all of `ℝ`, hence on the spectrum of `M`.
   rw [absMatrix]
   refine cfc_congr (fun t _ => ?_)
-  -- Force the beta-reduced target so the `rpow` rewrites can fire.
   change (t ^ (2 * n)) ^ ((2 * (n : ℝ))⁻¹) = |t|
-  -- `(t^{2n})^{1/(2n)} = |t|`.
   have heven : Even (2 * n) := ⟨n, two_mul n⟩
   rw [← heven.pow_abs, ← Real.rpow_natCast |t| (2 * n), ← Real.rpow_mul (abs_nonneg t)]
   rw [show ((2 * n : ℕ) : ℝ) * (2 * (n : ℝ))⁻¹ = 1 by
@@ -139,7 +134,6 @@ theorem oseledetsLimit_const {M : Matrix (Fin d) (Fin d) ℝ} (hM : Mᵀ = M) (T
     oseledetsLimit (fun _ => M) T x = absMatrix M := by
   refine Matrix.ext fun i j => ?_
   simp only [oseledetsLimit, Matrix.of_apply]
-  -- The entry sequence is eventually the constant `|M| i j`.
   have hev : (fun _ : ℕ => absMatrix M i j)
       =ᶠ[atTop] fun n : ℕ => qpow (fun _ => M) T n x i j := by
     filter_upwards [eventually_ge_atTop 1] with n hn
@@ -196,13 +190,10 @@ theorem exp_exponents_const_eq_eigenvalues₀_absMatrix
         (const_integrableLogNorm M) (const_integrableLogNorm_inv M)
         ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin d)⟩)
       = (absMatrix_isHermitian M).eigenvalues₀ i := by
-  -- Extract a single point from the a.e. statement (the probability `ae`-filter is `NeBot`).
   obtain ⟨x, hx⟩ := (exp_exponents_eq_eigenvalues₀_oseledetsLimit hT (const_det_ne_zero hdet)
     (const_measurable M) (const_integrableLogNorm M) (const_integrableLogNorm_inv M)).exists
-  -- At `x`, the Oseledets limit is `|M|`; rewrite it (under the binder).
   have hΛ : oseledetsLimit (fun _ => M) T x = absMatrix M := oseledetsLimit_const hM T x
   simp only [hΛ] at hx
-  -- Now `hx` is stated for the matrix `|M|`; apply it to our Hermitian witness.
   exact hx (absMatrix_isHermitian M) i
 
 include hM hdet in

@@ -125,7 +125,6 @@ equalizer of two jointly continuous maps into a Hausdorff space (`C(X,X)` is met
 sets is closed. -/
 theorem isClosed_sectionRel :
     IsClosed {q : Params X × C(X, X) | SectionRel q.1 q.2} := by
-  -- projections to the components, all continuous
   have hT : Continuous fun q : Params X × C(X, X) ↦ q.1.1 := continuous_fst.fst
   have hS : Continuous fun q : Params X × C(X, X) ↦ q.1.2.1 := continuous_fst.snd.fst
   have hπ : Continuous fun q : Params X × C(X, X) ↦ q.1.2.2.1 := continuous_fst.snd.snd.fst
@@ -134,7 +133,6 @@ theorem isClosed_sectionRel :
   have hν : Continuous fun q : Params X × C(X, X) ↦ q.1.2.2.2.2 :=
     continuous_fst.snd.snd.snd.snd
   have hs : Continuous fun q : Params X × C(X, X) ↦ q.2 := continuous_snd
-  -- the five equalizers
   have ha : IsClosed {q : Params X × C(X, X) | q.1.2.2.1.comp q.1.1 = q.1.2.1.comp q.1.2.2.1} :=
     isClosed_eq (continuous_comp_pair hπ hT) (continuous_comp_pair hS hπ)
   have hb : IsClosed {q : Params X × C(X, X) |

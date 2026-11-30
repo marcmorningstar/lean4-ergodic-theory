@@ -260,9 +260,7 @@ theorem condKsEntropy_congr_of_conjugacy
     condKsEntropy hmα hT hinvα = condKsEntropy hmβ hS hinvβ := by
   have he' : MeasurePreserving (⇑e.symm) ν μ := MeasurePreserving.symm e he
   refine le_antisymm ?_ ?_
-  · -- `h(T | comap e 𝒜β) ≤ h(S | 𝒜β)`: realise each `α`-partition `P` as the `e`-pullback of
-    -- `e.symm⁻¹P` and transport it to `β` via E1.
-    refine iSup_le fun n => iSup_le fun P => ?_
+  · refine iSup_le fun n => iSup_le fun P => ?_
     have hcells0 : ((P.pulledBack he').pulledBack he).cells = P.cells := by
       funext i
       simp only [MeasurePartition.pulledBack_cells]
@@ -277,8 +275,7 @@ theorem condKsEntropy_congr_of_conjugacy
       rw [condKsEntropySeq, condKsEntropySeq, ksJoin_cells, ksJoin_cells, hcells0]
     rw [hPR]
     exact le_condKsEntropy hmβ hS hinvβ (P.pulledBack he')
-  · -- `h(S | 𝒜β) ≤ h(T | comap e 𝒜β)`: pull each `β`-partition `R` back through `e`.
-    refine iSup_le fun n => iSup_le fun R => ?_
+  · refine iSup_le fun n => iSup_le fun R => ?_
     rw [← condKsEntropyPartition_pulledBack_eq he hconj hT hS hmβ hinvβ hmα hinvα R]
     exact le_condKsEntropy hmα hT hinvα (R.pulledBack he)
 

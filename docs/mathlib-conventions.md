@@ -42,7 +42,8 @@ Every disable carries a one-line justification at the use site.
 ## Environment linter
 
 `lake exe runLinter OperatorEntropy` and `lake exe runLinter ErgodicTheory` (Mathlib's `#lint`
-set; `make lint` runs both) report no findings. No `@[nolint]` attributes are used; typeclass
+set; `make lint` runs both, and so does the `Build` workflow) report
+no findings. No `@[nolint]` attributes are used; typeclass
 arguments that a declaration does not use (such as `[NeZero d]`, `[IsProbabilityMeasure μ]` or
 `[Fintype n]`) are not present, with `omit [...] in` where the argument comes from a section
 `variable`.
@@ -88,6 +89,39 @@ in Mathlib namespaces so that dot notation works; they are marked `-- candidate 
   the joint continuity of `(f, ν) ↦ f_* ν` on probability measures
   (`MeasureTheory/PushforwardContinuous.lean`), and the instance
   `IsProbabilityMeasure (volume : Measure UnitAddCircle)`.
+
+## Design deviations
+
+These are differences in design, not style; a Mathlib PR of the corresponding part would have to
+change them.
+
+- **Definitions that take proofs.** `Entropy.ksEntropy hT`, `ksEntropyPartition hT P`,
+  `condKsEntropy`, and `exponents hT hA hAmeas hint hint'` with the sums `sumPosExp`, `sumAllExp`,
+  ... take the measure-preservation, ergodicity and integrability proofs as arguments. Mathlib
+  would define them for all inputs, with a junk value where the hypotheses fail.
+- **Concrete carriers.** Cocycles are `X → Matrix (Fin d) (Fin d) ℝ` with `det ≠ 0`, acting on
+  `EuclideanSpace ℝ (Fin d)` with the `L²` operator norm, not continuous linear maps of a
+  finite-dimensional normed space. The smooth results are stated on `EuclideanSpace ℝ (Fin d)`.
+- **Project-specific structures.** `MeasurePreservingFlow` and `FlowCocycle` are not built on
+  `AddAction ℝ X` or `Flow`. In `OperatorEntropy`, `vonNeumannEntropy` and `relEntropyReal` are
+  defined through eigenvalues and eigenvector overlaps, not through the continuous functional
+  calculus (`Lieb.relEntropyMat` is the `cfc` form, and `relEntropyMat_eq_relEntropyReal` relates
+  them).
+- **Section variables.** Many files declare a wide `variable` block and remove unused instances per
+  declaration with `omit ... in` (about 840 uses).
+- **Long proofs.** 48 proofs are longer than 100 lines, 6 longer than 200.
+- **Instances on Mathlib types.** `MeasurableMul₂` and `MeasurableAdd₂` on `Matrix m m α`,
+  `OpensMeasurableSpace (Matrix (Fin d) (Fin d) ℝ)`, `PolishSpace C(X, X)`,
+  `PolishSpace (ProbabilityMeasure X)`, `IsProbabilityMeasure (volume : Measure UnitAddCircle)`,
+  `Fintype (MeasurableSpace.countablePartition α n)` and `IsUltrametricDist` on the shift spaces
+  `ℕ → α₀` and `ℤ → α₀` (`Shift`, `BiShift` are `abbrev`s) are global instances; they must be removed here when Mathlib provides them.
+
+## Comments and docstrings
+
+Proofs carry no `--` comments. The remaining `--` comments stand before a declaration or command
+and mostly justify a linter option, a `maxHeartbeats` bump, an `omit` or a local instance, or mark
+a candidate for Mathlib; comments annotating hypotheses in long signatures are kept. Many theorem docstrings are longer than Mathlib's (bold titles, proof
+outlines).
 
 ## Other deviations
 

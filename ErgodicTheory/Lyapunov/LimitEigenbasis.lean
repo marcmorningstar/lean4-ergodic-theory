@@ -63,17 +63,14 @@ theorem limitEigenbasis_eigenpair (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
   set hM := (lambdaHat_isSelfAdjoint A T x).isHermitian with hMdef
   set e₁ : Fin d ≃ Fin (Fintype.card (Fin d)) :=
     (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))).symm with he₁
-  -- Unfold both reindexes down to the underlying eigenvector basis.
   have hbase : limitEigenbasis A T x e
       = hM.eigenvectorBasis (e₁.symm ((finCongr (Fintype.card_fin d)).symm e)) := by
     rw [limitEigenbasis, OrthonormalBasis.reindex_apply, OrthonormalBasis.reindex_apply]
   rw [hbase]
   set idx : Fin (Fintype.card (Fin d)) := (finCongr (Fintype.card_fin d)).symm e with hidxdef
-  -- `idx = ⟨e, …⟩` since `finCongr.symm` preserves the `ℕ`-value.
   have hidx : idx = (⟨(e : ℕ), lt_of_lt_of_eq e.isLt (Fintype.card_fin d).symm⟩ :
       Fin (Fintype.card (Fin d))) := by
     apply Fin.ext; rw [hidxdef, finCongr_symm_apply_coe]
-  -- `eigenvalues (e₁.symm idx) = eigenvalues₀ idx` via the `symm_apply_apply` cancellation.
   have hval : hM.eigenvalues (e₁.symm idx) = hM.eigenvalues₀ idx := by
     rw [Matrix.IsHermitian.eigenvalues, he₁]
     congr 1
@@ -97,14 +94,11 @@ theorem limitEigenbasis_eigenpair_exp [MeasureTheory.IsProbabilityMeasure μ] [N
   filter_upwards [oseledetsLimit_isSelfAdjoint hT hA hAmeas hint hint',
     oseledetsLimit_eigenvalues₀_eq hT hA hAmeas hint hint'] with x hsa heig
   intro e
-  -- On the Hermitian set `lambdaHat = oseledetsLimit`.
   have hH : (oseledetsLimit A T x).IsHermitian := Matrix.isHermitian_iff_isSelfAdjoint.mpr hsa
   have hlh : lambdaHat A T x = oseledetsLimit A T x := by rw [lambdaHat, ite_eq_left hH]
-  -- The two `IsHermitian` instances are over equal matrices, so their `eigenvalues₀` agree.
   have hHeq : (lambdaHat_isSelfAdjoint A T x).isHermitian.eigenvalues₀
       ⟨(e : ℕ), lt_of_lt_of_eq e.isLt (Fintype.card_fin d).symm⟩
       = hH.eigenvalues₀ ⟨(e : ℕ), lt_of_lt_of_eq e.isLt (Fintype.card_fin d).symm⟩ := by
-    -- `eigenvalues₀` depends only on the matrix; transport along `hlh` and use proof irrelevance.
     have key : ∀ (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.IsHermitian),
         M = oseledetsLimit A T x →
         hM.eigenvalues₀ ⟨(e : ℕ), lt_of_lt_of_eq e.isLt (Fintype.card_fin d).symm⟩
@@ -138,12 +132,10 @@ theorem inner_limitEigenbasis_eq_zero_of_slow [MeasureTheory.IsProbabilityMeasur
   filter_upwards [limitEigenbasis_eigenpair_exp hT hA hAmeas hint hint',
     ae_lamSing_eq_lam0 lam0 hlam0] with x hpair hlameq
   intro t v hv e het
-  -- `v ∈ vslow` ⟺ `slowProjector` fixes `v` (idempotency bridge).
   have hPv : Matrix.toEuclideanLin (slowProjector A T (Real.exp t) x) v = v := by
     rw [vslow, mem_range_toEuclideanCLM_iff (slowProjector_mul_self A T (Real.exp t) x)] at hv
     exact hv
   set b := limitEigenbasis A T x e with hb
-  -- Move the self-adjoint projector from `v` onto the eigenvector `b`.
   have hsa : IsSelfAdjoint
       (Matrix.toEuclideanCLM (𝕜 := ℝ) (slowProjector A T (Real.exp t) x)) := by
     have hstar : star (Matrix.toEuclideanCLM (𝕜 := ℝ) (slowProjector A T (Real.exp t) x))
@@ -153,22 +145,15 @@ theorem inner_limitEigenbasis_eq_zero_of_slow [MeasureTheory.IsProbabilityMeasur
   have hcoe : ∀ w, Matrix.toEuclideanLin (slowProjector A T (Real.exp t) x) w
       = Matrix.toEuclideanCLM (𝕜 := ℝ) (slowProjector A T (Real.exp t) x) w := fun w => by
     rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]; rfl
-  -- `⟪b, v⟫ = ⟪b, P v⟫ = ⟪P b, v⟫` and `P b = 0`.
   have hPb : Matrix.toEuclideanLin (slowProjector A T (Real.exp t) x) b = 0 := by
-    -- `slowProjector = cfc (indicator (Iic (exp t))) lambdaHat`, acting on the eigenvector `b`.
     rw [slowProjector]
-    -- `b` is an eigenvector of `lambdaHat` with eigenvalue `exp (lamSing e) = exp (lam0 e)`.
     have hev : Matrix.toEuclideanLin (lambdaHat A T x) b
         = Real.exp (lamSing A T x (e : ℕ)) • b := hpair e
-    -- The indicator at that eigenvalue is `0` since `exp (lam0 e) > exp t`.
     have hgt : Real.exp t < Real.exp (lamSing A T x (e : ℕ)) := by
       rw [hlameq e]; exact Real.exp_lt_exp.mpr het
     have hind : Set.indicator (Set.Iic (Real.exp t)) (1 : ℝ → ℝ)
         (Real.exp (lamSing A T x (e : ℕ))) = 0 :=
       Set.indicator_of_notMem (by simp only [Set.mem_Iic, not_le]; exact hgt) _
-    -- Apply the cfc-on-eigenvector lemma, using that `b` is an eigenvector basis vector of
-    -- `lambdaHat`: reduce `b` to the underlying `eigenvectorBasis` index and use
-    -- `toEuclideanLin_cfc_eigenvectorBasis`.
     set hM := (lambdaHat_isSelfAdjoint A T x).isHermitian with hMdef
     set e₁ : Fin d ≃ Fin (Fintype.card (Fin d)) :=
       (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))).symm with he₁
@@ -177,15 +162,12 @@ theorem inner_limitEigenbasis_eq_zero_of_slow [MeasureTheory.IsProbabilityMeasur
     rw [hbase, toEuclideanLin_cfc_eigenvectorBasis (lambdaHat A T x) hM
       (Set.indicator (Set.Iic (Real.exp t)) (1 : ℝ → ℝ))
       (e₁.symm ((finCongr (Fintype.card_fin d)).symm e))]
-    -- The eigenvalue here equals `exp (lamSing e)`, where the indicator vanishes.
     set idx : Fin (Fintype.card (Fin d)) := (finCongr (Fintype.card_fin d)).symm e with hidxdef
     have hidx : idx = (⟨(e : ℕ), lt_of_lt_of_eq e.isLt (Fintype.card_fin d).symm⟩ :
         Fin (Fintype.card (Fin d))) := by
       apply Fin.ext; rw [hidxdef, finCongr_symm_apply_coe]
     have hvaleq : hM.eigenvalues (e₁.symm idx)
         = Real.exp (lamSing A T x (e : ℕ)) := by
-      -- `eigenvalues (e₁.symm idx) = eigenvalues₀ idx`, and the eigenpair pins this to
-      -- `exp (lamSing)`.
       have h1 : hM.eigenvalues (e₁.symm idx) = hM.eigenvalues₀ idx := by
         rw [Matrix.IsHermitian.eigenvalues, he₁]
         congr 1
@@ -193,19 +175,16 @@ theorem inner_limitEigenbasis_eq_zero_of_slow [MeasureTheory.IsProbabilityMeasur
           ((Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d)))) idx) = idx
         simp [Equiv.symm_apply_apply]
       rw [h1, hidx]
-      -- compare with `limitEigenbasis_eigenpair` and `hpair`.
       have heq2 :
           (hM.eigenvalues₀ ⟨(e : ℕ), lt_of_lt_of_eq e.isLt (Fintype.card_fin d).symm⟩) • b
             = Real.exp (lamSing A T x (e : ℕ)) • b := by
         rw [← limitEigenbasis_eigenpair A T x e, ← hb, hev]
-      -- `b ≠ 0` (orthonormal basis vector), so cancel.
       have hbne : b ≠ 0 := by
         intro h0
         have hnorm := (limitEigenbasis A T x).orthonormal.1 e
         rw [← hb, h0] at hnorm; simp at hnorm
       exact smul_left_injective ℝ hbne heq2
     rw [hvaleq, hind, zero_smul]
-  -- Assemble: `⟪b, v⟫ = ⟪b, P v⟫ = ⟪P b, v⟫ = ⟪0, v⟫ = 0`.
   have hmove : (inner ℝ b v : ℝ)
       = inner ℝ
           ((Matrix.toEuclideanCLM (𝕜 := ℝ) (slowProjector A T (Real.exp t) x)) b) v := by

@@ -65,10 +65,8 @@ lemma logPartitionFunction_secantSlope_monotoneOn {p : ι → ℝ} (hp : ∀ i, 
     rw [partitionFunction_one_eq_one hp hsum, Real.log_one]
   intro a ha b hb hab
   simp only [Set.mem_ofPred_eq] at ha hb
-  -- The secant slope anchored at `1` is monotone for `a, b ≠ 1` with `a ≤ b`.
   have key := hconv.secant_mono (a := 1) (x := a) (y := b) (Set.mem_univ _) (Set.mem_univ _)
     (Set.mem_univ _) ha hb hab
-  -- Rewrite the secant slopes using `log Z_1 = 0`, turning them into `log Z_q / (q - 1)`.
   simpa only [hone, sub_zero] using key
 
 /-- The derivative of the partition function `q ↦ Z_q = ∑_{p i > 0} (p i) ^ q` at any point `q` is
@@ -98,7 +96,6 @@ lemma hasDerivAt_logPartitionFunction_one {p : ι → ℝ} (hp : ∀ i, 0 ≤ p 
   have hne : partitionFunction p 1 ≠ 0 := by
     rw [partitionFunction_one_eq_one hp hsum]; exact one_ne_zero
   have hlog := hZ.log hne
-  -- Simplify `Z'(1) / Z(1)` to `Z'(1)`, then the summands to `p i * log (p i)`.
   rw [partitionFunction_one_eq_one hp hsum, div_one] at hlog
   refine hlog.congr_deriv ?_
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -124,7 +121,6 @@ theorem renyiDim_antitone {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpos : ∃ i
     rw [partitionFunction_one_eq_one hp hsum, Real.log_one]
   have hmono := logPartitionFunction_secantSlope_monotoneOn hp hpos hsum
   have hderiv := hasDerivAt_logPartitionFunction_one hp hsum
-  -- The Rényi dimension as `g q / log ε` for `q ≠ 1`; the secant slope `g q = log Z_q / (q - 1)`.
   set g : ℝ → ℝ := fun q => Real.log (partitionFunction p q) / (q - 1) with hg
   set G : ℝ := ∑ i, p i * Real.log (p i) with hG
   have hren_ne : ∀ {q : ℝ}, q ≠ 1 → renyiDim p ε q = g q / Real.log ε := by
@@ -132,7 +128,6 @@ theorem renyiDim_antitone {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpos : ∃ i
     rw [renyiDim, ite_eq_right hq, massExponent, hg, div_div, div_div, mul_comm]
   have hren_one : renyiDim p ε 1 = G / Real.log ε := by
     rw [renyiDim, ite_eq_left rfl, hG]
-  -- Dividing by `log ε < 0` is antitone: `x ≤ y → y / log ε ≤ x / log ε`.
   have hdiv : ∀ {x y : ℝ}, x ≤ y → y / Real.log ε ≤ x / Real.log ε := by
     intro x y hxy
     exact (div_le_div_right_of_neg hlogε).mpr hxy
@@ -141,28 +136,24 @@ theorem renyiDim_antitone {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpos : ∃ i
   by_cases ha1 : a = 1
   · by_cases hb1 : b = 1
     · rw [ha1, hb1]
-    · -- a = 1 < b: need `D_b ≤ D_1`, i.e. `g b / log ε ≤ G / log ε`, i.e. `G ≤ g b`.
-      rw [ha1, hren_one, hren_ne hb1]
+    · rw [ha1, hren_one, hren_ne hb1]
       refine hdiv ?_
       have h1b : (1 : ℝ) < b := lt_of_le_of_ne (ha1 ▸ hab) (Ne.symm hb1)
       have hsl := hconv.le_slope_of_hasDerivAt (Set.mem_univ 1) (Set.mem_univ b) h1b hderiv
       rw [slope_def_field, hone, sub_zero] at hsl
       simpa only [hg] using hsl
   · by_cases hb1 : b = 1
-    · -- a < 1 = b: need `D_1 ≤ D_a`, i.e. `G / log ε ≤ g a / log ε`, i.e. `g a ≤ G`.
-      rw [hb1, hren_one, hren_ne ha1]
+    · rw [hb1, hren_one, hren_ne ha1]
       refine hdiv ?_
       have ha1' : a < (1 : ℝ) := lt_of_le_of_ne (hb1 ▸ hab) ha1
       have hsl := hconv.slope_le_of_hasDerivAt (Set.mem_univ a) (Set.mem_univ 1) ha1' hderiv
       rw [slope_def_field, hone, zero_sub] at hsl
-      -- `slope h a 1 = -log(Z a)/(1 - a) = log(Z a)/(a - 1) = g a`, so `g a ≤ G`.
       have heq : -Real.log (partitionFunction p a) / (1 - a) =
           Real.log (partitionFunction p a) / (a - 1) := by
         rw [neg_div, ← div_neg, neg_sub]
       rw [heq] at hsl
       simpa only [hg] using hsl
-    · -- a ≠ 1, b ≠ 1: pure secant monotonicity, divided by `log ε < 0`.
-      rw [hren_ne ha1, hren_ne hb1]
+    · rw [hren_ne ha1, hren_ne hb1]
       refine hdiv ?_
       exact hmono ha1 hb1 hab
 

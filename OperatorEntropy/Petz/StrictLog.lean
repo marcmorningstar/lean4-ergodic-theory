@@ -41,11 +41,9 @@ def resIntegrand (t x : ℝ) : ℝ := (x + t)⁻¹ - (1 + t)⁻¹
 /-- The positive kernel `t ↦ ((c+t)(1+t))⁻¹` is integrable on `(0, ∞)` for `c > 0`. -/
 lemma integrableOn_resKernel {c : ℝ} (hc : 0 < c) :
     IntegrableOn (fun t => ((c + t) * (1 + t))⁻¹) (Ioi (0 : ℝ)) := by
-  -- integrability of `(1+t)⁻² = ((1+t)⁻¹)^2` on `Ioi 0` via FTC (antiderivative `-(1+t)⁻¹ → 0`)
   have hsq : IntegrableOn (fun t => ((1 + t)⁻¹) ^ 2) (Ioi (0 : ℝ)) := by
     apply integrableOn_Ioi_deriv_of_nonneg (g := fun t => -(1 + t)⁻¹) (l := 0)
-    · -- continuity at 0
-      apply ContinuousAt.continuousWithinAt
+    · apply ContinuousAt.continuousWithinAt
       fun_prop (disch := norm_num)
     · intro t ht
       have ht0 : (0 : ℝ) < t := ht
@@ -58,19 +56,16 @@ lemma integrableOn_resKernel {c : ℝ} (hc : 0 < c) :
       convert hd.neg using 1
       ring
     · intro t ht; positivity
-    · -- tendsto -(1+t)⁻¹ → 0
-      have : Tendsto (fun t : ℝ => (1 + t)⁻¹) atTop (𝓝 0) := by
+    · have : Tendsto (fun t : ℝ => (1 + t)⁻¹) atTop (𝓝 0) := by
         apply Filter.Tendsto.comp tendsto_inv_atTop_zero
         exact tendsto_atTop_add_const_left atTop 1 tendsto_id
       simpa using this.neg
-  -- dominate the kernel by `(min c 1)⁻¹ • (1+t)⁻²`
   set K : ℝ := (min c 1)⁻¹ with hK
   have hKpos : 0 < K := by rw [hK]; positivity
   apply Integrable.mono' (g := fun t => K * ((1 + t)⁻¹) ^ 2) (hsq.const_mul K)
   · apply Measurable.aestronglyMeasurable
     fun_prop
-  · -- a.e. bound
-    apply (ae_restrict_iff' measurableSet_Ioi).mpr
+  · apply (ae_restrict_iff' measurableSet_Ioi).mpr
     apply Filter.Eventually.of_forall
     intro t ht
     have ht0 : (0 : ℝ) < t := ht
@@ -83,7 +78,6 @@ lemma integrableOn_resKernel {c : ℝ} (hc : 0 < c) :
     have hminpos : (0 : ℝ) < min c 1 := lt_min hc one_pos
     rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
     rw [hK]
-    -- ((c+t)(1+t))⁻¹ ≤ (min c 1)⁻¹ (1+t)⁻²
     rw [mul_inv]
     have hle : (c + t)⁻¹ ≤ (min c 1)⁻¹ * (1 + t)⁻¹ := by
       rw [← mul_inv]

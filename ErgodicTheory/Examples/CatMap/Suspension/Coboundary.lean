@@ -63,11 +63,9 @@ theorem const_one_not_isFlowCoboundary_catSuspension :
   refine not_isFlowCoboundary_suspensionFlow_of_inducedPeriodicSum_ne_zero
     catTorusEquiv measurable_catRoof measurePreserving_catTorusEquiv catRoof_ge_one one_pos
     (n := 1) (p := 0) ?_ (fun _ => (1 : ℝ)) ?_
-  · -- `0` is a period-`1` point of the cat map.
-    rw [Function.iterate_one, catTorusEquiv_apply]
+  · rw [Function.iterate_one, catTorusEquiv_apply]
     exact catTorus_zero_fixed
-  · -- The period-`1` induced sum is the single lap integral `∫₀^{catRoof 0} 1 = catRoof 0 = 1 ≠ 0`.
-    have hone : birkhoffSum (⇑catTorusEquiv)
+  · have hone : birkhoffSum (⇑catTorusEquiv)
         (inducedBaseCocycle catTorusEquiv measurable_catRoof (fun _ => (1 : ℝ))) 1 0 = 1 := by
       rw [birkhoffSum, Finset.sum_range_one, Function.iterate_zero_apply, inducedBaseCocycle]
       simp only [catRoof, intervalIntegral.integral_const, smul_eq_mul, mul_one, sub_zero]

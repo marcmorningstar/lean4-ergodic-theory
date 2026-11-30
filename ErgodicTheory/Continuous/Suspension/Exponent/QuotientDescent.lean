@@ -79,7 +79,6 @@ theorem coverCocycle_suspensionAct_log_discrepancy [NeZero d] (hc : ∀ x, c ≤
     |Real.log ‖coverCocycle A T hτ hc hcpos (suspensionAct T hτ (n : ℤ) (x, s)) t‖
         - Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖|
       ≤ |Real.log ‖cocycle A (⇑T) n x‖| + |Real.log ‖(cocycle A (⇑T) n x)⁻¹‖| := by
-  -- Strict positivity of the two fixed factors, from invertibility.
   have hcocpos : 0 < ‖cocycle A (⇑T) n x‖ := norm_pos_of_isUnit_det hU
   have hcocinvpos : 0 < ‖(cocycle A (⇑T) n x)⁻¹‖ := by
     refine norm_pos_of_isUnit_det (M := (cocycle A (⇑T) n x)⁻¹) (Ne.isUnit ?_)
@@ -87,7 +86,6 @@ theorem coverCocycle_suspensionAct_log_discrepancy [NeZero d] (hc : ∀ x, c ≤
     have := Matrix.det_nonsing_inv_mul_det (cocycle A (⇑T) n x) hU
     rw [h0, zero_mul] at this
     exact zero_ne_one this
-  -- Upper bound on `log ‖q‖`: from `‖p‖ ≤ ‖q‖ * ‖cocycle‖` (opNorm_le).
   have hup : Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖
       ≤ Real.log ‖coverCocycle A T hτ hc hcpos (suspensionAct T hτ (n : ℤ) (x, s)) t‖
           + Real.log ‖cocycle A (⇑T) n x‖ := by
@@ -97,7 +95,6 @@ theorem coverCocycle_suspensionAct_log_discrepancy [NeZero d] (hc : ∀ x, c ≤
             * ‖cocycle A (⇑T) n x‖) := Real.log_le_log hp hle
       _ = Real.log ‖coverCocycle A T hτ hc hcpos (suspensionAct T hτ (n : ℤ) (x, s)) t‖
             + Real.log ‖cocycle A (⇑T) n x‖ := Real.log_mul (ne_of_gt hq) (ne_of_gt hcocpos)
-  -- Upper bound on `log ‖p‖` reversed: from `‖q‖ ≤ ‖p‖ * ‖cocycle⁻¹‖` (opNorm_ge).
   have hge : Real.log ‖coverCocycle A T hτ hc hcpos (suspensionAct T hτ (n : ℤ) (x, s)) t‖
       ≤ Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖
           + Real.log ‖(cocycle A (⇑T) n x)⁻¹‖ := by
@@ -108,9 +105,6 @@ theorem coverCocycle_suspensionAct_log_discrepancy [NeZero d] (hc : ∀ x, c ≤
       _ = Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖
             + Real.log ‖(cocycle A (⇑T) n x)⁻¹‖ :=
           Real.log_mul (ne_of_gt hp) (ne_of_gt hcocinvpos)
-  -- Assemble the two-sided bound. `Q - P ≤ log‖inv‖ ≤ |log‖inv‖|` (from `hge`) gives the upper
-  -- side; `P - Q ≤ log‖cocycle‖ ≤ |log‖cocycle‖|` (from `hup`) gives the lower side. Each `log`
-  -- factor is bounded by its absolute value (`le_abs_self`, `neg_abs_le`), so the sum dominates.
   rw [abs_le]
   refine ⟨?_, ?_⟩
   · have h1 : Real.log ‖cocycle A (⇑T) n x‖ ≤ |Real.log ‖cocycle A (⇑T) n x‖| := le_abs_self _
@@ -142,11 +136,9 @@ theorem coverCocycle_suspensionAct_tendsto_exponent [NeZero d] (hc : ∀ x, c �
         Real.log ‖coverCocycle A T hτ hc hcpos (suspensionAct T hτ (n : ℤ) (x, s)) t‖ / t)
       atTop (𝓝 L) := by
   set C : ℝ := |Real.log ‖cocycle A (⇑T) n x‖| + |Real.log ‖(cocycle A (⇑T) n x)⁻¹‖| with hCdef
-  -- Abbreviate the two `log`-norm functions.
   set P : ℝ → ℝ := fun t => Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖ with hPdef
   set Q : ℝ → ℝ := fun t =>
     Real.log ‖coverCocycle A T hτ hc hcpos (suspensionAct T hτ (n : ℤ) (x, s)) t‖ with hQdef
-  -- The two squeezing functions: `(P t - C)/t` and `(P t + C)/t`, both → `L`.
   have hConst : Tendsto (fun t : ℝ => C / t) atTop (𝓝 0) :=
     Tendsto.div_atTop tendsto_const_nhds tendsto_id
   have hLo : Tendsto (fun t : ℝ => P t / t - C / t) atTop (𝓝 L) := by
@@ -155,7 +147,6 @@ theorem coverCocycle_suspensionAct_tendsto_exponent [NeZero d] (hc : ∀ x, c �
   have hUp : Tendsto (fun t : ℝ => P t / t + C / t) atTop (𝓝 L) := by
     have := hL.add hConst
     simpa using this
-  -- The eventual two-sided sandwich `(P t - C)/t ≤ Q t / t ≤ (P t + C)/t`.
   have hsand : ∀ᶠ t : ℝ in atTop,
       P t / t - C / t ≤ Q t / t ∧ Q t / t ≤ P t / t + C / t := by
     filter_upwards [hret, hp, hq, eventually_gt_atTop (0 : ℝ)]
@@ -164,7 +155,6 @@ theorem coverCocycle_suspensionAct_tendsto_exponent [NeZero d] (hc : ∀ x, c �
       A T hτ hc hcpos n x s t htret hU htp htq
     rw [abs_le] at hdisc
     obtain ⟨hd1, hd2⟩ := hdisc
-    -- `hd1 : -C ≤ Q t - P t`, `hd2 : Q t - P t ≤ C` (P, Q as set above).
     have hinv : 0 < t⁻¹ := inv_pos.2 htpos
     refine ⟨?_, ?_⟩
     · have : (P t - C) * t⁻¹ ≤ Q t * t⁻¹ :=
@@ -175,7 +165,6 @@ theorem coverCocycle_suspensionAct_tendsto_exponent [NeZero d] (hc : ∀ x, c �
         mul_le_mul_of_nonneg_right (by linarith [hd2]) (le_of_lt hinv)
       rw [add_mul] at this
       simpa only [div_eq_mul_inv] using this
-  -- Split the conjunction into the two one-sided eventual bounds and squeeze.
   have hlow : ∀ᶠ t : ℝ in atTop, P t / t - C / t ≤ Q t / t := hsand.mono fun _ h => h.1
   have hupp : ∀ᶠ t : ℝ in atTop, Q t / t ≤ P t / t + C / t := hsand.mono fun _ h => h.2
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hLo hUp hlow hupp

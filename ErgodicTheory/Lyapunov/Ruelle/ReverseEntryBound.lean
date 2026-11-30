@@ -51,11 +51,9 @@ lemma card_filter_apply_eq_le {d : ℕ} (i j : Fin d) :
     (Finset.univ.filter (fun σ : Equiv.Perm (Fin d) => σ j = i)).card
       ≤ (d - 1).factorial := by
   classical
-  -- `Fintype.card {x : Fin d // x ≠ j} = d - 1`.
   have hcard : Fintype.card {x : Fin d // x ≠ j} = d - 1 := by
     rw [Fintype.card_subtype_compl]
     simp
-  -- Injection target: `Perm {x // x ≠ j}`.
   have hpres : ∀ (σ : Equiv.Perm (Fin d)), σ j = i →
       ∀ x, (Equiv.swap i j * σ) x ≠ j ↔ x ≠ j := by
     intro σ hσ x
@@ -80,7 +78,6 @@ lemma card_filter_apply_eq_le {d : ℕ} (i j : Fin d) :
   · intro σ hσ τ hτ hστ
     simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_univ, true_and] at hσ hτ
     simp only [dite_eq_left hσ, dite_eq_left hτ] at hστ
-    -- Equal subtypePerms ⟹ swap*σ = swap*τ on `{x≠j}`; both fix j ⟹ equal everywhere.
     have key : ∀ x : Fin d, (Equiv.swap i j * σ) x = (Equiv.swap i j * τ) x := by
       intro x
       by_cases hx : x = j
@@ -119,19 +116,16 @@ lemma prod_entry_bound {d : ℕ} (S : Matrix (Fin d) (Fin d) ℝ) (g : Fin d →
   classical
   have hcard : (Finset.univ.erase j).card = d - 1 := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_univ, Fintype.card_fin]
-  -- Step 1: termwise bound by the forward estimate.
   have hstep1 : ∏ k ∈ Finset.univ.erase j, |S (σ k) k|
       ≤ ∏ k ∈ Finset.univ.erase j, c * Real.exp (-(max (g k - g (σ k)) 0)) := by
     apply Finset.prod_le_prod₀
     · intro k _; exact abs_nonneg _
     · intro k _; exact hfwd (σ k) k
-  -- Step 2: factor the product.
   have hstep2 : ∏ k ∈ Finset.univ.erase j, c * Real.exp (-(max (g k - g (σ k)) 0))
       = c ^ (d - 1) * Real.exp (-(∑ k ∈ Finset.univ.erase j, max (g k - g (σ k)) 0)) := by
     rw [Finset.prod_mul_distrib, Finset.prod_const, hcard]
     congr 1
     rw [← Real.exp_sum, ← Finset.sum_neg_distrib, Finset.sum_neg_distrib]
-  -- Step 3: drop the `max` (each `max(x,0) ≥ x`, so `-∑max ≤ -∑x`).
   have hsum_ge : ∑ k ∈ Finset.univ.erase j, (g k - g (σ k))
       ≤ ∑ k ∈ Finset.univ.erase j, max (g k - g (σ k)) 0 :=
     Finset.sum_le_sum (fun k _ => le_max_left _ _)
@@ -164,7 +158,6 @@ theorem entry_reverse_bound_of_orthogonal {d : ℕ} (S : Matrix (Fin d) (Fin d) 
   classical
   intro i j
   have hc0 : (0:ℝ) ≤ c := le_trans zero_le_one hc
-  -- `det S = ±1`.
   have hdet : S.det = 1 ∨ S.det = -1 := by
     have h2 : S.det ^ 2 = 1 := by
       have := congrArg Matrix.det hS
@@ -174,14 +167,12 @@ theorem entry_reverse_bound_of_orthogonal {d : ℕ} (S : Matrix (Fin d) (Fin d) 
     rcases mul_eq_zero.1 hfac with h | h
     · left; linarith
     · right; linarith
-  -- `S i j = (S⁻¹) j i = Ring.inverse (det S) * adjugate S j i`.
   have hinv : S⁻¹ = Sᵀ := Matrix.inv_eq_right_inv hS
   have hentry : S i j = Ring.inverse S.det * Matrix.adjugate S j i := by
     have : (S⁻¹) j i = Ring.inverse S.det * Matrix.adjugate S j i := by
       rw [Matrix.inv_def]; simp [Matrix.smul_apply, Ring.inverse_eq_inv', smul_eq_mul]
     rw [hinv] at this
     simpa [Matrix.transpose_apply] using this
-  -- `|S i j| = |adjugate S j i|` (since `|Ring.inverse (det S)| = 1`).
   have habs : |S i j| = |Matrix.adjugate S j i| := by
     rw [hentry, abs_mul]
     have hri : |Ring.inverse S.det| = 1 := by
@@ -189,21 +180,16 @@ theorem entry_reverse_bound_of_orthogonal {d : ℕ} (S : Matrix (Fin d) (Fin d) 
         simp [h, Ring.inverse_one, show Ring.inverse (-1 : ℝ) = -1 from by
           rw [Ring.inverse_eq_inv']; norm_num]
     rw [hri, one_mul]
-  -- `adjugate S j i = det (S.updateRow i (Pi.single j 1))`.
   rw [habs, Matrix.adjugate_apply]
   set M : Matrix (Fin d) (Fin d) ℝ := S.updateRow i (Pi.single j 1) with hMdef
-  -- Leibniz bound.
   refine (abs_det_le_sum_abs_prod M).trans ?_
-  -- Each term: nonzero only when `σ j = i`; then `= ∏_{k≠j}|S(σk)k| ≤ B`.
   set B : ℝ := c ^ (d - 1) * Real.exp (-(g i - g j)) with hBdef
   have hB0 : 0 ≤ B := by rw [hBdef]; positivity
-  -- termwise: `∏_k |M (σ k) k| ≤ if σ j = i then B else 0`.
   have hterm : ∀ σ : Equiv.Perm (Fin d),
       ∏ k, |M (σ k) k| ≤ (if σ j = i then B else 0) := by
     intro σ
     by_cases hσ : σ j = i
     · rw [ite_eq_left hσ]
-      -- The factor at `k = j` is `|Pi.single j 1 j| = 1`; pull it out, leaving the erase-j product.
       have hsplit : ∏ k, |M (σ k) k|
           = |M (σ j) j| * ∏ k ∈ Finset.univ.erase j, |M (σ k) k| := by
         rw [← Finset.prod_erase_mul Finset.univ _ (Finset.mem_univ j)]; ring
@@ -220,7 +206,6 @@ theorem entry_reverse_bound_of_orthogonal {d : ℕ} (S : Matrix (Fin d) (Fin d) 
       rw [hsplit, hMjj, one_mul, hrest]
       exact prod_entry_bound S g c hc0 hfwd σ i j hσ
     · rw [ite_eq_right hσ]
-      -- The factor at `k = σ⁻¹ i` is `|Pi.single j 1 (σ⁻¹ i)| = 0` since `σ⁻¹ i ≠ j`.
       have hki : σ⁻¹ i ≠ j := by
         intro h; apply hσ; rw [← h]; simp
       have hself : σ (σ⁻¹ i) = i := by
@@ -231,10 +216,8 @@ theorem entry_reverse_bound_of_orthogonal {d : ℕ} (S : Matrix (Fin d) (Fin d) 
           ≤ ∏ k, |M (σ k) k| := le_refl _
         _ = 0 := by
             rw [← Finset.prod_erase_mul Finset.univ _ (Finset.mem_univ (σ⁻¹ i)), this, mul_zero]
-  -- Sum the termwise bound; the `ite` sum collapses to `card(filter)·B`.
   refine (Finset.sum_le_sum (fun σ _ => hterm σ)).trans ?_
   rw [← Finset.sum_filter (fun σ : Equiv.Perm (Fin d) => σ j = i) (fun _ => B)]
-  -- `∑_{σ ∈ filter} B = card • B ≤ (d-1)! • B = (d-1)!·c^(d-1)·exp(...)`.
   rw [Finset.sum_const, nsmul_eq_mul]
   have hcardle := card_filter_apply_eq_le i j
   calc ((Finset.univ.filter (fun σ : Equiv.Perm (Fin d) => σ j = i)).card : ℝ) * B

@@ -215,12 +215,9 @@ theorem map_suspensionFlowMap_suspensionMeasure₀ {μ : Measure X} [SFinite μ]
   have hpre : suspensionTranslate (X := X) t ⁻¹' (suspensionTranslate t '' suspensionDomain τ)
       = suspensionDomain τ :=
     preimage_image_eq _ (suspensionTranslateEquiv (X := X) t).injective
-  -- `(ν|_𝓕).map S t = ν|_(S t '' 𝓕)`, using that `S t` preserves `ν = μ × volume`.
   have hrestrict : ((μ.prod volume).restrict (suspensionDomain τ)).map (suspensionTranslate t)
       = (μ.prod volume).restrict (suspensionTranslate t '' suspensionDomain τ) := by
     rw [← hStransl.map_eq, Measure.restrict_map hmS hSimage, hpre, hStransl.map_eq]
-  -- Push the descent `ζ_t ∘ π = π ∘ S t` through the quotient, then apply
-  -- fundamental-domain independence.
   rw [suspensionMeasure₀, Measure.map_map hmζ hmπ, suspensionFlowMap_comp_mk T hτ t,
     ← Measure.map_map hmπ hmS, hrestrict, map_restrict_image_translate_eq T hτ hT hc hcpos t]
 

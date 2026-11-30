@@ -74,25 +74,18 @@ theorem measurable_norm_toEuclideanCLM_cocycle {A : X → Matrix (Fin d) (Fin d)
     (hA : Measurable A) {T : X → X} (hT : Measurable T) (n : ℕ) :
     Measurable (fun p : X × EuclideanSpace ℝ (Fin d) =>
       ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n p.1) p.2‖) := by
-  -- Rewrite the action through `EuclideanSpace ≃ (Fin d → ℝ)`:
-  -- `toEuclideanCLM M v = toLp 2 (M *ᵥ ofLp v)`.
-  -- `toEuclideanCLM M v = toLp 2 (M *ᵥ ofLp v)` definitionally (`ofLp_toEuclideanCLM` and
-  -- `toLp_ofLp` are both `rfl`), so the two presentations of the norm are the same function.
   have hrw : (fun p : X × EuclideanSpace ℝ (Fin d) =>
         ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n p.1) p.2‖)
       = fun p : X × EuclideanSpace ℝ (Fin d) =>
         ‖(WithLp.toLp 2 ((cocycle A T n p.1).mulVec (WithLp.ofLp p.2)) :
           EuclideanSpace ℝ (Fin d))‖ := rfl
   rw [hrw]
-  -- `(x, v) ↦ (x, ofLp v)` is measurable (`ofLp` continuous on the Borel `EuclideanSpace`).
   have hofLp : Measurable (WithLp.ofLp : EuclideanSpace ℝ (Fin d) → (Fin d → ℝ)) :=
     (PiLp.continuous_ofLp 2 fun _ : Fin d => ℝ).measurable
   have hmap : Measurable (fun p : X × EuclideanSpace ℝ (Fin d) => (p.1, WithLp.ofLp p.2)) :=
     measurable_fst.prodMk (hofLp.comp measurable_snd)
-  -- `(x, w) ↦ (cocycle A T n x) *ᵥ w` is jointly measurable.
   have hmulVec : Measurable (fun q : X × (Fin d → ℝ) => (cocycle A T n q.1).mulVec q.2) :=
     measurable_cocycleMulVec hA hT n
-  -- Compose, then post-compose with the continuous `toLp` and the continuous norm.
   have htoLp : Continuous (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) :=
     PiLp.continuous_toLp 2 fun _ : Fin d => ℝ
   exact (continuous_norm.comp htoLp).measurable.comp (hmulVec.comp hmap)
@@ -108,8 +101,6 @@ and `Measurable.limsup` lifts the per-step measurability to the limsup. -/
 theorem jointMeasurable_lambdaBar {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hA : Measurable A) {T : X → X} (hT : Measurable T) :
     Measurable (fun p : X × EuclideanSpace ℝ (Fin d) => lambdaBar A T p.1 p.2) := by
-  -- `lambdaBar A T x v = limsup_n s n (x, v)` with
-  -- `s n (x, v) = (n : ℝ)⁻¹ · log ‖toEuclideanCLM (cocycle A T n x) v‖`.
   refine Measurable.limsup (fun n => ?_)
   have hnorm : Measurable (fun p : X × EuclideanSpace ℝ (Fin d) =>
       ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n p.1) p.2‖) :=

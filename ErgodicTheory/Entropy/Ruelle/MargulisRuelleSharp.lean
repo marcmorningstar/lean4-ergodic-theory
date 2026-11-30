@@ -334,7 +334,6 @@ theorem ksEntropy_iterate_le_integral (hT : MeasurePreserving T μ μ) (hT1 : Co
   refine Finset.sum_le_sum fun c _ => ?_
   rw [gridPartition_cells, ← smul_eq_mul, ← Measure.real_def, ← setIntegral_const]
   refine setIntegral_mono_ae_restrict (integrable_const _).integrableOn hfint.integrableOn ?_
-  -- At a.e. point of the cell, the log transition count is bounded by `f`.
   have hK' : ∀ᵐ x ∂μ, x ∈ K := measure_eq_zero_iff_ae_notMem.1 hμK |>.mono fun x hx => by
     simpa using hx
   refine (ae_restrict_iff' (measurableSet_gridCell k c)).2 ?_
@@ -391,13 +390,11 @@ theorem margulisRuelle_of_ae_eq_derivativeCocycle :
   set L := sumPosExp hT hA hAm hint hint'
   set c : ℕ → ℝ := fun n =>
     (Real.log (1 + (12 * d) ^ d) + ∫ x, Real.log (matVolProd (cocycle A T n x)) ∂μ) / n with hc
-  -- `h(T) ≤ cₙ` for all `n ≥ 1`.
   have hle : ∀ n : ℕ, 1 ≤ n → Entropy.ksEntropy hmp ≤ ((c n : ℝ) : EReal) := by
     intro n hn
     have h1 := ksEntropy_iterate_le_integral hmp hT1 hK hμK hAm hAT n
     rw [Entropy.ksEntropy_iterate hmp] at h1
     exact EReal.le_div_of_nsmul_le hn h1
-  -- `cₙ → ∑ λᵢ⁺`.
   have hlim : Tendsto c atTop (𝓝 L) := by
     obtain ⟨B, -, hB⟩ := ae_log_matVolProd_le hmp hT1 hK hμK hAT
     have hdom : Tendsto (fun n : ℕ => ∫ x, (n : ℝ)⁻¹ * Real.log (matVolProd (cocycle A T n x)) ∂μ)
@@ -425,7 +422,6 @@ theorem margulisRuelle_of_ae_eq_derivativeCocycle :
     filter_upwards [eventually_ge_atTop 1] with n hn
     simp only [hc]
     rw [add_div, integral_const_mul, div_eq_inv_mul (∫ x, _ ∂μ)]
-  -- Pass to the limit in `EReal`.
   induction h : Entropy.ksEntropy hmp using EReal.rec with
   | bot => exact bot_le
   | top =>

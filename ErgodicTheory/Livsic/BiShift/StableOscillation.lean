@@ -225,12 +225,10 @@ theorem stable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
   have : Fintype α₀ := Fintype.ofFinite α₀
   set Cs : ℝ := (C : ℝ) * (1 / 2 : ℝ) ^ (r : ℝ) / (1 - (1 / 2 : ℝ) ^ (r : ℝ)) with hCs
   set lam : Measure (StablePairs α₀) := stablePairMeasure ν with hlam
-  -- measure preservation of the shift and telescoping
   have hmp : MeasurePreserving biShiftMap (bernZ ν) (bernZ ν) := by
     rw [← coe_biShiftEquiv]
     exact measurePreserving_biShiftEquiv_bernZ ν
   have htel := ae_birkhoffSum_eq_endpoint hmp hae
-  -- pull telescoping back along the two marginals
   have htel1 : ∀ᵐ w ∂lam, ∀ N,
       birkhoffSum biShiftMap φ N (stableFst w)
         = u (biShiftMap^[N] (stableFst w)) - u (stableFst w) := by
@@ -243,7 +241,6 @@ theorem stable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
     have hmap := (measurePreserving_stableSnd ν).map_eq
     exact ae_of_ae_map (measurePreserving_stableSnd ν).measurable.aemeasurable
       (by rw [hmap]; exact htel)
-  -- the target set and the per-ε bound
   rw [ae_iff]
   set B : Set (StablePairs α₀) := {w | ¬ |u (stableSnd w) - u (stableFst w)| ≤ Cs} with hB
   have key : ∀ k : ℕ, lam B ≤ 2 * ((k + 1 : ℕ) : ℝ≥0∞)⁻¹ := by
@@ -252,10 +249,8 @@ theorem stable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
     have hεne : ε ≠ 0 := by
       rw [hε]
       exact ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top (k + 1))
-    -- Lusin compact for u
     obtain ⟨K, hKco, hKmass, hKcont⟩ := lusin_continuousOn (μ := bernZ ν) hu hεne
     have hKmeas : MeasurableSet K := hKco.isClosed.measurableSet
-    -- the common-return events
     set A : ℕ → Set (StablePairs α₀) := fun N =>
       {w | biShiftMap^[N] (stableFst w) ∈ K ∧ biShiftMap^[N] (stableSnd w) ∈ K} with hA
     have hAcompl : ∀ N, lam (A N)ᶜ ≤ 2 * ε := by
@@ -283,9 +278,7 @@ theorem stable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
         _ = bernZ ν Kᶜ + bernZ ν Kᶜ := by rw [hm1, hm2]
         _ ≤ ε + ε := add_le_add hKmass.le hKmass.le
         _ = 2 * ε := by rw [two_mul]
-    -- the non-frequent set
     have hnotfreq := measure_not_frequently_le lam (A := A) hAcompl
-    -- deterministic step: telescoping + frequent returns force membership in the good set
     have hdet : ∀ᵐ w ∂lam,
         (∀ N₀ : ℕ, ∃ N, N₀ ≤ N ∧ w ∈ A N) → |u (stableSnd w) - u (stableFst w)| ≤ Cs := by
       filter_upwards [htel1, htel2] with w hw1 hw2 hfreq
@@ -297,7 +290,6 @@ theorem stable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
         (fun N₀ => ?_)
       obtain ⟨N, hN, hw⟩ := hfreq N₀
       exact ⟨N, hN, hw.1, hw.2⟩
-    -- combine: B is a.e. contained in the non-frequent set
     have hBsub : lam B ≤ lam {w | ¬ ∀ N₀ : ℕ, ∃ N, N₀ ≤ N ∧ w ∈ A N} + 0 := by
       rw [add_zero]
       have hincl : B ⊆ {w | ¬ ∀ N₀ : ℕ, ∃ N, N₀ ≤ N ∧ w ∈ A N}
@@ -320,11 +312,9 @@ theorem stable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
         _ = lam {w | ¬ ∀ N₀ : ℕ, ∃ N, N₀ ≤ N ∧ w ∈ A N} := by rw [hz, add_zero]
     rw [add_zero] at hBsub
     exact le_trans hBsub hnotfreq
-  -- conclude lam B = 0 from the vanishing sequence of bounds
   by_contra hne
   have hpos : 0 < lam B := pos_iff_ne_zero.mpr hne
   have hfin : lam B ≠ ∞ := measure_ne_top lam B
-  -- pick k with 2 * (k+1)⁻¹ < lam B
   have hhalf_pos : lam B / 2 ≠ 0 := by
     simp only [ne_eq, ENNReal.div_eq_zero_iff, not_or]
     exact ⟨hne, by norm_num⟩

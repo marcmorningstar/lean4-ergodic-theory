@@ -39,14 +39,12 @@ theorem sum_negMulLog_le_log_card {ι : Type*} {s : Finset ι} {p : ι → ℝ}
     (hs : s.Nonempty) (hp : ∀ i ∈ s, 0 ≤ p i) (hsum : ∑ i ∈ s, p i = 1) :
     ∑ i ∈ s, Real.negMulLog (p i) ≤ Real.log s.card := by
   have hKpos : (0 : ℝ) < (s.card : ℝ) := by exact_mod_cast hs.card_pos
-  -- concave Jensen inequality with uniform weights `1 / |s|`
   have hjensen := concaveOn_negMulLog.le_map_sum (t := s)
     (w := fun _ => (s.card : ℝ)⁻¹) (p := p)
     (fun i _ => by positivity)
     (by rw [Finset.sum_const, nsmul_eq_mul]; exact mul_inv_cancel₀ hKpos.ne')
     (fun i hi => Set.mem_Ici.mpr (hp i hi))
   simp only [smul_eq_mul, ← Finset.mul_sum, hsum, mul_one] at hjensen
-  -- evaluate `negMulLog (1 / |s|)`
   have hval : Real.negMulLog ((s.card : ℝ)⁻¹) = (s.card : ℝ)⁻¹ * Real.log (s.card : ℝ) := by
     unfold Real.negMulLog
     rw [Real.log_inv]; ring

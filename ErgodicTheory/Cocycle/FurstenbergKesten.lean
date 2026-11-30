@@ -336,8 +336,7 @@ theorem furstenbergKesten_norm
     ∃ lam : ℝ, ∀ᵐ x ∂μ,
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖) atTop (𝓝 lam) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: the matrix algebra is trivial, every norm is `0`, limit is `0`.
-    subst hd
+  · subst hd
     refine ⟨0, Filter.Eventually.of_forall fun x => ?_⟩
     have : (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖) = fun _ => 0 := by
       funext n; rw [Subsingleton.elim (cocycle A T n x) 0]; simp
@@ -345,7 +344,6 @@ theorem furstenbergKesten_norm
   · have : NeZero d := ⟨hd.ne'⟩
     have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
     have hTmeas : Measurable T := hmp.measurable
-    -- bounded-below proviso: `(∫ g_{n+1})/(n+1) ≥ - ∫ log⁺‖A⁻¹‖`.
     refine (tendsto_kingman_ergodic hT (isSubadditiveCocycle_logNorm hA)
       (fun n => integrable_logNorm_cocycle hmp hA hAmeas hint hint' n) ?_)
     refine ⟨- ∫ x, Real.posLog ‖(A x)⁻¹‖ ∂μ, ?_⟩
@@ -388,12 +386,10 @@ theorem furstenbergKesten_norm_inv
     have hTmeas : Measurable T := hmp.measurable
     refine (tendsto_kingman_ergodic hT (isSubadditiveCocycle_logNorm_inv hA)
       (fun n => integrable_logNorm_inv_cocycle hmp hA hAmeas hint hint' n) ?_)
-    -- bounded-below proviso: `(∫ g_{n+1})/(n+1) ≥ - ∫ log⁺‖A‖`.
     refine ⟨- ∫ x, Real.posLog ‖A x‖ ∂μ, ?_⟩
     rintro _ ⟨n, rfl⟩
     have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
     rw [le_div_iff₀ hpos]
-    -- lower bound: `- birkhoffSum (log⁺‖A‖) (n+1) ≤ log‖(A⁽ⁿ⁺¹⁾)⁻¹‖`.
     have hlb : ∀ x, - birkhoffSum T (fun y => Real.posLog ‖A y‖) (n + 1) x ≤
         Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ := by
       intro x

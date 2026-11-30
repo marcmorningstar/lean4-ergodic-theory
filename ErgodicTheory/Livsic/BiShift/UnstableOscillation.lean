@@ -279,10 +279,8 @@ theorem unstable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
   set lam : Measure (UnstablePairs α₀) := unstablePairMeasure ν with hlam
   set ψ : BiShift α₀ → ℝ := fun z => -φ (biShiftMapInv z) with hψdef
   have hψ : ∀ z, ψ z = -φ (biShiftMapInv z) := fun _ => rfl
-  -- the inverse shift is measure preserving
   have hmpInv : MeasurePreserving (biShiftMapInv (α₀ := α₀)) (bernZ ν) (bernZ ν) :=
     measurePreserving_biShiftMapInv ν
-  -- reverse the coboundary: `u` is an a.e. transfer for `(σ̃⁻¹, ψ)`
   have hae' : φ =ᵐ[bernZ ν] fun x => u (biShiftMap x) - u x := hae
   have hcob_inv : ψ =ᵐ[bernZ ν] fun z => u (biShiftMapInv z) - u z := by
     have hstep := hmpInv.quasiMeasurePreserving.ae_eq_comp hae'
@@ -291,7 +289,6 @@ theorem unstable_pair_osc {C r : ℝ≥0} {φ u : BiShift α₀ → ℝ}
     rw [biShiftMap_biShiftMapInv] at hz
     rw [hψ, hz]; ring
   have htel := ae_birkhoffSum_eq_endpoint hmpInv hcob_inv
-  -- pull telescoping back along the two marginals
   have htel1 : ∀ᵐ w ∂lam, ∀ N,
       birkhoffSum biShiftMapInv ψ N (unstableFst w)
         = u (biShiftMapInv^[N] (unstableFst w)) - u (unstableFst w) := by

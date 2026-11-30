@@ -147,8 +147,7 @@ lemma iSup_generatedSigmaAlgebra_symWindow (e : α ≃ᵐ α) (he : MeasurePrese
     (⨆ N : ℕ, generatedSigmaAlgebra μ (symWindow e he P N)) =
       ⨆ j : ℤ, MeasurableSpace.comap (ziter e j) (generatedSigmaAlgebra μ P) := by
   apply le_antisymm
-  · -- `≤`: each window σ-algebra sits below the two-sided saturation.
-    refine iSup_le fun N => ?_
+  · refine iSup_le fun N => ?_
     refine generateFrom_le ?_
     rintro s ⟨g, rfl⟩
     rw [symWindow_cell_eq]
@@ -156,10 +155,8 @@ lemma iSup_generatedSigmaAlgebra_symWindow (e : α ≃ᵐ α) (he : MeasurePrese
     refine (le_iSup (fun j : ℤ => MeasurableSpace.comap (ziter e j) (generatedSigmaAlgebra μ P))
       (((i : ℕ) : ℤ) - (N : ℤ))) _ ?_
     exact ⟨P.cells (g i), measurableSet_generateFrom ⟨g i, rfl⟩, rfl⟩
-  · -- `≥`: each two-sided pullback sits inside a window of radius `|j|`.
-    refine iSup_le fun j => ?_
+  · refine iSup_le fun j => ?_
     set N : ℕ := j.natAbs with hN
-    -- `k := j + N ∈ Fin (2N+1)`, with `(k : ℤ) - N = j`.
     have hk_lt : (j + (N : ℤ)).toNat < 2 * N + 1 := by omega
     set k : Fin (2 * N + 1) := ⟨(j + (N : ℤ)).toNat, hk_lt⟩ with hk
     have hkval : ((k : ℕ) : ℤ) - (N : ℤ) = j := by
@@ -264,15 +261,13 @@ lemma ksEntropySeq_ksJoin_succ (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e)
   refine entropy_eq_of_injective_of_ae_null
     (ksJoin he (ksJoin he P (K + 1)) m).cells (ksJoin he P (m + K)).cells (blockEncode m K)
     ?_ ?_ ?_
-  · -- `blockEncode m K` is injective: each forward index is recovered via the block decomposition.
-    intro h h' hhe
+  · intro h h' hhe
     funext l
     obtain ⟨j, i, hij⟩ := exists_block_decomp hm l
     rw [show l = (⟨(i : ℕ) + (j : ℕ), by have := i.isLt; have := j.isLt; omega⟩ : Fin (m + K))
           from Fin.ext hij.symm]
     exact congrFun (congrFun hhe j) i
-  · -- Measure match: the consistent block-join cell equals the forward-join cell as a set.
-    intro h
+  · intro h
     refine congrArg μ ?_
     have hLHS : (ksJoin he (ksJoin he P (K + 1)) m).cells (blockEncode m K h)
         = ⋂ (j : Fin m), ⋂ (i : Fin (K + 1)),
@@ -285,8 +280,7 @@ lemma ksEntropySeq_ksJoin_succ (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e)
       simp only [ksJoin_cells, ksJoinCells_apply]
     rw [hLHS, hRHS]
     apply Set.Subset.antisymm
-    · -- consistent cell `⊆` each forward coordinate cell (decompose the coordinate)
-      rw [Set.subset_iInter_iff]
+    · rw [Set.subset_iInter_iff]
       intro l
       obtain ⟨j, i, hij⟩ := exists_block_decomp hm l
       have hkey : (⇑e)^[(i : ℕ) + (j : ℕ)] ⁻¹' P.cells (blockEncode m K h j i)
@@ -295,13 +289,11 @@ lemma ksEntropySeq_ksJoin_succ (e : α ≃ᵐ α) (he : MeasurePreserving (⇑e)
           rw [blockEncode]; congr 1; exact Fin.ext hij
         rw [hij, hbe]
       exact (Set.iInter_subset _ j).trans ((Set.iInter_subset _ i).trans (subset_of_eq hkey))
-    · -- forward cell `⊆` each block coordinate cell
-      rw [Set.subset_iInter_iff]; intro j
+    · rw [Set.subset_iInter_iff]; intro j
       rw [Set.subset_iInter_iff]; intro i
       exact Set.iInter_subset _
         (⟨(i : ℕ) + (j : ℕ), by have := i.isLt; have := j.isLt; omega⟩ : Fin (m + K))
-  · -- Inconsistent indices are `μ`-null: two coordinates collide at distinct `P`-cells.
-    intro F hF
+  · intro F hF
     have hcollide : ∃ (j : Fin m) (i : Fin (K + 1)) (j' : Fin m) (i' : Fin (K + 1)),
         (i : ℕ) + (j : ℕ) = (i' : ℕ) + (j' : ℕ) ∧ F j i ≠ F j' i' := by
       by_contra hcon
@@ -516,7 +508,6 @@ lemma ksEntropyPartition_le_add_condEntropy_winSat [StandardBorelSpace α]
       (hRdef ▸ ksJoin_joinPartition_subset he Q (symWindow e he P N) k f)
   have hAR := abramovRokhlin_partition (hle N) he hinv (symWindow e he P N) R
     (fun _ f j => (f j).2) hrefine hsat
-  -- `symWindow N` is measured by `winSat N`, so its conditional entropy vanishes.
   have hWcells : ∀ i, MeasurableSet[winSat e he P N] ((symWindow e he P N).cells i) := by
     intro i
     have h1 : generatedSigmaAlgebra μ (symWindow e he P N) ≤ winSat e he P N := by
@@ -593,11 +584,9 @@ lemma ksEntropyPartition_le_of_isGeneratingTwoSided [StandardBorelSpace α] [IsP
     (hgen : IsGeneratingTwoSided e P) {m : ℕ} (Q : MeasurePartition μ (Fin m)) :
     ksEntropyPartition he Q ≤ ksEntropyPartition he P := by
   have hle : ∀ N, winSat e he P N ≤ mα := fun N => iSup_le fun n => generatedSigmaAlgebra_le _
-  -- Per-radius bound from Abramov–Rokhlin conditioned on `winSat N`.
   have hperN : ∀ N, ksEntropyPartition he Q
       ≤ ksEntropyPartition he P + condEntropy μ (winSat e he P N) Q.cells :=
     ksEntropyPartition_le_add_condEntropy_winSat e he P Q
-  -- Pass `N → ∞`: the relative term vanishes by Lévy-upward continuity.
   have : Nonempty (Fin m) := Q.index_nonempty
   have hlim : Tendsto (fun N => condEntropy μ (winSat e he P N) Q.cells) atTop (𝓝 0) := by
     have h := condEntropy_tendsto_iSup (winSat e he P) (winSat_mono e he P) hle Q

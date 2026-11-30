@@ -181,8 +181,7 @@ lemma negMulLog_le_index_bound {i : ℕ} (hi : 2 ≤ i) {p : ℝ} (hp0 : 0 ≤ p
   have hL : 0 ≤ (i : ℝ) * Real.log 2 := by positivity
   have hhalf_nonneg : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ i := by positivity
   rcases le_or_gt ((1 / 2 : ℝ) ^ i) p with hge | hlt
-  · -- Above the threshold: `negMulLog p = p·(−log p) ≤ p·(i·log 2)`.
-    have hppos : 0 < p := lt_of_lt_of_le (by positivity) hge
+  · have hppos : 0 < p := lt_of_lt_of_le (by positivity) hge
     have hnlog_nonneg : 0 ≤ -Real.log p := by
       rw [neg_nonneg]; exact Real.log_nonpos hp0 hp1
     have hnlog_le : -Real.log p ≤ (i : ℝ) * Real.log 2 := by
@@ -191,15 +190,13 @@ lemma negMulLog_le_index_bound {i : ℕ} (hi : 2 ≤ i) {p : ℝ} (hp0 : 0 ≤ p
       rw [Real.log_pow] at hlogge
       have : Real.log (1 / 2 : ℝ) = -Real.log 2 := by rw [one_div, Real.log_inv]
       rw [this] at hlogge
-      -- `i·(−log 2) ≤ log p` ⟹ `−log p ≤ i·log 2`
       nlinarith [hlogge]
     have hbound : Real.negMulLog p ≤ ((i : ℝ) * Real.log 2) * p := by
       rw [Real.negMulLog, neg_mul, ← mul_neg]
       have := mul_le_mul_of_nonneg_left hnlog_le hp0
       nlinarith [this]
     nlinarith [mul_nonneg hL hhalf_nonneg]
-  · -- Below the threshold: `negMulLog p ≤ negMulLog ((1/2)^i) = (1/2)^i·(i·log 2)`.
-    have hmono : Real.negMulLog p ≤ Real.negMulLog ((1 / 2 : ℝ) ^ i) :=
+  · have hmono : Real.negMulLog p ≤ Real.negMulLog ((1 / 2 : ℝ) ^ i) :=
       negMulLog_le_of_le hp0 hlt.le (half_pow_le_exp_neg_one hi)
     rw [negMulLog_half_pow] at hmono
     have : Real.negMulLog p ≤ ((i : ℝ) * Real.log 2) * (1 / 2 : ℝ) ^ i := by
@@ -218,10 +215,7 @@ In Downarowicz's proof of Krieger's theorem, the inductively built countable gen
 theorem summable_negMulLog_of_summable_index_mul {p : ℕ → ℝ} (hp0 : ∀ i, 0 ≤ p i)
     (hp1 : ∀ i, p i ≤ 1) (hsum : Summable fun i : ℕ => (i : ℝ) * p i) :
     Summable fun i => Real.negMulLog (p i) := by
-  -- The dominating sequence `g i = (i·log 2)·pᵢ + (i·log 2)·2⁻ⁱ`.
-  -- `∑ i·pᵢ` summable ⟹ first summand summable (scale by `log 2`).
   have hA : Summable fun i : ℕ => Real.log 2 * ((i : ℝ) * p i) := hsum.mul_left _
-  -- `∑ i·2⁻ⁱ` summable (geometric × polynomial).
   have hB0 : Summable fun i : ℕ => (i : ℝ) ^ 1 * (1 / 2 : ℝ) ^ i :=
     summable_pow_mul_geometric_of_norm_lt_one 1 (by rw [Real.norm_eq_abs]; norm_num)
   have hB : Summable fun i : ℕ => Real.log 2 * ((i : ℝ) * (1 / 2 : ℝ) ^ i) := by
@@ -230,14 +224,11 @@ theorem summable_negMulLog_of_summable_index_mul {p : ℕ → ℝ} (hp0 : ∀ i,
   set g : ℕ → ℝ := fun i => Real.log 2 * ((i : ℝ) * p i) +
       Real.log 2 * ((i : ℝ) * (1 / 2 : ℝ) ^ i) with hg_def
   have hg : Summable g := hA.add hB
-  -- Compare on the tail `i ≥ 2`; summability is unaffected by the two head terms.
   rw [← summable_nat_add_iff 2]
   refine Summable.of_nonneg_of_le (fun i => Real.negMulLog_nonneg (hp0 _) (hp1 _))
     (fun i => ?_) ((summable_nat_add_iff 2).mpr hg)
-  -- Termwise bound at index `i + 2 ≥ 2`.
   have hbound := negMulLog_le_index_bound (i := i + 2) (by omega) (hp0 (i + 2)) (hp1 (i + 2))
   simp only [hg_def]
-  -- Rearrange the bound to match `g (i+2)`.
   have hcast : ((i + 2 : ℕ) : ℝ) = ((i : ℝ) + 2) := by push_cast; ring
   rw [hcast] at hbound ⊢
   nlinarith [hbound]

@@ -344,7 +344,6 @@ theorem IsOseledetsFiltration.unique
     ∃ hk : k = k₂,
       (∀ i : Fin k, lam i = lam₂ (Fin.cast hk i)) ∧
       ∀ᵐ x ∂μ, ∀ i : Fin (k + 1), V i x = V₂ (Fin.cast (by omega) i) x := by
-  -- a single good point identifies the two exponent sets
   obtain ⟨x₀, hx₀, hx₀'⟩ := (hV.2.2.and hV₂.2.2).exists
   obtain ⟨htop, hbot, hlt, -, hgrow⟩ := hx₀
   obtain ⟨htop₂, hbot₂, hlt₂, -, hgrow₂⟩ := hx₀'
@@ -357,7 +356,6 @@ theorem IsOseledetsFiltration.unique
   subst hk
   have hlam' : ∀ i : Fin k, lam i = lam₂ i := fun i => by simpa using hlam i
   refine ⟨rfl, fun i => by simpa using hlam i, ?_⟩
-  -- levelwise identity from the canonical characterization
   filter_upwards [hV.ae_mem_iff_limsup_le, hV₂.ae_mem_iff_limsup_le, hV.2.2, hV₂.2.2]
     with x hc hc₂ hx hx₂ i
   change V i x = V₂ i x
@@ -394,7 +392,6 @@ theorem IsOseledetsFiltration.tendsto_log_opNorm_cocycle
     (hV : IsOseledetsFiltration μ T A k lam V) (hk : 0 < k) :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖)
       atTop (𝓝 (lam ⟨0, hk⟩)) := by
-  -- a good point with a strict inclusion forces positive dimension
   have hd : 0 < d := by
     obtain ⟨x₁, hx₁⟩ := hV.2.2.exists
     by_contra hd0
@@ -407,7 +404,6 @@ theorem IsOseledetsFiltration.tendsto_log_opNorm_cocycle
   filter_upwards [hV.2.2] with x hx
   obtain ⟨htop, hbot, hlt, -, hgrow⟩ := hx
   have hanti : Antitone fun j => V j x := (Fin.strictAnti_iff_succ_lt.mpr hlt).antitone
-  -- every nonzero vector grows at some rate `lam j ≤ lam 0`
   have hrate : ∀ v : EuclideanSpace ℝ (Fin d), v ≠ 0 → ∃ j : Fin k,
       lam j ≤ lam ⟨0, hk⟩ ∧ Tendsto (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖)
@@ -422,8 +418,7 @@ theorem IsOseledetsFiltration.tendsto_log_opNorm_cocycle
     exact ⟨j, hV.1.antitone (Fin.le_def.mpr (Nat.zero_le _)), hgrow j v hjmem hjnot⟩
   rw [tendsto_order]
   constructor
-  · -- lower bound: a top-stratum vector grows at the exact rate `lam 0`
-    intro b hb
+  · intro b hb
     obtain ⟨v, hvmem, hvnot⟩ := IsConcreteLE.exists_of_lt (hlt ⟨0, hk⟩)
     have hv : v ≠ 0 := fun h => hvnot (h ▸ Submodule.zero_mem _)
     have hvlim := hgrow ⟨0, hk⟩ v hvmem hvnot
@@ -460,8 +455,7 @@ theorem IsOseledetsFiltration.tendsto_log_opNorm_cocycle
             - Real.log ‖v‖) := by ring
       _ ≤ (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖ :=
           mul_le_mul_of_nonneg_left (by linarith) hn0
-  · -- upper bound: all basis columns grow at rate `< c < b`, so the norm does too
-    intro b hb
+  · intro b hb
     set c := (lam ⟨0, hk⟩ + b) / 2 with hc
     have hcl : lam ⟨0, hk⟩ < c := by rw [hc]; linarith
     have hcb : c < b := by rw [hc]; linarith
@@ -576,7 +570,6 @@ theorem IsOseledetsFiltration.exists_finrank_ae_eq
     (hV : IsOseledetsFiltration μ T A k lam V) :
     ∃ m : Fin (k + 1) → ℕ, StrictAnti m ∧ m 0 = d ∧ m (Fin.last k) = 0 ∧
       ∀ᵐ x ∂μ, ∀ i, Module.finrank ℝ (V i x) = m i := by
-  -- the dimension of each level is a.e. `T`-invariant by equivariance
   have hinv : ∀ i : Fin (k + 1),
       (fun x => Module.finrank ℝ (V i x)) ∘ T =ᵐ[μ] fun x => Module.finrank ℝ (V i x) := by
     intro i
@@ -593,13 +586,11 @@ theorem IsOseledetsFiltration.exists_finrank_ae_eq
     have heq := (Submodule.equivMapOfInjective _ hinj (V i x)).finrank_eq
     rw [Function.comp_apply, ← hmap]
     exact heq.symm
-  -- ergodic constancy of the (measurable) dimension
   have hm : ∀ i : Fin (k + 1),
       ∃ c : ℕ, (fun x => Module.finrank ℝ (V i x)) =ᵐ[μ] fun _ => c := fun i =>
     hT.ae_eq_const_of_ae_eq_comp₀ (hV.2.1 i).measurable_finrank.nullMeasurable (hinv i)
   choose m hm using hm
   have hae : ∀ᵐ x ∂μ, ∀ i, Module.finrank ℝ (V i x) = m i := ae_all_iff.mpr hm
-  -- read the profile structure off a single good point
   obtain ⟨x₀, hx₀, hc₀⟩ := (hV.2.2.and hae).exists
   obtain ⟨htop, hbot, hltx, -, -⟩ := hx₀
   refine ⟨m, ?_, ?_, ?_, hae⟩

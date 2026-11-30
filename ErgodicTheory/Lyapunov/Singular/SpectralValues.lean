@@ -91,7 +91,6 @@ theorem singularSpectralValue_antitone (A : X → Matrix (Fin d) (Fin d) ℝ) (T
     Antitone fun k => singularSpectralValue A T k x := by
   intro k l hkl
   refine Filter.limsup_le_limsup (Filter.Eventually.of_forall fun n => ?_)
-  -- `σ_l ≤ σ_k` (singular values antitone), so `ofReal σ_l ≤ ofReal σ_k`, so `log ≤ log`.
   have hσ : (Matrix.toEuclideanLin (cocycle A T n x)).singularValues l
       ≤ (Matrix.toEuclideanLin (cocycle A T n x)).singularValues k :=
     (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_antitone hkl
@@ -129,8 +128,7 @@ theorem log_singularValue_eq_sub_sprod (A : X → Matrix (Fin d) (Fin d) ℝ) (T
   have hfac : sprod A T (k + 1) n x = sprod A T k n x * σ := by
     rw [sprod, sprod, Finset.prod_range_succ]
   rcases eq_or_lt_of_le (sprod_nonneg A k n x) with hzero | hpos
-  · -- collapse: `sprod_k = 0` forces `σ_k = 0`, both sides are `⊥`.
-    have hσ0 : σ = 0 := by
+  · have hσ0 : σ = 0 := by
       by_contra hne
       have hσpos : 0 < σ := lt_of_le_of_ne hσ_nonneg (Ne.symm hne)
       have hspos : 0 < sprod A T k n x := by
@@ -144,8 +142,7 @@ theorem log_singularValue_eq_sub_sprod (A : X → Matrix (Fin d) (Fin d) ℝ) (T
     have hsk1 : sprod A T (k + 1) n x = 0 := by rw [hfac, hσ0, mul_zero]
     rw [hσ0, hsk0, hsk1]
     simp only [ENNReal.ofReal_zero, ENNReal.log_zero, EReal.bot_sub]
-  · -- positive regime: factorize, use additivity of `log`, cancel the finite cumulative term.
-    have hsprodk_pos : 0 < sprod A T k n x := hpos
+  · have hsprodk_pos : 0 < sprod A T k n x := hpos
     have hofRealmul : ENNReal.ofReal (sprod A T (k + 1) n x)
         = ENNReal.ofReal (sprod A T k n x) * ENNReal.ofReal σ := by
       rw [hfac, ENNReal.ofReal_mul (le_of_lt hsprodk_pos)]
@@ -205,8 +202,7 @@ theorem singularSpectralValue_term_le_posLogNorm (A : X → Matrix (Fin d) (Fin 
   have hσ_nonneg : 0 ≤ σ := (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg k
   have hninv : (0 : ℝ) ≤ (n : ℝ)⁻¹ := by positivity
   rcases eq_or_lt_of_le hσ_nonneg with hzero | hpos
-  · -- `σ_k = 0`: left side is `(1/n) · ⊥ ≤ RHS` (handle `n = 0`, where `(1/n)⁻¹ = 0`, separately).
-    have hlog0 : ENNReal.log (ENNReal.ofReal σ) = ⊥ := by
+  · have hlog0 : ENNReal.log (ENNReal.ofReal σ) = ⊥ := by
       rw [← hzero]; simp
     rw [hlog0]
     rcases Nat.eq_zero_or_pos n with hn | hn
@@ -216,8 +212,7 @@ theorem singularSpectralValue_term_le_posLogNorm (A : X → Matrix (Fin d) (Fin 
       have heq : ((n : ℝ)⁻¹ : EReal) * ⊥ = ⊥ :=
         EReal.mul_bot_of_pos (EReal.coe_pos.2 hpos_inv)
       rw [heq]; exact bot_le
-  · -- `σ_k > 0`: `log σ_k ≤ log⁺‖A⁽ⁿ⁾‖`, then scale by `(1/n) ≥ 0`.
-    have hlogeq : ENNReal.log (ENNReal.ofReal σ) = ((Real.log σ : ℝ) : EReal) := by
+  · have hlogeq : ENNReal.log (ENNReal.ofReal σ) = ((Real.log σ : ℝ) : EReal) := by
       rw [ENNReal.log_ofReal_of_pos hpos]
     have hlogle : Real.log σ ≤ Real.posLog ‖cocycle A T n x‖ :=
       (Real.log_le_log hpos (sigma_le_opNorm _ k)).trans

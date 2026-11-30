@@ -103,8 +103,6 @@ lemma condKsEntropySeq_one [Fintype ι] {μ : Measure α} [IsProbabilityMeasure 
     (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) :
     condKsEntropySeq 𝒜 hT P 1 = condEntropy μ 𝒜 P.cells := by
   rw [condKsEntropySeq, ksJoin_cells]
-  -- The single cell of the `1`-fold join at `f` is `α_{f 0}`, i.e. `P.cells (e f)` with
-  -- `e = Equiv.funUnique (Fin 1) ι`.
   have hcell : ksJoinCells P.cells T 1 = fun f => P.cells (Equiv.funUnique (Fin 1) ι f) := by
     funext f
     rw [ksJoinCells_apply]
@@ -152,10 +150,7 @@ lemma condKsEntropySeq_subadditive [Fintype ι] {μ : Measure α} [IsProbability
     (P : MeasurePartition μ ι) (n m : ℕ) :
     condKsEntropySeq 𝒜 hT P (n + m)
       ≤ condKsEntropySeq 𝒜 hT P n + condKsEntropySeq 𝒜 hT P m := by
-  -- The `Tⁿ`-pullback of the `m`-fold join.
   set Q : MeasurePartition μ (Fin m → ι) := (ksJoin hT P m).pullback (hT.iterate n) with hQ
-  -- Rewrite the `(n + m)`-entropy as a conditional join entropy via the append reindexing.
-  -- Cell identity: the `(n + m)`-join cell at `appendEquiv (a, b)` is the join cell at `(a, b)`.
   have hcell : ∀ p : (Fin n → ι) × (Fin m → ι),
       (ksJoin hT P (n + m)).cells (Fin.appendEquiv n m p)
         = joinCells (ksJoin hT P n).cells Q.cells p := by
@@ -170,7 +165,6 @@ lemma condKsEntropySeq_subadditive [Fintype ι] {μ : Measure α} [IsProbability
       (fun g => Real.negMulLog
         (@condExpKernel α mα _ μ _ 𝒜 ω ((ksJoin hT P (n + m)).cells g)).toReal)).symm.trans ?_
     exact Finset.sum_congr rfl fun p _ => by rw [hcell p]
-  -- `comap (Tⁿ) 𝒜 ≤ 𝒜` from the one-sided forward-invariance, iterated.
   have hcomap : MeasurableSpace.comap (T^[n]) 𝒜 ≤ 𝒜 := comap_iterate_le hinv n
   rw [hreindex, condKsEntropySeq, condKsEntropySeq]
   calc condEntropy μ 𝒜 (joinCells (ksJoin hT P n).cells Q.cells)

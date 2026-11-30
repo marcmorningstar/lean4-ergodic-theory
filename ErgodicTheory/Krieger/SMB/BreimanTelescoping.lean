@@ -96,7 +96,6 @@ lemma toReal_condExpKernel_generated_ae_eq {β : Type*} [Fintype β] (B : Measur
       =ᵐ[μ.restrict (B.cells b)]
       fun _ => (μ (B.cells b ∩ P.cells i)).toReal / (μ (B.cells b)).toReal := by
   have hm : generatedSigmaAlgebra μ B ≤ mα := generatedSigmaAlgebra_le B
-  -- kernel =ᵐ condExp =ᵐ candidate, then candidate is the cell-conditional value on `B_b`.
   have hker :
       (fun y => (@condExpKernel α mα _ μ _ (generatedSigmaAlgebra μ B) y (P.cells i)).toReal)
       =ᵐ[μ] fun y => condCandidate B (P.cells i) y := by
@@ -131,8 +130,6 @@ lemma condInfoFun_eq_condInfoWeight_ae (k : ℕ) :
           = condInfoWeight ((ksJoin hT P k).pullback hT) P i₀ b := by
   classical
   set B : MeasurePartition μ (Fin k → ι) := (ksJoin hT P k).pullback hT with hB
-  -- For each pair `(i₀, b)`, the kernel value is a.e. the elementary conditional probability on
-  -- the cell `B_b`. Promote each restricted statement to an unrestricted membership-guarded one.
   have hpair : ∀ i₀ : ι, ∀ b : Fin k → ι,
       ∀ᵐ y ∂μ, y ∈ B.cells b →
         (@condExpKernel α mα _ μ _ (generatedSigmaAlgebra μ B) y (P.cells i₀)).toReal
@@ -141,15 +138,12 @@ lemma condInfoFun_eq_condInfoWeight_ae (k : ℕ) :
     have h := toReal_condExpKernel_generated_ae_eq P B i₀ b
     rw [Filter.EventuallyEq, ae_restrict_iff' (B.measurable b)] at h
     exact h
-  -- Combine the (finitely many) pair statements with `P`-cell uniqueness.
   have hall : ∀ᵐ y ∂μ, ∀ i₀ : ι, ∀ b : Fin k → ι, y ∈ B.cells b →
       (@condExpKernel α mα _ μ _ (generatedSigmaAlgebra μ B) y (P.cells i₀)).toReal
         = (μ (B.cells b ∩ P.cells i₀)).toReal / (μ (B.cells b)).toReal := by
     rw [ae_all_iff]; intro i₀; rw [ae_all_iff]; intro b; exact hpair i₀ b
   filter_upwards [hall] with y hy i₀ hyi₀ hyuniq b hyb
-  -- `condInfoFun` collapses to `-log` of the kernel value at the unique `P`-cell `i₀`.
   rw [condInfoFun_eq_neg_log_of_mem_unique (𝒜 := condLevelSigma hT P k) P hyi₀ hyuniq]
-  -- The kernel value equals the elementary conditional probability on `B_b`.
   rw [condInfoWeight, show condLevelSigma hT P k = generatedSigmaAlgebra μ B from rfl,
     hy i₀ b hyb]
 
@@ -178,45 +172,34 @@ lemma infoFun_succ_ae (n : ℕ) :
     ∀ᵐ x ∂μ, infoFun hT P (n + 1) x
       = condInfoFun (𝒜 := condLevelSigma hT P n) P x + infoFun hT P n (T x) := by
   classical
-  -- a.e. ingredients.
-  -- (1) `x` is in a unique `P`-cell.
   have huniqP := ae_mem_unique_cell P
-  -- (2) the rank-`(n+1)` atom of `x` is non-null.
   have hposatom : ∀ᵐ x ∂μ, μ (atomOf hT P (n + 1) x) ≠ 0 := by
     have h := measure_nullAtom_eq_zero hT P (n + 1)
     rw [ae_iff]
     simp only [ne_eq, not_not]
     exact h
-  -- (3) the bridge.
   have hbridge := condInfoFun_eq_condInfoWeight_ae hT P n
-  -- (4) a.e. `Tx` is in a unique `n`-name (cell of the `n`-fold join).
   have huniqJoin : ∀ᵐ x ∂μ, ∀ f : Fin n → ι, T x ∈ (ksJoin hT P n).cells f →
       ∀ f', f' ≠ f → T x ∉ (ksJoin hT P n).cells f' := by
     have h := ae_mem_unique_cell (ksJoin hT P n)
     exact hT.quasiMeasurePreserving.tendsto_ae h
   filter_upwards [huniqP, hposatom, hbridge, huniqJoin]
     with x hxuniq hxpos hxbridge hxjoinuniq
-  -- Decompose the rank-`(n+1)` itinerary as `cons i₀ g`.
   set f : Fin (n + 1) → ι := itinerary hT P (n + 1) x with hf
   set i₀ : ι := f 0 with hi₀
   set g : Fin n → ι := Fin.tail f with hg
   have hcons : Fin.cons i₀ g = f := Fin.cons_self_tail f
-  -- `infoFun (n+1) x = infoWeight (n+1) f`.
   have hinfoeq : infoFun hT P (n + 1) x = infoWeight hT P (n + 1) (Fin.cons i₀ g) := by
     rw [infoFun_eq_infoWeight_itinerary, ← hf, hcons]
-  -- The atom of `x` is `cell_{n+1}(f) = P.cells i₀ ∩ T⁻¹ cell_n(g)`.
   have hcelleq : (ksJoin hT P (n + 1)).cells f
       = P.cells i₀ ∩ T ⁻¹' (ksJoin hT P n).cells g := by
     rw [← hcons]; exact ksJoinCells_cons hT P n i₀ g
-  -- a.e. positivity of the `(n+1)`-cell from the non-null atom.
   have hpos : μ (P.cells i₀ ∩ T ⁻¹' (ksJoin hT P n).cells g) ≠ 0 := by
     rw [← hcelleq, ← atomOf_eq hT P (n + 1) x]
     exact hxpos
-  -- one-step measure-algebra factorization.
   have hsplit : infoWeight hT P (n + 1) (Fin.cons i₀ g)
       = infoWeight hT P n g + condInfoWeight ((ksJoin hT P n).pullback hT) P i₀ g :=
     infoWeight_succ_eq hT P n i₀ g hpos
-  -- The point `x` is in `P.cells i₀` (it lies in its `(n+1)`-atom).
   have hxmem : x ∈ atomOf hT P (n + 1) x := mem_atomOf hT P (n + 1) x
   have hxmemcell : x ∈ (ksJoin hT P (n + 1)).cells f := by rw [atomOf_eq] at hxmem; exact hxmem
   have hxi₀ : x ∈ P.cells i₀ := by
@@ -224,15 +207,11 @@ lemma infoFun_succ_ae (n : ℕ) :
   have hxTg : T x ∈ (ksJoin hT P n).cells g := by
     have := hxmemcell; rw [hcelleq] at this
     exact this.2
-  -- `x` is in the `Bₙ`-cell `g`: `Bₙ.cells g = T⁻¹ cell_n(g)`.
   have hxBg : x ∈ ((ksJoin hT P n).pullback hT).cells g := by
     rw [MeasurePartition.pullback_cells]; exact hxTg
-  -- Bridge: `condInfoWeight Bₙ P i₀ g = condInfoFun(𝒞ₙ)(x)`.
   have hbr : condInfoWeight ((ksJoin hT P n).pullback hT) P i₀ g
       = condInfoFun (𝒜 := condLevelSigma hT P n) P x :=
     (hxbridge i₀ hxi₀ (hxuniq i₀ hxi₀) g hxBg).symm
-  -- The shifted rank-`n` weight `infoWeight n g = infoFun n (Tx)`: both are `-log μ(cell_n)`,
-  -- and `g` is the unique `n`-name of `Tx` (a.e.), so `g = itinerary n (Tx)`.
   have hgname : g = itinerary hT P n (T x) := by
     have hmem₂ : T x ∈ (ksJoin hT P n).cells (itinerary hT P n (T x)) := by
       have := mem_atomOf hT P n (T x); rwa [atomOf_eq] at this
@@ -240,7 +219,6 @@ lemma infoFun_succ_ae (n : ℕ) :
     exact hxjoinuniq g hxTg (itinerary hT P n (T x)) (Ne.symm hne) hmem₂
   have hweqg : infoWeight hT P n g = infoFun hT P n (T x) := by
     rw [hgname, ← infoFun_eq_infoWeight_itinerary]
-  -- Assemble.
   rw [hinfoeq, hsplit, hweqg, hbr, add_comm]
 
 /-- The `Krieger.SMB.ChungMaker`-convention Breiman partial sum `Aₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)`
@@ -254,7 +232,6 @@ noncomputable def breimanSum (n : ℕ) (x : α) : ℝ :=
 lemma breimanSum_succ (n : ℕ) (x : α) :
     breimanSum hT P (n + 1) x
       = condInfoFun (𝒜 := condLevelSigma hT P (n + 1)) P x + breimanSum hT P n (T x) := by
-  -- The reindexed tail `∑_{j<n} g_{(n+1)-(j+1)}(T^{j+1}x) = ∑_{j<n} g_{n-j}(T^j(Tx))`.
   have htail : (∑ j ∈ Finset.range n,
         condInfoFun (𝒜 := condLevelSigma hT P (n + 1 - (j + 1))) P (T^[j + 1] x))
       = breimanSum hT P n (T x) := by
@@ -276,7 +253,6 @@ lemma infoFun_eq_breimanSum_add_edge :
     ∀ᵐ x ∂μ, ∀ j n : ℕ, infoFun hT P (n + 1) (T^[j] x)
       = breimanSum hT P n (T^[j] x)
         + condInfoFun (𝒜 := condLevelSigma hT P 0) P (T^[n + j] x) := by
-  -- The one-step front-peel holds a.e. along the whole orbit, uniformly in the level.
   have hsucc : ∀ᵐ x ∂μ, ∀ m : ℕ, infoFun hT P (m + 1) x
       = condInfoFun (𝒜 := condLevelSigma hT P m) P x + infoFun hT P m (T x) :=
     ae_all_iff.2 (fun m => infoFun_succ_ae hT P m)
@@ -291,7 +267,6 @@ lemma infoFun_eq_breimanSum_add_edge :
   intro j n
   induction n generalizing j with
   | zero =>
-    -- `infoFun 1 (Tʲx) = g₀(Tʲx) + infoFun 0 (Tʲ⁺¹x)`; `infoFun 0 = 0`, `A₀ = 0`.
     have h0 := hx j 0
     rw [h0]
     have hinfo0 : infoFun hT P 0 (T^[j + 1] x) = 0 := by
@@ -300,9 +275,7 @@ lemma infoFun_eq_breimanSum_add_edge :
     rw [hinfo0, breimanSum]
     simp only [Finset.range_zero, Finset.sum_empty, add_zero, zero_add]
   | succ n ih =>
-    -- `infoFun (n+2)(Tʲx) = g_{n+1}(Tʲx) + infoFun (n+1)(Tʲ⁺¹x)`; apply `ih` at `j+1`.
     have hstep := hx j (n + 1)
-    -- Unfold the RHS `A_{n+1}(Tʲx) = g_{n+1}(Tʲx) + A_n(Tʲ⁺¹x)` and match exponents.
     have hAsucc : breimanSum hT P (n + 1) (T^[j] x)
         = condInfoFun (𝒜 := condLevelSigma hT P (n + 1)) P (T^[j] x)
           + breimanSum hT P n (T^[j + 1] x) := by
@@ -336,17 +309,14 @@ theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι
   have := P.index_nonempty
   set hT := herg.toMeasurePreserving with hhT
   set h := ksEntropyPartition hT P with hh
-  -- (1) `(1/n)·Aₙ(x) → h` a.e., from the parameterized SMB (`hbreiman` is reflexive).
   have hA : ∀ᵐ x ∂μ, Tendsto (fun n => breimanSum hT P n x / n) atTop (𝓝 h) :=
     ae_tendsto_div_of_breiman_telescoping herg P (breimanSum hT P)
       (Eventually.of_forall fun x n => rfl)
-  -- (2) the edge telescoping `infoFun_{n+1}(x) = Aₙ(x) + g₀(Tⁿx)` (specialize `j = 0`).
   have hedge : ∀ᵐ x ∂μ, ∀ n : ℕ, infoFun hT P (n + 1) x
       = breimanSum hT P n x + condInfoFun (𝒜 := condLevelSigma hT P 0) P (T^[n] x) := by
     filter_upwards [infoFun_eq_breimanSum_add_edge hT P] with x hx n
     have := hx 0 n
     simpa only [Function.iterate_zero, id_eq, Nat.add_zero] using this
-  -- (3) orbital decay of the edge term `g₀`.
   have hg0int : Integrable (condInfoFun (𝒜 := condLevelSigma hT P 0) P) μ :=
     integrable_condInfoFun (condLevelSigma_le hT P 0) P
   have hdecay : ∀ᵐ x ∂μ, Tendsto
@@ -354,17 +324,12 @@ theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι
       atTop (𝓝 0) :=
     ErgodicTheory.ae_tendsto_orbit_div_atTop_zero hT hg0int
   filter_upwards [hA, hedge, hdecay] with x hAx hedgex hdecayx
-  -- The shifted sequence `(1/(n+1))·infoFun_{n+1}(x) → h`.
   have hshift : Tendsto (fun n : ℕ => infoFun hT P (n + 1) x / (n + 1)) atTop (𝓝 h) := by
-    -- `(1/(n+1))·infoFun_{n+1} = (n/(n+1))·(Aₙ/n) + (1/(n+1))·g₀(Tⁿx)`.
-    -- Build the limit as a sum of two convergent pieces.
     have hnn1 : Tendsto (fun n : ℕ => (n : ℝ) / (n + 1)) atTop (𝓝 1) :=
       tendsto_natCast_div_add_atTop (1 : ℝ)
-    -- The `A` piece: `(n/(n+1))·(Aₙ/n) → 1 * h = h`.
     have hApiece : Tendsto (fun n : ℕ => ((n : ℝ) / (n + 1)) * (breimanSum hT P n x / n)) atTop
         (𝓝 (1 * h)) := hnn1.mul hAx
     rw [one_mul] at hApiece
-    -- The `g₀` piece: `(1/(n+1))·g₀(Tⁿx) → 0`.
     have hgpiece : Tendsto
         (fun n : ℕ => ((n : ℝ) / (n + 1)) * ((n : ℝ)⁻¹
             * condInfoFun (𝒜 := condLevelSigma hT P 0) P (T^[n] x))) atTop (𝓝 (1 * 0)) :=
@@ -378,7 +343,6 @@ theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι
     have hne1 : ((n : ℝ) + 1) ≠ 0 := by positivity
     rw [hedgex n]
     field_simp
-  -- Shift the index back: `(1/m)·infoFunₘ(x) → h` for `m = n+1`, hence on `atTop`.
   refine (tendsto_add_atTop_iff_nat (f := fun m => infoFun hT P m x / (m : ℝ)) 1).mp ?_
   refine hshift.congr fun n => ?_
   rw [Nat.cast_add, Nat.cast_one]
@@ -404,7 +368,6 @@ theorem tendsto_integral_abs_div_infoFun_sub (herg : Ergodic T μ) (P : MeasureP
   have hf0 : ∀ n x, 0 ≤ f n x := fun n x => div_nonneg (infoFun_nonneg hT P n x) n.cast_nonneg
   have hpos : ∀ n, Integrable (fun x => max (h - f n x) 0) μ := fun n =>
     ((integrable_const h).sub (hf n)).pos_part
-  -- Scheffé's decomposition `|a| = a + 2·max (-a) 0`.
   have hsplit : ∀ n, ∫ x, |f n x - h| ∂μ
       = (∫ x, f n x ∂μ - h) + 2 * ∫ x, max (h - f n x) 0 ∂μ := by
     intro n
@@ -416,7 +379,6 @@ theorem tendsto_integral_abs_div_infoFun_sub (herg : Ergodic T μ) (P : MeasureP
     rw [hpt, integral_add (f := fun x => f n x - h) ((hf n).sub (integrable_const h))
       ((hpos n).const_mul 2), integral_sub (hf n) (integrable_const h), integral_const_mul]
     simp
-  -- The mean term: `∫ f_n = H(n-join)/n → h`.
   have hmean : Tendsto (fun n => ∫ x, f n x ∂μ - h) atTop (𝓝 0) := by
     have hint : ∀ n, ∫ x, f n x ∂μ = ksEntropySeq hT P n / n := fun n => by
       rw [hf_def, integral_div, integral_infoFun_eq]
@@ -424,7 +386,6 @@ theorem tendsto_integral_abs_div_infoFun_sub (herg : Ergodic T μ) (P : MeasureP
       (tendsto_ksEntropySeq hT P).sub_const h
     rw [sub_self] at hlim
     exact hlim.congr fun n => by rw [hint]
-  -- The negative part: dominated convergence.
   have hneg : Tendsto (fun n => ∫ x, max (h - f n x) 0 ∂μ) atTop (𝓝 0) := by
     have hdct := tendsto_integral_of_dominated_convergence (μ := μ)
       (F := fun n x => max (h - f n x) 0) (f := fun _ => (0 : ℝ)) (fun _ => h)
@@ -465,7 +426,6 @@ theorem upperSMBInMeasure_of_ergodic (herg : Ergodic T μ) (P : MeasurePartition
   set A : ℕ → Set α := fun N => {x | h + ε < (1 / (N : ℝ)) * infoFun hT P N x} with hA
   have hmeasSet : ∀ N, MeasurableSet (A N) := fun N =>
     measurableSet_lt measurable_const (measurable_const.mul (measurable_infoFun hT P N))
-  -- a.e. convergence ⟹ for a.e. `x`, eventually `x ∉ Aₙ` (the limit deviation set is empty).
   have hlim : ∀ᵐ x ∂μ, ∀ᶠ N in atTop, (x ∈ A N ↔ x ∈ (∅ : Set α)) := by
     filter_upwards [ae_tendsto_div_infoFun herg P] with x hx
     rw [Metric.tendsto_atTop] at hx
@@ -476,7 +436,6 @@ theorem upperSMBInMeasure_of_ergodic (herg : Ergodic T μ) (P : MeasurePartition
     simp only [hA, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]
     have hd := hN₀ N hNN₀
     rw [Real.dist_eq, abs_lt] at hd
-    -- `infoFunₙ/N = (1/N)·infoFunₙ`, and `infoFunₙ/N < h + ε`.
     have heq : infoFun hT P N x / N = (1 / (N : ℝ)) * infoFun hT P N x := by
       rw [one_div, div_eq_inv_mul]
     rw [heq] at hd

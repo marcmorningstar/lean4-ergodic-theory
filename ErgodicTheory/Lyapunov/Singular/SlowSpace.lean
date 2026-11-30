@@ -306,7 +306,6 @@ theorem measurableSubspace_vSlowSingularStep {A : X → Matrix (Fin d) (Fin d) �
       (fun x => (qpow_isSelfAdjoint A T n x))
   · intro x; exact cfc_predicate _ _
   · intro x
-    -- The `{0,1}`-indicator squares to itself on the (finite) spectrum; `cfc` is multiplicative.
     have hfin := (qpow A T n x).finite_real_spectrum
     have hcont : ContinuousOn (Set.indicator (Set.Iic c) (1 : ℝ → ℝ))
         (spectrum ℝ (qpow A T n x)) := hfin.continuousOn _
@@ -364,8 +363,6 @@ theorem vSlowSingularStep_mono (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X →
   set Pc := cfc (Set.indicator (Set.Iic c) (1 : ℝ → ℝ)) (qpow A T n x) with hPc
   set Pc' := cfc (Set.indicator (Set.Iic c') (1 : ℝ → ℝ)) (qpow A T n x) with hPc'
   rintro y ⟨w, rfl⟩
-  -- `y = (toEuclideanCLM Pc) w`; exhibit it in the larger range via `Pc' * Pc = Pc`
-  -- (so `toEuclideanCLM Pc' (toEuclideanCLM Pc w) = toEuclideanCLM Pc w`).
   refine ⟨(Matrix.toEuclideanCLM (𝕜 := ℝ) Pc).toLinearMap w, ?_⟩
   have hmul : Pc' * Pc = Pc := cfc_Iic_mul_Iic_of_le A T hcc n x
   have hcomp : (Matrix.toEuclideanCLM (𝕜 := ℝ) Pc')

@@ -99,7 +99,6 @@ lemma torusMap_mul (A B : Matrix (Fin 2) (Fin 2) ℤ) :
     torusMap (A * B) = torusMap A ∘ torusMap B := by
   funext y i
   simp only [torusMap, Function.comp_apply, Matrix.mul_apply]
-  -- LHS = ∑ k (∑ j A i j * B j k) • y k,  RHS = ∑ j A i j • (∑ k B j k • y k).
   calc ∑ k, (∑ j, A i j * B j k) • y k
       = ∑ k, ∑ j, (A i j * B j k) • y k := by
         refine Finset.sum_congr rfl fun k _ => ?_
@@ -233,11 +232,9 @@ the character at the vecMul-transformed index:
 theorem mFourier_catTorus (n : Fin 2 → ℤ) (y : T2) :
     mFourier n (catTorus y) = mFourier (Matrix.vecMul n catℤ) y := by
   simp only [mFourier, ContinuousMap.coe_mk, catTorus, torusMap]
-  -- LHS = ∏ i, fourier (n i) (∑ j, catℤ i j • y j) = ∏ i ∏ j fourier (n i * catℤ i j) (y j).
   have hlhs : (∏ i, fourier (n i) (∑ j, catℤ i j • y j))
       = ∏ i, ∏ j, fourier (n i * catℤ i j) (y j) :=
     Finset.prod_congr rfl fun i _ => fourier_sum_zsmul _ _
-  -- RHS = ∏ j, fourier ((vecMul n catℤ) j) (y j) = ∏ j ∏ i fourier (n i * catℤ i j) (y j).
   have hrhs : (∏ j, fourier (Matrix.vecMul n catℤ j) (y j))
       = ∏ j, ∏ i, fourier (n i * catℤ i j) (y j) := by
     refine Finset.prod_congr rfl fun j _ => ?_
@@ -259,12 +256,10 @@ two integrals agree. -/
 theorem mFourierCoeff_vecMul_of_invariant {f : T2 → ℂ}
     (hf : f =ᵐ[volume] f ∘ catTorus) (n : Fin 2 → ℤ) :
     mFourierCoeff f (Matrix.vecMul n catℤ) = mFourierCoeff f n := by
-  -- `mFourier (-(vecMul n catℤ)) = mFourier (vecMul (-n) catℤ) = mFourier (-n) ∘ catTorus`.
   have hchar : (mFourier (-(Matrix.vecMul n catℤ)) : T2 → ℂ)
       = (mFourier (-n)) ∘ catTorus := by
     rw [← Matrix.neg_vecMul]; exact mFourier_vecMul_eq_comp (-n)
   rw [mFourierCoeff, mFourierCoeff]
-  -- `∫ t, mFourier (-(vecMul n catℤ)) t • f t = ∫ t, (mFourier (-n) (catTorus t)) • f t`.
   calc ∫ t, mFourier (-(Matrix.vecMul n catℤ)) t • f t
       = ∫ t, (mFourier (-n)) (catTorus t) • f (catTorus t) := by
         refine integral_congr_ae ?_
@@ -284,15 +279,12 @@ theorem eq_zero_of_constant_on_infinite_of_summable {ι : Type*} {c : ι → ℂ
     (hS : S.Infinite) (hconst : ∀ i ∈ S, c i = v) (hsum : Summable fun i => ‖c i‖ ^ 2) : v = 0 := by
   by_contra hv
   have hpos : (0 : ℝ) < ‖v‖ ^ 2 := by positivity
-  -- `‖c ·‖² → 0` cofinitely, so eventually (cofinitely) `‖c i‖² < ‖v‖²`.
   have htends : Filter.Tendsto (fun i => ‖c i‖ ^ 2) Filter.cofinite (nhds 0) :=
     hsum.tendsto_cofinite_zero
   have hev : ∀ᶠ i in Filter.cofinite, ‖c i‖ ^ 2 < ‖v‖ ^ 2 :=
     htends.eventually (eventually_lt_nhds hpos)
-  -- Hence `{i | ‖c i‖² < ‖v‖²}ᶜ` is finite.
   have hfin : {i | ‖c i‖ ^ 2 < ‖v‖ ^ 2}ᶜ.Finite :=
     Filter.eventually_cofinite.mp hev
-  -- But `S` is contained in that finite set (since `c = v` on `S`), contradicting `S` infinite.
   refine hS (hfin.subset fun i hi => ?_)
   simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt, hconst i hi, le_refl]
 
@@ -336,7 +328,6 @@ index `n`.  (Constant along the infinite index orbit + square-summable ⇒ zero.
 theorem mFourierCoeff_eq_zero_of_invariant {f : Lp ℂ 2 (volume : Measure T2)}
     (hf : (f : T2 → ℂ) =ᵐ[volume] (f : T2 → ℂ) ∘ catTorus) {n : Fin 2 → ℤ} (hn : n ≠ 0) :
     mFourierCoeff (f : T2 → ℂ) n = 0 := by
-  -- The coefficient is constant along the index orbit.
   have hconst : ∀ p : ℕ,
       mFourierCoeff (f : T2 → ℂ) ((fun m => Matrix.vecMul m catℤ)^[p] n)
         = mFourierCoeff (f : T2 → ℂ) n := by
@@ -345,7 +336,6 @@ theorem mFourierCoeff_eq_zero_of_invariant {f : Lp ℂ 2 (volume : Measure T2)}
     | zero => simp
     | succ k ih =>
       rw [Function.iterate_succ_apply', mFourierCoeff_vecMul_of_invariant hf, ih]
-  -- Apply the infinite-orbit / summability collapse with `S` the orbit, `v` the value at `n`.
   refine eq_zero_of_constant_on_infinite_of_summable (index_orbit_infinite hn) ?_
     (summable_sq_mFourierCoeff f)
   rintro i ⟨p, rfl⟩
@@ -358,12 +348,10 @@ theorem ae_eq_const_of_invariant {f : Lp ℂ 2 (volume : Measure T2)}
     (hf : (f : T2 → ℂ) =ᵐ[volume] (f : T2 → ℂ) ∘ catTorus) :
     (f : T2 → ℂ) =ᵐ[volume] fun _ => mFourierCoeff (f : T2 → ℂ) 0 := by
   classical
-  -- In the Hilbert basis, only the `0`-th coefficient survives.
   have hrepr : ∀ n : Fin 2 → ℤ, n ≠ 0 → mFourierBasis.repr f n = 0 := by
     intro n hn
     rw [mFourierBasis_repr]
     exact mFourierCoeff_eq_zero_of_invariant hf hn
-  -- The Fourier series collapses to `c₀ • (basis 0)`.
   have hsum := mFourierBasis.hasSum_repr f
   have hcollapse : HasSum (fun n => mFourierBasis.repr f n • mFourierBasis n)
       (mFourierBasis.repr f 0 • mFourierBasis 0) := by
@@ -374,19 +362,15 @@ theorem ae_eq_const_of_invariant {f : Lp ℂ 2 (volume : Measure T2)}
       · rw [h]
       · rw [hrepr n h, zero_smul]
     rw [heq]; exact hasSum_ite_eq 0 _
-  -- Name the surviving coefficient `c₀` so the substitution does not recurse.
   set c₀ : ℂ := mFourierBasis.repr f 0 with hc₀
   have hF : f = c₀ • mFourierBasis 0 := hsum.unique hcollapse
-  -- `basis 0 = mFourierLp 2 0 =ᵐ mFourier 0 = const 1`, so `f =ᵐ c₀ • 1`.
   have hbasis0 : (mFourierBasis (d := Fin 2) 0 : T2 → ℂ) =ᵐ[volume] fun _ => (1 : ℂ) := by
     rw [coe_mFourierBasis]
     filter_upwards [coeFn_mFourierLp 2 (0 : Fin 2 → ℤ)] with y hy
     rw [hy, mFourier_zero_apply]
-  -- Combine.
   have hcoe : (f : T2 → ℂ) =ᵐ[volume] c₀ • (mFourierBasis (d := Fin 2) 0 : T2 → ℂ) := by
     rw [hF]
     exact Lp.coeFn_smul c₀ (mFourierBasis (d := Fin 2) 0)
-  -- `c₀ = repr f 0 = mFourierCoeff f 0`, the constant in the statement.
   have hcc : c₀ = mFourierCoeff (f : T2 → ℂ) 0 := by rw [hc₀, mFourierBasis_repr]
   filter_upwards [hcoe, hbasis0] with y hy hy0
   rw [hy, Pi.smul_apply, hy0, smul_eq_mul, mul_one, hcc]
@@ -397,14 +381,11 @@ an indicator that is a.e. constant forces `s` to be a.e. empty or a.e. the whole
 with `measurePreserving_catTorus` this gives ergodicity. -/
 theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
   refine Ergodic.of_preimage_eq measurePreserving_catTorus fun s hs hinv => ?_
-  -- The indicator of `s` as an `L²` element.
   have hμs : (volume : Measure T2) s ≠ ∞ := measure_ne_top _ _
   set F : Lp ℂ 2 (volume : Measure T2) := indicatorConstLp 2 hs hμs (1 : ℂ) with hFdef
-  -- `F` is `catTorus`-invariant, because `s` is.
   have hFinv : (F : T2 → ℂ) =ᵐ[volume] (F : T2 → ℂ) ∘ catTorus := by
     have hcoe : (F : T2 → ℂ) =ᵐ[volume] s.indicator (fun _ => (1 : ℂ)) :=
       indicatorConstLp_coeFn
-    -- `(1_s) ∘ catTorus = 1_{catTorus⁻¹ s} = 1_s`.
     have hmem : ∀ t : T2, catTorus t ∈ s ↔ t ∈ s := fun t => by
       conv_rhs => rw [← hinv]
       rfl
@@ -420,19 +401,14 @@ theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
       _ = (s.indicator (fun _ => (1 : ℂ))) ∘ catTorus := hind.symm
       _ =ᵐ[volume] (F : T2 → ℂ) ∘ catTorus :=
           (hcoe.symm.comp_tendsto measurePreserving_catTorus.quasiMeasurePreserving.tendsto_ae)
-  -- Hence `F` (and so `1_s`) is a.e. constant.
   have hconst : (F : T2 → ℂ) =ᵐ[volume] fun _ => mFourierCoeff (F : T2 → ℂ) 0 :=
     ae_eq_const_of_invariant hFinv
   set c : ℂ := mFourierCoeff (F : T2 → ℂ) 0 with hc
-  -- `1_s =ᵐ c`.  An indicator a.e. equal to a constant: the constant is `0` or `1`, giving the
-  -- measure-`0`-or-full dichotomy for `s`.
   have hind_const : s.indicator (fun _ => (1 : ℂ)) =ᵐ[volume] fun _ => c :=
     (indicatorConstLp_coeFn (p := 2) (hs := hs) (hμs := hμs) (c := (1 : ℂ))).symm.trans hconst
   rw [Filter.eventuallyEmptyOrUniv_iff']
-  -- Split on whether `c = 0`.
   by_cases hc0 : c = 0
-  · -- `1_s =ᵐ 0`, so `s` is a.e. empty.
-    left
+  · left
     have : s.indicator (fun _ => (1 : ℂ)) =ᵐ[volume] (fun _ => (0 : ℂ)) := by
       filter_upwards [hind_const] with x hx; rw [hx, hc0]
     rw [Filter.eventuallyEqSet_empty]
@@ -440,8 +416,7 @@ theorem ergodic_catTorus : Ergodic catTorus (volume : Measure T2) := by
     intro hxs
     rw [Set.indicator_of_mem hxs] at hx
     exact one_ne_zero hx
-  · -- `c ≠ 0`.  On the complement `1_s = 0 = c` would force `c = 0`; so a.e. `x ∈ s`.
-    right
+  · right
     have huniv : ∀ᵐ x ∂(volume : Measure T2), x ∈ s := by
       filter_upwards [hind_const] with x hx
       by_contra hxs

@@ -91,10 +91,8 @@ theorem oseledets_filtration_of_topgap
               atTop (𝓝 (lam i))) := by
   classical
     have hTmeas : Measurable T := hT.toMeasurePreserving.measurable
-    -- the deterministic singular-value exponents.
     obtain ⟨lam0, _hmono, hlam0⟩ :=
       exists_lam_tendsto_singularValue hT hA hAmeas hint hint'
-    -- the limit eigenbasis and its eigenpair / slow-orthogonality data.
     set b' : X → OrthonormalBasis (Fin d) ℝ (EuclideanSpace ℝ (Fin d)) :=
       fun x => limitEigenbasis A T x with hb'def
     have hb' : ∀ᵐ x ∂μ, ∀ e : Fin d,
@@ -104,22 +102,17 @@ theorem oseledets_filtration_of_topgap
     have hslowperp : ∀ᵐ x ∂μ, ∀ t : ℝ, ∀ v ∈ vslow A T (Real.exp t) x, ∀ e : Fin d,
         t < lam0 (e : ℕ) → inner ℝ (b' x e) v = 0 :=
       inner_limitEigenbasis_eq_zero_of_slow hT hA hAmeas hint hint' lam0 hlam0
-    -- the spectral-identification band-projector datum.
     have hident : ∀ᵐ x ∂μ, ∀ c : ℝ, 0 < c →
         (∀ i : Fin d, Real.exp (lamSing A T x (i : ℕ)) ≠ c) →
         Filter.Tendsto (fun n : ℕ => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
           Filter.atTop (𝓝 (cfc (Set.indicator (Set.Ioi c) (1 : ℝ → ℝ)) (lambdaHat A T x))) :=
       ae_tendsto_bandProjector_cfc_indicator hT hA hAmeas hint hint'
-    -- the forward graded overlap bound, consuming the top-gap envelope.
     have hfwdN :=
       forward_graded_overlap_of_topGapEnvelope lam0 hlam0 b' hb' hident
         (htopgap lam0 hlam0)
-    -- the band-limit bridge.
     have hbridge := vslow_bridge_bound_of_forward_graded (A := A) lam0 hlam0 b' hslowperp hfwdN
-    -- the per-vector spectral upper bound on the limit slow space.
     have hupper := limsup_le_of_mem_vslow hT hA hAmeas hint hint'
       lam0 hlam0 hbridge
-    -- the spectrum-identification residuals.
     have hslowrev : ∀ᵐ x ∂μ, ∀ t : ℝ, lambdaSublevel A T x t ≤ vslow A T (Real.exp t) x :=
       ae_lambdaSublevel_le_vslow hT hA hAmeas hint hint'
     have hslowflag : ∀ᵐ x ∂μ, ∀ t : ℝ, vslow A T (Real.exp t) x = lambdaSublevel A T x t :=
@@ -142,7 +135,6 @@ theorem oseledets_filtration_of_topgap
       fun lam0' hlam0' =>
         distinctExp_subset_lyapunovSpectrum_of_slowflag hT hA hAmeas hint hint' hslowflag lam0'
           hlam0'
-    -- assemble the conclusion.
     exact oseledets_filtration_of_upper' hT hA hAmeas hint hint' hupper hslowrev
       hub_spec hlb_spec hident
 

@@ -77,12 +77,10 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
     {μ : Measure X} [IsFiniteMeasure μ]
     {u : X → ℝ} (hu : Measurable u) {ε : ℝ≥0∞} (hε : ε ≠ 0) :
     ∃ K : Set X, IsCompact K ∧ μ Kᶜ < ε ∧ ContinuousOn u K := by
-  -- If `ε = ∞`, the empty compact already works (`μ univ < ∞ = ε`).
   rcases eq_or_ne ε ∞ with hεtop | hεtop
   · refine ⟨∅, isCompact_empty, ?_, continuousOn_empty _⟩
     rw [Set.compl_empty, hεtop]
     exact measure_lt_top μ Set.univ
-  -- Compression `v := arctan ∘ u`, bounded (values in `(-π/2, π/2)`) hence in `L¹`.
   let v : X → ℝ := fun x => Real.arctan (u x)
   have hv_apply : ∀ x, v x = Real.arctan (u x) := fun _ => rfl
   have hv_meas : Measurable v := Real.measurable_arctan.comp hu
@@ -92,24 +90,20 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
     exact ⟨(Real.neg_pi_div_two_lt_arctan (u x)).le, (Real.arctan_lt_pi_div_two (u x)).le⟩
   have hv_mem : MemLp v 1 μ :=
     MemLp.of_bound hv_meas.aestronglyMeasurable (π / 2) (ae_of_all _ hv_bd)
-  -- `L¹`-approximation of `v` by bounded continuous `g n`, with `eLpNorm (v - g n) 1 μ ≤ (n)⁻¹`.
   have hp1 : (1 : ℝ≥0∞) ≠ ∞ := ENNReal.one_ne_top
   choose g hg_le _hg_mem using fun n : ℕ =>
     hv_mem.exists_boundedContinuous_eLpNorm_sub_le hp1
       (ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top n))
   set F : ℕ → X → ℝ := fun n => (g n : X → ℝ) with hF
-  -- `eLpNorm (F n - v) 1 μ → 0` by squeezing against `(n)⁻¹`.
   have htend : Tendsto (fun n => eLpNorm (F n - v) 1 μ) atTop (𝓝 0) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
       ENNReal.tendsto_inv_nat_nhds_zero (fun n => zero_le) (fun n => ?_)
     rw [hF]
     rw [eLpNorm_sub_comm]
     exact hg_le n
-  -- convergence in `L¹` ⇒ in measure ⇒ an a.e.-convergent subsequence `F ∘ ns`.
   have htim : TendstoInMeasure μ F atTop v :=
     tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero htend
   obtain ⟨ns, _hns_mono, hns_ae⟩ := htim.exists_seq_tendsto_ae
-  -- Split the tolerance: `η := ε / 2`, finite and nonzero.
   set η : ℝ≥0∞ := ε / 2 with hη_def
   have hη_ne_top : η ≠ ∞ := by
     rw [hη_def]; exact (ENNReal.div_lt_top hεtop (by norm_num)).ne
@@ -117,17 +111,14 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
     rw [hη_def]
     simp only [ne_eq, ENNReal.div_eq_zero_iff, not_or]
     exact ⟨hε, by norm_num⟩
-  -- Egorov on the subsequence: uniform convergence off a set `t` with `μ t ≤ η`.
   obtain ⟨t, ht_meas, ht_le', ht_unif⟩ :=
     tendstoUniformlyOn_of_ae_tendsto' (μ := μ) (f := fun i => F (ns i)) (g := v)
       (fun i => ((g (ns i)).continuous).aestronglyMeasurable) hns_ae
       (pos_iff_ne_zero.mpr hη_ne_zero)
-  -- Inner regularity: a compact `K ⊆ tᶜ` with `μ (tᶜ \ K) < η`.
   obtain ⟨K, hK_sub, hK_co, _hK_cl, hK_diff⟩ :=
     ht_meas.compl.exists_isCompact_isClosed_sdiff_lt (measure_ne_top μ tᶜ) hη_ne_zero
   refine ⟨K, hK_co, ?_, ?_⟩
-  · -- Mass bookkeeping: `μ Kᶜ ≤ μ t + μ (tᶜ \ K) < η + η = ε`.
-    have hsub : Kᶜ ⊆ t ∪ (tᶜ \ K) := by
+  · have hsub : Kᶜ ⊆ t ∪ (tᶜ \ K) := by
       intro x hx
       by_cases hxt : x ∈ t
       · exact Or.inl hxt
@@ -137,8 +128,7 @@ theorem lusin_continuousOn {X : Type*} [TopologicalSpace X] [PolishSpace X]
       _ < η + η :=
         ENNReal.add_lt_add_of_le_of_lt (ne_top_of_le_ne_top hη_ne_top ht_le') ht_le' hK_diff
       _ = ε := by rw [hη_def, ENNReal.add_halves]
-  · -- `v` is continuous on `K` (uniform limit of continuous functions), then `u = tan ∘ v`.
-    have hvK : ContinuousOn v K :=
+  · have hvK : ContinuousOn v K :=
       (ht_unif.mono hK_sub).continuousOn
         ((Eventually.of_forall fun i => ((g (ns i)).continuous).continuousOn).frequently)
     have hmaps : MapsTo v K (Ioo (-(π / 2)) (π / 2)) := fun x _ => Real.arctan_mem_Ioo (u x)

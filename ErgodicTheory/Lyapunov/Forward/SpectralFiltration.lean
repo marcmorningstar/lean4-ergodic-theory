@@ -96,8 +96,6 @@ theorem measurableSet_isHermitian_oseledetsLimit [MeasurableSpace X]
   have hΛ : Measurable (oseledetsLimit A T) := measurable_oseledetsLimit hAmeas hTmeas
   have hentry : ∀ i j : Fin d, Measurable fun x => oseledetsLimit A T x i j := fun i j =>
     (measurable_pi_apply j).comp ((measurable_pi_apply i).comp hΛ)
-  -- `(Λ x)ᴴ = Λ x` ⟺ `∀ i j, Λ x j i = Λ x i j` (over `ℝ`, `star = id`), a countable
-  -- intersection of equalizers of measurable real functions.
   have hset : {x | (oseledetsLimit A T x).IsHermitian}
       = ⋂ i : Fin d, ⋂ j : Fin d,
           {x | oseledetsLimit A T x j i = oseledetsLimit A T x i j} := by
@@ -157,7 +155,6 @@ hypothesis of `cfc_mul` holds since any function is continuous on the finite spe
 `cfc g (lambdaHat …)` is idempotent. -/
 theorem slowProjector_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (t : ℝ) (x : X) :
     slowProjector A T t x * slowProjector A T t x = slowProjector A T t x := by
-  -- On any set the `0/1`-valued indicator satisfies `g² = g`.
   have hidem : (_root_.spectrum ℝ (lambdaHat A T x)).EqOn
       (fun s => Set.indicator (Set.Iic t) (1 : ℝ → ℝ) s * Set.indicator (Set.Iic t) (1 : ℝ → ℝ) s)
       (Set.indicator (Set.Iic t) (1 : ℝ → ℝ)) := by
@@ -165,7 +162,6 @@ theorem slowProjector_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X →
     by_cases hs : s ∈ Set.Iic t
     · simp [Set.indicator_of_mem hs]
     · simp [Set.indicator_of_notMem hs]
-  -- Any function is continuous on the (finite) spectrum.
   have hcont : ContinuousOn (Set.indicator (Set.Iic t) (1 : ℝ → ℝ))
       (_root_.spectrum ℝ (lambdaHat A T x)) :=
     (Matrix.finite_real_spectrum (A := lambdaHat A T x)).continuousOn _

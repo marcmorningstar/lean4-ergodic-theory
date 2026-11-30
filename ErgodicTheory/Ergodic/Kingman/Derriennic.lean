@@ -79,8 +79,7 @@ theorem sum_leaders_nonpos :
     | (n + 1) =>
       classical
       by_cases h0 : (0 : ℕ) ∈ leaderSet S (n + 1)
-      · -- `0` is a leader: take the least partial-sum index `k` with `S k < S 0`.
-        simp only [leaderSet, Finset.mem_filter, Finset.mem_range] at h0
+      · simp only [leaderSet, Finset.mem_filter, Finset.mem_range] at h0
         obtain ⟨_, j0, hj01, hj02, hj03⟩ := h0
         set P : ℕ → Prop := fun j => j ≤ n + 1 ∧ S j < S 0 with hP
         have hPex : ∃ j, P j := ⟨j0, hj02, hj03⟩
@@ -92,7 +91,6 @@ theorem sum_leaders_nonpos :
           · exact h
         have hkle : k ≤ n + 1 := hkP.1
         have hkmin : ∀ m, m < k → ¬ P m := fun m hm => Nat.find_min hPex hm
-        -- For each `i < k`, `S k < S i`: `S i ≥ S 0` (minimality) and `S k < S 0`.
         have hbeat : ∀ i, i < k → S k < S i := by
           intro i hik
           rcases Nat.eq_zero_or_pos i with hi0 | _
@@ -100,21 +98,17 @@ theorem sum_leaders_nonpos :
           · have hSi : S 0 ≤ S i := by
               by_contra hlt; rw [not_le] at hlt; exact hkmin i hik ⟨by omega, hlt⟩
             linarith [hkP.2]
-        -- Split the leader set as the prefix `range k` together with the leaders `≥ k`.
         have hprefix : ∀ i, i < k → i ∈ leaderSet S (n + 1) := by
           intro i hik
           simp only [leaderSet, Finset.mem_filter, Finset.mem_range]
           exact ⟨by omega, k, hik, hkle, hbeat i hik⟩
-        -- Split the leader sum into the prefix `{u < k}` and the tail `{¬ u < k}`.
         rw [← Finset.sum_filter_add_sum_filter_not (leaderSet S (n + 1)) (fun u => u < k)
           (fun u => S (u + 1) - S u)]
-        -- The prefix filter is exactly `range k`; its increment sum telescopes to `S k - S 0 < 0`.
         have hpref_eq : (leaderSet S (n + 1)).filter (fun u => u < k) = Finset.range k := by
           ext u
           simp only [Finset.mem_filter, Finset.mem_range, and_iff_right_iff_imp]
           intro hu; exact hprefix u hu
         rw [hpref_eq, Finset.sum_range_sub S k]
-        -- The tail filter reindexes to the leaders of the shifted partial sums of length `n+1-k`.
         have htail : ∑ u ∈ (leaderSet S (n + 1)).filter (fun u => ¬ u < k), (S (u + 1) - S u)
             ≤ 0 := by
           set S' : ℕ → ℝ := fun j => S (j + k) with hS'
@@ -139,8 +133,7 @@ theorem sum_leaders_nonpos :
           simp_rw [hval]
           exact ih (n + 1 - k) (by omega) S'
         have := hkP.2; linarith [htail]
-      · -- `0` is not a leader: every leader lies in `{1,…,n}`; shift down by 1 and apply IH.
-        set S' : ℕ → ℝ := fun j => S (j + 1) with hS'
+      · set S' : ℕ → ℝ := fun j => S (j + 1) with hS'
         have hmap : leaderSet S (n + 1)
             = (leaderSet S' n).map ⟨fun u => u + 1, add_left_injective 1⟩ := by
           ext u
@@ -340,22 +333,18 @@ theorem sum_setIntegral_psiCoc_nonpos
     {B : Set X} (hB : MeasurableSet B) (hBinv : T ⁻¹' B = B) (n : ℕ) :
     ∑ i ∈ Finset.Icc 1 n, ∫ x in B, psiCoc (T := T) g i x ∂μ ≤ 0 := by
   classical
-  -- Integrate the pointwise inequality `∑_{k<n} ψ_{n-k}(T^[k] x) ≤ 0` over `B`.
   have hpt : ∫ x in B, (∑ k ∈ Finset.range n, psiCoc (T := T) g (n - k) (T^[k] x)) ∂μ ≤ 0 :=
     integral_nonpos_of_ae (Filter.Eventually.of_forall (fun x => sum_psiCoc_comp_nonpos g n x))
-  -- Pull the finite sum out and apply the change of variables for `T^[k]`.
   rw [integral_finsetSum (μ := μ.restrict B) (Finset.range n)
     (f := fun k x => psiCoc (T := T) g (n - k) (T^[k] x))
     (fun k _ => ((hT.iterate k).integrable_comp_of_integrable
       (integrable_psiCoc hT hint (n - k))).restrict)] at hpt
-  -- `∫_B ψ_{n-k} ∘ T^[k] = ∫_B ψ_{n-k}`.
   have hcv : ∀ k ∈ Finset.range n,
       ∫ x in B, psiCoc (T := T) g (n - k) (T^[k] x) ∂μ
         = ∫ x in B, psiCoc (T := T) g (n - k) x ∂μ := fun k _ =>
     setIntegral_comp_iterate_of_invariants hT
       (integrable_psiCoc hT hint (n - k)).aestronglyMeasurable hB hBinv k
   rw [Finset.sum_congr rfl hcv] at hpt
-  -- Reindex `i = n - k` over `range n` to `Icc 1 n`.
   have hreindex : ∑ k ∈ Finset.range n, ∫ x in B, psiCoc (T := T) g (n - k) x ∂μ
       = ∑ i ∈ Finset.Icc 1 n, ∫ x in B, psiCoc (T := T) g i x ∂μ := by
     refine Finset.sum_nbij' (fun k => n - k) (fun i => n - i) ?_ ?_ ?_ ?_ ?_
@@ -460,19 +449,15 @@ theorem limsup_setIntegral_div_nonpos
     Filter.limsup
       (fun n : ℕ => (((∫ x in B, g (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)) atTop ≤ 0 := by
   classical
-  -- The positive part `p := (g 1)⁺`, integrable and nonnegative.
   set p : X → ℝ := fun y => max (g 1 y) 0 with hpdef
   have hpint : Integrable p μ := (hint 1).pos_part
   have hpnn : ∀ y, 0 ≤ p y := fun y => le_max_right _ _
-  -- The tail integrals `dseq i = ∫_{B \ A_i} p`.
   set dseq : ℕ → ℝ := fun i => ∫ x in B, ((aSet g i)ᶜ).indicator p x ∂μ with hdseqdef
-  -- (1) `B ⊆ᵐ ⋃ A_i`: on `B`, some level is `< 0`.
   have hBsub : ∀ᵐ x ∂μ, x ∈ B → x ∈ ⋃ i, aSet g i := by
     filter_upwards [hBneg] with x hx hxB
     obtain ⟨k, hk⟩ := hx hxB
     refine Set.mem_iUnion.2 ⟨k + 1, ?_⟩
     exact ⟨k + 1, by omega, le_refl _, hk⟩
-  -- (2) `dseq i → 0` by dominated convergence on the antitone indicators.
   have hdseq0 : Tendsto dseq atTop (𝓝 0) := by
     set F : ℕ → X → ℝ := fun i x => (B ∩ (aSet g i)ᶜ).indicator p x with hFdef
     have hFnm : ∀ i, NullMeasurableSet (B ∩ (aSet g i)ᶜ) μ := fun i =>
@@ -507,11 +492,9 @@ theorem limsup_setIntegral_div_nonpos
       tendsto_integral_of_dominated_convergence p hFm hpint hbound hlim
     simp only [integral_zero] at hconv
     exact (funext hFint) ▸ hconv
-  -- (3) Per-level bound: `∫_B bcoc g i ≤ ∫_B ψ_i + dseq i` for `i ≥ 1`.
   have hpoint : ∀ i, 1 ≤ i → ∀ x,
       bcoc (T := T) g i x - psiCoc (T := T) g i x ≤ ((aSet g i)ᶜ).indicator p x := by
     intro i hi1 x
-    -- `bcoc g i x ≤ p x` by subadditivity (i ≥ 1).
     have hble : bcoc (T := T) g i x ≤ p x := by
       have hdec : g i x ≤ g 1 x + g (i - 1) (T x) := by
         have := hsub.apply_add_le 1 (i - 1) x
@@ -521,21 +504,16 @@ theorem limsup_setIntegral_div_nonpos
       have : g i x - g (i - 1) (T x) ≤ g 1 x := by linarith
       exact le_trans this (le_max_left _ _)
     by_cases hΛ : x ∈ lambdaSet (T := T) g i
-    · -- on `Λ_i`: `psiCoc = bcoc`, so LHS = 0 ≤ RHS.
-      simp only [psiCoc, Set.indicator_of_mem hΛ, sub_self]
+    · simp only [psiCoc, Set.indicator_of_mem hΛ, sub_self]
       exact Set.indicator_nonneg (fun y _ => hpnn y) x
-    · -- off `Λ_i` (⟹ off `A_i`): `psiCoc = 0`, LHS = bcoc ≤ p = RHS.
-      have hA : x ∉ aSet g i := fun h => hΛ (aSet_subset_lambdaSet hsub i h)
+    · have hA : x ∉ aSet g i := fun h => hΛ (aSet_subset_lambdaSet hsub i h)
       simp only [psiCoc, Set.indicator_of_notMem hΛ, sub_zero,
         Set.indicator_of_mem (Set.mem_compl hA)]
       exact hble
-  -- (4) The main inequality: `∫_B g (n+1) ≤ ∫_B g 0 + ∑_{i∈Icc 1 (n+1)} dseq i`.
   have hmain : ∀ n : ℕ, ∫ x in B, g (n + 1) x ∂μ
       ≤ (∫ x in B, g 0 x ∂μ) + ∑ i ∈ Finset.Icc 1 (n + 1), dseq i := by
     intro n
-    -- telescoping: `∫_B g(n+1) - ∫_B g 0 = ∑_{Icc 1 (n+1)} ∫_B bcoc g i`.
     have htel := sum_setIntegral_bcoc_eq hT hint hB hBinv (n + 1)
-    -- per-level: `∫_B bcoc g i ≤ ∫_B ψ_i + dseq i`.
     have hlevel : ∀ i ∈ Finset.Icc 1 (n + 1),
         ∫ x in B, bcoc (T := T) g i x ∂μ
           ≤ (∫ x in B, psiCoc (T := T) g i x ∂μ) + dseq i := by
@@ -549,7 +527,6 @@ theorem limsup_setIntegral_div_nonpos
       rw [integral_sub (integrable_bcoc hT hint i).restrict
         (integrable_psiCoc hT hint i).restrict] at hsub_int
       linarith
-    -- sum the per-level bounds; use `sum_setIntegral_psiCoc_nonpos` for `∑ ∫_B ψ_i ≤ 0`.
     have hsumlevel : ∑ i ∈ Finset.Icc 1 (n + 1), ∫ x in B, bcoc (T := T) g i x ∂μ
         ≤ (∑ i ∈ Finset.Icc 1 (n + 1), ∫ x in B, psiCoc (T := T) g i x ∂μ)
           + ∑ i ∈ Finset.Icc 1 (n + 1), dseq i := by
@@ -560,10 +537,8 @@ theorem limsup_setIntegral_div_nonpos
         ≤ ∑ i ∈ Finset.Icc 1 (n + 1), dseq i := by linarith
     rw [htel] at this
     linarith
-  -- (5) Conclude: `(∫_B g(n+1))/(n+1) ≤ r n → 0`, so the EReal limsup is `≤ 0`.
   set r : ℕ → ℝ := fun n =>
     (∫ x in B, g 0 x ∂μ) / (n + 1) + (∑ i ∈ Finset.Icc 1 (n + 1), dseq i) / (n + 1) with hrdef
-  -- `∑_{Icc 1 (n+1)} dseq = ∑_{range (n+1)} dseq (·+1)`.
   have hIccrange : ∀ n : ℕ, ∑ i ∈ Finset.Icc 1 (n + 1), dseq i
       = ∑ j ∈ Finset.range (n + 1), dseq (j + 1) := by
     intro n
@@ -589,7 +564,6 @@ theorem limsup_setIntegral_div_nonpos
       simpa using this.const_mul (∫ x in B, g 0 x ∂μ)
     have h2 : Tendsto (fun n : ℕ ↦ (∑ i ∈ Finset.Icc 1 (n + 1), dseq i) / (n + 1)) atTop
         (𝓝 0) := by
-      -- Cesàro: `(m⁻¹) ∑_{j<m} dseq (j+1) → 0`, evaluated at `m = n+1`.
       have hces : Tendsto (fun m : ℕ => ((m : ℝ))⁻¹ * ∑ j ∈ Finset.range m, dseq (j + 1))
           atTop (𝓝 0) := Filter.Tendsto.cesaro (hdseq0.comp (tendsto_add_atTop_nat 1))
       have hshift := hces.comp (tendsto_add_atTop_nat 1)
@@ -598,7 +572,6 @@ theorem limsup_setIntegral_div_nonpos
       rw [hIccrange n, div_eq_inv_mul,
         show ((n : ℝ) + 1) = (((n + 1 : ℕ)) : ℝ) by push_cast; ring]
     simpa using h1.add h2
-  -- limsup in EReal of a sequence dominated by `r → 0`.
   have hcoe : Tendsto (fun n : ℕ => ((r n : ℝ) : EReal)) atTop (𝓝 ((0 : ℝ) : EReal)) :=
     (continuous_coe_real_ereal.tendsto _).comp hr0
   calc Filter.limsup
@@ -625,7 +598,6 @@ theorem setIntegral_div_le_level [IsFiniteMeasure μ]
       (fun n : ℕ => (((∫ x in B, a (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)) atTop
       ≤ ((β * (μ B).toReal : ℝ) : EReal) := by
   classical
-  -- Shifted cocycle `a'(n) x := a n x − n·β`.
   set a' : ℕ → X → ℝ := fun n x => a n x - n * β with ha'def
   have ha'sub : IsSubadditiveCocycle T a' := by
     refine ⟨fun m n x => ?_⟩
@@ -639,7 +611,6 @@ theorem setIntegral_div_le_level [IsFiniteMeasure μ]
     intro n
     simp only [ha'def]
     exact (hint n).sub (integrable_const _)
-  -- `hBneg` for `a'`: `a(k+1)x < (k+1)β ⟺ a'(k+1)x < 0`.
   have hBneg' : ∀ᵐ x ∂μ, x ∈ B → ∃ k, a' (k + 1) x < 0 := by
     filter_upwards [hBneg] with x hx hxB
     obtain ⟨k, hk⟩ := hx hxB
@@ -647,9 +618,7 @@ theorem setIntegral_div_le_level [IsFiniteMeasure μ]
     simp only [ha'def]
     push_cast
     linarith
-  -- The maximal inequality for `a'`.
   have hLC := limsup_setIntegral_div_nonpos hT ha'sub ha'int hB hBinv hBneg'
-  -- Integral identity: `(∫_B a'(n+1))/(n+1) = (∫_B a(n+1))/(n+1) − β·(μ B).toReal`.
   have hident : ∀ n : ℕ, (∫ x in B, a' (n + 1) x ∂μ) / (n + 1)
       = (∫ x in B, a (n + 1) x ∂μ) / (n + 1) - β * (μ B).toReal := by
     intro n
@@ -666,14 +635,12 @@ theorem setIntegral_div_le_level [IsFiniteMeasure μ]
     have hpos : (0 : ℝ) < (((n : ℕ) + 1 : ℕ) : ℝ) := by positivity
     rw [show ((n : ℝ) + 1) = (((n : ℕ) + 1 : ℕ) : ℝ) by push_cast; ring]
     field_simp
-  -- Rewrite the maximal-inequality limsup using the identity, then undo the shift.
   have hcongr : (fun n : ℕ => (((∫ x in B, a' (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal))
       = fun n : ℕ => (((∫ x in B, a (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)
           + ((-(β * (μ B).toReal) : ℝ) : EReal) := by
     funext n
     rw [hident n, sub_eq_add_neg, EReal.coe_add, EReal.coe_neg]
   rw [hcongr, ereal_limsup_add_coe] at hLC
-  -- `limsup (↑X) + ↑(−c) ≤ 0  ⟹  limsup (↑X) ≤ ↑c`.
   have hstep := add_le_add_left hLC ((β * (μ B).toReal : ℝ) : EReal)
   rw [zero_add] at hstep
   set L : EReal := Filter.limsup
@@ -684,6 +651,5 @@ theorem setIntegral_div_le_level [IsFiniteMeasure μ]
     rw [add_assoc, hcz, add_zero]
   rw [hid] at hstep
   exact hstep
-
 
 end ErgodicTheory.Kingman

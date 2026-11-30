@@ -56,7 +56,6 @@ theorem coverCocycle_const_between_returns (hc : ∀ x, c ≤ τ x) (hcpos : 0 <
     (hhi : t < returnTime T hτ (n + 1) x) :
     coverCocycle A T hτ hc hcpos (x, 0) t = cocycle A (⇑T) n x := by
   rw [coverCocycle_base]
-  -- The section flow cocycle is the return cocycle at the lap count; pin the lap count to `n`.
   simp only [flowCocycleSection, lapCount_unique T hτ hc hcpos ht x hlo hhi,
     suspensionCocycleReturn_returnTime]
 

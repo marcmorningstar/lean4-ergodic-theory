@@ -106,7 +106,6 @@ is the SMB upper bound. -/
 theorem card_goodNames_le_exp (R : ℝ) :
     ((goodNames hT P N R).card : ℝ) ≤ Real.exp (N * R) := by
   classical
-  -- Total mass of the good cells: sum equals the measure of their (a.e.-disjoint) union, hence ≤ 1.
   have hdisj : (↑(goodNames hT P N R) : Set (Fin N → ι)).Pairwise
       (AEDisjoint μ on (ksJoin hT P N).cells) := fun g _ g' _ hgg' =>
     (ksJoin hT P N).aedisjoint hgg'
@@ -117,7 +116,6 @@ theorem card_goodNames_le_exp (R : ℝ) :
     (measure_biUnion_finset₀ hdisj hmeas).symm
   have htotal : ∑ g ∈ goodNames hT P N R, μ ((ksJoin hT P N).cells g) ≤ 1 := by
     rw [hsum]; exact le_trans (measure_mono (Set.subset_univ _)) (by rw [measure_univ])
-  -- Each good cell contributes ≥ exp(−N R), so card · exp(−N R) ≤ ∑ ≤ 1 in ℝ≥0∞.
   set c : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-(N * R))) with hc
   have hlow : (goodNames hT P N R).card • c
       ≤ ∑ g ∈ goodNames hT P N R, μ ((ksJoin hT P N).cells g) := by
@@ -125,7 +123,6 @@ theorem card_goodNames_le_exp (R : ℝ) :
     refine Finset.sum_le_sum fun g hg => ?_
     exact (mem_goodNames hT P N).mp hg
   have hcard_le : (goodNames hT P N R).card • c ≤ 1 := le_trans hlow htotal
-  -- Move to ℝ: card · exp(−N R) ≤ 1, then card ≤ exp(N R).
   rw [nsmul_eq_mul] at hcard_le
   have hcR : c = ENNReal.ofReal (Real.exp (-(N * R))) := hc
   have hcard_le' : (goodNames hT P N R).card * Real.exp (-(N * R)) ≤ 1 := by
@@ -135,7 +132,6 @@ theorem card_goodNames_le_exp (R : ℝ) :
       (by simp)).mpr hcard_le
     rwa [ENNReal.toReal_mul, hcR, ENNReal.toReal_ofReal (Real.exp_pos _).le,
       ENNReal.toReal_natCast, ENNReal.toReal_one] at h
-  -- exp(−N R) > 0, so card ≤ (exp(−N R))⁻¹ = exp(N R).
   have hpos : (0 : ℝ) < Real.exp (-(N * R)) := Real.exp_pos _
   have hexpinv : (Real.exp (-(N * R)))⁻¹ = Real.exp (N * R) := by
     rw [← Real.exp_neg, neg_neg]
@@ -160,7 +156,6 @@ good-name membership. -/
 lemma measure_nullAtom_eq_zero :
     μ {x | (μ (atomOf hT P N x)) = 0} = 0 := by
   classical
-  -- A point with null atom lies in the union of the null cells.
   refine measure_mono_null (t := ⋃ g ∈ {g : Fin N → ι | μ ((ksJoin hT P N).cells g) = 0},
       (ksJoin hT P N).cells g) (fun x hx => ?_) ?_
   · rw [Set.mem_ofPred_eq, atomOf_eq] at hx
@@ -183,7 +178,6 @@ theorem measure_iUnion_goodNames_ge (hN : 1 ≤ N) (R : ℝ) :
       ≤ μ (⋃ g ∈ goodNames hT P N R, (ksJoin hT P N).cells g) := by
   classical
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
-  -- Off the null-atom set, `(1/N) infoFunₙ ≤ R` forces the name into `goodNames`.
   have hsub : {x | (1 / (N : ℝ)) * infoFun hT P N x ≤ R}
       ⊆ (⋃ g ∈ goodNames hT P N R, (ksJoin hT P N).cells g)
           ∪ {x | (μ (atomOf hT P N x)) = 0} := by
@@ -191,13 +185,11 @@ theorem measure_iUnion_goodNames_ge (hN : 1 ≤ N) (R : ℝ) :
     rw [Set.mem_ofPred_eq] at hx
     by_cases hatom : μ (atomOf hT P N x) = 0
     · exact Or.inr hatom
-    · -- positive atom: derive `exp(−N R) ≤ (μ atom).toReal`, hence the name is good.
-      refine Or.inl ?_
+    · refine Or.inl ?_
       set p : ℝ := (μ (atomOf hT P N x)).toReal with hp
       have hppos : 0 < p := by
         rw [hp, ENNReal.toReal_pos_iff]
         exact ⟨pos_iff_ne_zero.mpr hatom, measure_lt_top μ _⟩
-      -- `infoFunₙ x = -log p`, and `(1/N)(-log p) ≤ R ⟹ -log p ≤ N R ⟹ log p ≥ -N R`.
       have hinfo : infoFun hT P N x = -Real.log p := rfl
       rw [hinfo] at hx
       have hlog : -Real.log p ≤ (N : ℝ) * R := by
@@ -207,7 +199,6 @@ theorem measure_iUnion_goodNames_ge (hN : 1 ≤ N) (R : ℝ) :
         calc Real.exp (-(N * R)) = Real.exp (-(N : ℝ) * R) := by ring_nf
           _ ≤ Real.exp (Real.log p) := Real.exp_le_exp.mpr h1
           _ = p := Real.exp_log hppos
-      -- The name `itinerary x` is good and `x` lies in its cell.
       have hmem : itinerary hT P N x ∈ goodNames hT P N R := by
         rw [mem_goodNames]
         have hmurw : μ ((ksJoin hT P N).cells (itinerary hT P N x)) = ENNReal.ofReal p := by
@@ -266,7 +257,6 @@ theorem exists_cover_names_card_le (hsmb : UpperSMBInMeasure hT P)
         ∧ (S.card : ℝ) ≤ ⌊Real.exp (N * (ksEntropyPartition hT P + ε))⌋ := by
   classical
   set h := ksEntropyPartition hT P with hh
-  -- From the in-measure SMB upper bound: eventually `μ {(1/N) infoFunₙ > h + ε} < ε`.
   have hsmb' := hsmb ε hε
   rw [ENNReal.tendsto_atTop_zero] at hsmb'
   obtain ⟨N₀, hN₀⟩ := hsmb' (ENNReal.ofReal ε) (ENNReal.ofReal_pos.mpr hε)
@@ -274,11 +264,8 @@ theorem exists_cover_names_card_le (hsmb : UpperSMBInMeasure hT P)
   have hN1 : 1 ≤ N := le_trans (le_max_left _ _) hN
   have hNN₀ : N₀ ≤ N := le_trans (le_max_right _ _) hN
   refine ⟨goodNames hT P N (h + ε), ?_, ?_⟩
-  · -- Covering bound: `1 − ε ≤ μ {(1/N) infoFunₙ ≤ h+ε} ≤ μ (⋃ good cells)`.
-    -- The complement of the bad-rate set has measure `≥ 1 − ε` (eventually).
-    have hbad : μ {x | h + ε < (1 / (N : ℝ)) * infoFun hT P N x} ≤ ENNReal.ofReal ε :=
+  · have hbad : μ {x | h + ε < (1 / (N : ℝ)) * infoFun hT P N x} ≤ ENNReal.ofReal ε :=
       hN₀ N hNN₀
-    -- The good-rate set and the bad-rate set partition the space.
     have hmeasbad : MeasurableSet {x | h + ε < (1 / (N : ℝ)) * infoFun hT P N x} := by
       refine measurableSet_lt measurable_const ?_
       exact (measurable_const.mul (measurable_infoFun hT P N))
@@ -289,15 +276,12 @@ theorem exists_cover_names_card_le (hsmb : UpperSMBInMeasure hT P)
         ≤ μ {x | (1 / (N : ℝ)) * infoFun hT P N x ≤ h + ε} := by
       rw [hcompl, measure_compl hmeasbad (measure_ne_top μ _), measure_univ]
       exact tsub_le_tsub_left hbad 1
-    -- `1 − ε ≤ 1 − ofReal ε ≤ μ {good rate} ≤ μ (⋃ good cells)`.
     calc (1 : ℝ≥0∞) - ENNReal.ofReal ε
         ≤ μ {x | (1 / (N : ℝ)) * infoFun hT P N x ≤ h + ε} := hgoodmeas
       _ ≤ μ (⋃ g ∈ goodNames hT P N (h + ε), (ksJoin hT P N).cells g) :=
           measure_iUnion_goodNames_ge hT P N hN1 (h + ε)
-  · -- Card bound: pigeonhole gives `#good ≤ exp(N(h+ε))`, hence `≤ ⌊exp(...)⌋`.
-    have hcard : ((goodNames hT P N (h + ε)).card : ℝ) ≤ Real.exp (N * (h + ε)) :=
+  · have hcard : ((goodNames hT P N (h + ε)).card : ℝ) ≤ Real.exp (N * (h + ε)) :=
       card_goodNames_le_exp hT P N (h + ε)
-    -- As integers: `(card : ℤ) ≤ ⌊exp(...)⌋`; then cast back to ℝ.
     have hint : ((goodNames hT P N (h + ε)).card : ℤ)
         ≤ ⌊Real.exp ((N : ℝ) * (h + ε))⌋ := by
       rw [Int.le_floor]; push_cast; exact hcard

@@ -192,11 +192,9 @@ collapses both coordinates: the `λ`-pairing gives `λᵏ ⟨w,v⟩ = ⟨w,v⟩`
 `⟨w,v⟩ = 0`; likewise `⟨u,v⟩ = 0`; the two covectors are independent, so `v = 0`. -/
 lemma eq_zero_of_pow_mulVec_eq {k : ℕ} (hk : 1 ≤ k) {v : Fin 2 → ℝ}
     (hv : catℝ ^ k *ᵥ v = v) : v = 0 := by
-  -- `λᵏ ≠ 1` because `λ > 1`; later `μᵏ ≠ 1` because `0 < μ < 1` forces `μᵏ < 1`.
   have hlam_pow : lam ^ k ≠ 1 := by
     have : 1 < lam ^ k := one_lt_pow₀ one_lt_lam (by omega)
     linarith
-  -- `⟨w, v⟩ = 0` from `λᵏ ⟨w,v⟩ = ⟨w,v⟩`.
   have hw : (![1, lam - 2] : Fin 2 → ℝ) ⬝ᵥ v = 0 := by
     have key : lam ^ k * ((![1, lam - 2] : Fin 2 → ℝ) ⬝ᵥ v)
         = (![1, lam - 2] : Fin 2 → ℝ) ⬝ᵥ v := by
@@ -204,13 +202,11 @@ lemma eq_zero_of_pow_mulVec_eq {k : ℕ} (hk : 1 ≤ k) {v : Fin 2 → ℝ}
           = (![1, lam - 2] : Fin 2 → ℝ) ⬝ᵥ v := by rw [hv]
       rw [dotProduct_pow_mulVec, catℝ_pow_mulVec_eigen_lam, smul_dotProduct, smul_eq_mul] at h1
       exact h1
-    -- `(λᵏ - 1) * c = λᵏ c - c = c - c = 0` and `λᵏ - 1 ≠ 0` give `c = 0`.
     have hfac : (lam ^ k - 1) * ((![1, lam - 2] : Fin 2 → ℝ) ⬝ᵥ v) = 0 := by
       rw [sub_mul, one_mul, key, sub_self]
     rcases mul_eq_zero.mp hfac with h | h
     · exact absurd (by linarith [h] : lam ^ k = 1) hlam_pow
     · exact h
-  -- Symmetric argument for `μᵏ`.  Here `μ ∈ (0,1)` so also `μᵏ ≠ 1`.
   have hmu_lt_one : mu < 1 := by
     unfold mu; have := two_lt_sqrt5; linarith
   have hmu_pos : 0 < mu := by
@@ -230,11 +226,8 @@ lemma eq_zero_of_pow_mulVec_eq {k : ℕ} (hk : 1 ≤ k) {v : Fin 2 → ℝ}
     rcases mul_eq_zero.mp hfac with h | h
     · exact absurd (by linarith [h] : mu ^ k = 1) hmu_pow
     · exact h
-  -- Expand both dot products and solve the linear system.
   simp only [dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
     one_mul] at hw hu
-  -- `hw : v 0 + (lam - 2) * v 1 = 0`,  `hu : v 0 + (mu - 2) * v 1 = 0`.
-  -- Subtract: `(lam - mu) * v 1 = 0`, and `lam - mu = √5 ≠ 0`, so `v 1 = 0`, then `v 0 = 0`.
   have hdiff : (lam - mu) * v 1 = 0 := by linear_combination hw - hu
   have hlm : lam - mu ≠ 0 := by
     rw [lam_sub_mu]; have := two_lt_sqrt5; linarith
@@ -275,19 +268,15 @@ lemma cast_pow_mulVec (p : ℕ) (v : Fin 2 → ℤ) :
 injective. -/
 theorem orbit_injective {v : Fin 2 → ℤ} (hv : v ≠ 0) :
     Function.Injective (fun p : ℕ => catℤ ^ p *ᵥ v) := by
-  -- It suffices to show: `p < q ⇒ catℤᵖ ·ᵥ v ≠ catℤ^q ·ᵥ v`; then the map is injective.
   have key : ∀ p q : ℕ, p < q → catℤ ^ p *ᵥ v ≠ catℤ ^ q *ᵥ v := by
     intro p q hlt hpq
-    -- Cast to `ℝ`.
     have hcast : catℝ ^ p *ᵥ (fun i => (v i : ℝ)) = catℝ ^ q *ᵥ (fun i => (v i : ℝ)) := by
       rw [← cast_pow_mulVec, ← cast_pow_mulVec, hpq]
     set vℝ : Fin 2 → ℝ := fun i => (v i : ℝ) with hvℝ
-    -- `catℝ ^ (q - p) *ᵥ (catℝ ^ p *ᵥ vℝ) = catℝ ^ p *ᵥ vℝ`.
     have hqp : q = (q - p) + p := by omega
     have hstep : catℝ ^ (q - p) *ᵥ (catℝ ^ p *ᵥ vℝ) = catℝ ^ p *ᵥ vℝ := by
       rw [mulVec_mulVec, ← pow_add, ← hqp, ← hcast]
     have hw0 : catℝ ^ p *ᵥ vℝ = 0 := eq_zero_of_pow_mulVec_eq (by omega) hstep
-    -- `catℝ ^ p` is invertible (`det = 1`), so `vℝ = 0`, contradicting `v ≠ 0`.
     have hdet : (catℝ ^ p).det ≠ 0 := by rw [det_pow, det_catℝ]; norm_num
     have hvℝ0 : vℝ = 0 := Matrix.eq_zero_of_mulVec_eq_zero hdet hw0
     apply hv

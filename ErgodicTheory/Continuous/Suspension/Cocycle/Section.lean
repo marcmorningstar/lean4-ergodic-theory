@@ -63,11 +63,9 @@ theorem lapCount_returnTime_eq (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (n : ℕ
   have ht : 0 ≤ returnTime T hτ n x := by
     have := hmono.monotone (Nat.zero_le n)
     simpa only [returnTime_zero] using this
-  -- Lower-bound half: `returnTime (lapCount …) x ≤ returnTime n x`, so `lapCount … ≤ n`.
   have hle : lapCount T hτ hc hcpos (returnTime T hτ n x) x ≤ n := by
     have hsand := lapCount_returnTime_le T hτ hc hcpos ht x
     exact hmono.le_iff_le.mp hsand
-  -- Upper-bound half: `returnTime n x < returnTime (lapCount … + 1) x`, so `n < lapCount … + 1`.
   have hge : n ≤ lapCount T hτ hc hcpos (returnTime T hτ n x) x := by
     have hsand := lapCount_lt_returnTime_succ T hτ hc hcpos ht x
     have : n < lapCount T hτ hc hcpos (returnTime T hτ n x) x + 1 := hmono.lt_iff_lt.mp hsand

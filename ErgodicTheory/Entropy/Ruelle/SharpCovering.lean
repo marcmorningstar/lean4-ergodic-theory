@@ -93,16 +93,13 @@ theorem svd_exists (hd : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d) :
       (∀ i, 0 ≤ σ i) ∧ (∀ i, L (b i) = σ i • c i) ∧ (∀ i, σ i ^ 2 = ⟪L (b i), L (b i)⟫) ∧
       (∀ i : Fin d, σ i = L.singularValues i) := by
   classical
-  -- The right singular basis: eigenbasis of the symmetric Gram operator.
   set S := gram L with hS
   have hSsym : S.IsSymmetric := L.isSymmetric_adjoint_comp_self
   set b := hSsym.eigenvectorBasis hd with hb
   set μ : Fin d → ℝ := hSsym.eigenvalues hd with hμ
-  -- Eigenvalues are nonnegative (Gram is positive) and `‖L bᵢ‖² = μ i`.
   have hμnonneg : ∀ i, 0 ≤ μ i := L.isPositive_adjoint_comp_self.nonneg_eigenvalues hd
   set σ : Fin d → ℝ := fun i => Real.sqrt (μ i) with hσ
   have hσnonneg : ∀ i, 0 ≤ σ i := fun i => Real.sqrt_nonneg _
-  -- `⟪L bᵢ, L bⱼ⟫ = μ i • δᵢⱼ`.
   have hinner : ∀ i j, ⟪L (b i), L (b j)⟫ = μ i * (if i = j then (1 : ℝ) else 0) := by
     intro i j
     have h1 : ⟪L (b i), L (b j)⟫ = ⟪S (b i), b j⟫ := by
@@ -113,20 +110,16 @@ theorem svd_exists (hd : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d) :
     have hbon : ⟪b i, b j⟫ = (if i = j then (1 : ℝ) else 0) :=
       (orthonormal_iff_ite (v := b)).1 b.orthonormal i j
     rw [hbon]; simp
-  -- `‖L bᵢ‖² = μ i = σ i ^ 2`.
   have hsq : ∀ i, σ i ^ 2 = ⟪L (b i), L (b i)⟫ := by
     intro i
     rw [hσ]; simp only
     rw [Real.sq_sqrt (hμnonneg i), hinner i i, ite_eq_left rfl, mul_one]
-  -- When `σ i = 0`, `L bᵢ = 0`.
   have hzero : ∀ i, σ i = 0 → L (b i) = 0 := by
     intro i hi
     have : ⟪L (b i), L (b i)⟫ = 0 := by rw [← hsq i, hi]; ring
     rwa [inner_self_eq_zero] at this
-  -- The left frame: normalise the nonzero image vectors.
   set s : Set (Fin d) := {i | σ i ≠ 0} with hsdef
   set v : Fin d → EuclideanSpace ℝ (Fin d) := fun i => (σ i)⁻¹ • L (b i) with hv
-  -- `s.restrict v` is orthonormal.
   have hvon : Orthonormal ℝ (s.domRestrict v) := by
     rw [orthonormal_iff_ite]
     rintro ⟨i, hi⟩ ⟨j, hj⟩
@@ -139,12 +132,10 @@ theorem svd_exists (hd : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d) :
       simp only [hμi]
       field_simp
     · rw [ite_eq_right hij, ite_eq_right (show (⟨i, _⟩ : s) ≠ ⟨j, _⟩ by simp [hij])]; ring
-  -- The geometric singular value equals Mathlib's `singularValues` (both `√(eigenvalues)`).
   have hsv : ∀ i : Fin d, σ i = L.singularValues i := by
     intro i
     rw [hσ]; simp only
     rw [L.singularValues_of_lt hd i.isLt, hμ]
-  -- Extend to a full orthonormal basis.
   obtain ⟨c, hc⟩ := hvon.exists_orthonormalBasis_extension_of_card_eq (by rw [hd]; simp) (v := v)
   refine ⟨b, c, σ, hσnonneg, ?_, hsq, hsv⟩
   intro i
@@ -211,7 +202,6 @@ theorem cthickening_image_closedBall_subset_ellipsoid {ε δ : ℝ} (hε : 0 < �
   set a : Fin d → ℝ := fun i => 2 * (ε * σ i + δ) with ha
   have hapos : ∀ i, 0 < a i := fun i => by
     rw [ha]; have := hσnn i; positivity
-  -- The image of the ε-ball is compact, so the thickening is a union of δ-balls.
   have hcompact : IsCompact (L '' closedBall (0 : EuclideanSpace ℝ (Fin d)) ε) :=
     (isCompact_closedBall 0 ε).image L.continuous
   rw [hcompact.cthickening_eq_biUnion_closedBall hδ.le]
@@ -219,15 +209,11 @@ theorem cthickening_image_closedBall_subset_ellipsoid {ε δ : ℝ} (hε : 0 < �
   simp only [Set.mem_iUnion, mem_closedBall] at hw
   obtain ⟨z, ⟨y, hy, rfl⟩, hwz⟩ := hw
   rw [mem_closedBall] at hy
-  -- The candidate point `t := diagMap (a⁻¹) (c.repr w)`, with coords `⟪cᵢ, w⟫ / aᵢ`.
   set t : EuclideanSpace ℝ (Fin d) := diagMap (fun i => (a i)⁻¹) (c.repr w) with ht
   have htval : ∀ i, t i = c.repr w i / a i := by
     intro i; rw [ht, diagMap_apply]; rw [div_eq_inv_mul]
-  -- Provide the outer witness `c.repr w`, then the inner witness `t`.
   refine ⟨c.repr w, ⟨t, ?_, ?_⟩, by simp⟩
-  · -- `‖t‖ ≤ 1` via the weighted-`L²` triangle inequality.
-    rw [mem_closedBall, dist_zero_right]
-    -- Signal coordinates: `c.repr (L y) i = ⟪cᵢ, L y⟫ = σ i * (b.repr y) i`.
+  · rw [mem_closedBall, dist_zero_right]
     have hsig : ∀ i, c.repr (L y) i = σ i * b.repr y i := by
       intro i
       have hLyexp : (L : _ →ₗ[ℝ] _) y = ∑ j, b.repr y j • (σ j • c j) := by
@@ -245,18 +231,15 @@ theorem cthickening_image_closedBall_subset_ellipsoid {ε δ : ℝ} (hε : 0 < �
           (orthonormal_iff_ite (v := c)).1 c.orthonormal i j, ite_eq_right (Ne.symm hji)]
         ring
       · intro h; exact absurd (Finset.mem_univ i) h
-    -- The split-vector witnesses: `p := signal/a`, `q := noise/a`, `t = p + q`.
     set p : EuclideanSpace ℝ (Fin d) := diagMap (fun i => (a i)⁻¹) (c.repr (L y)) with hp
     set q : EuclideanSpace ℝ (Fin d) := diagMap (fun i => (a i)⁻¹) (c.repr (w - L y)) with hq
     have htpq : t = p + q := by
       rw [ht, hp, hq, ← map_add, ← map_add]
       congr 2
       abel
-    -- From a squared-norm bound to a norm bound.
     have hsqle : ∀ v : EuclideanSpace ℝ (Fin d), ‖v‖ ^ 2 ≤ (1 / 2) ^ 2 → ‖v‖ ≤ 1 / 2 := by
       intro v hv
       nlinarith [norm_nonneg v, hv]
-    -- `‖p‖ ≤ 1/2`: the signal squared is `∑ σᵢ²(b.repr y)ᵢ²/aᵢ² ≤ ‖y‖²/(2ε)² ≤ ¼`.
     have hpbound : ‖p‖ ≤ 1 / 2 := by
       apply hsqle
       rw [EuclideanSpace.real_norm_sq_eq]
@@ -266,7 +249,6 @@ theorem cthickening_image_closedBall_subset_ellipsoid {ε δ : ℝ} (hε : 0 < �
         intro i
         rw [hpi i, div_pow]
         rw [div_le_div_iff₀ (pow_pos (hapos i) 2) (pow_pos (by positivity) 2)]
-        -- `(2εσᵢ) ≤ aᵢ`, both nonneg, so `(2εσᵢ)² ≤ aᵢ²`, multiply by `(b.repr y i)² ≥ 0`.
         have hai : 0 ≤ 2 * ε * σ i ∧ 2 * ε * σ i ≤ a i := by
           rw [ha]; constructor <;> nlinarith [hσnn i, hδ.le, hε.le]
         have hsq : (2 * ε * σ i) ^ 2 ≤ (a i) ^ 2 := by nlinarith [hai.1, hai.2]
@@ -280,7 +262,6 @@ theorem cthickening_image_closedBall_subset_ellipsoid {ε δ : ℝ} (hε : 0 < �
             rw [div_le_iff₀ (by positivity)]
             have hyε : ‖y‖ ≤ ε := by rwa [← dist_zero_right]
             nlinarith [norm_nonneg y, hε]
-    -- `‖q‖ ≤ 1/2`: the noise squared is `∑ ⟪cᵢ,w-z⟫²/aᵢ² ≤ ‖w-z‖²/(2δ)² ≤ ¼`.
     have hqbound : ‖q‖ ≤ 1 / 2 := by
       apply hsqle
       rw [EuclideanSpace.real_norm_sq_eq]
@@ -307,8 +288,7 @@ theorem cthickening_image_closedBall_subset_ellipsoid {ε δ : ℝ} (hε : 0 < �
       _ ≤ ‖p‖ + ‖q‖ := norm_add_le _ _
       _ ≤ 1 / 2 + 1 / 2 := by gcongr
       _ = 1 := by norm_num
-  · -- `diagMap a t = c.repr w`.
-    ext i
+  · ext i
     rw [diagMap_apply, htval i]
     rw [mul_div_assoc']
     exact mul_div_cancel_left₀ _ (hapos i).ne'
@@ -334,9 +314,7 @@ theorem volume_cthickening_image_closedBall_le_volProd [NeZero d]
   classical
   set a : Fin d → ℝ := fun i => 2 * (ε * σ i + δ) with ha
   have hapos : ∀ i, 0 < a i := fun i => by rw [ha]; have := hσnn i; positivity
-  -- Step 1: the containment from the geometric heart.
   have hsub := cthickening_image_closedBall_subset_ellipsoid L hε hδ b c σ hσnn hLb
-  -- The frame isometry `c.repr.symm` preserves volume: `c.repr.symm '' T = c.repr ⁻¹' T`.
   have hpres : volume (c.repr.symm '' (diagMap a '' closedBall 0 1))
       = volume (diagMap a '' closedBall (0 : EuclideanSpace ℝ (Fin d)) 1) := by
     rw [show (c.repr.symm '' (diagMap a '' closedBall 0 1))
@@ -399,11 +377,9 @@ theorem coveringCount_image_ball_le_volProd (x : EuclideanSpace ℝ (Fin d)) {ε
             (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) i)) := by
   classical
   have hεr : (0 : ℝ) < (ε : ℝ) := by exact_mod_cast hε
-  -- Obtain the SVD data.
   obtain ⟨b, c, σ, hσnn, hLb, _hsq, hsv⟩ :=
     svd_exists (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
       (finrank_euclideanSpace_fin)
-  -- Reduce to the origin via the translation isometry `y ↦ L x + y`.
   have hiso : Isometry (fun y : EuclideanSpace ℝ (Fin d) => L x + y) :=
     isometry_add_left (L x)
   have hball : closedBall x (ε : ℝ) = (fun y => x + y) '' closedBall 0 (ε : ℝ) := by
@@ -417,23 +393,19 @@ theorem coveringCount_image_ball_le_volProd (x : EuclideanSpace ℝ (Fin d)) {ε
     rw [Set.image_image, hball, Set.image_image]
     exact Set.image_congr fun y _ => by rw [map_add]
   rw [htrans, hiso.coveringNumber_image]
-  -- The volume bound at the origin with `δ = ε/2`.
   have hVbound : volume (cthickening ((ε : ℝ) / 2) (L '' closedBall 0 (ε : ℝ)))
       ≤ ENNReal.ofReal (∏ i, 2 * ((ε : ℝ) * σ i + (ε : ℝ) / 2)) *
           volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) :=
     volume_cthickening_image_closedBall_le_volProd L hεr (by positivity) b c σ hσnn hLb
-  -- Apply the volume → covering bound.
   have hcov := ErgodicTheory.coveringNumber_le_addHaar_div_of_addHaar_le
     (S := L '' closedBall 0 (ε : ℝ)) volume hε hVbound
   refine hcov.trans ?_
-  -- Compute the division: `∏ 2(εσᵢ + ε/2) / (ε/2)^d = ∏ (4σᵢ + 2)`, then the algebraic bound.
   have hμpos : 0 < volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) :=
     measure_ball_pos volume 0 (by norm_num)
   have hμtop : volume (ball (0 : EuclideanSpace ℝ (Fin d)) 1) ≠ ⊤ := measure_ball_lt_top.ne
   have hpow : (0 : ℝ) < ((ε : ℝ) / 2) ^ d := pow_pos (by positivity) d
   rw [ENNReal.mul_div_mul_right _ _ hμpos.ne' hμtop, ← ENNReal.ofReal_div_of_pos hpow]
   apply ENNReal.ofReal_le_ofReal
-  -- `∏ 2(εσᵢ + ε/2) / (ε/2)^d = ∏ (4σᵢ + 2) ≤ 6^d ∏ max 1 σᵢ`.
   have hdiv : (∏ i, 2 * ((ε : ℝ) * σ i + (ε : ℝ) / 2)) / ((ε : ℝ) / 2) ^ d
       = ∏ i, (4 * σ i + 2) := by
     rw [show ((ε : ℝ) / 2) ^ d = ∏ _i : Fin d, ((ε : ℝ) / 2) by
@@ -442,7 +414,6 @@ theorem coveringCount_image_ball_le_volProd (x : EuclideanSpace ℝ (Fin d)) {ε
     field_simp
     ring
   rw [hdiv]
-  -- Convert `∏ i ∈ range d, max 1 (singularValues L i)` to `∏ i : Fin d, max 1 (σ i)`.
   have hconv : (∏ i ∈ Finset.range d, max 1 (LinearMap.singularValues
             (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) i))
         = ∏ i : Fin d, max 1 (σ i) := by

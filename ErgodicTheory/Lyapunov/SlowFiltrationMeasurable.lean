@@ -102,7 +102,6 @@ theorem measurableSubspace_vprime (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
     exact measurableSubspace_vslow A T (Real.exp (slowCutoff lam0 d i))
       (measurable_slowProjector A T (Real.exp (slowCutoff lam0 d i)) hAmeas hTmeas)
   · simp only [ite_eq_right h]
-    -- the constant `⊥` family is a `MeasurableSubspace`: its projection matrix is constant.
     exact measurable_const
 
 /-! ## `hae` — the levelwise identification `vprime = vassembled` a.e.
@@ -132,30 +131,23 @@ theorem vprime_eq_vassembled_of_slowflag
   filter_upwards [hspec, hslowflag] with x hspecx hflagx
   obtain ⟨hcard, hlist⟩ := hspecx
   intro i
-  -- Unfold `vassembled` through the cardinality equality.
   rw [vassembled, dite_eq_left hcard]
   unfold vprime
   by_cases hi : (i : ℕ) < numExp lam0 d
-  · -- Interior level: both sides are the sublevel at `expEnum lam0 d ⟨i,_⟩`.
-    simp only [ite_eq_left hi]
-    -- The cast index `i' : Fin (specCard A T x + 1)` has the same `val` and is interior.
+  · simp only [ite_eq_left hi]
     set i' : Fin (specCard A T x + 1) :=
       Fin.cast (by rw [hcard] : numExp lam0 d + 1 = specCard A T x + 1) i with hi'
     have hi'val : (i' : ℕ) = (i : ℕ) := by simp [hi']
     have hi'lt : (i' : ℕ) < specCard A T x := by rw [hi'val, hcard]; exact hi
-    -- RHS: `vflag … i' = lambdaSublevel … (specList … ⟨i', hi'lt⟩)`.
     rw [vflag_of_lt hi'lt]
-    -- LHS: `vslow … (slowCutoff …) = lambdaSublevel … (slowCutoff …)` by `hflagx`.
     rw [hflagx (slowCutoff lam0 d i)]
-    -- Both thresholds equal `expEnum lam0 d ⟨i, hi⟩`.
     have hcut : slowCutoff lam0 d i = expEnum lam0 d ⟨i, hi⟩ := by
       rw [slowCutoff, dite_eq_left hi]
     have hspeclist : specList A T x ⟨i', hi'lt⟩ = expEnum lam0 d ⟨i, hi⟩ := by
       rw [hlist ⟨i', hi'lt⟩]
       exact congrArg (expEnum lam0 d) (Fin.ext (by simp [hi'val]))
     rw [hcut, hspeclist]
-  · -- Last level: both sides are `⊥`.
-    simp only [ite_eq_right hi]
+  · simp only [ite_eq_right hi]
     set i' : Fin (specCard A T x + 1) :=
       Fin.cast (by rw [hcard] : numExp lam0 d + 1 = specCard A T x + 1) i with hi'
     have hi'val : (i' : ℕ) = (i : ℕ) := by simp [hi']

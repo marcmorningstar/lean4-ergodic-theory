@@ -233,7 +233,6 @@ lemma infoFun_eq_sum_indicator (x : α) :
       = ∑ g : Fin n → ι,
           Set.indicator {x | itinerary hT P n x = g} (fun _ => infoWeight hT P n g) x := by
   classical
-  -- Exactly one summand is non-zero, namely the one at `g = itinerary x`.
   rw [Finset.sum_eq_single (itinerary hT P n x)]
   · rw [Set.indicator_of_mem (by rw [Set.mem_ofPred_eq])]
     exact infoFun_eq_infoWeight_itinerary hT P n x
@@ -297,29 +296,23 @@ fiber has the same measure as the cell. -/
 lemma measure_itinerary_fiber (g : Fin n → ι) :
     μ {x | itinerary hT P n x = g} = μ ((ksJoin hT P n).cells g) := by
   classical
-  -- The complement of the fiber inside the cell.
   set C := (ksJoin hT P n).cells g with hC
   set F := {x | itinerary hT P n x = g} with hF
   have hsub : F ⊆ C := itinerary_fiber_subset_cell hT P n g
-  -- A point of `C \ F` lies in a *different* cell, so `C \ F ⊆ C ∩ ⋃ g' ≠ g, cell g'`.
   have hdiff : C \ F ⊆ C ∩ ⋃ g' ∈ ({g' | g' ≠ g} : Set (Fin n → ι)), (ksJoin hT P n).cells g' := by
     intro x hx
     obtain ⟨hxC, hxF⟩ := hx
     rw [hF, Set.mem_ofPred_eq] at hxF
-    -- `x ∈ C = cell g` but `itinerary x ≠ g`, so `itinerary x` is a *different* admissible code.
     have hmem : x ∈ (ksJoin hT P n).cells (itinerary hT P n x) := itinerary_mem hT P n x
     exact ⟨hxC, Set.mem_biUnion (by simpa using hxF) hmem⟩
-  -- That intersection is `μ`-null: each `cell g'` with `g' ≠ g` is a.e. disjoint from `cell g`.
   have hnull : μ (C \ F) = 0 := by
     refine measure_mono_null hdiff ?_
     rw [Set.inter_iUnion₂]
     refine (measure_biUnion_null_iff (Set.to_countable _)).mpr fun g' hg' => ?_
-    -- `cell g'` and `cell g = C` are a.e. disjoint, so their intersection is null.
     have hae : AEDisjoint μ C ((ksJoin hT P n).cells g') := by
       rw [hC]
       exact (ksJoin hT P n).aedisjoint (Ne.symm (by simpa using hg'))
     exact hae
-  -- Conclude equal measures from `F ⊆ C` and `μ (C \ F) = 0`.
   have hFmeas : MeasurableSet F := hF ▸ measurableSet_itinerary_eq hT P n g
   have hsplit : μ (C ∩ F) + μ (C \ F) = μ C := measure_inter_add_sdiff C hFmeas
   rw [Set.inter_eq_right.mpr hsub, hnull, add_zero] at hsplit
@@ -343,12 +336,10 @@ the same measure as the corresponding cell (`measure_itinerary_fiber`), and reco
 theorem integral_infoFun_eq :
     ∫ x, infoFun hT P n x ∂μ = ksEntropySeq hT P n := by
   classical
-  -- Expand `iₙ` as a sum of indicators and integrate termwise.
   rw [funext (infoFun_eq_sum_indicator hT P n),
     integral_finsetSum Finset.univ
       (fun g _ => (integrable_const (infoWeight hT P n g)).indicator
         (measurableSet_itinerary_eq hT P n g))]
-  -- Each indicator integrates to `infoWeight g · μ(fiber g).toReal = negMulLog (μ(cell g)).toReal`.
   rw [ksEntropySeq, entropy_def]
   refine Finset.sum_congr rfl fun g _ => ?_
   rw [integral_indicator (measurableSet_itinerary_eq hT P n g), setIntegral_const,

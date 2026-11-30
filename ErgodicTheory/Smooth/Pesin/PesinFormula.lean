@@ -345,7 +345,12 @@ measure such that
 * every Lyapunov exponent of the derivative cocycle is nonnegative (`hspec`).
 
 Then the Kolmogorov–Sinai entropy equals the sum of the positive Lyapunov exponents. This is the
-special case `A = derivativeCocycle T` of `pesin_entropy_formula_of_ae_eq`. -/
+special case `A = derivativeCocycle T` of `pesin_entropy_formula_of_ae_eq`.
+
+For `d = 1` the hypotheses cannot be met (a `C¹` map of `ℝ` with nonvanishing derivative is
+monotone and has no absolutely continuous ergodic invariant probability measure); use
+`pesin_entropy_formula_of_ae_eq` or `pesin_entropy_formula_one_dim`, which allow critical points
+on a null set. -/
 theorem pesin_entropy_formula_spectral (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hSRB : SRBProperty T μ)
@@ -363,7 +368,10 @@ theorem pesin_entropy_formula_spectral (hT1 : ContDiff ℝ 1 T)
 Under the hypotheses of `pesin_entropy_formula_spectral` (including the nonnegativity of the
 spectrum, `hspec`), the system entropy equals the integral of the positive-exponent-sum integrand
 `χ` (`UnstableJacobianRate`: `χ` is `μ`-a.e. equal to the constant `sumPosExp`, so
-`∫ χ dμ = sumPosExp`). -/
+`∫ χ dμ = sumPosExp`).
+
+For the concrete integrand `χ = unstableJacobianGrowthRate (derivativeCocycle T) T`, the growth rate
+of `∑ᵢ log⁺ σᵢ(D T^[n])`, see `pesin_entropy_formula_unstableJacobianGrowthRate`. -/
 theorem pesin_entropy_formula (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     {χ : EuclideanSpace ℝ (Fin d) → ℝ}

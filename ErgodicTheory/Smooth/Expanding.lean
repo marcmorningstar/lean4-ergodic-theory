@@ -69,10 +69,8 @@ theorem cocycle_expanding_bound
     simp only [pow_zero, one_mul, Function.iterate_zero, fderiv_id]
     rw [ContinuousLinearMap.id_apply]
   | succ n ih =>
-    -- `T^[n+1] = T^[n] ∘ T`, so `D(T^[n+1]) x = D(T^[n]) (T x) ∘ Dₓ T`.
     rw [Function.iterate_succ, fderiv_comp x (hdiff.iterate n (T x)) (hdiff x),
       ContinuousLinearMap.comp_apply]
-    -- `Kⁿ⁺¹ ‖v‖ = Kⁿ · (K‖v‖) ≤ Kⁿ · ‖Dₓ T v‖ ≤ ‖D(T^[n]) (T x) (Dₓ T v)‖`.
     calc K ^ (n + 1) * ‖v‖
         = K ^ n * (K * ‖v‖) := by ring
       _ ≤ K ^ n * ‖fderiv ℝ T x v‖ := by
@@ -107,7 +105,6 @@ theorem le_singularValues_of_forall_le
     c ≤ f.singularValues i := by
   have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
   set u := f.isSymmetric_adjoint_comp_self.eigenvectorBasis hfin with hu
-  -- `σᵢ(f) = ‖f uᵢ‖`, for the orthonormal eigenvector `uᵢ` of `adjoint f ∘ₗ f`.
   have hσ : f.singularValues i = ‖f (u ⟨i, hi⟩)‖ := by
     have h := f.norm_apply_eigenvectorBasis_eq_singularValues hfin ⟨i, hi⟩
     rw [← hu] at h
@@ -129,7 +126,6 @@ theorem expanding_pow_le_singularValues
     K ^ n ≤ (Matrix.toEuclideanLin (cocycle (derivativeCocycle T) T n x)).singularValues i := by
   refine le_singularValues_of_forall_le (f := Matrix.toEuclideanLin
     (cocycle (derivativeCocycle T) T n x)) (c := K ^ n) (fun v => ?_) hi
-  -- `toEuclideanLin M v = toEuclideanCLM M v`, so the compounded bound applies.
   have hcoe : (Matrix.toEuclideanLin (cocycle (derivativeCocycle T) T n x)) v
       = Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (derivativeCocycle T) T n x) v := by
     rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]; rfl

@@ -170,13 +170,11 @@ theorem integrable_log_rnDeriv_of_integrable_posLog (hac : μ ≪ volume)
   have hgm : Measurable g :=
     Real.continuous_posLog.measurable.comp (hρm.ennreal_toReal.inv)
   have hg0 : ∀ x, 0 ≤ g x := fun x => Real.posLog_nonneg
-  -- `ρ = 0` volume-a.e. off `K`.
   have hoff : ∀ᵐ x ∂volume, x ∈ Kᶜ → ρ x = 0 := by
     have h0 : ∫⁻ x in Kᶜ, ρ x ∂volume = 0 := by
       rw [← withDensity_apply _ hKm.compl, withDensity_rnDeriv_volume_eq hac, hμK]
     rw [lintegral_eq_zero_iff hρm, Filter.EventuallyEq, ae_restrict_iff' hKm.compl] at h0
     exact h0
-  -- the pointwise bound `ρ · log⁺ ρ⁻¹ ≤ 1_K`.
   have hbound : ∀ᵐ x ∂volume, ρ x * ENNReal.ofReal (g x) ≤ K.indicator 1 x := by
     filter_upwards [hoff] with x hx
     by_cases hxK : x ∈ K

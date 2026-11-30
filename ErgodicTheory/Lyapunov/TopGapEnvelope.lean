@@ -137,13 +137,9 @@ theorem multi_source_envelope {W : Type*} (Wf : Finset W) (a : ℕ → ℝ) (src
     (hrec : ∀ k, a (k + 1) ≤ a k + ∑ w ∈ Wf, srcw w k)
     (hsrc : ∀ w ∈ Wf, ∀ k, srcw w k ≤ Mw w * (ρw w) ^ (n + k)) (k : ℕ) :
     a k ≤ ∑ w ∈ Wf, (Mw w / (1 - ρw w)) * (ρw w) ^ n := by
-  -- a k ≤ ∑_{i<k} (∑_w srcw w i)
   refine (chain_le_partial_sum a (fun i => ∑ w ∈ Wf, srcw w i) h0 hrec k).trans ?_
-  -- reorder: ∑_{i<k} ∑_w = ∑_w ∑_{i<k}
   rw [Finset.sum_comm]
-  -- bound each inner sum by the per-stratum envelope
   refine Finset.sum_le_sum (fun w hw => ?_)
-  -- ∑_{i<k} srcw w i ≤ ∑_{i<k} Mw w · ρw w^(n+i) = ρw^n · ∑ Mw ρw^i ≤ (Mw/(1-ρw))·ρw^n
   have hstep1 : ∑ i ∈ Finset.range k, srcw w i
       ≤ ∑ i ∈ Finset.range k, Mw w * (ρw w) ^ (n + i) :=
     Finset.sum_le_sum (fun i _ => hsrc w hw i)
@@ -220,7 +216,6 @@ theorem exists_localized {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A 
       Filter.atTop (𝓝 (lam0 j)))
     {η : ℝ} (hη : 0 < η) :
     ∃ N : ℕ, Localized A T x lam0 L η N := by
-  -- The eventual σ-localization fact has a body that is exactly `Localized`'s window.
   obtain ⟨N, hN⟩ :=
     Filter.eventually_atTop.mp (eventually_qpow_eigenvalue_localized hA x lam0 hconv hη)
   exact ⟨N, fun t ht j hj => ⟨fun _ => (hN t ht j hj).1, (hN t ht j hj).2⟩⟩
@@ -233,7 +228,6 @@ theorem exists_tempered {A : X → Matrix (Fin d) (Fin d) ℝ} (x : X)
       Filter.atTop (𝓝 0))
     {η : ℝ} (hη : 0 < η) :
     ∃ N : ℕ, Tempered A T x η N := by
-  -- Eventually `(1/t)·log‖A(T^[t]x)‖ < η`, combined with `t ≥ 1`.
   have hev : ∀ᶠ t : ℕ in Filter.atTop,
       (t : ℝ)⁻¹ * Real.log ‖A (T^[t] x)‖ < η ∧ 1 ≤ t := by
     have habs := htemp.eventually (eventually_abs_sub_lt (0 : ℝ) hη)
@@ -243,21 +237,16 @@ theorem exists_tempered {A : X → Matrix (Fin d) (Fin d) ℝ} (x : X)
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
   refine ⟨N, fun t ht => ?_⟩
   obtain ⟨hlt, ht1⟩ := hN t ht
-  -- For `t ≥ 1`, `(t:ℝ) > 0`.
   have htpos : (0 : ℝ) < (t : ℝ) := by
     have : (1 : ℝ) ≤ (t : ℝ) := by exact_mod_cast ht1
     linarith
-  -- Multiply `(1/t)·log‖A‖ < η` by `t > 0` to get `log‖A‖ < t·η`.
   have hlog : Real.log ‖A (T^[t] x)‖ < (t : ℝ) * η := by
     have hmul := mul_lt_mul_of_pos_left hlt htpos
     rw [← mul_assoc, mul_inv_cancel₀ (ne_of_gt htpos), one_mul] at hmul
     exact hmul
-  -- Then `‖A‖ ≤ exp(t·η)`.  Split on whether the norm is positive.
   rcases le_or_gt ‖A (T^[t] x)‖ 0 with hle0 | hpos
-  · -- `‖A‖ ≤ 0 ≤ exp(t·η)`.
-    exact hle0.trans (Real.exp_pos _).le
-  · -- `‖A‖ > 0`: rewrite via `Real.exp_log` and exp-monotonicity.
-    have : ‖A (T^[t] x)‖ < Real.exp ((t : ℝ) * η) := by
+  · exact hle0.trans (Real.exp_pos _).le
+  · have : ‖A (T^[t] x)‖ < Real.exp ((t : ℝ) * η) := by
       rw [← Real.exp_log hpos]
       exact Real.exp_lt_exp.mpr hlog
     exact le_of_lt this
@@ -319,32 +308,23 @@ theorem mem_hiBand_iff_of_localized {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hgapsep : ∀ j : ℕ, j < d → lam0 j + η < γ ∨ γ < lam0 j - η) (hLγ : L ≤ γ)
     {t : ℕ} (ht : N ≤ t) (j : Fin (Fintype.card (Fin d))) :
     j ∈ hiBand A T t x (Real.exp γ) ↔ γ < lam0 (j : ℕ) := by
-  -- The index `(j : ℕ)` is `< d`.
   have hjd : (j : ℕ) < d := lt_of_lt_of_eq j.isLt (Fintype.card_fin d)
-  -- Membership in `hiBand` at cut `exp γ` rewrites to a comparison with `σ_j(t)^{1/t}`.
   rw [hiBand, Finset.mem_filter]
   rw [qpow_eigenvalue_eq_rpow]
-  -- Localization brackets `σ_j(t)^{1/t}` between `exp(λ_j ± η)`.
   obtain ⟨hlo, hhi⟩ := hloc t ht (j : ℕ) hjd
   simp only [Finset.mem_univ, true_and]
   constructor
-  · -- `exp γ < σ^{1/t} ⟹ γ < λ_j`.
-    intro hgt
+  · intro hgt
     rcases hgapsep (j : ℕ) hjd with hsep | hsep
-    · -- `λ_j + η < γ`: then `exp γ < σ^{1/t} < exp(λ_j+η) < exp γ`, contradiction.
-      exfalso
+    · exfalso
       have : Real.exp γ < Real.exp (lam0 (j : ℕ) + η) := lt_trans hgt hhi
       have hcontra : γ < lam0 (j : ℕ) + η := Real.exp_lt_exp.mp this
       linarith
-    · -- `γ < λ_j - η < λ_j`.
-      linarith
-  · -- `γ < λ_j ⟹ exp γ < σ^{1/t}`.
-    intro hlt
+    · linarith
+  · intro hlt
     rcases hgapsep (j : ℕ) hjd with hsep | hsep
-    · -- `λ_j + η < γ` contradicts `γ < λ_j` (since `η > 0`).
-      linarith
-    · -- `γ < λ_j - η`: then `exp γ < exp(λ_j-η) < σ^{1/t}`.
-      have : Real.exp γ < Real.exp (lam0 (j : ℕ) - η) := Real.exp_lt_exp.mpr hsep
+    · linarith
+    · have : Real.exp γ < Real.exp (lam0 (j : ℕ) - η) := Real.exp_lt_exp.mpr hsep
       exact lt_trans this (hlo (by linarith))
 
 /-! ### Per-stratum sub-band caps from localization
@@ -362,23 +342,16 @@ theorem stratum_sigma_cap {A : X → Matrix (Fin d) (Fin d) ℝ}
     (j : Fin (Fintype.card (Fin d))) (hj : j ∈ stratumBand lam0 w) :
     (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j
       ≤ Real.exp ((t : ℝ) * (w + η)) := by
-  -- `hj` unfolds to `lam0 (j : ℕ) = w`.
   simp only [stratumBand, Finset.mem_filter, Finset.mem_univ, true_and] at hj
-  -- The natural-number index `(j : ℕ)` is `< d`.
   have hjd : (j : ℕ) < d := lt_of_lt_of_eq j.isLt (Fintype.card_fin d)
-  -- Localization at time `t` for index `(j : ℕ)`: the upper bound `σ^{1/t} < exp(lam0 j + η)`.
   have hupper := (hloc t ht (j : ℕ) hjd).2
-  -- Rewrite `lam0 (j : ℕ) = w`.
   rw [hj] at hupper
-  -- Nonnegativity of the singular value, positivity of the cap.
   have hσnn : 0 ≤ (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j :=
     (Matrix.toEuclideanLin (cocycle A T t x)).singularValues_nonneg j
   have hexp_pos : (0 : ℝ) < Real.exp (w + η) := Real.exp_pos _
-  -- From the strict `<` get `≤`, then transport across the `rpow_inv_le_iff_le_pow` iff.
   have hpow : (Matrix.toEuclideanLin (cocycle A T t x)).singularValues j
       ≤ Real.exp (w + η) ^ t :=
     (rpow_inv_le_iff_le_pow hσnn hexp_pos ht1).mp (le_of_lt hupper)
-  -- Convert `exp(w+η)^t = exp(t·(w+η))`.
   rwa [← Real.exp_nat_mul] at hpow
 
 /-! ### The multi-source one-step recursion
@@ -453,11 +426,9 @@ private lemma htgmulti_oneStep_recursion_multiSource {E : Type*} [NormedAddCommG
       ≤ ‖S.fastProj t hiT u‖
         + ∑ w ∈ Wf, (b * sval w / tt) * ‖S.fastProj t (Bw w) u‖ := by
   classical
-  -- (a) u = fast_t + slow_t ; (b) slow_t = ∑_w fastProj t (Bw w) u.
   have hdecomp : u = S.fastProj t hiT u + ∑ w ∈ Wf, S.fastProj t (Bw w) u := by
     rw [← htgmulti_slowProj_eq_sum S t hiT Wf Bw hcover hdisj u]
     exact (S.fastProj_add_slowProj t hiT u).symm
-  -- (c) split fastProj (t+1) hiT1 over the decomposition.
   have hsplit : S.fastProj (t + 1) hiT1 u
       = S.fastProj (t + 1) hiT1 (S.fastProj t hiT u)
         + ∑ w ∈ Wf, S.fastProj (t + 1) hiT1 (S.fastProj t (Bw w) u) := by
@@ -467,12 +438,9 @@ private lemma htgmulti_oneStep_recursion_multiSource {E : Type*} [NormedAddCommG
   rw [hsplit]
   refine (norm_add_le _ _).trans ?_
   gcongr
-  · -- the fast-at-`t` term: contractive.
-    exact S.norm_fastProj_le (t + 1) hiT1 (S.fastProj t hiT u)
-  · -- the per-sub-band sum: triangle inequality then per-term sandwich.
-    refine (norm_sum_le _ _).trans ?_
+  · exact S.norm_fastProj_le (t + 1) hiT1 (S.fastProj t hiT u)
+  · refine (norm_sum_le _ _).trans ?_
     refine Finset.sum_le_sum (fun w hw => ?_)
-    -- each term: ‖fastProj (t+1) hiT1 (fastProj t (Bw w) u)‖ ≤ (b·sval w/tt)·‖fastProj t (Bw w) u‖.
     have hsand : tt * ‖S.fastProj (t + 1) hiT1 (S.fastProj t (Bw w) u)‖
         ≤ b * sval w * ‖S.fastProj t (Bw w) u‖ :=
       S.oneStep_sandwich t (Bw w) hiT1 (sval w) tt b (hsval w hw) htt.le hb
@@ -510,7 +478,6 @@ theorem bandMass_oneStep_multisource {W : Type*} (A : X → Matrix (Fin d) (Fin 
         + ∑ w ∈ Wf, (‖A (T^[t] x)‖ * sval w / c₀ ^ (t + 1))
             * ‖(chainSVD A T x).fastProj t (Bw w) u‖ := by
   classical
-  -- Wire the SVDData-level multi-source recursion to the cocycle band level.
   set S := chainSVD A T x with hS
   have hrec := htgmulti_oneStep_recursion_multiSource S t (hiBand A T t x c₀)
     (hiBand A T (t + 1) x c₀) Wf Bw sval (‖A (T^[t] x)‖) (c₀ ^ (t + 1))
@@ -519,7 +486,6 @@ theorem bandMass_oneStep_multisource {W : Type*} (A : X → Matrix (Fin d) (Fin 
     (by intro j hj; simpa [hS, chainSVD_σ] using fast_sigma_floor A hc₀ x j hj)
     u
     (by
-      -- per-sub-band step bound: the operator factor is the same ‖A(T^[t]x)‖ regardless of vector.
       intro w hw
       simpa [hS, chainSVD_apply] using
         chain_oneStep_opNorm A t x (S.fastProj t (Bw w) u))
@@ -547,34 +513,27 @@ theorem exists_distinctGap (lam0 : ℕ → ℝ) :
     ∃ G : ℝ, 0 < G ∧ ∀ i j : Fin d,
       lam0 (i : ℕ) < lam0 (j : ℕ) → lam0 (i : ℕ) + G ≤ lam0 (j : ℕ) := by
   classical
-  -- the finset of "gap pairs" `(i, j)` with `lam0 i < lam0 j`
   set D : Finset (Fin d × Fin d) :=
     (Finset.univ : Finset (Fin d × Fin d)).filter
       (fun p => lam0 (p.1 : ℕ) < lam0 (p.2 : ℕ)) with hD
-  -- the image of D under the (positive) difference map
   set diffs : Finset ℝ := D.image (fun p => lam0 (p.2 : ℕ) - lam0 (p.1 : ℕ)) with hdiffs
   by_cases hne : diffs.Nonempty
-  · -- there is at least one gap pair: take G = min of the (all-positive) differences
-    refine ⟨diffs.min' hne, ?_, ?_⟩
-    · -- the minimum is positive because every element of `diffs` is positive
-      rw [Finset.lt_min'_iff]
+  · refine ⟨diffs.min' hne, ?_, ?_⟩
+    · rw [Finset.lt_min'_iff]
       intro y hy
       rw [hdiffs, Finset.mem_image] at hy
       obtain ⟨p, hp, hpeq⟩ := hy
       rw [hD, Finset.mem_filter] at hp
       rw [← hpeq]
       linarith [hp.2]
-    · -- the bound: for any gap pair (i,j) its difference is in `diffs`, so `min' ≤ difference`
-      intro i j hij
+    · intro i j hij
       have hmem : lam0 (j : ℕ) - lam0 (i : ℕ) ∈ diffs := by
         rw [hdiffs, Finset.mem_image]
         exact ⟨(i, j), by rw [hD, Finset.mem_filter]; exact ⟨Finset.mem_univ _, hij⟩, rfl⟩
       have := diffs.min'_le _ hmem
       linarith
-  · -- no gap pair: the statement holds trivially, take G = 1
-    refine ⟨1, one_pos, ?_⟩
+  · refine ⟨1, one_pos, ?_⟩
     intro i j hij
-    -- (i,j) would be a gap pair, contradicting emptiness of `diffs`
     exfalso
     apply hne
     refine ⟨lam0 (j : ℕ) - lam0 (i : ℕ), ?_⟩
@@ -620,23 +579,16 @@ theorem canonCut_init_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
         (bandProjector A T (Set.indicator (Set.Ioi (canonCut lam0 (a : ℕ) v G δ)) 1) n x)
         (sortedGramEigenbasis A T n x
           ⟨(a : ℕ), lt_of_lt_of_eq a.isLt (Fintype.card_fin d).symm⟩) = 0 := by
-  -- The constructed `Fin (Fintype.card (Fin d))` index whose ℕ-coercion is `(a : ℕ)`.
   set j : Fin (Fintype.card (Fin d)) :=
     ⟨(a : ℕ), lt_of_lt_of_eq a.isLt (Fintype.card_fin d).symm⟩ with hj
-  -- Reduce to: `j ∉ hiBand A T n x (canonCut …)`.
   apply bandMass_init_zero A n x (canonCut lam0 (a : ℕ) v G δ)
-  -- `hiBand` membership unfolds to `canonCut < eigenvalues₀ j` = `canonCut < σ_a(n)^{1/n}`.
   rw [hiBand, Finset.mem_filter]
   rw [qpow_eigenvalue_eq_rpow]
   rintro ⟨-, hmem⟩
-  -- `hmem : canonCut < σ_a(n)^{1/n}` (note `(j : ℕ) = (a : ℕ)` definitionally).
-  -- From localization: `σ_a(n)^{1/n} < exp(lam0 a + η)`.
   have hupper := (hloc n hn (a : ℕ) a.isLt).2
-  -- From `hηsmall`: `exp(lam0 a + η) < canonCut`.
   have hcanon : Real.exp (lam0 (a : ℕ) + η) < canonCut lam0 (a : ℕ) v G δ := by
     rw [canonCut]
     exact Real.exp_lt_exp.mpr hηsmall
-  -- Chain: canonCut < σ^{1/n} < exp(lam0 a + η) < canonCut, contradiction.
   exact absurd (hmem.trans (hupper.trans hcanon)) (lt_irrefl _)
 
 /-! ### The inductive step
@@ -690,9 +642,7 @@ private lemma htgstep_coeff (η w v δstar b : ℝ) (m : ℕ)
       ≤ Real.exp (-(v - δstar)) * (Real.exp (w + 2 * η - (v - δstar))) ^ m := by
   have hcpos : (0 : ℝ) < (Real.exp (v - δstar)) ^ (m + 1) := by positivity
   rw [div_le_iff₀ hcpos]
-  -- RHS·c^{m+1} = exp(-(v-δ*)) · exp(m(w+2η-(v-δ*))) · exp((m+1)(v-δ*))
   rw [← Real.exp_nat_mul (v - δstar) (m + 1), ← Real.exp_nat_mul (w + 2 * η - (v - δstar)) m]
-  -- LHS = b · exp(m(w+η)) ≤ exp(mη)·exp(m(w+η)) = exp(m(w+η)+mη)
   have hstep : b * Real.exp ((m : ℝ) * (w + η))
       ≤ Real.exp ((m : ℝ) * η) * Real.exp ((m : ℝ) * (w + η)) :=
     mul_le_mul_of_nonneg_right hb (Real.exp_pos _).le
@@ -726,7 +676,6 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     PerStratumEnvelope A T lam0 x G a v := by
   classical
   intro δ hδ
-  -- The single localization slack η ≤ min(δ,G)/16, and the canonical slack/cut δ*, c, δ'.
   set η : ℝ := min δ G / 16 with hηdef
   have hηpos : 0 < η := by
     rw [hηdef]; positivity
@@ -735,7 +684,6 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hcval : c = Real.exp (v - δstar) := rfl
   set δ' : ℝ := δ / 4 with hδ'def
   have hδ'pos : 0 < δ' := by rw [hδ'def]; positivity
-  -- Basic facts about δ* (canonSlack): positive, ≤ δ/4, ≤ G/2, ≤ (v−λ_a)/4, and ≥ min(δ/4,G/4).
   have hvla : 0 < v - lam0 (a : ℕ) := by linarith [hav]
   have hδstar_pos : 0 < δstar := by
     rw [hδstardef, canonSlack]; positivity
@@ -745,7 +693,6 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     rw [hδstardef, canonSlack]; exact le_trans (min_le_left _ _) (min_le_right _ _)
   have hδstar_le_vla4 : δstar ≤ (v - lam0 (a : ℕ)) / 4 := by
     rw [hδstardef, canonSlack]; exact min_le_right _ _
-  -- v − λ_a ≥ G (distinct strata gap), so δ* ≥ min(δ/4, G/4).
   have hvla_ge_G : G ≤ v - lam0 (a : ℕ) := by
     obtain ⟨jv, hjv⟩ := hvstratum
     have : lam0 (a : ℕ) + G ≤ lam0 (jv : ℕ) := hGgap a jv (by rw [hjv]; exact hav)
@@ -755,12 +702,10 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     refine le_min (le_min (min_le_left _ _) ?_) ?_
     · exact le_trans (min_le_right _ _) (by linarith [hG] : G / 4 ≤ G / 2)
     · exact le_trans (min_le_right _ _) (by linarith [hvla_ge_G] : G / 4 ≤ (v - lam0 (a : ℕ)) / 4)
-  -- η bounds: η ≤ δ/16, η ≤ G/16, η < δ*, 2η + δ* ≤ δ, δ* + δ' + 2η ≤ δ.
   have hη_le_d16 : η ≤ δ / 16 := by
     rw [hηdef]; gcongr; exact min_le_left _ _
   have hη_le_G16 : η ≤ G / 16 := by
     rw [hηdef]; gcongr; exact min_le_right _ _
-  -- η < δ* (strict): η ≤ min(δ,G)/16 < min(δ/4,G/4) ≤ δ*.
   have hη_lt_δstar : η < δstar := by
     refine lt_of_lt_of_le ?_ hδstar_ge
     rw [hηdef]
@@ -773,26 +718,21 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hsum_le_δ : δstar + δ' + 2 * η ≤ δ := by
     have : 2 * η ≤ δ / 8 := by linarith [hη_le_d16]
     rw [hδ'def]; linarith [hδstar_le_d4]
-  -- Obtain the localization and tempering windows at η.
   obtain ⟨Nloc, hloc⟩ := hlocAll η hηpos
   obtain ⟨Ntmp, htmp⟩ := htmpAll η hηpos
-  -- The finite set of distinct slow stratum values below the cut, and the per-stratum sub-bands.
   set Wf : Finset ℝ :=
     (Finset.univ.image (fun j : Fin d => lam0 (j : ℕ))).filter (· < v - δstar) with hWfdef
   set Bw : ℝ → Finset (Fin (Fintype.card (Fin d))) := fun w => stratumBand lam0 w with hBwdef
-  -- Membership in Wf: a distinct stratum value strictly below v − δ*.
   have hWf_mem : ∀ w : ℝ, w ∈ Wf ↔ (∃ j : Fin d, lam0 (j : ℕ) = w) ∧ w < v - δstar := by
     intro w
     rw [hWfdef, Finset.mem_filter, Finset.mem_image]
     constructor
     · rintro ⟨⟨j, _, hj⟩, hlt⟩; exact ⟨⟨j, hj⟩, hlt⟩
     · rintro ⟨⟨j, hj⟩, hlt⟩; exact ⟨⟨j, Finset.mem_univ _, hj⟩, hlt⟩
-  -- Membership in a stratum sub-band.
   have hBw_mem : ∀ (w : ℝ) (j : Fin (Fintype.card (Fin d))),
       j ∈ Bw w ↔ lam0 (j : ℕ) = w := by
     intro w j
     simp only [hBwdef, stratumBand, Finset.mem_filter, Finset.mem_univ, true_and]
-  -- The canonical-cut gap separation at γ = v − δ* (implementation notes, point 4).
   have hgapsep : ∀ j : ℕ, j < d →
       lam0 j + η < v - δstar ∨ v - δstar < lam0 j - η := by
     intro j hjd
@@ -800,17 +740,13 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     set jf : Fin d := ⟨j, hjd⟩ with hjf
     have hlam_jf : lam0 (jf : ℕ) = lam0 j := by rw [hjf]
     rcases lt_or_ge (lam0 j) v with hlt | hge
-    · -- slow stratum: lam0 j ≤ v − G, so lam0 j + η < v − δ*.
-      left
+    · left
       have hgap : lam0 (jf : ℕ) + G ≤ lam0 (jv : ℕ) :=
         hGgap jf jv (by rw [hlam_jf, hjv]; exact hlt)
       rw [hlam_jf, hjv] at hgap
-      -- η + δ* < G ≤ v − lam0 j
       have : η + δstar < G := by linarith [hη_le_G16, hδstar_le_G2, hG]
       linarith
-    · -- fast stratum lam0 j ≥ v: v − δ* < lam0 j − η since η < δ*.
-      right; linarith [hη_lt_δstar]
-  -- For every m past localization, the slow band of cut c decomposes into the sub-bands of Wf.
+    · right; linarith [hη_lt_δstar]
   have hpart : ∀ m : ℕ, Nloc ≤ m → 1 ≤ m →
       (hiBand A T m x c)ᶜ = Wf.biUnion Bw := by
     intro m hm hm1
@@ -823,7 +759,6 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     · intro hnotin
       rw [hmem] at hnotin
       push Not at hnotin
-      -- lam0 j ≤ v − δ*; combined with gapsep ⟹ lam0 j < v − δ*.
       have hne : lam0 (j : ℕ) ≠ v - δstar := by
         rcases hgapsep (j : ℕ) hjd with h | h
         · linarith
@@ -834,17 +769,14 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
       have hjw : lam0 (j : ℕ) = w := (hBw_mem w j).1 hjBw
       have hwlt : w < v - δstar := ((hWf_mem w).1 hwWf).2
       rw [hmem]; push Not; rw [hjw]; linarith
-  -- Disjointness of the sub-bands (different stratum values).
   have hdisj : (Wf : Set ℝ).PairwiseDisjoint Bw := by
     intro w hw w' hw' hne
     simp only [Function.onFun, Finset.disjoint_left]
     intro j hjw hjw'
     exact hne (((hBw_mem w j).1 hjw).symm.trans ((hBw_mem w' j).1 hjw'))
-  -- The time-`n` slow eigenvector, abbreviated.
   set ua : ℕ → EuclideanSpace ℝ (Fin d) := fun n =>
     sortedGramEigenbasis A T n x ⟨(a : ℕ), lt_of_lt_of_eq a.isLt (Fintype.card_fin d).symm⟩
     with huadef
-  -- Each w ∈ Wf is a distinct slow stratum: w + G ≤ v, and w < v.
   have hw_le_vG : ∀ w ∈ Wf, w + G ≤ v := by
     intro w hw
     obtain ⟨⟨jw, hjw⟩, hwlt⟩ := (hWf_mem w).1 hw
@@ -852,18 +784,15 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     have hwv : w < v := lt_trans hwlt (by linarith [hδstar_pos])
     have : lam0 (jw : ℕ) + G ≤ lam0 (jv : ℕ) := hGgap jw jv (by rw [hjw, hjv]; exact hwv)
     rw [hjw, hjv] at this; linarith
-  -- The per-stratum geometric ratio ρw = exp(w + 2η − (v − δ*)) ∈ [0,1) for w ∈ Wf.
   set ρw : ℝ → ℝ := fun w => Real.exp (w + 2 * η - (v - δstar)) with hρwdef
   have hρw_pos : ∀ w, 0 ≤ ρw w := fun w => (Real.exp_pos _).le
   have hρw_lt1 : ∀ w ∈ Wf, ρw w < 1 := by
     intro w hw
     refine htgstep_rho_lt_one η w v δstar ?_
-    -- w + 2η ≤ (v − G) + G/8 < v − δ*  (uses w ≤ v − G, 2η ≤ G/8, δ* ≤ G/2)
     have h1 : w + G ≤ v := hw_le_vG w hw
     have h2 : 2 * η ≤ G / 8 := by linarith [hη_le_G16]
     linarith [hδstar_le_G2, hG]
   have h1mρw_pos : ∀ w ∈ Wf, 0 < 1 - ρw w := fun w hw => by linarith [hρw_lt1 w hw]
-  -- The per-stratum IH constant Cfun w (= 1 on bottom strata, the IH choose on intermediate ones).
   set Cfun : ℝ → ℝ := fun w =>
     if h : lam0 (a : ℕ) < w ∧ w < v ∧ (∃ j : Fin d, lam0 (j : ℕ) = w)
     then (IH w h.1 h.2.1 h.2.2 δ' hδ'pos).choose else 1 with hCfundef
@@ -873,7 +802,6 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     · rename_i h; exact (IH w h.1 h.2.1 h.2.2 δ' hδ'pos).choose_spec.1
     · exact le_refl 1
   have hCfun_nonneg : ∀ w, 0 ≤ Cfun w := fun w => le_trans zero_le_one (hCfun_ge1 w)
-  -- The collected intermediate-IH eventual bounds, one threshold for the whole finset Wf.
   have hev : ∀ᶠ n : ℕ in Filter.atTop, ∀ w ∈ Wf, lam0 (a : ℕ) < w →
       ∀ m : ℕ, n ≤ m →
         ‖Matrix.toEuclideanLin
@@ -883,8 +811,7 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     rw [Filter.eventually_all_finset]
     intro w hw
     by_cases hlt : lam0 (a : ℕ) < w
-    · -- intermediate stratum: use the IH eventual bound, with Cfun w = the IH choose.
-      obtain ⟨⟨jw, hjw⟩, hwlt⟩ := (hWf_mem w).1 hw
+    · obtain ⟨⟨jw, hjw⟩, hwlt⟩ := (hWf_mem w).1 hw
       have hwv : w < v := lt_trans hwlt (by linarith [hδstar_pos])
       have hex : ∃ j : Fin d, lam0 (j : ℕ) = w := ⟨jw, hjw⟩
       have hdcond : lam0 (a : ℕ) < w ∧ w < v ∧ (∃ j : Fin d, lam0 (j : ℕ) = w) := ⟨hlt, hwv, hex⟩
@@ -894,20 +821,16 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
       filter_upwards [hspec] with n hn
       intro _
       rw [hCval]; exact hn
-    · -- bottom stratum: the statement holds trivially (the `lam0 a < w` premise fails).
-      filter_upwards with n hcontra
+    · filter_upwards with n hcontra
       exact absurd hcontra hlt
-  -- The per-stratum n-independent prefactors and the final constant C.
   set Dw : ℝ → ℝ := fun w => Real.exp (-(v - δstar)) * Cfun w / (1 - ρw w) with hDwdef
   set C : ℝ := max 1 (∑ w ∈ Wf, Dw w) with hCdef
   refine ⟨C, le_max_left _ _, ?_⟩
-  -- Eventually in n past localization, tempering, 1, and the intermediate IH thresholds.
   filter_upwards [hev, Filter.eventually_ge_atTop (max (max Nloc Ntmp) 1)]
     with n hevn hnge
   have hnNloc : Nloc ≤ n := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hnge
   have hnNtmp : Ntmp ≤ n := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hnge
   have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hnge
-  -- δ*_w ≥ η for intermediate strata w (the binding sub-band inclusion bound, point 5).
   have hδstarw_ge : ∀ w ∈ Wf, lam0 (a : ℕ) < w → η ≤ canonSlack lam0 (a : ℕ) w G δ' := by
     intro w hw hlt
     obtain ⟨⟨jw, hjw⟩, _⟩ := (hWf_mem w).1 hw
@@ -919,7 +842,6 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     · rw [hδ'def]; linarith [hη_le_d16]
     · linarith [hη_le_G16, hG]
     · linarith [hη_le_G16, hwG]
-  -- Sub-band inclusion: stratumBand w ⊆ hiBand at the IH cut, for intermediate w and m past Nloc.
   have hincl : ∀ w ∈ Wf, lam0 (a : ℕ) < w → ∀ mm : ℕ, Nloc ≤ mm → 1 ≤ mm →
       Bw w ⊆ hiBand A T mm x (canonCut lam0 (a : ℕ) w G δ') := by
     intro w hw hlt mm hmm hmm1 j hjBw
@@ -930,18 +852,14 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
     rw [qpow_eigenvalue_eq_rpow]
     have hloc_j := (hloc mm hmm (j : ℕ) hjd).1 (by rw [hjw]; linarith [hL a])
     rw [hjw] at hloc_j
-    -- canonCut_w = exp(w − δ*_w) ≤ exp(w − η) < σ^{1/mm}
     refine lt_of_le_of_lt ?_ hloc_j
     rw [canonCut, Real.exp_le_exp]
     have := hδstarw_ge w hw hlt
     linarith
-  -- Now fix the time m ≥ n and run the band-mass chain at the canonical cut c.
   intro m hm
-  -- The band-mass sequence a_k = ‖P^{>c}_{n+k} (u_a(n))‖.
   set aseq : ℕ → ℝ := fun k =>
     ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c) 1) (n + k) x) (ua n)‖
     with haseqdef
-  -- The mass bound massBnd and source prefactor Mw for the multi-source envelope.
   set massBnd : ℝ → ℝ := fun w =>
     Cfun w * (if lam0 (a : ℕ) < w then Real.exp (-(n : ℝ) * (w - lam0 (a : ℕ) - δ')) else 1)
     with hmassBnddef
@@ -953,12 +871,10 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hMw_nonneg : ∀ w, 0 ≤ Mw w := by
     intro w; rw [hMwdef]; dsimp only
     exact mul_nonneg (Real.exp_nonneg _) (hmassBnd_nonneg w)
-  -- The per-step source family.
   set srcw : ℝ → ℕ → ℝ := fun w k =>
     (‖A (T^[n + k] x)‖ * Real.exp ((↑(n + k) : ℝ) * (w + η)) / c ^ (n + k + 1))
       * ‖(chainSVD A T x).fastProj (n + k) (Bw w) (ua n)‖ with hsrcwdef
   have hc_pos : 0 < c := by rw [hcval]; exact Real.exp_pos _
-  -- Initialization a_0 = 0.
   have h0 : aseq 0 = 0 := by
     rw [haseqdef]; dsimp only; rw [Nat.add_zero]
     have hηsmall : lam0 (a : ℕ) + η < v - canonSlack lam0 (a : ℕ) v G δ := by
@@ -967,7 +883,6 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
         refine le_trans hη_le_G16 ?_; linarith [hvla_ge_G]
       linarith [hδstar_le_vla4]
     rw [canonCut_init_zero x lam0 a hloc hnNloc hηsmall, norm_zero]
-  -- One-step recursion at each absolute time n + k.
   have hrec : ∀ k : ℕ, aseq (k + 1) ≤ aseq k + ∑ w ∈ Wf, srcw w k := by
     intro k
     have hmm : Nloc ≤ n + k := le_trans hnNloc (Nat.le_add_right _ _)
@@ -977,23 +892,19 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
       (fun w _ => (Real.exp_pos _).le) Bw
       (fun w hwWf j hjBw => stratum_sigma_cap x lam0 hηpos hloc hmm hmm1 j hjBw)
       (hpart (n + k) hmm hmm1) hdisj (ua n)
-    -- align time indices: n + (k+1) = (n+k)+1, and the sources match srcw.
     have he1 : n + (k + 1) = n + k + 1 := by ring
     change aseq (k + 1) ≤ aseq k + ∑ w ∈ Wf, srcw w k
     rw [haseqdef, hsrcwdef]; dsimp only; rw [he1]
     exact hstep
-  -- Cfun is 1 on bottom strata.
   have hCfun_bottom : ∀ w, ¬ lam0 (a : ℕ) < w → Cfun w = 1 := by
     intro w hnlt; rw [hCfundef]; dsimp only
     rw [dite_eq_right (fun h => hnlt h.1)]
-  -- The per-stratum source bound: srcw w k ≤ Mw w · ρw w ^ (n+k).
   have hsrc : ∀ w ∈ Wf, ∀ k : ℕ, srcw w k ≤ Mw w * ρw w ^ (n + k) := by
     intro w hw k
     have hmm : Nloc ≤ n + k := le_trans hnNloc (Nat.le_add_right _ _)
     have hmmtmp : Ntmp ≤ n + k := le_trans hnNtmp (Nat.le_add_right _ _)
     have hmm1 : 1 ≤ n + k := le_trans hn1 (Nat.le_add_right _ _)
     have hnk : n ≤ n + k := Nat.le_add_right _ _
-    -- coefficient bound (exp algebra).
     have hcoeff : ‖A (T^[n + k] x)‖ * Real.exp ((↑(n + k) : ℝ) * (w + η)) / c ^ (n + k + 1)
         ≤ Real.exp (-(v - δstar)) * ρw w ^ (n + k) := by
       rw [hcval, hρwdef]; dsimp only
@@ -1005,12 +916,10 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
       exact pow_nonneg hc_pos.le _
     have hrhs_nonneg : 0 ≤ Real.exp (-(v - δstar)) * ρw w ^ (n + k) :=
       mul_nonneg (Real.exp_nonneg _) (pow_nonneg (hρw_pos w) _)
-    -- mass bound: ‖fastProj (n+k) (Bw w) (ua n)‖ ≤ massBnd w.
     have hmass : ‖(chainSVD A T x).fastProj (n + k) (Bw w) (ua n)‖ ≤ massBnd w := by
       rw [hmassBnddef]; dsimp only
       by_cases hlt : lam0 (a : ℕ) < w
       · rw [ite_eq_left hlt]
-        -- Sub-band mass bound + the IH eventual bound.
         refine le_trans (subband_mass_le_bandMass (T := T) A (n + k) x
           (canonCut lam0 (a : ℕ) w G δ') (Bw w) (hincl w hw hlt (n + k) hmm hmm1) (ua n)) ?_
         exact hevn w hw hlt (n + k) hnk
@@ -1019,22 +928,18 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
         rw [huadef]; dsimp only
         exact le_of_eq ((sortedGramEigenbasis A T n x).orthonormal.1 _)
     have hmass_nonneg : 0 ≤ ‖(chainSVD A T x).fastProj (n + k) (Bw w) (ua n)‖ := norm_nonneg _
-    -- combine: srcw = coeff · mass ≤ (exp(-(v-δ*))·ρw^(n+k)) · massBnd w = Mw w · ρw^(n+k).
     rw [hsrcwdef]; dsimp only
     calc (‖A (T^[n + k] x)‖ * Real.exp ((↑(n + k) : ℝ) * (w + η)) / c ^ (n + k + 1))
             * ‖(chainSVD A T x).fastProj (n + k) (Bw w) (ua n)‖
         ≤ (Real.exp (-(v - δstar)) * ρw w ^ (n + k)) * massBnd w :=
           mul_le_mul hcoeff hmass hmass_nonneg hrhs_nonneg
       _ = Mw w * ρw w ^ (n + k) := by rw [hMwdef]; dsimp only; ring
-  -- Apply the multi-source envelope.
   have henv := ChainCore.multi_source_envelope Wf aseq srcw Mw ρw n
     (fun w _ => hMw_nonneg w) (fun w _ => hρw_pos w) hρw_lt1 h0 hrec hsrc (m - n)
-  -- Per-stratum: (Mw w/(1-ρw w))·ρw^n ≤ Dw w · exp(-n(v-λ_a-δ)).
   have hterm : ∀ w ∈ Wf,
       Mw w / (1 - ρw w) * ρw w ^ n ≤ Dw w * Real.exp (-(n : ℝ) * (v - lam0 (a : ℕ) - δ)) := by
     intro w hw
     have h1mρ := h1mρw_pos w hw
-    -- numerator inequality: Mw w · ρw^n ≤ exp(-(v-δ*)) · Cfun w · exp(-n(v-λ_a-δ)).
     have hnum : Mw w * ρw w ^ n
         ≤ (Real.exp (-(v - δstar)) * Cfun w) * Real.exp (-(n : ℝ) * (v - lam0 (a : ℕ) - δ)) := by
       rw [hMwdef, hmassBnddef, hρwdef]; dsimp only
@@ -1042,7 +947,6 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
       have hncast : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg _
       by_cases hlt : lam0 (a : ℕ) < w
       · rw [ite_eq_left hlt]
-        -- group to (exp(-(v-δ*))·Cfun w) · [exp(-n(w-λ_a-δ'))·exp(n(w+2η-(v-δ*)))]
         have hcombine : Real.exp (-(v - δstar))
               * (Cfun w * Real.exp (-(n : ℝ) * (w - lam0 (a : ℕ) - δ')))
             * Real.exp ((n : ℝ) * (w + 2 * η - (v - δstar)))
@@ -1058,20 +962,17 @@ theorem perStratumEnvelope_step {A : X → Matrix (Fin d) (Fin d) ℝ}
         apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)
         rw [Real.exp_le_exp]
         nlinarith [h2η_δstar_le_δ, hncast, hlt]
-    -- divide by 1 - ρw > 0.
     have hgoal_rhs : Dw w * Real.exp (-(n : ℝ) * (v - lam0 (a : ℕ) - δ))
         = ((Real.exp (-(v - δstar)) * Cfun w) * Real.exp (-(n : ℝ) * (v - lam0 (a : ℕ) - δ)))
           / (1 - ρw w) := by
       rw [hDwdef]; dsimp only; ring
     rw [hgoal_rhs, div_mul_eq_mul_div]
     gcongr
-  -- The final sum bound: ∑ (Mw/(1-ρw))·ρw^n ≤ C · exp(-n(v-λ_a-δ)).
   have hsum_bound : ∑ w ∈ Wf, Mw w / (1 - ρw w) * ρw w ^ n
       ≤ C * Real.exp (-(n : ℝ) * (v - lam0 (a : ℕ) - δ)) := by
     refine le_trans (Finset.sum_le_sum hterm) ?_
     rw [← Finset.sum_mul]
     exact mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_nonneg _)
-  -- Conclude: aseq (m-n) = goal mass; chain henv → hsum_bound.
   have hmeq : n + (m - n) = m := Nat.add_sub_cancel' hm
   refine le_trans ?_ (le_trans henv hsum_bound)
   rw [haseqdef]; dsimp only; rw [hmeq]
@@ -1107,8 +1008,6 @@ private lemma htgind_aux {A : X → Matrix (Fin d) (Fin d) ℝ}
   induction M with
   | zero =>
     intro v hcard hav hvstratum
-    -- The set of intermediate strata is empty (card ≤ 0), so the IH for
-    -- `perStratumEnvelope_step` holds trivially.
     refine perStratumEnvelope_step x lam0 hG hGgap hL hlocAll htmpAll a v hav hvstratum ?_
     intro w hlt hwv hex
     have hwmem : w ∈ htgind_S lam0 a v := (htgind_mem_S lam0 a v w).2 ⟨hex, hlt, hwv⟩
@@ -1119,7 +1018,6 @@ private lemma htgind_aux {A : X → Matrix (Fin d) (Fin d) ℝ}
     intro v hcard hav hvstratum
     refine perStratumEnvelope_step x lam0 hG hGgap hL hlocAll htmpAll a v hav hvstratum ?_
     intro w hlt hwv hex
-    -- `htgind_S lam0 a w ⊂ htgind_S lam0 a v`: subset by transitivity, strict since `w ∈ Sᵥ \ S_w`.
     have hsub : htgind_S lam0 a w ⊆ htgind_S lam0 a v := by
       intro w' hw'
       rw [htgind_mem_S] at hw' ⊢
@@ -1175,20 +1073,16 @@ theorem bandMass_eq_of_gap_interior {A : X → Matrix (Fin d) (Fin d) ℝ}
     {m : ℕ} (hm : N ≤ m) (u : EuclideanSpace ℝ (Fin d)) :
     ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c₀) 1) m x) u‖
       = ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c₁) 1) m x) u‖ := by
-  -- The two fast bands coincide as index finsets.
   have hband : hiBand A T m x c₀ = hiBand A T m x c₁ := by
     apply Finset.ext
     intro j
-    -- Membership at `c₀ = exp (log c₀)`.
     have h0 : j ∈ hiBand A T m x c₀ ↔ Real.log c₀ < lam0 (j : ℕ) := by
       have := mem_hiBand_iff_of_localized x lam0 hη hloc hsep0 hL₀ hm j
       rwa [Real.exp_log hc₀] at this
-    -- Membership at `c₁ = exp (log c₁)`.
     have h1 : j ∈ hiBand A T m x c₁ ↔ Real.log c₁ < lam0 (j : ℕ) := by
       have := mem_hiBand_iff_of_localized x lam0 hη hloc hsep1 hL₁ hm j
       rwa [Real.exp_log hc₁] at this
     rw [h0, h1, hsame j]
-  -- Equal bands ⟹ equal fast projections ⟹ equal norms.
   rw [toEuclideanLin_bandProjector_eq_fastProj, toEuclideanLin_bandProjector_eq_fastProj, hband]
 
 /-! ### Transfer: per-stratum envelope (canonical cuts) ⟹ TopGapMassEnvelope (all cuts)
@@ -1225,15 +1119,11 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
           (sortedGramEigenbasis A T n x
             ⟨(a : ℕ), lt_of_lt_of_eq a.isLt (Fintype.card_fin d).symm⟩)‖
         ≤ C * Real.exp (-(n : ℝ) * (lam0 (e : ℕ) - lam0 (a : ℕ) - δ)) := by
-  -- Abbreviations: the canonical slack δ* and the canonical cut κ.
   set δstar : ℝ := canonSlack lam0 (a : ℕ) (lam0 (e : ℕ)) G δ with hδstar_def
   set κ : ℝ := canonCut lam0 (a : ℕ) (lam0 (e : ℕ)) G δ with hκ_def
-  -- positivity of c₀
   have hc₀pos : 0 < c₀ := (Real.exp_pos _).trans hc₀lo
-  -- log c₀ strictly between lam0 a and lam0 e
   have hloga_lt : lam0 (a : ℕ) < Real.log c₀ := (Real.lt_log_iff_exp_lt hc₀pos).mpr hc₀lo
   have hlogc₀_lt : Real.log c₀ < lam0 (e : ℕ) := (Real.log_lt_iff_lt_exp hc₀pos).mpr hc₀hi
-  -- the three positive components of δ*
   have hgap_pos : 0 < lam0 (e : ℕ) - lam0 (a : ℕ) := by linarith
   have hδstar_pos : 0 < δstar := by
     rw [hδstar_def, canonSlack]
@@ -1244,17 +1134,12 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
     exact le_trans (min_le_left _ _) (min_le_right _ _)
   have hδstar_le_q : δstar ≤ (lam0 (e : ℕ) - lam0 (a : ℕ)) / 4 := by
     rw [hδstar_def, canonSlack]; exact min_le_right _ _
-  -- κ = exp(lam0 e - δ*) > 0 and its log
   have hκpos : 0 < κ := by rw [hκ_def, canonCut]; exact Real.exp_pos _
   have hlogκ : Real.log κ = lam0 (e : ℕ) - δstar := by
     rw [hκ_def, canonCut, ← hδstar_def, Real.log_exp]
-  -- log κ strictly between lam0 a and lam0 e
   have hlogκ_lt_e : Real.log κ < lam0 (e : ℕ) := by rw [hlogκ]; linarith
   have hloga_lt_κ : lam0 (a : ℕ) < Real.log κ := by
     rw [hlogκ]; nlinarith [hδstar_le_q]
-  -- The same-membership pattern: both cuts agree with the threshold `lam0 e ≤ lam0 j`.
-  -- For each `i : Fin d`, classify by `hc₀gap`, then deduce the position of `lam0 i` relative to
-  -- both `log c₀` and `log κ`.
   have hclass : ∀ i : Fin d,
       (lam0 (e : ℕ) ≤ lam0 (i : ℕ) ∧ Real.log c₀ < lam0 (i : ℕ) ∧ Real.log κ < lam0 (i : ℕ))
         ∨ (lam0 (i : ℕ) < Real.log c₀ ∧ lam0 (i : ℕ) < Real.log κ
@@ -1262,21 +1147,16 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
             ∧ ¬ (lam0 (e : ℕ) ≤ lam0 (i : ℕ))) := by
     intro i
     rcases hc₀gap i with hlo | hhi
-    · -- lam0 i < log c₀, so lam0 i < lam0 e ⟹ lam0 i + G ≤ lam0 e
-      -- ⟹ lam0 i ≤ lam0 e − G ≤ log κ - G/2
-      right
+    · right
       have hi_lt_e : lam0 (i : ℕ) < lam0 (e : ℕ) := lt_trans hlo hlogc₀_lt
       have hG_bound : lam0 (i : ℕ) + G ≤ lam0 (e : ℕ) := hGgap i e hi_lt_e
       have hi_lt_κ : lam0 (i : ℕ) < Real.log κ := by rw [hlogκ]; linarith
       exact ⟨hlo, hi_lt_κ, hi_lt_e, by linarith⟩
-    · -- lam0 e ≤ lam0 i, so log c₀ < lam0 e ≤ lam0 i and log κ < lam0 e ≤ lam0 i
-      left
+    · left
       exact ⟨hhi, lt_of_lt_of_le hlogc₀_lt hhi, lt_of_lt_of_le hlogκ_lt_e hhi⟩
-  -- The same-membership equivalence used by `bandMass_eq_of_gap_interior`.
   have hsame : ∀ j : Fin (Fintype.card (Fin d)),
       Real.log c₀ < lam0 (j : ℕ) ↔ Real.log κ < lam0 (j : ℕ) := by
     intro j
-    -- recast the Fin (card (Fin d)) index as a Fin d index
     set i : Fin d := ⟨(j : ℕ), lt_of_lt_of_eq j.isLt (Fintype.card_fin d)⟩ with hi_def
     have hij : (i : ℕ) = (j : ℕ) := rfl
     rcases hclass i with ⟨_, h1, h2⟩ | ⟨h1, h2, _, _⟩
@@ -1285,7 +1165,6 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
       constructor
       · intro hcon; exact absurd hcon (not_lt.mpr (le_of_lt h1))
       · intro hcon; exact absurd hcon (not_lt.mpr (le_of_lt h2))
-  -- The per-index separation gaps; each is strictly positive.
   set seps : Fin d → ℝ :=
     fun i => min |Real.log c₀ - lam0 (i : ℕ)| |Real.log κ - lam0 (i : ℕ)| with hseps_def
   have hseps_pos : ∀ i : Fin d, 0 < seps i := by
@@ -1298,7 +1177,6 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
       rw [abs_pos]; intro hcon
       rcases hclass i with ⟨_, _, h2⟩ | ⟨_, h2, _, _⟩ <;> linarith [sub_eq_zero.mp hcon]
     exact lt_min h0 h1
-  -- η := half the minimum separation over the (nonempty) finite index set.
   have hne : (Finset.univ : Finset (Fin d)).Nonempty := Finset.univ_nonempty
   set η : ℝ := (Finset.univ.inf' hne seps) / 2 with hη_def
   have hinf_pos : 0 < Finset.univ.inf' hne seps := by
@@ -1308,19 +1186,16 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
     intro i
     have hle : Finset.univ.inf' hne seps ≤ seps i := Finset.inf'_le _ (Finset.mem_univ i)
     rw [hη_def]; linarith
-  -- η-separation of `log c₀` from every stratum.
   have hsep0 : ∀ j : ℕ, j < d → lam0 j + η < Real.log c₀ ∨ Real.log c₀ < lam0 j - η := by
     intro j hj
     set i : Fin d := ⟨j, hj⟩ with hi_def
     have hηs : η < |Real.log c₀ - lam0 j| :=
       lt_of_lt_of_le (hη_lt i) (by rw [hseps_def]; exact min_le_left _ _)
     rcases le_or_gt (lam0 j) (Real.log c₀) with hle | hlt
-    · -- lam0 j ≤ log c₀, abs = log c₀ - lam0 j
-      left
+    · left
       rw [abs_of_nonneg (by linarith)] at hηs; linarith
     · right
       rw [abs_of_neg (by linarith)] at hηs; linarith
-  -- η-separation of `log κ` from every stratum.
   have hsep1 : ∀ j : ℕ, j < d → lam0 j + η < Real.log κ ∨ Real.log κ < lam0 j - η := by
     intro j hj
     set i : Fin d := ⟨j, hj⟩ with hi_def
@@ -1331,14 +1206,11 @@ theorem topGap_bound_at_cut_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (
       rw [abs_of_nonneg (by linarith)] at hηs; linarith
     · right
       rw [abs_of_neg (by linarith)] at hηs; linarith
-  -- Produce the localization threshold for this single η.
   obtain ⟨N, hloc⟩ := hlocAll η hη
-  -- Combine with the canonical-cut envelope; eventually n ≥ max N 1 and m ≥ n gives m ≥ N, m ≥ 1.
   filter_upwards [hCenv, Filter.eventually_ge_atTop (max N 1)] with n hn hnN
   intro m hm
   have hmN : N ≤ m := le_trans (le_trans (le_max_left N 1) hnN) hm
   have hm1 : 1 ≤ m := le_trans (le_trans (le_max_right N 1) hnN) hm
-  -- The band masses at c₀ and κ agree at time m.
   have heq := bandMass_eq_of_gap_interior x lam0 hη hloc hc₀pos hκpos
     (by linarith [hL a]) (by linarith [hL a]) hsep0 hsep1 hsame hmN
     (sortedGramEigenbasis A T n x
@@ -1362,34 +1234,25 @@ theorem topGapMassEnvelope_of_perStratum [NeZero d] {A : X → Matrix (Fin d) (F
     TopGapMassEnvelope A T lam0 x := by
   classical
   intro δ hδ
-  -- The per-pair canonical-cut constant, built before refining the `∃ C` (so that non-gap pairs
-  -- are handled): for a gap pair use the constant produced by the per-stratum envelope; otherwise
-  -- `1`.
   set Cp : Fin d × Fin d → ℝ := fun p =>
     if h : lam0 (p.1 : ℕ) < lam0 (p.2 : ℕ) then (henv p.1 p.2 h δ hδ).choose else 1 with hCp
-  -- `Fin d × Fin d` is nonempty (NeZero d gives Inhabited (Fin d)).
   have hne : (Finset.univ : Finset (Fin d × Fin d)).Nonempty :=
     ⟨(default, default), Finset.mem_univ _⟩
   set C : ℝ := max 1 (Finset.univ.sup' hne Cp) with hC
   refine ⟨C, le_max_left _ _, ?_⟩
   intro a e hgap c₀ hc₀lo hc₀hi hc₀gap
-  -- Spec of the canonical-cut constant for this gap pair (rewrite the `dif`).
   have hCpval : Cp (a, e) = (henv a e hgap δ hδ).choose := by
     simp only [hCp, dite_eq_left hgap]
   have hspec := (henv a e hgap δ hδ).choose_spec
   obtain ⟨hCp1, hCpenv⟩ := hspec
-  -- `Cp (a,e) ≤ C` (sup' over the universe, then bumped by `max`).
   have hle : Cp (a, e) ≤ C := by
     refine le_trans (Finset.le_sup' Cp (Finset.mem_univ (a, e))) ?_
     exact le_max_right _ _
-  -- Apply `topGap_bound_at_cut_of_perStratum` with the canonical-cut constant `Cp (a,e)`.
   have hbound := topGap_bound_at_cut_of_perStratum (T := T) x lam0 hG hGgap hL hlocAll a e hgap
     hδ (C := (henv a e hgap δ hδ).choose) hCpenv c₀ hc₀lo hc₀hi hc₀gap
-  -- Bump the per-pair constant up to `C`.
   filter_upwards [hbound] with n hn m hm
   refine (hn m hm).trans ?_
   refine mul_le_mul_of_nonneg_right ?_ (Real.exp_nonneg _)
-  -- `(henv a e hgap δ hδ).choose = Cp (a,e) ≤ C`.
   rw [← hCpval]; exact hle
 
 /-! ### The almost-everywhere statement
@@ -1412,14 +1275,11 @@ theorem topGapMassEnvelope_ae [NeZero d]
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
       Filter.atTop (𝓝 (lam0 i))) :
     ∀ᵐ x ∂μ, TopGapMassEnvelope A T lam0 x := by
-  -- Deterministic distinct gap.
   obtain ⟨G, hG, hGgap⟩ := exists_distinctGap (d := d) lam0
-  -- a.e. tempering.
   have hMP : MeasureTheory.MeasurePreserving T μ μ := hT.toMeasurePreserving
   have htemp_ae : ∀ᵐ x ∂μ, Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖A (T^[n] x)‖) Filter.atTop (𝓝 0) :=
     tendsto_logNorm_orbit_div_atTop_zero hMP hA hAmeas hint hint'
-  -- a.e. σ-convergence for all `j < d` simultaneously.
   have hconv_ae : ∀ᵐ x ∂μ, ∀ j : ℕ, j < d → Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues j))
@@ -1427,7 +1287,6 @@ theorem topGapMassEnvelope_ae [NeZero d]
     filter_upwards [(MeasureTheory.ae_all_iff (ι := Fin d)).2
       (fun j => hlam0 (j : ℕ) j.isLt)] with x hx j hj
     exact hx ⟨j, hj⟩
-  -- the floor: the least stratum value
   set L : ℝ := Finset.univ.inf' Finset.univ_nonempty (fun j : Fin d => lam0 (j : ℕ)) with hLdef
   have hL : ∀ j : Fin d, L ≤ lam0 (j : ℕ) := fun j => Finset.inf'_le _ (Finset.mem_univ j)
   filter_upwards [htemp_ae, hconv_ae] with x htemp hconv

@@ -75,7 +75,6 @@ theorem tendsto_probabilityMeasure_map_of_tendsto {ι : Type*} {L : Filter ι}
       (𝓝 (ν.map σ)) := by
   rw [ProbabilityMeasure.tendsto_iff_forall_integral_tendsto]
   intro g
-  -- Pushforward integral: `∫ y, g y d(τ_* ρ) = ∫ x, g (τ x) dρ`.
   have hmap : ∀ (τ : C(X, Y)) (ρ : ProbabilityMeasure X),
       ∫ y, g y ∂(ρ.map τ : Measure Y)
         = ∫ x, g (τ x) ∂(ρ : Measure X) := by
@@ -83,10 +82,8 @@ theorem tendsto_probabilityMeasure_map_of_tendsto {ι : Type*} {L : Filter ι}
     rw [ProbabilityMeasure.toMeasure_map,
       integral_map τ.continuous.measurable.aemeasurable g.continuous.aestronglyMeasurable]
   simp only [hmap]
-  -- Rephrase the integrands as the bounded continuous functions `g ∘ τ`.
   change Tendsto (fun i ↦ ∫ x, (g.compContinuous (σs i)) x ∂(νs i : Measure X)) L
     (𝓝 (∫ x, (g.compContinuous σ) x ∂(ν : Measure X)))
-  -- `τ ↦ g ∘ τ` is continuous `C(X, Y) → (X →ᵇ ℝ)`.
   have hΦ : Continuous fun τ : C(X, Y) ↦ g.compContinuous τ := by
     have hpost : Continuous fun τ : C(X, Y) ↦ g.toContinuousMap.comp τ :=
       ContinuousMap.continuous_postcomp _
@@ -100,7 +97,6 @@ theorem tendsto_probabilityMeasure_map_of_tendsto {ι : Type*} {L : Filter ι}
         ContinuousMap.isometryEquivBoundedOfCompact_apply]
     rw [hcomp]
     exact hequiv.comp hpost
-  -- `g ∘ σs i → g ∘ σ` uniformly, hence in norm.
   have hlim_u : Tendsto (fun i ↦ g.compContinuous (σs i)) L (𝓝 (g.compContinuous σ)) :=
     (hΦ.tendsto σ).comp hσ
   have hnorm : Tendsto (fun i ↦ ‖g.compContinuous (σs i) - g.compContinuous σ‖) L (𝓝 0) := by
@@ -110,11 +106,9 @@ theorem tendsto_probabilityMeasure_map_of_tendsto {ι : Type*} {L : Filter ι}
       rw [h0]
       exact hlim_u.sub tendsto_const_nhds
     simpa using hd.norm
-  -- Second bracket → 0 by weak convergence against `g ∘ σ`.
   have hB : Tendsto (fun i ↦ ∫ x, (g.compContinuous σ) x ∂(νs i : Measure X)) L
       (𝓝 (∫ x, (g.compContinuous σ) x ∂(ν : Measure X))) :=
     (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp hν) (g.compContinuous σ)
-  -- First bracket → 0 by the sup bound on a probability measure.
   have hA : Tendsto (fun i ↦ (∫ x, (g.compContinuous (σs i)) x ∂(νs i : Measure X))
       - ∫ x, (g.compContinuous σ) x ∂(νs i : Measure X)) L (𝓝 0) := by
     refine squeeze_zero_norm (fun i ↦ ?_) hnorm
@@ -126,7 +120,6 @@ theorem tendsto_probabilityMeasure_map_of_tendsto {ι : Type*} {L : Filter ι}
         ((g.compContinuous σ).integrable _)).symm
     rw [hsub]
     exact (g.compContinuous (σs i) - g.compContinuous σ).norm_integral_le_norm _
-  -- Combine.
   have hcombine := hA.add hB
   simpa using hcombine
 

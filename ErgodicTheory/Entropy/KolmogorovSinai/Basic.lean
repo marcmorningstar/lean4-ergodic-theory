@@ -154,7 +154,6 @@ lemma ksJoinCells_append (cells : ι → Set α) (T : α → α) (n m : ℕ)
     (a : Fin n → ι) (b : Fin m → ι) :
     ksJoinCells cells T (n + m) (Fin.append a b)
       = ksJoinCells cells T n a ∩ (T^[n]) ⁻¹' ksJoinCells cells T m b := by
-  -- Reindex the `Fin (n + m)` intersection along `Fin n ⊕ Fin m ≃ Fin (n + m)`.
   rw [ksJoinCells_apply]
   rw [show (⋂ k : Fin (n + m), (T^[(k : ℕ)]) ⁻¹' cells (Fin.append a b k))
       = ⋂ s : Fin n ⊕ Fin m,
@@ -164,15 +163,12 @@ lemma ksJoinCells_append (cells : ι → Set α) (T : α → α) (n m : ℕ)
       fun k => by rw [Equiv.apply_symm_apply]]
   rw [Set.iInter_sum]
   congr 1
-  · -- Left (`Fin n`) block: recovers the `n`-fold join cell at `a`.
-    rw [ksJoinCells_apply]
+  · rw [ksJoinCells_apply]
     refine Set.iInter_congr fun i => ?_
     rw [finSumFinEquiv_apply_left, Fin.val_castAdd, Fin.append_left]
-  · -- Right (`Fin m`) block: recovers the `Tⁿ`-pullback of the `m`-fold join cell at `b`.
-    rw [ksJoinCells_apply, Set.preimage_iInter]
+  · rw [ksJoinCells_apply, Set.preimage_iInter]
     refine Set.iInter_congr fun j => ?_
     rw [finSumFinEquiv_apply_right, Fin.val_natAdd, Fin.append_right]
-    -- `T^[n + j] ⁻¹' A = T^[n] ⁻¹' (T^[j] ⁻¹' A)`.
     rw [show (T^[n + (j : ℕ)]) = (T^[(j : ℕ)]) ∘ (T^[n]) by
       rw [← Function.iterate_add, Nat.add_comm], Set.preimage_comp]
 
@@ -185,9 +181,7 @@ second summand as the `m`-fold join entropy (`Tⁿ` is measure-preserving by `hT
 lemma ksEntropySeq_subadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n m : ℕ) :
     ksEntropySeq hT P (n + m) ≤ ksEntropySeq hT P n + ksEntropySeq hT P m := by
-  -- The `Tⁿ`-pullback of the `m`-fold join.
   set Q : MeasurePartition μ (Fin m → ι) := (ksJoin hT P m).pullback (hT.iterate n) with hQ
-  -- Rewrite the `(n + m)`-entropy as a join entropy via the append reindexing.
   have hreindex : ksEntropySeq hT P (n + m)
       = entropy μ (joinCells (ksJoin hT P n).cells Q.cells) := by
     rw [ksEntropySeq, ← entropy_reindex μ (Fin.appendEquiv n m) (ksJoin hT P (n + m)).cells,

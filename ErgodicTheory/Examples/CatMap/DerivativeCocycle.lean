@@ -118,8 +118,6 @@ theorem catTorus_constCocycle_exponents :
         ⟨(1 : ℕ), lt_of_lt_of_eq (Fin.isLt (1 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = Real.log ((3 - Real.sqrt 5) / 2) := by
   obtain ⟨h0, h1⟩ := ErgodicTheory.catMapGen_eigenvalues_closedForm
-  -- The sorted eigenvalues of `|catℝ|` are those of `catℝ = catMapGen`; bridge the
-  -- (proof-irrelevant) Hermitian witness `catℝ_posSemidef.isHermitian` to `catMapGen_isHermitian`.
   have hbridge : ∀ i : Fin (Fintype.card (Fin 2)),
       (ErgodicTheory.absMatrix_isHermitian catℝ).eigenvalues₀ i
         = ErgodicTheory.catMapGen_isHermitian.eigenvalues₀ i := fun i =>
@@ -148,10 +146,7 @@ theorem catTorus_constCocycle_topExponent_pos :
         (ErgodicTheory.const_det_ne_zero catℝ_det_ne_zero)
         (ErgodicTheory.const_measurable catℝ) (ErgodicTheory.const_integrableLogNorm catℝ)
         (ErgodicTheory.const_integrableLogNorm_inv catℝ) := by
-  -- The top exponent is `exponents … ⟨0, _⟩`, which `catTorus_constCocycle_exponents` evaluates to
-  -- `log((3+√5)/2)`.
   rw [ErgodicTheory.topExponent, catTorus_constCocycle_exponents.1]
-  -- `(3 + √5)/2 > 1`, so its log is positive.
   apply Real.log_pos
   have h5 : (0 : ℝ) ≤ Real.sqrt 5 := Real.sqrt_nonneg 5
   linarith
@@ -240,9 +235,6 @@ theorem catLift_derivativeCocycle_topExponent_pos :
           (ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2))))
         (ErgodicTheory.const_integrableLogNorm_inv
           (ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2)))) := by
-  -- The constant generator `derivativeCocycle catLift 0` equals `catℝ`; transport the
-  -- positivity along this equality.  Generalizing the (proof-irrelevant) hypothesis bundles first
-  -- lets the single `rw` retype the whole `topExponent` term.
   have hpos := catTorus_constCocycle_topExponent_pos
   generalize derivativeCocycle_catLift_det_ne_zero = hdet
   revert hdet

@@ -110,7 +110,6 @@ theorem oseledets_filtration_of_interfaces
   set k := numExp lam0 d with hk
   refine ⟨k, expEnum lam0 d, vassembled A T k,
     expEnum_strictAnti lam0 d, hmeas, ?_⟩
-  -- Collect the a.e. structural facts.
   have hspec' := hT.toMeasurePreserving.quasiMeasurePreserving.ae hspec
   have hUM := isUltrametricGrowth_lambdaBar hT hA hAmeas hint hint'
   have hUM' := hT.toMeasurePreserving.quasiMeasurePreserving.ae hUM
@@ -120,24 +119,20 @@ theorem oseledets_filtration_of_interfaces
     with x hsx hsTx hx hTx hmapeq hseq hgx
   obtain ⟨hcardx, hlistx⟩ := hsx
   obtain ⟨hcardTx, hlistTx⟩ := hsTx
-  -- `specCard` agrees at `x` and `T x`.
   have hcardeq : specCard A T x = specCard A T (T x) := by
     rw [specCard, specCard, hseq]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · -- `V 0 x = ⊤`.
-    rw [vassembled_of_eq hcardx]
+  · rw [vassembled_of_eq hcardx]
     have : (Fin.cast (by rw [hcardx] : k + 1 = specCard A T x + 1) (0 : Fin (k + 1)))
         = (0 : Fin (specCard A T x + 1)) := by
       apply Fin.ext; simp
     rw [this]; exact vflag_zero hx
-  · -- `V (last k) x = ⊥`.
-    rw [vassembled_of_eq hcardx]
+  · rw [vassembled_of_eq hcardx]
     have : (Fin.cast (by rw [hcardx] : k + 1 = specCard A T x + 1) (Fin.last k))
         = Fin.last (specCard A T x) := by
       apply Fin.ext; simp [hcardx]
     rw [this]; exact vflag_last A T x
-  · -- strict decrease.
-    intro i
+  · intro i
     rw [vassembled_of_eq hcardx, vassembled_of_eq hcardx]
     set i' : Fin (specCard A T x) := Fin.cast hcardx.symm i with hi'
     have hsucc : (Fin.cast (by rw [hcardx] : k + 1 = specCard A T x + 1) i.succ)
@@ -146,21 +141,17 @@ theorem oseledets_filtration_of_interfaces
         = i'.castSucc := by apply Fin.ext; simp [hi']
     rw [hsucc, hcast]
     exact vflag_strictAnti hx i'
-  · -- equivariance.
-    intro i
+  · intro i
     rw [vassembled_of_eq hcardx, vassembled_of_eq hcardTx]
     by_cases hint_i : (i : ℕ) < specCard A T x
-    · -- interior level: a sublevel set, transported by `vflag_equivariant`.
-      have hcx : ((Fin.cast (by rw [hcardx] : k + 1 = specCard A T x + 1) i :
+    · have hcx : ((Fin.cast (by rw [hcardx] : k + 1 = specCard A T x + 1) i :
             Fin (specCard A T x + 1)) : ℕ) < specCard A T x := hint_i
       have hcTx : ((Fin.cast (by rw [hcardTx] : k + 1 = specCard A T (T x) + 1) i :
             Fin (specCard A T (T x) + 1)) : ℕ) < specCard A T (T x) := by
         simp only [Fin.val_cast]; omega
       rw [vflag_of_lt hcx, vflag_of_lt hcTx]
-      -- The exponent index `j : Fin (numExp lam0 d)` with value `i.val`.
       have hjk : (i : ℕ) < numExp lam0 d := hcardx ▸ hint_i
       set j : Fin (numExp lam0 d) := ⟨(i : ℕ), hjk⟩ with hj
-      -- Both thresholds equal the deterministic value `expEnum lam0 d j`.
       have hthrx : specList A T x ⟨_, hcx⟩ = expEnum lam0 d j := by
         rw [hlistx]
         exact congrArg (expEnum lam0 d) (Fin.ext (by simp [hj]))
@@ -168,17 +159,14 @@ theorem oseledets_filtration_of_interfaces
         rw [hlistTx]
         exact congrArg (expEnum lam0 d) (Fin.ext (by simp [hj]))
       rw [hthrx, hthrTx]
-      -- Apply the sublevel equivariance at that deterministic threshold.
       exact hmapeq (expEnum lam0 d j)
-    · -- top-of-range index: both levels are `⊥`.
-      have hnx : ¬ ((Fin.cast (by rw [hcardx] : k + 1 = specCard A T x + 1) i :
+    · have hnx : ¬ ((Fin.cast (by rw [hcardx] : k + 1 = specCard A T x + 1) i :
           Fin (specCard A T x + 1)) : ℕ) < specCard A T x := hint_i
       have hnTx : ¬ ((Fin.cast (by rw [hcardTx] : k + 1 = specCard A T (T x) + 1) i :
           Fin (specCard A T (T x) + 1)) : ℕ) < specCard A T (T x) := by
         simp only [Fin.val_cast]; omega
       rw [vflag, dite_eq_right hnx, vflag, dite_eq_right hnTx, Submodule.map_bot]
-  · -- exact growth.
-    intro i v hv hvnot
+  · intro i v hv hvnot
     rw [vassembled_of_eq hcardx] at hv hvnot
     set i' : Fin (specCard A T x) := Fin.cast hcardx.symm i with hi'
     have hcast : (Fin.cast (by rw [hcardx] : k + 1 = specCard A T x + 1) i.castSucc)
@@ -188,7 +176,6 @@ theorem oseledets_filtration_of_interfaces
     rw [hcast] at hv
     rw [hsucc] at hvnot
     have hgrow := hgx i' v hv hvnot
-    -- `specList A T x i' = expEnum lam0 d (cast i') = expEnum lam0 d i`.
     have hval : specList A T x i' = expEnum lam0 d i := by
       rw [hlistx i']
       have : Fin.cast hcardx i' = i := by apply Fin.ext; simp [hi']

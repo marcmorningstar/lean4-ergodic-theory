@@ -176,8 +176,7 @@ private lemma pos_iff_lt_card_pos {lam : Fin d → ℝ} (hanti : Antitone lam) (
   classical
   set kp := (Finset.univ.filter (fun j => 0 < lam j)).card with hkp
   constructor
-  · -- if `0 < lam i` then by antitonicity all `j ≤ i` are positive, so `i + 1 ≤ kp`.
-    intro hi
+  · intro hi
     have hsub : (Finset.univ.filter (fun m : Fin d => (m : ℕ) ≤ (i : ℕ)))
         ⊆ Finset.univ.filter (fun m => 0 < lam m) := by
       intro m hm
@@ -187,9 +186,7 @@ private lemma pos_iff_lt_card_pos {lam : Fin d → ℝ} (hanti : Antitone lam) (
     have hcard := Finset.card_le_card hsub
     rw [card_filter_le_eq i] at hcard
     omega
-  · -- if `(i:ℕ) < kp` but `lam i ≤ 0`, then all `j ≥ i` are non-positive, so the positive
-    -- filter is contained in `{j | (j:ℕ) < i}`, giving `kp ≤ i`, a contradiction.
-    intro hi
+  · intro hi
     by_contra hle
     rw [not_lt] at hle
     have hsub : Finset.univ.filter (fun m => 0 < lam m)
@@ -224,8 +221,6 @@ theorem sumPosExp_eq_gammaK_card_pos
   classical
   set kp := (Finset.univ.filter (fun i => 0 < exponents hT hA hAmeas hint hint' i)).card with hkp
   rw [gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' hk, sumPosExp]
-  -- bijection `{i | 0 < exponents i} ↔ Fin kp`, `j ↦ (j:ℕ)`, inverse `i ↦ Fin.castLE hk i`.
-  -- membership of a positive index in `Fin kp`:
   have hmem : ∀ j ∈ Finset.univ.filter (fun i => 0 < exponents hT hA hAmeas hint hint' i),
       (j : ℕ) < kp := by
     intro j hj
@@ -236,8 +231,7 @@ theorem sumPosExp_eq_gammaK_card_pos
     (fun (j : Fin d) (hj : j ∈ _) => (⟨(j : ℕ), hmem j hj⟩ : Fin kp))
     (fun (i : Fin kp) (_ : i ∈ Finset.univ) => Fin.castLE hk i)
     (fun j _ => Finset.mem_univ _) ?_ (fun j _ => Fin.ext rfl) (fun i _ => rfl) (fun j _ => rfl)
-  · -- the inverse map lands in the positive filter
-    intro i _
+  · intro i _
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     rw [pos_iff_lt_card_pos (exponents_antitone hT hA hAmeas hint hint')]

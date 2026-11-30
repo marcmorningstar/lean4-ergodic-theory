@@ -110,7 +110,6 @@ simultaneously. The a.e. equation is pulled back along each iterate `T^[k]` (whi
 theorem ae_birkhoffSum_eq_endpoint {T : X → X} {μ : Measure X} {φ u : X → ℝ}
     (hmp : MeasurePreserving T μ μ) (hcob : φ =ᵐ[μ] fun x => u (T x) - u x) :
     ∀ᵐ x ∂μ, ∀ N : ℕ, birkhoffSum T φ N x = u (T^[N] x) - u x := by
-  -- Pull `hcob` back along every iterate `T^[k]`.
   have hstep : ∀ k : ℕ, ∀ᵐ x ∂μ,
       φ (T^[k] x) = u (T^[k + 1] x) - u (T^[k] x) := by
     intro k
@@ -120,7 +119,6 @@ theorem ae_birkhoffSum_eq_endpoint {T : X → X} {μ : Measure X} {φ u : X → 
     rw [hx, Function.iterate_succ_apply']
   rw [← ae_all_iff] at hstep
   filter_upwards [hstep] with x hx N
-  -- Telescope `∑_{k<N} (F (k+1) − F k) = F N − F 0`, `F k = u (T^[k] x)`.
   have : birkhoffSum T φ N x
       = ∑ k ∈ Finset.range N, (u (T^[k + 1] x) - u (T^[k] x)) := by
     simp only [birkhoffSum]
@@ -154,30 +152,24 @@ theorem vanishingPeriodicSum_of_bounded_shadowing
       |birkhoffSum T φ (n * m) x - birkhoffSum T φ (n * m) p| ≤ B) :
     birkhoffSum T φ n p = 0 := by
   set c := birkhoffSum T φ n p with hc
-  -- The full-measure telescoping set.
   have htel := ae_birkhoffSum_eq_endpoint hmp hcob
-  -- For every `m`, produce a witness `x ∈ D m` on which telescoping holds.
   have key : ∀ m : ℕ, |(m : ℝ) * c| ≤ B + 2 * M := by
     intro m
-    -- `D m` meets the co-null telescoping set (else `D m` would be null).
     obtain ⟨x, hxD, hxtel⟩ :
         ∃ x, x ∈ D m ∧ ∀ N, birkhoffSum T φ N x = u (T^[N] x) - u x := by
       by_contra h
       have hsub : D m ⊆ {x | ¬ ∀ N, birkhoffSum T φ N x = u (T^[N] x) - u x} :=
         fun x hx hP => h ⟨x, hx, hP⟩
       exact hDpos m (measure_mono_null hsub (ae_iff.1 htel))
-    -- Bound the endpoint difference by `2M`.
     have hxbound : |birkhoffSum T φ (n * m) x| ≤ 2 * M := by
       rw [hxtel (n * m)]
       have h1 := abs_le.1 (hbdd (T^[n * m] x))
       have h2 := abs_le.1 (hbdd x)
       rw [abs_le]
       constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
-    -- Shadowing: `birkhoffSum φ (nm) p` is within `B` of the bounded quantity.
     have hsh := hshadow m x hxD
     have hpsum : birkhoffSum T φ (n * m) p = (m : ℝ) * c := by
       rw [birkhoffSum_periodic_eq_nsmul φ hp m, nsmul_eq_mul]
-    -- Combine: `|m·c| = |bs p| ≤ |bs x| + |bs p − bs x| ≤ 2M + B`.
     have hsh' : |birkhoffSum T φ (n * m) p - birkhoffSum T φ (n * m) x| ≤ B := by
       rw [abs_sub_comm]; exact hsh
     have hbp : |birkhoffSum T φ (n * m) p| ≤ 2 * M + B := by
@@ -187,7 +179,6 @@ theorem vanishingPeriodicSum_of_bounded_shadowing
     calc |(m : ℝ) * c| = |birkhoffSum T φ (n * m) p| := by rw [hpsum]
       _ ≤ 2 * M + B := hbp
       _ = B + 2 * M := by ring
-  -- If `c ≠ 0`, `m·|c|` is unbounded, contradicting `key`.
   by_contra hcne
   have hcpos : 0 < |c| := abs_pos.2 hcne
   obtain ⟨m, hm⟩ := exists_nat_gt ((B + 2 * M) / |c|)
@@ -252,7 +243,6 @@ theorem birkhoffSum_shadowing_bound {C r : ℝ≥0} {φ : Shift α₀ → ℝ}
   have hθlt : θ < 1 := by
     rw [hθdef]; exact Real.rpow_lt_one (by norm_num) (by norm_num) hrpos
   have h1θ : 0 < 1 - θ := by linarith
-  -- Per-index Hölder bound on the shifted points.
   have hterm : ∀ i ∈ Finset.range N,
       |φ (shiftMap^[i] x) - φ (shiftMap^[i] p)| ≤ (C : ℝ) * θ ^ (N - i) := by
     intro i hi
@@ -268,11 +258,9 @@ theorem birkhoffSum_shadowing_bound {C r : ℝ≥0} {φ : Shift α₀ → ℝ}
     have hH := hφ.dist_le_of_le hdist
     rw [Real.dist_eq, hpow] at hH
     exact hH
-  -- Rewrite the Birkhoff difference as a sum of per-term differences.
   have hbs : birkhoffSum shiftMap φ N x - birkhoffSum shiftMap φ N p
       = ∑ i ∈ Finset.range N, (φ (shiftMap^[i] x) - φ (shiftMap^[i] p)) := by
     simp only [birkhoffSum, Finset.sum_sub_distrib]
-  -- Reindex the geometric tail and factor out one `θ`.
   have hreflect : ∑ i ∈ Finset.range N, θ ^ (N - i)
       = ∑ i ∈ Finset.range N, θ ^ (i + 1) := by
     rw [← Finset.sum_range_reflect (fun i => θ ^ (i + 1)) N]

@@ -71,23 +71,17 @@ theorem coverCocycle_suspensionAct_rebasing (hc : ∀ x, c ≤ τ x) (hcpos : 0 
     coverCocycle A T hτ hc hcpos (x, s) t
       = coverCocycle A T hτ hc hcpos (suspensionAct T hτ (n : ℤ) (x, s)) t
           * cocycle A (⇑T) n x := by
-  -- The residual flow time left after clearing the `n` laps.
   set r : ℝ := s + t - returnTime T hτ n x with hr_def
   have hr : 0 ≤ r := by rw [hr_def]; linarith
-  -- Re-base the orbit point: `suspensionAct n (x, s) = ((⇑T)^[n] x, s − returnTime n x)`.
   have hact : suspensionAct T hτ (n : ℤ) (x, s)
       = ((⇑T)^[n] x, s - returnTime T hτ n x) := by
     rw [suspensionAct_eq, baseIter_natCast]
     simp only [returnTime]
   rw [hact]
-  -- Both cover cocycles unfold to `flowCocycleSection` of their total elapsed heights:
-  -- LHS height `s + t`; RHS height `(s − returnTime n x) + t`.
   simp only [coverCocycle]
-  -- Rewrite the two elapsed heights as `returnTime n x + r` and `r` respectively.
   have hheightL : s + t = returnTime T hτ n x + r := by rw [hr_def]; ring
   have hheightR : s - returnTime T hτ n x + t = r := by rw [hr_def]; ring
   rw [hheightL, hheightR]
-  -- This is the section return identity, in cover form.
   have hsec := coverCocycle_section_returnTime A T hτ hc hcpos n hr x
   simp only [coverCocycle, zero_add] at hsec
   exact hsec

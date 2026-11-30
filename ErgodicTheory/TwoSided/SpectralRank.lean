@@ -53,10 +53,8 @@ theorem cfc_apply_of_eigenvector {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     (hev : Matrix.toEuclideanLin M v = c • v) :
     Matrix.toEuclideanLin (cfc f M) v = f c • v := by
   classical
-  -- expand `v` in the eigenbasis: `v = ∑ i, ⟪b i, v⟫ • b i`
   have hexp : ∑ i, (inner ℝ (hM.eigenvectorBasis i) v : ℝ) • hM.eigenvectorBasis i = v :=
     hM.eigenvectorBasis.sum_repr' v
-  -- componentwise: if `⟪b j, v⟫ ≠ 0` then `eigenvalues j = c`.
   have hcomp : ∀ j, (inner ℝ (hM.eigenvectorBasis j) v : ℝ) ≠ 0 → hM.eigenvalues j = c := by
     intro j hj
     have hMbj : Matrix.toEuclideanLin M (hM.eigenvectorBasis j)
@@ -75,7 +73,6 @@ theorem cfc_apply_of_eigenvector {d : ℕ} (M : Matrix (Fin d) (Fin d) ℝ)
     have heq : c * (inner ℝ (hM.eigenvectorBasis j) v : ℝ)
         = hM.eigenvalues j * (inner ℝ (hM.eigenvectorBasis j) v : ℝ) := by rw [← e1, e3, e2]
     exact (mul_right_cancel₀ hj heq).symm
-  -- compute `cfc f M` applied to `v`, diagonally in the eigenbasis.
   calc Matrix.toEuclideanLin (cfc f M) v
       = Matrix.toEuclideanLin (cfc f M)
           (∑ i, (inner ℝ (hM.eigenvectorBasis i) v : ℝ) • hM.eigenvectorBasis i) := by rw [hexp]
@@ -113,7 +110,6 @@ theorem finrank_range_of_orthonormal_diag {d : ℕ}
     Module.finrank ℝ (LinearMap.range (Matrix.toEuclideanCLM (𝕜 := ℝ) Q).toLinearMap)
       = (Finset.univ.filter (fun e => ε e = 1)).card := by
   classical
-  -- Action of `Q` on a vector, expanded in the basis: `Q v = ∑ e, ε e * ⟪b e, v⟫ • b e`.
   have hQv : ∀ v : EuclideanSpace ℝ (Fin d),
       Matrix.toEuclideanLin Q v = ∑ e, (ε e * (inner ℝ (b e) v : ℝ)) • b e := by
     intro v
@@ -121,13 +117,11 @@ theorem finrank_range_of_orthonormal_diag {d : ℕ}
     rw [map_sum]
     refine Finset.sum_congr rfl fun e _ => ?_
     rw [map_smul, hdiag e, smul_smul, mul_comm]
-  -- Membership in the range, expressed via the basis components.
   have hmemrange : ∀ v : EuclideanSpace ℝ (Fin d),
       v ∈ LinearMap.range (Matrix.toEuclideanCLM (𝕜 := ℝ) Q).toLinearMap
         ↔ ∀ e, ¬ (ε e = 1) → (inner ℝ (b e) v : ℝ) = 0 := by
     intro v
     rw [mem_range_toEuclideanCLM_iff hidem]
-    -- Compare the `b`-coordinates of `Q v` and `v` via the orthonormal repr.
     have hcoordQ : ∀ e, (inner ℝ (b e) (Matrix.toEuclideanLin Q v) : ℝ)
         = ε e * (inner ℝ (b e) v : ℝ) := by
       intro e
@@ -148,7 +142,6 @@ theorem finrank_range_of_orthonormal_diag {d : ℕ}
       · rw [h0, zero_mul] at hcomp; exact hcomp.symm
       · exact absurd h1 he
     · intro hv
-      -- two vectors with equal `b`-coordinates are equal.
       apply b.toBasis.ext_elem
       intro e
       rw [OrthonormalBasis.coe_toBasis_repr_apply, OrthonormalBasis.coe_toBasis_repr_apply,
@@ -156,7 +149,6 @@ theorem finrank_range_of_orthonormal_diag {d : ℕ}
       rcases h01 e with h0 | h1
       · rw [h0, zero_mul, (hv e (by rw [h0]; norm_num))]
       · rw [h1, one_mul]
-  -- Identify the range with the span of the unit-eigenvalue basis vectors.
   have hrange_eq : LinearMap.range (Matrix.toEuclideanCLM (𝕜 := ℝ) Q).toLinearMap
       = Submodule.span ℝ (b.toBasis '' {e | ε e = 1}) := by
     apply Submodule.ext
@@ -206,7 +198,6 @@ theorem ae_finrank_vslow {X : Type*} [MeasurableSpace X] {μ : Measure X}
   set b := limitEigenbasis A T x with hb
   set Q := slowProjector A T (Real.exp t) x with hQ
   set f : ℝ → ℝ := Set.indicator (Set.Iic (Real.exp t)) (1 : ℝ → ℝ) with hf
-  -- The slow projector acts diagonally on the limit eigenbasis with `0/1` eigenvalues.
   set ε : Fin d → ℝ := fun e => f (Real.exp (lamSing A T x (e : ℕ))) with hε
   have hdiag : ∀ e : Fin d, Matrix.toEuclideanLin Q (b e) = ε e • b e := by
     intro e
@@ -215,7 +206,6 @@ theorem ae_finrank_vslow {X : Type*} [MeasurableSpace X] {μ : Measure X}
     rw [hQ, slowProjector, hε]
     exact cfc_apply_of_eigenvector (lambdaHat A T x)
       (lambdaHat_isSelfAdjoint A T x).isHermitian f (b e) hev
-  -- The eigenvalue `ε e` is the indicator value at `exp (lamSing e)`.
   have hεval : ∀ e : Fin d, ε e
       = Set.indicator (Set.Iic (Real.exp t)) (1 : ℝ → ℝ)
           (Real.exp (lamSing A T x (e : ℕ))) := by
@@ -226,7 +216,6 @@ theorem ae_finrank_vslow {X : Type*} [MeasurableSpace X] {μ : Measure X}
     by_cases hm : Real.exp (lamSing A T x (e : ℕ)) ∈ Set.Iic (Real.exp t)
     · right; rw [Set.indicator_of_mem hm]; rfl
     · left; rw [Set.indicator_of_notMem hm]
-  -- The unit-eigenvalue indices are exactly `{e | lam0 e ≤ t}`.
   have hunit : ∀ e : Fin d, ε e = 1 ↔ lam0 (e : ℕ) ≤ t := by
     intro e
     rw [hεval e, ← hlameq e]
@@ -244,7 +233,6 @@ theorem ae_finrank_vslow {X : Type*} [MeasurableSpace X] {μ : Measure X}
       rw [Set.indicator_of_mem hmem]; rfl
   rw [vslow, ← hQ,
     finrank_range_of_orthonormal_diag b Q (slowProjector_mul_self A T (Real.exp t) x) ε hdiag h01]
-  -- Convert the `Fin d` count to a `range d` count.
   rw [← Finset.card_image_of_injective _ (Fin.val_injective)]
   congr 1
   ext j

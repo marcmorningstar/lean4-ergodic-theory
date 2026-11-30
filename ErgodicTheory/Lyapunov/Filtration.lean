@@ -167,14 +167,11 @@ theorem vflag_zero {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
   intro v _
   by_cases hv : v = 0
   · simp [hv]
-  · -- `lambdaBar x v ∈ spectrum`, so `specCard > 0`, and
-    -- `lambdaBar x v ≤ specList ⟨0,_⟩ = max'`.
-    have hmem : lambdaBar A T x v ∈ lyapunovSpectrum A T x := lambdaBar_mem_lyapunovSpectrum hx hv
+  · have hmem : lambdaBar A T x v ∈ lyapunovSpectrum A T x := lambdaBar_mem_lyapunovSpectrum hx hv
     have hpos : 0 < specCard A T x := Finset.card_pos.mpr ⟨_, hmem⟩
     have h0 : ((0 : Fin (specCard A T x + 1)) : ℕ) < specCard A T x := by simpa using hpos
     rw [mem_vflag hx hv]
     refine ⟨h0, ?_⟩
-    -- `specList ⟨0,_⟩` is the maximum of the spectrum.
     have hpos' : 0 < (lyapunovSpectrum A T x).card := hpos
     have hmax : specList A T x ⟨(0 : Fin (specCard A T x + 1)), h0⟩
         = (lyapunovSpectrum A T x).max' (Finset.card_pos.mp hpos) := by
@@ -203,7 +200,6 @@ private theorem succ_lt_specList {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     (hsucc : ((i.succ : Fin (specCard A T x + 1)) : ℕ) < specCard A T x) :
     specList A T x ⟨(i.succ : Fin (specCard A T x + 1)), hsucc⟩ < specList A T x i := by
   refine specList_strictAnti A T x ?_
-  -- `i < ⟨i.val + 1, _⟩` in `Fin (specCard A T x)`.
   have : (i : ℕ) < (⟨(i.succ : Fin (specCard A T x + 1)), hsucc⟩ : Fin (specCard A T x)) := by
     simp only [Fin.val_succ]
     omega
@@ -213,25 +209,21 @@ private theorem succ_lt_specList {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
 theorem vflag_strictAnti {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     (hx : IsUltrametricGrowth (lambdaBar A T x)) (i : Fin (specCard A T x)) :
     vflag A T x i.succ < vflag A T x i.castSucc := by
-  -- The `castSucc` level is the sublevel at `specList i`.
   have hcastval : ((i.castSucc : Fin (specCard A T x + 1)) : ℕ) = (i : ℕ) := rfl
   have hcastlt : ((i.castSucc : Fin (specCard A T x + 1)) : ℕ) < specCard A T x := i.2
   refine lt_of_le_of_ne ?_ ?_
-  · -- `⊆`.
-    intro v hvmem
+  · intro v hvmem
     by_cases hv : v = 0
     · simp [hv]
     · rw [mem_vflag hx hv] at hvmem ⊢
       obtain ⟨hsucc, hle⟩ := hvmem
       refine ⟨hcastlt, ?_⟩
-      -- `specList (succ) < specList i`, and the index `⟨i.castSucc⟩ = i`.
       have hid :
           (⟨(i.castSucc : Fin (specCard A T x + 1)), hcastlt⟩ : Fin (specCard A T x)) = i :=
         Fin.ext rfl
       rw [hid]
       exact hle.trans (succ_lt_specList i hsucc).le
-  · -- `≠`: a witness `w` lies in `castSucc` but not in `succ`.
-    intro heq
+  · intro heq
     obtain ⟨w, hw, hwval⟩ := exists_witness hx i
     have hwcast : w ∈ vflag A T x i.castSucc := by
       rw [mem_vflag hx hw]
@@ -253,30 +245,21 @@ theorem lambdaBar_eq_on_stratum {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     (hnot : v ∉ vflag A T x i.succ) :
     lambdaBar A T x v = specList A T x i := by
   have hcastlt : ((i.castSucc : Fin (specCard A T x + 1)) : ℕ) < specCard A T x := i.2
-  -- `v ≠ 0` since `0` is in every level.
   have hv : v ≠ 0 := by
     rintro rfl; exact hnot (Submodule.zero_mem _)
-  -- Upper bound `lambdaBar v ≤ specList i` from `castSucc` membership.
   rw [mem_vflag hx hv] at hmem
   obtain ⟨_, hle⟩ := hmem
   have hid : (⟨(i.castSucc : Fin (specCard A T x + 1)), hcastlt⟩ : Fin (specCard A T x)) = i :=
     Fin.ext rfl
   rw [hid] at hle
-  -- `lambdaBar v` is a spectrum value: `lambdaBar v = specList j` for some `j`.
   obtain ⟨j, hj⟩ := exists_specList_eq (lambdaBar_mem_lyapunovSpectrum hx hv)
   rw [← hj] at hle ⊢
-  -- `specList j ≤ specList i ⟹ i ≤ j`.
   have hij : i ≤ j := (specList_strictAnti A T x).le_iff_ge.mp hle
-  -- From `v ∉ vflag (succ)` and `v ≠ 0`, no interior successor bound holds.
   rw [mem_vflag hx hv, not_exists] at hnot
-  -- Goal: `specList j = specList i`, i.e. `j = i` by injectivity.
   congr 1
   refine le_antisymm ?_ hij
-  -- Show `j ≤ i`. Split on whether the successor index is interior.
   by_cases hsucc : ((i.succ : Fin (specCard A T x + 1)) : ℕ) < specCard A T x
-  · -- Interior successor: `hnot hsucc` gives `¬ (specList j ≤ specList (succ))`,
-    -- i.e. `specList (succ) < specList j`, hence `j < succ-index ≤ i + 1`, so `j ≤ i`.
-    have hnle := hnot hsucc
+  · have hnle := hnot hsucc
     have hlt :
         specList A T x ⟨(i.succ : Fin (specCard A T x + 1)), hsucc⟩ < specList A T x j := by
       rw [hj]; exact not_le.mp hnle
@@ -287,8 +270,7 @@ theorem lambdaBar_eq_on_stratum {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
       simp only [Fin.lt_def, Fin.val_succ] at this
       omega
     omega
-  · -- Successor index is `last`: then `i` is the last index, so `j ≤ i` automatically.
-    have : (i : ℕ) + 1 = specCard A T x := by
+  · have : (i : ℕ) + 1 = specCard A T x := by
       have hle' : ((i.succ : Fin (specCard A T x + 1)) : ℕ) ≤ specCard A T x := by
         simp only [Fin.val_succ]; omega
       simp only [Fin.val_succ] at hsucc
@@ -349,20 +331,17 @@ theorem lyapunovSpectrum_equivariant_ae
   ext r
   rw [mem_lyapunovSpectrum hx, mem_lyapunovSpectrum hTx]
   constructor
-  · -- a witness `v` at `x` maps to the witness `A x · v` at `T x`.
-    rintro ⟨v, hv, rfl⟩
+  · rintro ⟨v, hv, rfl⟩
     refine ⟨Aclm A x v, Aclm_ne_zero hA x hv, ?_⟩
     rw [Aclm, ← hequiv v hv]
-  · -- a witness `w` at `T x` pulls back to `(A x)⁻¹ · w` at `x`.
-    rintro ⟨w, hw, rfl⟩
+  · rintro ⟨w, hw, rfl⟩
     refine ⟨Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)⁻¹ w, ?_, ?_⟩
     · intro h
       apply hw
       have := Aclm_inv_right hA x w
       rw [h, map_zero] at this
       exact this.symm
-    · -- `lambdaBar x ((A x)⁻¹ w) = lambdaBar (T x) (A x · (A x)⁻¹ w) = lambdaBar (T x) w`.
-      have hne : Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)⁻¹ w ≠ 0 := by
+    · have hne : Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)⁻¹ w ≠ 0 := by
         intro h
         apply hw
         have := Aclm_inv_right hA x w
@@ -392,8 +371,7 @@ theorem vflag_equivariant
   ext w
   rw [Submodule.mem_map]
   constructor
-  · -- `w = A x · v` with `v ∈ sublevel x t`.
-    rintro ⟨v, hv, rfl⟩
+  · rintro ⟨v, hv, rfl⟩
     rw [mem_lambdaSublevel hx] at hv
     rw [mem_lambdaSublevel hTx]
     rcases hv with rfl | hle
@@ -403,8 +381,7 @@ theorem vflag_equivariant
       · right
         rw [ContinuousLinearMap.coe_coe, Aclm, ← hequiv v hv0]
         exact hle
-  · -- `w ∈ sublevel (T x) t`; pull back via `(A x)⁻¹`.
-    intro hw
+  · intro hw
     rw [mem_lambdaSublevel hTx] at hw
     refine ⟨Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)⁻¹ w, ?_, ?_⟩
     · rw [mem_lambdaSublevel hx]

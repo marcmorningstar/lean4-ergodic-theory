@@ -92,7 +92,6 @@ theorem lipschitzWith_two_shiftMap : LipschitzWith 2 (shiftMap (α₀ := α₀))
     rw [PiNat.dist_eq_of_ne hsxy, PiNat.dist_eq_of_ne hxy]
     set j := PiNat.firstDiff (shiftMap x) (shiftMap y) with hj
     set k := PiNat.firstDiff x y with hk
-    -- key inequality `k ≤ j + 1`: the shifts differ at `j`, i.e. `x (j+1) ≠ y (j+1)`.
     have hne : x (j + 1) ≠ y (j + 1) := by
       have h := PiNat.apply_firstDiff_ne hsxy
       simpa only [shiftMap, ← hj] using h
@@ -100,7 +99,6 @@ theorem lipschitzWith_two_shiftMap : LipschitzWith 2 (shiftMap (α₀ := α₀))
       by_contra hlt
       rw [not_le] at hlt
       exact hne (PiNat.apply_eq_of_lt_firstDiff (by rw [← hk]; exact hlt))
-    -- `(1/2)^j = 2·(1/2)^(j+1) ≤ 2·(1/2)^k`, and `↑(2 : ℝ≥0) = 2`.
     have hstep : (1 / 2 : ℝ) ^ (j + 1) ≤ (1 / 2 : ℝ) ^ k :=
       pow_le_pow_of_le_one (by norm_num) (by norm_num) hkey
     have hhalf : (1 / 2 : ℝ) ^ j = 2 * (1 / 2 : ℝ) ^ (j + 1) := by rw [pow_succ]; ring
