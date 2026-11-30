@@ -152,15 +152,16 @@ theorem bernZ_ksJoinCells_eq (n : ℕ) (f : Fin n → α₀) :
 
 /-! ### The per-`n` entropy is `n * Hnu ν` -/
 
+include ν in
 /-- **Per-`n` entropy.** The iterated-join entropy of the coordinate partition at depth `n`
 is `n * Hnu ν`. The main step is the marginalization lemma
 `sum_prod_mul_neg_log_eq_sum_negMulLog` from the one-sided file, applied per
 coordinate. -/
 theorem ksEntropySeq_coordPartitionZ_bernZ_eq (n : ℕ) :
-    ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)) n
+    ksEntropySeq ⇑biShiftEquiv (coordPartitionZ (bernZ ν)) n
       = (n : ℝ) * Hnu ν := by
   set p : α₀ → ℝ := fun a => (ν {a}).toReal with hp
-  rw [ksEntropySeq, ksJoin_cells, entropy_def]
+  rw [ksEntropySeq, entropy_def]
   simp only [coe_biShiftEquiv]
   have hcell : ∀ f : Fin n → α₀,
       Real.negMulLog
@@ -180,6 +181,7 @@ theorem ksEntropySeq_coordPartitionZ_bernZ_eq (n : ℕ) :
 
 /-! ### The partition entropy -/
 
+include ν in
 /-- **Partition entropy of the two-sided Bernoulli shift.** The Kolmogorov–Sinai entropy of the
 time-`0` coordinate partition `coordPartitionZ` for the two-sided Bernoulli measure `bernZ ν` equals
 the single-symbol
@@ -187,16 +189,17 @@ Shannon entropy `Hnu ν`. As for the one-sided
 `ksEntropyPartition_coordPartition_bern_eq`, the averaged join-entropy sequence is eventually
 constant `Hnu ν`, so the Fekete limit is `Hnu ν`. -/
 theorem ksEntropyPartition_coordPartitionZ_bernZ_eq :
-    ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν))
+    ksEntropyPartition ⇑biShiftEquiv (coordPartitionZ (bernZ ν))
       = Hnu ν := by
   have hconst : Tendsto
-      (fun n => ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)) n
+      (fun n => ksEntropySeq ⇑biShiftEquiv (coordPartitionZ (bernZ ν)) n
         / n) atTop (𝓝 (Hnu ν)) := by
     refine Tendsto.congr' ?_ tendsto_const_nhds
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     rw [ksEntropySeq_coordPartitionZ_bernZ_eq, mul_comm, mul_div_assoc, div_self hn0, mul_one]
-  exact tendsto_nhds_unique (tendsto_ksEntropySeq _ _) hconst
+  exact tendsto_nhds_unique
+    (tendsto_ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) _) hconst
 
 /-! ### The `Fin`-reindexed coordinate partition and its entropy -/
 
@@ -212,19 +215,20 @@ noncomputable def coordPartitionZFin (ν : Measure (BiShift α₀)) :
     rw [← (coordPartitionZ ν).cover]
     exact (Fintype.equivFin α₀).symm.surjective.iUnion_comp (coordPartitionZ ν).cells
 
+include ν in
 /-- **Reindexing invariance of the two-sided partition-relative entropy.** The reindexed coordinate
 partition has the same Kolmogorov–Sinai entropy as the original. As in
 `ksEntropyPartition_coordPartitionFin_eq`, the iterated-join entropy sequences agree (the cells
 coincide up to the index reindexing `Equiv.piCongrRight`), and the Fekete limit is determined by
 that sequence. -/
 theorem ksEntropyPartition_coordPartitionZFin_eq :
-    ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZFin (bernZ ν))
-      = ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν)
+    ksEntropyPartition ⇑biShiftEquiv (coordPartitionZFin (bernZ ν))
+      = ksEntropyPartition ⇑biShiftEquiv
           (coordPartitionZ (bernZ ν)) := by
-  have hseq : ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZFin (bernZ ν))
-      = ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)) := by
+  have hseq : ksEntropySeq ⇑biShiftEquiv (coordPartitionZFin (bernZ ν))
+      = ksEntropySeq ⇑biShiftEquiv (coordPartitionZ (bernZ ν)) := by
     funext n
-    rw [ksEntropySeq, ksEntropySeq, ksJoin_cells, ksJoin_cells]
+    rw [ksEntropySeq, ksEntropySeq]
     rw [← entropy_reindex (bernZ ν)
       (Equiv.piCongrRight (fun _ : Fin n => (Fintype.equivFin α₀).symm))
       (ksJoinCells (coordPartitionZ (bernZ ν)).cells (⇑(biShiftEquiv (α₀ := α₀))) n)]
@@ -243,11 +247,12 @@ theorem ksEntropyPartition_coordPartitionZFin_eq :
   exact tendsto_nhds_unique h1
     (tendsto_ksEntropySeq (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZ (bernZ ν)))
 
+include ν in
 /-- **Partition entropy of the two-sided Bernoulli shift (`Fin`-indexed).** The Kolmogorov–Sinai
 entropy of the `Fin`-reindexed time-`0` coordinate partition `coordPartitionZFin` for the two-sided
 Bernoulli measure `bernZ ν` equals the single-symbol Shannon entropy `Hnu ν`. -/
 theorem ksEntropyPartition_coordPartitionZFin_bernZ_eq :
-    ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν) (coordPartitionZFin (bernZ ν))
+    ksEntropyPartition ⇑biShiftEquiv (coordPartitionZFin (bernZ ν))
       = Hnu ν := by
   rw [ksEntropyPartition_coordPartitionZFin_eq ν, ksEntropyPartition_coordPartitionZ_bernZ_eq ν]
 

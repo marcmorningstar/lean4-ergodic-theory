@@ -30,7 +30,7 @@ open MeasureTheory Filter Topology Matrix
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## Spectral foundation: eigenvalues of `lambdaHat` are `exp (lamSing i)` -/
 
@@ -42,7 +42,7 @@ equals the sorted-eigenvalue range, and the sorted eigenvalues are `exp (lamSing
 theorem spectrum_lambdaHat_eq_ae
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X} (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
-    (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
+    (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) [NeZero d] :
     ∀ᵐ x ∂μ, _root_.spectrum ℝ (lambdaHat A T x)
       = Set.range (fun i : Fin d => Real.exp (lamSing A T x (i : ℕ))) := by
   filter_upwards [oseledetsLimit_isSelfAdjoint hT hA hAmeas hint hint',
@@ -69,7 +69,7 @@ theorem spectrum_lambdaHat_eq_ae
 
 /-! ## Local constancy of the slow projector across an eigenvalue-free gap -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **`slowProjector` is constant across a gap with no eigenvalue.**  If the spectrum of
 `lambdaHat A T x` is `{exp (lamSing j)}` and no `lamSing j` lies in the half-open interval
 `(t₁, t₂]` (i.e. each is `≤ t₁` or `> t₂`), then the two indicator cutoffs `Iic (exp t₁)`
@@ -94,7 +94,7 @@ theorem slowProjector_eq_of_gap
     rw [Set.indicator_of_notMem (by simp [Set.mem_Iic]; linarith),
       Set.indicator_of_notMem (by simp [Set.mem_Iic]; linarith)]
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- `vslow` inherits local constancy from `slowProjector`. -/
 theorem vslow_eq_of_gap
     {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X} {x : X} {t₁ t₂ : ℝ}
@@ -108,7 +108,7 @@ theorem vslow_eq_of_gap
 
 /-! ## Nested slow projectors and the difference (band) projector -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Nested slow projectors multiply to the smaller.**  For `t₁ ≤ t₂`,
 `slowProjector (exp t₁) · slowProjector (exp t₂) = slowProjector (exp t₁)`, since the smaller
 sublevel indicator absorbs the larger on the spectrum. -/
@@ -136,7 +136,7 @@ theorem slowProjector_mul_le
   simp only [slowProjector]
   rw [← cfc_mul _ _ _ hcont₁ hcont₂, cfc_congr hidem]
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **The complementary (fast) projector.**  `1 - slowProjector (exp t)` is the CFC of the
 indicator of `(exp t, ∞)`, since `1 - 𝟙_{Iic} = 𝟙_{Ioi}` pointwise. -/
 theorem one_sub_slowProjector
@@ -165,7 +165,7 @@ theorem one_sub_slowProjector
     cfc_sub _ _ (lambdaHat A T x) hcontOne hcontIic
   rw [slowProjector, ← cfc_one (R := ℝ) (a := lambdaHat A T x) hsa, ← hsub, hfun]
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **A CFC is nonzero if its symbol is nonzero at some eigenvalue.**  If `g` is continuous on the
 spectrum of `lambdaHat A T x` and `g (exp (lamSing j)) ≠ 0`, then `cfc g (lambdaHat A T x) ≠ 0`
 (via `eqOn_of_cfc_eq_cfc` against `cfc 0`). -/
@@ -188,7 +188,6 @@ theorem cfc_ne_zero_of_eigenvalue
 
 /-! ## Range membership for idempotent matrices -/
 
-omit [NeZero d] in
 /-- `toEuclideanLin` turns matrix multiplication into composition (applied form). -/
 theorem toEuclideanLin_mul_apply
     (M N : Matrix (Fin d) (Fin d) ℝ) (w : EuclideanSpace ℝ (Fin d)) :
@@ -199,7 +198,6 @@ theorem toEuclideanLin_mul_apply
     rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin]; rfl
   rw [hcoe, hcoe, hcoe, map_mul]; rfl
 
-omit [NeZero d] in
 theorem mem_range_toEuclideanCLM_iff
     {Q : Matrix (Fin d) (Fin d) ℝ} (hidem : Q * Q = Q) {v : EuclideanSpace ℝ (Fin d)} :
     v ∈ LinearMap.range (Matrix.toEuclideanCLM (𝕜 := ℝ) Q).toLinearMap
@@ -216,7 +214,7 @@ theorem mem_range_toEuclideanCLM_iff
     simp only [hcoe]; exact hLidem u
   · intro hv; exact ⟨v, by simp only [hcoe]; exact hv⟩
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Finding a gap strictly below a non-eigenvalue.**  If `s` is not among the `lamSing` values,
 there is `t' < s` with no `lamSing j` in `(t', s]`. -/
 theorem exists_gap_below
@@ -251,7 +249,7 @@ theorem exists_gap_below
       this (Finset.mem_image_of_mem _ (Finset.mem_univ j))
     exact lt_of_le_of_ne (not_lt.mp hge) (Ne.symm (hnot j))
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Finding a gap with no eigenvalue in the open interval `(t', s)`.**  For every `s` there is
 `t' < s` with no `lamSing j` strictly between `t'` and `s` (each `lamSing j` is `≤ t'` or
 `≥ s`). -/
@@ -285,7 +283,6 @@ theorem exists_gap_below_open
 
 /-! ## a.e. identification `lamSing = lam0` -/
 
-omit [NeZero d] in
 /-- A.e., the per-point exponents `lamSing A T x j` equal the deterministic `lam0 j` for every
 `j : Fin d`. -/
 theorem ae_lamSing_eq_lam0
@@ -315,7 +312,7 @@ theorem lyapunovSpectrum_subset_distinctExp_of_slowflag
     (hlam0 : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
-      Filter.atTop (𝓝 (lam0 i))) :
+      Filter.atTop (𝓝 (lam0 i))) [NeZero d] :
     ∀ᵐ x ∂μ, lyapunovSpectrum A T x ⊆ distinctExp lam0 d := by
   filter_upwards [isUltrametricGrowth_lambdaBar hT hA hAmeas hint hint',
     spectrum_lambdaHat_eq_ae hT hA hAmeas hint hint', hslowflag,
@@ -353,7 +350,7 @@ theorem distinctExp_subset_lyapunovSpectrum_of_slowflag
     (hlam0 : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Filter.Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
-      Filter.atTop (𝓝 (lam0 i))) :
+      Filter.atTop (𝓝 (lam0 i))) [NeZero d] :
     ∀ᵐ x ∂μ, distinctExp lam0 d ⊆ lyapunovSpectrum A T x := by
   filter_upwards [isUltrametricGrowth_lambdaBar hT hA hAmeas hint hint',
     spectrum_lambdaHat_eq_ae hT hA hAmeas hint hint', hslowflag,
@@ -466,7 +463,7 @@ theorem specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_slowflag
       (∀ i : Fin d, Real.exp (lamSing A T x (i : ℕ)) ≠ c) →
       Filter.Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
         Filter.atTop (𝓝 (cfc (Set.indicator (Set.Ioi c) (1 : ℝ → ℝ)) (lambdaHat A T x))))
-    (hslowflag : ∀ᵐ x ∂μ, ∀ t : ℝ, vslow A T (Real.exp t) x = lambdaSublevel A T x t) :
+    (hslowflag : ∀ᵐ x ∂μ, ∀ t : ℝ, vslow A T (Real.exp t) x = lambdaSublevel A T x t) [NeZero d] :
     ∀ᵐ x ∂μ, ∀ i : Fin (specCard A T x),
       ∀ v ∈ (vflag A T x i.castSucc : Set (EuclideanSpace ℝ (Fin d))),
         v ∉ vflag A T x i.succ →

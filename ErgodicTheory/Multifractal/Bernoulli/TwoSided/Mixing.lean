@@ -53,7 +53,7 @@ open scoped ENNReal NNReal symmDiff
 
 namespace ErgodicTheory.Multifractal
 
-variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
+variable {α₀ : Type*} [MeasurableSpace α₀]
 
 /-! ### Exact decorrelation of block cylinders beyond a finite shift -/
 
@@ -68,7 +68,6 @@ theorem exists_disjoint_shifted_block_two (J K : Finset ℤ) :
   · exact Finset.subset_union_left
   · exact Finset.map_subset_map.mpr Finset.subset_union_right
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **Exact block decorrelation.** Two block cylinders decorrelate *exactly* beyond a finite shift:
 for a block-`J` cylinder `C` and a block-`K` cylinder `D`,
 `bernZ ν (C ∩ biShiftMap^[k] ⁻¹' D) = bernZ ν C · bernZ ν D` for all sufficiently large `k`. The
@@ -94,7 +93,6 @@ theorem measure_inter_preimage_iterate_eventually (ν : Measure α₀) [IsProbab
 
 variable {A B : Set (BiShift α₀)}
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **Strong mixing (2-mixing) of the two-sided Bernoulli shift.** For arbitrary measurable sets
 `A B`, the correlation `bernZ ν (A ∩ biShiftMap^[k] ⁻¹' B)` converges to the product
 `bernZ ν A · bernZ ν B` as `k → ∞`.

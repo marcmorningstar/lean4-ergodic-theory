@@ -101,12 +101,12 @@ variable {α ι : Type*} [MeasurableSpace α] [Fintype ι]
 /-- **Partition entropy depends only on the cells.**  Two finite measurable partitions with equal
 cell families have equal partition-relative Kolmogorov–Sinai entropy, since the iterated-join
 entropy sequence is a function of the cells alone. -/
-theorem ksEntropyPartition_congr_cells {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
-    (hT : MeasurePreserving T μ μ) (P Q : MeasurePartition μ ι) (h : P.cells = Q.cells) :
-    ksEntropyPartition hT P = ksEntropyPartition hT Q := by
+theorem ksEntropyPartition_congr_cells {μ : Measure α} {T : α → α}
+    (P Q : MeasurePartition μ ι) (h : P.cells = Q.cells) :
+    ksEntropyPartition T P = ksEntropyPartition T Q := by
   unfold ksEntropyPartition
-  refine Subadditive.lim_eq_of_eq _ _ (funext fun n => ?_)
-  rw [ksEntropySeq, ksEntropySeq, ksJoin_cells, ksJoin_cells, h]
+  refine congrArg (Filter.limUnder Filter.atTop) (funext fun n => congrArg (· / (n : ℝ)) ?_)
+  rw [ksEntropySeq, ksEntropySeq, h]
 
 end ErgodicTheory.Entropy
 
@@ -217,10 +217,9 @@ equivalence conjugates the time-`1` map to the frozen product `T × id`, whose e
 (`ksEntropy_prod_id_eq`). -/
 theorem ksEntropy_suspensionFlowMap_unitRoof_one [StandardBorelSpace X]
     (hτ1 : τ = fun _ => (1 : ℝ)) {μ : Measure X} [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure (suspensionMeasure T hτ μ)]
     (hT : MeasurePreserving (⇑T) μ μ) (hge : ∀ x, (1 : ℝ) ≤ τ x) :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap T hτ hT hge one_pos 1)
-      = Entropy.ksEntropy hT := by
+    Entropy.ksEntropy (suspensionMeasure T hτ μ) (suspensionFlowMap T hτ 1)
+      = Entropy.ksEntropy μ ⇑T := by
   have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   rw [Entropy.ksEntropy_congr_of_conjugacy
         (measurePreserving_suspensionFlowMap T hτ hT hge one_pos 1)
@@ -349,24 +348,24 @@ coordinate partition two-sidedly generates the merged shift, so the generator th
 `h(merged)` to the partition entropy of the coordinate partition; the factor-relative invariance
 carries it back through `coarseSymb` to the coarse Adler–Weiss partition on the cat map. -/
 theorem ksEntropy_mapCoarseSymb_eq :
-    Entropy.ksEntropy measurePreserving_biShiftEquiv_mapCoarseSymb
-      = ((Entropy.ksEntropyPartition measurePreserving_catTorus coarseAWPartition : ℝ)
+    Entropy.ksEntropy (Measure.map coarseSymb volume) ⇑biShiftEquiv
+      = ((Entropy.ksEntropyPartition catTorus coarseAWPartition : ℝ)
           : EReal) := by
   rw [Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided
         biShiftEquiv measurePreserving_biShiftEquiv_mapCoarseSymb
         (coordPartitionZ (Measure.map coarseSymb (volume : Measure T2)))
         (coordPartitionZ_isGeneratingTwoSided_any _)]
   rw [EReal.coe_eq_coe_iff]
-  rw [← Entropy.factor_relative_eq measurePreserving_catTorus
+  rw [← Entropy.factor_relative_eq
         measurePreserving_biShiftEquiv_mapCoarseSymb isFactorMap_coarseSymb.1
         (funext coarseSymb_equivariant) (coordPartitionZ _)]
-  exact Entropy.ksEntropyPartition_congr_cells measurePreserving_catTorus _ _
+  exact Entropy.ksEntropyPartition_congr_cells _ _
     coordPartitionZ_pulledBack_coarseSymb_cells
 
 /-- **The merged system sits strictly below the cat-map entropy.**
 `h(merged) = h(catTorus, coarseAWPartition) ≤ log 2 < log((3 + √5)/2) = h(catTorus)`. -/
 theorem ksEntropy_mapCoarseSymb_le :
-    Entropy.ksEntropy measurePreserving_biShiftEquiv_mapCoarseSymb
+    Entropy.ksEntropy (Measure.map coarseSymb volume) ⇑biShiftEquiv
       ≤ ((Real.log 2 : ℝ) : EReal) := by
   rw [ksEntropy_mapCoarseSymb_eq, EReal.coe_le_coe_iff]
   exact coarseAWPartition_ksEntropy_le
@@ -412,13 +411,13 @@ Adler–Weiss coding is a measure conjugacy, so it preserves entropy: the coordi
 generates on the image while its cat-side pullback (the fine golden partition) generates on the cat
 map, and factor-relative invariance identifies the two partition entropies with `h(catTorus)`. -/
 theorem ksEntropy_mapAwSymbFull_eq :
-    Entropy.ksEntropy measurePreserving_biShiftEquiv_mapAwSymbFull
+    Entropy.ksEntropy (Measure.map awSymbFull volume) ⇑biShiftEquiv
       = ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal) := by
   rw [Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided
         biShiftEquiv measurePreserving_biShiftEquiv_mapAwSymbFull
         (coordPartitionZ (Measure.map awSymbFull (volume : Measure T2)))
         (coordPartitionZ_isGeneratingTwoSided_any _),
-    ← Entropy.factor_relative_eq measurePreserving_catTorusEquiv
+    ← Entropy.factor_relative_eq
         measurePreserving_biShiftEquiv_mapAwSymbFull isFactorMap_awSymbFull.1
         (funext awSymbFull_equivariant) (coordPartitionZ _),
     ← EReal.coe_eq_coe_iff.mpr rfl]
@@ -427,8 +426,7 @@ theorem ksEntropy_mapAwSymbFull_eq :
     ((coordPartitionZ (Measure.map awSymbFull (volume : Measure T2))).pulledBack
       (isFactorMap_awSymbFull.1))
     isGeneratingTwoSided_pulledBack_awSymbFull
-  rw [← hgen]
-  exact catTorus_ksEntropy_eq
+  exact hgen.symm.trans catTorus_ksEntropy_eq
 
 /-! ## The two suspension-flow factor maps and the strict flow-entropy drop -/
 
@@ -514,8 +512,8 @@ theorem isFactorMap_flowFactor2 :
 /-- **Cat-suspension flow entropy** (`h(ζ^{cat}_1) = log((3 + √5)/2)`).  The unit-roof time-`1`
 descent carries the cat-map base entropy to the flow. -/
 theorem ksEntropy_catSuspFlow :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap catTorusEquiv measurable_catRoof
-        measurePreserving_catTorusEquiv catRoof_ge_one one_pos 1)
+    Entropy.ksEntropy (suspensionMeasure catTorusEquiv measurable_catRoof volume)
+        (suspensionFlowMap catTorusEquiv measurable_catRoof 1)
       = ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal) := by
   rw [ksEntropy_suspensionFlowMap_unitRoof_one catTorusEquiv measurable_catRoof rfl
     measurePreserving_catTorusEquiv catRoof_ge_one]
@@ -524,9 +522,9 @@ theorem ksEntropy_catSuspFlow :
 /-- **Golden `SFT₅`-suspension flow entropy** (`= log((3 + √5)/2)`, the conjugacy stage preserving
 entropy).  The unit-roof time-`1` descent carries the `SFT₅` base entropy to the flow. -/
 theorem ksEntropy_sft5SuspFlow :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
-        (measurable_oneRoof (α₀ := Fin 5)) measurePreserving_biShiftEquiv_mapAwSymbFull
-        oneRoof_le one_pos 1)
+    Entropy.ksEntropy
+        (suspensionMeasure biShiftEquiv measurable_oneRoof (Measure.map awSymbFull volume))
+            (suspensionFlowMap biShiftEquiv measurable_oneRoof 1)
       = ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal) := by
   rw [ksEntropy_suspensionFlowMap_unitRoof_one biShiftEquiv measurable_oneRoof rfl
     measurePreserving_biShiftEquiv_mapAwSymbFull oneRoof_le]
@@ -534,9 +532,9 @@ theorem ksEntropy_sft5SuspFlow :
 
 /-- **Two-symbol-suspension flow entropy ceiling** (`≤ log 2`, the strict-drop lumping stage). -/
 theorem ksEntropy_twoSymbolSuspFlow_le :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
-        (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
-        oneRoof_le one_pos 1)
+    Entropy.ksEntropy
+        (suspensionMeasure biShiftEquiv measurable_oneRoof (Measure.map coarseSymb volume))
+            (suspensionFlowMap biShiftEquiv measurable_oneRoof 1)
       ≤ ((Real.log 2 : ℝ) : EReal) := by
   rw [ksEntropy_suspensionFlowMap_unitRoof_one biShiftEquiv measurable_oneRoof rfl
     measurePreserving_biShiftEquiv_mapCoarseSymb oneRoof_le]
@@ -546,11 +544,11 @@ theorem ksEntropy_twoSymbolSuspFlow_le :
 `h(ζ²_1) ≤ log 2 < log((3 + √5)/2) = h(ζ^{cat}_1)`. The strictness is only the bound `log 2` for
 a two-symbol shift against the cat-map entropy `log((3 + √5)/2)`. -/
 theorem ksEntropy_twoSymbolSuspFlow_lt_catSuspFlow :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
-        (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
-        oneRoof_le one_pos 1)
-      < Entropy.ksEntropy (measurePreserving_suspensionFlowMap catTorusEquiv measurable_catRoof
-        measurePreserving_catTorusEquiv catRoof_ge_one one_pos 1) := by
+    Entropy.ksEntropy
+        (suspensionMeasure biShiftEquiv measurable_oneRoof (Measure.map coarseSymb volume))
+            (suspensionFlowMap biShiftEquiv measurable_oneRoof 1)
+      < Entropy.ksEntropy (suspensionMeasure catTorusEquiv measurable_catRoof volume)
+          (suspensionFlowMap catTorusEquiv measurable_catRoof 1) := by
   rw [ksEntropy_catSuspFlow]
   refine lt_of_le_of_lt ksEntropy_twoSymbolSuspFlow_le ?_
   rw [EReal.coe_lt_coe_iff]
@@ -575,11 +573,11 @@ theorem catSymbolicFlowTower :
           (Measure.map awSymbFull (volume : Measure T2)))
         (suspensionMeasure biShiftEquiv measurable_oneRoof
           (Measure.map coarseSymb (volume : Measure T2)))
-      ∧ Entropy.ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
-          (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
-          oneRoof_le one_pos 1)
-        < Entropy.ksEntropy (measurePreserving_suspensionFlowMap catTorusEquiv measurable_catRoof
-          measurePreserving_catTorusEquiv catRoof_ge_one one_pos 1) :=
+      ∧ Entropy.ksEntropy
+          (suspensionMeasure biShiftEquiv measurable_oneRoof (Measure.map coarseSymb volume))
+              (suspensionFlowMap biShiftEquiv measurable_oneRoof 1)
+        < Entropy.ksEntropy (suspensionMeasure catTorusEquiv measurable_catRoof volume)
+            (suspensionFlowMap catTorusEquiv measurable_catRoof 1) :=
   ⟨isFactorMap_flowFactor1, injective_flowFactor1, isFactorMap_flowFactor2,
     ksEntropy_twoSymbolSuspFlow_lt_catSuspFlow⟩
 

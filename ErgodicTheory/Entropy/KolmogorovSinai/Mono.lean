@@ -111,12 +111,12 @@ the two `n`-fold joins; the static refinement bound `entropy_le_entropy_join` th
 lemma ksEntropySeq_le_join [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι)
     (Q : MeasurePartition μ κ) (n : ℕ) :
-    ksEntropySeq hT P n ≤ ksEntropySeq hT (joinPartition P Q) n := by
+    ksEntropySeq T P n ≤ ksEntropySeq T (joinPartition P Q) n := by
   set A : MeasurePartition μ (Fin n → ι) := ksJoin hT P n with hA
   set B : MeasurePartition μ (Fin n → κ) := ksJoin hT Q n with hB
-  have hreindex : ksEntropySeq hT (joinPartition P Q) n
+  have hreindex : ksEntropySeq T (joinPartition P Q) n
       = entropy μ (joinCells A.cells B.cells) := by
-    rw [ksEntropySeq, ksJoin_cells, joinPartition_cells,
+    rw [ksEntropySeq, joinPartition_cells,
       ← entropy_reindex μ (Equiv.arrowProdEquivProdArrow (Fin n) (fun _ => ι) (fun _ => κ)).symm,
       entropy_def, entropy_def]
     refine Finset.sum_congr rfl fun q _ => ?_
@@ -127,7 +127,7 @@ lemma ksEntropySeq_le_join [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbab
           = ksJoinCells P.cells T n g ∩ ksJoinCells Q.cells T n h :=
       ksJoinCells_joinCells P.cells Q.cells T n _
     rw [hcell]
-  rw [hreindex, ksEntropySeq, ← hA]
+  rw [hreindex, ksEntropySeq_def hT, ← hA]
   exact entropy_le_entropy_join A B
 
 /-- **Monotonicity of the Kolmogorov–Sinai entropy under refinement by a join:**
@@ -141,7 +141,7 @@ claim. -/
 lemma ksEntropyPartition_le_join [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι)
     (Q : MeasurePartition μ κ) :
-    ksEntropyPartition hT P ≤ ksEntropyPartition hT (joinPartition P Q) := by
+    ksEntropyPartition T P ≤ ksEntropyPartition T (joinPartition P Q) := by
   refine le_of_tendsto_of_tendsto' (tendsto_ksEntropySeq hT P)
     (tendsto_ksEntropySeq hT (joinPartition P Q)) ?_
   intro n

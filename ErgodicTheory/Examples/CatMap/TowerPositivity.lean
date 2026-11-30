@@ -105,16 +105,16 @@ partition
 through the identical-cells congruence. -/
 theorem coarseAWPartition_ksEntropyPartition_ge :
     Real.log lam - Real.log 2
-      ≤ ksEntropyPartition measurePreserving_catTorus coarseAWPartition := by
-  rw [← ksEntropyPartition_congr_cells measurePreserving_catTorus
+      ≤ ksEntropyPartition catTorus coarseAWPartition := by
+  rw [← ksEntropyPartition_congr_cells
       coarseAWComplPartition coarseAWPartition coarseAWComplPartition_cells_eq]
   exact coarseAW_ksEntropyPartition_ge
 
 /-- **Strict positivity for the exact-cover partition.**
 `0 < ksEntropyPartition catTorus coarseAWPartition`. -/
 theorem coarseAWPartition_ksEntropyPartition_pos :
-    0 < ksEntropyPartition measurePreserving_catTorus coarseAWPartition := by
-  rw [← ksEntropyPartition_congr_cells measurePreserving_catTorus
+    0 < ksEntropyPartition catTorus coarseAWPartition := by
+  rw [← ksEntropyPartition_congr_cells
       coarseAWComplPartition coarseAWPartition coarseAWComplPartition_cells_eq]
   exact coarseAW_ksEntropyPartition_pos
 
@@ -123,22 +123,22 @@ theorem coarseAWPartition_ksEntropyPartition_pos :
 /-- **The merged two-symbol base system has positive entropy.**  Compose the exact-cover partition
 positivity with the tower identification `h(merged) = h(catTorus, coarseAWPartition)`. -/
 theorem ksEntropy_mapCoarseSymb_pos :
-    0 < ksEntropy measurePreserving_biShiftEquiv_mapCoarseSymb := by
+    0 < ksEntropy (Measure.map coarseSymb volume) ⇑biShiftEquiv := by
   rw [ksEntropy_mapCoarseSymb_eq, ← EReal.coe_zero, EReal.coe_lt_coe_iff]
   exact coarseAWPartition_ksEntropyPartition_pos
 
 /-- **Quantitative merged-system lower bound** `log λ − log 2 ≤ h(merged)`. -/
 theorem ksEntropy_mapCoarseSymb_ge :
     ((Real.log lam - Real.log 2 : ℝ) : EReal)
-      ≤ ksEntropy measurePreserving_biShiftEquiv_mapCoarseSymb := by
+      ≤ ksEntropy (Measure.map coarseSymb volume) ⇑biShiftEquiv := by
   rw [ksEntropy_mapCoarseSymb_eq, EReal.coe_le_coe_iff]
   exact coarseAWPartition_ksEntropyPartition_ge
 
 /-- **The merged-system entropy bracket** `log λ − log 2 ≤ h(merged) ≤ log 2`. -/
 theorem ksEntropy_mapCoarseSymb_bracket :
     ((Real.log lam - Real.log 2 : ℝ) : EReal)
-        ≤ ksEntropy measurePreserving_biShiftEquiv_mapCoarseSymb
-      ∧ ksEntropy measurePreserving_biShiftEquiv_mapCoarseSymb ≤ ((Real.log 2 : ℝ) : EReal) :=
+        ≤ ksEntropy (Measure.map coarseSymb volume) ⇑biShiftEquiv
+      ∧ ksEntropy (Measure.map coarseSymb volume) ⇑biShiftEquiv ≤ ((Real.log 2 : ℝ) : EReal) :=
   ⟨ksEntropy_mapCoarseSymb_ge, ksEntropy_mapCoarseSymb_le⟩
 
 /-! ## The two-symbol suspension flow -/
@@ -153,9 +153,9 @@ local instance instProbSuspZ_towerPos : IsProbabilityMeasure
 /-- **The two-symbol suspension flow has positive entropy.**  The unit-roof time-`1` descent carries
 the positive merged base entropy to the flow. -/
 theorem ksEntropy_twoSymbolSuspFlow_pos :
-    0 < ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
-        (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
-        oneRoof_le one_pos 1) := by
+    0 < ksEntropy
+        (suspensionMeasure biShiftEquiv measurable_oneRoof (Measure.map coarseSymb volume))
+            (suspensionFlowMap biShiftEquiv measurable_oneRoof 1) := by
   rw [ksEntropy_suspensionFlowMap_unitRoof_one biShiftEquiv measurable_oneRoof rfl
     measurePreserving_biShiftEquiv_mapCoarseSymb oneRoof_le]
   exact ksEntropy_mapCoarseSymb_pos
@@ -163,9 +163,9 @@ theorem ksEntropy_twoSymbolSuspFlow_pos :
 /-- **Quantitative two-symbol flow lower bound** `log λ − log 2 ≤ h(ζ²_1)`. -/
 theorem ksEntropy_twoSymbolSuspFlow_ge :
     ((Real.log lam - Real.log 2 : ℝ) : EReal)
-      ≤ ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
-        (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
-        oneRoof_le one_pos 1) := by
+      ≤ ksEntropy
+          (suspensionMeasure biShiftEquiv measurable_oneRoof (Measure.map coarseSymb volume))
+              (suspensionFlowMap biShiftEquiv measurable_oneRoof 1) := by
   rw [ksEntropy_suspensionFlowMap_unitRoof_one biShiftEquiv measurable_oneRoof rfl
     measurePreserving_biShiftEquiv_mapCoarseSymb oneRoof_le]
   exact ksEntropy_mapCoarseSymb_ge
@@ -174,12 +174,12 @@ theorem ksEntropy_twoSymbolSuspFlow_ge :
 flow has positive entropy, strictly below that of the cat-suspension flow. -/
 theorem ksEntropy_twoSymbolSuspFlow_bracket :
     ((Real.log lam - Real.log 2 : ℝ) : EReal)
-        ≤ ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
-          (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
-          oneRoof_le one_pos 1)
-      ∧ ksEntropy (measurePreserving_suspensionFlowMap biShiftEquiv
-          (measurable_oneRoof (α₀ := Fin 2)) measurePreserving_biShiftEquiv_mapCoarseSymb
-          oneRoof_le one_pos 1) ≤ ((Real.log 2 : ℝ) : EReal) :=
+        ≤ ksEntropy
+            (suspensionMeasure biShiftEquiv measurable_oneRoof (Measure.map coarseSymb volume))
+                (suspensionFlowMap biShiftEquiv measurable_oneRoof 1)
+      ∧ ksEntropy
+          (suspensionMeasure biShiftEquiv measurable_oneRoof (Measure.map coarseSymb volume))
+              (suspensionFlowMap biShiftEquiv measurable_oneRoof 1) ≤ ((Real.log 2 : ℝ) : EReal) :=
   ⟨ksEntropy_twoSymbolSuspFlow_ge, ksEntropy_twoSymbolSuspFlow_le⟩
 
 end ErgodicTheory.CatMapToral

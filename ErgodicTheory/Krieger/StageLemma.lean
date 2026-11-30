@@ -33,7 +33,7 @@ measurable code `c : α → Fin k` together with a measurable set `F` of free po
 
 * `RobustlyDecodes e μ c F` — `F` itself is recovered (mod 0) from the two-sided itinerary of
   *every* code `c'` that agrees with `c` off `F`; later stages may rewrite `F` arbitrarily;
-* `StageCapacity he c hc F hF` — the information still to be coded fits into the free positions:
+* `StageCapacity e μ c hc F hF` — the information still to be coded fits into the free positions:
   `h(e) < h(markedCode c F) + μ(F) · log k`, where `markedCode c F` is the `Fin (k + 1)`-valued code
   that shows `c` off `F` and a blank symbol on `F`.
 
@@ -233,10 +233,9 @@ def RobustlyApproximates (e : α ≃ᵐ α) (μ : Measure α) (c : α → Fin k)
 
 /-- **Remaining capacity.** The entropy not yet carried by the marked code fits into the free
 positions: `h(e) < h(markedCode c F) + μ(F) · log k`. -/
-def StageCapacity [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
-    (he : MeasurePreserving (e : α → α) μ μ) (c : α → Fin k) (hc : Measurable c) (F : Set α)
+def StageCapacity (e : α ≃ᵐ α) (μ : Measure α) (c : α → Fin k) (hc : Measurable c) (F : Set α)
     (hF : MeasurableSet F) : Prop :=
-  ksEntropy he < ((ksEntropyPartition he
+  ksEntropy μ ⇑e < ((ksEntropyPartition ⇑e
       (codePartition (μ := μ) (markedCode c F) (measurable_markedCode hc hF)) +
     (μ F).toReal * Real.log k : ℝ) : EReal)
 
@@ -255,7 +254,7 @@ structure StageState [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
   /-- The free set is recovered by every code agreeing with `c` off `F`. -/
   dec : RobustlyDecodes e μ c F
   /-- The remaining entropy fits into the free positions. -/
-  cap : StageCapacity he c hc F hF
+  cap : StageCapacity e μ c hc F hF
 
 end Stage
 
@@ -272,14 +271,14 @@ This is the single coding step of Krieger's construction (Rokhlin tower + Shanno
 name counting + markers written in the free positions). -/
 def KriegerStageLemma : Prop :=
   ∀ {α : Type u} [MeasurableSpace α] [StandardBorelSpace α] (μ : Measure α)
-    [IsProbabilityMeasure μ] (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ),
+    [IsProbabilityMeasure μ] (e : α ≃ᵐ α) (_ : MeasurePreserving (e : α → α) μ μ),
     Ergodic (e : α → α) μ → Aperiodic e μ →
     ∀ (k : ℕ) (c₀ : α → Fin k) (hc₀ : Measurable c₀) (F₀ : Set α) (hF₀ : MeasurableSet F₀),
-      RobustlyDecodes e μ c₀ F₀ → StageCapacity he c₀ hc₀ F₀ hF₀ →
+      RobustlyDecodes e μ c₀ F₀ → StageCapacity e μ c₀ hc₀ F₀ hF₀ →
       ∀ A : Set α, MeasurableSet A → ∀ ε : ℝ≥0∞, 0 < ε →
       ∃ (c : α → Fin k) (hc : Measurable c) (F : Set α) (hF : MeasurableSet F),
         F ⊆ F₀ ∧ (∀ x ∉ F₀, c x = c₀ x) ∧ RobustlyDecodes e μ c F ∧
-          StageCapacity he c hc F hF ∧ RobustlyApproximates e μ c F A ε
+          StageCapacity e μ c hc F hF ∧ RobustlyApproximates e μ c F A ε
 
 /-! ### Limits, closure and generation -/
 
@@ -391,7 +390,7 @@ a stage state: `univ` is trivially decodable, and the marked code is constant, s
 condition is exactly `h(e) < log k`. -/
 noncomputable def initialStageState [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
     (he : MeasurePreserving (e : α → α) μ μ) (hk0 : 0 < k)
-    (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) : StageState he k where
+    (hk : ksEntropy μ ⇑e < ((Real.log k : ℝ) : EReal)) : StageState he k where
   c := fun _ => ⟨0, hk0⟩
   hc := measurable_const
   F := Set.univ
@@ -400,7 +399,7 @@ noncomputable def initialStageState [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
   cap := by
     have hmark : ∀ x, markedCode (fun _ : α => (⟨0, hk0⟩ : Fin k)) Set.univ x = Fin.last k :=
       fun x => by simp [markedCode]
-    have hzero : ksEntropyPartition he (codePartition (μ := μ)
+    have hzero : ksEntropyPartition ⇑e (codePartition (μ := μ)
         (markedCode (fun _ : α => (⟨0, hk0⟩ : Fin k)) Set.univ)
         (measurable_markedCode measurable_const MeasurableSet.univ)) = 0 :=
       le_antisymm ((ksEntropyPartition_le_entropy he _).trans_eq
@@ -427,7 +426,7 @@ set to every precision, so it generates mod 0 (`isGeneratingTwoSidedMod0_of_appr
 theorem krieger_finite_generator_of_stageLemma (hstage : KriegerStageLemma.{u}) {α : Type u}
     [MeasurableSpace α] [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
     {e : α ≃ᵐ α} (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ)
-    (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
+    (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy μ ⇑e < ((Real.log k : ℝ) : EReal)) :
     ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P := by
   have hk0 : 0 < k := by
     rcases Nat.eq_zero_or_pos k with rfl | h

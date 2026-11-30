@@ -83,7 +83,7 @@ variable [NeZero d]
 /-- **The unstable-Jacobian growth rate.**
 
 For an ergodic differentiable self-map `T` of `EuclideanSpace ℝ (Fin d)` with nonsingular,
-log-integrable derivative cocycle, `UnstableJacobianRate hT hdet hint hint' χ` states that `χ` is
+log-integrable derivative cocycle, `UnstableJacobianRate μ T χ` states that `χ` is
 `μ`-a.e. equal to the positive-exponent sum `∑_i λ_i⁺ = sumPosExp`.
 
 In Pesin theory `χ(x)` is the growth rate of the unstable Jacobian `log|det (D_x T^[n])|Eᵘ(x)|`,
@@ -95,13 +95,10 @@ The predicate is satisfied by `unstableJacobianGrowthRate (derivativeCocycle T) 
 rate of the volume expansion `∑ᵢ log⁺ σᵢ(D T^[n])`
 (`unstableJacobianRate_unstableJacobianGrowthRate` in
 `ErgodicTheory.Smooth.Pesin.UnstableJacobian`). -/
-def UnstableJacobianRate {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
-    {T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} (hT : Ergodic T μ)
-    (hdet : ∀ x, (derivativeCocycle T x).det ≠ 0)
-    (hint : IntegrableLogNorm (derivativeCocycle T) μ)
-    (hint' : IntegrableLogNorm (fun x => (derivativeCocycle T x)⁻¹) μ)
+def UnstableJacobianRate {d : ℕ} (μ : Measure (EuclideanSpace ℝ (Fin d)))
+    (T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (χ : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
-  ∀ᵐ x ∂μ, χ x = sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint'
+  ∀ᵐ x ∂μ, χ x = sumPosExp μ T (derivativeCocycle T)
 
 end Bridge
 

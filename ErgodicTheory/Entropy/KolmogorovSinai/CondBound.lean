@@ -155,8 +155,8 @@ splits the last term into `n` single-coordinate conditional entropies, each of w
 lemma ksEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) (P' : MeasurePartition μ κ) (n : ℕ) :
-    ksEntropySeq hT P n
-      ≤ ksEntropySeq hT P' n
+    ksEntropySeq T P n
+      ≤ ksEntropySeq T P' n
         + (n : ℝ) * condEntropy μ (generatedSigmaAlgebra μ P') P.cells := by
   have hCnle : generatedSigmaAlgebra μ (ksJoin hT P' n) ≤ mα := generatedSigmaAlgebra_le _
   set C : ℝ := condEntropy μ (generatedSigmaAlgebra μ P') P.cells with hC
@@ -193,7 +193,7 @@ lemma ksEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ] {μ : Measure α
         ≤ ∑ _k : Fin n, C := Finset.sum_le_sum fun k _ => hterm k
       _ = (n : ℝ) * C := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  calc ksEntropySeq hT P n
+  calc ksEntropySeq T P n
       = entropy μ (ksJoin hT P n).cells := rfl
     _ ≤ entropy μ (joinCells (ksJoin hT P n).cells (ksJoin hT P' n).cells) :=
         entropy_le_entropy_join (ksJoin hT P n) (ksJoin hT P' n)
@@ -202,10 +202,10 @@ lemma ksEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ] {μ : Measure α
     _ = entropy μ (ksJoin hT P' n).cells
           + condEntropyGivenPartition μ (ksJoin hT P' n).cells (ksJoin hT P n).cells :=
         entropy_join_eq_add_condEntropyGivenPartition (ksJoin hT P' n) (ksJoin hT P n)
-    _ = ksEntropySeq hT P' n
+    _ = ksEntropySeq T P' n
           + condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n)) (ksJoin hT P n).cells := by
-        rw [hbridge]; simp only [ksEntropySeq]
-    _ ≤ ksEntropySeq hT P' n + (n : ℝ) * C := by
+        rw [hbridge]; simp only [ksEntropySeq_def hT]
+    _ ≤ ksEntropySeq T P' n + (n : ℝ) * C := by
         have h := hsub.trans hsum
         gcongr
 
@@ -222,8 +222,8 @@ limits. -/
 theorem ksEntropyPartition_le_add_condEntropy [Fintype ι] [Fintype κ] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) (P' : MeasurePartition μ κ) :
-    ksEntropyPartition hT P
-      ≤ ksEntropyPartition hT P' + condEntropy μ (generatedSigmaAlgebra μ P') P.cells := by
+    ksEntropyPartition T P
+      ≤ ksEntropyPartition T P' + condEntropy μ (generatedSigmaAlgebra μ P') P.cells := by
   set C : ℝ := condEntropy μ (generatedSigmaAlgebra μ P') P.cells with hC
   refine le_of_tendsto_of_tendsto' (tendsto_ksEntropySeq hT P)
     ((tendsto_ksEntropySeq hT P').add tendsto_const_nhds) ?_
@@ -236,10 +236,10 @@ theorem ksEntropyPartition_le_add_condEntropy [Fintype ι] [Fintype κ] {μ : Me
   · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
     have hperN := ksEntropySeq_le_add_condEntropy hT P P' n
     rw [← hC] at hperN
-    calc ksEntropySeq hT P n / (n : ℝ)
-        ≤ (ksEntropySeq hT P' n + (n : ℝ) * C) / (n : ℝ) :=
+    calc ksEntropySeq T P n / (n : ℝ)
+        ≤ (ksEntropySeq T P' n + (n : ℝ) * C) / (n : ℝ) :=
           div_le_div_of_nonneg_right hperN hn0.le
-      _ = ksEntropySeq hT P' n / (n : ℝ) + C := by
+      _ = ksEntropySeq T P' n / (n : ℝ) + C := by
           rw [add_div, mul_comm (n : ℝ) C, mul_div_assoc, div_self hn0.ne', mul_one]
 
 end ErgodicTheory.Entropy

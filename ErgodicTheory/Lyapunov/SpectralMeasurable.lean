@@ -26,7 +26,7 @@ open scoped Matrix
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-- A continuous approximation to `indicator (Iic t) 1`: a downward ramp from `1` (at `s = t`)
 to `0` (at `s = t + 1/(m+1)`), clamped to `[0,1]`. -/
@@ -91,7 +91,6 @@ theorem tendstoUniformlyOn_gApprox (t : ℝ) {S : Set ℝ} (hS : S.Finite) :
     rw [hm, dist_self]; exact hε
   exact (hS.eventually_all.2 hev).mono fun m hm s hs => hm s hs
 
-omit [NeZero d] in
 /-- **Spectral CFC convergence.** For a self-adjoint matrix `M`, the continuous CFCs of the
 ramp `gApprox t m` converge (in the matrix topology) to the CFC of the discontinuous indicator. -/
 theorem tendsto_cfc_gApprox (t : ℝ) (M : Matrix (Fin d) (Fin d) ℝ) :
@@ -102,7 +101,6 @@ theorem tendsto_cfc_gApprox (t : ℝ) (M : Matrix (Fin d) (Fin d) ℝ) :
   · filter_upwards with m
     exact (continuous_gApprox t m).continuousOn
 
-omit [NeZero d] in
 /-- For a measurable family `M : X → matrix` of self-adjoint real matrices, the spectral sublevel
 projector `x ↦ cfc (Set.indicator (Set.Iic t) 1) (M x)` — the orthogonal projection onto the `≤ t`
 eigenspace — is measurable. The indicator is *discontinuous*, so this is obtained as the entrywise
@@ -121,7 +119,6 @@ theorem measurable_spectralProjector
   rw [tendsto_pi_nhds]; intro x
   exact ((continuous_matrix_entry i j).tendsto _).comp (tendsto_cfc_gApprox t (M x))
 
-omit [NeZero d] in
 /-- Measurability of the slow (sublevel) spectral projector family
 `x ↦ slowProjector A T t x = cfc (indicator (Iic t) 1) (lambdaHat A T x)`, obtained by composing
 the spectral-projector measurability with the measurability and everywhere self-adjointness of the

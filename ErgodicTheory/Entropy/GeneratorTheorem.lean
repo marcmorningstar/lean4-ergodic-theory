@@ -28,7 +28,7 @@ a special case.
 `le_antisymm` of two inequalities:
 
 * `h(T, P) ≤ h(T)` holds by definition (`le_ksEntropy`).
-* `h(T) ≤ h(T, P)`. Since `ksEntropy hT = ⨆ over finite partitions`, by `iSup_le` it reduces to
+* `h(T) ≤ h(T, P)`. Since `ksEntropy μ T = ⨆ over finite partitions`, by `iSup_le` it reduces to
   `∀ m (Q : MeasurePartition μ (Fin m)), h(T, Q) ≤ h(T, P)`. For this, apply the
   Abramov–Rokhlin partition identity `abramovRokhlin_partition` to the refined partition
   `R := joinPartition Q P` over the factor `P`, conditioning on the forward saturation
@@ -180,7 +180,7 @@ by construction), splits `h(R, T) = h(P, T) + h(R, T | 𝒢)`. The relative term
 lemma ksEntropyPartition_le_of_generatingMod0 {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : MeasurePreserving T μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGeneratingMod0 μ T P) {m : ℕ} (Q : MeasurePartition μ (Fin m)) :
-    ksEntropyPartition hT Q ≤ ksEntropyPartition hT P := by
+    ksEntropyPartition T Q ≤ ksEntropyPartition T P := by
   set R : MeasurePartition μ (Fin m × Fin n) := joinPartition Q P with hR
   have hne : Nonempty (Fin m × Fin n) := R.index_nonempty
   have hm : (⨆ k, generatedSigmaAlgebra μ (ksJoin hT P k)) ≤ mα :=
@@ -198,11 +198,11 @@ lemma ksEntropyPartition_le_of_generatingMod0 {μ : Measure α} [IsProbabilityMe
     condEntropy_eq_zero_of_ae_measurable hm R fun i => hgen' _ (R.measurable i)
   have hrel_le := condKsEntropyPartition_le_condEntropy hm hT hinv R
   rw [hzero] at hrel_le
-  have hrel : condKsEntropyPartition hm hT hinv R = 0 :=
+  have hrel : condKsEntropyPartition (⨆ k, generatedSigmaAlgebra μ (ksJoin hT P k)) T R = 0 :=
     le_antisymm hrel_le (condKsEntropyPartition_nonneg hm hT hinv R)
-  calc ksEntropyPartition hT Q
-      ≤ ksEntropyPartition hT R := ksEntropyPartition_le_join hT Q P
-    _ = ksEntropyPartition hT P := by rw [hAR, hrel, add_zero]
+  calc ksEntropyPartition T Q
+      ≤ ksEntropyPartition T R := ksEntropyPartition_le_join hT Q P
+    _ = ksEntropyPartition T P := by rw [hAR, hrel, add_zero]
 
 /-- **The generator inequality.** For a generating partition `P` and *any* finite
 partition `Q`, `h(T, Q) ≤ h(T, P)`; the literal case of `ksEntropyPartition_le_of_generatingMod0`.
@@ -210,7 +210,7 @@ partition `Q`, `h(T, Q) ≤ h(T, P)`; the literal case of `ksEntropyPartition_le
 lemma ksEntropyPartition_le_of_generating {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGenerating μ T P) {m : ℕ} (Q : MeasurePartition μ (Fin m)) :
-    ksEntropyPartition hT Q ≤ ksEntropyPartition hT P :=
+    ksEntropyPartition T Q ≤ ksEntropyPartition T P :=
   ksEntropyPartition_le_of_generatingMod0 hT P hgen.isGeneratingMod0 Q
 
 /-- **The Kolmogorov–Sinai generator theorem, mod 0.** For a finite partition `P` of a standard
@@ -225,8 +225,8 @@ theorem ksEntropy_eq_ksEntropyPartition_of_generatingMod0
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGeneratingMod0 μ T P) :
-    ksEntropy hT = ((ksEntropyPartition hT P : ℝ) : EReal) := by
-  refine le_antisymm ?_ (le_ksEntropy hT P)
+    ksEntropy μ T = ((ksEntropyPartition T P : ℝ) : EReal) := by
+  refine le_antisymm ?_ (le_ksEntropy P)
   refine iSup_le fun m => iSup_le fun Q => ?_
   rw [EReal.coe_le_coe_iff]
   exact ksEntropyPartition_le_of_generatingMod0 hT P hgen Q
@@ -238,7 +238,7 @@ theorem ksEntropy_eq_ksEntropyPartition_of_generating
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGenerating μ T P) :
-    ksEntropy hT = ((ksEntropyPartition hT P : ℝ) : EReal) :=
+    ksEntropy μ T = ((ksEntropyPartition T P : ℝ) : EReal) :=
   ksEntropy_eq_ksEntropyPartition_of_generatingMod0 hT P hgen.isGeneratingMod0
 
 end ErgodicTheory.Entropy

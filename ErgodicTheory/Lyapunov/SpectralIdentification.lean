@@ -33,7 +33,7 @@ open scoped Matrix Matrix.Norms.L2Operator InnerProductSpace
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## The functional calculus is matrix-limit continuous for Lipschitz functions
 
@@ -44,7 +44,6 @@ expanding in the eigenbasis `{uᵢ}` of `A`, `⟪uᵢ, (cfc f A − cfc f B) v�
 and `⟪uᵢ, (A − B) vⱼ⟫ = (αᵢ − βⱼ)⟪uᵢ, vⱼ⟫`, so `|f αᵢ − f βⱼ| ≤ K |αᵢ − βⱼ|` gives it termwise.
 The convergence then follows by an injective-linear-map (antilipschitz) sandwich. -/
 
-omit [NeZero d] in
 /-- Per-eigenvector Frobenius bound: with `vⱼ` an eigenvector of `B`, the `cfc`-difference applied
 to `vⱼ` is controlled (squared norm) by `K²` times the matrix-difference applied to `vⱼ`. -/
 theorem norm_sq_toEuclideanLin_cfc_sub_eigenvectorBasis_le
@@ -107,7 +106,6 @@ theorem norm_sq_toEuclideanLin_cfc_sub_eigenvectorBasis_le
     _ = (K : ℝ) ^ 2 * (hA.eigenvalues i - hB.eigenvalues j) ^ 2 := by
         rw [mul_pow, sq_abs]
 
-omit [NeZero d] in
 /-- The continuous functional calculus of a Lipschitz (hence continuous) function
 is continuous under matrix limits of Hermitian matrices: if `M n → L` with all `M n` and `L`
 Hermitian, then `cfc f (M n) → cfc f L`. -/
@@ -217,7 +215,6 @@ theorem clampSurrogate_eq_one {c h : ℝ} (hh : 0 < h) {t : ℝ} (ht : c + h ≤
     rw [le_div_iff₀ hh]; linarith
   rw [min_eq_left h1, max_eq_right (by norm_num)]
 
-omit [NeZero d] in
 /-- Every real spectrum value of a Hermitian matrix is one of its sorted eigenvalues
 `eigenvalues₀`. -/
 theorem exists_eigenvalues₀_eq_of_mem_spectrum {M : Matrix (Fin d) (Fin d) ℝ}
@@ -233,7 +230,7 @@ theorem exists_eigenvalues₀_eq_of_mem_spectrum {M : Matrix (Fin d) (Fin d) ℝ
 theorem ae_tendsto_bandProjector_cfc_indicator
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X} (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
-    (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
+    (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) [NeZero d] :
     ∀ᵐ x ∂μ, ∀ c : ℝ, 0 < c → (∀ i : Fin d, Real.exp (lamSing A T x (i : ℕ)) ≠ c) →
       Filter.Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)
         Filter.atTop (𝓝 (cfc (Set.indicator (Set.Ioi c) (1 : ℝ → ℝ)) (lambdaHat A T x))) := by
@@ -341,7 +338,7 @@ theorem ae_tendsto_bandProjector_cfc_indicator
 theorem ae_lambdaSublevel_le_vslow
     {μ : Measure X} [IsProbabilityMeasure μ] {T : X → X} (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
-    (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
+    (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) [NeZero d] :
     ∀ᵐ x ∂μ, ∀ t : ℝ, lambdaSublevel A T x t ≤ vslow A T (Real.exp t) x := by
   filter_upwards [isUltrametricGrowth_lambdaBar hT hA hAmeas hint hint',
     spectrum_lambdaHat_eq_ae hT hA hAmeas hint hint',

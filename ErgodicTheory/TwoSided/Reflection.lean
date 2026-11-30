@@ -79,7 +79,7 @@ theorem sum_lam0_eq_integral_log_abs_det
       atTop (𝓝 (lam0 i))) :
     ∑ j ∈ Finset.range d, lam0 j = ∫ x, Real.log |(A x).det| ∂μ := by
   have hpoint : ∀ j : ℕ, (hj : j < d) →
-      lam0 j = exponents hT hA hAmeas hint hint' ⟨j, hj⟩ := by
+      lam0 j = exponents μ T A ⟨j, hj⟩ := by
     intro j hj
     obtain ⟨x, hx1, hx2⟩ :=
       (Filter.Eventually.and (hlam0 j hj)

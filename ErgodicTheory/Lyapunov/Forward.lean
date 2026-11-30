@@ -214,7 +214,7 @@ theorem inner_cfc_ge_band
 
 end QuadForm
 
-variable {X : Type*} [MeasurableSpace X]
+variable {X : Type*}
 
 /-! ## The per-vector lower bound: Gram–CFC identity, band bound, and liminf
 
@@ -229,7 +229,6 @@ dividing by `2n`, and sending the band-projector correction to `0`
 section LowerBound
 open scoped Matrix InnerProductSpace
 
-omit [MeasurableSpace X] in
 /-- **Gram–CFC identity.** Raising `qpowₙ = (gramₙ)^{1/(2n)}` to the `2n`-th power (via the
 CFC) recovers the Gram matrix `gramₙ`. -/
 theorem gram_eq_cfc_qpow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
@@ -264,7 +263,6 @@ theorem gram_eq_cfc_qpow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     rw [Real.rpow_one]
   rw [cfc_congr hid, cfc_id ℝ (gram A T n x)]
 
-omit [MeasurableSpace X] in
 /-- **Band lower bound.** For `c ≥ 0`, the band projection of `v` (for the band `(c,∞)` of
 `qpowₙ`) is controlled by the cocycle growth:
 `c^{2n} · ‖Pᶜₙ v‖² ≤ ‖A⁽ⁿ⁾ v‖²`. -/
@@ -292,7 +290,6 @@ theorem cocycle_apply_sq_ge_band (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   rw [← norm_sq_cocycle_apply_eq_inner_gram A n x v] at hmain
   exact hmain
 
-omit [MeasurableSpace X] in
 /-- **Band correction vanishes.** If the band projectors `Pᶜₙ` converge to `P` with
 `P v ≠ 0`, then the normalized log of the band projection `‖Pᶜₙ v‖` tends to `0`: the norm
 converges to a positive limit, so its log is bounded, and dividing by `n → ∞` kills it. -/
@@ -329,7 +326,6 @@ theorem tendsto_inv_mul_log_norm_bandProjector_apply
   have := hinv.mul hlog
   simpa using this
 
-omit [MeasurableSpace X] in
 /-- **Per-vector lower bound, eventual form (the analytic core of the liminf bound).** If
 the band projectors for `(c,∞)` (with `c > 0`) converge to `P` with `P v ≠ 0`, then
 *eventually* `log c + (1/n) log‖Pᶜₙ v‖ ≤ (1/n) log‖A⁽ⁿ⁾ v‖`, where the left band-correction
@@ -392,7 +388,6 @@ theorem log_add_correction_le_inv_mul_log_cocycle_apply
   apply mul_nonneg (le_of_lt hninv)
   nlinarith [hlog_le]
 
-omit [MeasurableSpace X] in
 /-- **Per-vector liminf lower bound.** If the band projectors for `(c,∞)` (with `c > 0`)
 converge to `P` with `P v ≠ 0`, then `log c ≤ liminf (1/n) log‖A⁽ⁿ⁾ v‖`.
 
@@ -438,7 +433,6 @@ kernel-propagation form consumed by the upper-bound proof: a vector killed by th
 (lower-threshold) limit projector is killed by every finer (higher-threshold) one above
 it. -/
 
-omit [MeasurableSpace X] in
 /-- **Band-projector nesting (finite `n`, operator form).** For `c ≤ c'`, the band
 projectors are nested: `cfc 𝟙_{(c,∞)} · cfc 𝟙_{(c',∞)} = cfc 𝟙_{(c',∞)}` on `qpow`. The
 coarser band (threshold `c`) contains the finer one (threshold `c'`). -/
@@ -464,7 +458,6 @@ theorem bandProjector_mul_of_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   simp only [bandProjector]
   rw [← cfc_mul _ _ _ hcont hcont', cfc_congr hidem]
 
-omit [MeasurableSpace X] in
 /-- **Band-projector nesting (limit, operator form).** Passing `bandProjector_mul_of_le`
 through the two convergent band-projector sequences (matrix multiplication is continuous)
 gives `P · P' = P'` for the limit projectors, where `c ≤ c'`. -/
@@ -486,7 +479,6 @@ theorem limitBandProjector_mul_of_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T :
   rw [heq] at hmul
   exact tendsto_nhds_unique hmul hP'
 
-omit [MeasurableSpace X] in
 /-- **Band-projector nesting (limit, kernel-propagation form).** With `c ≤ c'`, a vector
 with `P v = 0` for the coarser (threshold `c`) limit projector also has `P' v = 0` for the
 finer (threshold `c'`) one: transposing `P · P' = P'` (both limit projectors are symmetric)
@@ -577,7 +569,6 @@ theorem eventually_le_exp_of_limsup_le {a : ℕ → ℝ} (hann : ∀ n, 0 ≤ a 
       rw [← Real.exp_log hpos]; exact Real.exp_lt_exp.mpr hloglt
     exact le_of_lt this
 
-omit [MeasurableSpace X] in
 /-- **Spectral Parseval for the Gram quadratic form** against the sorted Gram eigenbasis:
 `⟪gram v, v⟫ = ∑ⱼ (eigenvalues₀ (gram) j) · ⟪v, uⱼ⟫²`. -/
 theorem inner_gram_apply_eq_sum_eigenvalues₀
@@ -600,7 +591,6 @@ theorem inner_gram_apply_eq_sum_eigenvalues₀
   have h2 : (inner ℝ (b j) v : ℝ) = (inner ℝ v (b j) : ℝ) := real_inner_comm _ _
   rw [h1, h2]; ring
 
-omit [MeasurableSpace X] in
 /-- **Spectral Parseval (cocycle form).** The squared cocycle norm is the sum of squared singular
 values times squared overlaps with the sorted Gram eigenbasis:
 `‖A⁽ⁿ⁾ v‖² = ∑ⱼ σⱼ(n)² · ⟪v, uⱼ(n)⟫²`. -/
@@ -620,20 +610,17 @@ noncomputable def specTerm (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x :
   ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues j) ^ 2 *
     (inner ℝ v (sortedGramEigenbasis A T n x j) : ℝ) ^ 2
 
-omit [MeasurableSpace X] in
 /-- `∑ⱼ specTermⱼ = ‖A⁽ⁿ⁾ v‖²`. -/
 theorem sum_specTerm_eq_norm_sq (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) :
     ∑ j, specTerm T A n x v j = ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ ^ 2 := by
   rw [norm_sq_cocycle_apply_eq_sum_singularValues]; rfl
 
-omit [MeasurableSpace X] in
 theorem specTerm_nonneg (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) (j : Fin (Fintype.card (Fin d))) :
     0 ≤ specTerm T A n x v j := by
   rw [specTerm]; positivity
 
-omit [MeasurableSpace X] in
 /-- **Conditional upper bound.** Given, for each spectral index `j`, the per-index exp-envelope
 `tⱼ(n) ≤ exp(n(2λᵢ + ε))`, and eventual positivity of `‖A⁽ⁿ⁾ v‖`, the per-vector growth limsup is
 `≤ λᵢ`. -/
@@ -710,7 +697,6 @@ theorem limsup_inv_mul_log_norm_cocycle_apply_le [NeZero d]
   calc g n ≤ lami + ε / 2 + (1/2 : ℝ) * ((n : ℝ)⁻¹ * Real.log N) := h1
     _ ≤ y := by rw [hεdef] at *; nlinarith [h2']
 
-omit [MeasurableSpace X] in
 /-- **Singular-value square envelope.** If `(1/n) log σⱼ(n) → λⱼ` and each `σⱼ(n) > 0`, then
 for every `δ > 0`, eventually `σⱼ(n)² ≤ exp(n(2λⱼ + δ))`. -/
 theorem eventually_sq_singularValue_le_exp {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
@@ -739,7 +725,6 @@ theorem eventually_sq_singularValue_le_exp {A : X → Matrix (Fin d) (Fin d) ℝ
   apply Real.exp_le_exp.mpr
   nlinarith [hloglt]
 
-omit [MeasurableSpace X] in
 /-- **Per-vector exact growth limit (from limsup ≤ λᵢ and λᵢ ≤ liminf).** -/
 theorem tendsto_inv_mul_log_norm_cocycle_apply
     (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) (v : EuclideanSpace ℝ (Fin d)) (lami : ℝ)

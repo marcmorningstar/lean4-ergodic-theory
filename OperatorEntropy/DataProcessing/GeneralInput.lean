@@ -105,6 +105,11 @@ lemma trace_cfc_re_eq_sum {M : Matrix n n ℂ} (hM : M.IsHermitian) (g : ℝ →
   simp only [Function.comp_apply]
   exact Complex.ofReal_re _
 
+/-- The von Neumann entropy in functional-calculus form: `S(ρ) = Tr (negMulLog ρ)`. -/
+theorem _root_.OperatorEntropy.vonNeumannEntropy_eq_trace_cfc (ρ : DensityMatrix n) :
+    vonNeumannEntropy ρ = (cfc Real.negMulLog ρ.val).trace.re :=
+  (trace_cfc_re_eq_sum ρ.posSemidef.1 Real.negMulLog).symm
+
 /-- **Entropy integrand as a functional calculus.**  For Hermitian `M`,
 `M · log M = (x ↦ x log x)(M)`. -/
 lemma mul_cfc_log {M : Matrix n n ℂ} (hM : M.IsHermitian) :

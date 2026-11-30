@@ -29,7 +29,7 @@ cell-form conditional entropy as the σ-algebra conditional entropy against the 
 `condCellSeq hT Q P n = condEntropy μ (σ(B_n)) A_n`.
 The entropy defect at stage `n` is the gap between conditioning on this moving σ-algebra and on
 the fixed factor σ-algebra `𝒜`:
-`condEntropy μ (σ(B_n)) A_n − condKsEntropySeq 𝒜 hT P n = H(A_n | σ(B_n)) − H(A_n | 𝒜)`.
+`condEntropy μ (σ(B_n)) A_n − condKsEntropySeq 𝒜 T P n = H(A_n | σ(B_n)) − H(A_n | 𝒜)`.
 The hypothesis `hdefect` asserts that the Cesàro average `defect / n` of this gap vanishes.
 
 ## Main results
@@ -65,12 +65,12 @@ variable {μ : Measure α} [IsProbabilityMeasure μ]
 variable {T : α → α}
 
 /-- If the Cesàro average of the entropy defect
-`H(A_n | σ(B_n)) − H(A_n | 𝒜) = condEntropy μ (σ(B_n)) A_n − condKsEntropySeq 𝒜 hT P n`
+`H(A_n | σ(B_n)) − H(A_n | 𝒜) = condEntropy μ (σ(B_n)) A_n − condKsEntropySeq 𝒜 T P n`
 — the gap between conditioning the `P`-join `A_n = ⋁_{k<n}T⁻ᵏP` on the *moving* generated σ-algebra
 `σ(B_n) = generatedSigmaAlgebra μ (ksJoin hT Q n)` versus the *fixed* factor σ-algebra `𝒜` —
 vanishes (`hdefect`), then the Cesàro average of the conditional cell-form sequence converges to the
 relative Kolmogorov–Sinai entropy:
-`(1/n) condCellSeq hT Q P n → condKsEntropyPartition hm hT hinv P`.
+`(1/n) condCellSeq hT Q P n → condKsEntropyPartition 𝒜 T P`.
 
 The bridge `condEntropyGivenPartition_eq_condEntropy_generated` identifies, for every `n`, the
 cell-form conditional entropy `condCellSeq hT Q P n` with the σ-algebra conditional entropy
@@ -82,23 +82,23 @@ theorem tendsto_condCellSeq_of_defect [Fintype ι] [Fintype κ]
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (Q : MeasurePartition μ κ) (P : MeasurePartition μ ι)
     (hdefect : Tendsto (fun n => (condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
-        (ksJoin hT P n).cells - condKsEntropySeq 𝒜 hT P n) / n) atTop (𝓝 0)) :
+        (ksJoin hT P n).cells - condKsEntropySeq 𝒜 T P n) / n) atTop (𝓝 0)) :
     Tendsto (fun n => condCellSeq hT Q P n / n) atTop
-      (𝓝 (condKsEntropyPartition hm hT hinv P)) := by
+      (𝓝 (condKsEntropyPartition 𝒜 T P)) := by
   have hbridge : ∀ n, condCellSeq hT Q P n
       = condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n)) (ksJoin hT P n).cells := fun n =>
     condEntropyGivenPartition_eq_condEntropy_generated (ksJoin hT Q n) (ksJoin hT P n).cells
       (ksJoin hT P n).measurable
   have hsplit : (fun n => condCellSeq hT Q P n / n)
-      = fun n => condKsEntropySeq 𝒜 hT P n / n
+      = fun n => condKsEntropySeq 𝒜 T P n / n
         + (condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n)) (ksJoin hT P n).cells
-            - condKsEntropySeq 𝒜 hT P n) / n := by
+            - condKsEntropySeq 𝒜 T P n) / n := by
     funext n
     rw [hbridge n, ← add_div, add_sub_cancel]
-  have hsum : Tendsto (fun n => condKsEntropySeq 𝒜 hT P n / n
+  have hsum : Tendsto (fun n => condKsEntropySeq 𝒜 T P n / n
         + (condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n)) (ksJoin hT P n).cells
-            - condKsEntropySeq 𝒜 hT P n) / n) atTop
-      (𝓝 (condKsEntropyPartition hm hT hinv P)) := by
+            - condKsEntropySeq 𝒜 T P n) / n) atTop
+      (𝓝 (condKsEntropyPartition 𝒜 T P)) := by
     have := (tendsto_condKsEntropySeq hm hT hinv P).add hdefect
     rwa [add_zero] at this
   rwa [hsplit]
@@ -121,10 +121,10 @@ theorem abramovRokhlin_partition_of_defect [Fintype ι] [Fintype κ]
     (g : ∀ n, (Fin n → ι) → (Fin n → κ))
     (hrefine : ∀ n f, (ksJoin hT P n).cells f ≤ᵐ[μ] (ksJoin hT Q n).cells (g n f))
     (hdefect : Tendsto (fun n => (condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
-        (ksJoin hT P n).cells - condKsEntropySeq 𝒜 hT P n) / n) atTop (𝓝 0)) :
-    ksEntropyPartition hT P
-      = ksEntropyPartition hT Q + condKsEntropyPartition hm hT hinv P :=
-  abramovRokhlin_partition_of_tendsto_condCellSeq hm hT hinv Q P g hrefine
+        (ksJoin hT P n).cells - condKsEntropySeq 𝒜 T P n) / n) atTop (𝓝 0)) :
+    ksEntropyPartition T P
+      = ksEntropyPartition T Q + condKsEntropyPartition 𝒜 T P :=
+  abramovRokhlin_partition_of_tendsto_condCellSeq hT Q P g hrefine
     (tendsto_condCellSeq_of_defect hm hT hinv Q P hdefect)
 
 end ErgodicTheory.Entropy

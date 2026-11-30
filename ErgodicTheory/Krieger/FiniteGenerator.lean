@@ -487,8 +487,8 @@ variable [StandardBorelSpace α] [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
 omit [StandardBorelSpace α] in
 lemma ksEntropy_markedCode_le_pair (he : MeasurePreserving (e : α → α) μ μ) (hm : Measurable
     (markedCode c₀ F₀)) (hq : Measurable q) :
-    ksEntropyPartition he (codePartition (μ := μ) (markedCode c₀ F₀) hm) ≤
-      ksEntropyPartition he (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
+    ksEntropyPartition ⇑e (codePartition (μ := μ) (markedCode c₀ F₀) hm) ≤
+      ksEntropyPartition ⇑e (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
         (measurable_pairCode hq hm)) :=
   ksEntropyPartition_le_of_refines he _ _ (fun v => (finProdFinEquiv.symm v).2) fun v =>
     Eventually.of_forall fun x hx => by
@@ -499,16 +499,16 @@ lemma ksEntropy_markedCode_le_pair (he : MeasurePreserving (e : α → α) μ μ
 theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
     (herg : Ergodic (e : α → α) μ) (hap : Aperiodic e μ) (hc₀ : Measurable c₀)
     (hF₀ : MeasurableSet F₀) (hq : Measurable q)
-    (hcap : ksEntropyPartition he (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
+    (hcap : ksEntropyPartition ⇑e (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
           (measurable_pairCode hq (measurable_markedCode hc₀ hF₀))) <
-        ksEntropyPartition he (codePartition (μ := μ) (markedCode c₀ F₀)
+        ksEntropyPartition ⇑e (codePartition (μ := μ) (markedCode c₀ F₀)
           (measurable_markedCode hc₀ hF₀)) + (μ F₀).toReal * Real.log k)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ S : CodingSetup μ e k c₀ F₀ q,
       (μ F₀).toReal * Real.log k -
-          (ksEntropyPartition he (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
+          (ksEntropyPartition ⇑e (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
             (measurable_pairCode hq (measurable_markedCode hc₀ hF₀))) -
-          ksEntropyPartition he (codePartition (μ := μ) (markedCode c₀ F₀)
+          ksEntropyPartition ⇑e (codePartition (μ := μ) (markedCode c₀ F₀)
             (measurable_markedCode hc₀ hF₀))) - ε <
         ((S.J - S.D : ℕ) : ℝ) * (μ S.B).toReal * Real.log k ∧
       μ {x | ∃ i : ℕ, i < S.N ∧ ziter e (-(i : ℤ)) x ∈ S.B}ᶜ < ENNReal.ofReal ε := by
@@ -517,8 +517,8 @@ theorem exists_codingSetup (he : MeasurePreserving (e : α → α) μ μ)
   have hn : 0 < n := (q (Classical.arbitrary α)).pos
   have hm₀ : Measurable (markedCode c₀ F₀) := measurable_markedCode hc₀ hF₀
   have hp : Measurable (pairCode q (markedCode c₀ F₀)) := measurable_pairCode hq hm₀
-  set H₁ := ksEntropyPartition he (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀)) hp)
-  set H₂ := ksEntropyPartition he (codePartition (μ := μ) (markedCode c₀ F₀) hm₀)
+  set H₁ := ksEntropyPartition ⇑e (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀)) hp)
+  set H₂ := ksEntropyPartition ⇑e (codePartition (μ := μ) (markedCode c₀ F₀) hm₀)
   set θ := (μ F₀).toReal
   set L := Real.log k
   have hH : H₂ ≤ H₁ := ksEntropy_markedCode_le_pair he hm₀ hq
@@ -747,7 +747,7 @@ mod 0. -/
 theorem krieger_finite_generator {α : Type u} [MeasurableSpace α] [StandardBorelSpace α]
     {μ : Measure α} [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
     (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ)
-    (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
+    (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy μ ⇑e < ((Real.log k : ℝ) : EReal)) :
     ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P :=
   krieger_finite_generator_of_stageLemma krieger_stage_lemma he herg hap hk
 
@@ -756,7 +756,7 @@ ergodicity (`aperiodic_of_ergodic`). -/
 theorem krieger_finite_generator_of_nullSingleton {α : Type u} [MeasurableSpace α]
     [StandardBorelSpace α] {μ : Measure α} [IsProbabilityMeasure μ] [NullSingletonClass μ]
     {e : α ≃ᵐ α} (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ)
-    {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
+    {k : ℕ} (hk : ksEntropy μ ⇑e < ((Real.log k : ℝ) : EReal)) :
     ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P :=
   krieger_finite_generator he herg (aperiodic_of_ergodic he herg) hk
 

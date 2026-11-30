@@ -174,7 +174,7 @@ theorem const_integrableLogNorm_inv [IsFiniteMeasure μ] (M : Matrix (Fin d) (Fi
 variable {T : X → X} [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {M : Matrix (Fin d) (Fin d) ℝ} (hM : Mᵀ = M) (hdet : M.det ≠ 0) [NeZero d]
 
-include hM hdet in
+include hdet hT hM in
 /-- **Exponents and eigenvalues for a symmetric constant cocycle.** For symmetric invertible `M`,
 the exponential of the `i`-th Lyapunov exponent of the constant cocycle is the `i`-th sorted
 eigenvalue of the absolute value `|M|`:
@@ -186,8 +186,7 @@ statement holds for every `i` by evaluating at a single point (the a.e. filter o
 measure is nontrivial). -/
 theorem exp_exponents_const_eq_eigenvalues₀_absMatrix
     (i : Fin (Fintype.card (Fin d))) :
-    Real.exp (exponents hT (const_det_ne_zero hdet) (const_measurable M)
-        (const_integrableLogNorm M) (const_integrableLogNorm_inv M)
+    Real.exp (exponents μ T (fun _ => M)
         ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin d)⟩)
       = (absMatrix_isHermitian M).eigenvalues₀ i := by
   obtain ⟨x, hx⟩ := (exp_exponents_eq_eigenvalues₀_oseledetsLimit hT (const_det_ne_zero hdet)
@@ -196,14 +195,13 @@ theorem exp_exponents_const_eq_eigenvalues₀_absMatrix
   simp only [hΛ] at hx
   exact hx (absMatrix_isHermitian M) i
 
-include hM hdet in
+include hdet hT hM in
 /-- **The Lyapunov spectrum of a symmetric constant cocycle.** For symmetric invertible `M`, the
 `i`-th Lyapunov exponent of the constant cocycle is `log` of the `i`-th sorted eigenvalue of `|M|`,
 i.e. the log of the `i`-th largest modulus `|λ(M)|` of an eigenvalue of `M`. Obtained by taking
 `Real.log` of `exp_exponents_const_eq_eigenvalues₀_absMatrix`. -/
 theorem exponents_const_of_symm (i : Fin (Fintype.card (Fin d))) :
-    exponents hT (const_det_ne_zero hdet) (const_measurable M) (const_integrableLogNorm M)
-        (const_integrableLogNorm_inv M)
+    exponents μ T (fun _ => M)
         ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin d)⟩
       = Real.log ((absMatrix_isHermitian M).eigenvalues₀ i) := by
   rw [← exp_exponents_const_eq_eigenvalues₀_absMatrix hT hM hdet i, Real.log_exp]

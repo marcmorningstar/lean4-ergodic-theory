@@ -75,10 +75,11 @@ averaged join entropy `H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏα)/n` (`n ≥ 1`), because
 sequence is the infimum of its averages. -/
 lemma ksEntropyPartition_le_ksEntropySeq_div {ι : Type*} [Fintype ι] {T : X → X}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) {n : ℕ} (hn : n ≠ 0) :
-    ksEntropyPartition hT P ≤ ksEntropySeq hT P n / n := by
+    ksEntropyPartition T P ≤ ksEntropySeq T P n / n := by
+  rw [ksEntropyPartition_eq_lim hT]
   refine (ksSubadditive hT P).lim_le_div ⟨0, ?_⟩ hn
   rintro x ⟨m, rfl⟩
-  exact div_nonneg (ksEntropySeq_nonneg hT P m) (Nat.cast_nonneg m)
+  exact div_nonneg (ksEntropySeq_nonneg T P m) (Nat.cast_nonneg m)
 
 omit [IsProbabilityMeasure μ] in
 /-- **Symmetric small-shift identity:** `H(α | φ_τ α) = H(φ_{-τ} α | α)`. Apply the common
@@ -123,10 +124,10 @@ lemma ksEntropySeq_le_finJoin_add [StandardBorelSpace X] (φ : MeasurePreserving
     (hδ : ∀ τ : ℝ, |τ| < δ → condEntropyGivenPartition μ P.cells
       (P.pulledBack (φ.measurePreserving τ)).cells < ε)
     (t' : ℝ) {n : ℕ} (b : Fin n → ℝ) (hb : ∀ k : Fin n, |b k - (k : ℕ) * t'| < δ) :
-    ksEntropySeq (φ.measurePreserving t') P n
+    ksEntropySeq (φ.toFun t') P n
       ≤ entropy μ (finJoinCells fun k => (P.pulledBack (φ.measurePreserving (b k))).cells)
         + n * ε := by
-  have hseq : ksEntropySeq (φ.measurePreserving t') P n
+  have hseq : ksEntropySeq (φ.toFun t') P n
       = entropy μ (finJoinCells fun k : Fin n =>
           (P.pulledBack (φ.measurePreserving ((k : ℕ) * t'))).cells) := by
     refine congrArg (entropy μ) (funext fun f => ?_)
@@ -152,7 +153,7 @@ lemma entropy_finJoin_le_ksEntropySeq (φ : MeasurePreservingFlow μ) {ι : Type
     (P : MeasurePartition μ ι) (t : ℝ) {n M : ℕ} (m : Fin n → ℕ) (hm : ∀ k, m k < M) :
     entropy μ (finJoinCells fun k : Fin n =>
         (P.pulledBack (φ.measurePreserving ((m k : ℝ) * t))).cells)
-      ≤ ksEntropySeq (φ.measurePreserving t) P M := by
+      ≤ ksEntropySeq (φ.toFun t) P M := by
   have hrefine : ∀ f : Fin M → ι,
       (ksJoin (φ.measurePreserving t) P M).cells f ≤ᵐ[μ]
         (finJoin fun k : Fin n =>
@@ -186,8 +187,8 @@ lemma ksEntropyPartition_flow_ratio_le [StandardBorelSpace X] (φ : MeasurePrese
     (hφ : φ.MeasureContinuous) {ι : Type*} [Fintype ι] (P : MeasurePartition μ ι)
     {t' ε : ℝ} (ht' : 0 < t') (hε : 0 < ε) :
     ∃ δ > 0, ∀ t : ℝ, 0 < t → t < δ →
-      ksEntropyPartition (φ.measurePreserving t') P / t'
-        ≤ ksEntropyPartition (φ.measurePreserving t) P / t + ε / t' := by
+      ksEntropyPartition (φ.toFun t') P / t'
+        ≤ ksEntropyPartition (φ.toFun t) P / t + ε / t' := by
   obtain ⟨δ, hδ0, hδ⟩ : ∃ δ > 0, ∀ τ : ℝ, |τ| < δ →
       condEntropyGivenPartition μ P.cells
         (P.pulledBack (φ.measurePreserving τ)).cells < ε := by
@@ -230,8 +231,8 @@ lemma ksEntropyPartition_flow_ratio_le [StandardBorelSpace X] (φ : MeasurePrese
     constructor <;> linarith
   set Mf : ℕ → ℕ := fun n => ⌊((n - 1 : ℕ) : ℝ) * t' / t + 1 / 2⌋₊ + 1 with hMf
   have key : ∀ n : ℕ, n ≠ 0 →
-      ksEntropyPartition (φ.measurePreserving t') P
-        ≤ ksEntropySeq (φ.measurePreserving t) P (Mf n) / n + ε := by
+      ksEntropyPartition (φ.toFun t') P
+        ≤ ksEntropySeq (φ.toFun t) P (Mf n) / n + ε := by
     intro n hn
     have hn0 : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
     have h1 := ksEntropyPartition_le_ksEntropySeq_div (φ.measurePreserving t') P hn
@@ -245,14 +246,14 @@ lemma ksEntropyPartition_flow_ratio_le [StandardBorelSpace X] (φ : MeasurePrese
       omega
     have h3 := entropy_finJoin_le_ksEntropySeq φ P t
       (fun k : Fin n => ⌊((k : ℕ) : ℝ) * t' / t + 1 / 2⌋₊) hmlt
-    have h23 : ksEntropySeq (φ.measurePreserving t') P n
-        ≤ ksEntropySeq (φ.measurePreserving t) P (Mf n) + n * ε :=
+    have h23 : ksEntropySeq (φ.toFun t') P n
+        ≤ ksEntropySeq (φ.toFun t) P (Mf n) + n * ε :=
       h2.trans (add_le_add_left h3 _)
-    calc ksEntropyPartition (φ.measurePreserving t') P
-        ≤ ksEntropySeq (φ.measurePreserving t') P n / n := h1
-      _ ≤ (ksEntropySeq (φ.measurePreserving t) P (Mf n) + n * ε) / n :=
+    calc ksEntropyPartition (φ.toFun t') P
+        ≤ ksEntropySeq (φ.toFun t') P n / n := h1
+      _ ≤ (ksEntropySeq (φ.toFun t) P (Mf n) + n * ε) / n :=
           (div_le_div_iff_of_pos_right hn0).mpr h23
-      _ = ksEntropySeq (φ.measurePreserving t) P (Mf n) / n + ε := by
+      _ = ksEntropySeq (φ.toFun t) P (Mf n) / n + ε := by
           rw [add_div, mul_div_cancel_left₀ ε hn0.ne']
   have hMf_gt : ∀ n : ℕ, 1 ≤ n → ((n : ℝ) - 1) * t' / t + 1 / 2 < (Mf n : ℝ) := by
     intro n hn
@@ -303,28 +304,28 @@ lemma ksEntropyPartition_flow_ratio_le [StandardBorelSpace X] (φ : MeasurePrese
     have h1 := hMf_gt n hn
     rw [mul_div_assoc] at h1
     linarith
-  have hA : Tendsto (fun n : ℕ => ksEntropySeq (φ.measurePreserving t) P (Mf n) / (Mf n : ℝ))
-      atTop (𝓝 (ksEntropyPartition (φ.measurePreserving t) P)) :=
+  have hA : Tendsto (fun n : ℕ => ksEntropySeq (φ.toFun t) P (Mf n) / (Mf n : ℝ))
+      atTop (𝓝 (ksEntropyPartition (φ.toFun t) P)) :=
     (tendsto_ksEntropySeq (φ.measurePreserving t) P).comp hMtop
-  have hAB : Tendsto (fun n : ℕ => ksEntropySeq (φ.measurePreserving t) P (Mf n) / n + ε)
-      atTop (𝓝 (ksEntropyPartition (φ.measurePreserving t) P * (t' / t) + ε)) := by
+  have hAB : Tendsto (fun n : ℕ => ksEntropySeq (φ.toFun t) P (Mf n) / n + ε)
+      atTop (𝓝 (ksEntropyPartition (φ.toFun t) P * (t' / t) + ε)) := by
     refine Tendsto.add_const ε ((hA.mul hB).congr' ?_)
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hMne : (Mf n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by simp only [hMf]; omega)
     have hne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     field_simp
-  have hstar : ksEntropyPartition (φ.measurePreserving t') P
-      ≤ ksEntropyPartition (φ.measurePreserving t) P * (t' / t) + ε := by
+  have hstar : ksEntropyPartition (φ.toFun t') P
+      ≤ ksEntropyPartition (φ.toFun t) P * (t' / t) + ε := by
     refine ge_of_tendsto hAB ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
     exact key n (by omega)
-  have heq : ksEntropyPartition (φ.measurePreserving t) P * (t' / t) / t'
-      = ksEntropyPartition (φ.measurePreserving t) P / t := by
+  have heq : ksEntropyPartition (φ.toFun t) P * (t' / t) / t'
+      = ksEntropyPartition (φ.toFun t) P / t := by
     field_simp
-  calc ksEntropyPartition (φ.measurePreserving t') P / t'
-      ≤ (ksEntropyPartition (φ.measurePreserving t) P * (t' / t) + ε) / t' :=
+  calc ksEntropyPartition (φ.toFun t') P / t'
+      ≤ (ksEntropyPartition (φ.toFun t) P * (t' / t) + ε) / t' :=
         (div_le_div_iff_of_pos_right ht').mpr hstar
-    _ = ksEntropyPartition (φ.measurePreserving t) P / t + ε / t' := by
+    _ = ksEntropyPartition (φ.toFun t) P / t + ε / t' := by
         rw [add_div, heq]
 
 /-! ## Proposition (Ito (2.1)): the per-partition slope is attained in the `t → 0⁺` limit
@@ -343,32 +344,32 @@ theorem exists_isLUB_ksEntropyPartition_flow_ratio [StandardBorelSpace X]
     (φ : MeasurePreservingFlow μ)
     (hφ : φ.MeasureContinuous) {ι : Type*} [Fintype ι] (P : MeasurePartition μ ι) :
     ∃ L : EReal,
-      Tendsto (fun t : ℝ => ((ksEntropyPartition (φ.measurePreserving t) P / t : ℝ) : EReal))
+      Tendsto (fun t : ℝ => ((ksEntropyPartition (φ.toFun t) P / t : ℝ) : EReal))
         (𝓝[>] 0) (𝓝 L) ∧
       IsLUB (Set.range (fun t' : {t' : ℝ // 0 < t'} =>
-        ((ksEntropyPartition (φ.measurePreserving t'.1) P / t'.1 : ℝ) : EReal))) L := by
+        ((ksEntropyPartition (φ.toFun ↑t') P / t'.1 : ℝ) : EReal))) L := by
   refine ⟨⨆ t' : {t' : ℝ // 0 < t'},
-    ((ksEntropyPartition (φ.measurePreserving t'.1) P / t'.1 : ℝ) : EReal), ?_, isLUB_iSup⟩
+    ((ksEntropyPartition (φ.toFun ↑t') P / t'.1 : ℝ) : EReal), ?_, isLUB_iSup⟩
   rw [tendsto_order]
   refine ⟨fun b hb => ?_, fun b hb => ?_⟩
   · obtain ⟨⟨u, hu⟩, hbu⟩ := lt_iSup_iff.mp hb
     obtain ⟨c, hbc, hcu⟩ := EReal.lt_iff_exists_real_btwn.mp hbu
-    have hclt : c < ksEntropyPartition (φ.measurePreserving u) P / u :=
+    have hclt : c < ksEntropyPartition (φ.toFun u) P / u :=
       EReal.coe_lt_coe_iff.mp hcu
-    have hε0 : 0 < (ksEntropyPartition (φ.measurePreserving u) P / u - c) * u :=
+    have hε0 : 0 < (ksEntropyPartition (φ.toFun u) P / u - c) * u :=
       mul_pos (by linarith) hu
     obtain ⟨δ, hδ0, hδ⟩ := ksEntropyPartition_flow_ratio_le φ hφ P hu hε0
     filter_upwards [Ioo_mem_nhdsGT hδ0] with s hs
     have hle := hδ s hs.1 hs.2
-    have hεu : (ksEntropyPartition (φ.measurePreserving u) P / u - c) * u / u
-        = ksEntropyPartition (φ.measurePreserving u) P / u - c :=
+    have hεu : (ksEntropyPartition (φ.toFun u) P / u - c) * u / u
+        = ksEntropyPartition (φ.toFun u) P / u - c :=
       mul_div_cancel_right₀ _ hu.ne'
     rw [hεu] at hle
     exact lt_of_lt_of_le hbc (EReal.coe_le_coe_iff.mpr (by linarith))
   · filter_upwards [self_mem_nhdsWithin] with s hs
     exact lt_of_le_of_lt
       (le_iSup (fun t' : {t' : ℝ // 0 < t'} =>
-        ((ksEntropyPartition (φ.measurePreserving t'.1) P / t'.1 : ℝ) : EReal)) ⟨s, hs⟩) hb
+        ((ksEntropyPartition (φ.toFun ↑t') P / t'.1 : ℝ) : EReal)) ⟨s, hs⟩) hb
 
 /-! ## The abstract Abramov homogeneity theorem -/
 
@@ -391,11 +392,12 @@ private lemma coe_mul_iSup {J : Sort*} {c : ℝ} (hc : 0 < c) (f : J → EReal) 
       exact hmul.comp hpair
     exact Monotone.map_ciSup_of_continuousAt hcont hmono ⟨⊤, fun _ _ => le_top⟩
 
+omit [IsProbabilityMeasure μ] in
 /-- `ksEntropyPartition` depends only on the underlying map: two measure-preserving witnesses
 with equal underlying maps give equal partition entropies (proof irrelevance). -/
-private lemma ksEntropyPartition_congr {T S : X → X} (hT : MeasurePreserving T μ μ)
-    (hS : MeasurePreserving S μ μ) {ι : Type*} [Fintype ι] (P : MeasurePartition μ ι)
-    (h : T = S) : ksEntropyPartition hT P = ksEntropyPartition hS P := by
+private lemma ksEntropyPartition_congr {T S : X → X}
+    {ι : Type*} [Fintype ι] (P : MeasurePartition μ ι) (h : T = S) : ksEntropyPartition T P
+        = ksEntropyPartition S P := by
   subst h
   rfl
 
@@ -407,22 +409,22 @@ turns `s·(h(α, φ_{s/n})/(s/n)) = n·h(α, φ_{s/n})` into the entropy of the 
 partition under `φ_s` itself, hence below `h(φ_s)`. -/
 private lemma ksEntropy_flow_eq_mul_slope [StandardBorelSpace X] (φ : MeasurePreservingFlow μ)
     (hφ : φ.MeasureContinuous) {s : ℝ} (hs : 0 < s) :
-    ksEntropy (φ.measurePreserving s)
+    ksEntropy μ (φ.toFun s)
       = (s : EReal) * ⨆ m : ℕ, ⨆ P : MeasurePartition μ (Fin m),
           ⨆ t' : {t' : ℝ // 0 < t'},
-            ((ksEntropyPartition (φ.measurePreserving t'.1) P / t'.1 : ℝ) : EReal) := by
+            ((ksEntropyPartition (φ.toFun ↑t') P / t'.1 : ℝ) : EReal) := by
   refine le_antisymm ?_ ?_
   · refine iSup_le fun m => iSup_le fun P => ?_
-    have h1 : s * (ksEntropyPartition (φ.measurePreserving s) P / s)
-        = ksEntropyPartition (φ.measurePreserving s) P := by
+    have h1 : s * (ksEntropyPartition (φ.toFun s) P / s)
+        = ksEntropyPartition (φ.toFun s) P := by
       field_simp
-    calc ((ksEntropyPartition (φ.measurePreserving s) P : ℝ) : EReal)
-        = (s : EReal) * ((ksEntropyPartition (φ.measurePreserving s) P / s : ℝ) : EReal) := by
+    calc ((ksEntropyPartition (φ.toFun s) P : ℝ) : EReal)
+        = (s : EReal) * ((ksEntropyPartition (φ.toFun s) P / s : ℝ) : EReal) := by
           rw [← EReal.coe_mul, h1]
       _ ≤ _ := mul_le_mul_of_nonneg_left
           (le_iSup_of_le m (le_iSup_of_le P (le_iSup
             (fun t' : {t' : ℝ // 0 < t'} =>
-              ((ksEntropyPartition (φ.measurePreserving t'.1) P / t'.1 : ℝ) : EReal))
+              ((ksEntropyPartition (φ.toFun ↑t') P / t'.1 : ℝ) : EReal))
             ⟨s, hs⟩)))
           (by exact_mod_cast hs.le)
   · rw [coe_mul_iSup hs]
@@ -445,7 +447,7 @@ private lemma ksEntropy_flow_eq_mul_slope [StandardBorelSpace X] (φ : MeasurePr
           (Or.inl (EReal.coe_ne_bot s)) (Or.inl (EReal.coe_ne_top s))
       exact hmul.comp hpair
     have hmul : Tendsto (fun n : ℕ => (s : EReal) *
-        ((ksEntropyPartition (φ.measurePreserving (s / n)) P / (s / n) : ℝ) : EReal))
+        ((ksEntropyPartition (φ.toFun (s / ↑n)) P / (s / n) : ℝ) : EReal))
         atTop (𝓝 ((s : EReal) * L)) :=
       hcont.tendsto.comp (hlim.comp hseq)
     refine le_of_tendsto hmul ?_
@@ -453,14 +455,14 @@ private lemma ksEntropy_flow_eq_mul_slope [StandardBorelSpace X] (φ : MeasurePr
     have hn0 : 0 < n := by omega
     have hnR : (0 : ℝ) < n := by exact_mod_cast hn0
     have hnne : (n : ℝ) ≠ 0 := hnR.ne'
-    have hreal : s * (ksEntropyPartition (φ.measurePreserving (s / n)) P / (s / n))
-        = (n : ℝ) * ksEntropyPartition (φ.measurePreserving (s / n)) P := by
+    have hreal : s * (ksEntropyPartition (φ.toFun (s / ↑n)) P / (s / n))
+        = (n : ℝ) * ksEntropyPartition (φ.toFun (s / ↑n)) P := by
       field_simp
-    have hpow : (n : ℝ) * ksEntropyPartition (φ.measurePreserving (s / n)) P
-        = ksEntropyPartition (φ.measurePreserving s)
+    have hpow : (n : ℝ) * ksEntropyPartition (φ.toFun (s / ↑n)) P
+        = ksEntropyPartition (φ.toFun s)
             (ksJoin (φ.measurePreserving (s / n)) P n) := by
       rw [← ksEntropyPartition_iterate_ksJoin (φ.measurePreserving (s / n)) P hn0]
-      refine ksEntropyPartition_congr _ _ _ ?_
+      refine ksEntropyPartition_congr _ ?_
       have hmap : (n : ℝ) * (s / n) = s := by field_simp
       rw [flow_iterate, hmap]
     rw [← EReal.coe_mul, hreal, hpow]
@@ -473,15 +475,15 @@ entering through `ksEntropyPartition_iterate_ksJoin`. -/
 theorem ksEntropy_flow_eq_mul [StandardBorelSpace X] (φ : MeasurePreservingFlow μ)
     (hφ : φ.MeasureContinuous)
     {t : ℝ} (ht : 0 < t) :
-    ksEntropy (φ.measurePreserving t) = (t : EReal) * ksEntropy (φ.measurePreserving 1) := by
+    ksEntropy μ (φ.toFun t) = (t : EReal) * ksEntropy μ (φ.toFun 1) := by
   rw [ksEntropy_flow_eq_mul_slope φ hφ ht, ksEntropy_flow_eq_mul_slope φ hφ one_pos,
     EReal.coe_one, one_mul]
 
 /-- **Coe-valued corollary.** When `h(φ_1)` is the finite value `↑c`, `h(φ_t) = ↑(t · c)`. -/
 theorem ksEntropy_flow_eq_coe_mul [StandardBorelSpace X] (φ : MeasurePreservingFlow μ)
     (hφ : φ.MeasureContinuous)
-    {t : ℝ} (ht : 0 < t) {c : ℝ} (hc : ksEntropy (φ.measurePreserving 1) = (c : EReal)) :
-    ksEntropy (φ.measurePreserving t) = ((t * c : ℝ) : EReal) := by
+    {t : ℝ} (ht : 0 < t) {c : ℝ} (hc : ksEntropy μ (φ.toFun 1) = (c : EReal)) :
+    ksEntropy μ (φ.toFun t) = ((t * c : ℝ) : EReal) := by
   rw [ksEntropy_flow_eq_mul φ hφ ht, hc, ← EReal.coe_mul]
 
 end ErgodicTheory
@@ -511,7 +513,8 @@ theorem measureContinuous_bernSuspensionFlow (ν : Measure α₀) [IsProbability
 Bernoulli suspension flow has entropy `h(ζ^{(1)}_s) = s·Hnu ν`. -/
 theorem ksEntropy_bernSuspensionFlow_time_s_eq (ν : Measure α₀) [IsProbabilityMeasure ν]
     {s : ℝ} (hs : 0 < s) :
-    ksEntropy ((bernSuspensionFlow ν).measurePreserving s) = ((s * Hnu ν : ℝ) : EReal) :=
+    ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+        ((bernSuspensionFlow ν).toFun s) = ((s * Hnu ν : ℝ) : EReal) :=
   ksEntropy_flow_eq_coe_mul (bernSuspensionFlow ν) (measureContinuous_bernSuspensionFlow ν) hs
     (ksEntropy_bernSuspensionFlow_one_eq_Hnu ν)
 
@@ -521,16 +524,15 @@ theorem ksEntropy_bernSuspensionFlow_time_s_eq (ν : Measure α₀) [IsProbabili
 `ksEntropy_bernConstSuspension_time_one_of_eq_div`. -/
 theorem ksEntropy_bernConstSuspension_time_one (ν : Measure α₀) [IsProbabilityMeasure ν]
     (r : ℝ) [hr : Fact (0 < r)] :
-    ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-        (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
-        (fun _ => le_refl r) hr.out 1)
+    ksEntropy (suspensionMeasure biShiftEquiv (measurable_constFun r) (bernZ ν))
+        (suspensionFlowMap biShiftEquiv (measurable_constFun r) 1)
       = ((Hnu ν / r : ℝ) : EReal) := by
   have hrne : r ≠ 0 := hr.out.ne'
   have hbridge :
-      ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-          (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
-          (fun _ => le_refl r) hr.out 1)
-        = ksEntropy ((bernSuspensionFlow ν).measurePreserving (1 / r)) := by
+      ksEntropy (suspensionMeasure biShiftEquiv (measurable_constFun r) (bernZ ν))
+          (suspensionFlowMap biShiftEquiv (measurable_constFun r) 1)
+        = ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+            ((bernSuspensionFlow ν).toFun (1 / r)) := by
     rw [ksEntropy_suspensionFlowMap_const_eq_unit biShiftEquiv r 1
       (measurePreserving_biShiftEquiv_bernZ ν)]
     exact ksEntropy_unit_flow_eq ν (1 / r)
@@ -542,9 +544,8 @@ theorem ksEntropy_bernConstSuspension_time_one (ν : Measure α₀) [IsProbabili
 `h(ζ^{(r)}_1) · r = Hnu ν`; this is `ksEntropy_bernConstSuspension_time_one` multiplied by `r`. -/
 theorem ksEntropy_bernConstSuspension_time_one_mul (ν : Measure α₀) [IsProbabilityMeasure ν]
     (r : ℝ) [hr : Fact (0 < r)] :
-    ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-        (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
-        (fun _ => le_refl r) hr.out 1) * (r : EReal)
+    ksEntropy (suspensionMeasure biShiftEquiv (measurable_constFun r) (bernZ ν))
+        (suspensionFlowMap biShiftEquiv (measurable_constFun r) 1) * (r : EReal)
       = ((Hnu ν : ℝ) : EReal) := by
   have hrne : r ≠ 0 := hr.out.ne'
   rw [ksEntropy_bernConstSuspension_time_one ν r, ← EReal.coe_mul, EReal.coe_eq_coe_iff]

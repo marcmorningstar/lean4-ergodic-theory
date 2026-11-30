@@ -112,7 +112,7 @@ variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Two-sided entropy bound** `∑ᵢ λᵢ ≤ h_μ(T) ≤ ∑ᵢ λᵢ⁺`.
 
 Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)` and `μ` an ergodic `T`-invariant
@@ -138,15 +138,15 @@ theorem sumAllExp_le_ksEntropy_le_sumPosExp (hT1 : ContDiff ℝ 1 T)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
-    ((sumAllExp hT hA hAm hint hint' : ℝ) : EReal) ≤ Entropy.ksEntropy hT.toMeasurePreserving ∧
-      Entropy.ksEntropy hT.toMeasurePreserving
-        ≤ ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) :=
+    ((sumAllExp μ T A : ℝ) : EReal) ≤ Entropy.ksEntropy μ T ∧
+      Entropy.ksEntropy μ T
+        ≤ ((sumPosExp μ T A : ℝ) : EReal) :=
   ⟨sumAllExp_le_ksEntropy_of_ae_eq hT hA hAm hint hint' hAT (hT1.differentiable one_ne_zero) hSRB
       hξ (integrable_log_rnDeriv_of_integrable_posLog hSRB.absolutelyContinuous hK.measurableSet
         hK.measure_lt_top.ne hμK hlogρ),
     margulisRuelle_of_ae_eq_derivativeCocycle hT hT1 hK hμK hA hAm hint hint' hAT⟩
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin's formula for a nonpositive spectrum.** `h_μ(T) = ∑ᵢ λᵢ⁺ = 0`.
 
 If every Lyapunov exponent of `A` is `≤ 0`, then `∑ λᵢ⁺ = 0` and the Margulis–Ruelle inequality
@@ -155,16 +155,16 @@ supported on a compact set, `A = DT` a.e.); `μ ≪ volume` is not needed. -/
 theorem pesin_entropy_formula_of_exponents_nonpos (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x)
-    (hnp : ∀ i, exponents hT hA hAm hint hint' i ≤ 0) :
-    Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) := by
-  have h0 : sumPosExp hT hA hAm hint hint' = 0 :=
-    (sumPosExp_eq_zero_iff hT hA hAm hint hint').2 hnp
+    (hnp : ∀ i, exponents μ T A i ≤ 0) :
+    Entropy.ksEntropy μ T = ((sumPosExp μ T A : ℝ) : EReal) := by
+  have h0 : sumPosExp μ T A = 0 :=
+    (sumPosExp_eq_zero_iff).2 hnp
   refine le_antisymm (margulisRuelle_of_ae_eq_derivativeCocycle hT hT1 hK hμK hA hAm hint hint'
     hAT) ?_
   rw [h0, EReal.coe_zero]
-  exact Entropy.ksEntropy_nonneg _
+  exact Entropy.ksEntropy_nonneg hT.toMeasurePreserving
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin's entropy formula for a spectrum of constant sign.** `h_μ(T) = ∑ᵢ λᵢ⁺`.
 
 Under the hypotheses of `sumAllExp_le_ksEntropy_le_sumPosExp` (in particular only `log⁺ ρ ∈ L¹(μ)`
@@ -179,18 +179,18 @@ theorem pesin_entropy_formula_of_sign (hT1 : ContDiff ℝ 1 T)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
-    (hsign : (∀ i, 0 ≤ exponents hT hA hAm hint hint' i) ∨
-      ∀ i, exponents hT hA hAm hint hint' i ≤ 0)
+    (hsign : (∀ i, 0 ≤ exponents μ T A i) ∨
+      ∀ i, exponents μ T A i ≤ 0)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) := by
+    Entropy.ksEntropy μ T = ((sumPosExp μ T A : ℝ) : EReal) := by
   rcases hsign with hspec | hnp
   · obtain ⟨hlo, hup⟩ :=
       sumAllExp_le_ksEntropy_le_sumPosExp hT hA hAm hint hint' hT1 hK hμK hAT hSRB hξ hlogρ
-    rw [← sumPosExp_eq_sumAllExp_of_nonneg hT hA hAm hint hint' hspec] at hlo
+    rw [← sumPosExp_eq_sumAllExp_of_nonneg hspec] at hlo
     exact le_antisymm hup hlo
   · exact pesin_entropy_formula_of_exponents_nonpos hT hA hAm hint hint' hT1 hK hμK hAT hnp
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin's entropy formula for a cocycle agreeing a.e. with the derivative.**
 `h_μ(T) = ∑_i λ_i⁺`.
 
@@ -216,14 +216,14 @@ theorem pesin_entropy_formula_of_ae_eq (hT1 : ContDiff ℝ 1 T)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
-    (hspec : ∀ i, 0 ≤ exponents hT hA hAm hint hint' i)
+    (hspec : ∀ i, 0 ≤ exponents μ T A i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) :=
+    Entropy.ksEntropy μ T = ((sumPosExp μ T A : ℝ) : EReal) :=
   pesin_entropy_formula_of_sign hT hA hAm hint hint' hT1 hK hμK hAT hSRB hξ (Or.inl hspec)
     (hlogρ.pos_part.congr (Eventually.of_forall fun x => by
       dsimp only; rw [Real.posLog_apply, max_comm]))
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin's entropy formula under an averaged non-contraction condition.**
 `h_μ(T) = ∑_i λ_i⁺`.
 
@@ -238,11 +238,11 @@ theorem pesin_entropy_formula_of_iInf_logNorm_inv_nonpos (hT1 : ContDiff ℝ 1 T
     (hξ : IsInjectivityPartition μ T ξ)
     (hinv : ⨅ n : ℕ, (∫ x, Real.log ‖(cocycle A T (n + 1) x)⁻¹‖ ∂μ) / (n + 1) ≤ 0)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) :=
+    Entropy.ksEntropy μ T = ((sumPosExp μ T A : ℝ) : EReal) :=
   pesin_entropy_formula_of_sign hT hA hAm hint hint' hT1 hK hμK hAT hSRB hξ
     (Or.inl ((exponents_nonneg_iff_iInf_nonpos hT hA hAm hint hint').2 hinv)) hlogρ
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin's entropy formula when `log ‖A⁻¹‖` has nonpositive mean.** `h_μ(T) = ∑_i λ_i⁺`.
 
 Under the hypotheses of `sumAllExp_le_ksEntropy_le_sumPosExp`, if `∫ log ‖(A x)⁻¹‖ dμ ≤ 0`, then
@@ -255,7 +255,7 @@ theorem pesin_entropy_formula_of_integral_logNorm_inv_nonpos (hT1 : ContDiff ℝ
     (hξ : IsInjectivityPartition μ T ξ)
     (hinv : ∫ x, Real.log ‖(A x)⁻¹‖ ∂μ ≤ 0)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) :=
+    Entropy.ksEntropy μ T = ((sumPosExp μ T A : ℝ) : EReal) :=
   pesin_entropy_formula_of_sign hT hA hAm hint hint' hT1 hK hμK hAT hSRB hξ
     (Or.inl (exponents_nonneg_of_integral_logNorm_inv_nonpos hT hA hAm hint hint' hinv)) hlogρ
 
@@ -270,7 +270,7 @@ theorem norm_inv_le_one_of_forall_norm_le {M : Matrix (Fin d) (Fin d) ℝ} (hM :
     map_one, one_apply_eq_self] at hw
   rwa [one_mul]
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin's entropy formula for a non-contracting map.** `h_μ(T) = ∑_i λ_i⁺`.
 
 Under the hypotheses of `sumAllExp_le_ksEntropy_le_sumPosExp`, if the derivative does not contract
@@ -284,7 +284,7 @@ theorem pesin_entropy_formula_of_noncontracting (hT1 : ContDiff ℝ 1 T)
     (hξ : IsInjectivityPartition μ T ξ)
     (hnc : ∀ᵐ x ∂μ, ∀ v, ‖v‖ ≤ ‖fderiv ℝ T x v‖)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) := by
+    Entropy.ksEntropy μ T = ((sumPosExp μ T A : ℝ) : EReal) := by
   refine pesin_entropy_formula_of_sign hT hA hAm hint hint' hT1 hK hμK hAT hSRB hξ
     (Or.inl (exponents_nonneg_of_ae_norm_inv_le_one hT hA hAm hint hint' ?_)) hlogρ
   filter_upwards [hAT, hnc] with x hx hxv
@@ -302,7 +302,7 @@ variable {μ : Measure (EuclideanSpace ℝ (Fin 1))} [IsProbabilityMeasure μ]
     (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin's entropy formula in dimension one.** `h_μ(T) = λ⁺`.
 
 Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin 1)` and `μ` an ergodic `T`-invariant
@@ -317,9 +317,9 @@ theorem pesin_entropy_formula_one_dim (hT1 : ContDiff ℝ 1 T)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving = ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) := by
+    Entropy.ksEntropy μ T = ((sumPosExp μ T A : ℝ) : EReal) := by
   refine pesin_entropy_formula_of_sign hT hA hAm hint hint' hT1 hK hμK hAT hSRB hξ ?_ hlogρ
-  rcases le_total 0 (exponents hT hA hAm hint hint' 0) with h | h
+  rcases le_total 0 (exponents μ T A 0) with h | h
   · exact Or.inl fun i => by rwa [Subsingleton.elim i 0]
   · exact Or.inr fun i => by rwa [Subsingleton.elim i 0]
 
@@ -333,6 +333,7 @@ variable {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMeasure μ]
     (hint : IntegrableLogNorm (derivativeCocycle T) μ)
     (hint' : IntegrableLogNorm (fun x => (derivativeCocycle T x)⁻¹) μ)
 
+include hT hint hint' hdet in
 /-- **Pesin's entropy formula, spectral form.** `h_μ(T) = ∑_i λ_i⁺`.
 
 Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)` with everywhere invertible derivative,
@@ -356,13 +357,14 @@ theorem pesin_entropy_formula_spectral (hT1 : ContDiff ℝ 1 T)
     (hSRB : SRBProperty T μ)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
-    (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
+    (hspec : ∀ i, 0 ≤ exponents μ T (derivativeCocycle T) i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving
-      = ((sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint' : ℝ) : EReal) :=
+    Entropy.ksEntropy μ T
+      = ((sumPosExp μ T (derivativeCocycle T) : ℝ) : EReal) :=
   pesin_entropy_formula_of_ae_eq hT hdet (measurable_derivativeCocycle T) hint hint' hT1 hK hμK
     (Eventually.of_forall fun _ => rfl) hSRB hξ hspec hlogρ
 
+include hT hint hint' hdet in
 /-- **Pesin's entropy formula, integral form** `h_μ(T) = ∫ ∑_i λ_i⁺ dμ`.
 
 Under the hypotheses of `pesin_entropy_formula_spectral` (including the nonnegativity of the
@@ -375,14 +377,14 @@ of `∑ᵢ log⁺ σᵢ(D T^[n])`, see `pesin_entropy_formula_unstableJacobianGr
 theorem pesin_entropy_formula (hT1 : ContDiff ℝ 1 T)
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     {χ : EuclideanSpace ℝ (Fin d) → ℝ}
-    (hSRB : SRBProperty T μ) (hχ : UnstableJacobianRate hT hdet hint hint' χ)
+    (hSRB : SRBProperty T μ) (hχ : UnstableJacobianRate μ T χ)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
-    (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
+    (hspec : ∀ i, 0 ≤ exponents μ T (derivativeCocycle T) i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving = ((∫ x, χ x ∂μ : ℝ) : EReal) := by
+    Entropy.ksEntropy μ T = ((∫ x, χ x ∂μ : ℝ) : EReal) := by
   have hbridge : (∫ x, χ x ∂μ)
-      = sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint' := by
+      = sumPosExp μ T (derivativeCocycle T) := by
     rw [integral_congr_ae hχ, integral_const, probReal_univ, one_smul]
   rw [hbridge]
   exact pesin_entropy_formula_spectral hT hdet hint hint' hT1 hK hμK hSRB hξ hspec hlogρ

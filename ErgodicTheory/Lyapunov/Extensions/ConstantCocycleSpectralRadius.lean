@@ -252,8 +252,7 @@ sequence also tends to `log (spectralRadius ℂ M_ℂ).toReal` by Gelfand's form
 theorem topExponent_constantCocycle_eq_log_spectralRadius
     [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
     {M : Matrix (Fin d) (Fin d) ℝ} (hdet : M.det ≠ 0) :
-    topExponent hT (const_det_ne_zero hdet) (const_measurable M) (const_integrableLogNorm M)
-        (const_integrableLogNorm_inv M)
+    topExponent μ T (fun _ => M)
       = Real.log (spectralRadius ℂ (M.map (algebraMap ℝ ℂ))).toReal := by
   set hA := const_det_ne_zero (X := X) hdet
   have hgelfand : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖M ^ n‖) atTop
@@ -263,8 +262,7 @@ theorem topExponent_constantCocycle_eq_log_spectralRadius
     (const_integrableLogNorm M) (const_integrableLogNorm_inv M)
     ⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩).exists
   have hx' : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖M ^ n‖) atTop
-      (𝓝 (topExponent hT hA (const_measurable M) (const_integrableLogNorm M)
-          (const_integrableLogNorm_inv M))) := by
+      (𝓝 (topExponent μ T (fun _ => M))) := by
     refine hx.congr fun n => ?_
     rw [cocycle_const, top_singularValue_eq_opNorm]
   exact tendsto_nhds_unique hx' hgelfand

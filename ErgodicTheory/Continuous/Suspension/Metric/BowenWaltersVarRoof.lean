@@ -88,7 +88,7 @@ namespace ErgodicTheory
 
 noncomputable section
 
-variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ)
 
 /-! ### Roof-free raw test-function primitives
@@ -97,7 +97,6 @@ These are the raw (point-level, not class-level) Kuratowski estimates of the con
 stated as standalone lemmas because the variable-roof metric uses them at normalized heights.
 They do not involve the roof. -/
 
-omit [BorelSpace X] in
 /-- **Raw base-recovery bound.** The `2 × 2` Kuratowski elimination at a common height `u ∈ [0, 1]`:
 `((1 − u)·u)·d(x, y)` is recovered from the two weighted test-bundle distances. -/
 theorem dist_base_mul_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1)
@@ -122,7 +121,6 @@ theorem dist_base_mul_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (hu0 : 
         rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg hc1,
           abs_of_nonneg hu0, ← dist_eq_norm, ← dist_eq_norm]
 
-omit [BorelSpace X] in
 /-- **Raw seam `muFun` bound.** At a height `u ∈ [0, 1]` the `muFun` bundle is within `1 − u` of its
 seam image `muFun (T x, 0) = kur (T x)`. -/
 theorem dist_muFun_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (hu1 : u ≤ 1)
@@ -134,7 +132,6 @@ theorem dist_muFun_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (hu1 
         mul_le_mul_of_nonneg_left (hdiam _ _) (by linarith)
     _ = 1 - u := mul_one _
 
-omit [BorelSpace X] in
 /-- **Raw seam `nuFun` bound.** At a height `u ∈ [0, 1]` the `nuFun` bundle is within `1 − u` of its
 seam image `nuFun (T x, 0) = kur (T x)`. -/
 theorem dist_nuFun_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1)
@@ -148,7 +145,6 @@ theorem dist_nuFun_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ} (hu0 
     _ = (1 - u) ^ 2 := mul_one _
     _ ≤ 1 - u := hsq
 
-omit [BorelSpace X] in
 /-- **Raw seam-wrap bound.** For heights `s, t ∈ [0, 1)` the `T`-image distance `d(T x, y)` is
 controlled by the `muFun` distance up to the seam slack `(1 − s) + t`. -/
 theorem dist_map_le_wrap (hdiam : ∀ a b : X, dist a b ≤ 1) {s t : ℝ}
@@ -188,7 +184,7 @@ the resulting box representative through the orbit quotient. -/
 
 variable {ρmin : ℝ} (hρpos : 0 < ρmin) (hρ0 : ∀ x, ρmin ≤ τ x)
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 include hτ hρpos hρ0 in
 /-- Point form of the exactly-once meeting: every point of `X × ℝ` has a unique action-index landing
 it in the box. -/
@@ -201,12 +197,12 @@ theorem suspension_exists_unique_act_mem' (p : X × ℝ) :
 def repIndexVar (p : X × ℝ) : ℤ :=
   (suspension_exists_unique_act_mem' T hτ hρpos hρ0 p).exists.choose
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 theorem repIndexVar_mem (p : X × ℝ) :
     suspensionAct T hτ (repIndexVar T hτ hρpos hρ0 p) p ∈ suspensionDomain τ :=
   (suspension_exists_unique_act_mem' T hτ hρpos hρ0 p).exists.choose_spec
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 theorem repIndexVar_unique (p : X × ℝ) {n : ℤ}
     (hn : suspensionAct T hτ n p ∈ suspensionDomain τ) : n = repIndexVar T hτ hρpos hρ0 p :=
   (suspension_exists_unique_act_mem' T hτ hρpos hρ0 p).unique hn (repIndexVar_mem T hτ hρpos hρ0 p)
@@ -215,11 +211,11 @@ theorem repIndexVar_unique (p : X × ℝ) {n : ℤ}
 index. -/
 def repRawVar (p : X × ℝ) : X × ℝ := suspensionAct T hτ (repIndexVar T hτ hρpos hρ0 p) p
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 theorem repRawVar_mem (p : X × ℝ) : repRawVar T hτ hρpos hρ0 p ∈ suspensionDomain τ :=
   repIndexVar_mem T hτ hρpos hρ0 p
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The raw box representative is invariant along the orbit. -/
 theorem repRawVar_act (n : ℤ) (p : X × ℝ) :
     repRawVar T hτ hρpos hρ0 (suspensionAct T hτ n p) = repRawVar T hτ hρpos hρ0 p := by
@@ -242,35 +238,35 @@ def suspensionRepVar (q : SuspensionSpace T hτ) : X × ℝ :=
       have hn' : suspensionAct T hτ n q = p := hn
       rw [← hn', repRawVar_act]) q
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 @[simp] theorem suspensionRepVar_mk_raw (p : X × ℝ) :
     suspensionRepVar T hτ hρpos hρ0 (suspensionMk T hτ p) = repRawVar T hτ hρpos hρ0 p := rfl
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The canonical representative lands in the fundamental box `suspensionDomain τ`. -/
 theorem suspensionRepVar_mem_domain (q : SuspensionSpace T hτ) :
     suspensionRepVar T hτ hρpos hρ0 q ∈ suspensionDomain τ := by
   induction q using Quotient.inductionOn with
   | _ p => exact repRawVar_mem T hτ hρpos hρ0 p
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 theorem suspensionRepVar_nonneg (q : SuspensionSpace T hτ) :
     0 ≤ (suspensionRepVar T hτ hρpos hρ0 q).2 :=
   (suspensionRepVar_mem_domain T hτ hρpos hρ0 q).1
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 theorem suspensionRepVar_lt (q : SuspensionSpace T hτ) :
     (suspensionRepVar T hτ hρpos hρ0 q).2 < τ (suspensionRepVar T hτ hρpos hρ0 q).1 :=
   (suspensionRepVar_mem_domain T hτ hρpos hρ0 q).2
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The class is the projection of its own canonical representative. -/
 theorem suspensionMk_suspensionRepVar (q : SuspensionSpace T hτ) :
     suspensionMk T hτ (suspensionRepVar T hτ hρpos hρ0 q) = q := by
   induction q using Quotient.inductionOn with
   | _ p => exact suspensionMk_act T hτ (repIndexVar T hτ hρpos hρ0 p) p
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- On the box, the canonical representative is the identity. -/
 theorem suspensionRepVar_mk {x : X} {s : ℝ} (h : (x, s) ∈ suspensionDomain τ) :
     suspensionRepVar T hτ hρpos hρ0 (suspensionMk T hτ (x, s)) = (x, s) := by
@@ -281,7 +277,7 @@ theorem suspensionRepVar_mk {x : X} {s : ℝ} (h : (x, s) ∈ suspensionDomain �
   change suspensionAct T hτ (repIndexVar T hτ hρpos hρ0 (x, s)) (x, s) = (x, s)
   rw [← hidx, suspensionAct_zero]
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The canonical representative map is injective. -/
 theorem suspensionRepVar_injective {p q : SuspensionSpace T hτ}
     (h : suspensionRepVar T hτ hρpos hρ0 p = suspensionRepVar T hτ hρpos hρ0 q) : p = q := by
@@ -294,13 +290,13 @@ theorem suspensionRepVar_injective {p q : SuspensionSpace T hτ}
 def normHeightVar (q : SuspensionSpace T hτ) : ℝ :=
   (suspensionRepVar T hτ hρpos hρ0 q).2 / τ (suspensionRepVar T hτ hρpos hρ0 q).1
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The roof value at the base point of the canonical representative is positive. -/
 theorem roof_rep_pos (q : SuspensionSpace T hτ) :
     0 < τ (suspensionRepVar T hτ hρpos hρ0 q).1 :=
   lt_of_lt_of_le hρpos (hρ0 _)
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The normalized height lies in `[0, 1)`. -/
 theorem normHeightVar_mem_Ico (q : SuspensionSpace T hτ) :
     normHeightVar T hτ hρpos hρ0 q ∈ Set.Ico (0 : ℝ) 1 := by
@@ -308,15 +304,15 @@ theorem normHeightVar_mem_Ico (q : SuspensionSpace T hτ) :
   refine ⟨div_nonneg (suspensionRepVar_nonneg T hτ hρpos hρ0 q) hpos.le, ?_⟩
   exact (div_lt_one hpos).mpr (suspensionRepVar_lt T hτ hρpos hρ0 q)
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 theorem normHeightVar_nonneg (q : SuspensionSpace T hτ) : 0 ≤ normHeightVar T hτ hρpos hρ0 q :=
   (normHeightVar_mem_Ico T hτ hρpos hρ0 q).1
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 theorem normHeightVar_lt_one (q : SuspensionSpace T hτ) : normHeightVar T hτ hρpos hρ0 q < 1 :=
   (normHeightVar_mem_Ico T hτ hρpos hρ0 q).2
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The normalized height of a box point `[x, s]` is `s / τ x`. -/
 theorem normHeightVar_mk {x : X} {s : ℝ} (h : (x, s) ∈ suspensionDomain τ) :
     normHeightVar T hτ hρpos hρ0 (suspensionMk T hτ (x, s)) = s / τ x := by
@@ -332,7 +328,6 @@ def embDistVar (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T h�
         (nuFun T hdiam ((suspensionRepVar T hτ hρpos hρ0 q).1, normHeightVar T hτ hρpos hρ0 q))
     + hgt (normHeightVar T hτ hρpos hρ0 p) (normHeightVar T hτ hρpos hρ0 q)
 
-omit [BorelSpace X] in
 /-- Evaluation of `embDistVar` on two box points `[x, s]`, `[y, t]` (with `(x, s), (y, t)` in the
 box), in terms of their normalized heights `s / τ x`, `t / τ y`. -/
 theorem embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X} {t : ℝ}
@@ -345,7 +340,7 @@ theorem embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {
   rw [normHeightVar_mk T hτ hρpos hρ0 hd, normHeightVar_mk T hτ hρpos hρ0 hd',
     suspensionRepVar_mk T hτ hρpos hρ0 hd, suspensionRepVar_mk T hτ hρpos hρ0 hd']
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The height gap between two normalized representatives has absolute value at most `1`. -/
 theorem abs_normHeightVar_sub_le (p q : SuspensionSpace T hτ) :
     |normHeightVar T hτ hρpos hρ0 p - normHeightVar T hτ hρpos hρ0 q| ≤ 1 := by
@@ -353,7 +348,6 @@ theorem abs_normHeightVar_sub_le (p q : SuspensionSpace T hτ) :
   have hq := normHeightVar_mem_Ico T hτ hρpos hρ0 q
   rw [abs_le]; exact ⟨by linarith [hp.1, hq.2], by linarith [hp.2, hq.1]⟩
 
-omit [BorelSpace X] in
 /-- The embedding distance is nonnegative. -/
 theorem embDistVar_nonneg (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     0 ≤ embDistVar T hτ hρpos hρ0 hdiam p q := by
@@ -368,13 +362,11 @@ theorem embDistVar_nonneg (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : Suspensio
     dist_nonneg
   unfold embDistVar; linarith
 
-omit [BorelSpace X] in
 /-- The embedding distance to self is zero. -/
 @[simp] theorem embDistVar_self (hdiam : ∀ a b : X, dist a b ≤ 1) (p : SuspensionSpace T hτ) :
     embDistVar T hτ hρpos hρ0 hdiam p p = 0 := by
   unfold embDistVar; simp
 
-omit [BorelSpace X] in
 /-- The embedding distance is symmetric. -/
 theorem embDistVar_comm (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     embDistVar T hτ hρpos hρ0 hdiam p q = embDistVar T hτ hρpos hρ0 hdiam q p := by
@@ -383,7 +375,6 @@ theorem embDistVar_comm (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionS
     dist_comm (nuFun T hdiam ((suspensionRepVar T hτ hρpos hρ0 p).1, _)),
     hgt_comm (normHeightVar T hτ hρpos hρ0 p)]
 
-omit [BorelSpace X] in
 /-- **Triangle inequality** for the embedding distance. -/
 theorem embDistVar_triangle (hdiam : ∀ a b : X, dist a b ≤ 1) (p q r : SuspensionSpace T hτ) :
     embDistVar T hτ hρpos hρ0 hdiam p r
@@ -400,7 +391,6 @@ theorem embDistVar_triangle (hdiam : ∀ a b : X, dist a b ≤ 1) (p q r : Suspe
     (normHeightVar_mem_Ico T hτ hρpos hρ0 q) (normHeightVar_mem_Ico T hτ hρpos hρ0 r)
   unfold embDistVar; linarith
 
-omit [BorelSpace X] in
 /-- **Separation.** A zero embedding distance forces the classes to coincide: the height part gives
 equal normalized heights, the two Kuratowski parts give `kur x = kur y` (hence `x = y`), and equal
 normalized heights at a common base give equal raw heights. -/
@@ -477,7 +467,6 @@ theorem embDistVar_eq_zero (hdiam : ∀ a b : X, dist a b ≤ 1) {p q : Suspensi
 
 /-! ### Upper move bounds -/
 
-omit [BorelSpace X] in
 /-- **Horizontal upper bound.** Two classes at a common normalized height `u ∈ [0, 1)` (raw heights
 `u · τ x` and `u · τ y`) are at embedding distance at most `3 · hlen u x y`. -/
 theorem embDistVar_le_three_hlen (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ}
@@ -508,7 +497,6 @@ theorem embDistVar_le_three_hlen (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ}
   have hz : hgt u u = 0 := hgt_self u
   linarith
 
-omit [BorelSpace X] in
 /-- **Vertical upper bound.** Two classes on a common fibre at raw heights `s, s' ∈ [0, τ x)` are at
 embedding distance at most `4 · |s − s'| / ρmin` (the flow-time Lipschitz constant picks up
 `1 / ρmin`). -/
@@ -539,7 +527,6 @@ theorem embDistVar_vertical_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) {s 
   rw [mul_div_assoc]
   linarith [hdiv]
 
-omit [BorelSpace X] in
 /-- **Seam upper bound.** A class `[x, s]` (raw height `s ∈ [0, τ x)`) is within `3 · (1 − s / τ x)`
 of the seam image `[T x, 0]`. -/
 theorem embDistVar_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) {s : ℝ}
@@ -562,7 +549,6 @@ theorem embDistVar_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) {s : �
 
 /-! ### Lower comparison bounds -/
 
-omit [BorelSpace X] in
 /-- **Lower bound.** The normalized height gap is controlled by the embedding distance. -/
 theorem hgtVar_le_embDistVar (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     hgt (normHeightVar T hτ hρpos hρ0 p) (normHeightVar T hτ hρpos hρ0 q)
@@ -577,7 +563,6 @@ theorem hgtVar_le_embDistVar (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : Suspen
     dist_nonneg
   unfold embDistVar; linarith
 
-omit [BorelSpace X] in
 /-- **Mid-band base recovery.** For two classes at a common normalized height `u ∈ [1/8, 7/8]` (raw
 heights `u · τ x`, `u · τ y`) the base distance is controlled by the embedding distance:
 `dist x y ≤ (64/7) · embDistVar`. The `2 × 2` Kuratowski elimination recovers `((1 − u)·u)·(kur x −
@@ -622,7 +607,6 @@ theorem dist_base_le_embDistVar (hdiam : ∀ a b : X, dist a b ≤ 1) {u : ℝ}
     le_trans (mul_le_mul_of_nonneg_right hcoeff hdxy) hfin
   linarith
 
-omit [BorelSpace X] in
 /-- **Seam-wrap lower comparison.** For canonical box points `[x, s]`, `[y, t]` the `T`-image
 distance is controlled by the embedding distance up to the seam slack
 `(1 − s / τ x) + t / τ y`. -/
@@ -655,7 +639,6 @@ The suspension flow moves the raw height at unit speed, hence the normalized hei
 `≥ ρmin` apart in time), so the vertical and seam bounds combine to a `(4 / ρmin)`-Lipschitz
 step; the global bound `embDistVar ≤ 5` closes the large-step case. -/
 
-omit [BorelSpace X] in
 /-- **Global bound.** The embedding distance never exceeds `5` (normalized heights
 lie in `[0, 1)`, the Kuratowski parts are `≤ 2` and the height part `≤ 1`). -/
 theorem embDistVar_le_five (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
@@ -686,7 +669,6 @@ theorem embDistVar_le_five (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : Suspensi
     (hgt_le_one_sub _ _).trans (by linarith)
   unfold embDistVar; linarith
 
-omit [BorelSpace X] in
 /-- **Unit-step flow bound.** For a time step `0 ≤ δ < ρmin`, the flow move `q₀ ↦ ζ_δ q₀` has
 embedding distance at most `4 · δ / ρmin`. A step below `ρmin` crosses at most one seam, and the
 vertical + seam bounds combine. -/
@@ -752,7 +734,6 @@ theorem embDistVar_step_le (hdiam : ∀ a b : X, dist a b ≤ 1) {δ : ℝ} (hδ
       _ ≤ 3 * (1 - s / τ x) + 4 * (s + δ - τ x) / ρmin := add_le_add hseamB hvertB
       _ ≤ 4 * δ / ρmin := hbound
 
-omit [BorelSpace X] in
 /-- **Flow-Lipschitz estimate.** The suspension flow is `(5 / ρmin)`-Lipschitz in time on each
 orbit: `embDistVar (ζ_a q) (ζ_b q) ≤ (5 / ρmin) · |a − b|`. Unit steps use `embDistVar_step_le`;
 large steps the global bound `embDistVar_le_five`. -/

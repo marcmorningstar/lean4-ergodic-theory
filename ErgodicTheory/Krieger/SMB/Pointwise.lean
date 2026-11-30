@@ -336,17 +336,17 @@ lemma futureSigma_le (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ �
 
 /-- **The Birkhoff target equals the sharp KS rate.** The limit conditional information function
 `g∞ = condInfoFun 𝒞∞ P` integrates to the Kolmogorov–Sinai entropy `h(P,T)`:
-`∫ g∞ = condEntropy μ 𝒞∞ P.cells = ksEntropyPartition hT P`.
+`∫ g∞ = condEntropy μ 𝒞∞ P.cells = ksEntropyPartition T P`.
 Combines `integral_condInfoFun_eq_condEntropy` with `ksEntropyPartition_eq_condEntropy_iSup`. -/
 theorem integral_condInfoFun_futureSigma_eq (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
-    ∫ x, condInfoFun (𝒜 := futureSigma hT P) P x ∂μ = ksEntropyPartition hT P := by
+    ∫ x, condInfoFun (𝒜 := futureSigma hT P) P x ∂μ = ksEntropyPartition T P := by
   rw [integral_condInfoFun_eq_condEntropy (futureSigma_le hT P) P, futureSigma,
     ← ksEntropyPartition_eq_condEntropy_iSup hT P]
 
 /-- **The Birkhoff main term converges a.e. to `h(P,T)`.** For an *ergodic* measure-preserving
 `T`, the Birkhoff averages of the limit conditional information function `g∞ = condInfoFun 𝒞∞ P`
-converge `μ`-a.e. to `∫ g∞ = ksEntropyPartition hT P`.  This is the pointwise ergodic theorem
+converge `μ`-a.e. to `∫ g∞ = ksEntropyPartition T P`.  This is the pointwise ergodic theorem
 (`tendsto_birkhoffAverage_ae_integral`) applied to the integrable `g∞`
 (`integrable_condInfoFun`), with the integral value supplied by
 `integral_condInfoFun_futureSigma_eq`. -/
@@ -355,7 +355,7 @@ theorem ae_tendsto_birkhoffAverage_condInfoFun_futureSigma (hT : Ergodic T μ)
     ∀ᵐ x ∂μ, Tendsto
       (fun n => birkhoffAverage ℝ T
         (condInfoFun (𝒜 := futureSigma hT.toMeasurePreserving P) P) n x)
-      atTop (𝓝 (ksEntropyPartition hT.toMeasurePreserving P)) := by
+      atTop (𝓝 (ksEntropyPartition T P)) := by
   have hmp := hT.toMeasurePreserving
   have hint : Integrable (condInfoFun (𝒜 := futureSigma hmp P) P) μ :=
     integrable_condInfoFun (futureSigma_le hmp P) P
@@ -517,7 +517,7 @@ g_{n−j}(Tʲx)` a.e., so `(1/n)·iₙ(x) = A_n(g∞)(x) + (1/n)∑_{j<n}(g_{n�
 
 /-- **Pointwise SMB from the Cesàro tail.**  For ergodic `T`,
 the information-function averages `(1/n)·iₙ(x)` converge `μ`-a.e. to
-`h(P,T) = ksEntropyPartition hT P`, *given*
+`h(P,T) = ksEntropyPartition T P`, *given*
 
 * `hTail` — the Maker/Breiman dominated-Cesàro vanishing of the Cesàro tail
   `iₙ(x)/n − A_n(g∞)(x) → 0` a.e., whose `L¹` domination is the Chung bound
@@ -535,7 +535,7 @@ theorem ae_tendsto_div_infoFun_of_tail (hT : Ergodic T μ) (P : MeasurePartition
         - birkhoffAverage ℝ T
             (condInfoFun (𝒜 := futureSigma hT.toMeasurePreserving P) P) n x) atTop (𝓝 0)) :
     ∀ᵐ x ∂μ, Tendsto (fun n => infoFun_n n x / n) atTop
-      (𝓝 (ksEntropyPartition hT.toMeasurePreserving P)) := by
+      (𝓝 (ksEntropyPartition T P)) := by
   filter_upwards [ae_tendsto_birkhoffAverage_condInfoFun_futureSigma hT P, hTail]
     with x hmain htail
   have hsum := hmain.add htail

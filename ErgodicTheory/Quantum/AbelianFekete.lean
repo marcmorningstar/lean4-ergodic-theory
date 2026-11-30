@@ -59,10 +59,10 @@ theorem subadditive_vonNeumannEntropy_corrMatrix_abelian
   have := probMeasure_isProb μ hμ
   have hfun : (fun n => vonNeumannEntropy
         (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) n))
-      = ErgodicTheory.Entropy.ksEntropySeq (measurePreserving_perm μ σ hinv)
+      = ErgodicTheory.Entropy.ksEntropySeq ⇑σ
           (projMeasurePartition μ c) := by
     funext n
-    exact vonNeumannEntropy_corrMatrix_eq_ksEntropySeq μ hμ σ hinv c n
+    exact vonNeumannEntropy_corrMatrix_eq_ksEntropySeq μ hμ σ c n
   rw [hfun]
   exact ErgodicTheory.Entropy.ksSubadditive (measurePreserving_perm μ σ hinv)
     (projMeasurePartition μ c)
@@ -83,9 +83,9 @@ theorem tendsto_alfEntropyPartition_abelian
   rw [alfEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
   have hfun : ∀ n,
       vonNeumannEntropy (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) n)
-        = ErgodicTheory.Entropy.ksEntropySeq (measurePreserving_perm μ σ hinv)
+        = ErgodicTheory.Entropy.ksEntropySeq ⇑σ
             (projMeasurePartition μ c) n :=
-    vonNeumannEntropy_corrMatrix_eq_ksEntropySeq μ hμ σ hinv c
+    vonNeumannEntropy_corrMatrix_eq_ksEntropySeq μ hμ σ c
   simp_rw [hfun]
   exact ErgodicTheory.Entropy.tendsto_ksEntropySeq (measurePreserving_perm μ σ hinv)
     (projMeasurePartition μ c)

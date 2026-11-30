@@ -326,11 +326,11 @@ Adler–Weiss partition under the cat map is at most `log λ₊ = log((3+√5)/2
 expanding eigenvalue.  This is `ksEntropyPartition_le_of_posAtomCount_growth` applied to the growth
 rate `posAtomCount ≤ (3φ+2)·λ₊ⁿ`. -/
 theorem catAW_ksEntropyPartition_le :
-    ksEntropyPartition measurePreserving_catTorus catAWPartition
+    ksEntropyPartition catTorus catAWPartition
       ≤ Real.log ((3 + Real.sqrt 5) / 2) := by
   have hlp : 0 < lam := lam_pos
   have hCge : (1 : ℝ) ≤ 3 * phiAW + 2 := by nlinarith [one_lt_phiAW]
-  have hmain : ksEntropyPartition measurePreserving_catTorus catAWPartition ≤ Real.log lam := by
+  have hmain : ksEntropyPartition catTorus catAWPartition ≤ Real.log lam := by
     refine ksEntropyPartition_le_of_posAtomCount_growth
       measurePreserving_catTorus catAWPartition hCge ?_
     filter_upwards [Filter.eventually_ge_atTop 1] with n hn

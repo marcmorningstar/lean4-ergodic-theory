@@ -100,31 +100,29 @@ theorem flow_iterate {μ : Measure X} (φ : MeasurePreservingFlow μ) (t : ℝ) 
     rw [Function.iterate_succ', ih, hstep]
 
 /-- **`ksEntropy` depends only on the underlying map.** Two measure-preserving witnesses with the
-same underlying map (and measure) have equal Kolmogorov–Sinai entropy. Substituting the map
-equality reduces both sides to `ksEntropy` of proof-irrelevant witnesses. -/
-theorem ksEntropy_congr_of_eq {α : Type*} [MeasurableSpace α] {μ : Measure α}
-    [IsProbabilityMeasure μ] {T S : α → α} (hT : MeasurePreserving T μ μ)
-    (hS : MeasurePreserving S μ μ) (h : T = S) :
-    Entropy.ksEntropy hT = Entropy.ksEntropy hS := by
+same underlying map (and measure) have equal Kolmogorov–Sinai entropy. -/
+theorem ksEntropy_congr_of_eq {α : Type*} [MeasurableSpace α] {μ : Measure α} {T S : α → α}
+    (h : T = S) :
+    Entropy.ksEntropy μ T = Entropy.ksEntropy μ S := by
   subst h
   rfl
 
 /-- **Iterate-entropy bridge.** The entropy of the `n`-th iterate of the time-`t` map equals the
 entropy of the time-`(n·t)` map: the two measure-preserving witnesses have equal underlying maps
 (`flow_iterate`), and `ksEntropy` depends only on the map. -/
-theorem ksEntropy_flow_iterate {μ : Measure X} [IsProbabilityMeasure μ]
+theorem ksEntropy_flow_iterate {μ : Measure X}
     (φ : MeasurePreservingFlow μ) (t : ℝ) (n : ℕ) :
-    Entropy.ksEntropy ((φ.measurePreserving t).iterate n)
-      = Entropy.ksEntropy (φ.measurePreserving ((n : ℝ) * t)) :=
-  ksEntropy_congr_of_eq _ _ (flow_iterate φ t n)
+    Entropy.ksEntropy μ ((φ.toFun t)^[n])
+      = Entropy.ksEntropy μ (φ.toFun (↑n * t)) :=
+  ksEntropy_congr_of_eq (flow_iterate φ t n)
 
 /-- **Flow entropy homogeneity along `ℕ`-multiples:** `n • h(φ_t) = h(φ_{n·t})`. Combine the
 discrete entropy power rule `h(Tⁿ) = n · h(T)` (`ErgodicTheory.Entropy.ksEntropy_iterate`) applied
 to `T = φ_t` with the iterate-entropy bridge. -/
 theorem nsmul_ksEntropy_flow {μ : Measure X} [IsProbabilityMeasure μ]
     (φ : MeasurePreservingFlow μ) (t : ℝ) (n : ℕ) :
-    n • Entropy.ksEntropy (φ.measurePreserving t)
-      = Entropy.ksEntropy (φ.measurePreserving ((n : ℝ) * t)) := by
+    n • Entropy.ksEntropy μ (φ.toFun t)
+      = Entropy.ksEntropy μ (φ.toFun (↑n * t)) := by
   rw [← Entropy.ksEntropy_iterate (φ.measurePreserving t) n]
   exact ksEntropy_flow_iterate φ t n
 
@@ -159,10 +157,10 @@ as the time-`s` map of the `bernSuspensionFlow` packaging; hence their entropies
 via proof irrelevance and the definitional unfolding of `bernSuspensionFlow`). -/
 theorem ksEntropy_unit_flow_eq {α₀ : Type*} [MeasurableSpace α₀]
     (ν : Measure α₀) [IsProbabilityMeasure ν] (s : ℝ) :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-        (measurable_constFun (1 : ℝ)) (measurePreserving_biShiftEquiv_bernZ ν)
-        (fun _ => le_refl (1 : ℝ)) one_pos s)
-      = Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving s) := rfl
+    Entropy.ksEntropy (suspensionMeasure biShiftEquiv (measurable_constFun 1) (bernZ ν))
+        (suspensionFlowMap biShiftEquiv (measurable_constFun 1) s)
+      = Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+          ((bernSuspensionFlow ν).toFun s) := rfl
 
 /-! ### Unit-roof Bernoulli suspension: fractional-time entropy -/
 
@@ -177,7 +175,8 @@ This is the primary (multiplicative) statement: since `Hnu ν` is finite it dete
 division. -/
 theorem nsmul_ksEntropy_bernSuspensionFlow_inv (ν : Measure α₀) [IsProbabilityMeasure ν]
     {b : ℕ} (hb : 0 < b) :
-    b • Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving (1 / (b : ℝ)))
+    b • Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+        ((bernSuspensionFlow ν).toFun (1 / ↑b))
       = ((Hnu ν : ℝ) : EReal) := by
   have hbR : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
   rw [nsmul_ksEntropy_flow (bernSuspensionFlow ν) (1 / (b : ℝ)) b,
@@ -189,8 +188,10 @@ omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 Immediate from the flow homogeneity `nsmul_ksEntropy_flow` at `t = 1/b, n = a` since
 `a · (1/b) = a/b`. -/
 theorem ksEntropy_bernSuspensionFlow_frac (ν : Measure α₀) [IsProbabilityMeasure ν] (a b : ℕ) :
-    Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving ((a : ℝ) / (b : ℝ)))
-      = a • Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving (1 / (b : ℝ))) := by
+    Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+        ((bernSuspensionFlow ν).toFun (↑a / ↑b))
+      = a • Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+          ((bernSuspensionFlow ν).toFun (1 / ↑b)) := by
   rw [nsmul_ksEntropy_flow (bernSuspensionFlow ν) (1 / (b : ℝ)) a, mul_one_div]
 
 /-! ### Constant-roof time-`1` entropy for rational roofs -/
@@ -208,27 +209,29 @@ finiteness lemma `ereal_eq_of_nsmul_eq_coe` pins the value, the final identity
 theorem ksEntropy_bernConstSuspension_time_one_of_eq_div (ν : Measure α₀) [IsProbabilityMeasure ν]
     (r : ℝ)
     [hr : Fact (0 < r)] {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hrab : r = a / b) :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-        (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
-        (fun _ => le_refl r) hr.out 1)
+    Entropy.ksEntropy (suspensionMeasure biShiftEquiv (measurable_constFun r) (bernZ ν))
+        (suspensionFlowMap biShiftEquiv (measurable_constFun r) 1)
       = ((Hnu ν / r : ℝ) : EReal) := by
   have haR : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr ha.ne'
   have hbR : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
   have hbridge :
-      Entropy.ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-          (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
-          (fun _ => le_refl r) hr.out 1)
-        = Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving (1 / r)) := by
+      Entropy.ksEntropy (suspensionMeasure biShiftEquiv (measurable_constFun r) (bernZ ν))
+          (suspensionFlowMap biShiftEquiv (measurable_constFun r) 1)
+        = Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+            ((bernSuspensionFlow ν).toFun (1 / r)) := by
     rw [ksEntropy_suspensionFlowMap_const_eq_unit biShiftEquiv r 1
       (measurePreserving_biShiftEquiv_bernZ ν)]
     exact ksEntropy_unit_flow_eq ν (1 / r)
-  have hkey : a • Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving (1 / r))
+  have hkey : a • Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+      ((bernSuspensionFlow ν).toFun (1 / r))
       = ((((b : ℝ) * Hnu ν) : ℝ) : EReal) := by
     rw [show (1 : ℝ) / r = (b : ℝ) / (a : ℝ) from by rw [hrab, one_div_div]]
     rw [nsmul_ksEntropy_flow (bernSuspensionFlow ν) ((b : ℝ) / (a : ℝ)) a,
       show (a : ℝ) * ((b : ℝ) / (a : ℝ)) = (b : ℝ) from by field_simp]
-    have hbb : Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving (b : ℝ))
-        = b • Entropy.ksEntropy ((bernSuspensionFlow ν).measurePreserving 1) := by
+    have hbb : Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+        ((bernSuspensionFlow ν).toFun ↑b)
+        = b • Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+            ((bernSuspensionFlow ν).toFun 1) := by
       rw [nsmul_ksEntropy_flow (bernSuspensionFlow ν) 1 b, mul_one]
     rw [hbb, ksEntropy_bernSuspensionFlow_one_eq_Hnu ν, ← EReal.coe_nsmul, nsmul_eq_mul]
   rw [hbridge, ereal_eq_of_nsmul_eq_coe ha hkey, EReal.coe_eq_coe_iff, hrab]
@@ -241,9 +244,8 @@ the `EReal` product collapses to real arithmetic `(Hnu ν / r) · r = Hnu ν`. -
 theorem ksEntropy_bernConstSuspension_time_one_mul_of_eq_div (ν : Measure α₀)
     [IsProbabilityMeasure ν]
     (r : ℝ) [hr : Fact (0 < r)] {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hrab : r = a / b) :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-        (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
-        (fun _ => le_refl r) hr.out 1) * (r : EReal)
+    Entropy.ksEntropy (suspensionMeasure biShiftEquiv (measurable_constFun r) (bernZ ν))
+        (suspensionFlowMap biShiftEquiv (measurable_constFun r) 1) * (r : EReal)
       = ((Hnu ν : ℝ) : EReal) := by
   have hrne : r ≠ 0 := hr.out.ne'
   rw [ksEntropy_bernConstSuspension_time_one_of_eq_div ν r ha hb hrab, ← EReal.coe_mul,

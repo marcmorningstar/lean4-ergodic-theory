@@ -125,9 +125,9 @@ zero, so `entropy_le_log_card_filter` (counting only the non-empty cells) applie
 measures summing to `1` because `⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ P` is a partition of a probability space. -/
 lemma entropy_le_log_atomCount [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :
-    ksEntropySeq hT P n ≤ Real.log (atomCount hT P n) := by
+    ksEntropySeq T P n ≤ Real.log (atomCount hT P n) := by
   classical
-  rw [ksEntropySeq, atomCount]
+  rw [ksEntropySeq_def hT, atomCount]
   refine entropy_le_log_card_filter μ (ksJoin hT P n).cells _ ?_ ?_
     (ksJoin hT P n).sum_toReal_measure_eq_one
   · have := atomCount_pos hT P n
@@ -154,13 +154,13 @@ averaged entropies (giving coboundedness of the left side) and by the uniform bo
 theorem ksEntropyPartition_le_limsup_log_atomCount [Fintype ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
-    ksEntropyPartition hT P
+    ksEntropyPartition T P
       ≤ limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (atomCount hT P n)) atTop := by
   classical
   have := P.index_nonempty
-  set u : ℕ → ℝ := fun n => ksEntropySeq hT P n / n with hu
+  set u : ℕ → ℝ := fun n => ksEntropySeq T P n / n with hu
   set v : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (atomCount hT P n) with hv
-  have htends : Tendsto u atTop (𝓝 (ksEntropyPartition hT P)) := tendsto_ksEntropySeq hT P
+  have htends : Tendsto u atTop (𝓝 (ksEntropyPartition T P)) := tendsto_ksEntropySeq hT P
   have hle : u ≤ᶠ[atTop] v := by
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
@@ -188,7 +188,7 @@ theorem ksEntropyPartition_le_limsup_log_atomCount [Fintype ι] {μ : Measure α
           exact mul_le_mul_of_nonneg_left hlog_le (le_of_lt (inv_pos.mpr hn0))
       _ = Real.log (Fintype.card ι) := by
           rw [← mul_assoc, inv_mul_cancel₀ (ne_of_gt hn0), one_mul]
-  calc ksEntropyPartition hT P = limsup u atTop := htends.limsup_eq.symm
+  calc ksEntropyPartition T P = limsup u atTop := htends.limsup_eq.symm
     _ ≤ limsup v atTop := limsup_le_limsup hle htends.isCoboundedUnder_le hv_bdd
 
 end ErgodicTheory.Entropy

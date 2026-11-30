@@ -288,7 +288,7 @@ attribute [local instance] biShiftMetricSpace
 theorem dist_eq_distZ (x y : BiShift α₀) : dist x y = distZ x y := rfl
 
 /-- The two-sided θ-metric is an ultrametric (a `local` instance mirroring the `local` metric). -/
-instance instIsUltrametricDist_biShift : IsUltrametricDist (BiShift α₀) :=
+scoped instance instIsUltrametricDist_biShift : IsUltrametricDist (BiShift α₀) :=
   ⟨fun x y z => distZ_triangle_nonarch x y z⟩
 
 /-- **The two-sided left shift is `2`-Lipschitz** for the θ-ultrametric. If `biShiftMap x` and

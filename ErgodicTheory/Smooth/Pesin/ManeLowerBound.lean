@@ -133,7 +133,7 @@ theorem integral_log_abs_det_le_ksEntropy (hT : MeasurePreserving T μ μ) (hac 
     (hξ : IsInjectivityPartition μ T ξ) (hdet : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ) :
-    ((∫ x, Real.log |(fderiv ℝ T x).det| ∂μ : ℝ) : EReal) ≤ Entropy.ksEntropy hT := by
+    ((∫ x, Real.log |(fderiv ℝ T x).det| ∂μ : ℝ) : EReal) ≤ Entropy.ksEntropy μ T := by
   classical
   have hTmeas : Measurable T := hdiff.continuous.measurable
   have h1 : Entropy.condEntropy μ (MeasurableSpace.comap T inferInstance) ξ.cells
@@ -144,13 +144,13 @@ theorem integral_log_abs_det_le_ksEntropy (hT : MeasurePreserving T μ μ) (hac 
           ((Entropy.ksJoin hT ξ k).pullback hT)) ξ.cells :=
     Entropy.condEntropy_mono_of_le (strictFuture_le_comap hT ξ) hTmeas.comap_le ξ
   have h3 : Entropy.condEntropy μ (⨆ k, Entropy.generatedSigmaAlgebra μ
-        ((Entropy.ksJoin hT ξ k).pullback hT)) ξ.cells = Entropy.ksEntropyPartition hT ξ :=
+        ((Entropy.ksJoin hT ξ k).pullback hT)) ξ.cells = Entropy.ksEntropyPartition T ξ :=
     (Krieger.ksEntropyPartition_eq_condEntropy_iSup hT ξ).symm
-  have hR : ∫ x, Real.log |(fderiv ℝ T x).det| ∂μ ≤ Entropy.ksEntropyPartition hT ξ := by
+  have hR : ∫ x, Real.log |(fderiv ℝ T x).det| ∂μ ≤ Entropy.ksEntropyPartition T ξ := by
     rw [← h1, ← h3]; exact h2
   calc ((∫ x, Real.log |(fderiv ℝ T x).det| ∂μ : ℝ) : EReal)
-      ≤ ((Entropy.ksEntropyPartition hT ξ : ℝ) : EReal) := by exact_mod_cast hR
-    _ ≤ Entropy.ksEntropy hT := Entropy.le_ksEntropy hT ξ
+      ≤ ((Entropy.ksEntropyPartition T ξ : ℝ) : EReal) := by exact_mod_cast hR
+    _ ≤ Entropy.ksEntropy μ T := Entropy.le_ksEntropy ξ
 
 /-- **One-sided integrability of the log density suffices.** If `μ ≪ volume` is concentrated on a
 measurable set `K` of finite volume, then `log ρ ∈ L¹(μ)` (`ρ = μ.rnDeriv volume`) follows from
@@ -219,7 +219,7 @@ theorem integral_log_abs_det_le_ksEntropy_of_posLog (hT : MeasurePreserving T μ
     (hμK : μ Kᶜ = 0)
     (hlogρ : Integrable (fun x => Real.posLog ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ) :
-    ((∫ x, Real.log |(fderiv ℝ T x).det| ∂μ : ℝ) : EReal) ≤ Entropy.ksEntropy hT :=
+    ((∫ x, Real.log |(fderiv ℝ T x).det| ∂μ : ℝ) : EReal) ≤ Entropy.ksEntropy μ T :=
   integral_log_abs_det_le_ksEntropy hT hac hdiff hξ hdet
     (integrable_log_rnDeriv_of_integrable_posLog hac hKm hKv hμK hlogρ) hlogdet
 
@@ -259,16 +259,16 @@ theorem sumPosExp_le_ksEntropy_of_SRB (hT : Ergodic T μ)
     (hdiff : Differentiable ℝ T) (hSRB : SRBProperty T μ)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
-    (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
+    (hspec : ∀ i, 0 ≤ exponents μ T (derivativeCocycle T) i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(fderiv ℝ T x).det|) μ) :
-    ((sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint' : ℝ) : EReal)
-      ≤ Entropy.ksEntropy hT.toMeasurePreserving := by
+    ((sumPosExp μ T (derivativeCocycle T) : ℝ) : EReal)
+      ≤ Entropy.ksEntropy μ T := by
   have hdet' : ∀ x, (fderiv ℝ T x).det ≠ 0 := fun x => by
     rw [det_fderiv_eq_det_derivativeCocycle]; exact hdet x
-  have hspE : sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint'
+  have hspE : sumPosExp μ T (derivativeCocycle T)
       = ∫ x, Real.log |(fderiv ℝ T x).det| ∂μ := by
-    rw [sumPosExp_eq_sumAllExp_of_nonneg hT hdet (measurable_derivativeCocycle T) hint hint' hspec,
+    rw [sumPosExp_eq_sumAllExp_of_nonneg hspec,
       sumAllExp_eq_integral_log_abs_det hT hdet (measurable_derivativeCocycle T) hint hint']
     exact integral_congr_ae
       (Filter.Eventually.of_forall (fun x => by
@@ -296,8 +296,8 @@ theorem sumAllExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    ((sumAllExp hT hA hAm hint hint' : ℝ) : EReal)
-      ≤ Entropy.ksEntropy hT.toMeasurePreserving := by
+    ((sumAllExp μ T A : ℝ) : EReal)
+      ≤ Entropy.ksEntropy μ T := by
   have hdetae : ∀ᵐ x ∂μ, |(A x).det| = |(fderiv ℝ T x).det| := by
     filter_upwards [hAT] with x hx
     rw [hx, det_fderiv_eq_det_derivativeCocycle]
@@ -307,7 +307,7 @@ theorem sumAllExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
   have hdet' : ∀ᵐ x ∂μ, (fderiv ℝ T x).det ≠ 0 := by
     filter_upwards [hAT] with x hx
     rw [det_fderiv_eq_det_derivativeCocycle, ← hx]; exact hA x
-  have hsE : sumAllExp hT hA hAm hint hint' = ∫ x, Real.log |(fderiv ℝ T x).det| ∂μ := by
+  have hsE : sumAllExp μ T A = ∫ x, Real.log |(fderiv ℝ T x).det| ∂μ := by
     rw [sumAllExp_eq_integral_log_abs_det hT hA hAm hint hint']
     exact integral_congr_ae (hdetae.mono fun x hx => by simp only [hx])
   rw [hsE]
@@ -330,11 +330,11 @@ theorem sumPosExp_le_ksEntropy_of_ae_eq (hT : Ergodic T μ)
     (hdiff : Differentiable ℝ T) (hSRB : SRBProperty T μ)
     {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
-    (hspec : ∀ i, 0 ≤ exponents hT hA hAm hint hint' i)
+    (hspec : ∀ i, 0 ≤ exponents μ T A i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal)
-      ≤ Entropy.ksEntropy hT.toMeasurePreserving := by
-  rw [sumPosExp_eq_sumAllExp_of_nonneg hT hA hAm hint hint' hspec]
+    ((sumPosExp μ T A : ℝ) : EReal)
+      ≤ Entropy.ksEntropy μ T := by
+  rw [sumPosExp_eq_sumAllExp_of_nonneg hspec]
   exact sumAllExp_le_ksEntropy_of_ae_eq hT hA hAm hint hint' hAT hdiff hSRB hξ hlogρ
 
 end Reverse

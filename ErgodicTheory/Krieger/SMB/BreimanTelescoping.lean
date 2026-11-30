@@ -305,10 +305,10 @@ with the edge telescoping `infoFun_{n+1}(x) = Aₙ(x) + g₀(Tⁿx)`
 `ae_tendsto_orbit_div_atTop_zero`), and an index shift `n ↦ n+1`. -/
 theorem ae_tendsto_div_infoFun (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
     ∀ᵐ x ∂μ, Tendsto (fun n => infoFun herg.toMeasurePreserving P n x / n) atTop
-      (𝓝 (ksEntropyPartition herg.toMeasurePreserving P)) := by
+      (𝓝 (ksEntropyPartition T P)) := by
   have := P.index_nonempty
   set hT := herg.toMeasurePreserving with hhT
-  set h := ksEntropyPartition hT P with hh
+  set h := ksEntropyPartition T P with hh
   have hA : ∀ᵐ x ∂μ, Tendsto (fun n => breimanSum hT P n x / n) atTop (𝓝 h) :=
     ae_tendsto_div_of_breiman_telescoping herg P (breimanSum hT P)
       (Eventually.of_forall fun x n => rfl)
@@ -358,10 +358,10 @@ is dominated by the constant `h` (as `f_n ≥ 0`) and tends to `0` a.e. by the p
 `ae_tendsto_div_infoFun`, so its integral vanishes by dominated convergence. -/
 theorem tendsto_integral_abs_div_infoFun_sub (herg : Ergodic T μ) (P : MeasurePartition μ ι) :
     Tendsto (fun n : ℕ => ∫ x, |infoFun herg.toMeasurePreserving P n x / n
-        - ksEntropyPartition herg.toMeasurePreserving P| ∂μ) atTop (𝓝 0) := by
+        - ksEntropyPartition T P| ∂μ) atTop (𝓝 0) := by
   have := P.index_nonempty
   set hT := herg.toMeasurePreserving with hhT
-  set h := ksEntropyPartition hT P with hh
+  set h := ksEntropyPartition T P with hh
   set f : ℕ → α → ℝ := fun n x => infoFun hT P n x / n with hf_def
   have hh0 : 0 ≤ h := ksEntropyPartition_nonneg hT P
   have hf : ∀ n, Integrable (f n) μ := fun n => (integrable_infoFun hT P n).div_const _
@@ -380,9 +380,9 @@ theorem tendsto_integral_abs_div_infoFun_sub (herg : Ergodic T μ) (P : MeasureP
       ((hpos n).const_mul 2), integral_sub (hf n) (integrable_const h), integral_const_mul]
     simp
   have hmean : Tendsto (fun n => ∫ x, f n x ∂μ - h) atTop (𝓝 0) := by
-    have hint : ∀ n, ∫ x, f n x ∂μ = ksEntropySeq hT P n / n := fun n => by
+    have hint : ∀ n, ∫ x, f n x ∂μ = ksEntropySeq T P n / n := fun n => by
       rw [hf_def, integral_div, integral_infoFun_eq]
-    have hlim : Tendsto (fun n : ℕ => ksEntropySeq hT P n / n - h) atTop (𝓝 (h - h)) :=
+    have hlim : Tendsto (fun n : ℕ => ksEntropySeq T P n / n - h) atTop (𝓝 (h - h)) :=
       (tendsto_ksEntropySeq hT P).sub_const h
     rw [sub_self] at hlim
     exact hlim.congr fun n => by rw [hint]
@@ -421,7 +421,7 @@ theorem upperSMBInMeasure_of_ergodic (herg : Ergodic T μ) (P : MeasurePartition
     UpperSMBInMeasure herg.toMeasurePreserving P := by
   have := P.index_nonempty
   set hT := herg.toMeasurePreserving with hhT
-  set h := ksEntropyPartition hT P with hh
+  set h := ksEntropyPartition T P with hh
   intro ε hε
   set A : ℕ → Set α := fun N => {x | h + ε < (1 / (N : ℝ)) * infoFun hT P N x} with hA
   have hmeasSet : ∀ N, MeasurableSet (A N) := fun N =>

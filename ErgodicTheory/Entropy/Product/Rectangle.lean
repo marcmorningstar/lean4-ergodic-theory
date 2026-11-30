@@ -62,7 +62,7 @@ intersection is null and contributes `0`; for a constant `f ≡ j` (with `n ≥ 
 `η_j`.  Summing over the constant indices recovers `H(η)`. -/
 lemma ksEntropySeq_id_of_pos {ν : Measure Y}
     (η : MeasurePartition ν κ) {n : ℕ} (hn : 1 ≤ n) :
-    ksEntropySeq (MeasurePreserving.id ν) η n = entropy ν η.cells := by
+    ksEntropySeq id η n = entropy ν η.cells := by
   classical
   have hpos : 0 < n := hn
   have : Nonempty (Fin n) := ⟨⟨0, hpos⟩⟩
@@ -72,7 +72,7 @@ lemma ksEntropySeq_id_of_pos {ν : Measure Y}
     rw [ksJoinCells_apply]
     refine Set.iInter_congr fun k => ?_
     rw [Function.iterate_id, Set.preimage_id]
-  rw [ksEntropySeq, ksJoin_cells, entropy_def, entropy_def]
+  rw [ksEntropySeq, entropy_def, entropy_def]
   simp only [hcell]
   set c : κ → (Fin n → κ) := fun j _ => j with hc
   have hvanish : ∀ f ∈ (Finset.univ : Finset (Fin n → κ)),
@@ -107,10 +107,10 @@ eventually the constant `H(η)` (`ksEntropySeq_id_of_pos`), so dividing by `n` a
 Fekete limit gives `0`. -/
 lemma ksEntropyPartition_id_eq_zero {ν : Measure Y} [IsProbabilityMeasure ν]
     (η : MeasurePartition ν κ) :
-    ksEntropyPartition (MeasurePreserving.id ν) η = 0 := by
+    ksEntropyPartition id η = 0 := by
   have hlim : Tendsto (fun n : ℕ => entropy ν η.cells / (n : ℝ)) atTop (𝓝 0) :=
     tendsto_const_div_atTop_nhds_zero_nat (entropy ν η.cells)
-  have hev : (fun n : ℕ => ksEntropySeq (MeasurePreserving.id ν) η n / (n : ℝ))
+  have hev : (fun n : ℕ => ksEntropySeq id η n / (n : ℝ))
       =ᶠ[atTop] (fun n : ℕ => entropy ν η.cells / (n : ℝ)) := by
     filter_upwards [eventually_ge_atTop 1] with n hn
     rw [ksEntropySeq_id_of_pos η hn]
@@ -131,30 +131,31 @@ theorem ksEntropyPartition_rectangle_eq {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {T : X → X} (hT : MeasurePreserving T μ μ) {ι : Type*} [Fintype ι]
     (ξ : MeasurePartition μ ι) (η : MeasurePartition ν κ) :
-    ksEntropyPartition (hT.prod (MeasurePreserving.id ν))
+    ksEntropyPartition (Prod.map T id)
         (joinPartition (ξ.pulledBack (measurePreserving_fst (μ := μ) (ν := ν)))
           (η.pulledBack (measurePreserving_snd (μ := μ) (ν := ν))))
-      = ksEntropyPartition hT ξ := by
+      = ksEntropyPartition T ξ := by
   set hfst := measurePreserving_fst (μ := μ) (ν := ν) with hfst_def
   set hsnd := measurePreserving_snd (μ := μ) (ν := ν) with hsnd_def
   set hidν := MeasurePreserving.id ν with hidν_def
   set hTν := hT.prod hidν with hTν_def
   set ξpb := ξ.pulledBack hfst with hξpb
   set ηpb := η.pulledBack hsnd with hηpb
-  have hξ : ksEntropyPartition hTν ξpb = ksEntropyPartition hT ξ := by
+  have hξ : ksEntropyPartition (Prod.map T id) ξpb = ksEntropyPartition T ξ := by
     rw [hξpb]
-    exact factor_relative_eq hTν hT hfst (funext fun p => rfl) ξ
-  have hη : ksEntropyPartition hTν ηpb = 0 := by
-    rw [hηpb, factor_relative_eq hTν hidν hsnd (funext fun p => rfl) η, hidν_def]
+    exact factor_relative_eq hT hfst (funext fun p => rfl) ξ
+  have hη : ksEntropyPartition (Prod.map T id) ηpb = 0 := by
+    rw [hηpb, factor_relative_eq (T := Prod.map T id) hidν hsnd (funext fun p => rfl) η]
     exact ksEntropyPartition_id_eq_zero η
-  have hlow : ksEntropyPartition hTν ξpb
-      ≤ ksEntropyPartition hTν (joinPartition ξpb ηpb) :=
+  have hlow : ksEntropyPartition (Prod.map T id) ξpb
+      ≤ ksEntropyPartition (Prod.map T id) (joinPartition ξpb ηpb) :=
     ksEntropyPartition_le_join hTν ξpb ηpb
-  have hup : ksEntropyPartition hTν (joinPartition ξpb ηpb)
-      ≤ ksEntropyPartition hTν ξpb + ksEntropyPartition hTν ηpb :=
+  have hup : ksEntropyPartition (Prod.map T id) (joinPartition ξpb ηpb)
+      ≤ ksEntropyPartition (Prod.map T id) ξpb + ksEntropyPartition (Prod.map T id) ηpb :=
     ksEntropyPartition_join_le hTν ξpb ηpb
   rw [hη, add_zero] at hup
-  have heq : ksEntropyPartition hTν (joinPartition ξpb ηpb) = ksEntropyPartition hTν ξpb :=
+  have heq : ksEntropyPartition (Prod.map T id) (joinPartition ξpb ηpb)
+      = ksEntropyPartition (Prod.map T id) ξpb :=
     le_antisymm hup hlow
   rw [heq, hξ]
 

@@ -17,7 +17,7 @@ This file proves that the conditional-fibre Kolmogorov–Sinai entropy
 of the constant-roof (`τ ≡ 1`) Bernoulli suspension's time-`1` map, conditioned on the base factor
 `comap suspensionBaseProj mβ`, is `0`:
 
-`condKsEntropy hm ((bernSuspensionFlow ν).measurePreserving 1) hinv = 0`
+`condKsEntropy 𝒜 μ (φ 1) = 0`
 (`ErgodicTheory.Multifractal.condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero`).
 
 The proof transports the conditional frozen-product vanishing
@@ -52,12 +52,9 @@ variable {α : Type*} {𝒜₁ 𝒜₂ : MeasurableSpace α} [mα : MeasurableSp
   {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
 
 /-- **Congruence of the relative Kolmogorov–Sinai entropy under equality of the conditioning
-σ-algebra.** If two sub-σ-algebras `𝒜₁ = 𝒜₂` coincide, the relative entropies agree for any choice
-of the (proof-irrelevant) measurability and forward-invariance proofs. -/
-theorem condKsEntropy_congr_sigma (hσ : 𝒜₁ = 𝒜₂)
-    (hT : MeasurePreserving T μ μ) (hm₁ : 𝒜₁ ≤ mα) (hinv₁ : MeasurableSpace.comap T 𝒜₁ ≤ 𝒜₁)
-    (hm₂ : 𝒜₂ ≤ mα) (hinv₂ : MeasurableSpace.comap T 𝒜₂ ≤ 𝒜₂) :
-    condKsEntropy hm₁ hT hinv₁ = condKsEntropy hm₂ hT hinv₂ := by
+σ-algebra.** If two sub-σ-algebras `𝒜₁ = 𝒜₂` coincide, the relative entropies agree. -/
+theorem condKsEntropy_congr_sigma (hσ : 𝒜₁ = 𝒜₂) :
+    condKsEntropy 𝒜₁ μ T = condKsEntropy 𝒜₂ μ T := by
   subst hσ
   rfl
 
@@ -105,7 +102,9 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
                 (inferInstance : MeasurableSpace (BiShift α₀)))
             ≤ MeasurableSpace.comap (suspensionBaseProj (α₀ := α₀))
                 (inferInstance : MeasurableSpace (BiShift α₀))) :
-    condKsEntropy hm ((bernSuspensionFlow ν).measurePreserving 1) hinv = 0 := by
+    condKsEntropy (MeasurableSpace.comap suspensionBaseProj inferInstance)
+        (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+            ((bernSuspensionFlow ν).toFun 1) = 0 := by
   have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   set e := suspensionUnitMeasurableEquiv (biShiftEquiv (α₀ := α₀)) measurable_oneRoof rfl
   have hsb : suspensionBaseProj (α₀ := α₀) = Prod.fst ∘ ⇑e :=
@@ -145,13 +144,12 @@ theorem condKsEntropy_bernSuspensionFlow_one_baseProj_eq_zero (ν : Measure α�
     rw [hfun, ← MeasurableSpace.comap_comp]
     exact MeasurableSpace.comap_mono
       (measurable_iff_comap_le.mp (biShiftEquiv (α₀ := α₀)).measurable)
-  rw [condKsEntropy_congr_sigma key ((bernSuspensionFlow ν).measurePreserving 1)
-        hm hinv hm_e hinv_e,
+  rw [condKsEntropy_congr_sigma key,
     condKsEntropy_congr_of_conjugacy ((bernSuspensionFlow ν).measurePreserving 1)
         ((measurePreserving_biShiftEquiv_bernZ ν).prod (MeasurePreserving.id fibreMeasure))
         (suspensionUnitMeasurableEquiv biShiftEquiv measurable_oneRoof rfl)
         (measurePreserving_suspensionUnitEquiv ν) (suspensionUnitEquiv_comp_flow ν)
-        hm_D hinv_D hm_e hinv_e]
+        hm_D]
   exact condKsEntropy_prod_id_eq_zero (measurePreserving_biShiftEquiv_bernZ ν) hm_D hinv_D
 
 end

@@ -72,7 +72,7 @@ namespace ErgodicTheory
 
 noncomputable section
 
-variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ)
 variable (hτ1 : τ = fun _ => (1 : ℝ))
 
@@ -177,11 +177,11 @@ def kur (hdiam : ∀ a b : X, dist a b ≤ 1) (a : X) : X →ᵇ ℝ :=
         _ ≤ dist w w' := abs_dist_sub_le w w' a
         _ ≤ 1 := hdiam w w')
 
-omit [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] in
 @[simp] theorem kur_apply (hdiam : ∀ a b : X, dist a b ≤ 1) (a w : X) :
     (kur hdiam a) w = dist a w := rfl
 
-omit [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] in
 /-- The Kuratowski embedding is an isometry: `‖kur a − kur b‖ = dist a b`. -/
 theorem dist_kur (hdiam : ∀ a b : X, dist a b ≤ 1) (a b : X) :
     dist (kur hdiam a) (kur hdiam b) = dist a b := by
@@ -192,7 +192,7 @@ theorem dist_kur (hdiam : ∀ a b : X, dist a b ≤ 1) (a b : X) :
   · have h := BoundedContinuousFunction.dist_coe_le_dist (f := kur hdiam a) (g := kur hdiam b) b
     rwa [kur_apply, kur_apply, dist_self, Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg] at h
 
-omit [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] in
 /-- The Kuratowski embedding is continuous (it is `1`-Lipschitz). -/
 theorem continuous_kur (hdiam : ∀ a b : X, dist a b ≤ 1) : Continuous (kur hdiam) :=
   (LipschitzWith.of_dist_le_mul (K := 1) (fun a b => by
@@ -209,20 +209,17 @@ points. -/
 def nuFun (hdiam : ∀ a b : X, dist a b ≤ 1) (a : X × ℝ) : X →ᵇ ℝ :=
   (1 - a.2) ^ 2 • kur hdiam a.1 + (1 - (1 - a.2) ^ 2) • kur hdiam (T a.1)
 
-omit [BorelSpace X] in
 /-- **Seam consistency of `muFun`**: `muFun (x, 1) = muFun (T x, 0)`, both equal to `kur (T x)`.
 This is the descent condition across the gluing `(x, 1) ∼ (T x, 0)`. -/
 theorem muFun_seam (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) :
     muFun T hdiam (x, 1) = muFun T hdiam (T x, 0) := by
   simp [muFun]
 
-omit [BorelSpace X] in
 /-- **Seam consistency of `nuFun`**: `nuFun (x, 1) = nuFun (T x, 0)`, both equal to `kur (T x)`. -/
 theorem nuFun_seam (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) :
     nuFun T hdiam (x, 1) = nuFun T hdiam (T x, 0) := by
   simp [nuFun]
 
-omit [BorelSpace X] in
 /-- The `muFun` bundle is jointly continuous in the base point and the height (needs `T`
 continuous). -/
 theorem continuous_muFun (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous ⇑T) :
@@ -231,7 +228,6 @@ theorem continuous_muFun (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous 
   · exact (continuous_const.sub continuous_snd).smul ((continuous_kur hdiam).comp continuous_fst)
   · exact continuous_snd.smul ((continuous_kur hdiam).comp (hT.comp continuous_fst))
 
-omit [BorelSpace X] in
 /-- The `nuFun` bundle is jointly continuous in the base point and the height. -/
 theorem continuous_nuFun (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous ⇑T) :
     Continuous (nuFun T hdiam) := by
@@ -257,7 +253,7 @@ def embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) 
     + dist (nuFun T hdiam (suspensionRep T hτ hτ1 p)) (nuFun T hdiam (suspensionRep T hτ hτ1 q))
     + hgt (suspensionRep T hτ hτ1 p).2 (suspensionRep T hτ hτ1 q).2
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The height gap between two canonical representatives has absolute value at most `1`. -/
 theorem abs_rep_height_le (p q : SuspensionSpace T hτ) :
     |(suspensionRep T hτ hτ1 p).2 - (suspensionRep T hτ hτ1 q).2| ≤ 1 := by
@@ -267,7 +263,6 @@ theorem abs_rep_height_le (p q : SuspensionSpace T hτ) :
   have hq1 := suspensionRep_lt_one T hτ hτ1 q
   rw [abs_le]; exact ⟨by linarith, by linarith⟩
 
-omit [BorelSpace X] in
 /-- The embedding distance is nonnegative. -/
 theorem embDist_nonneg (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     0 ≤ embDist T hτ hτ1 hdiam p q := by
@@ -278,20 +273,17 @@ theorem embDist_nonneg (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSp
     (y := nuFun T hdiam (suspensionRep T hτ hτ1 q))
   unfold embDist; linarith
 
-omit [BorelSpace X] in
 /-- The embedding distance to self is zero. -/
 @[simp] theorem embDist_self (hdiam : ∀ a b : X, dist a b ≤ 1) (p : SuspensionSpace T hτ) :
     embDist T hτ hτ1 hdiam p p = 0 := by
   unfold embDist; simp
 
-omit [BorelSpace X] in
 /-- The embedding distance is symmetric. -/
 theorem embDist_comm (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     embDist T hτ hτ1 hdiam p q = embDist T hτ hτ1 hdiam q p := by
   unfold embDist; rw [dist_comm (muFun T hdiam _), dist_comm (nuFun T hdiam _),
     hgt_comm (suspensionRep T hτ hτ1 p).2]
 
-omit [BorelSpace X] in
 /-- **Triangle inequality** for the embedding distance. The two Kuratowski parts descend from the
 norm triangle inequality of `X →ᵇ ℝ`; the height part from `hgt_triangle`. -/
 theorem embDist_triangle (hdiam : ∀ a b : X, dist a b ≤ 1) (p q r : SuspensionSpace T hτ) :
@@ -304,7 +296,6 @@ theorem embDist_triangle (hdiam : ∀ a b : X, dist a b ≤ 1) (p q r : Suspensi
     (suspensionRep_mem_Ico T hτ hτ1 r)
   unfold embDist; linarith
 
-omit [BorelSpace X] in
 /-- **Separation.** A zero embedding distance forces the two classes to coincide. From the height
 part, the canonical heights agree; from the two Kuratowski parts (with a common height) a linear
 elimination of the weightings shows `kur x = kur y`, hence `x = y` by the Kuratowski isometry. -/
@@ -380,13 +371,12 @@ bounds (the form used for Bowen–Walters
 vertical and seam moves (composed through `embDist_triangle`), and the lower bounds
 extracting the height gap and the two Kuratowski parts from a small embedding distance. -/
 
-omit [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] in
 /-- The Kuratowski difference has sup-norm exactly the base distance. -/
 theorem norm_kur_sub (hdiam : ∀ a b : X, dist a b ≤ 1) (x y : X) :
     ‖kur hdiam x - kur hdiam y‖ = dist x y := by
   rw [← dist_eq_norm, dist_kur]
 
-omit [BorelSpace X] in
 /-- **Same-base vertical bound for `muFun`.** The `muFun` Kuratowski bundle over a fixed base point
 moves by at most the height gap: `dist (muFun (x, s)) (muFun (x, t)) ≤ |s − t|`. This is a
 statement about points of `X × ℝ`, independent of the roof; it is used at raw heights (constant
@@ -400,7 +390,6 @@ theorem dist_muFun_sameBase_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) (s 
         mul_le_mul_of_nonneg_left (hdiam _ _) (abs_nonneg _)
     _ = |s - t| := mul_one _
 
-omit [BorelSpace X] in
 /-- **Same-base vertical bound for `nuFun`** (at heights in `[0, 1]`):
 `dist (nuFun (x, s)) (nuFun (x, t)) ≤ 2 · |s − t|`. Independent of the roof; used at raw and
 normalized heights. -/
@@ -421,7 +410,6 @@ theorem dist_nuFun_sameBase_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) {s 
         mul_le_mul hfac (hdiam _ _) dist_nonneg (by positivity)
     _ = 2 * |s - t| := by ring
 
-omit [BorelSpace X] in
 /-- **Horizontal move bound.** The `muFun` part of the embedding distance at a common height is at
 most the interpolated horizontal length `hlen s x y`. -/
 theorem dist_muFun_le_hlen (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
@@ -438,7 +426,6 @@ theorem dist_muFun_le_hlen (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ} (hs0 
     _ = hlen T s x y := by
         rw [abs_of_nonneg (by linarith), abs_of_nonneg hs0]; rfl
 
-omit [BorelSpace X] in
 /-- The `nuFun` part of the embedding distance at a common height, with its explicit weightings. -/
 theorem dist_nuFun_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     (x y : X) : dist (nuFun T hdiam (x, s)) (nuFun T hdiam (y, s))
@@ -459,7 +446,6 @@ theorem dist_nuFun_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ} (hs0 : 0 �
     _ = (1 - s) ^ 2 * dist x y + (1 - (1 - s) ^ 2) * dist (T x) (T y) := by
         rw [abs_of_nonneg hc1, abs_of_nonneg hc2]
 
-omit [BorelSpace X] in
 /-- **Horizontal upper bound** for the embedding distance: two classes at a common height `s` are
 at embedding distance at most `3 · hlen s x y`. -/
 theorem embDist_le_three_hlen (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ}
@@ -484,7 +470,6 @@ theorem embDist_le_three_hlen (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ}
   have hz : hgt (x, s).2 (y, s).2 = 0 := hgt_self s
   linarith
 
-omit [BorelSpace X] in
 /-- **Vertical upper bound** for the embedding distance: two classes on a common fibre at heights
 `s, u` are at embedding distance at most `4 · |s − u|`. -/
 theorem embDist_vertical_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s u : ℝ}
@@ -519,7 +504,6 @@ theorem embDist_vertical_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s u : ℝ}
   have hh : hgt (x, s).2 (x, u).2 ≤ |s - u| := hgt_le_abs _ _
   linarith
 
-omit [BorelSpace X] in
 /-- **Seam upper bound** for the embedding distance: a class `[x, s]` is within `3 · (1 − s)` of the
 seam image `[T x, 0]`. -/
 theorem embDist_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ}
@@ -552,7 +536,6 @@ theorem embDist_seam_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ}
       _ = 1 - s := by rw [sub_zero, abs_of_nonneg hs.1]
   linarith
 
-omit [BorelSpace X] in
 /-- **Quantitative separation / lower comparison at a common height.** For a mid-range height
 `s ∈ [1/4, 3/4]` the base distance is controlled by the embedding distance: `dist x y ≤
 (16/3) · embDist [x,s] [y,s]`. The `2 × 2` elimination of the two Kuratowski weightings recovers
@@ -608,7 +591,6 @@ theorem dist_base_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ}
     le_trans (mul_le_mul_of_nonneg_right hcoeff hdxy) hfin
   linarith
 
-omit [BorelSpace X] in
 /-- **Lower bound.** The height gap is controlled by the embedding distance. -/
 theorem hgt_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
     hgt (suspensionRep T hτ hτ1 p).2 (suspensionRep T hτ hτ1 q).2 ≤ embDist T hτ hτ1 hdiam p q := by
@@ -618,7 +600,6 @@ theorem hgt_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSp
     (nuFun T hdiam (suspensionRep T hτ hτ1 q)) := dist_nonneg
   unfold embDist; linarith
 
-omit [BorelSpace X] in
 /-- **Lower bound.** The `muFun` Kuratowski part is controlled by the embedding
 distance. -/
 theorem dist_muFun_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
@@ -630,7 +611,6 @@ theorem dist_muFun_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : Suspe
     hgt_nonneg (abs_rep_height_le T hτ hτ1 p q)
   unfold embDist; linarith
 
-omit [BorelSpace X] in
 /-- **Lower bound.** The `nuFun` Kuratowski part is controlled by the embedding
 distance. -/
 theorem dist_nuFun_le_embDist (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
@@ -652,7 +632,7 @@ data at `(Tⁿ x, s − n)`; the seam consistency `muFun_seam`, `nuFun_seam` and
 identity `hgt 1 = hgt 0` glue the strips across the integer seams. Concretely, near any point the
 composite agrees with a single `Continuous.if_le` gluing of the two adjacent strip formulas. -/
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- One-step recursion for the integer base iterate: `T^{n+1} x = T (T^n x)`, valid for every
 integer `n` (the natural-index case is `baseIter_natCast`; this is the `ℤ`-indexed step). -/
 theorem baseIter_add_one (n : ℤ) (x : X) :
@@ -662,7 +642,6 @@ theorem baseIter_add_one (n : ℤ) (x : X) :
     rw [add_comm, suspensionAct_add, suspensionAct_one]
   simp only [baseIter, h, suspensionGen_apply]
 
-omit [BorelSpace X] in
 /-- The integer base iterate `x ↦ Tⁿ x` is continuous when both `T` and `T⁻¹` are continuous
 (forward iterates use `T`, backward iterates use `T⁻¹`). -/
 theorem continuous_baseIter (hT : Continuous ⇑T) (hTs : Continuous ⇑T.symm) (n : ℤ) :
@@ -697,7 +676,7 @@ theorem hgt_one_eq_zero_height {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) : hgt 1 c
   rw [h1, h0, show (1 : ℝ) - (1 - c) = c by ring]
   exact min_comm _ _
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The canonical representative of a class `[x, s]` at *arbitrary* height `s ∈ ℝ` is
 `(T^{⌊s⌋} x, {s})` (integer base iterate at the floor, fractional part as the new height). -/
 theorem suspensionRep_mk' (x : X) (s : ℝ) :
@@ -707,7 +686,6 @@ theorem suspensionRep_mk' (x : X) (s : ℝ) :
   exact suspensionRep_mk T hτ hτ1 (baseIter T hτ ⌊s⌋ x)
     ⟨Int.fract_nonneg s, Int.fract_lt_one s⟩
 
-omit [BorelSpace X] in
 /-- **Quotient-continuity of the embedding distance.** For the canonical quotient topology on the
 suspension space, `p ↦ embDist p q` is continuous. This is the seam-continuity across the integer
 gluings of the mapping torus, and it identifies the `embDist`-metric topology
@@ -808,7 +786,6 @@ on the suspension space whose topology is definitionally the quotient one (no di
 the `MetricSpace.ofDistTopology` idiom. For a compact base this makes the suspension space a Polish
 space. -/
 
-omit [BorelSpace X] in
 /-- Continuity of the embedding distance in its second argument, from the first by symmetry. -/
 theorem continuous_embDist_right (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Continuous ⇑T)
     (hTs : Continuous ⇑T.symm) (p : SuspensionSpace T hτ) :
@@ -816,7 +793,6 @@ theorem continuous_embDist_right (hdiam : ∀ a b : X, dist a b ≤ 1) (hT : Con
   (embDist_continuous T hτ hτ1 hdiam hT hTs p).congr
     (fun r => embDist_comm T hτ hτ1 hdiam r p)
 
-omit [BorelSpace X] in
 /-- **The embedding-distance openness criterion equals the quotient topology.** A set is open in the
 canonical quotient topology iff it contains an `embDist`-ball around each of its points. Backward:
 each ball is open by continuity of `embDist`. Forward (uses compactness of the base): the complement
@@ -868,7 +844,6 @@ noncomputable def suspensionMetricSpace (hdiam : ∀ a b : X, dist a b ≤ 1) (h
     (embDist_triangle T hτ hτ1 hdiam) (embDist_isOpen_iff T hτ hτ1 hdiam hT hTs)
     (fun _ _ h => embDist_eq_zero T hτ hτ1 hdiam h)
 
-omit [BorelSpace X] in
 include hτ1 in
 /-- **The constant-roof suspension space is Polish** for a compact base: a compact metric space is
 second-countable (hence separable) and complete, so it is Polish. Stated for the canonical quotient
@@ -888,13 +863,13 @@ Lipschitz in time: `embDist (ζ_a q) (ζ_b q) ≤ 5 · |a − b|`. For a unit st
 from the vertical and seam move bounds (a single seam is crossed); for a large step the global bound
 `embDist ≤ 5` (the Kuratowski parts are `≤ 1` in norm, the height part `≤ 1`) closes it. -/
 
-omit [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] in
 /-- The Kuratowski image has sup-norm at most `1` (the base has diameter `≤ 1`). -/
 theorem norm_kur_le_one (hdiam : ∀ a b : X, dist a b ≤ 1) (a : X) : ‖kur hdiam a‖ ≤ 1 :=
   (BoundedContinuousFunction.norm_le (by norm_num)).2 fun w => by
     rw [kur_apply, Real.norm_eq_abs, abs_of_nonneg dist_nonneg]; exact hdiam a w
 
-omit [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] in
 /-- A nonnegative sub-convex combination of two Kuratowski images has sup-norm at most `1`. -/
 theorem norm_kur_comb_le (hdiam : ∀ a b : X, dist a b ≤ 1) {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hαβ : α + β ≤ 1) (u v : X) : ‖α • kur hdiam u + β • kur hdiam v‖ ≤ 1 := by
@@ -909,14 +884,12 @@ theorem norm_kur_comb_le (hdiam : ∀ a b : X, dist a b ≤ 1) {α β : ℝ} (h�
         add_le_add (mul_le_mul_of_nonneg_left hu hα) (mul_le_mul_of_nonneg_left hv hβ)
     _ ≤ 1 := by linarith
 
-omit [BorelSpace X] in
 /-- The `muFun` test bundle has sup-norm at most `1` at heights `s ∈ [0, 1]`. -/
 theorem norm_muFun_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     (x : X) : ‖muFun T hdiam (x, s)‖ ≤ 1 := by
   unfold muFun
   exact norm_kur_comb_le hdiam (by linarith) hs0 (by linarith) x (T x)
 
-omit [BorelSpace X] in
 /-- The `nuFun` test bundle has sup-norm at most `1` at heights `s ∈ [0, 1]`. -/
 theorem norm_nuFun_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     (x : X) : ‖nuFun T hdiam (x, s)‖ ≤ 1 := by
@@ -924,7 +897,6 @@ theorem norm_nuFun_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s : ℝ} (hs0 : 0 �
   have hsq : (1 - s) ^ 2 ≤ 1 := by nlinarith
   exact norm_kur_comb_le hdiam (sq_nonneg _) (by nlinarith) (by linarith) x (T x)
 
-omit [BorelSpace X] in
 /-- **Global bound.** The embedding distance never exceeds `5` (Kuratowski parts `≤ 2` each by the
 sup-norm triangle inequality with `‖muFun‖, ‖nuFun‖ ≤ 1`, height part `≤ 1`). -/
 theorem embDist_le_five (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionSpace T hτ) :
@@ -951,7 +923,6 @@ theorem embDist_le_five (hdiam : ∀ a b : X, dist a b ≤ 1) (p q : SuspensionS
     (hgt_le_one_sub _ _).trans (by linarith [abs_nonneg (a.2 - b.2)])
   unfold embDist; linarith
 
-omit [BorelSpace X] in
 /-- **Unit-step vertical bound.** Two points on a common base fibre whose heights differ by `< 1`
 are at embedding distance at most `4 · (r − p)`. If the two heights share a floor this is the
 vertical bound; otherwise exactly one seam is crossed and the seam + vertical bounds combine. -/
@@ -999,7 +970,6 @@ theorem embDist_step_le (hdiam : ∀ a b : X, dist a b ≤ 1) (x : X) {p r : ℝ
               rw [show Int.fract r = r - (⌊r⌋ : ℝ) from rfl, heq]; push_cast; ring]
           linarith
 
-omit [BorelSpace X] in
 /-- **Flow-Lipschitz estimate.** The suspension flow is `5`-Lipschitz in time on each orbit:
 `embDist (ζ_a q) (ζ_b q) ≤ 5 · |a − b|`. Unit steps use `embDist_step_le`; large steps the global
 bound `embDist_le_five`. -/
@@ -1040,7 +1010,6 @@ theorem embDist_flow_le (hdiam : ∀ a b : X, dist a b ≤ 1) (a b : ℝ) (q : S
   · refine (embDist_le_five T hτ hτ1 hdiam _ _).trans ?_
     nlinarith [hbig]
 
-omit [BorelSpace X] in
 /-- **Seam-wrap lower comparison.** For representatives `(x, s)`, `(y, t)` with `s, t ∈ [0, 1)` the
 `T`-image distance is controlled by the embedding distance up to the seam slack `(1 − s) + t`
 (sharp in the wrap regime `s → 1`, `t → 0`): `dist (T x) y ≤ embDist [x,s] [y,t] + (1 − s) + t`. The
@@ -1084,7 +1053,6 @@ theorem dist_map_le_embDist_wrap (hdiam : ∀ a b : X, dist a b ≤ 1) {s t : �
 
 /-! ### The distance of `suspensionMetricSpace` -/
 
-omit [BorelSpace X] in
 /-- Under the metric structure `suspensionMetricSpace`, the bundled
 `dist` is definitionally `embDist` (compare `Livsic.BiShift.Metric.dist_eq_distZ`). Because
 `suspensionMetricSpace` carries the geometric hypotheses `hdiam`/`hT`/`hTs` (and `CompactSpace X`)

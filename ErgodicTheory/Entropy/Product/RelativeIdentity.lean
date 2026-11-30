@@ -75,7 +75,7 @@ both Fekete limits transfers the inequality. -/
 lemma condKsEntropyPartition_le_ksEntropyPartition {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hm : 𝒜 ≤ mα) (hT : MeasurePreserving T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜) (P : MeasurePartition μ ιe) :
-    condKsEntropyPartition hm hT hinv P ≤ ksEntropyPartition hT P := by
+    condKsEntropyPartition 𝒜 T P ≤ ksEntropyPartition T P := by
   refine le_of_tendsto_of_tendsto' (tendsto_condKsEntropySeq hm hT hinv P)
     (tendsto_ksEntropySeq hT P) (fun n => ?_)
   rw [div_eq_mul_inv, div_eq_mul_inv]
@@ -107,21 +107,21 @@ theorem condKsEntropyPartition_prodBPart_eq_zero
     (hinv : MeasurableSpace.comap (Prod.map T (id : Y → Y)) (baseFactor (X := X) (Y := Y))
       ≤ baseFactor (X := X) (Y := Y))
     (m : ℕ) :
-    condKsEntropyPartition hm (hT.prod (MeasurePreserving.id ν)) hinv (prodBPart μ ν m) = 0 := by
+    condKsEntropyPartition baseFactor (Prod.map T id) (prodBPart μ ν m) = 0 := by
   set hsnd := measurePreserving_snd (μ := μ) (ν := ν) with hsnd_def
   set P' := (cgPart Y ν m).pulledBack hsnd with hP'_def
   refine le_antisymm ?_
     (condKsEntropyPartition_nonneg hm (hT.prod (MeasurePreserving.id ν)) hinv (prodBPart μ ν m))
-  have hfrozen : condKsEntropyPartition hm (hT.prod (MeasurePreserving.id ν)) hinv P' = 0 := by
+  have hfrozen : condKsEntropyPartition baseFactor (Prod.map T id) P' = 0 := by
     refine le_antisymm ?_
       (condKsEntropyPartition_nonneg hm (hT.prod (MeasurePreserving.id ν)) hinv P')
-    calc condKsEntropyPartition hm (hT.prod (MeasurePreserving.id ν)) hinv P'
-        ≤ ksEntropyPartition (hT.prod (MeasurePreserving.id ν)) P' :=
+    calc condKsEntropyPartition baseFactor (Prod.map T id) P'
+        ≤ ksEntropyPartition (Prod.map T id) P' :=
           condKsEntropyPartition_le_ksEntropyPartition hm (hT.prod (MeasurePreserving.id ν))
             hinv P'
-      _ = ksEntropyPartition (MeasurePreserving.id ν) (cgPart Y ν m) := by
+      _ = ksEntropyPartition id (cgPart Y ν m) := by
           rw [hP'_def]
-          exact factor_relative_eq (hT.prod (MeasurePreserving.id ν)) (MeasurePreserving.id ν)
+          exact factor_relative_eq (T := Prod.map T id) (MeasurePreserving.id ν)
             hsnd (funext fun p => rfl) (cgPart Y ν m)
       _ = 0 := ksEntropyPartition_id_eq_zero (cgPart Y ν m)
   have hdefect : condEntropy (μ.prod ν)
@@ -184,11 +184,11 @@ theorem condKsEntropy_prod_id_eq_zero (hT : MeasurePreserving T μ μ)
     (hm : (baseFactor (X := X) (Y := Y)) ≤ (inferInstance : MeasurableSpace (X × Y)))
     (hinv : MeasurableSpace.comap (Prod.map T (id : Y → Y)) (baseFactor (X := X) (Y := Y))
       ≤ baseFactor (X := X) (Y := Y)) :
-    condKsEntropy hm (hT.prod (MeasurePreserving.id ν)) hinv = 0 := by
+    condKsEntropy baseFactor (μ.prod ν) (Prod.map T id) = 0 := by
   refine le_antisymm ?_ (condKsEntropy_nonneg hm (hT.prod (MeasurePreserving.id ν)) hinv)
-  have hexp : condKsEntropy hm (hT.prod (MeasurePreserving.id ν)) hinv
+  have hexp : condKsEntropy baseFactor (μ.prod ν) (Prod.map T id)
       = ⨆ n : ℕ, ⨆ P : MeasurePartition (μ.prod ν) (Fin n),
-          ((condKsEntropyPartition hm (hT.prod (MeasurePreserving.id ν)) hinv P : ℝ) : EReal) :=
+          ((condKsEntropyPartition baseFactor (Prod.map T id) P : ℝ) : EReal) :=
     rfl
   rw [hexp]
   refine iSup_le fun n => iSup_le fun P => ?_
@@ -200,12 +200,12 @@ theorem condKsEntropy_prod_id_eq_zero (hT : MeasurePreserving T μ μ)
     rw [measure_univ] at h1
     exact one_ne_zero h1
   · have := hne
-    have hreal : condKsEntropyPartition hm (hT.prod (MeasurePreserving.id ν)) hinv P ≤ 0 := by
+    have hreal : condKsEntropyPartition baseFactor (Prod.map T id) P ≤ 0 := by
       refine ge_of_tendsto' (tendsto_condEntropy_prodBPart_sup_zero P) (fun m => ?_)
       have hA2 := condKsEntropyPartition_le_add_condEntropy hm
         (hT.prod (MeasurePreserving.id ν)) hinv P (prodBPart μ ν m)
       rwa [condKsEntropyPartition_prodBPart_eq_zero hT hm hinv m, zero_add] at hA2
-    calc ((condKsEntropyPartition hm (hT.prod (MeasurePreserving.id ν)) hinv P : ℝ) : EReal)
+    calc ((condKsEntropyPartition baseFactor (Prod.map T id) P : ℝ) : EReal)
         ≤ ((0 : ℝ) : EReal) := EReal.coe_le_coe hreal
       _ = 0 := EReal.coe_zero
 

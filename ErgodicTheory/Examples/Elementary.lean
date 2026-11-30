@@ -150,7 +150,7 @@ probability measures of total mass `1` and agree (`volume = 1 • haarAddCircle`
 distinct instance terms, but no instance diamond arises because each module works under exactly
 one of them. -/
 -- candidate for Mathlib
-instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
+scoped instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   ⟨UnitAddCircle.measure_univ⟩
 
 /-! ## Example 1 — the doubling map
@@ -203,9 +203,7 @@ theorem doublingGen_eigenvalue (i : Fin (Fintype.card (Fin 1))) :
 `M = !![2]` over the (ergodic) doubling map has top Lyapunov exponent `Real.log 2`: the unique
 exponent is `log` of the unique eigenvalue `2` of `M`. -/
 theorem doublingMap_topExponent_eq_log_two :
-    topExponent ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-        (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-        (const_integrableLogNorm_inv doublingGen)
+    topExponent volume doublingMap (fun _ => doublingGen)
       = Real.log 2 := by
   have key :=
     exponents_const_of_symm ergodic_doublingMap doublingGen_transpose doublingGen_det_ne_zero
@@ -285,9 +283,7 @@ generator `M = !![1]` over the (ergodic) irrational rotation by `√2` has Lyapu
 unique eigenvalue of `M` is `1`, and `log 1 = 0`. Rotations preserve lengths, so they exhibit no
 exponential growth. -/
 theorem irrationalRotation_exponents_eq_zero (i : Fin (Fintype.card (Fin 1))) :
-    exponents ergodic_irrationalRotation (const_det_ne_zero rotationGen_det_ne_zero)
-        (const_measurable rotationGen) (const_integrableLogNorm rotationGen)
-        (const_integrableLogNorm_inv rotationGen)
+    exponents volume irrationalRotation (fun _ => rotationGen)
         ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin 1)⟩
       = 0 := by
   rw [exponents_const_of_symm ergodic_irrationalRotation rotationGen_transpose
@@ -401,14 +397,10 @@ itself see `ErgodicTheory.CatMapToral.ergodic_catTorus`,
 (`ErgodicTheory/Examples/CatMap/Toral.lean`,
 `ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`). -/
 theorem catMapMatrix_exponents :
-    exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
-        (const_measurable catMapGen) (const_integrableLogNorm catMapGen)
-        (const_integrableLogNorm_inv catMapGen)
+    exponents volume doublingMap (fun _ => catMapGen)
         ⟨(0 : ℕ), lt_of_lt_of_eq (Fin.isLt (0 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = Real.log ((3 + Real.sqrt 5) / 2) ∧
-    exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
-        (const_measurable catMapGen) (const_integrableLogNorm catMapGen)
-        (const_integrableLogNorm_inv catMapGen)
+    exponents volume doublingMap (fun _ => catMapGen)
         ⟨(1 : ℕ), lt_of_lt_of_eq (Fin.isLt (1 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = Real.log ((3 - Real.sqrt 5) / 2) := by
   obtain ⟨h0, h1⟩ := catMapGen_eigenvalues_closedForm
@@ -425,13 +417,9 @@ theorem catMapMatrix_exponents :
 /-- **The cat-map exponents sum to zero** (the cocycle is conservative: `det M = 1`). Equivalently,
 `log a + log b = log (a b) = log 1 = 0`. -/
 theorem catMapMatrix_exponents_sum_eq_zero :
-    exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
-        (const_measurable catMapGen) (const_integrableLogNorm catMapGen)
-        (const_integrableLogNorm_inv catMapGen)
+    exponents volume doublingMap (fun _ => catMapGen)
         ⟨(0 : ℕ), lt_of_lt_of_eq (Fin.isLt (0 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
-      + exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
-        (const_measurable catMapGen) (const_integrableLogNorm catMapGen)
-        (const_integrableLogNorm_inv catMapGen)
+      + exponents volume doublingMap (fun _ => catMapGen)
         ⟨(1 : ℕ), lt_of_lt_of_eq (Fin.isLt (1 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = 0 := by
   obtain ⟨h0, h1⟩ := catMapMatrix_exponents

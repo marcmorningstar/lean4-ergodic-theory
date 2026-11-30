@@ -198,11 +198,11 @@ Kolmogorov–Sinai entropy of the coordinate partition. -/
 theorem ae_tendsto_logMass_div_dyadic (hσ : Ergodic (shiftMap (α₀ := α₀)) μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n => Real.log (μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ n)))
       / Real.log ((1 / 2 : ℝ) ^ n)) atTop
-      (𝓝 (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) / Real.log 2)) := by
+      (𝓝 (ksEntropyPartition shiftMap (coordPartition μ) / Real.log 2)) := by
   have hsmb := ae_tendsto_div_infoFun hσ (coordPartition μ)
   filter_upwards [hsmb] with x hx
   have hlim : Tendsto (fun n => (infoFun hσ.toMeasurePreserving (coordPartition μ) n x / n)
-      / Real.log 2) atTop (𝓝 (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)
+      / Real.log 2) atTop (𝓝 (ksEntropyPartition shiftMap (coordPartition μ)
         / Real.log 2)) :=
     hx.div_const _
   refine hlim.congr' ?_
@@ -371,9 +371,9 @@ each dyadic gap, so the continuum quotient is squeezed between two dyadic quotie
 converge to `h / log 2` by the dyadic SMB. -/
 theorem ae_tendsto_logMass_div_continuum (hσ : Ergodic (shiftMap (α₀ := α₀)) μ) :
     ∀ᵐ x ∂μ, Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
-      (𝓝[>] (0 : ℝ)) (𝓝 (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)
+      (𝓝[>] (0 : ℝ)) (𝓝 (ksEntropyPartition shiftMap (coordPartition μ)
         / Real.log 2)) := by
-  set L : ℝ := ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) / Real.log 2 with hL
+  set L : ℝ := ksEntropyPartition shiftMap (coordPartition μ) / Real.log 2 with hL
   filter_upwards [ae_tendsto_logMass_div_dyadic hσ] with x hD
   set D := fun n : ℕ => Real.log (μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ n)))
     / Real.log ((1 / 2 : ℝ) ^ n) with hDdef
@@ -425,12 +425,12 @@ The set `s` is the conull set on which the pointwise dimension exists (from
 `ae_tendsto_logMass_div_continuum`); the bridge `dimH_eq_of_localDimension_eq` converts the
 everywhere-on-`s` pointwise limit `α := h / log 2 > 0` into `dimH s = α`. -/
 theorem dimH_eq_ksEntropyPartition_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
-    (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :
+    (hpos : 0 < ksEntropyPartition shiftMap (coordPartition μ)) :
     ∃ s : Set (Shift α₀), μ sᶜ = 0 ∧
       dimH s
-        = ENNReal.ofReal (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)
+        = ENNReal.ofReal (ksEntropyPartition shiftMap (coordPartition μ)
           / Real.log 2) := by
-  set h : ℝ := ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) with hh
+  set h : ℝ := ksEntropyPartition shiftMap (coordPartition μ) with hh
   set L : ℝ := h / Real.log 2 with hLdef
   set s : Set (Shift α₀) :=
     {x | Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
@@ -542,12 +542,12 @@ has the same Kolmogorov–Sinai entropy as the original: the iterated-join entro
 (`entropy_reindex` along `f ↦ e ∘ f`), and the Fekete limit is determined by that sequence. -/
 theorem ksEntropyPartition_coordPartitionFin_eq
     (hσmp : MeasurePreserving (shiftMap (α₀ := α₀)) μ μ) :
-    ksEntropyPartition hσmp (coordPartitionFin μ)
-      = ksEntropyPartition hσmp (coordPartition μ) := by
-  have hseq : ksEntropySeq hσmp (coordPartitionFin μ)
-      = ksEntropySeq hσmp (coordPartition μ) := by
+    ksEntropyPartition shiftMap (coordPartitionFin μ)
+      = ksEntropyPartition shiftMap (coordPartition μ) := by
+  have hseq : ksEntropySeq shiftMap (coordPartitionFin μ)
+      = ksEntropySeq shiftMap (coordPartition μ) := by
     funext n
-    rw [ksEntropySeq, ksEntropySeq, ksJoin_cells, ksJoin_cells]
+    rw [ksEntropySeq, ksEntropySeq]
     rw [← entropy_reindex μ (Equiv.piCongrRight (fun _ : Fin n => (Fintype.equivFin α₀).symm))
       (ksJoinCells (coordPartition μ).cells (shiftMap (α₀ := α₀)) n)]
     refine Finset.sum_congr rfl (fun f _ => ?_)
@@ -568,7 +568,8 @@ omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
 so the Kolmogorov–Sinai generator theorem applies). -/
 theorem ksEntropy_toReal_eq_coordPartition
     (hσmp : MeasurePreserving (shiftMap (α₀ := α₀)) μ μ) :
-    (ErgodicTheory.Entropy.ksEntropy hσmp).toReal = ksEntropyPartition hσmp (coordPartition μ) := by
+    (ErgodicTheory.Entropy.ksEntropy μ shiftMap).toReal
+      = ksEntropyPartition shiftMap (coordPartition μ) := by
   have hgenFin : IsGenerating μ (shiftMap (α₀ := α₀)) (coordPartitionFin μ) := by
     unfold IsGenerating
     rw [generatedSigmaAlgebra_coordPartitionFin_eq]
@@ -589,10 +590,10 @@ coordinate partition's entropy, which the per-partition identity ties to the dim
 hypotheses (`Ergodic shiftMap`, positive entropy) hold for any non-degenerate Bernoulli measure
 (`Multifractal.Bernoulli.Dimension`). The base `log 2` is fixed by the `PiNat` ultrametric. -/
 theorem dimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
-    (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :
+    (hpos : 0 < ksEntropyPartition shiftMap (coordPartition μ)) :
     ∃ s : Set (Shift α₀), μ sᶜ = 0 ∧
       dimH s
-        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
+        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy μ shiftMap).toReal
           / Real.log 2) := by
   rw [ksEntropy_toReal_eq_coordPartition hσ.toMeasurePreserving]
   exact dimH_eq_ksEntropyPartition_div_log_two hσ hpos
@@ -605,15 +606,15 @@ Hausdorff dimension (the least `dimH` of a set of positive measure, `measureLowe
 `h_μ(σ) / log 2`. In particular every set of positive `μ`-measure has Hausdorff dimension at least
 `h_μ(σ) / log 2` (Frostman), and some conull set attains it (Billingsley). -/
 theorem measureDimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
-    (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :
+    (hpos : 0 < ksEntropyPartition shiftMap (coordPartition μ)) :
     measureDimH μ
-        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
+        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy μ shiftMap).toReal
           / Real.log 2) ∧
       measureLowerDimH μ
-        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
+        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy μ shiftMap).toReal
           / Real.log 2) := by
   rw [ksEntropy_toReal_eq_coordPartition hσ.toMeasurePreserving]
-  set L : ℝ := ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) / Real.log 2
+  set L : ℝ := ksEntropyPartition shiftMap (coordPartition μ) / Real.log 2
   have hLpos : 0 < L := div_pos hpos (Real.log_pos (by norm_num))
   have hae : ∀ᵐ x ∂μ, Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
       (𝓝[>] (0 : ℝ)) (𝓝 ((L.toNNReal : ℝ))) := by

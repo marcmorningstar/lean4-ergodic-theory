@@ -169,24 +169,23 @@ The proof combines the per-`n` identity `entropy_join_eq_of_refines`
 divided by `n`, the two Fekete convergences `tendsto_ksEntropySeq` for `A_n` and `B_n`, and limit
 uniqueness. -/
 theorem abramovRokhlin_partition_of_tendsto_condCellSeq [Fintype ι] [Fintype κ]
-    (hm : 𝒜 ≤ mα) (hT : MeasurePreserving T μ μ)
-    (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
+    (hT : MeasurePreserving T μ μ)
     (Q : MeasurePartition μ κ) (P : MeasurePartition μ ι)
     (g : ∀ n, (Fin n → ι) → (Fin n → κ))
     (hrefine : ∀ n f, (ksJoin hT P n).cells f ≤ᵐ[μ] (ksJoin hT Q n).cells (g n f))
     (hlim : Tendsto (fun n => condCellSeq hT Q P n / n) atTop
-        (𝓝 (condKsEntropyPartition hm hT hinv P))) :
-    ksEntropyPartition hT P
-      = ksEntropyPartition hT Q + condKsEntropyPartition hm hT hinv P := by
-  have hpern : ∀ n, ksEntropySeq hT P n = ksEntropySeq hT Q n + condCellSeq hT Q P n := fun n =>
+        (𝓝 (condKsEntropyPartition 𝒜 T P))) :
+    ksEntropyPartition T P
+      = ksEntropyPartition T Q + condKsEntropyPartition 𝒜 T P := by
+  have hpern : ∀ n, ksEntropySeq T P n = ksEntropySeq T Q n + condCellSeq hT Q P n := fun n =>
     entropy_join_eq_of_refines (ksJoin hT Q n) (ksJoin hT P n) (g n) (hrefine n)
-  have hdiv : (fun n => ksEntropySeq hT P n / n)
-      = fun n => ksEntropySeq hT Q n / n + condCellSeq hT Q P n / n := by
+  have hdiv : (fun n => ksEntropySeq T P n / n)
+      = fun n => ksEntropySeq T Q n / n + condCellSeq hT Q P n / n := by
     funext n; rw [hpern n, add_div]
-  have hA : Tendsto (fun n => ksEntropySeq hT P n / n) atTop (𝓝 (ksEntropyPartition hT P)) :=
+  have hA : Tendsto (fun n => ksEntropySeq T P n / n) atTop (𝓝 (ksEntropyPartition T P)) :=
     tendsto_ksEntropySeq hT P
-  have hRHS : Tendsto (fun n => ksEntropySeq hT Q n / n + condCellSeq hT Q P n / n) atTop
-      (𝓝 (ksEntropyPartition hT Q + condKsEntropyPartition hm hT hinv P)) :=
+  have hRHS : Tendsto (fun n => ksEntropySeq T Q n / n + condCellSeq hT Q P n / n) atTop
+      (𝓝 (ksEntropyPartition T Q + condKsEntropyPartition 𝒜 T P)) :=
     (tendsto_ksEntropySeq hT Q).add hlim
   exact tendsto_nhds_unique (hdiv ▸ hA) hRHS
 

@@ -67,7 +67,7 @@ open scoped Matrix
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## The deterministic slow cutoffs and the family `vprime` -/
 
@@ -86,7 +86,6 @@ noncomputable def vprime (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (l
 
 /-! ## `hmeas'` — measurability of every level -/
 
-omit [NeZero d] in
 /-- **Measurability of every level of `vprime`.**  Each level is a `MeasurableSubspace`.  Interior
 levels are `vslow` at a fixed cutoff (measurable via `measurableSubspace_vslow` fed
 `measurable_slowProjector`); the last level is the constant `⊥`, trivially a `MeasurableSubspace`.
@@ -110,7 +109,6 @@ The only non-spectral input is `hslowflag`: the per-point identification of the 
 with the `lambdaBar`-sublevel at the same real threshold.  Given it, `hae` reduces to
 `vassembled`/cast bookkeeping against the ergodic `hspec` interface. -/
 
-omit [NeZero d] in
 /-- **`hae` from the slow-flag identification.**  Under
 
 * `hspec` — the ergodic spectrum-constancy interface consumed by the assembly
@@ -159,7 +157,6 @@ theorem vprime_eq_vassembled_of_slowflag
 Feeding `vprime`, `measurableSubspace_vprime`, and `vprime_eq_vassembled_of_slowflag` into
 `oseledets_filtration_of_interfaces'` supplies its `vprime`/`hmeas'`/`hae` arguments. -/
 
-omit [NeZero d] in
 /-- **End-to-end application.**  The theorem `oseledets_filtration_of_interfaces'` with its
 `vprime`/`hmeas'`/`hae` arguments supplied by `vprime`, `measurableSubspace_vprime`, and
 `vprime_eq_vassembled_of_slowflag`.  The remaining hypotheses are those the assembly needs,

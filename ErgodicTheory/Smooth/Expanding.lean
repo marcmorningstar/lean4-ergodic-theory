@@ -51,9 +51,8 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ErgodicTheory
 
-variable {d : ℕ} [NeZero d]
+variable {d : ℕ}
 
-omit [NeZero d] in
 /-- **The compounded expansion bound.** For a differentiable uniformly expanding map with
 expansion constant `K`, the derivative of the `n`-th iterate stretches every vector by at least
 `Kⁿ`: `Kⁿ · ‖v‖ ≤ ‖D(T^[n]) v‖`. Proved by induction on `n`, using the chain rule
@@ -78,7 +77,6 @@ theorem cocycle_expanding_bound
           exact hexp x v
       _ ≤ ‖fderiv ℝ (T^[n]) (T x) (fderiv ℝ T x v)‖ := ih (T x) (fderiv ℝ T x v)
 
-omit [NeZero d] in
 /-- **Compounded expansion in cocycle form.** The matrix cocycle iterate
 `toEuclideanCLM (cocycle (derivativeCocycle T) T n x)` stretches every vector by at least `Kⁿ`.
 This is `cocycle_expanding_bound` transported through the chain-rule cocycle identity
@@ -94,7 +92,6 @@ theorem cocycle_expanding_bound_clm
 
 /-! ## A uniform lower bound on the norm implies a lower bound on all singular values -/
 
-omit [NeZero d] in
 /-- A uniform lower bound on the stretching of a linear endomorphism of `EuclideanSpace ℝ (Fin d)`
 forces every one of its `d` singular values to be at least that bound: if `c · ‖v‖ ≤ ‖f v‖` for
 every `v`, then `c ≤ σᵢ(f)` for each `i < d`. The proof evaluates `f` on the (unit-norm) right
@@ -114,7 +111,6 @@ theorem le_singularValues_of_forall_le
   rw [hu1, mul_one] at hle
   rw [hσ]; exact hle
 
-omit [NeZero d] in
 /-- **Every singular value is at least `Kⁿ`.** For a differentiable uniformly expanding map with
 constant `K`, every singular value of the cocycle iterate `A⁽ⁿ⁾ = cocycle (derivativeCocycle T) T n`
 is at least `Kⁿ` (for `i < d`). Combines `cocycle_expanding_bound_clm` (the uniform stretching
@@ -145,7 +141,7 @@ section Exponents
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X} {T : X → X}
     {A : X → Matrix (Fin d) (Fin d) ℝ}
 
-omit [NeZero d] [MeasurableSpace X] in
+omit [MeasurableSpace X] in
 /-- **Compounded expansion along an orbit.** If the matrices `A (T^[k] x)` all stretch every vector
 by at least `K ≥ 0`, then the cocycle iterate `A⁽ⁿ⁾(x) = A(T^[n-1] x) ⋯ A(x)` stretches every vector
 by at least `Kⁿ`. -/
@@ -166,7 +162,6 @@ theorem cocycle_expanding_bound_of_forall_iterate {K : ℝ} (hK : 0 ≤ K) {x : 
       _ ≤ K ^ n * ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖ := by gcongr
       _ ≤ _ := ih hshift _
 
-omit [NeZero d] in
 /-- A property holding `μ`-almost everywhere holds along the whole forward orbit of `μ`-almost
 every point, for a measure-preserving `T`. -/
 theorem ae_forall_iterate_of_ae (hT : MeasurePreserving T μ μ) {p : X → Prop}
@@ -177,7 +172,7 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ) (hA : ∀ x, (A x).det �
     (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Every Lyapunov exponent is at least `log K`.** Let `A` be a measurable, log-integrable,
 invertible matrix cocycle over an ergodic system such that, at `μ`-almost every point, `A x`
 stretches every vector by at least `K > 1`. Then each Lyapunov exponent of `A` is at least `log K`.
@@ -186,8 +181,9 @@ The per-index σ-limit `(1/n) log σᵢ(A⁽ⁿ⁾) → exponents i` holds `μ`-
 terms are `≥ (1/n) log Kⁿ = log K` (`cocycle_expanding_bound_of_forall_iterate`,
 `le_singularValues_of_forall_le`), so the limit inherits the bound. -/
 theorem log_le_exponents_of_expanding {K : ℝ} (hK : 1 < K)
-    (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖) (i : Fin d) :
-    Real.log K ≤ exponents hT hA hAm hint hint' i := by
+    (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖) (i : Fin d)
+    [NeZero d] :
+    Real.log K ≤ exponents μ T A i := by
   have hKpos : (0 : ℝ) < K := lt_trans one_pos hK
   obtain ⟨x, hx, hxexp⟩ := ((exponents_tendsto_log_singularValue hT hA hAm hint hint' i).and
     (ae_forall_iterate_of_ae hT.toMeasurePreserving hexp)).exists
@@ -210,25 +206,26 @@ theorem log_le_exponents_of_expanding {K : ℝ} (hK : 1 < K)
   rw [inv_mul_eq_div, le_div_iff₀ hnpos]
   linarith
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Every Lyapunov exponent of an expanding cocycle is strictly positive.** Since each exponent
 is at least `log K` and `K > 1` gives `log K > 0`, every exponent is positive. -/
 theorem exponents_pos_of_expanding {K : ℝ} (hK : 1 < K)
-    (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖) (i : Fin d) :
-    0 < exponents hT hA hAm hint hint' i :=
+    (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖) (i : Fin d)
+    [NeZero d] :
+    0 < exponents μ T A i :=
   lt_of_lt_of_le (Real.log_pos hK) (log_le_exponents_of_expanding hT hA hAm hint hint' hK hexp i)
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **For an expanding cocycle, the positive-exponent sum is the full exponent sum.** Every
 Lyapunov exponent is strictly positive (`exponents_pos_of_expanding`), so this is the
 specialization of `sumPosExp_eq_sumAllExp_of_nonneg`. -/
 theorem sumPosExp_eq_sumAllExp_of_expanding {K : ℝ} (hK : 1 < K)
-    (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖) :
-    sumPosExp hT hA hAm hint hint' = sumAllExp hT hA hAm hint hint' :=
-  sumPosExp_eq_sumAllExp_of_nonneg hT hA hAm hint hint'
+    (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖) [NeZero d] :
+    sumPosExp μ T A = sumAllExp μ T A :=
+  sumPosExp_eq_sumAllExp_of_nonneg
     (fun i => (exponents_pos_of_expanding hT hA hAm hint hint' hK hexp i).le)
 
-include hA hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin and Rokhlin right-hand sides agree for an expanding cocycle.** For a measurable,
 log-integrable, invertible matrix cocycle `A` over an ergodic system that expands every vector by
 `K > 1` at `μ`-almost every point, the sum of the positive Lyapunov exponents equals the integrated
@@ -238,8 +235,8 @@ differentiable map this is `∫ log|det Dₓ T| dμ`.
 Since all exponents are positive, `∑λ⁺ = ∑λ` (`sumPosExp_eq_sumAllExp_of_expanding`), and the
 trace–determinant identity `sumAllExp_eq_integral_log_abs_det` rewrites `∑λ` as `∫ log|det A|`. -/
 theorem sumPosExp_eq_integral_log_abs_det_of_expanding {K : ℝ} (hK : 1 < K)
-    (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖) :
-    sumPosExp hT hA hAm hint hint' = ∫ x, Real.log |(A x).det| ∂μ := by
+    (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖) [NeZero d] :
+    sumPosExp μ T A = ∫ x, Real.log |(A x).det| ∂μ := by
   rw [sumPosExp_eq_sumAllExp_of_expanding hT hA hAm hint hint' hK hexp,
     sumAllExp_eq_integral_log_abs_det hT hA hAm hint hint']
 

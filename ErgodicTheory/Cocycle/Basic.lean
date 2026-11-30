@@ -89,7 +89,7 @@ def IntegrableLogNorm [MeasurableSpace X] (A : X → Matrix (Fin d) (Fin d) ℝ)
 Each entry of a product is the finite sum `(A * B) i j = ∑ k, A i k * B k j`
 (`Matrix.mul_apply`), and the entry-coordinate projections are measurable because the
 matrix space carries the Pi measurable structure (`Matrix.instMeasurableSpace`). -/
-instance instMeasurableMul₂Matrix {m α : Type*} [Fintype m] [MeasurableSpace α]
+scoped instance instMeasurableMul₂Matrix {m α : Type*} [Fintype m] [MeasurableSpace α]
     [NonUnitalNonAssocSemiring α] [MeasurableMul₂ α] [MeasurableAdd₂ α] :
     MeasurableMul₂ (Matrix m m α) := by
   have hentry : ∀ i j : m, Measurable fun M : Matrix m m α => M i j := fun i j =>

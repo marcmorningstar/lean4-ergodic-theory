@@ -974,7 +974,7 @@ partition for `T` with derivative field `D` (measurable determinant, nonsingular
 equals the integrated volume distortion: `h(T, ξ) = ∫ log |det D x| dμ`.
 
 Assembled from the sharp-rate identity
-`ksEntropyPartition hT ξ = condEntropy μ (⨆ k, σ((ksJoin ξ k).pullback)) ξ.cells`
+`ksEntropyPartition T ξ = condEntropy μ (⨆ k, σ((ksJoin ξ k).pullback)) ξ.cells`
 (`ksEntropyPartition_eq_condEntropy_iSup`), the passage from the strict future to `comap T mα`
 (`condEntropy_strictFuture_eq_comap_of_generatingMod0`, using `hgen`), and the Jacobian identity
 (`condEntropy_comap_eq_integral_log_abs_det_of_piecewise`). A literal generator is a generator
@@ -986,7 +986,7 @@ theorem ksEntropyPartition_eq_integral_log_abs_det
     (hgen : ErgodicTheory.Entropy.IsGeneratingMod0 μ T ξ)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(D x).det|) μ) :
-    ErgodicTheory.Entropy.ksEntropyPartition hT ξ = ∫ x, Real.log |(D x).det| ∂μ := by
+    ErgodicTheory.Entropy.ksEntropyPartition T ξ = ∫ x, Real.log |(D x).det| ∂μ := by
   rw [ErgodicTheory.Krieger.ksEntropyPartition_eq_condEntropy_iSup hT ξ,
     condEntropy_strictFuture_eq_comap_of_generatingMod0 hT ξ hgen,
     condEntropy_comap_eq_integral_log_abs_det_of_piecewise hT hac hDm hξ hdet hlogρ hlogdet]
@@ -1001,7 +1001,7 @@ theorem ksEntropy_eq_integral_log_abs_det
     (hgen : ErgodicTheory.Entropy.IsGeneratingMod0 μ T ξ)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(D x).det|) μ) :
-    ErgodicTheory.Entropy.ksEntropy hT = ((∫ x, Real.log |(D x).det| ∂μ : ℝ) : EReal) := by
+    ErgodicTheory.Entropy.ksEntropy μ T = ((∫ x, Real.log |(D x).det| ∂μ : ℝ) : EReal) := by
   rw [ksEntropy_eq_ksEntropyPartition_of_generatingMod0 hT ξ hgen,
     ksEntropyPartition_eq_integral_log_abs_det hT hac hDm hξ hdet hgen hlogρ hlogdet]
 
@@ -1043,9 +1043,9 @@ theorem pesin_formula_expanding {d : ℕ} [NeZero d]
     {K : ℝ} (hK : 1 < K)
     (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    ErgodicTheory.Entropy.ksEntropy hErg.toMeasurePreserving
-        = ((ErgodicTheory.sumPosExp hErg hA hAm hint hint' : ℝ) : EReal) ∧
-      ErgodicTheory.sumPosExp hErg hA hAm hint hint' = ∫ x, Real.log |(A x).det| ∂μ := by
+    ErgodicTheory.Entropy.ksEntropy μ T
+        = ((ErgodicTheory.sumPosExp μ T A : ℝ) : EReal) ∧
+      ErgodicTheory.sumPosExp μ T A = ∫ x, Real.log |(A x).det| ∂μ := by
   have hdetD : (fun x => (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).det) = fun x => (A x).det :=
     funext fun x => det_toEuclideanCLM (A x)
   have hsum := sumPosExp_eq_integral_log_abs_det_of_expanding hErg hA hAm hint hint' hK hexp

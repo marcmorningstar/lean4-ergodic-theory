@@ -80,7 +80,7 @@ noncomputable section
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## The complement-projector algebra at the `qpow` (Lyapunov) cut
 
@@ -89,7 +89,7 @@ idempotent (`bandProjector_isSelfAdjoint`, `bandProjector_indicator_mul_self`). 
 complement `1 − bandProjector` is one too; this is the `qpow`-scale analogue of the `Iic`/`Ioi`
 complement identity, stated directly on the band projector. -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` of the fast band is self-adjoint. -/
 theorem isSelfAdjoint_one_sub_bandProjector (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (c : ℝ)
     (n : ℕ) (x : X) :
@@ -97,7 +97,7 @@ theorem isSelfAdjoint_one_sub_bandProjector (A : X → Matrix (Fin d) (Fin d) �
   (IsSelfAdjoint.one (R := Matrix (Fin d) (Fin d) ℝ)).sub
     (bandProjector_isSelfAdjoint A T (Set.indicator (Set.Ioi c) 1) n x)
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` of the fast band is idempotent:
 `(1 − P)² = 1 − 2P + P² = 1 − P` since `P² = P` (`bandProjector_indicator_mul_self`). -/
 theorem one_sub_bandProjector_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (c : ℝ)
@@ -124,7 +124,7 @@ noncomputable def vSlowSingularStep (A : X → Matrix (Fin d) (Fin d) ℝ) (T : 
   LinearMap.range (Matrix.toEuclideanCLM (𝕜 := ℝ)
     (1 - bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)).toLinearMap
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **The complement bridge.** The orthogonal-projection matrix onto the `n`-step slow space equals
 `1 − bandProjector A T (𝟙_{(c,∞)}) n x`, the complement of the fast band projector. Direct from the
 projector/range bridge `orthProjMatrix_range_toEuclideanCLM` and the complement-projector algebra
@@ -141,7 +141,7 @@ theorem orthProjMatrix_vSlowSingularStep (A : X → Matrix (Fin d) (Fin d) ℝ) 
 The complement bridge turns the consecutive slow projector increment into the consecutive fast
 band increment: the `1`s cancel and the difference flips sign, which does not change the norm. -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Slow increment equals fast (band) increment in norm.** The consecutive slow-projector
 increment has the same operator norm as the consecutive fast band-projector increment at the same
 Lyapunov cut `c`:
@@ -172,7 +172,7 @@ projector, given summable fast-band increments (supplied almost surely by
 `ErgodicTheory.summable_norm_bandProjector_succ_sub_of_windows`,
 `Lyapunov/Singular/BandLimit.lean`). -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Summability transfer.** The slow-projector increments are summable iff the fast band-projector
 increments are. Immediate from the per-step norm identity
 `norm_vSlowSingularStep_proj_succ_sub_eq_band`. -/
@@ -187,7 +187,7 @@ theorem summable_vSlowSingularStep_increment_iff_band (A : X → Matrix (Fin d) 
   intro n
   exact norm_vSlowSingularStep_proj_succ_sub_eq_band A T c n x
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **The limit slow projector.** If the fast band-projector increments are summable, then the
 slow orthogonal projectors
 `orthProjMatrix (vSlowSingularStep A T c n x)` converge to a matrix `P` that is again an orthogonal
@@ -216,7 +216,7 @@ theorem exists_tendsto_orthProjMatrix_vSlowSingularStep_of_summable
 The slow projector converges to the complement `1 − P_fast` of the fast band limit `P_fast`:
 the limit slow space is the orthogonal complement of the limit fast space. -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Slow projector → complement of the fast limit.** If the fast band projectors converge to
 `P_fast`, then the slow projectors `orthProjMatrix (vSlowSingularStep A T c n x)` converge to the
 complement `1 − P_fast`. Continuity of `M ↦ 1 − M` applied to the complement bridge
@@ -238,7 +238,7 @@ Each `n`-step slow space is a `MeasurableSubspace` (in `x`). The complement of t
 fast band is the slow spectral projector `cfc (𝟙_{(-∞,c]}) (qpow)`, which is measurable by
 `measurable_spectralProjector` applied to the measurable, self-adjoint `qpow` family. -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- The complement `1 − bandProjector A T (𝟙_{(c,∞)}) n x` equals the slow spectral projector
 `cfc (𝟙_{(-∞,c]} 1) (qpow A T n x)` — the `qpow`-scale orthogonal-complement `cfc` identity (the
 `qpow` analogue of the `Iic`/`Ioi` complement identity). The `{0,1}`
@@ -273,7 +273,7 @@ theorem one_sub_bandProjector_eq_cfc_Iic (A : X → Matrix (Fin d) (Fin d) ℝ) 
   rw [bandProjector, ← hS, eq_comm]
   exact eq_sub_of_add_eq hsum
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **The slow space is the range of the slow `qpow` spectral projector.** `vSlowSingularStep A T c
 n x` equals the range of `cfc (𝟙_{(-∞,c]} 1) (qpow A T n x)`, the orthogonal projector onto the span
 of the `qpow` eigenvectors with eigenvalue `≤ c`. Rewriting the defining complement via the
@@ -285,7 +285,6 @@ theorem vSlowSingularStep_eq_range_cfc (A : X → Matrix (Fin d) (Fin d) ℝ) (T
           (cfc (Set.indicator (Set.Iic c) (1 : ℝ → ℝ)) (qpow A T n x))).toLinearMap := by
   rw [vSlowSingularStep, one_sub_bandProjector_eq_cfc_Iic]
 
-omit [NeZero d] in
 /-- **Measurability of the `n`-step slow space.** For each fixed step `n` and Lyapunov cut `c`, the
 family `x ↦ vSlowSingularStep A T c n x` is a `MeasurableSubspace`. The defining matrix is the slow
 `qpow` spectral projector `cfc (𝟙_{(-∞,c]} 1) (qpow A T n x)`
@@ -325,7 +324,7 @@ vSlowSingularStep … c' …`. This is the finite-step incarnation of the nested
 `V₁ ⊆ V₂ ⊆ ⋯` of Oseledets' filtration. The range of a spectral `≤ c` projector is the `≤ c`
 eigenspace, and `≤ c` eigenspaces nest as `c` grows. -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- The slow `qpow` spectral projector fixes every slow eigenvector at a smaller cut: if `c ≤ c'`,
 then `cfc (𝟙_{(-∞,c']}) (qpow) ∘ cfc (𝟙_{(-∞,c]}) (qpow) = cfc (𝟙_{(-∞,c]}) (qpow)`, because on the
 spectrum the larger indicator dominates the smaller (`𝟙_{(-∞,c']}·𝟙_{(-∞,c]} = 𝟙_{(-∞,c]}`). This is
@@ -350,7 +349,7 @@ theorem cfc_Iic_mul_Iic_of_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → 
     · rw [Set.indicator_of_notMem hs]; simp
   rw [← cfc_mul _ _ _ hcontc' hcontc, hmul]
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **The antitone finite-step slow flag.** For `c ≤ c'`, the `n`-step slow space at cut `c` is
 contained in the one at cut `c'`: `vSlowSingularStep A T c n x ≤ vSlowSingularStep A T c' n x`. The
 smaller-cut slow projector factors through the larger-cut one (`cfc_Iic_mul_Iic_of_le`), so each

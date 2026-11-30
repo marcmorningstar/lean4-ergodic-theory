@@ -5,6 +5,31 @@ Mathlib v4.36.0), as in Mathlib and Batteries. There is no separate package vers
 
 ## Unreleased
 
+- **Breaking: total definitions.** `ksEntropySeq`, `ksEntropyPartition`, `ksEntropy`,
+  `condKsEntropySeq`, `condKsEntropyPartition`, `condKsEntropy`, `chosenLam`, `exponents`,
+  `topExponent`, `botExp`, `sumPosExp`, `sumNonnegExp`, `sumNegExp`, `sumAllExp`, `gammaK` and
+  `UnstableJacobianRate` no longer take proofs: write `ksEntropy μ T`, `ksEntropyPartition T P`,
+  `condKsEntropy 𝒜 μ T`, `exponents μ T A`, `gammaK μ T A k`, `UnstableJacobianRate μ T χ`.
+  `Krieger.StageCapacity` takes `e μ` in place of the measure-preservation proof. Theorems whose
+  hypotheses served only to form these terms lose those hypotheses (for example `le_ksEntropy`,
+  `sumPosExp_nonneg`, `ksEntropySeq_zero`, `ksEntropySeq_nonneg`, `factor_relative_eq`). New
+  lemmas `ksEntropySeq_def`, `condKsEntropySeq_def`, `ksEntropyPartition_eq_lim`,
+  `condKsEntropyPartition_eq_lim`. No declaration is removed.
+- New `oseledets_filtration_normedSpace` (`ErgodicTheory.Lyapunov.NormedSpace`): the Oseledets
+  filtration theorem for cocycles of continuous linear maps on a finite-dimensional real normed
+  space; with `clmCocycle`, `toEuclideanMatrix`, `MeasurableSubspace.measurableSet_mem`.
+- New `ErgodicTheory.Continuous.AddAction`: `MeasurePreservingFlow.ofAddAction`,
+  `ofVAddInvariantMeasure`, `toAddAction` and their compatibility lemmas.
+- New `OperatorEntropy.vonNeumannEntropy_eq_trace_cfc`.
+- **Breaking: scoped instances.** The instances on Mathlib types (`MeasurableMul₂`/`MeasurableAdd₂`
+  and `OpensMeasurableSpace` on matrices, `PolishSpace C(X, X)`,
+  `PolishSpace (ProbabilityMeasure X)`, `IsProbabilityMeasure` of Haar measure on `UnitAddCircle`,
+  `Fintype (countablePartition α n)`, `IsUltrametricDist` on shift spaces) are now `scoped`; use
+  `open scoped ErgodicTheory` (or `ErgodicTheory.Entropy`, `ErgodicTheory.Livsic`) outside the
+  namespaces.
+- About 250 `omit ... in` lines removed by moving instance arguments from `variable` blocks to
+  the declarations that use them.
+
 - New module `ErgodicTheory.Smooth.Pesin.UnstableJacobian`: the unstable-Jacobian growth rate
   `unstableJacobianGrowthRate A T x = limsup (1/n) ∑ᵢ log⁺ σᵢ(A⁽ⁿ⁾(x))`, defined for every
   cocycle; it is a.e. a limit and equals `∑ λᵢ⁺` (`ae_tendsto_sum_posLog_singularValues`,

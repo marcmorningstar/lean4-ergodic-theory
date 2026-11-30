@@ -49,11 +49,11 @@ open scoped Matrix Matrix.Norms.L2Operator
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## Forward inclusion of `hslowflag` from `hupper` -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **`vslow (exp t) ⊆ lambdaSublevel t` from `hupper`.**  A nonzero vector in the Λ-slow band
 at level `e^t` has, by `hupper`, `limsup (1/n) log‖A⁽ⁿ⁾ v‖ ≤ t`; that `limsup` *is*
 `lambdaBar A T x v` (`limsup_log_norm_cocycle_eq_lambdaBar`), so `lambdaBar A T x v ≤ t`, i.e.
@@ -83,7 +83,6 @@ has `lambdaBar = specList i` exactly (`lambdaBar_eq_on_stratum`), and that `lamb
 `limsup` (`limsup_log_norm_cocycle_eq_lambdaBar`).  So `limsup ≤ specList i` holds (with
 equality) and `hub` needs no separate analytic input. -/
 
-omit [NeZero d] in
 /-- **`hub` from `vflag` membership (a.e.).**  On the `IsUltrametricGrowth` good set the
 per-stratum `limsup` equals the exact exponent `specList i`, so in particular
 `limsup ≤ specList i` — the upper half consumed by
@@ -104,7 +103,6 @@ theorem limsup_log_norm_cocycle_apply_le_specList_of_mem_stratum
 
 /-! ## Assembling `hslowflag` from the forward (`hupper`) and reverse inclusions -/
 
-omit [NeZero d] in
 /-- **`hslowflag` from `hupper` and the reverse inclusion.**  Combines the forward inclusion
 `vslow (exp t) ⊆ lambdaSublevel t` (derived from `hupper` via
 `vslow_subset_lambdaSublevel_of_upper`) with the reverse inclusion `hslowrev`

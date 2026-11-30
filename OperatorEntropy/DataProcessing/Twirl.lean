@@ -51,7 +51,7 @@ namespace OperatorEntropy.Lieb
 
 section Twirl
 
-variable {nA nE : Type*} [Fintype nA] [DecidableEq nA] [Fintype nE] [DecidableEq nE]
+variable {nA nE : Type*} [DecidableEq nA] [Fintype nE] [DecidableEq nE]
 variable {d : ℕ} [NeZero d] (e : nE ≃ ZMod d)
 
 /-- Character orthogonality (the "pinch" phase sum): for `k k' : ZMod d`,
@@ -89,7 +89,7 @@ def Wmat (a b : ZMod d) : Matrix nE nE ℂ := shiftMat e a * clockMat e b
 def Epinch (M : Matrix (nA × nE) (nA × nE) ℂ) : Matrix (nA × nE) (nA × nE) ℂ :=
   fun p q => if p.2 = q.2 then M p q else 0
 
-omit [Fintype nA] [Fintype nE] in
+omit [Fintype nE] in
 /-- `1 ⊗ Z^b` is the diagonal matrix of the phases on the whole system. -/
 lemma one_kron_clock (b : ZMod d) :
     (1 : Matrix nA nA ℂ) ⊗ₖ clockMat e b
@@ -101,7 +101,7 @@ lemma one_kron_clock (b : ZMod d) :
   rw [one_mul]
 
 /-- **Clock pinch.**  `∑_b (1 ⊗ Z^b) M (1 ⊗ Z^b)ᴴ = d • (E-diagonal pinch of M)`. -/
-lemma clock_pinch (M : Matrix (nA × nE) (nA × nE) ℂ) :
+lemma clock_pinch (M : Matrix (nA × nE) (nA × nE) ℂ) [Fintype nA] :
     (∑ b : ZMod d, (1 ⊗ₖ clockMat e b) * M * (1 ⊗ₖ clockMat e b)ᴴ)
       = (d : ℂ) • Epinch M := by
   ext p q
@@ -123,7 +123,7 @@ lemma clock_pinch (M : Matrix (nA × nE) (nA × nE) ℂ) :
   · rw [smul_eq_mul, mul_comm]
   · rw [mul_zero, smul_zero]
 
-omit [Fintype nA] [Fintype nE] [NeZero d] in
+omit [Fintype nE] [NeZero d] in
 /-- Entrywise value of `1 ⊗ X^a`. -/
 lemma oneShift_apply (a : ZMod d) (p u : nA × nE) :
     ((1 : Matrix nA nA ℂ) ⊗ₖ shiftMat e a) p u
@@ -131,7 +131,7 @@ lemma oneShift_apply (a : ZMod d) (p u : nA × nE) :
         * (if u.2 = e.symm (e p.2 - a) then 1 else 0) := by
   rw [Matrix.kronecker_apply, Matrix.one_apply, shiftMat]
 
-omit [Fintype nA] [Fintype nE] [NeZero d] in
+omit [Fintype nE] [NeZero d] in
 /-- `1 ⊗ X^a` vanishes off the graph of the shifted permutation. -/
 lemma oneShift_apply_ne (a : ZMod d) (p u : nA × nE)
     (hu : u ≠ (p.1, e.symm (e p.2 - a))) :
@@ -143,7 +143,7 @@ lemma oneShift_apply_ne (a : ZMod d) (p u : nA × nE)
   · rw [zero_mul]
   · rw [zero_mul]
 
-omit [Fintype nA] [Fintype nE] [NeZero d] in
+omit [Fintype nE] [NeZero d] in
 /-- `1 ⊗ X^a` is `1` on the graph of the shifted permutation. -/
 lemma oneShift_apply_self (a : ZMod d) (p : nA × nE) :
     ((1 : Matrix nA nA ℂ) ⊗ₖ shiftMat e a) p (p.1, e.symm (e p.2 - a)) = 1 := by
@@ -152,7 +152,7 @@ lemma oneShift_apply_self (a : ZMod d) (p : nA × nE) :
 
 omit [NeZero d] in
 /-- **Conjugation by `1 ⊗ X^a` is a relabelling** (submatrix by the inverse shift). -/
-lemma one_kron_shift_conj (a : ZMod d) (N : Matrix (nA × nE) (nA × nE) ℂ) :
+lemma one_kron_shift_conj (a : ZMod d) (N : Matrix (nA × nE) (nA × nE) ℂ) [Fintype nA] :
     (1 ⊗ₖ shiftMat e a) * N * (1 ⊗ₖ shiftMat e a)ᴴ
       = N.submatrix (fun p => (p.1, e.symm (e p.2 - a)))
           (fun p => (p.1, e.symm (e p.2 - a))) := by
@@ -175,7 +175,7 @@ lemma one_kron_shift_conj (a : ZMod d) (N : Matrix (nA × nE) (nA × nE) ℂ) :
 
 /-- **Shift spread.**  Averaging the pinch over all shifts yields the partial trace tensored
 with the identity: `∑_a (1 ⊗ X^a) (pinch M) (1 ⊗ X^a)ᴴ = (Tr_E M) ⊗ 1`. -/
-lemma shift_spread (M : Matrix (nA × nE) (nA × nE) ℂ) :
+lemma shift_spread (M : Matrix (nA × nE) (nA × nE) ℂ) [Fintype nA] :
     (∑ a : ZMod d, (1 ⊗ₖ shiftMat e a) * (Epinch M) * (1 ⊗ₖ shiftMat e a)ᴴ)
       = partialTraceRight M ⊗ₖ (1 : Matrix nE nE ℂ) := by
   simp_rw [one_kron_shift_conj]
@@ -196,14 +196,14 @@ lemma shift_spread (M : Matrix (nA × nE) (nA × nE) ℂ) :
     rw [Finset.sum_const_zero, mul_zero]
 
 /-- `1 ⊗ W a b` factors as `(1 ⊗ X^a)(1 ⊗ Z^b)`. -/
-lemma one_kron_Wmat (a b : ZMod d) :
+lemma one_kron_Wmat (a b : ZMod d) [Fintype nA] :
     (1 : Matrix nA nA ℂ) ⊗ₖ Wmat e a b
       = (1 ⊗ₖ shiftMat e a) * (1 ⊗ₖ clockMat e b) := by
   rw [Wmat, ← Matrix.mul_kronecker_mul, Matrix.one_mul]
 
 /-- **The Weyl twirl (depolarising identity).**
 `∑_{a,b} (1 ⊗ W a b) M (1 ⊗ W a b)ᴴ = d • ((Tr_E M) ⊗ 1)`. -/
-lemma twirl_sum (M : Matrix (nA × nE) (nA × nE) ℂ) :
+lemma twirl_sum (M : Matrix (nA × nE) (nA × nE) ℂ) [Fintype nA] :
     (∑ a : ZMod d, ∑ b : ZMod d, (1 ⊗ₖ Wmat e a b) * M * (1 ⊗ₖ Wmat e a b)ᴴ)
       = (d : ℂ) • (partialTraceRight M ⊗ₖ (1 : Matrix nE nE ℂ)) := by
   have hb : ∀ a : ZMod d,
@@ -239,7 +239,7 @@ lemma clockMat_star_mul (b : ZMod d) : star (clockMat e b) * clockMat e b = 1 :=
   rw [Pi.star_apply, ← starRingEnd_apply, AddChar.starComp_apply hR, AddChar.inv_apply,
     ← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
 
-omit [Fintype nA] [NeZero d] in
+omit [NeZero d] in
 /-- `X^a` is unitary (`star X^a · X^a = 1`). -/
 lemma shiftMat_star_mul (a : ZMod d) : star (shiftMat e a) * shiftMat e a = 1 := by
   ext s s'
@@ -263,7 +263,6 @@ lemma shiftMat_star_mul (a : ZMod d) : star (shiftMat e a) * shiftMat e a = 1 :=
     rw [ite_eq_right hne, star_zero, zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
-omit [Fintype nA] in
 /-- `W a b` is unitary (`star (W a b) · W a b = 1`). -/
 lemma Wmat_star_mul (a b : ZMod d) : star (Wmat e a b) * Wmat e a b = 1 := by
   rw [Wmat, star_mul, mul_assoc,
@@ -271,7 +270,7 @@ lemma Wmat_star_mul (a b : ZMod d) : star (Wmat e a b) * Wmat e a b = 1 := by
     shiftMat_star_mul, one_mul, clockMat_star_mul]
 
 /-- `1 ⊗ W a b` is unitary (`star (1 ⊗ W a b) · (1 ⊗ W a b) = 1`). -/
-lemma one_kron_Wmat_star_mul (a b : ZMod d) :
+lemma one_kron_Wmat_star_mul (a b : ZMod d) [Fintype nA] :
     star ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e a b) * ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e a b) = 1 := by
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
     ← Matrix.star_eq_conjTranspose, ← Matrix.mul_kronecker_mul, Matrix.one_mul,

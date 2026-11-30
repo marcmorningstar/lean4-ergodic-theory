@@ -50,7 +50,7 @@ open scoped Matrix InnerProductSpace Matrix.Norms.L2Operator
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ}
+variable {X : Type*} {d : ℕ}
 
 /-! ## The abstract Gram-eigenvector cross bound -/
 
@@ -95,7 +95,6 @@ theorem abs_inner_gramEig_le_norm_div_singularValue
 
 /-! ## The per-`n` cocycle overlap bound -/
 
-omit [MeasurableSpace X] in
 /-- For the sorted Gram singular vector `uⱼ(n) = sortedGramEigenbasis A T n x j` and any fixed
 vector `v`:
 
@@ -192,7 +191,6 @@ theorem limsup_log_div_le_of_limsup_le_of_tendsto
 
 /-! ## The block-rate overlap bound from the slow-growth limsup -/
 
-omit [MeasurableSpace X] in
 /-- The block-rate overlap bound. For the sorted Gram singular vector
 `uⱼ(n) = sortedGramEigenbasis A T n x j` and a slow vector `v`, with:
 
@@ -246,7 +244,6 @@ The slow-growth `limsup` hypothesis of `overlap_limsup_le_of_slow_growth` is, up
 below restates the overlap bound with the slow-vector hypothesis `lambdaBar A T x v ≤ λᵢ` of
 `ErgodicTheory/Lyapunov/Filtration.lean` (`lambdaBar_eq_on_stratum` / `mem_vflag`). -/
 
-omit [MeasurableSpace X] in
 /-- The `lambdaBar` form of the slow-growth `limsup`: the cocycle map's `toEuclideanLin` and
 `toEuclideanCLM` agree, so `limsup (1/n) log ‖toEuclideanLin (cocycle) v‖ = lambdaBar A T x v`. -/
 theorem limsup_log_norm_cocycle_eq_lambdaBar

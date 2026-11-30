@@ -116,8 +116,8 @@ theorem condKsEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ]
     (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (P : MeasurePartition μ ι) (P' : MeasurePartition μ κ) (n : ℕ) :
-    condKsEntropySeq 𝒜 hT P n
-      ≤ condKsEntropySeq 𝒜 hT P' n
+    condKsEntropySeq 𝒜 T P n
+      ≤ condKsEntropySeq 𝒜 T P' n
         + (n : ℝ) * condEntropy μ (generatedSigmaAlgebra μ P' ⊔ 𝒜) P.cells := by
   have hCnle : generatedSigmaAlgebra μ (ksJoin hT P' n) ⊔ 𝒜 ≤ mα :=
     sup_le (generatedSigmaAlgebra_le _) hm
@@ -154,7 +154,7 @@ theorem condKsEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ]
         ≤ ∑ _k : Fin n, C := Finset.sum_le_sum fun k _ => hterm k
       _ = (n : ℝ) * C := by
           rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-  calc condKsEntropySeq 𝒜 hT P n
+  calc condKsEntropySeq 𝒜 T P n
       = condEntropy μ 𝒜 (ksJoin hT P n).cells := rfl
     _ ≤ condEntropy μ 𝒜 (joinCells (ksJoin hT P n).cells (ksJoin hT P' n).cells) :=
         condEntropy_le_condEntropy_join hm (ksJoin hT P n) (ksJoin hT P' n)
@@ -164,10 +164,10 @@ theorem condKsEntropySeq_le_add_condEntropy [Fintype ι] [Fintype κ]
           + condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n) ⊔ 𝒜)
               (ksJoin hT P n).cells :=
         condEntropy_join_eq_sup hm (ksJoin hT P' n) (ksJoin hT P n)
-    _ = condKsEntropySeq 𝒜 hT P' n
+    _ = condKsEntropySeq 𝒜 T P' n
           + condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT P' n) ⊔ 𝒜)
               (ksJoin hT P n).cells := rfl
-    _ ≤ condKsEntropySeq 𝒜 hT P' n + (n : ℝ) * C := by
+    _ ≤ condKsEntropySeq 𝒜 T P' n + (n : ℝ) * C := by
         gcongr
         exact hsub.trans hsum
 
@@ -186,8 +186,8 @@ theorem condKsEntropyPartition_le_add_condEntropy [Fintype ι] [Fintype κ]
     (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (P : MeasurePartition μ ι) (P' : MeasurePartition μ κ) :
-    condKsEntropyPartition hm hT hinv P
-      ≤ condKsEntropyPartition hm hT hinv P'
+    condKsEntropyPartition 𝒜 T P
+      ≤ condKsEntropyPartition 𝒜 T P'
         + condEntropy μ (generatedSigmaAlgebra μ P' ⊔ 𝒜) P.cells := by
   set C : ℝ := condEntropy μ (generatedSigmaAlgebra μ P' ⊔ 𝒜) P.cells with hC
   refine le_of_tendsto_of_tendsto' (tendsto_condKsEntropySeq hm hT hinv P)
@@ -201,10 +201,10 @@ theorem condKsEntropyPartition_le_add_condEntropy [Fintype ι] [Fintype κ]
   · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
     have hperN := condKsEntropySeq_le_add_condEntropy hm hT hinv P P' n
     rw [← hC] at hperN
-    calc condKsEntropySeq 𝒜 hT P n / (n : ℝ)
-        ≤ (condKsEntropySeq 𝒜 hT P' n + (n : ℝ) * C) / (n : ℝ) :=
+    calc condKsEntropySeq 𝒜 T P n / (n : ℝ)
+        ≤ (condKsEntropySeq 𝒜 T P' n + (n : ℝ) * C) / (n : ℝ) :=
           div_le_div_of_nonneg_right hperN hn0.le
-      _ = condKsEntropySeq 𝒜 hT P' n / (n : ℝ) + C := by
+      _ = condKsEntropySeq 𝒜 T P' n / (n : ℝ) + C := by
           rw [add_div, mul_comm (n : ℝ) C, mul_div_assoc, div_self hn0.ne', mul_one]
 
 end CondLeMaitre

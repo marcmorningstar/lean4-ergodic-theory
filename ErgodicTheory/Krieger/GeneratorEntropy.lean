@@ -63,8 +63,8 @@ every cell of `Q` is measurable for the `μ`-completion of `twoSidedSat e P`
 theorem ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0 (e : α ≃ᵐ α)
     (he : MeasurePreserving (⇑e) μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGeneratingTwoSidedMod0 e P) :
-    ksEntropy he = ((ksEntropyPartition he P : ℝ) : EReal) := by
-  refine le_antisymm ?_ (le_ksEntropy he P)
+    ksEntropy μ ⇑e = ((ksEntropyPartition ⇑e P : ℝ) : EReal) := by
+  refine le_antisymm ?_ (le_ksEntropy P)
   refine iSup_le fun m => iSup_le fun Q => ?_
   rw [EReal.coe_le_coe_iff]
   have hbound := ksEntropyPartition_le_add_condEntropy_twoSided e he P Q
@@ -87,14 +87,14 @@ two-sided generator mod 0 `P` of Krieger's theorem computes the entropy:
 theorem krieger_finite_generator_entropy {α : Type u} [MeasurableSpace α] [StandardBorelSpace α]
     {μ : Measure α} [IsProbabilityMeasure μ] {e : α ≃ᵐ α}
     (he : MeasurePreserving (e : α → α) μ μ) (herg : Ergodic (e : α → α) μ)
-    (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy he < ((Real.log k : ℝ) : EReal)) :
+    (hap : Aperiodic e μ) {k : ℕ} (hk : ksEntropy μ ⇑e < ((Real.log k : ℝ) : EReal)) :
     ∃ P : MeasurePartition μ (Fin k), IsGeneratingTwoSidedMod0 e P ∧
-      ksEntropy he = ((ksEntropyPartition he P : ℝ) : EReal) ∧
-      ksEntropyPartition he P ≤ Real.log k := by
+      ksEntropy μ ⇑e = ((ksEntropyPartition ⇑e P : ℝ) : EReal) ∧
+      ksEntropyPartition ⇑e P ≤ Real.log k := by
   obtain ⟨P, hP⟩ := krieger_finite_generator he herg hap hk
   have : Nonempty (Fin k) := P.index_nonempty
   refine ⟨P, hP, ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSidedMod0 e he P hP, ?_⟩
-  calc ksEntropyPartition he P ≤ entropy μ P.cells := ksEntropyPartition_le_entropy he P
+  calc ksEntropyPartition ⇑e P ≤ entropy μ P.cells := ksEntropyPartition_le_entropy he P
     _ ≤ Real.log (Fintype.card (Fin k)) := entropy_le_log_card_partition P
     _ = Real.log k := by rw [Fintype.card_fin]
 

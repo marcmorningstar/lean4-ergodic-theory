@@ -63,7 +63,7 @@ generating property of the time-`0` coordinate partition
 `ksEntropyPartition_coordPartitionZFin_bernZ_eq`. The required `StandardBorelSpace (BiShift α₀)`
 is inferred from the finite-alphabet typeclass context (countable discrete product). -/
 theorem ksEntropy_biShiftEquiv_bernZ_eq (ν : Measure α₀) [IsProbabilityMeasure ν] :
-    ksEntropy (measurePreserving_biShiftEquiv_bernZ ν) = ((Hnu ν : ℝ) : EReal) := by
+    ksEntropy (bernZ ν) ⇑biShiftEquiv = ((Hnu ν : ℝ) : EReal) := by
   rw [ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided
         (biShiftEquiv (α₀ := α₀)) (measurePreserving_biShiftEquiv_bernZ ν)
         (coordPartitionZFin (bernZ ν)) (coordPartitionZFin_isGeneratingTwoSided ν),

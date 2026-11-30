@@ -29,7 +29,7 @@ noncomputable section
 
 namespace OperatorEntropy
 
-variable {nA nB : Type*} [Fintype nA] [DecidableEq nA] [Fintype nB] [DecidableEq nB]
+variable {nA nB : Type*} [Fintype nA] [Fintype nB]
 
 /-- Partial trace over the right (B) factor: `(Tr_B M) i i' = ∑ⱼ M (i,j) (i',j)`. -/
 def partialTraceRight (M : Matrix (nA × nB) (nA × nB) ℂ) : Matrix nA nA ℂ :=
@@ -39,29 +39,27 @@ def partialTraceRight (M : Matrix (nA × nB) (nA × nB) ℂ) : Matrix nA nA ℂ 
 def partialTraceLeft (M : Matrix (nA × nB) (nA × nB) ℂ) : Matrix nB nB ℂ :=
   fun j j' => ∑ i : nA, M (i, j) (i, j')
 
-omit [Fintype nA] [DecidableEq nA] [DecidableEq nB] in
+omit [Fintype nA] in
 /-- Entrywise formula for the right partial trace. -/
 theorem partialTraceRight_apply (M : Matrix (nA × nB) (nA × nB) ℂ) (i i' : nA) :
     partialTraceRight M i i' = ∑ j : nB, M (i, j) (i', j) := rfl
 
-omit [Fintype nB] [DecidableEq nA] [DecidableEq nB] in
+omit [Fintype nB] in
 /-- Entrywise formula for the left partial trace. -/
 theorem partialTraceLeft_apply (M : Matrix (nA × nB) (nA × nB) ℂ) (j j' : nB) :
     partialTraceLeft M j j' = ∑ i : nA, M (i, j) (i, j') := rfl
 
-omit [DecidableEq nA] [DecidableEq nB] in
 /-- The partial trace over `B` preserves the total trace: `Tr (Tr_B M) = Tr M`. -/
 theorem trace_partialTraceRight (M : Matrix (nA × nB) (nA × nB) ℂ) :
     (partialTraceRight M).trace = M.trace := by
   simp only [Matrix.trace, Matrix.diag_apply, partialTraceRight_apply, Fintype.sum_prod_type]
 
-omit [DecidableEq nA] [DecidableEq nB] in
 /-- The partial trace over `A` preserves the total trace: `Tr (Tr_A M) = Tr M`. -/
 theorem trace_partialTraceLeft (M : Matrix (nA × nB) (nA × nB) ℂ) :
     (partialTraceLeft M).trace = M.trace := by
   simp only [Matrix.trace, Matrix.diag_apply, partialTraceLeft_apply, Fintype.sum_prod_type_right]
 
-omit [Fintype nA] [DecidableEq nA] [DecidableEq nB] in
+omit [Fintype nA] in
 /-- The partial trace over `B` of a Hermitian operator is Hermitian. -/
 theorem IsHermitian.partialTraceRight {M : Matrix (nA × nB) (nA × nB) ℂ}
     (hM : M.IsHermitian) : (partialTraceRight M).IsHermitian := by
@@ -69,7 +67,7 @@ theorem IsHermitian.partialTraceRight {M : Matrix (nA × nB) (nA × nB) ℂ}
   simp only [partialTraceRight_apply, star_sum]
   exact Finset.sum_congr rfl fun j _ => hM.apply (a, j) (b, j)
 
-omit [Fintype nB] [DecidableEq nA] [DecidableEq nB] in
+omit [Fintype nB] in
 /-- The partial trace over `A` of a Hermitian operator is Hermitian. -/
 theorem IsHermitian.partialTraceLeft {M : Matrix (nA × nB) (nA × nB) ℂ}
     (hM : M.IsHermitian) : (partialTraceLeft M).IsHermitian := by
@@ -84,28 +82,28 @@ compressions of `M` to the diagonal `j`-th blocks. The reindexing map `a ↦ (a,
 block-inclusion isometry, and `M.submatrix e e` is the conjugation `Eᴴ M E`; this is the
 Kraus form of the partial trace, written without matrix multiplication. -/
 
-omit [Fintype nA] [DecidableEq nA] [DecidableEq nB] in
+omit [Fintype nA] in
 /-- Compression / Kraus decomposition of the right partial trace. -/
 theorem partialTraceRight_eq_sum_submatrix (M : Matrix (nA × nB) (nA × nB) ℂ) :
     partialTraceRight M = ∑ j : nB, M.submatrix (fun a => (a, j)) (fun a => (a, j)) := by
   ext i i'
   simp only [Matrix.sum_apply, Matrix.submatrix_apply, partialTraceRight_apply]
 
-omit [Fintype nB] [DecidableEq nA] [DecidableEq nB] in
+omit [Fintype nB] in
 /-- Compression / Kraus decomposition of the left partial trace. -/
 theorem partialTraceLeft_eq_sum_submatrix (M : Matrix (nA × nB) (nA × nB) ℂ) :
     partialTraceLeft M = ∑ i : nA, M.submatrix (fun b => (i, b)) (fun b => (i, b)) := by
   ext j j'
   simp only [Matrix.sum_apply, Matrix.submatrix_apply, partialTraceLeft_apply]
 
-omit [Fintype nA] [DecidableEq nA] [DecidableEq nB] in
+omit [Fintype nA] in
 /-- The partial trace over `B` of a positive semidefinite operator is positive semidefinite. -/
 theorem PosSemidef.partialTraceRight {M : Matrix (nA × nB) (nA × nB) ℂ}
     (hM : M.PosSemidef) : (partialTraceRight M).PosSemidef := by
   rw [partialTraceRight_eq_sum_submatrix]
   exact Matrix.posSemidef_sum Finset.univ (fun j _ => hM.submatrix (fun a => (a, j)))
 
-omit [Fintype nB] [DecidableEq nA] [DecidableEq nB] in
+omit [Fintype nB] in
 /-- The partial trace over `A` of a positive semidefinite operator is positive semidefinite. -/
 theorem PosSemidef.partialTraceLeft {M : Matrix (nA × nB) (nA × nB) ℂ}
     (hM : M.PosSemidef) : (partialTraceLeft M).PosSemidef := by

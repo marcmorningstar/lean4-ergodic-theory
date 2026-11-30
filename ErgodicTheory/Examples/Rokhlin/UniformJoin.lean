@@ -25,9 +25,9 @@ dynamical input — that the `n`-fold join cells are the `2ⁿ` dyadic arcs of l
 ## Main results
 
 * `ErgodicTheory.Examples.Rokhlin.entropy_uniform_join`: if every join cell has measure `b⁻ⁿ`
-  and there are `bⁿ` of them, then `ksEntropySeq hT P n = n · Real.log b`.
+  and there are `bⁿ` of them, then `ksEntropySeq T P n = n · Real.log b`.
 * `ErgodicTheory.Examples.Rokhlin.ksEntropyPartition_of_uniform`: under the same uniform-measure
-  hypothesis for every `n`, `ksEntropyPartition hT P = Real.log b`.
+  hypothesis for every `n`, `ksEntropyPartition T P = Real.log b`.
 
 ## References
 
@@ -54,7 +54,7 @@ theorem entropy_uniform_join {μ : Measure α} {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ)
     (huniform : ∀ f : Fin n → ι,
       μ ((ksJoin hT P n).cells f) = ((Fintype.card ι : ℝ≥0∞) ^ n)⁻¹) :
-    ksEntropySeq hT P n = n * Real.log (Fintype.card ι) := by
+    ksEntropySeq T P n = n * Real.log (Fintype.card ι) := by
   set b : ℕ := Fintype.card ι with hb
   have hcard : Fintype.card (Fin n → ι) = b ^ n := by
     rw [Fintype.card_fun, Fintype.card_fin]
@@ -66,7 +66,7 @@ theorem entropy_uniform_join {μ : Measure α} {T : α → α}
     congr 1
     rw [ENNReal.toReal_inv, ENNReal.toReal_pow]
     norm_cast
-  rw [ksEntropySeq, entropy_def, Finset.sum_congr rfl (fun f _ => hterm f),
+  rw [ksEntropySeq_def hT, entropy_def, Finset.sum_congr rfl (fun f _ => hterm f),
     Finset.sum_const, Finset.card_univ, hcard]
   have hbpos : (0 : ℝ) < (b : ℝ) ^ n := by
     have : (0 : ℝ) < b := by
@@ -86,16 +86,16 @@ theorem ksEntropyPartition_of_uniform {μ : Measure α} [IsProbabilityMeasure μ
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι)
     (huniform : ∀ n : ℕ, ∀ f : Fin n → ι,
       μ ((ksJoin hT P n).cells f) = ((Fintype.card ι : ℝ≥0∞) ^ n)⁻¹) :
-    ksEntropyPartition hT P = Real.log (Fintype.card ι) := by
+    ksEntropyPartition T P = Real.log (Fintype.card ι) := by
   have hconst : (fun _ : ℕ => Real.log (Fintype.card ι))
-      =ᶠ[atTop] fun n => ksEntropySeq hT P n / n := by
+      =ᶠ[atTop] fun n => ksEntropySeq T P n / n := by
     refine eventually_atTop.mpr ⟨1, fun n hn => ?_⟩
     have hn0 : (n : ℝ) ≠ 0 := by
       have : 0 < n := hn
       positivity
     simp only []
     rw [entropy_uniform_join hT P n (huniform n), mul_comm, mul_div_assoc, div_self hn0, mul_one]
-  have htends_const : Tendsto (fun n => ksEntropySeq hT P n / n) atTop
+  have htends_const : Tendsto (fun n => ksEntropySeq T P n / n) atTop
       (𝓝 (Real.log (Fintype.card ι))) :=
     Tendsto.congr' hconst tendsto_const_nhds
   exact tendsto_nhds_unique (tendsto_ksEntropySeq hT P) htends_const

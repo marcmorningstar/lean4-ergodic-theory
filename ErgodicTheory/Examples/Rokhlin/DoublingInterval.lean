@@ -365,15 +365,13 @@ lemma two_mul_norm_le_toEuclideanCLM_doublingGen (v : EuclideanSpace ℝ (Fin 1)
 the constant derivative matrix `(2)` on the pieces `[0, 1/2)`, `[1/2, 1)`,
 `h(T) = ∑ λ⁺ = ∫ log |det (2)| dμ`. -/
 theorem pesin_formula_doublingInterval :
-    ksEntropy ergodic_doublingInterval.toMeasurePreserving
-        = ((sumPosExp ergodic_doublingInterval (const_det_ne_zero doublingGen_det_ne_zero)
-            (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-            (const_integrableLogNorm_inv doublingGen) : ℝ) : EReal) ∧
-      sumPosExp ergodic_doublingInterval (const_det_ne_zero doublingGen_det_ne_zero)
-          (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-          (const_integrableLogNorm_inv doublingGen)
+    ksEntropy intervalMeasure doublingInterval
+        = ((sumPosExp intervalMeasure doublingInterval (fun _ => doublingGen) : ℝ) : EReal) ∧
+      sumPosExp intervalMeasure doublingInterval (fun _ => doublingGen)
         = ∫ _, Real.log |doublingGen.det| ∂intervalMeasure :=
-  pesin_formula_expanding ergodic_doublingInterval intervalMeasure_ac _ _ _ _
+  pesin_formula_expanding ergodic_doublingInterval intervalMeasure_ac
+    (const_det_ne_zero doublingGen_det_ne_zero) (const_measurable doublingGen)
+    (const_integrableLogNorm doublingGen) (const_integrableLogNorm_inv doublingGen)
     isPiecewiseDiffPartition_doublingInterval isGeneratingMod0_doublingInterval one_lt_two
     (Filter.Eventually.of_forall fun _ => two_mul_norm_le_toEuclideanCLM_doublingGen)
     integrable_log_rnDeriv_intervalMeasure
@@ -381,7 +379,7 @@ theorem pesin_formula_doublingInterval :
 /-- **The Kolmogorov–Sinai entropy of the doubling map of the unit interval is `log 2`**, obtained
 from `pesin_formula_doublingInterval` and `det doublingGen = 2`. -/
 theorem ksEntropy_doublingInterval :
-    ksEntropy ergodic_doublingInterval.toMeasurePreserving = ((Real.log 2 : ℝ) : EReal) := by
+    ksEntropy intervalMeasure doublingInterval = ((Real.log 2 : ℝ) : EReal) := by
   rw [pesin_formula_doublingInterval.1, pesin_formula_doublingInterval.2, det_doublingGen,
     abs_of_pos two_pos, integral_const, measureReal_def, measure_univ, ENNReal.toReal_one,
     one_smul]

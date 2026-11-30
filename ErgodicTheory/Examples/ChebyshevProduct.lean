@@ -593,12 +593,14 @@ lemma integral_log_abs_chebPolyDeriv_coord1 {n : ℕ} (hn : n ≠ 0) :
 
 variable {m n : ℕ} (hm : 1 < m) (hn : 1 < n)
 
+include hm hn in
 /-- The sum of the two Lyapunov exponents of the product Chebyshev map is `log m + log n`. -/
 lemma sumAllExp_chebProd :
-    sumAllExp (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
-      (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
-      (integrableLogNorm_inv_chebProdCocycle hm hn) = Real.log m + Real.log n := by
-  rw [sumAllExp_eq_integral_log_abs_det, ← integral_log_abs_chebPolyDeriv_coord0 (m := m)
+    sumAllExp arcsineMeasure2 (chebProd m n) (chebProdCocycle m n) = Real.log m + Real.log n := by
+  rw [sumAllExp_eq_integral_log_abs_det (ergodic_chebProd hm hn)
+    (chebProdCocycle_det_ne_zero m n) (measurable_chebProdCocycle m n)
+    (integrableLogNorm_chebProdCocycle hm hn) (integrableLogNorm_inv_chebProdCocycle hm hn),
+    ← integral_log_abs_chebPolyDeriv_coord0 (m := m)
     (by omega), ← integral_log_abs_chebPolyDeriv_coord1 (n := n) (by omega),
     ← integral_add (integrable_log_abs_chebPolyDeriv_coord0 (by omega))
       (integrable_log_abs_chebPolyDeriv_coord1 (by omega))]
@@ -608,11 +610,11 @@ lemma sumAllExp_chebProd :
   rw [abs_mul, Real.log_mul (abs_ne_zero.2 (scalarGain_ne_zero _ _))
     (abs_ne_zero.2 (scalarGain_ne_zero _ _)), log_abs_scalarGain, log_abs_scalarGain]
 
+include hm hn in
 /-- The smaller Lyapunov exponent of the product Chebyshev map is `min (log m) (log n)`. -/
 lemma exponents_chebProd_one :
-    exponents (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
-      (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
-      (integrableLogNorm_inv_chebProdCocycle hm hn) 1 = min (Real.log m) (Real.log n) := by
+    exponents arcsineMeasure2 (chebProd m n) (chebProdCocycle m n) 1
+        = min (Real.log m) (Real.log n) := by
   have hT := ergodic_chebProd hm hn
   have hbirk0 := tendsto_birkhoffAverage_ae_integral hT
     (integrable_log_abs_chebPolyDeriv_coord0 (m := m) (by omega))
@@ -637,37 +639,36 @@ lemma exponents_chebProd_one :
   rw [max_neg_neg, neg_inj] at h
   exact h
 
+include hm hn in
 /-- **The Lyapunov spectrum of the product Chebyshev map** is
 `(max (log m) (log n), min (log m) (log n))`. -/
 theorem exponents_chebProd :
-    exponents (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
-        (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
-        (integrableLogNorm_inv_chebProdCocycle hm hn) 0 = max (Real.log m) (Real.log n) ∧
-      exponents (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
-        (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
-        (integrableLogNorm_inv_chebProdCocycle hm hn) 1 = min (Real.log m) (Real.log n) := by
+    exponents arcsineMeasure2 (chebProd m n) (chebProdCocycle m n) 0
+        = max (Real.log m) (Real.log n) ∧
+      exponents arcsineMeasure2 (chebProd m n) (chebProdCocycle m n) 1
+          = min (Real.log m) (Real.log n) := by
   refine ⟨?_, exponents_chebProd_one hm hn⟩
   have h := sumAllExp_chebProd hm hn
   rw [sumAllExp, Fin.sum_univ_two, exponents_chebProd_one hm hn] at h
   have := min_add_max (Real.log m) (Real.log n)
   linarith
 
+include hm hn in
 /-- Both Lyapunov exponents of the product Chebyshev map are nonnegative. -/
 lemma exponents_chebProd_nonneg (i : Fin 2) :
-    0 ≤ exponents (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
-      (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
-      (integrableLogNorm_inv_chebProdCocycle hm hn) i := by
+    0 ≤ exponents arcsineMeasure2 (chebProd m n) (chebProdCocycle m n) i := by
   have h1 : (0 : ℝ) ≤ min (Real.log m) (Real.log n) :=
     le_min (Real.log_nonneg (by exact_mod_cast hm.le)) (Real.log_nonneg (by exact_mod_cast hn.le))
   rw [← exponents_chebProd_one hm hn] at h1
-  exact h1.trans (exponents_antitone _ _ _ _ _ (Fin.le_last i))
+  exact h1.trans (exponents_antitone (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
+    (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
+    (integrableLogNorm_inv_chebProdCocycle hm hn) (Fin.le_last i))
 
+include hm hn in
 /-- **The positive-exponent sum of the product Chebyshev map is `log m + log n`.** -/
 theorem sumPosExp_chebProd :
-    sumPosExp (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
-      (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
-      (integrableLogNorm_inv_chebProdCocycle hm hn) = Real.log m + Real.log n := by
-  rw [sumPosExp_eq_sumAllExp_of_nonneg _ _ _ _ _ (exponents_chebProd_nonneg hm hn),
+    sumPosExp arcsineMeasure2 (chebProd m n) (chebProdCocycle m n) = Real.log m + Real.log n := by
+  rw [sumPosExp_eq_sumAllExp_of_nonneg (exponents_chebProd_nonneg hm hn),
     sumAllExp_chebProd hm hn]
 
 /-! ## The injectivity domains -/
@@ -733,14 +734,13 @@ lemma isInjectivityPartition_chebProd :
 
 /-! ## Pesin's formula for the product Chebyshev map -/
 
+include hm hn in
 /-- **Pesin's entropy formula for the product Chebyshev map** `(x, y) ↦ (Tₘ(x), Tₙ(y))`
 (`m, n ≥ 2`), as an instance of the abstract theorem `ErgodicTheory.pesin_entropy_formula_of_ae_eq`
 in dimension two: every hypothesis of that theorem is verified for the product arcsine law. -/
 theorem pesin_formula_chebProd :
-    Entropy.ksEntropy (ergodic_chebProd hm hn).toMeasurePreserving
-      = ((sumPosExp (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
-          (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
-          (integrableLogNorm_inv_chebProdCocycle hm hn) : ℝ) : EReal) :=
+    Entropy.ksEntropy arcsineMeasure2 (chebProd m n)
+      = ((sumPosExp arcsineMeasure2 (chebProd m n) (chebProdCocycle m n) : ℝ) : EReal) :=
   haveI : Nonempty (Fin (m * n)) := ⟨⟨0, Nat.mul_pos (by omega) (by omega)⟩⟩
   pesin_entropy_formula_of_ae_eq (ergodic_chebProd hm hn) (chebProdCocycle_det_ne_zero m n)
     (measurable_chebProdCocycle m n) (integrableLogNorm_chebProdCocycle hm hn)
@@ -750,10 +750,11 @@ theorem pesin_formula_chebProd :
     (isInjectivityPartition_chebProd hm hn) (exponents_chebProd_nonneg hm hn)
     integrable_log_rnDeriv2
 
+include hm hn in
 /-- **The Kolmogorov–Sinai entropy of the product Chebyshev map is `log m + log n`**, computed
 from Pesin's formula. -/
 theorem ksEntropy_chebProd :
-    Entropy.ksEntropy (ergodic_chebProd hm hn).toMeasurePreserving
+    Entropy.ksEntropy arcsineMeasure2 (chebProd m n)
       = ((Real.log m + Real.log n : ℝ) : EReal) := by
   rw [pesin_formula_chebProd hm hn, sumPosExp_chebProd hm hn]
 

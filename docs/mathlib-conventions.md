@@ -90,37 +90,53 @@ in Mathlib namespaces so that dot notation works; they are marked `-- candidate 
   (`MeasureTheory/PushforwardContinuous.lean`), and the instance
   `IsProbabilityMeasure (volume : Measure UnitAddCircle)`.
 
-## Design deviations
+## Design: what follows Mathlib and what does not
 
-These are differences in design, not style; a Mathlib PR of the corresponding part would have to
-change them.
-
-- **Definitions that take proofs.** `Entropy.ksEntropy hT`, `ksEntropyPartition hT P`,
-  `condKsEntropy`, and `exponents hT hA hAmeas hint hint'` with the sums `sumPosExp`, `sumAllExp`,
-  ... take the measure-preservation, ergodicity and integrability proofs as arguments. Mathlib
-  would define them for all inputs, with a junk value where the hypotheses fail.
-- **Concrete carriers.** Cocycles are `X → Matrix (Fin d) (Fin d) ℝ` with `det ≠ 0`, acting on
-  `EuclideanSpace ℝ (Fin d)` with the `L²` operator norm, not continuous linear maps of a
-  finite-dimensional normed space. The smooth results are stated on `EuclideanSpace ℝ (Fin d)`.
-- **Project-specific structures.** `MeasurePreservingFlow` and `FlowCocycle` are not built on
-  `AddAction ℝ X` or `Flow`. In `OperatorEntropy`, `vonNeumannEntropy` and `relEntropyReal` are
-  defined through eigenvalues and eigenvector overlaps, not through the continuous functional
-  calculus (`Lieb.relEntropyMat` is the `cfc` form, and `relEntropyMat_eq_relEntropyReal` relates
-  them).
-- **Section variables.** Many files declare a wide `variable` block and remove unused instances per
-  declaration with `omit ... in` (about 840 uses).
-- **Long proofs.** 48 proofs are longer than 100 lines, 6 longer than 200.
-- **Instances on Mathlib types.** `MeasurableMul₂` and `MeasurableAdd₂` on `Matrix m m α`,
-  `OpensMeasurableSpace (Matrix (Fin d) (Fin d) ℝ)`, `PolishSpace C(X, X)`,
+- **Total definitions.** The numerical invariants take the map, the measure and the cocycle as
+  arguments, not proofs: `Entropy.ksEntropySeq T P n`, `ksEntropyPartition T P`, `ksEntropy μ T`,
+  `condKsEntropySeq 𝒜 T P n`, `condKsEntropyPartition 𝒜 T P`, `condKsEntropy 𝒜 μ T`,
+  `exponents μ T A`, `topExponent`, `botExp`, `sumPosExp`, `sumNonnegExp`, `sumNegExp`,
+  `sumAllExp`, `gammaK μ T A k`, `UnstableJacobianRate μ T χ`. Where the defining limit need not
+  exist they have a junk value (`limUnder`, or `0` through `dite`), and the hypotheses appear only
+  in the theorems (`ksEntropyPartition_eq_lim`, `tendsto_ksEntropySeq`, `chosenLam_spec`,
+  `gammaK_tendsto`, ...). Constructions of structures still take the proof they need
+  (`ksJoin hT P n : MeasurePartition μ _`, `MeasurePartition.pullback`, the suspension space
+  `SuspensionSpace T hτ` and the objects built on it), and so do helper definitions that are
+  defined through such a structure (`Krieger.infoFun`, `Entropy.atomCount`, ...).
+- **Carriers.** The Lyapunov development is carried out for matrix cocycles
+  `X → Matrix (Fin d) (Fin d) ℝ` on `EuclideanSpace ℝ (Fin d)`. The headline theorem is also
+  available in Mathlib's generality: `oseledets_filtration_normedSpace`
+  (`Lyapunov/NormedSpace.lean`) is the Oseledets filtration theorem for invertible cocycles of
+  continuous linear maps on any finite-dimensional real normed space, obtained by transport along
+  `toEuclidean`. The two-sided, singular and flow versions and the smooth results (Margulis–Ruelle,
+  Pesin) are stated only in coordinates.
+- **Flows.** `MeasurePreservingFlow μ` is a project structure; `Continuous/AddAction.lean` gives
+  the correspondence with additive actions of `ℝ` by measure-preserving maps
+  (`MeasurePreservingFlow.ofAddAction`, `ofVAddInvariantMeasure`, `toAddAction`), so the flow
+  results apply to `AddAction ℝ X` with a `VAddInvariantMeasure`.
+- **Entropies of density matrices.** `vonNeumannEntropy` and `relEntropyReal` are defined through
+  eigenvalues; their functional-calculus forms are theorems
+  (`vonNeumannEntropy_eq_trace_cfc`, `vonNeumannEntropy_eq_neg_trace`,
+  `Lieb.relEntropyMat_eq_relEntropyReal`).
+- **Instances on Mathlib types** are `scoped` in the project namespaces (`ErgodicTheory`,
+  `ErgodicTheory.Entropy`, `ErgodicTheory.Livsic`): `MeasurableMul₂` and `MeasurableAdd₂` on
+  `Matrix m m α`, `OpensMeasurableSpace (Matrix (Fin d) (Fin d) ℝ)`, `PolishSpace C(X, X)`,
   `PolishSpace (ProbabilityMeasure X)`, `IsProbabilityMeasure (volume : Measure UnitAddCircle)`,
-  `Fintype (MeasurableSpace.countablePartition α n)` and `IsUltrametricDist` on the shift spaces
-  `ℕ → α₀` and `ℤ → α₀` (`Shift`, `BiShift` are `abbrev`s) are global instances; they must be removed here when Mathlib provides them.
+  `Fintype (MeasurableSpace.countablePartition α n)` and `IsUltrametricDist` on the shift spaces.
+  They are not visible to a downstream file unless it opens the namespace, so they cannot clash
+  with instances Mathlib adds later.
+- **Section variables.** About 600 `omit ... in` lines remain (down from about 850): where an
+  instance of a `variable` block was needed by a minority of the declarations in its scope, it
+  was moved from the block to those declarations.
+- **Long proofs (open).** About 50 proofs are longer than 100 lines and 7 are longer than 200.
+  They have not been split.
 
 ## Comments and docstrings
 
 Proofs carry no `--` comments. The remaining `--` comments stand before a declaration or command
 and mostly justify a linter option, a `maxHeartbeats` bump, an `omit` or a local instance, or mark
-a candidate for Mathlib; comments annotating hypotheses in long signatures are kept. Many theorem docstrings are longer than Mathlib's (bold titles, proof
+a candidate for Mathlib; comments annotating hypotheses in long signatures are kept. Many theorem
+docstrings are longer than Mathlib's (bold titles, proof
 outlines).
 
 ## Other deviations

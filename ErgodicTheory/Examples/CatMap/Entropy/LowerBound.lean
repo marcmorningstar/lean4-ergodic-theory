@@ -234,13 +234,13 @@ theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5)
 `log((3+√5)/2) ≤ h(catTorus)`. -/
 theorem catTorus_ksEntropy_ge :
     ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal)
-      ≤ Entropy.ksEntropy measurePreserving_catTorus :=
+      ≤ Entropy.ksEntropy volume catTorus :=
   catTorus_ksEntropy_ge_of_gridAtom_bound catTorus_gridJoinAtom_volume_le
 
 /-- **Strict positivity of the cat-map Kolmogorov–Sinai entropy**:
 `0 < h(catTorus)`. -/
 theorem catTorus_ksEntropy_pos :
-    (0 : EReal) < Entropy.ksEntropy measurePreserving_catTorus :=
+    (0 : EReal) < Entropy.ksEntropy volume catTorus :=
   catTorus_ksEntropy_pos_of_gridAtom_bound catTorus_gridJoinAtom_volume_le
 
 end ErgodicTheory.CatMapToral

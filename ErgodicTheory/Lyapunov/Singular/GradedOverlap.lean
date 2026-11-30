@@ -60,7 +60,7 @@ noncomputable section
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {T : X → X} {d : ℕ}
+variable {X : Type*} {T : X → X} {d : ℕ}
 
 /-! ### The real surrogate of the exponents -/
 
@@ -94,7 +94,6 @@ theorem coe_surrogateExp_of_floor_lt {lam : ℕ → EReal} {L : ℝ} {j : ℕ} (
 
 /-! ### Localization and tempering windows for the surrogate -/
 
-omit [MeasurableSpace X] in
 /-- **Localization for the surrogate.** If `(1/n) log σⱼ(A⁽ⁿ⁾x) → λⱼ < ⊤` for all `j`, the
 singular values are localized around the surrogate exponents, the lower window being required
 only above the floor `L`. -/
@@ -145,7 +144,6 @@ theorem exists_localized_surrogate {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X
     calc _ ≤ Real.exp (s j + η / 2) := (rpow_inv_le_iff_le_pow hσ (Real.exp_pos _) h1).2 hle
       _ < Real.exp (s j + η) := Real.exp_lt_exp.2 (by linarith)
 
-omit [MeasurableSpace X] in
 /-- **Tempering from `log⁺`.** `(1/n) log⁺‖A(Tⁿx)‖ → 0` gives the tempering windows. -/
 theorem exists_tempered_of_tendsto_posLog {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     (htemp : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.posLog ‖A (T^[n] x)‖) atTop (𝓝 0))
@@ -153,7 +151,6 @@ theorem exists_tempered_of_tendsto_posLog {A : X → Matrix (Fin d) (Fin d) ℝ}
   obtain ⟨N, hN⟩ := eventually_atTop.1 (eventually_norm_le_exp_of_tendsto_posLog htemp hη)
   exact ⟨N, fun t ht => by rw [Real.exp_nat_mul]; exact hN t ht⟩
 
-omit [MeasurableSpace X] in
 /-- **The band-mass envelope for the surrogate exponents.** With a floor `L` below every finite
 exponent, the multi-stratum band-mass envelope holds for the surrogate exponents. -/
 theorem topGapMassEnvelope_surrogate [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
@@ -172,7 +169,6 @@ theorem topGapMassEnvelope_surrogate [NeZero d] {A : X → Matrix (Fin d) (Fin d
 
 /-! ### Forward and reverse graded overlaps between two times -/
 
-omit [MeasurableSpace X] in
 /-- A component along a fast singular direction is bounded by the band mass. -/
 theorem abs_inner_le_norm_bandProjector_apply (A : X → Matrix (Fin d) (Fin d) ℝ)
     (m : ℕ) (x : X) (c : ℝ) {j : Fin (Fintype.card (Fin d))} (hj : j ∈ hiBand A T m x c)
@@ -190,7 +186,6 @@ theorem abs_inner_le_norm_bandProjector_apply (A : X → Matrix (Fin d) (Fin d) 
   rw [← sq_abs] at hle
   exact (pow_le_pow_iff_left₀ (abs_nonneg _) (norm_nonneg _) two_ne_zero).1 hle
 
-omit [MeasurableSpace X] in
 /-- **Forward graded overlap.** For `δ > 0` there is `C ≥ 1` such that eventually in `n`, for all
 `m ≥ n` and all indices with `sₐ < sₑ` (surrogate exponents),
 `|⟨uₑ(m), uₐ(n)⟩| ≤ C·e^{−n(sₑ − sₐ − δ)}`. -/
@@ -238,7 +233,6 @@ theorem exists_forward_overlap [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
   filter_upwards [Filter.eventually_all.2 hpair] with n hn m hm a e hae
   exact hn (a, e) m hm hae
 
-omit [MeasurableSpace X] in
 /-- The change-of-basis matrix between two orthonormal bases is orthogonal. -/
 theorem changeOfBasis_mul_transpose {D : ℕ} {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] (b c : OrthonormalBasis (Fin D) ℝ E) :
@@ -249,7 +243,6 @@ theorem changeOfBasis_mul_transpose {D : ℕ} {E : Type*} [NormedAddCommGroup E]
   rw [← b.inner_eq_ite, ← h]
   exact Finset.sum_congr rfl fun e _ => by rw [real_inner_comm (b a) (c e)]
 
-omit [MeasurableSpace X] in
 /-- **Reverse graded overlap (Ruelle's cofactor argument).** For `δ > 0` there is `K > 0` such that
 eventually in `n`, for all `m ≥ n` and all indices `i, j`,
 `|⟨uⱼ(m), uᵢ(n)⟩| ≤ K·e^{−n(sᵢ − sⱼ − Dδ)}` (`D` the dimension). -/
@@ -308,7 +301,6 @@ theorem exists_reverse_overlap [NeZero d] {A : X → Matrix (Fin d) (Fin d) ℝ}
 
 /-! ### The growth of the limit slow space -/
 
-omit [MeasurableSpace X] in
 /-- An eventual exponential bound `‖A⁽ⁿ⁾x v‖ ≤ B·e^{nρ}` bounds the growth: `λ̄(v) ≤ ρ`. -/
 theorem lambdaBarE_le_of_eventually_norm_le {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
     {v : EuclideanSpace ℝ (Fin d)} {B ρ : ℝ} (hB : 0 < B)
@@ -340,7 +332,6 @@ theorem lambdaBarE_le_of_eventually_norm_le {A : X → Matrix (Fin d) (Fin d) �
       _ = (n : ℝ)⁻¹ * Real.log B + ρ := by field_simp
       _ ≤ r := by linarith
 
-omit [MeasurableSpace X] in
 /-- **Components of a limit slow vector.** Let `P` be the limit of the band projectors at a cut
 `c` off the exponents and `v ∈ ker P`. If every surrogate exponent below `log c` is at most `τ`,
 then eventually `|⟨uᵢ(n), v⟩| ≤ D‖v‖K·e^{−n(sᵢ − τ − Dδ)}` for all `i`. -/
@@ -411,7 +402,6 @@ theorem exists_abs_inner_le_of_limit_slow [NeZero d] {A : X → Matrix (Fin d) (
     _ = D * ‖v‖ * K * Real.exp (-(n : ℝ) * (s i - τ - D * δ)) := by
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]; ring
 
-omit [MeasurableSpace X] in
 /-- **Growth of the limit slow space.** Let `P` be the limit of the band projectors at a cut
 `c > 0` with `log c` different from every exponent. Every `v ∈ ker P` has
 `λ̄(v) = limsup (1/n) log‖A⁽ⁿ⁾x v‖ ≤ τ` for every real `τ` above all exponents `λⱼ < log c`. -/

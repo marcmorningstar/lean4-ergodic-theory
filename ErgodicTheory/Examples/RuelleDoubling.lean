@@ -19,7 +19,7 @@ given an atom-counting hypothesis. This module applies it to the doubling map
 `ErgodicTheory/Examples/Elementary.lean`).
 
 The main result `ErgodicTheory.doublingMap_ksEntropyPartition_le_sumPosExp` proves the
-per-partition bound `ksEntropyPartition hT P ≤ sumPosExp`, i.e. `h(α, T) ≤ ∑ λᵢ⁺`, for a *single*
+per-partition bound `ksEntropyPartition T P ≤ sumPosExp`, i.e. `h(α, T) ≤ ∑ λᵢ⁺`, for a *single*
 partition `α`. For the doubling map the right-hand side is `log 2`: the derivative cocycle is
 constant with generator `M = !![2]`, whose single exponent is `log 2 > 0`.
 
@@ -77,9 +77,7 @@ exponent `exponents … ⟨0, _⟩` *is* the single exponent, and a subsingleton
 to that value. -/
 theorem doublingMap_exponents_eq_log_two
     (i : Fin (Fintype.card (Fin 1))) :
-    exponents ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-        (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-        (const_integrableLogNorm_inv doublingGen) i
+    exponents volume doublingMap (fun _ => doublingGen) i
       = Real.log 2 := by
   have key :=
     exponents_const_of_symm ergodic_doublingMap doublingGen_transpose doublingGen_det_ne_zero
@@ -95,21 +93,16 @@ The right-hand side of the Margulis–Ruelle inequality for the doubling-map con
 positive-exponent sum is that one term. Every hypothesis (invertibility, measurability, and the
 two log-integrability conditions) follows from the constant-cocycle API. -/
 theorem doublingMap_sumPosExp_eq_log_two :
-    sumPosExp ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-        (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-        (const_integrableLogNorm_inv doublingGen)
+    sumPosExp volume doublingMap (fun _ => doublingGen)
       = Real.log 2 := by
   classical
   rw [sumPosExp]
-  have hval : ∀ i, exponents ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-      (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-      (const_integrableLogNorm_inv doublingGen) i = Real.log 2 :=
+  have hval : ∀ i, exponents volume doublingMap (fun _ => doublingGen) i = Real.log 2 :=
     doublingMap_exponents_eq_log_two
   have hpos : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
   have hfilter : (Finset.univ.filter fun i =>
-      0 < exponents ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-        (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-        (const_integrableLogNorm_inv doublingGen) i) = (Finset.univ : Finset (Fin 1)) := by
+      0 < exponents volume doublingMap (fun _ => doublingGen) i) =
+        (Finset.univ : Finset (Fin 1)) := by
     refine Finset.filter_true_of_mem (fun i _ => ?_)
     rw [hval i]; exact hpos
   rw [hfilter, Finset.sum_congr rfl (fun i _ => hval i), Finset.sum_const, Finset.card_univ,
@@ -141,10 +134,8 @@ theorem doublingMap_ksEntropyPartition_le_sumPosExp {ι : Type*} [Fintype ι]
     (hgrow : ∀ᶠ n : ℕ in atTop,
       (Entropy.atomCount ergodic_doublingMap.toMeasurePreserving P n : ℝ)
         ≤ C * Real.exp (n * Real.log 2)) :
-    Entropy.ksEntropyPartition ergodic_doublingMap.toMeasurePreserving P
-      ≤ sumPosExp ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-          (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-          (const_integrableLogNorm_inv doublingGen) := by
+    Entropy.ksEntropyPartition doublingMap P
+      ≤ sumPosExp volume doublingMap (fun _ => doublingGen) := by
   rw [doublingMap_sumPosExp_eq_log_two]
   exact Entropy.ksEntropyPartition_le_of_atomCount_growth
     ergodic_doublingMap.toMeasurePreserving P hC hgrow

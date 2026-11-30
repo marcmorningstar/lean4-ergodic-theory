@@ -222,15 +222,13 @@ are their Fekete limits. Conditional analogue of `factor_relative_eq`. -/
 theorem condKsEntropyPartition_pulledBack_eq [Fintype ιE]
     {e : α → β} (he : MeasurePreserving e μ ν) (hconj : e ∘ T = S ∘ e)
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν)
-    (hmβ : 𝒜β ≤ mβ) (hinvβ : MeasurableSpace.comap S 𝒜β ≤ 𝒜β)
-    (hmα : MeasurableSpace.comap e 𝒜β ≤ mα)
-    (hinvα : MeasurableSpace.comap T (MeasurableSpace.comap e 𝒜β) ≤ MeasurableSpace.comap e 𝒜β)
+    (hmβ : 𝒜β ≤ mβ)
     (R : MeasurePartition ν ιE) :
-    condKsEntropyPartition hmα hT hinvα (R.pulledBack he)
-      = condKsEntropyPartition hmβ hS hinvβ R := by
+    condKsEntropyPartition (MeasurableSpace.comap e 𝒜β) T (R.pulledBack he)
+      = condKsEntropyPartition 𝒜β S R := by
   rw [condKsEntropyPartition, condKsEntropyPartition]
-  refine Subadditive.lim_eq_of_eq _ _ (funext fun n => ?_)
-  rw [condKsEntropySeq, condKsEntropySeq]
+  refine congrArg (Filter.limUnder Filter.atTop) (funext fun n => congrArg (· / (n : ℝ)) ?_)
+  rw [condKsEntropySeq_def hT, condKsEntropySeq_def hS]
   have hcells : (ksJoin hT (R.pulledBack he) n).cells
       = fun f => e ⁻¹' (ksJoin hS R n).cells f := by
     funext f
@@ -253,11 +251,9 @@ cells, the `e`-pullback of `e.symm⁻¹P` (`e.symm ∘ e = id`), so the same lem
 theorem condKsEntropy_congr_of_conjugacy
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν)
     (e : α ≃ᵐ β) (he : MeasurePreserving e μ ν) (hconj : ⇑e ∘ T = S ∘ ⇑e)
-    (hmβ : 𝒜β ≤ mβ) (hinvβ : MeasurableSpace.comap S 𝒜β ≤ 𝒜β)
-    (hmα : MeasurableSpace.comap (⇑e) 𝒜β ≤ mα)
-    (hinvα : MeasurableSpace.comap T (MeasurableSpace.comap (⇑e) 𝒜β)
-      ≤ MeasurableSpace.comap (⇑e) 𝒜β) :
-    condKsEntropy hmα hT hinvα = condKsEntropy hmβ hS hinvβ := by
+    (hmβ : 𝒜β ≤ mβ)
+    :
+    condKsEntropy (MeasurableSpace.comap (⇑e) 𝒜β) μ T = condKsEntropy 𝒜β ν S := by
   have he' : MeasurePreserving (⇑e.symm) ν μ := MeasurePreserving.symm e he
   refine le_antisymm ?_ ?_
   · refine iSup_le fun n => iSup_le fun P => ?_
@@ -266,18 +262,18 @@ theorem condKsEntropy_congr_of_conjugacy
       simp only [MeasurePartition.pulledBack_cells]
       ext x
       simp only [Set.mem_preimage, MeasurableEquiv.symm_apply_apply]
-    have hPR : condKsEntropyPartition hmα hT hinvα P
-        = condKsEntropyPartition hmβ hS hinvβ (P.pulledBack he') := by
-      rw [← condKsEntropyPartition_pulledBack_eq he hconj hT hS hmβ hinvβ hmα hinvα
+    have hPR : condKsEntropyPartition (MeasurableSpace.comap (⇑e) 𝒜β) T P
+        = condKsEntropyPartition 𝒜β S (P.pulledBack he') := by
+      rw [← condKsEntropyPartition_pulledBack_eq he hconj hT hS hmβ
         (P.pulledBack he')]
       rw [condKsEntropyPartition, condKsEntropyPartition]
-      refine Subadditive.lim_eq_of_eq _ _ (funext fun n => ?_)
-      rw [condKsEntropySeq, condKsEntropySeq, ksJoin_cells, ksJoin_cells, hcells0]
+      refine congrArg (Filter.limUnder Filter.atTop) (funext fun n => congrArg (· / (n : ℝ)) ?_)
+      rw [condKsEntropySeq, condKsEntropySeq, hcells0]
     rw [hPR]
-    exact le_condKsEntropy hmβ hS hinvβ (P.pulledBack he')
+    exact le_condKsEntropy (P.pulledBack he')
   · refine iSup_le fun n => iSup_le fun R => ?_
-    rw [← condKsEntropyPartition_pulledBack_eq he hconj hT hS hmβ hinvβ hmα hinvα R]
-    exact le_condKsEntropy hmα hT hinvα (R.pulledBack he)
+    rw [← condKsEntropyPartition_pulledBack_eq he hconj hT hS hmβ R]
+    exact le_condKsEntropy (R.pulledBack he)
 
 end CondConjugacy
 

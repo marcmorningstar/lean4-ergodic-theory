@@ -215,7 +215,7 @@ is not global), but the non-archimedean triangle inequality `dist_triangle_nonar
 available. The instance is *local*, like the metric. -/
 
 /-- The `PiNat` metric on the shift is an ultrametric. -/
-instance instIsUltrametricDist_shift : IsUltrametricDist (Shift α₀) :=
+scoped instance instIsUltrametricDist_shift : IsUltrametricDist (Shift α₀) :=
   ⟨fun x y z => PiNat.dist_triangle_nonarch x y z⟩
 
 end ErgodicTheory.Livsic

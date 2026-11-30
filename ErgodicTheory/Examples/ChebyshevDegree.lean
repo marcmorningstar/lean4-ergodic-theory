@@ -449,17 +449,17 @@ lemma ae_chebNCocycle_eq {n : ℕ} (hn : n ≠ 0) :
 
 /-- The single Lyapunov exponent of the Chebyshev map of degree `n` is `log n`. -/
 lemma sumAllExp_chebN {n : ℕ} (hn : 1 < n) :
-    sumAllExp (ergodic_chebN hn) (chebNCocycle_det_ne_zero n) (measurable_chebNCocycle n)
-      (integrableLogNorm_chebNCocycle hn) (integrableLogNorm_inv_chebNCocycle hn)
+    sumAllExp arcsineMeasure (chebN n) (chebNCocycle n)
       = Real.log n := by
-  rw [sumAllExp_eq_integral_log_abs_det]
+  rw [sumAllExp_eq_integral_log_abs_det (ergodic_chebN hn) (chebNCocycle_det_ne_zero n)
+    (measurable_chebNCocycle n) (integrableLogNorm_chebNCocycle hn)
+    (integrableLogNorm_inv_chebNCocycle hn)]
   simp only [chebNCocycle, det_scalarCocycle, log_abs_scalarGain]
   exact integral_log_abs_chebPolyDeriv (by omega)
 
 /-- The Lyapunov exponent of `Tₙ` is nonnegative. -/
 lemma exponents_chebN_nonneg {n : ℕ} (hn : 1 < n) (i : Fin 1) :
-    0 ≤ exponents (ergodic_chebN hn) (chebNCocycle_det_ne_zero n) (measurable_chebNCocycle n)
-      (integrableLogNorm_chebNCocycle hn) (integrableLogNorm_inv_chebNCocycle hn) i := by
+    0 ≤ exponents arcsineMeasure (chebN n) (chebNCocycle n) i := by
   have h := sumAllExp_chebN hn
   rw [sumAllExp, Fin.sum_univ_one] at h
   rw [Subsingleton.elim i 0, h]
@@ -467,10 +467,9 @@ lemma exponents_chebN_nonneg {n : ℕ} (hn : 1 < n) (i : Fin 1) :
 
 /-- **The positive-exponent sum of the Chebyshev map of degree `n` is `log n`.** -/
 theorem sumPosExp_chebN {n : ℕ} (hn : 1 < n) :
-    sumPosExp (ergodic_chebN hn) (chebNCocycle_det_ne_zero n) (measurable_chebNCocycle n)
-      (integrableLogNorm_chebNCocycle hn) (integrableLogNorm_inv_chebNCocycle hn)
+    sumPosExp arcsineMeasure (chebN n) (chebNCocycle n)
       = Real.log n := by
-  rw [sumPosExp_eq_sumAllExp_of_nonneg _ _ _ _ _ (exponents_chebN_nonneg hn), sumAllExp_chebN hn]
+  rw [sumPosExp_eq_sumAllExp_of_nonneg (exponents_chebN_nonneg hn), sumAllExp_chebN hn]
 
 /-! ## The injectivity domains -/
 
@@ -667,9 +666,8 @@ lemma isInjectivityPartition_chebN {n : ℕ} (hn : 1 < n) :
 abstract theorem `ErgodicTheory.pesin_entropy_formula_of_ae_eq`: every hypothesis of that theorem
 is verified for `Tₙ` and the arcsine law. -/
 theorem pesin_formula_chebN {n : ℕ} (hn : 1 < n) :
-    Entropy.ksEntropy (ergodic_chebN hn).toMeasurePreserving
-      = ((sumPosExp (ergodic_chebN hn) (chebNCocycle_det_ne_zero n) (measurable_chebNCocycle n)
-          (integrableLogNorm_chebNCocycle hn) (integrableLogNorm_inv_chebNCocycle hn) : ℝ) :
+    Entropy.ksEntropy arcsineMeasure (chebN n)
+      = ((sumPosExp arcsineMeasure (chebN n) (chebNCocycle n) : ℝ) :
           EReal) :=
   haveI : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   pesin_entropy_formula_of_ae_eq (ergodic_chebN hn) (chebNCocycle_det_ne_zero n)
@@ -682,7 +680,7 @@ theorem pesin_formula_chebN {n : ℕ} (hn : 1 < n) :
 /-- **The Kolmogorov–Sinai entropy of the Chebyshev map of degree `n ≥ 2` is `log n`**, computed
 from Pesin's formula. -/
 theorem ksEntropy_chebN {n : ℕ} (hn : 1 < n) :
-    Entropy.ksEntropy (ergodic_chebN hn).toMeasurePreserving = ((Real.log n : ℝ) : EReal) := by
+    Entropy.ksEntropy arcsineMeasure (chebN n) = ((Real.log n : ℝ) : EReal) := by
   rw [pesin_formula_chebN hn, sumPosExp_chebN hn]
 
 end ErgodicTheory.Examples.Chebyshev

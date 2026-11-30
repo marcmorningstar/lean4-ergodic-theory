@@ -93,7 +93,7 @@ theorem ksEntropyPartition_le_of_atomCount_growth {ι : Type*} [Fintype ι]
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {C R : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop, (atomCount hT P n : ℝ) ≤ C * Real.exp (n * R)) :
-    ksEntropyPartition hT P ≤ R := by
+    ksEntropyPartition T P ≤ R := by
   set v : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (atomCount hT P n) with hv
   set w : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log C + R with hw
   have hC0 : (0 : ℝ) < C := lt_of_lt_of_le one_pos hC
@@ -123,7 +123,7 @@ theorem ksEntropyPartition_le_of_atomCount_growth {ι : Type*} [Fintype ι]
       simp only [hv]
       exact mul_nonneg (by positivity)
         (Real.log_nonneg (by exact_mod_cast (atomCount_pos hT P n)))
-  calc ksEntropyPartition hT P
+  calc ksEntropyPartition T P
       ≤ limsup v atTop := ksEntropyPartition_le_limsup_log_atomCount hT P
     _ ≤ limsup w atTop := limsup_le_limsup hvw hvcob hw_tendsto.isBoundedUnder_le
     _ = R := hw_tendsto.limsup_eq
@@ -163,7 +163,7 @@ theorem crudeRuelle_le_log_deriv_rate {μ : Measure (EuclideanSpace ℝ (Fin d))
     (P : Entropy.MeasurePartition μ ι) {B : ℝ} {C : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop,
       (Entropy.atomCount hT P n : ℝ) ≤ C * Real.exp (n * (d * B))) :
-    Entropy.ksEntropyPartition hT P ≤ d * B :=
+    Entropy.ksEntropyPartition T P ≤ d * B :=
   Entropy.ksEntropyPartition_le_of_atomCount_growth hT P hC hgrow
 
 end ErgodicTheory

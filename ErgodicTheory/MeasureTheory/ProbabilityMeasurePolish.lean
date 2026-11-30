@@ -52,7 +52,7 @@ theorem isCompletelyMetrizableSpace_of_compactSpace {Y : Type*} [TopologicalSpac
 On a compact metric Borel space `X`, `ProbabilityMeasure X` (topology of convergence in
 distribution) is compact (Prokhorov) and metrizable (Lévy–Prokhorov) with second-countable
 topology; `isCompletelyMetrizableSpace_of_compactSpace` upgrades this to Polishness. -/
-instance polishSpace_probabilityMeasure {X : Type*} [MeasurableSpace X] [MetricSpace X]
+scoped instance polishSpace_probabilityMeasure {X : Type*} [MeasurableSpace X] [MetricSpace X]
     [BorelSpace X] [CompactSpace X] : PolishSpace (ProbabilityMeasure X) := by
   have : IsCompletelyMetrizableSpace (ProbabilityMeasure X) :=
     isCompletelyMetrizableSpace_of_compactSpace

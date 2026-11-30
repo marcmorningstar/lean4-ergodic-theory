@@ -271,7 +271,7 @@ theorem limsup_inv_succ_mul_add_le (B : ℕ → EReal) (cr : ℝ) :
 
 section SubInvariance
 
-variable {X : Type*} [MeasurableSpace X] {T : X → X} {d : ℕ}
+variable {X : Type*} {T : X → X} {d : ℕ}
 
 open scoped Matrix.Norms.L2Operator
 
@@ -282,7 +282,6 @@ private theorem toEuclideanLin_mul (M N : Matrix (Fin d) (Fin d) ℝ) :
   ext v i
   simp only [Matrix.toLpLin_apply, LinearMap.comp_apply, Matrix.mulVec_mulVec]
 
-omit [MeasurableSpace X] in
 /-- **The single-step Horn bound for the cocycle.** From `cocycle (n+1) x = cocycle n (T x) · A x`
 and the per-direction submultiplicativity `ErgodicTheory.singularValues_comp_le_opNorm`,
 
@@ -297,7 +296,6 @@ theorem singularValue_cocycle_succ_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
   exact singularValues_comp_le_opNorm (Matrix.toEuclideanLin (A x))
     (Matrix.toEuclideanLin (cocycle A T n (T x))) k
 
-omit [MeasurableSpace X] in
 /-- **The single-step Horn bound in `−∞`-aware log form.** Applying `ENNReal.log ∘ ofReal` to
 `ErgodicTheory.singularValue_cocycle_succ_le` (with `log` monotone and `ENNReal.log_mul_add`),
 
@@ -324,7 +322,6 @@ theorem logSingularValue_cocycle_succ_le (A : X → Matrix (Fin d) (Fin d) ℝ) 
           ((Matrix.toEuclideanLin (cocycle A T n (T x))).singularValues k))
         + ENNReal.log (ENNReal.ofReal ‖A x‖) := ENNReal.log_mul_add
 
-omit [MeasurableSpace X] in
 /-- Sub-invariance of the per-direction exponent: `λ_k^gen(x) ≤ λ_k^gen(T x)` for every `x`.
 From the single-step Horn log bound `log σ_k(A⁽ⁿ⁺¹⁾ x) ≤ log σ_k(A⁽ⁿ⁾(T x)) + log ‖A x‖`
 (`ErgodicTheory.logSingularValue_cocycle_succ_le`), the defining `limsup` of `λ_k^gen(x)`

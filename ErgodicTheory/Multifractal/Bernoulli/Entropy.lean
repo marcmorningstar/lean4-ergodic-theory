@@ -179,14 +179,15 @@ theorem sum_measureReal_singleton_eq_one :
   rw [MeasureTheory.sum_measure_singleton]
   simp
 
+include ν in
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
 /-- **Per-`n` entropy.** The iterated-join entropy of the coordinate partition at depth `n`
 is `n * Hnu ν`. -/
 theorem ksEntropySeq_coordPartition_bern_eq (n : ℕ) :
-    ksEntropySeq (measurePreserving_shiftMap_bern ν) (coordPartition (bern ν)) n
+    ksEntropySeq shiftMap (coordPartition (bern ν)) n
       = (n : ℝ) * Hnu ν := by
   set p : α₀ → ℝ := fun a => (ν {a}).toReal with hp
-  rw [ksEntropySeq, ksJoin_cells, entropy_def]
+  rw [ksEntropySeq, entropy_def]
   have hcell : ∀ f : Fin n → α₀,
       Real.negMulLog
         ((bern ν (ksJoinCells (coordPartition (bern ν)).cells (shiftMap (α₀ := α₀)) n f)).toReal)
@@ -204,19 +205,20 @@ theorem ksEntropySeq_coordPartition_bern_eq (n : ℕ) :
 
 /-! ### The partition entropy -/
 
+include ν in
 omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
 /-- **Partition entropy of the Bernoulli shift.** The Kolmogorov–Sinai entropy of the coordinate
 partition for the Bernoulli measure `bern ν` equals the single-symbol Shannon entropy `Hnu ν`. -/
 theorem ksEntropyPartition_coordPartition_bern_eq :
-    ksEntropyPartition (measurePreserving_shiftMap_bern ν) (coordPartition (bern ν)) = Hnu ν := by
+    ksEntropyPartition shiftMap (coordPartition (bern ν)) = Hnu ν := by
   have hconst : Tendsto
-      (fun n => ksEntropySeq (measurePreserving_shiftMap_bern ν) (coordPartition (bern ν)) n / n)
+      (fun n => ksEntropySeq shiftMap (coordPartition (bern ν)) n / n)
       atTop (𝓝 (Hnu ν)) := by
     refine Tendsto.congr' ?_ tendsto_const_nhds
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     rw [ksEntropySeq_coordPartition_bern_eq, mul_comm, mul_div_assoc, div_self hn0, mul_one]
-  exact tendsto_nhds_unique (tendsto_ksEntropySeq _ _) hconst
+  exact tendsto_nhds_unique (tendsto_ksEntropySeq (measurePreserving_shiftMap_bern ν) _) hconst
 
 /-! ### The system entropy -/
 
@@ -230,7 +232,7 @@ partition) identifies `ksEntropy` with the coordinate-partition entropy, which t
 identity ties to `Hnu ν`. No ergodicity is needed: the generator theorem uses only the generating
 property and the standard-Borel structure. -/
 theorem ksEntropy_bern_eq :
-    (ErgodicTheory.Entropy.ksEntropy (measurePreserving_shiftMap_bern ν)).toReal = Hnu ν := by
+    (ErgodicTheory.Entropy.ksEntropy (bern ν) shiftMap).toReal = Hnu ν := by
   have hgenFin : IsGenerating (bern ν) (shiftMap (α₀ := α₀)) (coordPartitionFin (bern ν)) := by
     unfold IsGenerating
     rw [generatedSigmaAlgebra_coordPartitionFin_eq]

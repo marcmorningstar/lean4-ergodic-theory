@@ -68,7 +68,7 @@ namespace ErgodicTheory
 
 noncomputable section
 
-variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ) (hτ1 : τ = fun _ => (1 : ℝ))
 
 /-! ### The definition -/
@@ -84,7 +84,6 @@ def IsHolderFlowCoboundary (hdiam : ∀ a b : X, dist a b ≤ 1)
     (∀ p q, |u p - u q| ≤ (C : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ)) ∧
     (∀ (q : SuspensionSpace T hτ) (t : ℝ), u (Φ t q) - u q = ∫ s in (0 : ℝ)..t, F (Φ s q))
 
-omit [BorelSpace X] in
 /-- **A Hölder flow coboundary is a flow coboundary** (forget the Hölder modulus). -/
 theorem IsHolderFlowCoboundary.isFlowCoboundary {hdiam : ∀ a b : X, dist a b ≤ 1}
     {Φ : ℝ → SuspensionSpace T hτ → SuspensionSpace T hτ} {F : SuspensionSpace T hτ → ℝ}
@@ -94,7 +93,6 @@ theorem IsHolderFlowCoboundary.isFlowCoboundary {hdiam : ∀ a b : X, dist a b �
 
 /-! ### Elementary `rpow` and Kuratowski recovery lemmas -/
 
-omit [BorelSpace X] in
 /-- **Kuratowski recovery of the `T`-image base distance** at a common height `t ∈ [0, 1]`. A
 `2 × 2` elimination of the two test weightings isolates `t · (kur (T x) − kur (T y))`, yielding a
 bound on `t · dist (T x) (T y)` by the two Kuratowski parts at height `t`. -/
@@ -118,7 +116,6 @@ theorem embHeight_recover_map (hdiam : ∀ a b : X, dist a b ≤ 1) {t : ℝ}
         rw [← dist_eq_norm, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by linarith),
           ← dist_eq_norm]
 
-omit [BorelSpace X] in
 /-- **Kuratowski recovery of the base distance** at a common height `t ∈ [0, 1]`:
 `(1 − t) · dist x y ≤ dist (muFun (x,t)) (muFun (y,t)) + t · dist (T x) (T y)`. -/
 theorem embHeight_recover_base (hdiam : ∀ a b : X, dist a b ≤ 1) {t : ℝ}
@@ -139,7 +136,6 @@ theorem embHeight_recover_base (hdiam : ∀ a b : X, dist a b ≤ 1) {t : ℝ}
 
 /-! ### The embedding-Hölder modulus of the fibre integrand -/
 
-omit [BorelSpace X] in
 /-- **Fibre-difference bound.** For a common fibre height `σ ∈ [0, 1]`, the embedding-Hölder modulus
 of `F` controls the fibre difference by the horizontal length: `|F [x, σ] − F [y, σ]|
 ≤ CF · (3 · hlen σ x y) ^ r`. The interior height `σ < 1` uses `embDist_le_three_hlen`; the top
@@ -172,7 +168,6 @@ theorem absF_fibre_diff_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
 
 /-! ### The induced base observable is Hölder -/
 
-omit [BorelSpace X] in
 /-- **The induced base observable is Hölder.** If `F` is embedding-`r`-Hölder and `T` is
 `L`-Lipschitz, the induced base observable `inducedBaseCocycle T hτ F` (the roof-`1` lap integral)
 is `r`-Hölder with constant `CF · (3 · max 1 L) ^ r`: the fibre integrand is `r`-Hölder in the base
@@ -228,7 +223,7 @@ theorem holderWith_inducedBaseCocycle (hdiam : ∀ a b : X, dist a b ≤ 1)
 
 /-! ### The base transfer function, with an explicit Hölder exponent -/
 
-omit [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] in
 /-- **Exponent-exposing base Livšic converse.** The abstract Hölder-Livšic converse
 (`exists_holderCoboundary_of_denseOrbit`) packaged so that the transfer function's Hölder exponent
 is *exactly* the exponent `rr` of `φ` (the packed `IsHolderCoboundary` predicate hides it behind an
@@ -286,7 +281,7 @@ theorem exists_baseTransfer_holder [CompactSpace X] {S : X → X} (hS : Continuo
 
 /-! ### Integral and representation helpers for the seam gluing -/
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- A single fibre integral of `F` is bounded by `M · |b − a|` when `|F| ≤ M`. -/
 theorem abs_integral_fibre_le (F : SuspensionSpace T hτ → ℝ) {M : ℝ} (hM : ∀ p, |F p| ≤ M)
     (x : X) (a b : ℝ) :
@@ -295,7 +290,6 @@ theorem abs_integral_fibre_le (F : SuspensionSpace T hτ → ℝ) {M : ℝ} (hM 
   refine intervalIntegral.norm_integral_le_of_norm_le_const (fun σ _ => ?_)
   rw [Real.norm_eq_abs]; exact hM _
 
-omit [BorelSpace X] in
 /-- **Fibre-difference integral bound.** Over `[a, b] ⊆ [0, 1]`, if the horizontal length is bounded
 by `H`, the difference of the two fibre integrals is controlled by the embedding-Hölder modulus:
 `|∫ₐᵇ F[x,σ] − ∫ₐᵇ F[y,σ]| ≤ CF · (3 · H) ^ r · (b − a)`. -/
@@ -324,7 +318,7 @@ theorem abs_integral_fibre_diff_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Su
   refine (intervalIntegral.norm_integral_le_of_norm_le_const hbnd).trans_eq ?_
   rw [abs_of_nonneg (by linarith : (0 : ℝ) ≤ b - a)]
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 include hτ1 in
 /-- **From-above representation of the transfer candidate.** Using the base cohomological identity
 `inducedBaseCocycle F x = u₀ (T x) − u₀ x` (roof `1`), the fundamental-strip candidate is also
@@ -342,7 +336,6 @@ theorem uCover_fromAbove (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
   simp only [uCover]
   rw [hval]; linarith [hadd]
 
-omit [BorelSpace X] in
 /-- The `muFun` part at a common height `t`, reduced from the embedding distance between the
 canonical representatives `(x, s)`, `(y, t)`: `dist (muFun (x,t)) (muFun (y,t)) ≤ ε + |s − t|`. -/
 theorem dist_muFun_common_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s t : ℝ}
@@ -357,7 +350,6 @@ theorem dist_muFun_common_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s t : ℝ}
   have htri := dist_triangle (muFun T hdiam (x, t)) (muFun T hdiam (x, s)) (muFun T hdiam (y, t))
   linarith
 
-omit [BorelSpace X] in
 /-- The `nuFun` part at a common height `t`, reduced from the embedding distance between the
 canonical reps `(x, s)`, `(y, t)`: `dist (nuFun (x,t)) (nuFun (y,t)) ≤ ε + 2 · |s − t|`. -/
 theorem dist_nuFun_common_le (hdiam : ∀ a b : X, dist a b ≤ 1) {s t : ℝ}
@@ -392,7 +384,6 @@ theorem rpow_le_mul_rpow {rr : ℝ≥0} (hrr1 : rr ≤ 1) {A ε v : ℝ} (hA : 1
 /-! ### The ordered seam-gluing estimate -/
 
 set_option maxHeartbeats 1600000 in -- long four-way case analysis
-omit [BorelSpace X] in
 include hτ1 in
 /-- **Ordered seam-gluing estimate.** For canonical representatives `(x, s)`,
 `(y, t)` with `s ≤ t`, the transfer candidate `uCover` is embedding-Hölder:
@@ -638,7 +629,6 @@ theorem holder_uCover_core (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
         (∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)))
       linarith [hAle, hBle, hCle, htri]
 
-omit [BorelSpace X] in
 include hτ1 in
 /-- **Unordered seam-gluing estimate.** The ordered core `holder_uCover_core` symmetrised: for any
 canonical representatives, `|uCover (x,s) − uCover (y,t)| ≤ K · embDist [x,s] [y,t] ^ r`. -/
@@ -662,7 +652,6 @@ theorem holder_uCover_symm (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspension
       embDist_comm T hτ hτ1 hdiam (suspensionMk T hτ (y, t)) (suspensionMk T hτ (x, s))] at h
     exact h
 
-omit [BorelSpace X] in
 include hτ1 in
 /-- **The cross-seam Hölder gluing.** The descended transfer function `suspTransfer`
 is embedding-Hölder: `|suspTransfer p − suspTransfer q| ≤ K · embDist p q ^ r`. Reducing `p, q` to
@@ -706,7 +695,6 @@ theorem continuous_of_abs_sub_le_mul_rpow {g : ℝ → ℝ} {K r : ℝ} (hr : 0 
   rw [sub_self, abs_zero, Real.zero_rpow hr.ne', mul_zero] at hc
   exact squeeze_zero (fun _ => norm_nonneg _) (fun b => by rw [Real.norm_eq_abs]; exact h b a) hc
 
-omit [BorelSpace X] in
 /-- An `embDist`-Hölder flow observable is bounded: `embDist ≤ 5`. -/
 theorem abs_le_of_embDist_holder (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
     {CF rr : ℝ≥0} (hF : ∀ p q, |F p - F q| ≤ (CF : ℝ) * embDist T hτ hτ1 hdiam p q ^ (rr : ℝ))
@@ -720,7 +708,6 @@ theorem abs_le_of_embDist_holder (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Susp
     rwa [add_sub_cancel] at this
   linarith
 
-omit [BorelSpace X] in
 /-- An `embDist`-Hölder flow observable is continuous, hence interval-integrable, along every
 fibre: flowing for time `a` and `b` from `[x, 0]` costs `embDist ≤ 5 |a - b|`. -/
 theorem intervalIntegrable_fibre_of_embDist_holder (hdiam : ∀ a b : X, dist a b ≤ 1)
@@ -742,7 +729,6 @@ theorem intervalIntegrable_fibre_of_embDist_holder (hdiam : ∀ a b : X, dist a 
 
 /-! ### The Hölder flow-Livšic equivalence (constant roof `1`) -/
 
-omit [BorelSpace X] in
 include hτ1 in
 /-- **Hölder flow-Livšic equivalence for constant-roof suspension flows.** For a base map `T` that
 is a compact-system Hölder-Livšic map (`L`-Lipschitz, with a dense orbit and the summed exponential
@@ -794,7 +780,6 @@ theorem livsic_holderFlow_constRoof [CompactSpace X] (hdiam : ∀ a b : X, dist 
     exact holderWith_suspTransfer T hτ hτ1 hdiam F hrr1 hF hM u₀ Cu.coe_nonneg
       hu₀hol hu₀eq hint hg p q
 
-omit [BorelSpace X] in
 include hτ1 in
 /-- **Flow-native Hölder flow-Livšic equivalence.** Same hypotheses as `livsic_holderFlow_constRoof`
 but with the obstruction phrased as the vanishing of every closed-orbit integral of `F`, obtained by

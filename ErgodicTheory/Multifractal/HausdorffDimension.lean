@@ -348,7 +348,7 @@ theorem dimH_le_of_fine_cover_mass_lower {μ : Measure E} [IsFiniteMeasure μ] {
         (fun x => (x : E)) rad δ (fun x _ => hradδ x) τ hτ3
     have hu_count : u.Countable := by
       have hopen : u.PairwiseDisjoint (fun x : A => ball ((x : E)) (rad x)) :=
-        hu_disj.mono (fun x => ball_subset_closedBall)
+        hu_disj.mono (fun _ => ball_subset_closedBall)
       exact hopen.countable_of_isOpen (fun x _ => isOpen_ball)
         (fun x _ => ⟨(x : E), mem_ball_self (hrad0 x)⟩)
     refine ⟨u, hu_count.to_subtype, fun i => ((i : A) : E), fun i => rad (i : A), ?_, ?_, ?_, ?_⟩

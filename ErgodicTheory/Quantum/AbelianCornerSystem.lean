@@ -110,7 +110,7 @@ theorem alfDynamicalEntropyAbelianFull_eq_ksEntropy
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
     alfDynamicalEntropyAbelianFull μ hμ σ
-      = ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) := by
+      = ErgodicTheory.Entropy.ksEntropy (probMeasure μ) ⇑σ := by
   have := probMeasure_isProb μ hμ
   rw [alfDynamicalEntropyAbelianFull_eq_zero,
     ← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv, alfDynamicalEntropyAbelian_eq_zero]
@@ -126,7 +126,7 @@ theorem ksEntropy_perm_eq_alfDynamicalEntropy_adPerm
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
-    ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv)
+    ErgodicTheory.Entropy.ksEntropy (probMeasure μ) ⇑σ
       = alfDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
   have := probMeasure_isProb μ hμ
   rw [← alfDynamicalEntropyAbelian_eq_ksEntropy μ hμ σ hinv,

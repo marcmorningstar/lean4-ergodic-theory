@@ -136,11 +136,10 @@ end Eigenvalues
 
 section Matrix
 
-variable {d : ℕ} [NeZero d]
+variable {d : ℕ}
 
 open scoped Matrix.Norms.L2Operator
 
-omit [NeZero d] in
 /-- `toEuclideanLin` turns a matrix product into a composition of linear maps. -/
 private theorem toEuclideanLin_mul' (M N : Matrix (Fin d) (Fin d) ℝ) :
     Matrix.toEuclideanLin (M * N)
@@ -148,7 +147,6 @@ private theorem toEuclideanLin_mul' (M N : Matrix (Fin d) (Fin d) ℝ) :
   ext v i
   simp only [Matrix.toLpLin_apply, LinearMap.comp_apply, Matrix.mulVec_mulVec]
 
-omit [NeZero d] in
 /-- **The SVD reciprocal-reversed identity.** For an invertible matrix `M`, the singular values
 of `M⁻¹` are the reciprocals, in reversed order, of the singular values of `M`:
 `σᵢ(M⁻¹) = (σ_{rev i}(M))⁻¹`.
@@ -218,7 +216,6 @@ theorem singularValues_inv {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.det ≠ 0) (
   have hMinn : 0 ≤ (fM.singularValues (Fin.rev i))⁻¹ := le_of_lt (inv_pos.mpr (hMpos (Fin.rev i)))
   exact (sq_eq_sq₀ hInn hMinn).mp hsq_goal
 
-omit [NeZero d] in
 /-- **The SVD reciprocity, product form.** For an invertible matrix `M`, the `i`-th singular
 value of `M⁻¹` and the `(rev i)`-th singular value of `M` are reciprocal:
 `σᵢ(M⁻¹) · σ_{rev i}(M) = 1`. -/
@@ -243,6 +240,7 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
+include hint hint' hT hA hAmeas in
 /-- **The inverse cocycle's singular-value exponents.** For each sorted index `i` and `μ`-a.e.
 `x`, the normalized log of the `i`-th singular value of the *inverse cocycle iterate*
 `(cocycle A T n x)⁻¹` converges to `- exponents … (rev i)`: the Lyapunov exponents of the
@@ -255,7 +253,7 @@ theorem tendsto_log_singularValue_inv_cocycle (i : Fin d) :
     ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)⁻¹).singularValues (i : ℕ)))
-      atTop (𝓝 (- exponents hT hA hAmeas hint hint' (Fin.rev i))) := by
+      atTop (𝓝 (- exponents μ T A (Fin.rev i))) := by
   filter_upwards [exponents_tendsto_log_singularValue hT hA hAmeas hint hint' (Fin.rev i)]
     with x hx
   have hrw : ∀ n : ℕ, (n : ℝ)⁻¹ *
@@ -272,9 +270,10 @@ theorem tendsto_log_singularValue_inv_cocycle (i : Fin d) :
   have htend : Tendsto
       (fun n : ℕ => - ((n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues ((Fin.rev i) : ℕ))))
-      atTop (𝓝 (- exponents hT hA hAmeas hint hint' (Fin.rev i))) := hx.neg
+      atTop (𝓝 (- exponents μ T A (Fin.rev i))) := hx.neg
   exact htend.congr (fun n => (hrw n).symm)
 
+include hint hint' hT hA hAmeas in
 /-- **Top exponent of the inverse cocycle.** The top exponent of the inverse(-matrix) cocycle
 equals the negative of the bottom exponent of `A`: writing `λ_bot := exponents … (last index)`
 for the smallest Lyapunov exponent of `A`, the inverse cocycle's `0`-th (largest) exponent is
@@ -283,7 +282,7 @@ theorem topExponent_inv_eq_neg_bot :
     ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)⁻¹).singularValues 0))
-      atTop (𝓝 (- exponents hT hA hAmeas hint hint'
+      atTop (𝓝 (- exponents μ T A
         ⟨d - 1, Nat.sub_lt (Nat.pos_of_ne_zero (NeZero.ne d)) one_pos⟩)) := by
   have h := tendsto_log_singularValue_inv_cocycle hT hA hAmeas hint hint'
     (⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩ : Fin d)

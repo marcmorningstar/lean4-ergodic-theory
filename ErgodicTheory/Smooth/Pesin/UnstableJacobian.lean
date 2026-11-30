@@ -66,22 +66,24 @@ variable [NeZero d] {μ : Measure X} {T : X → X} [IsProbabilityMeasure μ] (hT
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
+omit [NeZero d] [IsProbabilityMeasure μ] in
 /-- The sum of the positive Lyapunov exponents is the sum of the positive parts of all
 exponents. -/
 theorem sumPosExp_eq_sum_max :
-    sumPosExp hT hA hAmeas hint hint' = ∑ i, max 0 (exponents hT hA hAmeas hint hint' i) := by
+    sumPosExp μ T A = ∑ i, max 0 (exponents μ T A i) := by
   rw [sumPosExp, Finset.sum_filter]
   refine Finset.sum_congr rfl fun i _ => ?_
   split_ifs with h
   · exact (max_eq_right h.le).symm
   · exact (max_eq_left (not_lt.mp h)).symm
 
+include hT hA hAmeas hint hint' in
 /-- Almost everywhere, `(1/n) ∑ᵢ log⁺ σᵢ(A⁽ⁿ⁾(x))` converges to the sum of the positive Lyapunov
 exponents. -/
 theorem ae_tendsto_sum_posLog_singularValues :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i : Fin d,
         Real.posLog ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ)))
-      atTop (𝓝 (sumPosExp hT hA hAmeas hint hint')) := by
+      atTop (𝓝 (sumPosExp μ T A)) := by
   have h := ae_all_iff.2 fun i : Fin d =>
     exponents_tendsto_log_singularValue hT hA hAmeas hint hint' i
   filter_upwards [h] with x hx
@@ -91,16 +93,18 @@ theorem ae_tendsto_sum_posLog_singularValues :
   simp_rw [Finset.mul_sum, hterm]
   exact tendsto_finsetSum _ fun i _ => tendsto_const_nhds.max (hx i)
 
+include hT hA hAmeas hint hint' in
 /-- Almost everywhere, the unstable-Jacobian growth rate equals the sum of the positive Lyapunov
 exponents. -/
 theorem ae_unstableJacobianGrowthRate_eq_sumPosExp :
-    ∀ᵐ x ∂μ, unstableJacobianGrowthRate A T x = sumPosExp hT hA hAmeas hint hint' := by
+    ∀ᵐ x ∂μ, unstableJacobianGrowthRate A T x = sumPosExp μ T A := by
   filter_upwards [ae_tendsto_sum_posLog_singularValues hT hA hAmeas hint hint'] with x hx
   exact hx.limsup_eq
 
+include hT hA hAmeas hint hint' in
 /-- The unstable-Jacobian growth rate integrates to the sum of the positive Lyapunov exponents. -/
 theorem integral_unstableJacobianGrowthRate :
-    ∫ x, unstableJacobianGrowthRate A T x ∂μ = sumPosExp hT hA hAmeas hint hint' := by
+    ∫ x, unstableJacobianGrowthRate A T x ∂μ = sumPosExp μ T A := by
   rw [integral_congr_ae (ae_unstableJacobianGrowthRate_eq_sumPosExp hT hA hAmeas hint hint'),
     integral_const, probReal_univ, one_smul]
 
@@ -114,12 +118,14 @@ variable [NeZero d] {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMe
     (hint : IntegrableLogNorm (derivativeCocycle T) μ)
     (hint' : IntegrableLogNorm (fun x => (derivativeCocycle T x)⁻¹) μ)
 
+include hT hint hint' hdet in
 /-- The unstable-Jacobian growth rate of the derivative cocycle satisfies
 `UnstableJacobianRate`. -/
 theorem unstableJacobianRate_unstableJacobianGrowthRate :
-    UnstableJacobianRate hT hdet hint hint' (unstableJacobianGrowthRate (derivativeCocycle T) T) :=
+    UnstableJacobianRate μ T (unstableJacobianGrowthRate (derivativeCocycle T) T) :=
   ae_unstableJacobianGrowthRate_eq_sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint'
 
+include hT hint hint' hdet in
 /-- **Pesin's entropy formula, integral form**, with the unstable-Jacobian growth rate of the
 derivative cocycle as integrand: `h_μ(T) = ∫ limsup (1/n) ∑ᵢ log⁺ σᵢ(D T^[n]) dμ`, under the
 hypotheses of `pesin_entropy_formula_spectral`. -/
@@ -127,9 +133,9 @@ theorem pesin_entropy_formula_unstableJacobianGrowthRate (hT1 : ContDiff ℝ 1 T
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hSRB : SRBProperty T μ) {ξ : Entropy.MeasurePartition μ (Fin m)}
     (hξ : IsInjectivityPartition μ T ξ)
-    (hspec : ∀ i, 0 ≤ exponents hT hdet (measurable_derivativeCocycle T) hint hint' i)
+    (hspec : ∀ i, 0 ≤ exponents μ T (derivativeCocycle T) i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving
+    Entropy.ksEntropy μ T
       = ((∫ x, unstableJacobianGrowthRate (derivativeCocycle T) T x ∂μ : ℝ) : EReal) :=
   pesin_entropy_formula hT hdet hint hint' hT1 hK hμK hSRB
     (unstableJacobianRate_unstableJacobianGrowthRate hT hdet hint hint') hξ hspec hlogρ
@@ -144,7 +150,7 @@ variable [NeZero d] {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMe
     (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
-include hA hAm hint hint' in
+include hT hA hAm hint hint' in
 /-- **Pesin's entropy formula, integral form**, for a cocycle `A` agreeing with the derivative
 almost everywhere: `h_μ(T) = ∫ limsup (1/n) ∑ᵢ log⁺ σᵢ(A⁽ⁿ⁾) dμ`, under the hypotheses of
 `pesin_entropy_formula_of_ae_eq`. The map `T` may have critical points on a `μ`-null set. -/
@@ -152,9 +158,9 @@ theorem pesin_entropy_formula_unstableJacobianGrowthRate_of_ae_eq (hT1 : ContDif
     {K : Set (EuclideanSpace ℝ (Fin d))} (hK : IsCompact K) (hμK : μ Kᶜ = 0)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (hSRB : SRBProperty T μ)
     {ξ : Entropy.MeasurePartition μ (Fin m)} (hξ : IsInjectivityPartition μ T ξ)
-    (hspec : ∀ i, 0 ≤ exponents hT hA hAm hint hint' i)
+    (hspec : ∀ i, 0 ≤ exponents μ T A i)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    Entropy.ksEntropy hT.toMeasurePreserving
+    Entropy.ksEntropy μ T
       = ((∫ x, unstableJacobianGrowthRate A T x ∂μ : ℝ) : EReal) := by
   rw [integral_unstableJacobianGrowthRate hT hA hAm hint hint']
   exact pesin_entropy_formula_of_ae_eq hT hA hAm hint hint' hT1 hK hμK hAT hSRB hξ hspec hlogρ

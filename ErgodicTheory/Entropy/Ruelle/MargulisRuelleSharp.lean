@@ -148,26 +148,27 @@ variable [NeZero d] {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabil
     (hA : ∀ x, (A x).det ≠ 0) (hAm : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
-include hT hA hAm hint hint' in
+omit [NeZero d] [IsProbabilityMeasure μ] in
 /-- The truncated exponents sum to the positive-exponent sum. -/
 lemma sum_max_zero_exponents_eq_sumPosExp' :
-    ∑ i : Fin d, max 0 (exponents hT hA hAm hint hint' i) = sumPosExp hT hA hAm hint hint' := by
+    ∑ i : Fin d, max 0 (exponents μ T A i) = sumPosExp μ T A := by
   classical
   rw [sumPosExp, ← Finset.sum_filter_add_sum_filter_not Finset.univ
-    (fun i => 0 < exponents hT hA hAm hint hint' i)]
+    (fun i => 0 < exponents μ T A i)]
   rw [Finset.sum_congr rfl (fun i hi => max_eq_right (le_of_lt (Finset.mem_filter.mp hi).2)),
     Finset.sum_eq_zero (fun i hi => max_eq_left (not_lt.mp (Finset.mem_filter.mp hi).2)),
     add_zero]
 
+include hT hA hAm hint hint' in
 /-- **The orbit growth rate.** For `μ`-a.e. `x`,
 `(1/n) log ∏ᵢ max(1, σᵢ(A⁽ⁿ⁾(x))) → ∑ λᵢ⁺`. -/
 theorem tendsto_log_matVolProd_cocycle :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (matVolProd (cocycle A T n x))) atTop
-      (𝓝 (sumPosExp hT hA hAm hint hint')) := by
+      (𝓝 (sumPosExp μ T A)) := by
   have hall : ∀ᵐ x ∂μ, ∀ i : Fin d, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ))) atTop
-      (𝓝 (exponents hT hA hAm hint hint' i)) :=
+      (𝓝 (exponents μ T A i)) :=
     ae_all_iff.2 fun i => exponents_tendsto_log_singularValue hT hA hAm hint hint' i
   filter_upwards [hall] with x hx
   have hrw : ∀ n : ℕ, (n : ℝ)⁻¹ * Real.log (matVolProd (cocycle A T n x))
@@ -178,7 +179,7 @@ theorem tendsto_log_matVolProd_cocycle :
       Finset.mul_sum, ← Fin.sum_univ_eq_sum_range]
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [Real.posLog_apply, mul_max_of_nonneg _ _ (by positivity), mul_zero]
-  rw [← sum_max_zero_exponents_eq_sumPosExp' hT hA hAm hint hint']
+  rw [← sum_max_zero_exponents_eq_sumPosExp']
   refine (tendsto_finsetSum Finset.univ fun i _ => ?_).congr fun n => (hrw n).symm
   exact (tendsto_const_nhds (x := (0 : ℝ))).max (hx i)
 
@@ -306,7 +307,7 @@ lemma integrable_log_matVolProd_cocycle (hT : MeasurePreserving T μ μ) (hT1 : 
 theorem ksEntropy_iterate_le_integral (hT : MeasurePreserving T μ μ) (hT1 : ContDiff ℝ 1 T)
     (hK : IsCompact K) (hμK : μ Kᶜ = 0) (hAm : Measurable A)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x) (n : ℕ) :
-    Entropy.ksEntropy (hT.iterate n)
+    Entropy.ksEntropy μ (T^[n])
       ≤ ((Real.log (1 + (12 * d) ^ d) + ∫ x, Real.log (matVolProd (cocycle A T n x)) ∂μ : ℝ) :
           EReal) := by
   set C : ℝ := 1 + (12 * d) ^ d with hC
@@ -376,7 +377,7 @@ variable (hT : Ergodic T μ) (hT1 : ContDiff ℝ 1 T) (hK : IsCompact K) (hμK :
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
     (hAT : ∀ᵐ x ∂μ, A x = derivativeCocycle T x)
 
-include hT hT1 hK hμK hA hAm hint hint' hAT in
+include hT hA hAm hint hint' hT1 hK hμK hAT in
 /-- **The Margulis–Ruelle inequality, for a cocycle agreeing a.e. with the derivative.**
 
 Let `T` be a `C¹` self-map of `EuclideanSpace ℝ (Fin d)`, `μ` an ergodic `T`-invariant
@@ -384,13 +385,13 @@ probability measure with `μ Kᶜ = 0` for a compact set `K`, and `A` a measurab
 cocycle with log-integrable norms of `A` and `A⁻¹` such that `A = DT` `μ`-almost everywhere. Then
 `h_μ(T) ≤ ∑ λᵢ⁺`, the sum of the positive Lyapunov exponents of `A`. -/
 theorem margulisRuelle_of_ae_eq_derivativeCocycle :
-    Entropy.ksEntropy hT.toMeasurePreserving
-      ≤ ((sumPosExp hT hA hAm hint hint' : ℝ) : EReal) := by
+    Entropy.ksEntropy μ T
+      ≤ ((sumPosExp μ T A : ℝ) : EReal) := by
   have hmp := hT.toMeasurePreserving
-  set L := sumPosExp hT hA hAm hint hint'
+  set L := sumPosExp μ T A
   set c : ℕ → ℝ := fun n =>
     (Real.log (1 + (12 * d) ^ d) + ∫ x, Real.log (matVolProd (cocycle A T n x)) ∂μ) / n with hc
-  have hle : ∀ n : ℕ, 1 ≤ n → Entropy.ksEntropy hmp ≤ ((c n : ℝ) : EReal) := by
+  have hle : ∀ n : ℕ, 1 ≤ n → Entropy.ksEntropy μ T ≤ ((c n : ℝ) : EReal) := by
     intro n hn
     have h1 := ksEntropy_iterate_le_integral hmp hT1 hK hμK hAm hAT n
     rw [Entropy.ksEntropy_iterate hmp] at h1
@@ -422,7 +423,7 @@ theorem margulisRuelle_of_ae_eq_derivativeCocycle :
     filter_upwards [eventually_ge_atTop 1] with n hn
     simp only [hc]
     rw [add_div, integral_const_mul, div_eq_inv_mul (∫ x, _ ∂μ)]
-  induction h : Entropy.ksEntropy hmp using EReal.rec with
+  induction h : Entropy.ksEntropy μ T using EReal.rec with
   | bot => exact bot_le
   | top =>
     have := hle 1 le_rfl
@@ -445,7 +446,7 @@ variable [NeZero d] {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsProbabilityMe
     (hint : IntegrableLogNorm (derivativeCocycle T) μ)
     (hint' : IntegrableLogNorm (fun x => (derivativeCocycle T x)⁻¹) μ)
 
-include hT hdet hint hint' in
+include hT hint hint' hdet in
 /-- **The Margulis–Ruelle inequality** `h_μ(T) ≤ ∑ λᵢ⁺`.
 
 For a `C¹` self-map `T` of `EuclideanSpace ℝ (Fin d)` with everywhere invertible derivative and an
@@ -454,8 +455,8 @@ Kolmogorov–Sinai entropy is at most the sum of the positive Lyapunov exponents
 cocycle. -/
 theorem margulisRuelle_sharp (hT1 : ContDiff ℝ 1 T) {K : Set (EuclideanSpace ℝ (Fin d))}
     (hK : IsCompact K) (hμK : μ Kᶜ = 0) :
-    Entropy.ksEntropy hT.toMeasurePreserving
-      ≤ ((sumPosExp hT hdet (measurable_derivativeCocycle T) hint hint' : ℝ) : EReal) :=
+    Entropy.ksEntropy μ T
+      ≤ ((sumPosExp μ T (derivativeCocycle T) : ℝ) : EReal) :=
   margulisRuelle_of_ae_eq_derivativeCocycle hT hT1 hK hμK hdet (measurable_derivativeCocycle T)
     hint hint' (Eventually.of_forall fun _ => rfl)
 
@@ -475,15 +476,15 @@ theorem derivativeCocycle_id (x : EuclideanSpace ℝ (Fin d)) :
   simp [derivativeCocycle, ContinuousLinearMap.one_def]
 
 example (x₀ : EuclideanSpace ℝ (Fin 1)) :
-    ∃ (herg : Ergodic (id : EuclideanSpace ℝ (Fin 1) → _) (Measure.dirac x₀))
-      (hdet : ∀ x, (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _) x).det ≠ 0)
-      (hint : IntegrableLogNorm (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _))
+    ∃ (_ : Ergodic (id : EuclideanSpace ℝ (Fin 1) → _) (Measure.dirac x₀))
+      (_ : ∀ x, (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _) x).det ≠ 0)
+      (_ : IntegrableLogNorm (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _))
         (Measure.dirac x₀))
-      (hint' : IntegrableLogNorm
+      (_ : IntegrableLogNorm
         (fun x => (derivativeCocycle (id : EuclideanSpace ℝ (Fin 1) → _) x)⁻¹)
         (Measure.dirac x₀)),
-      Entropy.ksEntropy herg.toMeasurePreserving
-        ≤ ((sumPosExp herg hdet (measurable_derivativeCocycle _) hint hint' : ℝ) : EReal) := by
+      Entropy.ksEntropy (Measure.dirac x₀) id
+        ≤ ((sumPosExp (Measure.dirac x₀) id (derivativeCocycle id) : ℝ) : EReal) := by
   have herg : Ergodic (id : EuclideanSpace ℝ (Fin 1) → _) (Measure.dirac x₀) := by
     refine ⟨MeasurePreserving.id _, ⟨fun s _ _ => ?_⟩⟩
     rw [Filter.eventuallyEmptyOrUniv_iff, ae_dirac_eq, Filter.eventually_pure,

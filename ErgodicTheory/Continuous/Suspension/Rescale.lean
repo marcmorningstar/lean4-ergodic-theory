@@ -413,10 +413,10 @@ by the measurable-conjugacy invariance of entropy (`ksEntropy_congr_of_conjugacy
 rescale equivalence, using the flow intertwining and the invariant-measure transport. -/
 theorem ksEntropy_suspensionFlowMap_const_eq_unit (T : X ≃ᵐ X) (r : ℝ) [hr : Fact (0 < r)]
     (t : ℝ) {μ : Measure X} [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap T (measurable_constFun r) hT
-        (fun _ => le_refl r) hr.out t)
-      = Entropy.ksEntropy (measurePreserving_suspensionFlowMap T (measurable_constFun (1 : ℝ)) hT
-        (fun _ => le_refl (1 : ℝ)) one_pos (t / r)) :=
+    Entropy.ksEntropy (suspensionMeasure T (measurable_constFun r) μ)
+        (suspensionFlowMap T (measurable_constFun r) t)
+      = Entropy.ksEntropy (suspensionMeasure T (measurable_constFun 1) μ)
+          (suspensionFlowMap T (measurable_constFun 1) (t / r)) :=
   Entropy.ksEntropy_congr_of_conjugacy
     (measurePreserving_suspensionFlowMap T (measurable_constFun r) hT (fun _ => le_refl r)
       hr.out t)
@@ -437,9 +437,8 @@ composed with the unit-roof value `ksEntropy_bernSuspensionFlow_one_eq_Hnu`. -/
 theorem ksEntropy_bernConstSuspension_time_r {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀]
     [MeasurableSingletonClass α₀] (ν : Measure α₀) [IsProbabilityMeasure ν] (r : ℝ)
     [hr : Fact (0 < r)] :
-    Entropy.ksEntropy (measurePreserving_suspensionFlowMap (biShiftEquiv (α₀ := α₀))
-        (measurable_constFun r) (measurePreserving_biShiftEquiv_bernZ ν)
-        (fun _ => le_refl r) hr.out r)
+    Entropy.ksEntropy (suspensionMeasure biShiftEquiv (measurable_constFun r) (bernZ ν))
+        (suspensionFlowMap biShiftEquiv (measurable_constFun r) r)
       = ((Hnu ν : ℝ) : EReal) := by
   rw [ksEntropy_suspensionFlowMap_const_eq_unit biShiftEquiv r r
       (measurePreserving_biShiftEquiv_bernZ ν), div_self hr.out.ne']

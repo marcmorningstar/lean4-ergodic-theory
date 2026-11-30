@@ -74,7 +74,7 @@ namespace ErgodicTheory.Multifractal
 
 noncomputable section
 
-variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
+variable {α₀ : Type*} [MeasurableSpace α₀]
 
 /-- **Lebesgue measure on the unit fibre** `↥(Set.Ico (0 : ℝ) 1)`, as the comap of `volume` along
 the subtype inclusion. Since `volume (Ico 0 1) = 1` this is a probability measure. -/
@@ -91,7 +91,6 @@ instance instIsProbabilityMeasureFibreMeasure : IsProbabilityMeasure (fibreMeasu
 /-! ### Measure preservation of the fundamental-domain equivalence -/
 
 -- Finite-alphabet typeclasses unused here: `SFinite (bernZ ν)` needs only `[MeasurableSpace α₀]`.
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- The inverse embedding `(x, t) ↦ [x, t]` of the box pushes `bernZ ν × fibreMeasure` to the
 suspension probability measure. Concretely `suspensionUnitInv = suspensionMk ∘ (id × Subtype.val)`,
 so the pushforward factors as
@@ -128,7 +127,6 @@ theorem map_suspensionUnitInv_eq (ν : Measure α₀) [IsProbabilityMeasure ν] 
   rfl
 
 -- Finite-alphabet typeclasses unused here (the proof only flips `map_suspensionUnitInv_eq`).
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **The fundamental-domain equivalence is measure-preserving**, sending the suspension probability
 measure to `bernZ ν × fibreMeasure`. Obtained by flipping the inverse-direction statement
 `map_suspensionUnitInv_eq` (a `MeasurableEquiv` is measure-preserving iff its inverse is). -/
@@ -148,7 +146,6 @@ theorem measurePreserving_suspensionUnitEquiv (ν : Measure α₀) [IsProbabilit
 
 /-! ### The equivalence conjugates the time-`1` map to the frozen product -/
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **The fundamental-domain equivalence conjugates the time-`1` map to the frozen product
 `T × id`.** For `τ ≡ 1`, `ζ_1 [x, s] = [x, s + 1]`, and the equivalence maps `[x, s]` to
 `(baseIter ⌊s⌋ x, Int.fract s)`; both sides of the conjugacy equation give
@@ -186,8 +183,10 @@ the frozen product `biShiftEquiv × id` on `BiShift α₀ × ↥(Set.Ico 0 1)`, 
 measure to `bernZ ν × fibreMeasure`; hence by conjugacy invariance, the frozen-factor product
 identity `h(T × id) = h(T)`, and the two-sided Bernoulli system entropy `h(T) = Hnu ν`, the time-`1`
 map has entropy `Hnu ν`. -/
-theorem ksEntropy_bernSuspensionFlow_one_eq_Hnu (ν : Measure α₀) [IsProbabilityMeasure ν] :
-    ksEntropy ((bernSuspensionFlow ν).measurePreserving 1) = ((Hnu ν : ℝ) : EReal) := by
+theorem ksEntropy_bernSuspensionFlow_one_eq_Hnu (ν : Measure α₀) [IsProbabilityMeasure ν]
+    [MeasurableSingletonClass α₀] [Fintype α₀] :
+    ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+      ((bernSuspensionFlow ν).toFun 1) = ((Hnu ν : ℝ) : EReal) := by
   have : StandardBorelSpace ↥(Set.Ico (0 : ℝ) 1) := measurableSet_Ico.standardBorel
   rw [ksEntropy_congr_of_conjugacy ((bernSuspensionFlow ν).measurePreserving 1)
         ((measurePreserving_biShiftEquiv_bernZ ν).prod (MeasurePreserving.id fibreMeasure))
@@ -199,7 +198,8 @@ theorem ksEntropy_bernSuspensionFlow_one_eq_Hnu (ν : Measure α₀) [IsProbabil
 /-- **The constant-roof Bernoulli suspension flow has metric entropy `Hnu ν`.** Restatement of
 `ksEntropy_bernSuspensionFlow_one_eq_Hnu` in terms of the flow's metric entropy
 (`MeasurePreservingFlow.ksEntropy`, the entropy of the time-`1` map). -/
-theorem bernSuspensionFlow_ksEntropy_eq_Hnu (ν : Measure α₀) [IsProbabilityMeasure ν] :
+theorem bernSuspensionFlow_ksEntropy_eq_Hnu (ν : Measure α₀) [IsProbabilityMeasure ν]
+    [MeasurableSingletonClass α₀] [Fintype α₀] :
     (bernSuspensionFlow ν).ksEntropy = ((Hnu ν : ℝ) : EReal) :=
   ksEntropy_bernSuspensionFlow_one_eq_Hnu ν
 

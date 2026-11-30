@@ -9,6 +9,7 @@ public import ErgodicTheory.Cocycle.Basic
 public import ErgodicTheory.Cocycle.FurstenbergKesten
 public import ErgodicTheory.Cocycle.FurstenbergKestenLimit
 public import ErgodicTheory.Cocycle.Norm
+public import ErgodicTheory.Continuous.AddAction
 public import ErgodicTheory.Continuous.BetweenTimes
 public import ErgodicTheory.Continuous.Entropy.Abramov
 public import ErgodicTheory.Continuous.Entropy.CondEntropyShift
@@ -236,6 +237,7 @@ public import ErgodicTheory.Lyapunov.Forward.GradedOverlapTopGap
 public import ErgodicTheory.Lyapunov.Forward.MeasurableProjector
 public import ErgodicTheory.Lyapunov.Forward.SpectralFiltration
 public import ErgodicTheory.Lyapunov.GrowthFunction
+public import ErgodicTheory.Lyapunov.NormedSpace
 public import ErgodicTheory.Lyapunov.LimitEigenbasis
 public import ErgodicTheory.Lyapunov.LimitSlowSpaceSpectralBound
 public import ErgodicTheory.Lyapunov.Measurable

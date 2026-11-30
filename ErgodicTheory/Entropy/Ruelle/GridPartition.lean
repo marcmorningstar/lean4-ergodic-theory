@@ -420,8 +420,8 @@ theorem iSup_generatedSigmaAlgebra_gridPartition (μ : Measure (EuclideanSpace �
 theorem ksEntropy_le_of_gridPartition {μ : Measure (EuclideanSpace ℝ (Fin d))}
     [IsProbabilityMeasure μ] {S : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     (hS : MeasurePreserving S μ μ) {c : ℝ}
-    (h : ∀ᶠ k : ℕ in atTop, Entropy.ksEntropyPartition hS (gridPartition μ k) ≤ c) :
-    Entropy.ksEntropy hS ≤ (c : EReal) := by
+    (h : ∀ᶠ k : ℕ in atTop, Entropy.ksEntropyPartition S (gridPartition μ k) ≤ c) :
+    Entropy.ksEntropy μ S ≤ (c : EReal) := by
   refine iSup_le fun m => iSup_le fun Q => ?_
   have : Nonempty (Fin m) := Entropy.MeasurePartition.index_nonempty Q
   set B : ℕ → Σ n, Entropy.MeasurePartition μ (Fin n) := fun k =>
@@ -437,13 +437,13 @@ theorem ksEntropy_le_of_gridPartition {μ : Measure (EuclideanSpace ℝ (Fin d))
     simp only [hgen]; exact iSup_generatedSigmaAlgebra_gridPartition μ
   have hzero := Entropy.tendsto_condEntropy_genJoin_seq_zero Q B hmono hsat
   simp only [hgen] at hzero
-  have hle : ∀ᶠ k : ℕ in atTop, Entropy.ksEntropyPartition hS Q
+  have hle : ∀ᶠ k : ℕ in atTop, Entropy.ksEntropyPartition S Q
       ≤ c + Entropy.condEntropy μ
         (Entropy.generatedSigmaAlgebra μ (gridPartition μ k)) Q.cells := by
     filter_upwards [h] with k hk
     have := Entropy.ksEntropyPartition_le_add_condEntropy hS Q (gridPartition μ k)
     linarith
-  have hreal : Entropy.ksEntropyPartition hS Q ≤ c := by
+  have hreal : Entropy.ksEntropyPartition S Q ≤ c := by
     have hlim := (tendsto_const_nhds (x := c)).add hzero
     rw [add_zero] at hlim
     exact ge_of_tendsto hlim hle

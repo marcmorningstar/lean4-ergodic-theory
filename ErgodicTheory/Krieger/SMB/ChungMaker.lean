@@ -857,9 +857,6 @@ decomposition `(1/n)·iₙ(x) − A_n(g∞)(x) = (1/n)∑_{j<n}(g_{n−j} − g�
 `(1/n)·iₙ(x) → h(P,T)`. The concrete information function is handled in
 `ErgodicTheory.Krieger.SMB.BreimanTelescoping`. -/
 
-variable [Nonempty ι]
-
-omit [Nonempty ι] in
 /-- **Maker's tail in the form used by `ae_tendsto_div_infoFun_of_tail`.** The Cesàro tail of the
 Breiman split — the difference between the information average `(1/n)∑_{j<n} g_{n−j}(Tʲx)` and the
 limit Birkhoff average `A_n(g∞)` — vanishes a.e. -/
@@ -875,11 +872,10 @@ theorem ae_tendsto_breiman_tail (herg : Ergodic T μ) (P : MeasurePartition μ �
   simp only [makerSum, Fk, gk, ginf, Finset.sum_sub_distrib, mul_sub, birkhoffAverage,
     birkhoffSum, smul_eq_mul]
 
-omit [Nonempty ι] in
 /-- **Pointwise SMB along a Breiman-telescoping sequence.**
 For ergodic `T` and any sequence `iₙ` satisfying the a.e. Breiman telescoping
 `iₙ(x) = ∑_{j<n} g_{n−j}(Tʲx)` (`hbreiman`), the averages `(1/n)·iₙ(x)` converge
-`μ`-a.e. to the Kolmogorov–Sinai entropy `h(P,T) = ksEntropyPartition hT P`.
+`μ`-a.e. to the Kolmogorov–Sinai entropy `h(P,T) = ksEntropyPartition T P`.
 
 The proof combines Chung's estimate `lintegral_condInfoMaxFun_lt_top` and Maker's tail
 `ae_tendsto_breiman_tail`. The theorem for the
@@ -891,14 +887,13 @@ theorem ae_tendsto_div_of_breiman_telescoping (herg : Ergodic T μ) (P : Measure
       = ∑ j ∈ Finset.range n,
           condInfoFun (𝒜 := condLevelSigma herg.toMeasurePreserving P (n - j)) P (T^[j] x)) :
     ∀ᵐ x ∂μ, Tendsto (fun n => infoFun_n n x / n) atTop
-      (𝓝 (ksEntropyPartition herg.toMeasurePreserving P)) := by
+      (𝓝 (ksEntropyPartition T P)) := by
   have := P.index_nonempty
   refine ae_tendsto_div_infoFun_of_tail herg P infoFun_n ?_
   filter_upwards [ae_tendsto_breiman_tail herg P, hbreiman] with x hx hbx
   refine hx.congr fun n => ?_
   rw [hbx n, div_eq_inv_mul]
 
-omit [Nonempty ι] in
 /-- **In-measure corollary along a Breiman-telescoping sequence.** For ergodic `T` and the Breiman
 telescoping, for every `δ > 0` the measure of `{x : (1/n)·iₙ(x) > h(P,T) + δ}` tends to `0`: a.e.
 convergence (`ae_tendsto_div_of_breiman_telescoping`) implies convergence in measure of the
@@ -910,10 +905,10 @@ theorem tendsto_measure_div_gt_of_breiman_telescoping (herg : Ergodic T μ)
       = ∑ j ∈ Finset.range n,
           condInfoFun (𝒜 := condLevelSigma herg.toMeasurePreserving P (n - j)) P (T^[j] x))
     (hmeas : ∀ n, Measurable (infoFun_n n)) {δ : ℝ} (hδ : 0 < δ) :
-    Tendsto (fun n => μ {x | ksEntropyPartition herg.toMeasurePreserving P + δ < infoFun_n n x / n})
+    Tendsto (fun n => μ {x | ksEntropyPartition T P + δ < infoFun_n n x / n})
       atTop (𝓝 0) := by
   have := P.index_nonempty
-  set h := ksEntropyPartition herg.toMeasurePreserving P with hh
+  set h := ksEntropyPartition T P with hh
   set A : ℕ → Set α := fun n => {x | h + δ < infoFun_n n x / n} with hA
   have hmeasSet : ∀ n, MeasurableSet (A n) := fun n =>
     measurableSet_lt measurable_const ((hmeas n).div measurable_const)

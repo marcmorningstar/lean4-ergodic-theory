@@ -39,7 +39,7 @@ open scoped ENNReal NNReal
 
 namespace ErgodicTheory.Multifractal
 
-variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
+variable {α₀ : Type*} [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
 
 /-! ### Definitions -/
 
@@ -51,7 +51,7 @@ noncomputable def bern (ν : Measure α₀) : Measure (Shift α₀) :=
 /-- The single-symbol Shannon entropy of the law `ν`:
 `Hnu ν = ∑ i, negMulLog (ν {i}).toReal`. For a Bernoulli measure this is the Kolmogorov–Sinai
 entropy of the coordinate partition (`ksEntropyPartition_coordPartition_bern_eq`). -/
-noncomputable def Hnu (ν : Measure α₀) : ℝ := ∑ i : α₀, Real.negMulLog (ν {i}).toReal
+noncomputable def Hnu (ν : Measure α₀) [Fintype α₀] : ℝ := ∑ i : α₀, Real.negMulLog (ν {i}).toReal
 
 /-! ### The Bernoulli measure is a probability measure -/
 
@@ -67,7 +67,7 @@ instance instIsProbabilityMeasureBern (ν : Measure α₀) [IsProbabilityMeasure
 box under the shift preimage. -/
 def shiftEmb : ℕ ↪ ℕ := ⟨fun n => n + 1, add_left_injective 1⟩
 
-omit [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
 /-- **Box preimage.** The `shiftMap`-preimage of a measurable box `Set.pi ↑s t` is the box over
 the re-indexed support `s.map shiftEmb` with the symbol sets shifted by one:
 `shiftMap ⁻¹' (Set.pi ↑s t) = Set.pi ↑(s.map shiftEmb) (fun n => t (n - 1))`. -/
@@ -85,7 +85,7 @@ theorem preimage_shiftMap_pi (s : Finset ℕ) (t : ℕ → Set α₀) :
     have h := hx (n + 1) ⟨n, hn, rfl⟩
     rwa [Nat.add_sub_cancel] at h
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSingletonClass α₀] in
 /-- The left shift map preserves the Bernoulli measure `bern ν`. The preimage of a box
 re-indexes by `n ↦ n + 1` (`preimage_shiftMap_pi`); both sides evaluate by `infinitePi_pi` to the
 same finite product of `ν`-masses, since every marginal is the same `ν` and `Finset.prod_map`
@@ -116,7 +116,7 @@ private theorem negMulLog_pos_of_lt_one {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
   have : 0 < x * -Real.log x := mul_pos hx0 (neg_pos.mpr hlog)
   linarith
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSingletonClass α₀] in
 /-- The mass `(ν {a}).toReal` of any single symbol lies in `[0, 1]`. -/
 theorem measureReal_singleton_le_one (ν : Measure α₀) [IsProbabilityMeasure ν] (a : α₀) :
     (ν {a}).toReal ≤ 1 := by
@@ -129,7 +129,7 @@ nonnegative (the mass lies in `[0, 1]`), and the `i`-summand is strictly positiv
 `(ν {i}).toReal ∈ (0, 1)`: the upper bound `(ν {i}).toReal < 1` follows from
 `ν {i} + ν {j} ≤ ν univ = 1` (disjoint singletons) together with `0 < (ν {j}).toReal`. -/
 theorem Hnu_pos (ν : Measure α₀) [IsProbabilityMeasure ν] {i j : α₀} (hij : i ≠ j)
-    (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) : 0 < Hnu ν := by
+    (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) [Fintype α₀] : 0 < Hnu ν := by
   have hdisj : Disjoint ({i} : Set α₀) {j} := by
     simp [hij]
   have hsum_le : ν {i} + ν {j} ≤ 1 := by

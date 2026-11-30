@@ -65,9 +65,9 @@ variable {X : Type*} [MeasurableSpace X]
 /-- The metric (Kolmogorov–Sinai) entropy of a measure-preserving flow `φ`, defined as the
 Kolmogorov–Sinai entropy of its time-`1` map `φ 1` (the canonical Sinai definition: the entropy of
 a flow is the entropy of any one of its non-trivial time-`t` maps, normalised; we take `t = 1`). -/
-noncomputable def MeasurePreservingFlow.ksEntropy {μ : Measure X} [IsProbabilityMeasure μ]
+noncomputable def MeasurePreservingFlow.ksEntropy {μ : Measure X}
     (φ : MeasurePreservingFlow μ) : EReal :=
-  ErgodicTheory.Entropy.ksEntropy (φ.measurePreserving 1)
+  ErgodicTheory.Entropy.ksEntropy μ (φ.toFun 1)
 
 namespace Multifractal
 
@@ -342,7 +342,7 @@ the pulled-back partition for the flow, which is bounded above by the flow's met
 theorem suspensionFlow_bernZ_ksEntropy_pos {i j : α₀} (hij : i ≠ j)
     (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
     0 < (bernSuspensionFlow ν).ksEntropy := by
-  have hbase : ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν)
+  have hbase : ksEntropyPartition ⇑biShiftEquiv
       (coordPartitionZFin (bernZ ν)) = Hnu ν :=
     ksEntropyPartition_coordPartitionZFin_bernZ_eq ν
   set φ := bernSuspensionFlow ν with hφ
@@ -355,20 +355,22 @@ theorem suspensionFlow_bernZ_ksEntropy_pos {i j : α₀} (hij : i ≠ j)
     suspensionBaseProj_comp_flow ν
   set Q : MeasurePartition _ (Fin (Fintype.card α₀)) :=
     (coordPartitionZFin (bernZ ν)).pulledBack hπ with hQ
-  have hfac : ksEntropyPartition hT1 Q
-      = ksEntropyPartition (measurePreserving_biShiftEquiv_bernZ ν)
+  have hfac : ksEntropyPartition (φ.toFun 1) Q
+      = ksEntropyPartition ⇑biShiftEquiv
           (coordPartitionZFin (bernZ ν)) := by
     rw [hQ]
-    exact factor_relative_eq hT1 (measurePreserving_biShiftEquiv_bernZ ν) hπ hπS
+    exact factor_relative_eq (measurePreserving_biShiftEquiv_bernZ ν) hπ hπS
       (coordPartitionZFin (bernZ ν))
   have hHpos : 0 < Hnu ν := Hnu_pos ν hij hi hj
-  have hQpos : 0 < ksEntropyPartition hT1 Q := by rw [hfac, hbase]; exact hHpos
-  have hle : ((ksEntropyPartition hT1 Q : ℝ) : EReal) ≤ Entropy.ksEntropy hT1 :=
-    le_ksEntropy hT1 Q
-  have hcoe : (0 : EReal) < ((ksEntropyPartition hT1 Q : ℝ) : EReal) := by
+  have hQpos : 0 < ksEntropyPartition (φ.toFun 1) Q := by rw [hfac, hbase]; exact hHpos
+  have hle : ((ksEntropyPartition (φ.toFun 1) Q : ℝ) : EReal) ≤
+      Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν)) (φ.toFun 1) :=
+    le_ksEntropy Q
+  have hcoe : (0 : EReal) < ((ksEntropyPartition (φ.toFun 1) Q : ℝ) : EReal) := by
     exact_mod_cast hQpos
-  calc (0 : EReal) < ((ksEntropyPartition hT1 Q : ℝ) : EReal) := hcoe
-    _ ≤ Entropy.ksEntropy hT1 := hle
+  calc (0 : EReal) < ((ksEntropyPartition (φ.toFun 1) Q : ℝ) : EReal) := hcoe
+    _ ≤ Entropy.ksEntropy (suspensionMeasure biShiftEquiv measurable_oneRoof (bernZ ν))
+          (φ.toFun 1) := hle
     _ = φ.ksEntropy := rfl
 
 end BernoulliSuspension

@@ -15,7 +15,7 @@ public import ErgodicTheory.Entropy.KolmogorovSinai.Infimum
 This file proves the name-count / asymptotic-equipartition (AEP) covering bound used in the
 coding construction of Krieger's finite generator theorem. For a finite measurable
 partition `P` of a measure-preserving system, with Kolmogorov–Sinai entropy
-`h = ksEntropyPartition hT P`, the bound says: for every `ε > 0` and every large enough rank `N`,
+`h = ksEntropyPartition T P`, the bound says: for every `ε > 0` and every large enough rank `N`,
 the rank-`N` names (atoms of the iterated join `⋁₀ᴺ⁻¹ T⁻ᵏP`) needed to cover all but `ε` of the
 space number at most `⌊exp(N(h+ε))⌋`.
 
@@ -221,7 +221,7 @@ section CoveringBound
 variable (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι)
 
 /-- **The in-measure Shannon–McMillan–Breiman upper bound** at the sharp rate
-`h = ksEntropyPartition hT P`: for every `ε > 0`, the measure of the set of points whose `N`-name
+`h = ksEntropyPartition T P`: for every `ε > 0`, the measure of the set of points whose `N`-name
 information rate exceeds `h + ε` tends to `0`:
 `μ {x | h + ε < (1/N)·infoFunₙ(x)} → 0`.
 
@@ -232,8 +232,9 @@ only bounds `μ {(1/N)·infoFunₙ > h+ε}` by roughly `h/(h+ε)`. -/
 def UpperSMBInMeasure : Prop :=
   ∀ ε : ℝ, 0 < ε →
     Tendsto (fun N : ℕ =>
-      μ {x | ksEntropyPartition hT P + ε < (1 / (N : ℝ)) * infoFun hT P N x}) atTop (𝓝 0)
+      μ {x | ksEntropyPartition T P + ε < (1 / (N : ℝ)) * infoFun hT P N x}) atTop (𝓝 0)
 
+include hT in
 /-- **The name-count / AEP covering bound.** Assume the in-measure SMB upper bound
 `UpperSMBInMeasure`. Then for every `ε > 0` and all sufficiently large rank `N`, there is a Finset
 `S` of rank-`N` names (codes `g : Fin N → ι`) such that
@@ -243,7 +244,7 @@ def UpperSMBInMeasure : Prop :=
 * the number of names is at most `⌊exp(N·(h+ε))⌋`:
   `S.card ≤ ⌊exp(N·(h+ε))⌋`,
 
-where `h = ksEntropyPartition hT P`. The Finset is the good names `goodNames hT P N (h+ε)`: the
+where `h = ksEntropyPartition T P`. The Finset is the good names `goodNames hT P N (h+ε)`: the
 card bound is the pigeonhole `card_goodNames_le_exp`, and the covering bound combines
 the covering content `measure_iUnion_goodNames_ge` (good cells cover
 `{(1/N)·infoFunₙ ≤ h+ε}`) with `UpperSMBInMeasure` (the complement has measure `< ε`, eventually).
@@ -254,9 +255,9 @@ theorem exists_cover_names_card_le (hsmb : UpperSMBInMeasure hT P)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N : ℕ in atTop, ∃ S : Finset (Fin N → ι),
       1 - ENNReal.ofReal ε ≤ μ (⋃ g ∈ S, (ksJoin hT P N).cells g)
-        ∧ (S.card : ℝ) ≤ ⌊Real.exp (N * (ksEntropyPartition hT P + ε))⌋ := by
+        ∧ (S.card : ℝ) ≤ ⌊Real.exp (N * (ksEntropyPartition T P + ε))⌋ := by
   classical
-  set h := ksEntropyPartition hT P with hh
+  set h := ksEntropyPartition T P with hh
   have hsmb' := hsmb ε hε
   rw [ENNReal.tendsto_atTop_zero] at hsmb'
   obtain ⟨N₀, hN₀⟩ := hsmb' (ENNReal.ofReal ε) (ENNReal.ofReal_pos.mpr hε)

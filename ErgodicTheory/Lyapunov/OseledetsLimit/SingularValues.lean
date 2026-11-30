@@ -265,10 +265,7 @@ The sandwich `−k·log‖(A⁽ⁿ⁾)⁻¹‖ ≤ log sprod ≤ k·log‖A⁽�
 bound and its inverse companion) dominates `log sprod` by integrable functions, as in the
 Furstenberg–Kesten theorem. -/
 
-variable [NeZero d]
-
 omit [MeasurableSpace X] in
-omit [NeZero d] in
 /-- **Upper Fekete bound.** `log sprod_k ≤ k · log‖A⁽ⁿ⁾‖`. -/
 theorem logSprod_le {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X}
     (hA : ∀ x, (A x).det ≠ 0) {k : ℕ} (hk : k ≤ d) (n : ℕ) (x : X) :
@@ -291,7 +288,7 @@ theorem logSprod_le {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X}
 omit [MeasurableSpace X] in
 /-- **Lower Fekete bound.** `−k · log‖(A⁽ⁿ⁾)⁻¹‖ ≤ log sprod_k`. -/
 theorem neg_le_logSprod {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X}
-    (hA : ∀ x, (A x).det ≠ 0) {k : ℕ} (hk : k ≤ d) (n : ℕ) (x : X) :
+    (hA : ∀ x, (A x).det ≠ 0) {k : ℕ} (hk : k ≤ d) (n : ℕ) (x : X) [NeZero d] :
     - ((k : ℝ) * Real.log ‖(cocycle A T n x)⁻¹‖) ≤ Real.log (sprod A T k n x) := by
   rw [sprod, Real.log_prod (fun i hi =>
     ne_of_gt (singularValues_cocycle_pos hA n x (lt_of_lt_of_le (Finset.mem_range.mp hi) hk)))]
@@ -326,7 +323,6 @@ theorem measurable_det_comp {k : ℕ} {N : X → Matrix (Fin k) (Fin k) ℝ}
   refine Measurable.const_smul ?_ _
   exact Finset.measurable_prod _ fun i _ => hentry _ _
 
-omit [NeZero d] in
 /-- Measurability of `x ↦ sprod A T k n x`. By
 `ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound`, the product of the top-`k` singular
 values equals the L2 operator norm of the `k`-th compound matrix `C_k(A⁽ⁿ⁾ x)`, whose entries
@@ -355,7 +351,7 @@ by the two (integrable) Furstenberg–Kesten log-norm cocycles. -/
 theorem integrable_logSprod (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ)
-    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) (n : ℕ) :
+    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) (n : ℕ) [NeZero d] :
     Integrable (fun x => Real.log (sprod A T k n x)) μ := by
   have hTmeas : Measurable T := hT.measurable
   have hU : Integrable (fun x => (k : ℝ) * Real.log ‖cocycle A T n x‖) μ :=
@@ -373,7 +369,7 @@ are bounded below by `−k · ∫ log⁺‖A⁻¹‖`, keeping the Kingman limit
 theorem bddBelow_logSprod (hT : MeasurePreserving T μ μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ)
-    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) :
+    (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) {k : ℕ} (hk : k ≤ d) [NeZero d] :
     BddBelow (Set.range fun n : ℕ =>
       (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1)) := by
   refine ⟨- ((k : ℝ) * ∫ x, Real.posLog ‖(A x)⁻¹‖ ∂μ), ?_⟩
@@ -398,7 +394,6 @@ theorem bddBelow_logSprod (hT : MeasurePreserving T μ μ)
 
 /-! ## Squared singular values are the Gram eigenvalues -/
 
-omit [NeZero d] in
 /-- The adjoint of `toEuclideanLin M` composed with `toEuclideanLin M` equals `toEuclideanLin`
 of the Gram matrix `Mᵀ M` (over `ℝ`). -/
 theorem adjoint_comp_self_eq_gram (M : Matrix (Fin d) (Fin d) ℝ) :
@@ -409,7 +404,6 @@ theorem adjoint_comp_self_eq_gram (M : Matrix (Fin d) (Fin d) ℝ) :
   ext v i
   simp only [LinearMap.comp_apply, Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
 
-omit [NeZero d] in
 /-- The squared singular values of `toEuclideanLin M` are the
 eigenvalues of the symmetric operator `adjoint ∘ self = toEuclideanLin (Mᵀ M)`, i.e. the
 eigenvalues of the Gram matrix `Qₙ = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾`. -/
@@ -421,7 +415,6 @@ theorem sq_singularValues_eq_gram_eigenvalue {n : ℕ} (M : Matrix (Fin d) (Fin 
 
 /-! ## The ergodic `Γ_k` limit -/
 
-omit [NeZero d] in
 /-- **The ergodic `Γ_k` limit.** Under ergodicity, with the
 integrability (`hint`), bounded-below (`hbdd`) and positivity (`hpos`, valid for `k ≤ d` on an
 invertible cocycle) hypotheses, the normalized
@@ -444,7 +437,7 @@ constant `Γ_k`. -/
 theorem tendsto_gammaK_of_integrableLogNorm [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
-    {k : ℕ} (hk : k ≤ d) :
+    {k : ℕ} (hk : k ≤ d) [NeZero d] :
     ∃ Γk : ℝ, ∀ᵐ x ∂μ,
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x)) atTop (𝓝 Γk) := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
@@ -455,7 +448,6 @@ theorem tendsto_gammaK_of_integrableLogNorm [IsProbabilityMeasure μ] (hT : Ergo
 /-! ## The per-singular-value exponents -/
 
 omit [MeasurableSpace X] in
-omit [NeZero d] in
 /-- **Per-`σ` exponent.** Differencing the `Γ_k` limits: if `(1/n) log sprod_{i+1} → a` and
 `(1/n) log sprod_i → b` for `μ`-a.e. `x` and the singular values are positive (`k ≤ d`), then the
 normalized log of the `i`-th singular value converges to `a − b` (the `i`-th Lyapunov exponent
@@ -484,7 +476,7 @@ theorem tendsto_log_singularValue {A : X → Matrix (Fin d) (Fin d) ℝ}
     ring
   refine (ha.sub hb).congr (fun n => (hsplit n).symm)
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **Antitonicity of the per-`σ` exponents.** For each fixed `n` and `x`, the normalized
 logs of the singular values are antitone in the index (since the singular values themselves are
 antitone). -/
@@ -502,7 +494,7 @@ noncomputable def lamSing (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (
   limUnder atTop (fun n : ℕ => (n : ℝ)⁻¹ *
     Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- If, at `x`, the normalized log of the `i`-th singular value converges to `lam` (true `μ`-a.e. by
 `tendsto_log_singularValue`), then `lamSing A T x i = lam`. -/
 theorem lamSing_eq_of_tendsto {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X} {x : X} {i : ℕ}
@@ -520,7 +512,7 @@ continuous functional calculus applies to it. The candidate Oseledets limit at l
 matrix `(Qₙ)^{1/(2n)} = cfc (·^{1/(2n)}) Qₙ`, whose eigenvalues are the `1/n`-th powers of the
 singular values of `A⁽ⁿ⁾`. -/
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- The Gram matrix `Qₙ = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾` is positive semidefinite. -/
 theorem gram_posSemidef (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) :
     (gram A T n x).PosSemidef := by
@@ -530,7 +522,7 @@ theorem gram_posSemidef (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n 
   rw [← h]
   exact Matrix.posSemidef_conjTranspose_mul_self _
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- The Gram matrix `Qₙ = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾` is self-adjoint, hence the continuous
 functional calculus applies to it. -/
 theorem gram_isSelfAdjoint (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) :
@@ -546,13 +538,13 @@ def qpow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) 
     Matrix (Fin d) (Fin d) ℝ :=
   cfc (fun t : ℝ => t ^ ((2 * (n : ℝ))⁻¹)) (gram A T n x)
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- `qpow A T n x` is self-adjoint (a CFC of a real-valued function is always self-adjoint). -/
 theorem qpow_isSelfAdjoint (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X) :
     IsSelfAdjoint (qpow A T n x) :=
   cfc_predicate _ _
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- `qpow A T n x = (Qₙ)^{1/(2n)}` is positive semidefinite: `cfc` of the nonnegative function
 `t ↦ t^{1/(2n)}` on the PosSemidef (hence nonnegative-spectrum) Gram matrix `Qₙ` yields a
 nonnegative (hence PosSemidef) matrix. -/
@@ -617,7 +609,7 @@ theorem eigenvalues₀_cfc_of_monotoneOn {n : Type*} [Fintype n] [DecidableEq n]
   simp_rw [decide_eq_true_eq, ← List.sortedGE_iff_pairwise]
   exact hanti.sortedGE_ofFn
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- The sorted eigenvalues `eigenvalues₀` of the Gram matrix `Qₙ = (A⁽ⁿ⁾)ᵀ A⁽ⁿ⁾` are the squared
 singular values of `A⁽ⁿ⁾`: `eigenvalues₀ (Qₙ) i = σᵢ(A⁽ⁿ⁾)²`. This is the matrix form
 (`Matrix.IsHermitian.eigenvalues₀`) of `sq_singularValues_eq_gram_eigenvalue`. -/
@@ -642,7 +634,7 @@ theorem gram_eigenvalues₀_eq_sq_singularValues (A : X → Matrix (Fin d) (Fin 
   rw [hdef, ← heig]
   exact (sq_singularValues_eq_gram_eigenvalue M hfr i).symm
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **The eigenvalues of `qpow` are the `1/n`-th powers of the singular values.** The sorted
 eigenvalues of `qpow A T n x = (Qₙ)^{1/(2n)}` are `σᵢ(A⁽ⁿ⁾)^{1/n}`. -/
 theorem eigenvalues₀_qpow_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (n : ℕ) (x : X)
@@ -671,7 +663,7 @@ theorem eigenvalues₀_qpow_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X →
   push_cast
   field_simp
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **The eigenvalues of `qpow` converge to `e^{λᵢ}`.** If, at a point `x`, the normalized log
 of the `i`-th singular value of `A⁽ⁿ⁾` converges to `λᵢ` (which holds `μ`-a.e. by
 `tendsto_log_singularValue`), then the `i`-th sorted eigenvalue of `qpow A T n x = (Qₙ)^{1/(2n)}`

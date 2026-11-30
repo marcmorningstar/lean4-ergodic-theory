@@ -58,13 +58,13 @@ invariance `factor_relative_eq`; that pulled-back relative entropy is in turn `�
 `le_ksEntropy`. Taking the supremum over all base partitions gives the claim.
 
 This is the `≥`-direction of Walters' product-entropy theorem (Theorem 4.23). -/
-theorem ksEntropy_le_prod {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ]
+theorem ksEntropy_le_prod {μ : Measure X} {ν : Measure Y}
     [IsProbabilityMeasure ν] {T : X → X} (hT : MeasurePreserving T μ μ) :
-    ksEntropy hT ≤ ksEntropy (hT.prod (MeasurePreserving.id ν)) := by
+    ksEntropy μ T ≤ ksEntropy (μ.prod ν) (Prod.map T id) := by
   refine iSup_le fun n => iSup_le fun R => ?_
   have hπ : MeasurePreserving (Prod.fst : X × Y → X) (μ.prod ν) μ := measurePreserving_fst
   have hπS : (Prod.fst : X × Y → X) ∘ Prod.map T id = T ∘ Prod.fst := rfl
-  rw [← factor_relative_eq (hT.prod (MeasurePreserving.id ν)) hT hπ hπS R]
-  exact le_ksEntropy (hT.prod (MeasurePreserving.id ν)) (R.pulledBack hπ)
+  rw [← factor_relative_eq hT hπ hπS R]
+  exact le_ksEntropy (R.pulledBack hπ)
 
 end ErgodicTheory.Entropy

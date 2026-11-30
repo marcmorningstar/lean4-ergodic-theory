@@ -156,7 +156,7 @@ theorem measurable_orthProjMatrix_iff
 
 /-- Matrix addition is measurable in both arguments (entrywise Pi addition); the additive
 counterpart of `ErgodicTheory.instMeasurableMul₂Matrix`. -/
-instance instMeasurableAdd₂Matrix {m α : Type*} [MeasurableSpace α]
+scoped instance instMeasurableAdd₂Matrix {m α : Type*} [MeasurableSpace α]
     [Add α] [MeasurableAdd₂ α] : MeasurableAdd₂ (Matrix m m α) := by
   have hentry : ∀ i j : m, Measurable fun M : Matrix m m α => M i j := fun i j =>
     (measurable_pi_apply j).comp (measurable_pi_apply i)

@@ -162,13 +162,15 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
+include hT hA hAmeas hint hint' in
 /-- The `Fin d → Fin d` reindexing `Fin.castLE (le_refl d)` is the identity, so summing
 `exponents ∘ Fin.castLE (le_refl d)` over `Fin d` is just `sumAllExp`. -/
 private theorem gammaK_d_eq_sumAllExp :
-    gammaK hT hA hAmeas hint hint' (le_refl d) = sumAllExp hT hA hAmeas hint hint' := by
+    gammaK μ T A d = sumAllExp μ T A := by
   rw [gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (le_refl d), sumAllExp]
   exact Finset.sum_congr rfl (fun i _ => by rw [Fin.castLE_rfl, id])
 
+include hT hA hAmeas hint hint' in
 /-- **The a.e. determinant growth limit.** For `μ`-a.e. `x`, the normalized log absolute
 determinant of the cocycle iterate converges to the sum of all Lyapunov exponents:
 `(1/n) log|det(A⁽ⁿ⁾)| → ∑ i, exponents i`. Two ingredients: the Birkhoff a.e. limit of the
@@ -177,7 +179,7 @@ additive cocycle `log|det A|` (which is `∫ log|det A|`) and the telescoping gr
 `∫ log|det A|` of the limit is identified in `sumAllExp_eq_integral_log_abs_det`. -/
 theorem tendsto_log_abs_det_cocycle :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log |(cocycle A T n x).det|) atTop
-      (𝓝 (sumAllExp hT hA hAmeas hint hint')) := by
+      (𝓝 (sumAllExp μ T A)) := by
   have hrw : ∀ x, (fun n : ℕ => (n : ℝ)⁻¹ * Real.log |(cocycle A T n x).det|)
       = fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T d n x) := by
     intro x
@@ -187,6 +189,7 @@ theorem tendsto_log_abs_det_cocycle :
   rw [hrw x, ← gammaK_d_eq_sumAllExp hT hA hAmeas hint hint']
   exact hx
 
+include hT hA hAmeas hint hint' in
 /-- **The determinant identity.** The sum of all Lyapunov exponents (counted with
 multiplicity) equals the integral of `log|det|` of the generator:
 `∑ i, exponents i = ∫ x, log |(A x).det| ∂μ`. Proved by identifying the two a.e. limits of
@@ -194,7 +197,7 @@ multiplicity) equals the integral of `log|det|` of the generator:
 `log_abs_det_cocycle_eq_birkhoffSum` and the ergodic Birkhoff theorem) and the exponent sum
 (`tendsto_log_abs_det_cocycle`). -/
 theorem sumAllExp_eq_integral_log_abs_det :
-    sumAllExp hT hA hAmeas hint hint' = ∫ x, Real.log |(A x).det| ∂μ := by
+    sumAllExp μ T A = ∫ x, Real.log |(A x).det| ∂μ := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
   have hLint : Integrable (fun x => Real.log |(A x).det|) μ :=
     integrable_log_abs_det hmp hA hAmeas hint hint'
@@ -213,12 +216,13 @@ theorem sumAllExp_eq_integral_log_abs_det :
 
 /-! ## Volume contraction corollary -/
 
+include hT hA hAmeas hint hint' in
 /-- **Volume contraction.** If the sum of all Lyapunov exponents is negative, then for
 `μ`-a.e. `x` the absolute determinant (the volume-scaling factor) of the cocycle iterate
 tends to `0`: `|det(A⁽ⁿ⁾)| → 0`. Since `(1/n) log|det(A⁽ⁿ⁾)| → ∑ exp < 0`, the log absolute
 determinant tends to `-∞`, so its exponential tends to `0`. -/
 theorem tendsto_abs_det_cocycle_atTop_zero
-    (hneg : sumAllExp hT hA hAmeas hint hint' < 0) :
+    (hneg : sumAllExp μ T A < 0) :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => |(cocycle A T n x).det|) atTop (𝓝 0) := by
   filter_upwards [tendsto_log_abs_det_cocycle hT hA hAmeas hint hint'] with x hx
   have hprod : Tendsto

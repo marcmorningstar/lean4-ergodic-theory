@@ -129,8 +129,8 @@ lemma ksJoin_cells_ae_le_of_refines {κ : Type*} [Fintype ι] [Fintype κ]
 lemma ksEntropySeq_le_of_refines {κ : Type*} [Fintype ι] [Fintype κ]
     {S : α → α} (hS : MeasurePreserving S μ μ) (B : MeasurePartition μ ι) (A : MeasurePartition μ κ)
     (g : κ → ι) (hrefine : ∀ k, A.cells k ≤ᵐ[μ] B.cells (g k)) (m : ℕ) :
-    ksEntropySeq hS B m ≤ ksEntropySeq hS A m := by
-  simp only [ksEntropySeq]
+    ksEntropySeq S B m ≤ ksEntropySeq S A m := by
+  simp only [ksEntropySeq_def hS]
   exact entropy_le_of_refines (ksJoin hS B m) (ksJoin hS A m) (fun f j => g (f j))
     (fun f => ksJoin_cells_ae_le_of_refines hS B A g hrefine m f)
 
@@ -140,7 +140,7 @@ both Fekete limits. -/
 lemma ksEntropyPartition_le_of_refines {κ : Type*} [Fintype ι] [Fintype κ]
     {S : α → α} (hS : MeasurePreserving S μ μ) (B : MeasurePartition μ ι) (A : MeasurePartition μ κ)
     (g : κ → ι) (hrefine : ∀ k, A.cells k ≤ᵐ[μ] B.cells (g k)) :
-    ksEntropyPartition hS B ≤ ksEntropyPartition hS A := by
+    ksEntropyPartition S B ≤ ksEntropyPartition S A := by
   refine le_of_tendsto_of_tendsto' (tendsto_ksEntropySeq hS B) (tendsto_ksEntropySeq hS A) ?_
   intro m
   rcases Nat.eq_zero_or_pos m with hm | hm
@@ -154,8 +154,8 @@ omit [IsProbabilityMeasure μ] in
 /-- Reindexing the underlying partition leaves the iterated-join entropy sequence unchanged. -/
 lemma ksEntropySeq_reindex {κ : Type*} [Fintype ι] [Fintype κ] {S : α → α}
     (hS : MeasurePreserving S μ μ) (P : MeasurePartition μ ι) (e : κ ≃ ι) (m : ℕ) :
-    ksEntropySeq hS (P.reindex e) m = ksEntropySeq hS P m := by
-  simp only [ksEntropySeq]
+    ksEntropySeq S (P.reindex e) m = ksEntropySeq S P m := by
+  simp only [ksEntropySeq_def hS]
   rw [← entropy_reindex μ (Equiv.arrowCongr (Equiv.refl (Fin m)) e) (ksJoin hS P m).cells]
   refine congrArg (entropy μ) (funext fun g => ?_)
   simp only [ksJoin_cells, ksJoinCells_apply, MeasurePartition.reindex_cells,
@@ -164,8 +164,9 @@ lemma ksEntropySeq_reindex {κ : Type*} [Fintype ι] [Fintype κ] {S : α → α
 /-- **Reindexing invariance of `ksEntropyPartition`.** -/
 lemma ksEntropyPartition_reindex {κ : Type*} [Fintype ι] [Fintype κ] {S : α → α}
     (hS : MeasurePreserving S μ μ) (P : MeasurePartition μ ι) (e : κ ≃ ι) :
-    ksEntropyPartition hS (P.reindex e) = ksEntropyPartition hS P :=
-  Subadditive.lim_eq_of_eq (ksSubadditive hS (P.reindex e)) (ksSubadditive hS P)
+    ksEntropyPartition S (P.reindex e) = ksEntropyPartition S P := by
+  rw [ksEntropyPartition_eq_lim hS, ksEntropyPartition_eq_lim hS]
+  exact Subadditive.lim_eq_of_eq (ksSubadditive hS (P.reindex e)) (ksSubadditive hS P)
     (funext fun m => ksEntropySeq_reindex hS P e m)
 
 /-- **The general `le_ksEntropy` bound over an arbitrary finite index:** every partition-relative
@@ -173,9 +174,9 @@ entropy `h(Q, S)` is below `h(S)`, without assuming `Q` is `Fin`-indexed. Reinde
 `Fin`-indexed partition and invoke `le_ksEntropy`, using reindexing invariance. -/
 lemma ksEntropyPartition_coe_le_ksEntropy {κ : Type*} [Fintype κ] {S : α → α}
     (hS : MeasurePreserving S μ μ) (Q : MeasurePartition μ κ) :
-    ((ksEntropyPartition hS Q : ℝ) : EReal) ≤ ksEntropy hS := by
+    ((ksEntropyPartition S Q : ℝ) : EReal) ≤ ksEntropy μ S := by
   rw [← ksEntropyPartition_reindex hS Q (Fintype.equivFin κ).symm]
-  exact le_ksEntropy hS (Q.reindex (Fintype.equivFin κ).symm)
+  exact le_ksEntropy (Q.reindex (Fintype.equivFin κ).symm)
 
 /-! ## The sequence-level and partition-level power identities -/
 
@@ -187,7 +188,7 @@ omit [IsProbabilityMeasure μ] in
 intersection `⋂ⱼ⋂ᵢ T⁻⁽ⁱ⁺ⁿʲ⁾α`, matched under the index equivalence `E`. -/
 lemma ksEntropySeq_iterate_ksJoin [Fintype ι] (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) (n m : ℕ) :
-    ksEntropySeq (hT.iterate n) (ksJoin hT P n) m = ksEntropySeq hT P (n * m) := by
+    ksEntropySeq (T^[n]) (ksJoin hT P n) m = ksEntropySeq T P (n * m) := by
   simp only [ksEntropySeq]
   set φ : Fin m × Fin n ≃ Fin (n * m) :=
     finProdFinEquiv.trans (finCongr (mul_comm m n)) with hφ_def
@@ -205,7 +206,7 @@ lemma ksEntropySeq_iterate_ksJoin [Fintype ι] (hT : MeasurePreserving T μ μ)
     rfl
   have hprod : ∀ (H : Fin m × Fin n → Set α), (⋂ p, H p) = ⋂ j, ⋂ i, H (j, i) := by
     intro H; ext x; simp only [Set.mem_iInter, Prod.forall]
-  rw [← entropy_reindex μ E (ksJoin hT P (n * m)).cells]
+  rw [← ksJoin_cells hT P (n * m), ← entropy_reindex μ E (ksJoin hT P (n * m)).cells]
   refine congrArg (entropy μ) (funext fun g => ?_)
   have hEval : ∀ (j : Fin m) (i : Fin n), E g (φ (j, i)) = g j i := by
     intro j i
@@ -228,7 +229,7 @@ lemma ksEntropySeq_iterate_ksJoin [Fintype ι] (hT : MeasurePreserving T μ μ)
     rw [hprod fun p => (T^[((φ p : Fin (n * m)) : ℕ)])⁻¹' P.cells (E g (φ p))]
     refine Set.iInter_congr fun j => Set.iInter_congr fun i => ?_
     rw [hφval j i, hEval j i]
-  rw [hLHS, hRHS]
+  exact hLHS.trans hRHS.symm
 
 /-- **Partition-level power identity** (`n ≥ 1`): `h(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏα, Tⁿ) = n · h(α, T)`.
 
@@ -238,18 +239,18 @@ and by `ksEntropySeq_iterate_ksJoin` it equals `m ↦ H(⋁ₗ T⁻ˡα)_{l < nm
 limits pins the identity. -/
 lemma ksEntropyPartition_iterate_ksJoin [Fintype ι] (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {n : ℕ} (hn : 0 < n) :
-    ksEntropyPartition (hT.iterate n) (ksJoin hT P n) = (n : ℝ) * ksEntropyPartition hT P := by
+    ksEntropyPartition (T^[n]) (ksJoin hT P n) = (n : ℝ) * ksEntropyPartition T P := by
   have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-  have L1 : Tendsto (fun m => ksEntropySeq hT P (n * m) / (m : ℝ)) atTop
-      (𝓝 (ksEntropyPartition (hT.iterate n) (ksJoin hT P n))) := by
+  have L1 : Tendsto (fun m => ksEntropySeq T P (n * m) / (m : ℝ)) atTop
+      (𝓝 (ksEntropyPartition (T^[n]) (ksJoin hT P n))) := by
     refine (tendsto_ksEntropySeq (hT.iterate n) (ksJoin hT P n)).congr fun m => ?_
     rw [ksEntropySeq_iterate_ksJoin hT P n m]
   have hnm : Tendsto (fun m : ℕ => n * m) atTop atTop :=
     tendsto_atTop_mono (fun m => le_mul_of_one_le_left (Nat.zero_le m) hn) tendsto_id
-  have hsub : Tendsto (fun m => ksEntropySeq hT P (n * m) / (↑(n * m) : ℝ)) atTop
-      (𝓝 (ksEntropyPartition hT P)) := (tendsto_ksEntropySeq hT P).comp hnm
-  have L2 : Tendsto (fun m => ksEntropySeq hT P (n * m) / (m : ℝ)) atTop
-      (𝓝 ((n : ℝ) * ksEntropyPartition hT P)) := by
+  have hsub : Tendsto (fun m => ksEntropySeq T P (n * m) / (↑(n * m) : ℝ)) atTop
+      (𝓝 (ksEntropyPartition T P)) := (tendsto_ksEntropySeq hT P).comp hnm
+  have L2 : Tendsto (fun m => ksEntropySeq T P (n * m) / (m : ℝ)) atTop
+      (𝓝 ((n : ℝ) * ksEntropyPartition T P)) := by
     refine (hsub.const_mul (n : ℝ)).congr fun m => ?_
     rw [Nat.cast_mul, ← mul_div_assoc, mul_div_mul_left _ _ hnR]
   exact tendsto_nhds_unique L1 L2
@@ -266,12 +267,12 @@ inequalities of `le_antisymm` are:
 * `n · h(T) ≤ h(Tⁿ)`: commuting the scalar through the supremum (`nsmul_iSup_of_pos`), each term is
   `n · h(α, T) = h(⋁ₖ T⁻ᵏα, Tⁿ) ≤ h(Tⁿ)` by the partition-level power identity. -/
 theorem ksEntropy_iterate (hT : MeasurePreserving T μ μ) (n : ℕ) :
-    ksEntropy (hT.iterate n) = n • ksEntropy hT := by
+    ksEntropy μ (T^[n]) = n • ksEntropy μ T := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [zero_nsmul]
-    refine le_antisymm ?_ (ksEntropy_nonneg _)
+    refine le_antisymm ?_ (ksEntropy_nonneg (hT.iterate 0))
     refine iSup_le fun m => iSup_le fun Q => ?_
-    have h0 : ksEntropyPartition (hT.iterate 0) Q = 0 := ksEntropyPartition_id_eq_zero Q
+    have h0 : ksEntropyPartition (T^[0]) Q = 0 := ksEntropyPartition_id_eq_zero Q
     rw [h0]; simp
   · refine le_antisymm ?_ ?_
     · refine iSup_le fun m => iSup_le fun Q => ?_
@@ -284,26 +285,26 @@ theorem ksEntropy_iterate (hT : MeasurePreserving T μ μ) (n : ℕ) :
           change (T^[0])⁻¹' Q.cells (f ⟨0, hn⟩) ⊆ Q.cells (f ⟨0, hn⟩)
           simp [Function.iterate_zero, Set.preimage_id]
         exact hsub.eventuallySubset
-      have hreal : ksEntropyPartition (hT.iterate n) Q ≤ (n : ℝ) * ksEntropyPartition hT Q :=
+      have hreal : ksEntropyPartition (T^[n]) Q ≤ (n : ℝ) * ksEntropyPartition T Q :=
         (ksEntropyPartition_le_of_refines (hT.iterate n) Q (ksJoin hT Q n) (fun f => f ⟨0, hn⟩)
           hrefine).trans_eq (ksEntropyPartition_iterate_ksJoin hT Q hn)
-      calc ((ksEntropyPartition (hT.iterate n) Q : ℝ) : EReal)
-          ≤ (((n : ℝ) * ksEntropyPartition hT Q : ℝ) : EReal) := EReal.coe_le_coe hreal
-        _ = n • ((ksEntropyPartition hT Q : ℝ) : EReal) := by
+      calc ((ksEntropyPartition (T^[n]) Q : ℝ) : EReal)
+          ≤ (((n : ℝ) * ksEntropyPartition T Q : ℝ) : EReal) := EReal.coe_le_coe hreal
+        _ = n • ((ksEntropyPartition T Q : ℝ) : EReal) := by
             rw [← EReal.coe_nsmul, nsmul_eq_mul]
-        _ ≤ n • ksEntropy hT := monotone_nsmul_ereal n (le_ksEntropy hT Q)
-    · have hSdef : ksEntropy hT
+        _ ≤ n • ksEntropy μ T := monotone_nsmul_ereal n (le_ksEntropy Q)
+    · have hSdef : ksEntropy μ T
           = ⨆ m : ℕ, ⨆ P : MeasurePartition μ (Fin m),
-              ((ksEntropyPartition hT P : ℝ) : EReal) := rfl
-      have hexpand : n • ksEntropy hT
+              ((ksEntropyPartition T P : ℝ) : EReal) := rfl
+      have hexpand : n • ksEntropy μ T
           = ⨆ m : ℕ, ⨆ P : MeasurePartition μ (Fin m),
-              n • ((ksEntropyPartition hT P : ℝ) : EReal) := by
+              n • ((ksEntropyPartition T P : ℝ) : EReal) := by
         rw [hSdef, nsmul_iSup_of_pos hn]
         exact iSup_congr fun m => nsmul_iSup_of_pos hn _
       rw [hexpand]
       refine iSup_le fun m => iSup_le fun P => ?_
-      have hEq : n • ((ksEntropyPartition hT P : ℝ) : EReal)
-          = ((ksEntropyPartition (hT.iterate n) (ksJoin hT P n) : ℝ) : EReal) := by
+      have hEq : n • ((ksEntropyPartition T P : ℝ) : EReal)
+          = ((ksEntropyPartition (T^[n]) (ksJoin hT P n) : ℝ) : EReal) := by
         rw [ksEntropyPartition_iterate_ksJoin hT P hn, ← EReal.coe_nsmul, nsmul_eq_mul]
       rw [hEq]
       exact ksEntropyPartition_coe_le_ksEntropy (hT.iterate n) (ksJoin hT P n)

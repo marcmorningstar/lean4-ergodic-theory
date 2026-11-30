@@ -163,7 +163,7 @@ lemma tendsto_measure_infoFun_far {e : α ≃ᵐ α} (herg : Ergodic (e : α →
     {p : α → Fin M} (hp : Measurable p) {η : ℝ} (hη : 0 < η) :
     Tendsto (fun N : ℕ => μ {x | η ≤ dist
       (infoFun herg.toMeasurePreserving (codePartition (μ := μ) p hp) N x / N)
-      (ksEntropyPartition herg.toMeasurePreserving (codePartition (μ := μ) p hp))})
+      (ksEntropyPartition ⇑e (codePartition (μ := μ) p hp))})
       atTop (𝓝 0) := by
   have : Nonempty α := nonempty_of_isProbabilityMeasure μ
   have : Nonempty (Fin M) := ⟨p (Classical.arbitrary α)⟩
@@ -198,12 +198,12 @@ theorem tendsto_measure_compl_typicalSet {e : α ≃ᵐ α} (herg : Ergodic (e :
     {p : α → Fin M} {m : α → Fin K} (hp : Measurable p) (hm : Measurable m) {F₀ : Set α}
     (hF₀ : MeasurableSet F₀) {η : ℝ} (hη : 0 < η) :
     Tendsto (fun N : ℕ => μ (typicalSet e μ p m F₀ N
-      (ksEntropyPartition herg.toMeasurePreserving (codePartition (μ := μ) p hp))
-      (ksEntropyPartition herg.toMeasurePreserving (codePartition (μ := μ) m hm)) η)ᶜ)
+      (ksEntropyPartition ⇑e (codePartition (μ := μ) p hp))
+      (ksEntropyPartition ⇑e (codePartition (μ := μ) m hm)) η)ᶜ)
       atTop (𝓝 0) := by
   set hT := herg.toMeasurePreserving
-  set H₁ := ksEntropyPartition hT (codePartition (μ := μ) p hp)
-  set H₂ := ksEntropyPartition hT (codePartition (μ := μ) m hm)
+  set H₁ := ksEntropyPartition ⇑e (codePartition (μ := μ) p hp)
+  set H₂ := ksEntropyPartition ⇑e (codePartition (μ := μ) m hm)
   have h1 := tendsto_measure_infoFun_far herg hp hη
   have h2 := tendsto_measure_infoFun_far herg hm hη
   have h3 := tendsto_measure_visit_far herg hF₀ hη
