@@ -103,10 +103,8 @@ private theorem iSupIndep_cons {k : ℕ} (E : Fin (k + 1) → α)
   · intro i'
     rw [iSupIndep_def] at htail
     have htaili := htail i'
-    -- Abbreviations: the tail bound `B` and the restricted tail sup `C`.
     set B : α := ⨆ i : Fin k, E i.succ with hB
     set C : α := ⨆ (j' : Fin k) (_ : j' ≠ i'), E j'.succ with hC
-    -- The whole sup `⨆ j≠i'.succ, E j` is bounded by `E 0 ⊔ C`.
     have hbound : (⨆ (j : Fin (k + 1)) (_ : j ≠ i'.succ), E j) ≤ E 0 ⊔ C := by
       refine iSup_le fun j => ?_
       refine Fin.cases ?_ ?_ j
@@ -116,10 +114,8 @@ private theorem iSupIndep_cons {k : ℕ} (E : Fin (k + 1) → α)
         have hj'' : j'' ≠ i' := fun h => hj (congrArg Fin.succ h)
         exact le_sup_of_le_right (le_iSup_of_le j'' (le_iSup_of_le hj'' le_rfl))
     refine Disjoint.mono_right hbound ?_
-    -- `C ≤ B` and `E i'.succ ≤ B`, so use modularity to peel off `E 0`.
     have hCB : C ≤ B := iSup_le fun j' => iSup_le fun _ => le_iSup (fun i : Fin k => E i.succ) j'
     have hiB : E i'.succ ≤ B := le_iSup (fun i : Fin k => E i.succ) i'
-    -- `(E 0 ⊔ C) ⊓ B = C` by modularity (`C ≤ B`, `E 0 ⊓ B = ⊥`).
     have hmod : (E 0 ⊔ C) ⊓ B = C := by
       rw [sup_comm, sup_inf_assoc_of_le _ hCB, disjoint_iff.mp hdis, sup_bot_eq]
     rw [disjoint_iff]
@@ -447,15 +443,12 @@ theorem oseledets_splitting_pos
             atTop (𝓝 (-lam i))) := by
   classical
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  -- Forward filtration data.
   obtain ⟨lam0, hlam0mono, hlam0sv, V, hVmeas, hVae⟩ :=
     oseledets_filtration_dims hT A hA hAmeas hint hint'
-  -- Backward filtration data.
   have hbd : BackwardData μ A T := backwardData_of hA hAmeas hmp hint hint'
   obtain ⟨mu0, hmu0mono, hmu0sv, W, hWmeas, hWae⟩ :=
     oseledets_filtration_dims (T := ⇑T.symm) hT.symm (backwardGen A T)
       hbd.det_ne_zero hbd.measurable hbd.integrableLogNorm hbd.integrableLogNorm_inv
-  -- Dimension a.e. facts.
   have hVdim : ∀ᵐ x ∂μ, ∀ i : Fin (numExp lam0 d),
       Module.finrank ℝ (V i.castSucc x)
         = ((Finset.range d).filter (fun j => lam0 j ≤ expEnum lam0 d i)).card := by
@@ -464,7 +457,6 @@ theorem oseledets_splitting_pos
       Module.finrank ℝ (W s.castSucc x)
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card := by
     filter_upwards [hWae] with x hx; exact hx.2.2.2.2.2
-  -- Backward structural facts for the transversality lemma (4-tuple form).
   have hWstruct : ∀ᵐ x ∂μ,
       W 0 x = ⊤ ∧ W (Fin.last (numExp mu0 d)) x = ⊥ ∧
       (∀ s : Fin (numExp mu0 d), W s.succ x < W s.castSucc x) ∧
@@ -475,7 +467,6 @@ theorem oseledets_splitting_pos
             atTop (𝓝 (expEnum mu0 d s))) := by
     filter_upwards [hWae] with x hx
     exact ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.2.1⟩
-  -- Forward structural facts for the transversality lemma (5-tuple form, without dimensions).
   have hVstruct : ∀ᵐ x ∂μ,
       V 0 x = ⊤ ∧ V (Fin.last (numExp lam0 d)) x = ⊥ ∧
       (∀ i : Fin (numExp lam0 d), V i.succ x < V i.castSucc x) ∧
@@ -489,14 +480,12 @@ theorem oseledets_splitting_pos
             atTop (𝓝 (expEnum lam0 d i))) := by
     filter_upwards [hVae] with x hx
     exact ⟨hx.1, hx.2.1, hx.2.2.1, hx.2.2.2.1, hx.2.2.2.2.1⟩
-  -- The a.e. transversality, counting bound, reflection.
   have htrans :=
     ae_inf_eq_bot_of_neg_sum hT hA hAmeas hint hint' lam0 mu0 V W hVmeas hVstruct hWstruct
   have hcount := ae_counting (μ := μ) lam0 mu0 V W hVdim hWdim htrans
   have hsum := sum_mu0_eq_neg_sum_lam0 hT hA hAmeas hint hint' lam0 mu0 hlam0sv hmu0sv
   have hrefl : ∀ j : ℕ, j < d → mu0 j = -lam0 (d - 1 - j) :=
     reflect_of_counting_and_sum hlam0mono hmu0mono hcount hsum
-  -- The backward equivariance, pushed to the forward image `T x`.
   have hWmapTx : ∀ᵐ x ∂μ, ∀ s : Fin (numExp mu0 d + 1),
       Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (backwardGen A T (T x))).toLinearMap
         (W s (T x)) = W s x := by
@@ -507,17 +496,14 @@ theorem oseledets_splitting_pos
     filter_upwards [hmp.quasiMeasurePreserving.ae hWmap_ae] with x hx s
     have := hx s
     rwa [T.symm_apply_apply] at this
-  -- The split bundle.
   refine ⟨numExp lam0 d, expEnum lam0 d,
     fun i x => V i.castSucc x ⊓ W (sidx hrefl i).castSucc x,
     expEnum_strictAnti lam0 d, ?_, ?_⟩
   · intro i
     exact MeasurableSubspace.inf (hVmeas i.castSucc) (hWmeas (sidx hrefl i).castSucc)
-  -- The a.e. structural block.
   filter_upwards [hVae, hWae, htrans, hWmapTx] with x hVx hWx hcx hWmapTxx
   obtain ⟨hV0, hVlast, hVstrict, hVmap, hVgrow, _hVd⟩ := hVx
   obtain ⟨_hW0, hWlast, hWstrict, _hWmap, hWgrow, _hWd⟩ := hWx
-  -- Point-flag values and their basic order/structure.
   set Vx : Fin (numExp lam0 d + 1) → Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
     fun i => V i x with hVxdef
   set Wx : Fin (numExp mu0 d + 1) → Submodule ℝ (EuclideanSpace ℝ (Fin d)) :=
@@ -533,13 +519,11 @@ theorem oseledets_splitting_pos
         = ((Finset.range d).filter (fun j => mu0 j ≤ expEnum mu0 d s)).card := _hWd
   have htransx : ∀ (i' : Fin (numExp lam0 d)) (s : Fin (numExp mu0 d)),
       expEnum lam0 d i' + expEnum mu0 d s < 0 → Vx i'.castSucc ⊓ Wx s.castSucc = ⊥ := hcx
-  -- The split subspace at the point is `esplitAt`.
   have hEeq : ∀ i : Fin (numExp lam0 d),
       V i.castSucc x ⊓ W (sidx hrefl i).castSucc x = esplitAt (Vx := Vx) (Wx := Wx) hrefl i := by
     intro i; rfl
   refine ⟨?_, ?_, ?_, ?_⟩
-  · -- IsInternal via the telescoping-flag lattice lemma.
-    rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top]
+  · rw [DirectSum.isInternal_submodule_iff_iSupIndep_and_iSup_eq_top]
     obtain ⟨hindep, hsupeq⟩ := flag_iSupIndep_and_iSup Vx (fun i => esplitAt hrefl i)
       hVlast'
       (fun i => Vcast_eq_esplitAt_sup_Vsucc hrefl hVdimx hWdimx hVanti hVlast' htransx i)
@@ -549,16 +533,13 @@ theorem oseledets_splitting_pos
     · rw [show (fun i => V i.castSucc x ⊓ W (sidx hrefl i).castSucc x)
           = fun i => esplitAt (Vx := Vx) (Wx := Wx) hrefl i from funext hEeq, hsupeq]
       exact hV0
-  · -- Each split subspace is nonzero.
-    intro i
+  · intro i
     rw [hEeq i]
     exact Submodule.one_le_finrank_iff.mp
       (one_le_finrank_esplitAt hrefl hVdimx hWdimx hVanti hVlast' htransx i)
-  · -- Equivariance: `map (A x) (E i x) = E i (T x)`.
-    intro i
+  · intro i
     have hinj : Function.Injective ⇑(Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap := by
       rw [ContinuousLinearMap.coe_coe]
-      -- `toEuclideanCLM (A x)⁻¹` is a left inverse, hence the map is injective.
       have hmul : Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)⁻¹
           * Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) = 1 := by
         rw [← map_mul, Matrix.nonsing_inv_mul _ (Ne.isUnit (hA x)), map_one]
@@ -569,10 +550,8 @@ theorem oseledets_splitting_pos
         rw [← mul_apply_eq_comp, hmul, one_apply_eq_self]
       exact hli.injective
     rw [Submodule.map_inf (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap hinj]
-    -- forward part
     have hVpart : Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap
         (V i.castSucc x) = V i.castSucc (T x) := hVmap i.castSucc
-    -- backward part, transported through `(A x)⁻¹`
     have hWpart : Submodule.map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap
         (W (sidx hrefl i).castSucc x) = W (sidx hrefl i).castSucc (T x) := by
       apply map_of_map_inv (hA x)
@@ -581,18 +560,15 @@ theorem oseledets_splitting_pos
       have := hWmapTxx (sidx hrefl i).castSucc
       rwa [hbg] at this
     rw [hVpart, hWpart]
-  · -- Two-sided growth.
-    intro i v hv hv0
+  · intro i v hv hv0
     have hvV : v ∈ V i.castSucc x := (Submodule.mem_inf.mp hv).1
     have hvW : v ∈ W (sidx hrefl i).castSucc x := (Submodule.mem_inf.mp hv).2
-    -- forward stratum: `v ∉ V i.succ x`
     have hvVnot : v ∉ V i.succ x := by
       intro hmem
       have : v ∈ esplitAt (Vx := Vx) (Wx := Wx) hrefl i ⊓ Vx i.succ :=
         Submodule.mem_inf.mpr ⟨hv, hmem⟩
       rw [esplitAt_inf_Vsucc hrefl hVlast' htransx i, Submodule.mem_bot] at this
       exact hv0 this
-    -- backward stratum: `v ∉ W (sidx i).succ x`
     have hvWnot : v ∉ W (sidx hrefl i).succ x := by
       intro hmem
       have : v ∈ Vx i.castSucc ⊓ Wx (sidx hrefl i).succ :=
@@ -602,7 +578,6 @@ theorem oseledets_splitting_pos
     refine ⟨hVgrow i v hvV hvVnot, ?_⟩
     have hbw := hWgrow (sidx hrefl i) v hvW hvWnot
     rw [sidx_exp hrefl i] at hbw
-    -- rewrite the backward cocycle through the identity `cocycle_backwardGen`
     simp only [cocycle_backwardGen] at hbw
     exact hbw
 

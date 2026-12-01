@@ -11,7 +11,7 @@ public import ErgodicTheory.Entropy.KolmogorovSinai.System
 /-!
 # Relative Kolmogorov–Sinai entropy of a measure-preserving system
 
-Building on the partition-relative entropy `condKsEntropyPartition hm hT hinv P =
+Building on the partition-relative entropy `condKsEntropyPartition 𝒜 T P =
 h(α, T | 𝒜)` from `ErgodicTheory.Entropy.Relative.Basic`, this file defines the relative
 Kolmogorov–Sinai entropy of the system itself,
 `h(T | 𝒜) = sup_α h(α, T | 𝒜)`,
@@ -50,31 +50,28 @@ namespace ErgodicTheory.Entropy
 
 variable {α : Type*} {𝒜 : MeasurableSpace α} [mα : MeasurableSpace α] [StandardBorelSpace α]
 
+variable (𝒜) in
 /-- The relative Kolmogorov–Sinai entropy of the system `h(T | 𝒜)`: the supremum, taken in
 `EReal`, of the partition-relative conditional entropies `h(α, T | 𝒜) =
-condKsEntropyPartition hm hT hinv P` over all finite measurable partitions `α`. The one-sided
-forward-invariance hypothesis `comap T 𝒜 ≤ 𝒜` on `T` is a fixed parameter; the supremum ranges over
+condKsEntropyPartition 𝒜 T P` over all finite measurable partitions `α`. The definition is total;
+the results assume `𝒜 ≤ mα` and forward invariance `comap T 𝒜 ≤ 𝒜`. The supremum ranges over
 `Fin n`-indexed partitions for every `n : ℕ`. Valuing it in the complete lattice `EReal` makes it
 total even when the entropy is unbounded (`+∞`). -/
-noncomputable def condKsEntropy {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
-    (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
-    (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜) : EReal :=
+noncomputable def condKsEntropy (μ : Measure α) [IsProbabilityMeasure μ] (T : α → α) : EReal :=
   ⨆ n : ℕ, ⨆ P : MeasurePartition μ (Fin n),
-    ((condKsEntropyPartition hm hT hinv P : ℝ) : EReal)
+    ((condKsEntropyPartition 𝒜 T P : ℝ) : EReal)
 
 /-- Every partition-relative conditional Kolmogorov–Sinai entropy `h(α, T | 𝒜)` is bounded above by
 the relative entropy of the system `h(T | 𝒜)`: the defining supremum dominates each of its terms
 (`le_iSup` applied to the outer `n`-indexed and the inner partition-indexed suprema). -/
 lemma le_condKsEntropy {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
-    (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
-    (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     {n : ℕ} (P : MeasurePartition μ (Fin n)) :
-    ((condKsEntropyPartition hm hT hinv P : ℝ) : EReal) ≤ condKsEntropy hm hT hinv :=
+    ((condKsEntropyPartition 𝒜 T P : ℝ) : EReal) ≤ condKsEntropy 𝒜 μ T :=
   le_trans (le_iSup (fun P : MeasurePartition μ (Fin n) =>
-      ((condKsEntropyPartition hm hT hinv P : ℝ) : EReal)) P)
+      ((condKsEntropyPartition 𝒜 T P : ℝ) : EReal)) P)
     (le_iSup (fun n : ℕ =>
       ⨆ P : MeasurePartition μ (Fin n),
-        ((condKsEntropyPartition hm hT hinv P : ℝ) : EReal)) n)
+        ((condKsEntropyPartition 𝒜 T P : ℝ) : EReal)) n)
 
 /-- **Nonnegativity of the relative Kolmogorov–Sinai entropy of the system:** `0 ≤ h(T | 𝒜)`. The
 trivial one-cell partition `trivialPartition μ` has nonnegative partition-relative conditional
@@ -84,11 +81,11 @@ nonnegativity to `EReal`) gives the claim. -/
 lemma condKsEntropy_nonneg {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜) :
-    0 ≤ condKsEntropy hm hT hinv := by
+    0 ≤ condKsEntropy 𝒜 μ T := by
   have h0 : (0 : EReal) ≤
-      ((condKsEntropyPartition hm hT hinv (trivialPartition μ) : ℝ) : EReal) :=
+      ((condKsEntropyPartition 𝒜 T (trivialPartition μ) : ℝ) : EReal) :=
     EReal.coe_nonneg.mpr (condKsEntropyPartition_nonneg hm hT hinv (trivialPartition μ))
-  exact h0.trans (le_condKsEntropy hm hT hinv (trivialPartition μ))
+  exact h0.trans (le_condKsEntropy (trivialPartition μ))
 
 /-- **The relative entropy of the system at `⊥` recovers the absolute entropy:**
 `h(T | ⊥) = h(T)`. Termwise inside the double supremum, each partition-relative conditional
@@ -97,7 +94,7 @@ entropy `h(α, T | ⊥)` equals the absolute `h(α, T)` by `condKsEntropyPartiti
 discharged internally for `⊥` via `MeasurableSpace.comap_bot`. -/
 lemma condKsEntropy_bot {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : @MeasurePreserving α α mα mα T μ μ) :
-    condKsEntropy (𝒜 := ⊥) bot_le hT MeasurableSpace.comap_bot.le = ksEntropy hT := by
+    condKsEntropy ⊥ μ T = ksEntropy μ T := by
   rw [condKsEntropy, ksEntropy]
   refine iSup_congr fun n => iSup_congr fun P => ?_
   rw [condKsEntropyPartition_bot hT P]

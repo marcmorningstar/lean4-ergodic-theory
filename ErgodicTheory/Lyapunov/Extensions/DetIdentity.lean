@@ -91,33 +91,27 @@ theorem sprod_d_eq_abs_det {A : X → Matrix (Fin d) (Fin d) ℝ}
     sprod A T d n x = |(cocycle A T n x).det| := by
   set M := cocycle A T n x with hM
   have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d := finrank_euclideanSpace_fin
-  -- `sprod_d²` over `range d` rewritten as a `Fin d` product of squared singular values.
   have hsq : (sprod A T d n x) ^ 2
       = ∏ i : Fin d, (Matrix.toEuclideanLin M).singularValues (i : ℕ) ^ 2 := by
     rw [sprod, ← Finset.prod_pow]
     rw [Finset.prod_range fun i =>
       (Matrix.toEuclideanLin M).singularValues i ^ 2]
-  -- Each squared singular value is the corresponding Gram eigenvalue.
   have heig : ∏ i : Fin d, (Matrix.toEuclideanLin M).singularValues (i : ℕ) ^ 2
       = ∏ i : Fin d,
           (Matrix.toEuclideanLin M).isSymmetric_adjoint_comp_self.eigenvalues hfin i := by
     refine Finset.prod_congr rfl (fun i _ => ?_)
     exact sq_singularValues_eq_gram_eigenvalue M hfin i
-  -- The product of eigenvalues of the symmetric Gram operator is its determinant.
   have hdet : ∏ i : Fin d,
         (Matrix.toEuclideanLin M).isSymmetric_adjoint_comp_self.eigenvalues hfin i
       = LinearMap.det ((Matrix.toEuclideanLin M).adjoint ∘ₗ (Matrix.toEuclideanLin M)) := by
     rw [(Matrix.toEuclideanLin M).isSymmetric_adjoint_comp_self.det_eq_prod_eigenvalues hfin]
     norm_num
-  -- The Gram operator is `toEuclideanLin (MᵀM)`, whose determinant is `(det M)²`.
   have hgram : LinearMap.det
         ((Matrix.toEuclideanLin M).adjoint ∘ₗ (Matrix.toEuclideanLin M))
       = (M.det) ^ 2 := by
     rw [adjoint_comp_self_eq_gram, det_toEuclideanLin, Matrix.det_mul, Matrix.det_transpose, sq]
-  -- Assemble: `sprod_d² = (det M)²`.
   have hkey : (sprod A T d n x) ^ 2 = (M.det) ^ 2 := by
     rw [hsq, heig, hdet, hgram]
-  -- `sprod_d ≥ 0`, so take the square root.
   have hnn : 0 ≤ sprod A T d n x :=
     Finset.prod_nonneg (fun i _ => (Matrix.toEuclideanLin M).singularValues_nonneg i)
   have habs : |sprod A T d n x| = |M.det| := by
@@ -168,13 +162,15 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
+include hT hA hAmeas hint hint' in
 /-- The `Fin d → Fin d` reindexing `Fin.castLE (le_refl d)` is the identity, so summing
 `exponents ∘ Fin.castLE (le_refl d)` over `Fin d` is just `sumAllExp`. -/
 private theorem gammaK_d_eq_sumAllExp :
-    gammaK hT hA hAmeas hint hint' (le_refl d) = sumAllExp hT hA hAmeas hint hint' := by
+    gammaK μ T A d = sumAllExp μ T A := by
   rw [gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (le_refl d), sumAllExp]
   exact Finset.sum_congr rfl (fun i _ => by rw [Fin.castLE_rfl, id])
 
+include hT hA hAmeas hint hint' in
 /-- **The a.e. determinant growth limit.** For `μ`-a.e. `x`, the normalized log absolute
 determinant of the cocycle iterate converges to the sum of all Lyapunov exponents:
 `(1/n) log|det(A⁽ⁿ⁾)| → ∑ i, exponents i`. Two ingredients: the Birkhoff a.e. limit of the
@@ -183,8 +179,7 @@ additive cocycle `log|det A|` (which is `∫ log|det A|`) and the telescoping gr
 `∫ log|det A|` of the limit is identified in `sumAllExp_eq_integral_log_abs_det`. -/
 theorem tendsto_log_abs_det_cocycle :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log |(cocycle A T n x).det|) atTop
-      (𝓝 (sumAllExp hT hA hAmeas hint hint')) := by
-  -- The normalized `log|det(A⁽ⁿ⁾)|` equals the normalized `log sprod_d`.
+      (𝓝 (sumAllExp μ T A)) := by
   have hrw : ∀ x, (fun n : ℕ => (n : ℝ)⁻¹ * Real.log |(cocycle A T n x).det|)
       = fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T d n x) := by
     intro x
@@ -194,6 +189,7 @@ theorem tendsto_log_abs_det_cocycle :
   rw [hrw x, ← gammaK_d_eq_sumAllExp hT hA hAmeas hint hint']
   exact hx
 
+include hT hA hAmeas hint hint' in
 /-- **The determinant identity.** The sum of all Lyapunov exponents (counted with
 multiplicity) equals the integral of `log|det|` of the generator:
 `∑ i, exponents i = ∫ x, log |(A x).det| ∂μ`. Proved by identifying the two a.e. limits of
@@ -201,47 +197,42 @@ multiplicity) equals the integral of `log|det|` of the generator:
 `log_abs_det_cocycle_eq_birkhoffSum` and the ergodic Birkhoff theorem) and the exponent sum
 (`tendsto_log_abs_det_cocycle`). -/
 theorem sumAllExp_eq_integral_log_abs_det :
-    sumAllExp hT hA hAmeas hint hint' = ∫ x, Real.log |(A x).det| ∂μ := by
+    sumAllExp μ T A = ∫ x, Real.log |(A x).det| ∂μ := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
   have hLint : Integrable (fun x => Real.log |(A x).det|) μ :=
     integrable_log_abs_det hmp hA hAmeas hint hint'
-  -- Birkhoff a.e.: the average of the additive cocycle tends to `∫ log|det A|`.
   have hbirk : ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log |(cocycle A T n x).det|) atTop
       (𝓝 (∫ y, Real.log |(A y).det| ∂μ)) := by
     filter_upwards [tendsto_birkhoffAverage_ae_integral hT hLint] with x hx
-    -- rewrite the cocycle log|det| as the Birkhoff average of `log|det A|`.
     have hcongr : ∀ n : ℕ, birkhoffAverage ℝ T (fun y => Real.log |(A y).det|) n x
         = (n : ℝ)⁻¹ * Real.log |(cocycle A T n x).det| := by
       intro n
       rw [birkhoffAverage, log_abs_det_cocycle_eq_birkhoffSum hA n x, smul_eq_mul]
     exact hx.congr hcongr
-  -- Both a.e. limits exist; uniqueness gives the identity.
   obtain ⟨x, hx1, hx2⟩ :=
     (Filter.Eventually.and (tendsto_log_abs_det_cocycle hT hA hAmeas hint hint') hbirk).exists
   exact tendsto_nhds_unique hx1 hx2
 
 /-! ## Volume contraction corollary -/
 
+include hT hA hAmeas hint hint' in
 /-- **Volume contraction.** If the sum of all Lyapunov exponents is negative, then for
 `μ`-a.e. `x` the absolute determinant (the volume-scaling factor) of the cocycle iterate
 tends to `0`: `|det(A⁽ⁿ⁾)| → 0`. Since `(1/n) log|det(A⁽ⁿ⁾)| → ∑ exp < 0`, the log absolute
 determinant tends to `-∞`, so its exponential tends to `0`. -/
 theorem tendsto_abs_det_cocycle_atTop_zero
-    (hneg : sumAllExp hT hA hAmeas hint hint' < 0) :
+    (hneg : sumAllExp μ T A < 0) :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => |(cocycle A T n x).det|) atTop (𝓝 0) := by
   filter_upwards [tendsto_log_abs_det_cocycle hT hA hAmeas hint hint'] with x hx
-  -- `log|det(A⁽ⁿ⁾)| = ((1/n) log|det(A⁽ⁿ⁾)|) · n → -∞`, since the average tends to `S < 0`.
   have hprod : Tendsto
       (fun n : ℕ => ((n : ℝ)⁻¹ * Real.log |(cocycle A T n x).det|) * (n : ℝ)) atTop atBot :=
     hx.neg_mul_atTop hneg tendsto_natCast_atTop_atTop
-  -- For `n ≥ 1`, the product equals `log|det(A⁽ⁿ⁾)|`.
   have hlog : Tendsto (fun n : ℕ => Real.log |(cocycle A T n x).det|) atTop atBot := by
     refine hprod.congr' ?_
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hn0 : (n : ℝ) ≠ 0 := by positivity
     field_simp
-  -- `|det(A⁽ⁿ⁾)| = exp (log|det(A⁽ⁿ⁾)|) → exp(-∞) = 0`.
   have hpos : ∀ n : ℕ, 0 < |(cocycle A T n x).det| :=
     fun n => abs_pos.mpr (det_cocycle_ne_zero hA n x)
   have hcongr : (fun n : ℕ => |(cocycle A T n x).det|)

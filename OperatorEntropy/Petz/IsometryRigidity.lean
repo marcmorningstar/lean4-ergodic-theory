@@ -100,19 +100,15 @@ lemma isometry_quadratic_gap_identity (W : Matrix (Fin M) (Fin N) ℂ)
   have hY2 : Y * Y⁻¹ = 1 := mul_nonsing_inv Y hYdet
   have hXinvH : X⁻¹ᴴ = X⁻¹ := hX.1.inv
   have hYinvH : Y⁻¹ᴴ = Y⁻¹ := hY.1.inv
-  -- `P` and its adjoint
   set P : Matrix (Fin M) (Fin N) ℂ := X⁻¹ * W - W * Y⁻¹ with hPdef
   have hPH : Pᴴ = Wᴴ * X⁻¹ - Y⁻¹ * Wᴴ := by
     rw [hPdef]
     simp only [conjTranspose_sub, conjTranspose_mul, hXinvH, hYinvH]
-  -- the pure matrix identity `Pᴴ X P = Wᴴ X⁻¹ W - Y⁻¹`
   have hYWXW : Wᴴ * X * W = Y := hYdef.symm
   have hPXP : Pᴴ * X * P = Wᴴ * X⁻¹ * W - Y⁻¹ := by
     have hPXe : Pᴴ * X = Wᴴ - Y⁻¹ * Wᴴ * X := by
       rw [hPH, Matrix.sub_mul, Matrix.mul_assoc Wᴴ X⁻¹ X, hX1, Matrix.mul_one]
     rw [hPXe, hPdef, Matrix.mul_sub, Matrix.sub_mul, Matrix.sub_mul]
-    -- goal: (Wᴴ*(X⁻¹*W) - (Y⁻¹*Wᴴ*X)*(X⁻¹*W)) - (Wᴴ*(W*Y⁻¹) - (Y⁻¹*Wᴴ*X)*(W*Y⁻¹))
-    --        = Wᴴ*X⁻¹*W - Y⁻¹
     have t1 : Wᴴ * (X⁻¹ * W) = Wᴴ * X⁻¹ * W := (Matrix.mul_assoc Wᴴ X⁻¹ W).symm
     have t2 : Y⁻¹ * Wᴴ * X * (X⁻¹ * W) = Y⁻¹ := by
       rw [Matrix.mul_assoc (Y⁻¹ * Wᴴ) X (X⁻¹ * W), ← Matrix.mul_assoc X X⁻¹ W, hX2,
@@ -124,7 +120,6 @@ lemma isometry_quadratic_gap_identity (W : Matrix (Fin M) (Fin N) ℂ)
       rw [hreassoc, hYWXW, nonsing_inv_mul Y hYdet, Matrix.one_mul]
     rw [t1, t2, t3, t4]
     abel
-  -- rewrite the error vector as `P *ᵥ ξ`
   have ha_eq : X⁻¹ *ᵥ (W *ᵥ ξ) - W *ᵥ (Y⁻¹ *ᵥ ξ) = P *ᵥ ξ := by
     rw [hPdef, sub_mulVec, mulVec_mulVec, mulVec_mulVec]
   rw [ha_eq]
@@ -237,16 +232,12 @@ theorem isometry_resolvent_intertwine_of_neg_log_eq (W : Matrix (Fin M) (Fin N) 
         = W *ᵥ ((Wᴴ * Δ * W + algebraMap ℝ (Matrix (Fin N) (Fin N) ℂ) t)⁻¹ *ᵥ ξ) := by
   classical
   have hWΔW : (Wᴴ * Δ * W).PosDef := posDef_isometry_compression W hW hΔ
-  -- The two real-linear functionals composed with `Re`.
   set LMre : Matrix (Fin M) (Fin M) ℂ →L[ℝ] ℝ := Complex.reCLM.comp (qformCLM (W *ᵥ ξ)) with hLMre
   set LNre : Matrix (Fin N) (Fin N) ℂ →L[ℝ] ℝ := Complex.reCLM.comp (qformCLM ξ) with hLNre
-  -- The nonnegative integrand `F = g1 - g2`.
   set F : ℝ → ℝ := fun t => LMre (cfc (resIntegrand t) Δ)
     - LNre (cfc (resIntegrand t) (Wᴴ * Δ * W)) with hF
-  -- Positive definiteness of the shifted matrices.
   have hXt : ∀ t : ℝ, 0 < t → (Δ + algebraMap ℝ (Matrix (Fin M) (Fin M) ℂ) t).PosDef :=
     fun t ht => hΔ.add_posSemidef (posDef_algebraMap ht).posSemidef
-  -- Integrability of the resolvent integrand families.
   have hintM : IntegrableOn (fun t => cfc (resIntegrand t) Δ) (Ioi 0) :=
     integrableOn_cfc_resIntegrand Δ hΔ
   have hintN : IntegrableOn (fun t => cfc (resIntegrand t) (Wᴴ * Δ * W)) (Ioi 0) :=
@@ -255,7 +246,6 @@ theorem isometry_resolvent_intertwine_of_neg_log_eq (W : Matrix (Fin M) (Fin N) 
     LMre.integrable_comp hintM
   have hg2int : IntegrableOn (fun t => LNre (cfc (resIntegrand t) (Wᴴ * Δ * W))) (Ioi 0) :=
     LNre.integrable_comp hintN
-  -- `F t` equals the gap quadratic form at the shift `Δ + t`.
   have hFeq : ∀ t : ℝ, 0 < t → F t
       = (star ξ ⬝ᵥ ((Wᴴ * (Δ + algebraMap ℝ (Matrix (Fin M) (Fin M) ℂ) t)⁻¹ * W
           - (Wᴴ * (Δ + algebraMap ℝ (Matrix (Fin M) (Fin M) ℂ) t) * W)⁻¹) *ᵥ ξ)).re := by
@@ -275,18 +265,15 @@ theorem isometry_resolvent_intertwine_of_neg_log_eq (W : Matrix (Fin M) (Fin N) 
     simp only [hF]
     rw [hLMval, hLNval, hAdd, sub_mulVec, dotProduct_sub, Complex.sub_re]
     ring
-  -- Nonnegativity of `F` on `(0, ∞)`.
   have hFnn : ∀ t ∈ Ioi (0 : ℝ), 0 ≤ F t := by
     intro t ht
     rw [hFeq t ht]
     exact isometry_resolvent_gap_nonneg W ξ hW (hXt t ht)
-  -- Continuity of `F` on `(0, ∞)`.
   have hFcont : ContinuousOn F (Ioi 0) := by
     simp only [hF]
     exact (LMre.continuous.comp_continuousOn (continuousOn_cfc_resIntegrand Δ hΔ)).sub
       (LNre.continuous.comp_continuousOn (continuousOn_cfc_resIntegrand (Wᴴ * Δ * W) hWΔW))
   have hFint : IntegrableOn F (Ioi 0) := by simp only [hF]; exact hg1int.sub hg2int
-  -- The integral of `F` vanishes (from the `-log` saturation `hgap`).
   have hInt0 : ∫ t in Ioi 0, F t = 0 := by
     have hI1 : ∫ t in Ioi 0, LMre (cfc (resIntegrand t) Δ)
         = LMre (cfc (fun x => -Real.log x) Δ) := by
@@ -300,14 +287,12 @@ theorem isometry_resolvent_intertwine_of_neg_log_eq (W : Matrix (Fin M) (Fin N) 
         qformCLM_conj, qformCLM_apply, hgap]
     simp only [hF]
     rw [integral_sub hg1int hg2int, hI1, hI2, hLeq, sub_self]
-  -- Nonnegative continuous integrand with zero integral ⟹ pointwise zero.
   have hae0 : F =ᵐ[volume.restrict (Ioi 0)] 0 := by
     have hnn_ae : 0 ≤ᵐ[volume.restrict (Ioi 0)] F :=
       (ae_restrict_iff' measurableSet_Ioi).mpr (ae_of_all _ hFnn)
     exact (setIntegral_eq_zero_iff_of_nonneg_ae hnn_ae hFint).mp hInt0
   have hFzero : Set.EqOn F 0 (Ioi 0) :=
     MeasureTheory.Measure.eqOn_open_of_ae_eq hae0 isOpen_Ioi hFcont continuousOn_const
-  -- Conclude the resolvent intertwining pointwise via the per-`t` rigidity.
   intro t ht
   have hsat : (star ξ ⬝ᵥ ((Wᴴ * (Δ + algebraMap ℝ (Matrix (Fin M) (Fin M) ℂ) t)⁻¹ * W
       - (Wᴴ * (Δ + algebraMap ℝ (Matrix (Fin M) (Fin M) ℂ) t) * W)⁻¹) *ᵥ ξ)).re = 0 := by

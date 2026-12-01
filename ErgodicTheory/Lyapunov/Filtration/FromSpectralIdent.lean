@@ -87,16 +87,11 @@ theorem oseledets_filtration_of_upper'
                 Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖)
               atTop (𝓝 (lam i))) := by
   classical
-  -- The deterministic singular-value exponents.
   obtain ⟨lam0, _hmono, hlam0⟩ :=
     exists_lam_tendsto_singularValue hT hA hAmeas hint hint'
-  -- `hspec` from the two spectrum inclusions.
   have hspec := specList_eq_expEnum_of_subsets_ae A lam0
     (hub_spec lam0 hlam0) (hlb_spec lam0 hlam0)
-  -- `hslowflag` from `hupper` and the reverse inclusion.
   have hslowflag := vslow_eq_lambdaSublevel_of_upper hT hA hAmeas hint hint' hupper hslowrev
-  -- `hgrowth` from the upper bound (`vflag`), the lower bound (via `hident`), and the
-  -- Furstenberg–Kesten boundedness.
   have hbdd :=
     isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum hT A hA hAmeas hint hint'
   have hub := limsup_log_norm_cocycle_apply_le_specList_of_mem_stratum hT hA hAmeas hint hint'
@@ -104,7 +99,6 @@ theorem oseledets_filtration_of_upper'
     specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_slowflag hT hA hAmeas hint hint' hident
       hslowflag
   have hgrowth := tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower A hub hlb hbdd
-  -- Assemble through `oseledets_filtration_of_slowflag`.
   exact oseledets_filtration_of_slowflag hT A hA hAmeas hint hint' lam0
     hspec hslowflag hgrowth
 

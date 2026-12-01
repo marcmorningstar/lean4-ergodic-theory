@@ -68,15 +68,12 @@ theorem negMulLog_add_negMulLog_lt_log_two {p p' : ℝ} (hp : 0 < p) (hp' : 0 < 
     Real.negMulLog p + Real.negMulLog p' < Real.log 2 := by
   have hpmem : p ∈ Set.Ici (0 : ℝ) := le_of_lt hp
   have hp'mem : p' ∈ Set.Ici (0 : ℝ) := le_of_lt hp'
-  -- Strict concavity of `negMulLog` at the distinct points `p ≠ p'` with weights `1/2, 1/2`.
   have hstrict := Real.strictConcaveOn_negMulLog.2 hpmem hp'mem hbias
     (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  -- The midpoint argument is `1/2`.
   have hmid : (1 / 2 : ℝ) • p + (1 / 2 : ℝ) • p' = 1 / 2 := by
     simp only [smul_eq_mul]
     linarith
   rw [hmid] at hstrict
-  -- `negMulLog (1/2) = (1/2) * log 2`, so `2 • negMulLog (1/2) = log 2`.
   have hhalf : Real.negMulLog (1 / 2 : ℝ) = (1 / 2) * Real.log 2 := by
     rw [Real.negMulLog, show (1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.log_inv]
     ring
@@ -96,7 +93,6 @@ theorem Hnu_lt_log_two {ν : Measure α₀} [IsProbabilityMeasure ν] {i j : α�
     (hbias : (ν {i}).toReal ≠ (ν {j}).toReal)
     (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
     Hnu ν < Real.log 2 := by
-  -- The two masses sum to `1`: `{i} ∪ {j}` is the whole (two-symbol) universe.
   have hdisj : Disjoint ({i} : Set α₀) {j} := by simp [hij]
   have hcover : ({i} : Set α₀) ∪ {j} = Set.univ := by
     rw [← Set.univ_subset_iff]
@@ -112,7 +108,6 @@ theorem Hnu_lt_log_two {ν : Measure α₀} [IsProbabilityMeasure ν] {i j : α�
   have hj_top : ν {j} ≠ ⊤ := measure_ne_top ν {j}
   have hsum_one' : (ν {i}).toReal + (ν {j}).toReal = 1 := by
     rw [← ENNReal.toReal_add hi_top hj_top, hsum_one, ENNReal.toReal_one]
-  -- `Hnu ν` is the two-term sum over `{i, j}`.
   have hHnu : Hnu ν = Real.negMulLog (ν {i}).toReal + Real.negMulLog (ν {j}).toReal := by
     rw [Hnu, huniv, Finset.sum_pair hij]
   rw [hHnu]
@@ -145,7 +140,6 @@ theorem partitionFunctionMeasure_coordPartition_bern_zero {ν : Measure α₀} [
     (hi : 0 < (ν {i}).toReal) (hj : 0 < (ν {j}).toReal) :
     partitionFunctionMeasure (bern ν) (coordPartition (bern ν)) 0 = 2 := by
   rw [partitionFunctionMeasure, partitionFunction]
-  -- The cell mass at `k` is `(ν {k}).toReal`; both guards `0 < mass` hold for `k ∈ {i, j}`.
   have hmass : ∀ k : α₀, ((bern ν) ((coordPartition (bern ν)).cells k)).toReal = (ν {k}).toReal :=
     fun k => by rw [measure_coordPartition_cell_bern ν k]
   rw [huniv, Finset.sum_pair hij]
@@ -163,7 +157,6 @@ theorem renyiDimMeasure_coordPartition_bern_zero {ν : Measure α₀} [IsProbabi
     renyiDimMeasure (bern ν) (coordPartition (bern ν)) ε 0 = Real.log 2 / (-Real.log ε) := by
   have hlogε_neg : Real.log ε < 0 := Real.log_neg hε0 hε1
   have hlogε_ne : Real.log ε ≠ 0 := ne_of_lt hlogε_neg
-  -- `D₀ = massExponent / (0 - 1) = - massExponent`; with `Z₀ = 2`, `massExponent = log 2 / log ε`.
   have hZ0 : partitionFunction
       (fun k => ((bern ν) ((coordPartition (bern ν)).cells k)).toReal) 0 = 2 :=
     partitionFunctionMeasure_coordPartition_bern_zero hij huniv hi hj
@@ -202,7 +195,6 @@ theorem renyiDimMeasure_zero_ne_one_bern {ν : Measure α₀} [IsProbabilityMeas
       ≠ renyiDimMeasure (bern ν) (coordPartition (bern ν)) ε 1 := by
   rw [renyiDimMeasure_coordPartition_bern_zero hij huniv hi hj hε0 hε1,
     renyiDimMeasure_coordPartition_bern_one]
-  -- The two values share the nonzero denominator `-log ε`, so they agree iff `log 2 = Hnu ν`.
   intro hcontra
   have hlogε_neg : Real.log ε < 0 := Real.log_neg hε0 hε1
   have hnegε_ne : -Real.log ε ≠ 0 := neg_ne_zero.2 (ne_of_lt hlogε_neg)

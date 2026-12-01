@@ -64,8 +64,6 @@ theorem neg (h : IsUltrametricGrowth g) (v : E) : g (-v) = g v := by
 theorem add_eq_max_of_ne (h : IsUltrametricGrowth g)
     {v w : E} (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v + w ≠ 0) (hne : g v ≠ g w) :
     g (v + w) = max (g v) (g w) := by
-  -- It suffices to prove the statement when `g v < g w`; the other case is symmetric
-  -- via `v + w = w + v`.
   wlog hlt : g v < g w generalizing v w
   · have hwv : w + v ≠ 0 := by rwa [add_comm] at hvw
     have := this hw hv hwv (Ne.symm hne) (by
@@ -73,20 +71,15 @@ theorem add_eq_max_of_ne (h : IsUltrametricGrowth g)
       · exact absurd h' hlt
       · exact h')
     rwa [add_comm, max_comm] at this
-  -- Now `g v < g w`, so `max (g v) (g w) = g w`.
   have hmax : max (g v) (g w) = g w := max_eq_right hlt.le
   rw [hmax]
-  -- Upper bound: `g (v + w) ≤ max (g v) (g w) = g w`.
   have hle : g (v + w) ≤ g w := (h.ultra v w hv hw hvw).trans (le_of_eq hmax)
-  -- Lower bound: `g w = g ((v + w) + (-v)) ≤ max (g (v+w)) (g (-v)) = max (g (v+w)) (g v)`.
   have hnegv : (-v) ≠ 0 := neg_ne_zero.mpr hv
   have hsum : (v + w) + (-v) = w := by abel
   have key : g w ≤ max (g (v + w)) (g v) := by
     have := h.ultra (v + w) (-v) hvw hnegv (by rw [hsum]; exact hw)
     rw [hsum, h.neg v] at this
     exact this
-  -- If `g (v + w) < g w`, then `max (g (v+w)) (g v) < g w` since `g v < g w` too —
-  -- contradicting `key`. Hence `g w ≤ g (v + w)`, and with `hle` we get equality.
   rcases le_or_gt (g w) (g (v + w)) with hge | hlt'
   · exact le_antisymm hle hge
   · exfalso
@@ -106,28 +99,21 @@ theorem sum_ne_zero_and_g_eq_sup' (h : IsUltrametricGrowth g) {ι : Type*}
   induction s using Finset.strongInduction with
   | _ s ih =>
     obtain ⟨t, a, hat, rfl⟩ := hs.exists_cons_eq
-    -- `s = cons a t hat`, `a ∉ t`.
     rcases t.eq_empty_or_nonempty with rfl | ht
-    · -- Singleton case.
-      refine ⟨?_, ?_⟩ <;> simp [hv a (by simp)]
-    · -- `t` is nonempty.
-      have hsub : t ⊆ Finset.cons a t hat := Finset.subset_cons hat
+    · refine ⟨?_, ?_⟩ <;> simp [hv a (by simp)]
+    · have hsub : t ⊆ Finset.cons a t hat := Finset.subset_cons hat
       have hvt : ∀ i ∈ t, v i ≠ 0 := fun i hi => hv i (hsub hi)
       have hinjt : Set.InjOn (g ∘ v) t :=
         hinj.mono (by exact_mod_cast hsub)
-      -- Inductive hypothesis on the tail.
       obtain ⟨hsumt, htail⟩ :=
         ih t (Finset.ssubset_cons hat) ht hvt hinjt
       have hva : v a ≠ 0 := hv a (by simp)
-      -- `g (∑ t) = g (v b)` for some `b ∈ t`.
       obtain ⟨b, hb, hbval⟩ := Finset.exists_mem_eq_sup' ht (fun i => g (v i))
-      -- `a ≠ b`, so `g (v a) ≠ g (v b)` by injectivity of `g ∘ v` on `s`.
       have hab : a ≠ b := fun hab => hat (hab ▸ hb)
       have hamem : a ∈ Finset.cons a t hat := Finset.mem_cons_self a t
       have hbmem : b ∈ Finset.cons a t hat := hsub hb
       have hne_val : g (v a) ≠ g (v b) := fun heq => hab (hinj hamem hbmem heq)
       have hgne : g (v a) ≠ g (∑ i ∈ t, v i) := by rw [htail, hbval]; exact hne_val
-      -- The full sum is nonzero: otherwise `v a = -(∑ t)` would force equal `g`-values.
       have hfull : v a + ∑ i ∈ t, v i ≠ 0 := by
         intro hz
         have : v a = -(∑ i ∈ t, v i) := by
@@ -145,13 +131,10 @@ theorem linearIndependent_of_injOn (h : IsUltrametricGrowth g) {ι : Type*} {v :
   classical
   rw [linearIndependent_iff']
   intro s c hsum i hi
-  -- Suppose some coefficient is nonzero; derive a contradiction from the support sum.
   by_contra hci
-  -- The support `t` of the nonzero coefficients on `s` is nonempty (it contains `i`).
   set t := s.filter (fun j => c j ≠ 0) with ht_def
   have hit : i ∈ t := Finset.mem_filter.mpr ⟨hi, hci⟩
   have htne : t.Nonempty := ⟨i, hit⟩
-  -- On the support, `∑ c j • v j = ∑_{all s} c j • v j = 0`.
   have hsum' : (∑ j ∈ t, c j • v j) = 0 := by
     rw [← hsum]
     apply Finset.sum_subset (Finset.filter_subset _ _)
@@ -160,7 +143,6 @@ theorem linearIndependent_of_injOn (h : IsUltrametricGrowth g) {ι : Type*} {v :
       by_contra hcj
       exact hjt (Finset.mem_filter.mpr ⟨hjs, hcj⟩)
     rw [this, zero_smul]
-  -- The vectors `w j = c j • v j` are nonzero on `t`, with `g ∘ w` injective on `t`.
   have hwne : ∀ j ∈ t, c j • v j ≠ 0 := by
     intro j hj
     have hcj : c j ≠ 0 := (Finset.mem_filter.mp hj).2
@@ -172,7 +154,6 @@ theorem linearIndependent_of_injOn (h : IsUltrametricGrowth g) {ι : Type*} {v :
     simp only [Function.comp_apply] at hxy
     rw [h.scaling (c x) (v x) hcx, h.scaling (c y) (v y) hcy] at hxy
     exact hinj hxy
-  -- The support sum is nonzero by the previous lemma — contradiction with `hsum'`.
   obtain ⟨hne0, _⟩ := h.sum_ne_zero_and_g_eq_sup' htne hwne hginj
   exact hne0 hsum'
 
@@ -181,32 +162,24 @@ elements). -/
 theorem finite_range [FiniteDimensional ℝ E] (h : IsUltrametricGrowth g) :
     (Set.range fun v : {v : E // v ≠ 0} => g v).Finite := by
   classical
-  -- If the range were infinite, an injection `ℕ ↪ range` yields infinitely many distinct
-  -- values, hence (restricting to `finrank + 1` of them) too many independent vectors.
   by_contra hinf
   rw [Set.not_finite] at hinf
   set S := Set.range fun v : {v : E // v ≠ 0} => g v with hS
-  -- For each point of `S` choose a witnessing nonzero vector.
   have hwit : ∀ r : S, ∃ w : E, w ≠ 0 ∧ g w = r := by
     rintro ⟨r, hr⟩
     obtain ⟨v, hv⟩ := hr
     exact ⟨v.1, v.2, hv⟩
   choose w hw hwval using hwit
-  -- An injection `ℕ ↪ S`, then restrict to `Fin (finrank + 1)`.
   set e : ℕ ↪ S := hinf.natEmbedding S with he
   set d := Module.finrank ℝ E with hd
-  -- The vectors `u k = w (e k)` for `k : Fin (d + 1)`.
   set u : Fin (d + 1) → E := fun k => w (e k) with hu
   have hune : ∀ k, u k ≠ 0 := fun k => hw (e k)
-  -- `g ∘ u` is injective: distinct `k` give distinct values via `e` and the witness values.
   have huinj : Function.Injective (g ∘ u) := by
     intro k₁ k₂ hk
     simp only [Function.comp_apply, hu] at hk
     rw [hwval (e k₁), hwval (e k₂)] at hk
-    -- `(e k₁ : ℝ) = (e k₂ : ℝ)` forces `e k₁ = e k₂`, hence `k₁ = k₂`.
     have hee : e (k₁ : ℕ) = e (k₂ : ℕ) := Subtype.ext hk
     exact Fin.val_injective (e.injective hee)
-  -- Linear independence of `d + 1` vectors contradicts `finrank = d`.
   have hli : LinearIndependent ℝ u := h.linearIndependent_of_injOn hune huinj
   have hcard : Fintype.card (Fin (d + 1)) ≤ d := by
     have := hli.fintype_card_le_finrank
@@ -222,15 +195,11 @@ def sublevel (h : IsUltrametricGrowth g) (t : β) : Submodule ℝ E where
   zero_mem' := Or.inl rfl
   add_mem' := by
     intro v w hv hw
-    -- `hv : v = 0 ∨ g v ≤ t`, `hw : w = 0 ∨ g w ≤ t`; goal `v + w = 0 ∨ g (v+w) ≤ t`.
     rcases hv with rfl | hv
-    · -- `v = 0`: `0 + w = w ∈ carrier`.
-      simpa using hw
+    · simpa using hw
     · rcases hw with rfl | hw
-      · -- `w = 0`: `v + 0 = v ∈ carrier`.
-        simpa using Or.inr hv
-      · -- Both nonzero with `g ≤ t`.
-        by_cases hvw : v + w = 0
+      · simpa using Or.inr hv
+      · by_cases hvw : v + w = 0
         · exact Or.inl hvw
         · by_cases hv0 : v = 0
           · subst hv0; right; simpa using hw

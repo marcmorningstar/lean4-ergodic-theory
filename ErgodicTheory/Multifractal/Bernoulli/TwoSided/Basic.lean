@@ -44,7 +44,7 @@ namespace ErgodicTheory.Multifractal
 
 open ErgodicTheory.Entropy
 
-variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
+variable {α₀ : Type*} [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
 
 /-! ### The bi-infinite shift space and the shift map -/
 
@@ -55,7 +55,7 @@ abbrev BiShift (α₀ : Type*) : Type _ := ∀ _ : ℤ, α₀
 /-- The left shift map on the two-sided full shift: `(biShiftMap x) n = x (n + 1)`. -/
 def biShiftMap : BiShift α₀ → BiShift α₀ := fun x n => x (n + 1)
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSingletonClass α₀] in
 /-- The two-sided shift map is measurable: each output coordinate is a measurable coordinate
 projection of the input. -/
 theorem measurable_biShiftMap : Measurable (biShiftMap (α₀ := α₀)) :=
@@ -75,15 +75,15 @@ def biShiftEquiv : BiShift α₀ ≃ᵐ BiShift α₀ where
   measurable_toFun := Measurable.of_eval fun n => measurable_pi_apply (n + 1)
   measurable_invFun := Measurable.of_eval fun n => measurable_pi_apply (n - 1)
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSingletonClass α₀] in
 @[simp]
 theorem biShiftEquiv_apply (x : BiShift α₀) : biShiftEquiv x = biShiftMap x := rfl
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSingletonClass α₀] in
 /-- The coercion of `biShiftEquiv` is definitionally the shift map `biShiftMap`. -/
 theorem coe_biShiftEquiv : ⇑(biShiftEquiv (α₀ := α₀)) = biShiftMap := rfl
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSingletonClass α₀] in
 @[simp]
 theorem biShiftEquiv_symm_apply (x : BiShift α₀) (n : ℤ) :
     (biShiftEquiv (α₀ := α₀)).symm x n = x (n - 1) := rfl
@@ -107,7 +107,7 @@ instance instIsProbabilityMeasureBernZ (ν : Measure α₀) [IsProbabilityMeasur
 under the shift preimage. -/
 def shiftEmbZ : ℤ ↪ ℤ := ⟨fun n => n + 1, add_left_injective 1⟩
 
-omit [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSpace α₀] [MeasurableSingletonClass α₀] in
 /-- **Box preimage.** The `biShiftMap`-preimage of a measurable box `Set.pi ↑s t` is the box over
 the re-indexed support `s.map shiftEmbZ` with the symbol sets shifted by one:
 `biShiftMap ⁻¹' (Set.pi ↑s t) = Set.pi ↑(s.map shiftEmbZ) (fun n => t (n - 1))`. -/
@@ -125,7 +125,7 @@ theorem preimage_biShiftMap_pi (s : Finset ℤ) (t : ℤ → Set α₀) :
     have h := hx (n + 1) ⟨n, hn, rfl⟩
     rwa [add_sub_cancel_right] at h
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSingletonClass α₀] in
 /-- **Measure preservation.** The invertible left shift preserves the two-sided Bernoulli measure
 `bernZ ν`. The preimage of a box re-indexes by `n ↦ n + 1` (`preimage_biShiftMap_pi`); both sides
 evaluate by `infinitePi_pi` to the same finite product of `ν`-masses, since every marginal is the
@@ -150,7 +150,7 @@ theorem measurePreserving_biShiftEquiv_bernZ (ν : Measure α₀) [IsProbability
 
 /-! ### Cylinder mass -/
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
+omit [MeasurableSingletonClass α₀] in
 /-- **Cylinder-mass factorization.** The two-sided Bernoulli mass of a measurable box `Set.pi ↑s t`
 is the finite product of the single-symbol masses `ν (t i)` over the support `s`. -/
 theorem bernZ_pi_eq_prod (ν : Measure α₀) [IsProbabilityMeasure ν] (s : Finset ℤ)
@@ -163,7 +163,7 @@ theorem bernZ_pi_eq_prod (ν : Measure α₀) [IsProbabilityMeasure ν] (s : Fin
 /-- The time-`0` coordinate partition of the two-sided full shift: the cell at `i` is the set
 `{x | x 0 = i}` of bi-infinite sequences whose `0`-th symbol is `i`. The cells are pairwise disjoint
 and cover the whole space, so they form a measurable partition. -/
-def coordPartitionZ (ν : Measure (BiShift α₀)) : MeasurePartition ν α₀ where
+def coordPartitionZ (ν : Measure (BiShift α₀)) [Fintype α₀] : MeasurePartition ν α₀ where
   cells := fun i => {x | x 0 = i}
   measurable := fun i => by
     have : {x : BiShift α₀ | x 0 = i} = (fun x : BiShift α₀ => x 0) ⁻¹' {i} := by

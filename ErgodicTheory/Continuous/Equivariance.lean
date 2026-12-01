@@ -57,7 +57,6 @@ theorem norm_clm_pos (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.det ≠ 0)
     0 < ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) M) v‖ := by
   rw [norm_pos_iff]
   intro hzero
-  -- `toEuclideanCLM M⁻¹` undoes `toEuclideanCLM M`, so `v = 0`, a contradiction.
   have hinv : (Matrix.toEuclideanCLM (𝕜 := ℝ) M⁻¹)
       ((Matrix.toEuclideanCLM (𝕜 := ℝ) M) v) = v := by
     rw [← mul_apply_eq_comp, ← map_mul,
@@ -79,8 +78,7 @@ private theorem zero_le_log_norm_add_log_norm_inv (M : Matrix (Fin d) (Fin d) �
     (hM : M.det ≠ 0) :
     0 ≤ Real.log ‖M‖ + Real.log ‖M⁻¹‖ := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: the matrix space is trivial, so both norms are `0`.
-    subst hd
+  · subst hd
     have h0 : ‖M‖ = 0 := by
       have : M = 0 := Subsingleton.elim _ _
       rw [this, norm_zero]
@@ -88,11 +86,9 @@ private theorem zero_le_log_norm_add_log_norm_inv (M : Matrix (Fin d) (Fin d) �
       have : M⁻¹ = 0 := Subsingleton.elim _ _
       rw [this, norm_zero]
     rw [h0, h0', Real.log_zero, add_zero]
-  · -- `d ≥ 1`: use the fixed unit vector `e₀`.
-    set v : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single ⟨0, hd⟩ 1 with hvdef
+  · set v : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single ⟨0, hd⟩ 1 with hvdef
     have hv : v ≠ 0 := by
       rw [hvdef, ne_eq, PiLp.single_eq_zero_iff]; exact one_ne_zero
-    -- `‖v‖ ≤ ‖M⁻¹‖ · ‖toEuclideanCLM M v‖ ≤ ‖M⁻¹‖ · (‖M‖ · ‖v‖)`.
     have hvpos : 0 < ‖v‖ := by rwa [norm_pos_iff]
     have hlow : ‖v‖ ≤ ‖M⁻¹‖ * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) M) v‖ := by
       have hinv : (Matrix.toEuclideanCLM (𝕜 := ℝ) M⁻¹)
@@ -122,7 +118,6 @@ private theorem zero_le_log_norm_add_log_norm_inv (M : Matrix (Fin d) (Fin d) �
       rcases lt_or_eq_of_le (norm_nonneg M⁻¹) with h | h
       · exact h
       · exfalso; rw [← h, zero_mul] at hlow; linarith
-    -- `1 ≤ ‖M⁻¹‖ · ‖M‖`.
     have hone : 1 ≤ ‖M⁻¹‖ * ‖M‖ := by
       have hchain : ‖v‖ ≤ (‖M⁻¹‖ * ‖M‖) * ‖v‖ := by
         calc ‖v‖ ≤ ‖M⁻¹‖ * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) M) v‖ := hlow
@@ -130,7 +125,6 @@ private theorem zero_le_log_norm_add_log_norm_inv (M : Matrix (Fin d) (Fin d) �
               mul_le_mul_of_nonneg_left hup (le_of_lt hMinvpos)
           _ = (‖M⁻¹‖ * ‖M‖) * ‖v‖ := by ring
       nlinarith [hchain, hvpos]
-    -- Take logs: `log ‖M‖ + log ‖M⁻¹‖ = log (‖M‖ · ‖M⁻¹‖) ≥ log 1 = 0`.
     rw [← Real.log_mul (ne_of_gt hMpos) (ne_of_gt hMinvpos)]
     have : (1 : ℝ) ≤ ‖M‖ * ‖M⁻¹‖ := by rw [mul_comm]; exact hone
     calc (0 : ℝ) = Real.log 1 := Real.log_one.symm
@@ -147,11 +141,9 @@ private theorem abs_log_norm_le (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.det ≠
   have hsum := zero_le_log_norm_add_log_norm_inv M hM
   rw [abs_le]
   refine ⟨?_, ?_⟩
-  · -- `-(log⁺‖M‖ + log⁺‖M⁻¹‖) ≤ log ‖M‖`, i.e. `-log ‖M‖ ≤ log⁺‖M‖ + log⁺‖M⁻¹‖`.
-    have h := Real.posLog_nonneg (x := ‖M‖)
+  · have h := Real.posLog_nonneg (x := ‖M‖)
     linarith [hposMinv, hsum]
-  · -- `log ‖M‖ ≤ log⁺‖M‖ + log⁺‖M⁻¹‖`.
-    have h := Real.posLog_nonneg (x := ‖M⁻¹‖)
+  · have h := Real.posLog_nonneg (x := ‖M⁻¹‖)
     linarith [hposM]
 
 /-- **Integrable dominator for nonnegative fixed times.** For each `n : ℕ` and each
@@ -181,11 +173,9 @@ private theorem exists_integrable_dom_nonneg (φ : MeasurePreservingFlow μ) (A 
       simpa using le_add_of_nonneg_of_le (hgnn y) (by simpa using this)
   | succ n ih =>
     obtain ⟨H, hHint, hHfwd, hHinv⟩ := ih
-    -- The dominator at the shifted point, plus the one-step controls.
     refine ⟨fun y => H (φ 1 y) + (g y + g' y),
       ((φ.measurePreserving 1).integrable_comp_of_integrable hHint).add (hg.add hg'), ?_, ?_⟩
     · intro y
-      -- `A ((ρ + n) + 1) y = A (ρ + n) (φ 1 y) · A 1 y`.
       have hsplit : A (ρ + (n + 1 : ℕ)) y = A (ρ + n) (φ 1 y) * A 1 y := by
         have hc := A.cocycle_apply 1 (ρ + n) y
         have hcast : (ρ + n) + 1 = ρ + ((n : ℝ) + 1) := by ring
@@ -264,16 +254,12 @@ private theorem exists_integrable_dom (φ : MeasurePreservingFlow μ) (A : FlowC
       (∀ y, Real.posLog ‖(A t₀ y)⁻¹‖ ≤ H y) := by
   rcases le_or_gt 0 t₀ with ht₀ | ht₀
   · exact exists_integrable_dom_of_nonneg φ A hg hg' hgb hg'b ht₀
-  · -- `t₀ < 0`: set `u := -t₀ > 0`.
-    obtain ⟨H, hHint, hHfwd, hHinv⟩ :=
+  · obtain ⟨H, hHint, hHfwd, hHinv⟩ :=
       exists_integrable_dom_of_nonneg φ A hg hg' hgb hg'b (le_of_lt (neg_pos.mpr ht₀))
-    -- The key identity: `A t₀ y = (A (-t₀) (φ t₀ y))⁻¹`.
     have hkey : ∀ y, A t₀ y = (A (-t₀) (φ t₀ y))⁻¹ := by
       intro y
-      -- `A 0 y = A (-t₀) (φ t₀ y) · A t₀ y = 1`, so `(A t₀ y)⁻¹ = A (-t₀) (φ t₀ y)`.
       have hc := A.cocycle_apply t₀ (-t₀) y
       rw [show -t₀ + t₀ = (0 : ℝ) by ring, A.map_zero] at hc
-      -- `hc : 1 = A (-t₀) (φ t₀ y) * A t₀ y`.
       have hinv : (A t₀ y)⁻¹ = A (-t₀) (φ t₀ y) := Matrix.inv_eq_left_inv hc.symm
       rw [← hinv, Matrix.nonsing_inv_nonsing_inv _ (Ne.isUnit (A.det_ne_zero t₀ y))]
     refine ⟨fun y => H (φ t₀ y),
@@ -301,10 +287,8 @@ theorem ae_tendsto_logNorm_fixedTime_zero (φ : MeasurePreservingFlow μ) (A : F
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖A t₀ (φ (n : ℝ) x)‖) atTop (𝓝 0) ∧
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖(A t₀ (φ (n : ℝ) x))⁻¹‖) atTop (𝓝 0) := by
   obtain ⟨H, hHint, hHfwd, hHinv⟩ := exists_integrable_dom φ A hg hg' hgb hg'b t₀
-  -- The two-sided dominator `G = H + H`.
   set G : X → ℝ := fun y => H y + H y with hGdef
   have hGint : Integrable G μ := hHint.add hHint
-  -- `|log ‖A t₀ y‖| ≤ G y` and `|log ‖(A t₀ y)⁻¹‖| ≤ G y` for every `y`.
   have hGfwd : ∀ y, |Real.log ‖A t₀ y‖| ≤ G y := by
     intro y
     calc |Real.log ‖A t₀ y‖|
@@ -323,14 +307,11 @@ theorem ae_tendsto_logNorm_fixedTime_zero (φ : MeasurePreservingFlow μ) (A : F
       _ = Real.posLog ‖(A t₀ y)⁻¹‖ + Real.posLog ‖A t₀ y‖ := by
           rw [Matrix.nonsing_inv_nonsing_inv _ (Ne.isUnit (A.det_ne_zero t₀ y))]
       _ ≤ G y := by rw [hGdef]; exact add_le_add (hHinv y) (hHfwd y)
-  -- The orbital tail of `G` along the integer orbit tends to `0`.
   have htail := ae_tendsto_orbit_div_atTop_zero (φ.measurePreserving 1) hGint
   filter_upwards [htail] with x hx
-  -- Rewrite `(φ 1)^[n] x = φ (n:ℝ) x`.
   have hxφ : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * G (φ (n : ℝ) x)) atTop (𝓝 0) := by
     refine hx.congr (fun n => ?_)
     rw [← congrFun (φ.natCast_eq_iterate n) x]
-  -- Squeeze both log-norms.
   have hbound : ∀ (B : X → ℝ), (∀ y, |Real.log (B y)| ≤ G y) →
       ∀ n : ℕ, |(n : ℝ)⁻¹ * Real.log (B (φ (n : ℝ) x))| ≤ (n : ℝ)⁻¹ * G (φ (n : ℝ) x) := by
     intro B hB n
@@ -370,16 +351,13 @@ private theorem ae_bddRange_discreteGrowth [IsFiniteMeasure μ] [NeZero d]
         Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (fun y => A 1 y) (φ 1) n x)) u‖)) ∧
       BddBelow (Set.range (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (fun y => A 1 y) (φ 1) n x)) u‖)) := by
-  -- Abbreviate the generator and its pointwise log⁺ controls.
   set A₁ : X → Matrix (Fin d) (Fin d) ℝ := fun y => A 1 y with hA₁def
   have hA₁det : ∀ y, (A₁ y).det ≠ 0 := fun y => A.det_ne_zero 1 y
   have hgb₁ : ∀ y, Real.posLog ‖A₁ y‖ ≤ g y := fun y => hgb 1 (by norm_num [Set.mem_Icc]) y
   have hg'b₁ : ∀ y, Real.posLog ‖(A₁ y)⁻¹‖ ≤ g' y := fun y => hg'b 1 (by norm_num [Set.mem_Icc]) y
-  -- The Birkhoff averages of `g` and `g'` converge a.e.
   have hbaG := tendsto_birkhoffAverage_ae (φ.measurePreserving 1) hg
   have hbaG' := tendsto_birkhoffAverage_ae (φ.measurePreserving 1) hg'
   filter_upwards [hbaG, hbaG'] with x hxG hxG' u hu
-  -- The two convergent (hence bounded-range) sequences.
   set U : ℕ → ℝ := fun n => birkhoffAverage ℝ (φ 1) g n x +
     (n : ℝ)⁻¹ * Real.log ‖u‖ with hUdef
   set L : ℕ → ℝ := fun n => -birkhoffAverage ℝ (φ 1) g' n x +
@@ -392,7 +370,6 @@ private theorem ae_bddRange_discreteGrowth [IsFiniteMeasure μ] [NeZero d]
     simpa using (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).mul_const (Real.log ‖u‖)
   have hUbdd : BddAbove (Set.range U) := hUtend.bddAbove_range
   have hLbdd : BddBelow (Set.range L) := hLtend.bddBelow_range
-  -- The pointwise upper bound `b' n ≤ U n` and lower bound `L n ≤ b' n`.
   set b' : ℕ → ℝ := fun n => (n : ℝ)⁻¹ *
     Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u‖ with hb'def
   have hupper : ∀ n, b' n ≤ U n := by
@@ -403,7 +380,6 @@ private theorem ae_bddRange_discreteGrowth [IsFiniteMeasure μ] [NeZero d]
       have hcocy : 0 < ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u‖ :=
         norm_clm_pos _ (det_cocycle_ne_zero hA₁det n x) hu
       have hupos : 0 < ‖u‖ := by rwa [norm_pos_iff]
-      -- `log ‖cocycle · u‖ ≤ log ‖cocycle‖ + log ‖u‖`.
       have hlogle : Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u‖
           ≤ Real.log ‖cocycle A₁ (φ 1) n x‖ + Real.log ‖u‖ := by
         have hnorm : ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u‖
@@ -417,12 +393,10 @@ private theorem ae_bddRange_discreteGrowth [IsFiniteMeasure μ] [NeZero d]
             ≤ Real.log (‖cocycle A₁ (φ 1) n x‖ * ‖u‖) := Real.log_le_log hcocy hnorm
           _ = Real.log ‖cocycle A₁ (φ 1) n x‖ + Real.log ‖u‖ :=
               Real.log_mul (ne_of_gt hcpos) (ne_of_gt hupos)
-      -- `log ‖cocycle‖ ≤ birkhoffSum (log⁺‖A₁‖) ≤ birkhoffSum g`.
       have hfekete : Real.log ‖cocycle A₁ (φ 1) n x‖
           ≤ birkhoffSum (φ 1) g n x := by
         refine (logNorm_cocycle_le_birkhoffSum hA₁det n x).trans ?_
         exact Finset.sum_le_sum fun k _ => hgb₁ _
-      -- Multiply by `n⁻¹ ≥ 0`.
       have hb'le : b' n ≤ (n : ℝ)⁻¹ * (birkhoffSum (φ 1) g n x + Real.log ‖u‖) := by
         rw [hb'def]
         exact mul_le_mul_of_nonneg_left (by linarith [hlogle, hfekete]) hninv
@@ -437,7 +411,6 @@ private theorem ae_bddRange_discreteGrowth [IsFiniteMeasure μ] [NeZero d]
         norm_clm_pos _ (det_cocycle_ne_zero hA₁det n x) hu
       have hupos : 0 < ‖u‖ := by rwa [norm_pos_iff]
       have hinvpos : 0 < ‖(cocycle A₁ (φ 1) n x)⁻¹‖ := norm_inv_cocycle_pos hA₁det n x
-      -- `log ‖u‖ ≤ log ‖(cocycle)⁻¹‖ + log ‖cocycle · u‖`.
       have hloge : Real.log ‖u‖ ≤ Real.log ‖(cocycle A₁ (φ 1) n x)⁻¹‖
           + Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u‖ := by
         have hnorm : ‖u‖ ≤ ‖(cocycle A₁ (φ 1) n x)⁻¹‖
@@ -463,19 +436,16 @@ private theorem ae_bddRange_discreteGrowth [IsFiniteMeasure μ] [NeZero d]
           _ = Real.log ‖(cocycle A₁ (φ 1) n x)⁻¹‖
                 + Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A₁ (φ 1) n x)) u‖ :=
               Real.log_mul (ne_of_gt hinvpos) (ne_of_gt hcocy)
-      -- `log ‖(cocycle)⁻¹‖ ≤ birkhoffSum (log⁺‖A₁⁻¹‖) ≤ birkhoffSum g'`.
       have hfekete : Real.log ‖(cocycle A₁ (φ 1) n x)⁻¹‖
           ≤ birkhoffSum (φ 1) g' n x := by
         refine (logNorm_inv_cocycle_le_birkhoffSum hA₁det n x).trans ?_
         exact Finset.sum_le_sum fun k _ => hg'b₁ _
-      -- So `log ‖cocycle · u‖ ≥ log ‖u‖ - birkhoffSum g'`. Multiply by `n⁻¹ ≥ 0`.
       have hge : (n : ℝ)⁻¹ * (-birkhoffSum (φ 1) g' n x + Real.log ‖u‖) ≤ b' n := by
         rw [hb'def]
         exact mul_le_mul_of_nonneg_left (by linarith [hloge, hfekete]) hninv
       calc L n = (n : ℝ)⁻¹ * (-birkhoffSum (φ 1) g' n x + Real.log ‖u‖) := by
             simp only [hLdef, birkhoffAverage, smul_eq_mul]; ring
         _ ≤ b' n := hge
-  -- Transfer boundedness of `U`, `L` to `b'`.
   refine ⟨?_, ?_⟩
   · obtain ⟨C, hC⟩ := hUbdd
     exact ⟨C, by rintro _ ⟨n, rfl⟩; exact (hupper n).trans (hC ⟨n, rfl⟩)⟩
@@ -500,8 +470,7 @@ theorem glim_shift [IsFiniteMeasure μ]
         = limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log
           ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (fun y => A 1 y) (φ 1) n x) u‖) atTop := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: every vector is zero, both `limsup`s are of `log ‖0‖ = 0`.
-    filter_upwards with x u
+  · filter_upwards with x u
     have hu0 : u = 0 := by subst hd; exact Subsingleton.elim _ _
     subst hu0
     simp
@@ -509,7 +478,6 @@ theorem glim_shift [IsFiniteMeasure μ]
     filter_upwards [ae_tendsto_logNorm_fixedTime_zero φ A hg hg' hgb hg'b t₀,
       ae_bddRange_discreteGrowth φ A hg hg' hgb hg'b] with x hxS1 hxbdd u
     obtain ⟨hxfwd, hxinv⟩ := hxS1
-    -- Abbreviations.
     set b' : ℕ → ℝ := fun n => (n : ℝ)⁻¹ *
       Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (fun y => A 1 y) (φ 1) n x)) u‖
       with hb'def
@@ -517,15 +485,12 @@ theorem glim_shift [IsFiniteMeasure μ]
         ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (fun y => A 1 y) (φ 1) n (φ t₀ x))
             ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ x)) u)‖ with hcdef
     rcases eq_or_ne u 0 with rfl | hu
-    · -- `u = 0`: both sequences are identically `0`.
-      have hc0 : c = fun _ => 0 := by
+    · have hc0 : c = fun _ => 0 := by
         funext n; simp [hcdef, map_zero]
       have hb'0 : b' = fun _ => 0 := by
         funext n; simp [hb'def, map_zero]
       rw [hc0, hb'0]
-    · -- `u ≠ 0`.
-      obtain ⟨hbddA, hbddB⟩ := hxbdd u hu
-      -- The shift identity: `c n` is the log-norm of `A t₀ (φ_n x)` applied to `w n`.
+    · obtain ⟨hbddA, hbddB⟩ := hxbdd u hu
       set w : ℕ → EuclideanSpace ℝ (Fin d) := fun n =>
         (Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (fun y => A 1 y) (φ 1) n x)) u with hwdef
       have hwne : ∀ n, w n ≠ 0 := by
@@ -550,9 +515,7 @@ theorem glim_shift [IsFiniteMeasure μ]
                 (A t₀ (φ (n : ℝ) x) * cocycle (fun y => A 1 y) (φ 1) n x)) u := by rw [hmat]
           _ = (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n) := by
               rw [hwdef, map_mul, mul_apply_eq_comp]
-      -- The two correction sequences tend to `0`.
       have hcdiff : Tendsto (fun n => c n - b' n) atTop (𝓝 0) := by
-        -- Squeeze `c n - b' n` between `-n⁻¹ log‖(A t₀(φ_n x))⁻¹‖` and `n⁻¹ log‖A t₀(φ_n x)‖`.
         have hlow : ∀ n : ℕ, -((n : ℝ)⁻¹ * Real.log ‖(A t₀ (φ (n : ℝ) x))⁻¹‖) ≤ c n - b' n := by
           intro n
           rcases Nat.eq_zero_or_pos n with hn | hn
@@ -583,7 +546,6 @@ theorem glim_shift [IsFiniteMeasure μ]
                           * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n)‖ := by
                         rw [Matrix.l2_opNorm_toEuclideanCLM]
                 rw [← h, zero_mul] at hbnd; linarith
-            -- `b n ≤ log‖(A t₀(φ_n x))⁻¹‖ + LHSlog n`.
             have hnorm : ‖w n‖ ≤ ‖(A t₀ (φ (n : ℝ) x))⁻¹‖
                 * ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n)‖ := by
               have hid : (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))⁻¹)
@@ -609,7 +571,6 @@ theorem glim_shift [IsFiniteMeasure μ]
                 _ = Real.log ‖(A t₀ (φ (n : ℝ) x))⁻¹‖
                       + Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n)‖ :=
                     Real.log_mul (ne_of_gt hinvpos) (ne_of_gt hcpos)
-            -- Conclude the lower bound on `c n - b' n`.
             have hdiff : c n - b' n
                 = (n : ℝ)⁻¹ *
                     (Real.log ‖(Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ (φ (n : ℝ) x))) (w n)‖
@@ -650,11 +611,9 @@ theorem glim_shift [IsFiniteMeasure μ]
             rw [hdiff]
             refine mul_le_mul_of_nonneg_left ?_ hninv
             linarith [hlogc]
-        -- Squeeze: both bounding sequences tend to `0`.
         exact tendsto_of_tendsto_of_tendsto_of_le_of_le'
           (by simpa using hxinv.neg) hxfwd
           (Eventually.of_forall hlow) (Eventually.of_forall hhigh)
-      -- Boundedness of `c` from boundedness of `b'` plus the convergent difference.
       have hrA : BddAbove (Set.range (fun n => c n - b' n)) :=
         (hcdiff.bddAbove_range)
       have hrB : BddBelow (Set.range (fun n => c n - b' n)) :=
@@ -705,11 +664,9 @@ theorem ae_flow_equivariant [IsProbabilityMeasure μ]
   have hbotφ := (φ.measurePreserving t₀).quasiMeasurePreserving.ae hV.2.2
   filter_upwards [hchar, hcharφ, hV.2.2, hbotφ, glim_shift φ A hg hg' hgb hg'b t₀]
     with x hx hxφ hxblk hxblkφ hglim
-  -- Bottom level facts.
   obtain ⟨-, hbot_x, -, -, -⟩ := hxblk
   obtain ⟨-, hbot_φ, -, -, -⟩ := hxblkφ
   intro i
-  -- The bijection `P = toEuclideanCLM (A t₀ x)` and its inverse.
   set P : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
     Matrix.toEuclideanCLM (𝕜 := ℝ) (A t₀ x) with hPdef
   set Pinv : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
@@ -725,10 +682,8 @@ theorem ae_flow_equivariant [IsProbabilityMeasure μ]
       Matrix.mul_nonsing_inv _ (Ne.isUnit (A.det_ne_zero t₀ x)), map_one,
       one_apply_eq_self]
   rcases Fin.eq_castSucc_or_eq_last i with ⟨i', rfl⟩ | rfl
-  · -- A non-bottom level: prove by antisymmetry of the membership characterizations.
-    apply le_antisymm
-    · -- `map P (V i'.castSucc x) ≤ V i'.castSucc (φ t₀ x)`.
-      rintro v hv
+  · apply le_antisymm
+    · rintro v hv
       rw [Submodule.mem_map] at hv
       obtain ⟨w, hwmem, rfl⟩ := hv
       simp only [ContinuousLinearMap.coe_coe]
@@ -736,19 +691,15 @@ theorem ae_flow_equivariant [IsProbabilityMeasure μ]
       rcases (hx i' w).mp hwmem with hw0 | hwle
       · exact Or.inl (by rw [hw0, map_zero])
       · refine Or.inr ?_
-        -- Rewrite the growth `limsup` at `φ t₀ x` via `glim_shift`.
         rw [hPdef, hglim w]
         exact hwle
-    · -- `V i'.castSucc (φ t₀ x) ≤ map P (V i'.castSucc x)`.
-      rintro v hv
+    · rintro v hv
       rw [Submodule.mem_map]
       refine ⟨Pinv v, ?_, ?_⟩
-      · -- `Pinv v ∈ V i'.castSucc x`.
-        rw [hx i' (Pinv v)]
+      · rw [hx i' (Pinv v)]
         rcases (hxφ i' v).mp hv with hv0 | hvle
         · exact Or.inl (by rw [hv0, map_zero])
         · refine Or.inr ?_
-          -- `limsup (growth of Pinv v at x) = limsup (growth of P (Pinv v) = v at φ t₀ x)`.
           calc limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log
                   ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle (fun y => A 1 y) (φ 1) n x)
                       (Pinv v)‖) atTop
@@ -764,7 +715,6 @@ theorem ae_flow_equivariant [IsProbabilityMeasure μ]
             _ ≤ lam i' := hvle
       · simp only [ContinuousLinearMap.coe_coe]
         exact hPPinv v
-  · -- Bottom level `Fin.last k`: both sides are `⊥`.
-    rw [hbot_φ, hbot_x, Submodule.map_bot]
+  · rw [hbot_φ, hbot_x, Submodule.map_bot]
 
 end ErgodicTheory

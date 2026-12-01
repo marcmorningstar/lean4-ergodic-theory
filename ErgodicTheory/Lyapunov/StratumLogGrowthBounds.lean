@@ -100,8 +100,7 @@ theorem isBoundedUnder_log_norm_cocycle_apply {T : X → X}
       (IsBoundedUnder (· ≥ ·) atTop (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ‖Matrix.toEuclideanLin (cocycle A T n x) v‖)) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: every space is trivial and there is no nonzero `v`.
-    subst hd
+  · subst hd
     filter_upwards with x v hv
     exact absurd (Subsingleton.elim v 0) hv
   · have : NeZero d := ⟨hd.ne'⟩
@@ -109,14 +108,11 @@ theorem isBoundedUnder_log_norm_cocycle_apply {T : X → X}
     obtain ⟨lamB, hlamB⟩ := furstenbergKesten_norm_inv hT hA hAmeas hint hint'
     filter_upwards [hlamT, hlamB] with x hxT hxB v hv
     have hvpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
-    -- The `(1/n) log‖v‖` correction tends to `0`.
     have hcorr : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 0) := by
       have := (tendsto_natCast_atTop_atTop (R := ℝ)).inv_tendsto_atTop
       simpa using this.mul_const (Real.log ‖v‖)
     constructor
-    · -- Upper envelope:
-      -- `(1/n) log‖A⁽ⁿ⁾ v‖ ≤ (1/n) log‖A⁽ⁿ⁾‖ + (1/n) log‖v‖`.
-      have henv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖
+    · have henv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖
           + (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 (lamT + 0)) := hxT.add hcorr
       refine (henv.isBoundedUnder_le).mono_le ?_
       filter_upwards [eventually_gt_atTop 0] with n hn
@@ -138,9 +134,7 @@ theorem isBoundedUnder_log_norm_cocycle_apply {T : X → X}
             mul_le_mul_of_nonneg_left hle hninv
         _ = (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖
               + (n : ℝ)⁻¹ * Real.log ‖v‖ := by ring
-    · -- Lower envelope:
-      -- `(1/n) log‖A⁽ⁿ⁾ v‖ ≥ -(1/n) log‖(A⁽ⁿ⁾)⁻¹‖ + (1/n) log‖v‖`.
-      have henv : Tendsto (fun n : ℕ => -((n : ℝ)⁻¹ * Real.log ‖(cocycle A T n x)⁻¹‖)
+    · have henv : Tendsto (fun n : ℕ => -((n : ℝ)⁻¹ * Real.log ‖(cocycle A T n x)⁻¹‖)
           + (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 (-lamB + 0)) := hxB.neg.add hcorr
       refine (henv.isBoundedUnder_ge).mono_ge ?_
       filter_upwards [eventually_gt_atTop 0] with n hn
@@ -152,8 +146,6 @@ theorem isBoundedUnder_log_norm_cocycle_apply {T : X → X}
           have := congrArg (Matrix.toEuclideanLin (cocycle A T n x)⁻¹) hzero
           rwa [toEuclideanLin_inv_cocycle_apply A hA n x v, map_zero] at this
         exact hv this
-      -- `log‖v‖ ≤ log‖(A⁽ⁿ⁾)⁻¹‖ + log‖A⁽ⁿ⁾ v‖`,
-      -- i.e. `-log‖(A⁽ⁿ⁾)⁻¹‖ + log‖v‖ ≤ log‖A⁽ⁿ⁾ v‖`.
       have hge : -Real.log ‖(cocycle A T n x)⁻¹‖ + Real.log ‖v‖
           ≤ Real.log ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ := by
         have hlogle : Real.log ‖v‖ ≤ Real.log ‖(cocycle A T n x)⁻¹‖
@@ -190,7 +182,6 @@ theorem isBoundedUnder_inv_mul_log_norm_cocycle_apply_of_mem_stratum {μ : Measu
           Real.log ‖Matrix.toEuclideanLin (cocycle A T n x) v‖)) := by
   filter_upwards [isBoundedUnder_log_norm_cocycle_apply hT A hA hAmeas hint hint']
     with x hx i v _ hvnot
-  -- `0 ∈ vflag i.succ` (submodules contain `0`), so `v ∉ vflag i.succ ⟹ v ≠ 0`.
   have hv : v ≠ 0 := fun h => hvnot (h ▸ Submodule.zero_mem _)
   exact hx v hv
 
@@ -244,7 +235,6 @@ theorem specList_le_liminf_inv_mul_log_norm_cocycle_apply_of_bandProjector
   filter_upwards [hband, hbdd] with x hbandx hbddx i v hv hvnot
   obtain ⟨P, hP, hPv⟩ := hbandx i v hv hvnot
   obtain ⟨hba, _⟩ := hbddx i v hv hvnot
-  -- `IsCoboundedUnder (· ≥ ·)` from bounded-*above* (`isCoboundedUnder_ge` flips the order).
   have hcob : IsCoboundedUnder (· ≥ ·) atTop
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖Matrix.toEuclideanLin (cocycle A T n x) v‖) :=
     hba.isCoboundedUnder_ge

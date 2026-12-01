@@ -90,7 +90,6 @@ variable {μ : Measure α}
 `μ (eⁱ '' B) = μ B`. (The "tower floor" measure primitive.) -/
 theorem measure_iterate_image (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
     (i : ℕ) {B : Set α} (hB : MeasurableSet B) : μ ((e : α → α)^[i] '' B) = μ B := by
-  -- `eⁱ '' B = (e.symm)ⁱ ⁻¹' B` since `(e.symm)ⁱ` is a two-sided inverse of `eⁱ`.
   have hLI : Function.LeftInverse (e.symm : α → α)^[i] (e : α → α)^[i] :=
     Function.LeftInverse.iterate e.symm_apply_apply i
   have hRI : Function.RightInverse (e.symm : α → α)^[i] (e : α → α)^[i] :=
@@ -111,15 +110,12 @@ theorem disjoint_iterate_image (e : α ≃ᵐ α) (i : ℕ) {s t : Set α} (h : 
 first-return times. -/
 theorem pairwise_disjoint_returnLevel (e : α ≃ᵐ α) (A : Set α) :
     Pairwise (Disjoint on fun k => returnLevel e A (k + 1)) := by
-  -- WLOG `j < k`; a point with first return `k+1` cannot have first return `j+1`.
   have key : ∀ j k : ℕ, j < k →
       Disjoint (returnLevel e A (j + 1)) (returnLevel e A (k + 1)) := by
     intro j k hjk
     rw [Set.disjoint_left]
     rintro x hxj hxk
-    -- `x ∈ returnLevel e A (j+1)` gives `e^[j+1] x ∈ A`.
     have hmem : (e : α → α)^[j + 1] x ∈ A := hxj.1.2
-    -- `x ∈ returnLevel e A (k+1)` forbids return at `i = j+1` (since `1 ≤ j+1 < k+1`).
     have hno : (e : α → α)^[j + 1] x ∉ A := hxk.2 (j + 1) (Nat.le_add_left 1 j) (by omega)
     exact hno hmem
   intro j k hjk
@@ -135,41 +131,32 @@ agrees, up to a null set, with the union of its first-return level sets
 theorem returnLevels_cover (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
     {A : Set α} (hA : MeasurableSet A) :
     A =ᵐ[μ] ⋃ k : ℕ, returnLevel e A (k + 1) := by
-  -- Poincaré recurrence: a.e. `x ∈ A` returns to `A` infinitely often.
   have hcons : Conservative (e : α → α) μ := he.conservative
   have hrec : ∀ᵐ x ∂μ, x ∈ A → ∃ᶠ n in atTop, (e : α → α)^[n] x ∈ A :=
     hcons.ae_mem_imp_frequently_image_mem hA.nullMeasurableSet
-  -- The reverse inclusion is everywhere: each level set sits inside `A`.
   have hsub : (⋃ k : ℕ, returnLevel e A (k + 1)) ⊆ A := by
     refine iUnion_subset fun k => ?_
     intro x hx
     exact hx.1.1
-  -- Promote the recurrence to the a.e. set equality via `ae_eq_set`.
   rw [ae_eq_set]
   refine ⟨?_, ?_⟩
-  · -- `A \ (⋃ ...)` is null: every recurrent point lands in some level set.
-    refine measure_mono_null ?_ (ae_iff.1 hrec)
+  · refine measure_mono_null ?_ (ae_iff.1 hrec)
     intro x hx
     simp only [Set.mem_sdiff, mem_iUnion, not_exists] at hx
     obtain ⟨hxA, hxnot⟩ := hx
-    -- Suppose `x` recurs; produce a least return time `≥ 1` and contradict `hxnot`.
     simp only [mem_ofPred_eq, Classical.not_imp]
     refine ⟨hxA, ?_⟩
     intro hfreq
-    -- From frequency at `atTop`, get some `n ≥ 1` with `eⁿ x ∈ A`.
     obtain ⟨n, hn1, hnA⟩ := (frequently_atTop.1 hfreq) 1
     have hP : ∃ k, 1 ≤ k ∧ (e : α → α)^[k] x ∈ A := ⟨n, hn1, hnA⟩
     classical
     obtain ⟨hk1, hkA⟩ := Nat.find_spec hP
-    -- `Nat.find hP ≥ 1`, so write it as `m + 1`; show `x ∈ returnLevel e A (m+1)`.
     obtain ⟨m, hm⟩ : ∃ m, Nat.find hP = m + 1 := ⟨Nat.find hP - 1, by omega⟩
     refine hxnot m ⟨⟨hxA, ?_⟩, ?_⟩
     · rw [← hm]; exact hkA
-    · -- No earlier return: minimality of `Nat.find`.
-      intro i hi1 hilt hiA
+    · intro i hi1 hilt hiA
       exact Nat.find_min hP (by omega) ⟨hi1, hiA⟩
-  · -- `(⋃ ...) \ A` is empty (the union is a subset of `A`), hence null.
-    rw [Set.sdiff_eq_empty.2 hsub]
+  · rw [Set.sdiff_eq_empty.2 hsub]
     exact measure_empty
 
 /-- **Weak partition identity**: the first-return level sets partition `A` up to a null set,
@@ -182,11 +169,9 @@ theorem tsum_returnLevel_eq (e : α ≃ᵐ α) (he : MeasurePreserving (e : α �
     measurableSet_returnLevel e hA (k + 1)
   have hdisj : Pairwise (Disjoint on fun k => returnLevel e A (k + 1)) :=
     pairwise_disjoint_returnLevel e A
-  -- countable disjoint additivity
   have hunion : μ (⋃ k : ℕ, returnLevel e A (k + 1))
       = ∑' k : ℕ, μ (returnLevel e A (k + 1)) :=
     measure_iUnion hdisj hmeas
-  -- the union has the measure of `A` by `returnLevels_cover`
   have hcover : μ (⋃ k : ℕ, returnLevel e A (k + 1)) = μ A :=
     (measure_congr (returnLevels_cover e he hA)).symm
   rw [← hunion, hcover]

@@ -226,7 +226,6 @@ theorem catProj_injOn_awUnion : Set.InjOn catProj (awBox 0 ∪ awBox 1) := by
   have ho := one_lt_phiAW
   have ht := phiAW_lt_two
   have hsq := phiAW_sq
-  -- The difference has integer coordinates `(m,n)`.
   have hcoe : ∀ i, ((x i - y i : ℝ) : UnitAddCircle) = 0 := by
     intro i
     have h := congrFun hxy i
@@ -243,7 +242,6 @@ theorem catProj_injOn_awUnion : Set.InjOn catProj (awBox 0 ∪ awBox 1) := by
   have hidn : (phiAW + 2) * (n : ℝ)
       = (phiAW * (m : ℝ) + (n : ℝ)) - phiAW * ((m : ℝ) - phiAW * (n : ℝ)) := by
     linear_combination -(n : ℝ) * phiAW_sq
-  -- Loose bounds valid throughout `R₁ ∪ R₂`.
   have hloose : ∀ z ∈ awBox 0 ∪ awBox 1,
       0 ≤ pC z ∧ pC z < phiAW + 1 ∧ 0 ≤ qC z ∧ qC z < phiAW := by
     rintro z (hz | hz) <;>
@@ -254,8 +252,6 @@ theorem catProj_injOn_awUnion : Set.InjOn catProj (awBox 0 ∪ awBox 1) := by
   obtain ⟨hxp0, hxp1, hxq0, hxq1⟩ := hloose x hx
   obtain ⟨hyp0, hyp1, hyq0, hyq1⟩ := hloose y hy
   rw [hpd, hqd] at hid hidn
-  -- `|m| < 2` and `|n| < 2` from the loose bounds and the golden identities (linear once the
-  -- `φ`-scaled products are supplied explicitly).
   have key_m : (phiAW + 2) * (m : ℝ) = phiAW * pC x - phiAW * pC y + (qC x - qC y) := by
     rw [hid]; ring
   have key_n : (phiAW + 2) * (n : ℝ)
@@ -281,7 +277,6 @@ theorem catProj_injOn_awUnion : Set.InjOn catProj (awBox 0 ∪ awBox 1) := by
     exact_mod_cast hr
   obtain ⟨hmu, hml⟩ := hmi
   obtain ⟨hnu, hnl⟩ := hni
-  -- Reduce to `m = 0 ∧ n = 0`.
   suffices hmn : m = 0 ∧ n = 0 by
     obtain ⟨hm0, hn0⟩ := hmn
     rw [hm0] at hm; rw [hn0] at hn
@@ -290,7 +285,6 @@ theorem catProj_injOn_awUnion : Set.InjOn catProj (awBox 0 ∪ awBox 1) := by
     fin_cases i
     · change x 0 = y 0; linarith
     · change x 1 = y 1; linarith
-  -- Region-specific tight bounds exclude the eight nonzero lattice candidates.
   rcases hx with hx | hx <;> rcases hy with hy | hy <;>
     (simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hx hy;
      obtain ⟨⟨hxp0', hxp1'⟩, hxq0', hxq1'⟩ := hx;

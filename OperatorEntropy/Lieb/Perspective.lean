@@ -138,16 +138,13 @@ theorem operatorPerspective_jointly_convex (f : ℝ → ℝ) (I : Set ℝ) (hf :
       simp only [zero_smul, zero_add, sub_zero, one_smul]
       exact hR₂
     · exact (hR₁.smul hc0').add_posSemidef (hR₂.posSemidef.smul hc1)
-  -- self-adjointness of the powers used below
   have hRh : IsSelfAdjoint (R ^ (1 / 2 : ℝ)) := isSelfAdjoint_rpow R (1 / 2)
-  -- the factoring identity through the sandwich `R^{-1 / 2} · _ · R^{-1 / 2}`
   have factor : ∀ u v : Matrix (Fin N) (Fin N) ℂ,
       R ^ (-(1 / 2) : ℝ) * (c • u + (1 - c) • v) * R ^ (-(1 / 2) : ℝ)
         = c • (R ^ (-(1 / 2) : ℝ) * u * R ^ (-(1 / 2) : ℝ))
           + (1 - c) • (R ^ (-(1 / 2) : ℝ) * v * R ^ (-(1 / 2) : ℝ)) := by
     intro u v
     simp only [mul_add, add_mul, mul_smul_comm, smul_mul_assoc]
-  -- contraction identity `A⋆A + B⋆B = 1`
   have hAB : star (Real.sqrt c • (R₁ ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))
         * (Real.sqrt c • (R₁ ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))
       + star (Real.sqrt (1 - c) • (R₂ ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))
@@ -159,16 +156,13 @@ theorem operatorPerspective_jointly_convex (f : ℝ → ℝ) (I : Set ℝ) (hf :
         rpow_half_mul_half hR₁, rpow_half_mul_half hR₂,
         Real.mul_self_sqrt hc0, Real.mul_self_sqrt hc1, ← factor R₁ R₂, ← hRdef]
     exact rpow_neg_half_conj hR
-  -- the Hansen–Pedersen–Jensen inequality for the chosen contraction/arguments
   have hpj := hpj_affine f I hf
     (Real.sqrt c • (R₁ ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))
     (Real.sqrt (1 - c) • (R₂ ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))
     (R₁ ^ (-(1 / 2) : ℝ) * L₁ * R₁ ^ (-(1 / 2) : ℝ))
     (R₂ ^ (-(1 / 2) : ℝ) * L₂ * R₂ ^ (-(1 / 2) : ℝ))
     hAB hX₁ hX₂
-  -- conjugate the HPJ inequality by `R^{1 / 2}`
   have hconj := hRh.conjugate_le_conjugate hpj
-  -- generic conjugated-term identity for the right-hand side
   have term_eq : ∀ (t : ℝ) (S M : Matrix (Fin N) (Fin N) ℂ), 0 ≤ t → S.PosDef →
       R ^ (1 / 2 : ℝ) * (star (Real.sqrt t • (S ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ))) * M
           * (Real.sqrt t • (S ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))) * R ^ (1 / 2 : ℝ)
@@ -178,7 +172,6 @@ theorem operatorPerspective_jointly_convex (f : ℝ → ℝ) (I : Set ℝ) (hf :
           (isSelfAdjoint_rpow S (1 / 2)) (isSelfAdjoint_rpow R (-(1 / 2))),
         mul_smul_comm, smul_mul_assoc, Real.mul_self_sqrt ht,
         rpow_half_conj_neg_half (S ^ (1 / 2 : ℝ) * M * S ^ (1 / 2 : ℝ)) hR]
-  -- rewrite the left-hand argument of the cfc via the factoring identity
   have hLid : star (Real.sqrt c • (R₁ ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))
         * (R₁ ^ (-(1 / 2) : ℝ) * L₁ * R₁ ^ (-(1 / 2) : ℝ))
         * (Real.sqrt c • (R₁ ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))
@@ -194,7 +187,6 @@ theorem operatorPerspective_jointly_convex (f : ℝ → ℝ) (I : Set ℝ) (hf :
           (isSelfAdjoint_rpow R₂ (1 / 2)) (isSelfAdjoint_rpow R (-(1 / 2))),
         rpow_half_conj_neg_half L₁ hR₁, rpow_half_conj_neg_half L₂ hR₂,
         Real.mul_self_sqrt hc0, Real.mul_self_sqrt hc1, factor L₁ L₂]
-  -- rewrite the right-hand side of the conjugated inequality
   have hRHS : R ^ (1 / 2 : ℝ)
         * (star (Real.sqrt c • (R₁ ^ (1 / 2 : ℝ) * R ^ (-(1 / 2) : ℝ)))
             * cfc f (R₁ ^ (-(1 / 2) : ℝ) * L₁ * R₁ ^ (-(1 / 2) : ℝ))

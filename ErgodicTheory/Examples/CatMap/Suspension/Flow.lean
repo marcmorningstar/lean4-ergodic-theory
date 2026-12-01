@@ -239,15 +239,9 @@ theorem catSuspension_flowExponent_eq_base_div_roof :
     ∀ᵐ q ∂suspensionMeasure catTorusEquiv measurable_catRoof (volume : Measure T2),
       HasFlowExponent (fun _ : T2 => derivativeCocycle catLift 0) catTorusEquiv
         measurable_catRoof catRoof_ge_one one_pos q
-        (ErgodicTheory.topExponent ergodic_catTorus
-            (ErgodicTheory.const_det_ne_zero catℝ_det_ne_zero)
-            (ErgodicTheory.const_measurable catℝ) (ErgodicTheory.const_integrableLogNorm catℝ)
-            (ErgodicTheory.const_integrableLogNorm_inv catℝ)
+        (ErgodicTheory.topExponent volume catTorus (fun _ => catℝ)
           / ∫ y, catRoof y ∂(volume : Measure T2)) := by
-  have hbase : ErgodicTheory.topExponent ergodic_catTorus
-        (ErgodicTheory.const_det_ne_zero catℝ_det_ne_zero) (ErgodicTheory.const_measurable catℝ)
-        (ErgodicTheory.const_integrableLogNorm catℝ)
-        (ErgodicTheory.const_integrableLogNorm_inv catℝ)
+  have hbase : ErgodicTheory.topExponent volume catTorus (fun _ => catℝ)
       = Real.log ((3 + Real.sqrt 5) / 2) := by
     rw [ErgodicTheory.topExponent, catTorus_constCocycle_exponents.1]
   filter_upwards [catSuspension_ae_hasFlowExponent] with q hq

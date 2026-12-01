@@ -538,3 +538,23 @@ flag, and the lower bound supplies attainment. Together they give the three a.e.
   conditional assembly Theorem~\ref{oseledets_filtration_of_topgap} applies directly and produces
   the exponents, the measurable equivariant flag, and the exact per-stratum growth limits.
 \end{proof}
+
+\begin{theorem}[Oseledets theorem on a finite-dimensional normed space]\label{oseledets_filtration_normedSpace}
+  \lean{ErgodicTheory.oseledets_filtration_normedSpace, ErgodicTheory.clmCocycle, ErgodicTheory.toEuclideanMatrix, ErgodicTheory.cocycle_toEuclideanMatrix, ErgodicTheory.MeasurableSubspace.measurableSet_mem}\leanok
+  \uses{oseledets_filtration}
+  Let \(E\) be a finite-dimensional real normed space, \(T\) ergodic for the probability measure
+  \(\mu\), and \(A\colon X\to\mathcal L(E)\) a family of invertible continuous linear maps such that
+  \(x\mapsto A(x)v\) is measurable for every \(v\) and
+  \(\log^{+}\norm{A},\log^{+}\norm{A^{-1}}\in L^1(\mu)\). Then the conclusion of
+  \Cref{oseledets_filtration} holds for subspaces \(V_i(x)\subseteq E\) and the cocycle
+  \(A^{(n)}(x)=A(T^{n-1}x)\cdots A(x)\), with \(x\mapsto e\,V_i(x)\) measurable for the coordinate isomorphism \(e\colon E\to\R^d\).
+  Hypotheses and conclusion are invariant under a change of norm on \(E\).
+\end{theorem}
+\begin{proof}\leanok
+  \uses{oseledets_filtration}
+  Fix a linear isomorphism \(e\colon E\to\R^d\) and apply \Cref{oseledets_filtration} to the matrix
+  cocycle \(M(x)=e\,A(x)\,e^{-1}\). It is measurable, invertible, and
+  \(\norm{M(x)^{\pm1}}\le\norm{e}\norm{e^{-1}}\norm{A(x)^{\pm1}}\), so both integrability hypotheses
+  hold. Put \(V_i(x)=e^{-1}V'_i(x)\). Since \(M^{(n)}(x)\,e=e\,A^{(n)}(x)\) and
+  \(\abs{\log\norm{e w}-\log\norm{w}}\) is bounded uniformly in \(w\), the growth rates agree.
+\end{proof}

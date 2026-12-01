@@ -75,8 +75,6 @@ theorem tendsto_gammaK_nonergodic (hmp : MeasurePreserving T μ μ)
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x))
         atTop (𝓝 (G x)) := by
   classical
-  -- The non-ergodic Kingman theorem applied to the subadditive cocycle `log sprod_k`,
-  -- reusing the same integrability / bounded-below / positivity facts as the ergodic case.
   obtain ⟨G, hGinv, hGint, hGconv⟩ := tendsto_kingman hmp
     (isSubadditiveCocycle_logSprod A k (fun j y => sprod_pos hA hk j y))
     (fun n => integrable_logSprod hmp hA hAmeas hint hint' hk n)
@@ -102,8 +100,6 @@ theorem exists_exponents_nonergodic (hmp : MeasurePreserving T μ μ)
           Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
         atTop (𝓝 (lam i x)) := by
   classical
-  -- The non-ergodic partial-sum functions `G_k`, for `0 ≤ k ≤ d`, packaged for ALL `k` by
-  -- using the limit when `k ≤ d` and the constant `0` otherwise.
   have hG : ∀ k : ℕ, ∃ G : X → ℝ, (k ≤ d → (G ∘ T =ᵐ[μ] G) ∧ Integrable G μ ∧
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x))
         atTop (𝓝 (G x))) ∧ (d < k → G = 0) := by
@@ -113,17 +109,14 @@ theorem exists_exponents_nonergodic (hmp : MeasurePreserving T μ μ)
       exact ⟨G, fun _ => hG, fun hkd => absurd hkd (by omega)⟩
     · exact ⟨0, fun hkd => absurd hkd (by omega), fun _ => rfl⟩
   choose G hG using hG
-  -- The exponent functions: `lam i = G_{i+1} − G_i`.
   refine ⟨fun i => fun x => G (i + 1) x - G i x, ?_, ?_, ?_⟩
-  · -- invariance: difference of two invariant functions
-    intro i
+  · intro i
     change (fun x => G (i + 1) x - G i x) ∘ T =ᵐ[μ] fun x => G (i + 1) x - G i x
     by_cases hi : i + 1 ≤ d
     · filter_upwards [(hG (i + 1)).1 hi |>.1, (hG i).1 (by omega) |>.1] with x hx1 hx2
       simp only [Function.comp_apply] at hx1 hx2 ⊢
       rw [hx1, hx2]
-    · -- `G (i+1) = 0`; so the difference equals `- G i`, whose invariance we get when `i ≤ d`
-      have hGi1 : G (i + 1) = 0 := (hG (i + 1)).2 (by omega)
+    · have hGi1 : G (i + 1) = 0 := (hG (i + 1)).2 (by omega)
       by_cases hi' : i ≤ d
       · filter_upwards [(hG i).1 hi' |>.1] with x hx2
         simp only [Function.comp_apply, hGi1, Pi.zero_apply] at hx2 ⊢
@@ -131,8 +124,7 @@ theorem exists_exponents_nonergodic (hmp : MeasurePreserving T μ μ)
       · have hGi : G i = 0 := (hG i).2 (by omega)
         simp only [hGi1, hGi, Pi.zero_apply, sub_self, Function.comp_def]
         rfl
-  · -- integrability: difference of two integrable functions (constant `0` is integrable)
-    intro i
+  · intro i
     change Integrable (fun x => G (i + 1) x - G i x) μ
     by_cases hi : i + 1 ≤ d
     · exact ((hG (i + 1)).1 hi |>.2.1).sub ((hG i).1 (by omega) |>.2.1)
@@ -145,8 +137,7 @@ theorem exists_exponents_nonergodic (hmp : MeasurePreserving T μ μ)
         have heq : (fun x => G (i + 1) x - G i x) = fun _ => (0 : ℝ) := by
           funext x; rw [hGi1, hGi]; simp
         rw [heq]; exact integrable_zero X ℝ μ
-  · -- σ-limit: telescoping difference of the two partial-sum limits
-    intro i hi
+  · intro i hi
     filter_upwards [(hG (i + 1)).1 (by omega) |>.2.2, (hG i).1 (by omega) |>.2.2]
       with x hax hbx
     exact tendsto_log_singularValue hA hi hax hbx
@@ -168,16 +159,14 @@ theorem exists_sumPosExp_nonergodic (hmp : MeasurePreserving T μ μ)
   obtain ⟨lam, hinv, hintlam, hlim⟩ :=
     exists_exponents_nonergodic hmp hA hAmeas hint hint'
   refine ⟨lam, fun x => ∑ i ∈ Finset.range d, max (lam i x) 0, ?_, ?_, fun _ => rfl, hlim⟩
-  · -- invariance of a finite sum of positive parts of invariant functions
-    have hall : ∀ᵐ x ∂μ, ∀ i ∈ Finset.range d, lam i (T x) = lam i x := by
+  · have hall : ∀ᵐ x ∂μ, ∀ i ∈ Finset.range d, lam i (T x) = lam i x := by
       rw [eventually_all_finset]
       intro i _
       filter_upwards [hinv i] with x hx using hx
     filter_upwards [hall] with x hx
     simp only [Function.comp_apply]
     exact Finset.sum_congr rfl fun i hi => by rw [hx i hi]
-  · -- integrability of a finite sum of positive parts of integrable functions
-    refine integrable_finsetSum _ fun i _ => ?_
+  · refine integrable_finsetSum _ fun i _ => ?_
     have heq : (fun x => max (lam i x) 0) = fun x => (lam i x)⁺ := by
       funext x; rw [posPart_def]
     rw [heq]

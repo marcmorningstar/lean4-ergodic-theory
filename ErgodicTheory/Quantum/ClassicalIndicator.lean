@@ -142,7 +142,7 @@ variable [DecidableEq ι]
 partition of `P` has von Neumann entropy `H(⋁_{t < n} T^{-t} P)`. -/
 theorem vonNeumannEntropy_corrMatrix_refine_ofMeasurePartition {T : X → X}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :
-    vonNeumannEntropy ((ofMeasurePartition P).refine hT n).corrMatrix = ksEntropySeq hT P n :=
+    vonNeumannEntropy ((ofMeasurePartition P).refine hT n).corrMatrix = ksEntropySeq T P n :=
   vonNeumannEntropy_corrMatrix_of_indicator _ (ksJoin hT P n)
     (refine_ofMeasurePartition_toFun hT P n)
 
@@ -150,7 +150,7 @@ theorem vonNeumannEntropy_corrMatrix_refine_ofMeasurePartition {T : X → X}
 entropy `h(T, P)` of `P`. -/
 theorem alfEntropyRate_ofMeasurePartition {T : X → X} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
-    (ofMeasurePartition P).alfEntropyRate hT = ksEntropyPartition hT P := by
+    (ofMeasurePartition P).alfEntropyRate hT = ksEntropyPartition T P := by
   unfold alfEntropyRate
   simp_rw [vonNeumannEntropy_corrMatrix_refine_ofMeasurePartition]
   exact (tendsto_ksEntropySeq hT P).limsup_eq
@@ -166,14 +166,14 @@ variable [IsProbabilityMeasure μ]
 unity, since every finite measurable partition gives an indicator partition of unity with the
 same entropy rate. -/
 theorem ksEntropy_le_alfDynamicalEntropyClassical {T : X → X} (hT : MeasurePreserving T μ μ) :
-    ksEntropy hT ≤ alfDynamicalEntropyClassical μ hT :=
+    ksEntropy μ T ≤ alfDynamicalEntropyClassical μ hT :=
   iSup_mono fun _ => iSup_le fun P => le_iSup_of_le (ofMeasurePartition P)
     (by rw [alfEntropyRate_ofMeasurePartition])
 
 /-- Kolmogorov–Sinai entropy is at most the Alicki–Fannes entropy over simple partitions of
 unity (indicator partitions are simple). -/
 theorem ksEntropy_le_alfDynamicalEntropySimple {T : X → X} (hT : MeasurePreserving T μ μ) :
-    ksEntropy hT ≤ alfDynamicalEntropySimple μ hT :=
+    ksEntropy μ T ≤ alfDynamicalEntropySimple μ hT :=
   iSup_mono fun _ => iSup_le fun P =>
     le_iSup_of_le (⟨ofMeasurePartition P, isSimple_ofMeasurePartition P⟩ :
       {P : ClassicalOperationalPartition μ _ // P.IsSimple})

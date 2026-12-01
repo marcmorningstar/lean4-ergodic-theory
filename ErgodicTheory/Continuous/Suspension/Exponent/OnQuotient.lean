@@ -94,11 +94,9 @@ theorem tendsto_exponent_iff_of_suspensionAct [NeZero d] (hc : ∀ x, c ≤ τ x
   set Q : ℝ → ℝ := fun t =>
     Real.log ‖coverCocycle A T hτ hc hcpos (suspensionAct T hτ (n : ℤ) (x, s)) t‖ with hQdef
   constructor
-  · -- Forward: this is the limit transfer `coverCocycle_suspensionAct_tendsto_exponent`.
-    intro hL
+  · intro hL
     exact coverCocycle_suspensionAct_tendsto_exponent A T hτ hc hcpos n x s hU hret hp hq hL
-  · -- Backward: the mirror squeeze, using the symmetry of the additive `log`-discrepancy bound.
-    intro hL
+  · intro hL
     have hConst : Tendsto (fun t : ℝ => C / t) atTop (𝓝 0) :=
       Tendsto.div_atTop tendsto_const_nhds tendsto_id
     have hLo : Tendsto (fun t : ℝ => Q t / t - C / t) atTop (𝓝 L) := by
@@ -113,7 +111,6 @@ theorem tendsto_exponent_iff_of_suspensionAct [NeZero d] (hc : ∀ x, c ≤ τ x
         A T hτ hc hcpos n x s t htret hU htp htq
       rw [abs_le] at hdisc
       obtain ⟨hd1, hd2⟩ := hdisc
-      -- `hd1 : -C ≤ Q t - P t`, `hd2 : Q t - P t ≤ C`.
       have hinv : 0 < t⁻¹ := inv_pos.2 htpos
       refine ⟨?_, ?_⟩
       · have : (Q t - C) * t⁻¹ ≤ P t * t⁻¹ :=
@@ -138,18 +135,14 @@ theorem hasFlowExponent_of_suspensionAct (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c
     (hL : Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖ / t)
         atTop (𝓝 L)) :
     HasFlowExponent A T hτ hc hcpos (suspensionMk T hτ (x₂, s₂)) L := by
-  -- The two orbit classes coincide: `(x, s)` and `(x₂, s₂) = suspensionAct n (x, s)` are
-  -- orbit-equivalent, so `suspensionMk` sends them to the same point of `SuspensionSpace`.
   have hmk : suspensionMk T hτ (x, s) = suspensionMk T hτ (x₂, s₂) := by
     let := suspensionAddAction T hτ
     apply Quotient.sound
-    -- `(x, s) ≈ (x₂, s₂)` for `orbitRel` means `(x, s) ∈ orbit ℤ (x₂, s₂)`, witnessed by `-n`.
     change (x, s) ∈ AddAction.orbit ℤ (x₂, s₂)
     rw [AddAction.mem_orbit_iff]
     refine ⟨-(n : ℤ), ?_⟩
     change suspensionAct T hτ (-(n : ℤ)) (x₂, s₂) = (x, s)
     rw [← hxs, ← suspensionAct_add, neg_add_cancel, suspensionAct_zero]
-  -- The witness representative is `(x, s)`; its growth rate is `L` by the forward limit transfer.
   refine ⟨x, s, hmk, ?_⟩
   exact hL
 

@@ -136,7 +136,6 @@ theorem condEntropyGivenPartition_codePartition_le [IsProbabilityMeasure μ] {n 
     · simp only [Nat.cast_zero, log_zero]
       exact Real.log_natCast_nonneg n
     · exact Real.log_le_log (by exact_mod_cast hmpos) (by exact_mod_cast hm)
-  -- the per-cell bound
   have hcell : ∀ j, G j * condEntropyOnCell μ (g ⁻¹' {j}) (fun i => q ⁻¹' {i}) ≤
       b j * (1 + log n) + negMulLog (b j) := by
     intro j

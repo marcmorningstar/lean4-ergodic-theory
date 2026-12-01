@@ -83,10 +83,8 @@ open ErgodicTheory ErgodicTheory.Entropy
 the partition-relative Kolmogorov–Sinai entropy equals the sum of positive Lyapunov exponents:
 both are `log 2`. -/
 theorem pesin_identity_doublingMap_perPartition :
-    ksEntropyPartition ergodic_doublingMap.toMeasurePreserving binPartition
-      = sumPosExp ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-          (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-          (const_integrableLogNorm_inv doublingGen) := by
+    ksEntropyPartition doublingMap binPartition
+      = sumPosExp volume doublingMap (fun _ => doublingGen) := by
   rw [ksEntropyPartition_doublingMap_eq_log_two]
   exact doublingMap_sumPosExp_eq_log_two.symm
 
@@ -299,8 +297,7 @@ theorem binPartition_isGenerating :
   refine le_antisymm (iSup_le fun n => ?_) ?_
   · exact le_trans (MeasurableSpace.comap_mono hσle)
       (measurable_iff_comap_le.mp (hTmeas.iterate n))
-  · -- Each digit set `Tⁿ⁻¹(binCell i)` is measurable for the saturated σ-algebra `G`.
-    have hdigit : ∀ (n : ℕ) (i : Fin 2),
+  · have hdigit : ∀ (n : ℕ) (i : Fin 2),
         MeasurableSet[⨆ m : ℕ, MeasurableSpace.comap (doublingMap^[m])
           (generatedSigmaAlgebra (volume : Measure UnitAddCircle) binPartition)]
           ((doublingMap^[n]) ⁻¹' binCell i) := by
@@ -311,7 +308,6 @@ theorem binPartition_isGenerating :
         ⟨binCell i, MeasurableSpace.measurableSet_generateFrom ⟨i, rfl⟩, rfl⟩
       exact (le_iSup (fun m : ℕ => MeasurableSpace.comap (doublingMap^[m])
         (generatedSigmaAlgebra (volume : Measure UnitAddCircle) binPartition)) n) _ h1
-    -- Each dyadic arc is a finite intersection of digit sets, hence `G`-measurable.
     have harc : ∀ (n : ℕ) (f : Fin n → Fin 2),
         MeasurableSet[⨆ m : ℕ, MeasurableSpace.comap (doublingMap^[m])
           (generatedSigmaAlgebra (volume : Measure UnitAddCircle) binPartition)]
@@ -319,7 +315,6 @@ theorem binPartition_isGenerating :
       intro n f
       rw [ksJoinCells_apply]
       exact MeasurableSet.iInter (fun k => hdigit (k : ℕ) (f k))
-    -- Reduce Borel ≤ G to the dyadic-arc family.
     refine le_trans borel_le_generateFrom_dyadicArcs (MeasurableSpace.generateFrom_le ?_)
     rintro A ⟨n, f, rfl⟩
     exact harc n f
@@ -329,7 +324,7 @@ theorem binPartition_isGenerating :
 /-- The Kolmogorov–Sinai entropy of the doubling map equals `log 2` (generator theorem and the
 per-partition computation). -/
 theorem ksEntropy_doublingMap_eq_log_two :
-    ksEntropy ergodic_doublingMap.toMeasurePreserving = ((Real.log 2 : ℝ) : EReal) := by
+    ksEntropy volume doublingMap = ((Real.log 2 : ℝ) : EReal) := by
   rw [ksEntropy_eq_ksEntropyPartition_of_generating ergodic_doublingMap.toMeasurePreserving
       binPartition binPartition_isGenerating, ksEntropyPartition_doublingMap_eq_log_two]
 
@@ -365,17 +360,9 @@ lemma integrableLogNorm_inv_doublingDerivCocycle :
 
 /-- The positive-exponent sum of the derivative cocycle of the doubling map is `log 2`. -/
 theorem sumPosExp_doublingDerivCocycle :
-    sumPosExp ergodic_doublingMap doublingDerivCocycle_det_ne_zero
-      measurable_doublingDerivCocycle integrableLogNorm_doublingDerivCocycle
-      integrableLogNorm_inv_doublingDerivCocycle = Real.log 2 := by
-  have key : ∀ {B : UnitAddCircle → Matrix (Fin 1) (Fin 1) ℝ} (_ : B = fun _ => doublingGen)
-      (h1 : ∀ y, (B y).det ≠ 0) (h2 : Measurable B) (h3 : IntegrableLogNorm B volume)
-      (h4 : IntegrableLogNorm (fun y => (B y)⁻¹) volume),
-      sumPosExp ergodic_doublingMap h1 h2 h3 h4 = Real.log 2 := by
-    intro B hB h1 h2 h3 h4
-    subst hB
-    exact doublingMap_sumPosExp_eq_log_two
-  exact key doublingDerivCocycle_eq _ _ _ _
+    sumPosExp volume doublingMap doublingDerivCocycle = Real.log 2 := by
+  rw [doublingDerivCocycle_eq]
+  exact doublingMap_sumPosExp_eq_log_two
 
 /-- **Full-system Pesin formula for the doubling map.** The Kolmogorov–Sinai entropy of the
 doubling map equals the sum of the positive Lyapunov exponents of its derivative cocycle
@@ -383,10 +370,8 @@ doubling map equals the sum of the positive Lyapunov exponents of its derivative
 `h(T) = ∑ λᵢ⁺ = log 2`. Both sides are computed directly; see the module docstring for the relation
 with the abstract theorem `ErgodicTheory.pesin_entropy_formula_of_ae_eq`. -/
 theorem pesin_formula_doublingMap :
-    ksEntropy ergodic_doublingMap.toMeasurePreserving
-      = ((sumPosExp ergodic_doublingMap doublingDerivCocycle_det_ne_zero
-          measurable_doublingDerivCocycle integrableLogNorm_doublingDerivCocycle
-          integrableLogNorm_inv_doublingDerivCocycle : ℝ) : EReal) := by
+    ksEntropy volume doublingMap
+      = ((sumPosExp volume doublingMap doublingDerivCocycle : ℝ) : EReal) := by
   rw [ksEntropy_doublingMap_eq_log_two, sumPosExp_doublingDerivCocycle]
 
 end ErgodicTheory.Examples.Rokhlin

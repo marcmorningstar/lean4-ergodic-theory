@@ -146,7 +146,6 @@ theorem lambdaBar_le_of_hasFiniteTopGrowth (A : X → Matrix (Fin d) (Fin d) ℝ
         Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖) := by
   obtain ⟨U, hU⟩ := hx
   rw [eventually_map] at hU
-  -- `(1/n)·log‖v‖ → 0`, hence eventually `≤ 1`.
   have hlogv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 0) := by
     simpa using (tendsto_inv_atTop_nhds_zero_nat).mul_const (Real.log ‖v‖)
   have hlogvle : ∀ᶠ n : ℕ in atTop, (n : ℝ)⁻¹ * Real.log ‖v‖ ≤ 1 :=
@@ -169,14 +168,10 @@ theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
     (x : X) (hx : HasFiniteTopGrowth A T x) (v w : EuclideanSpace ℝ (Fin d)) :
     lambdaBar A T x (v + w)
       ≤ max (max (lambdaBar A T x v) (lambdaBar A T x w)) 0 := by
-  -- Abbreviations for the two source exponents and the floored cap.
   have ha0 : (0 : ℝ) ≤ max (max (lambdaBar A T x v) (lambdaBar A T x w)) 0 := le_max_right _ _
-  -- It suffices, for every `ε > 0`, to bound `lambdaBar (v+w) ≤ cap + ε`.
   refine le_of_forall_pos_le_add fun ε hε => ?_
-  -- the sequences defining `lambdaBar v`, `lambdaBar w` are bounded above.
   have hbv := lambdaBar_le_of_hasFiniteTopGrowth A T x hx v
   have hbw := lambdaBar_le_of_hasFiniteTopGrowth A T x hx w
-  -- Eventually `growthSeq v n < lambdaBar v + ε/2` and likewise for `w`.
   have hev : ∀ᶠ n : ℕ in atTop,
       (n : ℝ)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖
         < lambdaBar A T x v + ε / 2 :=
@@ -187,12 +182,10 @@ theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
         < lambdaBar A T x w + ε / 2 :=
     eventually_lt_of_limsup_lt
       (show lambdaBar A T x w < lambdaBar A T x w + ε / 2 by linarith) hbw
-  -- Eventually `(1/n)·log 2 ≤ ε/2`.
   have hlog2 : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log 2) atTop (𝓝 0) := by
     simpa using (tendsto_inv_atTop_nhds_zero_nat).mul_const (Real.log 2)
   have hlog2le : ∀ᶠ n : ℕ in atTop, (n : ℝ)⁻¹ * Real.log 2 ≤ ε / 2 :=
     hlog2.eventually_le_const (by linarith)
-  -- Assemble the eventual bound `growthSeq (v+w) n ≤ cap + ε`.
   set a := max (max (lambdaBar A T x v) (lambdaBar A T x w)) 0 with ha
   refine limsup_le_of_eventually_le_nonneg (by rw [ha]; positivity) ?_
   filter_upwards [hev, hew, hlog2le, eventually_ge_atTop 1] with n hvn hwn h2n hn1
@@ -201,7 +194,6 @@ theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
     have : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
     positivity
   have hlog2nn : 0 ≤ (n : ℝ)⁻¹ * Real.log 2 := by positivity
-  -- Per-`n` triangle bound, robust to the cocycle killing `v + w`.
   set Av := Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v with hAv
   set Aw := Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) w with hAw
   have hsplit : Mvw = Av + Aw := by rw [hMvw, hAv, hAw, map_add]
@@ -215,18 +207,14 @@ theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
         · rw [max_eq_right h]; linarith
         · rw [max_eq_left h]; linarith
       linarith
-    -- `max ‖Av‖ ‖Aw‖ > 0` because `‖Mvw‖ > 0` and `‖Mvw‖ ≤ 2·max`.
     have hmaxpos : 0 < max ‖Av‖ ‖Aw‖ := by nlinarith [norm_nonneg Av, norm_nonneg Aw]
     have hlog : Real.log ‖Mvw‖ ≤ Real.log 2 + Real.log (max ‖Av‖ ‖Aw‖) := by
       have hstep : Real.log ‖Mvw‖ ≤ Real.log (2 * max ‖Av‖ ‖Aw‖) := Real.log_le_log hpos htri
       rwa [Real.log_mul (by norm_num) (ne_of_gt hmaxpos)] at hstep
-    -- Multiply by `(1/n) ≥ 0`, and split the `log max`.
     have hgs : (n : ℝ)⁻¹ * Real.log ‖Mvw‖
         ≤ (n : ℝ)⁻¹ * Real.log 2
           + max ((n : ℝ)⁻¹ * Real.log ‖Av‖) ((n : ℝ)⁻¹ * Real.log ‖Aw‖) := by
       have hninv : (0 : ℝ) ≤ (n : ℝ)⁻¹ := le_of_lt hnpos
-      -- `log (max ‖Av‖ ‖Aw‖) ≤ max (log ‖Av‖) (log ‖Aw‖)` (robust to a zero factor: the larger
-      -- norm is positive, and its log is one of the two — hence `≤` their max).
       have hlogmax_le : Real.log (max ‖Av‖ ‖Aw‖) ≤ max (Real.log ‖Av‖) (Real.log ‖Aw‖) := by
         rcases le_total ‖Av‖ ‖Aw‖ with h | h
         · rw [max_eq_right h]; exact le_max_right _ _
@@ -241,7 +229,6 @@ theorem lambdaBar_add_le_max_zero (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
         _ = (n : ℝ)⁻¹ * Real.log 2
               + max ((n : ℝ)⁻¹ * Real.log ‖Av‖) ((n : ℝ)⁻¹ * Real.log ‖Aw‖) := by
             rw [mul_max_of_nonneg _ _ hninv]
-    -- Combine with `hvn, hwn, h2n` and `lambdaBar v, lambdaBar w ≤ a`.
     have hMvle : lambdaBar A T x v ≤ a := le_trans (le_max_left _ _) (le_max_left _ _)
     have hMwle : lambdaBar A T x w ≤ a := le_trans (le_max_right _ _) (le_max_left _ _)
     have hmaxlt : max ((n : ℝ)⁻¹ * Real.log ‖Av‖) ((n : ℝ)⁻¹ * Real.log ‖Aw‖)
@@ -264,15 +251,12 @@ theorem isUltrametricGrowth_max_lambdaBar (A : X → Matrix (Fin d) (Fin d) ℝ)
     (T : X → X) (x : X) (hx : HasFiniteTopGrowth A T x) :
     IsUltrametricGrowth (fun v : EuclideanSpace ℝ (Fin d) => max (lambdaBar A T x v) 0) := by
   refine ⟨?_, ?_⟩
-  · -- scaling: `lambdaBar (c • v) = lambdaBar v` for `c ≠ 0`.
-    intro c v hc
+  · intro c v hc
     rcases eq_or_ne v 0 with rfl | hv
     · simp
     · rw [lambdaBar_smul A T x hc v]
-  · -- non-Archimedean: from `lambdaBar_add_le_max_zero`.
-    intro v w _ _ _
+  · intro v w _ _ _
     have h := lambdaBar_add_le_max_zero A T x hx v w
-    -- `max (lambdaBar (v+w)) 0 ≤ max (max (lambdaBar v) 0) (max (lambdaBar w) 0)`.
     refine max_le (le_trans h ?_) (le_max_of_le_left (le_max_right _ _))
     refine max_le (max_le ?_ ?_) (le_max_of_le_left (le_max_right _ _))
     · exact le_max_of_le_left (le_max_left _ _)
@@ -347,12 +331,9 @@ theorem lambdaBar_step_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (
     lambdaBar A T (T x) (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v)
       ≤ max (lambdaBar A T x v) 0 := by
   set w := Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v with hw
-  -- The shared log-data `L n = log‖A⁽ⁿ⁾(Tx)·w‖`.
   set L : ℕ → ℝ := fun n =>
     Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n (T x)) w‖ with hL
-  -- LHS = `limsup (n⁻¹·L n)`.
   change Filter.limsup (fun n : ℕ => (n : ℝ)⁻¹ * L n) atTop ≤ max (lambdaBar A T x v) 0
-  -- `lambdaBar A T x v = limsup ((n+1)⁻¹·L n)` (reindex source by `+1` via the cocycle identity).
   have hgshift : lambdaBar A T x v
       = Filter.limsup (fun n : ℕ => ((n : ℝ) + 1)⁻¹ * L n) atTop := by
     have hsrc : lambdaBar A T x v = Filter.limsup
@@ -367,7 +348,6 @@ theorem lambdaBar_step_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (
     congr 1; funext n; rw [lambdaBarSummand_succ]
   rw [hgshift]
   set g : ℕ → ℝ := fun n => ((n : ℝ) + 1)⁻¹ * L n with hg
-  -- `g` is bounded above: it equals the (bounded-above) source summand at `n + 1`.
   have hgbdd : IsBoundedUnder (· ≤ ·) atTop g := by
     obtain ⟨U, hU⟩ := lambdaBar_le_of_hasFiniteTopGrowth A T x hx v
     rw [eventually_map] at hU
@@ -378,23 +358,18 @@ theorem lambdaBar_step_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (
     refine ⟨N, fun n hn => ?_⟩
     have hsum := hN (n + 1) (Nat.le_succ_of_le hn)
     change ((n : ℝ) + 1)⁻¹ * L n ≤ U
-    -- `g n = source summand at (n+1)` via `lambdaBarSummand_succ`.
     have heq : ((n : ℝ) + 1)⁻¹ * L n
         = ((n : ℝ) + 1)⁻¹ * Real.log
           ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T (n + 1) x) v‖ := by
       rw [hL, lambdaBarSummand_succ]
     rw [heq]
-    -- match `(n+1)⁻¹` with `((n+1 : ℕ) : ℝ)⁻¹`.
     have hcast : ((n : ℝ) + 1)⁻¹ = (((n + 1 : ℕ) : ℝ))⁻¹ := by push_cast; ring
     rw [hcast]; exact hsum
   set M := Filter.limsup g atTop with hM
-  -- For each `ε > 0`, bound `limsup (n⁻¹·L n) ≤ max M 0 + ε`.
   refine le_of_forall_pos_le_add fun ε hε => ?_
   refine limsup_le_of_eventually_le_nonneg (by positivity) ?_
-  -- Eventually `g n ≤ M + ε/2` (g bounded above) and `max (g n) 0 / n ≤ ε/2`.
   have hgev : ∀ᶠ n : ℕ in atTop, g n ≤ M + ε / 2 :=
     (eventually_lt_of_limsup_lt (by rw [hM]; linarith) hgbdd).mono fun n h => le_of_lt h
-  -- `max (g n) 0` is bounded in `[0, max U 0]`; divided by `n` it → 0.
   obtain ⟨U, hU⟩ := hgbdd
   rw [eventually_map, eventually_atTop] at hU
   obtain ⟨N₀, hN₀⟩ := hU
@@ -407,21 +382,17 @@ theorem lambdaBar_step_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn1
   have hnne : (n : ℝ) ≠ 0 := ne_of_gt hnpos
   have hUbnd : g n ≤ U := hN₀ n hn0
-  -- Per-`n`: `n⁻¹·L n ≤ max (g n + g n / n) 0 = max (g n) 0 * (1 + 1/n)`.
   have hgL : g n = ((n : ℝ) + 1)⁻¹ * L n := rfl
   have hfg : (n : ℝ)⁻¹ * L n = g n + g n * (n : ℝ)⁻¹ := by
     rw [hgL]; field_simp
   have hsplit : (n : ℝ)⁻¹ * L n ≤ max (g n) 0 + max (g n) 0 * (n : ℝ)⁻¹ := by
     rcases le_or_gt 0 (L n) with hLnn | hLneg
-    · -- `L n ≥ 0` ⟹ `g n ≥ 0`, so `max (g n) 0 = g n` and the two sides coincide.
-      have hgnn : 0 ≤ g n := by rw [hgL]; positivity
+    · have hgnn : 0 ≤ g n := by rw [hgL]; positivity
       rw [hfg, max_eq_left hgnn]
-    · -- `L n < 0` ⟹ `n⁻¹·L n < 0 ≤ RHS`.
-      have hneg : (n : ℝ)⁻¹ * L n < 0 := mul_neg_of_pos_of_neg (by positivity) hLneg
+    · have hneg : (n : ℝ)⁻¹ * L n < 0 := mul_neg_of_pos_of_neg (by positivity) hLneg
       refine le_trans (le_of_lt hneg) ?_
       have : 0 ≤ max (g n) 0 := le_max_right _ _
       positivity
-  -- Bound `max (g n) 0 ≤ M + ε/2` and `max (g n) 0 * n⁻¹ ≤ ε/2`.
   have hmaxle : max (g n) 0 ≤ max M 0 + ε / 2 := by
     rw [max_le_iff]
     exact ⟨le_trans hgn (by have := le_max_left M 0; linarith),
@@ -443,11 +414,9 @@ theorem lambdaBarSublevel_equivariant (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
     {v : EuclideanSpace ℝ (Fin d)} (hv : v ∈ lambdaBarSublevel A T c x hx) :
     Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v ∈ lambdaBarSublevel A T c (T x) hTx := by
   rw [mem_lambdaBarSublevel] at hv ⊢
-  -- From `v ∈`: either `v = 0` (then the image is `0`), or `max (lambdaBar x v) 0 ≤ c`.
   rcases hv with rfl | hv
   · left; simp
   · right
-    -- `max (lambdaBar (Tx)(A x·v)) 0 ≤ max (lambdaBar x v) 0 ≤ c`.
     have hstep := lambdaBar_step_le A T x hx v
     rw [max_le_iff]
     have hc : max (lambdaBar A T x v) 0 ≤ c := hv

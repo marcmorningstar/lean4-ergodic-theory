@@ -72,12 +72,12 @@ variable {α : Type*} [MeasurableSpace α]
 /-- **The abstract entropy ceiling.**  For a measure-preserving `T` on a probability space and a
 finite measurable partition `P` into `card ι` cells, the partition-relative Kolmogorov–Sinai
 entropy is at most `log (card ι)`.  Compose the single-step bound
-`ksEntropyPartition hT P ≤ H(P)` (`ksEntropyPartition_le_entropy`) with the static Jensen ceiling
+`ksEntropyPartition T P ≤ H(P)` (`ksEntropyPartition_le_entropy`) with the static Jensen ceiling
 `H(P) ≤ log (card ι)` (`entropy_le_log_card_partition`). -/
 lemma ksEntropyPartition_le_log_card {ι : Type*} [Fintype ι] [Nonempty ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
-    ksEntropyPartition hT P ≤ Real.log (Fintype.card ι) :=
+    ksEntropyPartition T P ≤ Real.log (Fintype.card ι) :=
   (ksEntropyPartition_le_entropy hT P).trans (entropy_le_log_card_partition P)
 
 end ErgodicTheory.Entropy
@@ -184,7 +184,7 @@ theorem mem_coarse_iff (x : T2) (k : ℤ) (i : Fin 2) :
 two-cell Adler–Weiss partition is at most `log 2` (the abstract `log (card)` ceiling for two
 cells). -/
 theorem coarseAWPartition_ksEntropy_le :
-    Entropy.ksEntropyPartition measurePreserving_catTorus coarseAWPartition ≤ Real.log 2 := by
+    Entropy.ksEntropyPartition catTorus coarseAWPartition ≤ Real.log 2 := by
   have h := Entropy.ksEntropyPartition_le_log_card measurePreserving_catTorus coarseAWPartition
   simpa using h
 

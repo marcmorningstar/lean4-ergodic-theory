@@ -75,7 +75,7 @@ namespace ErgodicTheory
 
 section SectionExistence
 
-variable {X : Type*} [MetricSpace X] [CompactSpace X] [SecondCountableTopology X]
+variable {X : Type*} [MetricSpace X] [CompactSpace X]
   [MeasurableSpace X] [BorelSpace X]
 
 /-- The Polish parameter space `C(X,X) × C(X,X) × C(X,X) × P(X) × P(X)`, holding
@@ -90,7 +90,7 @@ abbrev Params (X : Type*) [MetricSpace X] [MeasurableSpace X] : Type _ :=
 
 This is a shortcut instance: without it, instance search for `PolishSpace` of the product
 parameter space below does not find this path. -/
-instance polishSpace_continuousMap : PolishSpace C(X, X) := inferInstance
+scoped instance polishSpace_continuousMap : PolishSpace C(X, X) := inferInstance
 
 /-- The **section relation**: `s` is a continuous, measure-preserving, equivariant section of the
 factor map `π` intertwining `T` and `S`, for the parameter tuple `p = (T, S, π, μ, ν)`.
@@ -103,14 +103,13 @@ def SectionRel (p : Params X) (s : C(X, X)) : Prop :=
     s.comp p.2.1 = p.1.comp s ∧
     p.2.2.2.2.map s = p.2.2.2.1
 
-omit [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] [BorelSpace X] in
 /-- Joint continuity of composition `a ↦ (f a).comp (g a)` on `C(X,X)` (needs `X` locally compact,
 supplied by `CompactSpace X`), from `ContinuousMap.continuous_comp'`. -/
 private theorem continuous_comp_pair {α : Type*} [TopologicalSpace α] {f g : α → C(X, X)}
     (hf : Continuous f) (hg : Continuous g) : Continuous fun a ↦ (f a).comp (g a) :=
   ContinuousMap.continuous_comp'.comp (hg.prodMk hf)
 
-omit [SecondCountableTopology X] in
 /-- Joint continuity of the pushforward `a ↦ (m a)_* (k a)` on `C(X,X) × P(X)`, from
 `ErgodicTheory.continuous_probabilityMeasure_map_compact`. -/
 private theorem continuous_map_pair {α : Type*} [TopologicalSpace α] {k : α → C(X, X)}
@@ -118,14 +117,12 @@ private theorem continuous_map_pair {α : Type*} [TopologicalSpace α] {k : α �
     Continuous fun a ↦ (m a).map (k a) :=
   ErgodicTheory.continuous_probabilityMeasure_map_compact.comp (hk.prodMk hm)
 
-omit [SecondCountableTopology X] in
 /-- **The section relation is closed** in `Params × C(X,X)`.  Each of the five conjuncts is an
 equalizer of two jointly continuous maps into a Hausdorff space (`C(X,X)` is metric;
 `ProbabilityMeasure X` is `T2` via `HasOuterApproxClosed`), and a finite intersection of closed
 sets is closed. -/
 theorem isClosed_sectionRel :
     IsClosed {q : Params X × C(X, X) | SectionRel q.1 q.2} := by
-  -- projections to the components, all continuous
   have hT : Continuous fun q : Params X × C(X, X) ↦ q.1.1 := continuous_fst.fst
   have hS : Continuous fun q : Params X × C(X, X) ↦ q.1.2.1 := continuous_fst.snd.fst
   have hπ : Continuous fun q : Params X × C(X, X) ↦ q.1.2.2.1 := continuous_fst.snd.snd.fst
@@ -134,7 +131,6 @@ theorem isClosed_sectionRel :
   have hν : Continuous fun q : Params X × C(X, X) ↦ q.1.2.2.2.2 :=
     continuous_fst.snd.snd.snd.snd
   have hs : Continuous fun q : Params X × C(X, X) ↦ q.2 := continuous_snd
-  -- the five equalizers
   have ha : IsClosed {q : Params X × C(X, X) | q.1.2.2.1.comp q.1.1 = q.1.2.1.comp q.1.2.2.1} :=
     isClosed_eq (continuous_comp_pair hπ hT) (continuous_comp_pair hS hπ)
   have hb : IsClosed {q : Params X × C(X, X) |
@@ -197,7 +193,7 @@ theorem coanalyticSet_noContinuousSection :
 
 /-! ### The identity parameter -/
 
-omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
+omit [CompactSpace X] [BorelSpace X] in
 /-- Pushing a probability measure forward by the identity map returns it unchanged. -/
 private theorem map_id_self (ν : ProbabilityMeasure X) :
     ν.map (ContinuousMap.id X) = ν := by
@@ -205,7 +201,7 @@ private theorem map_id_self (ν : ProbabilityMeasure X) :
   rw [ProbabilityMeasure.toMeasure_map]
   simp only [ContinuousMap.coe_id, Measure.map_id]
 
-omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
+omit [CompactSpace X] [BorelSpace X] in
 /-- The identity parameter `(id, id, id, ν, ν)` admits the identity section: `s = id` satisfies
 every conjunct of `SectionRel`. -/
 theorem sectionRel_id (ν : ProbabilityMeasure X) :
@@ -214,7 +210,7 @@ theorem sectionRel_id (ν : ProbabilityMeasure X) :
   refine ⟨rfl, map_id_self ν, ?_, rfl, map_id_self ν⟩
   exact ContinuousMap.id_comp _
 
-omit [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
+omit [CompactSpace X] [BorelSpace X] in
 /-- The analytic section-existence set is nonempty (witnessed by the identity parameter). -/
 theorem sectionExists_nonempty (ν : ProbabilityMeasure X) :
     {p : Params X | ∃ s : C(X, X), SectionRel p s}.Nonempty :=

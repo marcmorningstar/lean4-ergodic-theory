@@ -80,7 +80,6 @@ theorem exists_typical_tower [NullSingletonClass μ] (e : α ≃ᵐ α)
     simp only [Set.mem_iUnion, image_iterate_eq_preimage_ziter, Set.mem_preimage,
       Set.mem_ofPred_eq]
     exact ⟨fun ⟨i, hi⟩ => ⟨i, i.2, hi⟩, fun ⟨i, hi, h⟩ => ⟨⟨i, hi⟩, h⟩⟩
-  -- the level meeting `Gᶜ` least
   have hsum : ∑ i : Fin N, μ (L i \ G) ≤ μ Gᶜ := by
     rw [← tsum_fintype (L := .unconditional _),
       ← measure_iUnion (f := fun i : Fin N => L i \ G) ?_ (fun i => (hLm i).diff hG)]

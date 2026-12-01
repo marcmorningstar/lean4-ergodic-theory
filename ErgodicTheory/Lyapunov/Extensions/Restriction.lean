@@ -186,20 +186,15 @@ theorem restricted_multiplicity_le {A : X → Matrix (Fin d) (Fin d) ℝ}
   set Vc := vflag A T x i.castSucc with hVc
   set Vs := vflag A T x i.succ with hVs
   have hVle : Vs ≤ Vc := (vflag_strictAnti hx i).le
-  -- modular law for `A := W ⊓ Vc` and `B := Vs` inside the ambient space
   have hmod := Submodule.finrank_sup_add_finrank_inf_eq (W x ⊓ Vc) Vs
-  -- `(W ⊓ Vc) ⊓ Vs = W ⊓ Vs` since `Vs ≤ Vc`
   have hinf : (W x ⊓ Vc) ⊓ Vs = W x ⊓ Vs := by
     rw [inf_assoc, inf_eq_right.mpr hVle]
-  -- `(W ⊓ Vc) ⊔ Vs ≤ Vc`
   have hsup_le : (W x ⊓ Vc) ⊔ Vs ≤ Vc := sup_le inf_le_right hVle
   have hsup_dim : Module.finrank ℝ ((W x ⊓ Vc) ⊔ Vs
       : Submodule ℝ (EuclideanSpace ℝ (Fin d))) ≤ Module.finrank ℝ Vc :=
     Submodule.finrank_mono hsup_le
   rw [hinf] at hmod
-  -- ambient `dim Vs ≤ dim Vc`
   have hVmono : Module.finrank ℝ Vs ≤ Module.finrank ℝ Vc := Submodule.finrank_mono hVle
-  -- restricted small ≤ restricted big (monotone along `Vs ≤ Vc`)
   have hWmono : Module.finrank ℝ (W x ⊓ Vs : Submodule ℝ (EuclideanSpace ℝ (Fin d))) ≤
       Module.finrank ℝ (W x ⊓ Vc : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :=
     Submodule.finrank_mono (inf_le_inf_left _ hVle)
@@ -232,7 +227,6 @@ theorem restricted_inf_lambdaSublevel_equivariant [IsProbabilityMeasure μ] (hT 
         Wb.W (T x) ⊓ lambdaSublevel A T (T x) t := by
   filter_upwards [vflag_equivariant hT hA hAmeas hint hint', Wb.invariant_ae] with x hflag hW
   intro t
-  -- injectivity of the action of `A x`
   have hinj : Function.Injective
       ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap :
         EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) := by
@@ -241,7 +235,6 @@ theorem restricted_inf_lambdaSublevel_equivariant [IsProbabilityMeasure μ] (hT 
         = Matrix.toEuclideanLin (A x) :=
       Matrix.coe_toEuclideanCLM_eq_toEuclideanLin (A x)
     rw [h1]; exact injective_toEuclideanLin (hA x)
-  -- `map` distributes over `⊓` for injective maps; then rewrite both factors.
   -- (`hflag` is stated through the private `Aclm`, definitionally `toEuclideanCLM (A x)`,
   -- so we close the `lambdaSublevel` factor by `exact` up to that defeq.)
   rw [Submodule.map_inf _ hinj, hW]
@@ -265,7 +258,6 @@ theorem restricted_finrank_invariant_ae [IsProbabilityMeasure μ] (hT : Ergodic 
           : Submodule ℝ (EuclideanSpace ℝ (Fin d))) := by
   filter_upwards [restricted_inf_lambdaSublevel_equivariant hT hA hAmeas hint hint' Wb]
     with x hx t
-  -- injectivity of `A x` again, to read off `finrank (map K) = finrank K`
   have hinj : Function.Injective
       ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap :
         EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) := by
@@ -312,7 +304,6 @@ theorem restricted_inf_witness_equivariant
   filter_upwards [hV.2.2, Wb.invariant_ae] with x hx hW
   intro i
   have hVeq := hx.2.2.2.1 i
-  -- injectivity of the action of `A x`
   have hinj : Function.Injective
       ((Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).toLinearMap :
         EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d)) := by
@@ -360,7 +351,6 @@ theorem restricted_inf_finrank_ae_eq [IsProbabilityMeasure μ] (hT : Ergodic T �
     ∃ m : Fin (k + 1) → ℕ, Antitone m ∧
       ∀ᵐ x ∂μ, ∀ i, Module.finrank ℝ (Wb.W x ⊓ V i x
         : Submodule ℝ (EuclideanSpace ℝ (Fin d))) = m i := by
-  -- a.e. `T`-invariance of each level dimension (from equivariance)
   have hinv : ∀ i : Fin (k + 1),
       (fun x => Module.finrank ℝ (Wb.W x ⊓ V i x
         : Submodule ℝ (EuclideanSpace ℝ (Fin d)))) ∘ T
@@ -369,12 +359,10 @@ theorem restricted_inf_finrank_ae_eq [IsProbabilityMeasure μ] (hT : Ergodic T �
     intro i
     filter_upwards [restricted_inf_witness_finrank_invariant_ae hA Wb hV] with x hx
     exact hx i
-  -- measurability of each level dimension (via the trace of the orthogonal projector)
   have hmeas : ∀ i : Fin (k + 1),
       Measurable fun x => Module.finrank ℝ (Wb.W x ⊓ V i x
         : Submodule ℝ (EuclideanSpace ℝ (Fin d))) :=
     fun i => (restricted_inf_measurableSubspace Wb hV.2.1 i).measurable_finrank
-  -- ergodic constancy of the (measurable, invariant) dimension
   have hm : ∀ i : Fin (k + 1),
       ∃ c : ℕ, (fun x => Module.finrank ℝ (Wb.W x ⊓ V i x
         : Submodule ℝ (EuclideanSpace ℝ (Fin d)))) =ᵐ[μ] fun _ => c := fun i =>
@@ -383,7 +371,6 @@ theorem restricted_inf_finrank_ae_eq [IsProbabilityMeasure μ] (hT : Ergodic T �
   have hae : ∀ᵐ x ∂μ, ∀ i, Module.finrank ℝ (Wb.W x ⊓ V i x
       : Submodule ℝ (EuclideanSpace ℝ (Fin d))) = m i := ae_all_iff.mpr hm
   refine ⟨m, ?_, hae⟩
-  -- antitone from a single good point with the strict ambient flag
   obtain ⟨x₀, hx₀, hc₀⟩ := (hV.2.2.and hae).exists
   obtain ⟨-, -, hltx, -, -⟩ := hx₀
   have hanti : Antitone fun j => V j x₀ := (Fin.strictAnti_iff_succ_lt.mpr hltx).antitone
@@ -425,10 +412,8 @@ theorem restricted_flag_structure_ae
   · rw [hbot, inf_bot_eq]
   · exact fun a b hab => inf_le_inf_left _ (hanti hab)
   · intro i v hvmem hvnot
-    -- `v ∈ W ⊓ V i.castSucc`, so `v ∈ V i.castSucc` and `v ∈ W`
     have hvmem' : v ∈ Wb.W x ⊓ V i.castSucc x := hvmem
     obtain ⟨hvW, hvV⟩ := Submodule.mem_inf.mp hvmem'
-    -- `v ∉ W ⊓ V i.succ` together with `v ∈ W` forces `v ∉ V i.succ`
     have hvnotV : v ∉ V i.succ x := fun h => hvnot (Submodule.mem_inf.mpr ⟨hvW, h⟩)
     exact hgrow i v hvV hvnotV
 
@@ -485,15 +470,12 @@ private theorem survivingSet_no_mem_between {k k' : ℕ} {m : Fin (k + 1) → �
     {p : Fin (k + 1)} (hp : p ∈ survivingSet m)
     (hlo : (survivingSet m).orderEmbOfFin hcard i.castSucc < p)
     (hhi : p < (survivingSet m).orderEmbOfFin hcard i.succ) : False := by
-  -- `p` is in the range of the order embedding
   have hrange : p ∈ Set.range ((survivingSet m).orderEmbOfFin hcard) := by
     rw [Finset.range_orderEmbOfFin]; exact hp
   obtain ⟨j, rfl⟩ := hrange
-  -- strict monotonicity transports the bounds to the index `j`
   have hmono := ((survivingSet m).orderEmbOfFin hcard).strictMono
   have h1 : i.castSucc < j := hmono.lt_iff_lt.mp hlo
   have h2 : j < i.succ := hmono.lt_iff_lt.mp hhi
-  -- impossible: `i.castSucc + 1 = i.succ`
   rw [Fin.lt_def] at h1 h2
   simp only [Fin.val_succ, Fin.val_castSucc] at h1 h2
   omega
@@ -507,11 +489,9 @@ private theorem survivingSet_m_const_on_interval {k k' : ℕ} {m : Fin (k + 1) �
     (hhi : p < (survivingSet m).orderEmbOfFin hcard i.succ) :
     m p = m ((survivingSet m).orderEmbOfFin hcard i.castSucc) := by
   set g := (survivingSet m).orderEmbOfFin hcard with hg
-  -- `≤` by antitone
   refine le_antisymm (hm hlo) ?_
   by_contra hlt'
   have hlt : m p < m (g i.castSucc) := not_le.mp hlt'
-  -- let `i₁` be the first occurrence of value `m p`
   classical
   have hSne : (Finset.univ.filter (fun j : Fin (k + 1) => m j = m p)).Nonempty :=
     ⟨p, by simp⟩
@@ -526,16 +506,13 @@ private theorem survivingSet_m_const_on_interval {k k' : ℕ} {m : Fin (k + 1) �
       Finset.min'_le _ j (by rw [Finset.mem_filter]; exact ⟨Finset.mem_univ _, by rw [hmj, hi₁mem]⟩)
     exact absurd (lt_of_lt_of_le hj this) (lt_irrefl _)
   have hi₁surv : i₁ ∈ survivingSet m := firstOccurrence_mem_survivingSet hm i₁ hi₁first
-  -- `i₁ ≤ p` since `i₁` is the minimal index with that value
   have hi₁le : i₁ ≤ p := Finset.min'_le _ p (by simp)
-  -- `g i.castSucc < i₁`: otherwise antitone forces `m (g i.castSucc) ≤ m i₁ = m p`, contradiction
   have hgcs_lt : g i.castSucc < i₁ := by
     by_contra hle'
     have hle : i₁ ≤ g i.castSucc := not_lt.mp hle'
     have := hm hle
     rw [hi₁mem] at this
     exact absurd this (not_le.mpr hlt)
-  -- `i₁ < g i.succ` since `i₁ ≤ p < g i.succ`
   have hi₁lt : i₁ < g i.succ := lt_of_le_of_lt hi₁le hhi
   exact survivingSet_no_mem_between hcard i hi₁surv hgcs_lt hi₁lt
 
@@ -545,7 +522,6 @@ private theorem survivingSet_m_max' {k : ℕ} {m : Fin (k + 1) → ℕ} (hm : An
     (hlast : m (Fin.last k) = 0) :
     m ((survivingSet m).max' (survivingSet_nonempty m)) = 0 := by
   classical
-  -- the first occurrence of value `0` survives, hence `≤ max'`
   have hSne : (Finset.univ.filter (fun j : Fin (k + 1) => m j = 0)).Nonempty :=
     ⟨Fin.last k, by simp [hlast]⟩
   set i₀ := (Finset.univ.filter (fun j : Fin (k + 1) => m j = 0)).min' hSne with hi₀
@@ -561,7 +537,6 @@ private theorem survivingSet_m_max' {k : ℕ} {m : Fin (k + 1) → ℕ} (hm : An
   have hi₀surv : i₀ ∈ survivingSet m := firstOccurrence_mem_survivingSet hm i₀ hi₀first
   have hle : i₀ ≤ (survivingSet m).max' (survivingSet_nonempty m) :=
     Finset.le_max' _ _ hi₀surv
-  -- antitone: `m max' ≤ m i₀ = 0`
   have := hm hle
   rw [hi₀mem] at this
   exact Nat.le_zero.mp this
@@ -603,18 +578,13 @@ theorem restricted_strict_filtration [IsProbabilityMeasure μ] (hT : Ergodic T �
               atTop (𝓝 (lam' i))) ∧
         (∀ i, vprime i x ≤ Wb.W x) := by
   classical
-  -- forward Oseledets witness `(k, lam, V)`
   obtain ⟨k, lam, V, hV⟩ := oseledets_filtration' hT A hA hAmeas hint hint'
-  -- antitone restricted dimension profile `m`
   obtain ⟨m, hmanti, hmae⟩ :=
     restricted_inf_finrank_ae_eq hT hA Wb hV
-  -- structural a.e. facts of the non-strict flag
   obtain ⟨hUmeas, hUae⟩ := restricted_flag_structure_ae hA Wb hV
-  -- `m (last k) = 0`, read off a single good point
   have hmlast : m (Fin.last k) = 0 := by
     obtain ⟨x₀, hx₀, hc₀⟩ := (hUae.and hmae).exists
     rw [← hc₀ (Fin.last k), hx₀.2.1, finrank_bot]
-  -- the surviving set and its enumeration
   set S := survivingSet m with hS
   set k' := S.card - 1 with hk'
   have hSne : S.Nonempty := survivingSet_nonempty m
@@ -623,102 +593,78 @@ theorem restricted_strict_filtration [IsProbabilityMeasure μ] (hT : Ergodic T �
   set g := S.orderEmbOfFin hcard with hg
   have hgmono : StrictMono g := (S.orderEmbOfFin hcard).strictMono
   have hgmem : ∀ i, g i ∈ S := fun i => S.orderEmbOfFin_mem hcard i
-  -- minimum of `S` is `0`
   have hSmin : S.min' hSne = 0 := survivingSet_min'_eq_zero m
-  -- `g 0 = 0` (minimum of `S` is `0`)
   have hg0 : g 0 = 0 := by
     rw [hg, show (0 : Fin (k' + 1)) = ⟨0, Nat.succ_pos k'⟩ from rfl,
       S.orderEmbOfFin_zero hcard (Nat.succ_pos k')]
     exact hSmin
-  -- `g (last k') = max' S`
   have hglast : g (Fin.last k') = S.max' hSne := by
     rw [hg, show (Fin.last k') = ⟨k' + 1 - 1, Nat.sub_lt (Nat.succ_pos k') (Nat.succ_pos 0)⟩
       from Fin.ext (by simp), S.orderEmbOfFin_last hcard (Nat.succ_pos k')]
-  -- for each ambient stratum slot of the strict flag, the lower bound `g i.succ ≥ 1`
   have hsucc_pos : ∀ i : Fin k', 0 < (g i.succ : ℕ) := by
     intro i
     have hlt : g i.castSucc < g i.succ := hgmono i.castSucc_lt_succ
     rw [Fin.lt_def] at hlt
     omega
-  -- ambient stratum index just below `g i.succ`
   have hstrat_lt : ∀ i : Fin k', (g i.succ : ℕ) - 1 < k := by
     intro i
     have hle : (g i.succ : ℕ) ≤ k := by
       have := (g i.succ).isLt; omega
     have := hsucc_pos i; omega
-  -- the data
   refine ⟨k', fun i => lam ⟨(g i.succ : ℕ) - 1, hstrat_lt i⟩,
     fun i x => Wb.W x ⊓ V (g i) x, ?_, ?_, ?_⟩
-  · -- `StrictAnti lam'`
-    intro a b hab
+  · intro a b hab
     refine hV.1 (?_ : (⟨(g a.succ : ℕ) - 1, hstrat_lt a⟩ : Fin k)
       < ⟨(g b.succ : ℕ) - 1, hstrat_lt b⟩)
     change (g a.succ : ℕ) - 1 < (g b.succ : ℕ) - 1
-    -- `a < b ⟹ a.succ < b.succ ⟹ g a.succ < g b.succ`
     have hab' : a.succ < b.succ := by
       rw [Fin.lt_def, Fin.val_succ, Fin.val_succ]; exact Nat.succ_lt_succ (Fin.lt_def.mp hab)
     have hg' : g a.succ < g b.succ := hgmono hab'
     rw [Fin.lt_def] at hg'
     have := hsucc_pos a
     omega
-  · -- measurability of each level
-    intro i
+  · intro i
     exact restricted_inf_measurableSubspace Wb hV.2.1 (g i)
-  · -- the a.e. structural block
-    filter_upwards [hUae, hmae] with x hx hcx
+  · filter_upwards [hUae, hmae] with x hx hcx
     obtain ⟨hUtop, -, hUanti, hUequiv, hUgrow⟩ := hx
-    -- abbreviation for the non-strict level
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · -- top level: `W ⊓ V (g 0) = W ⊓ V 0 = W`
-      show Wb.W x ⊓ V (g 0) x = Wb.W x
+    · show Wb.W x ⊓ V (g 0) x = Wb.W x
       rw [hg0]; exact hUtop
-    · -- bottom level: `finrank (W ⊓ V (g (last k'))) = m (max' S) = 0`
-      show Wb.W x ⊓ V (g (Fin.last k')) x = ⊥
+    · show Wb.W x ⊓ V (g (Fin.last k')) x = ⊥
       rw [← Submodule.finrank_eq_zero, hcx (g (Fin.last k')), hglast,
         survivingSet_m_max' hmanti hmlast]
-    · -- strict descending
-      intro i
+    · intro i
       show Wb.W x ⊓ V (g i.succ) x < Wb.W x ⊓ V (g i.castSucc) x
       have hglt : g i.castSucc < g i.succ := hgmono i.castSucc_lt_succ
       refine Submodule.lt_of_le_of_finrank_lt_finrank
         (hUanti hglt.le) ?_
       rw [hcx (g i.succ), hcx (g i.castSucc)]
       exact survivingSet_lt_m (hgmem i.succ) hglt
-    · -- equivariance
-      intro i
+    · intro i
       exact hUequiv (g i)
-    · -- growth rates
-      intro i v hvmem hvnot
-      -- the ambient stratum index just below `g i.succ`
+    · intro i v hvmem hvnot
       set j : Fin k := ⟨(g i.succ : ℕ) - 1, hstrat_lt i⟩ with hj
       have hsp := hsucc_pos i
       have hglt : g i.castSucc < g i.succ := hgmono i.castSucc_lt_succ
       have hglt' := hglt; rw [Fin.lt_def] at hglt'
-      -- coordinate values of the ambient stratum bounds
       have hjcv : (j.castSucc : ℕ) = (g i.succ : ℕ) - 1 := by rw [Fin.val_castSucc, hj]
       have hjsv : (j.succ : ℕ) = (g i.succ : ℕ) := by rw [Fin.val_succ, hj]; simp; omega
-      -- `j.succ = g i.succ` as `Fin (k+1)`
       have hjsucc : j.succ = g i.succ := Fin.ext hjsv
-      -- `g i.castSucc ≤ j.castSucc` and `j.castSucc < g i.succ` (interval bounds)
       have hjcs_lo : g i.castSucc ≤ j.castSucc := by
         rw [Fin.le_def, hjcv]; omega
       have hjcs_hi : j.castSucc < g i.succ := by
         rw [Fin.lt_def, hjcv]; omega
-      -- interval constancy of `m`, transported to subspace equality
       have hmeq : m j.castSucc = m (g i.castSucc) :=
         survivingSet_m_const_on_interval hmanti hcard i hjcs_lo hjcs_hi
       have hUeq : Wb.W x ⊓ V (g i.castSucc) x = Wb.W x ⊓ V j.castSucc x := by
         refine (Submodule.eq_of_le_of_finrank_eq (hUanti hjcs_lo) ?_).symm
         rw [hcx j.castSucc, hcx (g i.castSucc), hmeq]
-      -- membership transported to the ambient stratum `j`
       have hv1 : v ∈ Wb.W x ⊓ V j.castSucc x := by
         rw [← hUeq]; exact hvmem
       have hv2 : v ∉ Wb.W x ⊓ V j.succ x := by rw [hjsucc]; exact hvnot
-      -- the rate is `lam j = lam' i`
       have := hUgrow j v hv1 hv2
       exact this
-    · -- all levels lie in `W`
-      intro i
+    · intro i
       exact inf_le_left
 
 end ErgodicTheory

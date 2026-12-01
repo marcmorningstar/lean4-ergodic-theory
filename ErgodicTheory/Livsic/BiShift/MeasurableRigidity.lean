@@ -91,7 +91,6 @@ private theorem essBounded_of_stable_unstable_osc
     (hun : ∀ᵐ v ∂(mF.prod (mP.prod mF)),
       |u (J (v.2.1, v.2.2)) - u (J (v.2.1, v.1))| ≤ Cu) :
     ∃ M : ℝ, ∀ᵐ x ∂μ, |u x| ≤ M := by
-  -- 1. swap-transport the stable bound to the F-outer organization
   have hswap : MeasurePreserving (Prod.swap : F × (P × P) → (P × P) × F)
       (mF.prod (mP.prod mP)) ((mP.prod mP).prod mF) := Measure.measurePreserving_swap
   have hst' : ∀ᵐ z ∂(mF.prod (mP.prod mP)),
@@ -99,7 +98,6 @@ private theorem essBounded_of_stable_unstable_osc
     have := ae_of_ae_map (f := (Prod.swap : F × (P × P) → (P × P) × F))
       hswap.measurable.aemeasurable (by rw [hswap.map_eq]; exact hst)
     exact this
-  -- 2. Fubini both statements to F-outer a.e. form
   have hst'' : ∀ᵐ b ∂mF, ∀ᵐ y ∂(mP.prod mP),
       |u (J (y.2, b)) - u (J (y.1, b))| ≤ Cs := Measure.ae_ae_of_ae_prod hst'
   have hst''' : ∀ᵐ b ∂mF, ∀ᵐ a₁ ∂mP, ∀ᵐ a₂ ∂mP,
@@ -107,15 +105,12 @@ private theorem essBounded_of_stable_unstable_osc
     hst''.mono fun b hb => Measure.ae_ae_of_ae_prod hb
   have hun' : ∀ᵐ b₀ ∂mF, ∀ᵐ z ∂(mP.prod mF),
       |u (J (z.1, z.2)) - u (J (z.1, b₀))| ≤ Cu := Measure.ae_ae_of_ae_prod hun
-  -- 3. pick a joint typical future b₀, then a typical past a₀
   obtain ⟨b₀, hb_st, hb_un⟩ := (hst'''.and hun').exists
   obtain ⟨a₀, ha₀⟩ := hb_st.exists
-  -- 4. lift the stable section along `fst` to the product
   have hlift : ∀ᵐ z ∂(mP.prod mF), |u (J (z.1, b₀)) - u (J (a₀, b₀))| ≤ Cs := by
     have hfst : MeasurePreserving (Prod.fst : P × F → P) (mP.prod mF) mP :=
       measurePreserving_fst
     exact ae_of_ae_map hfst.measurable.aemeasurable (by rw [hfst.map_eq]; exact ha₀)
-  -- 5. triangle inequality on the product
   set M : ℝ := Cu + Cs + |u (J (a₀, b₀))| with hM
   have hbound : ∀ᵐ z ∂(mP.prod mF), |u (J z)| ≤ M := by
     filter_upwards [hb_un, hlift] with z hz1 hz2
@@ -127,7 +122,6 @@ private theorem essBounded_of_stable_unstable_osc
     have e5 := neg_abs_le (u (J (a₀, b₀)))
     rw [hM, abs_le]
     constructor <;> linarith [e1.1, e1.2, e2.1, e2.2, e4, e5]
-  -- 6. transport along J to μ
   refine ⟨M, ?_⟩
   have hbadmeas : MeasurableSet {x : Ω | ¬ |u x| ≤ M} := by
     have h1 : {x : Ω | |u x| ≤ M} = {x | u x ≤ M} ∩ {x | -M ≤ u x} := by
@@ -169,16 +163,10 @@ theorem essBounded_of_measurable_aeCoboundary_biShift
     (hu : Measurable u) (hae : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :
     ∃ M : ℝ, ∀ᵐ x ∂(bernZ ν), |u x| ≤ M := by
   have : Fintype α₀ := Fintype.ofFinite α₀
-  -- the stable bound, in the named public stable-pair marginals of
-  -- `Livsic.BiShift.ProductStructure`
-  -- (`stablePairMeasure`/`stableFst`/`stableSnd`); the abstract lemma below unfolds these
-  -- defs to the `joinPF` rectangles in which it is stated
   have hst : ∀ᵐ w ∂(stablePairMeasure ν),
       |u (stableSnd w) - u (stableFst w)|
         ≤ (C : ℝ) * (1 / 2 : ℝ) ^ (r : ℝ) / (1 - (1 / 2 : ℝ) ^ (r : ℝ)) :=
     stable_pair_osc ν hφ hr hu hae
-  -- the unstable bound, in the named public unstable-pair marginals
-  -- (`unstablePairMeasure`/`unstableFst`/`unstableSnd`)
   have hun : ∀ᵐ w ∂(unstablePairMeasure ν),
       |u (unstableSnd w) - u (unstableFst w)|
         ≤ (C : ℝ) * (1 / 2 : ℝ) ^ (r : ℝ) / (1 - (1 / 2 : ℝ) ^ (r : ℝ)) :=
@@ -203,7 +191,6 @@ theorem hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift
     (hu : Measurable u) (hae : IsAeCoboundaryOf (bernZ ν) biShiftMap φ u) :
     HasVanishingPeriodicSums biShiftMap φ := by
   obtain ⟨M, hM⟩ := essBounded_of_measurable_aeCoboundary_biShift ν hφ hr hu hae
-  -- truncate to a bounded transfer function `v` agreeing with `u` a.e.
   set M' : ℝ := max M 0 with hM'def
   have hM'0 : 0 ≤ M' := le_max_right _ _
   set v : BiShift α₀ → ℝ := fun x => max (-M') (min M' (u x)) with hvdef
@@ -219,13 +206,11 @@ theorem hasVanishingPeriodicSums_of_measurable_aeCoboundary_biShift
     have hxM' : |u x| ≤ M' := le_trans hx (le_max_left _ _)
     rw [abs_le] at hxM'
     simp only [hvdef, min_eq_right hxM'.2, max_eq_right hxM'.1]
-  -- the shift is measure preserving, so `v ∘ σ̃ =ᵐ u ∘ σ̃`
   have hmp : MeasurePreserving biShiftMap (bernZ ν) (bernZ ν) := by
     rw [← coe_biShiftEquiv]
     exact measurePreserving_biShiftEquiv_bernZ ν
   have hvσ : v ∘ biShiftMap =ᵐ[bernZ ν] u ∘ biShiftMap :=
     hmp.quasiMeasurePreserving.ae_eq_comp huv
-  -- `v` is an a.e. transfer function for `φ`
   have hcob_v : IsAeCoboundaryOf (bernZ ν) biShiftMap φ v := by
     unfold IsAeCoboundaryOf at hae ⊢
     filter_upwards [hae, huv, hvσ] with x hx hxu hxσ

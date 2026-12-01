@@ -141,14 +141,12 @@ theorem exists_tendsto_logSingularTermE [IsProbabilityMeasure μ] (hT : Ergodic 
   choose Γ hΓtop hΓ using fun k => tendsto_forwardSingularExponent hT hAmeas hint (A := A) k
   have hall : ∀ᵐ x ∂μ, ∀ k, Tendsto (fun n => logSprodTermE A T k n x) atTop (𝓝 (Γ k)) :=
     ae_all_iff.2 fun k => (hΓ k).mono fun x hx => hx.1
-  -- `Γ 0 = 0`: the index-`0` volume term is identically `0`.
   have hΓ0 : Γ 0 = 0 := by
     obtain ⟨x, hx⟩ := hall.exists
     have h0 : Tendsto (fun n => logSprodTermE A T 0 n x) atTop (𝓝 0) := by
       simp only [logSprodTermE_zero]; exact tendsto_const_nhds
     exact tendsto_nhds_unique (hx 0) h0
   set lam : ℕ → EReal := fun j => if Γ j = ⊥ then ⊥ else Γ (j + 1) - Γ j with hlam
-  -- the pointwise convergence on the good set
   have hconv : ∀ x, (∀ k, Tendsto (fun n => logSprodTermE A T k n x) atTop (𝓝 (Γ k))) →
       ∀ j, Tendsto (fun n => logSingularTermE A T j n x) atTop (𝓝 (lam j)) := by
     intro x hx j
@@ -159,8 +157,7 @@ theorem exists_tendsto_logSingularTermE [IsProbabilityMeasure μ] (hT : Ergodic 
         tendsto_logSingularTermE_of_ne_bot A T (hx 0) (hx 1) h0 (hΓtop 0).ne
     | succ i ih =>
       by_cases hb : Γ (i + 1) = ⊥
-      · -- collapsed volume: the term is squeezed below the `⊥`-convergent previous term
-        have hi : lam i = ⊥ := by
+      · have hi : lam i = ⊥ := by
           by_cases hbi : Γ i = ⊥
           · simp [hlam, hbi]
           · simp [hlam, hbi, hb, EReal.bot_sub]

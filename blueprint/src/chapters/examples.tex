@@ -299,7 +299,7 @@ it with the expanding-case right-hand-side identity into the Pesin formula.
 
 \begin{theorem}[Pesin formula for piecewise expanding maps]\label{pesin_formula_expanding}
   \lean{ErgodicTheory.pesin_formula_expanding}\leanok
-  \uses{ksEntropy, IsPiecewiseDiffPartition, IsGeneratingMod0, ksEntropy_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
+  \uses{ksEntropy, IsPiecewiseDiffPartition, IsGeneratingMod0, ksEntropyPartition_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
   Let \(T\) be a self-map of \(\operatorname{EuclideanSpace}\,\R\,(\Fin d)\), \(d\ge 1\), with an
   ergodic invariant probability measure \(\mu\ll\operatorname{volume}\) and
   \(\log\rho\in L^1(\mu)\). Let \(A\) be a measurable, invertible, log-integrable matrix field and
@@ -315,8 +315,8 @@ it with the expanding-case right-hand-side identity into the Pesin formula.
   (\Cref{pesin_formula_doublingInterval}).
 \end{theorem}
 \begin{proof}\leanok
-  \uses{ksEntropy_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
-  Rokhlin's formula (\Cref{ksEntropy_eq_integral_log_abs_det}) gives
+  \uses{ksEntropyPartition_eq_integral_log_abs_det, sumPosExp_eq_integral_log_abs_det_of_expanding}
+  Rokhlin's formula (\Cref{ksEntropyPartition_eq_integral_log_abs_det}) gives
   \(h_\mu(T) = \int\log\abs{\det A}\,d\mu\), the determinant of \(A(x)\) as a linear map being its
   matrix determinant; the expanding-case right-hand-side identity
   (\Cref{sumPosExp_eq_integral_log_abs_det_of_expanding}) identifies the same integral with

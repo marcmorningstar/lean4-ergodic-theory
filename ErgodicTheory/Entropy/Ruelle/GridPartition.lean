@@ -290,8 +290,7 @@ lemma inGridBox_mono {k : ℕ} {x : EuclideanSpace ℝ (Fin d)} (h : InGridBox k
 lemma gridCode_eq_of_succ {k : ℕ} {x y : EuclideanSpace ℝ (Fin d)}
     (h : gridCode (k + 1) x = gridCode (k + 1) y) : gridCode k x = gridCode k y := by
   by_cases hx : InGridBox (k + 1) x
-  · -- Both points are in the big box with the same coordinates.
-    obtain ⟨v, hv⟩ : ∃ v, gridCode (k + 1) x = some v := by
+  · obtain ⟨v, hv⟩ : ∃ v, gridCode (k + 1) x = some v := by
       cases hc : gridCode (k + 1) x with
       | none => exact absurd (gridCode_none_iff.1 hc) (not_not.2 hx)
       | some v => exact ⟨v, rfl⟩
@@ -334,7 +333,6 @@ lemma monotone_generatedSigmaAlgebra_gridPartition (μ : Measure (EuclideanSpace
     Monotone fun k => Entropy.generatedSigmaAlgebra μ (gridPartition μ k) := by
   refine monotone_nat_of_le_succ fun k => MeasurableSpace.generateFrom_le ?_
   rintro _ ⟨c, rfl⟩
-  -- `gridCell k c` is a union of cells of the finer grid.
   have hunion : gridCell k c
       = ⋃ c' ∈ {c' | ∃ x, gridCode (k + 1) x = c' ∧ gridCode k x = c}, gridCell (k + 1) c' := by
     ext y
@@ -366,7 +364,6 @@ lemma measurable_apply_iSup_gridPartition (μ : Measure (EuclideanSpace ℝ (Fin
     have hbd : Bornology.IsBounded ({x} : Set (EuclideanSpace ℝ (Fin d))) :=
       Bornology.isBounded_singleton
     have hev := eventually_inGridBox_of_isBounded hbd
-    -- `|f k x - x i| ≤ 2⁻ᵏ` eventually.
     have hclose : ∀ᶠ k : ℕ in atTop, dist (f k x) (x i) ≤ ((2 : ℝ) ^ k)⁻¹ := by
       filter_upwards [hev] with k hk
       have hbox := hk x rfl
@@ -423,11 +420,10 @@ theorem iSup_generatedSigmaAlgebra_gridPartition (μ : Measure (EuclideanSpace �
 theorem ksEntropy_le_of_gridPartition {μ : Measure (EuclideanSpace ℝ (Fin d))}
     [IsProbabilityMeasure μ] {S : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     (hS : MeasurePreserving S μ μ) {c : ℝ}
-    (h : ∀ᶠ k : ℕ in atTop, Entropy.ksEntropyPartition hS (gridPartition μ k) ≤ c) :
-    Entropy.ksEntropy hS ≤ (c : EReal) := by
+    (h : ∀ᶠ k : ℕ in atTop, Entropy.ksEntropyPartition S (gridPartition μ k) ≤ c) :
+    Entropy.ksEntropy μ S ≤ (c : EReal) := by
   refine iSup_le fun m => iSup_le fun Q => ?_
   have : Nonempty (Fin m) := Entropy.MeasurePartition.index_nonempty Q
-  -- The grids, reindexed by `Fin`.
   set B : ℕ → Σ n, Entropy.MeasurePartition μ (Fin n) := fun k =>
     ⟨Fintype.card (Option (Fin d → Fin (2 * 4 ^ k))),
       (gridPartition μ k).reindex (Fintype.equivFin _).symm⟩ with hB
@@ -441,14 +437,13 @@ theorem ksEntropy_le_of_gridPartition {μ : Measure (EuclideanSpace ℝ (Fin d))
     simp only [hgen]; exact iSup_generatedSigmaAlgebra_gridPartition μ
   have hzero := Entropy.tendsto_condEntropy_genJoin_seq_zero Q B hmono hsat
   simp only [hgen] at hzero
-  -- `h(Q) ≤ h(grid k) + H(Q | grid k) ≤ c + H(Q | grid k) → c`.
-  have hle : ∀ᶠ k : ℕ in atTop, Entropy.ksEntropyPartition hS Q
+  have hle : ∀ᶠ k : ℕ in atTop, Entropy.ksEntropyPartition S Q
       ≤ c + Entropy.condEntropy μ
         (Entropy.generatedSigmaAlgebra μ (gridPartition μ k)) Q.cells := by
     filter_upwards [h] with k hk
     have := Entropy.ksEntropyPartition_le_add_condEntropy hS Q (gridPartition μ k)
     linarith
-  have hreal : Entropy.ksEntropyPartition hS Q ≤ c := by
+  have hreal : Entropy.ksEntropyPartition S Q ≤ c := by
     have hlim := (tendsto_const_nhds (x := c)).add hzero
     rw [add_zero] at hlim
     exact ge_of_tendsto hlim hle

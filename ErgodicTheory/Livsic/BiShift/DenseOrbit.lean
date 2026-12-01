@@ -101,14 +101,12 @@ theorem exists_orbit_mem_symCyl (z : BiShift α₀) (N : ℕ) :
   · refine ⟨0, ?_⟩
     intro j hj
     exact absurd hj (Nat.not_lt_zero _)
-  -- `N ≥ 1`: build the length-`2N-1` window word on indices `-(N-1) … (N-1)`.
   set w := List.ofFn (fun m : Fin (2 * N - 1) => z ((m : ℤ) - ((N : ℤ) - 1))) with hw
   have hwlen : w.length = 2 * N - 1 := by rw [hw]; simp
   obtain ⟨k₀, hk₀⟩ : ∃ k₀, (Encodable.decode (α := List α₀) k₀).getD [] = w :=
     ⟨Encodable.encode w, by rw [Encodable.encodek]; rfl⟩
   refine ⟨(prefixList α₀ k₀).length + (N - 1), ?_⟩
   intro j hj
-  -- `i` is the block offset corresponding to the target index `j`.
   set i := (j + ((N : ℤ) - 1)).toNat with hi_def
   have hi_lt : i < 2 * N - 1 := by omega
   have hi_word : i < (word α₀ k₀).length := by

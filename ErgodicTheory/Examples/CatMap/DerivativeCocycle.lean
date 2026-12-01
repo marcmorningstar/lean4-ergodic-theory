@@ -107,19 +107,13 @@ constant cocycle with generator `catℝ = !![2,1;1,1]` over the ergodic Arnold c
 Unlike `ErgodicTheory.catMapMatrix_exponents`, the base here is the hyperbolic toral
 automorphism, not the doubling map. -/
 theorem catTorus_constCocycle_exponents :
-    ErgodicTheory.exponents ergodic_catTorus (ErgodicTheory.const_det_ne_zero catℝ_det_ne_zero)
-        (ErgodicTheory.const_measurable catℝ) (ErgodicTheory.const_integrableLogNorm catℝ)
-        (ErgodicTheory.const_integrableLogNorm_inv catℝ)
+    ErgodicTheory.exponents volume catTorus (fun _ => catℝ)
         ⟨(0 : ℕ), lt_of_lt_of_eq (Fin.isLt (0 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = Real.log ((3 + Real.sqrt 5) / 2) ∧
-    ErgodicTheory.exponents ergodic_catTorus (ErgodicTheory.const_det_ne_zero catℝ_det_ne_zero)
-        (ErgodicTheory.const_measurable catℝ) (ErgodicTheory.const_integrableLogNorm catℝ)
-        (ErgodicTheory.const_integrableLogNorm_inv catℝ)
+    ErgodicTheory.exponents volume catTorus (fun _ => catℝ)
         ⟨(1 : ℕ), lt_of_lt_of_eq (Fin.isLt (1 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = Real.log ((3 - Real.sqrt 5) / 2) := by
   obtain ⟨h0, h1⟩ := ErgodicTheory.catMapGen_eigenvalues_closedForm
-  -- The sorted eigenvalues of `|catℝ|` are those of `catℝ = catMapGen`; bridge the
-  -- (proof-irrelevant) Hermitian witness `catℝ_posSemidef.isHermitian` to `catMapGen_isHermitian`.
   have hbridge : ∀ i : Fin (Fintype.card (Fin 2)),
       (ErgodicTheory.absMatrix_isHermitian catℝ).eigenvalues₀ i
         = ErgodicTheory.catMapGen_isHermitian.eigenvalues₀ i := fun i =>
@@ -144,14 +138,8 @@ The top Lyapunov exponent of the constant cat-map cocycle `catℝ` over the ergo
 map `catTorus` is `log((3 + √5)/2) > 0`.  Positivity is the hyperbolicity of the cat map:
 `(3 + √5)/2 > 1`. -/
 theorem catTorus_constCocycle_topExponent_pos :
-    0 < ErgodicTheory.topExponent ergodic_catTorus
-        (ErgodicTheory.const_det_ne_zero catℝ_det_ne_zero)
-        (ErgodicTheory.const_measurable catℝ) (ErgodicTheory.const_integrableLogNorm catℝ)
-        (ErgodicTheory.const_integrableLogNorm_inv catℝ) := by
-  -- The top exponent is `exponents … ⟨0, _⟩`, which `catTorus_constCocycle_exponents` evaluates to
-  -- `log((3+√5)/2)`.
+    0 < ErgodicTheory.topExponent volume catTorus (fun _ => catℝ) := by
   rw [ErgodicTheory.topExponent, catTorus_constCocycle_exponents.1]
-  -- `(3 + √5)/2 > 1`, so its log is positive.
   apply Real.log_pos
   have h5 : (0 : ℝ) ≤ Real.sqrt 5 := Real.sqrt_nonneg 5
   linarith
@@ -232,17 +220,8 @@ constant cocycle over the ergodic Arnold cat map `catTorus`, its top Lyapunov ex
 `catTorus_constCocycle_topExponent_pos`, namely `log((3 + √5)/2) > 0`. That `catLift` is a lift of
 the cat map is `coverProj_comp_catLift` (`mk ∘ catLift = catTorus ∘ mk`). -/
 theorem catLift_derivativeCocycle_topExponent_pos :
-    0 < ErgodicTheory.topExponent ergodic_catTorus
-        (ErgodicTheory.const_det_ne_zero derivativeCocycle_catLift_det_ne_zero)
-        (ErgodicTheory.const_measurable
-          (ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2))))
-        (ErgodicTheory.const_integrableLogNorm
-          (ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2))))
-        (ErgodicTheory.const_integrableLogNorm_inv
-          (ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2)))) := by
-  -- The constant generator `derivativeCocycle catLift 0` equals `catℝ`; transport the
-  -- positivity along this equality.  Generalizing the (proof-irrelevant) hypothesis bundles first
-  -- lets the single `rw` retype the whole `topExponent` term.
+    0 < ErgodicTheory.topExponent volume catTorus
+        (fun _ => ErgodicTheory.derivativeCocycle catLift (0 : EuclideanSpace ℝ (Fin 2))) := by
   have hpos := catTorus_constCocycle_topExponent_pos
   generalize derivativeCocycle_catLift_det_ne_zero = hdet
   revert hdet

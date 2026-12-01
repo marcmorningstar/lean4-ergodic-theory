@@ -95,9 +95,9 @@ have measure zero, so `entropy_le_log_card_filter` — whose filter predicate is
 applies directly, the cell measures summing to `1` over a probability space. -/
 lemma entropy_le_log_posAtomCount {ι : Type*} [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :
-    ksEntropySeq hT P n ≤ Real.log (posAtomCount hT P n) := by
+    ksEntropySeq T P n ≤ Real.log (posAtomCount hT P n) := by
   classical
-  rw [ksEntropySeq, posAtomCount]
+  rw [ksEntropySeq_def hT, posAtomCount]
   refine entropy_le_log_card_filter μ (ksJoin hT P n).cells _ ?_ ?_
     (ksJoin hT P n).sum_toReal_measure_eq_one
   · have := posAtomCount_pos hT P n
@@ -119,13 +119,13 @@ comparison. -/
 theorem ksEntropyPartition_le_limsup_log_posAtomCount {ι : Type*} [Fintype ι]
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
-    ksEntropyPartition hT P
+    ksEntropyPartition T P
       ≤ limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (posAtomCount hT P n)) atTop := by
   classical
   have := P.index_nonempty
-  set u : ℕ → ℝ := fun n => ksEntropySeq hT P n / n with hu
+  set u : ℕ → ℝ := fun n => ksEntropySeq T P n / n with hu
   set v : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (posAtomCount hT P n) with hv
-  have htends : Tendsto u atTop (𝓝 (ksEntropyPartition hT P)) := tendsto_ksEntropySeq hT P
+  have htends : Tendsto u atTop (𝓝 (ksEntropyPartition T P)) := tendsto_ksEntropySeq hT P
   have hle : u ≤ᶠ[atTop] v := by
     filter_upwards [eventually_ge_atTop 1] with n hn
     have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
@@ -154,7 +154,7 @@ theorem ksEntropyPartition_le_limsup_log_posAtomCount {ι : Type*} [Fintype ι]
           exact mul_le_mul_of_nonneg_left hlog_le (le_of_lt (inv_pos.mpr hn0))
       _ = Real.log (Fintype.card ι) := by
           rw [← mul_assoc, inv_mul_cancel₀ (ne_of_gt hn0), one_mul]
-  calc ksEntropyPartition hT P = limsup u atTop := htends.limsup_eq.symm
+  calc ksEntropyPartition T P = limsup u atTop := htends.limsup_eq.symm
     _ ≤ limsup v atTop := limsup_le_limsup hle htends.isCoboundedUnder_le hv_bdd
 
 /-- **Entropy bound from positive-measure atom-count growth.**
@@ -172,7 +172,7 @@ theorem ksEntropyPartition_le_of_posAtomCount_growth {ι : Type*} [Fintype ι]
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {C R : ℝ} (hC : 1 ≤ C)
     (hgrow : ∀ᶠ n : ℕ in atTop, (posAtomCount hT P n : ℝ) ≤ C * Real.exp (n * R)) :
-    ksEntropyPartition hT P ≤ R := by
+    ksEntropyPartition T P ≤ R := by
   set v : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log (posAtomCount hT P n) with hv
   set w : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * Real.log C + R with hw
   have hC0 : (0 : ℝ) < C := lt_of_lt_of_le one_pos hC
@@ -202,7 +202,7 @@ theorem ksEntropyPartition_le_of_posAtomCount_growth {ι : Type*} [Fintype ι]
       simp only [hv]
       exact mul_nonneg (by positivity)
         (Real.log_nonneg (by exact_mod_cast (posAtomCount_pos hT P n)))
-  calc ksEntropyPartition hT P
+  calc ksEntropyPartition T P
       ≤ limsup v atTop := ksEntropyPartition_le_limsup_log_posAtomCount hT P
     _ ≤ limsup w atTop := limsup_le_limsup hvw hvcob hw_tendsto.isBoundedUnder_le
     _ = R := hw_tendsto.limsup_eq
@@ -223,7 +223,7 @@ theorem ksEntropyPartition_le_of_posAtomCount_growth_poly {ι : Type*} [Fintype 
     (P : MeasurePartition μ ι) {R : ℝ}
     (hgrow : ∀ ε : ℝ, 0 < ε →
       ∀ᶠ n : ℕ in atTop, (posAtomCount hT P n : ℝ) ≤ Real.exp (n * (R + ε))) :
-    ksEntropyPartition hT P ≤ R := by
+    ksEntropyPartition T P ≤ R := by
   refine le_of_forall_pos_le_add fun ε hε => ?_
   refine ksEntropyPartition_le_of_posAtomCount_growth hT P (C := 1) le_rfl ?_
   filter_upwards [hgrow ε hε] with n hn

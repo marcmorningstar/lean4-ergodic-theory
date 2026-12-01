@@ -77,7 +77,7 @@ open scoped Matrix.Norms.L2Operator
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 variable {μ : Measure X} {T : X → X}
 
 /-! ## The exterior (compound) cocycle generator -/
@@ -92,7 +92,7 @@ noncomputable def extGen (k : ℕ) (A : X → Matrix (Fin d) (Fin d) ℝ) :
       (Fin (Module.finrank ℝ (⋀[ℝ]^k (EuclideanSpace ℝ (Fin d))))) ℝ :=
   fun x => ExteriorNorm.compoundMatrix k (A x)
 
-omit [MeasurableSpace X] [NeZero d] in
+omit [MeasurableSpace X] in
 /-- **The exterior power of the cocycle is the cocycle of the exterior power.** The iterate of
 the compound cocycle generator equals the compound of the cocycle iterate:
 `cocycle (extGen k A) T n x = C_k(cocycle A T n x)`.
@@ -116,6 +116,7 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
+include hT hA hAmeas hint hint' in
 /-- **The `k`-volume growth rate equals `Γ_k`.** For `μ`-a.e. `x`,
 `(1/n) log ‖C_k(cocycle A T n x)‖ → Γ_k`. The operator norm of the compound matrix is the
 product of the top-`k` singular values (`ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound`),
@@ -123,19 +124,20 @@ i.e. the largest `k × k` minor growth / `k`-dimensional volume growth; its grow
 partial sum `Γ_k` of the top-`k` Lyapunov exponents.
 
 We rewrite `‖C_k(cocycle A T n x)‖ = sprod_k` and apply `gammaK_tendsto`. -/
-theorem tendsto_log_opNorm_compound_cocycle {k : ℕ} (hk : k ≤ d) :
+theorem tendsto_log_opNorm_compound_cocycle {k : ℕ} (hk : k ≤ d) [NeZero d] :
     ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ‖ExteriorNorm.compoundMatrix k (cocycle A T n x)‖) atTop
-      (𝓝 (gammaK hT hA hAmeas hint hint' hk)) := by
+      (𝓝 (gammaK μ T A k)) := by
   filter_upwards [gammaK_tendsto hT hA hAmeas hint hint' hk] with x hx
   refine hx.congr (fun n => ?_)
   rw [sprod, ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound]
 
+include hT hA hAmeas hint hint' in
 /-- **`Γ_1` is the top Lyapunov exponent.** The first partial sum `Γ_1 = ∑_{i<1} exponents i`
 equals `exponents 0 = topExponent`. -/
-theorem gammaK_one_eq_topExponent (h1 : 1 ≤ d) :
-    gammaK hT hA hAmeas hint hint' h1 = topExponent hT hA hAmeas hint hint' := by
+theorem gammaK_one_eq_topExponent (h1 : 1 ≤ d) [NeZero d] :
+    gammaK μ T A 1 = topExponent μ T A := by
   rw [gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' h1, topExponent,
     Finset.sum_fin_eq_sum_range, Finset.sum_range_one]
   simp only [Nat.lt_one_iff, dite_eq_left]
@@ -147,7 +149,6 @@ end Growth
 
 section PositiveSum
 
-omit [NeZero d] in
 /-- The number of indices `≤ (i:ℕ)` in `Fin d` is `(i:ℕ) + 1`. -/
 private lemma card_filter_le_eq (i : Fin d) :
     (Finset.univ.filter (fun j : Fin d => (j : ℕ) ≤ (i : ℕ))).card = (i : ℕ) + 1 := by
@@ -157,7 +158,6 @@ private lemma card_filter_le_eq (i : Fin d) :
     ext x; simp only [Finset.mem_filter, Finset.mem_range]; have := i.2; omega]
   simp
 
-omit [NeZero d] in
 /-- The number of indices `< n` in `Fin d` (for `n ≤ d`) is `n`. -/
 private lemma card_filter_lt_eq {n : ℕ} (hn : n ≤ d) :
     (Finset.univ.filter (fun j : Fin d => (j : ℕ) < n)).card = n := by
@@ -167,7 +167,6 @@ private lemma card_filter_lt_eq {n : ℕ} (hn : n ≤ d) :
     ext x; simp only [Finset.mem_filter, Finset.mem_range]; omega]
   simp
 
-omit [NeZero d] in
 /-- **The positive entries of an antitone sequence form an initial segment.**
 For an antitone `lam : Fin d → ℝ` and `i : Fin d`, `lam i` is strictly positive iff its index
 is below the count of positive entries. -/
@@ -176,8 +175,7 @@ private lemma pos_iff_lt_card_pos {lam : Fin d → ℝ} (hanti : Antitone lam) (
   classical
   set kp := (Finset.univ.filter (fun j => 0 < lam j)).card with hkp
   constructor
-  · -- if `0 < lam i` then by antitonicity all `j ≤ i` are positive, so `i + 1 ≤ kp`.
-    intro hi
+  · intro hi
     have hsub : (Finset.univ.filter (fun m : Fin d => (m : ℕ) ≤ (i : ℕ)))
         ⊆ Finset.univ.filter (fun m => 0 < lam m) := by
       intro m hm
@@ -187,9 +185,7 @@ private lemma pos_iff_lt_card_pos {lam : Fin d → ℝ} (hanti : Antitone lam) (
     have hcard := Finset.card_le_card hsub
     rw [card_filter_le_eq i] at hcard
     omega
-  · -- if `(i:ℕ) < kp` but `lam i ≤ 0`, then all `j ≥ i` are non-positive, so the positive
-    -- filter is contained in `{j | (j:ℕ) < i}`, giving `kp ≤ i`, a contradiction.
-    intro hi
+  · intro hi
     by_contra hle
     rw [not_lt] at hle
     have hsub : Finset.univ.filter (fun m => 0 < lam m)
@@ -209,6 +205,7 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
+include hT hA hAmeas hint hint' in
 /-- **The positive-exponent sum is the maximal partial sum.** Writing
 `k₊ = #{i | 0 < exponents i}` for the number of strictly positive Lyapunov exponents, the sum of
 the positive exponents equals the partial sum `Γ_{k₊} = ∑_{i<k₊} exponents i`.
@@ -219,14 +216,13 @@ the filtered positive sum coincides with the top-`k₊` prefix sum, which is `Γ
 sequence `exponents`, the maximum is attained exactly at `k = k₊` (adding any non-positive
 exponent does not increase the sum). -/
 theorem sumPosExp_eq_gammaK_card_pos
-    (hk : (Finset.univ.filter (fun i => 0 < exponents hT hA hAmeas hint hint' i)).card ≤ d) :
-    sumPosExp hT hA hAmeas hint hint' = gammaK hT hA hAmeas hint hint' hk := by
+    (hk : (Finset.univ.filter (fun i => 0 < exponents μ T A i)).card ≤ d) [NeZero d] :
+    sumPosExp μ T A = gammaK μ T A
+      (Finset.univ.filter (fun i => 0 < exponents μ T A i)).card := by
   classical
-  set kp := (Finset.univ.filter (fun i => 0 < exponents hT hA hAmeas hint hint' i)).card with hkp
+  set kp := (Finset.univ.filter (fun i => 0 < exponents μ T A i)).card with hkp
   rw [gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' hk, sumPosExp]
-  -- bijection `{i | 0 < exponents i} ↔ Fin kp`, `j ↦ (j:ℕ)`, inverse `i ↦ Fin.castLE hk i`.
-  -- membership of a positive index in `Fin kp`:
-  have hmem : ∀ j ∈ Finset.univ.filter (fun i => 0 < exponents hT hA hAmeas hint hint' i),
+  have hmem : ∀ j ∈ Finset.univ.filter (fun i => 0 < exponents μ T A i),
       (j : ℕ) < kp := by
     intro j hj
     rw [Finset.mem_filter] at hj
@@ -236,8 +232,7 @@ theorem sumPosExp_eq_gammaK_card_pos
     (fun (j : Fin d) (hj : j ∈ _) => (⟨(j : ℕ), hmem j hj⟩ : Fin kp))
     (fun (i : Fin kp) (_ : i ∈ Finset.univ) => Fin.castLE hk i)
     (fun j _ => Finset.mem_univ _) ?_ (fun j _ => Fin.ext rfl) (fun i _ => rfl) (fun j _ => rfl)
-  · -- the inverse map lands in the positive filter
-    intro i _
+  · intro i _
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
     rw [pos_iff_lt_card_pos (exponents_antitone hT hA hAmeas hint hint')]

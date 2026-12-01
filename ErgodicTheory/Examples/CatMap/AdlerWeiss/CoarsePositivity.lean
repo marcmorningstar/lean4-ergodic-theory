@@ -81,21 +81,21 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-- **Partition-level entropy lower bound from geometric atom-measure decay.** If every atom of the
 `n`-fold iterated join of a finite measurable partition `P` has measure at most `C · θⁿ`
-(`0 < θ`, `0 < C`), then `-log θ ≤ ksEntropyPartition hT P`. This is the partition-relative form of
+(`0 < θ`, `0 < C`), then `-log θ ≤ ksEntropyPartition T P`. This is the partition-relative form of
 `ksEntropy_ge_of_atom_measure_le` (which lifts it further to the system entropy). -/
 theorem ksEntropyPartition_ge_of_atom_measure_le {ι : Type*} [Fintype ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {θ C : ℝ} (hθ : 0 < θ) (hC : 0 < C)
     (hatom : ∀ n (f : Fin n → ι),
       μ (ksJoinCells P.cells T n f) ≤ ENNReal.ofReal (C * θ ^ n)) :
-    -Real.log θ ≤ ksEntropyPartition hT P := by
+    -Real.log θ ≤ ksEntropyPartition T P := by
   refine ksEntropyPartition_ge_of_seq_bound hT P (L := -Real.log θ) (c := Real.log C) ?_
   intro n
   have hθn : (0 : ℝ) < θ ^ n := pow_pos hθ n
   have hε : (0 : ℝ) < C * θ ^ n := mul_pos hC hθn
   have hle : ∀ f : Fin n → ι, (μ ((ksJoin hT P n).cells f)).toReal ≤ C * θ ^ n := fun f =>
     ENNReal.toReal_le_of_le_ofReal hε.le (hatom n f)
-  have hlb : ksEntropySeq hT P n ≥ -Real.log (C * θ ^ n) :=
+  have hlb : ksEntropySeq T P n ≥ -Real.log (C * θ ^ n) :=
     entropy_ge_neg_log_of_forall_le (ksJoin hT P n) hle
   have hrw : -Real.log (C * θ ^ n) = (n : ℝ) * -Real.log θ - Real.log C := by
     rw [Real.log_mul hC.ne' hθn.ne', Real.log_pow]; ring
@@ -177,8 +177,7 @@ lemma awBox_eq_iUnion_src (i : Fin 2) :
   apply Set.Subset.antisymm
   · intro v hv
     fin_cases i
-    · -- R₁: pC ∈ [0,φ) splits into [0,φ−1) ∪ [φ−1,1) ∪ [1,φ)
-      simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
+    · simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
       obtain ⟨⟨hp0, hp1⟩, hq0, hq1⟩ := hv
       rcases lt_or_ge (pC v) (phiAW - 1) with h | h
       · refine Set.mem_iUnion.2 ⟨0, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
@@ -197,8 +196,7 @@ lemma awBox_eq_iUnion_src (i : Fin 2) :
           Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four, Matrix.tail_cons,
           Matrix.head_cons]
           refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
-    · -- R₂: pC ∈ [φ,φ²) splits into [φ,2) ∪ [2,φ²)
-      simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
+    · simp only [awBox, Set.mem_ofPred_eq, Set.mem_Ico] at hv
       obtain ⟨⟨hp0, hp1⟩, hq0, hq1⟩ := hv
       rcases lt_or_ge (pC v) 2 with h | h
       · refine Set.mem_iUnion.2 ⟨3, Set.mem_iUnion.2 ⟨rfl, ?_⟩⟩
@@ -555,7 +553,6 @@ lemma volume_coarseAtom_le (N : ℕ) (f : Fin N → Fin 2) :
   | succ n =>
     have hlam0 : lam ≠ 0 := lam_pos.ne'
     have hphi2 : (0 : ℝ) < phiAW + 2 := by linarith [phiAW_pos]
-    -- coarse atom ⊆ clean atom ∪ (null junk union)
     have hjunk : MeasurableSet (awCell 0) := by
       rw [awCell_zero]
       exact (MeasurableSet.iUnion fun e => measurableSet_catProj_image_branchBox e).compl
@@ -595,7 +592,7 @@ lemma volume_coarseAtom_le (N : ℕ) (f : Fin N → Fin 2) :
 `log λ − log 2 ≤ ksEntropyPartition catTorus coarseAWComplPartition`. -/
 theorem coarseAW_ksEntropyPartition_ge :
     Real.log lam - Real.log 2
-      ≤ ksEntropyPartition measurePreserving_catTorus coarseAWComplPartition := by
+      ≤ ksEntropyPartition catTorus coarseAWComplPartition := by
   have hθ : (0 : ℝ) < 2 / lam := div_pos two_pos lam_pos
   have hmain := ksEntropyPartition_ge_of_atom_measure_le measurePreserving_catTorus
     coarseAWComplPartition hθ coarseC_pos volume_coarseAtom_le
@@ -606,7 +603,7 @@ theorem coarseAW_ksEntropyPartition_ge :
 positive Kolmogorov–Sinai lower bound for a coarse (non-generating) partition of the cat map:
 `0 < ksEntropyPartition catTorus coarseAWComplPartition`, since `λ = (3+√5)/2 > 2`. -/
 theorem coarseAW_ksEntropyPartition_pos :
-    0 < ksEntropyPartition measurePreserving_catTorus coarseAWComplPartition := by
+    0 < ksEntropyPartition catTorus coarseAWComplPartition := by
   have hpos : 0 < Real.log lam - Real.log 2 := by
     have hlt : Real.log 2 < Real.log lam := by
       apply Real.log_lt_log (by norm_num)

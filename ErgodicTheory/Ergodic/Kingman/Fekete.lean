@@ -145,23 +145,19 @@ theorem exists_fekete (hT : MeasurePreserving T μ μ) {g : ℕ → X → ℝ}
     ∃ γ : ℝ, Tendsto (fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1)) atTop (𝓝 γ) := by
   set a : ℕ → ℝ := fun n => ∫ x, g n x ∂μ with hadef
   have hsa : Subadditive a := integral_subadditive hT hsub hint
-  -- Bridge the `n+1`-indexed bound to a bound on `{a n / n}` over all `n`.
   have hbdd' : BddBelow (Set.range fun n : ℕ => a n / n) := by
     obtain ⟨lb, hlb⟩ := hbdd
     refine ⟨min lb 0, ?_⟩
     rintro y ⟨n, rfl⟩
     rcases n with _ | m
-    · -- `n = 0`: `a 0 / 0 = 0 ≥ min lb 0`.
-      simp only [Nat.cast_zero, div_zero]
+    · simp only [Nat.cast_zero, div_zero]
       exact min_le_right lb 0
-    · -- `n = m + 1`: bounded by `lb` from `hbdd`.
-      have hmem : a (m + 1) / ((m : ℝ) + 1)
+    · have hmem : a (m + 1) / ((m : ℝ) + 1)
           ∈ Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1) :=
         ⟨m, by simp only [hadef]⟩
       have : (fun n : ℕ => a n / n) (m + 1) = a (m + 1) / ((m : ℝ) + 1) := by push_cast; ring
       rw [this]
       exact le_trans (min_le_left lb 0) (hlb hmem)
-  -- Fekete: `a n / n → γ`, and the shifted sequence shares the limit.
   refine ⟨hsa.lim, ?_⟩
   have hlim := hsa.tendsto_lim hbdd'
   rw [← tendsto_add_atTop_iff_nat (f := fun n : ℕ => a n / n) 1] at hlim
@@ -178,50 +174,40 @@ equal (finite) measure, hence agree a.e.; ranging over rational `c` gives invari
 theorem ae_eq_comp_of_le_comp [IsFiniteMeasure μ]
     (hT : MeasurePreserving T μ μ) {F : X → ℝ} (hF : AEMeasurable F μ)
     (hle : ∀ᵐ x ∂μ, F x ≤ F (T x)) : F ∘ T =ᵐ[μ] F := by
-  -- A measurable representative for the level-set null-measurability.
   set F0 : X → ℝ := hF.mk F with hF0def
   have hF0m : Measurable F0 := hF.measurable_mk
   have hFF0 : F =ᵐ[μ] F0 := hF.ae_eq_mk
-  -- For each rational `c`, `{c ≤ F}` and its preimage agree a.e.
   have hkey : ∀ c : ℚ, T ⁻¹' {x | (c : ℝ) ≤ F x} =ᵐ[μ] {x | (c : ℝ) ≤ F x} := by
     intro c
     set s : Set X := {x | (c : ℝ) ≤ F x} with hs
-    -- `s` is null-measurable via the representative `F0`.
     have hsmeas : NullMeasurableSet s μ := by
       have hseq : s =ᵐ[μ] {x | (c : ℝ) ≤ F0 x} := by
         rw [Filter.eventuallyEqSet_iff]
         filter_upwards [hFF0] with x hx
         simp only [hs, Set.mem_ofPred_eq, hx]
       exact (measurableSet_le measurable_const hF0m).nullMeasurableSet.congr hseq.symm
-    -- `s ⊆ᵐ T⁻¹ s` because a.e. `F x ≤ F (T x)`.
     have hsub : s ≤ᵐ[μ] T ⁻¹' s := by
       filter_upwards [hle] with x hx hxs
       have hxs' : (c : ℝ) ≤ F x := hxs
       exact le_trans hxs' hx
-    -- equal measures.
     have hmeq : μ (T ⁻¹' s) = μ s := hT.measure_preimage hsmeas
-    -- `s =ᵐ T⁻¹ s` (a.e. subset of equal finite measure).
     have : s =ᵐ[μ] T ⁻¹' s :=
       ae_eq_of_ae_subset_of_measure_ge hsub (le_of_eq hmeq) hsmeas (measure_ne_top μ _)
     exact this.symm
-  -- Collect over rationals: a.e. `x` satisfies the equivalence for all `c`.
   have hall : ∀ᵐ x ∂μ, ∀ c : ℚ,
       (x ∈ T ⁻¹' {x | (c : ℝ) ≤ F x}) ↔ (x ∈ {x | (c : ℝ) ≤ F x}) := by
     rw [ae_all_iff]
     intro c
     exact Filter.eventuallyEqSet_iff.1 (hkey c)
   filter_upwards [hall] with x hx
-  -- From `∀ c, (c ≤ F (T x)) ↔ (c ≤ F x)`, deduce `F (T x) = F x`.
   change F (T x) = F x
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
-  · -- `F (T x) < F x`: pick rational `c` in between, contradict via `hx`.
-    obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn hlt
+  · obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn hlt
     have := (hx c).symm
     simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
-  · -- `F x < F (T x)`: pick rational `c` with `F x < c < F (T x)`, contradict via `hx`.
-    obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn hgt
+  · obtain ⟨c, hc1, hc2⟩ := exists_rat_btwn hgt
     have := hx c
     simp only [Set.mem_preimage, Set.mem_ofPred_eq] at this
     exact absurd (this.1 hc2.le) (not_le.2 hc1)
@@ -254,14 +240,12 @@ theorem cdiv_le_birkhoffAverage {g : ℕ → X → ℝ} (hsub : IsSubadditiveCoc
 with the limsup of measurable representatives of each level `g (n+1)`. -/
 theorem aemeasurable_limsup_div {g : ℕ → X → ℝ} (hint : ∀ n, Integrable (g n) μ) :
     AEMeasurable (fun x => Filter.limsup (fun n => cdiv g n x) atTop) μ := by
-  -- Measurable representatives of each level.
   set g₀ : ℕ → X → ℝ := fun n => (hint n).1.mk with hg₀def
   have hg₀m : ∀ n, Measurable (g₀ n) := fun n => (hint n).1.measurable_mk
   have hgg₀ : ∀ n, g n =ᵐ[μ] g₀ n := fun n => (hint n).1.ae_eq_mk
   refine ⟨fun x => Filter.limsup (fun n => g₀ (n + 1) x / (n + 1)) atTop, ?_, ?_⟩
   · exact Measurable.limsup (fun n => (hg₀m (n + 1)).div_const _)
-  · -- The two sequences agree a.e. for all `n` simultaneously.
-    have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, g (n + 1) x = g₀ (n + 1) x :=
+  · have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, g (n + 1) x = g₀ (n + 1) x :=
       ae_all_iff.2 (fun n => hgg₀ (n + 1))
     filter_upwards [hall] with x hx
     simp only [cdiv]
@@ -330,14 +314,12 @@ theorem ae_ereal_limsup_le_condExp [IsFiniteMeasure μ]
     ∀ᵐ x ∂μ, Filter.limsup (fun n => ecdiv g n x) atTop
       ≤ ((μ[g 1 | MeasurableSpace.invariants T] x : ℝ) : EReal) := by
   filter_upwards [tendsto_birkhoffAverage_ae hT (hint 1)] with x hBconv
-  -- `A_{n+1}(g₁) x → B x`, so the shifted `EReal` sequence converges to `↑(B x)`.
   set B : ℝ := (μ[g 1 | MeasurableSpace.invariants T]) x with hBdef
   have hshift : Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop (𝓝 B) :=
     hBconv.comp (tendsto_add_atTop_nat 1)
   have heshift : Tendsto (fun n : ℕ => ((birkhoffAverage ℝ T (g 1) (n + 1) x : ℝ) : EReal))
       atTop (𝓝 ((B : ℝ) : EReal)) :=
     (continuous_coe_real_ereal.tendsto _).comp hshift
-  -- `limsup (ecdiv) ≤ limsup (↑A_{n+1}) = ↑B`.
   have hle : Filter.limsup (fun n => ecdiv g n x) atTop
       ≤ Filter.limsup (fun n : ℕ => ((birkhoffAverage ℝ T (g 1) (n + 1) x : ℝ) : EReal)) atTop := by
     refine Filter.limsup_le_limsup ?_ ?_ ?_
@@ -436,11 +418,9 @@ theorem ae_liminf_ofReal_fdefect_lt_top
     (hbdd : BddBelow (Set.range fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1))) :
     ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop ∂μ < ⊤ := by
   have hTm : Measurable T := hT.measurable
-  -- Measurable representatives for `fdefect n`, used in Fatou.
   set g₀ : ℕ → X → ℝ := fun n => (hint n).1.mk with hg₀def
   have hg₀m : ∀ n, Measurable (g₀ n) := fun n => (hint n).1.measurable_mk
   have hgg₀ : ∀ n, g n =ᵐ[μ] g₀ n := fun n => (hint n).1.ae_eq_mk
-  -- A measurable model of `ofReal (fdefect g n)`.
   set F : ℕ → X → ℝ := fun n x =>
     birkhoffAverage ℝ T (g₀ 1) (n + 1) x - g₀ (n + 1) x / (n + 1) with hFdef
   have hFm : ∀ n, Measurable (fun x => ENNReal.ofReal (F n x)) := by
@@ -449,7 +429,6 @@ theorem ae_liminf_ofReal_fdefect_lt_top
     refine Measurable.sub ?_ ((hg₀m (n + 1)).div_const _)
     change Measurable (fun x ↦ ((n + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum T (g₀ 1) (n + 1) x)
     exact (measurable_birkhoffSum (n := n + 1) hTm (hg₀m 1)).const_mul _
-  -- `F n =ᵐ fdefect g n` for all `n` simultaneously.
   have hFeq : ∀ᵐ x ∂μ, ∀ n, ENNReal.ofReal (F n x) = ENNReal.ofReal (fdefect (T := T) g n x) := by
     have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, g n x = g₀ n x := ae_all_iff.2 hgg₀
     have hbs : ∀ᵐ x ∂μ, ∀ n : ℕ,
@@ -466,18 +445,15 @@ theorem ae_liminf_ofReal_fdefect_lt_top
     rw [hba]
     simp only [cdiv]
     rw [hx (n + 1)]
-  -- Fatou for the measurable model.
   have hFatou : ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (F n x)) atTop ∂μ
       ≤ Filter.liminf (fun n => ∫⁻ x, ENNReal.ofReal (F n x) ∂μ) atTop :=
     lintegral_liminf_le hFm
-  -- The `liminf` integrand agrees a.e. with the one we want.
   have hlhs : ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (F n x)) atTop ∂μ
       = ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop ∂μ := by
     refine lintegral_congr_ae ?_
     filter_upwards [hFeq] with x hx
     exact congrArg (fun s => Filter.liminf s atTop) (funext hx)
   rw [hlhs] at hFatou
-  -- Compute `∫⁻ ofReal (F n) = ofReal (∫ d n) = ofReal (∫ g 1 − a_{n+1}/(n+1))`.
   have hintF : ∀ n, ∫⁻ x, ENNReal.ofReal (F n x) ∂μ
       = ENNReal.ofReal ((∫ x, g 1 x ∂μ) - (∫ x, g (n + 1) x ∂μ) / (n + 1)) := by
     intro n
@@ -489,7 +465,6 @@ theorem ae_liminf_ofReal_fdefect_lt_top
         (Filter.Eventually.of_forall (fdefect_nonneg hsub n)),
       integral_fdefect hT hint n]
   simp only [hintF] at hFatou
-  -- The `liminf` of the RHS is `ofReal (∫ g 1 − γ) < ∞`.
   obtain ⟨γ, hγ⟩ := exists_fekete hT hsub hint hbdd
   have hconv : Tendsto (fun n => ENNReal.ofReal
       ((∫ x, g 1 x ∂μ) - (∫ x, g (n + 1) x ∂μ) / (n + 1))) atTop
@@ -555,26 +530,20 @@ theorem ae_bot_lt_ereal_limsup [IsFiniteMeasure μ]
     ∀ᵐ x ∂μ, (⊥ : EReal) < Filter.limsup (fun n => ecdiv g n x) atTop := by
   filter_upwards [ae_liminf_fdefect_lt_top hT hsub hint hbdd,
     tendsto_birkhoffAverage_ae hT (hint 1)] with x hfin hBconv
-  -- `liminf (ofReal d_n) < ⊤`: choose a finite ceiling `C` with `liminf < C`.
   obtain ⟨C, hC1, hC2⟩ := exists_between hfin
-  -- Frequently `ofReal (d_n) < C`.
   have hfreq : ∃ᶠ n in atTop, ENNReal.ofReal (fdefect (T := T) g n x) < C :=
     frequently_lt_of_liminf_lt (by isBoundedDefault) hC1
-  -- Hence frequently `d_n < C.toReal`, i.e. `cdiv ≥ A_{n+1} − C.toReal`.
   have hBshift : Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop
       (𝓝 ((μ[g 1 | MeasurableSpace.invariants T]) x)) :=
     hBconv.comp (tendsto_add_atTop_nat 1)
   set B : ℝ := (μ[g 1 | MeasurableSpace.invariants T]) x with hBdef
-  -- Eventually `A_{n+1} x > B − 1`.
   have hev : ∀ᶠ n in atTop, B - 1 < birkhoffAverage ℝ T (g 1) (n + 1) x := by
     have := hBshift.eventually (eventually_gt_nhds (show B - 1 < B by linarith))
     exact this
-  -- Frequently `cdiv g n x > B − 1 − C.toReal`.
   set K : ℝ := B - 1 - C.toReal with hKdef
   have hKfreq : ∃ᶠ n in atTop, K ≤ cdiv g n x := by
     refine (hfreq.and_eventually hev).mono ?_
     rintro n ⟨hlt, hgt⟩
-    -- `ofReal (d_n) < C ⟹ d_n < C.toReal` (since `d_n ≥ 0`).
     have hdlt : fdefect (T := T) g n x < C.toReal := by
       by_contra hge
       rw [not_lt] at hge
@@ -582,11 +551,9 @@ theorem ae_bot_lt_ereal_limsup [IsFiniteMeasure μ]
         rw [← ENNReal.ofReal_toReal hC2.ne]
         exact ENNReal.ofReal_le_ofReal hge
       exact absurd hlt (not_lt.2 this)
-    -- `cdiv = A_{n+1} − d_n`.
     have hcd : cdiv g n x = birkhoffAverage ℝ T (g 1) (n + 1) x - fdefect (T := T) g n x := by
       simp only [fdefect]; ring
     rw [hcd, hKdef]; linarith
-  -- Lift to `EReal`: frequently `↑K ≤ ecdiv`, so `↑K ≤ limsup (ecdiv)`, and `⊥ < ↑K`.
   have hKle : ((K : ℝ) : EReal) ≤ Filter.limsup (fun n => ecdiv g n x) atTop := by
     refine le_limsup_of_frequently_le ?_ (by isBoundedDefault)
     exact hKfreq.mono fun n hn => by simpa only [ecdiv] using EReal.coe_le_coe_iff.2 hn
@@ -609,16 +576,13 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
   set B : X → ℝ := fun x => (μ[g 1 | MeasurableSpace.invariants T]) x with hBdef
   have hBint : Integrable B μ := integrable_condExp
   set fp : X → ℝ := fun x => Filter.limsup (fun n => cdiv g n x) atTop with hfpdef
-  -- `Δ x := B x − f₊ x`. It suffices to show `Δ` is integrable, since `f₊ = B − Δ`.
   set Δ : X → ℝ := fun x => B x - fp x with hΔdef
   suffices hΔ : Integrable Δ μ by
     have : (fun x => fp x) = fun x => B x - Δ x := by funext x; simp only [hΔdef]; ring
     rw [hfpdef] at this ⊢
     rw [this]; exact hBint.sub hΔ
-  -- `Δ` is AEMeasurable.
   have hfpm : AEMeasurable fp μ := aemeasurable_limsup_div (μ := μ) hint
   have hΔm : AEMeasurable Δ μ := hBint.aestronglyMeasurable.aemeasurable.sub hfpm
-  -- Pointwise on a good set: `0 ≤ Δ x ≤ liminf (defect)` and `ofReal (Δ x) ≤ liminf (ofReal d)`.
   have hpt : ∀ᵐ x ∂μ, ENNReal.ofReal (Δ x)
       ≤ Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop := by
     filter_upwards [tendsto_birkhoffAverage_ae hT (hint 1),
@@ -626,15 +590,12 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
       ae_liminf_fdefect_lt_top hT hsub hint hbdd] with x hBconv hba hfdlt
     have hBshift : Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop (𝓝 (B x)) :=
       hBconv.comp (tendsto_add_atTop_nat 1)
-    -- boundedness of `cdiv` (above, from `hba`) and of `A_{n+1}` (converges).
     have hbA : Filter.IsBoundedUnder (· ≤ ·) atTop (fun n => cdiv g n x) :=
       hba.isBoundedUnder_of_range
-    -- bounded below of `fdefect` (it is `≥ 0`).
     have hbdef : Filter.IsBoundedUnder (· ≥ ·) atTop (fun n => fdefect (T := T) g n x) := by
       refine ⟨0, ?_⟩
       simp only [eventually_map]
       exact Eventually.of_forall fun n => fdefect_nonneg hsub n x
-    -- cobounded `(· ≥ ·)`: from `liminf (ofReal d) < ⊤`, frequently `d n ≤ C.toReal`.
     have hcobdef : Filter.IsCoboundedUnder (· ≥ ·) atTop (fun n => fdefect (T := T) g n x) := by
       obtain ⟨C, hC1, hC2⟩ := exists_between hfdlt
       refine IsCoboundedUnder.of_frequently_le (a := C.toReal) ?_
@@ -646,13 +607,11 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
       exact absurd hn (not_lt.2 (le_trans (by
         rw [← ENNReal.ofReal_toReal hC2.ne]
         exact ENNReal.ofReal_le_ofReal hge.le) (le_refl _)))
-    -- `D := liminf fdefect`; `B − f₊ ≤ D` via the eventual bound `fdefect ≥ B − f₊ − 2δ`.
     set D : ℝ := Filter.liminf (fun n => fdefect (T := T) g n x) atTop with hDdef
     have hkey : B x - fp x ≤ D := by
       have hstep : ∀ δ : ℝ, 0 < δ → B x - fp x - 2 * δ ≤ D := by
         intro δ hδ
         refine le_liminf_of_le hcobdef ?_
-        -- Eventually `A_{n+1} > B x − δ` and `cdiv n < f₊ x + δ`.
         have hev1 : ∀ᶠ n in atTop, B x - δ < birkhoffAverage ℝ T (g 1) (n + 1) x :=
           hBshift.eventually (eventually_gt_nhds (by linarith))
         have hev2 : ∀ᶠ n in atTop, cdiv g n x < fp x + δ :=
@@ -674,13 +633,11 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
     calc ENNReal.ofReal (Δ x) = ENNReal.ofReal (B x - fp x) := rfl
       _ ≤ ENNReal.ofReal D := ENNReal.ofReal_le_ofReal hkey
       _ = _ := hmap
-  -- `Δ ≥ 0` a.e. (envelope `f₊ ≤ B`).
   have hΔnn : 0 ≤ᵐ[μ] Δ := by
     filter_upwards [tendsto_birkhoffAverage_ae hT (hint 1),
       ae_bot_lt_ereal_limsup hT hsub hint hbdd] with x hBconv hbot
     have hBshift : Tendsto (fun n : ℕ => birkhoffAverage ℝ T (g 1) (n + 1) x) atTop (𝓝 (B x)) :=
       hBconv.comp (tendsto_add_atTop_nat 1)
-    -- cobounded `(· ≤ ·)` of `cdiv` from `⊥ < limsup (ecdiv)` (frequently `cdiv ≥ K`).
     have hcob : Filter.IsCoboundedUnder (· ≤ ·) atTop (fun n => cdiv g n x) := by
       obtain ⟨K, _, hK2⟩ := EReal.lt_iff_exists_real_btwn.1 hbot
       refine IsCoboundedUnder.of_frequently_ge (a := K) ?_
@@ -703,15 +660,12 @@ theorem int_limsup_div_integrable_aux [IsFiniteMeasure μ]
     change (0 : ℝ) ≤ Δ x
     simp only [hΔdef]
     linarith
-  -- Finite lintegral: `∫⁻ ofReal Δ ≤ ∫⁻ liminf (ofReal d) < ∞`.
   have hfin : ∫⁻ x, ENNReal.ofReal (Δ x) ∂μ < ⊤ := by
     calc ∫⁻ x, ENNReal.ofReal (Δ x) ∂μ
         ≤ ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (fdefect (T := T) g n x)) atTop ∂μ :=
           lintegral_mono_ae hpt
       _ < ⊤ := ae_liminf_ofReal_fdefect_lt_top hT hsub hint hbdd
-  -- Conclude `Integrable Δ`.
   rw [Integrable, hasFiniteIntegral_iff_ofReal hΔnn]
   exact ⟨hΔm.aestronglyMeasurable, hfin⟩
-
 
 end ErgodicTheory.Kingman

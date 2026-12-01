@@ -229,37 +229,26 @@ theorem measure_cell_inter_preimage_eq_setLIntegral_transfer
           (μ.rnDeriv volume) (Function.invFunOn T (ξ.cells i ∩ U) y)
             / ENNReal.ofReal |(D (Function.invFunOn T (ξ.cells i ∩ U) y)).det| ∂volume := by
   set ρ := μ.rnDeriv volume with hρ
-  -- The piece `C = ξᵢ ∩ U` and the branch of the inverse of `T` on it.
   set C := ξ.cells i ∩ U with hC
   set j : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=
     Function.invFunOn T C with hj
-  -- The transfer density `g y = ρ (j y) / ofReal |det (D (j y))|`.
   set g : EuclideanSpace ℝ (Fin d) → ℝ≥0∞ :=
     fun y => ρ (j y) / ENNReal.ofReal |(D (j y)).det| with hg
-  -- `S := C ∩ T⁻¹' B`, a measurable set.
   have hSmeas : MeasurableSet (C ∩ T ⁻¹' B) := (hξ.measurableSet_piece i).inter (hTm hB)
   set S := C ∩ T ⁻¹' B with hS
-  -- `HasFDerivWithinAt` of `T` on `S`, inherited from the piece.
   have hHasFD : ∀ x ∈ S, HasFDerivWithinAt T (D x) S x := fun x hx =>
     (hξ.hasFDerivWithinAt i x hx.1).mono Set.inter_subset_left
-  -- `InjOn T S`, inherited from the piece.
   have hInjS : Set.InjOn T S := (hξ.injOn i).mono Set.inter_subset_left
-  -- Step 0: removing the `μ`-null set `Uᶜ`.
   have hstep0 : μ (ξ.cells i ∩ T ⁻¹' B) = μ S := by
     rw [hS, hC, Set.inter_right_comm, measure_inter_conull hξ.measure_compl]
-  -- Step 1: `μ S = ∫_S ρ ∂volume`.
   have hstep1 : μ S = ∫⁻ x in S, ρ x ∂volume := by
     conv_lhs => rw [← withDensity_rnDeriv_volume_eq hac]
     rw [withDensity_apply ρ hSmeas]
-  -- Step 2: the image of `S` under `T` is `T '' C ∩ B`.
   have hstep2 : T '' S = T '' C ∩ B := by
     rw [hS, Set.image_inter_preimage]
-  -- Step 3: the change-of-variables formula applied to `T` on `S` with integrand `g`.
   have hcov : ∫⁻ y in T '' S, g y ∂volume
       = ∫⁻ x in S, ENNReal.ofReal |(D x).det| * g (T x) ∂volume :=
     lintegral_image_eq_lintegral_abs_det_fderiv_mul volume hSmeas hHasFD hInjS g
-  -- Step 4: on `S ⊆ C` the integrand `ofReal|det D_x| * g (T x)` collapses to `ρ x`.
-  -- The density vanishes `volume`-a.e. on the (`μ`-null) critical set `{det D = 0}`.
   have hZmeas : MeasurableSet {x : EuclideanSpace ℝ (Fin d) | (D x).det = 0} :=
     measurableSet_eq_fun hDm measurable_const
   have hρZ : ∀ᵐ x ∂volume, (D x).det = 0 → ρ x = 0 := by
@@ -273,18 +262,15 @@ theorem measure_cell_inter_preimage_eq_setLIntegral_transfer
       = ∫⁻ x in S, ρ x ∂volume := by
     refine setLIntegral_congr_fun_ae hSmeas ?_
     filter_upwards [hρZ] with x hxZ hx
-    -- `invFunOn T C (T x) = x` by the left-inverse property of `invFunOn` on `C`.
     have hjx : j (T x) = x := (hξ.injOn i).leftInvOn_invFunOn hx.1
     rw [hg]
     simp only [hjx]
     by_cases hd : (D x).det = 0
     · rw [hxZ hd, hd, abs_zero, ENNReal.ofReal_zero, zero_mul]
-    -- The nonzero, finite ENNReal `ofReal |det D_x|`.
     have hposR : 0 < |(D x).det| := abs_pos.mpr hd
     have hne0 : ENNReal.ofReal |(D x).det| ≠ 0 := (ENNReal.ofReal_ne_zero_iff.mpr hposR)
     have hnetop : ENNReal.ofReal |(D x).det| ≠ ∞ := ENNReal.ofReal_ne_top
     exact ENNReal.mul_div_cancel hne0 hnetop
-  -- Assemble: `μ S = ∫_S ρ = ∫_S |det|·(g∘T) = ∫_{T''S} g = ∫_{T''C ∩ B} g`.
   rw [hstep0, hstep1, ← hcollapse, ← hcov, hstep2]
 
 end Jacobian
@@ -355,12 +341,10 @@ lemma transferDensity_eq_extend
       = Function.extend ((ξ.cells i ∩ U).domRestrict T)
           (fun a => (μ.rnDeriv volume) (a : EuclideanSpace ℝ (Fin d))
             / ENNReal.ofReal |(D (a : EuclideanSpace ℝ (Fin d))).det|) 0 y := by
-  -- The preimage branch lands back in the cell, with `T (branch y) = y`.
   have hmem : Function.invFunOn T (ξ.cells i ∩ U) y ∈ ξ.cells i ∩ U := Function.invFunOn_mem hy
   have hTbranch : T (Function.invFunOn T (ξ.cells i ∩ U) y) = y := Function.invFunOn_eq hy
   have hinj : Function.Injective ((ξ.cells i ∩ U).domRestrict T) :=
     (Set.injOn_iff_injective.1 (hξ.injOn i))
-  -- `y = e ⟨branch y, hmem⟩`, so `extend e g 0 y = g ⟨branch y, hmem⟩` (defeq to transferDensity).
   have hye : ((ξ.cells i ∩ U).domRestrict T) ⟨Function.invFunOn T (ξ.cells i ∩ U) y, hmem⟩
       = y := by
     rw [Set.domRestrict_apply]; exact hTbranch
@@ -373,7 +357,6 @@ quotient of the measurable extension of the transfer integrand by the density `�
 lemma measurable_branchWeight (hDm : Measurable fun x => (D x).det)
     (hξ : IsPiecewiseDiffPartition μ T D U ξ) (i : ι) :
     Measurable (branchWeight ξ U i T D) := by
-  -- The measurable embedding `e = ξᵢ.restrict T` and the measurable extension of the integrand.
   have hemb : MeasurableEmbedding ((ξ.cells i ∩ U).domRestrict T) :=
     ContinuousOn.measurableEmbedding (hξ.measurableSet_piece i) (hξ.continuousOn i)
         (hξ.injOn i)
@@ -383,8 +366,6 @@ lemma measurable_branchWeight (hDm : Measurable fun x => (D x).det)
           / ENNReal.ofReal |(D (a : EuclideanSpace ℝ (Fin d))).det|) 0) :=
     hemb.measurable_extend ((measurable_innerDensity hDm).comp measurable_subtype_coe)
       measurable_zero
-  -- Rewrite `branchWeight` as the indicator of the measurable `hext / ρ`: on `T''ξᵢ` the numerator
-  -- `transferDensity` equals `hext`, and the indicator zeroes everything off `T''ξᵢ`.
   have heq : branchWeight ξ U i T D
       = (T '' (ξ.cells i ∩ U)).indicator
           (fun y => Function.extend ((ξ.cells i ∩ U).domRestrict T)
@@ -433,10 +414,7 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
   have hcellMeas : MeasurableSet (T '' (ξ.cells i ∩ U)) := measurableSet_image_cell hξ i
   have hrho0Meas : MeasurableSet {y | ρ y = 0} :=
     (Measure.measurable_rnDeriv μ volume) (measurableSet_singleton 0)
-  -- Step A: `∫⁻_B branchWeight dμ = ∫⁻_B ρ · branchWeight dvolume`.
   rw [← setLIntegral_rnDeriv_mul hac (measurable_branchWeight hDm hξ i).aemeasurable hB]
-  -- `transferDensity` is `volume`-a.e. `0` on `T''ξᵢ ∩ {ρ = 0}`
-  -- (the per-cell identity with `B := {ρ = 0}`).
   have hzeroInt :
       ∫⁻ y in T '' (ξ.cells i ∩ U) ∩ {y | ρ y = 0}, transferDensity ξ U i T D y ∂volume = 0 := by
     have h53 := measure_cell_inter_preimage_eq_setLIntegral_transfer hac hT.measurable hDm ξ hξ i
@@ -446,7 +424,6 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
       rw [hT.measure_preimage hrho0Meas.nullMeasurableSet]
       exact measure_rnDeriv_eq_zero hac
     rw [hle] at h53; exact h53.symm
-  -- `transferDensity` is `AEMeasurable` on `T''ξᵢ` (equals the measurable extension there).
   have htransAEmeas :
       AEMeasurable (transferDensity ξ U i T D) (volume.restrict (T '' (ξ.cells i ∩ U))) := by
     have hemb : MeasurableEmbedding ((ξ.cells i ∩ U).domRestrict T) :=
@@ -461,7 +438,6 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
     refine ⟨_, hext, ?_⟩
     rw [Filter.EventuallyEq, ae_restrict_iff' hcellMeas]
     exact Filter.Eventually.of_forall fun y hy => transferDensity_eq_extend hξ i hy
-  -- Hence `transferDensity =ᵐ 0` on `T''ξᵢ ∩ {ρ = 0}`.
   have htransAEzero :
       ∀ᵐ y ∂volume, y ∈ T '' (ξ.cells i ∩ U) → ρ y = 0 → transferDensity ξ U i T D y = 0 := by
     have hsub : AEMeasurable (transferDensity ξ U i T D)
@@ -470,7 +446,6 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
     have hz := (setLIntegral_eq_zero_iff' (hcellMeas.inter hrho0Meas) hsub).mp hzeroInt
     filter_upwards [hz] with y hy hyc hyr
     exact hy ⟨hyc, hyr⟩
-  -- Step B: `ρ · branchWeight =ᵐ[volume] (T''ξᵢ).indicator transferDensity`.
   have hfin : ∀ᵐ y ∂volume, ρ y ≠ ∞ := Measure.rnDeriv_ne_top μ volume
   have hae : (fun y => ρ y * branchWeight ξ U i T D y)
       =ᵐ[volume] (T '' (ξ.cells i ∩ U)).indicator (transferDensity ξ U i T D) := by
@@ -479,9 +454,7 @@ lemma branchWeight_setLIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ �
     · rw [branchWeight, Set.indicator_of_mem hy, Set.indicator_of_mem hy]
       exact ENNReal.mul_div_cancel' (fun h0 => hyzero hy h0) (fun htop => absurd htop hyfin)
     · rw [branchWeight, Set.indicator_of_notMem hy, Set.indicator_of_notMem hy, mul_zero]
-  -- Assemble: a.e. rewrite, indicator restriction, then the per-cell identity.
   rw [lintegral_congr_ae (ae_restrict_of_ae hae), setLIntegral_indicator hcellMeas]
-  -- `∫⁻_{T''ξᵢ ∩ B} transferDensity = μ (ξᵢ ∩ T⁻¹B)` is exactly the per-cell identity.
   exact (measure_cell_inter_preimage_eq_setLIntegral_transfer
     hac hT.measurable hDm ξ hξ i hdet hB).symm
 
@@ -517,21 +490,17 @@ lemma condProb_setIntegral_eq (hT : MeasurePreserving T μ μ) (hac : μ ≪ vol
     ∫ x in T ⁻¹' B, condProb ξ U i T D x ∂μ
       = ∫ x in T ⁻¹' B, (ξ.cells i).indicator (fun _ => (1 : ℝ)) x ∂μ := by
   have hTmeas : Measurable T := hT.measurable
-  -- The lintegral of `branchWeight ∘ T` over `T⁻¹B` equals `μ (ξᵢ ∩ T⁻¹B)`.
   have hmap : ∫⁻ x in T ⁻¹' B, branchWeight ξ U i T D (T x) ∂μ
       = ∫⁻ y in B, branchWeight ξ U i T D y ∂μ := by
     have h := setLIntegral_map hB (measurable_branchWeight hDm hξ i) hTmeas (μ := μ)
     rw [hT.map_eq] at h; exact h.symm
   have hlint : ∫⁻ x in T ⁻¹' B, branchWeight ξ U i T D (T x) ∂μ = μ (ξ.cells i ∩ T ⁻¹' B) := by
     rw [hmap, branchWeight_setLIntegral_eq hT hac hDm hξ i hdet hB]
-  -- The integrand `branchWeight ∘ T` is a.e.-finite on `T⁻¹B` (its lintegral there is `≤ 1`).
   have hfin : ∀ᵐ x ∂(μ.restrict (T ⁻¹' B)), branchWeight ξ U i T D (T x) < ∞ := by
     refine ae_lt_top ((measurable_branchWeight hDm hξ i).comp hTmeas) ?_
     rw [hlint]; exact measure_ne_top μ _
-  -- LHS via `integral_toReal`; RHS is the indicator set-integral.
   have hamb : AEMeasurable (fun x => branchWeight ξ U i T D (T x)) (μ.restrict (T ⁻¹' B)) :=
     ((measurable_branchWeight hDm hξ i).comp hTmeas).aemeasurable
-  -- RHS: `∫_{T⁻¹B} 1_{ξᵢ} = μ.real (ξᵢ ∩ T⁻¹B)`.
   have hrhs : ∫ x in T ⁻¹' B, (ξ.cells i).indicator (fun _ => (1 : ℝ)) x ∂μ
       = (μ (ξ.cells i ∩ T ⁻¹' B)).toReal := by
     rw [integral_indicator (ξ.measurable i), setIntegral_const, smul_eq_mul, mul_one,
@@ -549,7 +518,6 @@ lemma condProb_integrableOn (hT : MeasurePreserving T μ μ) (hac : μ ≪ volum
     IntegrableOn (condProb ξ U i T D) s μ := by
   have hTmeas : Measurable T := hT.measurable
   refine Integrable.integrableOn ?_
-  -- `condProb` is measurable, nonnegative, and has finite `μ`-lintegral `μ ξᵢ`.
   refine ⟨(((measurable_branchWeight hDm hξ i).comp hTmeas).ennreal_toReal).aestronglyMeasurable,
     ?_⟩
   rw [hasFiniteIntegral_iff_eNorm]
@@ -586,14 +554,11 @@ lemma condExpKernel_cell_ae_eq_condProb (hT : MeasurePreserving T μ μ) (hac : 
   have hσf : SigmaFinite (μ.trim h𝒜le) := by
     have : IsFiniteMeasure (μ.trim h𝒜le) := isFiniteMeasure_trim h𝒜le
     infer_instance
-  -- `condProb` is `comap T mα`-measurable (a measurable function precomposed with `T`).
   have hcpMeas : Measurable[MeasurableSpace.comap T inferInstance] (condProb ξ U i T D) :=
     ((measurable_branchWeight hDm hξ i).ennreal_toReal).comp (Measurable.of_comap_le le_rfl)
-  -- The kernel mass equals `μ⟦ξᵢ | comap T mα⟧` a.e.
   have hkernel : (fun ω => ((condExpKernel μ (MeasurableSpace.comap T inferInstance) ω)
       (ξ.cells i)).toReal) =ᵐ[μ] μ⟦ξ.cells i | MeasurableSpace.comap T inferInstance⟧ := by
     simpa only [measureReal_def] using condExpKernel_ae_eq_condExp h𝒜le (ξ.measurable i)
-  -- `condProb = μ⟦ξᵢ | comap T mα⟧` a.e. by uniqueness of conditional expectation.
   have hcp : condProb ξ U i T D =ᵐ[μ] μ⟦ξ.cells i | MeasurableSpace.comap T inferInstance⟧ := by
     refine ae_eq_condExp_of_forall_setIntegral_eq h𝒜le
       ((integrable_const (1 : ℝ)).indicator (ξ.measurable i)) ?_ ?_
@@ -668,7 +633,6 @@ lemma integral_jacLog_eq (hT : MeasurePreserving T μ μ)
     (hlogdet : Integrable (fun x => Real.log |(D x).det|) μ) :
     ∫ x, jacLog T D μ x ∂μ = ∫ x, Real.log |(D x).det| ∂μ := by
   have hTmeas : Measurable T := hT.measurable
-  -- `∫ logρ∘T = ∫ logρ` by `T`-invariance.
   have hfm : AEStronglyMeasurable (fun x => Real.log ((μ.rnDeriv volume) x).toReal)
       (Measure.map T μ) := by rw [hT.map_eq]; exact hlogρ.aestronglyMeasurable
   have hcomp : ∫ x, Real.log ((μ.rnDeriv volume) (T x)).toReal ∂μ
@@ -676,7 +640,6 @@ lemma integral_jacLog_eq (hT : MeasurePreserving T μ μ)
     rw [← integral_map hTmeas.aemeasurable hfm, hT.map_eq]
   have hlogρcomp : Integrable (fun x => Real.log ((μ.rnDeriv volume) (T x)).toReal) μ :=
     hT.integrable_comp_of_integrable hlogρ
-  -- Split the integral and telescope, with the minuend `F` as an explicit lambda.
   have hFint : Integrable (fun x => Real.log |(D x).det|
       + Real.log ((μ.rnDeriv volume) (T x)).toReal) μ := hlogdet.add hlogρcomp
   calc ∫ x, jacLog T D μ x ∂μ
@@ -726,12 +689,10 @@ lemma integral_negMulLog_condProb_eq (hT : MeasurePreserving T μ μ) (hac : μ 
       condProb ξ U i T D =ᵐ[μ] μ⟦ξ.cells i | MeasurableSpace.comap T inferInstance⟧ :=
     (condExpKernel_cell_ae_eq_condProb hT hac hDm hξ i hdet).symm.trans
       (condExpKernel_ae_eq_condExp h𝒜le (ξ.measurable i))
-  -- `log (condProb i)` is `comap T mα`-measurable.
   have hcpMeas𝒜 : Measurable[MeasurableSpace.comap T inferInstance] (condProb ξ U i T D) :=
     ((measurable_branchWeight hDm hξ i).ennreal_toReal).comp (Measurable.of_comap_le le_rfl)
   have hlogMeas : Measurable[MeasurableSpace.comap T inferInstance]
       (fun x => Real.log (condProb ξ U i T D x)) := Real.measurable_log.comp hcpMeas𝒜
-  -- `jacLog` is `μ`-integrable and `log (condProb i) = −jacLog` on `ξᵢ` a.e.
   have hjacInt : Integrable (jacLog T D μ) μ := integrable_jacLog hT hlogρ hlogdet
   have hlogcp_cell : (fun x => Real.log (condProb ξ U i T D x)) =ᵐ[μ.restrict (ξ.cells i)]
       (fun x => -jacLog T D μ x) := by
@@ -746,10 +707,8 @@ lemma integral_negMulLog_condProb_eq (hT : MeasurePreserving T μ μ) (hac : μ 
     intro hxcell
     rw [log_condProb_eq_on_cell hξ i hdx ⟨hxcell, hxU⟩ hx.ne' hxt hTx.ne' hTxt, jacLog]
     ring
-  -- `log (condProb i)` is `IntegrableOn ξᵢ` (it equals `−jacLog` there).
   have hlogcpOn : IntegrableOn (fun x => Real.log (condProb ξ U i T D x)) (ξ.cells i) μ :=
     (hjacInt.neg.integrableOn).congr hlogcp_cell.symm
-  -- The product `log (condProb i) · 1_{ξᵢ}` is `μ`-integrable.
   have hprodInt : Integrable
       (fun x => Real.log (condProb ξ U i T D x) * (ξ.cells i).indicator (fun _ => (1 : ℝ)) x)
       μ := by
@@ -760,22 +719,18 @@ lemma integral_negMulLog_condProb_eq (hT : MeasurePreserving T μ μ) (hac : μ 
       · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, mul_one]
       · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, mul_zero]
     rw [hrw, integrable_indicator_iff (ξ.measurable i)]; exact hlogcpOn
-  -- Pull-out: `∫ log(condProb)·condProb = ∫_{ξᵢ} log(condProb)`.
   have hpull : ∫ x, Real.log (condProb ξ U i T D x) * condProb ξ U i T D x ∂μ
       = ∫ x in ξ.cells i, Real.log (condProb ξ U i T D x) ∂μ := by
     have hg : Integrable ((ξ.cells i).indicator (fun _ => (1 : ℝ))) μ :=
       (integrable_const (1 : ℝ)).indicator (ξ.measurable i)
-    -- `μ[(log condProb)·1_{ξᵢ} | comap T mα] =ᵐ (log condProb) · μ[1_{ξᵢ} | comap T mα]`.
     have hmul := condExp_mul_of_stronglyMeasurable_left
       (m := MeasurableSpace.comap T inferInstance) (μ := μ)
       hlogMeas.stronglyMeasurable hprodInt hg
-    -- `μ[1_{ξᵢ} | ·] = μ⟦ξᵢ | ·⟧ =ᵐ condProb`, so the RHS is `(log condProb)·condProb`.
     have hmul' : μ[(fun x => Real.log (condProb ξ U i T D x)) *
           (ξ.cells i).indicator (fun _ => (1 : ℝ)) | MeasurableSpace.comap T inferInstance]
         =ᵐ[μ] (fun x => Real.log (condProb ξ U i T D x) * condProb ξ U i T D x) := by
       filter_upwards [hmul, hcondProb_eq] with x hx hxc
       rw [hx]; simp only [Pi.mul_apply]; rw [← hxc]
-    -- `∫ log·condProb = ∫ E(log·1_{ξᵢ}|·) = ∫ log·1_{ξᵢ} = ∫_{ξᵢ} log`.
     rw [← integral_congr_ae hmul', integral_condExp h𝒜le]
     have hind : (fun x => Real.log (condProb ξ U i T D x))
         * (ξ.cells i).indicator (fun _ => (1 : ℝ))
@@ -784,7 +739,6 @@ lemma integral_negMulLog_condProb_eq (hT : MeasurePreserving T μ μ) (hac : μ 
       · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, mul_one]
       · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, mul_zero]
     rw [hind, integral_indicator (ξ.measurable i)]
-  -- Assemble: `negMulLog t = -(t·log t)`; rewrite, pull out, and use `log = −jacLog` on `ξᵢ`.
   simp only [Real.negMulLog_eq_neg]
   rw [integral_neg]
   have hcomm : (fun x => condProb ξ U i T D x * Real.log (condProb ξ U i T D x))
@@ -816,7 +770,6 @@ theorem condEntropy_comap_eq_integral_log_abs_det_of_piecewise (hT : MeasurePres
       = ∫ x, Real.log |(D x).det| ∂μ := by
   classical
   have hTmeas : Measurable T := hT.measurable
-  -- Replace each kernel mass by `condProb i` a.e.
   have hintegrand : (fun ω => ∑ i, Real.negMulLog
         ((condExpKernel μ (MeasurableSpace.comap T inferInstance) ω) (ξ.cells i)).toReal)
       =ᵐ[μ] fun ω => ∑ i, Real.negMulLog (condProb ξ U i T D ω) := by
@@ -826,7 +779,6 @@ theorem condEntropy_comap_eq_integral_log_abs_det_of_piecewise (hT : MeasurePres
     filter_upwards [ae_all_iff.2 hall] with ω hω
     exact Finset.sum_congr rfl fun i _ => by rw [hω i]
   rw [condEntropy_def, integral_congr_ae hintegrand]
-  -- Move the integral inside the finite sum.
   have hintegrableTerm : ∀ i, Integrable (fun ω => Real.negMulLog (condProb ξ U i T D ω)) μ := by
     intro i
     refine ((integrable_negMulLog_condExpKernel
@@ -834,12 +786,10 @@ theorem condEntropy_comap_eq_integral_log_abs_det_of_piecewise (hT : MeasurePres
     filter_upwards [condExpKernel_cell_ae_eq_condProb hT hac hDm hξ i hdet] with ω hω
     rw [hω]
   rw [integral_finsetSum _ (fun i _ => hintegrableTerm i)]
-  -- Each summand is `∫_{ξᵢ} jacLog`; sum over the a.e.-partition is `∫ jacLog`.
   have hterm : ∀ i, ∫ ω, Real.negMulLog (condProb ξ U i T D ω) ∂μ
       = ∫ x in ξ.cells i, jacLog T D μ x ∂μ :=
     fun i => integral_negMulLog_condProb_eq hT hac hDm hξ i hdet hlogρ hlogdet
   simp_rw [hterm]
-  -- `∑ᵢ ∫_{ξᵢ} jacLog = ∫_{⋃ ξᵢ} jacLog = ∫ jacLog` (a.e.-partition, `jacLog` integrable).
   have hjacInt : Integrable (jacLog T D μ) μ := integrable_jacLog hT hlogρ hlogdet
   have hsum : ∑ i, ∫ x in ξ.cells i, jacLog T D μ x ∂μ = ∫ x, jacLog T D μ x ∂μ := by
     rw [← setIntegral_univ (μ := μ), ← ξ.cover,
@@ -866,7 +816,6 @@ theorem condEntropy_comap_eq_integral_log_abs_det (hT : MeasurePreserving T μ �
     (hξ.isPiecewiseDiffPartition hdiff) hdet hlogρ hlogdet
 
 end CondEntropyJacobian
-
 
 /-! ### Conditioning on σ-algebras that agree modulo null sets -/
 
@@ -1025,7 +974,7 @@ partition for `T` with derivative field `D` (measurable determinant, nonsingular
 equals the integrated volume distortion: `h(T, ξ) = ∫ log |det D x| dμ`.
 
 Assembled from the sharp-rate identity
-`ksEntropyPartition hT ξ = condEntropy μ (⨆ k, σ((ksJoin ξ k).pullback)) ξ.cells`
+`ksEntropyPartition T ξ = condEntropy μ (⨆ k, σ((ksJoin ξ k).pullback)) ξ.cells`
 (`ksEntropyPartition_eq_condEntropy_iSup`), the passage from the strict future to `comap T mα`
 (`condEntropy_strictFuture_eq_comap_of_generatingMod0`, using `hgen`), and the Jacobian identity
 (`condEntropy_comap_eq_integral_log_abs_det_of_piecewise`). A literal generator is a generator
@@ -1037,7 +986,7 @@ theorem ksEntropyPartition_eq_integral_log_abs_det
     (hgen : ErgodicTheory.Entropy.IsGeneratingMod0 μ T ξ)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(D x).det|) μ) :
-    ErgodicTheory.Entropy.ksEntropyPartition hT ξ = ∫ x, Real.log |(D x).det| ∂μ := by
+    ErgodicTheory.Entropy.ksEntropyPartition T ξ = ∫ x, Real.log |(D x).det| ∂μ := by
   rw [ErgodicTheory.Krieger.ksEntropyPartition_eq_condEntropy_iSup hT ξ,
     condEntropy_strictFuture_eq_comap_of_generatingMod0 hT ξ hgen,
     condEntropy_comap_eq_integral_log_abs_det_of_piecewise hT hac hDm hξ hdet hlogρ hlogdet]
@@ -1052,7 +1001,7 @@ theorem ksEntropy_eq_integral_log_abs_det
     (hgen : ErgodicTheory.Entropy.IsGeneratingMod0 μ T ξ)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ)
     (hlogdet : Integrable (fun x => Real.log |(D x).det|) μ) :
-    ErgodicTheory.Entropy.ksEntropy hT = ((∫ x, Real.log |(D x).det| ∂μ : ℝ) : EReal) := by
+    ErgodicTheory.Entropy.ksEntropy μ T = ((∫ x, Real.log |(D x).det| ∂μ : ℝ) : EReal) := by
   rw [ksEntropy_eq_ksEntropyPartition_of_generatingMod0 hT ξ hgen,
     ksEntropyPartition_eq_integral_log_abs_det hT hac hDm hξ hdet hgen hlogρ hlogdet]
 
@@ -1094,9 +1043,9 @@ theorem pesin_formula_expanding {d : ℕ} [NeZero d]
     {K : ℝ} (hK : 1 < K)
     (hexp : ∀ᵐ x ∂μ, ∀ v, K * ‖v‖ ≤ ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v‖)
     (hlogρ : Integrable (fun x => Real.log ((μ.rnDeriv volume) x).toReal) μ) :
-    ErgodicTheory.Entropy.ksEntropy hErg.toMeasurePreserving
-        = ((ErgodicTheory.sumPosExp hErg hA hAm hint hint' : ℝ) : EReal) ∧
-      ErgodicTheory.sumPosExp hErg hA hAm hint hint' = ∫ x, Real.log |(A x).det| ∂μ := by
+    ErgodicTheory.Entropy.ksEntropy μ T
+        = ((ErgodicTheory.sumPosExp μ T A : ℝ) : EReal) ∧
+      ErgodicTheory.sumPosExp μ T A = ∫ x, Real.log |(A x).det| ∂μ := by
   have hdetD : (fun x => (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x)).det) = fun x => (A x).det :=
     funext fun x => det_toEuclideanCLM (A x)
   have hsum := sumPosExp_eq_integral_log_abs_det_of_expanding hErg hA hAm hint hint' hK hexp

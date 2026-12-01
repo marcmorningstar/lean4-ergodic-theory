@@ -79,21 +79,18 @@ lemma preimage_cells_eq_iUnion (n : ℕ) (k : Fin n) (i : κ) :
     (T^[(k : ℕ)]) ⁻¹' Q.cells i =
       ⋃ g : {g : Fin n → κ // g k = i}, ksJoinCells Q.cells T n (g : Fin n → κ) := by
   apply Set.Subset.antisymm
-  · -- `⊆`: build an extending index `g` using the exact cover at every coordinate.
-    intro x hx
+  · intro x hx
     have hcov : ∀ l : Fin n, ∃ j, (T^[(l : ℕ)]) x ∈ Q.cells j := fun l => by
       have : (T^[(l : ℕ)]) x ∈ ⋃ j, Q.cells j := Q.cover ▸ Set.mem_univ _
       exact Set.mem_iUnion.mp this
     choose g₀ hg₀ using hcov
-    -- Overwrite the `k`-th coordinate with `i`.
     refine Set.mem_iUnion.mpr ⟨⟨Function.update g₀ k i, by simp⟩, ?_⟩
     rw [ksJoinCells_apply]
     refine Set.mem_iInter.mpr fun l => ?_
     by_cases hlk : l = k
     · subst hlk; simpa using hx
     · simpa [Function.update_of_ne hlk] using hg₀ l
-  · -- `⊇`: every extending cell lies in its own `k`-th factor.
-    refine Set.iUnion_subset fun g => ?_
+  · refine Set.iUnion_subset fun g => ?_
     rw [ksJoinCells_apply]
     refine (Set.iInter_subset _ k).trans ?_
     rw [g.2]
@@ -120,7 +117,6 @@ lemma generatedSigmaAlgebra_ksJoin_mono {M n : ℕ} (hMn : M ≤ n) :
   rintro s ⟨f, rfl⟩
   rw [ksJoin_cells, ksJoinCells_apply]
   refine MeasurableSet.iInter fun k => ?_
-  -- The `k`-th factor is the coordinate cylinder `T^[k]⁻¹(Q_{f k})`; embed `k : Fin M` in `Fin n`.
   have hk : ((⟨(k : ℕ), lt_of_lt_of_le k.2 hMn⟩ : Fin n) : ℕ) = (k : ℕ) := rfl
   have := measurableSet_preimage_cells hT Q n ⟨(k : ℕ), lt_of_lt_of_le k.2 hMn⟩ (f k)
   rwa [hk] at this
@@ -140,15 +136,12 @@ lemma comap_iterate_generatedSigmaAlgebra_ksJoin_le (a b : ℕ) :
   rw [generatedSigmaAlgebra, MeasurableSpace.comap_generateFrom]
   refine generateFrom_le ?_
   rintro s ⟨t, ⟨f, rfl⟩, rfl⟩
-  -- `s = T^[a]⁻¹(b-cell at f) = ⋂ₗ<_b T^[a+l]⁻¹(Q_{f l})`.
   rw [ksJoin_cells, ksJoinCells_apply, Set.preimage_iInter]
   refine MeasurableSet.iInter fun l => ?_
-  -- Identify coordinate `a + l` of the `(a+b)`-join: `T^[a]⁻¹(T^[l]⁻¹ A) = T^[a+l]⁻¹ A`.
   have hcomp : (T^[a]) ⁻¹' ((T^[(l : ℕ)]) ⁻¹' Q.cells (f l))
       = (T^[(a + (l : ℕ))]) ⁻¹' Q.cells (f l) := by
     rw [← Set.preimage_comp, ← Function.iterate_add, Nat.add_comm]
   rw [hcomp]
-  -- `a + l < a + b`, so this is coordinate `⟨a + l, _⟩` of the `(a+b)`-join.
   have hlt : a + (l : ℕ) < a + b := by omega
   have hidx : ((⟨a + (l : ℕ), hlt⟩ : Fin (a + b)) : ℕ) = a + (l : ℕ) := rfl
   have := measurableSet_preimage_cells hT Q (a + b) ⟨a + (l : ℕ), hlt⟩ (f l)
@@ -162,8 +155,6 @@ lemma generatedSigmaAlgebra_ksJoin_one :
     generatedSigmaAlgebra μ (ksJoin hT Q 1) = generatedSigmaAlgebra μ Q := by
   rw [generatedSigmaAlgebra, generatedSigmaAlgebra, ksJoin_cells]
   congr 1
-  -- `range (ksJoinCells Q.cells T 1) = range Q.cells`.
-  -- For `f : Fin 1 → κ`, the `1`-join cell at `f` is exactly `Q.cells (f 0)`.
   have hcell : ∀ f : Fin 1 → κ, ksJoinCells Q.cells T 1 f = Q.cells (f 0) := by
     intro f
     rw [ksJoinCells_apply]
@@ -198,20 +189,16 @@ lemma iSup_generatedSigmaAlgebra_ksJoin_eq :
     (⨆ n : ℕ, generatedSigmaAlgebra μ (ksJoin hT Q n)) =
       ⨆ k : ℕ, MeasurableSpace.comap (T^[k]) (generatedSigmaAlgebra μ Q) := by
   apply le_antisymm
-  · -- `≤`: each `σ(B_n)` is below the forward-saturated generating σ-algebra.
-    refine iSup_le fun n => ?_
+  · refine iSup_le fun n => ?_
     refine generateFrom_le ?_
     rintro s ⟨f, rfl⟩
     rw [ksJoin_cells, ksJoinCells_apply]
     refine MeasurableSet.iInter fun k => ?_
-    -- `T^[k]⁻¹(Q_{f k}) ∈ comap (T^[k]) σ(Q) ≤ ⨆ k, comap (T^[k]) σ(Q)`.
     refine le_iSup (fun k : ℕ => MeasurableSpace.comap (T^[k]) (generatedSigmaAlgebra μ Q))
       (k : ℕ) _ ?_
     exact ⟨Q.cells (f k), measurableSet_generateFrom ⟨f k, rfl⟩, rfl⟩
-  · -- `≥`: each `comap (T^[k]) σ(Q) ≤ σ(B_{k+1}) ≤ ⨆ n, σ(B_n)`.
-    refine iSup_le fun k => ?_
+  · refine iSup_le fun k => ?_
     refine le_trans ?_ (le_iSup (fun n : ℕ => generatedSigmaAlgebra μ (ksJoin hT Q n)) (k + 1))
-    -- `comap (T^[k]) σ(Q) = comap (T^[k]) σ(B_1) ≤ σ(B_{k+1})` (shift inclusion, `b = 1`).
     rw [← generatedSigmaAlgebra_ksJoin_one hT Q]
     exact comap_iterate_generatedSigmaAlgebra_ksJoin_le hT Q k 1
 

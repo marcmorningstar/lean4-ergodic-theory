@@ -74,12 +74,10 @@ theorem tendsto_coverCocycle_exponent_of_section (hc : ∀ x, c ≤ τ x) (hcpos
     (hL : Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t)
       atTop (𝓝 L)) :
     Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, s) t‖ / t) atTop (𝓝 L) := by
-  -- The section ratio at total time `s + t` tends to `L` (precompose with `t ↦ s + t → atTop`).
   have hshift : Tendsto
       (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) (s + t)‖ / (s + t))
       atTop (𝓝 L) :=
     hL.comp (tendsto_atTop_add_const_left atTop s tendsto_id)
-  -- The rescaling factor `(s + t) / t = 1 + s / t → 1`.
   have hzero : Tendsto (fun t : ℝ => s / t) atTop (𝓝 0) :=
     Tendsto.div_atTop tendsto_const_nhds tendsto_id
   have hrescale : Tendsto (fun t : ℝ => (s + t) / t) atTop (𝓝 1) := by
@@ -90,7 +88,6 @@ theorem tendsto_coverCocycle_exponent_of_section (hc : ∀ x, c ≤ τ x) (hcpos
       field_simp
     rw [zero_add] at hsum
     exact hsum.congr' hrw.symm
-  -- The product tends to `L · 1 = L`; identify it with the height-`s` ratio.
   have hprod : Tendsto
       (fun t : ℝ =>
         (Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) (s + t)‖ / (s + t)) * ((s + t) / t))
@@ -101,7 +98,6 @@ theorem tendsto_coverCocycle_exponent_of_section (hc : ∀ x, c ≤ τ x) (hcpos
   filter_upwards [eventually_ne_atTop (0 : ℝ),
     (tendsto_atTop_add_const_left atTop s tendsto_id).eventually_ne_atTop (0 : ℝ)]
     with t ht hst
-  -- `coverCocycle (x, s) t = coverCocycle (x, 0) (s + t)`, then cancel the `(s + t)` factor.
   have hcc : coverCocycle A T hτ hc hcpos (x, s) t
       = coverCocycle A T hτ hc hcpos (x, 0) (s + t) := by
     simp only [coverCocycle, zero_add]
@@ -144,13 +140,10 @@ theorem ae_suspensionMeasure_hasFlowExponent_of_measurableSet_image (hc : ∀ x,
     (hτ_pos : 0 < ∫ y, τ y ∂μ) :
     ∀ᵐ q ∂suspensionMeasure T hτ μ,
       HasFlowExponent A T hτ hc hcpos q (lam / ∫ y, τ y ∂μ) := by
-  -- The disintegration: for `μ̂`-a.e. `q`, a box representative carries the section exponent.
   have hset := ae_suspensionMeasure_section_exponent_set A T hτ hc hcpos hC hPmeas hmeas
     hgrow hroof hτ_pos
   filter_upwards [hset] with q hq
   obtain ⟨p, hpq, hpexp⟩ := hq
-  -- The representative `(p.1, p.2) = p` of `q` is a `HasFlowExponent` witness: height-shift the
-  -- section exponent at `(p.1, 0)` up to the cover-cocycle exponent at `p = (p.1, p.2)`.
   refine ⟨p.1, p.2, ?_, ?_⟩
   · rw [Prod.mk.eta]; exact hpq
   · exact tendsto_coverCocycle_exponent_of_section A T hτ hc hcpos p.1 p.2 hpexp

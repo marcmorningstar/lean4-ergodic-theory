@@ -89,8 +89,7 @@ theorem exists_tendsto_orthProjMatrix_of_summable
   obtain ⟨P, hP⟩ :=
     cauchySeq_tendsto_of_complete (cauchySeq_of_summable_subspaceDist hsum)
   refine ⟨P, hP, ?_, ?_⟩
-  · -- Self-adjointness as an entrywise (Hermitian) limit, mirroring `oseledetsLimit_isSelfAdjoint`.
-    rw [← Matrix.isHermitian_iff_isSelfAdjoint]
+  · rw [← Matrix.isHermitian_iff_isSelfAdjoint]
     refine Matrix.IsHermitian.ext fun i j => ?_
     have hcij : Tendsto (fun n : ℕ => orthProjMatrix (V n) i j) atTop (𝓝 (P i j)) :=
       ((continuous_matrix_entry i j).tendsto _).comp hP
@@ -102,8 +101,7 @@ theorem exists_tendsto_orthProjMatrix_of_summable
       simpa using (hH.apply i j).symm
     have hval : P j i = P i j := tendsto_nhds_unique hcji (hcij.congr heq)
     simpa using hval
-  · -- Idempotence by continuity of matrix multiplication and `orthProjMatrix_idem`.
-    have hmul : Tendsto (fun n : ℕ => orthProjMatrix (V n) * orthProjMatrix (V n)) atTop
+  · have hmul : Tendsto (fun n : ℕ => orthProjMatrix (V n) * orthProjMatrix (V n)) atTop
         (𝓝 (P * P)) := (hP.mul hP)
     have hself : Tendsto (fun n : ℕ => orthProjMatrix (V n) * orthProjMatrix (V n)) atTop
         (𝓝 P) := by

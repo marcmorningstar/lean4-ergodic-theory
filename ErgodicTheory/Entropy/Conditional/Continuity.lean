@@ -76,27 +76,20 @@ theorem condEntropy_tendsto_iSup [Fintype ι] [Nonempty ι] {μ : Measure α} [I
     (P : MeasurePartition μ ι) :
     Tendsto (fun n => condEntropy μ (𝒜seq n) P.cells) atTop
       (𝓝 (condEntropy μ (⨆ n, 𝒜seq n) P.cells)) := by
-  -- Inclusion of the limiting σ-algebra in the ambient one.
   have hℬle : (⨆ n, 𝒜seq n) ≤ mα := iSup_le hle
-  -- Bundle `𝒜seq` into a filtration; `ℱ n` is definitionally `𝒜seq n` and `⨆ n, ℱ n = ⨆ n, 𝒜seq n`.
   let ℱ : Filtration ℕ mα := ⟨𝒜seq, hmono, hle⟩
-  -- Abbreviation for the indicator of a cell, used as the integrable input to Lévy's theorem.
   let g : ι → α → ℝ := fun i => (P.cells i).indicator (fun _ => (1 : ℝ))
-  -- Step 1: per cell, a.e. Lévy-upward convergence of the kernel masses.
   have hcell : ∀ i, ∀ᵐ ω ∂μ, Tendsto
       (fun n => (@condExpKernel α mα _ μ _ (𝒜seq n) ω (P.cells i)).toReal) atTop
       (𝓝 (@condExpKernel α mα _ μ _ (⨆ n, 𝒜seq n) ω (P.cells i)).toReal) := by
     intro i
-    -- Lévy upward for the indicator `g i` along the filtration `ℱ`.
     have hlevy : ∀ᵐ ω ∂μ, Tendsto (fun n => (μ[g i | ℱ n]) ω) atTop
         (𝓝 ((μ[g i | ⨆ n, ℱ n]) ω)) :=
       MeasureTheory.tendsto_ae_condExp (μ := μ) (ℱ := ℱ) (g i)
-    -- The kernel mass at level `n` equals `μ⟦Pᵢ | 𝒜seq n⟧ = μ[g i | 𝒜seq n]` a.e.
     have haen : ∀ n, (fun ω => (@condExpKernel α mα _ μ _ (𝒜seq n) ω (P.cells i)).toReal)
         =ᵐ[μ] fun ω => (μ[g i | ℱ n]) ω := fun n => by
       simpa only [measureReal_def] using
         condExpKernel_ae_eq_condExp (hle n) (P.measurable i)
-    -- The kernel mass at the limit equals `μ⟦Pᵢ | ⨆ n, 𝒜seq n⟧ = μ[g i | ⨆ n, ℱ n]` a.e.
     have haelim : (fun ω => (@condExpKernel α mα _ μ _ (⨆ n, 𝒜seq n) ω (P.cells i)).toReal)
         =ᵐ[μ] fun ω => (μ[g i | ⨆ n, ℱ n]) ω := by
       simpa only [measureReal_def] using
@@ -104,7 +97,6 @@ theorem condEntropy_tendsto_iSup [Fintype ι] [Nonempty ι] {μ : Measure α} [I
     filter_upwards [hlevy, ae_all_iff.2 haen, haelim] with ω hω hωn hωlim
     rw [hωlim]
     exact hω.congr fun n => (hωn n).symm
-  -- Step 2: compose with continuous `negMulLog` and sum over the finite index.
   have hsum : ∀ᵐ ω ∂μ, Tendsto
       (fun n => ∑ i, Real.negMulLog (@condExpKernel α mα _ μ _ (𝒜seq n) ω (P.cells i)).toReal)
       atTop
@@ -112,7 +104,6 @@ theorem condEntropy_tendsto_iSup [Fintype ι] [Nonempty ι] {μ : Measure α} [I
     filter_upwards [ae_all_iff.2 hcell] with ω hω
     refine tendsto_finsetSum _ fun i _ => ?_
     exact (Real.continuous_negMulLog.tendsto _).comp (hω i)
-  -- Step 3: dominated convergence with the constant dominator `log (card ι)`.
   have hbound : ∀ n, ∀ᵐ ω ∂μ,
       ‖∑ i, Real.negMulLog (@condExpKernel α mα _ μ _ (𝒜seq n) ω (P.cells i)).toReal‖
         ≤ Real.log (Fintype.card ι) := by

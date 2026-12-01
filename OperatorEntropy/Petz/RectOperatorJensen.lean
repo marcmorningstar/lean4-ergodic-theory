@@ -185,7 +185,6 @@ lemma cfc_fromBlocks_diag {A : Matrix q q ℂ} {B : Matrix r r ℂ}
     cfc f (fromBlocks A 0 0 B) = fromBlocks (cfc f A) 0 0 (cfc f B) := by
   have hAh : A.IsHermitian := hA
   have hBh : B.IsHermitian := hB
-  -- unitary of the block-diagonal eigenvector matrices
   have hUas2 : (hAh.eigenvectorUnitary : Matrix q q ℂ)
       * star (hAh.eigenvectorUnitary : Matrix q q ℂ) = 1 := Unitary.coe_mul_star_self _
   have hUas1 : star (hAh.eigenvectorUnitary : Matrix q q ℂ)
@@ -209,7 +208,6 @@ lemma cfc_fromBlocks_diag {A : Matrix q q ℂ} {B : Matrix r r ℂ}
     rw [hWstar, hWdef, fromBlocks_multiply]
     simp only [Matrix.mul_zero, Matrix.zero_mul, add_zero, zero_add, hUas2, hUbs2]
     exact fromBlocks_one
-  -- spectral decompositions of A and B
   have hspecA : A = (hAh.eigenvectorUnitary : Matrix q q ℂ)
       * diagonal (fun i => (hAh.eigenvalues i : ℂ))
       * star (hAh.eigenvectorUnitary : Matrix q q ℂ) := by
@@ -231,7 +229,6 @@ lemma cfc_fromBlocks_diag {A : Matrix q q ℂ} {B : Matrix r r ℂ}
     rw [fromBlocks_diagonal, isSelfAdjoint_iff, Matrix.star_eq_conjTranspose,
       Matrix.diagonal_conjTranspose]
     congr 1; funext x; cases x <;> simp [Complex.conj_ofReal]
-  -- fromBlocks A 0 0 B = W * D * star W
   have hdecomp : fromBlocks A 0 0 B = W * fromBlocks (diagonal (fun i => (hAh.eigenvalues i : ℂ)))
       0 0 (diagonal (fun i => (hBh.eigenvalues i : ℂ))) * star W := by
     rw [hWstar, hWdef, fromBlocks_multiply, fromBlocks_multiply]
@@ -290,24 +287,20 @@ theorem sum_corner_loewner {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvexO
     rw [hVsa] at h; rw [h]; exact hMsp
   have hconv := operatorConvex_index hf M (diagonal (sgn q r) * M * diagonal (sgn q r))
     ⟨hMsa, hMsp⟩ ⟨hVMVsa, hVMVsp⟩
-  -- self-adjointness of the corner blocks
   have hMh : M.IsHermitian := hMsa
   have hM11sa : IsSelfAdjoint (M.submatrix (Sum.inl : q → q ⊕ r) Sum.inl) :=
     hMh.submatrix Sum.inl
   have hM22sa : IsSelfAdjoint (M.submatrix (Sum.inr : r → q ⊕ r) Sum.inr) :=
     hMh.submatrix Sum.inr
-  -- LHS block
   have hLHS : (cfc f ((1 / 2 : ℝ) • M + (1 / 2 : ℝ)
         • (diagonal (sgn q r) * M * diagonal (sgn q r)))).submatrix Sum.inl Sum.inl
       = cfc f (M.submatrix Sum.inl Sum.inl) := by
     rw [pinch_sum, cfc_fromBlocks_diag hM11sa hM22sa f, fromBlocks_submatrix_inl_inl]
-  -- `cfc f (V M V) = V (cfc f M) V`
   have hcfcVMV : cfc f (diagonal (sgn q r) * M * diagonal (sgn q r))
       = diagonal (sgn q r) * cfc f M * diagonal (sgn q r) := by
     have h := OperatorEntropy.cfc_conj (diagonal (sgn q r)) M
       (by rw [hVsa]; exact hVV) (by rw [hVsa]; exact hVV) hMsa f
     rw [hVsa] at h; exact h
-  -- RHS block
   have hRHS : ((1 / 2 : ℝ) • cfc f M + (1 / 2 : ℝ)
         • cfc f (diagonal (sgn q r) * M * diagonal (sgn q r))).submatrix Sum.inl Sum.inl
       = (cfc f M).submatrix Sum.inl Sum.inl := by
@@ -318,7 +311,6 @@ theorem sum_corner_loewner {I : Set ℝ} {f : ℝ → ℝ} (hf : OperatorConvexO
           + (1 / 2 : ℝ) • (diagonal (sgn q r) * cfc f M
               * diagonal (sgn q r)).submatrix Sum.inl Sum.inl := rfl
     rw [key, Vconj_sub_inl, ← add_smul, show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, one_smul]
-  -- monotonicity of the corner
   have hmono : (cfc f ((1 / 2 : ℝ) • M + (1 / 2 : ℝ)
         • (diagonal (sgn q r) * M * diagonal (sgn q r)))).submatrix Sum.inl Sum.inl
       ≤ ((1 / 2 : ℝ) • cfc f M + (1 / 2 : ℝ)

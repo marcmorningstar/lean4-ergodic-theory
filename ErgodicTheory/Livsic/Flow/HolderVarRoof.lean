@@ -84,10 +84,9 @@ open scoped NNReal
 
 namespace ErgodicTheory
 
-
 noncomputable section
 
-variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+variable {X : Type*} [MetricSpace X] [MeasurableSpace X]
   (T : X ≃ᵐ X) {τ : X → ℝ} (hτ : Measurable τ)
   {ρmin ρmax : ℝ} {Cρ : ℝ≥0}
   (hρpos : 0 < ρmin) (hρ0 : ∀ x, ρmin ≤ τ x)
@@ -103,7 +102,6 @@ def IsHolderFlowCoboundaryVar (hdiam : ∀ a b : X, dist a b ≤ 1)
     (∀ p q, |u p - u q| ≤ (C : ℝ) * embDistVar T hτ hρpos hρ0 hdiam p q ^ (rr : ℝ)) ∧
     (∀ (q : SuspensionSpace T hτ) (t : ℝ), u (Φ t q) - u q = ∫ s in (0 : ℝ)..t, F (Φ s q))
 
-omit [BorelSpace X] in
 /-- **A variable-roof Hölder flow coboundary is a flow coboundary** (forget the modulus). -/
 theorem IsHolderFlowCoboundaryVar.isFlowCoboundary {hdiam : ∀ a b : X, dist a b ≤ 1}
     {Φ : ℝ → SuspensionSpace T hτ → SuspensionSpace T hτ} {F : SuspensionSpace T hτ → ℝ}
@@ -113,7 +111,7 @@ theorem IsHolderFlowCoboundaryVar.isFlowCoboundary {hdiam : ∀ a b : X, dist a 
 
 /-! ### The general-roof seam identity and generator descent -/
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- **General-roof seam identity.** In the variable-roof suspension quotient the seam sits at height
 `τ x`: `[T x, σ] = [x, σ + τ x]`, since the generator `G (x, σ + τ x) = (T x, σ)`. -/
 theorem suspensionMk_Tvar (x : X) (σ : ℝ) :
@@ -122,7 +120,7 @@ theorem suspensionMk_Tvar (x : X) (σ : ℝ) :
     rw [suspensionGen_apply]; simp
   rw [← hgen, ← suspensionAct_one T hτ (x, σ + τ x), suspensionMk_act' T hτ 1 (x, σ + τ x)]
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- **General-roof generator descent.** For a base transfer `u₀` cobounding the induced base
 observable, the fundamental-domain candidate is invariant under the suspension generator:
 `uCover (T x, s − τ x) = uCover (x, s)`. The base jump `u₀ (T x) − u₀ x` is exactly the one-lap
@@ -154,7 +152,7 @@ theorem uCover_gen_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
       = ∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)) := hadd
   linarith [this]
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- The generator-invariance hypothesis `hg` for the variable roof, from the base cohomology. -/
 theorem uCover_gen_hg_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
     (hu₀ : ∀ x, inducedBaseCocycle T hτ F x = u₀ (T x) - u₀ x)
@@ -166,7 +164,7 @@ theorem uCover_gen_hg_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
 
 /-! ### The Lipschitz roof in absolute-value form -/
 
-omit [MeasurableSpace X] [BorelSpace X] in
+omit [MeasurableSpace X] in
 /-- The Lipschitz roof bound in absolute-value form. -/
 theorem roof_lip_abs (hρLip : LipschitzWith Cρ τ) (x y : X) :
     |τ x - τ y| ≤ (Cρ : ℝ) * dist x y := by
@@ -178,7 +176,7 @@ theorem roof_lip_abs (hρLip : LipschitzWith Cρ τ) (x y : X) :
 The fibre integrals are in *raw* height, whereas `embDistVar` compares points at *normalized*
 height; the bridge is `σ = τ x · w`. -/
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- **Fibre change of variables.** `∫ σ in (τ x · a)..(τ x · b), F [x, σ] = τ x · ∫ w in a..b,
 F [x, τ x · w]`. -/
 theorem fibre_scaled_eq (F : SuspensionSpace T hτ → ℝ) (x : X) (a b : ℝ) :
@@ -187,7 +185,7 @@ theorem fibre_scaled_eq (F : SuspensionSpace T hτ → ℝ) (x : X) (a b : ℝ) 
   (intervalIntegral.mul_integral_comp_mul_left
     (f := fun σ => F (suspensionMk T hτ (x, σ))) (a := a) (b := b) (τ x)).symm
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 include hρpos hρ0 in
 /-- Interval integrability of the scaled fibre integrand `w ↦ F [x, τ x · w]`. -/
 theorem intervalIntegrable_scaled (F : SuspensionSpace T hτ → ℝ)
@@ -200,7 +198,6 @@ theorem intervalIntegrable_scaled (F : SuspensionSpace T hτ → ℝ)
 
 /-! ### The matched-height fibre-difference modulus -/
 
-omit [BorelSpace X] in
 /-- **Matched-height fibre difference.** At a *common normalized height* `w ∈ [0, 1]`, the
 `embDistVar`-Hölder modulus of `F` controls the difference of the two fibre integrand values by the
 horizontal length: `|F [x, τ x · w] − F [y, τ y · w]| ≤ CF · (3 · hlen w x y) ^ r`. The interior
@@ -239,7 +236,6 @@ theorem absF_matched_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpa
 
 /-! ### The master matched-range fibre-difference bound -/
 
-omit [BorelSpace X] in
 /-- **Master matched-range fibre-difference bound.** For a normalized range `[a, b] ⊆ [0, 1]` on
 which the horizontal length is bounded by `H`, the difference of the two raw fibre integrals over
 `[τ x · a, τ x · b]` and `[τ y · a, τ y · b]` splits into a Hölder part (matched normalized heights)
@@ -266,10 +262,8 @@ theorem absJ_matched_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpa
   rw [fibre_scaled_eq T hτ F x a b, fibre_scaled_eq T hτ F y a b, ← hAdef, ← hBdef]
   have hintx := intervalIntegrable_scaled T hτ hρpos hρ0 F hint x a b
   have hinty := intervalIntegrable_scaled T hτ hρpos hρ0 F hint y a b
-  -- regroup τx·A − τy·B = τx·(A − B) + (τx − τy)·B
   have hsplit : τ x * A - τ y * B = τ x * (A - B) + (τ x - τ y) * B := by ring
   rw [hsplit]
-  -- bound A − B by the matched-height Hölder modulus
   have hAB : |A - B| ≤ (CF : ℝ) * (3 * H) ^ (rr : ℝ) * (b - a) := by
     rw [hAdef, hBdef, ← intervalIntegral.integral_sub hintx hinty, ← Real.norm_eq_abs]
     have hbnd : ∀ w ∈ Set.uIoc a b,
@@ -287,14 +281,12 @@ theorem absJ_matched_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpa
       exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow h3nn h3 rr.coe_nonneg) CF.coe_nonneg
     refine (intervalIntegral.norm_integral_le_of_norm_le_const hbnd).trans_eq ?_
     rw [abs_of_nonneg hba0]
-  -- bound B by M·(b − a)
   have hB : |B| ≤ M * (b - a) := by
     rw [hBdef, ← Real.norm_eq_abs]
     have hBbnd : ∀ w ∈ Set.uIoc a b, ‖F (suspensionMk T hτ (y, τ y * w))‖ ≤ M :=
       fun w _ => by rw [Real.norm_eq_abs]; exact hM _
     refine (intervalIntegral.norm_integral_le_of_norm_le_const hBbnd).trans_eq ?_
     rw [abs_of_nonneg hba0]
-  -- combine
   have hτxnn : (0 : ℝ) ≤ τ x := hxpos.le
   have hτub : τ x ≤ ρmax := hρub x
   have h1 : |τ x * (A - B)| ≤ ρmax * ((CF : ℝ) * (3 * H) ^ (rr : ℝ)) * (b - a) := by
@@ -318,7 +310,6 @@ theorem absJ_matched_le (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpa
 
 /-! ### The induced base observable is Hölder -/
 
-omit [BorelSpace X] in
 /-- **The induced base observable is Hölder.** If `F` is `embDistVar`-`r`-Hölder,
 bounded by `M`, `T` is `L`-Lipschitz and the roof is bounded (`ρmax`) and `Cρ`-Lipschitz, the base
 observable `inducedBaseCocycle T hτ F` is `r`-Hölder with constant
@@ -342,7 +333,6 @@ theorem holderWith_inducedBaseCocycle_var (hdiam : ∀ a b : X, dist a b ≤ 1)
   have hCnn : (0 : ℝ) ≤ ρmax * (CF : ℝ) * (3 * max 1 (L : ℝ)) ^ (rr : ℝ) + (Cρ : ℝ) * M := by
     positivity
   rw [Real.coe_toNNReal _ hCnn, Real.dist_eq]
-  -- rewrite the induced cocycle as the master integral at [0, 1]
   have hfx : inducedBaseCocycle T hτ F x
       = ∫ σ in (τ x * 0)..(τ x * 1), F (suspensionMk T hτ (x, σ)) := by
     rw [inducedBaseCocycle, mul_zero, mul_one]
@@ -350,7 +340,6 @@ theorem holderWith_inducedBaseCocycle_var (hdiam : ∀ a b : X, dist a b ≤ 1)
       = ∫ σ in (τ y * 0)..(τ y * 1), F (suspensionMk T hτ (y, σ)) := by
     rw [inducedBaseCocycle, mul_zero, mul_one]
   rw [hfx, hfy]
-  -- horizontal-length bound
   have hHle : ∀ w, (0 : ℝ) ≤ w → w ≤ 1 → hlen T w x y ≤ max 1 (L : ℝ) * dist x y := by
     intro w hw0 hw1
     have hd2 : dist (T x) (T y) ≤ (L : ℝ) * dist x y := by
@@ -368,7 +357,6 @@ theorem holderWith_inducedBaseCocycle_var (hdiam : ∀ a b : X, dist a b ≤ 1)
     (le_refl 0) (by norm_num : (0 : ℝ) ≤ 1) (le_refl 1) hHnn (fun w hw0 hw1 => hHle w hw0 hw1)
   refine hmaster.trans ?_
   simp only [sub_zero, mul_one]
-  -- fold the two terms into C · dist ^ r
   have hpoweq : (3 * (max 1 (L : ℝ) * dist x y)) ^ (rr : ℝ)
       = (3 * max 1 (L : ℝ)) ^ (rr : ℝ) * dist x y ^ (rr : ℝ) := by
     rw [show 3 * (max 1 (L : ℝ) * dist x y) = (3 * max 1 (L : ℝ)) * dist x y from by ring,
@@ -393,7 +381,6 @@ theorem holderWith_inducedBaseCocycle_var (hdiam : ∀ a b : X, dist a b ≤ 1)
 
 /-! ### Common-height Kuratowski reductions for the variable roof -/
 
-omit [BorelSpace X] in
 /-- The `muFun` bundle distance at the two normalized heights `s/τx`, `t/τy` is bounded by the
 embedding distance between the box classes. -/
 theorem dist_muFun_le_embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X}
@@ -413,7 +400,6 @@ theorem dist_muFun_le_embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : 
     apply hgt_nonneg; rw [abs_le]; exact ⟨by linarith [hu.1, hu'.2], by linarith [hu.2, hu'.1]⟩
   linarith
 
-omit [BorelSpace X] in
 /-- The `nuFun` bundle distance at the two normalized heights is bounded by the embedding
 distance. -/
 theorem dist_nuFun_le_embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X}
@@ -433,7 +419,6 @@ theorem dist_nuFun_le_embDistVar_box (hdiam : ∀ a b : X, dist a b ≤ 1) {x : 
     apply hgt_nonneg; rw [abs_le]; exact ⟨by linarith [hu.1, hu'.2], by linarith [hu.2, hu'.1]⟩
   linarith
 
-omit [BorelSpace X] in
 /-- **Common-height `muFun` bound (Var).** At the common normalized height `v = t/τy`, the two
 `muFun` bundles are within `ε + |u − v|` (`u = s/τx`), by pushing `x`'s bundle from `u` to `v`. -/
 theorem dist_muFun_common_le_var (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X} {t : ℝ}
@@ -449,7 +434,6 @@ theorem dist_muFun_common_le_var (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {
     (muFun T hdiam (y, t / τ y))
   linarith
 
-omit [BorelSpace X] in
 /-- **Common-height `nuFun` bound (Var).** At the common normalized height `v = t/τy`, the two
 `nuFun` bundles are within `ε + 2·|u − v|`. -/
 theorem dist_nuFun_common_le_var (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {s : ℝ} {y : X} {t : ℝ}
@@ -474,7 +458,7 @@ theorem dist_nuFun_common_le_var (hdiam : ∀ a b : X, dist a b ≤ 1) {x : X} {
 
 /-! ### The from-above representation of the transfer candidate (variable roof) -/
 
-omit [MetricSpace X] [BorelSpace X] in
+omit [MetricSpace X] in
 /-- **From-above representation (Var).** Using `inducedBaseCocycle F x = u₀ (T x) − u₀ x`, the
 fundamental-strip candidate is `uCover (x, s) = u₀ (T x) − ∫_s^{τ x} F [x, σ] dσ`. -/
 theorem uCover_fromAbove_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
@@ -492,7 +476,6 @@ theorem uCover_fromAbove_var (F : SuspensionSpace T hτ → ℝ) (u₀ : X → �
 /-! ### The ordered seam-gluing estimate (variable roof) -/
 
 set_option maxHeartbeats 3200000 in -- long four-way case analysis with change-of-variables
-omit [BorelSpace X] in
 /-- **Ordered seam-gluing estimate (variable roof).** For canonical box representatives `(x, s)`,
 `(y, t)` ordered by normalized height `s/τx ≤ t/τy`, the transfer candidate `uCover` is
 `embDistVar`-Hölder. The proof splits on `ε = embDistVar [x,s] [y,t]`: large `ε` uses a crude
@@ -534,17 +517,14 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
   have habs_uv : |u - v| = v - u := by rw [abs_of_nonpos (by linarith [huv] : u - v ≤ 0)]; ring
   set K := 300 * (Cu + ρmax * M + ρmax * (CF : ℝ) + (Cρ : ℝ) * M + 1) with hKdef
   have hK0 : (0 : ℝ) ≤ K := by rw [hKdef]; positivity
-  -- final coefficient-domination step
   have hfin : ∀ c : ℝ, c ≤ K → c * ε ^ (rr : ℝ) ≤ K * ε ^ (rr : ℝ) :=
     fun c hc => mul_le_mul_of_nonneg_right hc hεrnn
-  -- representations of the two candidate values
   have hucx : uCover T hτ F u₀ (x, s)
       = u₀ x + ∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)) := rfl
   have hucy : uCover T hτ F u₀ (y, t)
       = u₀ y + ∫ σ in (0 : ℝ)..t, F (suspensionMk T hτ (y, σ)) := rfl
   rcases le_or_gt (1 / 8 : ℝ) ε with hbig | hsmall
-  · -- Large ε: crude oscillation bound.
-    have hεr18 : (1 / 8 : ℝ) ≤ ε ^ (rr : ℝ) := by
+  · have hεr18 : (1 / 8 : ℝ) ≤ ε ^ (rr : ℝ) := by
       have h1 : (1 / 8 : ℝ) ≤ (1 / 8 : ℝ) ^ (rr : ℝ) :=
         Real.self_le_rpow_of_le_one (by norm_num) (by norm_num) hrr1'
       have h2 : (1 / 8 : ℝ) ^ (rr : ℝ) ≤ ε ^ (rr : ℝ) :=
@@ -580,8 +560,7 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
       le_mul_of_one_le_right (by positivity) (by linarith [hεr18])
     refine hstep.trans (le_trans (le_of_eq (by ring)) (hfin (8 * Cu + 16 * (ρmax * M)) ?_))
     rw [hKdef]; nlinarith [hCu0, hM0, CF.coe_nonneg, Cρ.coe_nonneg, hρmax0]
-  · -- Small ε: split on the normalized-height gap.
-    have hε1 : ε ≤ 1 := by linarith
+  · have hε1 : ε ≤ 1 := by linarith
     have hεr : ε ≤ ε ^ (rr : ℝ) := Real.self_le_rpow_of_le_one hε0 hε1 hrr1'
     have hHGT : hgt u v ≤ ε := by
       have h := hgtVar_le_embDistVar T hτ hρpos hρ0 hdiam (suspensionMk T hτ (x, s))
@@ -590,12 +569,10 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
         ← hv_def, ← hεdef] at h
     have hmin : min |u - v| (1 - |u - v|) < 1 / 8 := lt_of_le_of_lt hHGT hsmall
     rcases min_lt_iff.mp hmin with hnw | hw
-    · -- No-wrap: v − u ≤ ε.
-      have habsε : v - u ≤ ε := by
+    · have habsε : v - u ≤ ε := by
         have : hgt u v = |u - v| := by
           rw [hgt, min_eq_left (by rw [habs_uv]; linarith [hnw, habs_uv])]
         rw [this, habs_uv] at hHGT; linarith
-      -- common-height Kuratowski parts and recoveries
       have hMμ : dist (muFun T hdiam (x, v)) (muFun T hdiam (y, v)) ≤ 2 * ε := by
         have := dist_muFun_common_le_var T hτ hρpos hρ0 hdiam hd hd'
         rw [← hu_def, ← hv_def, ← hεdef, habs_uv] at this; linarith
@@ -612,8 +589,7 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
         linarith
       have htd : (1 - v) * dist x y ≤ 7 * ε := by linarith
       rcases le_or_gt v (7 / 8) with hlow | hhigh
-      · -- From-below representation.
-        have hd56 : dist x y ≤ 56 * ε := by
+      · have hd56 : dist x y ≤ 56 * ε := by
           have h18 : (1 : ℝ) / 8 ≤ 1 - v := by linarith
           nlinarith [htd, mul_le_mul_of_nonneg_right h18 hd0, hd0]
         have hHfb : ∀ w, (0 : ℝ) ≤ w → w ≤ u → hlen T w x y ≤ 61 * ε := by
@@ -623,7 +599,6 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
             mul_le_mul_of_nonneg_right hwv hD0
           simp only [hlen]
           nlinarith [hd56, htD, h2, mul_nonneg hw0 hd0]
-        -- match at normalized u: uCover(y,t) split at sy = τy·u
         set sy := τ y * u with hsy_def
         have hsy0 : 0 ≤ sy := mul_nonneg hypos.le huI.1
         have hsy_t : t - sy = τ y * (v - u) := by rw [hsy_def, ← htv]; ring
@@ -635,7 +610,6 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
           calc Cu * dist x y ^ (rr : ℝ) ≤ Cu * (56 * ε ^ (rr : ℝ)) :=
                 mul_le_mul_of_nonneg_left h2 hCu0
             _ = 56 * Cu * ε ^ (rr : ℝ) := by ring
-        -- the matched fibre difference J₀ = ∫₀ˢF[x] − ∫₀^{sy}F[y]
         have hJ0 : |(∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)))
             - ∫ σ in (0 : ℝ)..sy, F (suspensionMk T hτ (y, σ))|
             ≤ (ρmax * (CF : ℝ) * 183 + 56 * ((Cρ : ℝ) * M)) * ε ^ (rr : ℝ) := by
@@ -668,7 +642,6 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
             rw [this]
             exact mul_le_mul_of_nonneg_left hεr (by positivity)
           linarith [hT1, hT2]
-        -- the small vertical correction ∫_{sy}^t F[y]
         have hCle : |∫ σ in sy..t, F (suspensionMk T hτ (y, σ))| ≤ ρmax * M * ε ^ (rr : ℝ) := by
           refine (abs_integral_fibre_le T hτ F hM y sy t).trans ?_
           rw [hsy_t, abs_of_nonneg (by nlinarith [habsε, hypos.le, sub_nonneg.mpr huv] :
@@ -697,8 +670,7 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
           ((∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)))
             - ∫ σ in (0 : ℝ)..sy, F (suspensionMk T hτ (y, σ)))
         linarith [hAle, hJ0, hCle, htri]
-      · -- From-above representation.
-        have hD6 : dist (T x) (T y) ≤ 6 * ε := by
+      · have hD6 : dist (T x) (T y) ≤ 6 * ε := by
           nlinarith [htD, mul_le_mul_of_nonneg_right (by linarith : (7 : ℝ) / 8 ≤ v) hD0, hε0]
         have hHfa : ∀ w, v ≤ w → w ≤ 1 → hlen T w x y ≤ 13 * ε := by
           intro w hvw hw1
@@ -709,7 +681,6 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
           simp only [hlen]; nlinarith [htd, hD6, h1, h2]
         have hucax := uCover_fromAbove_var T hτ F u₀ hu₀ hint x s
         have hucay := uCover_fromAbove_var T hτ F u₀ hu₀ hint y t
-        -- match at normalized v: split x's upper integral at vx = τx·v
         set vx := τ x * v with hvx_def
         have hs_vx : vx - s = τ x * (v - u) := by rw [hvx_def, ← hsu]; ring
         have hadd_x := intervalIntegral.integral_add_adjacent_intervals
@@ -720,7 +691,6 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
           calc Cu * dist (T x) (T y) ^ (rr : ℝ) ≤ Cu * (6 * ε ^ (rr : ℝ)) :=
                 mul_le_mul_of_nonneg_left h2 hCu0
             _ = 6 * Cu * ε ^ (rr : ℝ) := by ring
-        -- the matched upper fibre difference J₁ = ∫_{vx}^{τx}F[x] − ∫_t^{τy}F[y]
         have hJ1 : |(∫ σ in vx..(τ x), F (suspensionMk T hτ (x, σ)))
             - ∫ σ in t..(τ y), F (suspensionMk T hτ (y, σ))|
             ≤ (ρmax * (CF : ℝ) * 39 + 7 * ((Cρ : ℝ) * M)) * ε ^ (rr : ℝ) := by
@@ -752,7 +722,6 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
             have : (Cρ : ℝ) * (M * (7 * ε)) = 7 * ((Cρ : ℝ) * M) * ε := by ring
             rw [this]; exact mul_le_mul_of_nonneg_left hεr (by positivity)
           linarith [hT1, hT2]
-        -- the small vertical correction ∫_s^{vx}F[x]
         have hCle : |∫ σ in s..vx, F (suspensionMk T hτ (x, σ))| ≤ ρmax * M * ε ^ (rr : ℝ) := by
           refine (abs_integral_fibre_le T hτ F hM x s vx).trans ?_
           rw [hs_vx, abs_of_nonneg (by nlinarith [habsε, hxpos.le, sub_nonneg.mpr huv] :
@@ -779,8 +748,7 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
         have htri := abs_sub_le_abs_add (u₀ (T x) - u₀ (T y))
           (∫ σ in s..vx, F (suspensionMk T hτ (x, σ)))
         linarith [hAle, hJ1, hCle, htri]
-    · -- Wrap regime: (1 − v) + u ≤ ε.
-      have hmin_eq : min |u - v| (1 - |u - v|) = 1 - |u - v| :=
+    · have hmin_eq : min |u - v| (1 - |u - v|) = 1 - |u - v| :=
         min_eq_right (by linarith [hw])
       have hsum : (1 - v) + u ≤ ε := by
         have h := hHGT
@@ -838,7 +806,6 @@ theorem holder_uCover_core_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
         (∫ σ in (0 : ℝ)..s, F (suspensionMk T hτ (x, σ)))
       linarith [hAle, hBle, hCle, htri]
 
-omit [BorelSpace X] in
 /-- **Unordered seam-gluing estimate (variable roof).** The ordered core symmetrised over the two
 normalized-height orderings. -/
 theorem holder_uCover_symm_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : SuspensionSpace T hτ → ℝ)
@@ -864,7 +831,6 @@ theorem holder_uCover_symm_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : Suspen
         (suspensionMk T hτ (x, s))] at h
     exact h
 
-omit [BorelSpace X] in
 /-- **The cross-seam Hölder gluing (variable roof).** The descended transfer function
 `suspTransfer` is `embDistVar`-Hölder. Reducing `p, q` to their canonical representatives
 (`suspensionRepVar`) reduces to the unordered gluing bound. -/
@@ -898,7 +864,6 @@ theorem holderWith_suspTransfer_var (hdiam : ∀ a b : X, dist a b ≤ 1) (F : S
 
 /-! ### Boundedness and fibre continuity of an `embDistVar`-Hölder observable -/
 
-omit [BorelSpace X] in
 /-- An `embDistVar`-Hölder flow observable is bounded: `embDistVar ≤ 5`. -/
 theorem abs_le_of_embDistVar_holder (hdiam : ∀ a b : X, dist a b ≤ 1)
     (F : SuspensionSpace T hτ → ℝ) {CF rr : ℝ≥0}
@@ -913,7 +878,6 @@ theorem abs_le_of_embDistVar_holder (hdiam : ∀ a b : X, dist a b ≤ 1)
     rwa [add_sub_cancel] at this
   linarith
 
-omit [BorelSpace X] in
 /-- An `embDistVar`-Hölder flow observable is continuous, hence interval-integrable, along every
 fibre: flowing for time `a` and `b` from `[x, 0]` costs `embDistVar ≤ 5 |a - b| / ρmin`. -/
 theorem intervalIntegrable_fibre_of_embDistVar_holder (hdiam : ∀ a b : X, dist a b ≤ 1)
@@ -936,8 +900,6 @@ theorem intervalIntegrable_fibre_of_embDistVar_holder (hdiam : ∀ a b : X, dist
 
 /-! ### The variable-roof Hölder flow-Livšic equivalence -/
 
-
-omit [BorelSpace X] in
 /-- **Hölder flow-Livšic equivalence for variable-roof suspension flows.** For a base map `T` that
 is a compact-system Hölder-Livšic map (`L`-Lipschitz, a dense orbit, the summed exponential closing
 property) and a roof `τ ≥ ρmin > 0` that is `Cρ`-Lipschitz (hence bounded, `X` being compact), an
@@ -991,7 +953,6 @@ theorem livsic_holderFlow_varRoof [CompactSpace X] (hdiam : ∀ a b : X, dist a 
     exact holderWith_suspTransfer_var T hτ hρpos hρ0 hdiam F hrr1 hF hM hρub hρLip u₀
       Cu.coe_nonneg hu₀hol hu₀eq hint hg p q
 
-omit [BorelSpace X] in
 /-- **Flow-native form of the variable-roof Hölder flow-Livšic equivalence.** Same hypotheses as
 `livsic_holderFlow_varRoof`, with the obstruction phrased as the vanishing of every closed-orbit
 integral of `F`, via the general-roof lap-decomposition bridge

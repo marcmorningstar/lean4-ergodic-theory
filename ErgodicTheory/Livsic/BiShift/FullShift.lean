@@ -204,7 +204,6 @@ theorem birkhoffSum_shadowing_bound_biShift {α₀ : Type*} [TopologicalSpace α
   have hθpos : 0 < θ := by rw [hθdef]; exact Real.rpow_pos_of_pos (by norm_num) _
   have hθlt : θ < 1 := by rw [hθdef]; exact Real.rpow_lt_one (by norm_num) (by norm_num) hrpos
   have h1θ : 0 < 1 - θ := by linarith
-  -- Per-index Hölder bound on the shifted points, via the symmetric-cylinder window.
   have hterm : ∀ i ∈ Finset.range N,
       |φ (biShiftMap^[i] x) - φ (biShiftMap^[i] p)| ≤ (C : ℝ) * θ ^ (N - i) := by
     intro i hi
@@ -220,11 +219,9 @@ theorem birkhoffSum_shadowing_bound_biShift {α₀ : Type*} [TopologicalSpace α
     have hH := hφ.dist_le_of_le hdist
     rw [Real.dist_eq, hpow] at hH
     exact hH
-  -- Rewrite the Birkhoff difference as a sum of per-term differences.
   have hbs : birkhoffSum biShiftMap φ N x - birkhoffSum biShiftMap φ N p
       = ∑ i ∈ Finset.range N, (φ (biShiftMap^[i] x) - φ (biShiftMap^[i] p)) := by
     simp only [birkhoffSum, Finset.sum_sub_distrib]
-  -- Reindex the geometric tail and factor out one `θ`.
   have hreflect : ∑ i ∈ Finset.range N, θ ^ (N - i)
       = ∑ i ∈ Finset.range N, θ ^ (i + 1) := by
     rw [← Finset.sum_range_reflect (fun i => θ ^ (i + 1)) N]

@@ -69,42 +69,47 @@ variable (𝒜)
 Shannon entropy `condEntropy μ 𝒜` of the flat `Fin`-indexed join `ksJoin hT P n`. Its Fekete limit
 is the relative Kolmogorov–Sinai entropy `h(α, T | 𝒜)`. -/
 noncomputable def condKsEntropySeq [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
-    {T : α → α} (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) (n : ℕ) : ℝ :=
-  condEntropy μ 𝒜 (ksJoin hT P n).cells
+    (T : α → α) (P : MeasurePartition μ ι) (n : ℕ) : ℝ :=
+  condEntropy μ 𝒜 (ksJoinCells P.cells T n)
+
+variable {𝒜} in
+/-- `condKsEntropySeq 𝒜 T P n` is the conditional Shannon entropy of the partition
+`ksJoin hT P n`. -/
+lemma condKsEntropySeq_def [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
+    (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :
+    condKsEntropySeq 𝒜 T P n = condEntropy μ 𝒜 (ksJoin hT P n).cells := rfl
 
 /-- The conditional iterated-join entropy is nonnegative: its integrand is pointwise nonnegative
 because each conditional cell probability lies in `[0, 1]` (`condEntropy_nonneg`). -/
 lemma condKsEntropySeq_nonneg [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
-    (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :
-    0 ≤ condKsEntropySeq 𝒜 hT P n :=
+    (P : MeasurePartition μ ι) (n : ℕ) :
+    0 ≤ condKsEntropySeq 𝒜 T P n :=
   condEntropy_nonneg
 
 /-- The flat `n = 0` conditional join entropy is `0`: the `0`-fold join is the trivial one-cell
 partition whose only cell (the empty intersection) is the whole space, and for every `ω` the Markov
 kernel gives it conditional probability `1`, with `negMulLog 1 = 0`; the integrand vanishes. -/
 @[simp]
-lemma condKsEntropySeq_zero [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
-    (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) :
-    condKsEntropySeq 𝒜 hT P 0 = 0 := by
+lemma condKsEntropySeq_zero [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] (T : α → α)
+    (P : MeasurePartition μ ι) :
+    condKsEntropySeq 𝒜 T P 0 = 0 := by
   rw [condKsEntropySeq, condEntropy_def]
   refine integral_eq_zero_of_ae (Eventually.of_forall fun ω => ?_)
   refine Finset.sum_eq_zero fun f _ => ?_
   have : IsProbabilityMeasure (@condExpKernel α mα _ μ _ 𝒜 ω) :=
     IsMarkovKernel.isProbabilityMeasure ω
-  rw [ksJoin_cells, ksJoinCells_apply, Set.iInter_of_empty, measure_univ, ENNReal.toReal_one,
+  rw [ksJoinCells_apply, Set.iInter_of_empty, measure_univ, ENNReal.toReal_one,
     Real.negMulLog_one]
 
 /-- The single-step conditional iterated-join entropy equals the conditional Shannon entropy of the
-partition itself: `condKsEntropySeq 𝒜 hT P 1 = H(α | 𝒜)`. The `1`-fold join is `α` reindexed by the
+partition itself: `condKsEntropySeq 𝒜 T P 1 = H(α | 𝒜)`. The `1`-fold join is `α` reindexed by the
 equivalence `(Fin 1 → ι) ≃ ι` (each cell at `f : Fin 1 → ι` is `T⁰⁻¹(α_{f 0}) = α_{f 0}`); the
 conditional entropy is invariant under this reindexing of the index type. -/
 @[simp]
-lemma condKsEntropySeq_one [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
-    (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) :
-    condKsEntropySeq 𝒜 hT P 1 = condEntropy μ 𝒜 P.cells := by
-  rw [condKsEntropySeq, ksJoin_cells]
-  -- The single cell of the `1`-fold join at `f` is `α_{f 0}`, i.e. `P.cells (e f)` with
-  -- `e = Equiv.funUnique (Fin 1) ι`.
+lemma condKsEntropySeq_one [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] (T : α → α)
+    (P : MeasurePartition μ ι) :
+    condKsEntropySeq 𝒜 T P 1 = condEntropy μ 𝒜 P.cells := by
+  rw [condKsEntropySeq]
   have hcell : ksJoinCells P.cells T 1 = fun f => P.cells (Equiv.funUnique (Fin 1) ι f) := by
     funext f
     rw [ksJoinCells_apply]
@@ -150,29 +155,25 @@ lemma condKsEntropySeq_subadditive [Fintype ι] {μ : Measure α} [IsProbability
     (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (P : MeasurePartition μ ι) (n m : ℕ) :
-    condKsEntropySeq 𝒜 hT P (n + m)
-      ≤ condKsEntropySeq 𝒜 hT P n + condKsEntropySeq 𝒜 hT P m := by
-  -- The `Tⁿ`-pullback of the `m`-fold join.
+    condKsEntropySeq 𝒜 T P (n + m)
+      ≤ condKsEntropySeq 𝒜 T P n + condKsEntropySeq 𝒜 T P m := by
   set Q : MeasurePartition μ (Fin m → ι) := (ksJoin hT P m).pullback (hT.iterate n) with hQ
-  -- Rewrite the `(n + m)`-entropy as a conditional join entropy via the append reindexing.
-  -- Cell identity: the `(n + m)`-join cell at `appendEquiv (a, b)` is the join cell at `(a, b)`.
   have hcell : ∀ p : (Fin n → ι) × (Fin m → ι),
       (ksJoin hT P (n + m)).cells (Fin.appendEquiv n m p)
         = joinCells (ksJoin hT P n).cells Q.cells p := by
     rintro ⟨a, b⟩
     simp only [ksJoin_cells, joinCells_apply, hQ, MeasurePartition.pullback_cells]
     exact ksJoinCells_append P.cells T n m a b
-  have hreindex : condKsEntropySeq 𝒜 hT P (n + m)
+  have hreindex : condKsEntropySeq 𝒜 T P (n + m)
       = condEntropy μ 𝒜 (joinCells (ksJoin hT P n).cells Q.cells) := by
-    rw [condKsEntropySeq, condEntropy_def, condEntropy_def]
+    rw [condKsEntropySeq_def hT, condEntropy_def, condEntropy_def]
     refine integral_congr_ae (Eventually.of_forall fun ω => ?_)
     refine (Equiv.sum_comp (Fin.appendEquiv n m)
       (fun g => Real.negMulLog
         (@condExpKernel α mα _ μ _ 𝒜 ω ((ksJoin hT P (n + m)).cells g)).toReal)).symm.trans ?_
     exact Finset.sum_congr rfl fun p _ => by rw [hcell p]
-  -- `comap (Tⁿ) 𝒜 ≤ 𝒜` from the one-sided forward-invariance, iterated.
   have hcomap : MeasurableSpace.comap (T^[n]) 𝒜 ≤ 𝒜 := comap_iterate_le hinv n
-  rw [hreindex, condKsEntropySeq, condKsEntropySeq]
+  rw [hreindex, condKsEntropySeq_def hT, condKsEntropySeq_def hT]
   calc condEntropy μ 𝒜 (joinCells (ksJoin hT P n).cells Q.cells)
       ≤ condEntropy μ 𝒜 (ksJoin hT P n).cells + condEntropy μ 𝒜 Q.cells :=
         condEntropy_join_le hm (ksJoin hT P n) Q
@@ -190,18 +191,28 @@ lemma condKsSubadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
     (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (P : MeasurePartition μ ι) :
-    Subadditive (condKsEntropySeq 𝒜 hT P) :=
+    Subadditive (condKsEntropySeq 𝒜 T P) :=
   fun k l => condKsEntropySeq_subadditive hm hT hinv P k l
 
+variable (𝒜) in
 /-- The relative Kolmogorov–Sinai entropy `h(α, T | 𝒜)` of a measure-preserving transformation
 `T` relative to a finite measurable partition `α` and a sub-σ-algebra `𝒜`, defined as the Fekete
 limit `limₙ (1 / n) · H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α | 𝒜)` of the subadditive conditional iterated-join entropy
 sequence. -/
 noncomputable def condKsEntropyPartition [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
+    (T : α → α) (P : MeasurePartition μ ι) : ℝ :=
+  limUnder atTop (fun n : ℕ => condKsEntropySeq 𝒜 T P n / n)
+
+/-- For a measure-preserving `T` and a forward-invariant sub-σ-algebra `𝒜`,
+`condKsEntropyPartition 𝒜 T P` is the Fekete limit of the subadditive sequence
+`condKsEntropySeq 𝒜 T P`. -/
+lemma condKsEntropyPartition_eq_lim [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
-    (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
-    (P : MeasurePartition μ ι) : ℝ :=
-  (condKsSubadditive hm hT hinv P).lim
+    (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜) (P : MeasurePartition μ ι) :
+    condKsEntropyPartition 𝒜 T P = (condKsSubadditive hm hT hinv P).lim :=
+  ((condKsSubadditive hm hT hinv P).tendsto_lim ⟨0, by
+    rintro x ⟨n, rfl⟩
+    exact div_nonneg (condKsEntropySeq_nonneg 𝒜 P n) (Nat.cast_nonneg n)⟩).limUnder_eq
 
 /-- **Fekete convergence to the relative Kolmogorov–Sinai entropy.** The averaged conditional
 iterated-join entropies `(1 / n) · H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α | 𝒜)` converge to `h(α, T | 𝒜)`. The
@@ -211,14 +222,15 @@ lemma tendsto_condKsEntropySeq [Fintype ι] {μ : Measure α} [IsProbabilityMeas
     (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (P : MeasurePartition μ ι) :
-    Tendsto (fun n => condKsEntropySeq 𝒜 hT P n / n) atTop
-      (𝓝 (condKsEntropyPartition hm hT hinv P)) := by
+    Tendsto (fun n => condKsEntropySeq 𝒜 T P n / n) atTop
+      (𝓝 (condKsEntropyPartition 𝒜 T P)) := by
+  rw [condKsEntropyPartition_eq_lim hm hT hinv]
   refine (condKsSubadditive hm hT hinv P).tendsto_lim ?_
   refine ⟨0, ?_⟩
   rintro x ⟨n, rfl⟩
-  exact div_nonneg (condKsEntropySeq_nonneg 𝒜 hT P n) (Nat.cast_nonneg n)
+  exact div_nonneg (condKsEntropySeq_nonneg 𝒜 P n) (Nat.cast_nonneg n)
 
-/-- The conditional iterated-join entropy grows at most linearly: `condKsEntropySeq 𝒜 hT P n ≤
+/-- The conditional iterated-join entropy grows at most linearly: `condKsEntropySeq 𝒜 T P n ≤
 n • H(α | 𝒜)`. This is the subadditive estimate `u n ≤ n • u 1`, proved by induction from
 `condKsEntropySeq_subadditive`, with the single step `condKsEntropySeq 1 = H(α | 𝒜)` substituted via
 `condKsEntropySeq_one`. -/
@@ -226,12 +238,12 @@ lemma condKsEntropySeq_le_nsmul [Fintype ι] {μ : Measure α} [IsProbabilityMea
     (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (P : MeasurePartition μ ι) (n : ℕ) :
-    condKsEntropySeq 𝒜 hT P n ≤ n • condEntropy μ 𝒜 P.cells := by
+    condKsEntropySeq 𝒜 T P n ≤ n • condEntropy μ 𝒜 P.cells := by
   induction n with
   | zero => simp
   | succ k IH =>
-    calc condKsEntropySeq 𝒜 hT P (k + 1)
-        ≤ condKsEntropySeq 𝒜 hT P k + condKsEntropySeq 𝒜 hT P 1 :=
+    calc condKsEntropySeq 𝒜 T P (k + 1)
+        ≤ condKsEntropySeq 𝒜 T P k + condKsEntropySeq 𝒜 T P 1 :=
           condKsEntropySeq_subadditive hm hT hinv P k 1
       _ ≤ k • condEntropy μ 𝒜 P.cells + condEntropy μ 𝒜 P.cells := by
           rw [condKsEntropySeq_one]; gcongr
@@ -244,10 +256,10 @@ lemma condKsEntropyPartition_nonneg [Fintype ι] {μ : Measure α} [IsProbabilit
     {T : α → α} (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (P : MeasurePartition μ ι) :
-    0 ≤ condKsEntropyPartition hm hT hinv P := by
+    0 ≤ condKsEntropyPartition 𝒜 T P := by
   refine ge_of_tendsto (tendsto_condKsEntropySeq hm hT hinv P) ?_
   filter_upwards with n
-  exact div_nonneg (condKsEntropySeq_nonneg 𝒜 hT P n) (Nat.cast_nonneg n)
+  exact div_nonneg (condKsEntropySeq_nonneg 𝒜 P n) (Nat.cast_nonneg n)
 
 /-- **Upper bound of the relative Kolmogorov–Sinai entropy by the conditional partition entropy:**
 `h(α, T | 𝒜) ≤ H(α | 𝒜)`. From the linear bound `condKsEntropySeq n ≤ n • H(α | 𝒜)`
@@ -257,12 +269,12 @@ lemma condKsEntropyPartition_le_condEntropy [Fintype ι] {μ : Measure α} [IsPr
     {T : α → α} (hm : 𝒜 ≤ mα) (hT : @MeasurePreserving α α mα mα T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (P : MeasurePartition μ ι) :
-    condKsEntropyPartition hm hT hinv P ≤ condEntropy μ 𝒜 P.cells := by
+    condKsEntropyPartition 𝒜 T P ≤ condEntropy μ 𝒜 P.cells := by
   refine le_of_tendsto (tendsto_condKsEntropySeq hm hT hinv P) ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   rw [div_le_iff₀ hn0]
-  calc condKsEntropySeq 𝒜 hT P n ≤ n • condEntropy μ 𝒜 P.cells :=
+  calc condKsEntropySeq 𝒜 T P n ≤ n • condEntropy μ 𝒜 P.cells :=
         condKsEntropySeq_le_nsmul hm hT hinv P n
     _ = condEntropy μ 𝒜 P.cells * (n : ℝ) := by rw [nsmul_eq_mul, mul_comm]
 
@@ -275,8 +287,9 @@ iterated-join entropy: `condEntropy μ ⊥` of any cell family is the ordinary `
 family (`condEntropy_bot`), and the cells of `ksJoin hT P n` are measurable. -/
 lemma condKsEntropySeq_bot [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
     (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :
-    condKsEntropySeq ⊥ hT P n = ksEntropySeq hT P n := by
-  rw [condKsEntropySeq, condEntropy_bot (fun f => (ksJoin hT P n).measurable f), ksEntropySeq]
+    condKsEntropySeq ⊥ T P n = ksEntropySeq T P n := by
+  rw [condKsEntropySeq_def hT, condEntropy_bot (fun f => (ksJoin hT P n).measurable f),
+    ksEntropySeq_def hT]
 
 /-- **The relative entropy at `⊥` recovers the absolute entropy:**
 `h(α, T | ⊥) = h(α, T)`. The two iterated-join entropy sequences agree as functions of `n`
@@ -286,10 +299,11 @@ discharged internally: `comap T ⊥ = ⊥` (`MeasurableSpace.comap_bot`), so `co
 reflexively. -/
 lemma condKsEntropyPartition_bot [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
     (hT : @MeasurePreserving α α mα mα T μ μ) (P : MeasurePartition μ ι) :
-    condKsEntropyPartition (𝒜 := ⊥) bot_le hT MeasurableSpace.comap_bot.le P
-      = ksEntropyPartition hT P := by
+    condKsEntropyPartition ⊥ T P
+      = ksEntropyPartition T P := by
   rw [condKsEntropyPartition, ksEntropyPartition]
-  exact Subadditive.lim_eq_of_eq _ _ (funext fun n => condKsEntropySeq_bot hT P n)
+  exact congrArg (Filter.limUnder Filter.atTop)
+    (funext fun n => congrArg (· / (n : ℝ)) (condKsEntropySeq_bot hT P n))
 
 end Bot
 

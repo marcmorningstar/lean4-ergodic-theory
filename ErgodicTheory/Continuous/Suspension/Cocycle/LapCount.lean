@@ -103,10 +103,8 @@ noncomputable def lapCount (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (t : ℝ) (x
 latch (`t < returnTime (latch) x`) and holds at `0`. -/
 theorem lapCount_lt_latch (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) {t : ℝ} (ht : 0 ≤ t) (x : X) :
     lapCount T hτ hc hcpos t x < latch T hτ hc hcpos t x := by
-  -- The predicate fails at the latch, since `t < returnTime (latch) x`.
   have hnotP : ¬ (fun n => returnTime T hτ n x ≤ t) (latch T hτ hc hcpos t x) := by
     simp only [not_le]; exact returnTime_latch_gt T hτ hc hcpos t x
-  -- The latch is positive: `latch = 0` would give `t < returnTime 0 x = 0`, contradicting `0 ≤ t`.
   have hpos : 0 < latch T hτ hc hcpos t x := by
     by_contra h
     rw [not_lt, Nat.le_zero] at h
@@ -118,8 +116,7 @@ theorem lapCount_lt_latch (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) {t : ℝ} (ht
       ≤ latch T hτ hc hcpos t x := Nat.findGreatest_le _
   rcases lt_or_eq_of_le hle with hlt | heq
   · exact hlt
-  · -- Equality is impossible: it would make the predicate hold at the latch.
-    exact absurd (Nat.findGreatest_of_ne_zero heq (Nat.pos_iff_ne_zero.mp hpos)) hnotP
+  · exact absurd (Nat.findGreatest_of_ne_zero heq (Nat.pos_iff_ne_zero.mp hpos)) hnotP
 
 /-- **Lap-counter lower bound.** For `0 ≤ t`, `returnTime (lapCount t x) x ≤ t`. This follows
 from `Nat.findGreatest_spec`, since the predicate holds at `n = 0`. -/
@@ -138,7 +135,6 @@ theorem lapCount_lt_returnTime_succ (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) {t 
     t < returnTime T hτ (lapCount T hτ hc hcpos t x + 1) x := by
   have hkb : lapCount T hτ hc hcpos t x + 1 ≤ latch T hτ hc hcpos t x :=
     lapCount_lt_latch T hτ hc hcpos ht x
-  -- The greatest index with the predicate is `lapCount`, so the next index `lapCount + 1` fails it.
   have hlt : Nat.findGreatest (fun n => returnTime T hτ n x ≤ t) (latch T hτ hc hcpos t x)
       < lapCount T hτ hc hcpos t x + 1 := by rw [lapCount]; exact Nat.lt_succ_self _
   have hnotP : ¬ (fun n => returnTime T hτ n x ≤ t) (lapCount T hτ hc hcpos t x + 1) :=

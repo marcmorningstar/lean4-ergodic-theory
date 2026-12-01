@@ -102,7 +102,7 @@ lemma generatedSigmaAlgebra_le_fwdSat (hT : MeasurePreserving T μ μ) (Q : Meas
 absolute chain rule `entropy_join_eq_add_condEntropyGivenPartition` applies. -/
 theorem ksEntropySeq_joinPartition_eq (hT : MeasurePreserving T μ μ) (Q : MeasurePartition μ κ)
     (P : MeasurePartition μ ι) (n : ℕ) :
-    ksEntropySeq hT (joinPartition Q P) n = ksEntropySeq hT Q n
+    ksEntropySeq T (joinPartition Q P) n = ksEntropySeq T Q n
       + condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n)) (ksJoin hT P n).cells := by
   set e := Equiv.arrowProdEquivProdArrow (Fin n) (fun _ => κ) (fun _ => ι)
   have hcells : (ksJoin hT (joinPartition Q P) n).cells
@@ -110,10 +110,10 @@ theorem ksEntropySeq_joinPartition_eq (hT : MeasurePreserving T μ μ) (Q : Meas
     funext f
     rw [ksJoin_cells, joinPartition_cells, ksJoinCells_joinCells]
     rfl
-  rw [ksEntropySeq, hcells, entropy_reindex μ e,
+  rw [ksEntropySeq_def hT, hcells, entropy_reindex μ e,
     entropy_join_eq_add_condEntropyGivenPartition,
     condEntropyGivenPartition_eq_condEntropy_generated _ _ (ksJoin hT P n).measurable,
-    ksEntropySeq]
+    ksEntropySeq_def hT]
 
 /-- **The partition-level Abramov–Rokhlin identity.** For finite partitions `Q` and `P`,
 `h(Q ∨ P, T) = h(Q, T) + h(P, T | 𝒢_Q)`, where `𝒢_Q = fwdSat hT Q` is the forward saturation of
@@ -123,9 +123,9 @@ against the *moving* σ-algebra `σ(Qₙ)` — to `h(P, T | 𝒢_Q)` (`tendsto_c
 with the saturation `⨆ₙ σ(Qₙ) = 𝒢_Q` holding by definition). -/
 theorem ksEntropyPartition_joinPartition_eq (hT : MeasurePreserving T μ μ)
     (Q : MeasurePartition μ κ) (P : MeasurePartition μ ι) :
-    ksEntropyPartition hT (joinPartition Q P)
-      = ksEntropyPartition hT Q
-        + condKsEntropyPartition (fwdSat_le hT Q) hT (comap_fwdSat_le hT Q) P := by
+    ksEntropyPartition T (joinPartition Q P)
+      = ksEntropyPartition T Q
+        + condKsEntropyPartition (fwdSat hT Q) T P := by
   have : Nonempty ι := P.index_nonempty
   have h1 := tendsto_ksEntropySeq hT (joinPartition Q P)
   have h2 := (tendsto_ksEntropySeq hT Q).add (tendsto_condEntropy_genJoin_div (fwdSat_le hT Q)
@@ -137,7 +137,7 @@ omit [StandardBorelSpace α] in
 /-- Refining a partition does not lower its Kolmogorov–Sinai entropy: `h(P, T) ≤ h(Q ∨ P, T)`. -/
 lemma ksEntropyPartition_le_joinPartition_right (hT : MeasurePreserving T μ μ)
     (Q : MeasurePartition μ κ) (P : MeasurePartition μ ι) :
-    ksEntropyPartition hT P ≤ ksEntropyPartition hT (joinPartition Q P) := by
+    ksEntropyPartition T P ≤ ksEntropyPartition T (joinPartition Q P) := by
   refine le_of_tendsto_of_tendsto' (tendsto_ksEntropySeq hT P)
     (tendsto_ksEntropySeq hT (joinPartition Q P)) fun n => ?_
   refine div_le_div_of_nonneg_right ?_ n.cast_nonneg
@@ -151,7 +151,7 @@ forward-invariant `𝒜 ≤ ℬ ≤ mα`, `h(P, T | ℬ) ≤ h(P, T | 𝒜)`. Te
 lemma condKsEntropyPartition_anti (h𝒜ℬ : 𝒜 ≤ ℬ) (h𝒜 : 𝒜 ≤ mα) (hℬ : ℬ ≤ mα)
     (hT : MeasurePreserving T μ μ) (hinv𝒜 : MeasurableSpace.comap T 𝒜 ≤ 𝒜)
     (hinvℬ : MeasurableSpace.comap T ℬ ≤ ℬ) (P : MeasurePartition μ ι) :
-    condKsEntropyPartition hℬ hT hinvℬ P ≤ condKsEntropyPartition h𝒜 hT hinv𝒜 P :=
+    condKsEntropyPartition ℬ T P ≤ condKsEntropyPartition 𝒜 T P :=
   le_of_tendsto_of_tendsto' (tendsto_condKsEntropySeq hℬ hT hinvℬ P)
     (tendsto_condKsEntropySeq h𝒜 hT hinv𝒜 P) fun n =>
       div_le_div_of_nonneg_right (condEntropy_mono_of_le h𝒜ℬ hℬ (ksJoin hT P n)) n.cast_nonneg
@@ -160,9 +160,9 @@ lemma condKsEntropyPartition_anti (h𝒜ℬ : 𝒜 ≤ ℬ) (h𝒜 : 𝒜 ≤ m�
 `n ≠ 0` (the Fekete limit of a subadditive sequence is its infimum). -/
 lemma condKsEntropyPartition_le_div (hm : 𝒜 ≤ mα) (hT : MeasurePreserving T μ μ)
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜) (P : MeasurePartition μ ι) {n : ℕ} (hn : n ≠ 0) :
-    condKsEntropyPartition hm hT hinv P ≤ condEntropy μ 𝒜 (ksJoin hT P n).cells / n :=
-  (condKsSubadditive hm hT hinv P).lim_le_div
-    ⟨0, by rintro _ ⟨k, rfl⟩; exact div_nonneg (condKsEntropySeq_nonneg 𝒜 hT P k) k.cast_nonneg⟩
+    condKsEntropyPartition 𝒜 T P ≤ condEntropy μ 𝒜 (ksJoin hT P n).cells / n :=
+  condKsEntropyPartition_eq_lim hm hT hinv P ▸ (condKsSubadditive hm hT hinv P).lim_le_div
+    ⟨0, by rintro _ ⟨k, rfl⟩; exact div_nonneg (condKsEntropySeq_nonneg _ P k) k.cast_nonneg⟩
     hn
 
 end JoinIdentity
@@ -186,23 +186,25 @@ lemma fwdSat_pulledBack_le (hfac : IsFactorMap π T S μ ν) (hT : MeasurePreser
   rw [ksJoin_cells, MeasurePartition.pulledBack_cells]
   exact (ksJoinCells_pulledBack hfac.2.2 R.cells n f).symm
 
+omit [IsProbabilityMeasure ν] in
 /-- **Lower half of the Abramov–Rokhlin formula, partition level.** For finite partitions `R` of
 `β` and `P` of `α`, `h(R, S) + h(P, T | π⁻¹ 𝓑_β) ≤ h(π⁻¹R ∨ P, T)`. -/
 lemma ksEntropyPartition_add_condKsEntropyPartition_le (hfac : IsFactorMap π T S μ ν)
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν) (R : MeasurePartition ν κ)
     (P : MeasurePartition μ ι) :
-    ksEntropyPartition hS R
-        + condKsEntropyPartition hfac.measurable_comap_le hT hfac.invariant_comap P
-      ≤ ksEntropyPartition hT (joinPartition (R.pulledBack hfac.1) P) := by
+    ksEntropyPartition S R
+        + condKsEntropyPartition (MeasurableSpace.comap π mβ) T P
+      ≤ ksEntropyPartition T (joinPartition (R.pulledBack hfac.1) P) := by
   set Q := R.pulledBack hfac.1
   rw [ksEntropyPartition_joinPartition_eq hT Q P,
-    factor_relative_eq hT hS hfac.1 hfac.2.2 R]
+    factor_relative_eq hS hfac.1 hfac.2.2 R]
   gcongr
   exact condKsEntropyPartition_anti (fwdSat_pulledBack_le hfac hT hS R) (fwdSat_le hT Q)
     hfac.measurable_comap_le hT (comap_fwdSat_le hT Q) hfac.invariant_comap P
 
 variable [MeasurableSpace.CountablyGenerated β]
 
+omit [IsProbabilityMeasure ν] in
 /-- **Upper half of the Abramov–Rokhlin formula, partition level.** For a finite partition `P` of
 `α` and `ε > 0` there is a level `k` of the countably generated atom partitions `Rₖ = cgFin β ν k`
 of the factor with `h(P, T) ≤ h(Rₖ, S) + h(P, T | π⁻¹ 𝓑_β) + ε`.
@@ -215,20 +217,18 @@ partition-level identity `h(P, T) ≤ h(π⁻¹Rₖ ∨ P, T) = h(Rₖ, S) + h(P
 lemma ksEntropyPartition_le_add_condKsEntropyPartition (hfac : IsFactorMap π T S μ ν)
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν) (P : MeasurePartition μ ι)
     {ε : ℝ} (hε : 0 < ε) :
-    ∃ k, ksEntropyPartition hT P ≤ ksEntropyPartition hS (cgFin β ν k)
-      + condKsEntropyPartition hfac.measurable_comap_le hT hfac.invariant_comap P + ε := by
+    ∃ k, ksEntropyPartition T P ≤ ksEntropyPartition S (cgFin β ν k)
+      + condKsEntropyPartition (MeasurableSpace.comap π mβ) T P + ε := by
   have : Nonempty ι := P.index_nonempty
   have hm := hfac.measurable_comap_le
   have hinv := hfac.invariant_comap
-  set c := condKsEntropyPartition hm hT hinv P with hc
-  -- Step 1: a Fekete level `n`.
+  set c := condKsEntropyPartition (MeasurableSpace.comap π mβ) T P with hc
   obtain ⟨n, hn0, hn⟩ : ∃ n : ℕ, n ≠ 0 ∧
       condEntropy μ (MeasurableSpace.comap π mβ) (ksJoin hT P n).cells / n < c + ε / 2 := by
     have hev := (tendsto_condKsEntropySeq hm hT hinv P).eventually_lt_const
       (show c < c + ε / 2 by linarith)
     exact ((eventually_ne_atTop 0).and hev).exists
   have hnpos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn0)
-  -- Step 2: a level `k` of the generating partitions, by Lévy's upward theorem.
   set 𝒞 : ℕ → MeasurableSpace α := fun k =>
     MeasurableSpace.comap π (MeasurableSpace.generateFrom (MeasurableSpace.countablePartition β k))
     with h𝒞
@@ -245,17 +245,16 @@ lemma ksEntropyPartition_le_add_condKsEntropyPartition (hfac : IsFactorMap π T 
         < condEntropy μ (MeasurableSpace.comap π mβ) (ksJoin hT P n).cells + n * (ε / 2) by
       have : 0 < (n : ℝ) * (ε / 2) := by positivity
       linarith)).exists
-  -- Step 3: compare with the forward saturation of `π⁻¹Rₖ`.
   set Q := (cgFin β ν k).pulledBack hfac.1
   have h𝒞Q : 𝒞 k ≤ fwdSat hT Q := by
     have : 𝒞 k = generatedSigmaAlgebra μ Q := by
       rw [comap_generatedSigmaAlgebra_pulledBack, generatedSigmaAlgebra_cgFin]
     rw [this]
     exact generatedSigmaAlgebra_le_fwdSat hT Q
-  have hrel : condKsEntropyPartition (fwdSat_le hT Q) hT (comap_fwdSat_le hT Q) P < c + ε := by
-    calc condKsEntropyPartition (fwdSat_le hT Q) hT (comap_fwdSat_le hT Q) P
+  have hrel : condKsEntropyPartition (fwdSat hT Q) T P < c + ε := by
+    calc condKsEntropyPartition (fwdSat hT Q) T P
         ≤ condEntropy μ (fwdSat hT Q) (ksJoin hT P n).cells / n :=
-          condKsEntropyPartition_le_div _ hT _ P hn0
+          condKsEntropyPartition_le_div (fwdSat_le hT Q) hT (comap_fwdSat_le hT Q) P hn0
       _ ≤ condEntropy μ (𝒞 k) (ksJoin hT P n).cells / n :=
           div_le_div_of_nonneg_right
             (condEntropy_mono_of_le h𝒞Q (fwdSat_le hT Q) (ksJoin hT P n)) hnpos.le
@@ -266,13 +265,13 @@ lemma ksEntropyPartition_le_add_condKsEntropyPartition (hfac : IsFactorMap π T 
       _ < c + ε / 2 + ε / 2 := by linarith
       _ = c + ε := by ring
   refine ⟨k, ?_⟩
-  calc ksEntropyPartition hT P ≤ ksEntropyPartition hT (joinPartition Q P) :=
+  calc ksEntropyPartition T P ≤ ksEntropyPartition T (joinPartition Q P) :=
         ksEntropyPartition_le_joinPartition_right hT Q P
-    _ = ksEntropyPartition hS (cgFin β ν k)
-          + condKsEntropyPartition (fwdSat_le hT Q) hT (comap_fwdSat_le hT Q) P := by
+    _ = ksEntropyPartition S (cgFin β ν k)
+          + condKsEntropyPartition (fwdSat hT Q) T P := by
         rw [ksEntropyPartition_joinPartition_eq hT Q P,
-          factor_relative_eq hT hS hfac.1 hfac.2.2 (cgFin β ν k)]
-    _ ≤ ksEntropyPartition hS (cgFin β ν k) + c + ε := by linarith
+          factor_relative_eq hS hfac.1 hfac.2.2 (cgFin β ν k)]
+    _ ≤ ksEntropyPartition S (cgFin β ν k) + c + ε := by linarith
 
 /-- **The Abramov–Rokhlin addition formula.** Let `π : (α, T, μ) → (β, S, ν)` be a factor map
 of measure-preserving systems (`IsFactorMap π T S μ ν`: `π` is measure preserving, `S` is
@@ -294,7 +293,7 @@ bound `ksEntropyPartition_le_add_condKsEntropyPartition` along a generating sequ
 partitions of the factor. -/
 theorem abramov_rokhlin (hfac : IsFactorMap π T S μ ν) (hT : MeasurePreserving T μ μ)
     (hS : MeasurePreserving S ν ν) :
-    ksEntropy hT = ksEntropy hS + condKsEntropy hfac.measurable_comap_le hT hfac.invariant_comap
+    ksEntropy μ T = ksEntropy ν S + condKsEntropy (MeasurableSpace.comap π mβ) μ T
     := by
   have hm := hfac.measurable_comap_le
   have hinv := hfac.invariant_comap
@@ -302,24 +301,27 @@ theorem abramov_rokhlin (hfac : IsFactorMap π T S μ ν) (hT : MeasurePreservin
   have hS0 := ksEntropy_nonneg hS
   apply le_antisymm
   · refine iSup_le fun n => iSup_le fun P => ?_
-    rcases eq_or_ne (ksEntropy hS) ⊤ with htop | htop
+    rcases eq_or_ne (ksEntropy ν S) ⊤ with htop | htop
     · rw [htop, EReal.top_add_of_ne_bot (lt_of_lt_of_le EReal.bot_lt_zero hrel0).ne']
       exact le_top
-    set s := (ksEntropy hS).toReal with hs_def
-    have hs : ksEntropy hS = (s : EReal) :=
+    set s := (ksEntropy ν S).toReal with hs_def
+    have hs : ksEntropy ν S = (s : EReal) :=
       (EReal.coe_toReal htop (lt_of_lt_of_le EReal.bot_lt_zero hS0).ne').symm
-    have hreal : ksEntropyPartition hT P ≤ s + condKsEntropyPartition hm hT hinv P := by
+    have hreal : ksEntropyPartition T P
+        ≤ s + condKsEntropyPartition (MeasurableSpace.comap π mβ) T P := by
       refine le_of_forall_pos_le_add fun ε hε => ?_
       obtain ⟨k, hk⟩ := ksEntropyPartition_le_add_condKsEntropyPartition hfac hT hS P hε
-      have hRk : ksEntropyPartition hS (cgFin β ν k) ≤ s := by
-        have := le_ksEntropy hS (cgFin β ν k)
+      have hRk : ksEntropyPartition S (cgFin β ν k) ≤ s := by
+        have := le_ksEntropy (T := S) (cgFin β ν k)
         rwa [hs, EReal.coe_le_coe_iff] at this
       linarith
-    calc ((ksEntropyPartition hT P : ℝ) : EReal)
-        ≤ ((s + condKsEntropyPartition hm hT hinv P : ℝ) : EReal) := EReal.coe_le_coe_iff.mpr hreal
-      _ = (s : EReal) + ((condKsEntropyPartition hm hT hinv P : ℝ) : EReal) := EReal.coe_add _ _
-      _ ≤ ksEntropy hS + condKsEntropy hm hT hinv := by
-          rw [hs]; exact add_le_add le_rfl (le_condKsEntropy hm hT hinv P)
+    calc ((ksEntropyPartition T P : ℝ) : EReal)
+        ≤ ((s + condKsEntropyPartition (MeasurableSpace.comap π mβ) T P : ℝ) : EReal) :=
+          EReal.coe_le_coe_iff.mpr hreal
+      _ = (s : EReal) + ((condKsEntropyPartition (MeasurableSpace.comap π mβ) T P : ℝ) : EReal) :=
+          EReal.coe_add _ _
+      _ ≤ ksEntropy ν S + condKsEntropy (MeasurableSpace.comap π mβ) μ T := by
+          rw [hs]; exact add_le_add le_rfl (le_condKsEntropy P)
   · refine EReal.add_le_of_forall_lt fun a ha b hb => ?_
     rw [ksEntropy, lt_iSup_iff] at ha
     obtain ⟨m, ha⟩ := ha
@@ -329,29 +331,32 @@ theorem abramov_rokhlin (hfac : IsFactorMap π T S μ ν) (hT : MeasurePreservin
     obtain ⟨n, hb⟩ := hb
     rw [lt_iSup_iff] at hb
     obtain ⟨P, hP⟩ := hb
-    calc a + b ≤ ((ksEntropyPartition hS R : ℝ) : EReal)
-          + ((condKsEntropyPartition hm hT hinv P : ℝ) : EReal) := add_le_add hR.le hP.le
-      _ = ((ksEntropyPartition hS R + condKsEntropyPartition hm hT hinv P : ℝ) : EReal) :=
+    calc a + b ≤ ((ksEntropyPartition S R : ℝ) : EReal)
+          + ((condKsEntropyPartition (MeasurableSpace.comap π mβ) T P : ℝ) : EReal) :=
+            add_le_add hR.le hP.le
+      _ = ((ksEntropyPartition S R
+            + condKsEntropyPartition (MeasurableSpace.comap π mβ) T P : ℝ) : EReal) :=
           (EReal.coe_add _ _).symm
-      _ ≤ ((ksEntropyPartition hT (joinPartition (R.pulledBack hfac.1) P) : ℝ) : EReal) :=
+      _ ≤ ((ksEntropyPartition T (joinPartition (R.pulledBack hfac.1) P) : ℝ) : EReal) :=
           EReal.coe_le_coe_iff.mpr
             (ksEntropyPartition_add_condKsEntropyPartition_le hfac hT hS R P)
-      _ ≤ ksEntropy hT := ksEntropyPartition_coe_le_ksEntropy hT _
+      _ ≤ ksEntropy μ T := ksEntropyPartition_coe_le_ksEntropy hT _
 
 /-- **Entropy does not increase under factors**: `h(S) ≤ h(T)` for a factor map
 `π : (α, T, μ) → (β, S, ν)`. Immediate from the Abramov–Rokhlin formula and the nonnegativity of
 the relative entropy. -/
 theorem ksEntropy_le_of_isFactorMap (hfac : IsFactorMap π T S μ ν)
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν) :
-    ksEntropy hS ≤ ksEntropy hT := by
+    ksEntropy ν S ≤ ksEntropy μ T := by
   rw [abramov_rokhlin hfac hT hS]
-  exact le_add_of_nonneg_right (condKsEntropy_nonneg _ hT _)
+  exact le_add_of_nonneg_right
+    (condKsEntropy_nonneg hfac.measurable_comap_le hT hfac.invariant_comap)
 
 /-- **The relative entropy is at most the total entropy**: `h(T | π⁻¹ 𝓑_β) ≤ h(T)` for a factor
 map `π`. Immediate from the Abramov–Rokhlin formula and `0 ≤ h(S)`. -/
 theorem condKsEntropy_le_ksEntropy_of_isFactorMap (hfac : IsFactorMap π T S μ ν)
     (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν) :
-    condKsEntropy hfac.measurable_comap_le hT hfac.invariant_comap ≤ ksEntropy hT := by
+    condKsEntropy (MeasurableSpace.comap π mβ) μ T ≤ ksEntropy μ T := by
   rw [abramov_rokhlin hfac hT hS]
   exact le_add_of_nonneg_left (ksEntropy_nonneg hS)
 
@@ -373,10 +378,8 @@ lemma isFactorMap_fst (hT : Measurable T) :
 every measure-preserving `T` of a standard Borel probability space: both sides equal `h(T)`, since
 `h(T × id) = h(T)` (`ksEntropy_prod_id_eq`). -/
 example (hT : MeasurePreserving T μ μ) :
-    letI hfac := isFactorMap_fst (μ := μ) (ν := ν) hT.measurable
-    ksEntropy (hT.prod (MeasurePreserving.id ν)) = ksEntropy hT +
-      condKsEntropy hfac.measurable_comap_le (hT.prod (MeasurePreserving.id ν))
-        hfac.invariant_comap :=
+    ksEntropy (μ.prod ν) (Prod.map T id) = ksEntropy μ T +
+      condKsEntropy (MeasurableSpace.comap Prod.fst inferInstance) (μ.prod ν) (Prod.map T id) :=
   abramov_rokhlin (isFactorMap_fst (μ := μ) (ν := ν) hT.measurable)
     (hT.prod (MeasurePreserving.id ν)) hT
 

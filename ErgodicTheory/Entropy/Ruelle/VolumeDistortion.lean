@@ -61,13 +61,11 @@ theorem range_filter_one_le_eq_range (hanti : Antitone σ) (d : ℕ) :
   classical
   set k := ((range d).filter (fun i => 1 ≤ σ i)).card with hk
   apply Finset.eq_of_subset_of_card_le
-  · -- every member `i` of the filter is `< k`: there is no gap, by antitonicity.
-    intro i hi
+  · intro i hi
     rw [mem_filter, mem_range] at hi
     rw [mem_range]
     by_contra hik
     push Not at hik
-    -- `range (i+1) ⊆ filter`, since `j ≤ i ⇒ σ j ≥ σ i ≥ 1` and `j < i+1 ≤ d`.
     have hsub : range (i + 1) ⊆ (range d).filter (fun j => 1 ≤ σ j) := by
       intro j hj
       rw [mem_range, Nat.lt_succ_iff] at hj
@@ -92,22 +90,18 @@ theorem prod_max_one_eq_sup_prod_range {σ : ℕ → ℝ} (hanti : Antitone σ) 
   classical
   set H := nonempty_range_iff.2 (Nat.succ_ne_zero d)
   set k := ((range d).filter (fun i => 1 ≤ σ i)).card with hk
-  -- `k ≤ d`, so `k ∈ range (d+1)`.
   have hkd : k ≤ d := by
     rw [hk]
     calc ((range d).filter (fun i => 1 ≤ σ i)).card ≤ (range d).card :=
           card_filter_le _ _
       _ = d := card_range d
   have hkmem : k ∈ range (d + 1) := by rw [mem_range]; omega
-  -- The optimal partial product equals the positive-part product.
   have hpartial : ∏ i ∈ range k, σ i = ∏ i ∈ range d, max 1 (σ i) := by
-    -- Rewrite the positive-part product by splitting `range d` along the threshold filter.
     have hfilter : (range d).filter (fun i => 1 ≤ σ i) = range k :=
       range_filter_one_le_eq_range hanti d
     rw [← Finset.prod_filter_mul_prod_filter_not (range d) (fun i => 1 ≤ σ i)
       (fun i => max 1 (σ i))]
     rw [hfilter]
-    -- On `range k` the factor `max 1 (σ i) = σ i`; off it `max 1 (σ i) = 1`.
     have hon : ∏ i ∈ range k, max 1 (σ i) = ∏ i ∈ range k, σ i := by
       refine Finset.prod_congr rfl (fun i hi => ?_)
       have : 1 ≤ σ i := by
@@ -120,13 +114,10 @@ theorem prod_max_one_eq_sup_prod_range {σ : ℕ → ℝ} (hanti : Antitone σ) 
       push Not at hi
       exact max_eq_left (le_of_lt hi.2)
     rw [hon, hoff, mul_one]
-  -- Equality by antisymmetry on the supremum.
   apply le_antisymm
-  · -- `∏ max ≤ sup'`: realized at `k`.
-    rw [← hpartial]
+  · rw [← hpartial]
     exact Finset.le_sup'_of_le _ hkmem (le_refl _)
-  · -- `sup' ≤ ∏ max`: every partial product is `≤` the positive-part product.
-    rw [Finset.sup'_le_iff]
+  · rw [Finset.sup'_le_iff]
     intro j hj
     rw [mem_range, Nat.lt_succ_iff] at hj
     calc ∏ i ∈ range j, σ i

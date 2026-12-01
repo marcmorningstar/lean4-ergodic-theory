@@ -116,25 +116,30 @@ lemma ksJoin_cells [Fintype ι] {μ : Measure α} {T : α → α}
 
 /-- The iterated-join entropy sequence `n ↦ H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` for the flat `Fin`-indexed
 join. Its Fekete limit is the Kolmogorov–Sinai entropy `h(α, T)`. -/
-noncomputable def ksEntropySeq [Fintype ι] {μ : Measure α} {T : α → α}
-    (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ) : ℝ :=
-  entropy μ (ksJoin hT P n).cells
+noncomputable def ksEntropySeq [Fintype ι] {μ : Measure α} (T : α → α)
+    (P : MeasurePartition μ ι) (n : ℕ) : ℝ :=
+  entropy μ (ksJoinCells P.cells T n)
+
+/-- `ksEntropySeq T P n` is the Shannon entropy of the partition `ksJoin hT P n`. -/
+lemma ksEntropySeq_def [Fintype ι] {μ : Measure α} {T : α → α} (hT : MeasurePreserving T μ μ)
+    (P : MeasurePartition μ ι) (n : ℕ) :
+    ksEntropySeq T P n = entropy μ (ksJoin hT P n).cells := rfl
 
 /-- The flat `n = 0` join is the trivial one-cell partition, of entropy `0`: its only cell (the
 empty intersection) is the whole space, which has measure `1`, and `negMulLog 1 = 0`. -/
 @[simp]
-lemma ksEntropySeq_zero [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
-    (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
-    ksEntropySeq hT P 0 = 0 := by
-  rw [ksEntropySeq, ksJoin_cells, entropy_def]
+lemma ksEntropySeq_zero [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] (T : α → α)
+    (P : MeasurePartition μ ι) :
+    ksEntropySeq T P 0 = 0 := by
+  rw [ksEntropySeq, entropy_def]
   refine Finset.sum_eq_zero fun f _ => ?_
   rw [ksJoinCells_apply, Set.iInter_of_empty, measure_univ, ENNReal.toReal_one,
     Real.negMulLog_one]
 
 /-- The iterated-join entropy is nonnegative for a probability measure. -/
-lemma ksEntropySeq_nonneg [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
-    (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n : ℕ) :
-    0 ≤ ksEntropySeq hT P n :=
+lemma ksEntropySeq_nonneg [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] (T : α → α)
+    (P : MeasurePartition μ ι) (n : ℕ) :
+    0 ≤ ksEntropySeq T P n :=
   entropy_nonneg μ _
 
 /-- **Reindexing invariance of Shannon entropy.** Precomposing the cell family with an equivalence
@@ -154,7 +159,6 @@ lemma ksJoinCells_append (cells : ι → Set α) (T : α → α) (n m : ℕ)
     (a : Fin n → ι) (b : Fin m → ι) :
     ksJoinCells cells T (n + m) (Fin.append a b)
       = ksJoinCells cells T n a ∩ (T^[n]) ⁻¹' ksJoinCells cells T m b := by
-  -- Reindex the `Fin (n + m)` intersection along `Fin n ⊕ Fin m ≃ Fin (n + m)`.
   rw [ksJoinCells_apply]
   rw [show (⋂ k : Fin (n + m), (T^[(k : ℕ)]) ⁻¹' cells (Fin.append a b k))
       = ⋂ s : Fin n ⊕ Fin m,
@@ -164,15 +168,12 @@ lemma ksJoinCells_append (cells : ι → Set α) (T : α → α) (n m : ℕ)
       fun k => by rw [Equiv.apply_symm_apply]]
   rw [Set.iInter_sum]
   congr 1
-  · -- Left (`Fin n`) block: recovers the `n`-fold join cell at `a`.
-    rw [ksJoinCells_apply]
+  · rw [ksJoinCells_apply]
     refine Set.iInter_congr fun i => ?_
     rw [finSumFinEquiv_apply_left, Fin.val_castAdd, Fin.append_left]
-  · -- Right (`Fin m`) block: recovers the `Tⁿ`-pullback of the `m`-fold join cell at `b`.
-    rw [ksJoinCells_apply, Set.preimage_iInter]
+  · rw [ksJoinCells_apply, Set.preimage_iInter]
     refine Set.iInter_congr fun j => ?_
     rw [finSumFinEquiv_apply_right, Fin.val_natAdd, Fin.append_right]
-    -- `T^[n + j] ⁻¹' A = T^[n] ⁻¹' (T^[j] ⁻¹' A)`.
     rw [show (T^[n + (j : ℕ)]) = (T^[(j : ℕ)]) ∘ (T^[n]) by
       rw [← Function.iterate_add, Nat.add_comm], Set.preimage_comp]
 
@@ -184,13 +185,12 @@ by the sum of the two entropies, and the pullback invariance `entropy_pullback` 
 second summand as the `m`-fold join entropy (`Tⁿ` is measure-preserving by `hT.iterate n`). -/
 lemma ksEntropySeq_subadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (n m : ℕ) :
-    ksEntropySeq hT P (n + m) ≤ ksEntropySeq hT P n + ksEntropySeq hT P m := by
-  -- The `Tⁿ`-pullback of the `m`-fold join.
+    ksEntropySeq T P (n + m) ≤ ksEntropySeq T P n + ksEntropySeq T P m := by
   set Q : MeasurePartition μ (Fin m → ι) := (ksJoin hT P m).pullback (hT.iterate n) with hQ
-  -- Rewrite the `(n + m)`-entropy as a join entropy via the append reindexing.
-  have hreindex : ksEntropySeq hT P (n + m)
+  have hreindex : ksEntropySeq T P (n + m)
       = entropy μ (joinCells (ksJoin hT P n).cells Q.cells) := by
-    rw [ksEntropySeq, ← entropy_reindex μ (Fin.appendEquiv n m) (ksJoin hT P (n + m)).cells,
+    rw [ksEntropySeq, ← ksJoin_cells hT P (n + m),
+      ← entropy_reindex μ (Fin.appendEquiv n m) (ksJoin hT P (n + m)).cells,
       entropy_def, entropy_def]
     refine Finset.sum_congr rfl fun p _ => ?_
     obtain ⟨a, b⟩ := p
@@ -210,7 +210,7 @@ lemma ksEntropySeq_subadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeas
 lemma: `u (k + l) ≤ u k + u l`. This is `ksEntropySeq_subadditive` repackaged. -/
 lemma ksSubadditive [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
-    Subadditive (ksEntropySeq hT P) := fun k l => ksEntropySeq_subadditive hT P k l
+    Subadditive (ksEntropySeq T P) := fun k l => ksEntropySeq_subadditive hT P k l
 
 /-- **Equal subadditive sequences have equal Fekete limits.** Since `Subadditive.lim u` is defined
 as `sInf ((fun n => u n / n) '' Ici 1)`, depending only on the underlying sequence `u` and not on
@@ -219,12 +219,22 @@ lemma Subadditive.lim_eq_of_eq {u v : ℕ → ℝ} (hu : Subadditive u) (hv : Su
     (huv : u = v) : hu.lim = hv.lim := by
   subst huv; rfl
 
-/-- The Kolmogorov–Sinai entropy `h(α, T)` of a measure-preserving transformation `T` relative
-to a finite measurable partition `α`, defined as the Fekete limit
-`limₙ (1 / n) · H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` of the subadditive iterated-join entropy sequence. -/
-noncomputable def ksEntropyPartition [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
-    {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) : ℝ :=
-  (ksSubadditive hT P).lim
+/-- The Kolmogorov–Sinai entropy `h(α, T)` of a transformation `T` relative to a finite measurable
+partition `α`: the limit `limₙ (1 / n) · H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` if it exists (`Filter.limUnder`). For a
+measure-preserving `T` it is the Fekete limit of the subadditive iterated-join entropy sequence
+(`ksEntropyPartition_eq_lim`, `tendsto_ksEntropySeq`). -/
+noncomputable def ksEntropyPartition [Fintype ι] {μ : Measure α} (T : α → α)
+    (P : MeasurePartition μ ι) : ℝ :=
+  limUnder atTop (fun n : ℕ => ksEntropySeq T P n / n)
+
+/-- For a measure-preserving `T`, `ksEntropyPartition T P` is the Fekete limit of the subadditive
+sequence `ksEntropySeq T P`. -/
+lemma ksEntropyPartition_eq_lim [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
+    (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
+    ksEntropyPartition T P = (ksSubadditive hT P).lim :=
+  ((ksSubadditive hT P).tendsto_lim ⟨0, by
+    rintro x ⟨n, rfl⟩
+    exact div_nonneg (ksEntropySeq_nonneg T P n) (Nat.cast_nonneg n)⟩).limUnder_eq
 
 /-- **Fekete convergence to the Kolmogorov–Sinai entropy.** The averaged iterated-join entropies
 `(1 / n) · H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` converge to `h(α, T)`. The boundedness-below hypothesis of Fekete's
@@ -232,10 +242,11 @@ lemma `Subadditive.tendsto_lim` is discharged from the nonnegativity of the entr
 `ksEntropySeq n / n` is at least `0`, so the range is bounded below by `0`. -/
 lemma tendsto_ksEntropySeq [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
-    Tendsto (fun n => ksEntropySeq hT P n / n) atTop (𝓝 (ksEntropyPartition hT P)) := by
+    Tendsto (fun n => ksEntropySeq T P n / n) atTop (𝓝 (ksEntropyPartition T P)) := by
+  rw [ksEntropyPartition_eq_lim hT]
   refine (ksSubadditive hT P).tendsto_lim ?_
   refine ⟨0, ?_⟩
   rintro x ⟨n, rfl⟩
-  exact div_nonneg (ksEntropySeq_nonneg hT P n) (Nat.cast_nonneg n)
+  exact div_nonneg (ksEntropySeq_nonneg T P n) (Nat.cast_nonneg n)
 
 end ErgodicTheory.Entropy

@@ -99,7 +99,6 @@ lemma generatedSigmaAlgebra_atom {μ : Measure α} (B : MeasurePartition μ ι)
     · exact Or.inl (B.aedisjoint hik)
   | empty => exact Or.inl (by simp)
   | compl t ht ih =>
-    -- `Bᵢ ∩ tᶜ = Bᵢ \ t` and `Bᵢ \ tᶜ = Bᵢ ∩ t`, so the two alternatives just swap.
     rw [← Set.sdiff_eq, Set.sdiff_compl]
     exact ih.symm
   | iUnion f hf ih =>
@@ -135,12 +134,10 @@ lemma condCandidate_cell_scaling {μ : Measure α} [IsFiniteMeasure μ] (B : Mea
     (μ (B.cells i ∩ tj)).toReal / (μ (B.cells i)).toReal * (μ (s ∩ B.cells i)).toReal
       = (μ (s ∩ B.cells i ∩ tj)).toReal := by
   rcases generatedSigmaAlgebra_atom B hs i with hatom | hatom
-  · -- `μ (Bᵢ ∩ s) = 0`: both `μ (s ∩ Bᵢ)` and `μ (s ∩ Bᵢ ∩ tⱼ)` vanish.
-    have h1 : μ (s ∩ B.cells i) = 0 := by rwa [Set.inter_comm] at hatom
+  · have h1 : μ (s ∩ B.cells i) = 0 := by rwa [Set.inter_comm] at hatom
     have h2 : μ (s ∩ B.cells i ∩ tj) = 0 := measure_mono_null Set.inter_subset_left h1
     simp [h1, h2]
-  · -- `μ (Bᵢ \ s) = 0`: `s` swallows `Bᵢ` (mod null), so `s ∩ Bᵢ =ᵐ Bᵢ`.
-    have heq1 : μ (s ∩ B.cells i) = μ (B.cells i) := by
+  · have heq1 : μ (s ∩ B.cells i) = μ (B.cells i) := by
       apply le_antisymm (measure_mono Set.inter_subset_right)
       have : B.cells i ⊆ (s ∩ B.cells i) ∪ (B.cells i \ s) := by
         intro x hx; by_cases hxs : x ∈ s
@@ -180,12 +177,10 @@ lemma setIntegral_condCandidate {μ : Measure α} [IsFiniteMeasure μ] (B : Meas
     ∫ x in s, condCandidate B tj x ∂μ = (μ (s ∩ tj)).toReal := by
   have hsm : MeasurableSet s := (generatedSigmaAlgebra_le B) s hs
   simp only [condCandidate]
-  -- Interchange the finite sum with the (set) integral.
   rw [integral_finsetSum]
   swap
   · intro i _
     exact (integrable_const _).indicator (B.measurable i) |>.restrict
-  -- Evaluate each indicator integral as `μ.real (s ∩ Bᵢ) • cᵢ`.
   have hterm : ∀ i, ∫ x in s,
       (B.cells i).indicator
         (fun _ => (μ (B.cells i ∩ tj)).toReal / (μ (B.cells i)).toReal) x ∂μ
@@ -194,7 +189,6 @@ lemma setIntegral_condCandidate {μ : Measure α} [IsFiniteMeasure μ] (B : Meas
     rw [setIntegral_indicator (B.measurable i), setIntegral_const, smul_eq_mul,
       measureReal_def, mul_comm]
   simp_rw [hterm]
-  -- Apply the per-cell scaling identity and the marginal identity over the covering cells.
   rw [show (∑ i, (μ (B.cells i ∩ tj)).toReal / (μ (B.cells i)).toReal
         * (μ (s ∩ B.cells i)).toReal)
       = ∑ i, (μ (s ∩ B.cells i ∩ tj)).toReal from
@@ -217,7 +211,6 @@ lemma condCandidate_ae_eq_condExp {μ : Measure α} [IsFiniteMeasure μ] (B : Me
   have hsf : SigmaFinite (μ.trim hm) := inferInstance
   have hf : Integrable (tj.indicator (fun _ => (1 : ℝ))) μ :=
     (integrable_const (1 : ℝ)).indicator htj
-  -- The candidate is bounded, hence integrable on every finite-measure piece.
   have hgint : ∀ s, MeasurableSet[generatedSigmaAlgebra μ B] s → μ s < ∞ →
       IntegrableOn (condCandidate B tj) s μ := by
     intro s hs _
@@ -241,8 +234,6 @@ lemma condCandidate_ae_eq_on_cell {μ : Measure α} (B : MeasurePartition μ ι)
     (fun ω => condCandidate B tj ω)
       =ᵐ[μ.restrict (B.cells i)]
       fun _ => (μ (B.cells i ∩ tj)).toReal / (μ (B.cells i)).toReal := by
-  -- The points of `Bᵢ` lying in some other cell form a null set; off it, only the `i`-th term
-  -- of the indicator sum survives.
   have hnull : ∀ k, k ≠ i → ∀ᵐ ω ∂μ.restrict (B.cells i), ω ∉ B.cells k := by
     intro k hki
     rw [ae_restrict_iff' (B.measurable i)]
@@ -291,11 +282,9 @@ theorem condEntropyGivenPartition_eq_condEntropy_generated {μ : Measure α}
     (ht : ∀ j, MeasurableSet (t j)) :
     condEntropyGivenPartition μ B.cells t = condEntropy μ (generatedSigmaAlgebra μ B) t := by
   have hm : generatedSigmaAlgebra μ B ≤ mα := generatedSigmaAlgebra_le B
-  -- The `condEntropy` integrand `F` and the candidate-built integrand `G`.
   let F : α → ℝ := fun ω =>
     ∑ j, Real.negMulLog (@condExpKernel α mα _ μ _ (generatedSigmaAlgebra μ B) ω (t j)).toReal
   let G : α → ℝ := fun ω => ∑ j, Real.negMulLog (condCandidate B (t j) ω)
-  -- Step 1: `F =ᵐ G`. For each `j`, the kernel probability is a.e. the candidate value.
   have hFG : F =ᵐ[μ] G := by
     have hcell : ∀ j,
         (fun ω => (@condExpKernel α mα _ μ _ (generatedSigmaAlgebra μ B) ω (t j)).toReal)
@@ -308,16 +297,12 @@ theorem condEntropyGivenPartition_eq_condEntropy_generated {μ : Measure α}
       rw [hω1, ← hω2]
     filter_upwards [ae_all_iff.2 hcell] with ω hω
     exact Finset.sum_congr rfl fun j _ => by rw [hω j]
-  -- Step 2: rewrite `condEntropy` as `∫ G`.
   rw [condEntropy_def]
   rw [show (∫ ω, (∑ j,
         Real.negMulLog (@condExpKernel α mα _ μ _ (generatedSigmaAlgebra μ B) ω (t j)).toReal) ∂μ)
       = ∫ ω, F ω ∂μ from rfl, integral_congr_ae hFG]
-  -- Step 3: split `∫ G` over the a.e.-disjoint covering cells.
-  -- `G` is integrable, being a.e. equal to the (integrable) `condEntropy` integrand `F`.
   have hFint : Integrable F μ := integrable_condEntropy_integrand hm t ht
   have hGint : Integrable G μ := hFint.congr hFG
-  -- `∫ G = ∫_univ G = ∑ᵢ ∫_{Bᵢ} G`, using the a.e.-disjoint cover by the cells.
   have hcover : (⋃ i, B.cells i) = Set.univ := B.cover
   have hsplit : ∫ ω, G ω ∂μ = ∑ i, ∫ ω in B.cells i, G ω ∂μ := by
     rw [← setIntegral_univ (μ := μ), ← hcover,
@@ -325,7 +310,6 @@ theorem condEntropyGivenPartition_eq_condEntropy_generated {μ : Measure α}
         (by rw [hcover]; exact hGint.integrableOn),
       tsum_fintype]
   rw [hsplit, condEntropyGivenPartition]
-  -- On each cell `Bᵢ`, `G` is a.e. the constant `condEntropyOnCell μ Bᵢ t`.
   refine Finset.sum_congr rfl fun i _ => ?_
   have hGcell : (fun ω => G ω)
       =ᵐ[μ.restrict (B.cells i)] fun _ => condEntropyOnCell μ (B.cells i) t := by

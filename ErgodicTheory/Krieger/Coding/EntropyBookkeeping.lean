@@ -142,22 +142,22 @@ later written into the new free set, so the markers, the columns, the new free s
 are decoded from every code agreeing with `c` off the new free set. -/
 def KriegerCodingStep : Prop :=
   ∀ {α : Type u} [MeasurableSpace α] [StandardBorelSpace α] (μ : Measure α)
-    [IsProbabilityMeasure μ] (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ),
+    [IsProbabilityMeasure μ] (e : α ≃ᵐ α) (_ : MeasurePreserving (e : α → α) μ μ),
     Ergodic (e : α → α) μ → Aperiodic e μ →
     ∀ (k : ℕ) (c₀ : α → Fin k) (hc₀ : Measurable c₀) (F₀ : Set α) (hF₀ : MeasurableSet F₀),
       RobustlyDecodes e μ c₀ F₀ →
       ∀ (n : ℕ) (q : α → Fin n) (hq : Measurable q),
-      ksEntropyPartition he (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
+      ksEntropyPartition ⇑e (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
           (measurable_pairCode hq (measurable_markedCode hc₀ hF₀))) <
-        ksEntropyPartition he (codePartition (μ := μ) (markedCode c₀ F₀)
+        ksEntropyPartition ⇑e (codePartition (μ := μ) (markedCode c₀ F₀)
           (measurable_markedCode hc₀ hF₀)) + (μ F₀).toReal * Real.log k →
       ∀ ε : ℝ, 0 < ε →
       ∃ (c : α → Fin k) (_ : Measurable c) (F : Set α) (_ : MeasurableSet F),
         F ⊆ F₀ ∧ (∀ x ∉ F₀, c x = c₀ x) ∧ RobustlyDecodes e μ c F ∧
         (μ F₀).toReal * Real.log k -
-            (ksEntropyPartition he (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
+            (ksEntropyPartition ⇑e (codePartition (μ := μ) (pairCode q (markedCode c₀ F₀))
               (measurable_pairCode hq (measurable_markedCode hc₀ hF₀))) -
-            ksEntropyPartition he (codePartition (μ := μ) (markedCode c₀ F₀)
+            ksEntropyPartition ⇑e (codePartition (μ := μ) (markedCode c₀ F₀)
               (measurable_markedCode hc₀ hF₀))) - ε < (μ F).toReal * Real.log k ∧
         ∀ (c' : α → Fin k) (hc' : Measurable c'), (∀ x ∉ F, c' x = c x) →
           ∃ q' : α → Fin n, Measurable[twoSidedSat e (codePartition (μ := μ) c' hc')] q' ∧
@@ -180,8 +180,8 @@ theorem ksEntropyPartition_le_markedCode_add (he : MeasurePreserving (e : α →
     (hq' : Measurable[twoSidedSat e (codePartition (μ := μ)
       (fun x => if x ∈ F then (⟨0, hk0⟩ : Fin k) else c x)
       (Measurable.ite hF measurable_const hc))] q') :
-    ksEntropyPartition he (codePartition (μ := μ) q hq) ≤
-      ksEntropyPartition he (codePartition (μ := μ) (markedCode c F)
+    ksEntropyPartition ⇑e (codePartition (μ := μ) q hq) ≤
+      ksEntropyPartition ⇑e (codePartition (μ := μ) (markedCode c F)
         (measurable_markedCode hc hF)) +
       ((μ {x | q x ≠ q' x}).toReal * (1 + 2 * Real.log n) +
         Real.negMulLog (μ {x | q x ≠ q' x}).toReal) := by
@@ -190,7 +190,6 @@ theorem ksEntropyPartition_le_markedCode_add (he : MeasurePreserving (e : α →
   have hm : Measurable m := measurable_markedCode hc hF
   set c'' : α → Fin k := fun x => if x ∈ F then (⟨0, hk0⟩ : Fin k) else c x with hc''_def
   have hc'' : Measurable c'' := Measurable.ite hF measurable_const hc
-  -- `c''` is a function of the marked code.
   let g : Fin (k + 1) → Fin k := fun v => if h : v = Fin.last k then ⟨0, hk0⟩ else v.castPred h
   have hgm : c'' = g ∘ m := by
     funext x
@@ -235,12 +234,11 @@ theorem kriegerStageLemma_of_codingStep (hcode : KriegerCodingStep.{u}) :
   have hk0 : 0 < k := (c₀ (Classical.arbitrary α)).pos
   set m₀ := markedCode c₀ F₀ with hm₀_def
   have hm₀ : Measurable m₀ := measurable_markedCode hc₀ hF₀
-  set H₂ := ksEntropyPartition he (codePartition (μ := μ) m₀ hm₀) with hH₂
-  -- the entropy of the system is a real number
-  have hnt : ksEntropy he ≠ ⊤ := ne_top_of_lt hcap
-  have hnb : ksEntropy he ≠ ⊥ := ne_bot_of_le_ne_bot (by simp) (ksEntropy_nonneg he)
-  set H := (ksEntropy he).toReal with hH
-  have hHe : ksEntropy he = (H : EReal) := (EReal.coe_toReal hnt hnb).symm
+  set H₂ := ksEntropyPartition ⇑e (codePartition (μ := μ) m₀ hm₀) with hH₂
+  have hnt : ksEntropy μ ⇑e ≠ ⊤ := ne_top_of_lt hcap
+  have hnb : ksEntropy μ ⇑e ≠ ⊥ := ne_bot_of_le_ne_bot (by simp) (ksEntropy_nonneg he)
+  set H := (ksEntropy μ ⇑e).toReal with hH
+  have hHe : ksEntropy μ ⇑e = (H : EReal) := (EReal.coe_toReal hnt hnb).symm
   have hcap' : H < H₂ + (μ F₀).toReal * Real.log k := by
     have := hcap
     unfold StageCapacity at this
@@ -248,10 +246,9 @@ theorem kriegerStageLemma_of_codingStep (hcode : KriegerCodingStep.{u}) :
     exact_mod_cast this
   set δ₀ := H₂ + (μ F₀).toReal * Real.log k - H with hδ₀
   have hδ₀pos : 0 < δ₀ := by linarith
-  -- a finite partition with entropy close to `h(e)`
   obtain ⟨N, R, hR⟩ : ∃ (N : ℕ) (R : MeasurePartition μ (Fin N)),
-      H - δ₀ / 4 < ksEntropyPartition he R := by
-    have hlt : ((H - δ₀ / 4 : ℝ) : EReal) < ksEntropy he := by
+      H - δ₀ / 4 < ksEntropyPartition ⇑e R := by
+    have hlt : ((H - δ₀ / 4 : ℝ) : EReal) < ksEntropy μ ⇑e := by
       rw [hHe]; exact_mod_cast (by linarith : H - δ₀ / 4 < H)
     rw [ksEntropy, lt_iSup_iff] at hlt
     obtain ⟨N, hN⟩ := hlt
@@ -259,33 +256,30 @@ theorem kriegerStageLemma_of_codingStep (hcode : KriegerCodingStep.{u}) :
     obtain ⟨R, hR⟩ := hN
     exact ⟨N, R, by exact_mod_cast hR⟩
   obtain ⟨r, hr, hrR⟩ := exists_code_of_partition R
-  -- the code to be transmitted: the `R`-label and the indicator of `A`
   set q : α → Fin (N * 2) := fun x => finProdFinEquiv (r x, if x ∈ A then 1 else 0) with hq_def
   have hq : Measurable q :=
     (measurable_of_countable _).comp (hr.prodMk (Measurable.ite hA measurable_const
       measurable_const))
   have hqA : ∀ x, (finProdFinEquiv.symm (q x)).2 = 1 ↔ x ∈ A := by
     intro x; by_cases hx : x ∈ A <;> simp [q, hx]
-  have hRr : ksEntropyPartition he R ≤ ksEntropyPartition he (codePartition (μ := μ) r hr) :=
+  have hRr : ksEntropyPartition ⇑e R ≤ ksEntropyPartition ⇑e (codePartition (μ := μ) r hr) :=
     ksEntropyPartition_le_of_refines he R _ id fun i =>
       Eventually.of_forall fun x hx => by
         simp only [codePartition_cells, Set.mem_preimage, Set.mem_singleton_iff] at hx
         exact hx ▸ hrR x
-  have hrq : ksEntropyPartition he (codePartition (μ := μ) r hr) ≤
-      ksEntropyPartition he (codePartition (μ := μ) q hq) :=
+  have hrq : ksEntropyPartition ⇑e (codePartition (μ := μ) r hr) ≤
+      ksEntropyPartition ⇑e (codePartition (μ := μ) q hq) :=
     ksEntropyPartition_le_of_refines he _ _ (fun p => (finProdFinEquiv.symm p).1) fun p =>
       Eventually.of_forall fun x hx => by
         simp only [codePartition_cells, Set.mem_preimage, Set.mem_singleton_iff] at hx ⊢
         rw [← hx]; simp [q]
-  -- the conditional capacity hypothesis of the coding step
-  set H₁ := ksEntropyPartition he (codePartition (μ := μ) (pairCode q m₀)
+  set H₁ := ksEntropyPartition ⇑e (codePartition (μ := μ) (pairCode q m₀)
     (measurable_pairCode hq hm₀)) with hH₁
   have hH₁H : H₁ ≤ H := by
     have := ksEntropyPartition_coe_le_ksEntropy he
       (codePartition (μ := μ) (pairCode q m₀) (measurable_pairCode hq hm₀))
     rw [hHe] at this
     exact_mod_cast this
-  -- choice of the tolerance
   set f : ℝ → ℝ := fun t => t * (1 + 2 * Real.log ((N * 2 : ℕ) : ℝ)) + Real.negMulLog t + t
     with hf
   have hfcont : ContinuousAt f 0 := by
@@ -307,8 +301,7 @@ theorem kriegerStageLemma_of_codingStep (hcode : KriegerCodingStep.{u}) :
   obtain ⟨c, hc, F, hF, hsub, hagree, hdecF, hcapF, happ⟩ :=
     hcode μ e he herg hap k c₀ hc₀ F₀ hF₀ hdec (N * 2) q hq (by linarith) ε hεpos
   refine ⟨c, hc, F, hF, hsub, hagree, hdecF, ?_, ?_⟩
-  · -- restore the capacity
-    set c'' : α → Fin k := fun x => if x ∈ F then (⟨0, hk0⟩ : Fin k) else c x
+  · set c'' : α → Fin k := fun x => if x ∈ F then (⟨0, hk0⟩ : Fin k) else c x
     have hc'' : Measurable c'' := Measurable.ite hF measurable_const hc
     obtain ⟨q', hq', hlt⟩ := happ c'' hc'' fun x hx => by simp [c'', hx]
     have hrest := ksEntropyPartition_le_markedCode_add he hc hF hk0 hq hq'
@@ -325,12 +318,11 @@ theorem kriegerStageLemma_of_codingStep (hcode : KriegerCodingStep.{u}) :
       nlinarith
     unfold StageCapacity
     rw [hHe]
-    have : H < ksEntropyPartition he (codePartition (μ := μ) (markedCode c F)
+    have : H < ksEntropyPartition ⇑e (codePartition (μ := μ) (markedCode c F)
         (measurable_markedCode hc hF)) + (μ F).toReal * Real.log k := by
       linarith
     exact_mod_cast this
-  · -- approximate `A`
-    intro c' hc' hag
+  · intro c' hc' hag
     obtain ⟨q', hq', hlt⟩ := happ c' hc' hag
     refine ⟨{x | (finProdFinEquiv.symm (q' x)).2 = 1}, ?_, ?_⟩
     · exact hq' ((measurable_of_countable fun p : Fin (N * 2) =>

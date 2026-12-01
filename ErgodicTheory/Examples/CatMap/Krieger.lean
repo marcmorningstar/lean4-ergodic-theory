@@ -50,13 +50,13 @@ namespace ErgodicTheory.CatMapToral
 
 /-- The entropy of the cat map is less than `log 3`, since `(3 + √5)/2 < 3`. -/
 theorem catTorus_ksEntropy_lt_log_three :
-    Entropy.ksEntropy measurePreserving_catTorusEquiv < ((Real.log (3 : ℕ) : ℝ) : EReal) := by
+    Entropy.ksEntropy volume ⇑catTorusEquiv < ((Real.log (3 : ℕ) : ℝ) : EReal) := by
   have h5 : Real.sqrt 5 < 3 := by
     rw [show (3 : ℝ) = Real.sqrt 9 by
       rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   have hpos : 0 < (3 + Real.sqrt 5) / 2 := by positivity
-  change Entropy.ksEntropy measurePreserving_catTorus < _
+  change Entropy.ksEntropy volume catTorus < _
   rw [catTorus_ksEntropy_eq, EReal.coe_lt_coe_iff, Nat.cast_ofNat]
   exact Real.log_lt_log hpos (by linarith)
 
@@ -66,8 +66,8 @@ generator theorem applied to `catTorusEquiv` with `k = 3`. -/
 theorem exists_isGeneratingTwoSidedMod0_fin_three :
     ∃ P : Entropy.MeasurePartition (volume : Measure T2) (Fin 3),
       Krieger.IsGeneratingTwoSidedMod0 catTorusEquiv P ∧
-        Entropy.ksEntropy measurePreserving_catTorusEquiv =
-          ((Entropy.ksEntropyPartition measurePreserving_catTorusEquiv P : ℝ) : EReal) := by
+        Entropy.ksEntropy volume ⇑catTorusEquiv =
+          ((Entropy.ksEntropyPartition ⇑catTorusEquiv P : ℝ) : EReal) := by
   have herg : Ergodic (catTorusEquiv : T2 → T2) volume := ergodic_catTorus
   obtain ⟨P, hP, hent, -⟩ := Krieger.krieger_finite_generator_entropy
     measurePreserving_catTorusEquiv herg

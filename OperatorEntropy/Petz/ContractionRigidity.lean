@@ -85,4 +85,3 @@ lemma compression_shift_le (W : Matrix (Fin M) (Fin N) ℂ)
 end OperatorEntropy.Lieb
 
 end
-

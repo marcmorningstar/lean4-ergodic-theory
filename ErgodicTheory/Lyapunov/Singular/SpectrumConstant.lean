@@ -110,18 +110,14 @@ theorem singularValues_comp_le_opNorm (f g : E →ₗ[ℝ] E) (i : ℕ) :
   set nf : ℝ := ‖LinearMap.toContinuousLinearMap f‖ with hnf
   have hnf0 : 0 ≤ nf := norm_nonneg _
   by_cases hi : i < n
-  · -- `i < n`: dimension count
-    set S' := LinearMap.adjoint (g ∘ₗ f) ∘ₗ (g ∘ₗ f) with hS'
+  · set S' := LinearMap.adjoint (g ∘ₗ f) ∘ₗ (g ∘ₗ f) with hS'
     set S := LinearMap.adjoint g ∘ₗ g with hS
     have hS'sym : S'.IsSymmetric := (g ∘ₗ f).isSymmetric_adjoint_comp_self
     have hSsym : S.IsSymmetric := g.isSymmetric_adjoint_comp_self
-    -- the eigenspaces
     set V := Weyl.spanP hS'sym hn (· ≤ (⟨i, hi⟩ : Fin n)) with hV
-    -- `W` = `f`-preimage of the bottom-`(n-i)` eigenspace of `S`
     set W0 := Weyl.spanP hSsym hn ((⟨i, hi⟩ : Fin n) ≤ ·) with hW0
     set ψ : E →ₗ[ℝ] (E ⧸ W0) := W0.mkQ ∘ₗ f with hψ
     set W := LinearMap.ker ψ with hW
-    -- dimensions
     have hdimV : finrank ℝ V = i + 1 := by
       rw [hV, Weyl.finrank_spanP]
       rw [show (Finset.univ.filter (· ≤ (⟨i, hi⟩ : Fin n))) = Finset.Iic ⟨i, hi⟩ from
@@ -132,7 +128,6 @@ theorem singularValues_comp_le_opNorm (f g : E →ₗ[ℝ] E) (i : ℕ) :
       rw [show (Finset.univ.filter ((⟨i, hi⟩ : Fin n) ≤ ·)) = Finset.Ici ⟨i, hi⟩ from
         Finset.filter_le_eq_Ici]
       exact Fin.card_Ici _
-    -- `finrank W ≥ n - i` from rank-nullity for `ψ`
     have hdimW : n - i ≤ finrank ℝ W := by
       have hrk := ψ.finrank_range_add_finrank_ker
       have hrange : finrank ℝ (LinearMap.range ψ) ≤ finrank ℝ (E ⧸ W0) := Submodule.finrank_le _
@@ -140,7 +135,6 @@ theorem singularValues_comp_le_opNorm (f g : E →ₗ[ℝ] E) (i : ℕ) :
         rw [W0.finrank_quotient_add_finrank, hn]
       rw [hW]
       omega
-    -- the two eigenspaces meet nonzero
     have hsum : finrank ℝ (V ⊔ W : Submodule ℝ E) + finrank ℝ (V ⊓ W : Submodule ℝ E)
         = finrank ℝ V + finrank ℝ W := Submodule.finrank_sup_add_finrank_inf_eq V W
     have hle : finrank ℝ (V ⊔ W : Submodule ℝ E) ≤ n := hn ▸ Submodule.finrank_le _
@@ -151,29 +145,23 @@ theorem singularValues_comp_le_opNorm (f g : E →ₗ[ℝ] E) (i : ℕ) :
     have hvV : v ∈ V := (Submodule.mem_inf.mp hv).1
     have hvW : v ∈ W := (Submodule.mem_inf.mp hv).2
     have hnormpos : (0 : ℝ) < ‖v‖ ^ 2 := by positivity
-    -- top bound for `S'`
     have h1 : (hS'sym.eigenvalues hn ⟨i, hi⟩) * ‖v‖ ^ 2 ≤ ⟪S' v, v⟫ :=
       Weyl.quad_ge_on_top hS'sym hn ⟨i, hi⟩ hvV
-    -- `f v` lies in the bottom eigenspace of `S`
     have hfvW0 : f v ∈ W0 := by
       have hψv : ψ v = 0 := LinearMap.mem_ker.mp hvW
       rwa [hψ, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at hψv
     have h2 : ⟪S (f v), f v⟫ ≤ (hSsym.eigenvalues hn ⟨i, hi⟩) * ‖f v‖ ^ 2 :=
       Weyl.quad_le_on_bot hSsym hn ⟨i, hi⟩ hfvW0
-    -- turn the quadratic forms into norms
     have hq1 : ⟪S' v, v⟫ = ‖g (f v)‖ ^ 2 := by
       rw [hS', gram_quad, LinearMap.comp_apply]
     have hq2 : ⟪S (f v), f v⟫ = ‖g (f v)‖ ^ 2 := by rw [hS, gram_quad]
-    -- `σ_i(g ∘ₗ f)² = μ_i(S')`, `σ_i(g)² = μ_i(S)`
     have hsv1 : (g ∘ₗ f).singularValues i ^ 2 = hS'sym.eigenvalues hn ⟨i, hi⟩ :=
       (g ∘ₗ f).sq_singularValues_of_lt hn hi
     have hsv2 : g.singularValues i ^ 2 = hSsym.eigenvalues hn ⟨i, hi⟩ :=
       g.sq_singularValues_of_lt hn hi
-    -- `‖f v‖ ≤ ‖f‖ ‖v‖`
     have hfv : ‖f v‖ ≤ nf * ‖v‖ := by
       have := (LinearMap.toContinuousLinearMap f).le_opNorm v
       rwa [LinearMap.coe_toContinuousLinearMap'] at this
-    -- assemble: `σ_i(g∘f)² ‖v‖² ≤ ‖g(fv)‖² ≤ σ_i(g)² ‖fv‖² ≤ σ_i(g)² nf² ‖v‖²`
     have hsvnn1 : 0 ≤ (g ∘ₗ f).singularValues i := (g ∘ₗ f).singularValues_nonneg i
     have hsvnn2 : 0 ≤ g.singularValues i := g.singularValues_nonneg i
     have hfvnn : 0 ≤ ‖f v‖ := norm_nonneg _
@@ -186,7 +174,6 @@ theorem singularValues_comp_le_opNorm (f g : E →ₗ[ℝ] E) (i : ℕ) :
       have hc : g.singularValues i ^ 2 * ‖f v‖ ^ 2 ≤ g.singularValues i ^ 2 * (nf * ‖v‖) ^ 2 := by
         gcongr
       exact ha.trans (hb.trans hc)
-    -- cancel `‖v‖² > 0` and take square roots
     have hsq : (g ∘ₗ f).singularValues i ^ 2 ≤ (g.singularValues i * nf) ^ 2 := by
       have hvne : ‖v‖ ^ 2 ≠ 0 := ne_of_gt hnormpos
       have hrw : g.singularValues i ^ 2 * (nf * ‖v‖) ^ 2
@@ -195,8 +182,7 @@ theorem singularValues_comp_le_opNorm (f g : E →ₗ[ℝ] E) (i : ℕ) :
       exact le_of_mul_le_mul_right (by linarith [hchain]) hnormpos
     have hprodnn : 0 ≤ g.singularValues i * nf := mul_nonneg hsvnn2 hnf0
     exact le_of_sq_le_sq hsq hprodnn
-  · -- `i ≥ n`: `σ_i(g ∘ₗ f) = 0`
-    have hge : finrank ℝ E ≤ i := by omega
+  · have hge : finrank ℝ E ≤ i := by omega
     rw [(g ∘ₗ f).singularValues_of_finrank_le hge]
     exact mul_nonneg (g.singularValues_nonneg i) (norm_nonneg _)
 
@@ -231,7 +217,6 @@ theorem limsup_inv_succ_mul_add_le (B : ℕ → EReal) (cr : ℝ) :
   set lam : EReal := Filter.limsup (fun n : ℕ => ((n : ℝ)⁻¹ : EReal) * B n) atTop with hlam
   rw [Filter.limsup_le_iff]
   intro y hy
-  -- a finite real `z` with `lam < z < y`; `z` is neither `⊥` nor `⊤`, so `z = (zr : EReal)`
   obtain ⟨z, hlamz, hzy⟩ := exists_between hy
   have hzne_top : z ≠ ⊤ := ne_top_of_lt hzy
   have hzne_bot : z ≠ ⊥ := ne_bot_of_gt hlamz
@@ -239,7 +224,6 @@ theorem limsup_inv_succ_mul_add_le (B : ℕ → EReal) (cr : ℝ) :
     ⟨z.toReal, (EReal.coe_toReal hzne_top hzne_bot).symm⟩
   have hev : ∀ᶠ n : ℕ in atTop, ((n : ℝ)⁻¹ : EReal) * B n < z :=
     Filter.eventually_lt_of_limsup_lt (hlam ▸ hlamz)
-  -- the eventual upper bound `(n·z + cr)/(n+1) < y` (it tends to `z < y`)
   have htend : Filter.Tendsto
       (fun n : ℕ => (((n : ℝ) + 1)⁻¹ : EReal) * ((n : ℝ) * z + (cr : EReal))) atTop (𝓝 z) := by
     subst hzr
@@ -271,7 +255,6 @@ theorem limsup_inv_succ_mul_add_le (B : ℕ → EReal) (cr : ℝ) :
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn1
   have hncoe_pos : (0 : EReal) < ((n : ℝ) : EReal) := EReal.coe_pos.2 hnpos
   have hncoe_top : ((n : ℝ) : EReal) ≠ ⊤ := EReal.coe_ne_top _
-  -- `B n ≤ z · n` from `n⁻¹ · B n < z`
   have hBle : B n ≤ z * ((n : ℝ) : EReal) := by
     have hkey : ((n : ℝ)⁻¹ : EReal) * B n < z := hn
     rw [show ((n : ℝ)⁻¹ : EReal) = ((n : ℝ) : EReal)⁻¹ from (EReal.coe_inv _).symm,
@@ -288,7 +271,7 @@ theorem limsup_inv_succ_mul_add_le (B : ℕ → EReal) (cr : ℝ) :
 
 section SubInvariance
 
-variable {X : Type*} [MeasurableSpace X] {T : X → X} {d : ℕ}
+variable {X : Type*} {T : X → X} {d : ℕ}
 
 open scoped Matrix.Norms.L2Operator
 
@@ -299,7 +282,6 @@ private theorem toEuclideanLin_mul (M N : Matrix (Fin d) (Fin d) ℝ) :
   ext v i
   simp only [Matrix.toLpLin_apply, LinearMap.comp_apply, Matrix.mulVec_mulVec]
 
-omit [MeasurableSpace X] in
 /-- **The single-step Horn bound for the cocycle.** From `cocycle (n+1) x = cocycle n (T x) · A x`
 and the per-direction submultiplicativity `ErgodicTheory.singularValues_comp_le_opNorm`,
 
@@ -314,7 +296,6 @@ theorem singularValue_cocycle_succ_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
   exact singularValues_comp_le_opNorm (Matrix.toEuclideanLin (A x))
     (Matrix.toEuclideanLin (cocycle A T n (T x))) k
 
-omit [MeasurableSpace X] in
 /-- **The single-step Horn bound in `−∞`-aware log form.** Applying `ENNReal.log ∘ ofReal` to
 `ErgodicTheory.singularValue_cocycle_succ_le` (with `log` monotone and `ENNReal.log_mul_add`),
 
@@ -341,7 +322,6 @@ theorem logSingularValue_cocycle_succ_le (A : X → Matrix (Fin d) (Fin d) ℝ) 
           ((Matrix.toEuclideanLin (cocycle A T n (T x))).singularValues k))
         + ENNReal.log (ENNReal.ofReal ‖A x‖) := ENNReal.log_mul_add
 
-omit [MeasurableSpace X] in
 /-- Sub-invariance of the per-direction exponent: `λ_k^gen(x) ≤ λ_k^gen(T x)` for every `x`.
 From the single-step Horn log bound `log σ_k(A⁽ⁿ⁺¹⁾ x) ≤ log σ_k(A⁽ⁿ⁾(T x)) + log ‖A x‖`
 (`ErgodicTheory.logSingularValue_cocycle_succ_le`), the defining `limsup` of `λ_k^gen(x)`
@@ -355,7 +335,6 @@ theorem singularSpectralValue_le_comp (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
   set B : ℕ → EReal := fun n => ENNReal.log (ENNReal.ofReal
     ((Matrix.toEuclideanLin (cocycle A T n (T x))).singularValues k)) with hB
   set cr : ℝ := (ENNReal.log (ENNReal.ofReal ‖A x‖)).toReal with hcr
-  -- the defining `limsup` of `λ_k^gen(x)`, shifted by `+1`
   have hshift : singularSpectralValue A T k x
       = Filter.limsup (fun n : ℕ => (((n : ℝ) + 1)⁻¹ : EReal) *
           ENNReal.log (ENNReal.ofReal
@@ -364,11 +343,9 @@ theorem singularSpectralValue_le_comp (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
     congr 1
     funext n
     norm_num
-  -- bound the shifted terms by `(n+1)⁻¹ · (B n + cr')` where `cr' = log ‖A x‖`
   rw [hshift]
   by_cases hAx : ‖A x‖ = 0
-  · -- `A x = 0`: `σ_k(A⁽ⁿ⁺¹⁾ x) = 0` (`log = ⊥`), so the shifted `limsup` is `⊥`
-    have hbot : ∀ n : ℕ, (((n : ℝ) + 1)⁻¹ : EReal) *
+  · have hbot : ∀ n : ℕ, (((n : ℝ) + 1)⁻¹ : EReal) *
         ENNReal.log (ENNReal.ofReal
           ((Matrix.toEuclideanLin (cocycle A T (n + 1) x)).singularValues k)) = ⊥ := by
       intro n
@@ -383,8 +360,7 @@ theorem singularSpectralValue_le_comp (A : X → Matrix (Fin d) (Fin d) ℝ) (T 
     simp only [hbot]
     rw [Filter.limsup_const]
     exact bot_le
-  · -- `A x ≠ 0`: `cr = log ‖A x‖` (finite); use the per-term bound and the reindexing helper
-    have hAxpos : (0 : ℝ) < ‖A x‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hAx)
+  · have hAxpos : (0 : ℝ) < ‖A x‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hAx)
     have hcreq : ENNReal.log (ENNReal.ofReal ‖A x‖) = (cr : EReal) := by
       rw [hcr, ENNReal.log_ofReal_of_pos hAxpos]
       simp
@@ -452,10 +428,8 @@ theorem singularSpectralValue_invariant_ae [IsProbabilityMeasure μ]
   set h : X → ℝ≥0∞ := fun x => EReal.exp (g x) with hh
   have hgmeas : Measurable g := measurable_singularSpectralValue hAmeas hTmeas k
   have hhmeas : Measurable h := EReal.measurable_exp.comp hgmeas
-  -- `h ≤ h ∘ T` (deterministic, from sub-invariance)
   have hle : h ≤ h ∘ T := fun x =>
     EReal.exp_monotone (singularSpectralValue_le_comp A T k x)
-  -- `∫⁻ h < ∞` from the a.e. upper bound `g ≤ lam`
   obtain ⟨lam, hlam⟩ := ae_singularSpectralValue_le hT hAmeas hint k
   have hbound : ∀ᵐ x ∂μ, h x ≤ ENNReal.ofReal (Real.exp lam) := by
     filter_upwards [hlam] with x hx
@@ -467,15 +441,12 @@ theorem singularSpectralValue_invariant_ae [IsProbabilityMeasure μ]
     rw [lintegral_const] at hle_int
     refine ne_top_of_le_ne_top ?_ hle_int
     simp [measure_univ]
-  -- `∫⁻ (h ∘ T) = ∫⁻ h` (measure-preserving)
   have hcomp : ∫⁻ x, (h ∘ T) x ∂μ = ∫⁻ x, h x ∂μ := by
     rw [Function.comp_def, ← lintegral_map hhmeas hTmeas, hmp.map_eq]
-  -- `h =ᵐ h ∘ T`
   have hhT_meas : Measurable (h ∘ T) := hhmeas.comp hTmeas
   have heq : h =ᵐ[μ] h ∘ T :=
     ae_eq_of_ae_le_of_lintegral_le (Filter.Eventually.of_forall hle) hint_fin
       hhT_meas.aemeasurable hcomp.le
-  -- lift through injective `exp`
   filter_upwards [heq] with x hx
   have : EReal.exp (g (T x)) = EReal.exp (g x) := hx.symm
   exact EReal.exp_strictMono.injective this

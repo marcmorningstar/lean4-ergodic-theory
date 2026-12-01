@@ -97,10 +97,8 @@ theorem suspensionMeasure_ae_iff (hτ_pos : 0 < ∫ x, τ x ∂μ) {Q : Suspensi
   set I : ℝ≥0∞ := ENNReal.ofReal (∫ x, τ x ∂μ) with hI
   have hIne : I ≠ 0 := by rw [hI, Ne, ENNReal.ofReal_eq_zero, not_le]; exact hτ_pos
   have hItop : I ≠ ∞ := by rw [hI]; exact ENNReal.ofReal_ne_top
-  -- `I • (I⁻¹ • ν) = ν`: the scalars cancel because `I ≠ 0, ∞`.
   have hcancel : I • (I⁻¹ • ν) = ν := by
     rw [smul_smul, ENNReal.mul_inv_cancel hIne hItop, one_smul]
-  -- `ae` of the normalised measure equals `ae` of the raw measure (both inclusions via smul-le).
   have hae : ae (I⁻¹ • ν) = ae ν := by
     refine le_antisymm (Measure.ae_smul_measure_le _) ?_
     conv_lhs => rw [← hcancel]

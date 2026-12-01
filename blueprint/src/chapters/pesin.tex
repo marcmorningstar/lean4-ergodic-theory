@@ -371,6 +371,57 @@ coincide.
   (\Cref{pesin_entropy_formula_spectral}).
 \end{proof}
 
+\begin{definition}[Unstable-Jacobian growth rate]\label{unstableJacobianGrowthRate}
+  \lean{ErgodicTheory.unstableJacobianGrowthRate}\leanok
+  For a matrix cocycle \(A\) over \(T\) and a point \(x\), with \(\sigma_1\ge\dots\ge\sigma_d\) the
+  singular values of \(A^{(n)}(x)\),
+  \[
+    \chi_A(x) \;=\; \limsup_{n\to\infty}\frac1n\sum_{i=1}^{d}\log^{+}\sigma_i\bigl(A^{(n)}(x)\bigr).
+  \]
+  The sum is the logarithm of the largest factor by which \(A^{(n)}(x)\) expands the volume of a
+  parallelepiped of any dimension \(0\le k\le d\); when the Oseledets splitting exists it
+  differs, for almost every \(x\), from
+  \(\log\abs{\det A^{(n)}(x)|_{E^u(x)}}\) by a subexponential term.
+\end{definition}
+
+\begin{theorem}[The unstable-Jacobian rate is the positive-exponent sum]\label{ae_unstableJacobianGrowthRate_eq_sumPosExp}
+  \lean{ErgodicTheory.ae_unstableJacobianGrowthRate_eq_sumPosExp, ErgodicTheory.ae_tendsto_sum_posLog_singularValues, ErgodicTheory.integral_unstableJacobianGrowthRate, ErgodicTheory.sumPosExp_eq_sum_max, ErgodicTheory.unstableJacobianRate_unstableJacobianGrowthRate}\leanok
+  \uses{unstableJacobianGrowthRate, exponents, UnstableJacobianRate}
+  For an ergodic system and a measurable invertible cocycle with
+  \(\log^{+}\norm{A},\log^{+}\norm{A^{-1}}\in L^1(\mu)\), for \(\mu\)-a.e.\ \(x\) the sequence
+  \(\frac1n\sum_i\log^{+}\sigma_i(A^{(n)}(x))\) converges to \(\sum_i\lambda_i^{+}\). Hence
+  \(\chi_A=\sum_i\lambda_i^{+}\) almost everywhere, \(\int\chi_A\,d\mu=\sum_i\lambda_i^{+}\), and
+  for the derivative cocycle \(\chi_{DT}\) satisfies \Cref{UnstableJacobianRate}.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{exponents}
+  For each \(i\), \(\frac1n\log\sigma_i(A^{(n)}(x))\to\lambda_i\) almost everywhere (the defining
+  property of the exponents). Since \(\frac1n\log^{+}s=\max(0,\frac1n\log s)\) and \(\max\) is
+  continuous, \(\frac1n\log^{+}\sigma_i\to\max(0,\lambda_i)\); summing over \(i\) gives the limit
+  \(\sum_i\max(0,\lambda_i)=\sum_i\lambda_i^{+}\), and a convergent sequence has \(\limsup\) equal
+  to its limit.
+\end{proof}
+
+\begin{theorem}[Pesin's entropy formula with the unstable-Jacobian rate]\label{pesin_entropy_formula_unstableJacobianGrowthRate}
+  \lean{ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate, ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate_of_ae_eq}\leanok
+  \uses{pesin_entropy_formula, ae_unstableJacobianGrowthRate_eq_sumPosExp}
+  Under the hypotheses of \Cref{pesin_entropy_formula_spectral},
+  \[
+    h_\mu(T) \;=\; \int_E \limsup_{n\to\infty}\frac1n\sum_{i=1}^{d}
+      \log^{+}\sigma_i\bigl(D_xT^{n}\bigr)\,d\mu(x).
+  \]
+  The same holds with \(D_xT^{n}\) replaced by \(A^{(n)}(x)\) for a measurable invertible
+  cocycle \(A\) that agrees with \(DT\) almost everywhere, under the hypotheses of
+  \Cref{pesin_entropy_formula_of_ae_eq}; this version allows critical points on a null set and
+  applies to the Chebyshev maps.
+\end{theorem}
+\begin{proof}\leanok
+  \uses{pesin_entropy_formula, ae_unstableJacobianGrowthRate_eq_sumPosExp}
+  \Cref{pesin_entropy_formula} applied to \(\chi=\chi_{DT}\), which is admissible by
+  \Cref{ae_unstableJacobianGrowthRate_eq_sumPosExp}. For the second version, combine
+  \Cref{pesin_entropy_formula_of_ae_eq} with \(\int\chi_A\,d\mu=\sum_i\lambda_i^{+}\).
+\end{proof}
+
 \section{Conditions for a nonnegative spectrum}
 
 The spectral hypothesis of \Cref{pesin_entropy_formula_of_ae_eq} concerns only the smallest

@@ -51,7 +51,7 @@ namespace OperatorEntropy.Lieb
 
 section Twirl
 
-variable {nA nE : Type*} [Fintype nA] [DecidableEq nA] [Fintype nE] [DecidableEq nE]
+variable {nA nE : Type*} [DecidableEq nA] [Fintype nE] [DecidableEq nE]
 variable {d : ℕ} [NeZero d] (e : nE ≃ ZMod d)
 
 /-- Character orthogonality (the "pinch" phase sum): for `k k' : ZMod d`,
@@ -89,7 +89,7 @@ def Wmat (a b : ZMod d) : Matrix nE nE ℂ := shiftMat e a * clockMat e b
 def Epinch (M : Matrix (nA × nE) (nA × nE) ℂ) : Matrix (nA × nE) (nA × nE) ℂ :=
   fun p q => if p.2 = q.2 then M p q else 0
 
-omit [Fintype nA] [Fintype nE] in
+omit [Fintype nE] in
 /-- `1 ⊗ Z^b` is the diagonal matrix of the phases on the whole system. -/
 lemma one_kron_clock (b : ZMod d) :
     (1 : Matrix nA nA ℂ) ⊗ₖ clockMat e b
@@ -101,7 +101,7 @@ lemma one_kron_clock (b : ZMod d) :
   rw [one_mul]
 
 /-- **Clock pinch.**  `∑_b (1 ⊗ Z^b) M (1 ⊗ Z^b)ᴴ = d • (E-diagonal pinch of M)`. -/
-lemma clock_pinch (M : Matrix (nA × nE) (nA × nE) ℂ) :
+lemma clock_pinch (M : Matrix (nA × nE) (nA × nE) ℂ) [Fintype nA] :
     (∑ b : ZMod d, (1 ⊗ₖ clockMat e b) * M * (1 ⊗ₖ clockMat e b)ᴴ)
       = (d : ℂ) • Epinch M := by
   ext p q
@@ -123,7 +123,7 @@ lemma clock_pinch (M : Matrix (nA × nE) (nA × nE) ℂ) :
   · rw [smul_eq_mul, mul_comm]
   · rw [mul_zero, smul_zero]
 
-omit [Fintype nA] [Fintype nE] [NeZero d] in
+omit [Fintype nE] [NeZero d] in
 /-- Entrywise value of `1 ⊗ X^a`. -/
 lemma oneShift_apply (a : ZMod d) (p u : nA × nE) :
     ((1 : Matrix nA nA ℂ) ⊗ₖ shiftMat e a) p u
@@ -131,7 +131,7 @@ lemma oneShift_apply (a : ZMod d) (p u : nA × nE) :
         * (if u.2 = e.symm (e p.2 - a) then 1 else 0) := by
   rw [Matrix.kronecker_apply, Matrix.one_apply, shiftMat]
 
-omit [Fintype nA] [Fintype nE] [NeZero d] in
+omit [Fintype nE] [NeZero d] in
 /-- `1 ⊗ X^a` vanishes off the graph of the shifted permutation. -/
 lemma oneShift_apply_ne (a : ZMod d) (p u : nA × nE)
     (hu : u ≠ (p.1, e.symm (e p.2 - a))) :
@@ -143,7 +143,7 @@ lemma oneShift_apply_ne (a : ZMod d) (p u : nA × nE)
   · rw [zero_mul]
   · rw [zero_mul]
 
-omit [Fintype nA] [Fintype nE] [NeZero d] in
+omit [Fintype nE] [NeZero d] in
 /-- `1 ⊗ X^a` is `1` on the graph of the shifted permutation. -/
 lemma oneShift_apply_self (a : ZMod d) (p : nA × nE) :
     ((1 : Matrix nA nA ℂ) ⊗ₖ shiftMat e a) p (p.1, e.symm (e p.2 - a)) = 1 := by
@@ -152,7 +152,7 @@ lemma oneShift_apply_self (a : ZMod d) (p : nA × nE) :
 
 omit [NeZero d] in
 /-- **Conjugation by `1 ⊗ X^a` is a relabelling** (submatrix by the inverse shift). -/
-lemma one_kron_shift_conj (a : ZMod d) (N : Matrix (nA × nE) (nA × nE) ℂ) :
+lemma one_kron_shift_conj (a : ZMod d) (N : Matrix (nA × nE) (nA × nE) ℂ) [Fintype nA] :
     (1 ⊗ₖ shiftMat e a) * N * (1 ⊗ₖ shiftMat e a)ᴴ
       = N.submatrix (fun p => (p.1, e.symm (e p.2 - a)))
           (fun p => (p.1, e.symm (e p.2 - a))) := by
@@ -175,7 +175,7 @@ lemma one_kron_shift_conj (a : ZMod d) (N : Matrix (nA × nE) (nA × nE) ℂ) :
 
 /-- **Shift spread.**  Averaging the pinch over all shifts yields the partial trace tensored
 with the identity: `∑_a (1 ⊗ X^a) (pinch M) (1 ⊗ X^a)ᴴ = (Tr_E M) ⊗ 1`. -/
-lemma shift_spread (M : Matrix (nA × nE) (nA × nE) ℂ) :
+lemma shift_spread (M : Matrix (nA × nE) (nA × nE) ℂ) [Fintype nA] :
     (∑ a : ZMod d, (1 ⊗ₖ shiftMat e a) * (Epinch M) * (1 ⊗ₖ shiftMat e a)ᴴ)
       = partialTraceRight M ⊗ₖ (1 : Matrix nE nE ℂ) := by
   simp_rw [one_kron_shift_conj]
@@ -196,14 +196,14 @@ lemma shift_spread (M : Matrix (nA × nE) (nA × nE) ℂ) :
     rw [Finset.sum_const_zero, mul_zero]
 
 /-- `1 ⊗ W a b` factors as `(1 ⊗ X^a)(1 ⊗ Z^b)`. -/
-lemma one_kron_Wmat (a b : ZMod d) :
+lemma one_kron_Wmat (a b : ZMod d) [Fintype nA] :
     (1 : Matrix nA nA ℂ) ⊗ₖ Wmat e a b
       = (1 ⊗ₖ shiftMat e a) * (1 ⊗ₖ clockMat e b) := by
   rw [Wmat, ← Matrix.mul_kronecker_mul, Matrix.one_mul]
 
 /-- **The Weyl twirl (depolarising identity).**
 `∑_{a,b} (1 ⊗ W a b) M (1 ⊗ W a b)ᴴ = d • ((Tr_E M) ⊗ 1)`. -/
-lemma twirl_sum (M : Matrix (nA × nE) (nA × nE) ℂ) :
+lemma twirl_sum (M : Matrix (nA × nE) (nA × nE) ℂ) [Fintype nA] :
     (∑ a : ZMod d, ∑ b : ZMod d, (1 ⊗ₖ Wmat e a b) * M * (1 ⊗ₖ Wmat e a b)ᴴ)
       = (d : ℂ) • (partialTraceRight M ⊗ₖ (1 : Matrix nE nE ℂ)) := by
   have hb : ∀ a : ZMod d,
@@ -239,7 +239,7 @@ lemma clockMat_star_mul (b : ZMod d) : star (clockMat e b) * clockMat e b = 1 :=
   rw [Pi.star_apply, ← starRingEnd_apply, AddChar.starComp_apply hR, AddChar.inv_apply,
     ← AddChar.map_add_eq_mul, neg_add_cancel, AddChar.map_zero_eq_one]
 
-omit [Fintype nA] [NeZero d] in
+omit [NeZero d] in
 /-- `X^a` is unitary (`star X^a · X^a = 1`). -/
 lemma shiftMat_star_mul (a : ZMod d) : star (shiftMat e a) * shiftMat e a = 1 := by
   ext s s'
@@ -263,7 +263,6 @@ lemma shiftMat_star_mul (a : ZMod d) : star (shiftMat e a) * shiftMat e a = 1 :=
     rw [ite_eq_right hne, star_zero, zero_mul]
   · intro h; exact absurd (Finset.mem_univ _) h
 
-omit [Fintype nA] in
 /-- `W a b` is unitary (`star (W a b) · W a b = 1`). -/
 lemma Wmat_star_mul (a b : ZMod d) : star (Wmat e a b) * Wmat e a b = 1 := by
   rw [Wmat, star_mul, mul_assoc,
@@ -271,7 +270,7 @@ lemma Wmat_star_mul (a b : ZMod d) : star (Wmat e a b) * Wmat e a b = 1 := by
     shiftMat_star_mul, one_mul, clockMat_star_mul]
 
 /-- `1 ⊗ W a b` is unitary (`star (1 ⊗ W a b) · (1 ⊗ W a b) = 1`). -/
-lemma one_kron_Wmat_star_mul (a b : ZMod d) :
+lemma one_kron_Wmat_star_mul (a b : ZMod d) [Fintype nA] :
     star ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e a b) * ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e a b) = 1 := by
   rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
     ← Matrix.star_eq_conjTranspose, ← Matrix.mul_kronecker_mul, Matrix.one_mul,
@@ -405,7 +404,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     intro i
     exact_mod_cast inv_pos.mpr hdpos
   have hptrσ : (DensityMatrix.partialTraceRight σ).val.PosDef := posDef_partialTraceRight hσ
-  -- unitarity of the Weyl operators on the whole system
   have hstar : ∀ ab : ZMod d × ZMod d,
       star ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e ab.1 ab.2)
           * ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e ab.1 ab.2) = 1 :=
@@ -420,7 +418,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
         * star ((1 : Matrix nA nA ℂ) ⊗ₖ Wmat e ab.1 ab.2) = 1 :=
       (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl _)).mp (hstar ab)
     exact ⟨⟨_, _, h2, hstar ab⟩, rfl⟩
-  -- the twirled families and weights
   set Wg : ZMod d × ZMod d → Matrix.unitaryGroup (nA × nE) ℂ :=
     fun ab => ⟨(1 : Matrix nA nA ℂ) ⊗ₖ Wmat e ab.1 ab.2, hunit ab⟩ with hWg
   set w : ZMod d × ZMod d → ℝ := fun _ => ((d : ℝ) ^ 2)⁻¹ with hw
@@ -428,7 +425,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     fun ab => (ρ.conj (Wg ab)).val with hR
   set S : ZMod d × ZMod d → Matrix (nA × nE) (nA × nE) ℂ :=
     fun ab => (σ.conj (Wg ab)).val with hS
-  -- Rab, Sab are positive definite
   have hRpd : ∀ ab, (R ab).PosDef := by
     intro ab
     rw [hR]
@@ -437,7 +433,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     intro ab
     rw [hS]
     exact (Matrix.IsUnit.posDef_star_right_conjugate_iff (hIsUnit ab)).mpr hσ
-  -- scalar identity used in the twirl-to-density bridge
   have hscal : ∀ Y : Matrix (nA × nE) (nA × nE) ℂ,
       ((d : ℝ) ^ 2)⁻¹ • ((d : ℂ) • Y) = (d : ℝ)⁻¹ • Y := by
     intro Y
@@ -445,7 +440,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     rw [hce, smul_smul]
     congr 1
     field_simp
-  -- twirl bridge: ∑ w • R = ((Tr_E ρ) ⊗ τ).val
   have hRsum : (∑ ab : ZMod d × ZMod d, w ab • R ab)
       = ((DensityMatrix.partialTraceRight ρ).kron τ).val := by
     have h1 : (∑ ab : ZMod d × ZMod d, R ab)
@@ -466,7 +460,6 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
     simp only [hw, ← Finset.smul_sum, h1, hscal]
     change (d : ℝ)⁻¹ • _ = partialTraceRight σ.val ⊗ₖ τ.val
     rw [hτval, Matrix.kronecker_smul]
-  -- LHS equals the relEntropyReal of the twirled density matrices
   have hσkron : ((DensityMatrix.partialTraceRight σ).kron τ).val.PosDef :=
     Matrix.PosDef.kronecker hptrσ hτpd
   have hLHS : relEntropyMat (∑ ab, w ab • R ab) (∑ ab, w ab • S ab)
@@ -475,19 +468,16 @@ theorem relEntropyMonotone_partialTrace_faithful (ρ σ : DensityMatrix (nA × n
       relEntropyMat_eq_relEntropyReal ((DensityMatrix.partialTraceRight ρ).kron τ)
         ((DensityMatrix.partialTraceRight σ).kron τ),
       relEntropy_ancilla_invariant _ _ τ hτpd hptrσ]
-  -- each twirled term has the same relative entropy as the original
   have hterm : ∀ ab, relEntropyMat (R ab) (S ab) = relEntropyReal ρ σ := by
     intro ab
     rw [hR, hS,
       relEntropyMat_eq_relEntropyReal (ρ.conj (Wg ab)) (σ.conj (Wg ab)),
       relEntropyReal_conj_invariant]
-  -- weights sum to one
   have hwsum : (∑ ab : ZMod d × ZMod d, w ab) = 1 := by
     simp only [hw, Finset.sum_const, Finset.card_univ, Fintype.card_prod, ZMod.card,
       nsmul_eq_mul]
     rw [Nat.cast_mul]
     field_simp
-  -- assemble
   rw [← hLHS]
   have hconv := relEntropyMat_convex_sum (Finset.univ : Finset (ZMod d × ZMod d)) w R S
     (fun _ _ => by rw [hw]; positivity) hwsum (fun ab _ => hRpd ab) (fun ab _ => hSpd ab)

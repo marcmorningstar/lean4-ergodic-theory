@@ -214,7 +214,6 @@ theorem vonNeumannEntropy_subadditive (ρ : DensityMatrix (nA × nB)) :
       = U * diagonal (fun k => ((lam k : ℝ) : ℂ)) * star U := hAspec0
   have hBspec : partialTraceLeft ρ.val
       = V * diagonal (fun k => ((mu k : ℝ) : ℂ)) * star V := hBspec0
-  -- Unitarity facts.
   have hGss : star G * G = 1 := Unitary.coe_star_mul_self hM.eigenvectorUnitary
   have hGss' : G * star G = 1 := Unitary.coe_mul_star_self hM.eigenvectorUnitary
   have hUss : star U * U = 1 := Unitary.coe_star_mul_self hA.eigenvectorUnitary
@@ -239,7 +238,6 @@ theorem vonNeumannEntropy_subadditive (ρ : DensityMatrix (nA × nB)) :
   set D : (nA × nB) → (nA × nB) → ℝ := fun k m => Complex.normSq (Q k m) with hD_def
   set s : (nA × nB) → ℝ := fun m => lam m.1 * mu m.2 with hs_def
   set aa : (nA × nB) → ℝ := fun m => ∑ k, D k m * p k with haa_def
-  -- (L1) diagonal of the conjugation.
   have hWMW : (U ⊗ₖ V)ᴴ * ρ.val * (U ⊗ₖ V)
       = star Q * diagonal (fun k => ((p k : ℝ) : ℂ)) * Q := by
     rw [hMspec0, hsQ, hQ_def]
@@ -247,7 +245,6 @@ theorem vonNeumannEntropy_subadditive (ρ : DensityMatrix (nA × nB)) :
   have hL1 : ∀ m, ((U ⊗ₖ V)ᴴ * ρ.val * (U ⊗ₖ V)) m m = ((aa m : ℝ) : ℂ) := by
     intro m
     rw [hWMW, diag_quadratic Q p m]
-  -- (L4 / L5) marginals of the doubly stochastic matrix.
   have heqU : Uᴴ * (U * diagonal (fun k => ((lam k : ℝ) : ℂ)) * star U) * U
       = diagonal (fun k => ((lam k : ℝ) : ℂ)) := by
     rw [← Matrix.star_eq_conjTranspose U]
@@ -280,7 +277,6 @@ theorem vonNeumannEntropy_subadditive (ρ : DensityMatrix (nA × nB)) :
       rw [← partialTraceLeft_apply, ptr_left_conj ρ.val U V hUct, hBspec, heqV,
         Matrix.diagonal_apply_eq]
     exact_mod_cast hc
-  -- (L2 / L3) double stochasticity.
   have hrow : ∀ k, (∑ m, D k m) = 1 := by
     intro k
     have hc : ((∑ m, D k m : ℝ) : ℂ) = 1 := by
@@ -301,7 +297,6 @@ theorem vonNeumannEntropy_subadditive (ρ : DensityMatrix (nA × nB)) :
         rw [hD_def, Matrix.star_apply, Complex.star_def, Complex.normSq_eq_conj_mul_self]
       rw [he, hQss, Matrix.one_apply_eq]
     exact_mod_cast hc
-  -- Nonnegativity and total mass.
   have hp_nn : ∀ k, 0 ≤ p k := fun k => ρ.eigenvalues_nonneg k
   have hlam_nn : ∀ i, 0 ≤ lam i := fun i => ρ.partialTraceRight.eigenvalues_nonneg i
   have hmu_nn : ∀ j, 0 ≤ mu j := fun j => ρ.partialTraceLeft.eigenvalues_nonneg j
@@ -320,7 +315,6 @@ theorem vonNeumannEntropy_subadditive (ρ : DensityMatrix (nA × nB)) :
       exact Fintype.sum_prod_type' fun i j => lam i * mu j
     rw [h1, ← Fintype.sum_mul_sum, hlam1, hmu1, mul_one]
   have hsum : (∑ k, p k) = ∑ m, s m := by rw [hp1, hs1]
-  -- Support condition.
   have haa_zero : ∀ m, lam m.1 = 0 ∨ mu m.2 = 0 → aa m = 0 := by
     intro m hm
     have hmm : aa m = aa (m.1, m.2) := by rw [Prod.mk.eta]
@@ -341,7 +335,6 @@ theorem vonNeumannEntropy_subadditive (ρ : DensityMatrix (nA × nB)) :
     simp only [haa_def] at haa0
     exact (Finset.sum_eq_zero_iff_of_nonneg
       fun k' _ => mul_nonneg (hD_nn k' m) (hp_nn k')).1 haa0 k (Finset.mem_univ _)
-  -- Klein's inequality and the entropy decomposition.
   have hklein := klein_scalar p s D hp_nn hs_nn hD_nn hrow hcol hsum hsupp
   have hterm : ∀ m, aa m * Real.log (s m)
       = aa m * Real.log (lam m.1) + aa m * Real.log (mu m.2) := by
@@ -381,7 +374,6 @@ theorem vonNeumannEntropy_subadditive (ρ : DensityMatrix (nA × nB)) :
     have hconv : (∑ m, aa m * Real.log (s m))
         = ∑ m, (∑ k, D k m * p k) * Real.log (s m) := by simp only [haa_def]
     rw [hconv]; exact hklein
-  -- Assemble: negate to entropies.
   have hentP : (∑ k, Real.negMulLog (p k)) = -(∑ k, p k * Real.log (p k)) := by
     simp only [Real.negMulLog_eq_neg, Finset.sum_neg_distrib]
   have hentA : (∑ i, Real.negMulLog (lam i)) = -(∑ i, lam i * Real.log (lam i)) := by

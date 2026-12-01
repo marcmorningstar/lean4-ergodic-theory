@@ -138,11 +138,9 @@ lemma ksJoinCells_cons (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ
   constructor
   · intro h
     refine ⟨?_, fun k => ?_⟩
-    · -- The `0`-th coordinate: `T^[0] x = x ∈ P.cells (cons i₀ g 0) = P.cells i₀`.
-      have h0 := h 0
+    · have h0 := h 0
       simpa using h0
-    · -- The `(k+1)`-th coordinate: `T^[k+1] x = T^[k] (T x) ∈ P.cells (cons i₀ g k.succ)`.
-      have hk := h k.succ
+    · have hk := h k.succ
       rw [Fin.cons_succ, Fin.val_succ, Function.iterate_succ_apply] at hk
       exact hk
   · rintro ⟨h0, h⟩ k
@@ -173,30 +171,22 @@ lemma infoWeight_succ_eq (hT : MeasurePreserving T μ μ) (P : MeasurePartition 
     infoWeight hT P (n + 1) (Fin.cons i₀ g)
       = infoWeight hT P n g
         + condInfoWeight ((ksJoin hT P n).pullback hT) P i₀ g := by
-  -- Abbreviate the past cell `C` and its `T`-pullback `D = T⁻¹ C` (the `B`-cell of `g`).
   set C : Set α := (ksJoin hT P n).cells g with hC
   have hCmeas : MeasurableSet C := (ksJoin hT P n).measurable g
-  -- `B`-cell of `g` is `T⁻¹ C`, with the same measure as `C` by measure-preservation.
   have hBcell : ((ksJoin hT P n).pullback hT).cells g = T ⁻¹' C := by
     rw [MeasurePartition.pullback_cells]
   have hmeasD : μ (T ⁻¹' C) = μ C := hT.measure_preimage hCmeas.nullMeasurableSet
-  -- The `(n+1)`-cell, by the cons factorization.
   have hcell : (ksJoin hT P (n + 1)).cells (Fin.cons i₀ g) = P.cells i₀ ∩ T ⁻¹' C :=
     ksJoinCells_cons hT P n i₀ g
-  -- From `hpos` (intersection nonnull): both the `(n+1)`-cell and the past cell are positive.
   have hDP0 : μ (P.cells i₀ ∩ T ⁻¹' C) ≠ 0 := hpos
   have hD0 : μ (T ⁻¹' C) ≠ 0 := fun h =>
     hDP0 (measure_mono_null Set.inter_subset_right h)
-  -- Real-valued measures of the three relevant sets.
   have hDpos : (0 : ℝ) < (μ (T ⁻¹' C)).toReal := by
     rw [ENNReal.toReal_pos_iff]; exact ⟨pos_iff_ne_zero.mpr hD0, measure_lt_top μ _⟩
   have hDne : (μ (T ⁻¹' C)).toReal ≠ 0 := hDpos.ne'
   have hIPne : (μ (T ⁻¹' C ∩ P.cells i₀)).toReal ≠ 0 := by
     rw [ne_eq, ENNReal.toReal_eq_zero_iff, not_or, Set.inter_comm]
     exact ⟨hDP0, measure_ne_top μ _⟩
-  -- The key scalar log-identity: `-log(num) = -log(d) + (-log(num/d))`, with `num = μ(Pᵢ₀∩T⁻¹C)`,
-  -- `d = μ(T⁻¹C)`, using `log(num/d) = log num - log d` (`Real.log_div`, all factors nonzero) and
-  -- `μ(T⁻¹C) = μ C`. The intersection commutes between the two written forms of `num`.
   have hnumcomm : (μ (P.cells i₀ ∩ T ⁻¹' C)).toReal = (μ (T ⁻¹' C ∩ P.cells i₀)).toReal := by
     rw [Set.inter_comm]
   have hkey : -Real.log (μ (P.cells i₀ ∩ T ⁻¹' C)).toReal
@@ -204,7 +194,6 @@ lemma infoWeight_succ_eq (hT : MeasurePreserving T μ μ) (P : MeasurePartition 
         + -Real.log ((μ (T ⁻¹' C ∩ P.cells i₀)).toReal / (μ (T ⁻¹' C)).toReal) := by
     rw [hnumcomm, Real.log_div hIPne hDne, ← hmeasD]
     ring
-  -- Assemble: rewrite the two `infoWeight`s and the `condInfoWeight` and apply `hkey`.
   rw [infoWeight, infoWeight, condInfoWeight, hBcell, hcell]
   exact hkey
 
@@ -225,28 +214,24 @@ join `B ∨ P` (which, reindexed by `g' ↦ (tail g', head g')`, is the `(n+1)`-
 with the `T`-invariance of join entropy (`entropy_pullback`). -/
 theorem ksEntropySeq_succ_eq_add_condEntropyGivenPartition (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) (n : ℕ) :
-    ksEntropySeq hT P (n + 1)
-      = ksEntropySeq hT P n
+    ksEntropySeq T P (n + 1)
+      = ksEntropySeq T P n
         + condEntropyGivenPartition μ ((ksJoin hT P n).pullback hT).cells P.cells := by
-  -- `B := T⁻¹(⋁₀ⁿ⁻¹ T⁻ᵏP)`, the `T`-pullback of the `n`-fold join.
   set B : MeasurePartition μ (Fin n → ι) := (ksJoin hT P n).pullback hT with hB
-  -- Reindexing `(g, i₀) ↦ Fin.cons i₀ g : (Fin n → ι) × ι ≃ (Fin (n+1) → ι)`.
   set e : (Fin n → ι) × ι ≃ (Fin (n + 1) → ι) :=
     (Equiv.prodComm (Fin n → ι) ι).trans (Fin.consEquiv (fun _ => ι)) with he
-  -- Under `e`, the `(n+1)`-cell is the `B ∨ P` join cell (intersection commuted).
   have hcelleq : ∀ p : (Fin n → ι) × ι,
       (ksJoin hT P (n + 1)).cells (e p) = joinCells B.cells P.cells p := by
     rintro ⟨g, i₀⟩
     have hep : e (g, i₀) = Fin.cons i₀ g := rfl
     rw [hep, joinCells_apply, hB, MeasurePartition.pullback_cells,
       ksJoinCells_cons hT P n i₀ g, Set.inter_comm (P.cells i₀)]
-  -- Reindex `(n+1)`-join entropy as `entropy (joinCells B.cells P.cells)`.
-  have hreindex : ksEntropySeq hT P (n + 1)
+  have hreindex : ksEntropySeq T P (n + 1)
       = entropy μ (joinCells B.cells P.cells) := by
-    rw [ksEntropySeq, ← entropy_reindex μ e (ksJoin hT P (n + 1)).cells, entropy_def, entropy_def]
+    rw [ksEntropySeq_def hT, ← entropy_reindex μ e (ksJoin hT P (n + 1)).cells, entropy_def,
+      entropy_def]
     exact Finset.sum_congr rfl fun p _ => by rw [hcelleq p]
-  -- Absolute chain rule `H(B ∨ P) = H(B) + Hₐdd(P | B)`, plus `H(B) = H(⋁₀ⁿ⁻¹)` (`T`-invariance).
-  rw [hreindex, entropy_join_eq_add_condEntropyGivenPartition B P, ksEntropySeq, hB,
+  rw [hreindex, entropy_join_eq_add_condEntropyGivenPartition B P, ksEntropySeq_def hT, hB,
     entropy_pullback]
 
 variable [StandardBorelSpace α]
@@ -261,8 +246,8 @@ where the conditioning σ-algebra is the one generated by the cells of the `T`-p
 the form used by the fixed-partition Lévy theorem `condEntropy_tendsto_iSup`. -/
 theorem ksEntropySeq_succ_eq_add_condEntropy (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) (n : ℕ) :
-    ksEntropySeq hT P (n + 1)
-      = ksEntropySeq hT P n
+    ksEntropySeq T P (n + 1)
+      = ksEntropySeq T P n
         + condEntropy μ (generatedSigmaAlgebra μ ((ksJoin hT P n).pullback hT)) P.cells := by
   rw [ksEntropySeq_succ_eq_add_condEntropyGivenPartition hT P n,
     condEntropyGivenPartition_eq_condEntropy_generated ((ksJoin hT P n).pullback hT) P.cells
@@ -281,7 +266,7 @@ and combined with the Fekete limit it identifies `h(P,T) = lim_k H(P | σ(T⁻¹
 mean of a convergent sequence converges to the same limit). -/
 theorem ksEntropySeq_eq_sum_condEntropy (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) (n : ℕ) :
-    ksEntropySeq hT P n
+    ksEntropySeq T P n
       = ∑ k ∈ Finset.range n,
           condEntropy μ (generatedSigmaAlgebra μ ((ksJoin hT P k).pullback hT)) P.cells := by
   induction n with
@@ -337,28 +322,23 @@ from the telescoped Breiman sum `ksEntropySeq_eq_sum_condEntropy`, the fixed-par
 the Fekete limit `tendsto_ksEntropySeq`. -/
 theorem ksEntropyPartition_eq_condEntropy_iSup (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
-    ksEntropyPartition hT P
+    ksEntropyPartition T P
       = condEntropy μ (⨆ k, generatedSigmaAlgebra μ ((ksJoin hT P k).pullback hT)) P.cells := by
   have := P.index_nonempty
-  -- The conditioning family and its limit conditional entropy.
   set 𝒜seq : ℕ → MeasurableSpace α :=
     fun k => generatedSigmaAlgebra μ ((ksJoin hT P k).pullback hT) with h𝒜
   have hmono : Monotone 𝒜seq := generatedSigmaAlgebra_pullback_ksJoin_mono hT P
   have hle : ∀ k, 𝒜seq k ≤ mα := fun k => generatedSigmaAlgebra_le _
-  -- Lévy: the per-`k` conditional entropies converge to the conditional entropy given the iSup.
   have hlevy : Tendsto (fun k => condEntropy μ (𝒜seq k) P.cells) atTop
       (𝓝 (condEntropy μ (⨆ k, 𝒜seq k) P.cells)) :=
     condEntropy_tendsto_iSup 𝒜seq hmono hle P
-  -- Cesàro: the average of those conditional entropies has the same limit.
   have hcesaro := Filter.Tendsto.cesaro hlevy
-  -- The Cesàro average is exactly `ksEntropySeq n / n` by the telescoped Breiman sum.
   have havg : ∀ n : ℕ, (n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, condEntropy μ (𝒜seq k) P.cells
-      = ksEntropySeq hT P n / n := by
+      = ksEntropySeq T P n / n := by
     intro n
     rw [ksEntropySeq_eq_sum_condEntropy hT P n, div_eq_inv_mul]
-  -- So `ksEntropySeq n / n → condEntropy μ (⨆ k, 𝒜seq k) P.cells`; it also `→ h` by Fekete.
   have hfekete := tendsto_ksEntropySeq hT P
-  have hlim : Tendsto (fun n => ksEntropySeq hT P n / n) atTop
+  have hlim : Tendsto (fun n => ksEntropySeq T P n / n) atTop
       (𝓝 (condEntropy μ (⨆ k, 𝒜seq k) P.cells)) := by
     refine hcesaro.congr fun n => havg n
   exact tendsto_nhds_unique hfekete hlim

@@ -57,23 +57,19 @@ theorem ergodic_exists_denseRange_iterate
     ∃ x₀ : X, DenseRange (fun n : ℕ => T^[n] x₀) := by
   classical
   set U : Set X → Set X := fun o => ⋃ n : ℕ, T^[n] ⁻¹' o with hU
-  -- `U o` is forward invariant: `T ⁻¹' (U o) ⊆ U o` (tail reindexing of the union).
   have hUinv : ∀ o : Set X, T ⁻¹' (U o) ⊆ U o := by
     intro o x hx
     simp only [hU, mem_preimage, mem_iUnion] at hx ⊢
     obtain ⟨n, hn⟩ := hx
     exact ⟨n + 1, by rw [Function.iterate_succ_apply]; exact hn⟩
-  -- For measurable `o`, `U o` is measurable (a countable union of preimages).
   have hUmeas : ∀ o : Set X, MeasurableSet o → MeasurableSet (U o) := by
     intro o ho
     simp only [hU]
     exact MeasurableSet.iUnion fun n => (hT.measurable.iterate n) ho
-  -- `o ⊆ U o` via the zeroth iterate.
   have hUsub : ∀ o : Set X, o ⊆ U o := by
     intro o x hx
     simp only [hU, mem_iUnion, mem_preimage]
     exact ⟨0, hx⟩
-  -- Every basic open set `o` has a conull `U o`.
   have hUae : ∀ o ∈ countableBasis X, U o =ᵐ[μ] (univ : Set X) := by
     intro o ho
     have hoopen : IsOpen o := isOpen_of_mem_countableBasis ho
@@ -86,13 +82,11 @@ theorem ergodic_exists_denseRange_iterate
       rw [measure_congr hempty, measure_empty] at h1
       exact absurd h1 (not_le.2 hopos)
     · exact huniv
-  -- A single point visiting every basic open set.
   have hae : ∀ᵐ x ∂μ, ∀ o ∈ countableBasis X, x ∈ U o := by
     rw [ae_ball_iff (countable_countableBasis X)]
     intro o ho
     exact eventuallyEqSet_univ.1 (hUae o ho)
   obtain ⟨x₀, hx₀⟩ := hae.exists
-  -- That point has dense forward orbit.
   refine ⟨x₀, (isBasis_countableBasis X).dense_iff.2 ?_⟩
   intro o ho _
   have hmem : x₀ ∈ U o := hx₀ o ho

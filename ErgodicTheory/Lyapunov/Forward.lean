@@ -214,7 +214,7 @@ theorem inner_cfc_ge_band
 
 end QuadForm
 
-variable {X : Type*} [MeasurableSpace X]
+variable {X : Type*}
 
 /-! ## The per-vector lower bound: Gram–CFC identity, band bound, and liminf
 
@@ -229,7 +229,6 @@ dividing by `2n`, and sending the band-projector correction to `0`
 section LowerBound
 open scoped Matrix InnerProductSpace
 
-omit [MeasurableSpace X] in
 /-- **Gram–CFC identity.** Raising `qpowₙ = (gramₙ)^{1/(2n)}` to the `2n`-th power (via the
 CFC) recovers the Gram matrix `gramₙ`. -/
 theorem gram_eq_cfc_qpow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
@@ -238,15 +237,12 @@ theorem gram_eq_cfc_qpow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
   have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.one_le_iff_ne_zero.mp hn)
   have h2n : (2 * (n : ℝ)) ≠ 0 := by positivity
   have hgsa : IsSelfAdjoint (gram A T n x) := gram_isSelfAdjoint A T n x
-  -- spectrum of gram is nonnegative
   have hspec : _root_.spectrum ℝ (gram A T n x) ⊆ {a : ℝ | 0 ≤ a} :=
     (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp (gram_posSemidef A T n x)).2
-  -- global continuity of the two rpow shapes (exponents ≥ 0)
   have hcont_out : Continuous (fun t : ℝ => t ^ (2 * (n : ℝ))) :=
     Real.continuous_rpow_const (by positivity)
   have hcont_in : Continuous (fun t : ℝ => t ^ ((2 * (n : ℝ))⁻¹)) :=
     Real.continuous_rpow_const (by positivity)
-  -- fold the two powers via `cfc_comp`
   have hfold :
       cfc (fun t : ℝ => t ^ (2 * (n : ℝ))) (qpow A T n x)
         = cfc (fun t : ℝ => (t ^ ((2 * (n : ℝ))⁻¹)) ^ (2 * (n : ℝ))) (gram A T n x) := by
@@ -257,7 +253,6 @@ theorem gram_eq_cfc_qpow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
       hcont_in.continuousOn]
     rfl
   rw [hfold]
-  -- on the (nonneg) spectrum, the composed power is the identity
   have hid : (_root_.spectrum ℝ (gram A T n x)).EqOn
       (fun t : ℝ => (t ^ ((2 * (n : ℝ))⁻¹)) ^ (2 * (n : ℝ))) (id : ℝ → ℝ) := by
     intro t ht
@@ -268,7 +263,6 @@ theorem gram_eq_cfc_qpow (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
     rw [Real.rpow_one]
   rw [cfc_congr hid, cfc_id ℝ (gram A T n x)]
 
-omit [MeasurableSpace X] in
 /-- **Band lower bound.** For `c ≥ 0`, the band projection of `v` (for the band `(c,∞)` of
 `qpowₙ`) is controlled by the cocycle growth:
 `c^{2n} · ‖Pᶜₙ v‖² ≤ ‖A⁽ⁿ⁾ v‖²`. -/
@@ -280,7 +274,6 @@ theorem cocycle_apply_sq_ge_band (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   set Q := qpow A T n x with hQ
   have hQsa : IsSelfAdjoint Q := qpow_isSelfAdjoint A T n x
   have h2n : (0 : ℝ) ≤ 2 * (n : ℝ) := by positivity
-  -- spectrum of Q is nonnegative
   have hspec : _root_.spectrum ℝ Q ⊆ {a : ℝ | 0 ≤ a} :=
     (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp (qpow_posSemidef A T n x)).2
   have hf : ContinuousOn (fun t : ℝ => t ^ (2 * (n : ℝ))) (_root_.spectrum ℝ Q) :=
@@ -293,13 +286,10 @@ theorem cocycle_apply_sq_ge_band (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     exact Real.rpow_le_rpow hc (le_of_lt hct) h2n
   have hmain := inner_cfc_ge_band Q hQsa c (c ^ (2 * (n : ℝ)))
     (fun t : ℝ => t ^ (2 * (n : ℝ))) hf hfnn hfband v
-  -- `cfc f Q = gram` by the Gram–CFC identity; the RHS inner product is `‖cocycle v‖²`
   rw [gram_eq_cfc_qpow A T hn x] at hmain
   rw [← norm_sq_cocycle_apply_eq_inner_gram A n x v] at hmain
-  -- `cfc χ Q = bandProjector` by def
   exact hmain
 
-omit [MeasurableSpace X] in
 /-- **Band correction vanishes.** If the band projectors `Pᶜₙ` converge to `P` with
 `P v ≠ 0`, then the normalized log of the band projection `‖Pᶜₙ v‖` tends to `0`: the norm
 converges to a positive limit, so its log is bounded, and dividing by `n → ∞` kills it. -/
@@ -313,35 +303,29 @@ theorem tendsto_inv_mul_log_norm_bandProjector_apply
       (fun n : ℕ ↦ (n : ℝ)⁻¹ * Real.log
         ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) v‖)
       Filter.atTop (nhds 0) := by
-  -- the linear map `M ↦ toEuclideanLin M v` is continuous (finite-dimensional)
   set evalLin : Matrix (Fin d) (Fin d) ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
     (LinearMap.applyₗ v) ∘ₗ (Matrix.toEuclideanLin).toLinearMap with heval
   have hcont : Continuous evalLin := evalLin.continuous_of_finiteDimensional
   have hevalP : evalLin P = Matrix.toEuclideanLin P v := rfl
-  -- band projection applied to v converges to P v
   have htend : Filter.Tendsto
       (fun n => Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) v)
       Filter.atTop (nhds (Matrix.toEuclideanLin P v)) := by
     have := (hcont.tendsto P).comp hP
     simpa [heval, Function.comp_def] using this
-  -- norms converge to L = ‖P v‖ > 0
   have hL : (0 : ℝ) < ‖Matrix.toEuclideanLin P v‖ := norm_pos_iff.mpr hPv
   have hnorm : Filter.Tendsto
       (fun n => ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) v‖)
       Filter.atTop (nhds ‖Matrix.toEuclideanLin P v‖) := htend.norm
-  -- logs converge to log L (a finite number)
   have hlog : Filter.Tendsto
       (fun n ↦ Real.log
         ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) v‖)
       Filter.atTop (nhds (Real.log ‖Matrix.toEuclideanLin P v‖)) :=
     (Real.continuousAt_log (ne_of_gt hL)).tendsto.comp hnorm
-  -- (n)⁻¹ → 0, times bounded log → 0
   have hinv : Filter.Tendsto (fun n : ℕ => (n : ℝ)⁻¹) Filter.atTop (nhds 0) :=
     tendsto_natCast_atTop_atTop.inv_tendsto_atTop
   have := hinv.mul hlog
   simpa using this
 
-omit [MeasurableSpace X] in
 /-- **Per-vector lower bound, eventual form (the analytic core of the liminf bound).** If
 the band projectors for `(c,∞)` (with `c > 0`) converge to `P` with `P v ≠ 0`, then
 *eventually* `log c + (1/n) log‖Pᶜₙ v‖ ≤ (1/n) log‖A⁽ⁿ⁾ v‖`, where the left band-correction
@@ -358,10 +342,8 @@ theorem log_add_correction_le_inv_mul_log_cocycle_apply
       Real.log c + (n : ℝ)⁻¹ * Real.log
           ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) v‖
         ≤ (n : ℝ)⁻¹ * Real.log ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ := by
-  -- v ≠ 0 since toEuclideanLin P v ≠ 0
   have hv : v ≠ 0 := by
     rintro rfl; exact hPv (by rw [map_zero])
-  -- band projection applied to v converges to P v ≠ 0, hence eventually nonzero
   set evalLin : Matrix (Fin d) (Fin d) ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
     (LinearMap.applyₗ v) ∘ₗ (Matrix.toEuclideanLin).toLinearMap with heval
   have hcont : Continuous evalLin := evalLin.continuous_of_finiteDimensional
@@ -380,26 +362,21 @@ theorem log_add_correction_le_inv_mul_log_cocycle_apply
       hnorm.eventually_const_lt (by linarith)
     filter_upwards [this] with n hn
     linarith [hn, half_pos hL]
-  -- the eventual inequality
   filter_upwards [eventually_ge_atTop 1, hbandpos] with n hn1 hbpos
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.lt_of_lt_of_le Nat.zero_lt_one hn1
-  -- the band bound `cocycle_apply_sq_ge_band`
   have hband := cocycle_apply_sq_ge_band A T hn1 x (le_of_lt hc) v
   set b := ‖Matrix.toEuclideanLin (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) v‖
     with hb
   set M := ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ with hM
   have hMpos : 0 < M := norm_pos_iff.mpr (cocycle_apply_ne_zero (T := T) hA n x hv)
-  -- take logs of `c^(2n) * b^2 ≤ M^2`
   have hlhs_pos : 0 < c ^ (2 * (n : ℝ)) * b ^ 2 := by
     have : 0 < c ^ (2 * (n : ℝ)) := Real.rpow_pos_of_pos hc _
     positivity
   have hlog_le : Real.log (c ^ (2 * (n : ℝ)) * b ^ 2) ≤ Real.log (M ^ 2) :=
     Real.log_le_log hlhs_pos hband
-  -- expand the LHS log
   rw [Real.log_mul (ne_of_gt (Real.rpow_pos_of_pos hc _)) (by positivity),
     Real.log_rpow hc, Real.log_pow, Real.log_pow] at hlog_le
   push_cast at hlog_le
-  -- hlog_le : 2*n*log c + 2*log b ≤ 2*log M
   have h2n : (0 : ℝ) < 2 * (n : ℝ) := by positivity
   rw [← sub_nonneg]
   have hninv : (0 : ℝ) < (n : ℝ)⁻¹ := by positivity
@@ -411,7 +388,6 @@ theorem log_add_correction_le_inv_mul_log_cocycle_apply
   apply mul_nonneg (le_of_lt hninv)
   nlinarith [hlog_le]
 
-omit [MeasurableSpace X] in
 /-- **Per-vector liminf lower bound.** If the band projectors for `(c,∞)` (with `c > 0`)
 converge to `P` with `P v ≠ 0`, then `log c ≤ liminf (1/n) log‖A⁽ⁿ⁾ v‖`.
 
@@ -457,7 +433,6 @@ kernel-propagation form consumed by the upper-bound proof: a vector killed by th
 (lower-threshold) limit projector is killed by every finer (higher-threshold) one above
 it. -/
 
-omit [MeasurableSpace X] in
 /-- **Band-projector nesting (finite `n`, operator form).** For `c ≤ c'`, the band
 projectors are nested: `cfc 𝟙_{(c,∞)} · cfc 𝟙_{(c',∞)} = cfc 𝟙_{(c',∞)}` on `qpow`. The
 coarser band (threshold `c`) contains the finer one (threshold `c'`). -/
@@ -466,7 +441,6 @@ theorem bandProjector_mul_of_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
     bandProjector A T (Set.indicator (Set.Ioi c) 1) n x
         * bandProjector A T (Set.indicator (Set.Ioi c') 1) n x
       = bandProjector A T (Set.indicator (Set.Ioi c') 1) n x := by
-  -- On the spectrum, `𝟙_{(c,∞)} t · 𝟙_{(c',∞)} t = 𝟙_{(c',∞)} t` because `Ioi c' ⊆ Ioi c`.
   have hidem : (_root_.spectrum ℝ (qpow A T n x)).EqOn
       (fun t => Set.indicator (Set.Ioi c) (1 : ℝ → ℝ) t * Set.indicator (Set.Ioi c') (1 : ℝ → ℝ) t)
       (Set.indicator (Set.Ioi c') (1 : ℝ → ℝ)) := by
@@ -484,7 +458,6 @@ theorem bandProjector_mul_of_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X �
   simp only [bandProjector]
   rw [← cfc_mul _ _ _ hcont hcont', cfc_congr hidem]
 
-omit [MeasurableSpace X] in
 /-- **Band-projector nesting (limit, operator form).** Passing `bandProjector_mul_of_le`
 through the two convergent band-projector sequences (matrix multiplication is continuous)
 gives `P · P' = P'` for the limit projectors, where `c ≤ c'`. -/
@@ -495,8 +468,6 @@ theorem limitBandProjector_mul_of_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T :
     (hP' : Filter.Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c') 1) n x)
       Filter.atTop (nhds P')) :
     P * P' = P' := by
-  -- The product sequence converges both to `P * P'` (by continuity of multiplication)
-  -- and, by band nesting, to `P'`.
   have hmul : Filter.Tendsto
       (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x
           * bandProjector A T (Set.indicator (Set.Ioi c') 1) n x)
@@ -508,7 +479,6 @@ theorem limitBandProjector_mul_of_le (A : X → Matrix (Fin d) (Fin d) ℝ) (T :
   rw [heq] at hmul
   exact tendsto_nhds_unique hmul hP'
 
-omit [MeasurableSpace X] in
 /-- **Band-projector nesting (limit, kernel-propagation form).** With `c ≤ c'`, a vector
 with `P v = 0` for the coarser (threshold `c`) limit projector also has `P' v = 0` for the
 finer (threshold `c'`) one: transposing `P · P' = P'` (both limit projectors are symmetric)
@@ -522,10 +492,7 @@ theorem limitBandProjector_apply_eq_zero_of_le
       Filter.atTop (nhds P')) {v : EuclideanSpace ℝ (Fin d)}
     (hv : Matrix.toEuclideanLin P v = 0) :
     Matrix.toEuclideanLin P' v = 0 := by
-  -- Since all band projectors are self-adjoint (hence the limits are symmetric),
-  -- `P * P' = P'` transposes to `P' * P = P'`. Then `P' v = P' (P v) = P' 0 = 0`.
   have hPP' : P * P' = P' := limitBandProjector_mul_of_le A T h hP hP'
-  -- symmetry of the limit projectors (limit of self-adjoint matrices is self-adjoint)
   have hPsym : Pᵀ = P := by
     have hsa : Filter.Tendsto
         (fun n => (bandProjector A T (Set.indicator (Set.Ioi c) 1) n x)ᵀ)
@@ -556,12 +523,10 @@ theorem limitBandProjector_apply_eq_zero_of_le
       rwa [Matrix.conjTranspose_eq_transpose_of_trivial] at hsa
     rw [heqT] at hsa
     exact tendsto_nhds_unique hsa hP'
-  -- transpose `P * P' = P'`: `(P * P')ᵀ = P'ᵀ`, i.e. `P'ᵀ * Pᵀ = P'ᵀ`, i.e. `P' * P = P'`.
   have hP'P : P' * P = P' := by
     have := congrArg Matrix.transpose hPP'
     rw [Matrix.transpose_mul, hPsym, hP'sym] at this
     exact this
-  -- now `P' v = (P' * P) v = P' (P v) = P' 0 = 0`
   have hsplit : Matrix.toEuclideanLin (P' * P) v
       = Matrix.toEuclideanLin P' (Matrix.toEuclideanLin P v) := by
     simp only [Matrix.toLpLin_apply, Matrix.mulVec_mulVec]
@@ -604,7 +569,6 @@ theorem eventually_le_exp_of_limsup_le {a : ℕ → ℝ} (hann : ∀ n, 0 ≤ a 
       rw [← Real.exp_log hpos]; exact Real.exp_lt_exp.mpr hloglt
     exact le_of_lt this
 
-omit [MeasurableSpace X] in
 /-- **Spectral Parseval for the Gram quadratic form** against the sorted Gram eigenbasis:
 `⟪gram v, v⟫ = ∑ⱼ (eigenvalues₀ (gram) j) · ⟪v, uⱼ⟫²`. -/
 theorem inner_gram_apply_eq_sum_eigenvalues₀
@@ -627,7 +591,6 @@ theorem inner_gram_apply_eq_sum_eigenvalues₀
   have h2 : (inner ℝ (b j) v : ℝ) = (inner ℝ v (b j) : ℝ) := real_inner_comm _ _
   rw [h1, h2]; ring
 
-omit [MeasurableSpace X] in
 /-- **Spectral Parseval (cocycle form).** The squared cocycle norm is the sum of squared singular
 values times squared overlaps with the sorted Gram eigenbasis:
 `‖A⁽ⁿ⁾ v‖² = ∑ⱼ σⱼ(n)² · ⟪v, uⱼ(n)⟫²`. -/
@@ -647,20 +610,17 @@ noncomputable def specTerm (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x :
   ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues j) ^ 2 *
     (inner ℝ v (sortedGramEigenbasis A T n x j) : ℝ) ^ 2
 
-omit [MeasurableSpace X] in
 /-- `∑ⱼ specTermⱼ = ‖A⁽ⁿ⁾ v‖²`. -/
 theorem sum_specTerm_eq_norm_sq (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) :
     ∑ j, specTerm T A n x v j = ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ ^ 2 := by
   rw [norm_sq_cocycle_apply_eq_sum_singularValues]; rfl
 
-omit [MeasurableSpace X] in
 theorem specTerm_nonneg (A : X → Matrix (Fin d) (Fin d) ℝ) (n : ℕ) (x : X)
     (v : EuclideanSpace ℝ (Fin d)) (j : Fin (Fintype.card (Fin d))) :
     0 ≤ specTerm T A n x v j := by
   rw [specTerm]; positivity
 
-omit [MeasurableSpace X] in
 /-- **Conditional upper bound.** Given, for each spectral index `j`, the per-index exp-envelope
 `tⱼ(n) ≤ exp(n(2λᵢ + ε))`, and eventual positivity of `‖A⁽ⁿ⁾ v‖`, the per-vector growth limsup is
 `≤ λᵢ`. -/
@@ -737,7 +697,6 @@ theorem limsup_inv_mul_log_norm_cocycle_apply_le [NeZero d]
   calc g n ≤ lami + ε / 2 + (1/2 : ℝ) * ((n : ℝ)⁻¹ * Real.log N) := h1
     _ ≤ y := by rw [hεdef] at *; nlinarith [h2']
 
-omit [MeasurableSpace X] in
 /-- **Singular-value square envelope.** If `(1/n) log σⱼ(n) → λⱼ` and each `σⱼ(n) > 0`, then
 for every `δ > 0`, eventually `σⱼ(n)² ≤ exp(n(2λⱼ + δ))`. -/
 theorem eventually_sq_singularValue_le_exp {A : X → Matrix (Fin d) (Fin d) ℝ} {x : X}
@@ -766,7 +725,6 @@ theorem eventually_sq_singularValue_le_exp {A : X → Matrix (Fin d) (Fin d) ℝ
   apply Real.exp_le_exp.mpr
   nlinarith [hloglt]
 
-omit [MeasurableSpace X] in
 /-- **Per-vector exact growth limit (from limsup ≤ λᵢ and λᵢ ≤ liminf).** -/
 theorem tendsto_inv_mul_log_norm_cocycle_apply
     (A : X → Matrix (Fin d) (Fin d) ℝ) (x : X) (v : EuclideanSpace ℝ (Fin d)) (lami : ℝ)

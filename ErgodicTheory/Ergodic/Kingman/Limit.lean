@@ -153,30 +153,24 @@ private theorem km_const_le_mean [IsProbabilityMeasure μ]
     (hsub : IsSubadditiveCocycle T g) (hint : ∀ n, Integrable (g n) μ)
     {c : ℝ} (hc : ∀ᵐ x ∂μ, Tendsto (fun k : ℕ => (k : ℝ)⁻¹ * g k x) atTop (𝓝 c)) (n : ℕ) :
     c ≤ (∫ x, g (n + 1) x ∂μ) / (n + 1) := by
-  -- Work with the block length `N := n + 1 ≥ 1`.
   set N : ℕ := n + 1 with hNdef
   have hNpos : 0 < N := by omega
   have hNR : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hNpos
-  -- The `T^[N]`-Birkhoff limit of `g N`.
   set B : X → ℝ := μ[g N | MeasurableSpace.invariants (T^[N])] with hBdef
   have hTN : MeasurePreserving (T^[N]) μ μ := hT.iterate N
-  -- Pointwise: a.e. `c ≤ (N : ℝ)⁻¹ * B x`.
   have hpt : ∀ᵐ x ∂μ, c ≤ (N : ℝ)⁻¹ * B x := by
     filter_upwards [hc, tendsto_birkhoffAverage_ae hTN (hint N)] with x hcx hBconv
-    -- Left-hand limit along the multiples of `N`: `((m+1)*N)⁻¹ * g ((m+1)*N) x → c`.
     have hidx : Tendsto (fun m : ℕ => (m + 1) * N) atTop atTop := by
       refine tendsto_atTop_mono (fun m => ?_) tendsto_id
       calc id m = m := rfl
         _ ≤ (m + 1) * N := le_trans (Nat.le_succ m) (Nat.le_mul_of_pos_right _ hNpos)
     have hLHS : Tendsto (fun m : ℕ => (((m + 1) * N : ℕ) : ℝ)⁻¹ * g ((m + 1) * N) x) atTop
         (𝓝 c) := hcx.comp hidx
-    -- Right-hand limit: `(N : ℝ)⁻¹ * birkhoffAverage (T^[N]) (g N) (m+1) x → (N : ℝ)⁻¹ * B x`.
     have hRHS : Tendsto
         (fun m : ℕ => (N : ℝ)⁻¹ * birkhoffAverage ℝ (T^[N]) (g N) (m + 1) x) atTop
         (𝓝 ((N : ℝ)⁻¹ * B x)) :=
       (hBconv.comp (tendsto_add_atTop_nat 1)).const_mul (N : ℝ)⁻¹
     refine le_of_tendsto_of_tendsto hLHS hRHS ?_
-    -- Eventual inequality: the LHS is dominated by the RHS via block subadditivity.
     filter_upwards with m
     have hblk : g ((m + 1) * N) x ≤ birkhoffSum (T^[N]) (g N) (m + 1) x :=
       km_le_birkhoffSum_block hsub N m x
@@ -187,12 +181,10 @@ private theorem km_const_le_mean [IsProbabilityMeasure μ]
     have hbavg : birkhoffAverage ℝ (T^[N]) (g N) (m + 1) x
         = ((m + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum (T^[N]) (g N) (m + 1) x := by
       rw [birkhoffAverage, smul_eq_mul]
-    -- Compare the two normalized quantities.
     rw [hbavg]
     rw [hcast]
     rw [mul_inv]
     have hm1pos : (0 : ℝ) < ((m + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos m
-    -- `(m+1)⁻¹ * N⁻¹ * g((m+1)N) ≤ N⁻¹ * ((m+1)⁻¹ * birkhoffSum)`.
     have hkey : ((m + 1 : ℕ) : ℝ)⁻¹ * (N : ℝ)⁻¹ * g ((m + 1) * N) x
         ≤ (N : ℝ)⁻¹ * (((m + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum (T^[N]) (g N) (m + 1) x) := by
       have hfac : (N : ℝ)⁻¹ * (((m + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum (T^[N]) (g N) (m + 1) x)
@@ -201,7 +193,6 @@ private theorem km_const_le_mean [IsProbabilityMeasure μ]
       have hposfac : (0 : ℝ) ≤ ((m + 1 : ℕ) : ℝ)⁻¹ * (N : ℝ)⁻¹ := by positivity
       exact mul_le_mul_of_nonneg_left hblk hposfac
     exact hkey
-  -- Integrate the pointwise inequality.
   have hBint : Integrable B μ := integrable_condExp
   have hintBval : ∫ x, (N : ℝ)⁻¹ * B x ∂μ = (N : ℝ)⁻¹ * ∫ x, g N x ∂μ := by
     rw [integral_const_mul, km_integral_condExp_iterate N]
@@ -211,7 +202,6 @@ private theorem km_const_le_mean [IsProbabilityMeasure μ]
     rw [← hcint]
     exact integral_mono_ae (integrable_const c) (hBint.const_mul _) hpt
   rw [hintBval] at hmono
-  -- `c ≤ N⁻¹ ∫ g N = (∫ g (n+1)) / (n+1)`.
   rw [hNdef] at hmono
   rw [div_eq_inv_mul]
   have hcast2 : (((n + 1 : ℕ)) : ℝ)⁻¹ = ((n : ℝ) + 1)⁻¹ := by push_cast; ring
@@ -303,11 +293,9 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
     {c : ℝ} (hc : ∀ᵐ x ∂μ, Tendsto (fun k : ℕ => (k : ℝ)⁻¹ * g k x) atTop (𝓝 c))
     {γ : ℝ} (hγ : Tendsto (fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1)) atTop (𝓝 γ)) :
     γ ≤ c := by
-  -- Measurable representatives of each level, to apply Fatou's lemma for measurable functions.
   set g₀ : ℕ → X → ℝ := fun n => (hint n).1.mk with hg₀def
   have hg₀m : ∀ n, Measurable (g₀ n) := fun n => (hint n).1.measurable_mk
   have hgg₀ : ∀ n, g n =ᵐ[μ] g₀ n := fun n => (hint n).1.ae_eq_mk
-  -- A measurable model of `ofReal (kmDefect g n)`.
   set F : ℕ → X → ℝ := fun n x =>
     birkhoffAverage ℝ T (g₀ 1) (n + 1) x - g₀ (n + 1) x / ((n : ℝ) + 1) with hFdef
   have hFm : ∀ n, Measurable (fun x => ENNReal.ofReal (F n x)) := by
@@ -316,7 +304,6 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
     refine Measurable.sub ?_ ((hg₀m (n + 1)).div_const _)
     change Measurable (fun x ↦ ((n + 1 : ℕ) : ℝ)⁻¹ * birkhoffSum T (g₀ 1) (n + 1) x)
     exact (measurable_birkhoffSum (n := n + 1) hTm (hg₀m 1)).const_mul _
-  -- `F n =ᵐ kmDefect g n` for all `n` simultaneously.
   have hFeq : ∀ᵐ x ∂μ, ∀ n, ENNReal.ofReal (F n x)
       = ENNReal.ofReal (kmDefect (T := T) g n x) := by
     have hall : ∀ᵐ x ∂μ, ∀ n : ℕ, g n x = g₀ n x := ae_all_iff.2 hgg₀
@@ -332,7 +319,6 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
     change birkhoffAverage ℝ T (g₀ 1) (n + 1) x - g₀ (n + 1) x / ((n : ℝ) + 1)
       = birkhoffAverage ℝ T (g 1) (n + 1) x - g (n + 1) x / ((n : ℝ) + 1)
     rw [hba, hx (n + 1)]
-  -- The a.e. pointwise limit of the defect, `h x := (μ[g 1 | I]) x − c ≥ 0`.
   set ig1 : ℝ := ∫ x, g 1 x ∂μ with hig1def
   set B : X → ℝ := μ[g 1 | MeasurableSpace.invariants T] with hBdef
   set h : X → ℝ := fun x => B x - c with hhdef
@@ -353,17 +339,14 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
         = fun n => birkhoffAverage ℝ T (g 1) (n + 1) x - g (n + 1) x / ((n : ℝ) + 1) := rfl
     rw [this]
     exact hBshift.sub hcdiv
-  -- The limit `h` is `≥ 0` a.e. (limit of the nonnegative defects).
   have hhnn : ∀ᵐ x ∂μ, 0 ≤ h x := by
     filter_upwards [hlim] with x hx
     exact ge_of_tendsto hx (Eventually.of_forall (fun n => kmDefect_nonneg hsub n x))
-  -- `∫ h = ig1 − c`.
   have hinth : ∫ x, h x ∂μ = ig1 - c := by
     have hcint : ∫ _x : X, c ∂μ = c := by rw [integral_const, probReal_univ, one_smul]
     rw [hhdef, integral_sub hBint (integrable_const c), hcint]
     congr 1
     exact integral_condExp (MeasurableSpace.invariants_le T)
-  -- `ig1 − c ≥ 0` (since `h ≥ 0` a.e.) and `ig1 − γ ≥ 0` (since each mean `≤ ig1`).
   have hicnn : 0 ≤ ig1 - c := hinth ▸ integral_nonneg_of_ae hhnn
   have hignn : 0 ≤ ig1 - γ := by
     have hmeanlim : Tendsto (fun n : ℕ => ig1 - (∫ x, g (n + 1) x ∂μ) / (n + 1)) atTop
@@ -374,30 +357,25 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
       integral_nonneg (fun x => kmDefect_nonneg hsub n x)
     rw [km_integral_defect hT hint n] at hd
     simpa [hig1def] using hd
-  -- LHS Fatou integrand: `liminf (ofReal (d_n x)) = ofReal (h x)` a.e.
   have hLHSpt : ∀ᵐ x ∂μ,
       Filter.liminf (fun n => ENNReal.ofReal (kmDefect (T := T) g n x)) atTop
         = ENNReal.ofReal (h x) := by
     filter_upwards [hlim] with x hx
     exact (((ENNReal.continuous_ofReal.tendsto _).comp hx)).liminf_eq
-  -- `∫⁻ liminf (ofReal d_n) = ofReal (∫ h) = ofReal (ig1 − c)`.
   have hLHSeq : ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (kmDefect (T := T) g n x)) atTop ∂μ
       = ENNReal.ofReal (ig1 - c) := by
     rw [lintegral_congr_ae (by filter_upwards [hLHSpt] with x hx; rw [hx]),
       ← ofReal_integral_eq_lintegral_ofReal hhint hhnn, hinth]
-  -- Fatou's lemma on the measurable model `F`, transferred to `kmDefect`.
   have hFatou : ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (kmDefect (T := T) g n x)) atTop ∂μ
       ≤ Filter.liminf (fun n => ∫⁻ x, ENNReal.ofReal (kmDefect (T := T) g n x) ∂μ) atTop := by
     have hbase : ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (F n x)) atTop ∂μ
         ≤ Filter.liminf (fun n => ∫⁻ x, ENNReal.ofReal (F n x) ∂μ) atTop :=
       lintegral_liminf_le hFm
-    -- Transfer the LHS by a.e. equality.
     have hlhs : ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (F n x)) atTop ∂μ
         = ∫⁻ x, Filter.liminf (fun n => ENNReal.ofReal (kmDefect (T := T) g n x)) atTop ∂μ := by
       refine lintegral_congr_ae ?_
       filter_upwards [hFeq] with x hx
       exact congrArg (fun s => Filter.liminf s atTop) (funext hx)
-    -- Transfer the RHS termwise by a.e. equality.
     have hrhs : Filter.liminf (fun n => ∫⁻ x, ENNReal.ofReal (F n x) ∂μ) atTop
         = Filter.liminf (fun n => ∫⁻ x, ENNReal.ofReal (kmDefect (T := T) g n x) ∂μ) atTop := by
       refine congrArg (fun s => Filter.liminf s atTop) (funext fun n => ?_)
@@ -406,7 +384,6 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
       exact hx n
     rw [hlhs, hrhs] at hbase
     exact hbase
-  -- RHS Fatou value: `∫⁻ ofReal d_n = ofReal (ig1 − mean_n) → ofReal (ig1 − γ)`.
   have hRHSterm : ∀ n, ∫⁻ x, ENNReal.ofReal (kmDefect (T := T) g n x) ∂μ
       = ENNReal.ofReal (ig1 - (∫ x, g (n + 1) x ∂μ) / (n + 1)) := by
     intro n
@@ -420,7 +397,6 @@ private theorem km_mean_le_const [IsProbabilityMeasure μ]
         (𝓝 (ENNReal.ofReal (ig1 - γ))) :=
       (ENNReal.continuous_ofReal.tendsto _).comp (tendsto_const_nhds.sub hγ)
     exact hconv.liminf_eq
-  -- Conclude: `ofReal (ig1 − c) ≤ ofReal (ig1 − γ)`, hence `γ ≤ c`.
   rw [hLHSeq, hRHSeq] at hFatou
   have : ig1 - c ≤ ig1 - γ := (ENNReal.ofReal_le_ofReal_iff hignn).1 hFatou
   linarith
@@ -437,10 +413,8 @@ theorem tendsto_kingman_ergodic_means
     ∃ c : ℝ, Tendsto (fun n : ℕ => (∫ x, g (n + 1) x ∂μ) / (n + 1)) atTop (𝓝 c) ∧
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * g n x) atTop (𝓝 c) := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  -- The a.e. Kingman limit `cK`, and the Fekete limit `γ` of the integral means.
   obtain ⟨cK, hcK⟩ := tendsto_kingman_ergodic hT hsub hint hbdd
   obtain ⟨γ, hγ⟩ := km_exists_fekete hmp hsub hint hbdd
-  -- The two constants coincide: `cK ≤ γ` (block subadditivity) and `γ ≤ cK` (Fatou).
   have hle : cK ≤ γ := by
     refine le_of_tendsto_of_tendsto (tendsto_const_nhds (x := cK)) hγ ?_
     filter_upwards with n
@@ -490,7 +464,6 @@ theorem ae_tendsto_ereal_of_truncations [IsProbabilityMeasure μ] (hT : Ergodic 
     (htrunc : ∀ M n x, ((h M (n + 1) x / (n + 1) : ℝ) : EReal) = max (u (n + 1) x) (-(M : ℝ))) :
     ∀ᵐ x ∂μ, Tendsto (fun n => u n x) atTop
       (𝓝 (⨅ M : ℕ, ⨅ n : ℕ, (((∫ x, h M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal))) := by
-  -- The truncated means are bounded below by `-M`.
   have hbdd : ∀ M, BddBelow (Set.range fun n : ℕ => (∫ x, h M (n + 1) x ∂μ) / (n + 1)) := by
     intro M
     refine ⟨-(M : ℝ), ?_⟩
@@ -503,7 +476,6 @@ theorem ae_tendsto_ereal_of_truncations [IsProbabilityMeasure μ] (hT : Ergodic 
     push_cast at hmono
     linarith
   set c : ℕ → ℝ := fun M => ⨅ n : ℕ, (∫ x, h M (n + 1) x ∂μ) / (n + 1) with hc
-  -- The EReal infimum of the truncated means is `c M`.
   have hcE : ∀ M, (⨅ n : ℕ, (((∫ x, h M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)) = (c M : EReal) :=
     fun M => by
       refine le_antisymm ?_ (le_iInf fun n => EReal.coe_le_coe_iff.mpr (ciInf_le (hbdd M) n))
@@ -516,7 +488,6 @@ theorem ae_tendsto_ereal_of_truncations [IsProbabilityMeasure μ] (hT : Ergodic 
   have hae : ∀ᵐ x ∂μ, ∀ M, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * h M n x) atTop (𝓝 (c M)) :=
     ae_all_iff.mpr fun M => (tendsto_kingman_ergodic_iInf hT (hsub M) (hint M) (hbdd M)).2
   filter_upwards [hae] with x hx
-  -- The shifted truncations converge in `EReal`.
   have hxM : ∀ M : ℕ, Tendsto (fun n : ℕ => max (u (n + 1) x) (-(M : ℝ) : EReal)) atTop
       (𝓝 (c M : EReal)) := fun M => by
     have h1 := ((continuous_coe_real_ereal.tendsto _).comp
@@ -529,8 +500,7 @@ theorem ae_tendsto_ereal_of_truncations [IsProbabilityMeasure μ] (hT : Ergodic 
     rw [div_eq_inv_mul]
   rw [← tendsto_add_atTop_iff_nat 1]
   refine tendsto_order.2 ⟨fun b hb => ?_, fun a ha => ?_⟩
-  · -- Lower bound through a real number strictly between `b` and `ℓ`.
-    obtain ⟨b', hbb', hb'ℓ⟩ := exists_between hb
+  · obtain ⟨b', hbb', hb'ℓ⟩ := exists_between hb
     have hb'top : b' ≠ ⊤ := ne_top_of_lt (hb'ℓ.trans_le (iInf_le _ 0))
     have hb'bot : b' ≠ ⊥ := ne_bot_of_gt hbb'
     set r : ℝ := b'.toReal
@@ -546,8 +516,7 @@ theorem ae_tendsto_ereal_of_truncations [IsProbabilityMeasure μ] (hT : Ergodic 
     rcases lt_max_iff.1 hn with hn | hn
     · exact hbb'.trans (hr ▸ hn)
     · exact absurd (hn.trans hMr) (lt_irrefl _)
-  · -- Upper bound through a truncation level with `c M < a`.
-    obtain ⟨M, hM⟩ := iInf_lt_iff.1 ha
+  · obtain ⟨M, hM⟩ := iInf_lt_iff.1 ha
     filter_upwards [(tendsto_order.1 (hxM M)).2 _ hM] with n hn
     exact (le_max_left _ _).trans_lt hn
 
@@ -568,7 +537,6 @@ theorem tendsto_kingman_ergodic_ereal
         (𝓝 (⨅ n : ℕ, (((∫ x, g (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal))) ∧
       ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (((n : ℝ)⁻¹ * g n x : ℝ) : EReal)) atTop
         (𝓝 (⨅ n : ℕ, (((∫ x, g (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal))) := by
-  -- The truncated cocycles.
   set h : ℕ → ℕ → X → ℝ := fun M n x => max (g n x) (-((n : ℝ) * M)) with hhdef
   have hsubM : ∀ M, IsSubadditiveCocycle T (h M) := fun M => ⟨fun m n x => by
     simp only [hhdef]
@@ -603,7 +571,6 @@ theorem tendsto_kingman_ergodic_ereal
     rfl
   have hae := ae_tendsto_ereal_of_truncations hT
     (fun n x => (((n : ℝ)⁻¹ * g n x : ℝ) : EReal)) h hsubM hintM hlowM htruncM
-  -- Identify the constant `ℓ = ⨅ M, ⨅ n, mean(h M)ₙ` with `γ = ⨅ n, mean(g)ₙ`.
   set γ : EReal := ⨅ n : ℕ, (((∫ x, g (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal) with hγ
   set ℓ : EReal := ⨅ M : ℕ, ⨅ n : ℕ, (((∫ x, h M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal) with hℓ
   have hmean_le : ∀ M n, (∫ x, g (n + 1) x ∂μ) / (n + 1) ≤ (∫ x, h M (n + 1) x ∂μ) / (n + 1) :=
@@ -611,7 +578,6 @@ theorem tendsto_kingman_ergodic_ereal
       (integral_mono (hint _) (hintM M _) fun x => le_max_left _ _) (by positivity)
   have hγℓ : γ ≤ ℓ := le_iInf fun M => le_iInf fun n =>
     (iInf_le _ n).trans (EReal.coe_le_coe_iff.mpr (hmean_le M n))
-  -- Dominated convergence of the truncated integrals as `M → ∞`.
   have hdct : ∀ n, Tendsto (fun M : ℕ => (∫ x, h M (n + 1) x ∂μ) / (n + 1)) atTop
       (𝓝 ((∫ x, g (n + 1) x ∂μ) / (n + 1))) := by
     intro n
@@ -640,8 +606,7 @@ theorem tendsto_kingman_ergodic_ereal
       (fun n : ℕ => (((∫ x, h M (n + 1) x ∂μ) / (n + 1) : ℝ) : EReal)) n)
   have hℓeq : ℓ = γ := le_antisymm hℓγ hγℓ
   refine ⟨?_, ?_⟩
-  · -- The means converge to `γ`.
-    refine tendsto_order.2 ⟨fun b hb => Eventually.of_forall fun n => hb.trans_le (iInf_le _ n),
+  · refine tendsto_order.2 ⟨fun b hb => Eventually.of_forall fun n => hb.trans_le (iInf_le _ n),
       fun a ha => ?_⟩
     rw [← hℓeq] at ha
     obtain ⟨M, hM⟩ := iInf_lt_iff.1 ha

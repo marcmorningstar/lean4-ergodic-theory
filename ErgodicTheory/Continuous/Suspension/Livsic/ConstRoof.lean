@@ -91,7 +91,6 @@ theorem uCover_gen (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
     (x : X) (s : ℝ) :
     uCover T hτ F u₀ (T x, s - c) = uCover T hτ F u₀ (x, s) := by
   simp only [uCover]
-  -- rewrite the fibre integrand over the `T x` fibre into the `x` fibre
   have hInt : (∫ σ in (0 : ℝ)..(s - c), F (suspensionMk T hτ (T x, σ)))
       = ∫ σ in (c : ℝ)..s, F (suspensionMk T hτ (x, σ)) := by
     have hshift : (fun σ => F (suspensionMk T hτ (T x, σ)))
@@ -102,7 +101,6 @@ theorem uCover_gen (F : SuspensionSpace T hτ → ℝ) (u₀ : X → ℝ)
         (fun σ => F (suspensionMk T hτ (x, σ))) c]
     congr 1 <;> ring
   rw [hInt]
-  -- base transfer identity, with `inducedBaseCocycle` unfolded and roof `= c`
   have hu : u₀ (T x) = u₀ x + ∫ σ in (0 : ℝ)..c, F (suspensionMk T hτ (x, σ)) := by
     have hcx : τ x = c := by rw [hconst]
     have hval := hu₀ x
@@ -333,22 +331,19 @@ theorem hasVanishingPeriodicSums_inducedBaseCocycle_iff (F : SuspensionSpace T h
 
 section Continuous
 
-variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X] (T : X ≃ᵐ X) {τ : X → ℝ}
+variable {X : Type*} [MetricSpace X] [MeasurableSpace X] (T : X ≃ᵐ X) {τ : X → ℝ}
   (hτ : Measurable τ)
 
-omit [BorelSpace X] in
 /-- Along each fibre a continuous flow observable is continuous in the height. -/
 theorem continuous_fibre {F : SuspensionSpace T hτ → ℝ} (hF : Continuous F) (x : X) :
     Continuous fun s => F (suspensionMk T hτ (x, s)) :=
   hF.comp ((continuous_suspensionMk T hτ).comp (continuous_const.prodMk continuous_id))
 
-omit [BorelSpace X] in
 /-- A continuous flow observable is interval-integrable along every fibre. -/
 theorem intervalIntegrable_fibre {F : SuspensionSpace T hτ → ℝ} (hF : Continuous F) (x : X)
     (a b : ℝ) : IntervalIntegrable (fun s => F (suspensionMk T hτ (x, s))) volume a b :=
   (continuous_fibre T hτ hF x).intervalIntegrable a b
 
-omit [BorelSpace X] in
 /-- The fundamental-domain transfer candidate is continuous when `F` and `u₀` are. -/
 theorem continuous_uCover {F : SuspensionSpace T hτ → ℝ} (hF : Continuous F) {u₀ : X → ℝ}
     (hu₀ : Continuous u₀) : Continuous (uCover T hτ F u₀) := by
@@ -359,7 +354,6 @@ theorem continuous_uCover {F : SuspensionSpace T hτ → ℝ} (hF : Continuous F
     (f := fun (p : X × ℝ) (σ : ℝ) => F (suspensionMk T hτ (p.1, σ)))
     (hf.comp ((continuous_fst.comp continuous_fst).prodMk continuous_snd)) continuous_snd
 
-omit [BorelSpace X] in
 /-- The descended transfer function is continuous (for the quotient topology) when `F` and `u₀`
 are. -/
 theorem continuous_suspTransfer {F : SuspensionSpace T hτ → ℝ} (hF : Continuous F) {u₀ : X → ℝ}
@@ -368,7 +362,6 @@ theorem continuous_suspTransfer {F : SuspensionSpace T hτ → ℝ} (hF : Contin
     Continuous (suspTransfer T hτ F u₀ hg) :=
   continuous_coinduced_dom.2 (continuous_uCover T hτ hF hu₀)
 
-omit [BorelSpace X] in
 /-- **A continuous flow coboundary induces a continuous base coboundary**, with transfer function
 `u ∘ suspensionSection'`. -/
 theorem inducedBaseCocycle_isContinuousCoboundary (F : SuspensionSpace T hτ → ℝ)
@@ -386,7 +379,6 @@ theorem inducedBaseCocycle_isContinuousCoboundary (F : SuspensionSpace T hτ →
     simp only [suspensionSection', suspensionFlowMap_mk, suspensionTranslate_apply, zero_add]
   rw [inducedBaseCocycle, key, hfun]
 
-omit [BorelSpace X] in
 /-- **Continuous cohomology of a constant-roof suspension flow.** For a constant roof `τ ≡ c` and a
 continuous flow observable `F` on the suspension space (quotient topology), `F` is a flow
 coboundary with a continuous transfer function iff its induced base observable is a base
@@ -401,7 +393,6 @@ theorem isContinuousFlowCoboundary_iff_constRoof
   exact ⟨suspTransfer T hτ F u₀ hg, continuous_suspTransfer T hτ hF hu₀c hg,
     fun q t => suspTransfer_flow T hτ F u₀ hg hint q t⟩
 
-omit [BorelSpace X] in
 /-- **Livšic theorem for constant-roof suspension flows (continuous form).** If the base map
 satisfies the continuous Livšic converse for the induced base observable (vanishing periodic sums
 give a continuous transfer function — e.g. the Hölder Livšic theorem for a hyperbolic base), then a
@@ -416,7 +407,6 @@ theorem livsic_suspensionFlow_constRoof
   rw [isContinuousFlowCoboundary_iff_constRoof T hτ hF c hconst]
   exact ⟨fun h => h.isCoboundary.hasVanishingPeriodicSums, hbase⟩
 
-omit [BorelSpace X] in
 /-- **Livšic theorem for constant-roof suspension flows (closed-orbit form).** Under the
 hypotheses of `livsic_suspensionFlow_constRoof`, `F` is a flow coboundary with continuous transfer
 function iff the integral of `F` around every closed orbit through the cross-section vanishes. -/

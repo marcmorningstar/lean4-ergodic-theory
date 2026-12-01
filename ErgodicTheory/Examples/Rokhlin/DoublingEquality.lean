@@ -65,8 +65,6 @@ lemma disjoint_binCell {i j : Fin 2} (hij : i ≠ j) : Disjoint (binCell i) (bin
   rw [Set.disjoint_left]
   intro y hi hj
   rw [mem_binCell_iff] at hi hj
-  -- `rep y` lies in both `binLift i` and `binLift j`; but for `i ≠ j` these half-intervals are
-  -- disjoint, a contradiction.
   fin_cases i <;> fin_cases j <;> simp_all only [ne_eq, not_true_eq_false] <;>
     · simp only [binLift, mem_Ico] at hi hj
       norm_num at hi hj
@@ -126,7 +124,7 @@ Kolmogorov–Sinai entropy of the binary partition under the doubling map is `Re
 (`uniform_binJoin`), so the abstract uniform-join reduction `ksEntropyPartition_of_uniform` gives
 `h(α, T) = log (card (Fin 2)) = log 2`. -/
 theorem ksEntropyPartition_doublingMap_eq_log_two :
-    ksEntropyPartition ergodic_doublingMap.toMeasurePreserving binPartition = Real.log 2 := by
+    ksEntropyPartition doublingMap binPartition = Real.log 2 := by
   rw [ksEntropyPartition_of_uniform ergodic_doublingMap.toMeasurePreserving binPartition
     uniform_binJoin, Fintype.card_fin]
   norm_num
@@ -212,7 +210,7 @@ generator `doublingGen = !![2]` (the matrix of `DT`, by `derivativeCocycle_doubl
 `log 2` by the dyadic uniform-join count, and the Jacobian `|det DT| = 2` is the constant `2`
 (`det_doublingGen`) because the doubling map is uniformly expanding. -/
 theorem rokhlin_equality_doublingMap :
-    ksEntropyPartition ergodic_doublingMap.toMeasurePreserving binPartition
+    ksEntropyPartition doublingMap binPartition
       = ∫ _ : UnitAddCircle, Real.log |doublingGen.det| ∂(volume : Measure UnitAddCircle) := by
   rw [ksEntropyPartition_doublingMap_eq_log_two, integral_log_det_doublingMap_eq_log_two]
 

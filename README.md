@@ -34,6 +34,7 @@ respect to the invariant measure; `log⁺‖A‖ ∈ L¹` abbreviates `Integrabl
 | Result | Lean declaration | Hypotheses |
 |---|---|---|
 | Oseledets MET, one-sided (filtration) | [`oseledets_filtration`](ErgodicTheory/MultiplicativeErgodic.lean) | `μ` probability, `T` ergodic; `A : X → Mat_d(ℝ)` measurable, `det A(x) ≠ 0` for all `x`, `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹`. Gives exponents `λ₁ > ⋯ > λ_k`, a measurable flag, a.e. equivariant, with exact growth rates on each layer |
+| Oseledets MET on a normed space | [`oseledets_filtration_normedSpace`](ErgodicTheory/Lyapunov/NormedSpace.lean) | `μ` probability, `T` ergodic; `E` a finite-dimensional real normed space with any norm, `A : X → E →L[ℝ] E` with every `A x` invertible, `x ↦ A x v` measurable for all `v`, `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹`. Same conclusion as the first row for subspaces of `E`, measurable in the coordinates `toEuclidean`. Obtained from the first row by transport along `toEuclidean` |
 | Oseledets MET, two-sided (splitting) | [`oseledets_splitting`](ErgodicTheory/TwoSided/Splitting.lean), [`oseledets_splitting_angle`](ErgodicTheory/TwoSided/SplittingAngle.lean) | as above with `T : X ≃ᵐ X` invertible. Measurable equivariant direct sum `⊕ Eᵢ(x)` with forward rate `λᵢ` and backward rate `−λᵢ`; the `_angle` version adds: angles between `⊕_{i∈I} Eᵢ` and `⊕_{j∉I} Eⱼ` are a.e. positive and `(1/n) log sin∠ → 0` along orbits |
 | Oseledets MET for singular cocycles | [`oseledets_filtration_singular`](ErgodicTheory/Lyapunov/Singular/Oseledets.lean) | `μ` probability, `T` ergodic, `A` measurable, `log⁺‖A‖ ∈ L¹`; no invertibility. Exponents in `[−∞, ∞)`, `A(x)Vᵢ(x) ⊆ Vᵢ(Tx)`, rates in `EReal` with `log 0 = −∞` |
 | Oseledets MET for flows | [`oseledets_flow`](ErgodicTheory/Continuous/MultiplicativeErgodicFlow.lean) | ergodic measure-preserving ℝ-flow on a probability space with countably generated σ-algebra, jointly measurable in `(t, x)`; jointly measurable `GL_d(ℝ)`-valued cocycle with `log⁺‖A_s‖, log⁺‖A_s⁻¹‖ ≤ g, g' ∈ L¹` for `s ∈ [0, 1]`. Equivariance holds at every point and every time |
@@ -43,7 +44,7 @@ respect to the invariant measure; `log⁺‖A‖ ∈ L¹` abbreviates `Integrabl
 | Abramov–Rokhlin formula | [`Entropy.abramov_rokhlin`](ErgodicTheory/Entropy/AbramovRokhlin.lean) | factor map `π` from a measure-preserving system on a standard Borel probability space onto one on a countably generated probability space. `h(T) = h(S) + h(T ∣ π⁻¹𝓑)` in `[0, ∞]` |
 | Krieger's finite generator theorem | [`Krieger.krieger_finite_generator`](ErgodicTheory/Krieger/FiniteGenerator.lean) | measure-preserving automorphism of a standard Borel probability space, ergodic, aperiodic, `h(e) < log k` (in `EReal`, so `h(e)` is finite). There is a two-sided generator mod 0 with `k` cells |
 | Margulis–Ruelle inequality | [`margulisRuelle_sharp`](ErgodicTheory/Entropy/Ruelle/MargulisRuelleSharp.lean) | `T : ℝᵈ → ℝᵈ` of class `C¹`, `d ≥ 1`, `DT(x)` invertible for all `x`; `μ` ergodic invariant probability with `μ(Kᶜ) = 0` for a compact `K`; `log⁺‖DT‖, log⁺‖DT⁻¹‖ ∈ L¹`. `h_μ(T) ≤ ∑ λᵢ⁺` |
-| Pesin entropy formula, absolutely continuous case | [`sumAllExp_le_ksEntropy_le_sumPosExp`](ErgodicTheory/Smooth/Pesin/PesinFormula.lean), [`pesin_entropy_formula_of_ae_eq`](ErgodicTheory/Smooth/Pesin/PesinFormula.lean) | `T : ℝᵈ → ℝᵈ` `C¹`, `μ` ergodic invariant probability, compact support, `μ ≪ Lebesgue` with `log⁺(dμ/dx) ∈ L¹(μ)`; a finite partition on whose cells `T` is injective; a measurable invertible cocycle `A` with `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹` and `A = DT` μ-a.e. Then `∑ λᵢ ≤ h_μ(T) ≤ ∑ λᵢ⁺` for any spectrum. `h_μ(T) = ∑ λᵢ⁺` **if all Lyapunov exponents of `A` are nonnegative (`hspec`)** (`pesin_entropy_formula_of_sign`; `pesin_entropy_formula_of_ae_eq` is this case with `log(dμ/dx) ∈ L¹(μ)`) or all nonpositive; `hspec` holds iff `inf_n (1/n) ∫ log‖(A⁽ⁿ⁾)⁻¹‖ dμ ≤ 0` (`exponents_nonneg_iff_iInf_nonpos`), e.g. if `‖v‖ ≤ ‖DₓT v‖` a.e. (`pesin_entropy_formula_of_noncontracting`); for `d = 1` no spectral hypothesis is needed (`pesin_entropy_formula_one_dim`). Instances: [`Examples.Chebyshev.ksEntropy_chebN`](ErgodicTheory/Examples/ChebyshevDegree.lean), `h = log n` for the Chebyshev polynomial `Tₙ`, `n ≥ 2`, with the arcsine law; [`Examples.Chebyshev.ksEntropy_chebProd`](ErgodicTheory/Examples/ChebyshevProduct.lean), `h = log m + log n` for `(x, y) ↦ (Tₘ(x), Tₙ(y))` on `ℝ²` (exponents `log m`, `log n`) |
+| Pesin entropy formula, absolutely continuous case | [`sumAllExp_le_ksEntropy_le_sumPosExp`](ErgodicTheory/Smooth/Pesin/PesinFormula.lean), [`pesin_entropy_formula_of_ae_eq`](ErgodicTheory/Smooth/Pesin/PesinFormula.lean) | `T : ℝᵈ → ℝᵈ` `C¹`, `μ` ergodic invariant probability, compact support, `μ ≪ Lebesgue` with `log⁺(dμ/dx) ∈ L¹(μ)`; a finite partition on whose cells `T` is injective; a measurable invertible cocycle `A` with `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹` and `A = DT` μ-a.e. Then `∑ λᵢ ≤ h_μ(T) ≤ ∑ λᵢ⁺` for any spectrum. `h_μ(T) = ∑ λᵢ⁺` **if all Lyapunov exponents of `A` are nonnegative (`hspec`)** (`pesin_entropy_formula_of_sign`; `pesin_entropy_formula_of_ae_eq` is this case with `log(dμ/dx) ∈ L¹(μ)`) or all nonpositive; `hspec` holds iff `inf_n (1/n) ∫ log‖(A⁽ⁿ⁾)⁻¹‖ dμ ≤ 0` (`exponents_nonneg_iff_iInf_nonpos`), e.g. if `‖v‖ ≤ ‖DₓT v‖` a.e. (`pesin_entropy_formula_of_noncontracting`); for `d = 1` no spectral hypothesis is needed (`pesin_entropy_formula_one_dim`). Integral form, under the same hypotheses (`hspec` included): `h_μ(T) = ∫ χ dμ` with `χ(x) = limsup (1/n) ∑ᵢ log⁺ σᵢ(A⁽ⁿ⁾(x))` the growth rate of the unstable Jacobian (`unstableJacobianGrowthRate`, `pesin_entropy_formula_unstableJacobianGrowthRate_of_ae_eq`); `χ = ∑ λᵢ⁺` a.e. for every measurable invertible cocycle with `log⁺‖A‖, log⁺‖A⁻¹‖ ∈ L¹` over an ergodic system (`ae_unstableJacobianGrowthRate_eq_sumPosExp`). Instances: [`Examples.Chebyshev.ksEntropy_chebN`](ErgodicTheory/Examples/ChebyshevDegree.lean), `h = log n` for the Chebyshev polynomial `Tₙ`, `n ≥ 2`, with the arcsine law; [`Examples.Chebyshev.ksEntropy_chebProd`](ErgodicTheory/Examples/ChebyshevProduct.lean), `h = log m + log n` for `(x, y) ↦ (Tₘ(x), Tₙ(y))` on `ℝ²` (exponents `log m`, `log n`) |
 | Arnold cat map | [`CatMapToral.catTorus_ksEntropy_eq`](ErgodicTheory/Examples/CatMap/Entropy.lean), [`CatMapToral.catTorus_mixing`](ErgodicTheory/Examples/CatMap/Mixing.lean) | no hypotheses: `h(cat) = log((3+√5)/2)` for Haar measure on `𝕋²` (direct computation: grid lower bound, Adler–Weiss partition upper bound); strong mixing for Haar measure |
 | Livšic theorem, abstract | [`isHolderCoboundary_iff`](ErgodicTheory/Livsic/Abstract.lean) | compact metric `X`, `T` continuous with a dense forward orbit and an exponential closing property (a hypothesis, verified for the full shifts, subshifts of finite type, the doubling map and the cat map), `φ` `r`-Hölder, `0 < r ≤ 1`. `φ` is a Hölder coboundary iff all periodic sums vanish |
 | Livšic: measurable rigidity, suspension flows | [`Livsic.livsic_measurable_rigidity_biShift`](ErgodicTheory/Livsic/Rigidity/MeasurableBernoulli.lean), [`livsic_holderFlow_constRoof`](ErgodicTheory/Livsic/Flow/HolderConstRoof.lean) | two-sided full shift on a finite alphabet with a fully supported Bernoulli measure, `φ` Hölder: a measurable a.e. solution exists iff periodic sums vanish. Suspension flow with roof `1` over a Lipschitz measurable automorphism `T : X ≃ᵐ X` of a compact metric space of diameter `≤ 1`, with closing property and dense orbit, `F` Hölder for the Bowen–Walters metric: `F` is a Hölder flow coboundary iff the induced base observable has vanishing periodic sums |
@@ -101,16 +102,19 @@ Every declaration in this table is guarded in the axiom audit described below.
   formalized; only Lean declarations count.
 - **Code quality.** Both libraries build with Mathlib's standard linter set and warnings as
   errors. Mathlib's environment linter (`lake exe runLinter ErgodicTheory` and
-  `lake exe runLinter OperatorEntropy`, or `make lint`) reports no findings. Seven
-  `maxHeartbeats` bumps (to 1.6M or 3.2M) remain, each with a justifying comment; see
+  `lake exe runLinter OperatorEntropy`, or `make lint`) reports no findings. CI runs it. Seven
+  `maxHeartbeats` bumps (to 1.6M or 3.2M) remain, each with a justifying comment. The
+  invariants are total functions (`ksEntropy μ T`, `exponents μ T A`), and instances on Mathlib
+  types are `scoped`. Most of the Lyapunov development is in matrix coordinates, with the
+  one-sided theorem also stated on normed spaces, and about 50 proofs are longer than 100 lines; see
   [docs/mathlib-conventions.md](docs/mathlib-conventions.md).
 
 ## Size
 
 | Library | Modules | Lines | `theorem`/`lemma` | `def`/`abbrev` | structures and classes |
 |---|---|---|---|---|---|
-| `ErgodicTheory` | 389 | about 113,600 | 3,881 | 657 | 29 |
-| `OperatorEntropy` | 66 | about 16,200 | 683 | 130 | 5 |
+| `ErgodicTheory` | 392 | about 110,800 | 3,911 | 663 | 29 |
+| `OperatorEntropy` | 66 | about 16,000 | 684 | 130 | 5 |
 
 Root files (`ErgodicTheory.lean`, `OperatorEntropy.lean`) are not counted. Module renames since
 the tag `v4.36.0` are listed in [docs/module-renames.md](docs/module-renames.md). Counted, for
@@ -134,6 +138,10 @@ name = "ErgodicTheory"
 git = "https://github.com/marcmorningstar/lean4-ergodic-theory.git"
 rev = "v4.36.0"
 ```
+
+The instances this project declares on Mathlib types (measurability of matrix multiplication,
+Polish structure on `C(X, X)` and on probability measures, ...) are `scoped`; outside the
+`ErgodicTheory` namespace write `open scoped ErgodicTheory` to use them.
 
 Release tags follow the Lean toolchain version, as in Mathlib and Batteries: the tag `v4.36.0` is
 the release for Lean 4.36.0 and Mathlib `v4.36.0`. Your project must use the same Lean and Mathlib
@@ -160,7 +168,7 @@ lake exe checkdecls blueprint/lean_decls  # every \lean{...} name exists
 
 ## Axiom audit
 
-`test/AxiomAudit.lean` is a separate library that is built by every `lake build`. For 935
+`test/AxiomAudit.lean` is a separate library that is built by every `lake build`. For 949
 declarations, including all of the above, it contains a block
 
 ```lean

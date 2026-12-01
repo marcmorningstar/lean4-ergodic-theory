@@ -85,7 +85,6 @@ theorem bandProjector_indicator_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) 
     bandProjector A T (Set.indicator (Set.Ioi c) 1) n x
         * bandProjector A T (Set.indicator (Set.Ioi c) 1) n x
       = bandProjector A T (Set.indicator (Set.Ioi c) 1) n x := by
-  -- On the spectrum, the `0/1`-valued indicator satisfies `χ² = χ`.
   have hidem : (_root_.spectrum ℝ (qpow A T n x)).EqOn
       (fun t => Set.indicator (Set.Ioi c) (1 : ℝ → ℝ) t * Set.indicator (Set.Ioi c) (1 : ℝ → ℝ) t)
       (Set.indicator (Set.Ioi c) (1 : ℝ → ℝ)) := by
@@ -93,7 +92,6 @@ theorem bandProjector_indicator_mul_self (A : X → Matrix (Fin d) (Fin d) ℝ) 
     by_cases ht : t ∈ Set.Ioi c
     · simp [Set.indicator_of_mem ht]
     · simp [Set.indicator_of_notMem ht]
-  -- `ContinuousOn` of any function on the (finite) spectrum holds.
   have hcont : ContinuousOn (Set.indicator (Set.Ioi c) (1 : ℝ → ℝ))
       (_root_.spectrum ℝ (qpow A T n x)) :=
     (Matrix.finite_real_spectrum (A := qpow A T n x)).continuousOn _

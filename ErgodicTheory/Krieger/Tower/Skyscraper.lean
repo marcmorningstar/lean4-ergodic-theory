@@ -108,7 +108,6 @@ theorem preimage_preimageSweep_subset (e : α ≃ᵐ α) (A : Set α) :
   intro x hx
   simp only [preimageSweep, mem_preimage, mem_iUnion] at hx ⊢
   obtain ⟨n, hn⟩ := hx
-  -- `hn : e^[n] (e x) ∈ A`. Goal: `∃ m, e^[m] x ∈ A`. Take `m = n + 1`.
   refine ⟨n + 1, ?_⟩
   rwa [Function.iterate_succ_apply]
 
@@ -119,7 +118,6 @@ theorem skyscraper_subset_sweepOut (e : α ≃ᵐ α) (A : Set α) :
   rw [skyscraper, sweepOut]
   refine iUnion_subset fun k => ?_
   refine iUnion₂_subset fun j _ => ?_
-  -- `eʲ '' rl(k+1) ⊆ eʲ '' A ⊆ ⋃ j, eʲ '' A`.
   refine subset_trans (Set.image_mono ?_) (subset_iUnion (fun j => (e : α → α)^[j] '' A) j)
   intro x hx; exact hx.1.1
 
@@ -128,7 +126,6 @@ theorem image_sweepOut_subset (e : α ≃ᵐ α) (A : Set α) :
     (e : α → α) '' sweepOut e A ⊆ sweepOut e A := by
   rw [sweepOut, Set.image_iUnion]
   refine iUnion_subset fun j => ?_
-  -- `e '' (eʲ '' A) = e^[j+1] '' A ⊆ ⋃ j, eʲ '' A`.
   rw [← Set.image_comp, ← Function.iterate_succ']
   exact subset_iUnion (fun j => (e : α → α)^[j] '' A) (j + 1)
 
@@ -146,7 +143,6 @@ theorem preimageSweep_ae_univ (e : α ≃ᵐ α) (herg : Ergodic (e : α → α)
     preimageSweep e A =ᵐ[μ] (univ : Set α) := by
   set V := preimageSweep e A with hVdef
   have hVmeas : MeasurableSet V := measurableSet_preimageSweep e hA
-  -- `A ⊆ V` (the `n = 0` term), so `0 < μ A ≤ μ V`, hence `V` is not a.e. empty.
   have hAV : A ⊆ V := by
     intro x hx
     simp only [hVdef, preimageSweep, mem_iUnion, mem_preimage]
@@ -180,7 +176,6 @@ theorem sweepOut_ae_univ (e : α ≃ᵐ α) (herg : Ergodic (e : α → α) μ)
 theorem measure_nonReturning_eq_zero (e : α ≃ᵐ α) (he : MeasurePreserving (e : α → α) μ μ)
     {A : Set α} (hA : MeasurableSet A) :
     μ (A \ ⋃ k : ℕ, returnLevel e A (k + 1)) = 0 := by
-  -- `A =ᵐ ⋃ k, rl(k+1)` (Poincaré), so the difference is null.
   have hcov := returnLevels_cover e he hA
   rw [ae_eq_set] at hcov
   exact hcov.1
@@ -197,7 +192,6 @@ theorem sweepOut_diff_skyscraper_subset (e : α ≃ᵐ α) (A : Set α) :
       ⊆ ⋃ j : ℕ, (e : α → α)^[j] '' (A \ ⋃ k, returnLevel e A (k + 1)) := by
   classical
   rintro y ⟨hysweep, hyno⟩
-  -- `y ∈ sweepOut`: backward orbit hits `A`. Take least `j₀`.
   have hex : ∃ m : ℕ, (e.symm : α → α)^[m] y ∈ A := by
     rw [sweepOut, mem_iUnion] at hysweep
     obtain ⟨j, x, hxA, hxy⟩ := hysweep
@@ -209,32 +203,26 @@ theorem sweepOut_diff_skyscraper_subset (e : α ≃ᵐ α) (A : Set α) :
   have hj₀A : (e.symm : α → α)^[j₀] y ∈ A := Nat.find_spec hex
   have hj₀min : ∀ m, m < j₀ → (e.symm : α → α)^[m] y ∉ A := fun m hm => Nat.find_min hex hm
   set x₀ := (e.symm : α → α)^[j₀] y with hx₀def
-  -- Forward iterate of `x₀` for `i ≤ j₀`: `e^[i] x₀ = (e.symm)^[j₀ - i] y`.
   have hforward : ∀ i, i ≤ j₀ → (e : α → α)^[i] x₀ = (e.symm : α → α)^[j₀ - i] y := by
     intro i hi
     rw [hx₀def]
     conv_lhs => rw [show j₀ = i + (j₀ - i) by omega, Function.iterate_add_apply]
     rw [Function.LeftInverse.iterate e.apply_symm_apply i]
-  -- `y = e^[j₀] x₀`.
   have hyx₀ : (e : α → α)^[j₀] x₀ = y := by
     have := hforward j₀ le_rfl
     rwa [Nat.sub_self] at this
-  -- `x₀` has no forward return in `(0, j₀]`: for `0 < i ≤ j₀`, `e^[i] x₀ ∉ A`.
   have hnoreturn : ∀ i, 0 < i → i ≤ j₀ → (e : α → α)^[i] x₀ ∉ A := by
     intro i hi0 hij
     rw [hforward i hij]
     exact hj₀min (j₀ - i) (by omega)
-  -- Now: `x₀ ∈ D` (= `A \ ⋃ rl`), else `y ∈ skyscraper`, contradiction.
   rw [mem_iUnion]
   refine ⟨j₀, x₀, ⟨hj₀A, ?_⟩, hyx₀⟩
   rw [mem_iUnion]; rintro ⟨k, hxk⟩
-  -- `x₀ ∈ rl(k+1)`: first return at `k+1`. Then `j₀ ≤ k` (else `e^[k+1] x₀ ∉ A`).
   have hjk : j₀ ≤ k := by
     by_contra h
-    push Not at h  -- `k < j₀`, so `k + 1 ≤ j₀`.
+    push Not at h
     have : (e : α → α)^[k + 1] x₀ ∉ A := hnoreturn (k + 1) (by omega) (by omega)
     exact this hxk.1.2
-  -- Then `y = e^[j₀] x₀` is floor `j₀ ≤ k` of column `k+1`, contradicting `hyno`.
   apply hyno
   rw [skyscraper, mem_iUnion]
   refine ⟨k, ?_⟩
@@ -273,17 +261,14 @@ theorem disjoint_skyscraper_floors (e : α ≃ᵐ α) (A : Set α)
     {j₁ k₁ j₂ k₂ : ℕ} (hj₁ : j₁ ≤ k₁) (hj₂ : j₂ ≤ k₂) (hne : (j₁, k₁) ≠ (j₂, k₂)) :
     Disjoint ((e : α → α)^[j₁] '' (returnLevel e A (k₁ + 1)))
       ((e : α → α)^[j₂] '' (returnLevel e A (k₂ + 1))) := by
-  -- Directed claim: for `a₁ ≤ a₂`, floors are disjoint unless `(a₁, b₁) = (a₂, b₂)`.
   have key : ∀ {a₁ b₁ a₂ b₂ : ℕ}, a₁ ≤ b₁ → a₂ ≤ b₂ → a₁ ≤ a₂ → (a₁, b₁) ≠ (a₂, b₂) →
       Disjoint ((e : α → α)^[a₁] '' (returnLevel e A (b₁ + 1)))
         ((e : α → α)^[a₂] '' (returnLevel e A (b₂ + 1))) := by
     intro a₁ b₁ a₂ b₂ ha₁ ha₂ hle hne'
     rw [Set.disjoint_left]
     rintro y ⟨x₁, hx₁, hxy₁⟩ ⟨x₂, hx₂, hxy₂⟩
-    -- `y = e^[a₁] x₁ = e^[a₂] x₂`.
     rcases eq_or_lt_of_le hle with rfl | hlt
-    · -- `a₁ = a₂`. By injectivity `x₁ = x₂`, so `b₁ ≠ b₂`, and the level sets are disjoint.
-      have hxeq : x₁ = x₂ := (e.injective.iterate a₁) (by rw [hxy₁, hxy₂])
+    · have hxeq : x₁ = x₂ := (e.injective.iterate a₁) (by rw [hxy₁, hxy₂])
       subst hxeq
       have hbne : b₁ ≠ b₂ := by
         intro h; exact hne' (by rw [h])
@@ -291,9 +276,7 @@ theorem disjoint_skyscraper_floors (e : α ≃ᵐ α) (A : Set α)
       simp only [Function.onFun] at hpw
       rw [Set.disjoint_left] at hpw
       exact hpw hx₁ hx₂
-    · -- `a₁ < a₂`. Applying `(e.symm)^[a₁]` to `e^[a₁] x₁ = e^[a₂] x₂` gives `x₁ = e^[d] x₂`,
-      -- with `d := a₂ - a₁` and `1 ≤ d ≤ b₂`.
-      set d := a₂ - a₁ with hd
+    · set d := a₂ - a₁ with hd
       have hd1 : 1 ≤ d := by omega
       have hdb : d ≤ b₂ := by omega
       have hx1eq : x₁ = (e : α → α)^[d] x₂ := by
@@ -306,12 +289,10 @@ theorem disjoint_skyscraper_floors (e : α ≃ᵐ α) (A : Set α)
           rw [Function.LeftInverse.iterate e.symm_apply_apply a₁]
         rw [this] at happ
         exact happ
-      -- `x₁ ∈ A`, but `x₁ = e^[d] x₂` with `1 ≤ d ≤ b₂` means `x₂` returns at `d` — contradiction.
       have hx1A : x₁ ∈ A := hx₁.1.1
       have hx2no : (e : α → α)^[d] x₂ ∉ A := hx₂.2 d hd1 (by omega)
       rw [hx1eq] at hx1A
       exact hx2no hx1A
-  -- Apply `key` in the appropriate direction.
   rcases le_total j₁ j₂ with hle | hle
   · exact key hj₁ hj₂ hle hne
   · exact (key hj₂ hj₁ hle (fun h => hne (by simp [Prod.ext_iff] at h ⊢; omega))).symm

@@ -212,7 +212,6 @@ theorem suspension_fibreProduct_decay (hτ1 : τ = fun _ => (1 : ℝ))
         * fibreProduct T hτ g χ hτ1 (suspensionFlowMap T hτ t q)
         ∂(suspensionMeasure T hτ μ)|
       ≤ Mψ * Mχ * C * θ ^ (⌊t⌋.toNat) := by
-  -- Nonnegativity of the sup-bounds and of `C`.
   have hMψ0 : (0 : ℝ) ≤ Mψ := le_trans (abs_nonneg _) (hMψ 0)
   have hMχ0 : (0 : ℝ) ≤ Mχ := le_trans (abs_nonneg _) (hMχ 0)
   have hC0 : (0 : ℝ) ≤ C := by
@@ -220,12 +219,10 @@ theorem suspension_fibreProduct_decay (hτ1 : τ = fun _ => (1 : ℝ))
     rw [hg0, mul_zero, sub_zero, pow_zero, mul_one] at h
     exact le_trans (abs_nonneg _) h
   set N : ℕ := ⌊t⌋.toNat with hN
-  -- Centred base correlations decay: `|∫ f·(g∘baseIter k)| ≤ C·θᵏ`.
   have hcorr : ∀ k : ℕ, |∫ x, f x * g (baseIter T hτ (k : ℤ) x) ∂μ| ≤ C * θ ^ k := by
     intro k
     have h := hdecay k
     rwa [hg0, mul_zero, sub_zero] at h
-  -- The fibre-product product observable, its measurability and sup-bound.
   set F : SuspensionSpace T hτ → ℝ :=
     fun q => fibreProduct T hτ f ψ hτ1 q * fibreProduct T hτ g χ hτ1 (suspensionFlowMap T hτ t q)
     with hF
@@ -240,16 +237,12 @@ theorem suspension_fibreProduct_decay (hτ1 : τ = fun _ => (1 : ℝ))
     exact mul_le_mul (abs_fibreProduct_le T hτ f ψ hτ1 hMf hMψ q)
       (abs_fibreProduct_le T hτ g χ hτ1 hMg hMχ _) (abs_nonneg _)
       (le_trans (abs_nonneg _) (abs_fibreProduct_le T hτ f ψ hτ1 hMf hMψ q))
-  -- Fubini reduction to a height integral of an inner base integral.
   rw [integral_suspensionMeasure_fibreProduct_eq T hτ μ hτ1 F hFmeas hFbd]
-  -- The inner base integral, for a height `s ∈ [0, 1)`.
   set J : ℝ → ℝ := fun s => ∫ x, F (suspensionMk T hτ (x, s)) ∂μ with hJdef
-  -- Bound `|J s| ≤ Mψ·Mχ·C·θ^N` for every `s ∈ [0, 1)`.
   have hJbound : ∀ s ∈ Set.Ico (0 : ℝ) 1, ‖J s‖ ≤ Mψ * Mχ * C * θ ^ N := by
     intro s hs
     have hfloor : ⌊s⌋ = 0 := Int.floor_eq_zero_iff.mpr hs
     have hfract : Int.fract s = s := Int.fract_eq_self.mpr ⟨hs.1, hs.2⟩
-    -- Rewrite the inner integrand and pull the height-constants out.
     have hJs : J s = ψ s * χ (Int.fract (s + t)) *
         ∫ x, f x * g (baseIter T hτ ⌊s + t⌋ x) ∂μ := by
       rw [hJdef]
@@ -261,7 +254,6 @@ theorem suspension_fibreProduct_decay (hτ1 : τ = fun _ => (1 : ℝ))
       rw [fibreProduct_mk, fibreProduct_suspensionFlowMap_mk, hfloor, baseIter_zero', hfract]
       ring
     rw [hJs, Real.norm_eq_abs, abs_mul, abs_mul]
-    -- Control the inner correlation `∫ f·(g∘baseIter ⌊s+t⌋)` by `C·θ^N`.
     set m : ℤ := ⌊s + t⌋ with hm
     have hmnn : 0 ≤ m := by
       have : (0 : ℤ) ≤ ⌊t⌋ := Int.le_floor.mpr (by exact_mod_cast ht)
@@ -276,14 +268,12 @@ theorem suspension_fibreProduct_decay (hτ1 : τ = fun _ => (1 : ℝ))
       rw [hcast] at h
       refine le_trans h ?_
       exact mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one hθ0 hθ1 hNle) hC0
-    -- Assemble the three sup-bounds.
     have hpow0 : (0 : ℝ) ≤ θ ^ N := pow_nonneg hθ0 N
     calc |ψ s| * |χ (Int.fract (s + t))| * |∫ x, f x * g (baseIter T hτ m x) ∂μ|
         ≤ Mψ * Mχ * (C * θ ^ N) := by
           refine mul_le_mul (mul_le_mul (hMψ s) (hMχ _) (abs_nonneg _) hMψ0) hcorrm
             (abs_nonneg _) (mul_nonneg hMψ0 hMχ0)
       _ = Mψ * Mχ * C * θ ^ N := by ring
-  -- Integrate the height bound over `[0, 1)` (a set of measure `1`).
   have hlt : volume (Set.Ico (0 : ℝ) 1) < ∞ := by
     rw [Real.volume_Ico]; exact ENNReal.ofReal_lt_top
   have hvol : volume.real (Set.Ico (0 : ℝ) 1) = 1 := by

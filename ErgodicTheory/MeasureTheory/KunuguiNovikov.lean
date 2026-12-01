@@ -55,9 +55,7 @@ theorem saintRaymond_closedSections {A₀ A₁ : Set (X × Y)}
     ∃ B : ℕ → Set X, (∀ n, MeasurableSet (B n)) ∧ (A₁ ⊆ ⋃ n, B n ×ˢ V n) ∧
       (A₀ ∩ ⋃ n, B n ×ˢ V n) = ∅ := by
   classical
-  -- WLOG `A₁` is Borel: replace it by a Borel separator (Lusin separation).
   obtain ⟨A₁', hA₁'sub, hA₁'disj, hA₁'meas⟩ := h₁.measurablySeparable h₀ hdisj.symm
-  -- `Cₙ = {x | Vₙ misses the section (A₀)ₓ}`; its complement is analytic (a projection).
   set C : ℕ → Set X := fun n => {x | ∀ y ∈ V n, (x, y) ∉ A₀} with hC
   have hCc : ∀ n, AnalyticSet ((C n)ᶜ) := by
     intro n
@@ -74,7 +72,6 @@ theorem saintRaymond_closedSections {A₀ A₁ : Set (X × Y)}
     rw [hCeq]
     exact (AnalyticSet.inter h₀
       ((isOpen_univ.prod (hV n)).measurableSet.analyticSet)).image_of_continuous continuous_fst
-  -- the closed-section decomposition of `A₀ᶜ` over the basis
   have hcompl : A₀ᶜ = ⋃ n, (C n) ×ˢ V n := by
     ext ⟨x, y⟩
     simp only [mem_compl_iff, mem_iUnion, mem_prod, hC, mem_ofPred_eq]
@@ -84,7 +81,6 @@ theorem saintRaymond_closedSections {A₀ A₁ : Set (X × Y)}
       exact ⟨n, fun y' hy' => hsub hy', hyn⟩
     · rintro ⟨n, hxC, hyV⟩
       exact hxC y hyV
-  -- the coanalytic sequence fed to 4.6.5: `Sₙ = A₁' ∩ (Cₙ ×ˢ Vₙ)`, whose union is the Borel `A₁'`
   set S : ℕ → Set (X × Y) := fun n => A₁' ∩ ((C n) ×ˢ V n) with hS
   have hA₁'inA₀c : A₁' ⊆ A₀ᶜ := fun p hp hp0 => (disjoint_left.1 hA₁'disj) hp0 hp
   have hSU : ⋃ n, S n = A₁' := by
@@ -106,7 +102,6 @@ theorem saintRaymond_closedSections {A₀ A₁ : Set (X × Y)}
         (AnalyticSet.prod MeasurableSet.univ.analyticSet (hV n).isClosed_compl.analyticSet))
   have hUmeas : MeasurableSet (⋃ n, S n) := by rw [hSU]; exact hA₁'meas
   obtain ⟨D, hDmeas, hDsub, hDU, -⟩ := weak_reduction_coanalytic hScompl hUmeas
-  -- separate each projection `π_X(Dₙ)` (analytic) from `Cₙᶜ` (analytic)
   have hDS : ∀ n, D n ⊆ A₁' ∩ ((C n) ×ˢ V n) := by
     intro n
     have h := hDsub n

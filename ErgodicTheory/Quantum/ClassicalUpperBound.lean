@@ -341,7 +341,7 @@ theorem vonNeumannEntropy_corrMatrix_orbit_le_ksEntropySeq [DecidableEq ι]
     (he : ∀ q, ∑ i, ‖e q i‖ ^ 2 ≤ 1) {ε : ℝ}
     (hQ : ∀ q, ∀ x ∈ Q.cells q, 1 - ε ≤ ‖∑ i, e q i * P.toFun i x‖ ^ 2) (n : ℕ) :
     vonNeumannEntropy (P.orbit hP hT.measurable μ n).corrMatrix
-      ≤ ksEntropySeq hT Q n + n * (ε + 2 * Fintype.card ι * Real.sqrt ε) := by
+      ≤ ksEntropySeq T Q n + n * (ε + 2 * Fintype.card ι * Real.sqrt ε) := by
   set F := P.orbit hP hT.measurable μ n with hF
   have hFn : ∀ x, ∑ w, ‖F.toFun w x‖ ^ 2 = 1 := P.sum_norm_sq_orbit hP T n
   have hmix := F.corrMatrix_val_eq_sum_cond hFn (ksJoin hT Q n)
@@ -355,7 +355,7 @@ theorem vonNeumannEntropy_corrMatrix_orbit_le_ksEntropySeq [DecidableEq ι]
     filter_upwards [ae_cond_mem ((ksJoin hT Q n).measurable a)] with x hx
     rw [ksJoin_cells, ksJoinCells_apply, Set.mem_iInter] at hx
     exact hQ _ _ (hx t)
-  · rw [ksEntropySeq, entropy_def]
+  · rw [ksEntropySeq_def hT, entropy_def]
     rfl
 
 /-- Two complex numbers with the same integer parts of `N` times their real and imaginary parts
@@ -519,7 +519,7 @@ theorem exists_alfEntropyRate_le_ksEntropyPartition_add [DecidableEq ι] [IsProb
     (P : ClassicalOperationalPartition μ ι) (hP : ∀ x, ∑ i, ‖P.toFun i x‖ ^ 2 = 1) {T : X → X}
     (hT : MeasurePreserving T μ μ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (m : ℕ) (Q : MeasurePartition μ (Fin m)), P.alfEntropyRate hT
-      ≤ ksEntropyPartition hT Q + (ε + 2 * Fintype.card ι * Real.sqrt ε) := by
+      ≤ ksEntropyPartition T Q + (ε + 2 * Fintype.card ι * Real.sqrt ε) := by
   obtain ⟨m, Q, e, he, hQ⟩ := P.exists_measurePartition_near hP hε
   refine ⟨m, Q, ?_⟩
   have hη : 0 ≤ ε + 2 * Fintype.card ι * Real.sqrt ε := by positivity
@@ -541,24 +541,24 @@ the Kolmogorov–Sinai entropy. -/
 theorem alfEntropyRate_coe_le_ksEntropy_of_forall [DecidableEq ι] [IsProbabilityMeasure μ]
     (P : ClassicalOperationalPartition μ ι) (hP : ∀ x, ∑ i, ‖P.toFun i x‖ ^ 2 = 1) {T : X → X}
     (hT : MeasurePreserving T μ μ) :
-    ((P.alfEntropyRate hT : ℝ) : EReal) ≤ ksEntropy hT := by
-  rcases eq_or_ne (ksEntropy hT) ⊤ with htop | htop
+    ((P.alfEntropyRate hT : ℝ) : EReal) ≤ ksEntropy μ T := by
+  rcases eq_or_ne (ksEntropy μ T) ⊤ with htop | htop
   · rw [htop]; exact le_top
-  have hbot : ksEntropy hT ≠ ⊥ := fun h => by
+  have hbot : ksEntropy μ T ≠ ⊥ := fun h => by
     have := ksEntropy_nonneg hT
     rw [h] at this
     exact absurd this (by simp)
   rw [← EReal.coe_toReal htop hbot, EReal.coe_le_coe_iff]
   have key : ∀ ε > 0, P.alfEntropyRate hT
-      ≤ (ksEntropy hT).toReal + (ε + 2 * Fintype.card ι * Real.sqrt ε) := fun ε hε => by
+      ≤ (ksEntropy μ T).toReal + (ε + 2 * Fintype.card ι * Real.sqrt ε) := fun ε hε => by
     obtain ⟨m, Q, h⟩ := P.exists_alfEntropyRate_le_ksEntropyPartition_add hP hT hε
-    have hQ := le_ksEntropy hT Q
+    have hQ := le_ksEntropy (T := T) Q
     rw [← EReal.coe_toReal htop hbot, EReal.coe_le_coe_iff] at hQ
     linarith
   have hcont : Continuous fun ε : ℝ =>
-      (ksEntropy hT).toReal + (ε + 2 * Fintype.card ι * Real.sqrt ε) := by fun_prop
-  have hlim : Tendsto (fun ε : ℝ => (ksEntropy hT).toReal + (ε + 2 * Fintype.card ι *
-      Real.sqrt ε)) (𝓝[>] 0) (𝓝 (ksEntropy hT).toReal) := by
+      (ksEntropy μ T).toReal + (ε + 2 * Fintype.card ι * Real.sqrt ε) := by fun_prop
+  have hlim : Tendsto (fun ε : ℝ => (ksEntropy μ T).toReal + (ε + 2 * Fintype.card ι *
+      Real.sqrt ε)) (𝓝[>] 0) (𝓝 (ksEntropy μ T).toReal) := by
     have h0 := hcont.tendsto 0
     simp only [Real.sqrt_zero, mul_zero, add_zero] at h0
     exact h0.mono_left nhdsWithin_le_nhds
@@ -568,7 +568,7 @@ theorem alfEntropyRate_coe_le_ksEntropy_of_forall [DecidableEq ι] [IsProbabilit
 For every finite operational partition of unity `f` of `L^∞(μ)`, `H[f, T] ≤ h_KS(T)`. -/
 theorem alfEntropyRate_coe_le_ksEntropy [DecidableEq ι] [IsProbabilityMeasure μ]
     (P : ClassicalOperationalPartition μ ι) {T : X → X} (hT : MeasurePreserving T μ μ) :
-    ((P.alfEntropyRate hT : ℝ) : EReal) ≤ ksEntropy hT := by
+    ((P.alfEntropyRate hT : ℝ) : EReal) ≤ ksEntropy μ T := by
   obtain ⟨x, hx⟩ := P.sum_norm_sq.exists
   obtain ⟨i₀, -, -⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hx ▸ one_ne_zero)
   rw [← P.alfEntropyRate_normalize i₀ hT]
@@ -585,7 +585,7 @@ variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure 
 `T` of a probability space, the Alicki–Fannes entropy over all finite operational partitions of
 unity of `L^∞(μ)` is at most `h_KS(T)`. -/
 theorem alfDynamicalEntropyClassical_le_ksEntropy (hT : MeasurePreserving T μ μ) :
-    alfDynamicalEntropyClassical μ hT ≤ ksEntropy hT :=
+    alfDynamicalEntropyClassical μ hT ≤ ksEntropy μ T :=
   iSup_le fun _ => iSup_le fun P => P.alfEntropyRate_coe_le_ksEntropy hT
 
 /-- **The Alicki–Fannes theorem for classical systems.** For a measure-preserving map `T` of a
@@ -593,7 +593,7 @@ probability space `(X, μ)`, the Kolmogorov–Sinai entropy equals the Alicki–
 entropy of the abelian system `(L^∞(μ), f ↦ f ∘ T, ∫ · dμ)` over all finite operational
 partitions of unity. -/
 theorem ksEntropy_eq_alfDynamicalEntropyClassical (hT : MeasurePreserving T μ μ) :
-    ksEntropy hT = alfDynamicalEntropyClassical μ hT :=
+    ksEntropy μ T = alfDynamicalEntropyClassical μ hT :=
   le_antisymm (ksEntropy_le_alfDynamicalEntropyClassical hT)
     (alfDynamicalEntropyClassical_le_ksEntropy hT)
 
@@ -602,7 +602,7 @@ a probability space `(X, μ)`, `h_KS(T)` equals the Alicki–Fannes dynamical en
 `alfDynamicalEntropyClassical μ hT` over all finite operational partitions of unity of `L^∞(μ)`
 (the same statement as `ksEntropy_eq_alfDynamicalEntropyClassical`). -/
 theorem ksEntropy_eq_alfDynamicalEntropy (hT : MeasurePreserving T μ μ) :
-    ksEntropy hT = alfDynamicalEntropyClassical μ hT :=
+    ksEntropy μ T = alfDynamicalEntropyClassical μ hT :=
   ksEntropy_eq_alfDynamicalEntropyClassical hT
 
 /-- Restricting the Alicki–Fannes supremum to simple partitions of unity does not change it. -/

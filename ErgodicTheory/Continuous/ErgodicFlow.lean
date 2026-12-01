@@ -104,7 +104,6 @@ theorem IsErgodic.measure_eq_zero_or_compl_of_ae_invariant [SFinite μ]
     {φ : MeasurePreservingFlow μ} (h : φ.IsErgodic)
     (hφ : Measurable fun p : ℝ × X => φ p.1 p.2) {s : Set X} (hs : MeasurableSet s)
     (hinv : ∀ t : ℝ, φ t ⁻¹' s =ᵐ[μ] s) : μ s = 0 ∨ μ sᶜ = 0 := by
-  -- the strictly invariant set of points whose orbit lies in `s` at almost every time
   set s' : Set X := {x | ∀ᵐ u : ℝ, φ u x ∈ s} with hs'
   have hS : MeasurableSet {q : ℝ × X | φ q.1 q.2 ∉ s} := (hφ hs).compl
   have hs'm : MeasurableSet s' := by
@@ -444,7 +443,6 @@ theorem exists_isEigenvalue_of_not_ergodic [IsProbabilityMeasure μ] (φ : Measu
     (hφ : Measurable fun p : ℝ × X => φ p.1 p.2) (herg : φ.IsErgodic) {t : ℝ} (ht : 0 < t)
     (hne : ¬ Ergodic (φ t) μ) :
     ∃ k : ℤ, k ≠ 0 ∧ φ.IsEigenvalue (2 * π * k / t) := by
-  -- a non-trivial strictly `φ t`-invariant measurable set
   obtain ⟨s, hsm, hs, hns⟩ : ∃ s : Set X, MeasurableSet s ∧ φ t ⁻¹' s = s ∧
       ¬ EventuallyEmptyOrUniv s (ae μ) := by
     by_contra hcon
@@ -466,12 +464,10 @@ theorem exists_isEigenvalue_of_not_ergodic [IsProbabilityMeasure μ] (φ : Measu
       exact h1
     rw [ae_iff]
     exact hc
-  -- the orbit coefficients
   have hexp : ∀ (k : ℤ) (r : ℝ), Complex.exp (2 * π * Complex.I * (k : ℂ) * r / t)
       = Complex.exp (↑(2 * π * k / t * r) * Complex.I) := by
     intro k r; congr 1; push_cast; ring
   have hcm : ∀ k, Measurable (φ.orbitCoeff s t k) := measurable_orbitCoeff hφ hsm ht
-  -- the occupation time is flow-invariant, hence a.e. equal to its mean `t μ(s)`
   have hBinv : ∀ r x, φ.orbitTime s t (φ r x) = φ.orbitTime s t x := by
     intro r x
     have := orbitCoeff_flow ht hs 0 x r
@@ -488,7 +484,6 @@ theorem exists_isEigenvalue_of_not_ergodic [IsProbabilityMeasure μ] (φ : Measu
     have := integral_orbitTime hφ hsm ht
     rw [integral_congr_ae hb] at this
     simpa using this
-  -- some nonzero-index coefficient is not a.e. zero
   have hexists : ∃ k : ℤ, k ≠ 0 ∧ ¬ (φ.orbitCoeff s t k =ᵐ[μ] 0) := by
     by_contra hcon
     push Not at hcon
@@ -512,7 +507,6 @@ theorem exists_isEigenvalue_of_not_ergodic [IsProbabilityMeasure μ] (φ : Measu
     · exact hμs0 h
     · exact hμs1 (by linarith)
   obtain ⟨k, hk, hnz⟩ := hexists
-  -- its modulus is flow-invariant, hence a.e. a constant `ρ ≠ 0`
   have hninv : ∀ r x, ‖φ.orbitCoeff s t k (φ r x)‖ = ‖φ.orbitCoeff s t k x‖ := by
     intro r x
     rw [orbitCoeff_flow ht hs k x r, norm_mul, hexp, Complex.norm_exp_ofReal_mul_I, one_mul]

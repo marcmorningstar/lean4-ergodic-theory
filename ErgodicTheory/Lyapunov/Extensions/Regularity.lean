@@ -261,6 +261,7 @@ private theorem integral_birkhoffAverage_succ (hmp : MeasurePreserving T μ μ) 
   push_cast
   field_simp
 
+include hint hA hAmeas hT hint' in
 /-- **The ergodic constant is the Fekete infimum.** `gammaK = gammaKInf`. The
 inequality `gammaK ≤ gammaKInf` is a Fatou estimate on `f_n − L_n ≥ 0` where
 `L_n = −k·birkhoffAverage(log⁺‖A⁻¹‖)` converges a.e. (Birkhoff) to a constant; the reverse
@@ -269,14 +270,12 @@ inequality `gammaK ≤ gammaKInf` is a Fatou estimate on `f_n − L_n ≥ 0` whe
 (`tendsto_integral_logSprod`), the integrands converge a.e. to `gammaK` (`gammaK_tendsto`), and
 the dominating-Birkhoff integrals are constant by measure preservation. -/
 theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
-    gammaK hT hA hAmeas hint hint' hk
+    gammaK μ T A k
       = gammaKInf (T := T) (μ := μ) (A := A) k := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  set c := gammaK hT hA hAmeas hint hint' hk with hcdef
+  set c := gammaK μ T A k with hcdef
   set G := gammaKInf (T := T) (μ := μ) (A := A) k with hGdef
-  -- normalized integrand `f_n x = log sprod_k(n+1, x)/(n+1)`.
   set f : ℕ → X → ℝ := fun n x => Real.log (sprod A T k (n + 1) x) / (n + 1) with hfdef
-  -- a.e. `f_n → c`.
   have hfconv : ∀ᵐ x ∂μ, Tendsto (fun n => f n x) atTop (𝓝 c) := by
     filter_upwards [gammaK_tendsto hT hA hAmeas hint hint' hk] with x hx
     rw [← tendsto_add_atTop_iff_nat (f := fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x)) 1]
@@ -285,7 +284,6 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
     rw [hfdef]
     push_cast
     rw [div_eq_inv_mul]
-  -- `∫ f_n = (∫ log sprod_k(n+1))/(n+1)`.
   have hint_f : ∀ n, Integrable (f n) μ := by
     intro n
     exact (integrable_logSprod hmp hA hAmeas hint hint' hk (n + 1)).div_const _
@@ -298,7 +296,6 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
     rw [hGdef]
     refine (tendsto_integral_logSprod hA hAmeas hint hint' hmp hk).congr (fun n => ?_)
     rw [hf_integral n]
-  -- The two dominating Birkhoff averages.
   set Q := ∫ x, Real.posLog ‖A x‖ ∂μ with hQdef
   set P := ∫ x, Real.posLog ‖(A x)⁻¹‖ ∂μ with hPdef
   have hQint : Integrable (fun x => Real.posLog ‖A x‖) μ := hint
@@ -307,7 +304,6 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
     (k : ℝ) * birkhoffAverage ℝ T (fun y => Real.posLog ‖A y‖) (n + 1) x with hUdef
   set L : ℕ → X → ℝ := fun n x =>
     - ((k : ℝ) * birkhoffAverage ℝ T (fun y => Real.posLog ‖(A y)⁻¹‖) (n + 1) x) with hLdef
-  -- a.e. convergence of the envelopes.
   have hUconv : ∀ᵐ x ∂μ, Tendsto (fun n => U n x) atTop (𝓝 ((k : ℝ) * Q)) := by
     filter_upwards [tendsto_birkhoffAverage_ae_integral hT hQint] with x hx
     rw [hUdef]
@@ -320,7 +316,6 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
     rw [← tendsto_add_atTop_iff_nat
       (f := fun n => birkhoffAverage ℝ T (fun y => Real.posLog ‖(A y)⁻¹‖) n x) 1] at hx
     exact (tendsto_const_nhds.mul hx).neg
-  -- integrability of birkhoffAverages.
   have hbaQ : ∀ n, Integrable (fun x => birkhoffAverage ℝ T (fun y => Real.posLog ‖A y‖)
       (n + 1) x) μ := fun n => by
     simp only [birkhoffAverage, smul_eq_mul]
@@ -329,22 +324,18 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
       (n + 1) x) μ := fun n => by
     simp only [birkhoffAverage, smul_eq_mul]
     exact (integrable_birkhoffSum (n := n + 1) hmp hPint).const_mul _
-  -- integrability of envelopes.
   have hUint : ∀ n, Integrable (U n) μ := fun n => (hbaQ n).const_mul _
   have hLint : ∀ n, Integrable (L n) μ := fun n => ((hbaP n).const_mul _).neg
-  -- integral of envelopes.
   have hU_integral : ∀ n, (∫ x, U n x ∂μ) = (k : ℝ) * Q := by
     intro n
     rw [hUdef, integral_const_mul, integral_birkhoffAverage_succ hmp hQint n]
   have hL_integral : ∀ n, (∫ x, L n x ∂μ) = -((k : ℝ) * P) := by
     intro n
     rw [hLdef, integral_neg, integral_const_mul, integral_birkhoffAverage_succ hmp hPint n]
-  -- pointwise bounds `L_n ≤ f_n ≤ U_n`.
   have hLf : ∀ n, ∀ x, L n x ≤ f n x := by
     intro n x
     have hcast : (((n + 1 : ℕ)) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
     have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-    -- `log sprod_k(n+1) ≥ -k·log‖(A⁽ⁿ⁺¹⁾)⁻¹‖ ≥ -k·birkhoffSum(log⁺‖A⁻¹‖)(n+1)`.
     have hlb := neg_le_logSprod (T := T) hA hk (n + 1) x
     have hbk := logNorm_inv_cocycle_le_birkhoffSum (T := T) hA (n + 1) x
     have hknn : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
@@ -381,7 +372,6 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
         = (k : ℝ) * birkhoffSum T (fun y => Real.posLog ‖A y‖) (n + 1) x by
       field_simp]
     linarith [hstep]
-  -- ===== Lower direction: `c ≤ G` via Fatou on `h_n = f_n - L_n ≥ 0 → c + kP`. =====
   have hlower : c ≤ G := by
     set h : ℕ → X → ℝ := fun n x => f n x - L n x with hhdef
     have hhint : ∀ n, Integrable (h n) μ := fun n => (hint_f n).sub (hLint n)
@@ -405,7 +395,6 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
       hHval hbconv
     rw [integral_const, probReal_univ, one_smul] at hfatou
     linarith [hfatou]
-  -- ===== Upper direction: `G ≤ c` via Fatou on `h'_n = U_n - f_n ≥ 0 → kQ - c`. =====
   have hupper : G ≤ c := by
     set h : ℕ → X → ℝ := fun n x => U n x - f n x with hhdef
     have hhint : ∀ n, Integrable (h n) μ := fun n => (hUint n).sub (hint_f n)
@@ -430,12 +419,13 @@ theorem gammaK_eq_gammaKInf {k : ℕ} (hk : k ≤ d) :
     linarith [hfatou]
   linarith [hlower, hupper]
 
+include hint hA hAmeas hT hint' in
 /-- **The Fekete infimum representation of `Γ_k`.** The ergodic growth
 rate equals the infimum, over `n`, of the normalized integrals:
 `Γ_k = ⨅ n, (∫ log sprod_k(n+1))/(n+1)`. This exhibits `Γ_k` as an infimum of functions
 continuous in the generator, hence upper semicontinuous. -/
 theorem gammaK_eq_iInf {k : ℕ} (hk : k ≤ d) :
-    gammaK hT hA hAmeas hint hint' hk
+    gammaK μ T A k
       = ⨅ n : ℕ, (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1) :=
   gammaK_eq_gammaKInf hT hA hAmeas hint hint' hk
 
@@ -481,6 +471,7 @@ variable [IsProbabilityMeasure μ] {ι : Type*} {l : Filter ι}
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
+include hint hA hAmeas hint' hB in
 /-- **Upper semicontinuity of the partial sums in the generator.** Let `B i` be a family of
 generators (each satisfying the standing hypotheses, via `hB`) and `A` a limiting generator,
 such that for every fixed `n` the per-`n` integral is continuous along the filter `l`
@@ -493,58 +484,57 @@ sums fails in general when a spectral gap closes. -/
 theorem gammaK_upperSemicontinuous (hT : Ergodic T μ) [l.NeBot] {k : ℕ}
     (hk : k ≤ d)
     (hcobdd : IsCoboundedUnder (· ≤ ·) l
-      (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk))
+      (fun i => gammaK μ T (B i) k))
     (hcont : ∀ n : ℕ, Tendsto (fun i => ∫ x, Real.log (sprod (B i) T k (n + 1) x) ∂μ) l
       (𝓝 (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ))) :
-    limsup (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk) l
-      ≤ gammaK hT hA hAmeas hint hint' hk := by
+    limsup (fun i => gammaK μ T (B i) k) l
+      ≤ gammaK μ T A k := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  -- `Γ_k(A) = ⨅ n, a_n(A)`; for each `n`, `limsup_i Γ_k(B i) ≤ a_n(A)`.
   rw [gammaK_eq_iInf hT hA hAmeas hint hint' hk]
   refine le_ciInf (fun n => ?_)
-  -- `Γ_k(B i) ≤ a_n(B i)` for each `i` (infimum lower bound), then take `limsup`.
   set a : ι → ℝ := fun i => (∫ x, Real.log (sprod (B i) T k (n + 1) x) ∂μ) / (n + 1) with hadef
-  have hle : ∀ i, gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk ≤ a i := by
+  have hle : ∀ i, gammaK μ T (B i) k ≤ a i := by
     intro i
     rw [gammaK_eq_iInf hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk]
     exact ciInf_le (bddBelow_logSprod hmp (hB i).1 (hB i).2.1
       (hB i).2.2.1 (hB i).2.2.2 hk) n
-  -- `a i → a_n(A)`, so `limsup a = a_n(A)`.
   have haconv : Tendsto a l (𝓝 ((∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1))) :=
     (hcont n).div_const _
   have hgbdd : IsBoundedUnder (· ≤ ·) l a := haconv.isBoundedUnder_le
-  calc limsup (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hk) l
+  calc limsup (fun i => gammaK μ T (B i) k) l
       ≤ limsup a l := limsup_le_limsup (Filter.Eventually.of_forall hle) hcobdd hgbdd
     _ = (∫ x, Real.log (sprod A T k (n + 1) x) ∂μ) / (n + 1) := haconv.limsup_eq
 
+include hint hA hAmeas hint' in
 /-- `gammaK` at `k = 1` is the top Lyapunov exponent `topExponent = exponents 0`.
 See also `ErgodicTheory.gammaK_one_eq_topExponent` in `ExteriorCocycle`. -/
 private theorem gammaK_one_eq_topExponent (hT : Ergodic T μ) :
-    gammaK hT hA hAmeas hint hint' (Nat.one_le_iff_ne_zero.mpr (NeZero.ne d))
-      = topExponent hT hA hAmeas hint hint' := by
+    gammaK μ T A 1
+      = topExponent μ T A := by
   rw [gammaK_eq_sum_top_exponents hT hA hAmeas hint hint'
     (Nat.one_le_iff_ne_zero.mpr (NeZero.ne d)), Finset.univ_unique, Finset.sum_singleton,
     topExponent]
   rfl
 
+include hint hA hAmeas hint' hB in
 /-- **Upper semicontinuity of the top Lyapunov exponent.** Specializing
 `gammaK_upperSemicontinuous` to `k = 1` (`λ₁ = Γ_1`): the top exponent is USC in the generator,
 `limsup_i λ₁(B i) ≤ λ₁(A)`. -/
 theorem topExponent_upperSemicontinuous (hT : Ergodic T μ) [l.NeBot]
     (hcobdd : IsCoboundedUnder (· ≤ ·) l
-      (fun i => topExponent hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2))
+      (fun i => topExponent μ T (B i)))
     (hcont : ∀ n : ℕ, Tendsto (fun i => ∫ x, Real.log (sprod (B i) T 1 (n + 1) x) ∂μ) l
       (𝓝 (∫ x, Real.log (sprod A T 1 (n + 1) x) ∂μ))) :
-    limsup (fun i => topExponent hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2) l
-      ≤ topExponent hT hA hAmeas hint hint' := by
+    limsup (fun i => topExponent μ T (B i)) l
+      ≤ topExponent μ T A := by
   have h1 : (1 : ℕ) ≤ d := Nat.one_le_iff_ne_zero.mpr (NeZero.ne d)
-  have hgeq : ∀ i, gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 h1
-      = topExponent hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 :=
+  have hgeq : ∀ i, gammaK μ T (B i) 1
+      = topExponent μ T (B i) :=
     fun i => gammaK_one_eq_topExponent (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 hT
   have hco : IsCoboundedUnder (· ≤ ·) l
-      (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 h1) := by
-    have : (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 h1)
-        = fun i => topExponent hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 :=
+      (fun i => gammaK μ T (B i) 1) := by
+    have : (fun i => gammaK μ T (B i) 1)
+        = fun i => topExponent μ T (B i) :=
       funext hgeq
     rw [this]; exact hcobdd
   rw [← gammaK_one_eq_topExponent hA hAmeas hint hint' hT]
@@ -571,35 +561,35 @@ variable [IsProbabilityMeasure μ] {ι : Type*} {l : Filter ι}
 /-- The bottom Lyapunov exponent, as the telescoping difference `Γ_d − Γ_{d-1}`. By the
 telescoping identity (`gammaK_eq_sum_top_exponents`) this equals the smallest entry of the
 sorted spectrum `exponents ⟨d-1, …⟩` (recorded in `botExp_eq_exponents_last`). -/
-noncomputable def botExp (hT : Ergodic T μ) (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
-    (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) : ℝ :=
-  gammaK hT hA hAmeas hint hint' (le_refl d)
-    - gammaK hT hA hAmeas hint hint' (Nat.sub_le d 1)
+noncomputable def botExp (μ : Measure X) (T : X → X)
+    {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+  gammaK μ T A d - gammaK μ T A (d - 1)
 
+include hint hA hAmeas hint' in
 /-- **The bottom exponent is the smallest entry of the sorted spectrum.** `Γ_d − Γ_{d-1}`
 telescopes to the last (smallest) spectral value `exponents ⟨d-1, …⟩`. -/
 theorem botExp_eq_exponents_last (hT : Ergodic T μ) :
-    botExp hT hA hAmeas hint hint'
-      = exponents hT hA hAmeas hint hint' ⟨d - 1, Nat.sub_lt (Nat.pos_of_ne_zero (NeZero.ne d))
+    botExp μ T A
+      = exponents μ T A ⟨d - 1, Nat.sub_lt (Nat.pos_of_ne_zero (NeZero.ne d))
           Nat.one_pos⟩ := by
   have hd : d = (d - 1) + 1 := (Nat.succ_pred_eq_of_pos (Nat.pos_of_ne_zero (NeZero.ne d))).symm
-  -- Express both growth rates as `Finset.range` sums of `chosenLam` and difference off the top.
   rw [botExp, gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (le_refl d),
     gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (Nat.sub_le d 1)]
   have hcast : ∀ (k : ℕ) (hk : k ≤ d),
-      ∑ i : Fin k, exponents hT hA hAmeas hint hint' (Fin.castLE hk i)
-        = ∑ i ∈ Finset.range k, chosenLam hT hA hAmeas hint hint' i := by
+      ∑ i : Fin k, exponents μ T A (Fin.castLE hk i)
+        = ∑ i ∈ Finset.range k, chosenLam μ T A i := by
     intro k hk
-    rw [← Fin.sum_univ_eq_sum_range (fun i => chosenLam hT hA hAmeas hint hint' i) k]
+    rw [← Fin.sum_univ_eq_sum_range (fun i => chosenLam μ T A i) k]
     rfl
   rw [hcast d (le_refl d), hcast (d - 1) (Nat.sub_le d 1)]
-  have hsplit : ∑ i ∈ Finset.range d, chosenLam hT hA hAmeas hint hint' i
-      = (∑ i ∈ Finset.range (d - 1), chosenLam hT hA hAmeas hint hint' i)
-        + chosenLam hT hA hAmeas hint hint' (d - 1) := by
+  have hsplit : ∑ i ∈ Finset.range d, chosenLam μ T A i
+      = (∑ i ∈ Finset.range (d - 1), chosenLam μ T A i)
+        + chosenLam μ T A (d - 1) := by
     have hrange : Finset.range d = Finset.range ((d - 1) + 1) := by rw [← hd]
     rw [hrange, Finset.sum_range_succ]
   rw [hsplit, add_sub_cancel_left, exponents]
 
+include hint hA hAmeas hint' hB in
 /-- **Lower semicontinuity of the bottom exponent in the generator.** Under the per-`n` integral
 continuity for the top-`(d-1)` sum (`hcont`, supplying USC of `Γ_{d-1}`) and continuity of the
 determinant growth `Γ_d = ∫ log|det|` (`hdet`), the bottom exponent is lower semicontinuous:
@@ -610,43 +600,36 @@ exponent `λᵢ = Γ_{i+1} − Γ_i` is a difference of two USC functions and in
 semicontinuity in either direction. -/
 theorem botExp_lowerSemicontinuous (hT : Ergodic T μ) [l.NeBot]
     (hwbelow : IsBoundedUnder (· ≥ ·) l
-      (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 (Nat.sub_le d 1)))
+      (fun i => gammaK μ T (B i) (d - 1)))
     (hcont : ∀ n : ℕ, Tendsto
       (fun i => ∫ x, Real.log (sprod (B i) T (d - 1) (n + 1) x) ∂μ) l
       (𝓝 (∫ x, Real.log (sprod A T (d - 1) (n + 1) x) ∂μ)))
     (hdet : Tendsto (fun i => ∫ x, Real.log |(B i x).det| ∂μ) l
       (𝓝 (∫ x, Real.log |(A x).det| ∂μ))) :
-    botExp hT hA hAmeas hint hint'
-      ≤ liminf (fun i => botExp hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2) l := by
-  -- `Γ_d(·) = sumAllExp(·) = ∫ log|det(·)|` (the determinant identity).
-  have hΓd : ∀ j : ι, gammaK hT (hB j).1 (hB j).2.1 (hB j).2.2.1 (hB j).2.2.2 (le_refl d)
+    botExp μ T A
+      ≤ liminf (fun i => botExp μ T (B i)) l := by
+  have hΓd : ∀ j : ι, gammaK μ T (B j) d
       = ∫ x, Real.log |(B j x).det| ∂μ := fun j => by
     rw [gammaK_eq_sum_top_exponents hT (hB j).1 (hB j).2.1 (hB j).2.2.1 (hB j).2.2.2 (le_refl d),
       ← sumAllExp_eq_integral_log_abs_det hT (hB j).1 (hB j).2.1 (hB j).2.2.1 (hB j).2.2.2,
       sumAllExp]
     exact Finset.sum_congr rfl (fun i _ => by rw [Fin.castLE_rfl, id])
-  have hΓdA : gammaK hT hA hAmeas hint hint' (le_refl d) = ∫ x, Real.log |(A x).det| ∂μ := by
+  have hΓdA : gammaK μ T A d = ∫ x, Real.log |(A x).det| ∂μ := by
     rw [gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (le_refl d),
       ← sumAllExp_eq_integral_log_abs_det hT hA hAmeas hint hint', sumAllExp]
     exact Finset.sum_congr rfl (fun i _ => by rw [Fin.castLE_rfl, id])
-  -- continuity of `Γ_d`.
-  have hΓd_cont : Tendsto (fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2
-      (le_refl d)) l (𝓝 (gammaK hT hA hAmeas hint hint' (le_refl d))) := by
+  have hΓd_cont : Tendsto (fun i => gammaK μ T (B i) d) l (𝓝 (gammaK μ T A d)) := by
     rw [hΓdA]
     exact hdet.congr (fun i => (hΓd i).symm)
-  -- Abbreviations for the two families.
-  set u : ι → ℝ := fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2 (le_refl d)
+  set u : ι → ℝ := fun i => gammaK μ T (B i) d
     with hudef
-  set w : ι → ℝ := fun i => gammaK hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2
-    (Nat.sub_le d 1) with hwdef
+  set w : ι → ℝ := fun i => gammaK μ T (B i) (d - 1) with hwdef
   set v : ι → ℝ := fun i => - w i with hvdef
-  -- `w = Γ_{d-1}(B·)` is bounded below by `hwbelow` and bounded above by the `n = 0` inf term.
   have hw_bddge : IsBoundedUnder (· ≥ ·) l w := hwbelow
   have hw_cobdd_le : IsCoboundedUnder (· ≤ ·) l w := hwbelow.isCoboundedUnder_le
   have hw_bddle : IsBoundedUnder (· ≤ ·) l w := by
     have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
     have hTmeas : Measurable T := hmp.measurable
-    -- `w i ≤ a_0(B i)`, and `a_0(B i) → a_0(A)` (the `n = 0` per-`n` continuity).
     have hle0 : ∀ i, w i
         ≤ (∫ x, Real.log (sprod (B i) T (d - 1) (0 + 1) x) ∂μ) / ((0 : ℕ) + 1) := by
       intro i
@@ -656,17 +639,13 @@ theorem botExp_lowerSemicontinuous (hT : Ergodic T μ) [l.NeBot]
         (hB i).2.2.1 (hB i).2.2.2 (Nat.sub_le d 1)) 0
     exact ((hcont 0).div_const ((0 : ℕ) + 1)).isBoundedUnder_le.mono_le
       (Filter.Eventually.of_forall hle0)
-  -- USC of `Γ_{d-1}`.
-  have hΓdm1_usc : limsup w l ≤ gammaK hT hA hAmeas hint hint' (Nat.sub_le d 1) :=
+  have hΓdm1_usc : limsup w l ≤ gammaK μ T A (d - 1) :=
     gammaK_upperSemicontinuous hB hA hAmeas hint hint' hT (Nat.sub_le d 1)
       hwbelow.isCoboundedUnder_le hcont
-  -- `botExp(B i) = u i + v i`.
-  have hbot : (fun i => botExp hT (hB i).1 (hB i).2.1 (hB i).2.2.1 (hB i).2.2.2) = u + v := by
+  have hbot : (fun i => botExp μ T (B i)) = u + v := by
     funext i; rw [botExp]; simp only [hudef, hwdef, hvdef, Pi.add_apply, sub_eq_add_neg]
-  -- `u` converges to `Γ_d(A)` (bounded both ways).
   have hu_bddge : IsBoundedUnder (· ≥ ·) l u := hΓd_cont.isBoundedUnder_ge
   have hu_bddle : IsBoundedUnder (· ≤ ·) l u := hΓd_cont.isBoundedUnder_le
-  -- `v = -w` bounded both ways and cobounded below.
   have hv_bddge : IsBoundedUnder (· ≥ ·) l v := by
     obtain ⟨b, hb⟩ := hw_bddle
     exact ⟨-b, by simpa only [hvdef, eventually_map, neg_le_neg_iff] using hb⟩
@@ -674,21 +653,19 @@ theorem botExp_lowerSemicontinuous (hT : Ergodic T μ) [l.NeBot]
     obtain ⟨b, hb⟩ := hw_bddge
     exact ⟨-b, by simpa only [hvdef, eventually_map, neg_le_neg_iff] using hb⟩
   have hv_cobdd : IsCoboundedUnder (· ≥ ·) l v := hv_bddle.isCoboundedUnder_ge
-  -- `liminf u + liminf v ≤ liminf (u+v)`.
   have hkey : liminf u l + liminf v l ≤ liminf (u + v) l :=
     le_liminf_add hu_bddge hu_bddle hv_bddge hv_cobdd
-  have hliminf_u : liminf u l = gammaK hT hA hAmeas hint hint' (le_refl d) := hΓd_cont.liminf_eq
-  -- `-Γ_{d-1}(A) ≤ liminf v` because `limsup w ≤ Γ_{d-1}(A)`.
-  have hliminf_v : - gammaK hT hA hAmeas hint hint' (Nat.sub_le d 1) ≤ liminf v l := by
+  have hliminf_u : liminf u l = gammaK μ T A d := hΓd_cont.liminf_eq
+  have hliminf_v : - gammaK μ T A (d - 1) ≤ liminf v l := by
     refine (le_liminf_iff hv_cobdd hv_bddge).2 (fun y hy => ?_)
     have hwlt : limsup w l < -y := lt_of_le_of_lt hΓdm1_usc (lt_neg.mp hy)
     filter_upwards [eventually_lt_of_limsup_lt hwlt hw_bddle] with i hi
     simpa only [hvdef] using lt_neg.mpr (by linarith [hi] : w i < -y)
   rw [botExp, hbot]
-  calc gammaK hT hA hAmeas hint hint' (le_refl d)
-        - gammaK hT hA hAmeas hint hint' (Nat.sub_le d 1)
-      = gammaK hT hA hAmeas hint hint' (le_refl d)
-        + (- gammaK hT hA hAmeas hint hint' (Nat.sub_le d 1)) := by ring
+  calc gammaK μ T A d
+        - gammaK μ T A (d - 1)
+      = gammaK μ T A d
+        + (- gammaK μ T A (d - 1)) := by ring
     _ ≤ liminf u l + liminf v l := by rw [hliminf_u]; linarith [hliminf_v]
     _ ≤ liminf (u + v) l := hkey
 
@@ -733,7 +710,6 @@ private theorem tendsto_cocycle_of_tendsto_orbit {x : X}
   | zero => simp only [cocycle_zero]; exact tendsto_const_nhds
   | succ n ih =>
     simp only [cocycle_succ]
-    -- IH at the shifted base `T x`: the orbit of `T x` is the tail of the orbit of `x`.
     have horbT : ∀ j : ℕ, Tendsto (fun m => B m (T^[j] (T x))) atTop (𝓝 (A (T^[j] (T x)))) := by
       intro j
       rw [← Function.iterate_succ_apply]
@@ -749,7 +725,6 @@ private theorem ae_tendsto_cocycle_of_ae_tendsto_generator
     (hT : MeasurePreserving T μ μ)
     (hconv : ∀ᵐ x ∂μ, Tendsto (fun m => B m x) atTop (𝓝 (A x))) (n : ℕ) :
     ∀ᵐ x ∂μ, Tendsto (fun m => cocycle (B m) T n x) atTop (𝓝 (cocycle A T n x)) := by
-  -- For each `j`, the a.e. statement holds along `T^[j]`.
   have horb : ∀ᵐ x ∂μ, ∀ j : ℕ,
       Tendsto (fun m => B m (T^[j] x)) atTop (𝓝 (A (T^[j] x))) := by
     rw [ae_all_iff]
@@ -781,37 +756,30 @@ theorem ae_tendsto_logSprod_of_ae_tendsto_generator (hA : ∀ x, (A x).det ≠ 0
     ∀ᵐ x ∂μ, Tendsto (fun m => Real.log (sprod (B m) T k n x)) atTop
       (𝓝 (Real.log (sprod A T k n x))) := by
   filter_upwards [ae_tendsto_cocycle_of_ae_tendsto_generator hT hconv n] with x hcoc
-  -- The Gram matrix converges (transpose and matrix multiplication are continuous).
   have htr : Tendsto (fun m => Matrix.transpose (cocycle (B m) T n x)) atTop
       (𝓝 (Matrix.transpose (cocycle A T n x))) :=
     ((Continuous.matrix_transpose continuous_id).tendsto (cocycle A T n x)).comp hcoc
   have hgram : Tendsto (fun m => gram (B m) T n x) atTop (𝓝 (gram A T n x)) := by
     simpa only [gram, Matrix.transpose] using htr.mul hcoc
-  -- Each (top-`k`) squared singular value converges, via the Gram eigenvalues (Weyl perturbation).
   have hsq : ∀ i : ℕ, i < d →
       Tendsto (fun m => (Matrix.toEuclideanLin (cocycle (B m) T n x)).singularValues i)
         atTop (𝓝 ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i)) := by
     intro i hi
     have hic : i < Fintype.card (Fin d) := by rwa [Fintype.card_fin]
-    -- Sorted Gram eigenvalues converge (Weyl).
     have heig := Weyl.tendsto_eigenvalues₀ (M := fun m => gram (B m) T n x) (M₀ := gram A T n x)
       (fun m => (gram_posSemidef (B m) T n x).isHermitian) (gram_posSemidef A T n x).isHermitian
       hgram ⟨i, hic⟩
-    -- Rewrite eigenvalues as `σᵢ²` on both sides.
     simp only [gram_eigenvalues₀_eq_sq_singularValues] at heig
-    -- `σᵢ = √(σᵢ²)`, so `√` continuity transports the convergence.
     have hAnn : 0 ≤ (Matrix.toEuclideanLin (cocycle A T n x)).singularValues i :=
       (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg i
     have hsqrt := heig.sqrt
     rwa [Real.sqrt_sq hAnn,
       funext (fun m => Real.sqrt_sq
         ((Matrix.toEuclideanLin (cocycle (B m) T n x)).singularValues_nonneg i))] at hsqrt
-  -- The finite product `sprod = ∏_{i<k} σᵢ` converges.
   have hprod : Tendsto (fun m => sprod (B m) T k n x) atTop (𝓝 (sprod A T k n x)) := by
     simp only [sprod]
     exact tendsto_finsetProd (Finset.range k)
       (fun i hi => hsq i (lt_of_lt_of_le (Finset.mem_range.mp hi) hk))
-  -- `Real.log` is continuous at the strictly positive limit `sprod_k(A, n, x) > 0`.
   exact hprod.log (ne_of_gt (sprod_pos hA hk n x))
 
 omit [NeZero d] in
@@ -836,11 +804,8 @@ theorem tendsto_integral_logSprod_of_unifIntegrable [IsFiniteMeasure μ] {k n : 
       (𝓝 (∫ x, Real.log (sprod A T k n x) ∂μ)) := by
   set f : ℕ → X → ℝ := fun m x => Real.log (sprod (B m) T k n x) with hfdef
   set g : X → ℝ := fun x => Real.log (sprod A T k n x) with hgdef
-  -- Vitali: a.e. convergence + uniform integrability ⟹ `L¹`-convergence.
   have hL1 : Tendsto (fun m => eLpNorm (f m - g) 1 μ) atTop (𝓝 0) :=
     MeasureTheory.tendsto_Lp_finite_of_tendsto_ae (le_refl 1) one_ne_top hBmeas hAmemLp hui hlim
-  -- Eventually each `f m` is integrable: `eLpNorm (f m - g) 1 μ` is eventually finite, and
-  -- `f m = (f m - g) + g` with `g ∈ L¹`.
   have hFi : ∀ᶠ m in atTop, Integrable (f m) μ := by
     have hev : ∀ᶠ m in atTop, eLpNorm (f m - g) 1 μ < ⊤ := by
       have := (ENNReal.tendsto_atTop_zero.mp hL1) 1 (by norm_num)
@@ -854,7 +819,6 @@ theorem tendsto_integral_logSprod_of_unifIntegrable [IsFiniteMeasure μ] {k n : 
         funext x; simp only [Pi.add_apply, Pi.sub_apply]; ring
       rw [heq]; exact hsub.add hAmemLp
     exact (memLp_one_iff_integrable.mp hfm)
-  -- Integral convergence from `L¹`-convergence.
   exact MeasureTheory.tendsto_integral_of_L1' g hFi hL1
 
 omit [NeZero d] in
@@ -889,13 +853,13 @@ theorem gammaK_upperSemicontinuous_of_ae_unifIntegrable [IsProbabilityMeasure μ
     (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (hT : Ergodic T μ) {k : ℕ} (hk : k ≤ d)
     (hcobdd : IsCoboundedUnder (· ≤ ·) atTop
-      (fun m => gammaK hT (hB m).1 (hB m).2.1 (hB m).2.2.1 (hB m).2.2.2 hk))
+      (fun m => gammaK μ T (B m) k))
     (hconv : ∀ᵐ x ∂μ, Tendsto (fun m => B m x) atTop (𝓝 (A x)))
     (hBmeas : ∀ n m, AEStronglyMeasurable (fun x => Real.log (sprod (B m) T k (n + 1) x)) μ)
     (hAmemLp : ∀ n, MemLp (fun x => Real.log (sprod A T k (n + 1) x)) 1 μ)
     (hui : ∀ n, UnifIntegrable (fun m x => Real.log (sprod (B m) T k (n + 1) x)) 1 μ) :
-    limsup (fun m => gammaK hT (hB m).1 (hB m).2.1 (hB m).2.2.1 (hB m).2.2.2 hk) atTop
-      ≤ gammaK hT hA hAmeas hint hint' hk :=
+    limsup (fun m => gammaK μ T (B m) k) atTop
+      ≤ gammaK μ T A k :=
   gammaK_upperSemicontinuous hB hA hAmeas hint hint' hT hk hcobdd
     (fun n => tendsto_integral_logSprod_of_ae_unifIntegrable hA hk hT.toMeasurePreserving hconv
       (hBmeas n) (hAmemLp n) (hui n))

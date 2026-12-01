@@ -134,8 +134,6 @@ its total mass `1` over them. -/
 lemma condExpKernel_sum_toReal_measure_eq_one [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
     (h𝒜 : 𝒜 ≤ mα) (P : MeasurePartition μ ι) :
     ∀ᵐ ω ∂μ, ∑ i, (@condExpKernel α mα _ μ _ 𝒜 ω (P.cells i)).toReal = 1 := by
-  -- Kernel-level a.e.-disjointness of every pair of cells, transferred from `μ` via the
-  -- disintegration `condExpKernel μ 𝒜 ∘ₘ μ.trim h𝒜 = μ`.
   have hdisj : ∀ᵐ ω ∂μ, ∀ i j, i ≠ j →
       @condExpKernel α mα _ μ _ 𝒜 ω (P.cells i ∩ P.cells j) = 0 := by
     rw [ae_all_iff]
@@ -143,7 +141,6 @@ lemma condExpKernel_sum_toReal_measure_eq_one [Fintype ι] {μ : Measure α} [Is
     rw [ae_all_iff]
     intro j
     refine eventually_imp_distrib_left.2 fun hij => ?_
-    -- `μ (Pᵢ ∩ Pⱼ) = 0`, i.e. a.e. `ω` avoids `Pᵢ ∩ Pⱼ`; push through the kernel composition.
     have hμ0 : μ (P.cells i ∩ P.cells j) = 0 := P.aedisjoint hij
     have hμ : ∀ᵐ ω ∂μ, ω ∉ P.cells i ∩ P.cells j := by
       rw [ae_iff]; simpa using hμ0
@@ -155,7 +152,6 @@ lemma condExpKernel_sum_toReal_measure_eq_one [Fintype ι] {μ : Measure α} [Is
     filter_upwards [hae] with ω hω
     simpa using ae_iff.mp hω
   filter_upwards [hdisj] with ω hω
-  -- For this `ω`, sum the kernel measures of the cells over the (a.e.-disjoint, covering) family.
   have : IsProbabilityMeasure (@condExpKernel α mα _ μ _ 𝒜 ω) :=
     IsMarkovKernel.isProbabilityMeasure ω
   have hadd : @condExpKernel α mα _ μ _ 𝒜 ω (⋃ i ∈ (Finset.univ : Finset ι), P.cells i)
@@ -201,7 +197,6 @@ lemma condEntropy_bot [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {
     (hs : ∀ i, MeasurableSet (s i)) :
     condEntropy μ ⊥ s = entropy μ s := by
   rw [condEntropy_def, entropy_def]
-  -- For each `i`, the conditional cell probability is a.e. the unconditional one.
   have hcell : ∀ i, (fun ω => (@condExpKernel α mα _ μ _ ⊥ ω (s i)).toReal)
       =ᵐ[μ] fun _ => (μ (s i)).toReal := by
     intro i
@@ -211,7 +206,6 @@ lemma condEntropy_bot [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {
     filter_upwards [h1] with ω hω
     rw [measureReal_def] at hω
     rw [hω, h2, integral_indicator (hs i), setIntegral_const, smul_eq_mul, mul_one, measureReal_def]
-  -- Hence the whole integrand is a.e. the constant `entropy μ s`.
   have hsum : (fun ω => ∑ i, Real.negMulLog (@condExpKernel α mα _ μ _ ⊥ ω (s i)).toReal)
       =ᵐ[μ] fun _ => ∑ i, Real.negMulLog (μ (s i)).toReal := by
     filter_upwards [ae_all_iff.2 hcell] with ω hω
@@ -243,11 +237,9 @@ lemma condEntropy_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] (h
     (P : MeasurePartition μ ι) :
     condEntropy μ 𝒜 P.cells ≤ entropy μ P.cells := by
   rw [condEntropy_def, entropy_def]
-  -- Move the integral inside the finite sum.
   rw [integral_finsetSum _
     (fun i _ => integrable_negMulLog_condExpKernel h𝒜 (P.measurable i))]
   refine Finset.sum_le_sum fun i _ => ?_
-  -- Jensen for the concave `negMulLog` over `Set.Ici 0` against the probability measure `μ`.
   have hfi : Integrable (fun ω => (@condExpKernel α mα _ μ _ 𝒜 ω (P.cells i)).toReal) μ :=
     integrable_toReal_condExpKernel (P.measurable i)
   have hgi : Integrable

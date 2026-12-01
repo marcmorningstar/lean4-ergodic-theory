@@ -89,8 +89,7 @@ theorem exists_doubling_periodic_shadow (n : ℕ) (hn : 1 ≤ n) (x : UnitAddCir
   set w : UnitAddCircle := ((((M : ℝ) * a - (k : ℝ)) / (M : ℝ) : ℝ) : UnitAddCircle) with hwdef
   set p : UnitAddCircle := (↑a : UnitAddCircle) - w with hpdef
   refine ⟨p, ?_, ?_⟩
-  · -- Fixed point: `2 ^ n • p = p`, reducing to `M • p = 0`.
-    have hE : (M : ℝ) * a - (M : ℝ) * (((M : ℝ) * a - (k : ℝ)) / (M : ℝ)) = (k : ℝ) := by
+  · have hE : (M : ℝ) * a - (M : ℝ) * (((M : ℝ) * a - (k : ℝ)) / (M : ℝ)) = (k : ℝ) := by
       field_simp
       ring
     have hMp0 : (M : ℕ) • p = 0 := by
@@ -99,8 +98,7 @@ theorem exists_doubling_periodic_shadow (n : ℕ) (hn : 1 ≤ n) (x : UnitAddCir
       exact ⟨k, by simp⟩
     have h2nM : (2 : ℕ) ^ n = M + 1 := by omega
     rw [h2nM, succ_nsmul, hMp0, zero_add]
-  · -- Norm bound.
-    have hxp : (↑a : UnitAddCircle) - p = w := by rw [hpdef]; abel
+  · have hxp : (↑a : UnitAddCircle) - p = w := by rw [hpdef]; abel
     have hgap : ‖(↑a : UnitAddCircle) - (2 ^ n : ℕ) • (↑a : UnitAddCircle)‖
         = |(M : ℝ) * a - (k : ℝ)| := by
       rw [coe_nsmul', ← AddCircle.coe_sub]
@@ -125,11 +123,9 @@ theorem expClosing_doublingMap {r : ℝ} (hr : 0 < r) :
     ExpClosing doublingMap r 1 (2 ^ r / (2 ^ r - 1)) := by
   intro n x _hx
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · -- `n = 0`: `p := x`, empty sum.
-    refine ⟨x, by simp, ?_⟩
+  · refine ⟨x, by simp, ?_⟩
     simp [Real.zero_rpow (ne_of_gt hr)]
-  · -- Main case `n ≥ 1`.
-    set s : ℝ := (2 : ℝ) ^ r with hs
+  · set s : ℝ := (2 : ℝ) ^ r with hs
     have hs0 : (0 : ℝ) < s := Real.rpow_pos_of_pos (by norm_num) _
     have hs1 : (1 : ℝ) < s := Real.one_lt_rpow (by norm_num) hr
     have hsm1 : (0 : ℝ) < s - 1 := by linarith
@@ -149,7 +145,6 @@ theorem expClosing_doublingMap {r : ℝ} (hr : 0 < r) :
     have hMn_nonneg : (0 : ℝ) ≤ (2 : ℝ) ^ n - 1 := by rw [← hMn_eq]; exact hMnpos.le
     have hgap_eq : dist x (doublingMap^[n] x) = ‖x - (2 ^ n : ℕ) • x‖ := by
       rw [dist_eq_norm, doublingMap_iterate]
-    -- Per-term shadowing bound.
     have hterm : ∀ i ∈ Finset.range n,
         dist (doublingMap^[i] x) (doublingMap^[i] p) ^ r ≤ s ^ i * ‖x - p‖ ^ r := by
       intro i _
@@ -161,14 +156,12 @@ theorem expClosing_doublingMap {r : ℝ} (hr : 0 < r) :
           ≤ ((2 : ℝ) ^ i * ‖x - p‖) ^ r := Real.rpow_le_rpow dist_nonneg hdi hr.le
         _ = ((2 : ℝ) ^ i) ^ r * ‖x - p‖ ^ r := Real.mul_rpow (by positivity) (norm_nonneg _)
         _ = s ^ i * ‖x - p‖ ^ r := by rw [hpow_swap i]
-    -- Sum bound.
     have hsum : ∑ i ∈ Finset.range n, dist (doublingMap^[i] x) (doublingMap^[i] p) ^ r
         ≤ ‖x - p‖ ^ r * ((s ^ n - 1) / (s - 1)) := by
       calc ∑ i ∈ Finset.range n, dist (doublingMap^[i] x) (doublingMap^[i] p) ^ r
           ≤ ∑ i ∈ Finset.range n, s ^ i * ‖x - p‖ ^ r := Finset.sum_le_sum hterm
         _ = ‖x - p‖ ^ r * ∑ i ∈ Finset.range n, s ^ i := by rw [← Finset.sum_mul, mul_comm]
         _ = ‖x - p‖ ^ r * ((s ^ n - 1) / (s - 1)) := by rw [geom_sum_eq hs1.ne']
-    -- The key polynomial inequality (denominators cleared).
     have hMle : ‖x - p‖ * Mn ≤ ‖x - (2 ^ n : ℕ) • x‖ := (le_div_iff₀ hMnpos).1 hpbound
     have hkey1 : ‖x - p‖ ^ r * Mn ^ r ≤ ‖x - (2 ^ n : ℕ) • x‖ ^ r := by
       rw [← Real.mul_rpow (norm_nonneg _) hMnpos.le]
@@ -189,7 +182,6 @@ theorem expClosing_doublingMap {r : ℝ} (hr : 0 < r) :
             mul_le_mul_of_nonneg_left hkey2 (Real.rpow_nonneg (norm_nonneg _) _)
         _ = s * (‖x - p‖ ^ r * Mn ^ r) := by ring
         _ ≤ s * ‖x - (2 ^ n : ℕ) • x‖ ^ r := mul_le_mul_of_nonneg_left hkey1 hs0.le
-    -- Assemble.
     refine ⟨p, hpfix', ?_⟩
     rw [hgap_eq]
     refine le_trans hsum ?_

@@ -260,7 +260,6 @@ theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel 
   have hsqrtinv : CFC.sqrt (Ring.inverse (Λ.toDM σ).val) = (Λ.toDM σ).val ^ (-(1 / 2) : ℝ) := by
     rw [CFC.sqrt_eq_rpow, CFC.inverse_eq_rpow_neg_one hΛσsp,
       CFC.rpow_rpow _ _ _ hΛσsp, show ((-1 : ℝ) * (1 / 2)) = -(1 / 2) by norm_num]
-  -- the inner argument of the Petz map equals Wᴴ * W
   have hInner : CFC.conjSqrt (Ring.inverse (Λ.toDM σ).val) (Λ.toDM ρ).val
       = ((Λ.toDM ρ).val ^ (1 / 2 : ℝ) * (Λ.toDM σ).val ^ (-(1 / 2) : ℝ))ᴴ
         * ((Λ.toDM ρ).val ^ (1 / 2 : ℝ) * (Λ.toDM σ).val ^ (-(1 / 2) : ℝ)) := by
@@ -270,7 +269,6 @@ theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel 
       ← Matrix.mul_assoc ((Λ.toDM ρ).val ^ (1 / 2 : ℝ)) ((Λ.toDM ρ).val ^ (1 / 2 : ℝ))
         ((Λ.toDM σ).val ^ (-(1 / 2) : ℝ)), hrr]
     simp only [Matrix.mul_assoc]
-  -- final cancellations
   have hcancelL : σ.val ^ (1 / 2 : ℝ) * σ.val ^ (-(1 / 2) : ℝ) = 1 :=
     CFC.rpow_mul_rpow_neg (1 / 2) hσsp
   have hcancelR : σ.val ^ (-(1 / 2) : ℝ) * σ.val ^ (1 / 2 : ℝ) = 1 :=
@@ -291,4 +289,3 @@ theorem intertwinesIt_imp_recovery (ρ σ : DensityMatrix n) (Λ : KrausChannel 
 end OperatorEntropy.Lieb
 
 end
-

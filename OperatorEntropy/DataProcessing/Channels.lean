@@ -266,7 +266,6 @@ variable {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
 def petzKraus (σ : DensityMatrix n) (Λ : KrausChannel n m) (i : Λ.ι) : Matrix n m ℂ :=
   CFC.sqrt σ.val * (Λ.K i)ᴴ * CFC.sqrt (Ring.inverse (Λ.toDM σ).val)
 
-
 /-- Completeness of the Petz Kraus operators: `∑ᵢ Rᵢᴴ Rᵢ = (Λσ)^{-1/2} Λ(σ) (Λσ)^{-1/2} = 1`. -/
 lemma sum_petzKraus (σ : DensityMatrix n) (Λ : KrausChannel n m) (hΛσ : (Λ.toDM σ).val.PosDef) :
     ∑ i, (petzKraus σ Λ i)ᴴ * petzKraus σ Λ i = 1 := by

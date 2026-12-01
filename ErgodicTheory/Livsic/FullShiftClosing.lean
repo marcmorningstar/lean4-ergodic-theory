@@ -61,25 +61,20 @@ theorem expClosing_shiftMap {α : ℝ} (hα : 0 < α) :
     ExpClosing (shiftMap (α₀ := α₀)) α 1 ((1 / 2) ^ α / (1 - (1 / 2) ^ α)) := by
   intro n x _hx
   rcases eq_or_ne x (shiftMap^[n] x) with hxeq | hne_x
-  · -- `x` is already `n`-periodic: it shadows itself with zero cost.
-    refine ⟨x, hxeq.symm, ?_⟩
+  · refine ⟨x, hxeq.symm, ?_⟩
     have hz : ∀ i ∈ Finset.range n,
         dist (shiftMap^[i] x) (shiftMap^[i] x) ^ α = 0 :=
       fun i _ => by rw [dist_self, Real.zero_rpow (ne_of_gt hα)]
     refine le_of_eq ?_
     rw [Finset.sum_congr rfl hz, Finset.sum_const_zero, ← hxeq, dist_self,
       Real.zero_rpow (ne_of_gt hα), mul_zero]
-  · -- Main case `x ≠ σ^n x` (`n ≥ 1`): the periodic shadow is the periodization `p i := x (i%n)`.
-    have hn : 0 < n :=
+  · have hn : 0 < n :=
       Nat.pos_of_ne_zero (by rintro rfl; exact hne_x (Function.iterate_zero_apply _ _).symm)
-    -- The periodic shadow: repeat the first `n` symbols of `x`.
     set p : Shift α₀ := fun i => x (i % n) with hp
-    -- `p` is `n`-periodic.
     have hper_p : shiftMap^[n] p = p := by
       funext i
       rw [shiftMap_iterate_apply]
       simp only [hp, Nat.add_mod_right]
-    -- The shadow bound is the periodization estimate `sum_shadow_le`.
     refine ⟨p, hper_p, ?_⟩
     rw [hp]
     exact sum_shadow_le hα n hn x hne_x

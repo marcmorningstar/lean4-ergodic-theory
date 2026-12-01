@@ -52,7 +52,6 @@ lemma partitionFunction_holder {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) {a b q�
     (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
     partitionFunction p (a * q₁ + b * q₂) ≤
       (partitionFunction p q₁) ^ a * (partitionFunction p q₂) ^ b := by
-  -- The guarded summands for `q₁` and `q₂`.
   set u : ι → ℝ := fun i => if 0 < p i then (p i) ^ q₁ else 0 with hu
   set v : ι → ℝ := fun i => if 0 < p i then (p i) ^ q₂ else 0 with hv
   have hu0 : ∀ i, 0 ≤ u i := by
@@ -63,12 +62,10 @@ lemma partitionFunction_holder {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) {a b q�
     intro i; simp only [hv]; split
     · exact rpow_nonneg (hp i) q₂
     · exact le_refl 0
-  -- Hölder's inequality with `f i = (u i) ^ a`, `g i = (v i) ^ b` and exponents `1/a, 1/b`.
   have hconj : (1 / a).HolderConjugate (1 / b) := Real.holderConjugate_one_div ha hb hab
   have hf0 : ∀ i ∈ (Finset.univ : Finset ι), 0 ≤ (u i) ^ a := fun i _ => rpow_nonneg (hu0 i) a
   have hg0 : ∀ i ∈ (Finset.univ : Finset ι), 0 ≤ (v i) ^ b := fun i _ => rpow_nonneg (hv0 i) b
   have hholder := Real.inner_le_Lp_mul_Lq_of_nonneg Finset.univ hconj hf0 hg0
-  -- `((u i) ^ a) ^ (1/a) = u i` since `u i ≥ 0` and `a * (1/a) = 1`.
   have ha' : a ≠ 0 := ne_of_gt ha
   have hb' : b ≠ 0 := ne_of_gt hb
   have hpow1 : ∀ i, ((u i) ^ a) ^ (1 / a) = u i := by
@@ -77,7 +74,6 @@ lemma partitionFunction_holder {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) {a b q�
   have hpow2 : ∀ i, ((v i) ^ b) ^ (1 / b) = v i := by
     intro i
     rw [← rpow_mul (hv0 i), mul_one_div, div_self hb', rpow_one]
-  -- The product term `(u i)^a * (v i)^b` equals the guarded summand of `Z` at `a q₁ + b q₂`.
   have hprod : ∀ i, (u i) ^ a * (v i) ^ b =
       (if 0 < p i then (p i) ^ (a * q₁ + b * q₂) else 0) := by
     intro i
@@ -86,7 +82,6 @@ lemma partitionFunction_holder {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) {a b q�
       rw [← rpow_mul (le_of_lt hi), ← rpow_mul (le_of_lt hi),
         ← rpow_add hi, mul_comm q₁ a, mul_comm q₂ b]
     · simp only [hu, hv, ite_eq_right hi, zero_rpow ha', zero_rpow hb', mul_zero]
-  -- Assemble: rewrite all three sums and conclude.
   calc partitionFunction p (a * q₁ + b * q₂)
       = ∑ i, (u i) ^ a * (v i) ^ b := by
         rw [partitionFunction]; exact (Finset.sum_congr rfl fun i _ => (hprod i).symm)
@@ -103,7 +98,6 @@ logarithm is well behaved. -/ lemma logPartitionFunction_convexOn {p : ι → �
     ConvexOn ℝ Set.univ (fun q => Real.log (partitionFunction p q)) := by
   refine convexOn_iff_forall_pos.mpr ⟨convex_univ, fun q₁ _ q₂ _ a b ha hb hab => ?_⟩
   simp only [smul_eq_mul]
-  -- Take logs of the multiplicative Hölder inequality.
   have hZ1 : 0 < partitionFunction p q₁ := partitionFunction_pos hpos q₁
   have hZ2 : 0 < partitionFunction p q₂ := partitionFunction_pos hpos q₂
   have hZc : 0 < partitionFunction p (a * q₁ + b * q₂) :=
@@ -123,7 +117,6 @@ lemma massExponent_concaveOn {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hpos : �
   set c : ℝ := -(Real.log ε)⁻¹ with hc
   have hc0 : 0 ≤ c := by
     rw [hc, neg_nonneg, inv_nonpos]; exact le_of_lt hlogε
-  -- `c • log Z` is convex, so its negation `massExponent` is concave.
   have hconv := (logPartitionFunction_convexOn hp hpos).smul hc0
   have hconc := hconv.neg
   refine hconc.congr (fun q _ => ?_)

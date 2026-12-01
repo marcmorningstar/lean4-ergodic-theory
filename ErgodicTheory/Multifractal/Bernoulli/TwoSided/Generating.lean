@@ -65,13 +65,10 @@ theorem generatedSigmaAlgebra_coordPartitionZ_eq (μ : Measure (BiShift α₀)) 
     generatedSigmaAlgebra μ (coordPartitionZ μ) = coordSigmaZ (α₀ := α₀) 0 := by
   unfold coordSigmaZ
   refine le_antisymm ?_ ?_
-  · -- `σ(cells) ≤ comap (eval 0) m`: each cell is a singleton preimage, hence comap-measurable.
-    refine generateFrom_le ?_
+  · refine generateFrom_le ?_
     rintro _ ⟨i, rfl⟩
     exact ⟨{i}, measurableSet_singleton i, rfl⟩
-  · -- `comap (eval 0) m ≤ σ(cells)`: a measurable `s ⊆ α₀` is `⋃ i ∈ s, {i}`, so its preimage is a
-    -- finite union of cells.
-    rw [comap_eq_generateFrom]
+  · rw [comap_eq_generateFrom]
     refine generateFrom_le ?_
     rintro _ ⟨s, _, rfl⟩
     have hpre : (fun x : BiShift α₀ => x 0) ⁻¹' s

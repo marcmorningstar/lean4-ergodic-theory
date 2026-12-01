@@ -142,7 +142,6 @@ lemma exists_not_sepFam_famE_succ {σ : ℕ → ℕ → ℕ} {k : ℕ} (hσ : ¬
       intro hj
       obtain ⟨σ', hmem, hfix, hsep⟩ := IH (le_trans (Nat.le_succ j) hj)
       have hjk : j ≤ k := Nat.lt_succ_iff.mp hj
-      -- decompose the `j`-th entry into one-longer cylinders
       have hdecomp : famMix f σ' k j j ⊆
           ⋃ m, f j '' cylinder (Function.update (σ' j) (k - j) m) (k + 1 - j) := by
         have h1 : famMix f σ' k j j = f j '' cylinder (σ' j) (k - j) := by
@@ -204,7 +203,6 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
     (hint : ⋂ n, range (f n) = ∅) : SepFam (fun n => range (f n)) := by
   classical
   by_contra hns
-  -- the state space of the recursion: a stage number and cylinder centers, not separated
   let A := { q : ℕ × (ℕ → ℕ → ℕ) // ¬ SepFam (famE f q.2 q.1) }
   have hstep : ∀ q : A, ∃ q' : A, q'.1.1 = q.1.1 + 1 ∧
       ∀ n, q'.1.2 n ∈ cylinder (q.1.2 n) (q.1.1 - n) := by
@@ -226,7 +224,6 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
     induction k with
     | zero => rfl
     | succ k IH => rw [prec, hFk, IH]
-  -- stationarity: coordinate `i` of entry `n` is fixed from stage `n+i+1` on
   have stat : ∀ n i k, n + i + 1 ≤ k → (p k).1.2 n i = (p (n + i + 1)).1.2 n i := by
     intro n i
     refine Nat.le_induction rfl ?_
@@ -236,7 +233,6 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
       rw [pk_fst] at hmem
       exact mem_cylinder_iff.1 hmem i (by omega)
     rw [prec, hcoord, IH]
-  -- the diagonal limit points
   set α : ℕ → ℕ → ℕ := fun n i => (p (n + i + 1)).1.2 n i with hα
   have M : ∀ k, ¬ SepFam (fun n => f n '' cylinder (α n) (k - n)) := by
     intro k
@@ -251,7 +247,6 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
       rw [mem_cylinder_iff_eq.1 hmem]
     rw [heq] at hpk
     exact hpk
-  -- the diagonal points cannot all coincide
   obtain ⟨i, j, hij⟩ : ∃ i j, f i (α i) ≠ f j (α j) := by
     by_contra h
     push Not at h
@@ -268,7 +263,6 @@ theorem sepFam_ranges (hf : ∀ n, Continuous (f n))
     Metric.mem_nhds_iff.1 ((hf j).continuousAt.preimage_mem_nhds (v_open.mem_nhds hv))
   obtain ⟨N, hN⟩ : ∃ N : ℕ, (1 / 2 : ℝ) ^ N < min εi εj :=
     exists_pow_lt_of_lt_one (lt_min εipos εjpos) (by norm_num)
-  -- at a late enough stage, `u`, `v`, `univ, univ, …` separates the family: contradiction
   apply M (max (i + N) (j + N))
   set k := max (i + N) (j + N) with hk
   have hcyl : ∀ (a : ℕ) (ε : ℝ) (w : Set X), N ≤ k - a → Metric.ball (α a) ε ⊆ f a ⁻¹' w →

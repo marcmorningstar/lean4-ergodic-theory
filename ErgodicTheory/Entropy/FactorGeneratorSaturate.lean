@@ -73,7 +73,6 @@ lemma comap_generatedSigmaAlgebra_pulledBack {π : α → β} (hπ : MeasurePres
       MeasurableSpace.comap π (generatedSigmaAlgebra ν R) := by
   rw [generatedSigmaAlgebra, generatedSigmaAlgebra, MeasurableSpace.comap_generateFrom,
     MeasurePartition.pulledBack_cells]
-  -- `range (fun i => π ⁻¹' R.cells i) = preimage π '' range R.cells`.
   rw [Set.range_comp' (π ⁻¹' ·) R.cells]
 
 /-- **Forward iterates of a pulled-back generator saturate the factor σ-algebra.** Let `π : α → β`
@@ -95,16 +94,13 @@ theorem factor_iSup_comap_eq {T : α → α} {S : β → β} {π : α → β}
     (⨆ n : ℕ, MeasurableSpace.comap (T^[n])
         (generatedSigmaAlgebra μ (R.pulledBack hπ)))
       = MeasurableSpace.comap π mβ := by
-  -- `π ∘ T^[n] = S^[n] ∘ π` for every `n`, via `Semiconj.iterate_right`.
   have hsemi : Function.Semiconj π T S := Function.semiconj_iff_comp_eq.mpr hπS
-  -- Rewrite each summand `comap (T^[n]) σ(π⁻¹R)` as `comap π (comap (S^[n]) σ(R))`.
   have hterm : ∀ n : ℕ, MeasurableSpace.comap (T^[n])
       (generatedSigmaAlgebra μ (R.pulledBack hπ)) =
         MeasurableSpace.comap π (MeasurableSpace.comap (S^[n]) (generatedSigmaAlgebra ν R)) := by
     intro n
     rw [comap_generatedSigmaAlgebra_pulledBack hπ R, MeasurableSpace.comap_comp,
       (hsemi.iterate_right n).comp_eq, ← MeasurableSpace.comap_comp]
-  -- Pull the rewrite under the supremum, commute `comap π` out, and apply the generator hypothesis.
   simp_rw [hterm, ← MeasurableSpace.comap_iSup, hgenR.le]
 
 end ErgodicTheory.Entropy

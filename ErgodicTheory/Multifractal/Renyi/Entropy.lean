@@ -259,8 +259,7 @@ private lemma partitionFunction_fiber_le {ι' : Type*} (s : Finset ι') {f : ι'
   by_cases h : 0 < ∑ a ∈ s, f a
   · rw [ite_eq_left h]
     rcases eq_or_lt_of_le hq0 with hq0' | hq0'
-    · -- q = 0 : both sides count occupied cells
-      obtain rfl := hq0'
+    · obtain rfl := hq0'
       rw [Real.rpow_zero]
       obtain ⟨a₀, ha₀s, ha₀⟩ : ∃ a ∈ s, 0 < f a := by
         by_contra hcon
@@ -273,8 +272,7 @@ private lemma partitionFunction_fiber_le {ι' : Type*} (s : Finset ι') {f : ι'
       calc (1 : ℝ) = (if 0 < f a₀ then f a₀ ^ (0 : ℝ) else 0) := hone.symm
         _ ≤ ∑ a ∈ s, if 0 < f a then f a ^ (0 : ℝ) else 0 :=
             Finset.single_le_sum (fun a _ => guard_nonneg hf 0 a) ha₀s
-    · -- 0 < q ≤ 1
-      rw [sum_guard_eq_sum_rpow s hf (ne_of_gt hq0')]
+    · rw [sum_guard_eq_sum_rpow s hf (ne_of_gt hq0')]
       exact rpow_sum_le_sum_rpow s hf hq0' hq1
   · rw [ite_eq_right h]
     exact Finset.sum_nonneg (fun a _ => guard_nonneg hf q a)
@@ -547,7 +545,6 @@ lemma renyiEntropy_le_of_gt {p : ι → ℝ} (hp : ∀ i, 0 ≤ p i) (hsum : ∑
   have : Nonempty ι := ⟨i₁⟩
   have hNpos : 0 < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
   have hZpos : 0 < partitionFunction p q := partitionFunction_pos ⟨i₁, hi₁⟩ q
-  -- pigeonhole: some weight `≥ 1/card ι`
   obtain ⟨i₀, _, hi₀le⟩ : ∃ i ∈ Finset.univ, (Fintype.card ι : ℝ)⁻¹ ≤ p i := by
     refine Finset.exists_le_of_sum_le Finset.univ_nonempty ?_
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hsum, mul_inv_cancel₀ (ne_of_gt hNpos)]

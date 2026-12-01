@@ -131,7 +131,6 @@ to pick the coordinate `x k` — the itinerary inequality becomes an equality. -
 theorem itinerary_coordPartition_eq (n : ℕ) (x : Shift α₀) (k : Fin n) :
     itinerary hσmp (coordPartition μ) n x k = x (k : ℕ) := by
   have hspec := itinerary_spec hσmp (coordPartition μ) n x k
-  -- `shiftMap^[k] x ∈ {y | y 0 = itinerary x k}`, i.e. `(shiftMap^[k] x) 0 = itinerary x k`.
   simp only [coordPartition, Set.mem_ofPred_eq] at hspec
   rw [shiftMap_iterate_apply, Nat.zero_add] at hspec
   exact hspec.symm
@@ -185,11 +184,9 @@ theorem logMass_div_dyadic_eq (n : ℕ) (hn : 1 ≤ n) (x : Shift α₀) :
       = (infoFun hσmp (coordPartition μ) n x / n) / Real.log 2 := by
   have hlog2 : Real.log 2 ≠ 0 := Real.log_ne_zero_of_pos_of_ne_one (by norm_num) (by norm_num)
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
-  -- numerator: `log μ.real(ball) = -infoFunₙ x`.
   have hnum : Real.log (μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ n)))
       = -infoFun hσmp (coordPartition μ) n x := by
     rw [closedBall_eq_atomOf hσmp n x, infoFun, neg_neg, measureReal_def]
-  -- denominator: `log ((1/2)^n) = -(n · log 2)`.
   have hden : Real.log ((1 / 2 : ℝ) ^ n) = -((n : ℝ) * Real.log 2) := by
     rw [Real.log_pow, one_div, Real.log_inv]; ring
   rw [hnum, hden, neg_div_neg_eq, div_div]
@@ -201,13 +198,11 @@ Kolmogorov–Sinai entropy of the coordinate partition. -/
 theorem ae_tendsto_logMass_div_dyadic (hσ : Ergodic (shiftMap (α₀ := α₀)) μ) :
     ∀ᵐ x ∂μ, Tendsto (fun n => Real.log (μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ n)))
       / Real.log ((1 / 2 : ℝ) ^ n)) atTop
-      (𝓝 (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) / Real.log 2)) := by
-  -- The pointwise SMB theorem: `infoFunₙ x / n → h` a.e.
+      (𝓝 (ksEntropyPartition shiftMap (coordPartition μ) / Real.log 2)) := by
   have hsmb := ae_tendsto_div_infoFun hσ (coordPartition μ)
   filter_upwards [hsmb] with x hx
-  -- `(infoFunₙ x / n) / log 2 → h / log 2`, and the dyadic quotient agrees eventually.
   have hlim : Tendsto (fun n => (infoFun hσ.toMeasurePreserving (coordPartition μ) n x / n)
-      / Real.log 2) atTop (𝓝 (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)
+      / Real.log 2) atTop (𝓝 (ksEntropyPartition shiftMap (coordPartition μ)
         / Real.log 2)) :=
     hx.div_const _
   refine hlim.congr' ?_
@@ -227,12 +222,10 @@ theorem closedBall_eq_of_mem_gap {M : ℕ} (hM : 1 ≤ M) {r : ℝ} (x : Shift �
   ext y
   simp only [Metric.mem_closedBall]
   constructor
-  · -- `dist y x ≤ r < (1/2)^(M-1)` forces `dist y x ≤ (1/2)^M` since `dist` is `0` or `(1/2)^k`.
-    intro hxy
+  · intro hxy
     rcases eq_or_ne y x with rfl | hne
     · rw [PiNat.dist_self]; positivity
     rw [PiNat.dist_eq_of_ne hne] at hxy ⊢
-    -- `(1/2)^firstDiff ≤ r < (1/2)^(M-1)` ⟹ `firstDiff ≥ M` ⟹ `(1/2)^firstDiff ≤ (1/2)^M`.
     have hfd : M ≤ PiNat.firstDiff y x := by
       by_contra hlt
       rw [not_le] at hlt
@@ -241,8 +234,7 @@ theorem closedBall_eq_of_mem_gap {M : ℕ} (hM : 1 ≤ M) {r : ℝ} (x : Shift �
         pow_le_pow_of_le_one (by norm_num) (by norm_num) hle
       linarith [hxy.trans_lt hhi]
     exact pow_le_pow_of_le_one (by norm_num) (by norm_num) hfd
-  · -- `dist x y ≤ (1/2)^M ≤ r`.
-    intro hxy
+  · intro hxy
     exact hxy.trans hlo
 
 /-- The dyadic scale index of a radius `r`: the least `M` with `(1/2)^M ≤ r`, packaged as
@@ -268,19 +260,16 @@ theorem dyadicIdx_spec {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
   have hM_def : M = ⌈a⌉₊ := rfl
   have hM1 : 1 ≤ M := by
     rw [hM_def]; exact Nat.one_le_iff_ne_zero.mpr (by positivity)
-  -- `a ≤ M` and `M - 1 < a` (since `M ≥ 1`, `M < a + 1`).
   have hle : a ≤ (M : ℝ) := hM_def ▸ Nat.le_ceil a
   have hlt : (M : ℝ) < a + 1 := hM_def ▸ Nat.ceil_lt_add_one ha_pos.le
   refine ⟨hM1, ?_, ?_⟩
-  · -- `a ≤ M` ⟹ `log r / log(1/2) ≤ M` ⟹ `log r ≥ M log(1/2)` ⟹ `(1/2)^M ≤ r`.
-    have hstep : (M : ℝ) * Real.log (1 / 2 : ℝ) ≤ Real.log r := by
+  · have hstep : (M : ℝ) * Real.log (1 / 2 : ℝ) ≤ Real.log r := by
       rw [ha, div_le_iff_of_neg hlh] at hle
       linarith
     rw [← Real.log_pow] at hstep
     have hpos : (0 : ℝ) < (1 / 2 : ℝ) ^ M := by positivity
     exact (Real.log_le_log_iff hpos hr0).mp hstep
-  · -- `M - 1 < a` ⟹ `log r < (M-1) log(1/2)` ⟹ `r < (1/2)^(M-1)`.
-    have hMR : ((M - 1 : ℕ) : ℝ) = (M : ℝ) - 1 := by
+  · have hMR : ((M - 1 : ℕ) : ℝ) = (M : ℝ) - 1 := by
       rw [Nat.cast_sub hM1, Nat.cast_one]
     have hstep : Real.log r < ((M : ℝ) - 1) * Real.log (1 / 2 : ℝ) := by
       have : ((M : ℝ) - 1) < a := by linarith
@@ -311,19 +300,16 @@ theorem logMass_div_continuum_bounds
       Real.log (μ.real (Metric.closedBall x r)) / Real.log r ≤ D M * (M / (M - 1)) := by
   intro D M
   obtain ⟨hM1, hlo, hhi⟩ := dyadicIdx_spec hr0 hr1
-  -- ball constancy collapses the numerator to the dyadic one.
   have hball : Metric.closedBall x r = Metric.closedBall x ((1 / 2 : ℝ) ^ M) :=
     closedBall_eq_of_mem_gap hM1 x hlo hhi
   rw [hball]
   set a : ℝ := Real.log (μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ M))) with ha
-  -- numerator nonpositivity: mass ≤ 1.
   have hmass_le : μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ M)) ≤ 1 := by
     rw [measureReal_def]
     have h := ENNReal.toReal_mono ENNReal.one_ne_top
       (prob_le_one (μ := μ) (s := Metric.closedBall x ((1 / 2 : ℝ) ^ M)))
     rwa [ENNReal.toReal_one] at h
   have ha_nonpos : a ≤ 0 := Real.log_nonpos measureReal_nonneg hmass_le
-  -- denominators.
   have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
   have hlogr_neg : Real.log r < 0 := Real.log_neg hr0 hr1
   have hMR : ((M - 1 : ℕ) : ℝ) = (M : ℝ) - 1 := by rw [Nat.cast_sub hM1, Nat.cast_one]
@@ -331,7 +317,6 @@ theorem logMass_div_continuum_bounds
   have hMm1_pos : (0 : ℝ) < (M : ℝ) - 1 := by
     have : (2 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM2
     linarith
-  -- the bracketing of `log r`.
   have hlogr_lo : -(M : ℝ) * Real.log 2 ≤ Real.log r := by
     have hh : Real.log ((1 / 2 : ℝ) ^ M) ≤ Real.log r := Real.log_le_log (by positivity) hlo
     rw [Real.log_pow, one_div, Real.log_inv] at hh
@@ -342,22 +327,18 @@ theorem logMass_div_continuum_bounds
     rw [Real.log_pow, hMR, one_div, Real.log_inv] at hh
     have : Real.log r < ((M : ℝ) - 1) * -Real.log 2 := hh
     linarith
-  -- rewrite the dyadic sequence values `D M` in closed form.
   have hDM : D M = a / (-(M : ℝ) * Real.log 2) := by
     change Real.log (μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ M)))
         / Real.log ((1 / 2 : ℝ) ^ M) = a / (-(M : ℝ) * Real.log 2)
     rw [← ha, Real.log_pow, one_div, Real.log_inv]; ring_nf
   refine ⟨?_, ?_⟩
-  · -- lower bound `D M ≤ a / log r`.
-    rw [hDM]
+  · rw [hDM]
     refine div_le_div_of_nonpos_neg_denom ha_nonpos hlogr_neg ?_
     linarith
-  · -- upper bound `a / log r ≤ D M * (M / (M - 1))`.
-    have hupper : a / Real.log r ≤ a / (-((M : ℝ) - 1) * Real.log 2) := by
+  · have hupper : a / Real.log r ≤ a / (-((M : ℝ) - 1) * Real.log 2) := by
       refine div_le_div_of_nonpos_neg_denom ha_nonpos ?_ hlogr_hi.le
       have : (0 : ℝ) < ((M : ℝ) - 1) * Real.log 2 := mul_pos hMm1_pos hlog2
       linarith
-    -- and `a / (-(M-1) log2) = (a / (-(M) log2)) * (M/(M-1)) = D M * (M/(M-1))`.
     have hlog2ne : Real.log 2 ≠ 0 := ne_of_gt hlog2
     have hMpos0 : (0 : ℝ) < (M : ℝ) := by linarith
     have hMm1ne : (M : ℝ) - 1 ≠ 0 := ne_of_gt hMm1_pos
@@ -390,17 +371,15 @@ each dyadic gap, so the continuum quotient is squeezed between two dyadic quotie
 converge to `h / log 2` by the dyadic SMB. -/
 theorem ae_tendsto_logMass_div_continuum (hσ : Ergodic (shiftMap (α₀ := α₀)) μ) :
     ∀ᵐ x ∂μ, Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
-      (𝓝[>] (0 : ℝ)) (𝓝 (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)
+      (𝓝[>] (0 : ℝ)) (𝓝 (ksEntropyPartition shiftMap (coordPartition μ)
         / Real.log 2)) := by
-  set L : ℝ := ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) / Real.log 2 with hL
+  set L : ℝ := ksEntropyPartition shiftMap (coordPartition μ) / Real.log 2 with hL
   filter_upwards [ae_tendsto_logMass_div_dyadic hσ] with x hD
   set D := fun n : ℕ => Real.log (μ.real (Metric.closedBall x ((1 / 2 : ℝ) ^ n)))
     / Real.log ((1 / 2 : ℝ) ^ n) with hDdef
   set Q := fun r : ℝ => Real.log (μ.real (Metric.closedBall x r)) / Real.log r with hQdef
   have hidx : Tendsto dyadicIdx (𝓝[>] (0 : ℝ)) atTop := tendsto_dyadicIdx_nhdsGT_zero
-  -- lower bounding function `r ↦ D (dyadicIdx r)` tends to `L`.
   have hlow : Tendsto (fun r => D (dyadicIdx r)) (𝓝[>] (0 : ℝ)) (𝓝 L) := hD.comp hidx
-  -- upper bounding function `r ↦ D (dyadicIdx r) * (M / (M - 1))` tends to `L * 1 = L`.
   have hratio : Tendsto (fun r => ((dyadicIdx r : ℝ) / ((dyadicIdx r : ℝ) - 1)))
       (𝓝[>] (0 : ℝ)) (𝓝 1) := by
     have hseq : Tendsto (fun m : ℕ => (m : ℝ) / ((m : ℝ) - 1)) atTop (𝓝 1) := by
@@ -412,7 +391,6 @@ theorem ae_tendsto_logMass_div_continuum (hσ : Ergodic (shiftMap (α₀ := α�
       (𝓝[>] (0 : ℝ)) (𝓝 L) := by
     have := hlow.mul hratio
     rwa [mul_one] at this
-  -- the eventual two-sided bound region: `0 < r < 1` with `dyadicIdx r ≥ 2`.
   have hev : ∀ᶠ r in 𝓝[>] (0 : ℝ), 0 < r ∧ r < 1 ∧ 2 ≤ dyadicIdx r := by
     have h0 : ∀ᶠ r in 𝓝[>] (0 : ℝ), (0 : ℝ) < r := self_mem_nhdsWithin
     have h1 : ∀ᶠ r in 𝓝[>] (0 : ℝ), r < 1 :=
@@ -420,7 +398,6 @@ theorem ae_tendsto_logMass_div_continuum (hσ : Ergodic (shiftMap (α₀ := α�
     have h2 : ∀ᶠ r in 𝓝[>] (0 : ℝ), 2 ≤ dyadicIdx r := hidx (eventually_ge_atTop 2)
     filter_upwards [h0, h1, h2] with r hr0 hr1 hr2
     exact ⟨hr0, hr1, hr2⟩
-  -- squeeze.
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow hupp ?_ ?_
   · filter_upwards [hev] with r hr
     exact (logMass_div_continuum_bounds x hr.1 hr.2.1 hr.2.2).1
@@ -448,31 +425,27 @@ The set `s` is the conull set on which the pointwise dimension exists (from
 `ae_tendsto_logMass_div_continuum`); the bridge `dimH_eq_of_localDimension_eq` converts the
 everywhere-on-`s` pointwise limit `α := h / log 2 > 0` into `dimH s = α`. -/
 theorem dimH_eq_ksEntropyPartition_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
-    (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :
+    (hpos : 0 < ksEntropyPartition shiftMap (coordPartition μ)) :
     ∃ s : Set (Shift α₀), μ sᶜ = 0 ∧
       dimH s
-        = ENNReal.ofReal (ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)
+        = ENNReal.ofReal (ksEntropyPartition shiftMap (coordPartition μ)
           / Real.log 2) := by
-  set h : ℝ := ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) with hh
+  set h : ℝ := ksEntropyPartition shiftMap (coordPartition μ) with hh
   set L : ℝ := h / Real.log 2 with hLdef
-  -- The conull carrier: where the continuum pointwise dimension exists and equals `L`.
   set s : Set (Shift α₀) :=
     {x | Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
       (𝓝[>] (0 : ℝ)) (𝓝 L)} with hsdef
   refine ⟨s, ?_, ?_⟩
-  · -- `s` is conull: the a.e. limit lands exactly in `s`.
-    have hae := ae_tendsto_logMass_div_continuum hσ
+  · have hae := ae_tendsto_logMass_div_continuum hσ
     rw [ae_iff] at hae
     rwa [show sᶜ = {x : Shift α₀ | ¬ Tendsto
         (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
         (𝓝[>] (0 : ℝ)) (𝓝 L)} from rfl]
-  · -- Positivity of `L = h / log 2` packaged as a positive `ℝ≥0`.
-    have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  · have hlog2 : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
     have hLpos : 0 < L := by rw [hLdef]; exact div_pos hpos hlog2
     set α : ℝ≥0 := L.toNNReal with hαdef
     have hαpos : 0 < α := by rw [hαdef]; exact Real.toNNReal_pos.mpr hLpos
     have hαL : (α : ℝ) = L := by rw [hαdef, Real.coe_toNNReal L hLpos.le]
-    -- Apply the metric bridge with positive exponent `α` on the conull `s`.
     have hbridge := dimH_eq_of_localDimension_eq (μ := μ) (α := α) hαpos
       (s := s) (by
         have hae := ae_tendsto_logMass_div_continuum hσ
@@ -501,13 +474,10 @@ theorem generatedSigmaAlgebra_coordPartition_eq :
     generatedSigmaAlgebra μ (coordPartition μ)
       = MeasurableSpace.comap (fun x : Shift α₀ => x 0) inferInstance := by
   refine le_antisymm ?_ ?_
-  · -- `σ(cells) ≤ comap (eval 0) m`: each cell is a singleton preimage, hence comap-measurable.
-    refine generateFrom_le ?_
+  · refine generateFrom_le ?_
     rintro _ ⟨i, rfl⟩
     exact ⟨{i}, measurableSet_singleton i, rfl⟩
-  · -- `comap (eval 0) m ≤ σ(cells)`: a measurable `s ⊆ α₀` is `⋃ i ∈ s, {i}`, so its preimage is a
-    -- finite union of cells.
-    rw [comap_eq_generateFrom]
+  · rw [comap_eq_generateFrom]
     refine generateFrom_le ?_
     rintro _ ⟨s, _, rfl⟩
     have hpre : (fun x : Shift α₀ => x 0) ⁻¹' s
@@ -530,7 +500,6 @@ coordinate σ-algebra along `shiftMap^[n]` is the `n`-th coordinate σ-algebra (
 coordinate σ-algebras. -/
 theorem coordPartition_isGenerating (_hσmp : MeasurePreserving (shiftMap (α₀ := α₀)) μ μ) :
     IsGenerating μ (shiftMap (α₀ := α₀)) (coordPartition μ) := by
-  -- Per-`n` pullback identity: `comap (shiftMap^[n]) σ(P) = comap (eval n) m`.
   have hcoord : ∀ n : ℕ, MeasurableSpace.comap (shiftMap^[n])
       (generatedSigmaAlgebra μ (coordPartition μ))
       = MeasurableSpace.comap (fun x : Shift α₀ => x n) inferInstance := by
@@ -539,7 +508,6 @@ theorem coordPartition_isGenerating (_hσmp : MeasurePreserving (shiftMap (α₀
     congr 1
     funext x
     exact (shiftMap_iterate_apply n x 0).trans (by rw [Nat.zero_add])
-  -- Unfold `IsGenerating` and rewrite each pullback; the supremum is `MeasurableSpace.pi = mα`.
   unfold IsGenerating
   simp_rw [hcoord]
   rfl
@@ -574,13 +542,12 @@ has the same Kolmogorov–Sinai entropy as the original: the iterated-join entro
 (`entropy_reindex` along `f ↦ e ∘ f`), and the Fekete limit is determined by that sequence. -/
 theorem ksEntropyPartition_coordPartitionFin_eq
     (hσmp : MeasurePreserving (shiftMap (α₀ := α₀)) μ μ) :
-    ksEntropyPartition hσmp (coordPartitionFin μ)
-      = ksEntropyPartition hσmp (coordPartition μ) := by
-  -- The two iterated-join entropy sequences coincide.
-  have hseq : ksEntropySeq hσmp (coordPartitionFin μ)
-      = ksEntropySeq hσmp (coordPartition μ) := by
+    ksEntropyPartition shiftMap (coordPartitionFin μ)
+      = ksEntropyPartition shiftMap (coordPartition μ) := by
+  have hseq : ksEntropySeq shiftMap (coordPartitionFin μ)
+      = ksEntropySeq shiftMap (coordPartition μ) := by
     funext n
-    rw [ksEntropySeq, ksEntropySeq, ksJoin_cells, ksJoin_cells]
+    rw [ksEntropySeq, ksEntropySeq]
     rw [← entropy_reindex μ (Equiv.piCongrRight (fun _ : Fin n => (Fintype.equivFin α₀).symm))
       (ksJoinCells (coordPartition μ).cells (shiftMap (α₀ := α₀)) n)]
     refine Finset.sum_congr rfl (fun f _ => ?_)
@@ -592,7 +559,6 @@ theorem ksEntropyPartition_coordPartitionFin_eq
       simp only [Equiv.piCongrRight_apply, Pi.map_apply]
       rfl
     rw [hcell]
-  -- The Fekete limit is determined by the entropy sequence (uniqueness of limits).
   have h1 := tendsto_ksEntropySeq hσmp (coordPartitionFin μ)
   rw [hseq] at h1
   exact tendsto_nhds_unique h1 (tendsto_ksEntropySeq hσmp (coordPartition μ))
@@ -602,7 +568,8 @@ omit [Nonempty α₀] [TopologicalSpace α₀] [DiscreteTopology α₀] in
 so the Kolmogorov–Sinai generator theorem applies). -/
 theorem ksEntropy_toReal_eq_coordPartition
     (hσmp : MeasurePreserving (shiftMap (α₀ := α₀)) μ μ) :
-    (ErgodicTheory.Entropy.ksEntropy hσmp).toReal = ksEntropyPartition hσmp (coordPartition μ) := by
+    (ErgodicTheory.Entropy.ksEntropy μ shiftMap).toReal
+      = ksEntropyPartition shiftMap (coordPartition μ) := by
   have hgenFin : IsGenerating μ (shiftMap (α₀ := α₀)) (coordPartitionFin μ) := by
     unfold IsGenerating
     rw [generatedSigmaAlgebra_coordPartitionFin_eq]
@@ -623,10 +590,10 @@ coordinate partition's entropy, which the per-partition identity ties to the dim
 hypotheses (`Ergodic shiftMap`, positive entropy) hold for any non-degenerate Bernoulli measure
 (`Multifractal.Bernoulli.Dimension`). The base `log 2` is fixed by the `PiNat` ultrametric. -/
 theorem dimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
-    (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :
+    (hpos : 0 < ksEntropyPartition shiftMap (coordPartition μ)) :
     ∃ s : Set (Shift α₀), μ sᶜ = 0 ∧
       dimH s
-        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
+        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy μ shiftMap).toReal
           / Real.log 2) := by
   rw [ksEntropy_toReal_eq_coordPartition hσ.toMeasurePreserving]
   exact dimH_eq_ksEntropyPartition_div_log_two hσ hpos
@@ -639,15 +606,15 @@ Hausdorff dimension (the least `dimH` of a set of positive measure, `measureLowe
 `h_μ(σ) / log 2`. In particular every set of positive `μ`-measure has Hausdorff dimension at least
 `h_μ(σ) / log 2` (Frostman), and some conull set attains it (Billingsley). -/
 theorem measureDimH_eq_ksEntropy_div_log_two (hσ : Ergodic (shiftMap (α₀ := α₀)) μ)
-    (hpos : 0 < ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ)) :
+    (hpos : 0 < ksEntropyPartition shiftMap (coordPartition μ)) :
     measureDimH μ
-        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
+        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy μ shiftMap).toReal
           / Real.log 2) ∧
       measureLowerDimH μ
-        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy hσ.toMeasurePreserving).toReal
+        = ENNReal.ofReal ((ErgodicTheory.Entropy.ksEntropy μ shiftMap).toReal
           / Real.log 2) := by
   rw [ksEntropy_toReal_eq_coordPartition hσ.toMeasurePreserving]
-  set L : ℝ := ksEntropyPartition hσ.toMeasurePreserving (coordPartition μ) / Real.log 2
+  set L : ℝ := ksEntropyPartition shiftMap (coordPartition μ) / Real.log 2
   have hLpos : 0 < L := div_pos hpos (Real.log_pos (by norm_num))
   have hae : ∀ᵐ x ∂μ, Tendsto (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
       (𝓝[>] (0 : ℝ)) (𝓝 ((L.toNNReal : ℝ))) := by

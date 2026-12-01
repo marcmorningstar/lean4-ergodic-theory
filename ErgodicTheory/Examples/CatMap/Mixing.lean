@@ -269,7 +269,6 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
   rw [integral_conj, integral_eq_inner_mFourierLp0, integral_eq_inner_mFourierLp0]
   rw [Metric.tendsto_atTop]
   intro ε hε
-  -- Approximation radius `η`, small relative to the norms of `u` and `v`.
   set M : ℝ := ‖u‖ + ‖v‖ + 1 with hM
   have hMpos : 0 < M := by positivity
   set η : ℝ := min 1 (ε / (3 * M)) with hη
@@ -279,12 +278,10 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
     have h1 : η ≤ ε / (3 * M) := min_le_right _ _
     calc η * M ≤ (ε / (3 * M)) * M := by gcongr
       _ = ε / 3 := by field_simp
-  -- Finite-span approximants.
   obtain ⟨s, c, hu'⟩ := exists_span_approx u hη0
   obtain ⟨tt, d, hv'⟩ := exists_span_approx v hη0
   set u' : Lp ℂ 2 (volume : Measure T2) := ∑ a ∈ s, c a • mFourierLp 2 a with hu'def
   set v' : Lp ℂ 2 (volume : Measure T2) := ∑ b ∈ tt, d b • mFourierLp 2 b with hv'def
-  -- Correlation difference bound (bilinearity + Cauchy–Schwarz + isometry).
   have hcatCorrbound : ∀ k,
       ‖catCorr k u v - catCorr k u' v'‖ ≤ ‖u - u'‖ * ‖v‖ + ‖u'‖ * ‖v - v'‖ := by
     intro k
@@ -297,7 +294,6 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
       (norm_inner_le_norm _ _).trans_eq (by rw [LinearIsometry.norm_map])
     rw [e]
     exact (norm_add_le _ _).trans (add_le_add h1 h2)
-  -- Constant-projection difference bound.
   have hBbound : ‖(starRingEnd ℂ) (⟪mFourierLp 2 (0 : Fin 2 → ℤ), u⟫_ℂ)
         * ⟪mFourierLp 2 (0 : Fin 2 → ℤ), v⟫_ℂ
       - (starRingEnd ℂ) (⟪mFourierLp 2 (0 : Fin 2 → ℤ), u'⟫_ℂ)
@@ -320,7 +316,6 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
     · rw [norm_mul, RCLike.norm_conj]
       exact mul_le_mul (norm_inner_mFourierLp0_le _) (norm_inner_mFourierLp0_le _)
         (norm_nonneg _) (norm_nonneg _)
-  -- Middle term: exact eventual equality of the approximants' correlation and projection.
   have hev : ∀ᶠ k in atTop, catCorr k u' v'
       = (starRingEnd ℂ) (⟪mFourierLp 2 (0 : Fin 2 → ℤ), u'⟫_ℂ)
           * ⟪mFourierLp 2 (0 : Fin 2 → ℤ), v'⟫_ℂ := by
@@ -339,13 +334,11 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
     congr 1
     refine Finset.sum_congr rfl fun a ha => ?_
     rw [hk a (Finset.mem_coe.mpr ha) b (Finset.mem_coe.mpr hb)]
-  -- Abbreviate the error budget `P` and the two constant projections `B`, `B'`.
   set P : ℝ := ‖u - u'‖ * ‖v‖ + ‖u'‖ * ‖v - v'‖ with hPdef
   set B : ℂ := (starRingEnd ℂ) (⟪mFourierLp 2 (0 : Fin 2 → ℤ), u⟫_ℂ)
     * ⟪mFourierLp 2 (0 : Fin 2 → ℤ), v⟫_ℂ with hBdef
   set B' : ℂ := (starRingEnd ℂ) (⟪mFourierLp 2 (0 : Fin 2 → ℤ), u'⟫_ℂ)
     * ⟪mFourierLp 2 (0 : Fin 2 → ℤ), v'⟫_ℂ with hB'def
-  -- Norm-approximation facts.
   have ha : ‖u - u'‖ < η := hu'
   have hb : ‖v - v'‖ < η := hv'
   have hu'norm : ‖u'‖ ≤ ‖u‖ + η := by
@@ -360,7 +353,6 @@ theorem tendsto_catCorr (u v : Lp ℂ 2 (volume : Measure T2)) :
       linarith [hu'norm, hη1]
     have hsum : η * ‖v‖ + (‖u‖ + 1) * η = η * M := by rw [hM]; ring
     linarith [t1, t2, hsum]
-  -- Assemble the triangle inequality.
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
   refine ⟨N, fun k hk => ?_⟩
   have hkeq := hN k hk
@@ -389,7 +381,6 @@ theorem catTorus_mixing (A B : Set T2) (hA : MeasurableSet A) (hB : MeasurableSe
   set v : Lp ℂ 2 (volume : Measure T2) := indicatorConstLp 2 hB (measure_ne_top _ _) (1 : ℂ)
     with hv
   have hcatCorr := tendsto_catCorr u v
-  -- The mean integrals of the indicators are the real measures.
   have integral_u : (∫ t : T2, (u : T2 → ℂ) t) = ((volume : Measure T2).real A : ℂ) := by
     rw [hu, integral_congr_ae indicatorConstLp_coeFn, integral_indicator_const (1 : ℂ) hA,
       Complex.real_smul, mul_one]
@@ -401,7 +392,6 @@ theorem catTorus_mixing (A B : Set T2) (hA : MeasurableSet A) (hB : MeasurableSe
   have hlim : (∫ t : T2, (starRingEnd ℂ) ((u : T2 → ℂ) t)) * (∫ t : T2, (v : T2 → ℂ) t)
       = (((volume : Measure T2).real A * (volume : Measure T2).real B : ℝ) : ℂ) := by
     rw [hIu, integral_v]; push_cast; ring
-  -- Identify the correlation with the set correlation.
   have hval : ∀ k,
       catCorr k u v = (((volume : Measure T2).real (A ∩ catTorus^[k] ⁻¹' B) : ℝ) : ℂ) := by
     intro k

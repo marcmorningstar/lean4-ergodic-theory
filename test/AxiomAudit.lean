@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Marcel Morgenstern
 -/
 import ErgodicTheory.MultiplicativeErgodic
+import ErgodicTheory.Lyapunov.NormedSpace
+import ErgodicTheory.Continuous.AddAction
 import ErgodicTheory.Lyapunov.Extensions.Corollaries
 import ErgodicTheory.Lyapunov.Extensions.Spectrum
 import ErgodicTheory.Lyapunov.Extensions.ExponentSums
@@ -92,6 +94,7 @@ import ErgodicTheory.Smooth.DerivativeCocycle
 import ErgodicTheory.Smooth.Expanding
 import ErgodicTheory.Smooth.RokhlinExpanding
 import ErgodicTheory.Smooth.Pesin.SRBData
+import ErgodicTheory.Smooth.Pesin.UnstableJacobian
 import ErgodicTheory.Smooth.Pesin.ManeLowerBound
 import ErgodicTheory.Smooth.Pesin.PesinFormula
 import ErgodicTheory.Examples.Elementary
@@ -396,6 +399,41 @@ hypotheses, which are documented at their definitions.
 /-- info: 'ErgodicTheory.oseledets_filtration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
 #print axioms ErgodicTheory.oseledets_filtration
+
+/-- info: 'ErgodicTheory.oseledets_filtration_normedSpace' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.oseledets_filtration_normedSpace
+
+/-- info: 'ErgodicTheory.cocycle_toEuclideanMatrix' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.cocycle_toEuclideanMatrix
+
+/-- info: 'ErgodicTheory.MeasurableSubspace.measurableSet_mem' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurableSubspace.measurableSet_mem
+
+/-- info: 'ErgodicTheory.MeasurePreservingFlow.measurePreserving_vadd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.MeasurePreservingFlow.measurePreserving_vadd
+
+/-- info: 'OperatorEntropy.vonNeumannEntropy_eq_trace_cfc' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms OperatorEntropy.vonNeumannEntropy_eq_trace_cfc
+
+/-- info: 'ErgodicTheory.Entropy.ksEntropyPartition_eq_lim' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.ksEntropyPartition_eq_lim
+
+/-- info: 'ErgodicTheory.Entropy.condKsEntropyPartition_eq_lim' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.Entropy.condKsEntropyPartition_eq_lim
 
 /-- info: 'ErgodicTheory.oseledets_filtration'' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in
@@ -2508,6 +2546,41 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ErgodicTheory.pesin_entropy_formula
+
+/-- info: 'ErgodicTheory.sumPosExp_eq_sum_max' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.sumPosExp_eq_sum_max
+
+/-- info: 'ErgodicTheory.ae_tendsto_sum_posLog_singularValues' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_tendsto_sum_posLog_singularValues
+
+/-- info: 'ErgodicTheory.ae_unstableJacobianGrowthRate_eq_sumPosExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.ae_unstableJacobianGrowthRate_eq_sumPosExp
+
+/-- info: 'ErgodicTheory.integral_unstableJacobianGrowthRate' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.integral_unstableJacobianGrowthRate
+
+/-- info: 'ErgodicTheory.unstableJacobianRate_unstableJacobianGrowthRate' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.unstableJacobianRate_unstableJacobianGrowthRate
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate
+
+/-- info: 'ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate_of_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ErgodicTheory.pesin_entropy_formula_unstableJacobianGrowthRate_of_ae_eq
 
 /-- info: 'ErgodicTheory.pesin_entropy_formula_of_ae_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

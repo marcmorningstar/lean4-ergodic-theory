@@ -71,13 +71,11 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
   set Lρ := cfc Real.log ρ with hLρ
   set Lσ := cfc Real.log σ with hLσ
   set sq := ρ ^ (1 / 2 : ℝ) with hsq
-  -- `ρ^{-1}` positive definite (needed for `cfc_log_kron` and `cfc_transpose`)
   have hρinv : (ρ ^ (-1 : ℝ)).PosDef := by
     rw [← CFC.rpow_eq_pow]; exact (IsStrictlyPositive.rpow ρ (-1) hρ.isStrictlyPositive).posDef
   have hρinvT : ((ρ ^ (-1 : ℝ))ᵀ).PosDef := hρinv.transpose
   have hcontlog : ContinuousOn Real.log (spectrum ℝ (ρ ^ (-1 : ℝ))) :=
     (Matrix.finite_real_spectrum (A := ρ ^ (-1 : ℝ))).continuousOn Real.log
-  -- (1) the closed form of the `−log` functional calculus.
   have hcfc : cfc (fun x => -Real.log x) (σ ⊗ₖ (ρ ^ (-1 : ℝ))ᵀ)
       = -(Lσ ⊗ₖ (1 : Matrix m m ℂ)) + (1 : Matrix m m ℂ) ⊗ₖ Lρᵀ := by
     rw [cfc_neg Real.log, cfc_log_kron hσ hρinvT, cfc_transpose Real.log hρinv.1 hcontlog]
@@ -85,7 +83,6 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
       cfc_log_rpow_neg_one hρ, ← hLρ, ← hLσ]
     rw [Matrix.transpose_neg, kron_neg]
     abel
-  -- (2) apply to `vec(ρ^{1/2})` via the vec/Kronecker trick.
   rw [hcfc, Matrix.add_mulVec, dotProduct_add]
   have hA : (-(Lσ ⊗ₖ (1 : Matrix m m ℂ))) *ᵥ vec sq = vec (-(Lσ * sq)) := by
     rw [show -(Lσ ⊗ₖ (1 : Matrix m m ℂ)) = (-Lσ) ⊗ₖ ((1 : Matrix m m ℂ)ᵀ) by
@@ -93,7 +90,6 @@ lemma kronForm_trace {m : Type*} [Fintype m] [DecidableEq m] {ρ σ : Matrix m m
   have hB : ((1 : Matrix m m ℂ) ⊗ₖ Lρᵀ) *ᵥ vec sq = vec (sq * Lρ) := by
     rw [← vec_mul_mul, Matrix.one_mul]
   rw [hA, hB, vec_dotProduct_eq_trace, vec_dotProduct_eq_trace]
-  -- (3) `(ρ^{1/2})ᴴ = ρ^{1/2}` and `ρ^{1/2} ρ^{1/2} = ρ`, then trace cyclicity.
   have hsqH : sqᴴ = sq := by
     rw [hsq, ← CFC.rpow_eq_pow]
     exact ((IsStrictlyPositive.rpow ρ (1 / 2) hρ.isStrictlyPositive).posDef).1.eq
@@ -220,19 +216,16 @@ lemma resolvent_intertwine_general {p q : Type*} [Fintype p] [DecidableEq p] [Fi
   set Δ' : Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ :=
     Δ.submatrix eP.symm eP.symm with hΔ'def
   set ξ' : Fin (Fintype.card q) → ℂ := ξ ∘ eQ.symm with hξ'def
-  -- adjoint / isometry / PosDef of the reindexed data
   have hW'H : W'ᴴ = Wᴴ.submatrix eQ.symm eP.symm := by rw [hW'def, conjTranspose_submatrix]
   have hW'iso : W'ᴴ * W' = 1 := by
     rw [hW'H, hW'def, submatrix_mul_equiv, hW, submatrix_one_equiv]
   have hΔ'pd : Δ'.PosDef := by rw [hΔ'def]; exact hΔ.submatrix eP.symm.injective
-  -- generic square-compression reindex
   have hcompS : ∀ S : Matrix p p ℂ,
       W'ᴴ * S.submatrix eP.symm eP.symm * W' = (Wᴴ * S * W).submatrix eQ.symm eQ.symm := by
     intro S
     rw [hW'H, hW'def, submatrix_mul_equiv, submatrix_mul_equiv]
   have hcomp : W'ᴴ * Δ' * W' = (Wᴴ * Δ * W).submatrix eQ.symm eQ.symm := by
     rw [hΔ'def]; exact hcompS Δ
-  -- generic vector reindexings
   have hmulVecQ : ∀ A : Matrix q q ℂ,
       A.submatrix eQ.symm eQ.symm *ᵥ ξ' = (A *ᵥ ξ) ∘ eQ.symm := by
     intro A
@@ -248,7 +241,6 @@ lemma resolvent_intertwine_general {p q : Type*} [Fintype p] [DecidableEq p] [Fi
     rw [hW'def, submatrix_mulVec_equiv]
     simp [Function.comp_def, Equiv.symm_symm, Equiv.symm_apply_apply]
   have hWξ : W' *ᵥ ξ' = (W *ᵥ ξ) ∘ eP.symm := by rw [hξ'def]; exact hmulVecWq ξ
-  -- shifted-matrix reindexings
   have hΔam : Δ' + algebraMap ℝ (Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ) t
       = (Δ + algebraMap ℝ (Matrix p p ℂ) t).submatrix eP.symm eP.symm := by
     rw [hΔ'def]
@@ -262,7 +254,6 @@ lemma resolvent_intertwine_general {p q : Type*} [Fintype p] [DecidableEq p] [Fi
     ext i j
     simp [Matrix.submatrix_apply, Matrix.add_apply, Algebra.algebraMap_eq_smul_one,
       Matrix.one_apply, Matrix.smul_apply]
-  -- cfc reindexings (needs continuity of `-log` on the spectra)
   have hcfcΔ : cfc (fun x => -Real.log x) Δ'
       = (cfc (fun x => -Real.log x) Δ).submatrix eP.symm eP.symm := by
     have hlog : ContinuousOn (fun x => -Real.log x) (spectrum ℝ Δ) :=
@@ -285,13 +276,10 @@ lemma resolvent_intertwine_general {p q : Type*} [Fintype p] [DecidableEq p] [Fi
     have hE := eqvFin_cfc (fun x => -Real.log x) hYpd.1 hlog
     rw [hbridge, hbridge] at hE
     exact hE.symm
-  -- transported gap hypothesis
   have hgap' : (W'ᴴ * cfc (fun x => -Real.log x) Δ' * W') *ᵥ ξ'
       = cfc (fun x => -Real.log x) (W'ᴴ * Δ' * W') *ᵥ ξ' := by
     rw [hcfcΔ, hcompS (cfc (fun x => -Real.log x) Δ), hcomp, hcfcY, hmulVecQ, hmulVecQ, hgap]
-  -- apply the Fin-indexed rigidity tail
   have hFin := isometry_resolvent_intertwine_of_neg_log_eq W' Δ' ξ' hW'iso hΔ'pd hgap' t ht
-  -- transport both sides back
   have hLtrans : (Δ' + algebraMap ℝ (Matrix (Fin (Fintype.card p)) (Fin (Fintype.card p)) ℂ) t)⁻¹
         *ᵥ (W' *ᵥ ξ')
       = ((Δ + algebraMap ℝ (Matrix p p ℂ) t)⁻¹ *ᵥ (W *ᵥ ξ)) ∘ eP.symm := by
@@ -371,7 +359,6 @@ lemma cfc_intertwine_of_neg_log_gap {p q : Type*} [Fintype p] [DecidableEq p] [F
   obtain ⟨c, hc⟩ := exists_resolvent_combo
     (ι := ↥(spectrum ℝ Δ ∪ spectrum ℝ (Wᴴ * Δ * W)))
     (fun i => (i : ℝ)) Subtype.coe_injective hUpos (fun i => ((g (i : ℝ) : ℂ)))
-  -- real-coefficient combination valid on the union of the two spectra
   have hcombo : ∀ y ∈ spectrum ℝ Δ ∪ spectrum ℝ (Wᴴ * Δ * W),
       g y = ∑ t ∈ c.support, (c t).re * (y + (t : ℝ))⁻¹ := by
     intro y hy
@@ -384,7 +371,6 @@ lemma cfc_intertwine_of_neg_log_gap {p q : Type*} [Fintype p] [DecidableEq p] [F
     have hz : ((y : ℂ) + ((t : ℝ) : ℂ)) = (((y + (t : ℝ)) : ℝ) : ℂ) := by push_cast; ring
     rw [hz, ← Complex.ofReal_inv, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
       mul_zero, sub_zero]
-  -- assemble the intertwining from the resolvent readoff
   have hL : W *ᵥ (cfc g (Wᴴ * Δ * W) *ᵥ ξ)
       = ∑ t ∈ c.support, (c t).re •
           (W *ᵥ ((Wᴴ * Δ * W + algebraMap ℝ (Matrix q q ℂ) (t : ℝ))⁻¹ *ᵥ ξ)) := by
@@ -733,12 +719,10 @@ theorem partialTrace_equality_imp_intertwinesIt (ω τ : DensityMatrix (nA × nB
   have hΔApd : ((partialTraceRight τ.val) ⊗ₖ ((partialTraceRight ω.val) ^ (-1 : ℝ))ᵀ).PosDef :=
     hτA.kronecker hωAinv.transpose
   have hΔpd : (τ.val ⊗ₖ (ω.val ^ (-1 : ℝ))ᵀ).PosDef := hτ.kronecker hωinv.transpose
-  -- (★): the unitary-power intertwining at `t`, with the vec-actions read off.
   have hstar := partialTrace_upow_intertwine ω τ hω hτ hωA hτA hEq t hΔApd hΔpd
   rw [modArg_upow_mulVec hτA hωA hΔApd t ((partialTraceRight ω.val) ^ (1 / 2 : ℝ)),
       modArg_upow_mulVec hτ hω hΔpd t (ω.val ^ (1 / 2 : ℝ)),
       ← vec_petzW] at hstar
-  -- strip the vec functor.
   have hbase : petzW ω.val
         (upow hτA t * (partialTraceRight ω.val) ^ (1 / 2 : ℝ) * upow hωA (-t))
       = upow hτ t * ω.val ^ (1 / 2 : ℝ) * upow hω (-t) := by
@@ -746,7 +730,6 @@ theorem partialTrace_equality_imp_intertwinesIt (ω τ : DensityMatrix (nA × nB
     intro i j
     have := congrFun hstar (i, j)
     simpa only [vec_apply] using this
-  -- collapse the `ω_A^{±1/2}` twist (input column) and commute `ω^{1/2}` past `ω^{-it}`.
   have hYcol :
       upow hτA t * (partialTraceRight ω.val) ^ (1 / 2 : ℝ) * upow hωA (-t)
           * (partialTraceRight ω.val) ^ (-(1 / 2) : ℝ)
@@ -768,10 +751,8 @@ theorem partialTrace_equality_imp_intertwinesIt (ω τ : DensityMatrix (nA × nB
         mul_assoc, mul_assoc, cpow_mul_cpow, cpow_mul_cpow]
     congr 2
     push_cast; ring
-  -- unfold the Petz isometry and cancel `ω^{1/2}`.
   unfold petzW at hbase
   rw [hYcol, hRHScol] at hbase
-  -- `hbase : (coc_out ⊗ₖ 1) * ω^{1/2} = (coc_in) * ω^{1/2}`.
   have hsqrtInv : ω.val ^ (1 / 2 : ℝ) * ω.val ^ (-(1 / 2) : ℝ) = 1 :=
     CFC.rpow_mul_rpow_neg (1 / 2) hω.isStrictlyPositive
   have hcancel : (upow hτA t * upow hωA (-t)) ⊗ₖ (1 : Matrix nB nB ℂ)
@@ -785,7 +766,6 @@ theorem partialTrace_equality_imp_intertwinesIt (ω τ : DensityMatrix (nA × nB
       _ = upow hτ t * upow hω (-t)
             * (ω.val ^ (1 / 2 : ℝ) * ω.val ^ (-(1 / 2) : ℝ)) := by rw [mul_assoc]
       _ = upow hτ t * upow hω (-t) := by rw [hsqrtInv, mul_one]
-  -- take adjoints to pass from the `τω⁻¹`-convention cocycle to the target.
   calc (upow hωA t * upow hτA (-t)) ⊗ₖ (1 : Matrix nB nB ℂ)
       = star ((upow hτA t * upow hωA (-t)) ⊗ₖ (1 : Matrix nB nB ℂ)) := by
         rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_kronecker,
@@ -798,4 +778,3 @@ theorem partialTrace_equality_imp_intertwinesIt (ω τ : DensityMatrix (nA × nB
 end OperatorEntropy.Lieb
 
 end
-

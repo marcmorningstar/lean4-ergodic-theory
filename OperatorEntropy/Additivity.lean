@@ -47,7 +47,6 @@ def DensityMatrix.kron (ρ : DensityMatrix nA) (σ : DensityMatrix nB) :
 `S(ρ ⊗ σ) = S(ρ) + S(σ)`. -/
 theorem vonNeumannEntropy_additive_kronecker (ρ : DensityMatrix nA) (σ : DensityMatrix nB) :
     vonNeumannEntropy (ρ.kron σ) = vonNeumannEntropy ρ + vonNeumannEntropy σ := by
-  -- Step A: the eigenvalue multiset of `ρ ⊗ₖ σ` is the multiset of pairwise products.
   have e1 : Finset.univ.val.map (ρ.kron σ).posSemidef.1.eigenvalues
       = Finset.univ.val.map
         (fun q : nA × nB =>
@@ -59,7 +58,6 @@ theorem vonNeumannEntropy_additive_kronecker (ρ : DensityMatrix nA) (σ : Densi
     unfold vonNeumannEntropy
     have h := congrArg (fun m : Multiset ℝ => (m.map negMulLog).sum) e1
     simpa only [Multiset.map_map, Finset.sum_eq_multiset_sum, Function.comp_def] using h
-  -- Step B: split the summand and contract each fibrewise sum using unit trace.
   have step : ∀ i : nA,
       (∑ j : nB,
           negMulLog (ρ.posSemidef.1.eigenvalues i * σ.posSemidef.1.eigenvalues j))

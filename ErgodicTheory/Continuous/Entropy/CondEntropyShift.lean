@@ -75,7 +75,6 @@ lemma condEntropyGivenPartition_flow_shift (φ : MeasurePreservingFlow μ) {ι :
     (P.pulledBack (φ.measurePreserving (a - b))).cells P.cells
     (P.pulledBack (φ.measurePreserving (a - b))).measurable P.measurable
   rw [← hcomp]
-  -- `φ_a = φ_{a-b} ∘ φ_b`, so `φ_a P = φ_b⁻¹ (φ_{a-b} P)`.
   have hφa : (φ a : X → X) = φ (a - b) ∘ φ b := by
     rw [← φ.map_add]; congr 1; ring
   have hfam : (P.pulledBack (φ.measurePreserving a)).cells

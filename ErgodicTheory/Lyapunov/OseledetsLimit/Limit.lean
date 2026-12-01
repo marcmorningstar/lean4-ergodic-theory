@@ -106,27 +106,22 @@ theorem stepVal_exp_lam (lam : ℕ → ℝ) (D : ℕ)
     intro k hk
     rw [Finset.mem_Ico] at hk
     obtain ⟨hk1, hkD⟩ := hk
-    -- antitone facts at indices k-1, k
     have hle : lam k ≤ lam (k - 1) := hanti (k - 1) k (by omega) hkD
     by_cases hgap : lam k = lam (k - 1)
-    · -- non-gap: coefficient is 0
-      rw [hgap]; ring
-    · -- gap: lam k < lam (k-1)
-      have hlt : lam k < lam (k - 1) := lt_of_le_of_ne hle hgap
+    · rw [hgap]; ring
+    · have hlt : lam k < lam (k - 1) := lt_of_le_of_ne hle hgap
       have hcoef_pos : 0 < Real.exp (lam (k - 1)) - Real.exp (lam k) := by
         have := Real.exp_lt_exp.mpr hlt; linarith
       congr 1
       by_cases hjk : j + 1 ≤ k
-      · -- j ≤ k-1, so lam j ≥ lam (k-1) > threshold
-        rw [ite_eq_left hjk]
+      · rw [ite_eq_left hjk]
         have hlamj : lam (k - 1) ≤ lam j := hanti j (k - 1) (by omega) (by omega)
         have hmem : Real.exp (lam j) ∈ Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2)) := by
           rw [Set.mem_Ioi, Real.exp_lt_exp]
           have : (lam k + lam (k - 1)) / 2 < lam (k - 1) := by linarith
           linarith
         rw [Set.indicator_of_mem hmem, Pi.one_apply]
-      · -- j ≥ k, so lam j ≤ lam k < threshold
-        rw [ite_eq_right hjk]
+      · rw [ite_eq_right hjk]
         have hjge : k ≤ j := by omega
         have hlamj : lam j ≤ lam k := hanti k j hjge hj
         have hnmem : Real.exp (lam j) ∉ Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2)) := by
@@ -135,7 +130,6 @@ theorem stepVal_exp_lam (lam : ℕ → ℝ) (D : ℕ)
           linarith
         rw [Set.indicator_of_notMem hnmem]
   rw [Finset.sum_congr rfl hterm]
-  -- restrict the if to the interval Ico (j+1) D
   have hsum : ∑ k ∈ Finset.Ico 1 D,
         (Real.exp (lam (k - 1)) - Real.exp (lam k)) * (if j + 1 ≤ k then (1 : ℝ) else 0)
       = ∑ k ∈ Finset.Ico (j + 1) D, (Real.exp (lam (k - 1)) - Real.exp (lam k)) := by
@@ -168,7 +162,6 @@ theorem cfc_stepVal_qpow_eq (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X)
   have hMsa : IsSelfAdjoint M := qpow_isSelfAdjoint A T n x
   have hcont : ∀ f : ℝ → ℝ, ContinuousOn f (_root_.spectrum ℝ M) :=
     fun f => (Matrix.finite_real_spectrum (A := M)).continuousOn _
-  -- stepVal = const + ∑ (coef k) • indicator k, as functions
   let ind : ℕ → ℝ → ℝ := fun k =>
     Set.indicator (Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2))) (1 : ℝ → ℝ)
   let coef : ℕ → ℝ := fun k => Real.exp (lam (k - 1)) - Real.exp (lam k)
@@ -201,7 +194,6 @@ theorem norm_sub_cfc_le_sum_eigenvalue_dev (M : Matrix (Fin d) (Fin d) ℝ) (hMs
           |hMsa.isHermitian.eigenvalues₀ j - g (hMsa.isHermitian.eigenvalues₀ j)| := by
   classical
   set hM := hMsa.isHermitian with hMdef
-  -- M - cfc g M = cfc (fun t => t - g t) M
   have hsub : M - cfc g M = cfc (fun t => t - g t) M := by
     rw [cfc_sub (fun t => t) g M
       ((Matrix.finite_real_spectrum (A := M)).continuousOn _)
@@ -213,7 +205,6 @@ theorem norm_sub_cfc_le_sum_eigenvalue_dev (M : Matrix (Fin d) (Fin d) ℝ) (hMs
   have hcnn : 0 ≤ c := Finset.sum_nonneg (fun j _ => abs_nonneg _)
   apply norm_cfc_le_of_forall_eigenvalue_abs_le M hM (fun t => t - g t) hcnn
   intro i
-  -- eigenvalues i = eigenvalues₀ (e.symm i)
   set e := (Fintype.equivOfCardEq (Fintype.card_fin (Fintype.card (Fin d))))
   have hei : hM.eigenvalues i = hM.eigenvalues₀ (e.symm i) := rfl
   rw [hei]
@@ -234,13 +225,11 @@ theorem exists_lam_tendsto_singularValue [IsProbabilityMeasure μ] (hT : Ergodic
           Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
         atTop (𝓝 (lam i)) := by
   classical
-  -- The Γ_k constants for 0 ≤ k ≤ d (and 0 for k > d).
   have hΓ : ∀ k : ℕ, k ≤ d → ∃ Γk : ℝ, ∀ᵐ x ∂μ,
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x)) atTop (𝓝 Γk) :=
     fun k hk => tendsto_gammaK_of_integrableLogNorm hT hA hAmeas hint hint' hk
   choose! Γ hΓspec using hΓ
   set lam : ℕ → ℝ := fun i => Γ (i + 1) - Γ i with hlamdef
-  -- a.e., the σ-limit holds at every index `i < d`
   have hσlim : ∀ i : ℕ, i < d → ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues i))
@@ -250,7 +239,6 @@ theorem exists_lam_tendsto_singularValue [IsProbabilityMeasure μ] (hT : Ergodic
     have hb := hΓspec i (by omega)
     filter_upwards [ha, hb] with x hax hbx
     exact tendsto_log_singularValue hA hi hax hbx
-  -- consecutive antitonicity, from the antitone singular values
   have hcons : ∀ i : ℕ, i + 1 < d → lam (i + 1) ≤ lam i := by
     intro i hi1
     have hae : ∀ᵐ x ∂μ,
@@ -275,7 +263,6 @@ theorem exists_lam_tendsto_singularValue [IsProbabilityMeasure μ] (hT : Ergodic
         (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_antitone (by omega)
       exact mul_le_mul_of_nonneg_left (Real.log_le_log hσi1 hle) hpos
   refine ⟨lam, ?_, hσlim⟩
-  -- chain consecutive inequalities to full antitonicity on [0, d)
   intro a b hab hbd
   induction b with
   | zero =>
@@ -310,8 +297,7 @@ theorem ae_forall_tendsto_block_term (hT : Ergodic T μ)
   rw [Finset.mem_Ico] at hk
   obtain ⟨hk1, hkd⟩ := hk
   by_cases hgap : lam k < lam (k - 1)
-  · -- gap: band projector converges
-    have hclo : Real.exp (lam k) < Real.exp ((lam k + lam (k - 1)) / 2) := by
+  · have hclo : Real.exp (lam k) < Real.exp ((lam k + lam (k - 1)) / 2) := by
       rw [Real.exp_lt_exp]; linarith
     have hchi : Real.exp ((lam k + lam (k - 1)) / 2) < Real.exp (lam (k - 1)) := by
       rw [Real.exp_lt_exp]; linarith
@@ -319,7 +305,6 @@ theorem ae_forall_tendsto_block_term (hT : Ergodic T μ)
       (Real.exp ((lam k + lam (k - 1)) / 2)) hk1 hkd (lam k) (lam (k - 1)) hgap hclo hchi
       (by
         have := hσ k hkd
-        -- index `k` singular value; index `k-1` is handled below
         exact this)
       (by
         have := hσ (k - 1) (by omega)
@@ -327,8 +312,7 @@ theorem ae_forall_tendsto_block_term (hT : Ergodic T μ)
     filter_upwards [hband] with x hx
     obtain ⟨P, hP⟩ := hx
     exact ⟨(Real.exp (lam (k - 1)) - Real.exp (lam k)) • P, hP.const_smul _⟩
-  · -- non-gap: coefficient is zero, term is constantly 0
-    have hcoef : Real.exp (lam (k - 1)) - Real.exp (lam k) = 0 := by
+  · have hcoef : Real.exp (lam (k - 1)) - Real.exp (lam k) = 0 := by
       have hle : lam k ≤ lam (k - 1) := hanti (k - 1) k (by omega) hkd
       have : lam (k - 1) = lam k := le_antisymm (not_lt.mp hgap) hle
       rw [this]; ring
@@ -356,9 +340,7 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
   classical
   obtain ⟨lam, hanti, hσ⟩ :=
     exists_lam_tendsto_singularValue hT hA hAmeas hint hint'
-  -- a.e. per-term band-projector convergence
   have hblock := ae_forall_tendsto_block_term hT hA hAmeas hint hint' lam hanti hσ
-  -- a.e. eigenvalue convergence μⱼ,ₙ → e^{λⱼ} for every sorted index j
   have hev : ∀ᵐ x ∂μ, ∀ i : Fin (Fintype.card (Fin d)),
       Tendsto (fun n : ℕ => (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ i)
         atTop (𝓝 (Real.exp (lam (i : ℕ)))) := by
@@ -366,13 +348,10 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     have hid : (i : ℕ) < d := lt_of_lt_of_eq i.isLt (Fintype.card_fin d)
     filter_upwards [hσ (i : ℕ) hid] with x hx
     exact eigenvalues_qpow_tendsto hA i (by simpa using hx)
-  -- the good set: combine
   refine ⟨fun x => if h : ∃ L, Tendsto (fun n => qpow A T n x) atTop (𝓝 L) then h.choose else 0, ?_⟩
   filter_upwards [hblock, hev] with x hxblock hxev
-  -- it suffices to show ∃ L, Tendsto (qpow · x) → L; then the dif picks it
   suffices hex : ∃ L, Tendsto (fun n => qpow A T n x) atTop (𝓝 L) by
     rw [dite_eq_left hex]; exact hex.choose_spec
-  -- block approximant converges (finite sum of convergent terms + constant)
   obtain ⟨Lblock, hLblock⟩ :
       ∃ Lblock, Tendsto (fun n => Real.exp (lam (d - 1)) • (1 : Matrix (Fin d) (Fin d) ℝ)
           + ∑ k ∈ Finset.Ico 1 d, (Real.exp (lam (k - 1)) - Real.exp (lam k)) •
@@ -392,23 +371,19 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
         from by funext n; rw [← Finset.sum_attach]]
     refine tendsto_finsetSum _ (fun k _ => ?_)
     exact (hxblock k.1 k.2).choose_spec
-  -- the block approximant equals cfc (stepVal lam d) (qpow)
   have hLn_eq : ∀ n, Real.exp (lam (d - 1)) • (1 : Matrix (Fin d) (Fin d) ℝ)
           + ∑ k ∈ Finset.Ico 1 d, (Real.exp (lam (k - 1)) - Real.exp (lam k)) •
               bandProjector A T
                 (Set.indicator (Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2))) 1) n x
         = cfc (stepVal lam d) (qpow A T n x) := by
     intro n; rw [cfc_stepVal_qpow_eq A T lam d n x]
-  -- per-sorted-index deviation μⱼ,ₙ - stepVal(μⱼ,ₙ) → 0
   have hdevj : ∀ j : Fin (Fintype.card (Fin d)),
       Tendsto (fun n => (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ j
           - stepVal lam d ((qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ j))
         atTop (𝓝 0) := by
     intro j
     have hjd : (j : ℕ) < d := lt_of_lt_of_eq j.isLt (Fintype.card_fin d)
-    -- eventually stepVal(μⱼ,ₙ) = e^{λⱼ}, so the deviation is eventually μⱼ,ₙ - e^{λⱼ} → 0
     have hμ := hxev j
-    -- eventually each block term at μⱼ,ₙ equals the same term at e^{λⱼ}
     have hterm : ∀ k ∈ Finset.Ico 1 d, ∀ᶠ n in atTop,
         (Real.exp (lam (k - 1)) - Real.exp (lam k)) *
             Set.indicator (Set.Ioi (Real.exp ((lam k + lam (k - 1)) / 2))) (1 : ℝ → ℝ)
@@ -420,19 +395,15 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
       rw [Finset.mem_Ico] at hk
       obtain ⟨hk1, hkd⟩ := hk
       by_cases hgap : lam k < lam (k - 1)
-      · -- gap: the eigenvalue is eventually on the same side of the threshold cₖ as e^{λⱼ}
-        set ck := Real.exp ((lam k + lam (k - 1)) / 2) with hck
+      · set ck := Real.exp ((lam k + lam (k - 1)) / 2) with hck
         by_cases hside : Real.exp (lam (j : ℕ)) < ck
-        · -- e^{λⱼ} < cₖ, so eventually μⱼ,ₙ < cₖ; both indicators 0
-          filter_upwards [hμ.eventually (eventually_lt_nhds hside)] with n hn
+        · filter_upwards [hμ.eventually (eventually_lt_nhds hside)] with n hn
           rw [Set.indicator_of_notMem (by rw [Set.mem_Ioi, not_lt]; exact le_of_lt hn),
             Set.indicator_of_notMem (by rw [Set.mem_Ioi, not_lt]; exact le_of_lt hside)]
-        · -- otherwise ck < e^{λⱼ} (equality is impossible at a gap), so eventually μⱼ,ₙ > cₖ
-          have hgt : ck < Real.exp (lam (j : ℕ)) := by
+        · have hgt : ck < Real.exp (lam (j : ℕ)) := by
             rcases lt_trichotomy (Real.exp (lam (j : ℕ))) ck with h | h | h
             · exact absurd h hside
-            · -- equality impossible: lam j ≠ (lam k + lam(k-1))/2
-              exfalso
+            · exfalso
               have hlamj : lam (j : ℕ) = (lam k + lam (k - 1)) / 2 := by
                 have := congrArg Real.log h
                 rwa [Real.log_exp, Real.log_exp] at this
@@ -445,14 +416,12 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
           filter_upwards [hμ.eventually (eventually_gt_nhds hgt)] with n hn
           rw [Set.indicator_of_mem (by rw [Set.mem_Ioi]; exact hn),
             Set.indicator_of_mem (by rw [Set.mem_Ioi]; exact hgt), Pi.one_apply, Pi.one_apply]
-      · -- non-gap: coefficient is 0
-        have hle : lam k ≤ lam (k - 1) := hanti (k - 1) k (by omega) hkd
+      · have hle : lam k ≤ lam (k - 1) := hanti (k - 1) k (by omega) hkd
         have hcoef : Real.exp (lam (k - 1)) - Real.exp (lam k) = 0 := by
           have heqlam : lam (k - 1) = lam k := le_antisymm (not_lt.mp hgap) hle
           rw [heqlam]; ring
         filter_upwards with n
         rw [hcoef]; ring
-    -- assemble: stepVal at μⱼ,ₙ equals stepVal at e^{λⱼ} = e^{λⱼ}
     have heq : ∀ᶠ n in atTop,
         (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ j
             - stepVal lam d ((qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ j)
@@ -465,17 +434,14 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
         congr 1
         exact Finset.sum_congr rfl hn
       rw [hstepeq, stepVal_exp_lam lam d hanti hjd]
-    -- the target tendsto, via congruence with μⱼ,ₙ - e^{λⱼ} → 0
     have htgt : Tendsto (fun n => (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ j
         - Real.exp (lam (j : ℕ))) atTop (𝓝 0) := by
       have := hμ.sub_const (Real.exp (lam (j : ℕ)))
       simpa using this
     exact htgt.congr' (heq.mono (fun n hn => hn.symm))
-  -- deviation qpow_n - blockApprox_n → 0
   have hdev : Tendsto
       (fun n => qpow A T n x - cfc (stepVal lam d) (qpow A T n x)) atTop (𝓝 0) := by
     rw [tendsto_zero_iff_norm_tendsto_zero]
-    -- squeeze: 0 ≤ ‖·‖ ≤ ∑ⱼ |devⱼ| → 0
     have hsum0 : Tendsto (fun n => ∑ j : Fin (Fintype.card (Fin d)),
         |(qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ j
           - stepVal lam d ((qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ j)|)
@@ -491,7 +457,6 @@ theorem tendsto_qpow [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     refine squeeze_zero (fun n => norm_nonneg _) (fun n => ?_) hsum0
     exact norm_sub_cfc_le_sum_eigenvalue_dev (qpow A T n x) (qpow_isSelfAdjoint A T n x)
       (stepVal lam d)
-  -- combine: qpow_n = (qpow_n - blockApprox_n) + blockApprox_n → 0 + Lblock
   refine ⟨Lblock, ?_⟩
   have hcombine : Tendsto (fun n => (qpow A T n x - cfc (stepVal lam d) (qpow A T n x))
       + cfc (stepVal lam d) (qpow A T n x)) atTop (𝓝 (0 + Lblock)) := by
@@ -563,8 +528,6 @@ theorem tendsto_oseledetsLimit [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => qpow A T n x) atTop (𝓝 (oseledetsLimit A T x)) := by
   obtain ⟨Λ, hΛ⟩ := tendsto_qpow hT hA hAmeas hint hint'
   filter_upwards [hΛ] with x hx
-  -- On the good set, the entrywise limUnder equals the matrix limit, so the limit point is
-  -- `oseledetsLimit A T x`.
   have hentry : oseledetsLimit A T x = Λ x := by
     refine Matrix.ext fun i j => ?_
     have hcoord : Tendsto (fun n : ℕ => qpow A T n x i j) atTop (𝓝 (Λ x i j)) :=
@@ -590,15 +553,12 @@ theorem oseledetsLimit_isSelfAdjoint [IsProbabilityMeasure μ] (hT : Ergodic T �
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
     ∀ᵐ x ∂μ, IsSelfAdjoint (oseledetsLimit A T x) := by
   filter_upwards [tendsto_oseledetsLimit hT hA hAmeas hint hint'] with x hx
-  -- `(·)ᴴ = (·)` is closed: entrywise `star ((Λ x) j i) = (Λ x) i j` as a limit of the same
-  -- equation for `qpow A T n x`.
   rw [← Matrix.isHermitian_iff_isSelfAdjoint]
   refine Matrix.IsHermitian.ext fun i j => ?_
   have hcij : Tendsto (fun n : ℕ => qpow A T n x i j) atTop (𝓝 (oseledetsLimit A T x i j)) :=
     ((continuous_matrix_entry i j).tendsto _).comp hx
   have hcji : Tendsto (fun n : ℕ => qpow A T n x j i) atTop (𝓝 (oseledetsLimit A T x j i)) :=
     ((continuous_matrix_entry j i).tendsto _).comp hx
-  -- `star = id` on ℝ; the approximants satisfy `qpow j i = qpow i j` (Hermitian).
   have heq : ∀ n : ℕ, qpow A T n x i j = qpow A T n x j i := fun n => by
     have hH := qpow_isSelfAdjoint A T n x
     rw [← Matrix.isHermitian_iff_isSelfAdjoint] at hH
@@ -619,7 +579,6 @@ theorem oseledetsLimit_posSemidef [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     oseledetsLimit_isSelfAdjoint hT hA hAmeas hint hint'] with x hx hsa
   refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
     ((Matrix.isHermitian_iff_isSelfAdjoint).mpr hsa) fun v => ?_
-  -- `v ⬝ᵥ (Λ x *ᵥ v) = lim_n v ⬝ᵥ (qpow A T n x *ᵥ v) ≥ 0`.
   have hquad_cont : Continuous fun M : Matrix (Fin d) (Fin d) ℝ => star v ⬝ᵥ (M *ᵥ v) := by
     let L : Matrix (Fin d) (Fin d) ℝ →ₗ[ℝ] ℝ :=
       { toFun := fun M => star v ⬝ᵥ (M *ᵥ v)
@@ -672,9 +631,6 @@ theorem oseledetsLimit_eigenvalues₀_eq [IsProbabilityMeasure μ] (hT : Ergodic
   filter_upwards [tendsto_oseledetsLimit hT hA hAmeas hint hint',
     eigenvalues₀_qpow_tendsto_exp_lamSing hT hA hAmeas hint hint'] with x hx hexp
   intro hH i
-  -- the i-th sorted eigenvalue of `qpow A T n x` converges to two things:
-  -- (1) to `eigenvalues₀ (Λ x) i` by continuity (Weyl perturbation), and
-  -- (2) to `e^{lamSing i}` by `eigenvalues₀_qpow_tendsto_exp_lamSing`. Uniqueness forces equality.
   have hcont : Tendsto (fun n : ℕ => (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ i)
       atTop (𝓝 (hH.eigenvalues₀ i)) :=
     Weyl.tendsto_eigenvalues₀ (fun n => (qpow_isSelfAdjoint A T n x).isHermitian) hH hx i

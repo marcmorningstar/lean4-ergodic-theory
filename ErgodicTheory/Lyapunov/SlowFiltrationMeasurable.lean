@@ -67,7 +67,7 @@ open scoped Matrix
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 
 /-! ## The deterministic slow cutoffs and the family `vprime` -/
 
@@ -86,7 +86,6 @@ noncomputable def vprime (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (l
 
 /-! ## `hmeas'` — measurability of every level -/
 
-omit [NeZero d] in
 /-- **Measurability of every level of `vprime`.**  Each level is a `MeasurableSubspace`.  Interior
 levels are `vslow` at a fixed cutoff (measurable via `measurableSubspace_vslow` fed
 `measurable_slowProjector`); the last level is the constant `⊥`, trivially a `MeasurableSubspace`.
@@ -102,7 +101,6 @@ theorem measurableSubspace_vprime (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X 
     exact measurableSubspace_vslow A T (Real.exp (slowCutoff lam0 d i))
       (measurable_slowProjector A T (Real.exp (slowCutoff lam0 d i)) hAmeas hTmeas)
   · simp only [ite_eq_right h]
-    -- the constant `⊥` family is a `MeasurableSubspace`: its projection matrix is constant.
     exact measurable_const
 
 /-! ## `hae` — the levelwise identification `vprime = vassembled` a.e.
@@ -111,7 +109,6 @@ The only non-spectral input is `hslowflag`: the per-point identification of the 
 with the `lambdaBar`-sublevel at the same real threshold.  Given it, `hae` reduces to
 `vassembled`/cast bookkeeping against the ergodic `hspec` interface. -/
 
-omit [NeZero d] in
 /-- **`hae` from the slow-flag identification.**  Under
 
 * `hspec` — the ergodic spectrum-constancy interface consumed by the assembly
@@ -132,30 +129,23 @@ theorem vprime_eq_vassembled_of_slowflag
   filter_upwards [hspec, hslowflag] with x hspecx hflagx
   obtain ⟨hcard, hlist⟩ := hspecx
   intro i
-  -- Unfold `vassembled` through the cardinality equality.
   rw [vassembled, dite_eq_left hcard]
   unfold vprime
   by_cases hi : (i : ℕ) < numExp lam0 d
-  · -- Interior level: both sides are the sublevel at `expEnum lam0 d ⟨i,_⟩`.
-    simp only [ite_eq_left hi]
-    -- The cast index `i' : Fin (specCard A T x + 1)` has the same `val` and is interior.
+  · simp only [ite_eq_left hi]
     set i' : Fin (specCard A T x + 1) :=
       Fin.cast (by rw [hcard] : numExp lam0 d + 1 = specCard A T x + 1) i with hi'
     have hi'val : (i' : ℕ) = (i : ℕ) := by simp [hi']
     have hi'lt : (i' : ℕ) < specCard A T x := by rw [hi'val, hcard]; exact hi
-    -- RHS: `vflag … i' = lambdaSublevel … (specList … ⟨i', hi'lt⟩)`.
     rw [vflag_of_lt hi'lt]
-    -- LHS: `vslow … (slowCutoff …) = lambdaSublevel … (slowCutoff …)` by `hflagx`.
     rw [hflagx (slowCutoff lam0 d i)]
-    -- Both thresholds equal `expEnum lam0 d ⟨i, hi⟩`.
     have hcut : slowCutoff lam0 d i = expEnum lam0 d ⟨i, hi⟩ := by
       rw [slowCutoff, dite_eq_left hi]
     have hspeclist : specList A T x ⟨i', hi'lt⟩ = expEnum lam0 d ⟨i, hi⟩ := by
       rw [hlist ⟨i', hi'lt⟩]
       exact congrArg (expEnum lam0 d) (Fin.ext (by simp [hi'val]))
     rw [hcut, hspeclist]
-  · -- Last level: both sides are `⊥`.
-    simp only [ite_eq_right hi]
+  · simp only [ite_eq_right hi]
     set i' : Fin (specCard A T x + 1) :=
       Fin.cast (by rw [hcard] : numExp lam0 d + 1 = specCard A T x + 1) i with hi'
     have hi'val : (i' : ℕ) = (i : ℕ) := by simp [hi']
@@ -167,7 +157,6 @@ theorem vprime_eq_vassembled_of_slowflag
 Feeding `vprime`, `measurableSubspace_vprime`, and `vprime_eq_vassembled_of_slowflag` into
 `oseledets_filtration_of_interfaces'` supplies its `vprime`/`hmeas'`/`hae` arguments. -/
 
-omit [NeZero d] in
 /-- **End-to-end application.**  The theorem `oseledets_filtration_of_interfaces'` with its
 `vprime`/`hmeas'`/`hae` arguments supplied by `vprime`, `measurableSubspace_vprime`, and
 `vprime_eq_vassembled_of_slowflag`.  The remaining hypotheses are those the assembly needs,

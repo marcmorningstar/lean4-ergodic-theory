@@ -138,13 +138,10 @@ theorem iInter_cell_subset (hf : Function.Injective f) (x : α) :
   intro y hy
   simp only [Set.mem_iInter, mem_cell] at hy
   rw [Set.mem_singleton_iff]
-  -- Show `f y = f x`, then conclude `y = x` by injectivity.
   refine hf ?_
   by_contra hne
-  -- `|f y - f x| > 0`; pick `n` with `2 ^ n > 1 / |f y - f x|` to get a contradiction.
   have hpos : (0 : ℝ) < |f y - f x| := abs_pos.mpr (sub_ne_zero.mpr hne)
   obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (1 / |f y - f x|) (by norm_num : (1 : ℝ) < 2)
-  -- From the common floor at level `n`: both `f y * 2 ^ n, f x * 2 ^ n ∈ [k, k+1)`.
   have h2 : (0 : ℝ) < 2 ^ n := by positivity
   set k := ⌊f x * 2 ^ n⌋ with hk
   have hyk : ⌊f y * 2 ^ n⌋ = k := hy n
@@ -152,7 +149,6 @@ theorem iInter_cell_subset (hf : Function.Injective f) (x : α) :
   have hy2 : f y * 2 ^ n < k + 1 := by rw [← hyk]; exact Int.lt_floor_add_one _
   have hx1 : (k : ℝ) ≤ f x * 2 ^ n := Int.floor_le _
   have hx2 : f x * 2 ^ n < k + 1 := Int.lt_floor_add_one _
-  -- The scaled difference is bounded by `1`, contradicting the choice of `n`.
   have hdist : |f y - f x| * 2 ^ n < 1 := by
     have hsub : |f y * 2 ^ n - f x * 2 ^ n| < 1 := by
       rw [abs_lt]; constructor <;> linarith
@@ -181,7 +177,6 @@ theorem tendsto_measure_cell [IsProbabilityMeasure μ] [NullSingletonClass μ]
   have hfin : ∃ n, μ (cell (embeddingReal α) n x) ≠ ∞ := ⟨0, measure_ne_top μ _⟩
   have htends :=
     tendsto_measure_iInter_atTop (μ := μ) hmeas (antitone_cell x) hfin
-  -- The limiting intersection is null: it sits inside `{x}`.
   have hzero : μ (⋂ n, cell (embeddingReal α) n x) = 0 := by
     exact measure_mono_null (iInter_cell_subset hf.injective x) (measure_singleton x)
   rwa [hzero] at htends
@@ -206,11 +201,8 @@ theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NullSingletonC
   classical
   set f := embeddingReal α with hfdef
   have hf : MeasurableEmbedding f := measurableEmbedding_embeddingReal α
-  -- The "bad" set: points whose cell already has measure zero at some level.
   set Z : Set α := {x | ∃ n, μ (cell f n x) = 0} with hZdef
-  -- `Z` is contained in a countable union of null dyadic cells, hence null.
   have hZnull : μ Z = 0 := by
-    -- For a pair `p = (n, k)`, take the cell `dyadicCell f n k` if it is null, else `∅`.
     set g : ℕ × ℤ → Set α := fun p =>
       if μ (dyadicCell f p.1 p.2) = 0 then dyadicCell f p.1 p.2 else ∅ with hgdef
     have hZsub : Z ⊆ ⋃ p : ℕ × ℤ, g p := by
@@ -218,7 +210,6 @@ theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NullSingletonC
       obtain ⟨n, hn⟩ := hx
       refine Set.mem_iUnion.mpr ⟨(n, ⌊f x * 2 ^ n⌋), ?_⟩
       have hxcell : x ∈ cell f n x := self_mem_cell n x
-      -- `cell f n x = dyadicCell f n ⌊f x * 2 ^ n⌋`, which is null by `hn`.
       have hnull : μ (dyadicCell f n ⌊f x * 2 ^ n⌋) = 0 := hn
       simp only [hgdef]
       rw [ite_eq_left hnull]
@@ -229,7 +220,6 @@ theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NullSingletonC
     by_cases h : μ (dyadicCell f p.1 p.2) = 0
     · rwa [ite_eq_left h]
     · rw [ite_eq_right h]; simp
-  -- The complement of `Z` has nonzero measure, so it is nonempty: pick `x ∉ Z`.
   have hZc : μ Zᶜ ≠ 0 := by
     intro hc
     have hle : μ (univ : Set α) ≤ μ Z + μ Zᶜ := by
@@ -237,14 +227,12 @@ theorem exists_small_pos_measurableSet [IsProbabilityMeasure μ] [NullSingletonC
     rw [hZnull, hc, measure_univ] at hle
     simp at hle
   obtain ⟨x, hx⟩ := nonempty_of_measure_ne_zero hZc
-  -- For this `x` every cell has positive measure, yet the measures tend to `0`.
   have hxpos : ∀ n, 0 < μ (cell f n x) := by
     intro n
     rw [hZdef, Set.mem_compl_iff, Set.mem_ofPred_eq, not_exists] at hx
     exact zero_lt_iff.mpr (hx n)
   have htends : Tendsto (fun n => μ (cell f n x)) atTop (𝓝 0) :=
     tendsto_measure_cell hf x
-  -- Eventually the measure drops below `δ`; pick such an `n`.
   have hev : ∀ᶠ n in atTop, μ (cell f n x) < δ :=
     htends.eventually_lt (tendsto_const_nhds) hδ
   obtain ⟨n, hn⟩ := hev.exists

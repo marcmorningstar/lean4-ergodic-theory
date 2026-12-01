@@ -47,7 +47,7 @@ namespace ErgodicTheory
 
 open ErgodicTheory.Multifractal
 
-variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
+variable {α₀ : Type*} [MeasurableSpace α₀]
 
 /-- The past index set: the strictly negative integers. -/
 abbrev NegZ : Type := {j : ℤ // j < 0}
@@ -82,11 +82,9 @@ noncomputable def prodSplit : BiShift α₀ ≃ᵐ (Past α₀ × Future α₀) 
 noncomputable def joinPF : Past α₀ × Future α₀ → BiShift α₀ :=
   (prodSplit (α₀ := α₀)).symm
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 theorem joinPF_apply (f : Past α₀) (g : Future α₀) (j : ℤ) :
     joinPF (f, g) j = if h : j < 0 then f ⟨j, h⟩ else g ⟨j, h⟩ := rfl
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **Product structure of the two-sided Bernoulli measure**: the joining map pushes
 `bernPast ν ⊗ bernFuture ν` forward to `bernZ ν`. -/
 theorem map_joinPF_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν] :
@@ -97,7 +95,6 @@ theorem map_joinPF_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν] :
   intro s t ht
   have hbox : MeasurableSet (Set.pi (↑s) t) :=
     MeasurableSet.pi s.countable_toSet (fun i _ => ht i)
-  -- the preimage of a box splits into a rectangle of sub-boxes
   have hpre : joinPF (α₀ := α₀) ⁻¹' (Set.pi (↑s) t)
       = (Set.pi (↑(s.subtype (fun j => j < 0))) (fun j => t j.val)) ×ˢ
         (Set.pi (↑(s.subtype (fun j => ¬ j < 0))) (fun j => t j.val)) := by
@@ -121,7 +118,6 @@ theorem map_joinPF_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν] :
   rw [Measure.map_apply hmeas hbox, hpre, Measure.prod_prod, bernPast, bernFuture,
     Measure.infinitePi_pi (μ := fun _ : NegZ => ν) (fun j _ => ht j.val),
     Measure.infinitePi_pi (μ := fun _ : NonnegZ => ν) (fun j _ => ht j.val)]
-  -- recombine the two subtype products into the product over `s`
   have h1 : (∏ x ∈ s.subtype (fun j : ℤ => j < 0), ν (t ↑x))
       = ∏ j ∈ s.filter (fun j : ℤ => j < 0), ν (t j) := by
     rw [← Finset.subtype_map, Finset.prod_map]
@@ -133,7 +129,6 @@ theorem map_joinPF_bernZ (ν : Measure α₀) [IsProbabilityMeasure ν] :
   rw [h1, h2]
   simpa using Finset.prod_filter_mul_prod_filter_not s (fun j => j < 0) (fun j => ν (t j))
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- The `MeasurePreserving` package for the joining map: `joinPF` sends the past ⊗ future product
 measure to `bernZ ν`. -/
 theorem measurePreserving_joinPF (ν : Measure α₀) [IsProbabilityMeasure ν] :
@@ -159,7 +154,6 @@ noncomputable def stableFst : StablePairs α₀ → BiShift α₀ := fun w => jo
 /-- Second marginal of a stable pair: join the second past with the shared future. -/
 noncomputable def stableSnd : StablePairs α₀ → BiShift α₀ := fun w => joinPF (w.1.2, w.2)
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- The first stable-pair marginal map is measure preserving onto `bernZ ν`. -/
 theorem measurePreserving_stableFst (ν : Measure α₀) [IsProbabilityMeasure ν] :
     MeasurePreserving (stableFst (α₀ := α₀)) (stablePairMeasure ν) (bernZ ν) := by
@@ -171,7 +165,6 @@ theorem measurePreserving_stableFst (ν : Measure α₀) [IsProbabilityMeasure �
       (MeasurePreserving.id (bernFuture ν))
   exact (measurePreserving_joinPF ν).comp h1
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- The second stable-pair marginal map is measure preserving onto `bernZ ν`. -/
 theorem measurePreserving_stableSnd (ν : Measure α₀) [IsProbabilityMeasure ν] :
     MeasurePreserving (stableSnd (α₀ := α₀)) (stablePairMeasure ν) (bernZ ν) := by
@@ -183,7 +176,6 @@ theorem measurePreserving_stableSnd (ν : Measure α₀) [IsProbabilityMeasure �
       (MeasurePreserving.id (bernFuture ν))
   exact (measurePreserving_joinPF ν).comp h1
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- The two marginals of a stable pair share their non-negative (future) coordinates. -/
 theorem stableFst_stableSnd_eq_on_nonneg (w : StablePairs α₀) (j : ℤ) (hj : 0 ≤ j) :
     stableFst w j = stableSnd w j := by

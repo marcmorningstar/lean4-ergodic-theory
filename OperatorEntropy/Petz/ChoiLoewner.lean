@@ -70,7 +70,6 @@ lemma exists_unitary_col_ext {p : Type u} {q : Type v} [Fintype p] [DecidableEq 
       star U * U = 1 ∧ U * star U = 1 ∧ ∀ (i : p) (a : q), U i (e (Sum.inl a)) = W i a := by
   classical
   have : Fintype q := Fintype.ofFinite q
-  -- the columns of `W` as an orthonormal family in `ℂ^p`
   set Wcol : q → EuclideanSpace ℂ p := fun a => (WithLp.toLp 2 fun i => W i a) with hWcoldef
   have hWcolapply : ∀ (a : q) (i : p), Wcol a i = W i a := fun _ _ => rfl
   have hWcol : Orthonormal ℂ Wcol := by
@@ -81,13 +80,11 @@ lemma exists_unitary_col_ext {p : Type u} {q : Type v} [Fintype p] [DecidableEq 
       simp only [hWcolapply, RCLike.inner_apply', starRingEnd_apply, Matrix.mul_apply,
         Matrix.conjTranspose_apply]
     rw [expand, hW, Matrix.one_apply]
-  -- cardinality and an embedding `q ↪ p`
   have hcard : Fintype.card q ≤ Fintype.card p := by
     have hli := hWcol.linearIndependent.fintype_card_le_finrank
     rwa [finrank_euclideanSpace] at hli
   obtain ⟨g⟩ := Function.Embedding.nonempty_of_card_le hcard
   set e0 : q ≃ ↥(Set.range ⇑g) := Equiv.ofInjective ⇑g g.injective with he0
-  -- an extension `v` of `Wcol` to all of `p`, supported on `Set.range g`
   set v : p → EuclideanSpace ℂ p :=
     fun i => if h : i ∈ Set.range ⇑g then Wcol (e0.symm ⟨i, h⟩) else 0 with hvdef
   have hvpos : ∀ x : ↥(Set.range ⇑g), v x.1 = Wcol (e0.symm x) := by
@@ -99,7 +96,6 @@ lemma exists_unitary_col_ext {p : Type u} {q : Type v} [Fintype p] [DecidableEq 
       funext x; rw [Set.domRestrict_apply, hvpos x]
     rw [hcomp]
     exact hWcol.comp e0.symm e0.symm.injective
-  -- extend to an orthonormal basis of `ℂ^p`
   have hcardι : Module.finrank ℂ (EuclideanSpace ℂ p) = Fintype.card p := finrank_euclideanSpace
   obtain ⟨bas, hbas⟩ := hrestr.exists_orthonormalBasis_extension_of_card_eq hcardι
   have hbasg : ∀ a : q, bas (⇑g a) = Wcol a := by
@@ -110,7 +106,6 @@ lemma exists_unitary_col_ext {p : Type u} {q : Type v} [Fintype p] [DecidableEq 
     have : (⟨⇑g a, hmem⟩ : ↥(Set.range ⇑g)) = e0 a := by
       rw [he0]; rfl
     rw [this, e0.symm_apply_apply]
-  -- the coordinate matrix of `bas` is a unitary reproducing `W`
   set U : Matrix p p ℂ := Matrix.of fun i k => bas k i with hUdef
   have hU1 : star U * U = 1 := by
     ext k l
@@ -126,7 +121,6 @@ lemma exists_unitary_col_ext {p : Type u} {q : Type v} [Fintype p] [DecidableEq 
     rw [hUdef]
     simp only [Matrix.of_apply]
     rw [hbasg a, hWcolapply]
-  -- assemble the equiv `q ⊕ (range g)ᶜ ≃ p`
   refine ⟨↥(Set.range ⇑g)ᶜ, inferInstance, inferInstance,
     (Equiv.sumCongr e0 (Equiv.refl _)).trans (Equiv.Set.sumCompl (Set.range ⇑g)), U, hU1, hU2, ?_⟩
   intro i a
@@ -150,7 +144,6 @@ theorem rect_isometry_neg_log_loewner {p q : Type*} [Fintype p] [DecidableEq p] 
   obtain ⟨r, hFr, hDr, e, U, hU1, hU2, hUW⟩ := exists_unitary_col_ext W hW
   have : Fintype r := hFr
   have : DecidableEq r := hDr
-  -- `A := Uᴴ X U`
   set A : Matrix p p ℂ := star U * X * U with hAdef
   have hAsa : IsSelfAdjoint A := by
     rw [hAdef, isSelfAdjoint_iff, star_mul, star_mul, star_star, isSelfAdjoint_iff.mp hXsa,
@@ -161,7 +154,6 @@ theorem rect_isometry_neg_log_loewner {p q : Type*} [Fintype p] [DecidableEq p] 
       (by rw [star_star]; exact hU1)
     rw [star_star] at h
     rw [h]; exact hspec
-  -- reindex `A` to `q ⊕ r`; its `inl`-corner is `Wᴴ X W`
   have hMsa : IsSelfAdjoint (A.submatrix e e) := by
     have hrw : A.submatrix e e = reIx e.symm A := by rw [reIx_apply, Equiv.symm_symm]
     rw [hrw, isSelfAdjoint_iff, ← map_star, isSelfAdjoint_iff.mp hAsa]
@@ -169,7 +161,6 @@ theorem rect_isometry_neg_log_loewner {p q : Type*} [Fintype p] [DecidableEq p] 
     have hrw : A.submatrix e e = A.submatrix e.symm.symm e.symm.symm := by rw [Equiv.symm_symm]
     rw [hrw, spectrum_reIx]; exact hAsp
   have key := sum_corner_loewner operatorConvexOn_neg_log (A.submatrix e e) hMsa hMsp
-  -- identify both corners
   have hLHS : (A.submatrix e e).submatrix Sum.inl Sum.inl = Wᴴ * X * W := by
     rw [Matrix.submatrix_submatrix, hAdef]
     exact corner_conj_eq U X W (⇑e ∘ Sum.inl) hUW

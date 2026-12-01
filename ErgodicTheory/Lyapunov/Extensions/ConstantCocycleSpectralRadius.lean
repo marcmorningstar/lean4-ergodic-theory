@@ -74,12 +74,10 @@ theorem l2_opNorm_map_ofReal (M : Matrix (Fin d) (Fin d) ℝ) :
   set Mℂ := M.map (algebraMap ℝ ℂ) with hMℂ
   set fℂ := Matrix.toEuclideanCLM (𝕜 := ℂ) Mℂ with hfℂ
   set fℝ := Matrix.toEuclideanCLM (𝕜 := ℝ) M with hfℝ
-  -- real/imaginary parts of a complex Euclidean vector, as real Euclidean vectors.
   let re : EuclideanSpace ℂ (Fin d) → EuclideanSpace ℝ (Fin d) :=
     fun z => WithLp.toLp 2 (fun j => (WithLp.ofLp z j).re)
   let im : EuclideanSpace ℂ (Fin d) → EuclideanSpace ℝ (Fin d) :=
     fun z => WithLp.toLp 2 (fun j => (WithLp.ofLp z j).im)
-  -- coordinatewise: `ofLp (fℂ z) i = (fℝ (re z)) i + (fℝ (im z)) i * I`.
   have hentry : ∀ (z : EuclideanSpace ℂ (Fin d)) (i : Fin d),
       WithLp.ofLp (fℂ z) i
         = ((WithLp.ofLp (fℝ (re z)) i : ℝ) : ℂ)
@@ -92,7 +90,6 @@ theorem l2_opNorm_map_ofReal (M : Matrix (Fin d) (Fin d) ℝ) :
     conv_lhs => rw [← Complex.re_add_im (WithLp.ofLp z j)]
     push_cast
     ring
-  -- `‖fℂ z‖² = ‖fℝ (re z)‖² + ‖fℝ (im z)‖²`.
   have hnormsq : ∀ z : EuclideanSpace ℂ (Fin d),
       ‖fℂ z‖ ^ 2 = ‖fℝ (re z)‖ ^ 2 + ‖fℝ (im z)‖ ^ 2 := by
     intro z
@@ -102,7 +99,6 @@ theorem l2_opNorm_map_ofReal (M : Matrix (Fin d) (Fin d) ℝ) :
     rw [show ‖(fℂ z) i‖ = ‖WithLp.ofLp (fℂ z) i‖ from rfl, ← Complex.normSq_eq_norm_sq,
       hentry z i, Complex.normSq_add_mul_I]
     simp only [Real.norm_eq_abs, sq_abs]
-  -- `‖z‖² = ‖re z‖² + ‖im z‖²`.
   have hznorm : ∀ z : EuclideanSpace ℂ (Fin d),
       ‖z‖ ^ 2 = ‖re z‖ ^ 2 + ‖im z‖ ^ 2 := by
     intro z
@@ -113,8 +109,7 @@ theorem l2_opNorm_map_ofReal (M : Matrix (Fin d) (Fin d) ℝ) :
     simp only [re, im, Real.norm_eq_abs, sq_abs]
     ring
   refine le_antisymm ?_ ?_
-  · -- `‖Mℂ‖ ≤ ‖M‖`.
-    rw [← Matrix.l2_opNorm_toEuclideanCLM, ← hfℂ]
+  · rw [← Matrix.l2_opNorm_toEuclideanCLM, ← hfℂ]
     refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun z => ?_
     have hsq : ‖fℂ z‖ ^ 2 ≤ (‖M‖ * ‖z‖) ^ 2 := by
       rw [hnormsq z, mul_pow, hznorm z, mul_add]
@@ -131,8 +126,7 @@ theorem l2_opNorm_map_ofReal (M : Matrix (Fin d) (Fin d) ℝ) :
       linarith
     have h1 : (0 : ℝ) ≤ ‖M‖ * ‖z‖ := mul_nonneg (norm_nonneg _) (norm_nonneg _)
     nlinarith [norm_nonneg (fℂ z), hsq]
-  · -- `‖M‖ ≤ ‖Mℂ‖`: restrict to the complexification of a real vector.
-    rw [← Matrix.l2_opNorm_toEuclideanCLM (𝕜 := ℝ), ← hfℝ]
+  · rw [← Matrix.l2_opNorm_toEuclideanCLM (𝕜 := ℝ), ← hfℝ]
     refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun x => ?_
     set z : EuclideanSpace ℂ (Fin d) :=
       WithLp.toLp 2 (fun j => ((WithLp.ofLp x j : ℝ) : ℂ)) with hzdef
@@ -178,16 +172,13 @@ is a unit), and the spectral radius is attained at one such value. -/
 theorem spectralRadius_map_ofReal_pos [NeZero d] {M : Matrix (Fin d) (Fin d) ℝ}
     (hdet : M.det ≠ 0) : 0 < (spectralRadius ℂ (M.map (algebraMap ℝ ℂ))).toReal := by
   set Mℂ := M.map (algebraMap ℝ ℂ) with hMℂ
-  -- `M_ℂ` is a unit: its determinant `(det M : ℂ)` is nonzero.
   have hdetℂ : Mℂ.det ≠ 0 := by
     have hmap : Mℂ.det = (algebraMap ℝ ℂ) M.det := by
       rw [hMℂ, ← RingHom.mapMatrix_apply, ← RingHom.map_det]
     rw [hmap]
     simpa [Complex.coe_algebraMap] using (Complex.ofReal_ne_zero).mpr hdet
   have hunit : IsUnit Mℂ := (Matrix.isUnit_iff_isUnit_det Mℂ).mpr (Ne.isUnit hdetℂ)
-  -- `0 ∉ spectrum ℂ M_ℂ`.
   have hzero : (0 : ℂ) ∉ spectrum ℂ Mℂ := fun h => (spectrum.zero_mem_iff ℂ |>.mp h) hunit
-  -- the spectral radius is the nnnorm of a spectral value, which is nonzero.
   obtain ⟨k, hk, hkr⟩ :=
     spectrum.exists_nnNorm_eq_spectralRadius_of_nonempty (spectrum_map_ofReal_nonempty M)
   have hkne : k ≠ 0 := fun h => hzero (h ▸ hk)
@@ -208,9 +199,7 @@ theorem tendsto_pow_norm_one_div_spectralRadius [NeZero d] (M : Matrix (Fin d) (
     Tendsto (fun n : ℕ => ‖M ^ n‖ ^ (1 / n : ℝ)) atTop
       (𝓝 (spectralRadius ℂ (M.map (algebraMap ℝ ℂ))).toReal) := by
   set Mℂ := M.map (algebraMap ℝ ℂ) with hMℂ
-  -- Gelfand in the complex algebra.
   have hg := spectrum.pow_norm_pow_one_div_tendsto_nhds_spectralRadius Mℂ
-  -- `‖M_ℂ^n‖ = ‖M^n‖`.
   have hnorm : ∀ n : ℕ, ‖Mℂ ^ n‖ = ‖M ^ n‖ := by
     intro n
     rw [hMℂ, ← Matrix.map_pow M (algebraMap ℝ ℂ) n, l2_opNorm_map_ofReal]
@@ -218,7 +207,6 @@ theorem tendsto_pow_norm_one_div_spectralRadius [NeZero d] (M : Matrix (Fin d) (
       (𝓝 (spectralRadius ℂ Mℂ)) := by
     refine hg.congr fun n => ?_
     rw [hnorm]
-  -- push through `toReal` (the spectral radius is finite).
   have hfin : ∀ n : ℕ, ENNReal.ofReal (‖M ^ n‖ ^ (1 / n : ℝ)) ≠ ⊤ := fun _ => ENNReal.ofReal_ne_top
   have hconv := (ENNReal.tendsto_toReal_iff hfin (spectralRadius_map_ofReal_ne_top M)).mpr hg'
   refine hconv.congr fun n => ?_
@@ -234,11 +222,9 @@ theorem tendsto_log_opNorm_pow_log_spectralRadius [NeZero d] {M : Matrix (Fin d)
       (𝓝 (Real.log (spectralRadius ℂ (M.map (algebraMap ℝ ℂ))).toReal)) := by
   set ρ := (spectralRadius ℂ (M.map (algebraMap ℝ ℂ))).toReal
   have hρpos : 0 < ρ := spectralRadius_map_ofReal_pos hdet
-  -- `log (‖Mⁿ‖^{1/n}) → log ρ` by continuity of `log` at `ρ > 0`.
   have hlog := (Real.continuousAt_log hρpos.ne').tendsto.comp
     (tendsto_pow_norm_one_div_spectralRadius M)
   simp only [Function.comp_def] at hlog
-  -- `log (‖Mⁿ‖^{1/n}) = (1/n) log ‖Mⁿ‖` for `n ≥ 1`.
   refine hlog.congr' ?_
   filter_upwards [eventually_ge_atTop 1] with n _
   have hpos : 0 < ‖M ^ n‖ := by
@@ -266,22 +252,17 @@ sequence also tends to `log (spectralRadius ℂ M_ℂ).toReal` by Gelfand's form
 theorem topExponent_constantCocycle_eq_log_spectralRadius
     [IsProbabilityMeasure μ] [NeZero d] (hT : Ergodic T μ)
     {M : Matrix (Fin d) (Fin d) ℝ} (hdet : M.det ≠ 0) :
-    topExponent hT (const_det_ne_zero hdet) (const_measurable M) (const_integrableLogNorm M)
-        (const_integrableLogNorm_inv M)
+    topExponent μ T (fun _ => M)
       = Real.log (spectralRadius ℂ (M.map (algebraMap ℝ ℂ))).toReal := by
   set hA := const_det_ne_zero (X := X) hdet
-  -- the deterministic Gelfand limit.
   have hgelfand : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖M ^ n‖) atTop
       (𝓝 (Real.log (spectralRadius ℂ (M.map (algebraMap ℝ ℂ))).toReal)) :=
     tendsto_log_opNorm_pow_log_spectralRadius hdet
-  -- the singular-value σ-limit at index `0`, a.e.; extract a single point.
   obtain ⟨x, hx⟩ := (exponents_tendsto_log_singularValue hT hA (const_measurable M)
     (const_integrableLogNorm M) (const_integrableLogNorm_inv M)
     ⟨0, Nat.pos_of_ne_zero (NeZero.ne d)⟩).exists
-  -- rewrite the σ-limit as `(1/n) log ‖Mⁿ‖`.
   have hx' : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖M ^ n‖) atTop
-      (𝓝 (topExponent hT hA (const_measurable M) (const_integrableLogNorm M)
-          (const_integrableLogNorm_inv M))) := by
+      (𝓝 (topExponent μ T (fun _ => M))) := by
     refine hx.congr fun n => ?_
     rw [cocycle_const, top_singularValue_eq_opNorm]
   exact tendsto_nhds_unique hx' hgelfand

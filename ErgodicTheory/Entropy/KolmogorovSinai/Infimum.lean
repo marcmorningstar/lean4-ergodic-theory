@@ -11,8 +11,8 @@ public import ErgodicTheory.Entropy.KolmogorovSinai.Bounds
 # The infimum characterization of the Kolmogorov–Sinai entropy
 
 For a measure-preserving transformation `T` and a finite measurable partition `α`, the
-Kolmogorov–Sinai entropy `h(α, T) = ksEntropyPartition hT P` is the Fekete limit of the
-averaged iterated-join entropies `ksEntropySeq hT P n / n`. A *subadditive* sequence's
+Kolmogorov–Sinai entropy `h(α, T) = ksEntropyPartition T P` is the Fekete limit of the
+averaged iterated-join entropies `ksEntropySeq T P n / n`. A *subadditive* sequence's
 averages converge down to their infimum, so the limit is a lower bound for *every*
 averaged term. This file records that standard property:
 
@@ -31,7 +31,7 @@ infimum `infₙ (1/n) H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α)` of the subadditive ave
 ## Main results
 
 * `ErgodicTheory.Entropy.ksEntropyPartition_le_ksEntropySeq_div`:
-  `ksEntropyPartition hT P ≤ ksEntropySeq hT P n / n` for `n ≥ 1`.
+  `ksEntropyPartition T P ≤ ksEntropySeq T P n / n` for `n ≥ 1`.
 
 ## References
 
@@ -47,14 +47,14 @@ namespace ErgodicTheory.Entropy
 variable {α : Type*} {ι : Type*} [MeasurableSpace α]
 
 /-- The averaged iterated-join entropies are bounded below (by `0`): each
-`ksEntropySeq hT P n / n` is a quotient of nonnegative numbers. This is the boundedness
+`ksEntropySeq T P n / n` is a quotient of nonnegative numbers. This is the boundedness
 hypothesis of Fekete's lemma. -/
 lemma bddBelow_ksEntropySeq_div [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
-    {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) :
-    BddBelow (Set.range fun n => ksEntropySeq hT P n / n) := by
+    {T : α → α} (P : MeasurePartition μ ι) :
+    BddBelow (Set.range fun n => ksEntropySeq T P n / n) := by
   refine ⟨0, ?_⟩
   rintro x ⟨n, rfl⟩
-  exact div_nonneg (ksEntropySeq_nonneg hT P n) (Nat.cast_nonneg n)
+  exact div_nonneg (ksEntropySeq_nonneg T P n) (Nat.cast_nonneg n)
 
 /-- **Infimum characterization of the Kolmogorov–Sinai entropy:** for every `n ≥ 1`,
 `h(α, T) ≤ H(⋁ₖ₌₀ⁿ⁻¹ T⁻ᵏ α) / n`. Equivalently, the averaged iterated-join entropies
@@ -67,7 +67,8 @@ bounded-below hypothesis supplied by `bddBelow_ksEntropySeq_div`. -/
 lemma ksEntropyPartition_le_ksEntropySeq_div [Fintype ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {n : ℕ} (hn : 1 ≤ n) :
-    ksEntropyPartition hT P ≤ ksEntropySeq hT P n / n :=
-  (ksSubadditive hT P).lim_le_div (bddBelow_ksEntropySeq_div hT P) (Nat.one_le_iff_ne_zero.mp hn)
+    ksEntropyPartition T P ≤ ksEntropySeq T P n / n :=
+  ksEntropyPartition_eq_lim hT P ▸
+    (ksSubadditive hT P).lim_le_div (bddBelow_ksEntropySeq_div P) (Nat.one_le_iff_ne_zero.mp hn)
 
 end ErgodicTheory.Entropy

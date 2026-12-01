@@ -60,19 +60,15 @@ theorem resolvent_linearIndependent {ι : Type*} [Finite ι] (x : ι → ℝ)
   have : Fintype ι := Fintype.ofFinite ι
   rw [Fintype.linearIndependent_iff]
   intro c hc i0
-  -- evaluate the vanishing combination at each `t > 0`
   have hpt : ∀ t : ℝ, 0 < t → ∑ i, c i * ((x i : ℂ) + (t : ℂ))⁻¹ = 0 := by
     intro t ht
     have hEval := congrFun hc ⟨t, ht⟩
     simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] using hEval
-  -- the "cleared" polynomial `Q(T) = ∑ᵢ cᵢ ∏_{j≠i} (T + xⱼ)`
   set Q : ℂ[X] := ∑ i, C (c i) * ∏ j ∈ Finset.univ.erase i, (X + C ((x j : ℂ))) with hQ
-  -- `eval` of `Q` at any complex `z`
   have hevalQ : ∀ z : ℂ, Q.eval z = ∑ i, c i * ∏ j ∈ Finset.univ.erase i, (z + (x j : ℂ)) := by
     intro z
     rw [hQ]
     simp only [eval_finsetSum, eval_mul, eval_C, eval_prod, eval_add, eval_X]
-  -- `Q` vanishes at every `t > 0` (clear denominators against `hpt`)
   have hroot : ∀ t : ℝ, 0 < t → Q.eval ((t : ℂ)) = 0 := by
     intro t ht
     rw [hevalQ]
@@ -91,7 +87,6 @@ theorem resolvent_linearIndependent {ι : Type*} [Finite ι] (x : ι → ℝ)
       field_simp
       ring
     rw [key, hpt t ht, mul_zero]
-  -- infinitely many roots ⇒ `Q = 0`
   have hinf : Set.Infinite {z : ℂ | Q.IsRoot z} := by
     have hsub : (fun r : ℝ => (r : ℂ)) '' Set.Ioi 0 ⊆ {z : ℂ | Q.IsRoot z} := by
       rintro z ⟨r, hr, rfl⟩
@@ -100,7 +95,6 @@ theorem resolvent_linearIndependent {ι : Type*} [Finite ι] (x : ι → ℝ)
       (Set.infinite_image_iff (Complex.ofReal_injective.injOn)).mpr (Set.Ioi_infinite 0)
     exact Set.Infinite.mono hsub himg
   have hQ0 : Q = 0 := Polynomial.eq_zero_of_infinite_isRoot Q hinf
-  -- evaluate `Q` at `-(x i0)` : only the `i = i0` term survives
   have hz : Q.eval (-(x i0 : ℂ)) = 0 := by rw [hQ0]; simp
   rw [hevalQ] at hz
   have hcollapse : (∑ i, c i * ∏ j ∈ Finset.univ.erase i, (-(x i0 : ℂ) + (x j : ℂ)))

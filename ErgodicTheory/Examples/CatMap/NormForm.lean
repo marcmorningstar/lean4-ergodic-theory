@@ -220,7 +220,6 @@ lemma lemma_beta {n : Fin 2 → ℤ} (hn : n ≠ 0) (k : ℕ) :
   have hlamk_pos : 0 < lam ^ k := pow_pos hlampos k
   have htpos : 0 < Real.sqrt 5 - 2 := by linarith [two_lt_sqrt5]
   have hdenpos : 0 < lam * nr (toR n) := mul_pos hlampos hnrpos
-  -- `|Q| ≥ 1` transported to the eigen-coordinate product
   have hQ1 : (1 : ℝ) ≤ |aplus (toR n) * aminus (toR n)| := by
     rw [aplus_mul_aminus_toR, ← Int.cast_abs]
     exact_mod_cast one_le_abs_Qform hn
@@ -231,7 +230,6 @@ lemma lemma_beta {n : Fin 2 → ℤ} (hn : n ≠ 0) (k : ℕ) :
     calc (1 : ℝ) ≤ |aplus (toR n)| * |aminus (toR n)| := by rw [hsplit]; exact hQ1
       _ ≤ |aplus (toR n)| * (lam * nr (toR n)) :=
           mul_le_mul_of_nonneg_left hamin (abs_nonneg _)
-  -- the iterate's expanding coordinate scales by `λᵏ`
   have hiter : aplus (toR (catℤ ^ k *ᵥ n)) = lam ^ k * aplus (toR n) := by
     rw [toR_pow_mulVec, aplus_pow]
   have hbound : |aplus (toR (catℤ ^ k *ᵥ n))| ≤ (lam - 1) * nr (toR (catℤ ^ k *ᵥ n)) :=

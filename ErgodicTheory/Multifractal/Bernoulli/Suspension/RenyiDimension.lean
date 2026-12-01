@@ -78,7 +78,6 @@ factorizes (`bernZ_pi_eq_prod`) to the single-coordinate product `∏ i ∈ {0},
 the two-sided analogue of the one-sided `measure_coordPartition_cell_bern`. -/
 theorem measure_coordPartitionZ_cell_bernZ (a : α₀) :
     bernZ ν ((coordPartitionZ (bernZ ν)).cells a) = ν {a} := by
-  -- The cell `{x | x 0 = a}` is the singleton cylinder box on the coordinate `0`.
   have hcell : (coordPartitionZ (bernZ ν)).cells a
       = Set.pi (↑({0} : Finset ℤ)) (fun _ : ℤ => ({a} : Set α₀)) := by
     ext x
@@ -113,7 +112,6 @@ theorem measure_bernSuspensionCoordPartition_cell (j : Fin (Fintype.card α₀))
   rw [bernSuspensionCoordPartition, MeasurePartition.pulledBack_cells,
     (measurePreserving_suspensionBaseProj ν).measure_preimage
       ((coordPartitionZFin (bernZ ν)).measurable j).nullMeasurableSet]
-  -- The base cell of `coordPartitionZFin` is the `coordPartitionZ` cell at the reindexed symbol.
   change bernZ ν ((coordPartitionZ (bernZ ν)).cells ((Fintype.equivFin α₀).symm j)) = _
   rw [measure_coordPartitionZ_cell_bernZ]
 
@@ -156,7 +154,6 @@ theorem partitionFunctionMeasure_bernSuspensionCoordPartition_eq (q : ℝ) :
         (bernSuspensionCoordPartition ν) q
       = partitionFunctionMeasure (bern ν) (coordPartition (bern ν)) q := by
   rw [partitionFunctionMeasure, partitionFunctionMeasure, partitionFunction, partitionFunction]
-  -- Reindex the flow sum (over `Fin (card α₀)`) to a sum over `α₀` via `Fintype.equivFin α₀`.
   rw [← Equiv.sum_comp (Fintype.equivFin α₀) (fun k : Fin (Fintype.card α₀) =>
     if 0 < ((suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
         ((bernSuspensionCoordPartition ν).cells k)).toReal
@@ -177,7 +174,6 @@ theorem renyiDimFlow_bernSuspension_eq_base {ε : ℝ} (q : ℝ) :
     renyiDimFlow (bernSuspensionFlow ν) (bernSuspensionCoordPartition ν) ε q
       = renyiDimMeasure (bern ν) (coordPartition (bern ν)) ε q := by
   rw [renyiDimFlow, renyiDimMeasure, renyiDimMeasure, renyiDim, renyiDim]
-  -- The two `q = 1` numerators `∑ i, p i log p i` agree (reindex the masses by `equivFin`).
   have hnum : (∑ k, ((suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
         ((bernSuspensionCoordPartition ν).cells k)).toReal
         * Real.log (((suspensionMeasure (biShiftEquiv (α₀ := α₀)) measurable_oneRoof (bernZ ν))
@@ -192,7 +188,6 @@ theorem renyiDimFlow_bernSuspension_eq_base {ε : ℝ} (q : ℝ) :
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [measure_bernSuspensionCoordPartition_cell_toReal, Equiv.symm_apply_apply,
       measure_coordPartition_cell_bern]
-  -- The mass exponents agree (their partition functions agree, by the same reindex).
   have hmass : massExponent (fun k => ((suspensionMeasure (biShiftEquiv (α₀ := α₀))
         measurable_oneRoof (bernZ ν)) ((bernSuspensionCoordPartition ν).cells k)).toReal) ε q
       = massExponent (fun a => ((bern ν) ((coordPartition (bern ν)).cells a)).toReal) ε q := by

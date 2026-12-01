@@ -28,7 +28,7 @@ a special case.
 `le_antisymm` of two inequalities:
 
 * `h(T, P) ≤ h(T)` holds by definition (`le_ksEntropy`).
-* `h(T) ≤ h(T, P)`. Since `ksEntropy hT = ⨆ over finite partitions`, by `iSup_le` it reduces to
+* `h(T) ≤ h(T, P)`. Since `ksEntropy μ T = ⨆ over finite partitions`, by `iSup_le` it reduces to
   `∀ m (Q : MeasurePartition μ (Fin m)), h(T, Q) ≤ h(T, P)`. For this, apply the
   Abramov–Rokhlin partition identity `abramovRokhlin_partition` to the refined partition
   `R := joinPartition Q P` over the factor `P`, conditioning on the forward saturation
@@ -80,28 +80,21 @@ lemma condEntropy_full_eq_zero {μ : Measure α} [IsProbabilityMeasure μ]
     condEntropy μ mα R.cells = 0 := by
   have hσ : SigmaFinite (μ.trim (le_refl mα)) := by rw [trim_eq_self]; infer_instance
   rw [condEntropy_def]
-  -- The integrand is `μ`-a.e. zero.
   refine integral_eq_zero_of_ae ?_
-  -- For each cell `i`, the kernel mass equals the indicator `μ`-a.e.
   have hcell : ∀ i : ι, (fun ω => (@condExpKernel α mα _ μ _ mα ω (R.cells i)).toReal)
       =ᵐ[μ] (R.cells i).indicator (fun _ => (1 : ℝ)) := by
     intro i
-    -- `(condExpKernel μ mα ω).real (R.cells i) =ᵐ μ⟦R.cells i | mα⟧`.
     have h1 : (fun ω => (@condExpKernel α mα _ μ _ mα ω (R.cells i)).toReal)
         =ᵐ[μ] μ⟦R.cells i | mα⟧ := condExpKernel_ae_eq_condExp le_rfl (R.measurable i)
-    -- `μ⟦R.cells i | mα⟧ = 𝟙_{R.cells i}` (a measurable function is its own conditional
-    -- expectation w.r.t. the full σ-algebra).
     have h2 : μ⟦R.cells i | mα⟧ = (R.cells i).indicator (fun _ => (1 : ℝ)) :=
       condExp_of_stronglyMeasurable le_rfl
         ((stronglyMeasurable_const.indicator (R.measurable i)))
         ((integrable_const (1 : ℝ)).indicator (R.measurable i))
     rw [h2] at h1
     exact h1
-  -- The pointwise sum of `negMulLog` of `{0, 1}`-valued indicators is `0`, `μ`-a.e.
   filter_upwards [ae_all_iff.mpr hcell] with ω hω
   refine Finset.sum_eq_zero fun i _ => ?_
   rw [hω i]
-  -- `negMulLog` of an indicator value (`0` or `1`) is `0`.
   by_cases hmem : ω ∈ R.cells i
   · rw [Set.indicator_of_mem hmem, Real.negMulLog_one]
   · rw [Set.indicator_of_notMem hmem, Real.negMulLog_zero]
@@ -121,7 +114,6 @@ lemma ksJoin_joinPartition_subset {κ : Type*} [Fintype κ] {μ : Measure α} {T
       (ksJoin hT P n).cells (fun k => (f k).2) := by
   rw [ksJoin_cells, ksJoin_cells, ksJoinCells_apply, ksJoinCells_apply]
   refine Set.iInter_mono fun k => ?_
-  -- `T⁻ᵏ((Q ∨ P)_{f k}) = T⁻ᵏ(Q_{(f k).1} ∩ P_{(f k).2}) ⊆ T⁻ᵏ(P_{(f k).2})`.
   rw [joinPartition_cells, joinCells_apply]
   exact Set.preimage_mono Set.inter_subset_right
 
@@ -188,7 +180,7 @@ by construction), splits `h(R, T) = h(P, T) + h(R, T | 𝒢)`. The relative term
 lemma ksEntropyPartition_le_of_generatingMod0 {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : MeasurePreserving T μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGeneratingMod0 μ T P) {m : ℕ} (Q : MeasurePartition μ (Fin m)) :
-    ksEntropyPartition hT Q ≤ ksEntropyPartition hT P := by
+    ksEntropyPartition T Q ≤ ksEntropyPartition T P := by
   set R : MeasurePartition μ (Fin m × Fin n) := joinPartition Q P with hR
   have hne : Nonempty (Fin m × Fin n) := R.index_nonempty
   have hm : (⨆ k, generatedSigmaAlgebra μ (ksJoin hT P k)) ≤ mα :=
@@ -199,7 +191,6 @@ lemma ksEntropyPartition_le_of_generatingMod0 {μ : Measure α} [IsProbabilityMe
     intro k f
     exact LE.le.eventuallySubset (hR ▸ ksJoin_joinPartition_subset hT Q P k f)
   have hAR := abramovRokhlin_partition hm hT hinv P R (fun _ f j => (f j).2) hrefine rfl
-  -- Every cell of `R` is measurable for the completion of the saturation.
   have hgen' : mα ≤ eventuallyMeasurableSpace
       (⨆ k, generatedSigmaAlgebra μ (ksJoin hT P k)) (ae μ) := by
     rw [iSup_generatedSigmaAlgebra_ksJoin_eq hT P]; exact hgen
@@ -207,11 +198,11 @@ lemma ksEntropyPartition_le_of_generatingMod0 {μ : Measure α} [IsProbabilityMe
     condEntropy_eq_zero_of_ae_measurable hm R fun i => hgen' _ (R.measurable i)
   have hrel_le := condKsEntropyPartition_le_condEntropy hm hT hinv R
   rw [hzero] at hrel_le
-  have hrel : condKsEntropyPartition hm hT hinv R = 0 :=
+  have hrel : condKsEntropyPartition (⨆ k, generatedSigmaAlgebra μ (ksJoin hT P k)) T R = 0 :=
     le_antisymm hrel_le (condKsEntropyPartition_nonneg hm hT hinv R)
-  calc ksEntropyPartition hT Q
-      ≤ ksEntropyPartition hT R := ksEntropyPartition_le_join hT Q P
-    _ = ksEntropyPartition hT P := by rw [hAR, hrel, add_zero]
+  calc ksEntropyPartition T Q
+      ≤ ksEntropyPartition T R := ksEntropyPartition_le_join hT Q P
+    _ = ksEntropyPartition T P := by rw [hAR, hrel, add_zero]
 
 /-- **The generator inequality.** For a generating partition `P` and *any* finite
 partition `Q`, `h(T, Q) ≤ h(T, P)`; the literal case of `ksEntropyPartition_le_of_generatingMod0`.
@@ -219,7 +210,7 @@ partition `Q`, `h(T, Q) ≤ h(T, P)`; the literal case of `ksEntropyPartition_le
 lemma ksEntropyPartition_le_of_generating {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGenerating μ T P) {m : ℕ} (Q : MeasurePartition μ (Fin m)) :
-    ksEntropyPartition hT Q ≤ ksEntropyPartition hT P :=
+    ksEntropyPartition T Q ≤ ksEntropyPartition T P :=
   ksEntropyPartition_le_of_generatingMod0 hT P hgen.isGeneratingMod0 Q
 
 /-- **The Kolmogorov–Sinai generator theorem, mod 0.** For a finite partition `P` of a standard
@@ -234,8 +225,8 @@ theorem ksEntropy_eq_ksEntropyPartition_of_generatingMod0
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGeneratingMod0 μ T P) :
-    ksEntropy hT = ((ksEntropyPartition hT P : ℝ) : EReal) := by
-  refine le_antisymm ?_ (le_ksEntropy hT P)
+    ksEntropy μ T = ((ksEntropyPartition T P : ℝ) : EReal) := by
+  refine le_antisymm ?_ (le_ksEntropy P)
   refine iSup_le fun m => iSup_le fun Q => ?_
   rw [EReal.coe_le_coe_iff]
   exact ksEntropyPartition_le_of_generatingMod0 hT P hgen Q
@@ -247,7 +238,7 @@ theorem ksEntropy_eq_ksEntropyPartition_of_generating
     {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) {n : ℕ} (P : MeasurePartition μ (Fin n))
     (hgen : IsGenerating μ T P) :
-    ksEntropy hT = ((ksEntropyPartition hT P : ℝ) : EReal) :=
+    ksEntropy μ T = ((ksEntropyPartition T P : ℝ) : EReal) :=
   ksEntropy_eq_ksEntropyPartition_of_generatingMod0 hT P hgen.isGeneratingMod0
 
 end ErgodicTheory.Entropy

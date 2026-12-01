@@ -109,7 +109,6 @@ theorem lapCount_tendsto_atTop (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (x : X) 
 theorem lapCount_returnTime_div_tendsto_one (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (hC : ∀ x, τ x ≤ C)
     (x : X) :
     Tendsto (fun t : ℝ => returnTime T hτ (lapCount T hτ hc hcpos t x) x / t) atTop (𝓝 1) := by
-  -- Lower envelope `1 − C·t⁻¹ → 1`.
   have hinv : Tendsto (fun t : ℝ => t⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero
   have hClow : Tendsto (fun t : ℝ => C * t⁻¹) atTop (𝓝 0) := by
     have := Filter.Tendsto.const_mul C hinv
@@ -117,10 +116,8 @@ theorem lapCount_returnTime_div_tendsto_one (hc : ∀ x, c ≤ τ x) (hcpos : 0 
   have hlow : Tendsto (fun t : ℝ => 1 - C * t⁻¹) atTop (𝓝 1) := by
     have h1 : Tendsto (fun _ : ℝ => (1 : ℝ)) atTop (𝓝 1) := tendsto_const_nhds
     simpa only [sub_zero] using h1.sub hClow
-  -- Squeeze the factor between the lower envelope and the constant `1`.
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
-  · -- Lower bound, eventually for `t > 0`.
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t htpos
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with t htpos
     have ht : 0 ≤ t := le_of_lt htpos
     have hupper := lapCount_returnTime_lt_add_C T hτ hc hcpos hC ht x
     have hnum : t - C ≤ returnTime T hτ (lapCount T hτ hc hcpos t x) x := by linarith
@@ -130,8 +127,7 @@ theorem lapCount_returnTime_div_tendsto_one (hc : ∀ x, c ≤ τ x) (hcpos : 0 
     have heq : (t - C) / t = 1 - C * t⁻¹ := by
       rw [sub_div, div_self htne, div_eq_mul_inv]
     rw [heq] at hdiv; exact hdiv
-  · -- Upper bound, eventually for `t > 0`.
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t htpos
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with t htpos
     have hlo := lapCount_returnTime_le T hτ hc hcpos (le_of_lt htpos) x
     exact (div_le_one htpos).mpr hlo
 
@@ -163,12 +159,8 @@ theorem coverCocycle_tendsto_exponent_of_bddRoof (hc : ∀ x, c ≤ τ x) (hcpos
       atTop (𝓝 (lam / ∫ y, τ y ∂μ)) := by
   have hret := coverCocycle_returnTime_tendsto_exponent A T hτ hc hcpos hgrow hroof hτne
   filter_upwards [hret] with x hx
-  -- Abbreviation for the integral mean (roof-average denominator).
   set I := ∫ y, τ y ∂μ with hI
   set N : ℝ → ℕ := fun t => lapCount T hτ hc hcpos t x with hN
-  -- Factor 2: the return-time exponent ratio at the lap count, `→ lam / I`.
-  -- `hx` is the discrete return-time exponent; compose with `N · → atTop` and rewrite the
-  -- cover-cocycle norm to the base cocycle norm via `coverCocycle_returnTime_norm_eq`.
   have hNtop : Tendsto N atTop atTop := lapCount_tendsto_atTop T hτ hc hcpos x
   have hfac2base : Tendsto
       (fun n : ℕ => Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x)
@@ -178,18 +170,14 @@ theorem coverCocycle_tendsto_exponent_of_bddRoof (hc : ∀ x, c ≤ τ x) (hcpos
   have hfac2 : Tendsto
       (fun t : ℝ => Real.log ‖cocycle A (⇑T) (N t) x‖ / returnTime T hτ (N t) x)
       atTop (𝓝 (lam / I)) := hfac2base.comp hNtop
-  -- Factor 1: the time-distortion factor `→ 1`.
   have hfac1 : Tendsto (fun t : ℝ => returnTime T hτ (N t) x / t) atTop (𝓝 1) :=
     lapCount_returnTime_div_tendsto_one T hτ hc hcpos hC x
-  -- The product of the two factors tends to `(lam / I)·1 = lam / I`.
   have hprod : Tendsto
       (fun t : ℝ => (returnTime T hτ (N t) x / t)
         * (Real.log ‖cocycle A (⇑T) (N t) x‖ / returnTime T hτ (N t) x))
       atTop (𝓝 (lam / I)) := by
     have := hfac1.mul hfac2
     simpa only [one_mul] using this
-  -- Rewrite the cover-cocycle ratio as that product, eventually for `t > 0` with a positive lap
-  -- return time (so that `log_coverCocycle_div_eq_lapCount` applies).
   refine hprod.congr' ?_
   filter_upwards [(hNtop.eventually_gt_atTop 0), eventually_gt_atTop (0 : ℝ)]
     with t hNt htpos

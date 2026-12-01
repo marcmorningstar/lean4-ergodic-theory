@@ -143,7 +143,7 @@ the averaged log transition count:
 `H(⋁ₖ₌₀ᵐ⁺¹ T⁻ᵏP) ≤ H(⋁ₖ₌₀ᵐ T⁻ᵏP) + ∑ᵢ μ(Pᵢ) log (max 1 Nᵢ)`. -/
 lemma ksEntropySeq_succ_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ] {T : α → α}
     (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (m : ℕ) :
-    ksEntropySeq hT P (m + 1 + 1) ≤ ksEntropySeq hT P (m + 1)
+    ksEntropySeq T P (m + 1 + 1) ≤ ksEntropySeq T P (m + 1)
       + ∑ i, (μ (P.cells i)).toReal * Real.log (max 1 (transitionCount (T := T) P i) : ℕ) := by
   classical
   set A := ksJoin hT P (m + 1) with hAdef
@@ -151,9 +151,8 @@ lemma ksEntropySeq_succ_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure 
     with hQ
   set w : ι → ℝ := fun i => Real.log (max 1 (transitionCount (T := T) P i) : ℕ) with hw
   have hw0 : ∀ i, 0 ≤ w i := fun i => log_max_one_transitionCount_nonneg P i
-  -- Rewrite the `(m+2)`-entropy as the entropy of `A ∨ Q`.
-  have hreindex : ksEntropySeq hT P (m + 1 + 1) = entropy μ (joinCells A.cells Q.cells) := by
-    rw [ksEntropySeq, ← entropy_reindex μ (Fin.appendEquiv (m + 1) 1)
+  have hreindex : ksEntropySeq T P (m + 1 + 1) = entropy μ (joinCells A.cells Q.cells) := by
+    rw [ksEntropySeq_def hT, ← entropy_reindex μ (Fin.appendEquiv (m + 1) 1)
       (ksJoin hT P (m + 1 + 1)).cells, entropy_def, entropy_def]
     refine Finset.sum_congr rfl fun p _ => ?_
     obtain ⟨a, b⟩ := p
@@ -162,10 +161,9 @@ lemma ksEntropySeq_succ_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure 
       simp only [ksJoin_cells, joinCells_apply, hQ, hAdef, MeasurePartition.pullback_cells]
       exact ksJoinCells_append P.cells T (m + 1) 1 a b
     rw [hcell]
-  rw [hreindex, entropy_join_eq_add_condEntropyGivenPartition, ksEntropySeq,
+  rw [hreindex, entropy_join_eq_add_condEntropyGivenPartition, ksEntropySeq_def hT,
     condEntropyGivenPartition]
   gcongr
-  -- Per-atom bound `μ(Cₐ) H(Q | Cₐ) ≤ μ(Cₐ) w(a last)`.
   have hcell : ∀ a, (μ (A.cells a)).toReal * condEntropyOnCell μ (A.cells a) Q.cells
       ≤ (μ (A.cells a)).toReal * w (a (Fin.last m)) := by
     intro a
@@ -178,8 +176,7 @@ lemma ksEntropySeq_succ_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure 
       apply hb
       refine measure_mono_null
         (Set.inter_subset_inter (ksJoin_cells_subset_last hT P a) subset_rfl) ?_
-      · -- `μ (T^{-m} Pᵢ ∩ T^{-(m+1)} (ksJoin 1 b)) = μ (Pᵢ ∩ T⁻¹ P_{b 0})`.
-        have hpre : (T^[m]) ⁻¹' P.cells (a (Fin.last m)) ∩ Q.cells b
+      · have hpre : (T^[m]) ⁻¹' P.cells (a (Fin.last m)) ∩ Q.cells b
             = (T^[m]) ⁻¹' (P.cells (a (Fin.last m)) ∩ T ⁻¹' P.cells (b 0)) := by
           simp only [hQ, MeasurePartition.pullback_cells, ksJoin_cells, ksJoinCells_apply,
             Set.preimage_inter, Set.preimage_iInter]
@@ -201,7 +198,6 @@ lemma ksEntropySeq_succ_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure 
       rw [Subsingleton.elim k 0]
       exact h
   refine (Finset.sum_le_sum fun a _ => hcell a).trans ?_
-  -- Group atoms by their last symbol.
   rw [← Finset.sum_fiberwise Finset.univ (fun a : Fin (m + 1) → ι => a (Fin.last m))]
   refine Finset.sum_le_sum fun i _ => ?_
   have hfib : ∀ a ∈ Finset.univ.filter (fun a : Fin (m + 1) → ι => a (Fin.last m) = i),
@@ -210,7 +206,6 @@ lemma ksEntropySeq_succ_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure 
     rw [(Finset.mem_filter.mp ha).2]
   rw [Finset.sum_congr rfl hfib, ← Finset.sum_mul]
   refine mul_le_mul_of_nonneg_right ?_ (hw0 i)
-  -- `∑_{a(m)=i} μ(Cₐ) ≤ μ(T^{-m} Pᵢ) = μ(Pᵢ)`.
   rw [← ENNReal.toReal_sum (fun a _ => measure_ne_top μ _)]
   refine ENNReal.toReal_mono (measure_ne_top μ _) ?_
   rw [← measure_biUnion_finset₀ (fun a _ b _ hab => A.aedisjoint hab)
@@ -226,7 +221,7 @@ lemma ksEntropySeq_succ_le [Fintype ι] {μ : Measure α} [IsProbabilityMeasure 
 `H(⋁ₖ₌₀ᵐ T⁻ᵏP) ≤ H(P) + m · ∑ᵢ μ(Pᵢ) log (max 1 Nᵢ)`. -/
 lemma ksEntropySeq_succ_le_entropy_add [Fintype ι] {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι) (m : ℕ) :
-    ksEntropySeq hT P (m + 1) ≤ entropy μ P.cells
+    ksEntropySeq T P (m + 1) ≤ entropy μ P.cells
       + m * ∑ i, (μ (P.cells i)).toReal * Real.log (max 1 (transitionCount (T := T) P i) : ℕ) := by
   induction m with
   | zero => simp [ksEntropySeq_one]
@@ -242,12 +237,11 @@ the `μ`-average of the log one-step transition counts:
 theorem ksEntropyPartition_le_transitionCount [Fintype ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
-    ksEntropyPartition hT P
+    ksEntropyPartition T P
       ≤ ∑ i, (μ (P.cells i)).toReal * Real.log (max 1 (transitionCount (T := T) P i) : ℕ) := by
   set c := ∑ i, (μ (P.cells i)).toReal * Real.log (max 1 (transitionCount (T := T) P i) : ℕ)
   set H := entropy μ P.cells
-  -- `H(⋁ₖ₌₀ⁿ⁻¹) / n ≤ H / n + c` for `n ≥ 1`, and the right side tends to `c`.
-  have hbound : ∀ᶠ n : ℕ in atTop, ksEntropySeq hT P n / n ≤ H / n + c := by
+  have hbound : ∀ᶠ n : ℕ in atTop, ksEntropySeq T P n / n ≤ H / n + c := by
     filter_upwards [eventually_ge_atTop 1] with n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     have hpos : (0 : ℝ) < (m + 1 : ℕ) := by positivity

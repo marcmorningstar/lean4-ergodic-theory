@@ -96,23 +96,17 @@ theorem tendsto_prod_measure_translate_symmDiff (μ : Measure X) [IsProbabilityM
     {W : Set (X × ℝ)} (hW : MeasurableSet W) {C : ℝ} (hC : 0 ≤ C)
     (hWC : ∀ x, volume (Prod.mk x ⁻¹' W) ≤ ENNReal.ofReal C) :
     Tendsto (fun t : ℝ => (μ.prod volume) ((suspensionTranslate t ⁻¹' W) ∆ W)) (𝓝 0) (𝓝 0) := by
-  -- Measurability of the symmetric-difference set for each `t`.
   have hEmeas : ∀ t : ℝ, MeasurableSet ((suspensionTranslate t ⁻¹' W) ∆ W) := fun t =>
     (hW.preimage (measurable_suspensionTranslate t)).symmDiff hW
-  -- Measurability of each fibre.
   have hAx : ∀ x : X, MeasurableSet (Prod.mk x ⁻¹' W) := fun x => hW.preimage measurable_prodMk_left
-  -- Finiteness of each fibre.
   have hAfin : ∀ x : X, volume (Prod.mk x ⁻¹' W) ≠ ∞ := fun x =>
     ((hWC x).trans_lt ENNReal.ofReal_lt_top).ne
-  -- Slice identity: the fibre of `S t ⁻¹' W ∆ W` over `x` is the 1-D translated symmetric
-  -- difference of the fibre `W_x` (both symmetric-difference arguments agree definitionally).
   have hslice : ∀ (t : ℝ) (x : X),
       Prod.mk x ⁻¹' ((suspensionTranslate t ⁻¹' W) ∆ W)
         = ((fun s => s + t) ⁻¹' (Prod.mk x ⁻¹' W)) ∆ (Prod.mk x ⁻¹' W) := by
     intro t x
     rw [preimage_symmDiff]
     congr 1
-  -- Finiteness of each fibre symmetric difference.
   have hslicefin : ∀ (t : ℝ) (x : X),
       volume (Prod.mk x ⁻¹' ((suspensionTranslate t ⁻¹' W) ∆ W)) ≠ ∞ := by
     intro t x
@@ -120,7 +114,6 @@ theorem tendsto_prod_measure_translate_symmDiff (μ : Measure X) [IsProbabilityM
     refine ((measure_mono symmDiff_subset_union).trans (measure_union_le _ _)).trans_lt ?_ |>.ne
     rw [(measurePreserving_add_right volume t).measure_preimage (hAx x).nullMeasurableSet]
     exact ENNReal.add_lt_top.mpr ⟨(hAfin x).lt_top, (hAfin x).lt_top⟩
-  -- Fubini turns the target `(μ × vol)`-measure into an `∫ ... dμ`.
   have hFubini : ∀ t : ℝ,
       ((μ.prod volume) ((suspensionTranslate t ⁻¹' W) ∆ W)).toReal
         = ∫ x, (volume (Prod.mk x ⁻¹' ((suspensionTranslate t ⁻¹' W) ∆ W))).toReal ∂μ := by
@@ -129,7 +122,6 @@ theorem tendsto_prod_measure_translate_symmDiff (μ : Measure X) [IsProbabilityM
     refine (integral_toReal ?_ ?_).symm
     · exact (measurable_measure_prodMk_left (hEmeas t)).aemeasurable
     · exact Filter.Eventually.of_forall (fun x => (hslicefin t x).lt_top)
-  -- Uniform bound `2 * C` on the fibre integrand.
   have hbound : ∀ (t : ℝ) (x : X),
       ‖(volume (Prod.mk x ⁻¹' ((suspensionTranslate t ⁻¹' W) ∆ W))).toReal‖ ≤ 2 * C := by
     intro t x
@@ -145,7 +137,6 @@ theorem tendsto_prod_measure_translate_symmDiff (μ : Measure X) [IsProbabilityM
     calc (volume (((fun s => s + t) ⁻¹' (Prod.mk x ⁻¹' W)) ∆ (Prod.mk x ⁻¹' W))).toReal
         ≤ (ENNReal.ofReal (2 * C)).toReal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hle
       _ = 2 * C := ENNReal.toReal_ofReal (by positivity)
-  -- Dominated convergence: pass the fibre limit `→ 0` through the `μ`-integral.
   have hlim : ∀ᵐ x ∂μ, Tendsto
       (fun t => (volume (Prod.mk x ⁻¹' ((suspensionTranslate t ⁻¹' W) ∆ W))).toReal)
       (𝓝 0) (𝓝 0) := by
@@ -166,11 +157,9 @@ theorem tendsto_prod_measure_translate_symmDiff (μ : Measure X) [IsProbabilityM
     (Filter.Eventually.of_forall (fun t => Filter.Eventually.of_forall (hbound t)))
     (integrable_const _) hlim
   simp only [integral_zero] at hInt
-  -- Reassemble: `∫ (fibre integrand) = ((μ × vol) (S t ⁻¹' W ∆ W)).toReal`; lift `toReal → ℝ≥0∞`.
   have hReal : Tendsto
       (fun t : ℝ => ((μ.prod volume) ((suspensionTranslate t ⁻¹' W) ∆ W)).toReal) (𝓝 0) (𝓝 0) :=
     hInt.congr (fun t => (hFubini t).symm)
-  -- Each such measure is finite, so `ofReal ∘ toReal` is the identity, and `ofReal` is continuous.
   have hEfin : ∀ t : ℝ, (μ.prod volume) ((suspensionTranslate t ⁻¹' W) ∆ W) ≠ ∞ := by
     intro t
     have hWfin : (μ.prod volume) W ≠ ∞ := by
@@ -201,17 +190,14 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
         (((suspensionFlowMap T (measurable_constFun (1 : ℝ)) t) ⁻¹' A) ∆ A)) (𝓝 0) (𝓝 0) := by
   have hmπ : Measurable (suspensionMk T (measurable_constFun (1 : ℝ))) :=
     measurable_suspensionMk T (measurable_constFun (1 : ℝ))
-  -- The saturated preimage and the finite window.
   set U : Set (X × ℝ) := suspensionMk T (measurable_constFun (1 : ℝ)) ⁻¹' A with hU
   have hUmeas : MeasurableSet U := hA.preimage hmπ
   set W : Set (X × ℝ) := U ∩ (univ ×ˢ Ico (-1 : ℝ) 2) with hW
   have hWmeas : MeasurableSet W :=
     hUmeas.inter (MeasurableSet.univ.prod measurableSet_Ico)
-  -- The fundamental box `X × [0, 1)`.
   have hdom1 : suspensionDomain (fun _ : X => (1 : ℝ)) = univ ×ˢ Ico (0 : ℝ) 1 := by
     ext p
     simp only [suspensionDomain, mem_ofPred_eq, mem_prod, mem_univ, true_and, mem_Ico]
-  -- Fibre bound for the window: each fibre sits inside `[-1, 2)`, so has measure `≤ 3`.
   have hWC : ∀ x : X, volume (Prod.mk x ⁻¹' W) ≤ ENNReal.ofReal 3 := by
     intro x
     have hsub : Prod.mk x ⁻¹' W ⊆ Ico (-1 : ℝ) 2 := by
@@ -221,11 +207,9 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
     refine (measure_mono hsub).trans ?_
     rw [Real.volume_Ico]
     norm_num
-  -- The translation-continuity upper bound.
   have hDCT : Tendsto (fun t : ℝ => (μ.prod volume) ((suspensionTranslate t ⁻¹' W) ∆ W))
       (𝓝 0) (𝓝 0) :=
     tendsto_prod_measure_translate_symmDiff μ hWmeas (by norm_num) hWC
-  -- The bridge: `μ̂ V = (μ × vol) (π ⁻¹' V ∩ 𝓕)`.
   have hbridge : ∀ {V : Set (SuspensionSpace T (measurable_constFun (1 : ℝ)))}, MeasurableSet V →
       suspensionMeasure T (measurable_constFun (1 : ℝ)) μ V
         = (μ.prod volume)
@@ -234,7 +218,6 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
     rw [suspensionMeasure_constFun_one_eq T μ]
     unfold suspensionMeasure₀
     rw [hdom1, Measure.map_apply hmπ hVmeas, Measure.restrict_apply (hVmeas.preimage hmπ)]
-  -- The eventual upper bound `μ̂ (ζ_t ⁻¹' A ∆ A) ≤ (μ × vol) (S t ⁻¹' W ∆ W)` for `|t| < 1`.
   have hub : ∀ᶠ t in 𝓝 (0 : ℝ),
       (suspensionMeasure T (measurable_constFun (1 : ℝ)) μ)
           (((suspensionFlowMap T (measurable_constFun (1 : ℝ)) t) ⁻¹' A) ∆ A)
@@ -243,7 +226,6 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
       (isOpen_lt continuous_abs continuous_const).eventually_mem
         (show (0 : ℝ) ∈ {t : ℝ | |t| < 1} by simp)
     filter_upwards [habs] with t ht
-    -- Preimage of the flow symmetric difference is `S t ⁻¹' U ∆ U`.
     have hUmeasFlow :
         MeasurableSet (((suspensionFlowMap T (measurable_constFun (1 : ℝ)) t) ⁻¹' A) ∆ A) :=
       (hA.preimage (measurable_suspensionFlowMap T (measurable_constFun (1 : ℝ)) t)).symmDiff hA
@@ -257,7 +239,6 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
         = (suspensionTranslate t ⁻¹' U) ∆ U := by
       rw [preimage_symmDiff, hcomm, ← hU]
     rw [hbridge hUmeasFlow, hpre]
-    -- On the box `𝓕 = X × [0, 1)`, clipping `U` to the window `W` changes nothing (`|t| < 1`).
     have hset : ((suspensionTranslate t ⁻¹' U) ∆ U) ∩ (univ ×ˢ Ico (0 : ℝ) 1)
         = ((suspensionTranslate t ⁻¹' W) ∆ W) ∩ (univ ×ˢ Ico (0 : ℝ) 1) := by
       obtain ⟨htlo, hthi⟩ : (-1 : ℝ) < t ∧ t < 1 := abs_lt.mp ht
@@ -282,7 +263,6 @@ theorem tendsto_measure_symmDiff_suspensionFlowMap {μ : Measure X} [IsProbabili
           exact ⟨h.1.1, fun hc => h.2 ⟨hc, by constructor <;> linarith⟩⟩
     rw [hset]
     exact measure_mono inter_subset_left
-  -- Squeeze `0 ≤ μ̂(...) ≤ (μ × vol)(S t ⁻¹' W ∆ W) → 0`.
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hDCT
     (Filter.Eventually.of_forall (fun _ => zero_le)) hub
 

@@ -26,7 +26,7 @@ Let `T` be a measure-preserving map of a probability space `(X, μ)`.
   `ErgodicTheory.Quantum.ClassicalIndicator`, the Kolmogorov–Sinai entropy equals the
   Alicki–Fannes entropy `alfDynamicalEntropySimple` taken over simple partitions of unity.
 
-The inequality `alfDynamicalEntropyClassical μ hT ≤ ksEntropy hT` for arbitrary bounded
+The inequality `alfDynamicalEntropyClassical μ hT ≤ ksEntropy μ T` for arbitrary bounded
 partitions of unity, and with it the equality `ksEntropy_eq_alfDynamicalEntropy`, is proved in
 `ErgodicTheory.Quantum.ClassicalUpperBound`.
 
@@ -157,7 +157,7 @@ correlation matrix is at most `H(⋁_{t < n} T^{-t} Q)`. -/
 theorem vonNeumannEntropy_corrMatrix_refine_le_ksEntropySeq
     {P : ClassicalOperationalPartition μ ι} (hP : P.IsSimple) (hT : MeasurePreserving T μ μ)
     (n : ℕ) :
-    vonNeumannEntropy (P.refine hT n).corrMatrix ≤ ksEntropySeq hT hP.levelPartition n := by
+    vonNeumannEntropy (P.refine hT n).corrMatrix ≤ ksEntropySeq T hP.levelPartition n := by
   refine vonNeumannEntropy_corrMatrix_le_entropy _ (ksJoin hT hP.levelPartition n)
     (fun u w => ∏ t, hP.value (w t) (u t)) fun u w x hx => ?_
   rw [ksJoin_cells, ksJoinCells_apply, Set.mem_iInter] at hx
@@ -167,7 +167,7 @@ theorem vonNeumannEntropy_corrMatrix_refine_le_ksEntropySeq
 /-- For a simple partition of unity `f` with level partition `Q`, `H[f, T] ≤ h(T, Q)`. -/
 theorem alfEntropyRate_le_ksEntropyPartition {P : ClassicalOperationalPartition μ ι}
     (hP : P.IsSimple) (hT : MeasurePreserving T μ μ) :
-    P.alfEntropyRate hT ≤ ksEntropyPartition hT hP.levelPartition := by
+    P.alfEntropyRate hT ≤ ksEntropyPartition T hP.levelPartition := by
   have hlim := tendsto_ksEntropySeq hT hP.levelPartition
   rw [← hlim.limsup_eq]
   refine limsup_le_limsup (Eventually.of_forall fun n => div_le_div_of_nonneg_right
@@ -180,9 +180,9 @@ theorem alfEntropyRate_le_ksEntropyPartition {P : ClassicalOperationalPartition 
 Kolmogorov–Sinai entropy. -/
 theorem alfEntropyRate_le_ksEntropy {P : ClassicalOperationalPartition μ ι}
     (hP : P.IsSimple) (hT : MeasurePreserving T μ μ) :
-    ((P.alfEntropyRate hT : ℝ) : EReal) ≤ ksEntropy hT :=
+    ((P.alfEntropyRate hT : ℝ) : EReal) ≤ ksEntropy μ T :=
   (EReal.coe_le_coe_iff.mpr (alfEntropyRate_le_ksEntropyPartition hP hT)).trans
-    (le_ksEntropy hT _)
+    (le_ksEntropy _)
 
 end ClassicalOperationalPartition
 
@@ -200,7 +200,7 @@ constant on the cells of a finite measurable partition `Q`, which bounds the ent
 partitions of unity. The equality over all bounded partitions of unity is
 `ksEntropy_eq_alfDynamicalEntropy`. -/
 theorem ksEntropy_eq_alfDynamicalEntropySimple (hT : MeasurePreserving T μ μ) :
-    ksEntropy hT = alfDynamicalEntropySimple μ hT :=
+    ksEntropy μ T = alfDynamicalEntropySimple μ hT :=
   le_antisymm (ksEntropy_le_alfDynamicalEntropySimple hT)
     (iSup_le fun _ => iSup_le fun P => alfEntropyRate_le_ksEntropy P.2 hT)
 

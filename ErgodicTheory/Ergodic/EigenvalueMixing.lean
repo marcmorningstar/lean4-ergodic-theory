@@ -91,15 +91,12 @@ theorem exists_ball_pos_measure {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {g : X → ℂ} (hne : ¬ g =ᵐ[μ] 0) {δ : ℝ} (hδ : 0 < δ) :
     ∃ (q : ℂ) (ρ : ℝ), q ≠ 0 ∧ 0 < ρ ∧ 2 * ρ ≤ ‖q‖ * δ ∧ 0 < μ (g ⁻¹' Metric.ball q ρ) := by
   set S : ℂ → Set ℂ := fun z => Metric.ball z (‖z‖ * δ / 2) with hS_def
-  -- countable subcover of the punctured plane by admissible balls
   obtain ⟨T, hTc, hU⟩ := TopologicalSpace.isOpen_iUnion_countable S (fun _ => Metric.isOpen_ball)
-  -- the support of `g` has positive measure
   have hgpos : μ {x | g x ≠ 0} ≠ 0 := by
     intro hz
     refine hne ?_
     have hae : ∀ᵐ x ∂μ, g x = 0 := by rw [ae_iff]; simpa using hz
     filter_upwards [hae] with x hx; simp [hx]
-  -- the support is contained in the countable union of preimages
   have hsub : {x | g x ≠ 0} ⊆ ⋃ i ∈ T, g ⁻¹' S i := by
     intro x hx
     have hball : g x ∈ S (g x) := by
@@ -115,14 +112,12 @@ theorem exists_ball_pos_measure {X : Type*} [MeasurableSpace X] {μ : Measure X}
     intro hz
     rw [hz] at hmono
     exact hgpos (le_zero_iff.mp hmono)
-  -- one of the countably many preimages has positive measure
   obtain ⟨q, hqT, hqpos⟩ : ∃ i ∈ T, μ (g ⁻¹' S i) ≠ 0 := by
     by_contra hcon
     refine hbig ((measure_biUnion_null_iff hTc).mpr ?_)
     intro i hi
     by_contra h
     exact hcon ⟨i, hi, h⟩
-  -- the chosen ball is admissible: nonzero centre
   have hq0 : q ≠ 0 := by
     rintro rfl
     refine hqpos ?_
@@ -152,13 +147,11 @@ theorem eigenfunction_ae_zero_of_mixing {X : Type*} [MeasurableSpace X]
     (heig : ∀ x, g (f x) = l * g x) (hl : ‖l‖ = 1) (hl1 : l ≠ 1) :
     g =ᵐ[μ] 0 := by
   by_contra hne
-  -- separation constant
   set δ := ‖l - 1‖ / 2 with hδ_def
   have hδ : 0 < δ := by
     rw [hδ_def]
     have : (0 : ℝ) < ‖l - 1‖ := by rw [norm_pos_iff]; exact sub_ne_zero.mpr hl1
     linarith
-  -- the positive-measure admissible ball
   obtain ⟨q, ρ, hq0, hρ0, hcov, hApos⟩ := exists_ball_pos_measure hne hδ
   set A : Set X := g ⁻¹' Metric.ball q ρ with hA_def
   have hA : MeasurableSet A := by
@@ -167,7 +160,6 @@ theorem eigenfunction_ae_zero_of_mixing {X : Type*} [MeasurableSpace X]
     rw [measureReal_def]
     exact ENNReal.toReal_pos hApos.ne' (measure_ne_top μ A)
   have hL : 0 < μ.real A * μ.real A := mul_pos hArpos hArpos
-  -- iterated eigenrelation
   have heigpow : ∀ (n : ℕ) (x : X), g (f^[n] x) = l ^ n * g x := by
     intro n
     induction n with
@@ -176,7 +168,6 @@ theorem eigenfunction_ae_zero_of_mixing {X : Type*} [MeasurableSpace X]
         intro x
         rw [Function.iterate_succ', Function.comp_apply, heig, ih]
         ring
-  -- when `lⁿ` is far from `1`, the diagonal intersection is empty
   have hdisj : ∀ n : ℕ, δ ≤ ‖l ^ n - 1‖ → A ∩ f^[n] ⁻¹' A = ∅ := by
     intro n hn
     rw [Set.eq_empty_iff_forall_notMem]
@@ -184,7 +175,6 @@ theorem eigenfunction_ae_zero_of_mixing {X : Type*} [MeasurableSpace X]
     rw [hA_def, Set.mem_preimage, Metric.mem_ball, dist_eq_norm] at hx1
     rw [hA_def, Set.mem_preimage, Set.mem_preimage, Metric.mem_ball, dist_eq_norm,
       heigpow n x] at hx2
-    -- hx1 : ‖g x - q‖ < ρ,  hx2 : ‖lⁿ * g x - q‖ < ρ
     have e1 : ‖l ^ n * q - q‖ = ‖l ^ n - 1‖ * ‖q‖ := by
       rw [show l ^ n * q - q = (l ^ n - 1) * q by ring, norm_mul]
     have e2 : ‖l ^ n * q - l ^ n * g x‖ = ‖g x - q‖ := by
@@ -207,12 +197,10 @@ theorem eigenfunction_ae_zero_of_mixing {X : Type*} [MeasurableSpace X]
         exact mul_le_mul_of_nonneg_right hn (norm_nonneg q)
       linarith
     linarith
-  -- along a subsequence the diagonal correlation is exactly zero
   have hfreq0 : ∃ᶠ n in atTop, μ.real (A ∩ f^[n] ⁻¹' A) = 0 := by
     refine (frequently_pow_far_from_one hl hl1).mono ?_
     intro n hn
     rw [hdisj n hn, measureReal_empty]
-  -- but mixing keeps it eventually positive
   have hev : ∀ᶠ n in atTop, 0 < μ.real (A ∩ f^[n] ⁻¹' A) :=
     (hmix hA).eventually_const_lt hL
   obtain ⟨n, hn0, hnpos⟩ := (hfreq0.and_eventually hev).exists

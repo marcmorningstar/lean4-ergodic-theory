@@ -97,7 +97,6 @@ The point `p` is *exactly* `n`-periodic because `d - e` is an integer vector, an
 `α`-power shadowing cost is controlled by `sum_rpow_norm_catShadow_le`. -/
 theorem expClosing_catTorus {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) :
     ExpClosing catTorus α 1 (2 * Cshadow ^ α / (1 - θ ^ α)) := by
-  -- The constant `K = 2·Cshadow^α/(1-θ^α)` is nonnegative.
   have hθα1 : θ ^ α < 1 := Real.rpow_lt_one θ_pos.le θ_lt_one hα0
   have h1mθα : (0 : ℝ) < 1 - θ ^ α := by linarith
   have hCshα : (0 : ℝ) ≤ Cshadow ^ α := Real.rpow_nonneg Cshadow_pos.le α
@@ -105,30 +104,24 @@ theorem expClosing_catTorus {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) :
     div_nonneg (by linarith) h1mθα.le
   intro n x _hx
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · -- `n = 0`: `x` shadows itself with an empty sum.
-    refine ⟨x, Function.iterate_zero_apply catTorus x, ?_⟩
+  · refine ⟨x, Function.iterate_zero_apply catTorus x, ?_⟩
     rw [Finset.range_zero, Finset.sum_empty]
     exact mul_nonneg hKnonneg (Real.rpow_nonneg dist_nonneg _)
-  · -- Main case `1 ≤ n`: the exact-solve construction.
-    obtain ⟨v, hv⟩ := catProj_surjective x
+  · obtain ⟨v, hv⟩ := catProj_surjective x
     set d : Fin 2 → ℝ := (catℝ ^ n) *ᵥ v - v with hd
     set e : Fin 2 → ℝ := roundReduce d with he
     set w : Fin 2 → ℝ := catShadowSol n e with hw_def
-    -- `catProj d` is the toral almost-return `catTorusⁿ x - x`.
     have hcatProj_d : catProj d = catTorus^[n] x - x := by
       rw [hd, catProj_sub, ← catTorus_iterate_catProj, hv]
-    -- `d - e` is an integer vector, so it is invisible to `catProj`.
     have hde : catProj (d - e) = (0 : T2) := by
       funext i
       have hcoord : (d - e) i = ((round (d i) : ℤ) : ℝ) := by
         rw [Pi.sub_apply, he]; simp only [roundReduce]; ring
       simp only [catProj, Pi.zero_apply, hcoord]
       exact coe_intCast_eq_zero (round (d i))
-    -- `‖e‖` is exactly the toral return gap.
     have hnorm_e : ‖e‖ = dist x (catTorus^[n] x) := by
       rw [he, norm_roundReduce_eq_dist, hcatProj_d, dist_eq_norm, sub_zero, dist_eq_norm,
         norm_sub_rev]
-    -- The shadow point `p := catProj (v - w)` is an *exact* `n`-periodic point.
     have hfix : catTorus^[n] (catProj (v - w)) = catProj (v - w) := by
       rw [catTorus_iterate_catProj]
       have hw' : (catℝ ^ n) *ᵥ w - w = e := by
@@ -142,7 +135,6 @@ theorem expClosing_catTorus {α : ℝ} (hα0 : 0 < α) (hα1 : α ≤ 1) :
         rw [e1, e2]; abel
       rw [hvec, catProj_add, hde, add_zero]
     refine ⟨catProj (v - w), hfix, ?_⟩
-    -- Per-step shadowing: `dist (catTorusⁱ x) (catTorusⁱ p) ≤ ‖catℝⁱ ·ᵥ w‖`.
     have hterm : ∀ i ∈ Finset.range n,
         dist (catTorus^[i] x) (catTorus^[i] (catProj (v - w))) ^ α
           ≤ ‖(catℝ ^ i) *ᵥ w‖ ^ α := by

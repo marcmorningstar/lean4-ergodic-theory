@@ -95,17 +95,13 @@ theorem norm_proj_sub_le_residual_div_gap {k : ℕ} (U V : Matrix (Fin d) (Fin k
     (hν : ∀ w : E, ⟪w, v₀⟫_ℝ = 0 → ⟪C w, w⟫_ℝ ≤ ν * ‖w‖ ^ 2)
     (hdet : (Uᵀ * V).det = ⟪vt, v₀⟫_ℝ) :
     ‖U * Uᵀ - V * Vᵀ‖ ≤ Real.sqrt (2 * k) * (‖C v₀ - (⟪C v₀, v₀⟫_ℝ) • v₀‖ / (μ₀ - ν)) := by
-  -- step 4: the refined off-diagonal sin-Θ bound on the wedge angle
   have hsin := offdiag_sin_le_residual_div_gap hv₀ hvtnorm hev hgap hν
   set res : ℝ := ‖C v₀ - (⟪C v₀, v₀⟫_ℝ) • v₀‖ / (μ₀ - ν) with hresdef
   have hresnn : 0 ≤ res := by
     rw [hresdef]; apply div_nonneg (norm_nonneg _); linarith
-  -- step 3: Pythagoras turns `1 − det²` into the squared sine `‖vt − ⟪vt,v₀⟫v₀‖²`
   have hpyth := norm_sub_proj_sq_eq_one_sub_inner_sq hv₀ hvtnorm
-  -- step 1–2: the Frobenius back-transport bound
   have hwedge := ExteriorNorm.norm_proj_sub_le_wedge U V hU hV
   rw [hdet, ← hpyth] at hwedge
-  -- combine: `‖UUᵀ − VVᵀ‖² ≤ 2k · sin² ≤ 2k · res²`
   have hsin' : ‖vt - (⟪vt, v₀⟫_ℝ) • v₀‖ ≤ res := hsin
   have hsinnn : 0 ≤ ‖vt - (⟪vt, v₀⟫_ℝ) • v₀‖ := norm_nonneg _
   have hsq : ‖vt - (⟪vt, v₀⟫_ℝ) • v₀‖ ^ 2 ≤ res ^ 2 := by
@@ -141,23 +137,18 @@ theorem numerator_div_gap_le {cM cB cBi r denom : ℝ}
       ≤ (cB * cBi) ^ 2 * r / (1 - (cB * cBi) ^ 2 * r ^ 2) := by
   set κ2 : ℝ := (cB * cBi) ^ 2 with hκ2
   have hgapfac : 0 < 1 - κ2 * r ^ 2 := by rw [hκ2]; linarith
-  -- the lower bound on `denom` is itself positive, and the numerator nonneg.
   have hnumnn : 0 ≤ cM * (cM * r) * cB ^ 2 := by positivity
-  -- `numerator / denom ≤ numerator / lowerbound` since `lowerbound ≤ denom` and both positive.
   set lb : ℝ := cM ^ 2 / cBi ^ 2 * (1 - κ2 * r ^ 2) with hlb
   have hcM2 : (0 : ℝ) ≤ cM ^ 2 := by positivity
   rcases eq_or_lt_of_le hcM with hcM0 | hcMpos
-  · -- `cM = 0`: numerator is 0, RHS nonneg.
-    rw [← hcM0]; simp only [zero_mul, mul_zero, zero_div]
+  · rw [← hcM0]; simp only [zero_mul, mul_zero, zero_div]
     positivity
   · have hlbpos : 0 < lb := by
       rw [hlb]; apply mul_pos; · positivity
       · exact hgapfac
-    -- `numerator / denom ≤ numerator / lb`
     have hstep1 : cM * (cM * r) * cB ^ 2 / denom ≤ cM * (cM * r) * cB ^ 2 / lb := by
       apply div_le_div_of_nonneg_left hnumnn hlbpos
       rw [hlb, hκ2]; exact hdenom
-    -- `numerator / lb = κ² r / (1 − κ²r²)`
     have hcMne : cM ≠ 0 := ne_of_gt hcMpos
     have hcBine : cBi ≠ 0 := ne_of_gt hcBipos
     have hgapne : (1 - κ2 * r ^ 2) ≠ 0 := ne_of_gt hgapfac
@@ -230,10 +221,8 @@ theorem norm_bandProjector_succ_sub_le {c : ℝ} (A : X → Matrix (Fin d) (Fin 
   set ν : ℝ := μ₁ * cB ^ 2 with hν
   have hgap' : ν < μ₀ := by rw [hν]; exact hgap
   have hgappos : 0 < μ₀ - ν := by linarith
-  -- abstract assembly (steps 1–4): `‖UUᵀ − VVᵀ‖ ≤ √(2k)·(numerator/(μ₀ − ν))`.
   have hassembly := norm_proj_sub_le_residual_div_gap U V hU hV hv₀ hvt
     (C := C) (μ₀ := μ₀) (ν := ν) hev hgap' hceil hdet
-  -- bound the numerator/gap by the scalar `κ²r/(1−κ²r²)` shape.
   have hnumgap : ‖C v₀ - (⟪C v₀, v₀⟫_ℝ) • v₀‖ / (μ₀ - ν)
       ≤ (cB * cBi) ^ 2 * r / (1 - (cB * cBi) ^ 2 * r ^ 2) := by
     calc ‖C v₀ - (⟪C v₀, v₀⟫_ℝ) • v₀‖ / (μ₀ - ν)
@@ -243,7 +232,6 @@ theorem norm_bandProjector_succ_sub_le {c : ℝ} (A : X → Matrix (Fin d) (Fin 
           have hμ₀lb' : cM ^ 2 / cBi ^ 2 * (1 - (cB * cBi) ^ 2 * r ^ 2) ≤ μ₀ - ν := by
             rw [hν]; exact hμ₀lb
           exact numerator_div_gap_le hcM hr hκr hμ₀lb' hcBipos
-  -- assemble.
   rw [hPn, hPn1, ← norm_sub_rev]
   calc ‖U * Uᵀ - V * Vᵀ‖
       ≤ Real.sqrt (2 * k) * (‖C v₀ - (⟪C v₀, v₀⟫_ℝ) • v₀‖ / (μ₀ - ν)) := hassembly
@@ -612,7 +600,6 @@ theorem exists_tendsto_bandProjector {c : ℝ} (A : X → Matrix (Fin d) (Fin d)
       Tendsto (fun n => bandProjector A T (Set.indicator (Set.Ioi c) 1) n x) atTop (𝓝 P) := by
   have hsummable := summable_norm_bandProjector_succ_sub (c := c) A b hb hpos L hL hlog hstep
   filter_upwards [hsummable] with x hx
-  -- `bandProjector A T χ n x = cfc χ (qpow A T n x)` is `cfc χ (H n)` with `H = qpow A T · x`.
   exact exists_tendsto_cfc_of_summable (fun n => qpow A T n x)
     (Set.indicator (Set.Ioi c) 1) hx
 
@@ -717,7 +704,6 @@ theorem exists_tendsto_bandProjector_cocycle
   exact exists_tendsto_bandProjector (μ := μ) (c := c) A (fun x => bCocycle A T x k)
     hbnn hbpos L hLneg hblog hstep
 
-
 /-- A nonnegative, eventually-positive sequence whose normalized log tends to a negative
 limit converges to `0`. (Root test ⟹ summable ⟹ tail vanishes.) -/
 theorem tendsto_zero_of_logLimit_neg (a : ℕ → ℝ) (hnn : ∀ n, 0 ≤ a n)
@@ -746,13 +732,11 @@ theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hgap : lamK < lamK1) :
     Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (bCocycle A T x k n)) atTop (𝓝 (lamK - lamK1)) := by
   have hd : 0 < d := lt_of_le_of_lt (Nat.zero_le _) hkd
-  -- abbreviations
   set cB : ℕ → ℝ := fun n => ‖ExteriorNorm.compoundMatrix k (A (T^[n] x))‖ with hcBdef
   set cBi : ℕ → ℝ := fun n => ‖ExteriorNorm.compoundMatrix k (A (T^[n] x))⁻¹‖ with hcBidef
   set σk : ℕ → ℝ := fun n => (Matrix.toEuclideanLin (cocycle A T n x)).singularValues k with hσkdef
   set σk1 : ℕ → ℝ := fun n => (Matrix.toEuclideanLin (cocycle A T n x)).singularValues (k-1)
     with hσk1def
-  -- positivity facts for n ≥ 1
   have hcBpos : ∀ n, 0 < cB n := fun n =>
     norm_compound_pos k (hA _) (le_of_lt hkd) hd
   have hcBipos : ∀ n, 0 < cBi n := by
@@ -764,21 +748,17 @@ theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
     singularValues_cocycle_pos hA n x (lt_of_lt_of_le hkd (le_refl d))
   have hσk1pos : ∀ n, 0 < σk1 n := fun n =>
     singularValues_cocycle_pos hA n x (by omega)
-  -- the ratio
   set r : ℕ → ℝ := fun n => σk n / σk1 n with hrdef
   have hrpos : ∀ n, 0 < r n := fun n => div_pos (hσkpos n) (hσk1pos n)
-  -- κ² := (cB·cBi)²
   set κ2 : ℕ → ℝ := fun n => (cB n * cBi n) ^ 2 with hκ2def
   have hκ2pos : ∀ n, 0 < κ2 n := fun n => by
     rw [hκ2def]; exact pow_pos (mul_pos (hcBpos n) (hcBipos n)) 2
-  -- (1/n) log r → lamK - lamK1
   have hlogr : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (r n)) atTop (𝓝 (lamK - lamK1)) := by
     have : (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (r n))
         = fun n : ℕ => ((n : ℝ)⁻¹ * Real.log (σk n)) - ((n : ℝ)⁻¹ * Real.log (σk1 n)) := by
       funext n
       rw [hrdef, Real.log_div (ne_of_gt (hσkpos n)) (ne_of_gt (hσk1pos n))]; ring
     rw [this]; exact hσk.sub hσk1
-  -- (1/n) log κ² → 0
   have hlogκ2 : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (κ2 n)) atTop (𝓝 0) := by
     have heq : (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (κ2 n))
         = fun n : ℕ =>
@@ -789,7 +769,6 @@ theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
     rw [heq]
     have := (hcomp.add hcompinv).const_mul (2 : ℝ)
     simpa using this
-  -- (1/n) log (κ²·r) → lamK - lamK1
   have hlogκ2r : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (κ2 n * r n)) atTop
       (𝓝 (lamK - lamK1)) := by
     have heq : (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (κ2 n * r n))
@@ -799,7 +778,6 @@ theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
     rw [heq]
     have := hlogκ2.add hlogr
     simpa using this
-  -- κ²r² → 0  (since (1/n)log(κ²r²) → 2(lamK-lamK1) < 0)
   have hlogκ2r2 : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (κ2 n * (r n) ^ 2)) atTop
       (𝓝 (2 * (lamK - lamK1))) := by
     have heq : (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (κ2 n * (r n) ^ 2))
@@ -818,24 +796,20 @@ theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
       (fun n => le_of_lt (mul_pos (hκ2pos n) (pow_pos (hrpos n) 2)))
       (Filter.Eventually.of_forall (fun n => mul_pos (hκ2pos n) (pow_pos (hrpos n) 2)))
       (L := 2 * (lamK - lamK1)) (by linarith) hlogκ2r2
-  -- v n := 1 - κ²r² → 1
   set v : ℕ → ℝ := fun n => 1 - κ2 n * (r n) ^ 2 with hvdef
   have hv_tendsto : Tendsto v atTop (𝓝 1) := by
     have : Tendsto (fun n : ℕ => (1 : ℝ) - κ2 n * (r n) ^ 2) atTop (𝓝 (1 - 0)) :=
       tendsto_const_nhds.sub hκ2r2_tendsto
     simpa using this
-  -- log v → 0
   have hlogv0 : Tendsto (fun n : ℕ => Real.log (v n)) atTop (𝓝 0) := by
     have : Tendsto (fun n : ℕ => Real.log (v n)) atTop (𝓝 (Real.log 1)) :=
       (Real.continuousAt_log (by norm_num)).tendsto.comp hv_tendsto
     simpa using this
-  -- (1/n) log v → 0
   have hloginvv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (v n)) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (𝓝 0) :=
       tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
     have := h1.mul hlogv0
     simpa using this
-  -- (1/n) log √(2k) → 0
   have hsqrt : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (Real.sqrt (2 * k))) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (𝓝 0) :=
       tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
@@ -845,7 +819,6 @@ theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
     apply Real.sqrt_pos.mpr
     have : (1:ℝ) ≤ (k:ℝ) := by exact_mod_cast hk1
     linarith
-  -- assemble: log bCocycle = log√(2k) + log(κ²r) - log v
   have hfinal : Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (Real.sqrt (2 * k))
           + ((n : ℝ)⁻¹ * Real.log (κ2 n * r n) - (n : ℝ)⁻¹ * Real.log (v n))) atTop
@@ -853,13 +826,11 @@ theorem tendsto_log_bCocycle_point {A : X → Matrix (Fin d) (Fin d) ℝ}
     have h := hsqrt.add (hlogκ2r.sub hloginvv)
     have : (0:ℝ) + ((lamK - lamK1) - 0) = lamK - lamK1 := by ring
     rwa [this] at h
-  -- need eventual v > 0 to split logs
   have hvpos : ∀ᶠ n in atTop, 0 < v n := by
     have := hv_tendsto.eventually (eventually_gt_nhds (show (0:ℝ) < 1 by norm_num))
     exact this
   refine hfinal.congr' ?_
   filter_upwards [hvpos] with n hvn
-  -- bCocycle n = √(2k) · (κ²·r / v)
   have hbeq : bCocycle A T x k n = Real.sqrt (2 * k) * (κ2 n * r n / v n) := by
     rw [bCocycle]
   have hquot : (0:ℝ) < κ2 n * r n / v n := div_pos (mul_pos (hκ2pos n) (hrpos n)) hvn
@@ -906,7 +877,6 @@ theorem card_antitone_gt_eq {N : ℕ} (f : Fin N → ℝ) (hf : Antitone f) (c :
   have hequiv : {j : Fin N // c < f j} ≃ {j : Fin N // (j : ℕ) < k} :=
     Equiv.subtypeEquivRight hiff
   rw [Fintype.card_congr hequiv, Fintype.card_subtype]
-  -- count of `j : Fin N` with `(j:ℕ) < k` is `k`
   have hcardeq : (Finset.univ.filter (fun j : Fin N => (j : ℕ) < k)).card
       = (Finset.range k).card := by
     apply Finset.card_bij (fun (j : Fin N) _ => (j : ℕ))
@@ -952,13 +922,11 @@ theorem step_inequalities {A : X → Matrix (Fin d) (Fin d) ℝ}
   set σk := (Matrix.toEuclideanLin (cocycle A T n x)).singularValues k with hσk
   set σk1 := (Matrix.toEuclideanLin (cocycle A T n x)).singularValues (k-1) with hσk1
   set r := σk / σk1 with hr
-  -- positivity
   have hcMpos : 0 < cM := norm_compound_pos k (det_cocycle_ne_zero hA n x) (le_of_lt hkd) hd
   have hcBpos : 0 < cB := norm_compound_pos k (hA _) (le_of_lt hkd) hd
   have hσkpos : 0 < σk := singularValues_cocycle_pos hA n x (lt_of_lt_of_le hkd (le_refl d))
   have hσk1pos : 0 < σk1 := singularValues_cocycle_pos hA n x (by omega)
   have hrpos : 0 < r := div_pos hσkpos hσk1pos
-  -- μ₀ = ‖compound k (B*M)‖²  ≥ cM²/cBi²
   have hBM : B * M = cocycle A T (n+1) x := by
     rw [hBdef, hMdef, show n+1 = 1 + n from by omega, cocycle_add, cocycle_one]
   have hμ₀eq : (∏ i ∈ Finset.range k, lamCocycle A T (n+1) x i)
@@ -970,7 +938,6 @@ theorem step_inequalities {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hμ₀lb_compound : cM ^ 2 / cBi ^ 2 ≤ μ₀ := by
     rw [hμ₀eq]
     exact ExteriorNorm.norm_sq_compound_mul_ge k (hA _) M hcBipos
-  -- μ₁ = cM²·r²
   have hcMsq : cM ^ 2 = (∏ i ∈ Finset.range k,
       (Matrix.toEuclideanLin (cocycle A T n x)).singularValues i) ^ 2 := by
     rw [hcM, hMdef, ← ExteriorNorm.prod_singularValues_eq_l2_opNorm_compound]
@@ -989,19 +956,16 @@ theorem step_inequalities {A : X → Matrix (Fin d) (Fin d) ℝ}
       ne_of_gt hσk1pos
     field_simp
   set μ₁ := (∏ i ∈ Finset.range (k-1), lamCocycle A T n x i) * lamCocycle A T n x k with hμ₁
-  -- κ²r² in terms of cB,cBi,r
   have hκr' : cB ^ 2 * cBi ^ 2 * r ^ 2 < 1 := by
     have : (cB * cBi) ^ 2 * r ^ 2 < 1 := hκr
     nlinarith [this]
   have hcBi2pos : (0:ℝ) < cBi ^ 2 := by positivity
   have hcM2pos : (0:ℝ) < cM ^ 2 := by positivity
-  -- key: cM²r²cB² < cM²/cBi²
   have hkey : cM ^ 2 * r ^ 2 * cB ^ 2 < cM ^ 2 / cBi ^ 2 := by
     rw [lt_div_iff₀ hcBi2pos]
     nlinarith [hκr', hcM2pos, mul_pos hcM2pos (mul_pos (pow_pos hrpos 2) (pow_pos hcBpos 2))]
   refine ⟨?_, ?_⟩
-  · -- hμ₀lb
-    rw [hμ₁eq]
+  · rw [hμ₁eq]
     have hLHS : cM ^ 2 / cBi ^ 2 * (1 - (cB * cBi) ^ 2 * r ^ 2)
         = cM ^ 2 / cBi ^ 2 - cM ^ 2 * r ^ 2 * cB ^ 2 := by
       have hcBine : cBi ≠ 0 := ne_of_gt hcBipos
@@ -1010,11 +974,9 @@ theorem step_inequalities {A : X → Matrix (Fin d) (Fin d) ℝ}
       rw [mul_sub, mul_one, this]
     rw [hLHS]
     linarith [hμ₀lb_compound]
-  · -- hgapμ
-    rw [hμ₁eq]
+  · rw [hμ₁eq]
     calc cM ^ 2 * r ^ 2 * cB ^ 2 < cM ^ 2 / cBi ^ 2 := hkey
       _ ≤ μ₀ := hμ₀lb_compound
-
 
 omit [MeasurableSpace X] [NeZero d] in
 /-- `bCocycle` is positive once the regime `κ²r² < 1` holds. -/
@@ -1077,10 +1039,8 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
   have hd : 0 < d := lt_of_le_of_lt (Nat.zero_le _) hkd
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
   have hkdc : k ≤ Fintype.card (Fin d) := le_of_lt (lt_of_lt_of_eq hkd (Fintype.card_fin d).symm)
-  -- compound tempered factors (forward and inverse)
   have hcompAE := tendsto_logNorm_compound_orbit_div_atTop_zero hmp hA hAmeas hint hint'
     k (le_of_lt hkd) hd
-  -- inverse: apply the same lemma to the cocycle `A⁻¹`
   have hAinvmeas : Measurable (fun x => (A x)⁻¹) := measurable_inv_matrix.comp hAmeas
   have hAinvdet : ∀ x, ((A x)⁻¹).det ≠ 0 := by
     intro x; rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero (hA x)
@@ -1090,18 +1050,14 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
     rw [Matrix.nonsing_inv_nonsing_inv _ (Ne.isUnit (hA x))]
   have hcompinvAE := tendsto_logNorm_compound_orbit_div_atTop_zero hmp hAinvdet hAinvmeas
     hint' hintinvinv k (le_of_lt hkd) hd
-  -- index facts
   have hkcard : k < Fintype.card (Fin d) := lt_of_lt_of_eq hkd (Fintype.card_fin d).symm
   have hk1card : k - 1 < Fintype.card (Fin d) := by rw [Fintype.card_fin]; omega
-  -- dominating sequence
   set b : X → ℕ → ℝ := fun x n => max 0 (bCocycle A T x k n) with hbdef
-  -- log-limit of bCocycle, a.e.
   have hblogAE : ∀ᵐ x ∂μ,
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (bCocycle A T x k n)) atTop
         (𝓝 (lamK - lamK1)) := by
     filter_upwards [hσkAE, hσk1AE, hcompAE, hcompinvAE] with x hσkx hσk1x hcompx hcompinvx
     exact tendsto_log_bCocycle_point hA hk1 hkd hσkx hσk1x hcompx hcompinvx hgap
-  -- the eventual cut/gap/regime data, a.e.
   have hQAE : ∀ᵐ x ∂μ, ∀ᶠ n in atTop,
       (c < (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ ⟨k - 1, hk1card⟩
         ∧ (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ ⟨k, hkcard⟩ < c
@@ -1112,7 +1068,6 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
             * ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues k
               / (Matrix.toEuclideanLin (cocycle A T n x)).singularValues (k-1)) ^ 2 < 1) := by
     filter_upwards [hσkAE, hσk1AE, hcompAE, hcompinvAE] with x hσkx hσk1x hcompx hcompinvx
-    -- eigenvalue convergences
     have hev_k1 : Tendsto
         (fun n : ℕ => (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ ⟨k - 1, hk1card⟩)
         atTop (𝓝 (Real.exp lamK1)) :=
@@ -1125,7 +1080,6 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
       eigenvalues_qpow_tendsto hA ⟨k, hkcard⟩ (by
         have hcast : ((⟨k, hkcard⟩ : Fin (Fintype.card (Fin d))) : ℕ) = k := rfl
         simpa [hcast] using hσkx)
-    -- r → 0
     have hσkpos : ∀ n, 0 < (Matrix.toEuclideanLin (cocycle A T n x)).singularValues k := fun n =>
       singularValues_cocycle_pos hA n x (lt_of_lt_of_le hkd (le_refl d))
     have hσk1pos : ∀ n, 0 < (Matrix.toEuclideanLin (cocycle A T n x)).singularValues (k-1) :=
@@ -1149,7 +1103,6 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
       tendsto_zero_of_logLimit_neg _ (fun n => le_of_lt (div_pos (hσkpos n) (hσk1pos n)))
         (Filter.Eventually.of_forall (fun n => div_pos (hσkpos n) (hσk1pos n)))
         (L := lamK - lamK1) (by linarith) hlogr
-    -- κ²r² → 0
     set κ2r2 : ℕ → ℝ := fun n => (‖ExteriorNorm.compoundMatrix k (A (T^[n] x))‖
           * ‖ExteriorNorm.compoundMatrix k (A (T^[n] x))⁻¹‖) ^ 2
         * ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues k
@@ -1199,7 +1152,6 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
       tendsto_zero_of_logLimit_neg _ (fun n => le_of_lt (hκ2r2pos n))
         (Filter.Eventually.of_forall hκ2r2pos) (L := 2 * 0 + 2 * (lamK - lamK1))
         (by linarith) hlogκ2r2
-    -- eventual facts
     have e1 : ∀ᶠ n in atTop,
         c < (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ ⟨k - 1, hk1card⟩ :=
       hev_k1.eventually (eventually_gt_nhds hchi)
@@ -1213,14 +1165,11 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
       hκ2r20.eventually (eventually_lt_nhds (show (0:ℝ) < 1 by norm_num))
     filter_upwards [e1, e2, e3, e4] with n h1 h2 h3 h4
     refine ⟨h1, h2, ?_, h4⟩
-    -- σₖ < σₖ₋₁ from r < 1
     have hσk1pos' := hσk1pos n
     rw [div_lt_one hσk1pos'] at h3
     exact h3
-  -- build the eventual stepHypCocycle from hQAE (using n and n+1)
   have hstepAE : ∀ᵐ x ∂μ, ∀ᶠ n in atTop, stepHypCocycle A T c k hkdc x n := by
     filter_upwards [hQAE] with x hQ
-    -- shift hQ to n+1
     have hQshift : ∀ᶠ n in atTop,
         (c < (qpow_isSelfAdjoint A T (n+1) x).isHermitian.eigenvalues₀ ⟨k - 1, hk1card⟩
           ∧ (qpow_isSelfAdjoint A T (n+1) x).isHermitian.eigenvalues₀ ⟨k, hkcard⟩ < c
@@ -1237,54 +1186,43 @@ theorem tendsto_bandProjector_of_gap (hT : Ergodic T μ)
     filter_upwards [hQ, hQshift] with n hQn hQn1
     obtain ⟨ha, hb', hc', hd'⟩ := hQn
     obtain ⟨ha1, hb1, hc1, hd1⟩ := hQn1
-    -- antitone witnesses
     have hanti_n := (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀_antitone
     have hanti_n1 := (qpow_isSelfAdjoint A T (n+1) x).isHermitian.eigenvalues₀_antitone
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hd'⟩
-    · -- top n
-      intro j
+    · intro j
       have : (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ ⟨k - 1, hk1card⟩
           ≤ (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀ ⟨j, lt_of_lt_of_le j.2 hkdc⟩ :=
         hanti_n (by simp only [Fin.le_def]; omega)
       linarith [ha]
-    · -- count n
-      rw [card_eigenvalues_gt_eq_card_eigenvalues₀_gt]
+    · rw [card_eigenvalues_gt_eq_card_eigenvalues₀_gt]
       exact card_antitone_gt_eq (qpow_isSelfAdjoint A T n x).isHermitian.eigenvalues₀
         hanti_n c hk1 hkcard ha hb'
-    · -- top n+1
-      intro j
+    · intro j
       have : (qpow_isSelfAdjoint A T (n+1) x).isHermitian.eigenvalues₀ ⟨k - 1, hk1card⟩
           ≤ (qpow_isSelfAdjoint A T (n+1) x).isHermitian.eigenvalues₀
             ⟨j, lt_of_lt_of_le j.2 hkdc⟩ :=
         hanti_n1 (by simp only [Fin.le_def]; omega)
       linarith [ha1]
-    · -- count n+1
-      rw [card_eigenvalues_gt_eq_card_eigenvalues₀_gt]
+    · rw [card_eigenvalues_gt_eq_card_eigenvalues₀_gt]
       exact card_antitone_gt_eq (qpow_isSelfAdjoint A T (n+1) x).isHermitian.eigenvalues₀
         hanti_n1 c hk1 hkcard ha1 hb1
-    · -- gap n
-      simp only [lamCocycle]
+    · simp only [lamCocycle]
       have hnn := (Matrix.toEuclideanLin (cocycle A T n x)).singularValues_nonneg k
       nlinarith [hc', hnn]
-    · -- gap n+1
-      simp only [lamCocycle]
+    · simp only [lamCocycle]
       have hnn := (Matrix.toEuclideanLin (cocycle A T (n+1) x)).singularValues_nonneg k
       nlinarith [hc1, hnn]
-    · -- cBipos n
-      have hdet : ((A (T^[n] x))⁻¹).det ≠ 0 := by
+    · have hdet : ((A (T^[n] x))⁻¹).det ≠ 0 := by
         rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero (hA _)
       exact norm_compound_pos k hdet (le_of_lt hkd) hd
-    · -- hμ₀lb
-      have hcBidet : ((A (T^[n] x))⁻¹).det ≠ 0 := by
+    · have hcBidet : ((A (T^[n] x))⁻¹).det ≠ 0 := by
         rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero (hA _)
       exact (step_inequalities hA n x hk1 hkd
         (norm_compound_pos k hcBidet (le_of_lt hkd) hd) hd').1
-    · -- hgapμ
-      have hcBidet : ((A (T^[n] x))⁻¹).det ≠ 0 := by
+    · have hcBidet : ((A (T^[n] x))⁻¹).det ≠ 0 := by
         rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv']; exact inv_ne_zero (hA _)
       exact (step_inequalities hA n x hk1 hkd
         (norm_compound_pos k hcBidet (le_of_lt hkd) hd) hd').2
-  -- apply `exists_tendsto_bandProjector` with `b = max 0 bCocycle`
   have hb : ∀ᵐ x ∂μ, ∀ n, 0 ≤ b x n :=
     Filter.Eventually.of_forall (fun x n => le_max_left _ _)
   have hbpos : ∀ᵐ x ∂μ, ∀ᶠ n in atTop, 0 < b x n := by

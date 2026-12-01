@@ -75,11 +75,9 @@ theorem ergodic_catSuspension_timeOne_const_irrational {r : ℝ} (hr0 : 0 < r) (
       (suspensionMeasure catTorusEquiv (measurable_const : Measurable fun _ : T2 => r) volume) := by
   refine ergodic_suspensionFlowMap_one_const_roof catTorusEquiv hr0 hr
     measurePreserving_catTorusEquiv ?_ ?_
-  · -- base ergodicity, via `⇑catTorusEquiv = catTorus`
-    have hcoe : (⇑catTorusEquiv : T2 → T2) = catTorus := funext catTorusEquiv_apply
+  · have hcoe : (⇑catTorusEquiv : T2 → T2) = catTorus := funext catTorusEquiv_apply
     rw [hcoe]; exact ergodic_catTorus
-  · -- spectral rigidity: no nontrivial unimodular eigenfunctions
-    intro g l hg heig hl hl1
+  · intro g l hg heig hl hl1
     exact catTorus_eigenfunction_ae_zero hg.aestronglyMeasurable
       (Filter.Eventually.of_forall heig) hl hl1
 

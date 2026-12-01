@@ -77,14 +77,14 @@ collapses the system entropy `h(catTorus)` to the partition-relative entropy
 `log λ₊` (`catAW_ksEntropyPartition_le`).  The measurable-equivalence packaging `catTorusEquiv`
 coerces definitionally to `catTorus`, so the generator theorem (stated for `α ≃ᵐ α`) applies. -/
 theorem catTorus_ksEntropy_le :
-    Entropy.ksEntropy measurePreserving_catTorus ≤
+    Entropy.ksEntropy volume catTorus ≤
       ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal) := by
   have hgen := Entropy.ksEntropy_eq_ksEntropyPartition_of_isGeneratingTwoSided
     catTorusEquiv measurePreserving_catTorusEquiv catAWPartition
     isGeneratingTwoSided_catAWPartition
-  calc Entropy.ksEntropy measurePreserving_catTorus
-      = Entropy.ksEntropy measurePreserving_catTorusEquiv := rfl
-    _ = ((Entropy.ksEntropyPartition measurePreserving_catTorusEquiv catAWPartition : ℝ) : EReal) :=
+  calc Entropy.ksEntropy volume catTorus
+      = Entropy.ksEntropy volume ⇑catTorusEquiv := rfl
+    _ = ((Entropy.ksEntropyPartition ⇑catTorusEquiv catAWPartition : ℝ) : EReal) :=
         hgen
     _ ≤ ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal) :=
         EReal.coe_le_coe_iff.mpr catAW_ksEntropyPartition_le
@@ -97,7 +97,7 @@ lower bound `catTorus_ksEntropy_ge`.  This is the entropy statement of the Adler
 classification of ergodic toral automorphisms and Sinai's sum-of-positive-Lyapunov-exponents
 formula in the `2 × 2` hyperbolic case. -/
 theorem catTorus_ksEntropy_eq :
-    Entropy.ksEntropy measurePreserving_catTorus =
+    Entropy.ksEntropy volume catTorus =
       ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal) :=
   le_antisymm catTorus_ksEntropy_le catTorus_ksEntropy_ge
 

@@ -60,7 +60,6 @@ theorem klein_scalar {K M : Type*} [Fintype K] [Fintype M]
     (hsum : ∑ k, p k = ∑ m, s m)
     (hsupp : ∀ m k, s m = 0 → D k m * p k = 0) :
     ∑ m, (∑ k, D k m * p k) * Real.log (s m) ≤ ∑ k, p k * Real.log (p k) := by
-  -- Rewrite both sides as double sums over `k` then `m`.
   have hB : (∑ m, (∑ k, D k m * p k) * Real.log (s m))
       = ∑ k, ∑ m, D k m * (p k * Real.log (s m)) := by
     simp_rw [Finset.sum_mul, mul_assoc]
@@ -70,7 +69,6 @@ theorem klein_scalar {K M : Type*} [Fintype K] [Fintype M]
     apply Finset.sum_congr rfl
     intro k _
     rw [← Finset.sum_mul, hrow k, one_mul]
-  -- The mass-balance term telescopes to `0`.
   have e1 : (∑ k, ∑ m, D k m * p k) = ∑ k, p k := by
     apply Finset.sum_congr rfl
     intro k _
@@ -91,7 +89,6 @@ theorem klein_scalar {K M : Type*} [Fintype K] [Fintype M]
       intro m _
       rw [mul_sub]
     rw [expand, e1, e2, hsum, sub_self]
-  -- Termwise Peierls bound, summed.
   rw [hB, hA]
   have step : (∑ k, ∑ m, D k m * (p k * Real.log (s m)))
       ≤ ∑ k, ∑ m, (D k m * (p k * Real.log (p k)) - D k m * (p k - s m)) := by
@@ -100,16 +97,14 @@ theorem klein_scalar {K M : Type*} [Fintype K] [Fintype M]
     apply Finset.sum_le_sum
     intro m _
     rcases (hs m).eq_or_lt with hsm | hsm
-    · -- column with `s m = 0`: both sides vanish via `hsupp`.
-      have hsm0 : s m = 0 := hsm.symm
+    · have hsm0 : s m = 0 := hsm.symm
       have hDp : D k m * p k = 0 := hsupp m k hsm0
       have hL : D k m * (p k * Real.log (s m)) = 0 := by
         rw [hsm0, Real.log_zero, mul_zero, mul_zero]
       have hR : D k m * (p k * Real.log (p k)) - D k m * (p k - s m) = 0 := by
         rw [hsm0, sub_zero, ← mul_assoc, hDp, zero_mul, sub_zero]
       linarith [hL, hR]
-    · -- column with `s m > 0`: scalar Peierls bound, scaled by `D k m ≥ 0`.
-      have hb := log_sub_bound (hp k) hsm
+    · have hb := log_sub_bound (hp k) hsm
       have hmul : D k m * (p k - s m)
           ≤ D k m * (p k * Real.log (p k) - p k * Real.log (s m)) :=
         mul_le_mul_of_nonneg_left hb (hD k m)

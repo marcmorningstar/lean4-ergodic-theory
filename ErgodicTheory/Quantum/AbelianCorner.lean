@@ -31,7 +31,6 @@ classical partition `projMeasurePartition μ c` on the classical side.
 
 ## Main results
 
-
 * `vonNeumannEntropy_corrMatrix_eq_ksEntropySeq`, `alfEntropyPartition_eq_ksEntropyPartition`:
   the ALF correlation matrix is diagonal with the masses of the join cells on the diagonal, so its
   von Neumann entropy equals the Shannon entropy of the corresponding join, and the entropy rates
@@ -232,10 +231,10 @@ system-level equality `alfDynamicalEntropyAbelian = ksEntropy` is an equality of
 identity at fixed `n` is not.) -/
 theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1) (σ : Equiv.Perm (Fin d))
-    (hinv : ∀ i, μ (σ i) = μ i) (c : Fin d → Fin k) (nn : ℕ) :
+    (c : Fin d → Fin k) (nn : ℕ) :
     haveI := probMeasure_isProb μ hμ
     vonNeumannEntropy (corrMatrix (adPerm σ) (densityOfPMF μ hμ) (projPartition c) nn)
-      = ErgodicTheory.Entropy.ksEntropySeq (measurePreserving_perm μ σ hinv)
+      = ErgodicTheory.Entropy.ksEntropySeq ⇑σ
           (projMeasurePartition μ c) nn := by
   have := probMeasure_isProb μ hμ
   classical
@@ -292,8 +291,7 @@ theorem vonNeumannEntropy_corrMatrix_eq_ksEntropySeq
       = (⟨Matrix.diagonal (fun f => ((mreal f : ℝ) : ℂ)), hpsd, htr⟩ :
         DensityMatrix (Fin nn → Fin k)) := DensityMatrix.ext hcorr
   rw [hρτ, vonNeumannEntropy_diagonal]
-  rw [ErgodicTheory.Entropy.ksEntropySeq, ErgodicTheory.Entropy.ksJoin_cells,
-    ErgodicTheory.Entropy.entropy_def]
+  rw [ErgodicTheory.Entropy.ksEntropySeq, ErgodicTheory.Entropy.entropy_def]
 
 /-- **Equality of entropy rates for a projection partition.** The ALF entropy rate of
 `projPartition c` equals the Kolmogorov–Sinai entropy rate of the classical partition
@@ -304,11 +302,11 @@ theorem alfEntropyPartition_eq_ksEntropyPartition
     (c : Fin d → Fin k) :
     haveI := probMeasure_isProb μ hμ
     alfEntropyPartition (adPerm σ) (densityOfPMF μ hμ) (projPartition c)
-      = ErgodicTheory.Entropy.ksEntropyPartition (measurePreserving_perm μ σ hinv)
+      = ErgodicTheory.Entropy.ksEntropyPartition ⇑σ
           (projMeasurePartition μ c) := by
   have := probMeasure_isProb μ hμ
   rw [alfEntropyPartition_eq]
-  simp_rw [vonNeumannEntropy_corrMatrix_eq_ksEntropySeq μ hμ σ hinv c]
+  simp_rw [vonNeumannEntropy_corrMatrix_eq_ksEntropySeq μ hμ σ c]
   exact (ErgodicTheory.Entropy.tendsto_ksEntropySeq (measurePreserving_perm μ σ hinv)
     (projMeasurePartition μ c)).limsup_eq
 
@@ -327,11 +325,11 @@ probability vector `μ`: `σ` has finite order `N ≥ 1`, so `N • h(σ) = h(σ
 theorem ksEntropy_perm_eq_zero (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
-    ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) = 0 := by
+    ErgodicTheory.Entropy.ksEntropy (probMeasure μ) ⇑σ = 0 := by
   have := probMeasure_isProb μ hμ
   set hT := measurePreserving_perm μ σ hinv
   have hid : ∀ (S : Fin d → Fin d) (hS : MeasurePreserving S (probMeasure μ) (probMeasure μ)),
-      S = id → ErgodicTheory.Entropy.ksEntropy hS = 0 := by
+      S = id → ErgodicTheory.Entropy.ksEntropy (probMeasure μ) S = 0 := by
     rintro S hS rfl
     have h := ErgodicTheory.Entropy.ksEntropy_iterate hS 0
     rw [zero_nsmul] at h
@@ -339,7 +337,7 @@ theorem ksEntropy_perm_eq_zero (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 
   have hiter : (⇑σ)^[orderOf σ] = id := by
     rw [← Equiv.Perm.coe_pow, pow_orderOf_eq_one]; rfl
   have hpow := ErgodicTheory.Entropy.ksEntropy_iterate hT (orderOf σ)
-  rw [hid _ _ hiter] at hpow
+  rw [hid _ (hT.iterate (orderOf σ)) hiter] at hpow
   obtain ⟨k, hk⟩ : ∃ k, orderOf σ = k + 1 :=
     ⟨orderOf σ - 1, by have := orderOf_pos σ; omega⟩
   rw [hk, succ_nsmul] at hpow
@@ -357,19 +355,20 @@ theorem alfDynamicalEntropyAbelian_eq_ksEntropy
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
     alfDynamicalEntropyAbelian μ hμ σ
-      = ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv) := by
+      = ErgodicTheory.Entropy.ksEntropy (probMeasure μ) ⇑σ := by
   have := probMeasure_isProb μ hμ
   refine le_antisymm ?_ ?_
   · unfold alfDynamicalEntropyAbelian
     refine iSup_le fun k => iSup_le fun c => ?_
     rw [alfEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv c]
-    exact ErgodicTheory.Entropy.le_ksEntropy (measurePreserving_perm μ σ hinv)
+    exact ErgodicTheory.Entropy.le_ksEntropy
       (projMeasurePartition μ c)
   · rw [ksEntropy_perm_eq_zero μ hμ σ hinv]
     unfold alfDynamicalEntropyAbelian
     refine le_iSup_of_le 1 (le_iSup_of_le (fun _ => (0 : Fin 1)) ?_)
     rw [alfEntropyPartition_eq_ksEntropyPartition μ hμ σ hinv]
-    exact EReal.coe_nonneg.mpr (ErgodicTheory.Entropy.ksEntropyPartition_nonneg _ _)
+    exact EReal.coe_nonneg.mpr (ErgodicTheory.Entropy.ksEntropyPartition_nonneg
+      (measurePreserving_perm μ σ hinv) _)
 
 /-- **Lower bound.** The ALF dynamical entropy (supremum over all operational partitions) is at
 least the Kolmogorov–Sinai entropy of `⇑σ` (both are `0`). -/
@@ -377,7 +376,7 @@ theorem ksEntropy_le_alfDynamicalEntropy
     (μ : Fin d → ℝ≥0∞) (hμ : ∑ i, μ i = 1)
     (σ : Equiv.Perm (Fin d)) (hinv : ∀ i, μ (σ i) = μ i) :
     haveI := probMeasure_isProb μ hμ
-    ErgodicTheory.Entropy.ksEntropy (measurePreserving_perm μ σ hinv)
+    ErgodicTheory.Entropy.ksEntropy (probMeasure μ) ⇑σ
       ≤ alfDynamicalEntropy (adPerm σ) (densityOfPMF μ hμ) := by
   have := probMeasure_isProb μ hμ
   have hle : alfDynamicalEntropyAbelian μ hμ σ
@@ -401,8 +400,8 @@ example : 0 < vonNeumannEntropy (corrMatrix (adPerm (1 : Equiv.Perm (Fin 2)))
     (densityOfPMF (fun _ : Fin 2 => (1 / 2 : ℝ≥0∞)) half_sum_eq_one)
     (projPartition (id : Fin 2 → Fin 2)) 1) := by
   rw [vonNeumannEntropy_corrMatrix_eq_ksEntropySeq (fun _ : Fin 2 => (1 / 2 : ℝ≥0∞))
-      half_sum_eq_one 1 (fun _ => rfl) id 1, ErgodicTheory.Entropy.ksEntropySeq,
-    ErgodicTheory.Entropy.ksJoin_cells, ErgodicTheory.Entropy.entropy_def]
+      half_sum_eq_one 1 id 1, ErgodicTheory.Entropy.ksEntropySeq,
+    ErgodicTheory.Entropy.entropy_def]
   apply Finset.sum_pos
   · intro f _
     have hcell : ErgodicTheory.Entropy.ksJoinCells

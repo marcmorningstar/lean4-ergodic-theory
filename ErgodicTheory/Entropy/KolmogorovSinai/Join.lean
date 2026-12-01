@@ -69,15 +69,13 @@ def joinPartition [Fintype ι] [Fintype κ] {μ : Measure α}
     rintro ⟨i, j⟩ ⟨i', j'⟩ hpq
     simp only [onFun, joinCells_apply]
     rcases eq_or_ne i i' with hi | hi
-    · -- Same `P`-coordinate, so `j ≠ j'`; the `Q`-coordinate separates the cells.
-      subst hi
+    · subst hi
       have hj : j ≠ j' := fun h => hpq (by rw [h])
       exact AEDisjoint.mono (Q.aedisjoint hj) Set.inter_subset_right Set.inter_subset_right
-    · -- Distinct `P`-coordinates; the `P`-coordinate separates the cells.
-      exact AEDisjoint.mono (P.aedisjoint hi) Set.inter_subset_left Set.inter_subset_left
+    · exact AEDisjoint.mono (P.aedisjoint hi) Set.inter_subset_left Set.inter_subset_left
   cover := by
     rw [Set.eq_univ_iff_forall]
-    intro x -- cover via per-coordinate membership
+    intro x
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (P.cover ▸ Set.mem_univ x)
     obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (Q.cover ▸ Set.mem_univ x)
     exact Set.mem_iUnion.mpr ⟨(i, j), hi, hj⟩
@@ -111,26 +109,24 @@ the two `n`-fold joins; `entropy_join_le` then bounds it by the sum. -/
 lemma ksEntropySeq_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι)
     (Q : MeasurePartition μ κ) (n : ℕ) :
-    ksEntropySeq hT (joinPartition P Q) n
-      ≤ ksEntropySeq hT P n + ksEntropySeq hT Q n := by
-  -- The `n`-fold joins of `α` and `β`, as the two factors of a static join.
+    ksEntropySeq T (joinPartition P Q) n
+      ≤ ksEntropySeq T P n + ksEntropySeq T Q n := by
   set A : MeasurePartition μ (Fin n → ι) := ksJoin hT P n with hA
   set B : MeasurePartition μ (Fin n → κ) := ksJoin hT Q n with hB
-  -- Rewrite the `(α ∨ β)`-join entropy as a static join entropy via the product reindexing.
-  have hreindex : ksEntropySeq hT (joinPartition P Q) n
+  have hreindex : ksEntropySeq T (joinPartition P Q) n
       = entropy μ (joinCells A.cells B.cells) := by
-    rw [ksEntropySeq, ksJoin_cells, joinPartition_cells,
+    rw [ksEntropySeq, joinPartition_cells,
       ← entropy_reindex μ (Equiv.arrowProdEquivProdArrow (Fin n) (fun _ => ι) (fun _ => κ)).symm,
       entropy_def, entropy_def]
     refine Finset.sum_congr rfl fun p _ => ?_
     obtain ⟨g, h⟩ := p
-    rw [hA, hB, ksJoin_cells, ksJoin_cells, joinCells_apply]
+    simp only [hA, hB, ksJoin_cells, joinCells_apply]
     have hcell : ksJoinCells (joinCells P.cells Q.cells) T n
         ((Equiv.arrowProdEquivProdArrow (Fin n) (fun _ => ι) (fun _ => κ)).symm (g, h))
           = ksJoinCells P.cells T n g ∩ ksJoinCells Q.cells T n h :=
       ksJoinCells_joinCells P.cells Q.cells T n _
     rw [hcell]
-  rw [hreindex, ksEntropySeq, ksEntropySeq, ← hA, ← hB]
+  rw [hreindex, ksEntropySeq, ksEntropySeq, ← ksJoin_cells hT P n, ← ksJoin_cells hT Q n]
   exact entropy_join_le A B
 
 /-- **Dynamical subadditivity of the Kolmogorov–Sinai entropy under joins:**
@@ -144,11 +140,11 @@ converges to `h(α, T) + h(β, T)` (`Tendsto.add`); passing the pointwise inequa
 lemma ksEntropyPartition_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabilityMeasure μ]
     {T : α → α} (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ ι)
     (Q : MeasurePartition μ κ) :
-    ksEntropyPartition hT (joinPartition P Q)
-      ≤ ksEntropyPartition hT P + ksEntropyPartition hT Q := by
+    ksEntropyPartition T (joinPartition P Q)
+      ≤ ksEntropyPartition T P + ksEntropyPartition T Q := by
   have hsum : Tendsto
-      (fun n => ksEntropySeq hT P n / n + ksEntropySeq hT Q n / n) atTop
-      (𝓝 (ksEntropyPartition hT P + ksEntropyPartition hT Q)) :=
+      (fun n => ksEntropySeq T P n / n + ksEntropySeq T Q n / n) atTop
+      (𝓝 (ksEntropyPartition T P + ksEntropyPartition T Q)) :=
     (tendsto_ksEntropySeq hT P).add (tendsto_ksEntropySeq hT Q)
   refine le_of_tendsto_of_tendsto' (tendsto_ksEntropySeq hT (joinPartition P Q)) hsum ?_
   intro n

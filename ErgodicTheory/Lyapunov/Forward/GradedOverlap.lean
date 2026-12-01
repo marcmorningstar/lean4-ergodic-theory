@@ -93,10 +93,8 @@ theorem toEuclideanLin_cfc_fix_eigenvector {d : ℕ} (M : Matrix (Fin d) (Fin d)
     (hev : Matrix.toEuclideanLin M v = lam • v) (hf : f lam = 1) :
     Matrix.toEuclideanLin (cfc f M) v = v := by
   classical
-  -- expand v in the eigenbasis: v = ∑ i, ⟪b i, v⟫ • b i
   have hexp : ∑ i, (inner ℝ (hM.eigenvectorBasis i) v : ℝ) • hM.eigenvectorBasis i = v :=
     hM.eigenvectorBasis.sum_repr' v
-  -- componentwise: if ⟪b j, v⟫ ≠ 0 then eigenvalues j = lam.
   have hcomp : ∀ j, (inner ℝ (hM.eigenvectorBasis j) v : ℝ) ≠ 0 → hM.eigenvalues j = lam := by
     intro j hj
     have hMbj : Matrix.toEuclideanLin M (hM.eigenvectorBasis j)
@@ -115,7 +113,6 @@ theorem toEuclideanLin_cfc_fix_eigenvector {d : ℕ} (M : Matrix (Fin d) (Fin d)
     have heq : lam * (inner ℝ (hM.eigenvectorBasis j) v : ℝ)
         = hM.eigenvalues j * (inner ℝ (hM.eigenvectorBasis j) v : ℝ) := by rw [← e1, e3, e2]
     exact (mul_right_cancel₀ hj heq).symm
-  -- now compute cfc f M applied to v
   calc Matrix.toEuclideanLin (cfc f M) v
       = Matrix.toEuclideanLin (cfc f M)
           (∑ i, (inner ℝ (hM.eigenvectorBasis i) v : ℝ) • hM.eigenvectorBasis i) := by rw [hexp]
@@ -138,7 +135,6 @@ theorem tendsto_toEuclideanLin_apply {d : ℕ} {P : ℕ → Matrix (Fin d) (Fin 
     (u : EuclideanSpace ℝ (Fin d)) :
     Filter.Tendsto (fun m => Matrix.toEuclideanLin (P m) u) Filter.atTop
       (𝓝 (Matrix.toEuclideanLin Pinf u)) := by
-  -- `M ↦ toEuclideanLin M u` is linear in `M` over a finite-dimensional domain, hence continuous.
   let L : Matrix (Fin d) (Fin d) ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
     { toFun := fun M => Matrix.toEuclideanLin M u
       map_add' := by intro M N; simp only [map_add, LinearMap.add_apply]
@@ -159,18 +155,15 @@ theorem abs_inner_le_of_bandProjector_mass_bound {d : ℕ}
     (hfix : Matrix.toEuclideanLin Pinf w = w) {B : ℝ}
     (hbound : ∀ᶠ m : ℕ in Filter.atTop, ‖Matrix.toEuclideanLin (P m) u‖ ≤ B) :
     |(inner ℝ w u : ℝ)| ≤ B := by
-  -- Pinf self-adjoint ⟹ ⟪w, Pinf u⟫ = ⟪Pinf w, u⟫ = ⟪w, u⟫.
   have hPinfsym : (Matrix.toEuclideanLin Pinf).IsSymmetric := by
     rw [Matrix.isSymmetric_toEuclideanLin_iff]
     rwa [Matrix.isHermitian_iff_isSelfAdjoint]
   have hkey : (inner ℝ w u : ℝ) = (inner ℝ w (Matrix.toEuclideanLin Pinf u) : ℝ) := by
     rw [← hPinfsym w u, hfix]
-  -- ⟪w, toEuclideanLin (P m) u⟫ → ⟪w, toEuclideanLin Pinf u⟫
   have htend : Filter.Tendsto
       (fun m => (inner ℝ w (Matrix.toEuclideanLin (P m) u) : ℝ)) Filter.atTop
       (𝓝 (inner ℝ w (Matrix.toEuclideanLin Pinf u) : ℝ)) :=
     Filter.Tendsto.inner tendsto_const_nhds (tendsto_toEuclideanLin_apply hP u)
-  -- |⟪w, P m u⟫| ≤ ‖P m u‖ ≤ B eventually, so the limit ⟪w, Pinf u⟫ has |·| ≤ B.
   have habs : ∀ᶠ m : ℕ in Filter.atTop,
       |(inner ℝ w (Matrix.toEuclideanLin (P m) u) : ℝ)| ≤ B := by
     filter_upwards [hbound] with m hm

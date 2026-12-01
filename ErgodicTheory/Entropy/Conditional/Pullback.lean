@@ -88,7 +88,6 @@ lemma condEntropy_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabi
   rw [condEntropy_def, condEntropy_def, condEntropy_def,
     ← integral_add (integrable_condEntropy_integrand h𝒜 P.cells (fun i => P.measurable i))
       (integrable_condEntropy_integrand h𝒜 Q.cells (fun j => Q.measurable j))]
-  -- Pointwise bound on the integrand for `μ`-a.e. `ω`, via the kernel-level partitions.
   have hbound : ∀ᵐ ω ∂μ,
       (∑ x, Real.negMulLog
           (@condExpKernel α mα _ μ _ 𝒜 ω ((joinCells P.cells Q.cells) x)).toReal)
@@ -96,7 +95,6 @@ lemma condEntropy_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabi
           + ∑ j, Real.negMulLog (@condExpKernel α mα _ μ _ 𝒜 ω (Q.cells j)).toReal := by
     filter_upwards [condExpKernel_pairwise_aedisjoint h𝒜 P,
       condExpKernel_pairwise_aedisjoint h𝒜 Q] with ω hPd hQd
-    -- The kernel is a probability measure, and `P`, `Q` are partitions for it.
     have : IsProbabilityMeasure (@condExpKernel α mα _ μ _ 𝒜 ω) :=
       IsMarkovKernel.isProbabilityMeasure ω
     let Pω : MeasurePartition (@condExpKernel α mα _ μ _ 𝒜 ω) ι :=
@@ -106,7 +104,6 @@ lemma condEntropy_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabi
     have hjoin := entropy_join_le Pω Qω
     rw [entropy_def, entropy_def, entropy_def] at hjoin
     exact hjoin
-  -- Integrate the pointwise inequality.
   exact integral_mono_ae
     (integrable_condEntropy_integrand h𝒜 (joinCells P.cells Q.cells)
       (fun x => (P.measurable x.1).inter (Q.measurable x.2)))

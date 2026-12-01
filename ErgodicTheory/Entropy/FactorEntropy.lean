@@ -32,8 +32,8 @@ coincide for every `n`, hence so do their Fekete limits.
 
 ## Main results
 
-* `ErgodicTheory.Entropy.factor_relative_eq`: `ksEntropyPartition hT (R.pulledBack hπ) =
-  ksEntropyPartition hS R`, the factor-relative entropy invariance.
+* `ErgodicTheory.Entropy.factor_relative_eq`: `ksEntropyPartition T (R.pulledBack hπ) =
+  ksEntropyPartition S R`, the factor-relative entropy invariance.
 
 ## References
 
@@ -81,11 +81,9 @@ of the cell at `f` of the iterated join of `R`:
 lemma ksJoinCells_pulledBack {T : α → α} {S : β → β} {π : α → β}
     (hπS : π ∘ T = S ∘ π) (R : ι → Set β) (n : ℕ) (f : Fin n → ι) :
     ksJoinCells (fun i => π ⁻¹' R i) T n f = π ⁻¹' ksJoinCells R S n f := by
-  -- `π ∘ T^[k] = S^[k] ∘ π` for all `k`, via `Semiconj.iterate_right`.
   have hsemi : Function.Semiconj π T S := Function.semiconj_iff_comp_eq.mpr hπS
   rw [ksJoinCells_apply, ksJoinCells_apply, Set.preimage_iInter]
   refine Set.iInter_congr fun k => ?_
-  -- `T^[k] ⁻¹' (π ⁻¹' R (f k)) = π ⁻¹' (S^[k] ⁻¹' R (f k))`.
   rw [← Set.preimage_comp, ← Set.preimage_comp, (hsemi.iterate_right (k : ℕ)).comp_eq]
 
 variable [Fintype ι]
@@ -102,19 +100,16 @@ the iterated join of `R` (`ksJoinCells_pulledBack`), and `μ(π⁻¹E) = ν(E)` 
 so the two iterated-join entropy *sequences* `ksEntropySeq` agree as functions of `n`; the
 subadditive sequences are therefore equal and have equal Fekete limits
 (`Subadditive.lim_eq_of_eq`). -/
-theorem factor_relative_eq {μ : Measure α} {ν : Measure β} [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] {T : α → α} {S : β → β} {π : α → β}
-    (hT : MeasurePreserving T μ μ) (hS : MeasurePreserving S ν ν)
+theorem factor_relative_eq {μ : Measure α} {ν : Measure β} {T : α → α} {S : β → β} {π : α → β}
+    (hS : MeasurePreserving S ν ν)
     (hπ : MeasurePreserving π μ ν) (hπS : π ∘ T = S ∘ π) (R : MeasurePartition ν ι) :
-    ksEntropyPartition hT (R.pulledBack hπ) = ksEntropyPartition hS R := by
-  rw [ksEntropyPartition, ksEntropyPartition]
-  refine Subadditive.lim_eq_of_eq _ _ (funext fun n => ?_)
-  -- The two iterated-join entropy sequences coincide at `n`.
-  rw [ksEntropySeq, ksEntropySeq, ksJoin_cells, ksJoin_cells, entropy_def, entropy_def]
-  refine Finset.sum_congr rfl fun f _ => ?_
-  -- Cells coincide under `π`-preimage, and `μ(π⁻¹E) = ν(E)`.
-  rw [MeasurePartition.pulledBack_cells, ksJoinCells_pulledBack hπS R.cells n f]
-  rw [hπ.measure_preimage]
-  exact ((ksJoin hS R n).measurable f).nullMeasurableSet
+    ksEntropyPartition T (R.pulledBack hπ) = ksEntropyPartition S R := by
+  have h : ∀ n, ksEntropySeq T (R.pulledBack hπ) n = ksEntropySeq S R n := fun n => by
+    rw [ksEntropySeq, ksEntropySeq, entropy_def, entropy_def]
+    refine Finset.sum_congr rfl fun f _ => ?_
+    rw [MeasurePartition.pulledBack_cells, ksJoinCells_pulledBack hπS R.cells n f]
+    rw [hπ.measure_preimage]
+    exact ((ksJoin hS R n).measurable f).nullMeasurableSet
+  simp only [ksEntropyPartition, h]
 
 end ErgodicTheory.Entropy

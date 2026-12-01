@@ -120,7 +120,6 @@ theorem norm_sq_compound_mul_ge (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ} (hB :
     (M : Matrix (Fin d) (Fin d) ℝ) (hcBipos : 0 < ‖compoundMatrix k B⁻¹‖) :
     ‖compoundMatrix k M‖ ^ 2 / ‖compoundMatrix k B⁻¹‖ ^ 2
       ≤ ‖compoundMatrix k (B * M)‖ ^ 2 := by
-  -- `cM ≤ cBi · ‖compound(B·M)‖` from the compound factorisation + submultiplicativity.
   have hstep : ‖compoundMatrix k M‖
       ≤ ‖compoundMatrix k B⁻¹‖ * ‖compoundMatrix k (B * M)‖ := by
     conv_lhs => rw [compoundMatrix_eq_inv_mul k hB M]
@@ -201,13 +200,10 @@ theorem rayleigh_deficit_le (k : ℕ) {B : Matrix (Fin d) (Fin d) ℝ} (hB : B.d
       ≤ (1 - 1 / (‖compoundMatrix k B‖ * ‖compoundMatrix k B⁻¹‖) ^ 2)
           * ‖compoundMatrix k M‖ ^ 2 := by
   rw [rayleigh_compound_eq_norm_sq]
-  -- (1) `v'` achieves the op-norm of `compound(B·M)`, then the per-vector step:
-  --     `‖compound(B·M)‖ ≤ ‖compound B‖·‖compound M v'‖`.
   have hstep1 : ‖compoundMatrix k (B * M)‖
       ≤ ‖compoundMatrix k B‖ * ‖Matrix.toEuclideanLin (compoundMatrix k M) v'‖ := by
     rw [← htop, toEuclideanLin_compoundMatrix_mul, LinearMap.comp_apply]
     exact norm_toEuclideanLin_apply_le _ _
-  -- (2) `‖compound M‖ ≤ ‖(compound B)⁻¹‖·‖compound(B·M)‖` from the compound factorisation.
   have hstep2 : ‖compoundMatrix k M‖
       ≤ ‖compoundMatrix k B⁻¹‖ * ‖compoundMatrix k (B * M)‖ := by
     conv_lhs => rw [compoundMatrix_eq_inv_mul k hB M]
@@ -286,7 +282,6 @@ theorem offdiag_residual_norm_le
   set C := LinearMap.adjoint G' ∘ₗ G' with hC
   set res := C v₀ - (inner ℝ (C v₀) v₀ : ℝ) • v₀ with hres
   have hresperp : (inner ℝ res v₀ : ℝ) = 0 := residual_orthogonal hv₀
-  -- key inner bound: for z ⊥ v₀, ⟪res, z⟫ ≤ τ₀τ₁nH² ‖z‖
   have hkey : ∀ z : E, (inner ℝ z v₀ : ℝ) = 0 →
       (inner ℝ res z : ℝ) ≤ τ₀ * τ₁ * nH ^ 2 * ‖z‖ := by
     intro z hz
@@ -386,7 +381,6 @@ theorem norm_offdiag_residual_compound_le (k : ℕ) (B M : Matrix (Fin d) (Fin d
         - (inner ℝ ((LinearMap.adjoint (Matrix.toEuclideanLin (compoundMatrix k (B * M))) ∘ₗ
             Matrix.toEuclideanLin (compoundMatrix k (B * M))) v₀) v₀ : ℝ) • v₀‖
       ≤ ‖compoundMatrix k M‖ * Real.sqrt μ₁ * ‖compoundMatrix k B‖ ^ 2 := by
-  -- discharge `hperp`: `‖Gₙ z‖ ≤ √μ₁` for `z ⊥ v₀`, `‖z‖ ≤ 1`.
   have hperp : ∀ z, (inner ℝ z v₀ : ℝ) = 0 → ‖z‖ ≤ 1 →
       ‖Matrix.toEuclideanLin (compoundMatrix k M) z‖ ≤ Real.sqrt μ₁ := by
     intro z hz hzn
@@ -402,7 +396,6 @@ theorem norm_offdiag_residual_compound_le (k : ℕ) (B M : Matrix (Fin d) (Fin d
         = Real.sqrt (‖Matrix.toEuclideanLin (compoundMatrix k M) z‖ ^ 2) :=
           (Real.sqrt_sq hnn).symm
       _ ≤ Real.sqrt μ₁ := Real.sqrt_le_sqrt hsq
-  -- apply the abstract residual estimate with the functoriality `G' = H ∘ₗ G`.
   exact offdiag_residual_norm_le
     (G := Matrix.toEuclideanLin (compoundMatrix k M))
     (H := Matrix.toEuclideanLin (compoundMatrix k B))
@@ -465,7 +458,6 @@ private lemma conjExteriorMap_onbTriv_diag {ι : Type*} [Fintype ι] [LinearOrde
       = (∏ a ∈ ((wIndexEquiv u k).symm i : Set.powersetCard ι k).val, lam a)
           • EuclideanSpace.basisFun _ ℝ i := by
   classical
-  -- `conjExteriorMap ... (basisFun i) = onbTriv u (⋀^k f (wedge u_{Sᵢ}))`.
   rw [conjExteriorMap]
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
   rw [show (onbTriv u k).symm (EuclideanSpace.basisFun (Fin (Module.finrank ℝ (⋀[ℝ]^k E))) ℝ i)
@@ -483,7 +475,6 @@ theorem inner_hodgeTrivialization_ιMulti (k : ℕ) (v w : Fin k → E) :
         (hodgeTrivialization k (exteriorPower.ιMulti ℝ k w)) : ℝ)
       = (Matrix.of fun i j => (inner ℝ (v j) (w i) : ℝ)).det := by
   classical
-  -- the Hodge trivialization is the standard o.n.-basis wedge trivialization.
   have hStd : hodgeTrivialization (E := E) k = onbTriv (stdOrthonormalBasis ℝ E) k := by
     unfold hodgeTrivialization onbTriv wedgeBasis wedgeIndexEquiv wIndexEquiv
     rfl
@@ -512,7 +503,6 @@ private lemma diag_isSymmetric {N : ℕ}
     (hg : ∀ i, g (EuclideanSpace.basisFun (Fin N) ℝ i)
       = c i • EuclideanSpace.basisFun (Fin N) ℝ i) :
     g.IsSymmetric := by
-  -- check symmetry on the standard basis, then extend bilinearly.
   have hbasis : ∀ i j, (inner ℝ (g (EuclideanSpace.basisFun (Fin N) ℝ i))
       (EuclideanSpace.basisFun (Fin N) ℝ j) : ℝ)
       = inner ℝ (EuclideanSpace.basisFun (Fin N) ℝ i)
@@ -552,7 +542,6 @@ private lemma diag_rayleigh_ceiling {N : ℕ}
     (w : EuclideanSpace ℝ (Fin N))
     (hw : (inner ℝ w (EuclideanSpace.basisFun (Fin N) ℝ i₀) : ℝ) = 0) :
     (inner ℝ (g w) w : ℝ) ≤ μ₁ * ‖w‖ ^ 2 := by
-  -- expand `w` in the standard basis; the Rayleigh quotient is the weighted sum `∑ cᵢ (wᵢ)²`.
   have hwi₀ : w i₀ = 0 := by
     have := hw
     rw [EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_right] at this
@@ -566,7 +555,6 @@ private lemma diag_rayleigh_ceiling {N : ℕ}
     apply Finset.sum_congr rfl
     intro i _
     rw [map_smul, hg i]
-  -- `⟪g w, w⟫ = ∑ cᵢ (wᵢ)²`.
   have hray : (inner ℝ (g w) w : ℝ) = ∑ i, c i * (w i) ^ 2 := by
     rw [hgw, sum_inner]
     apply Finset.sum_congr rfl
@@ -575,7 +563,6 @@ private lemma diag_rayleigh_ceiling {N : ℕ}
       EuclideanSpace.inner_single_left, map_one, one_mul]
     simp only [RCLike.conj_to_real]
     ring
-  -- `‖w‖² = ∑ (wᵢ)²`.
   have hnorm : ‖w‖ ^ 2 = ∑ i, (w i) ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]
     apply Finset.sum_congr rfl
@@ -622,15 +609,12 @@ theorem plucker_eigenpair_ceiling {n : ℕ} (f : E →ₗ[ℝ] E)
   classical
   set N := Module.finrank ℝ (⋀[ℝ]^k E) with hN
   set C := conjExteriorMap k (onbTriv u k) (onbTriv u k) f with hC
-  -- the diagonal weight `c i = ∏_{a ∈ Sᵢ} lam a`.
   set c : Fin N → ℝ := fun i =>
     ∏ a ∈ ((wIndexEquiv u k).symm i : Set.powersetCard (Fin n) k).val, lam (a : ℕ) with hcdef
-  -- the diagonalization: `C (basisFun i) = c i • basisFun i`.
   have hCdiag : ∀ i, C (EuclideanSpace.basisFun (Fin N) ℝ i)
       = c i • EuclideanSpace.basisFun (Fin N) ℝ i := by
     intro i
     rw [hC, conjExteriorMap_onbTriv_diag f u (fun j => lam (j : ℕ)) hf k]
-  -- the top prefix embedding/set and its index `i₀`.
   set topEmb : Fin k ↪o Fin n :=
     { toFun := fun i => ⟨i, lt_of_lt_of_le i.2 hkn⟩
       inj' := fun i j h => Fin.ext (by simpa using congrArg Fin.val h)
@@ -639,7 +623,6 @@ theorem plucker_eigenpair_ceiling {n : ℕ} (f : E →ₗ[ℝ] E)
   set i₀ : Fin N := wIndexEquiv u k topSet with hi₀def
   have hS₀ : (wIndexEquiv u k).symm i₀ = topSet := by rw [hi₀def, Equiv.symm_apply_apply]
   have htopval : ∀ i : Fin k, (topEmb i : Fin n).val = (i : ℕ) := fun _ => rfl
-  -- `∏_{a ∈ topSet} g a = ∏_{j} g (topEmb j)` for any `g`.
   have htopprod : ∀ g : Fin n → ℝ, ∏ a ∈ topSet.val, g a = ∏ j, g (topEmb j) := by
     intro g
     have hval : topSet.val = Finset.univ.image (topEmb) := by
@@ -651,14 +634,12 @@ theorem plucker_eigenpair_ceiling {n : ℕ} (f : E →ₗ[ℝ] E)
       · rintro ⟨j, hj⟩; exact ⟨j, Finset.mem_univ _, hj⟩
       · rintro ⟨j, _, hj⟩; exact ⟨j, hj⟩
     rw [hval, Finset.prod_image (fun x _ y _ h => topEmb.injective h)]
-  -- the top weight `c i₀ = ∏_{i<k} lam i = μ₀`.
   set μ₀ : ℝ := ∏ i ∈ Finset.range k, lam i with hμ₀
   set μ₁ : ℝ := (∏ i ∈ Finset.range (k-1), lam i) * lam k with hμ₁
   have hci₀ : c i₀ = μ₀ := by
     rw [hcdef]; simp only
     rw [hS₀, htopprod (fun a => lam (a : ℕ)), hμ₀, Finset.prod_range fun i => lam i]
     exact Finset.prod_congr rfl (fun j _ => by simp only [htopval])
-  -- maximality: `c i ≤ μ₀` for all i.
   have hmax : ∀ i, c i ≤ μ₀ := by
     intro i
     rw [hcdef]; simp only
@@ -672,22 +653,18 @@ theorem plucker_eigenpair_ceiling {n : ℕ} (f : E →ₗ[ℝ] E)
     · exact fun a b hab => hanti (by exact_mod_cast (Fin.le_def.mp hab))
     · exact fun a => hpos _
     · exact le_of_eq (Finset.prod_congr rfl (fun j _ => by simp only [htopval]))
-  -- second-largest: `c i ≤ μ₁` for `i ≠ i₀`.
   have hsecond : ∀ i, i ≠ i₀ → c i ≤ μ₁ := by
     intro i hi
     rw [hcdef]; simp only
-    -- the enumeration of `Sᵢ` and the non-top fact.
     set S := ((wIndexEquiv u k).symm i : Set.powersetCard (Fin n) k) with hS
     set e := Set.powersetCard.ofFinEmbEquiv.symm S with he
     have hSne : S ≠ topSet := by
       intro h
       apply hi
       rw [hi₀def, ← h, hS, Equiv.apply_symm_apply]
-    -- `∏_{a∈S} lam a = ∏_j lam (e j)`.
     have hprodeq : ∏ a ∈ (S : Finset (Fin n)), lam (a : ℕ) = ∏ j, lam (e j : ℕ) := by
       rw [he]; exact (prod_ofFinEmbEquiv_symm (fun a : Fin n => lam (a : ℕ)) S).symm
     rw [hprodeq]
-    -- non-top: the images differ.
     have himgS : (S : Finset (Fin n)) = Finset.univ.image (fun j : Fin k => e j) := by
       have himg : (S : Finset (Fin n))
           = Finset.univ.image (Set.powersetCard.ofFinEmbEquiv.symm S) := by
@@ -712,21 +689,17 @@ theorem plucker_eigenpair_ceiling {n : ℕ} (f : E →ₗ[ℝ] E)
       rw [show (S : Finset (Fin n)) = S.val from rfl, show topSet.val = topSet.val from rfl,
         himgS, htopImg, h]
       rfl
-    -- top element of `S` is `≥ k`.
     have htopge : k ≤ (e ⟨k-1, by omega⟩ : ℕ) := top_elem_ge hk1 hkn e hImgNe
-    -- specialize the product bound with `m = k-1`, i.e. `k = m+1`.
     obtain ⟨m, rfl⟩ : ∃ m, k = m + 1 := ⟨k-1, by omega⟩
     rw [hμ₁, Nat.add_sub_cancel]
     have hbound := prod_le_second_aux (n := n) m lam hanti hpos e (by simpa using htopge)
     exact hbound
-  -- assemble.
   refine ⟨i₀, diag_isSymmetric C c hCdiag, ?_, ?_, ?_⟩
   · rw [hCdiag i₀, hci₀]
   · have hpre_pos : 0 < ∏ i ∈ Finset.range (k-1), lam i := by
       apply Finset.prod_pos
       intro j hj
       rw [Finset.mem_range] at hj
-      -- `lam j ≥ lam (k-1) > lam k ≥ 0`, since `j ≤ k-1` and `lam` antitone.
       have hjle : lam (k-1) ≤ lam j := hanti (by omega)
       exact lt_of_lt_of_le (lt_of_le_of_lt (hpos k) hgap) hjle
     change μ₁ < μ₀
@@ -854,8 +827,7 @@ theorem plucker_eigenpair_ceiling' {n : ℕ} (f : E →ₗ[ℝ] E)
     have hbound := prod_le_second_aux (n := n) m lam hanti hpos e (by simpa using htopge)
     exact hbound
   refine ⟨i₀, ?_, ?_, ?_, ?_⟩
-  · -- `basisFun i₀ = onbTriv u k (wedge of top-k eigenframe)`.
-    have hwedge : (u.toBasis.exteriorPower k) topSet
+  · have hwedge : (u.toBasis.exteriorPower k) topSet
         = exteriorPower.ιMulti ℝ k (fun j : Fin k => u ⟨j, lt_of_lt_of_le j.2 hkn⟩) := by
       rw [exteriorPower.basis_apply, exteriorPower.ιMulti_family]
       have hsymm : Set.powersetCard.ofFinEmbEquiv.symm topSet = topEmb := by
@@ -961,7 +933,6 @@ lemma eigenpair_ceiling_transport {ιE ιE' : Type*}
         (inner ℝ (conjExteriorMap k (onbTriv b k) (onbTriv b k) f w) w : ℝ) ≤ μ₁ * ‖w‖ ^ 2 := by
   set W := onbChange b b' k with hW
   set e₀ := EuclideanSpace.basisFun (Fin (Module.finrank ℝ (⋀[ℝ]^k E))) ℝ i₀ with he₀
-  -- conjugation `C_b p = W⁻¹ (C_{b'} (W p))`.
   have hconj : ∀ p, conjExteriorMap k (onbTriv b k) (onbTriv b k) f p
       = W.symm (conjExteriorMap k (onbTriv b' k) (onbTriv b' k) f (W p)) := by
     intro p
@@ -1045,18 +1016,14 @@ theorem plucker_eigenpair_ceiling_standard {n : ℕ} (Q : Matrix (Fin d) (Fin d)
           (inner ℝ (Matrix.toEuclideanLin (compoundMatrix k Q) w) w : ℝ)
             ≤ ((∏ i ∈ Finset.range (k-1), lam i) * lam k) * ‖w‖ ^ 2 := by
   classical
-  -- eigenbasis-coords Plücker data (top eigenpair + ceiling).
   obtain ⟨i₀, _hsym, hev, hgapμ, hceil⟩ :=
     plucker_eigenpair_ceiling (Matrix.toEuclideanLin Q) u lam hanti hpos hf hk1 hkn hgap
-  -- transport to standard (`basisFun`) wedge coordinates via the orthogonal `onbChange`.
   obtain ⟨hv₀norm, hv₀ev, hv₀ceil⟩ :=
     eigenpair_ceiling_transport (EuclideanSpace.basisFun (Fin d) ℝ) u k
       (Matrix.toEuclideanLin Q) i₀ _ _ hev hceil
-  -- the transported eigenvector, named once.
   refine ⟨(onbChange (EuclideanSpace.basisFun (Fin d) ℝ) u k).symm
       (EuclideanSpace.basisFun _ ℝ i₀), hv₀norm, ?_, hgapμ, ?_⟩
-  · -- identify the standard-coords conjugated compound with the compound matrix.
-    rw [← conjExteriorMap_basisFun_toEuclideanLin_eq_compound k Q]
+  · rw [← conjExteriorMap_basisFun_toEuclideanLin_eq_compound k Q]
     exact hv₀ev
   · intro w hw
     rw [← conjExteriorMap_basisFun_toEuclideanLin_eq_compound k Q]
@@ -1102,14 +1069,11 @@ theorem plucker_eigenpair_ceiling_standard' {n : ℕ} (Q : Matrix (Fin d) (Fin d
         (inner ℝ (Matrix.toEuclideanLin (compoundMatrix k Q) w) w : ℝ)
           ≤ ((∏ i ∈ Finset.range (k-1), lam i) * lam k) * ‖w‖ ^ 2 := by
   classical
-  -- eigenbasis-coords data with the EXPLICIT top index and its wedge characterization.
   obtain ⟨i₀, hbasis, hev, hgapμ, hceil⟩ :=
     plucker_eigenpair_ceiling' (Matrix.toEuclideanLin Q) u lam hanti hpos hf hk1 hkn hgap
-  -- transport to standard (`basisFun`) wedge coordinates.
   obtain ⟨hv₀norm, hv₀ev, hv₀ceil⟩ :=
     eigenpair_ceiling_transport (EuclideanSpace.basisFun (Fin d) ℝ) u k
       (Matrix.toEuclideanLin Q) i₀ _ _ hev hceil
-  -- the transported witness equals the explicit standard wedge `w₀`.
   set w₀ := onbTriv (EuclideanSpace.basisFun (Fin d) ℝ) k
       (exteriorPower.ιMulti ℝ k (fun j : Fin k => u ⟨j, lt_of_lt_of_le j.2 hkn⟩)) with hw₀
   have hwit : (onbChange (EuclideanSpace.basisFun (Fin d) ℝ) u k).symm

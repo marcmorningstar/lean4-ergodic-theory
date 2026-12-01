@@ -58,19 +58,14 @@ theorem lapCount_unique (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) {t : ℝ} (ht :
     lapCount T hτ hc hcpos t x = m := by
   have hmono : StrictMono (fun k : ℕ => returnTime T hτ k x) :=
     returnTime_strictMono T hτ hc hcpos x
-  -- Compare the two sandwiches `returnTime (lapCount …) ≤ t < returnTime (lapCount … + 1)`
-  -- and `returnTime m ≤ t < returnTime (m + 1)` through strict monotonicity of the return times.
   have hsand_lo := lapCount_returnTime_le T hτ hc hcpos ht x
   have hsand_hi := lapCount_lt_returnTime_succ T hτ hc hcpos ht x
-  -- `lapCount ≤ m`: else `m + 1 ≤ lapCount`, so `returnTime (m+1) ≤ returnTime (lapCount) ≤ t`.
   have hle : lapCount T hτ hc hcpos t x ≤ m := by
     by_contra h
     rw [not_le] at h
     have : returnTime T hτ (m + 1) x ≤ t :=
       le_trans (hmono.monotone (Nat.succ_le_of_lt h)) hsand_lo
     linarith
-  -- `m ≤ lapCount`: else `lapCount + 1 ≤ m`, so `returnTime m ≤ t` and the strict upper bound
-  -- `t < returnTime (lapCount + 1) x` collide via `returnTime (lapCount + 1) ≤ returnTime m`.
   have hge : m ≤ lapCount T hτ hc hcpos t x := by
     by_contra h
     rw [not_le] at h
@@ -87,7 +82,6 @@ theorem lapCount_mono (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) {s t : ℝ} (hs :
   have ht : 0 ≤ t := le_trans hs hst
   have hmono : StrictMono (fun k : ℕ => returnTime T hτ k x) :=
     returnTime_strictMono T hτ hc hcpos x
-  -- `returnTime (lapCount s x) x ≤ s ≤ t < returnTime (lapCount t x + 1) x`.
   have hlo := lapCount_returnTime_le T hτ hc hcpos hs x
   have hhi := lapCount_lt_returnTime_succ T hτ hc hcpos ht x
   have hchain : returnTime T hτ (lapCount T hτ hc hcpos s x) x
@@ -105,13 +99,10 @@ theorem lapCount_returnTime_add (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (n : �
     lapCount T hτ hc hcpos (returnTime T hτ n x + r) x
       = n + lapCount T hτ hc hcpos r ((⇑T)^[n] x) := by
   set y := (⇑T)^[n] x with hy
-  -- The boundary time is nonnegative.
   have htn : 0 ≤ returnTime T hτ n x := returnTime_nonneg T hτ hc hcpos n x
   have ht : 0 ≤ returnTime T hτ n x + r := by linarith
-  -- Residual sandwich at the shifted base point `y`.
   have hrlo := lapCount_returnTime_le T hτ hc hcpos hr y
   have hrhi := lapCount_lt_returnTime_succ T hτ hc hcpos hr y
-  -- Lower half of the boundary sandwich, via `returnTime ((lapCount r y) + n) x`.
   have hlo : returnTime T hτ (n + lapCount T hτ hc hcpos r y) x
       ≤ returnTime T hτ n x + r := by
     have hsplit : returnTime T hτ (lapCount T hτ hc hcpos r y + n) x
@@ -119,7 +110,6 @@ theorem lapCount_returnTime_add (hc : ∀ x, c ≤ τ x) (hcpos : 0 < c) (n : �
       returnTime_add T hτ (lapCount T hτ hc hcpos r y) n x
     rw [Nat.add_comm n (lapCount T hτ hc hcpos r y), hsplit]
     linarith
-  -- Upper half of the boundary sandwich, via `returnTime ((lapCount r y + 1) + n) x`.
   have hhi : returnTime T hτ n x + r
       < returnTime T hτ (n + lapCount T hτ hc hcpos r y + 1) x := by
     have hsplit : returnTime T hτ (lapCount T hτ hc hcpos r y + 1 + n) x

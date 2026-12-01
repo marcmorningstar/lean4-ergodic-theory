@@ -48,7 +48,7 @@ variable {d : ℕ}
 /-- The Pi measurable structure on matrices is the Borel structure of the L2 operator-norm
 topology (which is definitionally the Pi product topology), so it is an
 `OpensMeasurableSpace`. -/
-instance instOpensMeasurableSpaceMatrix :
+scoped instance instOpensMeasurableSpaceMatrix :
     OpensMeasurableSpace (Matrix (Fin d) (Fin d) ℝ) :=
   inferInstanceAs (OpensMeasurableSpace (Fin d → Fin d → ℝ))
 

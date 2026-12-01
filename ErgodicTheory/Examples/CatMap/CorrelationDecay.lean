@@ -118,7 +118,6 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
       (mul_nonneg (mul_nonneg (mul_nonneg hK hL) (Real.rpow_nonneg ht5.le _)) h1)
       (mul_nonneg (mul_nonneg hK hL) h2)
   intro k
-  -- The radius `R = λ^(k/2)` and its algebra.
   set R : ℝ := lam ^ ((k : ℝ) / 2) with hR_def
   have hRpos : 0 < R := by rw [hR_def]; exact Real.rpow_pos_of_pos hlam0 _
   have hR1 : 1 ≤ R := by rw [hR_def]; exact Real.one_le_rpow hlam1 (by positivity)
@@ -134,7 +133,6 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
     apply Real.rpow_le_rpow_of_exponent_le hlam1
     nlinarith [mul_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ (k : ℝ))
       (by linarith : (0 : ℝ) ≤ s + 2)]
-  -- The correlation term function and its dominating bound.
   set term : {b : Fin 2 → ℤ // b ≠ 0} → ℝ :=
     fun b => ‖mFourierCoeff f (catℤ ^ k *ᵥ (b : Fin 2 → ℤ))‖ * ‖mFourierCoeff g (b : Fin 2 → ℤ)‖
     with hterm_def
@@ -143,7 +141,6 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
   have hdom_sum : Summable
       (fun b : {b : Fin 2 → ℤ // b ≠ 0} => (K * L) * bracket (b : Fin 2 → ℤ) ^ (-s)) :=
     ((summable_bracket_rpow hs).mul_left (K * L)).subtype (· ≠ 0)
-  -- Uniform bound `‖ĉ_f(Aᵏ b)‖ ≤ K`, hence `term b ≤ K·L·⟨b⟩^(-s)`.
   have hdom : ∀ b : {b : Fin 2 → ℤ // b ≠ 0},
       term b ≤ (K * L) * bracket (b : Fin 2 → ℤ) ^ (-s) := by
     intro b
@@ -159,7 +156,6 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
   have hterm_sum : Summable term :=
     Summable.of_nonneg_of_le
       (fun b => mul_nonneg (norm_nonneg _) (norm_nonneg _)) hdom hdom_sum
-  -- Near-region pointwise bound via the norm-form expansion `lemma_beta`.
   have key_small : ∀ b : {b : Fin 2 → ℤ // b ≠ 0}, bracket (b : Fin 2 → ℤ) ≤ R →
       term b ≤ (K * L * ((Real.sqrt 5 - 2) * R) ^ (-s)) * bracket (b : Fin 2 → ℤ) ^ (-s) := by
     intro b hbR
@@ -189,9 +185,7 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
           mul_le_mul hff (hLb _) (norm_nonneg _)
             (mul_nonneg hK (Real.rpow_nonneg ht5R_pos.le _))
       _ = (K * L * ((Real.sqrt 5 - 2) * R) ^ (-s)) * bracket (b : Fin 2 → ℤ) ^ (-s) := by ring
-  -- The near/far split of `{b ≠ 0}` at radius `R`.
   set A : Set {b : Fin 2 → ℤ // b ≠ 0} := {x | bracket (x : Fin 2 → ℤ) ≤ R} with hA_def
-  -- Injections collapsing the double subtypes to the base lattice.
   have hinjA : Function.Injective
       (fun x : ↥A => ((x : {b : Fin 2 → ℤ // b ≠ 0}) : Fin 2 → ℤ)) := by
     intro x y h; exact Subtype.ext (Subtype.ext h)
@@ -199,7 +193,6 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
       ≤ ∑' n : Fin 2 → ℤ, bracket n ^ (-s) :=
     tsum_comp_le_tsum_of_inj (summable_bracket_rpow hs)
       (fun n => Real.rpow_nonneg (bracket_nonneg n) _) hinjA
-  -- Near part.
   have hAle : ∑' x : ↥A, term (x : {b : Fin 2 → ℤ // b ≠ 0})
       ≤ (K * L * (Real.sqrt 5 - 2) ^ (-s) * (∑' n, bracket n ^ (-s))) * θ ^ k := by
     have hconst_nonneg : (0 : ℝ) ≤ K * L * ((Real.sqrt 5 - 2) * R) ^ (-s) :=
@@ -223,7 +216,6 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
           rw [Real.mul_rpow ht5.le hRpos.le]; ring
       _ ≤ (K * L * (Real.sqrt 5 - 2) ^ (-s) * (∑' n, bracket n ^ (-s))) * θ ^ k :=
           mul_le_mul_of_nonneg_left hRs_le hcoeff_nonneg
-  -- Far part.
   have hSmem : ∀ n ∈ {n : Fin 2 → ℤ | R ≤ bracket n}, R ≤ bracket n := fun _ hn => hn
   have hmemS : ∀ x : ↥(Aᶜ), R ≤ bracket ((x : {b : Fin 2 → ℤ // b ≠ 0}) : Fin 2 → ℤ) := by
     intro x
@@ -238,8 +230,6 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
     exact Subtype.coe_injective (Subtype.coe_injective h)
   have hBsum_le : ∑' x : ↥(Aᶜ), bracket ((x : {b : Fin 2 → ℤ // b ≠ 0}) : Fin 2 → ℤ) ^ (-s)
       ≤ ∑' m : ↥{n : Fin 2 → ℤ | R ≤ bracket n}, bracket (m : Fin 2 → ℤ) ^ (-s) := by
-    -- elaborate the comparison first and only then match it against the goal: unifying
-    -- `tsum (f ∘ i)` with the expected type up front makes `whnf` explode
     have hsum : Summable
         (fun m : ↥{n : Fin 2 → ℤ | R ≤ bracket n} => bracket (m : Fin 2 → ℤ) ^ (-s)) :=
       (summable_bracket_rpow hs).subtype _
@@ -260,7 +250,6 @@ theorem catCorr_tsum_norm_le {s : ℝ} (hs : 2 < s) {f g : T2 → ℂ}
       _ ≤ (K * L) * ((∑' n, bracket n ^ (-((s + 2) / 2))) * R ^ (-((s - 2) / 2))) :=
           mul_le_mul_of_nonneg_left hBtail (mul_nonneg hK hL)
       _ = (K * L * (∑' n, bracket n ^ (-((s + 2) / 2)))) * θ ^ k := by rw [hRtail]; ring
-  -- Assemble.
   refine ⟨hterm_sum, ?_⟩
   have hsplit := hterm_sum.tsum_subtype_add_tsum_subtype_compl A
   calc (∑' b : {b : Fin 2 → ℤ // b ≠ 0}, term b)
@@ -307,7 +296,6 @@ theorem catCorr_decay_real₂ {s : ℝ} (hs : 2 < s) (f g : C(T2, ℝ))
   obtain ⟨C, hC, hbound⟩ := catCorr_decay hs F G hfF hgG
   refine ⟨C, hC, fun k => ?_⟩
   have hbk := hbound k
-  -- Rewrite the complex centred correlation as the real cast of the real one.
   have hcorr : (∫ t : T2, (starRingEnd ℂ) (F t) * G (catTorus^[k] t))
       = ((∫ t : T2, f t * g (catTorus^[k] t) : ℝ) : ℂ) := by
     rw [← integral_complex_ofReal]

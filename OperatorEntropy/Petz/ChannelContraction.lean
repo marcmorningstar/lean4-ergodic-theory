@@ -74,7 +74,6 @@ theorem KrausChannel.column_contraction (Λ : KrausChannel n m) (a : Λ.ι → M
   have hPadj : Pᴴ = ∑ i, (Λ.K i)ᴴ * (a i)ᴴ := by
     rw [hP, Matrix.conjTranspose_sum]
     exact Finset.sum_congr rfl fun i _ => by rw [Matrix.conjTranspose_mul]
-  -- The Gram identity at trace level.
   have hgram : (∑ i, (a i - P * (Λ.K i)ᴴ)ᴴ * (a i - P * (Λ.K i)ᴴ)).trace
       = (∑ i, (a i)ᴴ * a i).trace - (Pᴴ * P).trace := by
     have hexpand : ∀ i, (a i - P * (Λ.K i)ᴴ)ᴴ * (a i - P * (Λ.K i)ᴴ)
@@ -87,19 +86,16 @@ theorem KrausChannel.column_contraction (Λ : KrausChannel n m) (a : Λ.ι → M
     rw [Finset.sum_congr rfl fun i _ => hexpand i, Finset.sum_add_distrib,
       Finset.sum_sub_distrib, Finset.sum_sub_distrib, Matrix.trace_add, Matrix.trace_sub,
       Matrix.trace_sub]
-    -- T2 = tr(Pᴴ P)
     have hT2 : (∑ i, (a i)ᴴ * P * (Λ.K i)ᴴ).trace = (Pᴴ * P).trace := by
       rw [Matrix.trace_sum]
       have : ∀ i, ((a i)ᴴ * P * (Λ.K i)ᴴ).trace = ((Λ.K i)ᴴ * (a i)ᴴ * P).trace := fun i => by
         rw [Matrix.trace_mul_cycle]
       simp_rw [this, ← Matrix.trace_sum, ← Finset.sum_mul, ← hPadj]
-    -- T3 = tr(Pᴴ P)
     have hT3 : (∑ i, Λ.K i * Pᴴ * a i).trace = (Pᴴ * P).trace := by
       rw [Matrix.trace_sum]
       have : ∀ i, (Λ.K i * Pᴴ * a i).trace = (Pᴴ * (a i * Λ.K i)).trace := fun i => by
         rw [Matrix.trace_mul_cycle, Matrix.trace_mul_comm]
       simp_rw [this, ← Matrix.trace_sum, ← Matrix.mul_sum, ← hP]
-    -- T4 = tr(Pᴴ P)
     have hT4 : (∑ i, Λ.K i * (Pᴴ * P) * (Λ.K i)ᴴ).trace = (Pᴴ * P).trace := by
       rw [Matrix.trace_sum]
       have : ∀ i, (Λ.K i * (Pᴴ * P) * (Λ.K i)ᴴ).trace = ((Λ.K i)ᴴ * Λ.K i * (Pᴴ * P)).trace :=
@@ -164,23 +160,19 @@ theorem petzWChan_trace_contraction (Λ : KrausChannel n m) (ρ : DensityMatrix 
   set r := ρ.val ^ (1 / 2 : ℝ) with hr
   set P := Λ.adj Y with hPdef
   have hrH : rᴴ = r := (CFC.rpow_nonneg (a := ρ.val) (y := (1 / 2 : ℝ))).posSemidef.1
-  -- (W X)ᴴ (W X) = r Pᴴ P r
   have hWW : (petzWChan Λ ρ X)ᴴ * petzWChan Λ ρ X = r * (Pᴴ * P) * r := by
     unfold petzWChan
     rw [← hY, ← hr, ← hPdef, Matrix.conjTranspose_mul, hrH]
     simp only [Matrix.mul_assoc]
-  -- trace = tr(Pᴴ P ρ)
   have hrr : r * r = ρ.val := by
     rw [hr, ← CFC.rpow_add hρ.isUnit]; norm_num
     rw [CFC.rpow_one _ hρ.isStrictlyPositive.nonneg]
   have htrWW : ((petzWChan Λ ρ X)ᴴ * petzWChan Λ ρ X).trace = (Pᴴ * P * ρ.val).trace := by
     rw [hWW, Matrix.trace_mul_cycle, Matrix.trace_mul_comm, hrr]
-  -- Kadison–Schwarz defect D ⪰ 0
   set D := Λ.adj (Yᴴ * Y) - Pᴴ * P with hD
   have hDpsd : D.PosSemidef := by
     rw [hD, hPdef, Λ.kadison_schwarz_eq Y]
     exact Matrix.posSemidef_sum _ fun i _ => Matrix.posSemidef_conjTranspose_mul_self _
-  -- tr(D ρ) ≥ 0
   have hDρ : (0 : ℂ) ≤ (D * ρ.val).trace := by
     have : (D * ρ.val).trace = (r * D * r).trace := by
       rw [← hrr, Matrix.trace_mul_cycle, Matrix.trace_mul_comm]
@@ -189,18 +181,13 @@ theorem petzWChan_trace_contraction (Λ : KrausChannel n m) (ρ : DensityMatrix 
       have := hDpsd.conjTranspose_mul_mul_same r
       rwa [hrH] at this
     exact hpsd.trace_nonneg
-  -- tr(Pᴴ P ρ) = tr(Λ†(YᴴY) ρ) - tr(D ρ) ≤ tr(Λ†(YᴴY) ρ)
   have hsplit : (Pᴴ * P * ρ.val).trace = (Λ.adj (Yᴴ * Y) * ρ.val).trace - (D * ρ.val).trace := by
     rw [hD, sub_mul, Matrix.trace_sub]; ring
-  -- tr(Λ†(YᴴY) ρ) = tr(Xᴴ X)
   have hfin : (Λ.adj (Yᴴ * Y) * ρ.val).trace = (Xᴴ * X).trace := by
     rw [KrausChannel.trace_adj_mul]
-    -- tr(Λρ · YᴴY) with Y = X (Λρ)^{-1/2}
     have hsp := hΛρ.isStrictlyPositive
     have hsH : ((Λ.toDM ρ).val ^ (-(1 / 2) : ℝ))ᴴ = (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ) :=
       (CFC.rpow_nonneg (a := (Λ.toDM ρ).val) (y := (-(1 / 2) : ℝ))).posSemidef.1
-    -- `(Λρ)^{-1/2} · Λρ · (Λρ)^{-1/2} = 1`; split the *middle* factor `Λ.toMat ρ.val`
-    -- (syntactically distinct from the `rpow` bases) to avoid rewriting the exponent bases.
     have hcollapse : (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ) * Λ.toMat ρ.val
         * (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ) = 1 := by
       have hmid : Λ.toMat ρ.val
@@ -215,7 +202,6 @@ theorem petzWChan_trace_contraction (Λ : KrausChannel n m) (ρ : DensityMatrix 
             * ((Λ.toDM ρ).val ^ (1 / 2 : ℝ) * (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ))
               by simp only [Matrix.mul_assoc],
         CFC.rpow_neg_mul_rpow (1 / 2) hsp, CFC.rpow_mul_rpow_neg (1 / 2) hsp, Matrix.one_mul]
-    -- `YᴴY = (Λρ)^{-1/2} (XᴴX) (Λρ)^{-1/2}`
     have hYY : Yᴴ * Y
         = (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ) * (Xᴴ * X) * (Λ.toDM ρ).val ^ (-(1 / 2) : ℝ) := by
       rw [hY, Matrix.conjTranspose_mul, hsH]; simp only [Matrix.mul_assoc]
@@ -320,7 +306,6 @@ theorem petzWChan_trace_modular (Λ : KrausChannel n m) (ρ σ : DensityMatrix n
       CFC.rpow_neg_mul_rpow (1 / 2) hρ.isStrictlyPositive, Matrix.one_mul]
   have hss : s * s = (Λ.toDM ρ).val ^ (-1 : ℝ) := by rw [hs]; exact (rpow_negOne_split hΛρ).symm
   have hWXeq : petzWChan Λ ρ X = P * r := rfl
-  -- L1: LHS trace collapses (via r ρ⁻¹ r = 1) to tr(Pᴴ σ P)
   have hL1 : ((petzWChan Λ ρ X)ᴴ * (σ.val * petzWChan Λ ρ X * ρ.val ^ (-1 : ℝ))).trace
       = (Pᴴ * σ.val * P).trace := by
     rw [hWXeq, Matrix.conjTranspose_mul, hrH,
@@ -330,7 +315,6 @@ theorem petzWChan_trace_modular (Λ : KrausChannel n m) (ρ σ : DensityMatrix n
       show Pᴴ * σ.val * P * r * ρ.val ^ (-1 : ℝ) * r
         = Pᴴ * σ.val * P * (r * ρ.val ^ (-1 : ℝ) * r)
           by simp only [Matrix.mul_assoc], hrnegr, Matrix.mul_one]
-  -- t·P = ∑ᵢ aᵢ Kᵢ with aᵢ = t Kᵢᴴ Y
   have htP : t * P = ∑ i, t * (Λ.K i)ᴴ * Y * Λ.K i := by
     rw [hPdef]
     unfold KrausChannel.adj
@@ -338,7 +322,6 @@ theorem petzWChan_trace_modular (Λ : KrausChannel n m) (ρ σ : DensityMatrix n
     exact Finset.sum_congr rfl fun i _ => by simp only [Matrix.mul_assoc]
   have hPσP : Pᴴ * σ.val * P = (t * P)ᴴ * (t * P) := by
     rw [Matrix.conjTranspose_mul, htH, ← htt]; simp only [Matrix.mul_assoc]
-  -- ∑ᵢ ‖aᵢ‖² = Yᴴ (Λσ) Y
   have hsumaa : (∑ i, (t * (Λ.K i)ᴴ * Y)ᴴ * (t * (Λ.K i)ᴴ * Y))
       = Yᴴ * (Λ.toDM σ).val * Y := by
     rw [show (Λ.toDM σ).val = ∑ i, Λ.K i * σ.val * (Λ.K i)ᴴ from rfl, Matrix.mul_sum,
@@ -346,7 +329,6 @@ theorem petzWChan_trace_modular (Λ : KrausChannel n m) (ρ σ : DensityMatrix n
     refine Finset.sum_congr rfl fun i _ => ?_
     simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, htH]
     rw [← htt]; simp only [Matrix.mul_assoc]
-  -- the bound target trace = the output modular trace
   have hRHS : (∑ i, (t * (Λ.K i)ᴴ * Y)ᴴ * (t * (Λ.K i)ᴴ * Y)).trace
       = (Xᴴ * ((Λ.toDM σ).val * X * (Λ.toDM ρ).val ^ (-1 : ℝ))).trace := by
     rw [hsumaa, hY, Matrix.conjTranspose_mul, hsH,
@@ -397,4 +379,3 @@ theorem petzWChanVec_modular_le (Λ : KrausChannel n m) (ρ σ : DensityMatrix n
 end OperatorEntropy.Lieb
 
 end
-

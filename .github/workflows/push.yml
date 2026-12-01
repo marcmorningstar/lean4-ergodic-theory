@@ -49,6 +49,12 @@ jobs:
           build: true
           lint: false
 
+      # Mathlib's environment linter (`#lint` set) on both libraries; same as `make lint`.
+      - name: Environment linter
+        run: |
+          lake exe runLinter OperatorEntropy
+          lake exe runLinter ErgodicTheory
+
       - name: 'Check that every blueprint \lean{...} declaration exists'
         # \lean{...} arguments may span several lines, so the files are read as a whole.
         run: |

@@ -80,10 +80,8 @@ Consequently, for a positive semidefinite generator the sorted eigenvalues of `|
 the Lyapunov spectrum of the constant cocycle) are just the eigenvalues of `M`. -/
 theorem absMatrix_eq_self_of_posSemidef {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ}
     (hM : M.PosSemidef) : absMatrix M = M := by
-  -- The `ℝ`-spectrum of a positive semidefinite matrix is contained in `[0, ∞)`.
   have hspec : spectrum ℝ M ⊆ {a : ℝ | 0 ≤ a} :=
     (Matrix.posSemidef_iff_isHermitian_and_spectrum_nonneg.mp hM).2
-  -- `|t| = t = id t` on the spectrum, so the calculus reduces to `cfc id M = M`.
   rw [absMatrix]
   have hcongr : cfc (fun t : ℝ => |t|) M = cfc (id : ℝ → ℝ) M :=
     cfc_congr (f := fun t : ℝ => |t|) (g := id) (fun t ht => abs_of_nonneg (hspec ht))
@@ -119,7 +117,6 @@ the Oseledets spectrum, which uses `eigenvalues₀`. -/
 theorem sum_eigenvalues₀_eq_trace {d : ℕ} {M : Matrix (Fin d) (Fin d) ℝ} (hM : M.IsHermitian) :
     ∑ i, hM.eigenvalues₀ i = M.trace := by
   rw [hM.trace_eq_sum_eigenvalues]
-  -- `eigenvalues i = eigenvalues₀ (e.symm i)`; reindex the sum over the bijection `e`.
   simp only [Matrix.IsHermitian.eigenvalues, RCLike.ofReal_real_eq_id, id_eq]
   exact (Equiv.sum_comp _ hM.eigenvalues₀).symm
 
@@ -153,7 +150,7 @@ probability measures of total mass `1` and agree (`volume = 1 • haarAddCircle`
 distinct instance terms, but no instance diamond arises because each module works under exactly
 one of them. -/
 -- candidate for Mathlib
-instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
+scoped instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
   ⟨UnitAddCircle.measure_univ⟩
 
 /-! ## Example 1 — the doubling map
@@ -206,16 +203,12 @@ theorem doublingGen_eigenvalue (i : Fin (Fintype.card (Fin 1))) :
 `M = !![2]` over the (ergodic) doubling map has top Lyapunov exponent `Real.log 2`: the unique
 exponent is `log` of the unique eigenvalue `2` of `M`. -/
 theorem doublingMap_topExponent_eq_log_two :
-    topExponent ergodic_doublingMap (const_det_ne_zero doublingGen_det_ne_zero)
-        (const_measurable doublingGen) (const_integrableLogNorm doublingGen)
-        (const_integrableLogNorm_inv doublingGen)
+    topExponent volume doublingMap (fun _ => doublingGen)
       = Real.log 2 := by
-  -- The unique exponent (`exponents_const_of_symm` at index `0`) is `log` of the eigenvalue `2`.
   have key :=
     exponents_const_of_symm ergodic_doublingMap doublingGen_transpose doublingGen_det_ne_zero
     (0 : Fin (Fintype.card (Fin 1)))
   rw [eigenvalues₀_absMatrix_of_posSemidef doublingGen_posSemidef, doublingGen_eigenvalue] at key
-  -- `topExponent` is `exponents … ⟨0, _⟩`, definitionally the same index as `key`.
   rw [topExponent]
   exact key
 
@@ -271,8 +264,6 @@ irrational. -/
 theorem addOrderOf_sqrtTwo_eq_zero :
     addOrderOf ((↑(Real.sqrt 2) : UnitAddCircle)) = 0 := by
   rw [addOrderOf_eq_zero_iff]
-  -- Finite order would give a rational `q` with `(q : ℝ) = √2 / 1 = √2`, contradicting
-  -- irrationality of `√2`.
   rw [AddCircle.isOfFinAddOrder_iff_exists_rat_eq_div]
   rintro ⟨q, hq⟩
   rw [div_one] at hq
@@ -292,9 +283,7 @@ generator `M = !![1]` over the (ergodic) irrational rotation by `√2` has Lyapu
 unique eigenvalue of `M` is `1`, and `log 1 = 0`. Rotations preserve lengths, so they exhibit no
 exponential growth. -/
 theorem irrationalRotation_exponents_eq_zero (i : Fin (Fintype.card (Fin 1))) :
-    exponents ergodic_irrationalRotation (const_det_ne_zero rotationGen_det_ne_zero)
-        (const_measurable rotationGen) (const_integrableLogNorm rotationGen)
-        (const_integrableLogNorm_inv rotationGen)
+    exponents volume irrationalRotation (fun _ => rotationGen)
         ⟨(i : ℕ), lt_of_lt_of_eq i.isLt (Fintype.card_fin 1)⟩
       = 0 := by
   rw [exponents_const_of_symm ergodic_irrationalRotation rotationGen_transpose
@@ -333,7 +322,6 @@ theorem catMapGen_posDef : catMapGen.PosDef := by
   simp only [catMapGen, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Pi.star_apply, star_trivial,
     Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_fin_one, Matrix.of_apply, Matrix.empty_val']
-  -- `x ≠ 0` forces one coordinate to be nonzero; then `x₀² + (x₀ + x₁)² > 0`.
   have hx' : x 0 ≠ 0 ∨ x 1 ≠ 0 := by
     by_contra h
     rw [not_or, not_not, not_not] at h
@@ -354,7 +342,6 @@ theorem catMapGen_eigenvalues_sum :
     catMapGen_isHermitian.eigenvalues₀ 0 + catMapGen_isHermitian.eigenvalues₀ 1 = 3 := by
   have hsum : ∑ j, catMapGen_isHermitian.eigenvalues₀ j = (3 : ℝ) := by
     rw [sum_eigenvalues₀_eq_trace, catMapGen, Matrix.trace_fin_two_of]; norm_num
-  -- Expand the two-element sum; `Fin (Fintype.card (Fin 2))` is defeq to `Fin 2`.
   rwa [show (∑ j, catMapGen_isHermitian.eigenvalues₀ j)
     = catMapGen_isHermitian.eigenvalues₀ 0 + catMapGen_isHermitian.eigenvalues₀ 1 from
       Fin.sum_univ_two _] at hsum
@@ -386,12 +373,9 @@ theorem catMapGen_eigenvalues_closedForm :
   have hsum : a + b = 3 := catMapGen_eigenvalues_sum
   have hprod : a * b = 1 := catMapGen_eigenvalues_prod
   have hle : b ≤ a := catMapGen_eigenvalues_le
-  -- `(a - b)² = (a + b)² - 4 a b = 9 - 4 = 5`.
   have hsq : (a - b) ^ 2 = 5 := by nlinarith [hsum, hprod]
-  -- `a - b ≥ 0`, so `a - b = √5`.
   have hdiff : a - b = Real.sqrt 5 := by
     rw [eq_comm, Real.sqrt_eq_iff_eq_sq (by norm_num) (by linarith), hsq]
-  -- Solve the linear system `a + b = 3`, `a - b = √5`.
   exact ⟨by linarith [hsum, hdiff], by linarith [hsum, hdiff]⟩
 
 /-- The constant cocycle realization of the cat-map matrix uses the doubling map as its ergodic
@@ -413,14 +397,10 @@ itself see `ErgodicTheory.CatMapToral.ergodic_catTorus`,
 (`ErgodicTheory/Examples/CatMap/Toral.lean`,
 `ErgodicTheory/Examples/CatMap/DerivativeCocycle.lean`). -/
 theorem catMapMatrix_exponents :
-    exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
-        (const_measurable catMapGen) (const_integrableLogNorm catMapGen)
-        (const_integrableLogNorm_inv catMapGen)
+    exponents volume doublingMap (fun _ => catMapGen)
         ⟨(0 : ℕ), lt_of_lt_of_eq (Fin.isLt (0 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = Real.log ((3 + Real.sqrt 5) / 2) ∧
-    exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
-        (const_measurable catMapGen) (const_integrableLogNorm catMapGen)
-        (const_integrableLogNorm_inv catMapGen)
+    exponents volume doublingMap (fun _ => catMapGen)
         ⟨(1 : ℕ), lt_of_lt_of_eq (Fin.isLt (1 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = Real.log ((3 - Real.sqrt 5) / 2) := by
   obtain ⟨h0, h1⟩ := catMapGen_eigenvalues_closedForm
@@ -437,17 +417,12 @@ theorem catMapMatrix_exponents :
 /-- **The cat-map exponents sum to zero** (the cocycle is conservative: `det M = 1`). Equivalently,
 `log a + log b = log (a b) = log 1 = 0`. -/
 theorem catMapMatrix_exponents_sum_eq_zero :
-    exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
-        (const_measurable catMapGen) (const_integrableLogNorm catMapGen)
-        (const_integrableLogNorm_inv catMapGen)
+    exponents volume doublingMap (fun _ => catMapGen)
         ⟨(0 : ℕ), lt_of_lt_of_eq (Fin.isLt (0 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
-      + exponents ergodic_catMapBase (const_det_ne_zero catMapGen_det_ne_zero)
-        (const_measurable catMapGen) (const_integrableLogNorm catMapGen)
-        (const_integrableLogNorm_inv catMapGen)
+      + exponents volume doublingMap (fun _ => catMapGen)
         ⟨(1 : ℕ), lt_of_lt_of_eq (Fin.isLt (1 : Fin (Fintype.card (Fin 2)))) (Fintype.card_fin 2)⟩
       = 0 := by
   obtain ⟨h0, h1⟩ := catMapMatrix_exponents
-  -- `√5 < 3`, so both factors `(3 ± √5)/2` are positive (hence nonzero).
   have hlt : Real.sqrt 5 < 3 := by
     rw [show (3 : ℝ) = Real.sqrt 9 by rw [show (9 : ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq]; norm_num]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)

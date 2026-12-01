@@ -114,7 +114,6 @@ theorem suspensionMk_roof_eq_section_base (x : X) :
   let := suspensionAddAction T hτ
   rw [suspensionSection_apply]
   refine Quotient.sound ?_
-  -- The orbit witness is `-1`: one inverse step of the generator carries `(T x, 0)` to `(x, τ x)`.
   change ∃ n : ℤ, n +ᵥ (T x, (0 : ℝ)) = (x, τ x)
   refine ⟨-1, ?_⟩
   change suspensionAct T hτ (-1) (T x, (0 : ℝ)) = (x, τ x)

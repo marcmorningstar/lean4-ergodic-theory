@@ -53,7 +53,7 @@ open scoped ENNReal NNReal symmDiff
 
 namespace ErgodicTheory.Multifractal
 
-variable {α₀ : Type*} [Fintype α₀] [MeasurableSpace α₀] [MeasurableSingletonClass α₀]
+variable {α₀ : Type*} [MeasurableSpace α₀]
 
 /-! ### Exact decorrelation of block cylinders beyond a finite shift -/
 
@@ -68,7 +68,6 @@ theorem exists_disjoint_shifted_block_two (J K : Finset ℤ) :
   · exact Finset.subset_union_left
   · exact Finset.map_subset_map.mpr Finset.subset_union_right
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **Exact block decorrelation.** Two block cylinders decorrelate *exactly* beyond a finite shift:
 for a block-`J` cylinder `C` and a block-`K` cylinder `D`,
 `bernZ ν (C ∩ biShiftMap^[k] ⁻¹' D) = bernZ ν C · bernZ ν D` for all sufficiently large `k`. The
@@ -94,7 +93,6 @@ theorem measure_inter_preimage_iterate_eventually (ν : Measure α₀) [IsProbab
 
 variable {A B : Set (BiShift α₀)}
 
-omit [Fintype α₀] [MeasurableSingletonClass α₀] in
 /-- **Strong mixing (2-mixing) of the two-sided Bernoulli shift.** For arbitrary measurable sets
 `A B`, the correlation `bernZ ν (A ∩ biShiftMap^[k] ⁻¹' B)` converges to the product
 `bernZ ν A · bernZ ν B` as `k → ∞`.
@@ -113,14 +111,12 @@ theorem tendsto_measureReal_inter_preimage_iterate (ν : Measure α₀) [IsProba
   intro ε hε
   set ε' := ε / 5 with hε'def
   have hε' : 0 < ε' := by positivity
-  -- Approximate `A` and `B` by finite-block cylinders in symmetric difference.
   obtain ⟨A', ⟨J, hA'J⟩, hA'A⟩ :=
     exists_blockAlg_symmDiff_lt ν hA (ε := ENNReal.ofReal ε') (by positivity)
   obtain ⟨B', ⟨K, hB'K⟩, hB'B⟩ :=
     exists_blockAlg_symmDiff_lt ν hB (ε := ENNReal.ofReal ε') (by positivity)
   have hA'meas : MeasurableSet A' := piBlock_le J _ hA'J
   have hB'meas : MeasurableSet B' := piBlock_le K _ hB'K
-  -- Real symmetric-difference bounds (both orientations).
   have hA'Areal : μ.real (A' ∆ A) < ε' := by
     have hlt : (μ (A' ∆ A)).toReal < (ENNReal.ofReal ε').toReal :=
       (ENNReal.toReal_lt_toReal (by finiteness) (by finiteness)).mpr hA'A
@@ -131,17 +127,14 @@ theorem tendsto_measureReal_inter_preimage_iterate (ν : Measure α₀) [IsProba
     rwa [ENNReal.toReal_ofReal hε'.le, ← Measure.real] at hlt
   have hAA'real : μ.real (A ∆ A') < ε' := by rw [symmDiff_comm]; exact hA'Areal
   have hBB'real : μ.real (B ∆ B') < ε' := by rw [symmDiff_comm]; exact hB'Breal
-  -- Exact product for the block cylinders beyond a finite shift.
   obtain ⟨N, hNeq⟩ := measure_inter_preimage_iterate_eventually ν hA'J hB'K
   refine ⟨N, fun k hk => ?_⟩
-  -- The iterate preserves `μ`.
   have hmp : MeasurePreserving ((biShiftMap (α₀ := α₀))^[k]) μ μ := by
     have h := (measurePreserving_biShiftEquiv_bernZ (α₀ := α₀) ν).iterate k
     rw [coe_biShiftEquiv, ← hμ] at h
     exact h
   have hσB : MeasurableSet (biShiftMap^[k] ⁻¹' B) := hB.preimage hmp.measurable
   have hσB' : MeasurableSet (biShiftMap^[k] ⁻¹' B') := hB'meas.preimage hmp.measurable
-  -- Term 1: the two intersections differ by at most `2 ε'` in real measure.
   have hterm1 : |μ.real (A ∩ biShiftMap^[k] ⁻¹' B) - μ.real (A' ∩ biShiftMap^[k] ⁻¹' B')|
       ≤ 2 * ε' := by
     have htri := abs_measureReal_sub_le_measureReal_symmDiff (μ := μ)
@@ -159,12 +152,10 @@ theorem tendsto_measureReal_inter_preimage_iterate (ν : Measure α₀) [IsProba
     have h1 := hAA'real.le
     have h2 := hBB'real.le
     linarith
-  -- Term 2 (exact for `k ≥ N`): the block correlation is the block product.
   have hprodk : μ.real (A' ∩ biShiftMap^[k] ⁻¹' B') = μ.real A' * μ.real B' := by
     have he := hNeq k hk
     rw [← hμ] at he
     rw [Measure.real, he, ENNReal.toReal_mul, ← Measure.real, ← Measure.real]
-  -- Term 3: the block product differs from the target product by at most `2 ε'`.
   have hterm3 : |μ.real A' * μ.real B' - μ.real A * μ.real B| ≤ 2 * ε' := by
     have h1 : |μ.real A' - μ.real A| ≤ ε' :=
       (abs_measureReal_sub_le_measureReal_symmDiff (μ := μ)
@@ -187,7 +178,6 @@ theorem tendsto_measureReal_inter_preimage_iterate (ν : Measure α₀) [IsProba
           add_le_add (mul_le_mul h1 hB'abs (abs_nonneg _) hε'.le)
             (mul_le_mul hAabs h2 (abs_nonneg _) zero_le_one)
       _ = 2 * ε' := by ring
-  -- Assemble the three terms and conclude `dist < ε`.
   change dist (μ.real (A ∩ biShiftMap^[k] ⁻¹' B)) (μ.real A * μ.real B) < ε
   rw [Real.dist_eq]
   calc |μ.real (A ∩ biShiftMap^[k] ⁻¹' B) - μ.real A * μ.real B|

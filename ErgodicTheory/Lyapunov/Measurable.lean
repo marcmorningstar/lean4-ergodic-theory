@@ -80,15 +80,10 @@ theorem measurable_lambdaBar_apply (hT : Ergodic T μ)
     (v : EuclideanSpace ℝ (Fin d)) :
     Measurable fun x => lambdaBar A T x v := by
   have hTmeas : Measurable T := hT.toMeasurePreserving.measurable
-  -- `lambdaBar A T x v = limsup_n (fun n => n⁻¹ · log ‖toEuclideanCLM (cocycle A T n x) v‖)`.
   refine Measurable.limsup (fun n => ?_)
-  -- Each term is measurable: `cocycle` is measurable in `x`, and
-  -- `M ↦ log ‖toEuclideanCLM M v‖` is continuous in the matrix `M`.
   have hcoc : Measurable fun x => cocycle A T n x := measurable_cocycle hAmeas hTmeas n
-  -- `M ↦ ‖toEuclideanCLM M v‖` is continuous in `M`.
   have hcontNorm : Continuous fun M : Matrix (Fin d) (Fin d) ℝ =>
       ‖Matrix.toEuclideanCLM (𝕜 := ℝ) M v‖ := by
-    -- `M ↦ toEuclideanCLM M v` is ℝ-linear in `M`, hence continuous (finite dimensional).
     have hlin : Continuous fun M : Matrix (Fin d) (Fin d) ℝ =>
         Matrix.toEuclideanCLM (𝕜 := ℝ) M v := by
       let L : Matrix (Fin d) (Fin d) ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin d) :=
@@ -113,16 +108,13 @@ standard basis vector `EuclideanSpace.single j 1`. -/
 theorem orthProjMatrix_apply (K : Submodule ℝ (EuclideanSpace ℝ (Fin d)))
     (i j : Fin d) :
     orthProjMatrix K i j = K.starProjection (EuclideanSpace.single j (1 : ℝ)) i := by
-  -- `M := orthProjMatrix K` satisfies `toEuclideanCLM M = K.starProjection`.
   have hM : Matrix.toEuclideanCLM (𝕜 := ℝ) (orthProjMatrix K) = K.starProjection := by
     rw [orthProjMatrix, StarAlgEquiv.apply_symm_apply]
-  -- Apply both sides to `single j 1` and read coordinate `i`.
   have hcongr := congrArg
     (fun L : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) =>
       (L (EuclideanSpace.single j (1 : ℝ))) i) hM
   simp only at hcongr
   rw [← hcongr]
-  -- LHS: `(toEuclideanCLM M (single j 1)) i = (M *ᵥ Pi.single j 1) i = M i j`.
   have hofLp : (Matrix.toEuclideanCLM (𝕜 := ℝ) (orthProjMatrix K)
       (EuclideanSpace.single j (1 : ℝ))) i
       = ((orthProjMatrix K) *ᵥ (WithLp.ofLp (EuclideanSpace.single j (1 : ℝ)))) i := by
@@ -140,9 +132,6 @@ theorem measurable_orthProjMatrix_iff
       ∀ j : Fin d, Measurable fun x => (V x).starProjection (EuclideanSpace.single j (1 : ℝ)) := by
   constructor
   · intro hmeas j
-    -- Each coordinate `i` of `x ↦ starProjection (single j 1)` equals entry `(i, j)` of the
-    -- matrix, hence is measurable; the map into `Fin d → ℝ` is then measurable, and post-
-    -- composing with the continuous `toLp : (Fin d → ℝ) → EuclideanSpace` recovers it.
     have hpi : Measurable fun x =>
         WithLp.ofLp ((V x).starProjection (EuclideanSpace.single j (1 : ℝ))) := by
       refine measurable_pi_iff.2 fun i => ?_
@@ -152,13 +141,11 @@ theorem measurable_orthProjMatrix_iff
           = fun x => orthProjMatrix (V x) i j := by
         funext x; rw [orthProjMatrix_apply]
       rw [this]; exact hentry
-    -- `starProjection (single j 1) = toLp (ofLp (starProjection (single j 1)))`.
     have hcont : Continuous (WithLp.toLp 2 : (Fin d → ℝ) → EuclideanSpace ℝ (Fin d)) :=
       PiLp.continuous_toLp 2 (fun _ : Fin d => ℝ)
     have := (hcont.measurable).comp hpi
     simpa only [Function.comp_def, WithLp.toLp_ofLp] using this
   · intro hcol
-    -- assemble the matrix entrywise: entry `(i, j)` is coordinate `i` of column `j`.
     refine measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => ?_
     simp only [orthProjMatrix_apply]
     have hcoord : Continuous fun w : EuclideanSpace ℝ (Fin d) => w i :=
@@ -169,7 +156,7 @@ theorem measurable_orthProjMatrix_iff
 
 /-- Matrix addition is measurable in both arguments (entrywise Pi addition); the additive
 counterpart of `ErgodicTheory.instMeasurableMul₂Matrix`. -/
-instance instMeasurableAdd₂Matrix {m α : Type*} [MeasurableSpace α]
+scoped instance instMeasurableAdd₂Matrix {m α : Type*} [MeasurableSpace α]
     [Add α] [MeasurableAdd₂ α] : MeasurableAdd₂ (Matrix m m α) := by
   have hentry : ∀ i j : m, Measurable fun M : Matrix m m α => M i j := fun i j =>
     (measurable_pi_apply j).comp (measurable_pi_apply i)
@@ -289,7 +276,6 @@ theorem measurable_cfc_continuous (f : ℝ → ℝ) (hf : Continuous f)
     Measurable (fun x => cfc f (M x)) := by
   classical
   choose q hq using fun k => exists_poly_approx f hf k
-  -- per-point convergence in the matrix metric, via `tendsto_cfc_fun`
   have htend : ∀ x, Tendsto (fun k => cfc (q k).eval (M x)) atTop (𝓝 (cfc f (M x))) := by
     intro x
     obtain ⟨R, hR⟩ := exists_spectrum_subset_Icc (M x)
@@ -316,7 +302,6 @@ theorem measurable_cfc_continuous (f : ℝ → ℝ) (hf : Continuous f)
         _ < ε := hlt
     · filter_upwards with k
       exact (Polynomial.continuous (q k)).continuousOn
-  -- entrywise measurability, then assemble
   refine measurable_pi_iff.2 fun i => measurable_pi_iff.2 fun j => ?_
   have hentry : ∀ k, Measurable (fun x => (cfc (q k).eval (M x)) i j) := by
     intro k

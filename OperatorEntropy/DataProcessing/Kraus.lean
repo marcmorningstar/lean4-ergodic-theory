@@ -245,7 +245,6 @@ theorem relEntropy_partialTraceRight_le (ρ σ : DensityMatrix (nA × nE)) :
   set c : ℝ := (Fintype.card (nA × nE) : ℝ)⁻¹ with hc
   have hτval : τ.val = c • (1 : Matrix (nA × nE) (nA × nE) ℂ) := rfl
   have hτpd : τ.val.PosDef := DensityMatrix.maximallyMixed_posDef
-  -- the regularised second argument
   have hmixval : ∀ (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1),
       (σ.mix τ ε h0 h1).val = (1 - ε) • σ.val + (ε * c) • (1 : Matrix (nA × nE) (nA × nE) ℂ) := by
     intro ε h0 h1
@@ -259,7 +258,6 @@ theorem relEntropy_partialTraceRight_le (ρ σ : DensityMatrix (nA × nE)) :
     change partialTraceRight (σ.mix τ ε h0 h1).val = _
     rw [hmixval, partialTraceRight_smul_add_smul_one, mul_assoc]
     rfl
-  -- the faithful DPI along the regularisation
   have hdpi : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
       (ρ.partialTraceRight.val * cfc Real.log ρ.partialTraceRight.val).trace.re
           - (ρ.partialTraceRight.val * cfc Real.log ((1 - ε) • σ.partialTraceRight.val

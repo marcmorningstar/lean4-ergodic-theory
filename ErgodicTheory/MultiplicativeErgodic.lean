@@ -80,11 +80,9 @@ theorem oseledets_filtration
                 Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖)
               atTop (𝓝 (lam i))) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- dimension zero: the trivial flag `⊤ = ⊥` with no exponents.
-    subst hd
+  · subst hd
     exact oseledets_filtration_dim_zero A
-  · -- positive dimension: compose the top-gap assembly with the proved envelope.
-    have : NeZero d := ⟨hd.ne'⟩
+  · have : NeZero d := ⟨hd.ne'⟩
     exact oseledets_filtration_of_topgap hT A hA hAmeas hint hint'
       (fun lam0 hlam0 => topGapMassEnvelope_ae hT hA hAmeas hint hint' lam0 hlam0)
 

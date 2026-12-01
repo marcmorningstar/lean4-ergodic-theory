@@ -203,13 +203,12 @@ theorem catTorus_ksEntropy_ge_of_gridAtom_bound
         ≤ ENNReal.ofReal ((9 * Real.sqrt 5 / 25) * ((3 + Real.sqrt 5) / 2)
             * ((3 - Real.sqrt 5) / 2) ^ n)) :
     ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal)
-      ≤ Entropy.ksEntropy measurePreserving_catTorus := by
+      ≤ Entropy.ksEntropy volume catTorus := by
   have hmu_pos : (0 : ℝ) < (3 - Real.sqrt 5) / 2 := by
     have := sqrt5_lt_three; linarith
   have hC_pos : (0 : ℝ) < 9 * Real.sqrt 5 / 25 * ((3 + Real.sqrt 5) / 2) := by
     have h5 : (0 : ℝ) < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
     positivity
-  -- `λμ = 1`, hence `-log μ = log λ`.
   have hprod : (3 + Real.sqrt 5) / 2 * ((3 - Real.sqrt 5) / 2) = 1 := by
     have h := sqrt5_sq; nlinarith [h]
   have hlam_pos : (0 : ℝ) < (3 + Real.sqrt 5) / 2 := by
@@ -232,7 +231,7 @@ theorem catTorus_ksEntropy_pos_of_gridAtom_bound
           (Entropy.ksJoinCells catGridPartition.cells catTorus n f)
         ≤ ENNReal.ofReal ((9 * Real.sqrt 5 / 25) * ((3 + Real.sqrt 5) / 2)
             * ((3 - Real.sqrt 5) / 2) ^ n)) :
-    (0 : EReal) < Entropy.ksEntropy measurePreserving_catTorus := by
+    (0 : EReal) < Entropy.ksEntropy volume catTorus := by
   have hpos : (0 : ℝ) < Real.log ((3 + Real.sqrt 5) / 2) := by
     refine Real.log_pos ?_
     have := two_lt_sqrt5; linarith

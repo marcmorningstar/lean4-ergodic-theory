@@ -42,7 +42,8 @@ Every disable carries a one-line justification at the use site.
 ## Environment linter
 
 `lake exe runLinter OperatorEntropy` and `lake exe runLinter ErgodicTheory` (Mathlib's `#lint`
-set; `make lint` runs both) report no findings. No `@[nolint]` attributes are used; typeclass
+set; `make lint` runs both, and so does the `Build` workflow) report
+no findings. No `@[nolint]` attributes are used; typeclass
 arguments that a declaration does not use (such as `[NeZero d]`, `[IsProbabilityMeasure μ]` or
 `[Fintype n]`) are not present, with `omit [...] in` where the argument comes from a section
 `variable`.
@@ -88,6 +89,55 @@ in Mathlib namespaces so that dot notation works; they are marked `-- candidate 
   the joint continuity of `(f, ν) ↦ f_* ν` on probability measures
   (`MeasureTheory/PushforwardContinuous.lean`), and the instance
   `IsProbabilityMeasure (volume : Measure UnitAddCircle)`.
+
+## Design: what follows Mathlib and what does not
+
+- **Total definitions.** The numerical invariants take the map, the measure and the cocycle as
+  arguments, not proofs: `Entropy.ksEntropySeq T P n`, `ksEntropyPartition T P`, `ksEntropy μ T`,
+  `condKsEntropySeq 𝒜 T P n`, `condKsEntropyPartition 𝒜 T P`, `condKsEntropy 𝒜 μ T`,
+  `exponents μ T A`, `topExponent`, `botExp`, `sumPosExp`, `sumNonnegExp`, `sumNegExp`,
+  `sumAllExp`, `gammaK μ T A k`, `UnstableJacobianRate μ T χ`. Where the defining limit need not
+  exist they have a junk value (`limUnder`, or `0` through `dite`), and the hypotheses appear only
+  in the theorems (`ksEntropyPartition_eq_lim`, `tendsto_ksEntropySeq`, `chosenLam_spec`,
+  `gammaK_tendsto`, ...). Constructions of structures still take the proof they need
+  (`ksJoin hT P n : MeasurePartition μ _`, `MeasurePartition.pullback`, the suspension space
+  `SuspensionSpace T hτ` and the objects built on it), and so do helper definitions that are
+  defined through such a structure (`Krieger.infoFun`, `Entropy.atomCount`, ...).
+- **Carriers.** The Lyapunov development is carried out for matrix cocycles
+  `X → Matrix (Fin d) (Fin d) ℝ` on `EuclideanSpace ℝ (Fin d)`. The headline theorem is also
+  available in Mathlib's generality: `oseledets_filtration_normedSpace`
+  (`Lyapunov/NormedSpace.lean`) is the Oseledets filtration theorem for invertible cocycles of
+  continuous linear maps on any finite-dimensional real normed space, obtained by transport along
+  `toEuclidean`. The two-sided, singular and flow versions and the smooth results (Margulis–Ruelle,
+  Pesin) are stated only in coordinates.
+- **Flows.** `MeasurePreservingFlow μ` is a project structure; `Continuous/AddAction.lean` gives
+  the correspondence with additive actions of `ℝ` by measure-preserving maps
+  (`MeasurePreservingFlow.ofAddAction`, `ofVAddInvariantMeasure`, `toAddAction`), so the flow
+  results apply to `AddAction ℝ X` with a `VAddInvariantMeasure`.
+- **Entropies of density matrices.** `vonNeumannEntropy` and `relEntropyReal` are defined through
+  eigenvalues; their functional-calculus forms are theorems
+  (`vonNeumannEntropy_eq_trace_cfc`, `vonNeumannEntropy_eq_neg_trace`,
+  `Lieb.relEntropyMat_eq_relEntropyReal`).
+- **Instances on Mathlib types** are `scoped` in the project namespaces (`ErgodicTheory`,
+  `ErgodicTheory.Entropy`, `ErgodicTheory.Livsic`): `MeasurableMul₂` and `MeasurableAdd₂` on
+  `Matrix m m α`, `OpensMeasurableSpace (Matrix (Fin d) (Fin d) ℝ)`, `PolishSpace C(X, X)`,
+  `PolishSpace (ProbabilityMeasure X)`, `IsProbabilityMeasure (volume : Measure UnitAddCircle)`,
+  `Fintype (MeasurableSpace.countablePartition α n)` and `IsUltrametricDist` on the shift spaces.
+  They are not visible to a downstream file unless it opens the namespace, so they cannot clash
+  with instances Mathlib adds later.
+- **Section variables.** About 600 `omit ... in` lines remain (down from about 850): where an
+  instance of a `variable` block was needed by a minority of the declarations in its scope, it
+  was moved from the block to those declarations.
+- **Long proofs (open).** About 50 proofs are longer than 100 lines and 7 are longer than 200.
+  They have not been split.
+
+## Comments and docstrings
+
+Proofs carry no `--` comments. The remaining `--` comments stand before a declaration or command
+and mostly justify a linter option, a `maxHeartbeats` bump, an `omit` or a local instance, or mark
+a candidate for Mathlib; comments annotating hypotheses in long signatures are kept. Many theorem
+docstrings are longer than Mathlib's (bold titles, proof
+outlines).
 
 ## Other deviations
 

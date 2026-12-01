@@ -74,10 +74,10 @@ while `L - c / n → L`; the per-`n` bound compares them. -/
 theorem ksEntropyPartition_ge_of_seq_bound {ι : Type*} [Fintype ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) {L c : ℝ}
-    (hbound : ∀ n : ℕ, (n : ℝ) * L - c ≤ ksEntropySeq hT P n) :
-    L ≤ ksEntropyPartition hT P := by
-  have h1 : Tendsto (fun n : ℕ => ksEntropySeq hT P n / n) atTop
-      (𝓝 (ksEntropyPartition hT P)) := tendsto_ksEntropySeq hT P
+    (hbound : ∀ n : ℕ, (n : ℝ) * L - c ≤ ksEntropySeq T P n) :
+    L ≤ ksEntropyPartition T P := by
+  have h1 : Tendsto (fun n : ℕ => ksEntropySeq T P n / n) atTop
+      (𝓝 (ksEntropyPartition T P)) := tendsto_ksEntropySeq hT P
   have hcdiv : Tendsto (fun n : ℕ => c / (n : ℝ)) atTop (𝓝 0) :=
     tendsto_const_div_atTop_nhds_zero_nat c
   have h2 : Tendsto (fun n : ℕ => L - c / (n : ℝ)) atTop (𝓝 L) := by
@@ -92,13 +92,13 @@ theorem ksEntropyPartition_ge_of_seq_bound {ι : Type*} [Fintype ι] {μ : Measu
   rw [hexpand]; exact hbound n
 
 /-- **Lifting a partition lower bound to the entropy of the system.** A real lower bound
-`L ≤ ksEntropyPartition hT P` for an arbitrary-`Fintype`-indexed partition `P` coerces to
-`(L : EReal) ≤ ksEntropy hT`, since `ksEntropyPartition_coe_le_ksEntropy` already reindexes to a
+`L ≤ ksEntropyPartition T P` for an arbitrary-`Fintype`-indexed partition `P` coerces to
+`(L : EReal) ≤ ksEntropy μ T`, since `ksEntropyPartition_coe_le_ksEntropy` already reindexes to a
 `Fin`-indexed partition internally. -/
 theorem coe_le_ksEntropy_of_partition_ge {ι : Type*} [Fintype ι] {μ : Measure α}
     [IsProbabilityMeasure μ] {T : α → α} (hT : MeasurePreserving T μ μ)
-    (P : MeasurePartition μ ι) {L : ℝ} (h : L ≤ ksEntropyPartition hT P) :
-    ((L : ℝ) : EReal) ≤ ksEntropy hT :=
+    (P : MeasurePartition μ ι) {L : ℝ} (h : L ≤ ksEntropyPartition T P) :
+    ((L : ℝ) : EReal) ≤ ksEntropy μ T :=
   (EReal.coe_le_coe h).trans (ksEntropyPartition_coe_le_ksEntropy hT P)
 
 /-- **Entropy lower bound from geometric atom-measure decay.** If every atom
@@ -111,18 +111,16 @@ theorem ksEntropy_ge_of_atom_measure_le {ι : Type*} [Fintype ι] {μ : Measure 
     (P : MeasurePartition μ ι) {θ C : ℝ} (hθ : 0 < θ) (hC : 0 < C)
     (hatom : ∀ n (f : Fin n → ι),
       μ (ksJoinCells P.cells T n f) ≤ ENNReal.ofReal (C * θ ^ n)) :
-    ((-Real.log θ : ℝ) : EReal) ≤ ksEntropy hT := by
+    ((-Real.log θ : ℝ) : EReal) ≤ ksEntropy μ T := by
   refine coe_le_ksEntropy_of_partition_ge hT P
     (ksEntropyPartition_ge_of_seq_bound hT P (L := -Real.log θ) (c := Real.log C) ?_)
   intro n
   have hθn : (0 : ℝ) < θ ^ n := pow_pos hθ n
   have hε : (0 : ℝ) < C * θ ^ n := mul_pos hC hθn
-  -- Each atom's real measure is at most `C · θⁿ`.
   have hle : ∀ f : Fin n → ι, (μ ((ksJoin hT P n).cells f)).toReal ≤ C * θ ^ n := by
     intro f
     exact ENNReal.toReal_le_of_le_ofReal hε.le (hatom n f)
-  -- Shannon lower bound for the join partition, then rewrite the log.
-  have hlb : ksEntropySeq hT P n ≥ -Real.log (C * θ ^ n) :=
+  have hlb : ksEntropySeq T P n ≥ -Real.log (C * θ ^ n) :=
     entropy_ge_neg_log_of_forall_le (ksJoin hT P n) hle
   have hlog : Real.log (C * θ ^ n) = Real.log C + n * Real.log θ := by
     rw [Real.log_mul hC.ne' hθn.ne', Real.log_pow]

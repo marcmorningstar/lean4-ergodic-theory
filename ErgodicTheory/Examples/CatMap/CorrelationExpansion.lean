@@ -149,14 +149,12 @@ theorem hasSum_correlation_fourier (f g : C(T2, ℂ)) (k : ℕ) :
       (∫ t : T2, (starRingEnd ℂ) ((f.toLp 2 volume ℂ) t) * (gTk.toLp 2 volume ℂ) t) :=
     hasSum_prod_mFourierCoeff _ _
   simp only [mFourierCoeff_toLp] at hbase
-  -- The composed coefficient is the shifted coefficient of `g`.
   have hshift : ∀ b : Fin 2 → ℤ,
       mFourierCoeff gTk (catℤ ^ k *ᵥ b) = mFourierCoeff g b := by
     intro b
     have hcoe : (gTk : T2 → ℂ) = fun t => g (catTorus^[k] t) := by
       funext t; simp only [hgTk, ContinuousMap.comp_apply, hTk, ContinuousMap.coe_mk]
     rw [hcoe, mFourierCoeff_comp_iterate]
-  -- The `L²` integral is the correlation integral.
   have hint : (∫ t : T2, (starRingEnd ℂ) ((f.toLp 2 volume ℂ) t) * (gTk.toLp 2 volume ℂ) t)
       = ∫ t : T2, (starRingEnd ℂ) (f t) * g (catTorus^[k] t) := by
     refine integral_congr_ae ?_
@@ -167,7 +165,6 @@ theorem hasSum_correlation_fourier (f g : C(T2, ℂ)) (k : ℕ) :
     rw [hf, hg]
     simp only [hgTk, ContinuousMap.comp_apply, hTk, ContinuousMap.coe_mk]
   rw [hint] at hbase
-  -- Reindex the lattice by `b ↦ Mᵏ ·ᵥ b`; the Koopman shift moves the shift onto `f`.
   have key : (fun b : Fin 2 → ℤ =>
         (starRingEnd ℂ) (mFourierCoeff f (catℤ ^ k *ᵥ b)) * mFourierCoeff g b)
       = (fun i : Fin 2 → ℤ =>
@@ -190,24 +187,20 @@ theorem hasSum_correlation_fourier_ne_zero (f g : C(T2, ℂ)) (k : ℕ) :
       ((∫ t : T2, (starRingEnd ℂ) (f t) * g (catTorus^[k] t))
         - (∫ t : T2, (starRingEnd ℂ) (f t)) * (∫ t : T2, g t)) := by
   have hfull := hasSum_correlation_fourier f g k
-  -- The `b = 0` term is the product of the means.
   have hz : (starRingEnd ℂ) (mFourierCoeff f (catℤ ^ k *ᵥ (0 : Fin 2 → ℤ)))
         * mFourierCoeff g (0 : Fin 2 → ℤ)
       = (∫ t : T2, (starRingEnd ℂ) (f t)) * (∫ t : T2, g t) := by
     rw [mulVec_zero, mFourierCoeff_zero_eq_integral, mFourierCoeff_zero_eq_integral,
       ← integral_conj]
-  -- Reindexing the removed `b = 0` term to the full sum recovers `hfull`.
   have hval : ((∫ t : T2, (starRingEnd ℂ) (f t) * g (catTorus^[k] t))
         - (∫ t : T2, (starRingEnd ℂ) (f t)) * (∫ t : T2, g t))
       + ∑ i ∈ ({0} : Finset (Fin 2 → ℤ)),
           ((starRingEnd ℂ) (mFourierCoeff f (catℤ ^ k *ᵥ i)) * mFourierCoeff g i)
       = ∫ t : T2, (starRingEnd ℂ) (f t) * g (catTorus^[k] t) := by
     rw [Finset.sum_singleton, hz, sub_add_cancel]
-  -- Remove the singleton `{0}`.
   have hcompl := (Finset.hasSum_compl_iff (f := fun i : Fin 2 → ℤ =>
       (starRingEnd ℂ) (mFourierCoeff f (catℤ ^ k *ᵥ i)) * mFourierCoeff g i)
       ({0} : Finset (Fin 2 → ℤ))).mpr (hval.symm ▸ hfull)
-  -- Reindex `{x ∉ {0}}` to `{b ≠ 0}` (`subtypeEquivRight` preserves the underlying value).
   exact (Equiv.hasSum_iff (Equiv.subtypeEquivRight (fun x : Fin 2 → ℤ => by
       simp only [Finset.mem_singleton]) :
       {b : Fin 2 → ℤ // b ≠ 0} ≃ {x : Fin 2 → ℤ // x ∉ ({0} : Finset (Fin 2 → ℤ))})).mpr hcompl

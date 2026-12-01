@@ -117,7 +117,6 @@ private theorem timeOne_measure_eq_zero_or_one
     suspensionMeasure T (measurable_const : Measurable (fun _ : X => r)) μ A = 0 ∨
     suspensionMeasure T (measurable_const : Measurable (fun _ : X => r)) μ A = 1 := by
   have hτ : Measurable (fun _ : X => r) := measurable_const
-  -- The lifted indicator on the plane and its basic properties.
   set F : X × ℝ → ℂ := liftedIndicator T hτ A with hFdef
   have hFmeas : Measurable F := by
     simp only [hFdef]
@@ -131,7 +130,6 @@ private theorem timeOne_measure_eq_zero_or_one
     intro n x
     simp only [hFdef]
     exact coeffFn_liftedIndicator_twist T hτ (fun _ => rfl) A hinv n x
-  -- Pointwise `{0,1}`-value dictionary for the lifted indicator.
   have hF1 : ∀ (x : X) (s : ℝ), (x, s) ∈ suspensionMk T hτ ⁻¹' A → F (x, s) = 1 := by
     intro x s hin
     rw [hFdef]
@@ -167,7 +165,6 @@ private theorem timeOne_measure_eq_zero_or_one
     intro x s
     rw [Set.preimage_compl, Set.mem_compl_iff, hmem1 x s]
     rcases hreval x s with h | h <;> rw [h] <;> norm_num
-  -- The nonzero Fourier modes vanish a.e. (twist eigenvalue is unimodular, `≠ 1` by irrationality).
   have hcn : ∀ n : ℤ, n ≠ 0 → coeffFn F n =ᵐ[μ] 0 := by
     intro n hn
     refine hspec (coeffFn F n) (Complex.exp (2 * Real.pi * Complex.I * n * r))
@@ -197,7 +194,6 @@ private theorem timeOne_measure_eq_zero_or_one
     · filter_upwards [hcn n hn] with x hx
       intro _
       simpa using hx
-  -- The zero mode is `∫₀¹` of the real fibre, and is `T`-invariant hence a.e. constant.
   have hc0 : ∀ x : X,
       coeffFn F 0 x = ((∫ s in (0 : ℝ)..1, (F (x, s)).re : ℝ) : ℂ) := by
     intro x
@@ -220,7 +216,6 @@ private theorem timeOne_measure_eq_zero_or_one
     calc (∫ s in (0 : ℝ)..1, (F (x, s)).re)
         = (((∫ s in (0 : ℝ)..1, (F (x, s)).re : ℝ) : ℂ)).re := (Complex.ofReal_re _).symm
       _ = cval.re := by rw [h2]
-  -- Per fibre: a `{0,1}`-valued function with vanishing nonzero modes is a.e. `0` or a.e. `1`.
   have hdich : ∀ᵐ x ∂μ,
       (∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), (F (x, s)).re = 0) ∨
       (∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), (F (x, s)).re = 1) := by
@@ -239,7 +234,6 @@ private theorem timeOne_measure_eq_zero_or_one
         congr 1
         push_cast; ring
       rw [key]; exact hx n hn
-  -- The `∫₀¹` of the fibre is `0` (resp. `1`) on the a.e.-`0` (resp. a.e.-`1`) branch.
   have hint0 : ∀ x : X, (∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), (F (x, s)).re = 0) →
       (∫ s in (0 : ℝ)..1, (F (x, s)).re) = 0 := by
     intro x hae
@@ -253,7 +247,6 @@ private theorem timeOne_measure_eq_zero_or_one
       exact (ae_restrict_iff' measurableSet_Ioc).mp hae
     rw [intervalIntegral.integral_congr_ae hae', intervalIntegral.integral_const]
     norm_num
-  -- The a.e.-constant value `cval.re` is `0` or `1` (evaluate at any generic base point).
   obtain ⟨x0, hx0d, hx0c⟩ := (hdich.and hcst).exists
   have hkap : cval.re = 0 ∨ cval.re = 1 := by
     rcases hx0d with h | h
@@ -264,8 +257,7 @@ private theorem timeOne_measure_eq_zero_or_one
       have hv : (∫ x, (fun _ : X => r) x ∂μ) = r := by simp
       rw [hv]; exact hr0)
   rcases hkap with hk0 | hk1
-  · -- `cval.re = 0`: every fibre is a.e. `0`, so `A` is null.
-    left
+  · left
     refine suspensionMeasure_eq_zero_of_fibre_null T μ hτ A hA ?_
     filter_upwards [hdich, hcst] with x hxd hxc
     have hE0 : ∀ᵐ s ∂(volume.restrict (Set.Ioc (0 : ℝ) 1)), (F (x, s)).re = 0 := by
@@ -284,8 +276,7 @@ private theorem timeOne_measure_eq_zero_or_one
       · rintro ⟨h1, h2⟩; exact ⟨(hmemA x s).mp h1, h2⟩
       · rintro ⟨h1, h2⟩; exact ⟨(hmemA x s).mpr h1, h2⟩
     rw [hset]; exact hspread
-  · -- `cval.re = 1`: every fibre is a.e. `1`, so `Aᶜ` is null, hence `A` is conull.
-    right
+  · right
     have h0c : suspensionMeasure T hτ μ Aᶜ = 0 := by
       refine suspensionMeasure_eq_zero_of_fibre_null T μ hτ Aᶜ hA.compl ?_
       filter_upwards [hdich, hcst] with x hxd hxc

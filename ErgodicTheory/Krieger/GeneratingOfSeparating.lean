@@ -65,20 +65,17 @@ theorem isGeneratingTwoSided_of_separating (e : α ≃ᵐ α) (P : Entropy.Measu
     (hsep : ∀ x y : α, x ≠ y →
       ∃ (n : ℤ) (i : ι), ziter e n x ∈ P.cells i ∧ ziter e n y ∉ P.cells i) :
     IsGeneratingTwoSided e P := by
-  -- Each generating cell is `mα`-measurable, hence `σ(P) ≤ mα`.
   have hgen_le : Entropy.generatedSigmaAlgebra μ P ≤ mα :=
     generateFrom_le (by rintro _ ⟨i, rfl⟩; exact P.measurable i)
   -- The saturated σ-algebra `m` is written out inline everywhere below: naming it via `set`/`let`
   -- would register it as a *local instance* of `MeasurableSpace α`, shadowing the ambient `mα`.
   change (⨆ n : ℤ, MeasurableSpace.comap (ziter e n) (Entropy.generatedSigmaAlgebra μ P)) = mα
-  -- Direction 1: `m ≤ mα`.
   have hle : (⨆ n : ℤ, MeasurableSpace.comap (ziter e n) (Entropy.generatedSigmaAlgebra μ P))
       ≤ mα := by
     refine iSup_le fun n => ?_
     calc MeasurableSpace.comap (ziter e n) (Entropy.generatedSigmaAlgebra μ P)
         ≤ MeasurableSpace.comap (ziter e n) mα := comap_mono hgen_le
       _ ≤ mα := measurable_iff_comap_le.mp (measurable_ziter e n)
-  -- Each `(n, i)`-preimage of a cell is `m`-measurable (it is one term of the `iSup`).
   have hcell_m : ∀ (n : ℤ) (i : ι),
       MeasurableSet[⨆ k : ℤ, MeasurableSpace.comap (ziter e k)
         (Entropy.generatedSigmaAlgebra μ P)] ((ziter e n) ⁻¹' (P.cells i)) := by
@@ -90,7 +87,6 @@ theorem isGeneratingTwoSided_of_separating (e : α ≃ᵐ α) (P : Entropy.Measu
       ⟨P.cells i, hcell_gen, rfl⟩
     exact le_def.1 (le_iSup (fun k : ℤ => MeasurableSpace.comap (ziter e k)
       (Entropy.generatedSigmaAlgebra μ P)) n) _ hcomap
-  -- The countable family of cell-preimages separates points under the `m`-structure.
   have hCS : @CountablySeparated α
       (⨆ k : ℤ, MeasurableSpace.comap (ziter e k) (Entropy.generatedSigmaAlgebra μ P)) := by
     rw [@countablySeparated_def α
@@ -104,7 +100,6 @@ theorem isGeneratingTwoSided_of_separating (e : α ≃ᵐ α) (P : Entropy.Measu
       have hiff := hxy ((ziter e n) ⁻¹' (P.cells i)) ⟨(n, i), rfl⟩
       rw [Set.mem_preimage, Set.mem_preimage] at hiff
       exact hynotin (hiff.mp hxin)
-  -- Blackwell: `id : (α, mα) → (α, m)` is a measurable embedding, giving `mα ≤ m`.
   have hemb : @MeasurableEmbedding α α mα
       (⨆ k : ℤ, MeasurableSpace.comap (ziter e k) (Entropy.generatedSigmaAlgebra μ P)) id :=
     @Measurable.measurableEmbedding α α

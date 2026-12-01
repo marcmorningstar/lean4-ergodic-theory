@@ -78,15 +78,12 @@ lemma sum_negMulLog_le {ω : Type*} [Fintype ω] (p q : ω → ℝ)
     (hp : ∀ i, 0 ≤ p i) (hq : ∀ i, 0 ≤ q i) (hpsum : ∑ i, p i = 1) (hqsum : ∑ i, q i ≤ 1)
     (hac : ∀ i, p i ≠ 0 → q i ≠ 0) :
     ∑ i, Real.negMulLog (p i) ≤ - ∑ i, p i * Real.log (q i) := by
-  -- It suffices to bound `∑ (negMulLog (p i) + p i · log (q i))` by `0`.
   have hkey : ∀ i, Real.negMulLog (p i) + p i * Real.log (q i) ≤ q i - p i := by
     intro i
     rcases eq_or_lt_of_le (hp i) with hpi | hpi
-    · -- `p i = 0`: the left-hand side vanishes and `q i - 0 ≥ 0`.
-      simp only [← hpi, Real.negMulLog_zero, zero_mul, add_zero, sub_zero]
+    · simp only [← hpi, Real.negMulLog_zero, zero_mul, add_zero, sub_zero]
       exact hq i
-    · -- `p i > 0`, hence `q i > 0`; use `log (q i / p i) ≤ q i / p i - 1`.
-      have hqi : 0 < q i := lt_of_le_of_ne (hq i) (Ne.symm (hac i (ne_of_gt hpi)))
+    · have hqi : 0 < q i := lt_of_le_of_ne (hq i) (Ne.symm (hac i (ne_of_gt hpi)))
       have hdiv : 0 < q i / p i := div_pos hqi hpi
       have hlog := Real.log_le_sub_one_of_pos hdiv
       rw [Real.log_div (ne_of_gt hqi) (ne_of_gt hpi)] at hlog
@@ -114,12 +111,10 @@ identities `measure_eq_sum_inter` show `∑ⱼ p (i,j) = μ(Aᵢ)` and `∑ᵢ p
 lemma entropy_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbabilityMeasure μ]
     (P : MeasurePartition μ ι) (Q : MeasurePartition μ κ) :
     entropy μ (joinCells P.cells Q.cells) ≤ entropy μ P.cells + entropy μ Q.cells := by
-  -- Real-valued cell measures, written out explicitly to keep rewriting transparent.
   let a : ι → ℝ := fun i => (μ (P.cells i)).toReal
   let b : κ → ℝ := fun j => (μ (Q.cells j)).toReal
   let p : ι × κ → ℝ := fun x => (μ (P.cells x.1 ∩ Q.cells x.2)).toReal
   let q : ι × κ → ℝ := fun x => a x.1 * b x.2
-  -- Marginals: row sums of `p` give `a`, column sums give `b`.
   have hrow : ∀ i, ∑ j, p (i, j) = a i := fun i => by
     change ∑ j, (μ (P.cells i ∩ Q.cells j)).toReal = (μ (P.cells i)).toReal
     rw [Q.measure_eq_sum_inter (P.measurable i),
@@ -129,23 +124,18 @@ lemma entropy_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbability
     rw [P.measure_eq_sum_inter (Q.measurable j),
       ENNReal.toReal_sum (fun i _ => measure_ne_top μ _)]
     exact Finset.sum_congr rfl fun i _ => by rw [Set.inter_comm]
-  -- The cell measures sum to one.
   have hasum : ∑ i, a i = 1 := P.sum_toReal_measure_eq_one
   have hbsum : ∑ j, b j = 1 := Q.sum_toReal_measure_eq_one
-  -- `p` is a probability vector.
   have hpsum : ∑ x, p x = 1 := by
     rw [Fintype.sum_prod_type]; simp_rw [hrow]; exact hasum
-  -- `q` is a probability vector (and in particular a sub-probability vector).
   have hqsum : ∑ x, q x = 1 := by
     rw [Fintype.sum_prod_type]
     simp_rw [show ∀ i j, q (i, j) = a i * b j from fun _ _ => rfl, ← Finset.mul_sum, hbsum,
       mul_one, hasum]
-  -- Nonnegativity.
   have hpnn : ∀ x, 0 ≤ p x := fun _ => ENNReal.toReal_nonneg
   have hann : ∀ i, 0 ≤ a i := fun _ => ENNReal.toReal_nonneg
   have hbnn : ∀ j, 0 ≤ b j := fun _ => ENNReal.toReal_nonneg
   have hqnn : ∀ x, 0 ≤ q x := fun x => mul_nonneg (hann x.1) (hbnn x.2)
-  -- Absolute continuity: a positive joint cell forces both marginals positive.
   have hac : ∀ x, p x ≠ 0 → q x ≠ 0 := by
     rintro ⟨i, j⟩ hpx
     have hμ : μ (P.cells i ∩ Q.cells j) ≠ 0 := (ENNReal.toReal_ne_zero.mp hpx).1
@@ -157,12 +147,9 @@ lemma entropy_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbability
       ENNReal.toReal_pos
         (ne_of_gt (lt_of_lt_of_le hpos (measure_mono Set.inter_subset_right))) (measure_ne_top μ _)
     exact ne_of_gt (mul_pos ha_pos hb_pos)
-  -- Apply the discrete Gibbs inequality.
   have hgibbs := sum_negMulLog_le p q hpnn hqnn hpsum (le_of_eq hqsum) hac
-  -- Identify the left-hand side with the joint entropy.
   have hLHS : ∑ x, Real.negMulLog (p x) = entropy μ (joinCells P.cells Q.cells) := by
     rw [entropy_def]; exact Finset.sum_congr rfl fun x _ => by rw [joinCells_apply]
-  -- Expand the right-hand side into `H(α) + H(β)` using `log (a·b) = log a + log b`.
   have hexpand : ∀ x : ι × κ, p x * Real.log (q x)
       = p x * Real.log (a x.1) + p x * Real.log (b x.2) := by
     rintro ⟨i, j⟩
@@ -171,7 +158,6 @@ lemma entropy_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbability
     · obtain ⟨ha0, hb0⟩ := mul_ne_zero_iff.mp (hac (i, j) (ne_of_gt hpi))
       change p (i, j) * Real.log (a i * b j) = _
       rw [Real.log_mul ha0 hb0, mul_add]
-  -- The `a`-marginal of the cross term recovers `H(α)`.
   have hA : ∑ x, p x * Real.log (a x.1) = - entropy μ P.cells := by
     rw [Fintype.sum_prod_type, entropy_def, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -180,7 +166,6 @@ lemma entropy_join_le [Fintype ι] [Fintype κ] {μ : Measure α} [IsProbability
     rw [this, hrow, Real.negMulLog]
     change (μ (P.cells i)).toReal * Real.log (μ (P.cells i)).toReal = _
     ring
-  -- The `b`-marginal of the cross term recovers `H(β)`.
   have hB : ∑ x, p x * Real.log (b x.2) = - entropy μ Q.cells := by
     rw [Fintype.sum_prod_type_right, entropy_def, ← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_

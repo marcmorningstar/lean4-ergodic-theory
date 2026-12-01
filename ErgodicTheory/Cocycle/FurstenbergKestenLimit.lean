@@ -52,7 +52,6 @@ theorem posLogNorm_cocycle_le_birkhoffSum (A : X → Matrix (Fin d) (Fin d) ℝ)
   induction n generalizing x with
   | zero =>
     simp only [cocycle_zero, birkhoffSum_zero]
-    -- `posLog ‖1‖ = 0` since `‖(1 : Matrix)‖ ≤ 1`.
     rw [Real.posLog_def]
     refine max_le_iff.2 ⟨le_refl 0, ?_⟩
     refine Real.log_nonpos (norm_nonneg _) ?_

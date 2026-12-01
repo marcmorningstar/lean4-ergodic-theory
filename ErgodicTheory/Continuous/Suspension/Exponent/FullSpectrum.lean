@@ -81,14 +81,11 @@ theorem measurable_compoundMatrix (k : ℕ) :
     Measurable
       (fun M : Matrix (Fin d) (Fin d) ℝ => ExteriorNorm.compoundMatrix k M) := by
   refine measurable_pi_iff.2 fun t => measurable_pi_iff.2 fun s => ?_
-  -- The `(t, s)` entry is `(M.submatrix rowsel colsel).det`, a `k × k` determinant.
   simp only [ExteriorNorm.compoundMatrix, Matrix.of_apply]
-  -- Unfold the determinant as a polynomial in the submatrix entries, which are entries of `M`.
   simp only [Matrix.det_apply]
   refine Finset.measurable_sum _ fun σ _ => ?_
   refine Measurable.const_smul ?_ _
   refine Finset.measurable_prod _ fun i _ => ?_
-  -- The factor is `M.submatrix _ _ (σ i) i = M (rowsel (σ i)) (colsel i)`, a single entry of `M`.
   simp only [Matrix.submatrix_apply]
   exact (measurable_pi_apply _).comp (measurable_pi_apply _)
 
@@ -111,14 +108,14 @@ variable {μ : Measure X} {T : X ≃ᵐ X} [IsProbabilityMeasure μ] [NeZero d]
     (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
-include hT hA hint hint' in
+include hA hAmeas hT hint hint' in
 /-- For `μ`-a.e. base point `x`, `(1/n) log ‖cocycle (extGen k A) T n x‖ → Γ_k`. This is
 `tendsto_log_opNorm_compound_cocycle` rewritten by
 `cocycle (extGen k A) T n x = C_k(cocycle A T n x)` (`cocycle_extGen_eq_compound`). -/
 theorem tendsto_log_opNorm_cocycle_extGen {k : ℕ} (hk : k ≤ d) :
     ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖cocycle (extGen k A) (⇑T) n x‖) atTop
-      (𝓝 (gammaK hT hA hAmeas hint hint' hk)) := by
+      (𝓝 (gammaK μ ⇑T A k)) := by
   filter_upwards [tendsto_log_opNorm_compound_cocycle hT hA hAmeas hint hint' hk] with x hx
   refine hx.congr (fun n => ?_)
   rw [cocycle_extGen_eq_compound]
@@ -135,7 +132,7 @@ variable {μ : Measure X} {T : X ≃ᵐ X} {τ : X → ℝ} {c C : ℝ}
     (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (hτ : Measurable τ)
 
-include hT hA hint hint' hτ in
+include hA hAmeas hT hint hint' hτ in
 /-- **Partial-sum special-flow Lyapunov scaling.** For `μ̂ = suspensionMeasure`-a.e. orbit class
 `q`,
 
@@ -151,13 +148,13 @@ theorem ae_suspensionMeasure_hasFlowExponent_extGen {k : ℕ} (hk : k ≤ d)
       Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * roofSum T hτ (n : ℤ) x) atTop (𝓝 (∫ y, τ y ∂μ)))
     (hτ_pos : 0 < ∫ y, τ y ∂μ) :
     ∀ᵐ q ∂suspensionMeasure T hτ μ,
-      HasFlowExponent (extGen k A) T hτ hc hcpos q (gammaK hT hA hAmeas hint hint' hk
+      HasFlowExponent (extGen k A) T hτ hc hcpos q (gammaK μ ⇑T A k
         / ∫ y, τ y ∂μ) :=
   ae_suspensionMeasure_hasFlowExponent_of_measurable (extGen k A) T hτ
     (measurable_extGen k hAmeas) hc hcpos hC
     (tendsto_log_opNorm_cocycle_extGen hT hA hAmeas hint hint' hk) hroof hτ_pos
 
-include hT hA hint hint' hτ in
+include hA hAmeas hT hint hint' hτ in
 /-- The flow growth rate of the `k`-fold exterior suspension flow at `μ̂`-a.e. class `q` is
 `Γ_k^base / ∫τ`; a restatement of `ae_suspensionMeasure_hasFlowExponent_extGen`. -/
 theorem suspension_gammaK_flow_scaling {k : ℕ} (hk : k ≤ d)
@@ -167,7 +164,7 @@ theorem suspension_gammaK_flow_scaling {k : ℕ} (hk : k ≤ d)
     (hτ_pos : 0 < ∫ y, τ y ∂μ) :
     ∀ᵐ q ∂suspensionMeasure T hτ μ, ∃ L : ℝ,
       HasFlowExponent (extGen k A) T hτ hc hcpos q L ∧
-        L = gammaK hT hA hAmeas hint hint' hk / ∫ y, τ y ∂μ := by
+        L = gammaK μ ⇑T A k / ∫ y, τ y ∂μ := by
   filter_upwards [ae_suspensionMeasure_hasFlowExponent_extGen hT hA hAmeas hint hint' hτ hk
     hc hcpos hC hroof hτ_pos] with q hq
   exact ⟨_, hq, rfl⟩
@@ -184,31 +181,29 @@ variable {μ : Measure X} {T : X ≃ᵐ X} {τ : X → ℝ} {c C : ℝ}
     (hAmeas : Measurable A) (hint : IntegrableLogNorm A μ)
     (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) (hτ : Measurable τ)
 
-include hT hA hAmeas hint hint' in
+include hA hAmeas hT hint hint' in
 /-- Consecutive partial sums of the base spectrum differ by one exponent: for every sorted index
 `i : Fin d`, `Γ_{i+1}^base − Γ_i^base = exponents i`. This follows from
 `Γ_k = ∑_{j<k} exponents j` (`gammaK_eq_sum_top_exponents`). -/
 theorem gammaK_succ_sub_gammaK (i : Fin d) :
-    gammaK hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt)
-        - gammaK hT hA hAmeas hint hint' (le_of_lt i.isLt)
-      = exponents hT hA hAmeas hint hint' i := by
-  -- Telescope the partial sums: `Γ_{i+1} − Γ_i = exponents i`.
+    gammaK μ ⇑T A ((i : ℕ) + 1)
+        - gammaK μ ⇑T A (i : ℕ)
+      = exponents μ ⇑T A i := by
   have hsucc := gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt)
   have hi := gammaK_eq_sum_top_exponents hT hA hAmeas hint hint' (le_of_lt i.isLt)
   rw [hsucc, hi]
-  -- `∑_{j < i+1} exponents (castLE j) − ∑_{j < i} exponents (castLE j) = exponents i`.
   rw [Fin.sum_univ_castSucc]
   have hcong : ∀ j : Fin (i : ℕ),
-      exponents hT hA hAmeas hint hint'
+      exponents μ ⇑T A
           (Fin.castLE (Nat.succ_le_of_lt i.isLt) (Fin.castSucc j))
-        = exponents hT hA hAmeas hint hint' (Fin.castLE (le_of_lt i.isLt) j) := by
+        = exponents μ ⇑T A (Fin.castLE (le_of_lt i.isLt) j) := by
     intro j; exact congrArg _ (Fin.ext rfl)
   rw [Finset.sum_congr rfl (fun j _ => hcong j)]
   have hlast : (Fin.castLE (Nat.succ_le_of_lt i.isLt) (Fin.last (i : ℕ))) = i := Fin.ext rfl
   rw [hlast]
   ring
 
-include hT hA hAmeas hint hint' hτ in
+include hA hAmeas hT hint hint' hτ in
 /-- **Per-exponent special-flow scaling.** For every sorted index `i : Fin d`, the `i`-th flow
 exponent is the `i`-th base exponent divided by the mean roof:
 
@@ -230,22 +225,20 @@ theorem suspension_perExponent_scaling (i : Fin d)
     (hτ_pos : 0 < ∫ y, τ y ∂μ) :
     ∀ᵐ q ∂suspensionMeasure T hτ μ,
       HasFlowExponent (extGen ((i : ℕ) + 1) A) T hτ hc hcpos q
-          (gammaK hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt) / ∫ y, τ y ∂μ) ∧
+          (gammaK μ ⇑T A ((i : ℕ) + 1) / ∫ y, τ y ∂μ) ∧
         HasFlowExponent (extGen (i : ℕ) A) T hτ hc hcpos q
-          (gammaK hT hA hAmeas hint hint' (le_of_lt i.isLt) / ∫ y, τ y ∂μ) ∧
-        (gammaK hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt) / ∫ y, τ y ∂μ)
-            - gammaK hT hA hAmeas hint hint' (le_of_lt i.isLt) / ∫ y, τ y ∂μ
-          = exponents hT hA hAmeas hint hint' i / ∫ y, τ y ∂μ := by
-  -- The two consecutive partial-sum flow exponents, realized a.e. on the suspension.
+          (gammaK μ ⇑T A (i : ℕ) / ∫ y, τ y ∂μ) ∧
+        (gammaK μ ⇑T A ((i : ℕ) + 1) / ∫ y, τ y ∂μ)
+            - gammaK μ ⇑T A (i : ℕ) / ∫ y, τ y ∂μ
+          = exponents μ ⇑T A i / ∫ y, τ y ∂μ := by
   have hsucc := ae_suspensionMeasure_hasFlowExponent_extGen hT hA hAmeas hint hint' hτ
     (Nat.succ_le_of_lt i.isLt) hc hcpos hC hroof hτ_pos
   have hi := ae_suspensionMeasure_hasFlowExponent_extGen hT hA hAmeas hint hint' hτ
     (le_of_lt i.isLt) hc hcpos hC hroof hτ_pos
-  -- The increment identity is the base telescoping divided by `∫τ`.
   have hincr :
-      (gammaK hT hA hAmeas hint hint' (Nat.succ_le_of_lt i.isLt) / ∫ y, τ y ∂μ)
-          - gammaK hT hA hAmeas hint hint' (le_of_lt i.isLt) / ∫ y, τ y ∂μ
-        = exponents hT hA hAmeas hint hint' i / ∫ y, τ y ∂μ := by
+      (gammaK μ ⇑T A ((i : ℕ) + 1) / ∫ y, τ y ∂μ)
+          - gammaK μ ⇑T A (i : ℕ) / ∫ y, τ y ∂μ
+        = exponents μ ⇑T A i / ∫ y, τ y ∂μ := by
     rw [div_sub_div_same, gammaK_succ_sub_gammaK hT hA hAmeas hint hint' i]
   filter_upwards [hsucc, hi] with q hq_succ hq_i
   exact ⟨hq_succ, hq_i, hincr⟩

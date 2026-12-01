@@ -87,8 +87,6 @@ private theorem cocycleVec_ne_zero {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hv : v ≠ 0) :
     Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v ≠ 0 := by
   intro h
-  -- `toEuclideanCLM` of an invertible matrix is injective (it is a ring iso composed with a
-  -- linear equiv); we argue via the inverse.
   have hinv : Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x)⁻¹
       (Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v) = v := by
     rw [← mul_apply_eq_comp, ← map_mul,
@@ -139,7 +137,6 @@ private theorem le_growthSeq {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hvpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
   have hMvpos : 0 < ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖ :=
     norm_pos_iff.mpr (cocycleVec_ne_zero hA n x hv)
-  -- `v = M⁻¹·(M·v)`, so `‖v‖ ≤ ‖M⁻¹‖·‖M·v‖`.
   have hveq : Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x)⁻¹
       (Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v) = v := by
     rw [← mul_apply_eq_comp, ← map_mul,
@@ -178,7 +175,6 @@ private theorem growthSeq_bounded {A : X → Matrix (Fin d) (Fin d) ℝ}
     {v : EuclideanSpace ℝ (Fin d)} (hv : v ≠ 0) :
     IsBoundedUnder (· ≤ ·) atTop (growthSeq A T x v) ∧
       IsBoundedUnder (· ≥ ·) atTop (growthSeq A T x v) := by
-  -- Upper bounding sequence `hi n = (1/n)log‖M‖ + (1/n)log‖v‖ → lam₁ + 0`.
   have hlogv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 0) := by
     have : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (𝓝 0) :=
       tendsto_inv_atTop_nhds_zero_nat
@@ -188,11 +184,9 @@ private theorem growthSeq_bounded {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hlo : Tendsto (fun n : ℕ => -((n : ℝ)⁻¹ * Real.log ‖(cocycle A T n x)⁻¹‖) +
       (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 (-lamk' + 0)) := hbot.neg.add hlogv
   refine ⟨?_, ?_⟩
-  · -- bounded above: `growthSeq ≤ hi`, `hi` convergent hence bounded above.
-    refine IsBoundedUnder.mono_le hhi.isBoundedUnder_le ?_
+  · refine IsBoundedUnder.mono_le hhi.isBoundedUnder_le ?_
     exact Eventually.of_forall fun n => growthSeq_le hA x hv n
-  · -- bounded below: `lo ≤ growthSeq`, `lo` convergent hence bounded below.
-    refine IsBoundedUnder.mono_ge hlo.isBoundedUnder_ge ?_
+  · refine IsBoundedUnder.mono_ge hlo.isBoundedUnder_ge ?_
     exact Eventually.of_forall fun n => le_growthSeq hA x hv n
 
 /-! ### Invariance of `limsup` under vanishing perturbations
@@ -204,7 +198,6 @@ equal `sInf` (handling the empty/unbounded "junk-value" cases uniformly). -/
 private theorem limsup_eq_of_tendsto_sub_zero {u w : ℕ → ℝ}
     (h : Tendsto (fun n => u n - w n) atTop (𝓝 0)) :
     Filter.limsup u atTop = Filter.limsup w atTop := by
-  -- It suffices to prove `≤`; the reverse follows by symmetry (`w - u → 0`).
   suffices key : ∀ p q : ℕ → ℝ, Tendsto (fun n => p n - q n) atTop (𝓝 0) →
       Filter.limsup p atTop ≤ Filter.limsup q atTop by
     refine le_antisymm (key u w h) (key w u ?_)
@@ -212,10 +205,8 @@ private theorem limsup_eq_of_tendsto_sub_zero {u w : ℕ → ℝ}
     rw [this]; simpa using h.neg
   intro p q hpq
   rw [Filter.limsup_eq, Filter.limsup_eq]
-  -- `Sp = {a | ∀ᶠ p n ≤ a}`, `Sq = {a | ∀ᶠ q n ≤ a}`.
   set Sp := {a : ℝ | ∀ᶠ n in atTop, p n ≤ a} with hSp
   set Sq := {a : ℝ | ∀ᶠ n in atTop, q n ≤ a} with hSq
-  -- Generic transfer between the two defining sets, in either direction.
   have htrans_gen : ∀ r s : ℕ → ℝ, Tendsto (fun n => r n - s n) atTop (𝓝 0) →
       ∀ a ∈ {b : ℝ | ∀ᶠ n in atTop, s n ≤ b}, ∀ ε : ℝ, 0 < ε →
         (a + ε) ∈ {b : ℝ | ∀ᶠ n in atTop, r n ≤ b} := by
@@ -228,41 +219,33 @@ private theorem limsup_eq_of_tendsto_sub_zero {u w : ℕ → ℝ}
     filter_upwards [ha, hev] with n hsn hdn
     have : r n - s n < ε := (abs_lt.mp hdn).2
     linarith
-  -- `hqp : (fun n => q n - p n) → 0`, the reverse perturbation.
   have hqp : Tendsto (fun n => q n - p n) atTop (𝓝 0) := by
     have : (fun n => q n - p n) = fun n => -(p n - q n) := by funext n; ring
     rw [this]; simpa using hpq.neg
-  -- Transfer instances.
   have htrans : ∀ a ∈ Sq, ∀ ε : ℝ, 0 < ε → a + ε ∈ Sp := htrans_gen p q hpq
   have htrans' : ∀ a ∈ Sp, ∀ ε : ℝ, 0 < ε → a + ε ∈ Sq := htrans_gen q p hqp
   rcases Sq.eq_empty_or_nonempty with hSqe | hSqne
-  · -- `Sq` empty ⟹ `Sp` empty (else `htrans'` would populate `Sq`).
-    have hSpe : Sp = ∅ := by
+  · have hSpe : Sp = ∅ := by
       rw [Set.eq_empty_iff_forall_notMem]
       intro b hb
       exact (Set.eq_empty_iff_forall_notMem.mp hSqe _) (htrans' b hb 1 one_pos)
     rw [hSpe, hSqe]
   · obtain ⟨a₀, ha₀⟩ := hSqne
     have hSpne : Sp.Nonempty := ⟨a₀ + 1, htrans a₀ ha₀ 1 one_pos⟩
-    -- An up-set is bounded below iff it is not all of `ℝ`; the two sets are simultaneously so.
     by_cases hbddSq : BddBelow Sq
-    · -- `Sp` is then bounded below too (otherwise `Sp = univ`, forcing `Sq = univ`).
-      have hbddSp : BddBelow Sp := by
+    · have hbddSp : BddBelow Sp := by
         by_contra hSpunb
-        -- `Sp` unbounded below: for any `m`, some element `< m`; transfer to `Sq`.
         obtain ⟨L, hL⟩ := hbddSq
         rw [not_bddBelow_iff] at hSpunb
         obtain ⟨c, hcSp, hcL⟩ := hSpunb (L - 1)
         have : c + 1 ∈ Sq := htrans' c hcSp 1 one_pos
         have := hL this
         linarith
-      -- `sInf Sp ≤ a` for every `a ∈ Sq` via `a + ε ∈ Sp`.
       apply le_csInf ⟨a₀, ha₀⟩
       intro a ha
       refine le_of_forall_pos_le_add fun ε hε => ?_
       exact csInf_le hbddSp (htrans a ha ε hε)
-    · -- `Sq` unbounded below ⟹ `Sp` unbounded below ⟹ both `sInf = 0`.
-      have hSpunb : ¬ BddBelow Sp := by
+    · have hSpunb : ¬ BddBelow Sp := by
         intro hSpbdd
         apply hbddSq
         obtain ⟨L, hL⟩ := hSpbdd
@@ -278,23 +261,18 @@ private theorem limsup_eq_of_tendsto_sub_zero {u w : ℕ → ℝ}
 theorem lambdaBar_smul (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x : X)
     {c : ℝ} (hc : c ≠ 0) (v : EuclideanSpace ℝ (Fin d)) :
     lambdaBar A T x (c • v) = lambdaBar A T x v := by
-  -- The two defining sequences differ by `(1/n)·(log‖M(c•v)‖ - log‖Mv‖)`, which
-  -- tends to `0`.
   refine limsup_eq_of_tendsto_sub_zero ?_
-  -- Show the difference sequence tends to `0`: it is bounded by `(1/n)·|log|c|| → 0`.
   have hcb : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * abs (Real.log |c|)) atTop (𝓝 0) := by
     have : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (𝓝 0) :=
       tendsto_inv_atTop_nhds_zero_nat
     simpa using this.mul_const (abs (Real.log |c|))
   refine squeeze_zero_norm ?_ hcb
   intro n
-  -- `‖M(c•v)‖ = |c| · ‖Mv‖` (CLM linearity + `norm_smul`).
   have hsmul : Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) (c • v)
       = c • Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v := map_smul _ _ _
   have hnorm : ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) (c • v)‖
       = |c| * ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖ := by
     rw [hsmul, norm_smul, Real.norm_eq_abs]
-  -- The difference of the two `log` terms is `log|c|` (when `‖Mv‖ > 0`) or `0`.
   set s := ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖ with hs
   have hsnn : 0 ≤ s := norm_nonneg _
   have hlogdiff : Real.log (|c| * s) - Real.log s = if s = 0 then 0 else Real.log |c| := by
@@ -304,7 +282,6 @@ theorem lambdaBar_smul (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → X) (x :
   have hbound : |Real.log (|c| * s) - Real.log s| ≤ abs (Real.log |c|) := by
     rw [hlogdiff]
     by_cases hs0 : s = 0 <;> simp [hs0, abs_nonneg]
-  -- Assemble: difference of `growthSeq`s is `(1/n)·(that difference)`.
   change ‖(n : ℝ)⁻¹ *
       Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) (c • v)‖ -
     (n : ℝ)⁻¹ * Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖‖ ≤
@@ -345,23 +322,19 @@ theorem lambdaBar_equivariant (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → 
     lambdaBar A T x v
       = lambdaBar A T (T x) (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v) := by
   set w := Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v with hw
-  -- The shared log-data sequence, with `a n = n⁻¹·L n = growthSeq A T (Tx) w n`.
   set L : ℕ → ℝ := fun n =>
     Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n (T x)) w‖ with hL
   set a : ℕ → ℝ := fun n => (n : ℝ)⁻¹ * L n with ha
   have haeq : a = growthSeq A T (T x) w := rfl
-  -- `lambdaBar A T x v = limsup_n (n+1)⁻¹·L n` (reindex by `+1`).
   have hxshift : lambdaBar A T x v
       = Filter.limsup (fun n : ℕ => ((n : ℝ) + 1)⁻¹ * L n) atTop := by
     rw [lambdaBar_eq_limsup_growthSeq, ← Filter.limsup_nat_add (growthSeq A T x v) 1]
     congr 1
     funext n
     rw [growthSeq_succ]
-  -- `lambdaBar A T (Tx) w = limsup_n a n`.
   have htgt : lambdaBar A T (T x) w = Filter.limsup a atTop := by
     rw [lambdaBar_eq_limsup_growthSeq, haeq]
   rw [hxshift, htgt]
-  -- `a` is bounded, hence `‖a‖` is bounded above.
   have habdd : IsBoundedUnder (· ≤ ·) atTop a := haeq ▸ hbddA
   have habdd' : IsBoundedUnder (· ≥ ·) atTop a := haeq ▸ hbddB
   have hnormbdd : IsBoundedUnder (· ≤ ·) atTop ((‖·‖) ∘ a) := by
@@ -379,15 +352,12 @@ theorem lambdaBar_equivariant (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → 
     · calc a n ≤ U := hUn
         _ ≤ |U| := le_abs_self _
         _ ≤ max |U| |Lo| := le_max_left _ _
-  -- The difference `(n+1)⁻¹ L n - a n` equals `-(n+1)⁻¹ · a n` eventually
-  -- (`n ≥ 1`), → 0.
   refine limsup_eq_of_tendsto_sub_zero ?_
   have hsucc : Tendsto (fun n : ℕ => -(((n : ℝ) + 1)⁻¹)) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n : ℕ => (n : ℝ) + 1) atTop atTop :=
       tendsto_atTop_add_const_right _ 1 tendsto_natCast_atTop_atTop
     have := h1.inv_tendsto_atTop.neg
     simpa using this
-  -- `a n * (-(n+1)⁻¹) → 0` since `‖a‖` bounded and `-(n+1)⁻¹ → 0`.
   have hprod : Tendsto (fun n : ℕ => a n * -(((n : ℝ) + 1)⁻¹)) atTop (𝓝 0) :=
     Filter.isBoundedUnder_le_mul_tendsto_zero hnormbdd hsucc
   refine hprod.congr' ?_
@@ -395,8 +365,6 @@ theorem lambdaBar_equivariant (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → 
   have hn1 : 1 ≤ n := hn
   have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn1
   simp only [ha]
-  -- `(n+1)⁻¹ L n - n⁻¹ L n = -(n+1)⁻¹·(n⁻¹ L n)`
-  -- ⟺ `((n+1)⁻¹ - n⁻¹)L n = -(n+1)⁻¹ n⁻¹ L n`.
   field_simp
   ring
 
@@ -414,18 +382,14 @@ theorem lambdaBar_mem_Icc [MeasurableSpace X] {μ : Measure X}
       ∀ v : EuclideanSpace ℝ (Fin d), v ≠ 0 →
         lambdaBar A T x v ∈ Set.Icc lamBot lamTop := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: every `v = 0`, so the statement holds trivially.
-    subst hd
+  · subst hd
     exact ⟨0, 0, le_refl _, Filter.Eventually.of_forall fun x v hv =>
       absurd (Subsingleton.elim v 0) hv⟩
   · have : NeZero d := ⟨hd.ne'⟩
     obtain ⟨lamTop, htop⟩ := furstenbergKesten_norm hT hA hAmeas hint hint'
     obtain ⟨lamk', hbot⟩ := furstenbergKesten_norm_inv hT hA hAmeas hint hint'
     refine ⟨-lamk', lamTop, ?_, ?_⟩
-    · -- `-lamk' ≤ lamTop`: `0 ≤ lamTop + lamk'` from
-      -- `log‖M‖ + log‖M⁻¹‖ ≥ log 1 = 0`.
-      -- Take any `x` in both a.e. sets; the two limits add to a nonnegative quantity.
-      obtain ⟨x, hx1, hx2⟩ := (htop.and hbot).exists
+    · obtain ⟨x, hx1, hx2⟩ := (htop.and hbot).exists
       have hsum : Tendsto
           (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖ +
             (n : ℝ)⁻¹ * Real.log ‖(cocycle A T n x)⁻¹‖) atTop (𝓝 (lamTop + lamk')) :=
@@ -448,16 +412,13 @@ theorem lambdaBar_mem_Icc [MeasurableSpace X] {μ : Measure X}
       have : 0 ≤ lamTop + lamk' :=
         ge_of_tendsto' hsum hnn
       linarith
-    · -- The a.e. sandwich. Work on the intersection of the two FK a.e. sets.
-      filter_upwards [htop, hbot] with x hx1 hx2
+    · filter_upwards [htop, hbot] with x hx1 hx2
       intro v hv
-      -- Boundedness of `growthSeq A T x v` from both FK limits.
       obtain ⟨hba, hbb⟩ := growthSeq_bounded hA x hx1 hx2 hv
       have hcobdd : IsCoboundedUnder (· ≤ ·) atTop (growthSeq A T x v) :=
         hbb.isCoboundedUnder_le
       constructor
-      · -- Lower bound: `lambdaBar = limsup ≥ liminf ≥ liminf lo = -lamk'`.
-        have hlo : Tendsto (fun n : ℕ =>
+      · have hlo : Tendsto (fun n : ℕ =>
             -((n : ℝ)⁻¹ * Real.log ‖(cocycle A T n x)⁻¹‖) +
               (n : ℝ)⁻¹ * Real.log ‖v‖) atTop (𝓝 (-lamk' + 0)) := by
           have hlogv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log ‖v‖) atTop
@@ -479,8 +440,7 @@ theorem lambdaBar_mem_Icc [MeasurableSpace X] {μ : Measure X}
         calc -lamk' ≤ Filter.liminf (growthSeq A T x v) atTop := hliminf
           _ ≤ Filter.limsup (growthSeq A T x v) atTop := liminf_le_limsup hba hbb
           _ = lambdaBar A T x v := rfl
-      · -- Upper bound: `lambdaBar ≤ lamTop`.
-        have hub : ∀ n : ℕ, growthSeq A T x v n ≤
+      · have hub : ∀ n : ℕ, growthSeq A T x v n ≤
             ((n : ℝ)⁻¹ * Real.log ‖cocycle A T n x‖ + (n : ℝ)⁻¹ * Real.log ‖v‖) :=
           fun n => growthSeq_le hA x hv n
         have hbddRHS : IsBoundedUnder (· ≤ ·) atTop
@@ -516,7 +476,6 @@ private theorem growthSeq_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hMvw : 0 < ‖M (v + w)‖ := norm_pos_iff.mpr (cocycleVec_ne_zero hA n x hvw)
   have hMv : 0 < ‖M v‖ := norm_pos_iff.mpr (cocycleVec_ne_zero hA n x hv)
   have hMw : 0 < ‖M w‖ := norm_pos_iff.mpr (cocycleVec_ne_zero hA n x hw)
-  -- `‖M(v+w)‖ ≤ ‖Mv‖ + ‖Mw‖ ≤ 2·max(‖Mv‖,‖Mw‖)`.
   have htri : ‖M (v + w)‖ ≤ 2 * max (‖M v‖) (‖M w‖) := by
     have h1 : ‖M (v + w)‖ ≤ ‖M v‖ + ‖M w‖ := by rw [map_add]; exact norm_add_le _ _
     have h2 : ‖M v‖ + ‖M w‖ ≤ 2 * max (‖M v‖) (‖M w‖) := by
@@ -525,7 +484,6 @@ private theorem growthSeq_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
       · rw [max_eq_left h]; linarith
     linarith
   have hmaxpos : 0 < max (‖M v‖) (‖M w‖) := lt_max_of_lt_left hMv
-  -- Take logs: `log‖M(v+w)‖ ≤ log 2 + max(log‖Mv‖, log‖Mw‖)`.
   have hlog : Real.log ‖M (v + w)‖ ≤
       Real.log 2 + max (Real.log ‖M v‖) (Real.log ‖M w‖) := by
     have hstep : Real.log ‖M (v + w)‖ ≤ Real.log (2 * max (‖M v‖) (‖M w‖)) :=
@@ -537,7 +495,6 @@ private theorem growthSeq_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
       · rw [max_eq_right h, max_eq_right (Real.log_le_log hMv h)]
       · rw [max_eq_left h, max_eq_left (Real.log_le_log hMw h)]
     rw [hlogmax] at hstep; exact hstep
-  -- Multiply by `(1/n) ≥ 0` and distribute over `max`.
   have hninv : (0 : ℝ) ≤ (n : ℝ)⁻¹ := by positivity
   calc growthSeq A T x (v + w) n
       = (n : ℝ)⁻¹ * Real.log ‖M (v + w)‖ := rfl
@@ -560,10 +517,8 @@ theorem lambdaBar_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
     (hbw' : IsBoundedUnder (· ≥ ·) atTop (growthSeq A T x w))
     (hbvw' : IsBoundedUnder (· ≥ ·) atTop (growthSeq A T x (v + w))) :
     lambdaBar A T x (v + w) ≤ max (lambdaBar A T x v) (lambdaBar A T x w) := by
-  -- `growthSeq (v+w) ≤ (1/n)log2 + max(growthSeq v, growthSeq w)`.
   have hcobvw : IsCoboundedUnder (· ≤ ·) atTop (growthSeq A T x (v + w)) :=
     hbvw'.isCoboundedUnder_le
-  -- Upper bound the limsup by the limsup of the RHS.
   have hRHSbdd : IsBoundedUnder (· ≤ ·) atTop
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log 2 +
         max (growthSeq A T x v n) (growthSeq A T x w n)) := by
@@ -579,7 +534,6 @@ theorem lambdaBar_add_le {A : X → Matrix (Fin d) (Fin d) ℝ}
         Filter.limsup_le_limsup
           (Eventually.of_forall fun n => growthSeq_add_le hA x hv hw hvw n) hcobvw hRHSbdd
     _ = max (lambdaBar A T x v) (lambdaBar A T x w) := by
-        -- `(1/n)log2 → 0` drops out; then `limsup max = max limsup`.
         have hdrop : Filter.limsup (fun n : ℕ => (n : ℝ)⁻¹ * Real.log 2 +
             max (growthSeq A T x v n) (growthSeq A T x w n)) atTop =
             Filter.limsup
@@ -605,8 +559,7 @@ theorem isUltrametricGrowth_lambdaBar [MeasurableSpace X] {μ : Measure X}
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ) :
     ∀ᵐ x ∂μ, IsUltrametricGrowth (lambdaBar A T x) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: `lambdaBar` is constant on the trivial space; the predicate holds for every `x`.
-    subst hd
+  · subst hd
     refine Filter.Eventually.of_forall fun x => ⟨?_, ?_⟩
     · intro c v hc
       rw [Subsingleton.elim (c • v) v]
@@ -615,16 +568,13 @@ theorem isUltrametricGrowth_lambdaBar [MeasurableSpace X] {μ : Measure X}
   · have : NeZero d := ⟨hd.ne'⟩
     obtain ⟨lamTop, htop⟩ := furstenbergKesten_norm hT hA hAmeas hint hint'
     obtain ⟨lamk', hbot⟩ := furstenbergKesten_norm_inv hT hA hAmeas hint hint'
-    -- Off the intersection of the two FK a.e. sets, both FK sequences converge.
     filter_upwards [htop, hbot] with x hx1 hx2
     refine ⟨?_, ?_⟩
-    · -- `scaling`: `lambdaBar_smul` (trivial on `v = 0`).
-      intro c v hc
+    · intro c v hc
       rcases eq_or_ne v 0 with rfl | hv
       · simp
       · exact lambdaBar_smul A T x hc v
-    · -- `ultra`: `lambdaBar_add_le`, boundedness from `growthSeq_bounded`.
-      intro v w hv hw hvw
+    · intro v w hv hw hvw
       obtain ⟨hbv, hbv'⟩ := growthSeq_bounded hA x hx1 hx2 hv
       obtain ⟨hbw, hbw'⟩ := growthSeq_bounded hA x hx1 hx2 hw
       obtain ⟨_, hbvw'⟩ := growthSeq_bounded hA x hx1 hx2 hvw
@@ -645,13 +595,11 @@ theorem lambdaBar_equivariant_ae [MeasurableSpace X] {μ : Measure X}
     ∀ᵐ x ∂μ, ∀ v : EuclideanSpace ℝ (Fin d), v ≠ 0 →
       lambdaBar A T x v = lambdaBar A T (T x) (Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v) := by
   rcases Nat.eq_zero_or_pos d with hd | hd
-  · -- `d = 0`: every `v = 0`, so the statement holds trivially.
-    subst hd
+  · subst hd
     exact Filter.Eventually.of_forall fun x v hv => absurd (Subsingleton.elim v 0) hv
   · have : NeZero d := ⟨hd.ne'⟩
     obtain ⟨lamTop, htop⟩ := furstenbergKesten_norm hT hA hAmeas hint hint'
     obtain ⟨lamk', hbot⟩ := furstenbergKesten_norm_inv hT hA hAmeas hint hint'
-    -- The a.e. "boundedness at a generic point" property `P y`.
     set P : X → Prop := fun y => ∀ w : EuclideanSpace ℝ (Fin d), w ≠ 0 →
       IsBoundedUnder (· ≤ ·) atTop (growthSeq A T y w) ∧
         IsBoundedUnder (· ≥ ·) atTop (growthSeq A T y w) with hP
@@ -659,12 +607,10 @@ theorem lambdaBar_equivariant_ae [MeasurableSpace X] {μ : Measure X}
       filter_upwards [htop, hbot] with y hy1 hy2
       intro w hw
       exact growthSeq_bounded hA y hy1 hy2 hw
-    -- Pull back along `T` (measure-preserving) to get `P (T x)` a.e. in `x`.
     have hPTx : ∀ᵐ x ∂μ, P (T x) :=
       hT.toMeasurePreserving.quasiMeasurePreserving.ae hPae
     filter_upwards [hPTx] with x hPx
     intro v hv
-    -- The image `A x · v` is nonzero (cocycle at `n = 1` is `A x`); use `det ≠ 0`.
     have hAxv : Matrix.toEuclideanCLM (𝕜 := ℝ) (A x) v ≠ 0 := by
       have := cocycleVec_ne_zero (A := A) (T := T) hA 1 x hv
       rwa [cocycle_one] at this

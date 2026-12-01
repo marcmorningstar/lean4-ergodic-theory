@@ -19,7 +19,7 @@ Kolmogorov–Sinai limit. Writing `A_n := ksJoin hT P n` for the `n`-fold `P`-jo
 the `Q`-joins, and `f_n := condEntropy μ (σ(B_n)) (A_n).cells`, the main theorem
 `tendsto_condEntropy_genJoin_div` states that the Cesàro average `f_n / n` of the conditional join
 entropy against the moving conditioning σ-algebra `σ(B_n)` converges to the relative
-Kolmogorov–Sinai entropy `condKsEntropyPartition hm hT hinv P = h(P, T | 𝒜)`, provided the
+Kolmogorov–Sinai entropy `condKsEntropyPartition 𝒜 T P = h(P, T | 𝒜)`, provided the
 filtration saturates `𝒜`, i.e. `⨆ n, σ(B_n) = 𝒜` (the hypothesis `hsat`). The saturation
 hypothesis is essential — the statement is false without it (the moving σ-algebra need not catch up
 to `𝒜`).
@@ -104,8 +104,6 @@ lemma condEntropy_genJoin_pullback_append_le [Fintype ι] (hℱ : ℱ ≤ mα)
         + condEntropy μ ℱ ((ksJoin hT P b).pullback (hT.iterate (c + a))).cells := by
   set R : MeasurePartition μ (Fin a → ι) := (ksJoin hT P a).pullback (hT.iterate c) with hR
   set S : MeasurePartition μ (Fin b → ι) := (ksJoin hT P b).pullback (hT.iterate (c + a)) with hS
-  -- Cell identity: the `T^[c]`-pullback of the `(a+b)`-join cell at `appendEquiv (x, y)` is the
-  -- join cell of `R` and `S` at `(x, y)`.
   have hcell : ∀ p : (Fin a → ι) × (Fin b → ι),
       ((ksJoin hT P (a + b)).pullback (hT.iterate c)).cells (Fin.appendEquiv a b p)
         = joinCells R.cells S.cells p := by
@@ -114,10 +112,8 @@ lemma condEntropy_genJoin_pullback_append_le [Fintype ι] (hℱ : ℱ ≤ mα)
     rw [show (Fin.appendEquiv a b) (x, y) = Fin.append x y from rfl,
       ksJoinCells_append P.cells T a b x y, Set.preimage_inter]
     congr 1
-    -- `T^[c]⁻¹(T^[a]⁻¹ B) = T^[c+a]⁻¹ B`.
     rw [← Set.preimage_comp, ← Function.iterate_add,
       show a + c = c + a from Nat.add_comm a c]
-  -- Reindex the `(a + b)`-entropy as the conditional join entropy via the append reindexing.
   have hreindex : condEntropy μ ℱ ((ksJoin hT P (a + b)).pullback (hT.iterate c)).cells
       = condEntropy μ ℱ (joinCells R.cells S.cells) := by
     rw [condEntropy_def, condEntropy_def]
@@ -148,7 +144,6 @@ lemma condEntropy_genJoin_block_le [Fintype ι] (hℱ : ℱ ≤ mα)
       ≤ (∑ j ∈ Finset.range q,
           condEntropy μ ℱ ((ksJoin hT P m).pullback (hT.iterate (j * m))).cells)
         + condEntropy μ ℱ ((ksJoin hT P r).pullback (hT.iterate (q * m))).cells := by
-  -- A general statement with an outer shift `c`, proved by induction on `q`; the lemma is `c = 0`.
   suffices hgen : ∀ q c : ℕ, condEntropy μ ℱ
         ((ksJoin hT P (q * m + r)).pullback (hT.iterate c)).cells
       ≤ (∑ j ∈ Finset.range q,
@@ -160,17 +155,14 @@ lemma condEntropy_genJoin_block_le [Fintype ι] (hℱ : ℱ ≤ mα)
   induction q with
   | zero =>
     intro c
-    -- `0·m + r = r`, the sum is empty, and `c + 0·m = c`: both sides are `H(T⁻ᶜ A_r | ℱ)`.
     have hi : 0 * m + r = r := by ring
     have hs : c + 0 * m = c := by ring
     rw [hi, hs, Finset.range_zero, Finset.sum_empty]
     exact le_of_eq (zero_add _).symm
   | succ k IH =>
     intro c
-    -- `(k+1)m + r = m + (km + r)`.
     have hsplit : (k + 1) * m + r = m + (k * m + r) := by ring
     rw [hsplit]
-    -- Front-peel the first block of length `m`, then apply the IH at outer shift `c + m`.
     refine (condEntropy_genJoin_pullback_append_le hℱ hT P c m (k * m + r)).trans ?_
     calc condEntropy μ ℱ ((ksJoin hT P m).pullback (hT.iterate c)).cells
           + condEntropy μ ℱ ((ksJoin hT P (k * m + r)).pullback (hT.iterate (c + m))).cells
@@ -183,7 +175,6 @@ lemma condEntropy_genJoin_block_le [Fintype ι] (hℱ : ℱ ≤ mα)
       _ = (∑ j ∈ Finset.range (k + 1),
               condEntropy μ ℱ ((ksJoin hT P m).pullback (hT.iterate (c + j * m))).cells)
             + condEntropy μ ℱ ((ksJoin hT P r).pullback (hT.iterate (c + (k + 1) * m))).cells := by
-          -- `sum_range_succ'` peels the `j = 0` block (shift `c`); the remaining shifts align.
           rw [Finset.sum_range_succ']
           have hshift : ∀ j ∈ Finset.range k,
               condEntropy μ ℱ ((ksJoin hT P m).pullback (hT.iterate (c + m + j * m))).cells
@@ -218,7 +209,6 @@ lemma condEntropy_genJoin_block_collapse [Fintype ι]
       ≤ condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q (n - s))) (ksJoin hT P m).cells := by
   have hmα : ∀ k, generatedSigmaAlgebra μ (ksJoin hT Q k) ≤ mα := fun k =>
     generatedSigmaAlgebra_le (ksJoin hT Q k)
-  -- `comap (T^[s]) σ(B_{n-s}) ≤ σ(B_{s + (n-s)}) = σ(B_n)`.
   have hcomap : MeasurableSpace.comap (T^[s]) (generatedSigmaAlgebra μ (ksJoin hT Q (n - s)))
       ≤ generatedSigmaAlgebra μ (ksJoin hT Q n) := by
     have h := comap_iterate_generatedSigmaAlgebra_ksJoin_le hT Q s (n - s)
@@ -264,14 +254,11 @@ lemma condEntropy_genJoin_blocking_core [Fintype ι] [Nonempty ι]
   have hnqr : n = q * m + r := by
     rw [hq, hr, Nat.mul_comm (n / m) m]; exact (Nat.div_add_mod n m).symm
   have hrm : r < m := by rw [hr]; exact Nat.mod_lt _ hm
-  -- (a) Block bound, after `(A_n).pullback (T^[0]) = A_n`.
   have hblock := condEntropy_genJoin_block_le (hmα n) hT P m r q
   have hp0 : ((ksJoin hT P (q * m + r)).pullback (hT.iterate 0)).cells
       = (ksJoin hT P (q * m + r)).cells := by
     simp only [MeasurePartition.pullback_cells, Function.iterate_zero, Set.preimage_id]
   rw [hp0, ← hnqr] at hblock
-  -- (b) Remainder ≤ m·L: collapse the `T^[q·m]`-pullback of `A_r` to `σ(B_r)`, then the uniform
-  -- bound. `n - q·m = r`.
   have hrem : condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
       ((ksJoin hT P r).pullback (hT.iterate (q * m))).cells ≤ m * L := by
     refine (condEntropy_genJoin_block_collapse hT Q P r (q * m) n (by omega)).trans ?_
@@ -279,7 +266,6 @@ lemma condEntropy_genJoin_blocking_core [Fintype ι] [Nonempty ι]
     refine (condEntropy_ksJoin_le_nsmul_log_card (hmα r) hT P r).trans ?_
     have : (r : ℝ) ≤ (m : ℝ) := by exact_mod_cast hrm.le
     exact mul_le_mul_of_nonneg_right this hL0
-  -- (c) Per-block bound: each `j`-block is `≤ g + (if bad then m·L else 0)`.
   have hbad : ∀ j ∈ Finset.range q,
       condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
           ((ksJoin hT P m).pullback (hT.iterate (j * m))).cells
@@ -289,21 +275,17 @@ lemma condEntropy_genJoin_blocking_core [Fintype ι] [Nonempty ι]
     have hjn : j * m ≤ n := by
       have : j * m ≤ q * m := Nat.mul_le_mul_right m (le_of_lt hj)
       omega
-    -- Collapse the block.
     refine (condEntropy_genJoin_block_collapse hT Q P m (j * m) n hjn).trans ?_
     by_cases hbadj : n - j * m < M
-    · -- Bad: use the uniform bound `≤ m·L`, absorbed into `g + m·L`.
-      simp only [hbadj, ite_true]
+    · simp only [hbadj, ite_true]
       have huni : condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q (n - j * m)))
           (ksJoin hT P m).cells ≤ m * L :=
         condEntropy_ksJoin_le_nsmul_log_card (hmα (n - j * m)) hT P m
       linarith [huni, hg0]
-    · -- Good: `σ(B_M) ≤ σ(B_{n-jm})`, so the block entropy drops to `g`.
-      simp only [hbadj, ite_false, add_zero]
+    · simp only [hbadj, ite_false, add_zero]
       have hMle : M ≤ n - j * m := by omega
       exact condEntropy_mono_of_le (generatedSigmaAlgebra_ksJoin_mono hT Q hMle) (hmα (n - j * m))
         (ksJoin hT P m)
-  -- (d) Sum the per-block bounds.
   have hsum : (∑ j ∈ Finset.range q,
         condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
           ((ksJoin hT P m).pullback (hT.iterate (j * m))).cells)
@@ -317,7 +299,6 @@ lemma condEntropy_genJoin_blocking_core [Fintype ι] [Nonempty ι]
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
       _ ≤ q * g + M * (m * L) := by
           gcongr
-          -- The bad indicators sum to at most `M`: bad indices sit in `Ico (q - M) q`.
           have hbadset : (Finset.range q).filter (fun j => n - j * m < M)
               ⊆ Finset.Ico (q - M) q := by
             intro j hj
@@ -325,11 +306,9 @@ lemma condEntropy_genJoin_blocking_core [Fintype ι] [Nonempty ι]
             rw [Finset.mem_Ico]
             obtain ⟨hjq, hbadj⟩ := hj
             refine ⟨?_, hjq⟩
-            -- `n - j·m < M` with `n = q·m + r`, `m ≥ 1` forces `q - M ≤ j`.
             have hjm : j * m ≤ q * m := Nat.mul_le_mul_right m (le_of_lt hjq)
             have h1 : q - j ≤ (q - j) * m := Nat.le_mul_of_pos_right _ (by omega)
             have h2 : (q - j) * m = q * m - j * m := by rw [Nat.sub_mul]
-            -- `q - j ≤ q·m - j·m ≤ n - j·m < M`.
             omega
           have hcard : ((Finset.range q).filter (fun j => n - j * m < M)).card ≤ M := by
             calc ((Finset.range q).filter (fun j => n - j * m < M)).card
@@ -344,7 +323,6 @@ lemma condEntropy_genJoin_blocking_core [Fintype ι] [Nonempty ι]
                 rw [Finset.sum_const, nsmul_eq_mul]
             _ ≤ M * (m * L) :=
                 mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) hmL0
-  -- Assemble: `f_n ≤ (∑ blocks) + remainder ≤ (q·g + M·m·L) + m·L`.
   calc condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n)) (ksJoin hT P n).cells
       ≤ (∑ j ∈ Finset.range q,
             condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
@@ -364,7 +342,7 @@ variable [Fintype ι] [Fintype κ] [Nonempty ι]
 `A_n := ksJoin hT P n`, `σ(B_n) := generatedSigmaAlgebra μ (ksJoin hT Q n)` for the increasing
 filtration generated by the `Q`-joins, and `f_n := condEntropy μ (σ(B_n)) (A_n).cells`, the Cesàro
 average `f_n / n` of the conditional join entropy against the moving conditioning σ-algebra
-converges to the relative Kolmogorov–Sinai entropy `h(P, T | 𝒜) = condKsEntropyPartition hm hT hinv
+converges to the relative Kolmogorov–Sinai entropy `h(P, T | 𝒜) = condKsEntropyPartition 𝒜 T
 P`, provided the filtration saturates `𝒜`, i.e. `⨆ n, σ(B_n) = 𝒜` (the hypothesis `hsat`).
 
 This is a two-sided squeeze. The easy direction `h ≤ liminf (f_n / n)`: saturation gives
@@ -386,24 +364,21 @@ theorem tendsto_condEntropy_genJoin_div (hm : 𝒜 ≤ mα) (hT : MeasurePreserv
     (hsat : ⨆ n, generatedSigmaAlgebra μ (ksJoin hT Q n) = 𝒜) :
     Tendsto (fun n => condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
         (ksJoin hT P n).cells / (n : ℝ))
-      atTop (𝓝 (condKsEntropyPartition hm hT hinv P)) := by
+      atTop (𝓝 (condKsEntropyPartition 𝒜 T P)) := by
   classical
   set L := Real.log (Fintype.card ι) with hL
   have hL0 : 0 ≤ L := Real.log_nonneg (by exact_mod_cast Fintype.card_pos)
-  -- The moving-σ-algebra conditional join entropy sequence and its normalisation.
   set f : ℕ → ℝ := fun n => condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
     (ksJoin hT P n).cells
   have hfn : ∀ k, f k = condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q k))
     (ksJoin hT P k).cells := fun k => rfl
   set u : ℕ → ℝ := fun n => f n / (n : ℝ) with hu
-  set h := condKsEntropyPartition hm hT hinv P
-  -- σ-algebra bookkeeping.
+  set h := condKsEntropyPartition 𝒜 T P
   have hBleA : ∀ n, generatedSigmaAlgebra μ (ksJoin hT Q n) ≤ 𝒜 := fun n => by
     rw [← hsat]
     exact le_iSup (fun k => generatedSigmaAlgebra μ (ksJoin hT Q k)) n
   have hBlemα : ∀ n, generatedSigmaAlgebra μ (ksJoin hT Q n) ≤ mα := fun n =>
     generatedSigmaAlgebra_le (ksJoin hT Q n)
-  -- Boundedness `0 ≤ u n ≤ L`.
   have hu_nonneg : ∀ n, 0 ≤ u n := by
     intro n
     change (0 : ℝ) ≤ condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
@@ -419,35 +394,28 @@ theorem tendsto_condEntropy_genJoin_div (hm : 𝒜 ≤ mα) (hT : MeasurePreserv
       have := condEntropy_ksJoin_le_nsmul_log_card (hBlemα n) hT P n
       rw [← hL] at this
       rw [mul_comm]; exact this
-  -- The two boundedness witnesses for the liminf/limsup packaging.
   have hbdd_le : IsBoundedUnder (· ≤ ·) atTop u := isBoundedUnder_of_eventually_le
     (Eventually.of_forall hu_le)
   have hbdd_ge : IsBoundedUnder (· ≥ ·) atTop u := isBoundedUnder_of_eventually_ge
     (Eventually.of_forall hu_nonneg)
-  -- ===== EASY DIRECTION: `h ≤ liminf u`. =====
   have hlim_inf : h ≤ liminf u atTop := by
-    -- `condKsEntropySeq 𝒜 / n ≤ u n` for all `n`: conditioning on the *coarser* `σ(B_n)` is larger.
-    have hcmp : ∀ n, condKsEntropySeq 𝒜 hT P n / (n : ℝ) ≤ u n := by
+    have hcmp : ∀ n, condKsEntropySeq 𝒜 T P n / (n : ℝ) ≤ u n := by
       intro n
       have hmono : condEntropy μ 𝒜 (ksJoin hT P n).cells ≤ f n :=
         condEntropy_mono_of_le (hBleA n) hm (ksJoin hT P n)
-      simp only [hu, condKsEntropySeq]
+      simp only [hu, condKsEntropySeq_def hT]
       gcongr
-    -- The `𝒜`-Fekete sequence converges to `h`; pass through `liminf`.
-    have hAseq : Tendsto (fun n => condKsEntropySeq 𝒜 hT P n / (n : ℝ)) atTop (𝓝 h) :=
+    have hAseq : Tendsto (fun n => condKsEntropySeq 𝒜 T P n / (n : ℝ)) atTop (𝓝 h) :=
       tendsto_condKsEntropySeq hm hT hinv P
-    calc h = liminf (fun n => condKsEntropySeq 𝒜 hT P n / (n : ℝ)) atTop := hAseq.liminf_eq.symm
+    calc h = liminf (fun n => condKsEntropySeq 𝒜 T P n / (n : ℝ)) atTop := hAseq.liminf_eq.symm
       _ ≤ liminf u atTop :=
         liminf_le_liminf (Eventually.of_forall hcmp) (hAseq.isBoundedUnder_ge)
           hbdd_le.isCoboundedUnder_ge
-  -- ===== HARD DIRECTION: `limsup u ≤ h`. =====
   have hlim_sup : limsup u atTop ≤ h := by
-    -- Step 1: for every `m ≥ 1`, `limsup u ≤ condEntropy μ 𝒜 (A_m) / m`.
     have hstep1 : ∀ m : ℕ, 1 ≤ m →
         limsup u atTop ≤ condEntropy μ 𝒜 (ksJoin hT P m).cells / (m : ℝ) := by
       intro m hm1
       have hmR : (0 : ℝ) < m := by exact_mod_cast hm1
-      -- Step 1a: for every `M`, `limsup u ≤ g_M / m`, where `g_M = condEntropy μ σ(B_M) (A_m)`.
       have hstep1a : ∀ M : ℕ,
           limsup u atTop
             ≤ condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q M)) (ksJoin hT P m).cells
@@ -456,7 +424,6 @@ theorem tendsto_condEntropy_genJoin_div (hm : 𝒜 ≤ mα) (hT : MeasurePreserv
         set g := condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q M)) (ksJoin hT P m).cells
           with hgeq
         have hg0 : 0 ≤ g := by rw [hgeq]; exact condEntropy_nonneg
-        -- The dominating sequence `b n = g/m + (M·m+m)·L / n`, with `b n → g/m`.
         set b : ℕ → ℝ := fun n => g / (m : ℝ) + ((M * m + m : ℕ) : ℝ) * L / (n : ℝ) with hb
         have hb_tendsto : Tendsto b atTop (𝓝 (g / (m : ℝ))) := by
           have hz : Tendsto (fun n : ℕ => ((M * m + m : ℕ) : ℝ) * L / (n : ℝ)) atTop (𝓝 0) :=
@@ -466,20 +433,17 @@ theorem tendsto_condEntropy_genJoin_div (hm : 𝒜 ≤ mα) (hT : MeasurePreserv
           have hsum := hc.add hz
           rw [add_zero] at hsum
           simpa only [hb] using hsum
-        -- `u n ≤ b n` eventually (`n ≥ 1`): the blocking core inequality divided by `n`.
         have huleb : ∀ᶠ n in atTop, u n ≤ b n := by
           filter_upwards [eventually_ge_atTop 1] with n hn
           have hnR : (0 : ℝ) < n := by exact_mod_cast hn
           have hcore := condEntropy_genJoin_blocking_core hT Q P m M n hm1
           rw [← hL, ← hgeq, ← hfn n] at hcore
-          -- `↑(n/m) ≤ ↑n / ↑m`, so the leading term `↑(n/m)·g ≤ ↑n·(g/↑m)`.
           have hdiv : ((n / m : ℕ) : ℝ) ≤ (n : ℝ) / (m : ℝ) := by
             rw [le_div_iff₀ hmR]; exact_mod_cast Nat.div_mul_le_self n m
           have ht1 : ((n / m : ℕ) : ℝ) * g ≤ (n : ℝ) * (g / (m : ℝ)) := by
             calc ((n / m : ℕ) : ℝ) * g ≤ ((n : ℝ) / (m : ℝ)) * g :=
                   mul_le_mul_of_nonneg_right hdiv hg0
               _ = (n : ℝ) * (g / (m : ℝ)) := by ring
-          -- Bound `f n` by `↑n · b n`, then divide.
           have hbn : b n * (n : ℝ)
               = (n : ℝ) * (g / (m : ℝ)) + ((M * m + m : ℕ) : ℝ) * L := by
             rw [hb, add_mul, div_mul_cancel₀ _ (ne_of_gt hnR)]
@@ -490,12 +454,10 @@ theorem tendsto_condEntropy_genJoin_div (hm : 𝒜 ≤ mα) (hT : MeasurePreserv
           simp only [hu]
           rw [div_le_iff₀ hnR]
           exact hub
-        -- `limsup u ≤ limsup b = g/m`.
         calc limsup u atTop
             ≤ limsup b atTop :=
               limsup_le_limsup huleb hbdd_ge.isCoboundedUnder_le hb_tendsto.isBoundedUnder_le
           _ = g / (m : ℝ) := hb_tendsto.limsup_eq
-      -- Step 1b: Lévy sends `g_M → condEntropy μ 𝒜 (A_m)`; pass `M → ∞`.
       have hLevy : Tendsto
           (fun M => condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q M)) (ksJoin hT P m).cells)
           atTop (𝓝 (condEntropy μ 𝒜 (ksJoin hT P m).cells)) := by
@@ -503,21 +465,18 @@ theorem tendsto_condEntropy_genJoin_div (hm : 𝒜 ≤ mα) (hT : MeasurePreserv
           (fun M => generatedSigmaAlgebra μ (ksJoin hT Q M))
           (fun a b hab => generatedSigmaAlgebra_ksJoin_mono hT Q hab) hBlemα (ksJoin hT P m)
         rwa [hsat] at h2
-      -- `g_M / m → condEntropy μ 𝒜 (A_m) / m`, and `limsup u ≤ g_M/m` for all `M`.
       have hLevy_div : Tendsto
           (fun M => condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q M)) (ksJoin hT P m).cells
             / (m : ℝ)) atTop (𝓝 (condEntropy μ 𝒜 (ksJoin hT P m).cells / (m : ℝ))) :=
         hLevy.div_const _
       exact ge_of_tendsto hLevy_div (Eventually.of_forall hstep1a)
-    -- Step 2: `condEntropy μ 𝒜 (A_m)/m = condKsEntropySeq 𝒜 / m → h`; pass `m → ∞`.
     have hAseq : Tendsto (fun m => condEntropy μ 𝒜 (ksJoin hT P m).cells / (m : ℝ)) atTop
         (𝓝 h) := by
       have := tendsto_condKsEntropySeq hm hT hinv P
-      simpa only [condKsEntropySeq] using this
+      simpa only [condKsEntropySeq_def hT] using this
     refine ge_of_tendsto hAseq ?_
     filter_upwards [eventually_ge_atTop 1] with m hm1
     exact hstep1 m hm1
-  -- ===== Squeeze. =====
   exact tendsto_of_le_liminf_of_limsup_le hlim_inf hlim_sup hbdd_le hbdd_ge
 
 /-- **The cell-form Cesàro limit.** The conditional *cell-form*
@@ -531,10 +490,7 @@ theorem tendsto_condCellSeq_div (hm : 𝒜 ≤ mα) (hT : MeasurePreserving T μ
     (hinv : MeasurableSpace.comap T 𝒜 ≤ 𝒜) (Q : MeasurePartition μ κ) (P : MeasurePartition μ ι)
     (hsat : ⨆ n, generatedSigmaAlgebra μ (ksJoin hT Q n) = 𝒜) :
     Tendsto (fun n => condCellSeq hT Q P n / (n : ℝ)) atTop
-      (𝓝 (condKsEntropyPartition hm hT hinv P)) := by
-  -- The cell/σ-algebra bridge identifies the cell-form sequence with the moving-σ-algebra
-  -- conditional join
-  -- entropy, for every `n`.
+      (𝓝 (condKsEntropyPartition 𝒜 T P)) := by
   have hbridge : (fun n => condCellSeq hT Q P n / (n : ℝ))
       = fun n => condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
           (ksJoin hT P n).cells / (n : ℝ) := by
@@ -561,11 +517,10 @@ theorem abramovRokhlin_partition (hm : 𝒜 ≤ mα) (hT : MeasurePreserving T �
     (g : ∀ n, (Fin n → ι) → (Fin n → κ))
     (hrefine : ∀ n f, (ksJoin hT P n).cells f ≤ᵐ[μ] (ksJoin hT Q n).cells (g n f))
     (hsat : ⨆ n, generatedSigmaAlgebra μ (ksJoin hT Q n) = 𝒜) :
-    ksEntropyPartition hT P
-      = ksEntropyPartition hT Q + condKsEntropyPartition hm hT hinv P := by
-  -- The Cesàro entropy defect vanishes: difference of two sequences with the same limit `h`.
+    ksEntropyPartition T P
+      = ksEntropyPartition T Q + condKsEntropyPartition 𝒜 T P := by
   have hdefect : Tendsto (fun n => (condEntropy μ (generatedSigmaAlgebra μ (ksJoin hT Q n))
-      (ksJoin hT P n).cells - condKsEntropySeq 𝒜 hT P n) / (n : ℝ)) atTop (𝓝 0) := by
+      (ksJoin hT P n).cells - condKsEntropySeq 𝒜 T P n) / (n : ℝ)) atTop (𝓝 0) := by
     have hmoving := tendsto_condEntropy_genJoin_div hm hT hinv Q P hsat
     have hfixed := tendsto_condKsEntropySeq hm hT hinv P
     have hsub := hmoving.sub hfixed

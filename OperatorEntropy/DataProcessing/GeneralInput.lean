@@ -105,6 +105,11 @@ lemma trace_cfc_re_eq_sum {M : Matrix n n ℂ} (hM : M.IsHermitian) (g : ℝ →
   simp only [Function.comp_apply]
   exact Complex.ofReal_re _
 
+/-- The von Neumann entropy in functional-calculus form: `S(ρ) = Tr (negMulLog ρ)`. -/
+theorem _root_.OperatorEntropy.vonNeumannEntropy_eq_trace_cfc (ρ : DensityMatrix n) :
+    vonNeumannEntropy ρ = (cfc Real.negMulLog ρ.val).trace.re :=
+  (trace_cfc_re_eq_sum ρ.posSemidef.1 Real.negMulLog).symm
+
 /-- **Entropy integrand as a functional calculus.**  For Hermitian `M`,
 `M · log M = (x ↦ x log x)(M)`. -/
 lemma mul_cfc_log {M : Matrix n n ℂ} (hM : M.IsHermitian) :
@@ -205,11 +210,9 @@ theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialT
     intro i
     exact_mod_cast inv_pos.mpr hdpos
   have hptrσ : (DensityMatrix.partialTraceRight σ).val.PosDef := posDef_partialTraceRight hσ
-  -- Continuity of the two affine paths.
   have hpathR_cont : Continuous (fun ε : ℝ => (1 - ε) • ρ.val + ε • τ.val) :=
     ((continuous_const.sub continuous_id).smul continuous_const).add
       (continuous_id.smul continuous_const)
-  -- Eventually-in-`𝓝[>]0` facts.
   have h0ev : ∀ᶠ ε in (𝓝[>] (0 : ℝ)), (0 : ℝ) < ε :=
     Filter.eventually_of_mem self_mem_nhdsWithin (fun _ hx => hx)
   have h1ev : ∀ᶠ ε in (𝓝[>] (0 : ℝ)), ε < 1 :=
@@ -226,7 +229,6 @@ theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialT
     filter_upwards [h0ev, h1ev] with ε ha hb
     exact ⟨(DensityMatrix.partialTraceRight (ρ.mix τ ε ha.le hb.le)).posSemidef,
       (DensityMatrix.partialTraceRight (ρ.mix τ ε ha.le hb.le)).trace_one⟩
-  -- Right-hand-side limit.
   have htRHS : Tendsto (fun ε : ℝ => relEntropyMat ((1 - ε) • ρ.val + ε • τ.val) σ.val)
       (𝓝[>] (0 : ℝ)) (𝓝 (relEntropyMat ρ.val σ.val)) := by
     have hcwa : Tendsto (fun M : Matrix (nA × nE) (nA × nE) ℂ => relEntropyMat M σ.val)
@@ -240,7 +242,6 @@ theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialT
       simp only [sub_zero, one_smul, zero_smul, add_zero] at h
       exact h.mono_left nhdsWithin_le_nhds
     exact hcwa.comp hpath
-  -- Left-hand-side limit.
   have htLHS : Tendsto (fun ε : ℝ => relEntropyMat (partialTraceRight ((1 - ε) • ρ.val + ε • τ.val))
         (DensityMatrix.partialTraceRight σ).val) (𝓝[>] (0 : ℝ))
       (𝓝 (relEntropyMat (partialTraceRight ρ.val) (DensityMatrix.partialTraceRight σ).val)) := by
@@ -260,7 +261,6 @@ theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialT
       simp only [Function.comp_apply, sub_zero, one_smul, zero_smul, add_zero] at h
       exact h.mono_left nhdsWithin_le_nhds
     exact hcwa.comp hpath
-  -- The faithful inequality along the regularized path.
   have hdpi : ∀ᶠ ε in (𝓝[>] (0 : ℝ)),
       relEntropyMat (partialTraceRight ((1 - ε) • ρ.val + ε • τ.val))
           (DensityMatrix.partialTraceRight σ).val
@@ -270,7 +270,6 @@ theorem relEntropyMonotone_partialTrace.{u, v} : RelEntropyMonotoneUnderPartialT
       (mix_posDef hτpd ha hb.le) hσ
     rw [← relEntropyMat_eq_relEntropyReal, ← relEntropyMat_eq_relEntropyReal] at hfaith
     exact hfaith
-  -- Pass to the limit and translate back to `relEntropyReal`.
   rw [← relEntropyMat_eq_relEntropyReal (DensityMatrix.partialTraceRight ρ)
       (DensityMatrix.partialTraceRight σ), ← relEntropyMat_eq_relEntropyReal ρ σ]
   exact le_of_tendsto_of_tendsto htLHS htRHS hdpi

@@ -65,7 +65,7 @@ variable {α : Type*}
 /-- **Fintype on a countably-generated finite partition.** Each `countablePartition α n` is a finite
 set of sets (`finite_countablePartition`); we promote that `Finite`-ness to a `Fintype` so the set
 can index a `MeasurePartition`. -/
-noncomputable instance instFintypeCountablePartition [MeasurableSpace α]
+noncomputable scoped instance instFintypeCountablePartition [MeasurableSpace α]
     [MeasurableSpace.CountablyGenerated α] (n : ℕ) :
     Fintype (MeasurableSpace.countablePartition α n) :=
   (MeasurableSpace.finite_countablePartition α n).fintype
@@ -218,27 +218,26 @@ lemma generatedSigmaAlgebra_prodBPart_iSup :
 
 variable {T : X → X} (hT : MeasurePreserving T μ μ)
 
+include ν hT in
 /-- **Per-partition reverse bound.** For each finite partition `P` of `X × Y`,
 `h(P, T × id) ≤ h(T)`. The argument squeezes via the rectangle sequence: Le Maître's inequality
 bounds `h(P, T × id)` by `h(ξₙ, T) + H(P | σ(rectₙ))`, the first term is `≤ h(T)`, and the second
 tends to `0`. -/
 lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (Fin n)) :
-    ((ksEntropyPartition (hT.prod (MeasurePreserving.id ν)) P : ℝ) : EReal) ≤ ksEntropy hT := by
+    ((ksEntropyPartition (Prod.map T id) P : ℝ) : EReal) ≤ ksEntropy μ T := by
   have := P.index_nonempty
-  rcases eq_or_ne (ksEntropy hT) ⊤ with htop | htop
+  rcases eq_or_ne (ksEntropy μ T) ⊤ with htop | htop
   · rw [htop]; exact le_top
-  have hpos : (0 : EReal) ≤ ksEntropy hT := ksEntropy_nonneg hT
-  have hbot : ksEntropy hT ≠ ⊥ := (lt_of_lt_of_le EReal.bot_lt_zero hpos).ne'
-  set hR : ℝ := (ksEntropy hT).toReal with hRdef
-  have hRcoe : ((hR : ℝ) : EReal) = ksEntropy hT := EReal.coe_toReal htop hbot
-  -- The conditional entropies along the rectangle sequence tend to `0`.
+  have hpos : (0 : EReal) ≤ ksEntropy μ T := ksEntropy_nonneg hT
+  have hbot : ksEntropy μ T ≠ ⊥ := (lt_of_lt_of_le EReal.bot_lt_zero hpos).ne'
+  set hR : ℝ := (ksEntropy μ T).toReal with hRdef
+  have hRcoe : ((hR : ℝ) : EReal) = ksEntropy μ T := EReal.coe_toReal htop hbot
   have hc : Tendsto (fun m => condEntropy (μ.prod ν)
       (generatedSigmaAlgebra (μ.prod ν) (prodBPart μ ν m)) P.cells) atTop (𝓝 0) :=
     tendsto_condEntropy_genJoin_seq_zero P (fun m => ⟨_, prodBPart μ ν m⟩)
       (generatedSigmaAlgebra_prodBPart_mono μ ν) (generatedSigmaAlgebra_prodBPart_iSup μ ν)
   simp only [generatedSigmaAlgebra_prodBPart] at hc
-  -- Per-`m` real bound: `h(P, T × id) ≤ hR + H(P | σ(rectₘ))`.
-  have hbound : ∀ m, ksEntropyPartition (hT.prod (MeasurePreserving.id ν)) P ≤ hR
+  have hbound : ∀ m, ksEntropyPartition (Prod.map T id) P ≤ hR
       + condEntropy (μ.prod ν) (generatedSigmaAlgebra (μ.prod ν)
           (joinPartition ((cgFin X μ m).pulledBack (measurePreserving_fst (μ := μ) (ν := ν)))
             ((cgPart Y ν m).pulledBack (measurePreserving_snd (μ := μ) (ν := ν))))) P.cells := by
@@ -247,12 +246,11 @@ lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (F
       (joinPartition ((cgFin X μ m).pulledBack (measurePreserving_fst (μ := μ) (ν := ν)))
         ((cgPart Y ν m).pulledBack (measurePreserving_snd (μ := μ) (ν := ν))))
     rw [ksEntropyPartition_rectangle_eq hT (cgFin X μ m) (cgPart Y ν m)] at hsl1
-    have hξle : ksEntropyPartition hT (cgFin X μ m) ≤ hR := by
-      have hle := le_ksEntropy hT (cgFin X μ m)
+    have hξle : ksEntropyPartition T (cgFin X μ m) ≤ hR := by
+      have hle := le_ksEntropy (T := T) (cgFin X μ m)
       rw [← hRcoe, EReal.coe_le_coe_iff] at hle
       exact hle
     exact hsl1.trans (by gcongr)
-  -- Take the limit on `ℝ`, then lift the coercion.
   have hlim : Tendsto (fun m => hR + condEntropy (μ.prod ν)
       (generatedSigmaAlgebra (μ.prod ν)
         (joinPartition ((cgFin X μ m).pulledBack (measurePreserving_fst (μ := μ) (ν := ν)))
@@ -261,11 +259,11 @@ lemma ksEntropyPartition_prod_le {n : ℕ} (P : MeasurePartition (μ.prod ν) (F
     have hconst : Tendsto (fun _ : ℕ => hR) atTop (𝓝 hR) := tendsto_const_nhds
     have htmp := hconst.add hc
     rwa [add_zero] at htmp
-  have hreal : ksEntropyPartition (hT.prod (MeasurePreserving.id ν)) P ≤ hR :=
+  have hreal : ksEntropyPartition (Prod.map T id) P ≤ hR :=
     le_of_tendsto_of_tendsto' tendsto_const_nhds hlim hbound
-  calc ((ksEntropyPartition (hT.prod (MeasurePreserving.id ν)) P : ℝ) : EReal)
+  calc ((ksEntropyPartition (Prod.map T id) P : ℝ) : EReal)
       ≤ ((hR : ℝ) : EReal) := EReal.coe_le_coe hreal
-    _ = ksEntropy hT := hRcoe
+    _ = ksEntropy μ T := hRcoe
 
 end RectangleSequence
 
@@ -275,6 +273,7 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] [StandardBorelSpa
   [StandardBorelSpace Y] {μ : Measure X} {ν : Measure Y} [IsProbabilityMeasure μ]
   [IsProbabilityMeasure ν] {T : X → X} (hT : MeasurePreserving T μ μ)
 
+include ν hT in
 /-- **Walters' product-entropy theorem (frozen identity factor):** `h(T × id) = h(T)`.
 
 The bound `h(T) ≤ h(T × id)` is `ksEntropy_le_prod` (the base is a factor of the product). The
@@ -282,11 +281,11 @@ reverse bound `h(T × id) ≤ h(T)` is `ksEntropyPartition_prod_le` for each fin
 of `X × Y`: partitions over an empty index do not exist on the nonempty space `X × Y`, so the
 supremum reduces to the per-partition bounds. -/
 theorem ksEntropy_prod_id_eq :
-    ksEntropy (hT.prod (MeasurePreserving.id ν)) = ksEntropy hT := by
+    ksEntropy (μ.prod ν) (Prod.map T id) = ksEntropy μ T := by
   refine le_antisymm ?_ (ksEntropy_le_prod hT)
-  have hexp : ksEntropy (hT.prod (MeasurePreserving.id ν))
+  have hexp : ksEntropy (μ.prod ν) (Prod.map T id)
       = ⨆ n : ℕ, ⨆ P : MeasurePartition (μ.prod ν) (Fin n),
-          ((ksEntropyPartition (hT.prod (MeasurePreserving.id ν)) P : ℝ) : EReal) := rfl
+          ((ksEntropyPartition (Prod.map T id) P : ℝ) : EReal) := rfl
   rw [hexp]
   refine iSup_le fun n => iSup_le fun P => ?_
   rcases isEmpty_or_nonempty (Fin n) with hemp | hne

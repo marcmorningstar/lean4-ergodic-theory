@@ -81,7 +81,6 @@ theorem renyiDim_uniform_eq_dim {ι : Type*} [Fintype ι] [Nonempty ι] {p : ι 
   have hlogε_neg : Real.log ε < 0 := Real.log_neg hε0 hε1
   have hlogε_ne : Real.log ε ≠ 0 := ne_of_lt hlogε_neg
   rw [renyiDim_equalMeasure hp hε0 hε1 q, hcard, Real.log_rpow hε0]
-  -- now: (-d * log ε) / (- log ε) = d, with log ε ≠ 0
   field_simp
 
 /-- **Refining-partition limit (uniform case), along a dyadic scale sequence.**
@@ -101,7 +100,6 @@ theorem renyiDim_uniform_seq_tendsto_dim {ι : ℕ → Type*} [∀ n, Fintype (�
     (huniform : ∀ n i, p n i = (Fintype.card (ι n) : ℝ)⁻¹)
     (hcard : ∀ n, 1 ≤ n → Fintype.card (ι n) = 2 ^ (n * d)) (q : ℝ) :
     Tendsto (fun n => renyiDim (p n) ((2 : ℝ) ^ (-(n : ℝ))) q) atTop (𝓝 (d : ℝ)) := by
-  -- The sequence equals the constant `d` for every `n ≥ 1`, so it converges to `d`.
   refine Tendsto.congr' ?_ tendsto_const_nhds
   refine (Filter.eventually_atTop.2 ⟨1, ?_⟩)
   intro n hn

@@ -111,7 +111,6 @@ theorem sFloor_mul {A : X → Matrix (Fin d) (Fin d) ℝ} {T : X → X} (m n : �
     sFloor A T (m + n) x = sFloor A T m x * sFloor A T n (T^[m] x) := by
   unfold sFloor
   rw [Finset.prod_range_add]
-  -- `congr 1` would try to close the goal by unfolding the matrix norms and time out
   refine congrArg (HMul.hMul _) (Finset.prod_congr rfl (fun j _ => ?_))
   rw [Nat.add_comm m j, Function.iterate_add_apply]
 
@@ -128,7 +127,6 @@ theorem isSubadditiveCocycle_restLog {A : X → Matrix (Fin d) (Fin d) ℝ}
     IsSubadditiveCocycle T (restLog A V T) := by
   refine ⟨fun m n x => ?_⟩
   set G := restGen A V with hG
-  -- Shorthand for the four nonnegative quantities.
   set a : ℝ := ‖cocycle G T n (T^[m] x)‖ with ha
   set b : ℝ := ‖cocycle G T m x‖ with hb
   set a' : ℝ := sFloor A T n (T^[m] x) with ha'
@@ -137,23 +135,19 @@ theorem isSubadditiveCocycle_restLog {A : X → Matrix (Fin d) (Fin d) ℝ}
   have hbnn : 0 ≤ b := norm_nonneg _
   have ha'pos : 0 < a' := sFloor_pos hA n _
   have hb'pos : 0 < b' := sFloor_pos hA m x
-  -- The maxes are strictly positive (the floor pins them up).
   have hmaxa : 0 < a ⊔ a' := lt_of_lt_of_le ha'pos (le_max_right a a')
   have hmaxb : 0 < b ⊔ b' := lt_of_lt_of_le hb'pos (le_max_right b b')
-  -- Factorization of the `(m+n)`-level via the cocycle identity and floor multiplicativity.
   have hcocfac : cocycle G T (m + n) x = cocycle G T n (T^[m] x) * cocycle G T m x := by
     rw [Nat.add_comm m n]; exact cocycle_add G T n m x
   have hsubmul : ‖cocycle G T (m + n) x‖ ≤ a * b := by
     rw [hcocfac]; exact Matrix.l2_opNorm_mul _ _
   have hfloorfac : sFloor A T (m + n) x = b' * a' := by
     rw [sFloor_mul]
-  -- `max (‖coc‖) (sFloor) ≤ max a a' * max b b'`.
   have hkey : ‖cocycle G T (m + n) x‖ ⊔ sFloor A T (m + n) x ≤ (a ⊔ a') * (b ⊔ b') := by
     have hle : ‖cocycle G T (m + n) x‖ ⊔ sFloor A T (m + n) x ≤ a * b ⊔ a' * b' := by
       rw [hfloorfac, mul_comm b' a']
       exact max_le_max hsubmul (le_refl _)
     exact le_trans hle (max_mul_le_mul_max hann hbnn ha'pos.le hb'pos.le)
-  -- Take logs.
   have hpos : 0 < ‖cocycle G T (m + n) x‖ ⊔ sFloor A T (m + n) x :=
     lt_of_lt_of_le (sFloor_pos hA (m + n) x) (le_max_right _ _)
   calc restLog A V T (m + n) x
@@ -245,7 +239,6 @@ theorem restLog_le_birkhoffSum {A : X → Matrix (Fin d) (Fin d) ℝ}
     restLog A V T n x ≤ birkhoffSum T (fun y => Real.posLog ‖A y‖) n x := by
   set cap : ℕ → ℝ := fun j => ‖A (T^[j] x)‖ ⊔ 1 with hcap
   have hcap_pos : ∀ j, 0 < cap j := fun j => lt_of_lt_of_le one_pos (le_max_right _ _)
-  -- `P ≤ ∏ cap` and `F ≤ ∏ cap`.
   have hPle : ‖cocycle (restGen A V) T n x‖ ≤ ∏ j ∈ Finset.range n, cap j := by
     refine le_trans (norm_cocycle_restGen_le_prod n x) ?_
     exact Finset.prod_le_prod₀ (fun j _ => norm_nonneg _) (fun j _ => le_max_left _ _)
@@ -319,7 +312,6 @@ theorem integrable_restLog {T : X → X} (hT : MeasurePreserving T μ μ)
   refine Integrable.mono' (hBp_int.add hBm_int)
     (measurable_restLog hAmeas hV hTmeas n).aestronglyMeasurable
     (Filter.Eventually.of_forall fun x => ?_)
-  -- Sandwich `|restLog n x| ≤ birkhoffSum log⁺‖A‖ + birkhoffSum log⁺‖A⁻¹‖`.
   have hub : restLog A V T n x ≤ birkhoffSum T (fun y => Real.posLog ‖A y‖) n x :=
     restLog_le_birkhoffSum hA n x
   have hlb' : - birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) n x ≤ restLog A V T n x := by
@@ -369,7 +361,6 @@ theorem restEquivariant_iterate {A : X → Matrix (Fin d) (Fin d) ℝ}
   | succ m ih =>
     rw [cocycle_succ' A T m y, Function.iterate_succ_apply']
     have hstep := hequiv m
-    -- Insert `P(T^[m] y)` via the IH, apply one-step equivariance, then peel it back off.
     calc orthProjMatrix (V (T (T^[m] y))) * (A (T^[m] y) * cocycle A T m y)
             * orthProjMatrix (V y)
         = orthProjMatrix (V (T (T^[m] y))) * A (T^[m] y)
@@ -437,13 +428,11 @@ theorem sFloor_le_norm_cocycle_mul_proj {A : X → Matrix (Fin d) (Fin d) ℝ}
     {V : X → Submodule ℝ (EuclideanSpace ℝ (Fin d))} {T : X → X} (hA : ∀ x, (A x).det ≠ 0)
     [NeZero d] {y : X} (hVy : V y ≠ ⊥) (n : ℕ) :
     sFloor A T n y ≤ ‖cocycle A T n y * orthProjMatrix (V y)‖ := by
-  -- Pick a unit vector in `V y`.
   obtain ⟨w, hwK, hw0⟩ := (V y).exists_mem_ne_zero_of_ne_bot hVy
   set v : EuclideanSpace ℝ (Fin d) := (‖w‖)⁻¹ • w with hv
   have hvmem : v ∈ V y := (V y).smul_mem _ hwK
   have hvnorm : ‖v‖ = 1 := by
     rw [hv, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (by simpa using hw0)]
-  -- `(A⁽ⁿ⁾ · P) v = A⁽ⁿ⁾ v` and its norm bounds `‖A⁽ⁿ⁾ · P‖`.
   set N : Matrix (Fin d) (Fin d) ℝ := cocycle A T n y * orthProjMatrix (V y) with hN
   have happ : Matrix.toEuclideanCLM (𝕜 := ℝ) N v
       = Matrix.toEuclideanLin (cocycle A T n y) v := by
@@ -458,14 +447,12 @@ theorem sFloor_le_norm_cocycle_mul_proj {A : X → Matrix (Fin d) (Fin d) ℝ}
     have hle := (Matrix.toEuclideanCLM (𝕜 := ℝ) N).le_opNorm v
     rw [Matrix.l2_opNorm_toEuclideanCLM, hvnorm, mul_one, happ] at hle
     exact hle
-  -- `‖A⁽ⁿ⁾ v‖ ≥ ‖(A⁽ⁿ⁾)⁻¹‖⁻¹`.
   have hgrow : (‖(cocycle A T n y)⁻¹‖)⁻¹ ≤ ‖Matrix.toEuclideanLin (cocycle A T n y) v‖ := by
     have hsand := norm_le_norm_inv_mul_norm_cocycle_apply (T := T) hA n y v
     rw [hvnorm] at hsand
     have hinvpos : 0 < ‖(cocycle A T n y)⁻¹‖ := norm_inv_cocycle_pos hA n y
     rw [inv_le_iff_one_le_mul₀ hinvpos, mul_comm]
     linarith
-  -- `sFloor ≤ ‖(A⁽ⁿ⁾)⁻¹‖⁻¹`.
   have hfloor : sFloor A T n y ≤ (‖(cocycle A T n y)⁻¹‖)⁻¹ := by
     have hprodeq : sFloor A T n y = (∏ j ∈ Finset.range n, ‖(A (T^[j] y))⁻¹‖)⁻¹ := by
       unfold sFloor; rw [Finset.prod_inv_distrib]
@@ -517,7 +504,6 @@ theorem bddBelow_restLog_means {T : X → X} (hT : MeasurePreserving T μ μ)
   rintro _ ⟨n, rfl⟩
   have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
   rw [le_div_iff₀ hpos]
-  -- `restLog (n+1) ≥ - birkhoffSum (log⁺‖A⁻¹‖) (n+1)`.
   have hlb : ∀ x, - birkhoffSum T (fun y => Real.posLog ‖(A y)⁻¹‖) (n + 1) x
       ≤ restLog A V T (n + 1) x := by
     intro x
@@ -568,17 +554,14 @@ theorem isSubadditiveCocycle_restLog_backward {T : X ≃ᵐ X}
       (fun n x => restLog A V (⇑T) n ((⇑T.symm)^[n] x)) := by
   have hsub := isSubadditiveCocycle_restLog (T := (⇑T)) (V := V) hA
   refine ⟨fun m n x => ?_⟩
-  -- `restLog` subadditivity at `(n, m, S^[m+n] x)`.
   have hstep := hsub.apply_add_le n m ((⇑T.symm)^[m + n] x)
   rw [Nat.add_comm n m] at hstep
-  -- Rewrite the two shifted arguments.
   have h1 : (⇑T)^[n] ((⇑T.symm)^[m + n] x) = (⇑T.symm)^[m] x := by
     rw [show m + n = n + m by ring, Function.iterate_add_apply (⇑T.symm) n m]
     exact (Function.LeftInverse.iterate (fun y => T.apply_symm_apply y) n) ((⇑T.symm)^[m] x)
   have h2 : (⇑T.symm)^[m + n] x = (⇑T.symm)^[n] ((⇑T.symm)^[m] x) := by
     rw [show m + n = n + m by ring, Function.iterate_add_apply]
   rw [h1] at hstep
-  -- `hstep : restLog (m+n) (S^[m+n]x) ≤ restLog n (S^[m+n]x) + restLog m (S^[m]x)`.
   calc restLog A V (⇑T) (m + n) ((⇑T.symm)^[m + n] x)
       ≤ restLog A V (⇑T) n ((⇑T.symm)^[m + n] x) + restLog A V (⇑T) m ((⇑T.symm)^[m] x) := hstep
     _ = restLog A V (⇑T) m ((⇑T.symm)^[m] x)
@@ -621,10 +604,8 @@ theorem restLog_backward_kingman [IsProbabilityMeasure μ] {T : X ≃ᵐ X} (hT 
       ∀ᵐ x ∂μ, Tendsto
         (fun n : ℕ => (n : ℝ)⁻¹ * restLog A V (⇑T) n ((⇑T.symm)^[n] x)) atTop (𝓝 c) := by
   have hmp : MeasurePreserving T μ μ := hT.toMeasurePreserving
-  -- Forward Kingman with identified means: constant `c`.
   obtain ⟨c, hcmean, hcfwd⟩ := restLog_kingman hT hA hAmeas hV hint hint'
   refine ⟨c, hcmean, hcfwd, ?_⟩
-  -- Backward Kingman over `T.symm`, constant `c'`.
   have hSerg : Ergodic (⇑T.symm) μ := hT.symm
   have hSmp : MeasurePreserving (⇑T.symm) μ μ := hmp.symm T
   obtain ⟨c', hc'mean, hc'bwd⟩ :=
@@ -635,7 +616,6 @@ theorem restLog_backward_kingman [IsProbabilityMeasure μ] {T : X ≃ᵐ X} (hT 
           integrable_restLog hmp hA hAmeas hV hint hint' n
         exact ((hSmp.iterate n).integrable_comp_of_integrable hf))
       (by
-        -- The backward means are termwise equal to the forward means, hence bounded below.
         obtain ⟨lb, hlb⟩ := bddBelow_restLog_means (V := V) hmp hA hAmeas hV
           hint hint'
         refine ⟨lb, ?_⟩
@@ -643,7 +623,6 @@ theorem restLog_backward_kingman [IsProbabilityMeasure μ] {T : X ≃ᵐ X} (hT 
         change lb ≤ (∫ x, restLog A V (⇑T) (n + 1) ((⇑T.symm)^[n + 1] x) ∂μ) / (n + 1)
         rw [integral_restLog_backward hmp hA hAmeas hV hint hint' (n + 1)]
         exact hlb ⟨n, rfl⟩)
-  -- The two means sequences are termwise equal, so `c' = c`.
   have hmean_eq : (fun n : ℕ => (∫ x, restLog A V (⇑T) (n + 1) ((⇑T.symm)^[n + 1] x) ∂μ) / (n + 1))
       = fun n : ℕ => (∫ x, restLog A V (⇑T) (n + 1) x ∂μ) / (n + 1) := by
     funext n

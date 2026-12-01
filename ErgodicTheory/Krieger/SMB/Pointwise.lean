@@ -127,7 +127,6 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
   have hp_le_one : ∀ x, p x ≤ 1 := condProb_le_one A
   have hp_meas : StronglyMeasurable[𝒜] p := stronglyMeasurable_condProb hA
   have hp_meas' : Measurable p := measurable_condProb h𝒜 hA
-  -- `ℓ x = -log (p x) ≥ 0`, `𝒜`-measurable. Truncations `hₘ = min ℓ M`.
   set ℓ : α → ℝ := fun x => -Real.log (p x) with hℓ
   have hℓ_nonneg : ∀ x, 0 ≤ ℓ x := fun x =>
     neg_nonneg.mpr (Real.log_nonpos (hp_nonneg x) (hp_le_one x))
@@ -141,10 +140,8 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
     exact min_le_right _ _
   have htrunc_nonneg : ∀ M x, 0 ≤ trunc M x := fun M x =>
     le_min (hℓ_nonneg x) (Nat.cast_nonneg M)
-  -- Indicator of `A` (integrable: bounded by 1 on a probability space).
   have hind_int : Integrable (A.indicator (fun _ => (1 : ℝ))) μ :=
     (integrable_const (1 : ℝ)).indicator hA
-  -- The pull-out at each truncation level `M`: `∫ 𝟙_A·(trunc M) = ∫ p·(trunc M)`.
   have hpullM : ∀ M, ∫ x, A.indicator (fun y => trunc M y) x ∂μ
       = ∫ x, p x * trunc M x ∂μ := by
     intro M
@@ -167,7 +164,6 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
     refine integral_congr_ae ?_
     filter_upwards [hpeq] with x hx
     rw [hx, mul_comm]
-  -- `negMulLog p` is bounded (by `1`), measurable, hence integrable; `p·(trunc M) ↑ negMulLog p`.
   have hnegMulLog_eq : ∀ x, Real.negMulLog (p x) = p x * ℓ x := fun x => by
     rw [Real.negMulLog, hℓ]; ring
   have hRHS_int : Integrable (fun x => Real.negMulLog (p x)) μ := by
@@ -189,7 +185,6 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
       _ ≤ 1 := by
           calc Real.negMulLog (p x) ≤ 1 - p x := Real.negMulLog_le_one_sub_self (hp_nonneg x)
             _ ≤ 1 := by linarith [hp_nonneg x]
-  -- RHS limit: `∫ p·(trunc M) → ∫ negMulLog p` by monotone convergence.
   have hRHS_tendsto : Tendsto (fun M => ∫ x, p x * trunc M x ∂μ) atTop
       (𝓝 (∫ x, Real.negMulLog (p x) ∂μ)) := by
     refine integral_tendsto_of_tendsto_of_monotone hRHS_int' hRHS_int
@@ -200,14 +195,12 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
       refine tendsto_atTop_of_eventually_const (i₀ := ⌈ℓ x⌉₊) fun M hM => ?_
       change min (ℓ x) (M : ℝ) = ℓ x
       exact min_eq_left ((Nat.le_ceil (ℓ x)).trans (by exact_mod_cast hM))
-  -- Therefore `∫ 𝟙_A·(trunc M) → ∫ negMulLog p` too (via the per-level pull-out).
   have hLHS_tendsto : Tendsto (fun M => ∫ x, A.indicator (fun y => trunc M y) x ∂μ) atTop
       (𝓝 (∫ x, Real.negMulLog (p x) ∂μ)) := by
     simp_rw [hpullM]; exact hRHS_tendsto
   have hLHS_indmeas : Measurable (fun x => A.indicator (fun y => ℓ y) x) := hℓ_meas'.indicator hA
   have hLHS_nonneg : ∀ x, 0 ≤ A.indicator (fun y => ℓ y) x := fun x =>
     Set.indicator_nonneg (fun y _ => hℓ_nonneg y) x
-  -- ENNReal-valued truncated integrands `Fₘ = ofReal (𝟙_A·trunc M)`, monotone, → `ofReal (𝟙_A·ℓ)`.
   set F : ℕ → α → ℝ≥0∞ := fun M x => ENNReal.ofReal (A.indicator (fun y => trunc M y) x) with hF
   have hF_meas : ∀ M, Measurable (F M) :=
     fun M => ((hℓ_meas'.min measurable_const).indicator hA).ennreal_ofReal
@@ -228,12 +221,10 @@ private lemma indicator_neg_log_lintegral_eq (h𝒜 : 𝒜 ≤ mα) {A : Set α}
       change min (ℓ x) (M : ℝ) = ℓ x
       exact min_eq_left ((Nat.le_ceil (ℓ x)).trans (by exact_mod_cast hM))
     · simp only [Set.indicator_of_notMem hx]; exact tendsto_const_nhds
-  -- `∫⁻ Fₘ → ∫⁻ ofReal(𝟙_A·ℓ)` by ENNReal monotone convergence.
   have hlint_lim : Tendsto (fun M => ∫⁻ x, F M x ∂μ) atTop
       (𝓝 (∫⁻ x, ENNReal.ofReal (A.indicator (fun y => ℓ y) x) ∂μ)) :=
     lintegral_tendsto_of_tendsto_of_monotone (fun M => (hF_meas M).aemeasurable)
       (Eventually.of_forall hF_mono) (Eventually.of_forall hF_tendsto)
-  -- Each `∫⁻ Fₘ = ofReal (∫ 𝟙_A·trunc M)`; and `∫ 𝟙_A·trunc M → ∫ negMulLog p` (`hLHS_tendsto`).
   have hlint_level : ∀ M, ∫⁻ x, F M x ∂μ
       = ENNReal.ofReal (∫ x, A.indicator (fun y => trunc M y) x ∂μ) := by
     intro M
@@ -345,17 +336,17 @@ lemma futureSigma_le (hT : MeasurePreserving T μ μ) (P : MeasurePartition μ �
 
 /-- **The Birkhoff target equals the sharp KS rate.** The limit conditional information function
 `g∞ = condInfoFun 𝒞∞ P` integrates to the Kolmogorov–Sinai entropy `h(P,T)`:
-`∫ g∞ = condEntropy μ 𝒞∞ P.cells = ksEntropyPartition hT P`.
+`∫ g∞ = condEntropy μ 𝒞∞ P.cells = ksEntropyPartition T P`.
 Combines `integral_condInfoFun_eq_condEntropy` with `ksEntropyPartition_eq_condEntropy_iSup`. -/
 theorem integral_condInfoFun_futureSigma_eq (hT : MeasurePreserving T μ μ)
     (P : MeasurePartition μ ι) :
-    ∫ x, condInfoFun (𝒜 := futureSigma hT P) P x ∂μ = ksEntropyPartition hT P := by
+    ∫ x, condInfoFun (𝒜 := futureSigma hT P) P x ∂μ = ksEntropyPartition T P := by
   rw [integral_condInfoFun_eq_condEntropy (futureSigma_le hT P) P, futureSigma,
     ← ksEntropyPartition_eq_condEntropy_iSup hT P]
 
 /-- **The Birkhoff main term converges a.e. to `h(P,T)`.** For an *ergodic* measure-preserving
 `T`, the Birkhoff averages of the limit conditional information function `g∞ = condInfoFun 𝒞∞ P`
-converge `μ`-a.e. to `∫ g∞ = ksEntropyPartition hT P`.  This is the pointwise ergodic theorem
+converge `μ`-a.e. to `∫ g∞ = ksEntropyPartition T P`.  This is the pointwise ergodic theorem
 (`tendsto_birkhoffAverage_ae_integral`) applied to the integrable `g∞`
 (`integrable_condInfoFun`), with the integral value supplied by
 `integral_condInfoFun_futureSigma_eq`. -/
@@ -364,7 +355,7 @@ theorem ae_tendsto_birkhoffAverage_condInfoFun_futureSigma (hT : Ergodic T μ)
     ∀ᵐ x ∂μ, Tendsto
       (fun n => birkhoffAverage ℝ T
         (condInfoFun (𝒜 := futureSigma hT.toMeasurePreserving P) P) n x)
-      atTop (𝓝 (ksEntropyPartition hT.toMeasurePreserving P)) := by
+      atTop (𝓝 (ksEntropyPartition T P)) := by
   have hmp := hT.toMeasurePreserving
   have hint : Integrable (condInfoFun (𝒜 := futureSigma hmp P) P) μ :=
     integrable_condInfoFun (futureSigma_le hmp P) P
@@ -434,14 +425,12 @@ above (contributing `e^{−c} = a`). -/
 lemma lintegral_min_meas_exp_le (a : ℝ≥0∞) (ha : a ≤ 1) :
     ∫⁻ t in Set.Ioi (0 : ℝ), min a (ENNReal.ofReal (Real.exp (-t)))
       ≤ ENNReal.ofReal (Real.negMulLog a.toReal) + a := by
-  -- Abbreviate the real value `ar = a.toReal ∈ [0,1]` and the split point `c = -log ar`.
   set ar : ℝ := a.toReal with har
   have har_nonneg : 0 ≤ ar := ENNReal.toReal_nonneg
   have har_le_one : ar ≤ 1 := by
     rw [har]; exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using ha)
   rcases eq_or_lt_of_le har_nonneg with haz | hapos
-  · -- `a = 0`: the `min` is `0`, both sides `0` / `≥ 0`.
-    have ha0 : a = 0 := by
+  · have ha0 : a = 0 := by
       have hz : a.toReal = 0 := haz.symm
       rcases (ENNReal.toReal_eq_zero_iff a).mp hz with h | h
       · exact h
@@ -451,28 +440,24 @@ lemma lintegral_min_meas_exp_le (a : ℝ≥0∞) (ha : a ≤ 1) :
       simp only [zero_min, lintegral_zero]
     rw [hz0]
     exact bot_le
-  · -- `a ∈ (0,1]`: split `(0,∞) = (0,c] ∪ (c,∞)` at `c = -log ar`.
-    set c : ℝ := -Real.log ar with hc
+  · set c : ℝ := -Real.log ar with hc
     have hc_nonneg : 0 ≤ c := by
       rw [hc]; exact neg_nonneg.mpr (Real.log_nonpos har_nonneg har_le_one)
     have hsplit : Set.Ioi (0 : ℝ) = Set.Ioc 0 c ∪ Set.Ioi c := by
       rw [Set.Ioc_union_Ioi_eq_Ioi hc_nonneg]
     rw [hsplit, lintegral_union measurableSet_Ioi (Set.Ioc_disjoint_Ioi le_rfl)]
     refine add_le_add ?_ ?_
-    · -- On `(0,c]`: `min a (e^{−t}) ≤ a`, volume `= c`, so integral `≤ a·c = ofReal(negMulLog ar)`.
-      calc ∫⁻ t in Set.Ioc 0 c, min a (ENNReal.ofReal (Real.exp (-t)))
+    · calc ∫⁻ t in Set.Ioc 0 c, min a (ENNReal.ofReal (Real.exp (-t)))
           ≤ ∫⁻ _t in Set.Ioc 0 c, a := lintegral_mono fun t => min_le_left _ _
         _ = a * volume (Set.Ioc (0:ℝ) c) := by rw [setLIntegral_const]
         _ = a * ENNReal.ofReal c := by rw [Real.volume_Ioc, sub_zero]
         _ ≤ ENNReal.ofReal (Real.negMulLog ar) := ?_
-      -- `a·ofReal c = ofReal ar · ofReal(-log ar) = ofReal(ar·(-log ar)) = ofReal(negMulLog ar)`.
       rw [show a = ENNReal.ofReal ar from (ENNReal.ofReal_toReal
             (by simpa using (lt_of_le_of_lt ha ENNReal.one_lt_top).ne)).symm,
         ← ENNReal.ofReal_mul har_nonneg]
       apply le_of_eq; congr 1
       rw [Real.negMulLog, hc]; ring
-    · -- On `(c,∞)`: `min ≤ e^{−t}`, integral `≤ ∫ e^{−t} = e^{−c} = ar = a`.
-      calc ∫⁻ t in Set.Ioi c, min a (ENNReal.ofReal (Real.exp (-t)))
+    · calc ∫⁻ t in Set.Ioi c, min a (ENNReal.ofReal (Real.exp (-t)))
           ≤ ∫⁻ t in Set.Ioi c, ENNReal.ofReal (Real.exp (-t)) :=
             lintegral_mono fun t => min_le_right _ _
         _ = ENNReal.ofReal (∫ t in Set.Ioi c, Real.exp (-t)) := by
@@ -492,11 +477,9 @@ lemma lintegral_tail_sum_le (P : MeasurePartition μ ι) :
     ∫⁻ t in Set.Ioi (0 : ℝ), ∑ i, min (μ (P.cells i)) (ENNReal.ofReal (Real.exp (-t)))
       ≤ ENNReal.ofReal (entropy μ P.cells) + 1 := by
   classical
-  -- Interchange the finite sum and the integral.
   rw [lintegral_finsetSum' (f := fun i t => min (μ (P.cells i)) (ENNReal.ofReal (Real.exp (-t))))
     _ (fun i _ => ((measurable_const.min
       ((Real.measurable_exp.comp measurable_neg).ennreal_ofReal))).aemeasurable.restrict)]
-  -- Bound each cell by `ofReal(negMulLog (μ Pᵢ).toReal) + μ Pᵢ`.
   have hcell : ∀ i, ∫⁻ t in Set.Ioi (0:ℝ), min (μ (P.cells i)) (ENNReal.ofReal (Real.exp (-t)))
       ≤ ENNReal.ofReal (Real.negMulLog (μ (P.cells i)).toReal) + μ (P.cells i) :=
     fun i => lintegral_min_meas_exp_le _ prob_le_one
@@ -534,7 +517,7 @@ g_{n−j}(Tʲx)` a.e., so `(1/n)·iₙ(x) = A_n(g∞)(x) + (1/n)∑_{j<n}(g_{n�
 
 /-- **Pointwise SMB from the Cesàro tail.**  For ergodic `T`,
 the information-function averages `(1/n)·iₙ(x)` converge `μ`-a.e. to
-`h(P,T) = ksEntropyPartition hT P`, *given*
+`h(P,T) = ksEntropyPartition T P`, *given*
 
 * `hTail` — the Maker/Breiman dominated-Cesàro vanishing of the Cesàro tail
   `iₙ(x)/n − A_n(g∞)(x) → 0` a.e., whose `L¹` domination is the Chung bound
@@ -552,10 +535,9 @@ theorem ae_tendsto_div_infoFun_of_tail (hT : Ergodic T μ) (P : MeasurePartition
         - birkhoffAverage ℝ T
             (condInfoFun (𝒜 := futureSigma hT.toMeasurePreserving P) P) n x) atTop (𝓝 0)) :
     ∀ᵐ x ∂μ, Tendsto (fun n => infoFun_n n x / n) atTop
-      (𝓝 (ksEntropyPartition hT.toMeasurePreserving P)) := by
+      (𝓝 (ksEntropyPartition T P)) := by
   filter_upwards [ae_tendsto_birkhoffAverage_condInfoFun_futureSigma hT P, hTail]
     with x hmain htail
-  -- `iₙ/n = A_n(g∞) + (iₙ/n − A_n(g∞))`, the first term → h, the second → 0.
   have hsum := hmain.add htail
   rw [add_zero] at hsum
   exact hsum.congr fun n => by ring

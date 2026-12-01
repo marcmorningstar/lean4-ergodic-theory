@@ -79,24 +79,19 @@ theorem logBall_div_log_tendsto {d : ℕ} {value ratio : ℝ → ℝ} {L C : ℝ
     (hratio : Tendsto ratio (𝓝[>] (0 : ℝ)) (𝓝 L))
     (hval : ∀ᶠ r in 𝓝[>] (0 : ℝ), value r = ratio r * (r ^ d * C)) :
     Tendsto (fun r => Real.log (value r) / Real.log r) (𝓝[>] (0 : ℝ)) (𝓝 (d : ℝ)) := by
-  -- `(log r)⁻¹ → 0` because `log r → -∞` on `𝓝[>] 0`.
   have hinv : Tendsto (fun r => (Real.log r)⁻¹) (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) :=
     Real.tendsto_log_nhdsGT_zero.inv_tendsto_atBot
-  -- The numerator `log (ratio r) + log C → log L + log C` is convergent (hence bounded).
   have hnum : Tendsto (fun r => Real.log (ratio r) + Real.log C) (𝓝[>] (0 : ℝ))
       (𝓝 (Real.log L + Real.log C)) :=
     ((Real.continuousAt_log hL.ne').tendsto.comp hratio).add tendsto_const_nhds
-  -- Hence `(log (ratio r) + log C) · (log r)⁻¹ → 0`.
   have hprod : Tendsto (fun r => (Real.log (ratio r) + Real.log C) * (Real.log r)⁻¹)
       (𝓝[>] (0 : ℝ)) (𝓝 (0 : ℝ)) := by
     have := hnum.mul hinv
     simpa using this
-  -- Add the constant `d` and rewrite the quotient on the eventual factorization region.
   have hgoal : Tendsto (fun r => (Real.log (ratio r) + Real.log C) * (Real.log r)⁻¹ + (d : ℝ))
       (𝓝[>] (0 : ℝ)) (𝓝 (d : ℝ)) := by
     simpa using hprod.add (tendsto_const_nhds (x := (d : ℝ)))
   refine hgoal.congr' ?_
-  -- Eventually `r ∈ (0,1)`, so `log r ≠ 0` and the factorization holds.
   have hsmall : Set.Ioo (0 : ℝ) 1 ∈ 𝓝[>] (0 : ℝ) := Ioo_mem_nhdsGT zero_lt_one
   filter_upwards [hval, hsmall, hratio.eventually (eventually_gt_nhds hL)] with r hr hr01 hratiopos
   rw [hr]
@@ -105,7 +100,6 @@ theorem logBall_div_log_tendsto {d : ℕ} {value ratio : ℝ → ℝ} {L C : ℝ
   have hlogr : Real.log r < 0 := Real.log_neg hr0 hr1
   have hlogr_ne : Real.log r ≠ 0 := ne_of_lt hlogr
   have hrd : (0 : ℝ) < r ^ d := pow_pos hr0 d
-  -- `log (ratio r * (r^d * C)) = log (ratio r) + d * log r + log C`.
   rw [Real.log_mul hratiopos.ne' (by positivity), Real.log_mul hrd.ne' hC.ne',
     Real.log_pow]
   field_simp
@@ -131,39 +125,32 @@ theorem ae_tendsto_localDimension_of_absolutelyContinuous
       (fun r => Real.log (μ.real (Metric.closedBall x r)) / Real.log r)
       (𝓝[>] (0 : ℝ)) (𝓝 (Module.finrank ℝ E : ℝ)) := by
   set d := Module.finrank ℝ E with hd
-  -- Ball-volume scaling constant `C = ν.real (closedBall 0 1) > 0`.
   set C : ℝ := ν.real (closedBall (0 : E) 1) with hC_def
   have hC_pos : 0 < C := by
     rw [hC_def, measureReal_def]
     exact ENNReal.toReal_pos (measure_closedBall_pos ν 0 one_pos).ne' measure_closedBall_lt_top.ne
-  -- Besicovitch differentiation: `ν`-a.e. closed-ball density limit (in `ℝ≥0∞`).
   have hbes : ∀ᵐ x ∂ν, Tendsto
       (fun r => μ (closedBall x r) / ν (closedBall x r)) (𝓝[>] (0 : ℝ))
       (𝓝 (μ.rnDeriv ν x)) := Besicovitch.ae_tendsto_rnDeriv μ ν
-  -- Transfer the `ν`-a.e. density limit to `μ`-a.e. via `μ ≪ ν`; the density is finite `ν`-a.e.
   have hbes_mu : ∀ᵐ x ∂μ, Tendsto
       (fun r => μ (closedBall x r) / ν (closedBall x r)) (𝓝[>] (0 : ℝ))
       (𝓝 (μ.rnDeriv ν x)) := hμν.ae_le hbes
   have hfin : ∀ᵐ x ∂μ, μ.rnDeriv ν x < ∞ := hμν.ae_le (Measure.rnDeriv_lt_top μ ν)
   have hpos : ∀ᵐ x ∂μ, 0 < μ.rnDeriv ν x := Measure.rnDeriv_pos hμν
   filter_upwards [hbes_mu, hfin, hpos] with x hx hxfin hxpos
-  -- Real-valued density limit `L = (dμ/dν)(x).toReal ∈ (0,∞)`.
   set L : ℝ := (μ.rnDeriv ν x).toReal with hL_def
   have hL_pos : 0 < L := by
     rw [hL_def, ENNReal.toReal_pos_iff]
     exact ⟨hxpos, hxfin⟩
-  -- Push the `ℝ≥0∞` density limit through `.toReal` (limit is finite).
   have hxreal : Tendsto
       (fun r => (μ (closedBall x r) / ν (closedBall x r)).toReal) (𝓝[>] (0 : ℝ)) (𝓝 L) :=
     (ENNReal.tendsto_toReal hxfin.ne).comp hx
-  -- The `.toReal` of the ENNReal ratio is the ratio of `Measure.real`s on small balls.
   set ratio : ℝ → ℝ := fun r => μ.real (closedBall x r) / ν.real (closedBall x r) with hratio_def
   have hxreal' : Tendsto ratio (𝓝[>] (0 : ℝ)) (𝓝 L) := by
     refine hxreal.congr' ?_
     have hsmall : ∀ᶠ r in 𝓝[>] (0 : ℝ), (0 : ℝ) < r := self_mem_nhdsWithin
     filter_upwards [hsmall] with r _
     simp only [hratio_def, measureReal_def, ENNReal.toReal_div]
-  -- The factorization `μ.real(B(x,r)) = ratio r · (r^d · C)` on the eventual region `r > 0`.
   have hval : ∀ᶠ r in 𝓝[>] (0 : ℝ),
       μ.real (closedBall x r) = ratio r * (r ^ d * C) := by
     have hsmall : ∀ᶠ r in 𝓝[>] (0 : ℝ), (0 : ℝ) < r := self_mem_nhdsWithin
@@ -175,7 +162,6 @@ theorem ae_tendsto_localDimension_of_absolutelyContinuous
     simp only [hratio_def]
     rw [hvol]
     field_simp
-  -- Assemble via the logarithm-limit lemma.
   exact logBall_div_log_tendsto hL_pos hC_pos hxreal' hval
 
 /-- **Local dimension of an absolutely-continuous probability measure (value).** For `μ`-almost

@@ -91,11 +91,9 @@ theorem preimage_image_suspensionMk (S : Set (X × ℝ)) :
     suspensionMk T hτ ⁻¹' (suspensionMk T hτ '' S) = ⋃ n : ℤ, suspensionAct T hτ n '' S := by
   let := suspensionAddAction T hτ
   have hsat := AddAction.quotient_preimage_image_eq_union_add (G := ℤ) (α := X × ℝ) S
-  -- `(n +ᵥ ·) = suspensionAct n` as functions, rewrite the saturation union into `suspensionAct`.
   have hact : ∀ n : ℤ, (fun p : X × ℝ => n +ᵥ p) = suspensionAct T hτ n := fun n =>
     funext fun p => suspension_vadd_eq_act T hτ n p
   simp only [hact] at hsat
-  -- `suspensionMk = Quotient.mk'` for the suspension orbit relation, so the LHS matches `hsat`.
   exact hsat
 
 include hτ in
@@ -105,11 +103,8 @@ suspension space. Its preimage is the countable union `⋃ n : ℤ, suspensionAc
 theorem measurableSet_suspensionMk_image {S : Set (X × ℝ)} (hS : MeasurableSet S) :
     MeasurableSet (suspensionMk T hτ '' S) := by
   let := suspensionAddAction T hτ
-  -- A quotient set is measurable iff its `suspensionMk`-preimage is (coinduced structure).
   refine measurableSet_quotient (s := AddAction.orbitRel ℤ (X × ℝ))
     (t := suspensionMk T hτ '' S) |>.mpr ?_
-  -- `Quotient.mk'' = suspensionMk`, so the preimage is the orbit-saturation: a countable union
-  -- of measurable translates.
   have hpre : suspensionMk T hτ ⁻¹' (suspensionMk T hτ '' S)
       = ⋃ n : ℤ, suspensionAct T hτ n '' S := preimage_image_suspensionMk T hτ S
   change MeasurableSet (suspensionMk T hτ ⁻¹' (suspensionMk T hτ '' S))
@@ -140,14 +135,11 @@ theorem measurableSet_suspensionMk_exponent_image (hc : ∀ x, c ≤ τ x) (hcpo
       {q : SuspensionSpace T hτ | ∃ p : X × ℝ, suspensionMk T hτ p = q ∧
         Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (p.1, 0) t‖ / t)
           atTop (𝓝 (lam / ∫ y, τ y ∂μ))} := by
-  -- The base set, as a subset of `X × ℝ`: the section exponent depends only on the first
-  -- coordinate, so it is the preimage of the base exponent set under `Prod.fst`.
   set P : Set X :=
     {x : X | Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t)
       atTop (𝓝 (lam / ∫ y, τ y ∂μ))} with hP
   have hbase : MeasurableSet (Prod.fst ⁻¹' P : Set (X × ℝ)) :=
     measurable_fst hPmeas
-  -- The lifted quotient set is the image of that base cylinder under `suspensionMk`.
   have himg : {q : SuspensionSpace T hτ | ∃ p : X × ℝ, suspensionMk T hτ p = q ∧
       Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (p.1, 0) t‖ / t)
         atTop (𝓝 (lam / ∫ y, τ y ∂μ))}

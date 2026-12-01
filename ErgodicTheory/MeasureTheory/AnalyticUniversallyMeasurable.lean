@@ -217,8 +217,7 @@ private lemma iInter_closure_image_cyl_eq
     ⋂ n, closure (f '' Cyl N n) = f '' Bnd N := by
   have : T2Space α := inferInstance
   apply Set.Subset.antisymm
-  · -- Hard direction: ⋂ closure(f '' Cyl N n) ⊆ f '' Bnd N
-    let := TopologicalSpace.upgradeIsCompletelyMetrizable α
+  · let := TopologicalSpace.upgradeIsCompletelyMetrizable α
     intro y hy
     simp only [Set.mem_iInter] at hy
     have : ∀ n, ∃ g ∈ Cyl N n, dist (f g) y < 1 / (↑n + 1) := by
@@ -271,8 +270,7 @@ private lemma iInter_closure_image_cyl_eq
       exact lt_trans hdist_bound hsmall
     have : f g_star = y := tendsto_nhds_unique hf_conv hfy
     exact ⟨g_star, hg_star_bnd, this⟩
-  · -- Easy direction: f '' Bnd N ⊆ ⋂ closure(f '' Cyl N n)
-    intro y hy
+  · intro y hy
     simp only [Set.mem_iInter]
     intro n
     apply subset_closure
@@ -297,8 +295,7 @@ theorem MeasureTheory.AnalyticSet.cap_eq_iSup_isCompact
     {s : Set α} (hs : MeasureTheory.AnalyticSet s) :
     cap s = ⨆ (K : Set α), ⨆ (_ : IsCompact K), ⨆ (_ : K ⊆ s), cap K := by
   apply le_antisymm
-  · -- Hard direction: cap s ≤ ⨆ K compact K⊆s, cap K
-    rw [AnalyticSet] at hs
+  · rw [AnalyticSet] at hs
     rcases hs with rfl | ⟨f, hf_cont, hf_range⟩
     · exact le_iSup_of_le ∅ (le_iSup_of_le isCompact_empty
         (le_iSup_of_le (Set.empty_subset _) le_rfl))
@@ -415,23 +412,18 @@ theorem exists_measurableSet_subset_measure_eq
     (μ : MeasureTheory.Measure α) [MeasureTheory.IsFiniteMeasure μ]
     {s : Set α} (hs : MeasureTheory.AnalyticSet s) :
     ∃ B : Set α, MeasurableSet B ∧ B ⊆ s ∧ μ B = μ s := by
-  -- Capacitability: `μ s = sSup {μ K | K compact ⊆ s}`. Extract compacts `Kₙ ⊆ s` with
-  -- `μ s ≤ μ Kₙ + 1/(n+1)`, and let `B = ⋃ Kₙ`.
   have hcap : ErgodicTheory.compactCap μ s = μ s := hs.compactCap_eq
-  -- For every `c < μ s` there is a compact `K ⊆ s` with `c < μ K`.
   have hcompact : ∀ c : ENNReal, c < μ s → ∃ K : Set α, IsCompact K ∧ K ⊆ s ∧ c < μ K := by
     intro c hc
     rw [← hcap] at hc
     obtain ⟨r, ⟨K, hKc, hKs, rfl⟩, hcr⟩ := lt_sSup_iff.mp hc
     exact ⟨K, hKc, hKs, hcr⟩
-  -- Build the approximating compacts: `μ s ≤ μ Kₙ + 1/(n+1)`.
   have hKn : ∀ n : ℕ, ∃ K : Set α, IsCompact K ∧ K ⊆ s ∧ μ s ≤ μ K + 1 / (n + 1 : ℕ) := by
     intro n
     have hpos : (0 : ENNReal) < 1 / (n + 1 : ℕ) := by
       rw [ENNReal.div_pos_iff]; exact ⟨one_ne_zero, by simp⟩
     rcases eq_or_ne (μ s) 0 with h0 | h0
-    · -- `μ s = 0`: the empty compact works (`0 ≤ anything`).
-      exact ⟨∅, isCompact_empty, Set.empty_subset _, by rw [h0]; positivity⟩
+    · exact ⟨∅, isCompact_empty, Set.empty_subset _, by rw [h0]; positivity⟩
     · obtain ⟨K, hKc, hKs, hlt⟩ :=
         hcompact (μ s - 1 / (n + 1 : ℕ)) (ENNReal.sub_lt_self (measure_ne_top μ s) h0 hpos.ne')
       refine ⟨K, hKc, hKs, ?_⟩
@@ -441,7 +433,6 @@ theorem exists_measurableSet_subset_measure_eq
   · exact MeasurableSet.iUnion fun n => (hKc n).isClosed.measurableSet
   · exact Set.iUnion_subset hKs
   · refine le_antisymm (measure_mono (Set.iUnion_subset hKs)) ?_
-    -- `μ s ≤ μ (⋃ K n)`: `μ s ≤ μ (K n) + 1/(n+1) ≤ μ (⋃ K n) + 1/(n+1)`; let `n → ∞`.
     have h1over : Tendsto (fun n : ℕ => (1 : ENNReal) / (n + 1 : ℕ)) atTop (𝓝 0) := by
       have hshift : Tendsto (fun n : ℕ => n + 1) atTop atTop := tendsto_add_atTop_nat 1
       have hcomp := ENNReal.tendsto_inv_nat_nhds_zero.comp hshift
@@ -465,15 +456,11 @@ theorem nullMeasurableSet_of_finite
     {s : Set α} (hs : MeasureTheory.AnalyticSet s) :
     NullMeasurableSet s μ := by
   obtain ⟨B, hBmeas, hBs, hBμ⟩ := hs.exists_measurableSet_subset_measure_eq μ
-  -- `B =ᵐ[μ] s` with `B` Borel, hence `NullMeasurableSet s μ` (`NullMeasurableSet.congr`).
   refine NullMeasurableSet.congr hBmeas.nullMeasurableSet ?_
   rw [ae_eq_set]
   refine ⟨?_, ?_⟩
-  · -- `μ (B \ s) = 0`: `B ⊆ s` so `B \ s = ∅`.
-    rw [Set.sdiff_eq_empty.mpr hBs]; exact measure_empty
-  · -- `μ (s \ B) = 0` from Carathéodory: `μ (s ∩ B) + μ (s \ B) = μ s`, with
-    -- `μ (s ∩ B) = μ B = μ s < ∞`.
-    have hsplit : μ (s ∩ B) + μ (s \ B) = μ s := measure_inter_add_sdiff s hBmeas
+  · rw [Set.sdiff_eq_empty.mpr hBs]; exact measure_empty
+  · have hsplit : μ (s ∩ B) + μ (s \ B) = μ s := measure_inter_add_sdiff s hBmeas
     rw [Set.inter_eq_right.mpr hBs, hBμ] at hsplit
     have : μ (s \ B) + μ s = 0 + μ s := by rw [zero_add, add_comm]; exact hsplit
     exact (ENNReal.add_left_inj (measure_ne_top μ s)).mp this
@@ -492,8 +479,6 @@ theorem nullMeasurableSet
     {s : Set α} (hs : MeasureTheory.AnalyticSet s)
     (μ : MeasureTheory.Measure α) [MeasureTheory.SFinite μ] :
     NullMeasurableSet s μ := by
-  -- A finite measure `ν` with `μ ≪ ν`; `s` is `NullMeasurableSet ν`, transported back along
-  -- `mono_ac`.
   obtain ⟨ν, hνfin, hμν, _⟩ := MeasureTheory.exists_isFiniteMeasure_absolutelyContinuous (μ := μ)
   exact (hs.nullMeasurableSet_of_finite ν).mono_ac hμν
 

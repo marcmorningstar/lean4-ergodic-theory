@@ -81,7 +81,6 @@ theorem mFourierCoeff_vecMul_of_eigen {F : T2 → ℂ} {l : ℂ} (hl0 : l ≠ 0)
   have hchar : (mFourier (-(Matrix.vecMul n catℤ)) : T2 → ℂ)
       = (mFourier (-n)) ∘ catTorus := by
     rw [← Matrix.neg_vecMul]; exact mFourier_vecMul_eq_comp (-n)
-  -- From the eigen-relation: a.e. `F t = l⁻¹ * F (catTorus t)`.
   have hFinv : ∀ᵐ t ∂(volume : Measure T2), F t = l⁻¹ * F (catTorus t) := by
     filter_upwards [hF] with t ht
     have h1 : F (catTorus t) = l * F t := by
@@ -154,7 +153,6 @@ theorem coe_ae_zero_of_eigen {F : Lp ℂ 2 (volume : Measure T2)} {l : ℂ} (hl0
     (hF : (F : T2 → ℂ) ∘ catTorus =ᵐ[volume] l • (F : T2 → ℂ)) :
     (F : T2 → ℂ) =ᵐ[volume] 0 := by
   classical
-  -- Zero mode vanishes: `c₀ = l⁻¹ • c₀` and `l⁻¹ ≠ 1`.
   have hzero_mode : mFourierCoeff (F : T2 → ℂ) 0 = 0 := by
     have h := mFourierCoeff_vecMul_of_eigen hl0 hF (0 : Fin 2 → ℤ)
     rw [Matrix.zero_vecMul, smul_eq_mul] at h
@@ -163,14 +161,12 @@ theorem coe_ae_zero_of_eigen {F : Lp ℂ 2 (volume : Measure T2)} {l : ℂ} (hl0
     have hmul : (1 - l⁻¹) * mFourierCoeff (F : T2 → ℂ) 0 = 0 := by
       rw [sub_mul, one_mul, ← h, sub_self]
     exact (mul_eq_zero.mp hmul).resolve_left hne
-  -- All Fourier coefficients vanish.
   have hrepr : ∀ n : Fin 2 → ℤ, mFourierBasis.repr F n = 0 := by
     intro n
     rw [mFourierBasis_repr]
     by_cases hn : n = 0
     · rw [hn]; exact hzero_mode
     · exact mFourierCoeff_eq_zero_of_eigen hl0 hl hF hn
-  -- The Fourier series collapses to `0`.
   have hsum := mFourierBasis.hasSum_repr F
   have hzero : HasSum (fun n : Fin 2 → ℤ => mFourierBasis.repr F n • mFourierBasis n) 0 := by
     have heq : (fun n : Fin 2 → ℤ => mFourierBasis.repr F n • mFourierBasis n) = fun _ => 0 := by
@@ -190,18 +186,15 @@ theorem catTorus_eigenfunction_ae_zero {g : T2 → ℂ} {l : ℂ}
     (hl : ‖l‖ = 1) (hl1 : l ≠ 1) : g =ᵐ[volume] 0 := by
   have hl0 : l ≠ 0 := by
     intro h; rw [h, norm_zero] at hl; exact zero_ne_one hl
-  -- `‖g‖` is a.e. `catTorus`-invariant (`‖l‖ = 1`), hence a.e. constant by ergodicity.
   have hnorminv : (fun x => ‖g x‖) ∘ catTorus =ᵐ[volume] (fun x => ‖g x‖) := by
     filter_upwards [heig] with x hx
     simp only [Function.comp_apply, hx, norm_mul, hl, one_mul]
   obtain ⟨cst, hcst⟩ := ergodic_catTorus.ae_eq_const_of_ae_eq_comp_ae hg.norm hnorminv
   have hbound : ∀ᵐ x ∂(volume : Measure T2), ‖g x‖ ≤ cst := by
     filter_upwards [hcst] with x hx; exact le_of_eq hx
-  -- `g` is a.e. bounded, hence in `L²`; pass to its `L²` representative `F`.
   have hmem : MemLp g 2 (volume : Measure T2) := MemLp.of_bound hg cst hbound
   set F : Lp ℂ 2 (volume : Measure T2) := hmem.toLp g with hFdef
   have hFg : (F : T2 → ℂ) =ᵐ[volume] g := by rw [hFdef]; exact hmem.coeFn_toLp
-  -- Transport the eigen-equation to `F`.
   have hFeig : (F : T2 → ℂ) ∘ catTorus =ᵐ[volume] l • (F : T2 → ℂ) := by
     have hgcomp : g ∘ catTorus =ᵐ[volume] l • g := by
       filter_upwards [heig] with x hx
@@ -212,7 +205,6 @@ theorem catTorus_eigenfunction_ae_zero {g : T2 → ℂ} {l : ℂ}
       _ =ᵐ[volume] l • g := hgcomp
       _ =ᵐ[volume] l • (F : T2 → ℂ) := by
           filter_upwards [hFg] with x hx; simp only [Pi.smul_apply, hx]
-  -- `F =ᵐ 0`, hence `g =ᵐ 0`.
   exact hFg.symm.trans (coe_ae_zero_of_eigen hl0 hl hl1 hFeig)
 
 end ErgodicTheory.CatMapToral

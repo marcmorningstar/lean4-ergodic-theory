@@ -119,17 +119,14 @@ theorem encard_mul_addHaar_closedBall_le_addHaar_cthickening
     C.encard * μ (Metric.closedBall (0 : E) (ε / 2 : ℝ))
       ≤ μ (Metric.cthickening (ε / 2 : ℝ) S) := by
   have hdisj := hC.pairwiseDisjoint_closedBall
-  -- The disjoint balls live inside the closed `ε/2`-thickening of `S`.
   have hsub : (⋃ x : C, Metric.closedBall (x : E) (ε / 2 : ℝ))
       ⊆ Metric.cthickening (ε / 2 : ℝ) S := by
     refine iUnion_subset fun x ↦ ?_
     exact Metric.closedBall_subset_cthickening (hCS x.2) _
-  -- Disjointness of the subtype-indexed family.
   have hpd : Pairwise (AEDisjoint μ on fun x : C ↦ Metric.closedBall (x : E) (ε / 2 : ℝ)) := by
     intro x y hxy
     refine (hdisj x.2 y.2 ?_).aedisjoint
     exact fun h ↦ hxy (Subtype.ext h)
-  -- Each ball is measurable and has the same (centre `0`) volume.
   have hmeas : ∀ x : C, NullMeasurableSet (Metric.closedBall (x : E) (ε / 2 : ℝ)) μ := fun x ↦
     measurableSet_closedBall.nullMeasurableSet
   have hvol : ∀ x : C, μ (Metric.closedBall (x : E) (ε / 2 : ℝ))
@@ -185,7 +182,6 @@ number for bounded measurable sets. -/
 theorem coveringNumber_le_addHaar_div_of_addHaar_le (μ : Measure (EuclideanSpace ℝ (Fin d)))
     [μ.IsAddHaarMeasure] (hε : 0 < ε) (hV : μ (cthickening (ε / 2 : ℝ) S) ≤ V) :
     coveringNumber ε S ≤ V / (ENNReal.ofReal ((ε / 2 : ℝ) ^ d) * μ (ball 0 1)) := by
-  -- Volume of the relevant ball, written with `finrank = d`.
   have hr : (0 : ℝ) ≤ (ε / 2 : ℝ) := by positivity
   have hεr : (0 : ℝ) < (ε / 2 : ℝ) := by
     have : (0 : ℝ) < (ε : ℝ) := by exact_mod_cast hε
@@ -200,7 +196,6 @@ theorem coveringNumber_le_addHaar_div_of_addHaar_le (μ : Measure (EuclideanSpac
     · exact (measure_ball_pos μ 0 (by norm_num)).ne'
   have hfin : ENNReal.ofReal ((ε / 2 : ℝ) ^ d) * μ (ball 0 1) ≠ ⊤ :=
     ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ball_lt_top).ne
-  -- Rearrange `coveringNumber * ballVol ≤ V` into the division form.
   rw [ENNReal.le_div_iff_mul_le (Or.inl hpos.ne') (Or.inl hfin), ← hball]
   exact le_trans (coveringNumber_mul_addHaar_closedBall_le_addHaar_cthickening μ S) hV
 

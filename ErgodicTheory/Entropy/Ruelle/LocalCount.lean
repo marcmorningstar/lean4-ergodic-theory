@@ -168,7 +168,6 @@ theorem card_gridCells_meeting_le [NeZero d] (k : ℕ)
   set s := Finset.univ.filter fun v : Fin d → Fin (2 * 4 ^ k) => (gridCell k (some v) ∩ A).Nonempty
   set C := cthickening (2 * ρ) (L '' closedBall (0 : EuclideanSpace ℝ (Fin d)) ρ)
   set U := (fun w => w + -p) ⁻¹' C
-  -- Every counted cube lies in `U`.
   have hU : ∀ v ∈ s, gridCell k (some v) ⊆ U := by
     intro v hv w hw
     obtain ⟨y, hyc, hyA⟩ := (Finset.mem_filter.1 hv).2
@@ -196,7 +195,6 @@ theorem card_gridCells_meeting_le [NeZero d] (k : ℕ)
   have hreal := (ENNReal.ofReal_le_ofReal_iff (by
     have := one_le_linVolProd (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
     positivity)).1 hle'
-  -- Divide by `(r/2)ᵈ`: `(6ρ)ᵈ / (r/2)ᵈ = (12 d)ᵈ`.
   have hpow : (6 * ρ) ^ d = (12 * d) ^ d * (r / 2) ^ d := by
     rw [← mul_pow]; congr 1; rw [hρ]; ring
   rw [hpow, mul_assoc, mul_comm ((r / 2) ^ d), ← mul_assoc] at hreal
@@ -240,7 +238,6 @@ theorem transitionCount_gridPartition_le [NeZero d] {μ : Measure (EuclideanSpac
     exact hlim.eventually (eventually_le_nhds hδ)
   filter_upwards [hsmall, eventually_inGridBox_of_isBounded hK.isBounded] with k hk hbox
     c x₀ hx₀
-  -- The cell containing a point of `K` is a cube.
   obtain ⟨v, rfl⟩ : ∃ v, c = some v := by
     cases c with
     | none => exact absurd (gridCode_none_iff.1 hx₀.1) (not_not.2 (hbox x₀ hx₀.2))
@@ -248,7 +245,6 @@ theorem transitionCount_gridPartition_le [NeZero d] {μ : Measure (EuclideanSpac
   set L := fderiv ℝ S x₀
   set ρ : ℝ := d * ((2 : ℝ) ^ k)⁻¹
   have hV := one_le_linVolProd (L : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin d))
-  -- Positive-measure transitions into a cube hit `S (Q ∩ K)`.
   have hsub : (Finset.univ.filter fun v' : Fin d → Fin (2 * 4 ^ k) =>
         μ (gridCell k (some v) ∩ S ⁻¹' gridCell k (some v')) ≠ 0)
       ⊆ Finset.univ.filter fun v' : Fin d → Fin (2 * 4 ^ k) =>

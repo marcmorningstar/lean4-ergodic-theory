@@ -202,12 +202,10 @@ theorem oseledets_flow_of_ergodic_time [IsProbabilityMeasure μ]
           v ∉ V i.succ x →
           Tendsto (fun t : ℝ => t⁻¹ *
             Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x) v‖) atTop (𝓝 (lam i))) := by
-  -- Nonnegativity of the dominating functions.
   have hg0 : ∀ x, 0 ≤ g x := fun x =>
     Real.posLog_nonneg.trans (hgb 0 (by norm_num [Set.mem_Icc]) x)
   have hg'0 : ∀ x, 0 ≤ g' x := fun x =>
     Real.posLog_nonneg.trans (hg'b 0 (by norm_num [Set.mem_Icc]) x)
-  -- Orbit-sum dominations on `[0, N + 1]`, `N = ⌈t₀⌉₊`.
   set N : ℕ := ⌈t₀⌉₊ with hN
   set G : X → ℝ := fun x => ∑ j ∈ Finset.range (N + 1), g (φ (j : ℝ) x) with hG
   set G' : X → ℝ := fun x => ∑ j ∈ Finset.range (N + 1), g' (φ (j : ℝ) x) with hG'
@@ -236,7 +234,6 @@ theorem oseledets_flow_of_ergodic_time [IsProbabilityMeasure μ]
     exact (Real.posLog_le_posLog
       (by linarith [norm_nonneg ((A 1 x)⁻¹ * (A s (φ 1 x))⁻¹)])
       (norm_mul_le _ _)).trans Real.posLog_mul
-  -- The time-`1` map of the rescaled flow is `φ t₀`.
   have herg' : Ergodic (φ.rescale t₀ 1) μ := by
     rw [MeasurePreservingFlow.rescale_apply, mul_one]; exact herg
   obtain ⟨k, lam, V, hlam, hV, heq, hae⟩ :=

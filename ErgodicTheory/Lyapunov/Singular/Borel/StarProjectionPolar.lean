@@ -96,14 +96,12 @@ theorem starProjection_apply_coord (u : EuclideanSpace ℝ (Fin d)) (b : Fin d) 
           - (‖(EuclideanSpace.single b (1 : ℝ)) - u‖ ^ 2
             - infDist ((EuclideanSpace.single b (1 : ℝ)) - u) (K : Set _) ^ 2)) / 2 := by
   set s : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single b (1 : ℝ) with hs
-  -- Coordinate as an inner product of projections (self-adjoint + idempotent).
   have hcoord : (K.starProjection u) b
       = inner ℝ (K.starProjection s) (K.starProjection u) := by
     rw [inner_starProjection_left_eq_right,
       starProjection_eq_self_iff.mpr (K.starProjection_apply_mem u), hs,
       EuclideanSpace.inner_single_left]
     simp
-  -- Polarisation of the real inner product.
   have hpolar : inner ℝ (K.starProjection s) (K.starProjection u)
       = (‖K.starProjection s‖ ^ 2 + ‖K.starProjection u‖ ^ 2
           - ‖K.starProjection s - K.starProjection u‖ ^ 2) / 2 := by

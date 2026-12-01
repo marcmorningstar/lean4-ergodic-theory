@@ -97,7 +97,6 @@ theorem tendsto_inv_mul_log_norm_cocycle_apply_of_upper_lower
             Real.log ‖Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v‖)
           atTop (𝓝 (specList A T x i)) := by
   filter_upwards [hub, hlb, hbdd] with x hubx hlbx hbddx i v hv hvnot
-  -- Rewrite the conclusion from `toEuclideanCLM` to `toEuclideanLin`.
   have hcoe : ∀ n : ℕ, (Matrix.toEuclideanCLM (𝕜 := ℝ) (cocycle A T n x) v)
       = Matrix.toEuclideanLin (cocycle A T n x) v := by
     intro n
@@ -290,10 +289,7 @@ theorem oseledets_filtration_of_interfaces'
               atTop (𝓝 (lam i))) := by
   classical
   refine ⟨numExp lam0 d, expEnum lam0 d, vprime, expEnum_strictAnti lam0 d, hmeas', ?_⟩
-  -- Structural a.e. block on `vassembled` (the measurability-independent core of the assembly),
-  -- then transport level-by-level through `hae`.
   have hstruct := vassembled_structure_ae hT A hA hAmeas hint hint' lam0 hspec hgrowth
-  -- The identification transported to the image point `T x` (needed for the equivariance level).
   have haeT := hT.toMeasurePreserving.quasiMeasurePreserving.ae hae
   filter_upwards [hstruct, hae, haeT] with x hsx haex haeTx
   obtain ⟨h0, hlast, hstrict, hmap, hgrow⟩ := hsx
@@ -336,13 +332,9 @@ theorem specList_eq_expEnum_of_lyapunovSpectrum_const
     ∀ᵐ x ∂μ, ∃ h : specCard A T x = numExp lam0 d,
       ∀ i : Fin (specCard A T x), specList A T x i = expEnum lam0 d (Fin.cast h i) := by
   filter_upwards [hspecconst] with x hx
-  -- The cardinality cast.
   have hcard : specCard A T x = numExp lam0 d := by
     rw [specCard, numExp, hx]
   refine ⟨hcard, fun i => ?_⟩
-  -- Both enumerations are the descending `orderEmbOfFin` of the *same* finite set; on equal
-  -- finsets the embedding values agree iff the index values agree
-  -- (`Finset.orderEmbOfFin_eq_orderEmbOfFin_iff`).
   have key : ∀ (s t : Finset ℝ), s = t → ∀ {p q : ℕ} (hs : s.card = p) (ht : t.card = q)
       (a : Fin p) (b : Fin q), (a : ℕ) = (b : ℕ) →
       s.orderEmbOfFin hs a = t.orderEmbOfFin ht b := by

@@ -181,7 +181,6 @@ theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5)
   · by_cases hAempty : Entropy.ksJoinCells catGridPartition.cells catTorus n f = ∅
     · rw [hAempty, measure_empty]; exact bot_le
     · obtain ⟨x₀, hx₀⟩ := Set.nonempty_iff_ne_empty.mpr hAempty
-      -- The orbit of `x₀` visits the prescribed cells.
       have hmemx : ∀ k : Fin n, catTorus^[(k : ℕ)] x₀ ∈ gridCell (f k).1 (f k).2 := by
         intro k
         have h := hx₀
@@ -189,7 +188,6 @@ theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5)
         have hk := h k
         rw [Set.mem_preimage, catGridPartition_cells] at hk
         exact hk
-      -- Every atom point lies in the translated projected slab.
       have hsub : Entropy.ksJoinCells catGridPartition.cells catTorus n f
           ⊆ (fun z => x₀ + z) '' (catProj '' eigSlab (3 / 10 * mu ^ (n - 1)) (3 / 10)) := by
         intro y hy
@@ -208,7 +206,6 @@ theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5)
         change x₀ + catProj e₀ = y
         rw [add_comm]
         exact eq_sub_iff_add_eq.mp he_proj
-      -- Geometry: translation invariance, projection contraction, box measure.
       have hann : (0 : ℝ) ≤ 3 / 10 * mu ^ (n - 1) :=
         mul_nonneg (by norm_num) (pow_nonneg mu_pos.le _)
       calc (volume : Measure T2) (Entropy.ksJoinCells catGridPartition.cells catTorus n f)
@@ -237,13 +234,13 @@ theorem catTorus_gridJoinAtom_volume_le (n : ℕ) (f : Fin n → Fin 5 × Fin 5)
 `log((3+√5)/2) ≤ h(catTorus)`. -/
 theorem catTorus_ksEntropy_ge :
     ((Real.log ((3 + Real.sqrt 5) / 2) : ℝ) : EReal)
-      ≤ Entropy.ksEntropy measurePreserving_catTorus :=
+      ≤ Entropy.ksEntropy volume catTorus :=
   catTorus_ksEntropy_ge_of_gridAtom_bound catTorus_gridJoinAtom_volume_le
 
 /-- **Strict positivity of the cat-map Kolmogorov–Sinai entropy**:
 `0 < h(catTorus)`. -/
 theorem catTorus_ksEntropy_pos :
-    (0 : EReal) < Entropy.ksEntropy measurePreserving_catTorus :=
+    (0 : EReal) < Entropy.ksEntropy volume catTorus :=
   catTorus_ksEntropy_pos_of_gridAtom_bound catTorus_gridJoinAtom_volume_le
 
 end ErgodicTheory.CatMapToral

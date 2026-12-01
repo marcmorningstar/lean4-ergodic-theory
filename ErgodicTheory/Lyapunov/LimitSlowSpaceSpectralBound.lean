@@ -229,7 +229,6 @@ theorem limsup_le_of_mem_vslow
       Filter.limsup (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ‖Matrix.toEuclideanLin (cocycle A T n x) v‖) Filter.atTop ≤ t := by
   have hcard : Fintype.card (Fin d) = d := Fintype.card_fin d
-  -- intersect the (finitely many) per-index a.e. singular-limit sets.
   have hallσ : ∀ᵐ x ∂μ, ∀ j : Fin (Fintype.card (Fin d)), Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ *
         Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues j))
@@ -241,7 +240,6 @@ theorem limsup_le_of_mem_vslow
   have hcob := isBoundedUnder_log_norm_cocycle_apply hT A hA hAmeas hint hint'
   filter_upwards [hallσ, hcob, hbridge] with x hσx hcobx hbridgex
   intro t v hvmem hv
-  -- positivity (every `n`) and the cobounded side-condition.
   have hpos : ∀ᶠ n : ℕ in atTop, 0 < ‖Matrix.toEuclideanLin (cocycle A T n x) v‖ :=
     eventually_pos_norm_cocycle_apply hA x hv
   have hbddge : IsBoundedUnder (· ≥ ·) atTop (fun n : ℕ => (n : ℝ)⁻¹ *
@@ -249,12 +247,10 @@ theorem limsup_le_of_mem_vslow
   have hcobdd : IsCoboundedUnder (· ≤ ·) atTop (fun n : ℕ => (n : ℝ)⁻¹ *
       Real.log ‖Matrix.toEuclideanLin (cocycle A T n x) v‖) :=
     isCoboundedUnder_le_of_boundedUnder_ge hbddge
-  -- the fast-index `specTerm` envelope.
   have hfast : ∀ j : Fin (Fintype.card (Fin d)), t < lam (j : ℕ) → ∀ ε > 0,
       ∀ᶠ n : ℕ in atTop,
       specTerm T A n x v j ≤ Real.exp ((n : ℝ) * (2 * t + ε)) :=
     hbridgex t v hvmem hv
-  -- per-index envelope: slow (derived) vs fast (above).
   have henv : ∀ j : Fin (Fintype.card (Fin d)), ∀ ε > 0,
       ∀ᶠ n : ℕ in atTop, specTerm T A n x v j ≤ Real.exp ((n : ℝ) * (2 * t + ε)) := by
     intro j

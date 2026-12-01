@@ -98,8 +98,7 @@ theorem tendsto_exponent_iff_of_orbitRel [NeZero d] (hA : ∀ x, (A x).det ≠ 0
   have hpos : ∀ (p : X × ℝ) (t : ℝ), 0 < ‖coverCocycle A T hτ hc hcpos p t‖ :=
     fun p t => coverCocycle_norm_pos A T hτ hA hc hcpos p t
   rcases le_total 0 m with hmpos | hmneg
-  · -- `0 ≤ m`: apply the forward iff at base `(x₂, s₂)`.
-    obtain ⟨n, rfl⟩ : ∃ n : ℕ, (n : ℤ) = m := ⟨m.toNat, Int.toNat_of_nonneg hmpos⟩
+  · obtain ⟨n, rfl⟩ : ∃ n : ℕ, (n : ℤ) = m := ⟨m.toNat, Int.toNat_of_nonneg hmpos⟩
     have hU : IsUnit (cocycle A (⇑T) n x₂).det := (det_cocycle_ne_zero hA n x₂).isUnit
     have hret : ∀ᶠ t : ℝ in atTop, returnTime T hτ n x₂ ≤ s₂ + t :=
       eventually_returnTime_le T hτ n x₂ s₂
@@ -112,8 +111,7 @@ theorem tendsto_exponent_iff_of_orbitRel [NeZero d] (hA : ∀ x, (A x).det ≠ 0
       tendsto_exponent_iff_of_suspensionAct A T hτ hc hcpos n x₂ s₂ hU hret hp hq (L := L)
     rw [hm] at hiff
     exact hiff.symm
-  · -- `m ≤ 0`: invert the connection and apply the forward iff at base `(x₁, s₁)`.
-    have hm2 : suspensionAct T hτ (-m) (x₁, s₁) = (x₂, s₂) := by
+  · have hm2 : suspensionAct T hτ (-m) (x₁, s₁) = (x₂, s₂) := by
       rw [← hm, ← suspensionAct_add, neg_add_cancel, suspensionAct_zero]
     obtain ⟨n, hn⟩ : ∃ n : ℕ, (n : ℤ) = -m := ⟨(-m).toNat, Int.toNat_of_nonneg (by linarith)⟩
     rw [← hn] at hm2

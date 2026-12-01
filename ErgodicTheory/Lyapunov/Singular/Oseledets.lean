@@ -338,7 +338,6 @@ theorem tendsto_growthTermE_of_mem_singularFiltration [NeZero d]
     (h : IsExponentCuts d lam lam' t) (i : Fin k) {v : EuclideanSpace ℝ (Fin d)}
     (hv : v ∈ singularFiltration A T t i.castSucc x) (hv' : v ∉ singularFiltration A T t i.succ x) :
     Tendsto (growthTermE A T x v) atTop (𝓝 (lam' i)) := by
-  -- upper bound
   have hup : limsup (growthTermE A T x v) atTop ≤ lam' i := by
     refine EReal.le_of_forall_lt_iff_le.1 fun τ hτ => ?_
     rw [singularFiltration_of_lt, mem_range_one_sub_iff (singularLimitProjector_mul_self A T _ x)]
@@ -348,7 +347,6 @@ theorem tendsto_growthTermE_of_mem_singularFiltration [NeZero d]
     intro j hj hlt
     rw [Real.log_exp] at hlt
     exact (h.le_of_lt_cut i hj hlt).trans_lt hτ
-  -- lower bound
   have hlow : lam' i ≤ liminf (growthTermE A T x v) atTop := by
     by_cases hi : (i : ℕ) + 1 < k
     · set i' : Fin k := ⟨i + 1, hi⟩

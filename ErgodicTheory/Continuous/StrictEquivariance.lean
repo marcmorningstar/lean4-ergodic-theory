@@ -156,7 +156,6 @@ theorem orthProjMatrix_map (M : Matrix (Fin d) (Fin d) ℝ) (hM : M.det ≠ 0)
       Matrix.mul_assoc (P * Mᵀ * M), hPP]
   have hGinvG : G⁻¹ * G = 1 := Matrix.nonsing_inv_mul G (Ne.isUnit hG)
   have hRdef : imageProjMatrix M P = M * P * G⁻¹ * P * Mᵀ := rfl
-  -- the key identity `R (M P) = M P`
   have hRMP : imageProjMatrix M P * (M * P) = M * P := by
     calc imageProjMatrix M P * (M * P) = M * P * G⁻¹ * (P * Mᵀ * M * P) := by
           rw [hRdef]; simp only [Matrix.mul_assoc]
@@ -490,7 +489,6 @@ theorem ae_regularize_eq [SFinite μ]
     (heq : ∀ t : ℝ, ∀ᵐ x ∂μ,
       (W x).map (Matrix.toEuclideanCLM (𝕜 := ℝ) (A t x)).toLinearMap = W (φ t x)) :
     ∀ᵐ x ∂μ, A.regularize W x = W x := by
-  -- at each fixed time the pull-back is `W` almost everywhere
   have hfix : ∀ u : ℝ, ∀ᵐ x ∂μ,
       orthProjMatrix (A.pullbackSubspace W x u) = orthProjMatrix (W x) := by
     intro u

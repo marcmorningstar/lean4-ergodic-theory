@@ -59,7 +59,7 @@ open MeasureTheory Filter Topology
 
 namespace ErgodicTheory
 
-variable {X : Type*} [MeasurableSpace X] {d : ℕ} [NeZero d]
+variable {X : Type*} [MeasurableSpace X] {d : ℕ}
 variable {μ : Measure X} {T : X → X}
 
 section Sums
@@ -70,25 +70,30 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
 
 /-- **Sum of the strictly positive Lyapunov exponents** (counted with multiplicity). It does not
 depend on the point `x`. -/
-noncomputable def sumPosExp : ℝ :=
-  ∑ i ∈ Finset.univ.filter (fun i => 0 < exponents hT hA hAmeas hint hint' i),
-    exponents hT hA hAmeas hint hint' i
+noncomputable def sumPosExp (μ : Measure X) (T : X → X)
+    {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+  ∑ i ∈ Finset.univ.filter (fun i => 0 < exponents μ T A i),
+    exponents μ T A i
 
 /-- **Sum of the non-negative Lyapunov exponents** (counted with multiplicity). It does not
 depend on the point `x`. -/
-noncomputable def sumNonnegExp : ℝ :=
-  ∑ i ∈ Finset.univ.filter (fun i => 0 ≤ exponents hT hA hAmeas hint hint' i),
-    exponents hT hA hAmeas hint hint' i
+noncomputable def sumNonnegExp (μ : Measure X) (T : X → X)
+    {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+  ∑ i ∈ Finset.univ.filter (fun i => 0 ≤ exponents μ T A i),
+    exponents μ T A i
 
 /-- **Sum of the strictly negative Lyapunov exponents** (counted with multiplicity). It does not
 depend on the point `x`. -/
-noncomputable def sumNegExp : ℝ :=
-  ∑ i ∈ Finset.univ.filter (fun i => exponents hT hA hAmeas hint hint' i < 0),
-    exponents hT hA hAmeas hint hint' i
+noncomputable def sumNegExp (μ : Measure X) (T : X → X)
+    {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+  ∑ i ∈ Finset.univ.filter (fun i => exponents μ T A i < 0),
+    exponents μ T A i
 
 /-- **Sum of all Lyapunov exponents** (counted with multiplicity). It does not depend on the
 point `x`. -/
-noncomputable def sumAllExp : ℝ := ∑ i, exponents hT hA hAmeas hint hint' i
+noncomputable def sumAllExp (μ : Measure X) (T : X → X)
+    {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) : ℝ :=
+  ∑ i, exponents μ T A i
 
 end Sums
 
@@ -100,18 +105,20 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : ∀ x, (A x).det ≠ 0) (hAmeas : Measurable A)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
+omit [IsProbabilityMeasure μ] in
 /-- **The positive-exponent sum is non-negative.** Every summand is strictly positive on the
 filter, so the sum is `≥ 0`. -/
-theorem sumPosExp_nonneg : 0 ≤ sumPosExp hT hA hAmeas hint hint' := by
+theorem sumPosExp_nonneg : 0 ≤ sumPosExp μ T A := by
   refine Finset.sum_nonneg (fun i hi => ?_)
   exact le_of_lt (Finset.mem_filter.mp hi).2
 
+omit [IsProbabilityMeasure μ] in
 /-- **Vanishing of the positive-exponent sum.** The sum of the strictly positive exponents is
 zero iff there is no positive exponent, i.e. the cocycle is non-expanding (all exponents are
 `≤ 0`). -/
 theorem sumPosExp_eq_zero_iff :
-    sumPosExp hT hA hAmeas hint hint' = 0
-      ↔ ∀ i, exponents hT hA hAmeas hint hint' i ≤ 0 := by
+    sumPosExp μ T A = 0
+      ↔ ∀ i, exponents μ T A i ≤ 0 := by
   rw [sumPosExp,
     Finset.sum_eq_zero_iff_of_nonneg (fun i hi => le_of_lt (Finset.mem_filter.mp hi).2)]
   constructor
@@ -122,27 +129,30 @@ theorem sumPosExp_eq_zero_iff :
   · intro h i hi
     exact absurd (Finset.mem_filter.mp hi).2 (not_lt.mpr (h i))
 
+omit [IsProbabilityMeasure μ] in
 /-- **Positivity of the positive-exponent sum.** The sum of the strictly positive exponents is
 strictly positive iff at least one exponent is positive. -/
 theorem sumPosExp_pos_iff :
-    0 < sumPosExp hT hA hAmeas hint hint'
-      ↔ ∃ i, 0 < exponents hT hA hAmeas hint hint' i := by
-  rw [lt_iff_le_and_ne, and_iff_right (sumPosExp_nonneg hT hA hAmeas hint hint'), ne_comm, ne_eq,
+    0 < sumPosExp μ T A
+      ↔ ∃ i, 0 < exponents μ T A i := by
+  rw [lt_iff_le_and_ne, and_iff_right sumPosExp_nonneg, ne_comm, ne_eq,
     not_iff_comm, sumPosExp_eq_zero_iff]
   simp only [not_exists, not_lt]
 
+omit [IsProbabilityMeasure μ] in
 /-- **The negative-exponent sum is non-positive.** Every summand is strictly negative on the
 filter, so the sum is `≤ 0`. -/
-theorem sumNegExp_nonpos : sumNegExp hT hA hAmeas hint hint' ≤ 0 := by
+theorem sumNegExp_nonpos : sumNegExp μ T A ≤ 0 := by
   refine Finset.sum_nonpos (fun i hi => ?_)
   exact le_of_lt (Finset.mem_filter.mp hi).2
 
+omit [IsProbabilityMeasure μ] in
 /-- **Vanishing of the negative-exponent sum.** The sum of the strictly negative exponents is
 zero iff there is no negative exponent, i.e. the cocycle is non-contracting (all exponents are
 `≥ 0`). -/
 theorem sumNegExp_eq_zero_iff :
-    sumNegExp hT hA hAmeas hint hint' = 0
-      ↔ ∀ i, 0 ≤ exponents hT hA hAmeas hint hint' i := by
+    sumNegExp μ T A = 0
+      ↔ ∀ i, 0 ≤ exponents μ T A i := by
   rw [sumNegExp, ← neg_eq_zero, ← Finset.sum_neg_distrib,
     Finset.sum_eq_zero_iff_of_nonneg
       (fun i hi => le_of_lt (neg_pos.mpr (Finset.mem_filter.mp hi).2))]
@@ -154,6 +164,7 @@ theorem sumNegExp_eq_zero_iff :
   · intro h i hi
     exact absurd (Finset.mem_filter.mp hi).2 (not_lt.mpr (h i))
 
+omit [IsProbabilityMeasure μ] in
 /-- **Positive-exponent sum = full exponent sum, under a nonnegative spectrum.** If every Lyapunov
 exponent is nonnegative, the positive-exponent sum equals the full exponent sum: the extra
 `univ`-summands (exponent `≤ 0`, hence `= 0` here) vanish.
@@ -161,21 +172,22 @@ exponent is nonnegative, the positive-exponent sum equals the full exponent sum:
 This generalizes `sumPosExp_eq_sumAllExp_of_expanding` (all exponents strictly positive) to a
 nonnegative spectrum. -/
 theorem sumPosExp_eq_sumAllExp_of_nonneg
-    (hnn : ∀ i, 0 ≤ exponents hT hA hAmeas hint hint' i) :
-    sumPosExp hT hA hAmeas hint hint' = sumAllExp hT hA hAmeas hint hint' := by
+    (hnn : ∀ i, 0 ≤ exponents μ T A i) :
+    sumPosExp μ T A = sumAllExp μ T A := by
   rw [sumPosExp, sumAllExp]
   refine Finset.sum_subset (Finset.filter_subset _ _) (fun i _ hi => ?_)
-  have hle : exponents hT hA hAmeas hint hint' i ≤ 0 := by
+  have hle : exponents μ T A i ≤ 0 := by
     by_contra h
     exact hi (Finset.mem_filter.mpr ⟨Finset.mem_univ i, not_le.mp h⟩)
   exact le_antisymm hle (hnn i)
 
+omit [IsProbabilityMeasure μ] in
 /-- **Negativity of the negative-exponent sum.** The sum of the strictly negative exponents is
 strictly negative iff at least one exponent is negative. -/
 theorem sumNegExp_neg_iff :
-    sumNegExp hT hA hAmeas hint hint' < 0
-      ↔ ∃ i, exponents hT hA hAmeas hint hint' i < 0 := by
-  rw [lt_iff_le_and_ne, and_iff_right (sumNegExp_nonpos hT hA hAmeas hint hint'), ne_eq,
+    sumNegExp μ T A < 0
+      ↔ ∃ i, exponents μ T A i < 0 := by
+  rw [lt_iff_le_and_ne, and_iff_right sumNegExp_nonpos, ne_eq,
     not_iff_comm, sumNegExp_eq_zero_iff]
   simp only [not_exists, not_lt]
 
@@ -190,17 +202,25 @@ variable [IsProbabilityMeasure μ] (hT : Ergodic T μ)
     (hint : IntegrableLogNorm A μ) (hint' : IntegrableLogNorm (fun x => (A x)⁻¹) μ)
 
 /-- The ergodic growth rate `Γ_k`, the `μ`-a.e.-constant limit of
-`(1/n) log sprod_k` (the product of the top-`k` singular values), chosen via `Classical.choose`
-from `tendsto_gammaK_of_integrableLogNorm`. Defined for `k ≤ d`. -/
-noncomputable def gammaK {k : ℕ} (hk : k ≤ d) : ℝ :=
-  Classical.choose (tendsto_gammaK_of_integrableLogNorm hT hA hAmeas hint hint' hk)
+`(1/n) log sprod_k` (the product of the top-`k` singular values) when such a limit exists
+(`gammaK_tendsto`, for `k ≤ d` under the hypotheses of the Oseledets theorem), and `0` otherwise. -/
+noncomputable def gammaK (μ : Measure X) (T : X → X)
+    {d : ℕ} (A : X → Matrix (Fin d) (Fin d) ℝ) (k : ℕ) : ℝ :=
+  open Classical in
+  if h : ∃ Γk : ℝ, ∀ᵐ x ∂μ,
+      Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x)) atTop (𝓝 Γk)
+  then Classical.choose h else 0
 
+include hT hA hAmeas hint hint' in
 /-- The defining a.e. limit of `gammaK`: `(1/n) log sprod_k → Γ_k` for `μ`-a.e. `x`. -/
-theorem gammaK_tendsto {k : ℕ} (hk : k ≤ d) :
+theorem gammaK_tendsto {k : ℕ} (hk : k ≤ d) [NeZero d] :
     ∀ᵐ x ∂μ, Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x)) atTop
-      (𝓝 (gammaK hT hA hAmeas hint hint' hk)) :=
-  Classical.choose_spec (tendsto_gammaK_of_integrableLogNorm hT hA hAmeas hint hint' hk)
+      (𝓝 (gammaK μ T A k)) := by
+  have h := tendsto_gammaK_of_integrableLogNorm hT hA hAmeas hint hint' hk
+  simp only [gammaK, h, ↓reduceDIte]
+  exact Classical.choose_spec h
 
+include hT hA hAmeas hint hint' in
 /-- **The telescoping identity.** The ergodic growth rate `Γ_k` of the product of the
 top-`k` singular values equals the sum of the top-`k` Lyapunov exponents (with multiplicity):
 `Γ_k = ∑_{i<k} exponents i`. The top-`k` indices are realized as `Fin.castLE hk : Fin k → Fin d`.
@@ -210,23 +230,20 @@ Proof: `(1/n) log sprod_k = ∑_{i<k} (1/n) log σᵢ` (since `sprod_k = ∏_{i<
 `exponents_tendsto_log_singularValue`, the finite sum of convergents converges to the sum of
 the limits (`tendsto_finset_sum`), and the limit is identified with `Γ_k` by uniqueness of
 limits against `gammaK_tendsto`. -/
-theorem gammaK_eq_sum_top_exponents {k : ℕ} (hk : k ≤ d) :
-    gammaK hT hA hAmeas hint hint' hk
-      = ∑ i : Fin k, exponents hT hA hAmeas hint hint' (Fin.castLE hk i) := by
-  -- a.e., `(1/n) log sprod_k → ∑_{i<k} exponents i`.
+theorem gammaK_eq_sum_top_exponents {k : ℕ} (hk : k ≤ d) [NeZero d] :
+    gammaK μ T A k
+      = ∑ i : Fin k, exponents μ T A (Fin.castLE hk i) := by
   have hsum : ∀ᵐ x ∂μ, Tendsto
       (fun n : ℕ => (n : ℝ)⁻¹ * Real.log (sprod A T k n x)) atTop
-      (𝓝 (∑ i : Fin k, exponents hT hA hAmeas hint hint' (Fin.castLE hk i))) := by
-    -- the per-index σ-limits, gathered over the finite index set `Fin k`
+      (𝓝 (∑ i : Fin k, exponents μ T A (Fin.castLE hk i))) := by
     have hσ : ∀ᵐ x ∂μ, ∀ i : Fin k, Tendsto
         (fun n : ℕ => (n : ℝ)⁻¹ *
           Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ))) atTop
-        (𝓝 (exponents hT hA hAmeas hint hint' (Fin.castLE hk i))) := by
+        (𝓝 (exponents μ T A (Fin.castLE hk i))) := by
       rw [ae_all_iff]
       intro i
       exact exponents_tendsto_log_singularValue hT hA hAmeas hint hint' (Fin.castLE hk i)
     filter_upwards [hσ] with x hx
-    -- rewrite `(1/n) log sprod_k` as a finite sum of `(1/n) log σᵢ`
     have hrw : ∀ n : ℕ, (n : ℝ)⁻¹ * Real.log (sprod A T k n x)
         = ∑ i : Fin k, (n : ℝ)⁻¹ *
             Real.log ((Matrix.toEuclideanLin (cocycle A T n x)).singularValues (i : ℕ)) := by

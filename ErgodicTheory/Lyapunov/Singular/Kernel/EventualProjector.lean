@@ -100,7 +100,6 @@ theorem cocycleKerEuclid_mono (A : X → Matrix (Fin d) (Fin d) ℝ) (T : X → 
   refine monotone_nat_of_le_succ fun n => ?_
   intro v hv
   simp only [cocycleKerEuclid, LinearMap.mem_ker, ContinuousLinearMap.coe_coe] at hv ⊢
-  -- `cocycle A T (n+1) x = cocycle A T 1 (T^[n] x) * cocycle A T n x` (kernel grows).
   have hadd : cocycle A T (n + 1) x = cocycle A T 1 (T^[n] x) * cocycle A T n x := by
     rw [show n + 1 = 1 + n from by ring, cocycle_add]
   rw [hadd, map_mul, mul_apply_eq_comp, hv, map_zero]
@@ -125,8 +124,6 @@ theorem tendsto_starProjection_cocycleKerEuclid (A : X → Matrix (Fin d) (Fin d
   have hmono : Monotone (fun n => cocycleKerEuclid A T n x) := cocycleKerEuclid_mono A T x
   have hlim := Submodule.starProjection_tendsto_closure_iSup
     (fun n => cocycleKerEuclid A T n x) hmono v
-  -- In finite dimension the closure of the supremum is the supremum itself, which is
-  -- `eventualKerEuclid A T x`; the two limit points agree (`starProjection_congr_left`).
   have hpt : (eventualKerEuclid A T x).starProjection v
       = (⨆ n, cocycleKerEuclid A T n x).topologicalClosure.starProjection v :=
     starProjection_congr_left (Submodule.topologicalClosure_eq_self _).symm v
@@ -143,10 +140,8 @@ matrix through `measurable_orthProjMatrix_iff`. -/
 theorem measurable_orthProjMatrix_eventualKer [MeasurableSpace X]
     {A : X → Matrix (Fin d) (Fin d) ℝ} (hA : Measurable A) {T : X → X} (hT : Measurable T) :
     Measurable (fun x => orthProjMatrix (eventualKerEuclid A T x)) := by
-  -- It suffices, by the column reduction, to make each column `j` measurable.
   rw [measurable_orthProjMatrix_iff]
   intro j
-  -- Column `j` is the pointwise limit of the finite-step columns.
   have hstep : ∀ n, Measurable fun x =>
       (cocycleKerEuclid A T n x).starProjection (EuclideanSpace.single j (1 : ℝ)) :=
     fun n => (measurable_orthProjMatrix_iff.mp

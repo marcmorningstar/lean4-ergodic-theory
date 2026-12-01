@@ -114,7 +114,7 @@ theorem catTorus_ksEntropyPartition_le_logLambda {ι : Type*} [Fintype ι]
     (hgrow : ∀ᶠ n : ℕ in atTop,
       (Entropy.atomCount measurePreserving_catTorus P n : ℝ)
         ≤ C * Real.exp (n * Real.log ((3 + Real.sqrt 5) / 2))) :
-    Entropy.ksEntropyPartition measurePreserving_catTorus P
+    Entropy.ksEntropyPartition catTorus P
       ≤ Real.log ((3 + Real.sqrt 5) / 2) :=
   Entropy.ksEntropyPartition_le_of_atomCount_growth measurePreserving_catTorus P hC hgrow
 

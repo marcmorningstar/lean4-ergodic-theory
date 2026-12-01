@@ -220,7 +220,6 @@ theorem map_cos_volume :
     (fun r hr => sin_ne_zero_of_mem_Ioo hr) image_cosParam_inter hB
   have h2 := setLIntegral_arcsineDensity_eq measurableSet_Ioo injOn_cosParam'
     (fun r hr => sin_ne_zero_of_mem_Ioo' hr) image_cosParam_inter' hB
-  -- The two branches carry equal mass, each half of the density integral.
   have heq : volume s1 = volume s2 := by
     rw [h1] at h2
     exact (ENNReal.mul_right_inj two_ne_zero ENNReal.ofNat_ne_top).1 h2
@@ -230,7 +229,6 @@ theorem map_cos_volume :
     rw [hfun, lintegral_indicator measurableSet_Ioo, lintegral_indicator measurableSet_Ioo,
       Measure.restrict_restrict measurableSet_Ioo, Measure.restrict_restrict measurableSet_Ioo,
       ← inter_assoc, inter_self]
-  -- `Ioc 0 1 ∩ cos⁻¹ B` is the disjoint union of the branches up to the null set `{1/2, 1}`.
   have hdisj : Disjoint s1 s2 :=
     Set.disjoint_left.2 fun r h1 h2 => by linarith [h1.1.2, h2.1.1]
   have hs2 : MeasurableSet s2 := measurableSet_Ioo.inter (continuous_cosParam.measurable hB)
@@ -626,15 +624,14 @@ lemma integrableLogNorm_inv_chebCocycle :
 
 /-- The single Lyapunov exponent of the Chebyshev map is `log 2`. -/
 lemma sumAllExp_cheb :
-    sumAllExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
-      integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle = Real.log 2 := by
-  rw [sumAllExp_eq_integral_log_abs_det]
+    sumAllExp arcsineMeasure cheb chebCocycle = Real.log 2 := by
+  rw [sumAllExp_eq_integral_log_abs_det ergodic_cheb chebCocycle_det_ne_zero
+    measurable_chebCocycle integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle]
   simp only [det_chebCocycle]
   exact integral_log_abs_chebGain
 
 lemma exponents_cheb_nonneg (i : Fin 1) :
-    0 ≤ exponents ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
-      integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle i := by
+    0 ≤ exponents arcsineMeasure cheb chebCocycle i := by
   have h := sumAllExp_cheb
   rw [sumAllExp, Fin.sum_univ_one] at h
   rw [Subsingleton.elim i 0, h]
@@ -642,9 +639,8 @@ lemma exponents_cheb_nonneg (i : Fin 1) :
 
 /-- **The positive-exponent sum of the Chebyshev map is `log 2`.** -/
 theorem sumPosExp_cheb :
-    sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
-      integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle = Real.log 2 := by
-  rw [sumPosExp_eq_sumAllExp_of_nonneg _ _ _ _ _ exponents_cheb_nonneg, sumAllExp_cheb]
+    sumPosExp arcsineMeasure cheb chebCocycle = Real.log 2 := by
+  rw [sumPosExp_eq_sumAllExp_of_nonneg exponents_cheb_nonneg, sumAllExp_cheb]
 
 /-! ## The remaining hypotheses -/
 
@@ -744,9 +740,8 @@ lemma integrable_log_rnDeriv :
 `ErgodicTheory.pesin_entropy_formula_of_ae_eq`: every hypothesis of that theorem is verified for
 `T(x) = 2x² - 1` and the arcsine law. -/
 theorem pesin_formula_cheb :
-    Entropy.ksEntropy ergodic_cheb.toMeasurePreserving
-      = ((sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
-          integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal) :=
+    Entropy.ksEntropy arcsineMeasure cheb
+      = ((sumPosExp arcsineMeasure cheb chebCocycle : ℝ) : EReal) :=
   pesin_entropy_formula_of_ae_eq ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
     integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle contDiff_cheb
     (isCompact_closedBall 0 1) arcsineMeasure_compl_closedBall ae_chebCocycle_eq
@@ -755,7 +750,7 @@ theorem pesin_formula_cheb :
 /-- **The Kolmogorov–Sinai entropy of the Chebyshev map is `log 2`**, computed from Pesin's
 formula. -/
 theorem ksEntropy_cheb :
-    Entropy.ksEntropy ergodic_cheb.toMeasurePreserving = ((Real.log 2 : ℝ) : EReal) := by
+    Entropy.ksEntropy arcsineMeasure cheb = ((Real.log 2 : ℝ) : EReal) := by
   rw [pesin_formula_cheb, sumPosExp_cheb]
 
 /-- The positive part of the logarithm of the arcsine density is integrable. -/
@@ -769,21 +764,18 @@ lemma integrable_posLog_rnDeriv :
 `pesin_entropy_formula_one_dim`, which has no spectral hypothesis. -/
 
 example :
-    ((sumAllExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
-        integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal)
-        ≤ Entropy.ksEntropy ergodic_cheb.toMeasurePreserving ∧
-      Entropy.ksEntropy ergodic_cheb.toMeasurePreserving
-        ≤ ((sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
-          integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal) :=
+    ((sumAllExp arcsineMeasure cheb chebCocycle : ℝ) : EReal)
+        ≤ Entropy.ksEntropy arcsineMeasure cheb ∧
+      Entropy.ksEntropy arcsineMeasure cheb
+        ≤ ((sumPosExp arcsineMeasure cheb chebCocycle : ℝ) : EReal) :=
   sumAllExp_le_ksEntropy_le_sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
     integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle contDiff_cheb
     (isCompact_closedBall 0 1) arcsineMeasure_compl_closedBall ae_chebCocycle_eq
     ⟨arcsineMeasure_ac⟩ isInjectivityPartition_cheb integrable_posLog_rnDeriv
 
 example :
-    Entropy.ksEntropy ergodic_cheb.toMeasurePreserving
-      = ((sumPosExp ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
-          integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle : ℝ) : EReal) :=
+    Entropy.ksEntropy arcsineMeasure cheb
+      = ((sumPosExp arcsineMeasure cheb chebCocycle : ℝ) : EReal) :=
   pesin_entropy_formula_one_dim ergodic_cheb chebCocycle_det_ne_zero measurable_chebCocycle
     integrableLogNorm_chebCocycle integrableLogNorm_inv_chebCocycle contDiff_cheb
     (isCompact_closedBall 0 1) arcsineMeasure_compl_closedBall ae_chebCocycle_eq

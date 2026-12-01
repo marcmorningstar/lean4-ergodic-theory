@@ -71,11 +71,9 @@ theorem tendsto_returnTimeExp_of_coverCocycle (hc : ∀ x, c ≤ τ x) (hcpos : 
     (hfull : Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t)
       atTop (𝓝 L)) :
     Tendsto (fun n : ℕ => Real.log ‖cocycle A (⇑T) n x‖ / returnTime T hτ n x) atTop (𝓝 L) := by
-  -- Sample the full-time limit along the return-time subsequence `t = returnTime n x → ∞`.
   have hrt : Tendsto (fun n : ℕ => returnTime T hτ n x) atTop atTop :=
     returnTime_tendsto_atTop T hτ hc hcpos x
   have hcomp := hfull.comp hrt
-  -- Rewrite the sampled ratio: the cover-cocycle norm at the return time is the base cocycle norm.
   refine hcomp.congr (fun n => ?_)
   simp only [Function.comp_apply]
   rw [coverCocycle_returnTime_norm_eq A T hτ hc hcpos n x]
@@ -91,24 +89,18 @@ theorem tendsto_coverCocycle_of_returnTimeExp (hc : ∀ x, c ≤ τ x) (hcpos : 
       atTop (𝓝 L)) :
     Tendsto (fun t : ℝ => Real.log ‖coverCocycle A T hτ hc hcpos (x, 0) t‖ / t) atTop (𝓝 L) := by
   set N : ℝ → ℕ := fun t => lapCount T hτ hc hcpos t x with hN
-  -- The lap count diverges as the flow time grows.
   have hNtop : Tendsto N atTop atTop := lapCount_tendsto_atTop T hτ hc hcpos x
-  -- Factor 2: the discrete exponent ratio sampled at the lap count, `→ L`.
   have hfac2 : Tendsto
       (fun t : ℝ => Real.log ‖cocycle A (⇑T) (N t) x‖ / returnTime T hτ (N t) x)
       atTop (𝓝 L) := hdisc.comp hNtop
-  -- Factor 1: the time-distortion factor `→ 1`.
   have hfac1 : Tendsto (fun t : ℝ => returnTime T hτ (N t) x / t) atTop (𝓝 1) :=
     lapCount_returnTime_div_tendsto_one T hτ hc hcpos hC x
-  -- The product of the two factors tends to `1 · L = L`.
   have hprod : Tendsto
       (fun t : ℝ => (returnTime T hτ (N t) x / t)
         * (Real.log ‖cocycle A (⇑T) (N t) x‖ / returnTime T hτ (N t) x))
       atTop (𝓝 L) := by
     have := hfac1.mul hfac2
     simpa only [one_mul] using this
-  -- Rewrite the cover-cocycle ratio as that product, eventually for `t > 0` with a positive lap
-  -- return time (so that `log_coverCocycle_div_eq_lapCount` applies).
   refine hprod.congr' ?_
   filter_upwards [(hNtop.eventually_gt_atTop 0), eventually_gt_atTop (0 : ℝ)]
     with t hNt htpos

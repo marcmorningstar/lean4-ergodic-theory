@@ -266,8 +266,6 @@ result. -/
 theorem exists_unique_lt_of_strictMono {a : ℤ → ℝ} (hmono : StrictMono a)
     (htop : Tendsto a atTop atTop) (hbot : Tendsto a atBot atBot) (s : ℝ) :
     ∃! n : ℤ, a n ≤ s ∧ s < a (n + 1) := by
-  -- The set of indices `n` with `a n ≤ s` is nonempty (as `a → -∞`) and bounded above
-  -- (as `a → +∞`); its greatest element is the desired index.
   have hinh : ∃ z : ℤ, a z ≤ s := by
     obtain ⟨z, hz⟩ := (tendsto_atBot_atBot.1 hbot) s
     exact ⟨z, hz z le_rfl⟩
@@ -285,7 +283,6 @@ theorem exists_unique_lt_of_strictMono {a : ℤ → ℝ} (hmono : StrictMono a)
     have : n + 1 ≤ n := hmax (n + 1) hlt
     omega
   · rintro m ⟨hm1, hm2⟩
-    -- `m` also maximizes: `a m ≤ s` so `m ≤ n`; and `s < a (m+1)` with `a n ≤ s` forces `n ≤ m`.
     have hmn : m ≤ n := hmax m hm1
     have hnm : n ≤ m := by
       by_contra hnm
